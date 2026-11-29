@@ -1,3 +1,6 @@
+= 0.1.20 (2026-11-29) =
+* Added 82 administrative gettext keys in five locales (410 entries), preserving 132 existing keys. Translated Code Check, validation, header and functional-check summary; report IDs, JSON and task data unchanged. Issue #3100.
+
 = 0.1.19 (2026-11-23) =
 * Tasks Pro header and its styles render only on `page=taxocommerce-tasks`, not the independent Tasks Lite page. Issue #2942. No task data or features changed.
 

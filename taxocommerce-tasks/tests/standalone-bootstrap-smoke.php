@@ -228,29 +228,49 @@ echo "PASS: category create/rename/duplicate rules and manuals in five locales.\
 $catalog_prefix = dirname( __DIR__ ) . '/languages/taxocommerce-tasks-';
 foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
     $po = file_get_contents( $catalog_prefix . $locale . '.po' );
-    if ( ! is_string( $po ) || 133 !== preg_match_all( '/^msgid /m', $po ) || 1 !== preg_match_all( '/^msgstr ""$/m', $po ) ) {
+    if ( ! is_string( $po ) || 215 !== preg_match_all( '/^msgid /m', $po ) || 1 !== preg_match_all( '/^msgstr ""$/m', $po ) ) {
         fwrite( STDERR, "FAIL: incomplete Tasks PO $locale\\n" );
         exit( 1 );
     }
-    foreach ( array( 'User manual', 'Technical manual', 'New category', 'Edit category', 'Access and privacy', 'Requirements and independence' ) as $required_label ) {
+    foreach ( array( 'User manual', 'Technical manual', 'New category', 'Edit category', 'Access and privacy', 'Requirements and independence', 'Code Check', 'Errors to fix', 'Recommended action:', 'Invalid task data.', 'Execution date', 'Passed', 'Failed' ) as $required_label ) {
         if ( false === strpos( $po, 'msgid "' . $required_label . '"' ) ) {
             fwrite( STDERR, "FAIL: untranslated manual/category source string in $locale: $required_label\\n" );
             exit( 1 );
         }
     }
-    $raw = file_get_contents( $catalog_prefix . $locale . '.mo', false, null, 0, 28 );
-    if ( ! is_string( $raw ) || 28 !== strlen( $raw ) ) {
+    $raw = file_get_contents( $catalog_prefix . $locale . '.mo' );
+    if ( ! is_string( $raw ) || 28 > strlen( $raw ) ) {
         fwrite( STDERR, "FAIL: missing Tasks MO $locale\\n" );
         exit( 1 );
     }
-    $header = unpack( 'Vmagic/Vrevision/Vcount', $raw );
-    if ( 0x950412de !== $header['magic'] || 133 !== $header['count'] ) {
+    $header = unpack( 'Vmagic/Vrevision/Vcount/Voriginal/Vtranslation', $raw );
+    if ( 0x950412de !== $header['magic'] || 215 !== $header['count'] ) {
         fwrite( STDERR, "FAIL: invalid Tasks MO $locale\\n" );
         exit( 1 );
     }
+    // Every translated singular entry must match its compiled MO value.
+    preg_match_all( '/^msgid ("(?:[^"\x5c]|\x5c.)*")\nmsgstr ("(?:[^"\x5c]|\x5c.)*")$/m', $po, $entries, PREG_SET_ORDER );
+    $compiled = array();
+    for ( $i = 0; $i < $header['count']; $i++ ) {
+        $id = unpack( 'Vlength/Voffset', $raw, $header['original'] + 8 * $i );
+        $value = unpack( 'Vlength/Voffset', $raw, $header['translation'] + 8 * $i );
+        $compiled[ substr( $raw, $id['offset'], $id['length'] ) ] = substr( $raw, $value['offset'], $value['length'] );
+    }
+    if ( count( $entries ) !== $header['count'] || count( $compiled ) !== $header['count'] ) {
+        fwrite( STDERR, "FAIL: Tasks PO/MO count mismatch $locale\n" );
+        exit( 1 );
+    }
+    foreach ( $entries as $entry ) {
+        $id = json_decode( $entry[1], true );
+        $value = json_decode( $entry[2], true );
+        if ( '' !== $id && ( ! is_string( $value ) || '' === $value || ( $compiled[$id] ?? null ) !== $value ) ) {
+            fwrite( STDERR, "FAIL: Tasks PO/MO translation mismatch $locale: $id\n" );
+            exit( 1 );
+        }
+    }
 }
 $pot = file_get_contents( dirname( __DIR__ ) . '/languages/taxocommerce-tasks.pot' );
-if ( ! is_string( $pot ) || 133 !== preg_match_all( '/^msgid /m', $pot ) ) {
+if ( ! is_string( $pot ) || 215 !== preg_match_all( '/^msgid /m', $pot ) ) {
     fwrite( STDERR, "FAIL: incomplete POT source catalog\\n" );
     exit( 1 );
 }
