@@ -2076,3 +2076,15 @@ msgstr "Beim Löschen eines Datensatzes werden nur private Kontaktdaten entfernt
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. Incluye los proveedores importados y los creados manualmente, incluso con cero productos. Rellena las columnas y vuelve a importarlo: los nombres deben existir ya en el listado; el CSV no da de alta proveedores nuevos. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y puede detenerse."
 msgstr "Um viele Datensätze zu bearbeiten, laden Sie die CSV aus der Lieferantenverwaltung herunter. Sie enthält importierte und manuell angelegte Lieferanten, auch ohne Produkte. Füllen Sie die Spalten aus und importieren Sie sie erneut: Namen müssen bereits vorhanden sein; die CSV legt keine neuen Lieferanten an. Leere Zellen überschreiben alte Werte. Der Import erfolgt in abbrechbaren Blöcken."
+
+msgid "Export inventory CSV"
+msgstr "Bestand als CSV exportieren"
+
+msgid "Only linked products"
+msgstr "Nur verknüpfte Produkte"
+
+msgid "Inventory export cancelled."
+msgstr "Bestandsexport abgebrochen."
+
+msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
+msgstr "Exportiert alle Bestandszeilen entsprechend den angewendeten Filtern, nicht nur die aktuelle Seite. Produktdaten werden nicht geändert."

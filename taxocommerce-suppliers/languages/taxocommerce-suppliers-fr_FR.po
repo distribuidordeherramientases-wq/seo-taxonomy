@@ -2076,3 +2076,15 @@ msgstr "Supprimer une fiche efface uniquement les coordonnées privées. Un four
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. Incluye los proveedores importados y los creados manualmente, incluso con cero productos. Rellena las columnas y vuelve a importarlo: los nombres deben existir ya en el listado; el CSV no da de alta proveedores nuevos. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y puede detenerse."
 msgstr "Pour modifier plusieurs fiches, téléchargez le CSV dans Gestion des fournisseurs. Il comprend les fournisseurs importés et manuels, même sans produits. Complétez-le puis réimportez-le : les noms doivent déjà exister ; ce CSV ne crée pas de fournisseurs. Les cellules vides remplacent les valeurs précédentes. L'import se fait par lots et peut être arrêté."
+
+msgid "Export inventory CSV"
+msgstr "Exporter l’inventaire CSV"
+
+msgid "Only linked products"
+msgstr "Uniquement les produits liés"
+
+msgid "Inventory export cancelled."
+msgstr "Exportation de l’inventaire annulée."
+
+msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
+msgstr "Exporte toutes les lignes correspondant aux filtres appliqués, pas seulement la page actuelle. Aucune donnée produit n’est modifiée."

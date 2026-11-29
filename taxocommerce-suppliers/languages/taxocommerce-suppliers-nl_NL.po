@@ -2075,3 +2075,15 @@ msgstr "Het verwijderen van een fiche verwijdert alleen privécontactgegevens. L
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. Incluye los proveedores importados y los creados manualmente, incluso con cero productos. Rellena las columnas y vuelve a importarlo: los nombres deben existir ya en el listado; el CSV no da de alta proveedores nuevos. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y puede detenerse."
 msgstr "Download de CSV via Leveranciersbeheer om veel fiches te wijzigen. Deze bevat geïmporteerde en handmatig aangemaakte leveranciers, ook zonder producten. Vul de kolommen in en importeer opnieuw: namen moeten al bestaan; deze CSV maakt geen nieuwe leveranciers. Lege cellen overschrijven eerdere waarden. Import gebeurt in stopbare blokken."
+
+msgid "Export inventory CSV"
+msgstr "Voorraad exporteren als CSV"
+
+msgid "Only linked products"
+msgstr "Alleen gekoppelde producten"
+
+msgid "Inventory export cancelled."
+msgstr "Voorraadexport geannuleerd."
+
+msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
+msgstr "Exporteert alle voorraadregels die aan de toegepaste filters voldoen, niet alleen de huidige pagina. Productgegevens worden niet gewijzigd."

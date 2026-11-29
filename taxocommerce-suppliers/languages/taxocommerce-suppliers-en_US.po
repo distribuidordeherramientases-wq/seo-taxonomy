@@ -2076,3 +2076,15 @@ msgstr "Deleting a record removes only private contact data. Suppliers with prod
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. Incluye los proveedores importados y los creados manualmente, incluso con cero productos. Rellena las columnas y vuelve a importarlo: los nombres deben existir ya en el listado; el CSV no da de alta proveedores nuevos. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y puede detenerse."
 msgstr "To edit many records, download the CSV from Supplier management. It includes imported and manually created suppliers, even with no products. Complete the columns and import it again: names must already exist in the directory; this CSV does not create new suppliers. Empty cells overwrite prior values. Import runs in stoppable batches."
+
+msgid "Export inventory CSV"
+msgstr "Export inventory CSV"
+
+msgid "Only linked products"
+msgstr "Only linked products"
+
+msgid "Inventory export cancelled."
+msgstr "Inventory export cancelled."
+
+msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
+msgstr "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."

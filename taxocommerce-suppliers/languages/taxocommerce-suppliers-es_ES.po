@@ -2076,3 +2076,15 @@ msgstr "Eliminar ficha borra únicamente los datos privados de contacto. Un prov
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. Incluye los proveedores importados y los creados manualmente, incluso con cero productos. Rellena las columnas y vuelve a importarlo: los nombres deben existir ya en el listado; el CSV no da de alta proveedores nuevos. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y puede detenerse."
 msgstr "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. Incluye los proveedores importados y los creados manualmente, incluso con cero productos. Rellena las columnas y vuelve a importarlo: los nombres deben existir ya en el listado; el CSV no da de alta proveedores nuevos. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y puede detenerse."
+
+msgid "Export inventory CSV"
+msgstr "Exportar inventario CSV"
+
+msgid "Only linked products"
+msgstr "Solo productos vinculados"
+
+msgid "Inventory export cancelled."
+msgstr "Exportación de inventario cancelada."
+
+msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
+msgstr "Exporta todos los registros del inventario que coinciden con los filtros aplicados, no solo los de la página actual. No modifica datos de productos."
