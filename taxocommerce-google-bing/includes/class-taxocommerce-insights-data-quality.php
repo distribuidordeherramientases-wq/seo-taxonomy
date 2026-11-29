@@ -36,7 +36,8 @@ final class TaxoCommerce_Insights_Data_Quality {
         if ( ! is_array( $response ) || ! is_array( $response['metricHeaders'] ?? null )
             || array_column( $response['metricHeaders'], 'name' ) !== $metrics
             || array_column( (array) ( $response['dimensionHeaders'] ?? array() ), 'name' ) !== $dimensions
-            || ( isset( $response['rows'] ) && ! is_array( $response['rows'] ) ) ) {
+            || ( isset( $response['rows'] ) && ! is_array( $response['rows'] ) )
+            || ( ! empty( $response['rowCount'] ) && empty( $response['rows'] ) ) ) {
             return false;
         }
         foreach ( (array) ( $response['rows'] ?? array() ) as $row ) {
@@ -98,6 +99,9 @@ final class TaxoCommerce_Insights_Data_Quality {
         foreach ( array( 'sessions', 'purchases' ) as $name ) {
             $metrics[$name] = $available ? self::number( $snapshot[$name] ?? null ) : null;
         }
+        $metrics['revenue'] = $available && is_numeric( $snapshot['revenue'] ?? null ) && is_finite( (float) $snapshot['revenue'] ) ? (float) $snapshot['revenue'] : null;
+        $currency = (string) ( $snapshot['currency'] ?? '' );
+        $metrics['currency'] = preg_match( '/^[A-Z]{3}$/D', $currency ) ? $currency : '';
         $funnel = array();
         foreach ( array( 'view_item', 'add_to_cart', 'view_cart', 'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase', 'view_search_results' ) as $name ) {
             $funnel[$name] = $available && ! in_array( 'events', $errors, true ) ? self::number( $snapshot['funnel'][$name] ?? null ) : null;
@@ -111,7 +115,7 @@ final class TaxoCommerce_Insights_Data_Quality {
         $currency = (string) ( $snapshot['chatgpt']['currency'] ?? '' );
         $chatgpt['currency'] = preg_match( '/^[A-Z]{3}$/D', $currency ) ? $currency : '';
         $channels = null;
-        if ( $available && ! in_array( 'sources', $errors, true ) && empty( $snapshot['source_rows_limited'] ) ) {
+        if ( $available && ! in_array( 'sources', $errors, true ) && empty( $snapshot['source_rows_limited'] ) && ! empty( $snapshot['channels'] ) ) {
             $channels = array_sum( (array) ( $snapshot['channels'] ?? array() ) );
         }
         $timezone = (string) ( $snapshot['timezone'] ?? '' );
@@ -126,12 +130,37 @@ final class TaxoCommerce_Insights_Data_Quality {
     }
 
     public static function record_bing( array $snapshot ) {
-        self::store( 'bing_analyst', array(
+        $record = array(
             'state' => empty( $snapshot['enabled'] ) || empty( $snapshot['configured'] ) ? 'unavailable'
                 : ( empty( $snapshot['connected'] ) ? 'error' : ( ! empty( $snapshot['errors'] ) ? 'partial' : ( ! empty( $snapshot['available'] ) ? 'ok' : 'unavailable' ) ) ),
             'latest_date' => self::date( $snapshot['latest_date'] ?? '' ),
             'errors' => array_values( array_intersect( array( 'traffic', 'crawl', 'queries', 'pages' ), array_keys( (array) ( $snapshot['errors'] ?? array() ) ) ) ),
-        ) );
+        );
+        // Avoid rewriting identical evidence during consecutive cached reports.
+        $previous = self::evidence( 'bing_analyst' );
+        $observed = (int) ( $previous['observed_at'] ?? 0 );
+        unset( $previous['observed_at'] );
+        if ( $previous !== $record || time() - $observed >= 900 ) {
+            self::store( 'bing_analyst', $record );
+        }
+    }
+
+    /** Compare only equivalent, complete property-total periods. No new queries. */
+    public static function comparison_coverage( array $data ) {
+        $coverage = array();
+        foreach ( array( 'current', 'previous' ) as $key ) {
+            $row = (array) ( $data[$key] ?? array() );
+            $available = isset( $row['days_available'] ) ? (int) $row['days_available'] : null;
+            $expected = isset( $row['days_expected'] ) ? (int) $row['days_expected'] : null;
+            $coverage[$key] = array(
+                'days_available' => $available, 'days_expected' => $expected,
+                'complete' => 'gsc_property_web_final' === ( $row['source'] ?? '' )
+                    && $expected > 0 && $available === $expected,
+            );
+        }
+        $coverage['comparable'] = $coverage['current']['complete'] && $coverage['previous']['complete']
+            && $coverage['current']['days_expected'] === $coverage['previous']['days_expected'];
+        return $coverage;
     }
 
     public static function assessment( array $record, $now = null ) {

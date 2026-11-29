@@ -1096,7 +1096,7 @@ if (!function_exists('seo_analista_signal_state')) {
 if (!function_exists('seo_analista_action_execution_profile')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_action_execution_profile(array $action, array $row, array $validation, array $gate) {
-        $type = sanitize_key((string) ($action['type'] ?? ''));
+        $type = strtoupper(sanitize_key((string) ($action['type'] ?? '')));
         $owner = trim((string) ($action['owner'] ?? ''));
         $destination = trim((string) ($action['destination'] ?? $action['target_url'] ?? ($validation['target']['url'] ?? '')));
         $query = trim((string) ($row['query'] ?? seo_analista_primary_query($row)));
@@ -1119,8 +1119,8 @@ if (!function_exists('seo_analista_action_execution_profile')) {
             'VIGILAR'=>array('verb'=>'Observar','object'=>'la evolución de la misma señal'),
         );
         $parts = (array) ($map[$type] ?? array('verb'=>'','object'=>''));
-        $verb = (string) ($action['verb'] ?? $parts['verb']);
-        $object = (string) ($action['object'] ?? $parts['object']);
+        $verb = trim((string) ($action['verb'] ?? $parts['verb']));
+        $object = trim((string) ($action['object'] ?? $parts['object']));
 
         $non_executable = array(
             'VIGILAR',
@@ -1133,7 +1133,8 @@ if (!function_exists('seo_analista_action_execution_profile')) {
             'CREAR_POST',
             'CREAR_LANDING',
         );
-        $executable = !in_array($type, $non_executable, true)
+        $executable = isset($map[$type]) && $verb !== '' && $object !== ''
+            && !in_array($type, $non_executable, true)
             && !empty($validation['target']['resolved'])
             && (string) ($gate['state'] ?? 'READY') === 'READY'
             && $owner !== ''
@@ -1153,6 +1154,7 @@ if (!function_exists('seo_analista_action_execution_profile')) {
         }
 
         return array_merge($action, array(
+            'type'=>$type,
             'verb'=>$verb,
             'object'=>$object,
             'destination'=>$destination,
@@ -1165,7 +1167,7 @@ if (!function_exists('seo_analista_action_execution_profile')) {
 if (!function_exists('seo_analista_measurement_for_primary_action')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_measurement_for_primary_action(array $action, array $row) {
-        $type = sanitize_key((string) ($action['type'] ?? ''));
+        $type = strtoupper(sanitize_key((string) ($action['type'] ?? '')));
         $query = (string) ($row['query'] ?? '');
         $url = (string) ($action['destination'] ?? $row['target_url'] ?? '');
         $period = absint($row['period']['days'] ?? 28);

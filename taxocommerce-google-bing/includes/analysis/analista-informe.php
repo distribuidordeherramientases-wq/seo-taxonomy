@@ -153,6 +153,10 @@ if (!function_exists('seo_analista_render_distribution')) {
 if (!function_exists('seo_analista_render_movement')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_render_movement(array $movement) {
+        if (!isset($movement['improved'])) {
+            echo '<div class="notice notice-warning inline"><p>' . esc_html__('Movimiento no evaluable: los periodos de Search Console no están completos o no son equivalentes.', 'taxocommerce-google-bing') . '</p></div>';
+            return;
+        }
         echo '<section class="seo-analista-section">' . '<div class="seo-analista-section-head">' . '<div>' . '<h2>' . esc_html__( 'Movimiento de keywords', 'taxocommerce-google-bing' ) . '</h2>' . '<p>' . esc_html__( 'Comparación consulta a consulta contra el periodo anterior. Una mejora de al menos una posición cuenta como subida.', 'taxocommerce-google-bing' ) . '</p>' . '</div>' . '</div>' . '<div class="seo-analista-grid compact">';
         seo_analista_render_metric_card('Subieron', number_format_i18n((int) ($movement['improved'] ?? 0)), '', 'Consultas que ganaron posiciones.');
         seo_analista_render_metric_card('Estables', number_format_i18n((int) ($movement['stable'] ?? 0)), '', 'Variación inferior a 1 posición.');
@@ -181,6 +185,7 @@ if (!function_exists('seo_analista_render_where_we_are')) {
     function seo_analista_render_where_we_are(array $data, array $google, array $evolution, array $search, array $catalog_structure) {
         $current = (array) ($data['current'] ?? array());
         $previous = (array) ($data['previous'] ?? array());
+        $comparable = !empty($evolution['comparison_quality']['comparable']);
         $ga4 = (array) ($google['ga4'] ?? array());
         $period = (array) ($data['period'] ?? array());
         $days = (int) ($period['days'] ?? 28);
@@ -196,17 +201,17 @@ if (!function_exists('seo_analista_render_where_we_are')) {
         }
 
         echo '<div class="seo-analista-grid">';
-        seo_analista_render_metric_card('Índice de visibilidad', number_format_i18n((float) ($data['visibility_index'] ?? 0), 1), seo_analista_metric_delta($data['visibility_index'] ?? 0, $data['previous_visibility_index'] ?? 0), 'Índice propio basado en distribución de posiciones.');
-        seo_analista_render_metric_card('Impresiones', number_format_i18n((float) ($current['impressions'] ?? 0), 0), seo_analista_metric_delta($current['impressions'] ?? 0, $previous['impressions'] ?? 0), 'Veces que Google mostró una URL del sitio.');
-        seo_analista_render_metric_card('Posición media', number_format_i18n((float) ($current['position'] ?? 0), 1), seo_analista_metric_delta($current['position'] ?? 0, $previous['position'] ?? 0, true), 'Menos es mejor.');
-        seo_analista_render_metric_card('Keywords visibles', number_format_i18n((int) ($current['queries'] ?? 0)), seo_analista_metric_delta($current['queries'] ?? 0, $previous['queries'] ?? 0), 'Consultas distintas del periodo.');
-        seo_analista_render_metric_card('Páginas visibles', number_format_i18n((int) ($current['pages'] ?? 0)), seo_analista_metric_delta($current['pages'] ?? 0, $previous['pages'] ?? 0), 'URLs con impresiones en Search Console.');
-        seo_analista_render_metric_card('CTR', number_format_i18n(((float) ($current['ctr'] ?? 0)) * 100, 2) . '%', seo_analista_metric_delta($current['ctr'] ?? 0, $previous['ctr'] ?? 0), 'Clics sobre impresiones.');
+        seo_analista_render_metric_card('Índice de visibilidad', number_format_i18n((float) ($data['visibility_index'] ?? 0), 1), ($comparable ? seo_analista_metric_delta($data['visibility_index'] ?? 0, $data['previous_visibility_index'] ?? 0) : ''), 'Índice propio basado en distribución de posiciones.');
+        seo_analista_render_metric_card('Impresiones', number_format_i18n((float) ($current['impressions'] ?? 0), 0), ($comparable ? seo_analista_metric_delta($current['impressions'] ?? 0, $previous['impressions'] ?? 0) : ''), 'Veces que Google mostró una URL del sitio.');
+        seo_analista_render_metric_card('Posición media', number_format_i18n((float) ($current['position'] ?? 0), 1), ($comparable ? seo_analista_metric_delta($current['position'] ?? 0, $previous['position'] ?? 0, true) : ''), 'Menos es mejor.');
+        seo_analista_render_metric_card('Keywords visibles', number_format_i18n((int) ($current['queries'] ?? 0)), ($comparable ? seo_analista_metric_delta($current['queries'] ?? 0, $previous['queries'] ?? 0) : ''), 'Consultas distintas del periodo.');
+        seo_analista_render_metric_card('Páginas visibles', number_format_i18n((int) ($current['pages'] ?? 0)), ($comparable ? seo_analista_metric_delta($current['pages'] ?? 0, $previous['pages'] ?? 0) : ''), 'URLs con impresiones en Search Console.');
+        seo_analista_render_metric_card('CTR', number_format_i18n(((float) ($current['ctr'] ?? 0)) * 100, 2) . '%', ($comparable ? seo_analista_metric_delta($current['ctr'] ?? 0, $previous['ctr'] ?? 0) : ''), 'Clics sobre impresiones.');
         seo_analista_render_metric_card('Sesiones GA4', !empty($ga4['available']) ? number_format_i18n((int) ($ga4['sessions'] ?? 0)) : '—', '', !empty($ga4['available']) ? 'Comportamiento medido por Analytics.' : 'GA4 no disponible.');
         seo_analista_render_metric_card('Usuarios GA4', !empty($ga4['available']) ? number_format_i18n((int) ($ga4['users'] ?? 0)) : '—', '', !empty($ga4['available']) ? 'Usuarios activos del periodo.' : 'GA4 no disponible.');
-        seo_analista_render_metric_card('Vistas producto', !empty($ga4['available']) ? number_format_i18n((int) (($ga4['funnel']['view_item'] ?? 0))) : '—', '', 'Evento view_item; mide interacción con fichas de producto.');
-        seo_analista_render_metric_card('Añadir al carrito', !empty($ga4['available']) ? number_format_i18n((int) (($ga4['funnel']['add_to_cart'] ?? 0))) : '—', '', 'Evento add_to_cart; no equivale a usuarios únicos.');
-        seo_analista_render_metric_card('Checkouts iniciados', !empty($ga4['available']) ? number_format_i18n((int) (($ga4['funnel']['begin_checkout'] ?? 0))) : '—', '', 'Evento begin_checkout.');
+        seo_analista_render_metric_card('Vistas producto', !empty($ga4['available']) && isset($ga4['funnel']['view_item']) ? number_format_i18n((int) $ga4['funnel']['view_item']) : '—', '', 'Evento view_item; mide interacción con fichas de producto.');
+        seo_analista_render_metric_card('Añadir al carrito', !empty($ga4['available']) && isset($ga4['funnel']['add_to_cart']) ? number_format_i18n((int) $ga4['funnel']['add_to_cart']) : '—', '', 'Evento add_to_cart; no equivale a usuarios únicos.');
+        seo_analista_render_metric_card('Checkouts iniciados', !empty($ga4['available']) && isset($ga4['funnel']['begin_checkout']) ? number_format_i18n((int) $ga4['funnel']['begin_checkout']) : '—', '', 'Evento begin_checkout.');
         seo_analista_render_metric_card('Compras GA4', !empty($ga4['available']) ? number_format_i18n((int) ($ga4['purchases'] ?? 0)) : '—', '', 'Medición Analytics; validar siempre contra WooCommerce.');
         seo_analista_render_metric_card('España', !empty($ga4['available']) ? number_format_i18n((int) (($ga4['target_market']['users'] ?? 0))) : '—', '', !empty($ga4['available']) && null !== ($ga4['target_market']['user_share_pct'] ?? null) ? number_format_i18n((float) $ga4['target_market']['user_share_pct'], 1) . '% de usuarios activos.' : 'Mercado objetivo no medido.');
         seo_analista_render_metric_card('404 vistas', !empty($ga4['available']) ? number_format_i18n((int) (($ga4['not_found']['views'] ?? 0))) : '—', '', 'Vistas en páginas no encontradas detectadas por GA4.');

@@ -189,13 +189,19 @@ if (!function_exists('seo_analista_bing_snapshot')) {
             'enabled' => !empty($settings['enabled']),
             'days' => $days,
             'latest_date' => '',
-            'traffic' => array('clicks'=>0.0,'impressions'=>0.0,'ctr'=>0.0),
-            'crawl' => array('crawled_pages'=>0,'code2xx'=>0,'code4xx'=>0,'code5xx'=>0,'blocked_robots'=>0,'crawl_errors'=>0,'in_index'=>0,'in_links'=>0),
+            'traffic' => array('clicks'=>null,'impressions'=>null,'ctr'=>null),
+            'crawl' => array('crawled_pages'=>null,'code2xx'=>null,'code4xx'=>null,'code5xx'=>null,'blocked_robots'=>null,'crawl_errors'=>null,'in_index'=>null,'in_links'=>null),
             'top_queries' => array(),
             'top_pages' => array(),
             'errors' => array(),
         );
-        if (empty($base['enabled']) || empty($base['configured'])) return $base;
+        $capture = static function(array $snapshot) {
+            if (class_exists('TaxoCommerce_Insights_Data_Quality', false)) {
+                TaxoCommerce_Insights_Data_Quality::record_bing($snapshot);
+            }
+            return $snapshot;
+        };
+        if (empty($base['enabled']) || empty($base['configured'])) return $capture($base);
 
         $traffic_raw = seo_analista_bing_request('GetRankAndTrafficStats', array(), 15 * MINUTE_IN_SECONDS);
         $crawl_raw = seo_analista_bing_request('GetCrawlStats', array(), 15 * MINUTE_IN_SECONDS);
@@ -206,10 +212,14 @@ if (!function_exists('seo_analista_bing_snapshot')) {
         foreach ($results as $name => $result) {
             if (is_wp_error($result)) $base['errors'][$name] = $result->get_error_message();
         }
-        if (count($base['errors']) === count($results)) return $base;
+        if (count($base['errors']) === count($results)) return $capture($base);
         $base['connected'] = true;
 
         $traffic = is_wp_error($traffic_raw) ? array() : seo_analista_bing_rows_in_period((array) $traffic_raw, $days);
+        if ($traffic) {
+            $base['traffic']['clicks'] = 0.0;
+            $base['traffic']['impressions'] = 0.0;
+        }
         foreach ($traffic as $row) {
             $base['traffic']['clicks'] += (float) ($row['Clicks'] ?? 0);
             $base['traffic']['impressions'] += (float) ($row['Impressions'] ?? 0);
@@ -221,6 +231,9 @@ if (!function_exists('seo_analista_bing_snapshot')) {
 
         $crawl = is_wp_error($crawl_raw) ? array() : seo_analista_bing_rows_in_period((array) $crawl_raw, $days);
         $latest_crawl = array();
+        if ($crawl) {
+            $base['crawl'] = array_fill_keys(array_keys($base['crawl']), 0);
+        }
         foreach ($crawl as $row) {
             $base['crawl']['crawled_pages'] += (int) ($row['CrawledPages'] ?? 0);
             $base['crawl']['code2xx'] += (int) ($row['Code2xx'] ?? 0);
@@ -247,7 +260,7 @@ if (!function_exists('seo_analista_bing_snapshot')) {
         unset($row);
 
         $base['available'] = !empty($traffic) || !empty($crawl) || !empty($base['top_queries']) || !empty($base['top_pages']);
-        return $base;
+        return $capture($base);
     }
 }
 
@@ -265,11 +278,13 @@ if (!function_exists('seo_analista_bing_source_health')) {
             return array('label'=>'Bing Webmaster','state'=>'partial','connected'=>false,'detail'=>'No se pudo conectar con Bing Webmaster.');
         }
         $crawl = (array) ($snapshot['crawl'] ?? array());
-        $detail = number_format_i18n((int) ($crawl['in_index'] ?? 0)) . ' URLs en indice Bing; ' . number_format_i18n((int) ($crawl['crawled_pages'] ?? 0)) . ' rastreadas en el periodo.';
+        $detail = isset($crawl['in_index'], $crawl['crawled_pages'])
+            ? number_format_i18n((int) $crawl['in_index']) . ' URLs en indice Bing; ' . number_format_i18n((int) $crawl['crawled_pages']) . ' rastreadas en el periodo.'
+            : __('Datos de rastreo de Bing no disponibles.', 'taxocommerce-google-bing');
         if (!empty($snapshot['errors'])) $detail .= ' Algunas metricas no respondieron.';
         return array(
             'label' => 'Bing Webmaster',
-            'state' => !empty($snapshot['errors']) ? 'partial' : 'ok',
+            'state' => !empty($snapshot['errors']) || empty($snapshot['available']) ? 'partial' : 'ok',
             'connected' => true,
             'detail' => $detail,
         );

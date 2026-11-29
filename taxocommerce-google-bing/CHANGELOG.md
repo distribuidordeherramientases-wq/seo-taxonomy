@@ -1,3 +1,11 @@
+## [1.1.79] — 2026-11-29 — Calidad de datos ligera y acciones coherentes (#3036)
+
+- Reutiliza las seis respuestas GA4 existentes para registrar evidencia de la ventana actual; valida columnas, fechas y cobertura de filas, mantiene caché de 15 minutos y no sobrescribe la captura con periodos históricos. Conserva métricas independientes y no sustituye purchase por ecommercePurchases. Registra la zona horaria y las sesiones identificables de ChatGPT sin inferir compras.
+- Bing sin conexión o sin registros devuelve valores no disponibles, no ceros artificiales. La evidencia de Bing se conserva de forma acotada.
+- Los informes Resumen y Search Console conservan los valores observados y omiten variaciones/movimientos si no hay dos ventanas completas de totales de propiedad; el JSON incluye comparison_quality y null en los movimientos no evaluables.
+- Corrige la normalización de códigos de acción y exige verbo, objeto, destino y responsable; las acciones de investigación, espera o vigilancia no se declaran ejecutables. Mantiene identidad de tareas y su histórico.
+- Sin nuevas llamadas API, tablas, procesos, pestañas ni dependencias. Reutiliza la comprobación local de pedidos pagados ya existente (máximo 500). Añade regresiones sobre captura real simulada, caché, periodos parciales y contrato de acción. No modifica Auditor, contenidos ni producción.
+
 ## [1.1.78] — 2026-11-25 — ChatGPT Search referral reporting (#2969)
 
 - Add a standalone ChatGPT Search tab to Insights with GA4-attributed sessions, users, engaged sessions, pageviews and landing pages, plus comparison across two closed 28-day periods. Refresh is manual, permission/nonce protected, and saved locally with autoload disabled; opening the tab makes no remote request.
