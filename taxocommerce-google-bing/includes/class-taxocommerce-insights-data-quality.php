@@ -161,6 +161,85 @@ final class TaxoCommerce_Insights_Data_Quality {
         }
     }
 
+    /**
+     * Normalize a scalar without converting missing or invalid values to zero.
+     * Incomplete/stale observations can retain measured values for display;
+     * they cannot support a comparison. Signed metrics (e.g. net revenue)
+     * remain valid. Source adapters decide when a negative value is invalid.
+     *
+     * @param mixed  $value  Observed value.
+     * @param string $status Evidence status supplied by the source.
+     * @return array
+     */
+    public static function metric_observation( $value, $status = 'measured' ) {
+        $number = is_numeric( $value ) && is_finite( (float) $value ) ? (float) $value : null;
+        if ( in_array( $status, array( 'measured', 'measured_zero' ), true ) ) {
+            $status = null === $number ? 'unavailable' : ( 0.0 === $number ? 'measured_zero' : 'measured' );
+        } elseif ( ! in_array( $status, array( 'incomplete', 'stale' ), true ) ) {
+            $number = null;
+            $status = in_array( $status, array( 'unavailable', 'not_observed', 'failed' ), true ) ? $status : 'unavailable';
+        }
+        return array( 'value' => $number, 'status' => $status );
+    }
+
+    /**
+     * Common comparison contract. A zero denominator permits an absolute
+     * change, never a percentage or a claim that an entity is new.
+     * Period/source compatibility must be established by the caller.
+     *
+     * @param mixed  $current         Current observation.
+     * @param mixed  $previous        Previous observation.
+     * @param bool   $comparable      Whether source/period are comparable.
+     * @param string $current_status  Current evidence status.
+     * @param string $previous_status Previous evidence status.
+     * @return array
+     */
+    public static function metric_comparison( $current, $previous, $comparable = true, $current_status = 'measured', $previous_status = 'measured' ) {
+        $now = self::metric_observation( $current, $current_status );
+        $old = self::metric_observation( $previous, $previous_status );
+        $comparison = array( 'status' => 'not_comparable', 'reason' => '', 'absolute_change' => null, 'percent_change' => null );
+        if ( ! $comparable ) {
+            $comparison['reason'] = 'period_or_source_not_comparable';
+        } elseif ( ! in_array( $now['status'], array( 'measured', 'measured_zero' ), true ) ) {
+            $comparison['reason'] = 'current_' . $now['status'];
+        } elseif ( ! in_array( $old['status'], array( 'measured', 'measured_zero' ), true ) ) {
+            $comparison['reason'] = 'previous_' . $old['status'];
+        } else {
+            $delta = $now['value'] - $old['value'];
+            if ( ! is_finite( $delta ) ) {
+                $comparison['reason'] = 'non_finite_change';
+            } else {
+                $comparison['absolute_change'] = $delta;
+                if ( 0.0 === $old['value'] ) {
+                    $comparison['status'] = 'zero_baseline';
+                    $comparison['reason'] = 'previous_measured_zero';
+                } else {
+                    $percent = 100 * ( $delta / abs( $old['value'] ) );
+                    if ( is_finite( $percent ) ) {
+                        $comparison['status'] = 'valid';
+                        $comparison['percent_change'] = $percent;
+                    } else {
+                        $comparison['reason'] = 'non_finite_percentage';
+                        $comparison['absolute_change'] = null;
+                    }
+                }
+            }
+        }
+        return array( 'current' => $now, 'previous' => $old, 'comparison' => $comparison );
+    }
+
+    /** GSC position and CTR are undefined without observed impressions. */
+    public static function gsc_metric( array $row, $metric ) {
+        $value = self::number( $row[$metric] ?? null );
+        if ( in_array( $metric, array( 'position', 'ctr' ), true ) ) {
+            $impressions = self::number( $row['impressions'] ?? null );
+            if ( null === $impressions || 0.0 === $impressions || ( 'position' === $metric && 0.0 === $value ) ) {
+                return null;
+            }
+        }
+        return $value;
+    }
+
     /** Compare only equivalent, complete property-total periods. No new queries. */
     public static function comparison_coverage( array $data ) {
         $coverage = array();

@@ -1,6 +1,18 @@
-## [1.1.89] — 2026-11-29 — Administrative guidance localization (#3053)
+## [1.1.91] — 2026-11-29 — Administrative guidance localization (#3053)
 
 - Complete 19 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (95 entries), covering catalog demand, OAuth authorization, import recovery, analysis guidance, security and maintenance. Preserve existing translations and concurrent content report improvements; regenerate the five MO catalogs and extend the catalog regression. Coverage: 758/841 es_ES, 760/841 in each of en_US, fr_FR, de_DE and nl_NL. Catalog coverage does not measure all hardcoded UI text.
+
+## [1.1.90] — 2026-11-29 — Shared metric comparison semantics (#3080)
+
+- Centralize finite numeric observations and comparisons in the existing data quality component. Preserve measured zeros, distinguish absent/not-observed/incomplete/stale/failed evidence, retain absolute changes for a zero baseline without an undefined percentage, and require comparable periods/sources. No automatic claim of a new entity from missing data.
+- Summary and Search Console render unavailable GSC metrics and comparisons explicitly, preserve inverse position colors, and avoid fictitious visibility, ranking and movement statements. Content uses the shared contract and exports additive `impressions_comparison` evidence; Indicators preserves its JSON shape while using the same arithmetic and not defaulting absent prior impression values to zero.
+- Add isolated regression coverage of the shared contract, display, zero/missing baselines, partial/unequal coverage, stale/failed/not-observed status and position/CTR without impressions. No new queries, tables, provider calls, or stored history migrations. Calendar report periods and legacy download contracts remain unchanged.
+
+## [1.1.89] — 2026-11-29 — Analysis report dependency isolation (#3077)
+
+- The eleven Insights report definitions, screen and historical snapshot reader no longer depend on the legacy lazy registry. Native Content, Competition, Data Quality and Indicators can execute without the generic historical dispatcher. Only the seven legacy reports require their own dispatcher/render callback.
+- Validate the requested report and its callable dependencies before execution: unknown report returns HTTP 400; missing callback returns a specific HTTP 503. Preserve existing capabilities, nonce, periods, stored report keys and schema, complete export, legacy APIs, historical data and source connections.
+- Add offline regression cases for the native routes without either legacy function, legacy routes with missing dependencies, missing native builder, saved snapshots, malformed report identifiers, and clean error responses. No new SQL, API calls, tables or background processing.
 
 ## [1.1.88] — 2026-11-29 — Provider reporting and diagnostic localization (#3053)
 

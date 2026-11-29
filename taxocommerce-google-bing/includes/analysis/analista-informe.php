@@ -7,6 +7,8 @@
 
 defined('ABSPATH') || exit;
 
+require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php';
+
 
 if (!function_exists('taxocommerce_insights_enqueue_analysis_styles')) {
     function taxocommerce_insights_enqueue_analysis_styles() {
@@ -30,15 +32,28 @@ add_action('admin_enqueue_scripts', 'taxocommerce_insights_enqueue_analysis_styl
 
 if (!function_exists('seo_analista_metric_delta')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_metric_delta($current, $previous, $inverse = false) {
-        $change = seo_analista_percent_change($current, $previous);
-        if (null === $change) return '<span class="seo-analista-neutral">nuevo</span>';
+    function seo_analista_metric_delta($current, $previous, $inverse = false, $comparable = true) {
+        $result = TaxoCommerce_Insights_Data_Quality::metric_comparison( $current, $previous, $comparable );
+        $comparison = $result['comparison'];
+        $change = $comparison['percent_change'];
+        if (null === $change) {
+            $label = 'zero_baseline' === $comparison['status']
+                ? ( 0.0 === $comparison['absolute_change'] ? __( 'Sin variación absoluta; porcentaje no definido', 'taxocommerce-google-bing' ) : __( 'Base anterior cero; porcentaje no definido', 'taxocommerce-google-bing' ) )
+                : __( 'No comparable', 'taxocommerce-google-bing' );
+            return '<span class="seo-analista-neutral">' . esc_html( $label ) . '</span>';
+        }
         $good = $inverse ? $change < 0 : $change > 0;
         $bad = $inverse ? $change > 0 : $change < 0;
         $class = $good ? 'seo-analista-good' : ($bad ? 'seo-analista-bad' : 'seo-analista-neutral');
         $arrow = $change > 0 ? '↑' : ($change < 0 ? '↓' : '→');
         return '<span class="' . esc_attr($class) . '">' . esc_html($arrow . ' ' . number_format_i18n(abs($change), 1) . '%') . '</span>';
     }
+}
+
+/** Present observed values without substituting zero for an absent metric. */
+function taxocommerce_insights_metric_number( $value, $decimals = 0, $factor = 1, $suffix = '' ) {
+    $observation = TaxoCommerce_Insights_Data_Quality::metric_observation( $value );
+    return null === $observation['value'] ? '—' : number_format_i18n( $observation['value'] * $factor, $decimals ) . $suffix;
 }
 
 if (!function_exists('seo_analista_score_badge')) {
@@ -135,7 +150,7 @@ if (!function_exists('seo_analista_render_distribution')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_render_distribution(array $current, array $previous) {
         $labels = array('top3' => 'Top 3', 'top10' => '4–10', 'top20' => '11–20', 'top50' => '21–50', 'top100' => '51–100', 'outside' => '>100');
-        $max_value = max(1, max(array_merge(array_values($current), array_values($previous))));
+        $max_value = max(array_merge(array(1), array_values($current), array_values($previous)));
         echo '<section class="seo-analista-section">' . '<div class="seo-analista-section-head">' . '<div>' . '<h2>' . esc_html__( 'Cómo avanzan nuestras posiciones', 'taxocommerce-google-bing' ) . '</h2>' . '<p>' . esc_html__( 'No importa solo el Top 10: aquí vemos si las consultas están subiendo desde las posiciones bajas hacia los primeros resultados.', 'taxocommerce-google-bing' ) . '</p>' . '</div>' . '</div>';
         echo '<div class="seo-analista-legend">' . '<span>' . '<i class="current">' . '</i>' . esc_html__( 'Actual', 'taxocommerce-google-bing' ) . '</span>' . '<span>' . '<i class="previous">' . '</i>' . esc_html__( 'Periodo anterior', 'taxocommerce-google-bing' ) . '</span>' . '</div>' . '<div class="seo-analista-bars">';
         foreach ($labels as $key => $label) {
@@ -201,12 +216,12 @@ if (!function_exists('seo_analista_render_where_we_are')) {
         }
 
         echo '<div class="seo-analista-grid">';
-        seo_analista_render_metric_card('Índice de visibilidad', number_format_i18n((float) ($data['visibility_index'] ?? 0), 1), ($comparable ? seo_analista_metric_delta($data['visibility_index'] ?? 0, $data['previous_visibility_index'] ?? 0) : ''), 'Índice propio basado en distribución de posiciones.');
-        seo_analista_render_metric_card('Impresiones', number_format_i18n((float) ($current['impressions'] ?? 0), 0), ($comparable ? seo_analista_metric_delta($current['impressions'] ?? 0, $previous['impressions'] ?? 0) : ''), 'Veces que Google mostró una URL del sitio.');
-        seo_analista_render_metric_card('Posición media', number_format_i18n((float) ($current['position'] ?? 0), 1), ($comparable ? seo_analista_metric_delta($current['position'] ?? 0, $previous['position'] ?? 0, true) : ''), 'Menos es mejor.');
-        seo_analista_render_metric_card('Keywords visibles', number_format_i18n((int) ($current['queries'] ?? 0)), ($comparable ? seo_analista_metric_delta($current['queries'] ?? 0, $previous['queries'] ?? 0) : ''), 'Consultas distintas del periodo.');
-        seo_analista_render_metric_card('Páginas visibles', number_format_i18n((int) ($current['pages'] ?? 0)), ($comparable ? seo_analista_metric_delta($current['pages'] ?? 0, $previous['pages'] ?? 0) : ''), 'URLs con impresiones en Search Console.');
-        seo_analista_render_metric_card('CTR', number_format_i18n(((float) ($current['ctr'] ?? 0)) * 100, 2) . '%', ($comparable ? seo_analista_metric_delta($current['ctr'] ?? 0, $previous['ctr'] ?? 0) : ''), 'Clics sobre impresiones.');
+        seo_analista_render_metric_card('Índice de visibilidad', taxocommerce_insights_metric_number(!empty($data['ready']) ? ($data['visibility_index'] ?? null) : null, 1), seo_analista_metric_delta($data['visibility_index'] ?? null, $data['previous_visibility_index'] ?? null, false, $comparable), 'Índice propio basado en distribución de posiciones.');
+        seo_analista_render_metric_card('Impresiones', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'impressions')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'impressions'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'impressions'), false, $comparable), 'Veces que Google mostró una URL del sitio.');
+        seo_analista_render_metric_card('Posición media', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'position'), 1), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'position'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'position'), true, $comparable), 'Menos es mejor.');
+        seo_analista_render_metric_card('Keywords visibles', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'queries')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'queries'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'queries'), false, $comparable), 'Consultas distintas del periodo.');
+        seo_analista_render_metric_card('Páginas visibles', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'pages')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'pages'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'pages'), false, $comparable), 'URLs con impresiones en Search Console.');
+        seo_analista_render_metric_card('CTR', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'ctr'), 2, 100, '%'), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'ctr'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'ctr'), false, $comparable), 'Clics sobre impresiones.');
         seo_analista_render_metric_card('Sesiones GA4', !empty($ga4['available']) ? number_format_i18n((int) ($ga4['sessions'] ?? 0)) : '—', '', !empty($ga4['available']) ? 'Comportamiento medido por Analytics.' : 'GA4 no disponible.');
         seo_analista_render_metric_card('Usuarios GA4', !empty($ga4['available']) ? number_format_i18n((int) ($ga4['users'] ?? 0)) : '—', '', !empty($ga4['available']) ? 'Usuarios activos del periodo.' : 'GA4 no disponible.');
         seo_analista_render_metric_card('Vistas producto', !empty($ga4['available']) && isset($ga4['funnel']['view_item']) ? number_format_i18n((int) $ga4['funnel']['view_item']) : '—', '', 'Evento view_item; mide interacción con fichas de producto.');
@@ -232,13 +247,48 @@ if (!function_exists('seo_analista_render_where_we_are')) {
         }
         echo '</div>';
 
-        $position_change = (float) ($previous['position'] ?? 0) - (float) ($current['position'] ?? 0);
-        $impressions_change = seo_analista_percent_change($current['impressions'] ?? 0, $previous['impressions'] ?? 0);
+        $impressions_comparison = TaxoCommerce_Insights_Data_Quality::metric_comparison(
+            TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'impressions'),
+            TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'impressions'),
+            $comparable
+        )['comparison'];
+        $position_comparison = TaxoCommerce_Insights_Data_Quality::metric_comparison(
+            TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'position'),
+            TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'position'),
+            $comparable
+        )['comparison'];
+        $position_change = null === $position_comparison['absolute_change'] ? null : -$position_comparison['absolute_change'];
+        $impressions_change = $impressions_comparison['percent_change'];
         echo '<section class="seo-analista-section seo-analista-reading">' . '<div class="seo-analista-section-head">' . '<div>' . '<h2>' . esc_html__( 'Lectura rápida', 'taxocommerce-google-bing' ) . '</h2>' . '<p>' . esc_html__( 'Lo importante del periodo sin recorrer todos los informes.', 'taxocommerce-google-bing' ) . '</p>' . '</div>' . '</div>' . '<div class="seo-analista-actions">';
-        echo '<div class="seo-analista-action"><strong>Cobertura</strong><p>' . esc_html(null === $impressions_change ? 'Google empieza a mostrar nuevas URLs y consultas.' : ('Las impresiones cambian ' . number_format_i18n($impressions_change, 1) . '% frente al periodo anterior.')) . '</p></div>';
-        echo '<div class="seo-analista-action"><strong>Ranking</strong><p>' . esc_html($position_change > 0 ? ('La posición media mejora ' . number_format_i18n($position_change, 1) . ' puestos.') : ($position_change < 0 ? ('La posición media retrocede ' . number_format_i18n(abs($position_change), 1) . ' puestos.') : 'La posición media permanece estable.')) . '</p></div>';
+        $coverage_text = __( 'Comparación de impresiones no evaluable con los datos disponibles.', 'taxocommerce-google-bing' );
+        if (null !== $impressions_change) {
+            /* translators: %s: measured percentage change. */
+            $coverage_text = sprintf( __( 'Las impresiones cambian %s frente al periodo anterior.', 'taxocommerce-google-bing' ), number_format_i18n($impressions_change, 1) . '%' );
+        } elseif ('zero_baseline' === $impressions_comparison['status']) {
+            /* translators: %s: measured absolute change in impressions. */
+            $coverage_text = sprintf( __( 'Base anterior cero medida; variación absoluta: %s impresiones. Porcentaje no definido.', 'taxocommerce-google-bing' ), number_format_i18n($impressions_comparison['absolute_change']) );
+        }
+        $ranking_text = __( 'Movimiento de posición no evaluable con los datos disponibles.', 'taxocommerce-google-bing' );
+        if (null !== $position_change) {
+            if ($position_change > 0) {
+                /* translators: %s: number of gained positions. */
+                $ranking_text = sprintf( __( 'La posición media mejora %s puestos.', 'taxocommerce-google-bing' ), number_format_i18n($position_change, 1) );
+            } elseif ($position_change < 0) {
+                /* translators: %s: number of lost positions. */
+                $ranking_text = sprintf( __( 'La posición media retrocede %s puestos.', 'taxocommerce-google-bing' ), number_format_i18n(abs($position_change), 1) );
+            } else {
+                $ranking_text = __( 'La posición media permanece estable.', 'taxocommerce-google-bing' );
+            }
+        }
+        echo '<div class="seo-analista-action"><strong>' . esc_html__( 'Cobertura', 'taxocommerce-google-bing' ) . '</strong><p>' . esc_html($coverage_text) . '</p></div>';
+        echo '<div class="seo-analista-action"><strong>' . esc_html__( 'Ranking', 'taxocommerce-google-bing' ) . '</strong><p>' . esc_html($ranking_text) . '</p></div>';
         $movement = (array) ($evolution['movement'] ?? array());
-        echo '<div class="seo-analista-action"><strong>Movimiento</strong><p>' . esc_html(number_format_i18n((int) ($movement['improved'] ?? 0)) . ' keywords suben y ' . number_format_i18n((int) ($movement['declined'] ?? 0)) . ' bajan respecto al periodo anterior.') . '</p></div>';
+        $movement_text = __( 'Movimiento de consultas no evaluable con los datos disponibles.', 'taxocommerce-google-bing' );
+        if ($comparable && isset($movement['improved'], $movement['declined'])) {
+            /* translators: 1: queries gaining positions, 2: queries losing positions. */
+            $movement_text = sprintf( __( '%1$s keywords suben y %2$s bajan respecto al periodo anterior.', 'taxocommerce-google-bing' ), number_format_i18n((int) $movement['improved']), number_format_i18n((int) $movement['declined']) );
+        }
+        echo '<div class="seo-analista-action"><strong>' . esc_html__( 'Movimiento', 'taxocommerce-google-bing' ) . '</strong><p>' . esc_html($movement_text) . '</p></div>';
 
         if (!empty($ga4['available'])) {
             $funnel = (array) ($ga4['funnel'] ?? array());

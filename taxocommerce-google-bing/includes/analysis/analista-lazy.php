@@ -170,12 +170,12 @@ if (!function_exists('seo_analista_lazy_render_search_console')) {
         }
 
         echo '<div class="seo-analista-grid">';
-        seo_analista_render_metric_card('Impresiones', number_format_i18n((float) ($current['impressions'] ?? 0), 0), ($comparable ? seo_analista_metric_delta($current['impressions'] ?? 0, $previous['impressions'] ?? 0) : ''));
-        seo_analista_render_metric_card('Clics', number_format_i18n((float) ($current['clicks'] ?? 0), 0), ($comparable ? seo_analista_metric_delta($current['clicks'] ?? 0, $previous['clicks'] ?? 0) : ''));
-        seo_analista_render_metric_card('Posición media', number_format_i18n((float) ($current['position'] ?? 0), 1), ($comparable ? seo_analista_metric_delta($current['position'] ?? 0, $previous['position'] ?? 0, true) : ''));
-        seo_analista_render_metric_card('Consultas', number_format_i18n((int) ($current['queries'] ?? 0)), ($comparable ? seo_analista_metric_delta($current['queries'] ?? 0, $previous['queries'] ?? 0) : ''));
-        seo_analista_render_metric_card('Páginas', number_format_i18n((int) ($current['pages'] ?? 0)), ($comparable ? seo_analista_metric_delta($current['pages'] ?? 0, $previous['pages'] ?? 0) : ''));
-        seo_analista_render_metric_card('CTR', number_format_i18n(((float) ($current['ctr'] ?? 0)) * 100, 2) . '%', ($comparable ? seo_analista_metric_delta($current['ctr'] ?? 0, $previous['ctr'] ?? 0) : ''));
+        seo_analista_render_metric_card('Impresiones', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'impressions')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'impressions'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'impressions'), false, $comparable));
+        seo_analista_render_metric_card('Clics', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'clicks')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'clicks'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'clicks'), false, $comparable));
+        seo_analista_render_metric_card('Posición media', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'position'), 1), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'position'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'position'), true, $comparable));
+        seo_analista_render_metric_card('Consultas', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'queries')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'queries'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'queries'), false, $comparable));
+        seo_analista_render_metric_card('Páginas', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'pages')), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'pages'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'pages'), false, $comparable));
+        seo_analista_render_metric_card('CTR', taxocommerce_insights_metric_number(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'ctr'), 2, 100, '%'), seo_analista_metric_delta(TaxoCommerce_Insights_Data_Quality::gsc_metric($current, 'ctr'), TaxoCommerce_Insights_Data_Quality::gsc_metric($previous, 'ctr'), false, $comparable));
         echo '</div>';
 
         seo_analista_render_distribution((array) ($data['distribution'] ?? array()), (array) ($data['previous_distribution'] ?? array()));
