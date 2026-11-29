@@ -150,5 +150,36 @@ $action = seo_analista_action_execution_profile(array('type'=>'REVISAR_META','ow
 quality_assert(false === $action['executable'], 'blocked action cannot pass');
 $measure = seo_analista_measurement_for_primary_action(array('type'=>'REVISAR_META'), $row);
 quality_assert(false !== strpos($measure[0], 'CTR'), 'measurement uses normalized action type');
+// A saved download must belong to the configured connection and exact period.
+if ( ! class_exists( 'TaxoCommerce_Google_Bing_Connections', false ) ) {
+    class TaxoCommerce_Google_Bing_Connections {
+        public static function report_connection_signature( $source ) {
+            return $GLOBALS['quality_signatures'][$source] ?? '';
+        }
+    }
+}
+if ( ! class_exists( 'TaxoCommerce_Google_Bing_Reports', false ) ) {
+    class TaxoCommerce_Google_Bing_Reports {
+        public static function get_saved_snapshot( $source, $start, $end ) {
+            return $GLOBALS['quality_saved'][$source] ?? null;
+        }
+    }
+}
+$recent_period = array( 'start' => gmdate( 'Y-m-d', time() - 28 * 86400 ), 'end' => gmdate( 'Y-m-d', time() - 86400 ) );
+$GLOBALS['quality_signatures']['analytics'] = 'property-a';
+$class::record_manual( 'analytics', $recent_period, true, true );
+$GLOBALS['quality_saved']['analytics'] = array( 'current' => $recent_period, 'connection_signature' => 'property-a' );
+quality_assert( 'pass' === $class::manual_check( 'analytics' )['status'], 'manual download exact period and current connection' );
+$GLOBALS['quality_saved']['analytics']['current']['end'] = gmdate( 'Y-m-d', time() - 2 * 86400 );
+quality_assert( 'fail' === $class::manual_check( 'analytics' )['status'], 'wrong saved period cannot certify capture' );
+$GLOBALS['quality_saved']['analytics']['current'] = $recent_period;
+$GLOBALS['quality_saved']['analytics']['connection_signature'] = 'property-b';
+quality_assert( 'fail' === $class::manual_check( 'analytics' )['status'], 'wrong saved signature cannot certify capture' );
+$GLOBALS['quality_signatures']['analytics'] = 'property-b';
+quality_assert( 'skip' === $class::manual_check( 'analytics' )['status'], 'changed connection invalidates old evidence' );
+$GLOBALS['quality_signatures']['analytics'] = '';
+$class::record_manual( 'analytics', $recent_period, true, true );
+quality_assert( array() === $class::evidence( 'manual_analytics' ), 'empty connection signature cannot certify a successful capture' );
+
 echo "Insights data quality smoke: OK; live adapter fixture, six calls, cache, incomplete periods, Bing and action contracts.\n";
 
