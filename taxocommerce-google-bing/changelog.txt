@@ -1,3 +1,6 @@
+= 1.1.94 (2026-11-29) =
+* Search Console: structured evidence, scope-aware comparisons and no unused commercial or trend processing. Issue #3090.
+
 = 1.1.93 (2026-11-29) =
 * Structure: scoped shared collector and structured evidence with optional architecture checks. Issue #3088.
 

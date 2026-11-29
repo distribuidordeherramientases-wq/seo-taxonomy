@@ -1,3 +1,9 @@
+## [1.1.94] — 2026-11-29 — Structured Search Console evidence (#3090)
+
+- Search Console uses the existing local collector in evidence-only mode, without computing commercial opportunities, whole-sample intent, unused historical trend series or health reads. Preserve legacy collector, dispatcher and complete report contracts.
+- Export `search_console_data` under the common contract: exact property fingerprint, actual windows and property coverage, measured totals/comparisons, bounded samples, position distributions, movement of matched observed queries and heuristic page groupings. Never infer real query births/losses from missing sample rows. Keep normalized query identity and page path classification limitations explicit.
+- Display the same structured result; preserve HTML/text downloads and stored histories. No new provider calls, SQL tables or background jobs. Reuse remains blocked pending full compatibility checks. Extend regressions for scope, zero, incomplete coverage, mismatched windows and observed movement.
+
 ## [1.1.93] — 2026-11-29 — Specialized Structure evidence (#3088)
 
 - Scope the shared collector to WooCommerce categories and optional published structural pages, without scanning unrelated posts or products in the specialist entity collector. Share URL evidence, historical coverage, query samples and presentation with Content.

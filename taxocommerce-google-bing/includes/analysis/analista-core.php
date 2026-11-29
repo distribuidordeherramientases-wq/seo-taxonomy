@@ -750,7 +750,7 @@ if (!function_exists('seo_analista_top_opportunities')) {
 
 if (!function_exists('seo_analista_get_data')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_get_data($days = 28) {
+    function seo_analista_get_data($days = 28, $evidence_only = false) {
         $days = seo_analista_days($days);
         $empty = array(
             'ready' => false,
@@ -782,11 +782,23 @@ if (!function_exists('seo_analista_get_data')) {
         $pages = seo_analista_page_rows($property_id, $period['date_from'], $period['date_to'], 3000);
         $previous_pages = seo_analista_page_rows($property_id, $period['previous_date_from'], $period['previous_date_to'], 3000);
 
-        $distribution = seo_analista_distribution($queries);
-        $previous_distribution = seo_analista_distribution($previous_queries);
-
         $current_metrics = seo_analista_period_metrics($property_id, $period['date_from'], $period['date_to']);
         $previous_metrics = seo_analista_period_metrics($property_id, $period['previous_date_from'], $period['previous_date_to']);
+
+        // The specialist only needs measured rows and source identity.
+        // Do not compute opportunities, intent for the whole catalog or
+        // legacy strategy data just to display Search Console evidence.
+        if ($evidence_only) {
+            return array(
+                'ready' => true, 'days' => $days, 'period' => $period,
+                'property_fingerprint' => hash('sha256', $property_id),
+                'current' => $current_metrics, 'previous' => $previous_metrics,
+                'queries' => $queries, 'previous_queries' => $previous_queries,
+                'pages' => $pages, 'previous_pages' => $previous_pages,
+            );
+        }
+        $distribution = seo_analista_distribution($queries);
+        $previous_distribution = seo_analista_distribution($previous_queries);
         // El contador visible usa consultas ya saneadas y fusionadas para que
         // las colas de metadatos historicas no inflen artificialmente el KPI.
         $current_metrics['queries'] = count($queries);
