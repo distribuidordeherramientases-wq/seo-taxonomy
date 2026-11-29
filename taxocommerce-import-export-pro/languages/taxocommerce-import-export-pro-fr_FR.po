@@ -1,10 +1,10 @@
 # TaxoCommerce Import-Export Pro gettext catalog.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.3\n"
+"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.4\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
-"POT-Creation-Date: 2026-11-28 00:00+0000\n"
-"PO-Revision-Date: 2026-11-28 00:00+0000\n"
+"POT-Creation-Date: 2026-11-29 00:00+0000\n"
+"PO-Revision-Date: 2026-11-29 00:00+0000\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -75,7 +75,7 @@ msgstr "Action invalide."
 
 #: includes/class-manual.php:28
 msgid "Admin registra una ruta propia y formularios por tipo. Si Core está activo, Pro registra una ficha y un submenú mediante sus hooks opcionales; sin Core conserva su menú propio. Batch vincula el trabajo al usuario, tipo, dirección y token; guarda un estado independiente no autoload en wp_options. Los identificadores y las cabeceras se validan en servidor. Las acciones de escritura y descarga exigen permisos y nonces. El cron vuelve a verificar las capacidades actuales del propietario."
-msgstr ""
+msgstr "Admin enregistre sa propre route et des formulaires par type. Si Core est actif, Pro enregistre une fiche et un sous-menu via ses hooks facultatifs ; sans Core, il conserve son propre menu. Batch associe la tâche à l'utilisateur, au type, au sens et au jeton, et enregistre un état indépendant sans autoload dans wp_options. Les identifiants et en-têtes sont validés côté serveur. Les actions d'écriture et de téléchargement exigent des autorisations et des nonces. Cron revérifie les capacités actuelles du propriétaire."
 
 #: includes/class-taxocommerce-autotest-code.php:610
 msgid "All inventoried files have been checked."
@@ -123,8 +123,8 @@ msgid "Archivos seleccionados"
 msgstr "Fichiers sélectionnés"
 
 #: includes/class-manual.php:27
-msgid "Arquitectura: TaxoCommerce Import-Export Pro 0.1.2 es un plugin autónomo con el motor CSV de Lite incorporado en su propio namespace. WordPress 6.7+, PHP 7.4+ y WooCommerce; no requiere Lite, Core ni el Import-Export original."
-msgstr ""
+msgid "Arquitectura: TaxoCommerce Import-Export Pro es un plugin autónomo con el motor CSV de Lite incorporado en su propio namespace. WordPress 6.7+, PHP 7.4+ y WooCommerce; no requiere Lite, Core ni el Import-Export original."
+msgstr "Architecture : TaxoCommerce Import-Export Pro est une extension autonome intégrant le moteur CSV de Lite dans son propre espace de noms. WordPress 6.7+, PHP 7.4+ et WooCommerce ; Lite, Core et l'extension Import-Export originale ne sont pas nécessaires."
 
 #: includes/class-native-fields.php:136
 #, php-format
@@ -171,7 +171,7 @@ msgstr "Champs personnalisés natifs et attributs disponibles"
 
 #: includes/class-manual.php:20
 msgid "Campos y relaciones"
-msgstr ""
+msgstr "Champs et relations"
 
 #: includes/class-csv.php:593
 msgid "Cantidad o límite inválido."
@@ -285,7 +285,7 @@ msgstr "Corrigez la syntaxe PHP et relancez le contrôle."
 
 #: includes/class-manual.php:14
 msgid "Cuando todos los archivos estén comprobados, pulsa Confirmar e importar. Los registros se identifican por SKU o slug; las altas son borradores salvo indicación explícita y permisos de publicación."
-msgstr ""
+msgstr "Lorsque tous les fichiers sont vérifiés, cliquez sur Confirmer et importer. Les enregistrements sont identifiés par SKU ou slug ; les nouveaux enregistrements sont des brouillons, sauf indication explicite contraire et autorisation de publication."
 
 #: includes/class-taxocommerce-autotest-code.php:557
 msgid "Custom WordPress hook is missing the plugin-specific prefix."
@@ -411,7 +411,7 @@ msgstr "L'attribut n'existe pas dans cette installation WooCommerce."
 
 #: includes/class-manual.php:30
 msgid "El bloqueo de archivo del sitio serializa trabajadores y cambios de estado. Cada bloque guarda un marcador en curso y un cursor de bytes. Un fallo no se reenvía automáticamente: queda pausado para inspección y confirmación de reanudación. El importador utiliza altas/actualizaciones idempotentes por identidad; no promete una transacción global ni deshacer efectos de otros plugins."
-msgstr ""
+msgstr "Le verrou de fichier du site sérialise les travailleurs et les changements d'état. Chaque lot enregistre un marqueur de traitement en cours et un curseur d'octets. Un lot en échec n'est pas relancé automatiquement ; il reste en pause pour inspection et confirmation de reprise. L'importateur effectue des créations et mises à jour idempotentes par identité ; il ne garantit ni une transaction globale ni l'annulation des effets d'autres extensions."
 
 #: includes/class-native-fields.php:156
 msgid "El campo personalizado no está disponible o contiene datos complejos no compatibles con Pro."
@@ -431,7 +431,7 @@ msgstr "Le champ personnalisé nécessite un nombre."
 
 #: includes/class-manual.php:33
 msgid "El chequeo funcional es de solo lectura. Chequeo de código analiza únicamente los PHP del propio plugin, con inventario, hallazgos, gravedad, pausa y JSON; no sustituye Plugin Check oficial ni una auditoría de seguridad. El informe no certifica WordPress.org."
-msgstr ""
+msgstr "Le contrôle des fonctionnalités est en lecture seule. Le contrôle du code analyse uniquement les fichiers PHP de cette extension, avec inventaire, constats, gravité, pause et export JSON ; il ne remplace ni le Plugin Check officiel ni un audit de sécurité. Le rapport ne certifie pas la conformité à WordPress.org."
 
 #: includes/class-batch.php:343
 msgid "El esquema de exportación supera el límite de columnas."
@@ -456,11 +456,11 @@ msgstr "Le produit existant est d'un autre type."
 
 #: includes/class-manual.php:32
 msgid "El regulador de carga utiliza tiempo real, consumo de memoria y CPU local cuando getrusage está disponible. WP-Cron y el navegador comparten la misma cola y el mismo bloqueo. Si se desactiva el plugin se cancelan sus eventos cron; no se borran contenidos ni trabajos."
-msgstr ""
+msgstr "Le régulateur de charge utilise le temps écoulé, la consommation de mémoire et le CPU local lorsque getrusage est disponible. WP-Cron et le navigateur partagent la même file et le même verrou. La désactivation de l'extension annule ses événements cron ; les contenus et les tâches ne sont pas supprimés."
 
 #: includes/class-manual.php:21
 msgid "El regulador mide CPU del proceso PHP, memoria y duración, no la carga global del servidor. Los cinco perfiles cambian tamaño, duración objetivo y espera entre bloques. La interfaz asiste el procesamiento; WP-Cron puede continuar cuando está cerrada si el alojamiento lo ejecuta y mantiene los temporales privados. No se garantiza ejecución desatendida en un servidor con cron deshabilitado."
-msgstr ""
+msgstr "Le régulateur mesure le CPU du processus PHP, la mémoire et la durée, et non la charge globale du serveur. Les cinq profils modifient la taille, la durée cible et l'attente entre les lots. L'interface facilite le traitement ; WP-Cron peut poursuivre celui-ci lorsqu'elle est fermée si l'hébergement l'exécute et conserve les fichiers temporaires privés. L'exécution sans surveillance n'est pas garantie sur un serveur où cron est désactivé."
 
 #: includes/class-csv.php:367
 msgid "El slug pertenece a otro SKU; no se modificará ese producto."
@@ -484,11 +484,11 @@ msgstr "La tâche est déjà terminée."
 
 #: includes/class-manual.php:16
 msgid "En Exportar CSV genera un archivo por tipo mediante bloques. Se incluyen automáticamente todos los campos compatibles del bloque; descarga el CSV cuando termine. Archivar y limpiar conserva los últimos cinco informes por bloque y elimina únicamente sus archivos temporales."
-msgstr ""
+msgstr "Dans Exporter un CSV, générez un fichier par type, par lots. Tous les champs compatibles de la section sont inclus automatiquement ; téléchargez le CSV à la fin. Archiver et nettoyer conserve les cinq derniers rapports par section et supprime uniquement leurs fichiers temporaires."
 
 #: includes/class-manual.php:11
 msgid "En Importar por lotes elige el bloque de páginas, productos, categorías, entradas o etiquetas. No tienes que seleccionar un tipo ni asignar columnas."
-msgstr ""
+msgstr "Dans Importation par lots, choisissez la section des pages, produits, catégories, articles ou étiquettes. Vous n'avez pas à sélectionner de type ni à associer les colonnes."
 
 #: includes/class-taxocommerce-autotest-code.php:590
 msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
@@ -735,7 +735,7 @@ msgstr "La catégorie parente indiquée n'existe pas."
 
 #: includes/class-manual.php:31
 msgid "La exportación guarda un offset de salida confirmado y trunca bytes no confirmados antes de reanudar. Consulta identificadores en páginas fijas y escribe CSV por ventanas adaptativas, sin cargar todo el catálogo. Hasta 100 MB por exportación, 1024 columnas y 128 KiB de cabecera. No es una instantánea transaccional: evita editar el catálogo durante la generación."
-msgstr ""
+msgstr "L'exportation enregistre un décalage de sortie confirmé et tronque les octets non confirmés avant la reprise. Elle interroge les identifiants par pages fixes et écrit le CSV par fenêtres adaptatives sans charger tout le catalogue. Jusqu'à 100 Mo par exportation, 1024 colonnes et 128 Kio d'en-tête. Il ne s'agit pas d'un instantané transactionnel : évitez de modifier le catalogue pendant la génération."
 
 #: includes/class-csv.php:210
 msgid "La imagen debe existir previamente en la biblioteca de medios."
@@ -759,7 +759,7 @@ msgstr "Longueur"
 
 #: includes/class-manual.php:29
 msgid "Los CSV se guardan en un directorio privado fuera del árbol de WordPress y del document root, en un directorio temporal privado del sistema, WordPress o PHP. La recepción verifica el origen HTTP, copia local, tamaño y permisos; no usa Media. Si no está disponible se rechaza el trabajo. Los archivos no se publican en Media. Se requiere un almacenamiento compartido entre procesos PHP si hay varios servidores web."
-msgstr ""
+msgstr "Les CSV sont stockés dans un répertoire privé hors de l'arborescence WordPress et du document root, dans un répertoire temporaire privé du système, de WordPress ou de PHP. La réception vérifie l'origine HTTP, la copie locale, la taille et les autorisations ; elle n'utilise pas la médiathèque. Si le stockage privé est indisponible, la tâche est rejetée. Les fichiers ne sont pas publiés dans la médiathèque. Un stockage partagé entre les processus PHP est nécessaire si plusieurs serveurs web sont utilisés."
 
 #: includes/class-csv.php:39
 msgid "Límite de descargas (-1 sin límite)"
@@ -767,7 +767,7 @@ msgstr "Limite de téléchargements (-1 illimité)"
 
 #: includes/class-manual.php:34
 msgid "Límites de esta edición: no migra variaciones hijo, pedidos, clientes, archivos binarios Media ni formatos del importador legado. Las URLs de descarga no se copian. Los metadatos protegidos o serializados no se exportan ni importan. El producto original conserva sus propios procesos avanzados y sus datos."
-msgstr ""
+msgstr "Limites de cette édition : elle ne migre ni les variations enfants, ni les commandes, ni les clients, ni les fichiers binaires de la médiathèque, ni les formats de l'ancien importateur. Les URL de téléchargement ne sont pas copiées. Les métadonnées protégées ou sérialisées ne sont ni exportées ni importées. Le produit original conserve ses propres processus avancés et données."
 
 #: includes/class-admin.php:99
 #: includes/class-manual.php:9
@@ -931,7 +931,7 @@ msgstr "Mettez la tâche en pause avant de l'abandonner."
 
 #: includes/class-manual.php:15
 msgid "Pausa, cambia la velocidad o reanuda desde el punto de control. Si hay una interrupción, revisa los registros guardados antes de reanudar. Los errores de escritura detienen el lote: los cambios ya realizados no se deshacen automáticamente."
-msgstr ""
+msgstr "Mettez en pause, modifiez la vitesse ou reprenez au point de contrôle. En cas d'interruption, vérifiez les enregistrements sauvegardés avant de reprendre. Les erreurs d'écriture arrêtent le lot : les modifications déjà effectuées ne sont pas automatiquement annulées."
 
 #: includes/class-admin.php:52
 msgid "Pausado"
@@ -1099,7 +1099,7 @@ msgstr "Sélectionnez entre 1 et 20 fichiers CSV."
 
 #: includes/class-manual.php:13
 msgid "Selecciona la velocidad de 1 a 5. El prechequeo lee todos los archivos sin guardar. Consulta los errores por fila y las columnas omitidas. Si hay errores, archiva el lote, corrige el CSV y cárgalo de nuevo."
-msgstr ""
+msgstr "Sélectionnez une vitesse de 1 à 5. Le contrôle préalable lit tous les fichiers sans enregistrer de données. Consultez les erreurs par ligne et les colonnes ignorées. En cas d'erreur, archivez le lot, corrigez le CSV et chargez-le à nouveau."
 
 #: includes/class-admin.php:143
 msgid "Selecciona un lote de uno o varios CSV del mismo tipo en su bloque. Se comprueban todos antes de confirmar la importación. No hay selectores de tipo ni asignación manual de columnas."
@@ -1107,7 +1107,7 @@ msgstr "Sélectionnez un lot d'un ou plusieurs CSV du même type dans sa section
 
 #: includes/class-manual.php:12
 msgid "Selecciona uno o varios CSV UTF-8 en el mismo selector. Comprueba el número y los nombres seleccionados y pulsa Cargar lote y comprobar CSV. Hasta 20 archivos por carga, 30 MB y 25.000 registros por archivo, 100 MB en conjunto, sujetos a los límites del servidor. Usa nombres 001, 002… para ordenar el lote."
-msgstr ""
+msgstr "Sélectionnez un ou plusieurs CSV UTF-8 dans le même sélecteur. Vérifiez le nombre et les noms des fichiers sélectionnés, puis cliquez sur Charger le lot et vérifier les CSV. Jusqu'à 20 fichiers par téléversement, 30 Mo et 25 000 enregistrements par fichier, 100 Mo au total, selon les limites du serveur. Utilisez des noms comme 001, 002… pour ordonner le lot."
 
 #: includes/class-admin.php:155
 msgid "Seleccionar archivos CSV del lote"
@@ -1203,7 +1203,7 @@ msgstr "Le chemin temporaire du fichier téléversé nécessite une validation s
 
 #: includes/class-manual.php:20
 msgid "Usa el CSV exportado como modelo. Se admiten cabeceras nativas y alias reconocidos, metadatos públicos escalares (meta:clave), atributos globales y locales compatibles (attr:pa_color), productos virtuales y descargables. Los IDs externos y las celdas vacías no actualizan datos. Las categorías, etiquetas, padres e imágenes referenciadas deben existir previamente; importa los términos padre antes de sus hijos."
-msgstr ""
+msgstr "Utilisez le CSV exporté comme modèle. Les en-têtes natifs et alias reconnus, les métadonnées publiques scalaires (meta:clave), les attributs globaux et locaux compatibles (attr:pa_color) ainsi que les produits virtuels et téléchargeables sont pris en charge. Les ID externes et les cellules vides ne mettent pas les données à jour. Les catégories, étiquettes, parents et images référencés doivent déjà exister ; importez les termes parents avant leurs enfants."
 
 #: includes/class-csv.php:173
 msgid "Usa yes/no, 1/0 o sí/no para campos booleanos."
@@ -1227,7 +1227,7 @@ msgstr "Vitesse"
 
 #: includes/class-manual.php:21
 msgid "Velocidad y continuidad"
-msgstr ""
+msgstr "Vitesse et continuité"
 
 #: includes/class-csv.php:52
 msgid "Venta individual (yes/no)"
