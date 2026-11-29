@@ -132,7 +132,10 @@ final class TaxoCommerce_System_Check_Checkout {
     }
 
     public static function run() {
-        self::guard( self::RUN );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Acceso no autorizado.', 'taxocommerce-system-check' ) );
+        }
+        check_admin_referer( self::RUN );
         $id = isset( $_POST['product_id'] ) && is_scalar( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
         set_transient( self::key(), self::collect( $id ), HOUR_IN_SECONDS );
         wp_safe_redirect( taxocommerce_system_check_tab_url( 'checkout' ) );
