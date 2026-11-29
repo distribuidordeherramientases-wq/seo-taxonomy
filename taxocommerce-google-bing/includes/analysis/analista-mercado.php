@@ -441,13 +441,15 @@ if (!function_exists('seo_analista_competitor_rankings')) {
          *   'source' => 'proveedor',
          * ]
          */
+        $market = function_exists('seo_analista_market_country') ? seo_analista_market_country() : array('country_id'=>'');
+        if (!$keywords || !$competitors || empty($market['country_id'])) return array();
         $rows = apply_filters(
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name is retained to preserve connected callbacks.
             'seo_analista_competitor_rankings',
             array(),
             $keywords,
             $competitors,
-            array('country' => 'ES', 'device' => 'desktop')
+            array('country' => $market['country_id'], 'device' => 'desktop')
         );
 
         return is_array($rows) ? $rows : array();
