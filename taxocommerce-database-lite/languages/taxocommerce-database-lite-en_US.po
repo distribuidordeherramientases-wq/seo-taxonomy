@@ -1,0 +1,253 @@
+# Copyright (C) 2026 TaxoCommerce
+# GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: TaxoCommerce Database Lite 0.1.0\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A handler is missing."
+msgstr "A handler is missing."
+
+msgid "Access denied."
+msgstr "Access denied."
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Action Scheduler completed or canceled logs older than 30 days"
+msgstr "Action Scheduler completed or canceled logs older than 30 days"
+
+msgid "Action Scheduler orphan claims older than 24 hours"
+msgstr "Action Scheduler orphan claims older than 24 hours"
+
+msgid "Action Scheduler orphan logs"
+msgstr "Action Scheduler orphan logs"
+
+msgid "All five content and taxonomy tables"
+msgstr "All five content and taxonomy tables"
+
+msgid "Auto-drafts older than 7 days"
+msgstr "Auto-drafts older than 7 days"
+
+msgid "Autocheck"
+msgstr "Autocheck"
+
+msgid "Check"
+msgstr "Check"
+
+msgid "Check the indicators before cleaning. Make a complete backup with your hosting provider before deleting data. The five-table export is not a complete backup."
+msgstr "Check the indicators before cleaning. Make a complete backup with your hosting provider before deleting data. The five-table export is not a complete backup."
+
+msgid "Checked:"
+msgstr "Checked:"
+
+msgid "Choose an individual table or all five tables and download the SQL file. Check the completion marker and keep the file private. The file does not include all database tables, users, options or media files."
+msgstr "Choose an individual table or all five tables and download the SQL file. Check the completion marker and keep the file private. The file does not include all database tables, users, options or media files."
+
+msgid "Clean WordPress database residue and export content and taxonomy tables."
+msgstr "Clean WordPress database residue and export content and taxonomy tables."
+
+msgid "Clean next batch"
+msgstr "Clean next batch"
+
+msgid "Cleanup actions"
+msgstr "Cleanup actions"
+
+msgid "Cleanup and export handlers are registered."
+msgstr "Cleanup and export handlers are registered."
+
+msgid "Cleanup failed or was interrupted. Refresh the indicators before trying again."
+msgstr "Cleanup failed or was interrupted. Refresh the indicators before trying again."
+
+msgid "Cleanup indicators"
+msgstr "Cleanup indicators"
+
+msgid "Confirm permanent deletion"
+msgstr "Confirm permanent deletion"
+
+msgid "Content and taxonomy export"
+msgstr "Content and taxonomy export"
+
+msgid "Data"
+msgstr "Data"
+
+msgid "Database Lite"
+msgstr "Database Lite"
+
+msgid "Database cleanup"
+msgstr "Database cleanup"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Download JSON report"
+msgstr "Download JSON report"
+
+msgid "Download SQL"
+msgstr "Download SQL"
+
+msgid "Download SQL structure and data for the five WordPress content and taxonomy tables, individually or together. No usage quota. The actual site prefix is used."
+msgstr "Download SQL structure and data for the five WordPress content and taxonomy tables, individually or together. No usage quota. The actual site prefix is used."
+
+msgid "Each confirmed request processes up to 100 candidates. Repeat as needed until the count is zero. There is no total usage limit and no automatic cleanup."
+msgstr "Each confirmed request processes up to 100 candidates. Repeat as needed until the count is zero. There is no total usage limit and no automatic cleanup."
+
+msgid "Expired WooCommerce sessions"
+msgstr "Expired WooCommerce sessions"
+
+msgid "Expired WooCommerce stock reservations"
+msgstr "Expired WooCommerce stock reservations"
+
+msgid "Expired transients"
+msgstr "Expired transients"
+
+msgid "Explore the project documentation"
+msgstr "Explore the project documentation"
+
+msgid "Export database"
+msgstr "Export database"
+
+msgid "Exports may contain private content and metadata. Store them securely. This is not a complete backup or a consistent snapshot of a changing database. No restore or import is included."
+msgstr "Exports may contain private content and metadata. Store them securely. This is not a complete backup or a consistent snapshot of a changing database. No restore or import is included."
+
+msgid "Feature"
+msgstr "Feature"
+
+msgid "Found"
+msgstr "Found"
+
+msgid "Full database export, SEO integrity checks and table explorer"
+msgstr "Full database export, SEO integrity checks and table explorer"
+
+msgid "Functionality check"
+msgstr "Functionality check"
+
+msgid "Included"
+msgstr "Included"
+
+msgid "Install and activate Database Lite from the WordPress plugin screen. Open Database Lite in the main menu. No other plugin or WooCommerce is required."
+msgstr "Install and activate Database Lite from the WordPress plugin screen. Open Database Lite in the main menu. No other plugin or WooCommerce is required."
+
+msgid "Invalid cleanup or missing confirmation."
+msgstr "Invalid cleanup or missing confirmation."
+
+msgid "Invalid export selection."
+msgstr "Invalid export selection."
+
+msgid "Last execution (UTC):"
+msgstr "Last execution (UTC):"
+
+msgid "Last updated"
+msgstr "Last updated"
+
+msgid "Lite is free, independent and fully functional. Pro is a separate optional plugin for advanced database administration."
+msgstr "Lite is free, independent and fully functional. Pro is a separate optional plugin for advanced database administration."
+
+msgid "Not applicable"
+msgstr "Not applicable"
+
+msgid "Not included"
+msgstr "Not included"
+
+msgid "Official plugin page"
+msgstr "Official plugin page"
+
+msgid "Orphan comment metadata"
+msgstr "Orphan comment metadata"
+
+msgid "Orphan post metadata"
+msgstr "Orphan post metadata"
+
+msgid "Orphan term metadata"
+msgstr "Orphan term metadata"
+
+msgid "Orphan user metadata"
+msgstr "Orphan user metadata"
+
+msgid "Pro adds advanced maintenance tools, a table inventory and exploration, and optional integration in the TaxoCommerce Core menu. No purchase is required to use Lite."
+msgstr "Pro adds advanced maintenance tools, a table inventory and exploration, and optional integration in the TaxoCommerce Core menu. No purchase is required to use Lite."
+
+msgid "Public content in Trash (excluding media and orders)"
+msgstr "Public content in Trash (excluding media and orders)"
+
+msgid "Read error"
+msgstr "Read error"
+
+msgid "Read-only check of the 17 indicators, five table schemas and registered handlers. No data is deleted or exported by this check."
+msgstr "Read-only check of the 17 indicators, five table schemas and registered handlers. No data is deleted or exported by this check."
+
+msgid "Registered actions"
+msgstr "Registered actions"
+
+msgid "Remaining:"
+msgstr "Remaining:"
+
+msgid "Removed:"
+msgstr "Removed:"
+
+msgid "Review the 17 counts. Back up your site, select the confirmation for a cleanup action and process batches until no candidates remain. Deletion is permanent. Media, orders and recent auto-drafts are excluded from content deletion."
+msgstr "Review the 17 counts. Back up your site, select the confirmation for a cleanup action and process batches until no candidates remain. Deletion is permanent. Media, orders and recent auto-drafts are excluded from content deletion."
+
+msgid "Revisions"
+msgstr "Revisions"
+
+msgid "Run functionality check"
+msgstr "Run functionality check"
+
+msgid "Run the functionality check first."
+msgstr "Run the functionality check first."
+
+msgid "Run the read-only check after installation. Review failures and download the JSON report for support. Skipped checks indicate optional tables or network permissions, not a plugin failure."
+msgstr "Run the read-only check after installation. Review failures and download the JSON report for support. Skipped checks indicate optional tables or network permissions, not a plugin failure."
+
+msgid "Spam comments"
+msgstr "Spam comments"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Table schema can be read."
+msgstr "Table schema can be read."
+
+msgid "Table schema cannot be read."
+msgstr "Table schema cannot be read."
+
+msgid "Tables to export"
+msgstr "Tables to export"
+
+msgid "Technical manual and code check"
+msgstr "Technical manual and code check"
+
+msgid "Term relationships without a matching post"
+msgstr "Term relationships without a matching post"
+
+msgid "The export could not be prepared. Check the database connection and tables."
+msgstr "The export could not be prepared. Check the database connection and tables."
+
+msgid "The other seven indicators are informational. Optional WooCommerce and Action Scheduler tables are not required. A network administrator is required for global user metadata on multisite."
+msgstr "The other seven indicators are informational. Optional WooCommerce and Action Scheduler tables are not required. A network administrator is required for global user metadata on multisite."
+
+msgid "Trashed comments"
+msgstr "Trashed comments"
+
+msgid "Use only files ending with EXPORT COMPLETE. For a reliable backup of the entire site, use your hosting backup tool."
+msgstr "Use only files ending with EXPORT COMPLETE. For a reliable backup of the entire site, use your hosting backup tool."
+
+msgid "User manual"
+msgstr "User manual"
+
+msgid "User manual and functionality check"
+msgstr "User manual and functionality check"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Version history and improvements"
+msgstr "Version history and improvements"
+
+msgid "WooCommerce orphan order item metadata"
+msgstr "WooCommerce orphan order item metadata"
