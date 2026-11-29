@@ -59,14 +59,7 @@ function taxocommerce_insights_content_page_maps( array $data ) {
 function taxocommerce_insights_content_measurement( array $row ) {
     $result = array();
     foreach ( array( 'impressions', 'clicks', 'ctr', 'position', 'queries' ) as $field ) {
-        $value = $row[$field] ?? null;
-        $result[$field] = is_numeric( $value ) && is_finite( (float) $value ) && (float) $value >= 0 ? (float) $value : null;
-    }
-    if ( 0.0 === $result['position'] || null === $result['impressions'] || 0.0 === $result['impressions'] ) {
-        $result['position'] = null;
-    }
-    if ( null === $result['impressions'] || 0.0 === $result['impressions'] ) {
-        $result['ctr'] = null;
+        $result[$field] = TaxoCommerce_Insights_Data_Quality::gsc_metric( $row, $field );
     }
     $result['available'] = null !== $result['impressions'];
     return $result;
@@ -91,7 +84,15 @@ function taxocommerce_insights_content_context( array $data, array $rows, array 
         }
         $now = taxocommerce_insights_content_measurement( (array) ( $current[$key] ?? array() ) );
         $old = taxocommerce_insights_content_measurement( (array) ( $previous[$key] ?? array() ) );
-        $comparable = ! empty( $coverage['comparable'] ) && $now['available'] && $old['available'];
+        $current_status = empty( $data['ready'] ) ? 'unavailable'
+            : ( empty( $coverage['current']['complete'] ) ? 'incomplete' : ( isset( $current[$key] ) ? 'measured' : 'not_observed' ) );
+        $previous_status = empty( $data['ready'] ) ? 'unavailable'
+            : ( empty( $coverage['previous']['complete'] ) ? 'incomplete' : ( isset( $previous[$key] ) ? 'measured' : 'not_observed' ) );
+        $comparison = TaxoCommerce_Insights_Data_Quality::metric_comparison(
+            $now['impressions'], $old['impressions'], ! empty( $coverage['comparable'] ), $current_status, $previous_status
+        );
+        $change = $comparison['comparison'];
+        $comparable = in_array( $change['status'], array( 'valid', 'zero_baseline' ), true );
         $sample = array();
         $observed_queries = 0;
         foreach ( (array) ( $query_map[seo_analista_path_key( $url )] ?? array() ) as $query ) {
@@ -110,8 +111,9 @@ function taxocommerce_insights_content_context( array $data, array $rows, array 
             'current' => $now,
             'previous' => $old,
             'comparison_available' => $comparable,
-            'impressions_delta' => $comparable ? $now['impressions'] - $old['impressions'] : null,
-            'impressions_growth_pct' => $comparable && $old['impressions'] > 0 ? 100 * ( $now['impressions'] - $old['impressions'] ) / $old['impressions'] : null,
+            'impressions_delta' => $change['absolute_change'],
+            'impressions_growth_pct' => $change['percent_change'],
+            'impressions_comparison' => $comparison,
             'observed_query_rows' => $observed_queries,
             'query_sample' => $sample,
         );

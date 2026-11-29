@@ -1,3 +1,6 @@
+= 1.1.90 (2026-11-29) =
+* Share metric comparison semantics across quality, Content, Search Console, Summary and Indicators; preserve observed zeros and unavailable values. Issue #3080.
+
 = 1.1.89 (2026-11-29) =
 * Analysis: isolate report dependencies and preserve all existing report and download contracts; test native execution without the legacy lazy dispatcher. Issue #3077.
 
