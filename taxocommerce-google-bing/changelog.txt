@@ -1,3 +1,6 @@
+= 1.1.81 (2026-11-29) =
+* Require comparable GSC periods and an observed positive baseline for accelerations. Bound catalog enrichment to selected trend signals and reuse the displayed lists. Issue #3041.
+
 = 1.1.80 (2026-11-29) =
 * Reuse collected data within Summary and Search Console; avoid heavy queries for metadata. Build the complete export plan once, preserve both JSON keys and legitimate null values, and support in-progress legacy exports. Issue #3039.
 

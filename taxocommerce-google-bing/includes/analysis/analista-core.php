@@ -781,6 +781,8 @@ if (!function_exists('seo_analista_get_data')) {
         // las colas de metadatos historicas no inflen artificialmente el KPI.
         $current_metrics['queries'] = count($queries);
         $previous_metrics['queries'] = count($previous_queries);
+        $coverage = class_exists('TaxoCommerce_Insights_Data_Quality', false)
+            ? TaxoCommerce_Insights_Data_Quality::comparison_coverage(array('current'=>$current_metrics, 'previous'=>$previous_metrics)) : array();
 
         return array(
             'ready' => true,
@@ -797,7 +799,7 @@ if (!function_exists('seo_analista_get_data')) {
             'previous_distribution' => $previous_distribution,
             'intent_distribution' => seo_analista_intent_distribution($queries),
             'page_types' => seo_analista_page_type_summary($pages),
-            'opportunities' => seo_analista_top_opportunities($queries, $previous_queries, 40),
+            'opportunities' => seo_analista_top_opportunities($queries, !empty($coverage['comparable']) ? $previous_queries : array(), 40),
             'visibility_index' => seo_analista_visibility_index($distribution),
             'previous_visibility_index' => seo_analista_visibility_index($previous_distribution),
         );

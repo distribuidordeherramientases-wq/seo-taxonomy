@@ -1,3 +1,9 @@
+## [1.1.81] — 2026-11-29 — Tendencias y aceleraciones con evidencia comparable (#3041)
+
+- Las aceleraciones GSC requieren dos periodos completos equivalentes y una consulta con impresiones anteriores realmente observadas y positivas. Una consulta ausente en el histórico limitado no se interpreta como un cero ni genera crecimiento artificial; mantiene sus oportunidades actuales. No se otorga bonificación de posición anterior en el shortlist GSC si faltan periodos comparables.
+- Google Trends y aceleraciones ordenan y limitan las señales antes de enriquecer el catálogo. Tendencias reutiliza las mismas listas para construir sus directrices (límites existentes), con un aviso cuando GSC no es evaluable. Google Trends sigue funcionando independientemente.
+- Sin nuevas llamadas externas, tablas, cron, pestañas, ni modificación de contenido. Regresión determinista de comparabilidad, muestra anterior, límites de enriquecimiento y reutilización de listas.
+
 ## [1.1.80] — 2026-11-29 — Reutilización de bloques y coherencia del JSON (#3039)
 
 - Resumen y Search Console reutilizan los datos de su propia petición para calcular evolución; se evita repetir la recopilación de consultas, páginas y oportunidades. El bloque de metadatos consulta solo las fechas y la comprobación GSC no se repite en fragmentos que no la exportan.
