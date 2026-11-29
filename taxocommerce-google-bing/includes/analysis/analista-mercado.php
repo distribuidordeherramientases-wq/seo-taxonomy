@@ -40,9 +40,6 @@ if (!function_exists('seo_analista_market_signals')) {
             $row['score'] = $score > 0 ? $score : min(100, max(25, $growth > 0 ? 35 + min(55, log(1 + $growth) * 12) : 45));
             $row['max_growth'] = $growth;
             $row['breakout'] = $breakout;
-            $row['catalog'] = function_exists('seo_google_opportunity_catalog_context')
-                ? (array) seo_google_opportunity_catalog_context($query, (array) ($row['seeds'] ?? array()))
-                : array();
             $usable[] = $row;
         }
 
@@ -54,14 +51,25 @@ if (!function_exists('seo_analista_market_signals')) {
             return $bs <=> $as;
         });
 
-        return array_slice($usable, 0, max(5, min(100, absint($limit))));
+        $usable = array_slice($usable, 0, max(5, min(100, absint($limit))));
+        // Ranking does not depend on the catalog. Enrich only selected rows.
+        foreach ($usable as &$row) {
+            $row['catalog'] = function_exists('seo_google_opportunity_catalog_context')
+                ? (array) seo_google_opportunity_catalog_context($row['query'], (array) ($row['seeds'] ?? array()))
+                : array();
+        }
+        unset($row);
+        return $usable;
     }
 }
 
 if (!function_exists('seo_analista_search_acceleration')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_search_acceleration($days = 28, $limit = 30) {
-        $data = seo_analista_get_data($days);
+    function seo_analista_search_acceleration($days = 28, $limit = 30, $data = null) {
+        $data = is_array($data) ? $data : seo_analista_get_data($days);
+        $coverage = class_exists('TaxoCommerce_Insights_Data_Quality', false)
+            ? TaxoCommerce_Insights_Data_Quality::comparison_coverage($data) : array();
+        if (empty($coverage['comparable'])) return array();
         $previous = seo_analista_rows_map((array) ($data['previous_queries'] ?? array()), 'query_hash');
         $out = array();
 
@@ -73,7 +81,9 @@ if (!function_exists('seo_analista_search_acceleration')) {
             if ($impressions < 5 || $position <= 0 || $position > 100) continue;
 
             $prev = (array) ($previous[$row['query_hash'] ?? ''] ?? array());
-            $prev_imp = (float) ($prev['impressions'] ?? 0);
+            // The query sample is capped and may omit rows. Missing is not zero.
+            if (!isset($prev['impressions']) || !is_numeric($prev['impressions']) || (float) $prev['impressions'] <= 0) continue;
+            $prev_imp = (float) $prev['impressions'];
             $growth_quality = function_exists('seo_analista_growth_signal')
                 ? seo_analista_growth_signal($impressions, $prev_imp)
                 : array(
@@ -104,12 +114,6 @@ if (!function_exists('seo_analista_search_acceleration')) {
             elseif ($position > 70 && $impressions < 80) $score -= 8;
             $score = min(95, max(0, (int) round($score)));
 
-            $catalog = function_exists('seo_google_opportunity_catalog_context')
-                ? (array) seo_google_opportunity_catalog_context($query)
-                : array();
-            $local = function_exists('seo_analista_local_category_context') ? seo_analista_local_category_context($query) : array();
-            if ($local) $catalog = array_merge($catalog, $local);
-
             $out[] = array(
                 'query' => $query,
                 'score' => $score,
@@ -123,14 +127,22 @@ if (!function_exists('seo_analista_search_acceleration')) {
                 'previous_position' => $prev_pos,
                 'position_gain' => $position_gain,
                 'intent' => seo_analista_intent($query),
-                'catalog' => $catalog,
             );
         }
 
         usort($out, static function ($a, $b) {
             return (int) ($b['score'] ?? 0) <=> (int) ($a['score'] ?? 0);
         });
-        return array_slice($out, 0, max(5, min(100, absint($limit))));
+        $out = array_slice($out, 0, max(5, min(100, absint($limit))));
+        foreach ($out as &$row) {
+            $catalog = function_exists('seo_google_opportunity_catalog_context')
+                ? (array) seo_google_opportunity_catalog_context($row['query']) : array();
+            $local = function_exists('seo_analista_local_category_context')
+                ? seo_analista_local_category_context($row['query']) : array();
+            $row['catalog'] = array_merge($catalog, (array) $local);
+        }
+        unset($row);
+        return $out;
     }
 }
 
@@ -338,12 +350,13 @@ if (!function_exists('seo_analista_consolidate_trend_rows')) {
 
 if (!function_exists('seo_analista_trend_work')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_trend_work($days = 28, $limit = 60) {
+    function seo_analista_trend_work($days = 28, $limit = 60, $market_rows = null, $acceleration_rows = null) {
         $days = seo_analista_days($days);
         $out = array();
         $seen = array();
 
-        foreach (seo_analista_market_signals(80) as $row) {
+        $market_rows = is_array($market_rows) ? array_slice($market_rows, 0, 80) : seo_analista_market_signals(80);
+        foreach ($market_rows as $row) {
             $query = seo_analista_clean_query($row['query'] ?? '');
             $key = seo_analista_normalize_text($query);
             if ($key === '' || isset($seen[$key])) continue;
@@ -357,7 +370,8 @@ if (!function_exists('seo_analista_trend_work')) {
         // Si Trends no ha descubierto suficiente mercado, no dejamos la
         // pestaña muda: se muestran consultas que aceleran en Search Console,
         // claramente identificadas como señal propia y no como Trends.
-        foreach (seo_analista_search_acceleration($days, 50) as $row) {
+        $acceleration_rows = is_array($acceleration_rows) ? array_slice($acceleration_rows, 0, 50) : seo_analista_search_acceleration($days, 50);
+        foreach ($acceleration_rows as $row) {
             $query = seo_analista_clean_query($row['query'] ?? '');
             $key = seo_analista_normalize_text($query);
             if ($key === '' || isset($seen[$key])) continue;

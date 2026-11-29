@@ -755,16 +755,21 @@ if (!function_exists('seo_analista_render_trends_view')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_render_trends_view($days) {
         $market = function_exists('seo_analista_market_signals') ? seo_analista_market_signals(100) : array();
-        $accel = function_exists('seo_analista_search_acceleration') ? seo_analista_search_acceleration($days, 60) : array();
-        $work = function_exists('seo_analista_trend_work') ? seo_analista_trend_work($days, 100) : array();
+        $data = seo_analista_get_data($days);
+        $coverage = class_exists('TaxoCommerce_Insights_Data_Quality', false)
+            ? TaxoCommerce_Insights_Data_Quality::comparison_coverage($data) : array();
+        $comparable = !empty($coverage['comparable']);
+        $accel = function_exists('seo_analista_search_acceleration') ? seo_analista_search_acceleration($days, 60, $data) : array();
+        $work = function_exists('seo_analista_trend_work') ? seo_analista_trend_work($days, 100, $market, $accel) : array();
         $discoveries = 0;
         foreach ($market as $row) if ((string) ($row['signal_kind'] ?? '') === 'discovery') $discoveries++;
         echo '<div class="seo-analista-grid">';
         seo_analista_render_metric_card('Señales Trends', number_format_i18n(count($market)), '', 'Incluye consultas descubiertas; ya no se descartan las discovery.');
         seo_analista_render_metric_card('Descubrimientos', number_format_i18n($discoveries), '', 'Consultas/temas relacionados encontrados por Trends.');
-        seo_analista_render_metric_card('Aceleraciones GSC', number_format_i18n(count($accel)), '', 'Búsquedas propias que crecen en impresiones o posición.');
+        seo_analista_render_metric_card('Aceleraciones GSC', $comparable ? number_format_i18n(count($accel)) : '—', '', __('Búsquedas con base anterior observada y periodos comparables.', 'taxocommerce-google-bing'));
         seo_analista_render_metric_card('Directrices', number_format_i18n(count($work)), '', 'Señal traducida a categoría, URL o decisión de cobertura.');
         echo '</div>';
+        if (!$comparable) echo '<div class="notice notice-warning inline"><p>' . esc_html__('Aceleraciones de Search Console no evaluables: faltan periodos completos y equivalentes. Google Trends y las oportunidades actuales siguen disponibles.', 'taxocommerce-google-bing') . '</p></div>';
         if (!$market) echo '<div class="notice notice-warning inline">' . '<p>' . '<strong>' . esc_html__( 'Google Trends no está entregando señales almacenadas.', 'taxocommerce-google-bing' ) . '</strong>' . ' ' . esc_html__( 'Analista muestra aparte la aceleración de Search Console para no confundirla con demanda exterior.', 'taxocommerce-google-bing' ) . '</p>' . '</div>';
         seo_analista_render_directive_rows($work, 'Qué multiplicar o impulsar', 'Cada tendencia se cruza con catálogo y contenido local para decir si hay que impulsar una categoría/URL existente o resolver una cobertura nueva.', 60);
     }
