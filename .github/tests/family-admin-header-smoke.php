@@ -95,7 +95,7 @@ $slugs = array(
     'auditor', 'redirects', 'faqs', 'images', 'social', 'database', 'database-lite',
     'campaigns', 'suppliers', 'scrappers', 'logistica', 'vocabulary',
     'facturacion', 'dependiente', 'google-bing', 'distribution',
-    'import-export', 'system-check', 'templates', 'tasks', 'customers', 'ticketing', 'mail-lite',
+    'import-export', 'system-check', 'templates', 'tasks', 'customers', 'ticketing', 'ticketing-lite', 'mail-lite',
 );
 $root = dirname( __DIR__, 2 );
 foreach ( $slugs as $slug ) {

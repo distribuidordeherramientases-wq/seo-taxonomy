@@ -5,6 +5,8 @@
 
 defined('ABSPATH') || exit;
 
+require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php';
+
 if (!defined('SEO_ANALISTA_OPTION_SETTINGS')) {
     define('SEO_ANALISTA_OPTION_SETTINGS', 'seo_analista_settings');
 }
@@ -647,10 +649,8 @@ if (!function_exists('seo_analista_page_type_summary')) {
 if (!function_exists('seo_analista_percent_change')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_percent_change($current, $previous) {
-        $current = (float) $current;
-        $previous = (float) $previous;
-        if ($previous == 0.0) return $current > 0 ? null : 0.0;
-        return (($current - $previous) / abs($previous)) * 100;
+        $result = TaxoCommerce_Insights_Data_Quality::metric_comparison( $current, $previous );
+        return $result['comparison']['percent_change'];
     }
 }
 

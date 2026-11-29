@@ -65,7 +65,8 @@ foreach ( $reports as $report ) {
     );
 }
 tci_analysis_check(
-    false !== strpos( $bridge, "unset( \$reports['trabajo'] )" ) &&
+    false === strpos( $bridge, 'seo_analista_lazy_reports()' ) &&
+    false === strpos( $bridge, "'trabajo' => array(" ) &&
     false !== strpos( $bridge, "'wp_ajax_taxocommerce_insights_analysis'" ),
     'Insights merged dashboard or AJAX dispatcher is missing'
 );

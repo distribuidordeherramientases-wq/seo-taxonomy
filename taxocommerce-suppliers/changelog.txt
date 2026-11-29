@@ -1,3 +1,6 @@
+= 0.2.33 (2026-11-29) =
+* Exportación de inventario persistente por lotes en servidor, independiente de la pantalla, con recuperación y descarga privada. Issue #3072.
+
 = 0.2.32 (2026-11-29) =
 * Exportación CSV del inventario intermedio con filtros, cinco velocidades y cancelación. Solo lectura. Issue #3030.
 

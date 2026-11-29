@@ -1,3 +1,32 @@
+## [1.1.90] — 2026-11-29 — Shared metric comparison semantics (#3080)
+
+- Centralize finite numeric observations and comparisons in the existing data quality component. Preserve measured zeros, distinguish absent/not-observed/incomplete/stale/failed evidence, retain absolute changes for a zero baseline without an undefined percentage, and require comparable periods/sources. No automatic claim of a new entity from missing data.
+- Summary and Search Console render unavailable GSC metrics and comparisons explicitly, preserve inverse position colors, and avoid fictitious visibility, ranking and movement statements. Content uses the shared contract and exports additive `impressions_comparison` evidence; Indicators preserves its JSON shape while using the same arithmetic and not defaulting absent prior impression values to zero.
+- Add isolated regression coverage of the shared contract, display, zero/missing baselines, partial/unequal coverage, stale/failed/not-observed status and position/CTR without impressions. No new queries, tables, provider calls, or stored history migrations. Calendar report periods and legacy download contracts remain unchanged.
+
+## [1.1.89] — 2026-11-29 — Analysis report dependency isolation (#3077)
+
+- The eleven Insights report definitions, screen and historical snapshot reader no longer depend on the legacy lazy registry. Native Content, Competition, Data Quality and Indicators can execute without the generic historical dispatcher. Only the seven legacy reports require their own dispatcher/render callback.
+- Validate the requested report and its callable dependencies before execution: unknown report returns HTTP 400; missing callback returns a specific HTTP 503. Preserve existing capabilities, nonce, periods, stored report keys and schema, complete export, legacy APIs, historical data and source connections.
+- Add offline regression cases for the native routes without either legacy function, legacy routes with missing dependencies, missing native builder, saved snapshots, malformed report identifiers, and clean error responses. No new SQL, API calls, tables or background processing.
+
+## [1.1.88] — 2026-11-29 — Provider reporting and diagnostic localization (#3053)
+
+- Complete 30 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (150 entries) for Trends charts and manual searches, Merchant benchmarks, Search Console coverage and partial-data warnings, and the market-opportunity radar. Preserve all previous translations, provider requests, calculations and data. Rebuild the five MO catalogs and extend catalog regression tests. Coverage: 739/841 es_ES, 741/841 in each of en_US, fr_FR, de_DE and nl_NL.
+## [1.1.88] — 2026-11-29 — Content evidence report (#3075)
+
+- El informe individual Contenido presenta mediciones y señales editoriales, no prioridades estratégicas, tareas ni estados de ejecución. El JSON conserva HTML/texto compatibles y añade `content_data` con hasta 120 entidades, fechas, cobertura, histórico observado, consultas de la URL y límites; pantalla hasta 60. Una fila ausente no equivale a cero.
+- Lecturas locales de páginas GSC e indicadores de literatura sin rankings globales, análisis de categorías ni similitud prescriptiva. Selección por impresiones, URL local exacta y base de permalink configurable; Vocabulary opcional. Se conservan los consumidores heredados y la exportación completa.
+- Pruebas de medidas ausentes, cobertura incompleta, coincidencia de URL, consultas observadas y renderizado sin acciones.
+
+## [1.1.87] — 2026-11-29 — Technical manual localization (#3053)
+
+- Complete 20 additional technical manual gettext keys in ES/EN/FR/DE/NL (100 entries), covering connections, credentials, security, data storage, report snapshots, permissions and troubleshooting. Preserve previous translations and code behavior; regenerate the five MO catalogs and extend the catalog regression. Coverage: 709/841 es_ES, 711/841 in each of en_US, fr_FR, de_DE and nl_NL.
+
+## [1.1.86] — 2026-11-29 — Localize manual navigation and report names (#3053)
+
+- Make the 23 user/technical manual index labels and 11 report names translatable through gettext, keeping their anchor IDs, order and read-only rendering unchanged. Add 24 keys and fill the existing Google Trends label in five locales (125 entries), preserve previous translations and rebuild PO/MO/POT. Coverage: 689/841 es_ES, 691/841 in each of en_US, fr_FR, de_DE and nl_NL. Extend offline rendering and catalog regressions. Older pre/post Auto Test instructions remain unchanged pending separate accuracy review.
+
 ## [1.1.85] — 2026-11-29 — User guide localization (#3053)
 
 - Complete 24 additional user-guide gettext keys in ES/EN/FR/DE/NL (120 entries): connection setup, metric interpretation, date ranges, downloads and JSON exports. Preserve all previous translations, stored data and behavior; rebuild the five MO catalogs and extend the i18n smoke test. Catalog coverage: 664/817 in es_ES and 666/817 in each of en_US, fr_FR, de_DE and nl_NL.

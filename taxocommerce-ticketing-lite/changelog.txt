@@ -1,0 +1,2 @@
+= 0.1.0 (2026-11-29) =
+* Initial standalone Ticketing Lite: fixed public form, private replies, inbox, functional Autocheck, user manual and corporate header. Issue #3066.

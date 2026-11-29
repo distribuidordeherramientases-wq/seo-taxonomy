@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Insights
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-google-bing/
  * Description: External connections, provider data downloads, and the restored legacy Analysis dashboard.
- * Version: 1.1.85
+ * Version: 1.1.90
  * Release Date: 2026-11-29
  * Requires at least: 5.8
  * Requires PHP: 7.4
@@ -19,7 +19,7 @@ require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Insights_Autotest_Code::boot();
 
-define( 'TAXOCOMMERCE_GOOGLE_BING_VERSION', '1.1.85' );
+define( 'TAXOCOMMERCE_GOOGLE_BING_VERSION', '1.1.90' );
 define( 'TAXOCOMMERCE_GOOGLE_BING_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_GOOGLE_BING_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_GOOGLE_BING_URL', plugin_dir_url( __FILE__ ) );
@@ -249,9 +249,7 @@ function taxocommerce_google_bing_screen() {
 function taxocommerce_google_bing_analysis_screen() {
     // seo_analista_* is a historical API bundled in Insights/analysis.
     // No function or constant from the SEO monolith is required here.
-    $analysis_available = function_exists( 'seo_analista_lazy_reports' )
-        && function_exists( 'seo_analista_lazy_render_partial' )
-        && function_exists( 'taxocommerce_google_bing_analysis_reports' )
+    $analysis_available = function_exists( 'taxocommerce_google_bing_analysis_reports' )
         && function_exists( 'taxocommerce_insights_analysis_ajax' );
 
     if ( ! $analysis_available ) {

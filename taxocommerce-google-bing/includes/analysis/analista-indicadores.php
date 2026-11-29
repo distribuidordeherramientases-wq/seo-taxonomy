@@ -11,6 +11,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php';
+
 /**
  * Only closed calendar weeks or calendar months are comparable.
  *
@@ -232,14 +234,15 @@ function taxocommerce_insights_indicators_ga4( array $period ) {
  * @return array|null
  */
 function taxocommerce_insights_indicators_delta( $current, $previous ) {
-    if ( ! is_numeric( $current ) || ! is_numeric( $previous ) ) {
+    $result = TaxoCommerce_Insights_Data_Quality::metric_comparison( $current, $previous );
+    $change = $result['comparison'];
+    if ( ! in_array( $change['status'], array( 'valid', 'zero_baseline' ), true ) ) {
         return null;
     }
-    $delta = (float) $current - (float) $previous;
     return array(
-        'delta' => $delta,
-        'growth_pct' => (float) $previous > 0 ? round( 100 * $delta / (float) $previous, 2 ) : null,
-        'previous_zero' => 0.0 === (float) $previous,
+        'delta' => $change['absolute_change'],
+        'growth_pct' => $result['previous']['value'] > 0 && null !== $change['percent_change'] ? round( $change['percent_change'], 2 ) : null,
+        'previous_zero' => 'zero_baseline' === $change['status'],
     );
 }
 
@@ -384,7 +387,7 @@ function taxocommerce_insights_indicators_categories( array $pages, array $old_p
         $previous_exists = isset( $old[ $old_url ] );
         $previous = $previous_exists ? (array) $old[ $old_url ] : array();
         $change = $previous_exists
-            ? taxocommerce_insights_indicators_delta( $impressions, (float) ( $previous['impressions'] ?? 0 ) ) : null;
+            ? taxocommerce_insights_indicators_delta( TaxoCommerce_Insights_Data_Quality::gsc_metric( $row, 'impressions' ), TaxoCommerce_Insights_Data_Quality::gsc_metric( $previous, 'impressions' ) ) : null;
         $signals = array();
 
         if ( $impressions >= 10 && $change && $change['delta'] >= 5 ) {
@@ -410,7 +413,7 @@ function taxocommerce_insights_indicators_categories( array $pages, array $old_p
             'source' => 'Google Search Console / WooCommerce',
             'metrics' => array(
                 'impressions' => $impressions,
-                'previous_impressions' => $previous_exists ? max( 0, (float) ( $previous['impressions'] ?? 0 ) ) : null,
+                'previous_impressions' => TaxoCommerce_Insights_Data_Quality::gsc_metric( $previous, 'impressions' ),
                 'impression_change' => $change,
                 'clicks' => $clicks,
                 'position' => $position > 0 ? round( $position, 2 ) : null,
@@ -530,7 +533,7 @@ function taxocommerce_insights_indicators_build( $mode = 'week' ) {
             $old_exists = isset( $prior_queries[ $key ] );
             $old = $old_exists ? (array) $prior_queries[ $key ] : array();
             $change = $old_exists
-                ? taxocommerce_insights_indicators_delta( $impressions, (float) ( $old['impressions'] ?? 0 ) ) : null;
+                ? taxocommerce_insights_indicators_delta( TaxoCommerce_Insights_Data_Quality::gsc_metric( $row, 'impressions' ), TaxoCommerce_Insights_Data_Quality::gsc_metric( $old, 'impressions' ) ) : null;
             $codes = array();
             if ( $impressions >= 10 && $change && $change['delta'] >= 5 ) {
                 $codes[] = 'consulta_con_impresiones_crecientes';
@@ -545,7 +548,7 @@ function taxocommerce_insights_indicators_build( $mode = 'week' ) {
                     'source' => 'Google Search Console',
                     'metrics' => array(
                         'impressions' => $impressions,
-                        'previous_impressions' => $old_exists ? (float) ( $old['impressions'] ?? 0 ) : null,
+                        'previous_impressions' => TaxoCommerce_Insights_Data_Quality::gsc_metric( $old, 'impressions' ),
                         'impression_change' => $change,
                         'clicks' => $clicks,
                         'position' => $position,

@@ -113,6 +113,13 @@ jobs:
               php "$slug/tests/analysis-export-consistency-smoke.php"
               php "$slug/tests/analysis-trend-evidence-smoke.php"
               php "$slug/tests/analysis-content-baseline-smoke.php"
+              php "$slug/tests/analysis-content-report-smoke.php"
+              php "$slug/tests/analysis-metric-comparison-smoke.php"
+              php "$slug/tests/analysis-indicators-smoke.php"
+              php "$slug/tests/analysis-unified-smoke.php"
+              php "$slug/tests/analysis-unified-smoke.php" --without-legacy
+              php "$slug/tests/analysis-unified-smoke.php" --without-legacy --missing-competition-builder
+              php "$slug/tests/geo-bridge-smoke.php"
               php "$slug/tests/analysis-chunked-json-smoke.php"
               php "$slug/tests/analysis-standalone-smoke.php"
               php "$slug/tests/analista-second-review-smoke.php"

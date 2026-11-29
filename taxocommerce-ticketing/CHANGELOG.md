@@ -1,3 +1,7 @@
+## [0.1.6] — 2026-11-29 (#3066)
+
+- Restrict the full edition header to its exact admin page so Ticketing Lite has only its own title, styles and history. No ticket, form or data changes.
+
 # Changelog
 
 ## 0.1.5 — 2026-11-27 (#2974)

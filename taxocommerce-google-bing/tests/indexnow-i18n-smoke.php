@@ -119,7 +119,47 @@ foreach ($expected as $locale => $translation) {
         fwrite( STDERR, "FAIL user guide translation $locale\n" );
         exit( 1 );
     }
-    if ( count( $catalog ) < ( 'es_ES' === $locale ? 665 : 667 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
+    $navigation_keys = array( 'Alcance y requisitos', 'Resumen', 'Primeros pasos' );
+    $navigation_expected = array(
+        'es_ES' => array( 'Alcance y requisitos', 'Resumen', 'Primeros pasos' ),
+        'en_US' => array( 'Scope and requirements', 'Overview', 'Getting started' ),
+        'fr_FR' => array( 'Périmètre et prérequis', 'Vue d’ensemble', 'Premiers pas' ),
+        'de_DE' => array( 'Umfang und Voraussetzungen', 'Übersicht', 'Erste Schritte' ),
+        'nl_NL' => array( 'Reikwijdte en vereisten', 'Overzicht', 'Aan de slag' ),
+    );
+    foreach ( $navigation_keys as $i => $key ) {
+        if ( ( $catalog[$key] ?? null ) !== $navigation_expected[$locale][$i] ) {
+            fwrite( STDERR, "FAIL manual navigation translation $locale: $key\n" );
+            exit( 1 );
+        }
+    }
+    $technical_guide_key = 'Conexión autorizada → Descarga solicitada → API del proveedor → Snapshot en options → Visualización / JSON';
+    $technical_guide_translations = array(
+        'es_ES' => 'Conexión autorizada → Descarga solicitada → API del proveedor → Snapshot en options → Visualización / JSON',
+        'en_US' => 'Authorized connection → Requested download → Provider API → Snapshot in options → Display / JSON',
+        'fr_FR' => 'Connexion autorisée → Téléchargement demandé → API du fournisseur → Instantané dans les options → Affichage / JSON',
+        'de_DE' => 'Autorisierte Verbindung → Angeforderter Download → Anbieter-API → Snapshot in Optionen → Anzeige / JSON',
+        'nl_NL' => 'Geautoriseerde verbinding → Aangevraagde download → API van de aanbieder → Momentopname in opties → Weergave / JSON',
+    );
+    if ( ( $catalog[$technical_guide_key] ?? null ) !== $technical_guide_translations[$locale] ) {
+        fwrite( STDERR, "FAIL technical guide translation $locale\n" );
+        exit( 1 );
+    }
+    $diagnostic_keys = array( 'Operación Merchant guardada. Revisa los recuentos y el estado de sincronización.', 'Las escalas 0–100 de gráficos distintos no son directamente comparables.', 'Cobertura parcial basada en consultas visibles hasta completar la sincronización diaria de páginas.' );
+    $diagnostic_translations = array(
+        'es_ES' => array( 'Operación Merchant guardada. Revisa los recuentos y el estado de sincronización.', 'Las escalas 0–100 de gráficos distintos no son directamente comparables.', 'Cobertura parcial basada en consultas visibles hasta completar la sincronización diaria de páginas.' ),
+        'en_US' => array( 'Merchant operation saved. Check the counts and synchronization status.', 'The 0–100 scales of different charts are not directly comparable.', 'Partial coverage based on visible queries until daily page synchronization is complete.' ),
+        'fr_FR' => array( 'Opération Merchant enregistrée. Vérifiez les décomptes et l’état de synchronisation.', 'Les échelles de 0 à 100 de graphiques différents ne sont pas directement comparables.', 'Couverture partielle basée sur les requêtes visibles jusqu’à la fin de la synchronisation quotidienne des pages.' ),
+        'de_DE' => array( 'Merchant-Vorgang gespeichert. Prüfen Sie die Anzahlen und den Synchronisierungsstatus.', 'Die Skalen von 0 bis 100 verschiedener Diagramme sind nicht direkt vergleichbar.', 'Teilweise Abdeckung anhand sichtbarer Suchanfragen, bis die tägliche Seitensynchronisierung abgeschlossen ist.' ),
+        'nl_NL' => array( 'Merchant-bewerking opgeslagen. Controleer de aantallen en de synchronisatiestatus.', 'De schalen van 0 tot 100 van verschillende grafieken zijn niet rechtstreeks vergelijkbaar.', 'Gedeeltelijke dekking op basis van zichtbare zoekopdrachten totdat de dagelijkse paginasynchronisatie is voltooid.' ),
+    );
+    foreach ( $diagnostic_keys as $i => $key ) {
+        if ( ( $catalog[$key] ?? null ) !== $diagnostic_translations[$locale][$i] ) {
+            fwrite( STDERR, "FAIL provider diagnostic translation $locale: $key\n" );
+            exit( 1 );
+        }
+    }
+    if ( count( $catalog ) < ( 'es_ES' === $locale ? 740 : 742 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
         fwrite( STDERR, "FAIL insufficient administrative catalog coverage $locale\n" );
         exit( 1 );
     }

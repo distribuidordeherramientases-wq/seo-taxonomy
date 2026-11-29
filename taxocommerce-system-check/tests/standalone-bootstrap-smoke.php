@@ -57,3 +57,7 @@ echo "System Check standalone/bootstrap regression passed.\n";
 $checkout_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/checkout-preflight-smoke.php' ), $checkout_status );
 if ( 0 !== $checkout_status ) exit( $checkout_status );
+
+$rehearsal_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/checkout-rehearsal-smoke.php' ), $rehearsal_status );
+if ( 0 !== $rehearsal_status ) exit( $rehearsal_status );

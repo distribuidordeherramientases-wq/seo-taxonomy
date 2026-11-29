@@ -2087,3 +2087,21 @@ msgstr "Voorraadexport geannuleerd."
 
 msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
 msgstr "Exporteert alle voorraadregels die aan de toegepaste filters voldoen, niet alleen de huidige pagina. Productgegevens worden niet gewijzigd."
+
+msgid "Download CSV"
+msgstr "CSV downloaden"
+
+msgid "Inventory export running in the background. Rows: "
+msgstr "Voorraadexport wordt op de achtergrond uitgevoerd. Rijen: "
+
+msgid "Export has not advanced recently. Check the scheduler or resume."
+msgstr "De export is onlangs niet gevorderd. Controleer de planner of hervat de export."
+
+msgid "Inventory export interrupted. Resume to continue."
+msgstr "Voorraadexport onderbroken. Hervat de export om verder te gaan."
+
+msgid "You can leave this screen while the server exports. Return to Inventory to download the CSV."
+msgstr "Je kunt dit scherm verlaten terwijl de server exporteert. Ga terug naar Voorraad om het CSV-bestand te downloaden."
+
+msgid "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
+msgstr "Voor de export is een werkende planner vereist. Privébestanden verlopen na 48 uur inactiviteit; de bestandslimiet is 512 MiB."
