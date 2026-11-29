@@ -1,0 +1,2 @@
+= 0.1.0 (2026-11-29) =
+* Independent Lite edition: 17 read-only indicators, 10 cleanup actions, SQL export of five content/taxonomy tables, user manual, functional Autocheck and corporate header. Issue #3050.
