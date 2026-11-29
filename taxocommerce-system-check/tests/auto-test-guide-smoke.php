@@ -74,6 +74,10 @@ function set_transient( $key, $value, $expiration ) {
     return true;
 }
 define( 'HOUR_IN_SECONDS', 3600 );
+define( 'DAY_IN_SECONDS', 86400 );
+function seo_server_status_monitor_summary( $rows, $seconds, $now ) { return array( 'fresh' => false ); }
+function seo_server_status_monitor_raw_for_range( $range ) { return array(); }
+add_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' );
 function wp_schedule_event() { ++$GLOBALS['tcs_mutations']; throw new RuntimeException( 'Cron writes prohibited.' ); }
 function tcs_smoke_expect( $condition, $message ) {
     if ( ! $condition ) { fwrite( STDERR, $message . "\n" ); exit( 1 ); }
@@ -91,6 +95,7 @@ tcs_smoke_expect( isset( $rows['coverage'] ) && $rows['coverage']['executed'] + 
 tcs_smoke_expect( $rows['totals']['skip'] >= 1, 'Absent historical server snapshots are not a passed test.' );
 $indexed = array();
 foreach ( $rows['rows'] as $row ) { $indexed[$row['id']] = $row; }
+tcs_smoke_expect( 'skip' === $indexed['external_monitor']['status'], 'Unconfigured external monitor must be skipped, not passed.' );
 tcs_smoke_expect( 'skip' === $indexed['server_snapshot']['status'], 'Missing server snapshot must be skipped.' );
 tcs_smoke_expect( 'pass' === $indexed['report_json']['status'], 'Actual JSON exporter and serialization must work.' );
 tcs_smoke_expect( 'pass' === $indexed['native_php']['status'] && $indexed['native_php']['evidence']['checks'] >= 10, 'Native PHP result data must be validated, not merely checked for class existence.' );

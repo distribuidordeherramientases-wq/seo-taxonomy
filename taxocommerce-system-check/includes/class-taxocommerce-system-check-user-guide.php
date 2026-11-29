@@ -123,6 +123,7 @@ final class TaxoCommerce_System_Check_User_Guide {
                 'title' => 'Pestaña Sistema',
                 'body'  => 'Presenta diagnósticos de WordPress, PHP, base de datos, seguridad, tareas programadas y rendimiento. Su contenido depende del motor histórico disponible en la instalación.',
                 'parts' => array(
+                    array( __( 'Disponibilidad y rendimiento', 'taxocommerce-system-check' ), __( 'Consulta el gráfico externo y las incidencias sin iniciar chequeos. Configura el destino público y el secreto HMAC en GitHub; activa SEO_MONITOR_ENABLED únicamente para un sitio autorizado. La segunda instalación puede usar las variables y secretos con prefijo SEO_MONITOR_SECONDARY. No compartas el secreto. Un webhook HTTPS opcional recibe avisos de incidencia y recuperación; las notificaciones de fallo de GitHub deben estar habilitadas. Los huecos de muestreo no demuestran disponibilidad ni una causa raíz.', 'taxocommerce-system-check' ) ),
                     array( 'Diagnóstico PHP independiente', 'Utiliza el enlace «Abrir diagnóstico PHP independiente» para ver versión de PHP, memoria, límites de ejecución, extensiones y otras observaciones sin iniciar un análisis remoto.' ),
                     array( 'Cómo leer los avisos', 'Una advertencia de entorno no implica necesariamente que una función haya fallado. Revisa cada detalle y compáralo con las necesidades de tu tienda.' ),
                 ),

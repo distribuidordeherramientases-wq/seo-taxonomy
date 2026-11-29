@@ -2389,3 +2389,179 @@ msgstr "Waiting"
 #: taxocommerce-system-check/taxocommerce-system-check.php
 msgid "Findings"
 msgstr "Findings"
+
+#. External availability monitor (#3096)
+msgid "24 horas"
+msgstr "24 hours"
+
+#. External availability monitor (#3096)
+msgid "30 días"
+msgstr "30 days"
+
+#. External availability monitor (#3096)
+msgid "7 días"
+msgstr "7 days"
+
+#. External availability monitor (#3096)
+msgid "Cobertura"
+msgstr "Coverage"
+
+#. External availability monitor (#3096)
+msgid "Conexión"
+msgstr "Connection"
+
+#. External availability monitor (#3096)
+msgid "Consulta el gráfico externo y las incidencias sin iniciar chequeos. Configura el destino público y el secreto HMAC en GitHub; activa SEO_MONITOR_ENABLED únicamente para un sitio autorizado. La segunda instalación puede usar las variables y secretos con prefijo SEO_MONITOR_SECONDARY. No compartas el secreto. Un webhook HTTPS opcional recibe avisos de incidencia y recuperación; las notificaciones de fallo de GitHub deben estar habilitadas. Los huecos de muestreo no demuestran disponibilidad ni una causa raíz."
+msgstr "View the external chart and incidents without starting checks. Configure the public target and HMAC secret in GitHub; enable SEO_MONITOR_ENABLED only for an authorized site. A second installation can use variables and secrets prefixed with SEO_MONITOR_SECONDARY. Do not share the secret. An optional HTTPS webhook receives incident and recovery alerts; GitHub failure notifications must be enabled. Sampling gaps prove neither availability nor a root cause."
+
+#. External availability monitor (#3096)
+msgid "Crear secreto"
+msgstr "Create secret"
+
+#. External availability monitor (#3096)
+msgid "Disponibilidad externa"
+msgstr "External availability"
+
+#. External availability monitor (#3096)
+msgid "Disponibilidad observada"
+msgstr "Observed availability"
+
+#. External availability monitor (#3096)
+msgid "Disponibilidad y rendimiento"
+msgstr "Availability and performance"
+
+#. External availability monitor (#3096)
+msgid "El motor histórico activo no ofrece este monitor. No se han enviado peticiones."
+msgstr "The active legacy engine does not provide this monitor. No requests were sent."
+
+#. External availability monitor (#3096)
+msgid "El receptor o el monitor externo no están disponibles."
+msgstr "The receiver or external monitor is unavailable."
+
+#. External availability monitor (#3096)
+msgid "El receptor tiene mediciones recientes; la disponibilidad se consulta en Sistema. No se han enviado peticiones."
+msgstr "The receiver has recent measurements; see System for availability. No requests were sent."
+
+#. External availability monitor (#3096)
+msgid "Episodios de lentitud o ausencia de respuesta válida."
+msgstr "Episodes of slowness or no valid response."
+
+#. External availability monitor (#3096)
+msgid "Esperando la primera muestra externa de GitHub Actions."
+msgstr "Waiting for the first external sample from GitHub Actions."
+
+#. External availability monitor (#3096)
+msgid "Estado HTTP externo"
+msgstr "External HTTP status"
+
+#. External availability monitor (#3096)
+msgid "Estado actual"
+msgstr "Current status"
+
+#. External availability monitor (#3096)
+msgid "GitHub conserva la cola de mediciones cifrada fuera del alojamiento y la reenvía en lotes pequeños al recuperarse. Las alertas dependen de la configuración externa. No se determina la causa de la saturación con este monitor."
+msgstr "GitHub keeps the encrypted measurement queue outside the hosting and replays small batches on recovery. Alerts depend on external configuration. This monitor does not determine the cause of saturation."
+
+#. External availability monitor (#3096)
+msgid "Incidencias observadas"
+msgstr "Observed incidents"
+
+#. External availability monitor (#3096)
+msgid "Intervalos de 5 minutos; huecos y pausas no son disponibilidad confirmada."
+msgstr "5-minute slots; gaps and pauses are not confirmed availability."
+
+#. External availability monitor (#3096)
+msgid "Los tiempos delimitan las observaciones, no la duración exacta de la caída ni su causa. Las muestras sin respuesta no se dibujan como latencia cero."
+msgstr "Times bound the observations, not the exact outage duration or its cause. Samples without a response are not plotted as zero latency."
+
+#. External availability monitor (#3096)
+msgid "Media / P95"
+msgstr "Average / P95"
+
+#. External availability monitor (#3096)
+msgid "Mediciones externas guardadas. Abrir esta pantalla no genera ninguna petición HTTP, auditoría ni chequeo intensivo."
+msgstr "Saved external measurements. Opening this screen triggers no HTTP request, audit or intensive check."
+
+#. External availability monitor (#3096)
+msgid "Monitor disponible, pero sin mediciones externas recientes. No se han enviado peticiones."
+msgstr "Monitor available, but no recent external measurements. No requests were sent."
+
+#. External availability monitor (#3096)
+msgid "Muestras"
+msgstr "Samples"
+
+#. External availability monitor (#3096)
+msgid "No hay evidencia reciente suficiente. La falta de muestras no demuestra una caída ni un servidor operativo."
+msgstr "There is insufficient recent evidence. Missing samples prove neither an outage nor an operational server."
+
+#. External availability monitor (#3096)
+msgid "No hay incidencias en las muestras disponibles."
+msgstr "No incidents in the available samples."
+
+#. External availability monitor (#3096)
+msgid "Prefijo alternativo para una segunda instalación independiente."
+msgstr "Alternative prefix for a second independent installation."
+
+#. External availability monitor (#3096)
+msgid "Primera observación"
+msgstr "First observation"
+
+#. External availability monitor (#3096)
+msgid "Recuperación observada"
+msgstr "Observed recovery"
+
+#. External availability monitor (#3096)
+msgid "Respuestas HTTP 2xx entre muestras recibidas."
+msgstr "HTTP 2xx responses among received samples."
+
+#. External availability monitor (#3096)
+msgid "Rotar secreto"
+msgstr "Rotate secret"
+
+#. External availability monitor (#3096)
+msgid "Sin configurar"
+msgstr "Not configured"
+
+#. External availability monitor (#3096)
+msgid "Sin muestra externa reciente"
+msgstr "No recent external sample"
+
+#. External availability monitor (#3096)
+msgid "Sin respuesta"
+msgstr "No response"
+
+#. External availability monitor (#3096)
+msgid "Sin respuesta válida"
+msgstr "No valid response"
+
+#. External availability monitor (#3096)
+msgid "Tiempo HTTP"
+msgstr "HTTP time"
+
+#. External availability monitor (#3096)
+msgid "Tiempo de respuesta HTTP y TTFB"
+msgstr "HTTP response time and TTFB"
+
+#. External availability monitor (#3096)
+msgid "Tiempos acumulados desde el inicio de la petición."
+msgstr "Cumulative times from the start of the request."
+
+#. External availability monitor (#3096)
+msgid "Tramo observado"
+msgstr "Observed span"
+
+#. External availability monitor (#3096)
+msgid "Variable de GitHub Actions, solo para activar un destino autorizado."
+msgstr "GitHub Actions variable, only to enable an authorized target."
+
+#. External availability monitor (#3096)
+msgid "Webhook HTTPS opcional para avisos de incidencia y recuperación."
+msgstr "Optional HTTPS webhook for incident and recovery alerts."
+
+#. External availability monitor (#3096)
+msgid "Última observación"
+msgstr "Last observation"
+
+#. External availability monitor (#3096)
+msgid "Última respuesta"
+msgstr "Last response"
