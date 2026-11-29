@@ -1,0 +1,186 @@
+<?php
+/**
+ * Initial checkout diagnostic: read-only, bounded local configuration checks.
+ * No HTTP, customer session, cart, payment, order or analytics event actions.
+ *
+ * @package TaxoCommerceSystemCheck
+ */
+defined( 'ABSPATH' ) || exit;
+
+final class TaxoCommerce_System_Check_Checkout {
+    const RUN = 'taxocommerce_system_check_checkout_run';
+    const DOWNLOAD = 'taxocommerce_system_check_checkout_json';
+
+    public static function boot() {
+        add_action( 'admin_post_' . self::RUN, array( __CLASS__, 'run' ) );
+        add_action( 'admin_post_' . self::DOWNLOAD, array( __CLASS__, 'download' ) );
+    }
+
+    private static function row( array &$rows, $id, $status, $label, $detail, array $evidence = array() ) {
+        $rows[] = array( 'id'=>$id, 'status'=>$status, 'label'=>$label, 'detail'=>$detail, 'evidence'=>$evidence );
+    }
+
+    private static function page( array &$rows, $name, $label ) {
+        $id = (int) wc_get_page_id( $name );
+        $page = $id > 0 ? get_post( $id ) : null;
+        $usable = $page && 'page' === $page->post_type && 'publish' === $page->post_status && '' === (string) $page->post_password;
+        $native = $usable && ( has_block( 'woocommerce/' . $name, $page ) || has_shortcode( $page->post_content, 'woocommerce_' . $name ) );
+        self::row( $rows, $name . '_page', $native ? 'ok' : 'review', $label,
+            ! $usable ? __( 'No hay una página pública y publicada configurada.', 'taxocommerce-system-check' )
+                : ( $native ? __( 'Página publicada con bloque o shortcode nativo. No se ha abierto en un navegador.', 'taxocommerce-system-check' )
+                    : __( 'Página publicada sin contenido nativo detectable; revisa si utiliza una plantilla personalizada.', 'taxocommerce-system-check' ) ),
+            array( 'page_id'=>max( 0, $id ), 'published_public'=>(bool) $usable, 'native_content'=>(bool) $native ) );
+        return $usable ? $id : 0;
+    }
+
+    private static function product( array &$rows, $id, $shipping ) {
+        $label = __( 'Producto seleccionado', 'taxocommerce-system-check' );
+        if ( ! $id ) {
+            self::row( $rows, 'product', 'skip', $label, __( 'Introduce el ID de un producto para comprobar su configuración.', 'taxocommerce-system-check' ) );
+            return;
+        }
+        try {
+            $post = get_post( $id );
+            if ( ! $post || 'product' !== $post->post_type || 'publish' !== $post->post_status || '' !== (string) $post->post_password ) {
+                self::row( $rows, 'product', 'review', $label, __( 'El ID no corresponde a un producto público y publicado.', 'taxocommerce-system-check' ), array( 'product_id'=>$id ) );
+                return;
+            }
+            $product = wc_get_product( $id );
+            if ( ! $product ) {
+                self::row( $rows, 'product', 'review', $label, __( 'No se pudo leer el producto con la API local.', 'taxocommerce-system-check' ), array( 'product_id'=>$id ) );
+                return;
+            }
+            $type = sanitize_key( $product->get_type() );
+            $stock = sanitize_key( $product->get_stock_status( 'edit' ) );
+            $price = $product->get_price( 'edit' );
+            $virtual = (bool) $product->get_virtual( 'edit' );
+            $valid_price = is_numeric( $price ) && is_finite( (float) $price ) && (float) $price >= 0;
+            $ready = 'simple' === $type && $valid_price && in_array( $stock, array( 'instock', 'onbackorder' ), true ) && ( $virtual || 'disabled' !== $shipping );
+            self::row( $rows, 'product', $ready ? 'ok' : 'review', $label,
+                $ready ? __( 'Producto simple con precio y stock configurados. No se ha añadido al carrito.', 'taxocommerce-system-check' )
+                    : __( 'Revisar tipo, precio, stock o envío. Un producto variable necesita seleccionar una variación en la prueba real.', 'taxocommerce-system-check' ),
+                array( 'product_id'=>$id, 'type'=>$type, 'stock_status'=>$stock, 'price_valid'=>$valid_price, 'virtual'=>$virtual ) );
+        } catch ( Throwable $error ) {
+            self::row( $rows, 'product', 'review', $label, __( 'No se pudo completar la lectura local del producto.', 'taxocommerce-system-check' ), array( 'product_id'=>$id ) );
+        }
+    }
+
+    public static function collect( $product_id = 0 ) {
+        $rows = array();
+        $product_id = absint( $product_id );
+        $wc = function_exists( 'wc_get_page_id' ) && function_exists( 'wc_get_product' );
+        self::row( $rows, 'woocommerce', $wc ? 'ok' : 'skip', __( 'WooCommerce', 'taxocommerce-system-check' ),
+            $wc ? __( 'API local de productos y páginas disponible.', 'taxocommerce-system-check' ) : __( 'WooCommerce no está disponible.', 'taxocommerce-system-check' ) );
+        if ( $wc ) {
+            $cart = self::page( $rows, 'cart', __( 'Página de carrito', 'taxocommerce-system-check' ) );
+            $checkout = self::page( $rows, 'checkout', __( 'Página de finalizar compra', 'taxocommerce-system-check' ) );
+            self::row( $rows, 'distinct_pages', ! $cart || ! $checkout ? 'skip' : ( $cart !== $checkout ? 'ok' : 'review' ), __( 'Asignación de páginas', 'taxocommerce-system-check' ),
+                __( 'Se comprueba que las páginas nativas están asignadas por separado.', 'taxocommerce-system-check' ), array( 'cart_id'=>$cart, 'checkout_id'=>$checkout ) );
+            $https = 'https' === strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_SCHEME ) );
+            self::row( $rows, 'https', $https ? 'ok' : 'review', __( 'HTTPS configurado', 'taxocommerce-system-check' ),
+                __( 'Se comprueba la URL base, no el certificado ni la conexión real.', 'taxocommerce-system-check' ), array( 'https'=>$https ) );
+            $currency = (string) get_option( 'woocommerce_currency', '' );
+            $currency = preg_match( '/^[A-Z]{3}$/D', $currency ) ? $currency : '';
+            self::row( $rows, 'currency', $currency ? 'ok' : 'review', __( 'Moneda configurada', 'taxocommerce-system-check' ),
+                __( 'Se lee la moneda; no se calculan importes ni impuestos.', 'taxocommerce-system-check' ), array( 'currency'=>$currency ) );
+            self::row( $rows, 'account_policy', 'ok', __( 'Política de acceso al checkout', 'taxocommerce-system-check' ),
+                __( 'Configuración observada. No se ha autenticado ni creado una cuenta.', 'taxocommerce-system-check' ),
+                array( 'guest_enabled'=>'yes' === get_option( 'woocommerce_enable_guest_checkout', 'no' ), 'signup_enabled'=>'yes' === get_option( 'woocommerce_enable_signup_and_login_from_checkout', 'no' ) ) );
+            $selling = (string) get_option( 'woocommerce_allowed_countries', 'all' );
+            $shipping = (string) get_option( 'woocommerce_ship_to_countries', '' );
+            $selling = in_array( $selling, array( 'all', 'all_except', 'specific' ), true ) ? $selling : 'unknown';
+            $shipping = in_array( $shipping, array( '', 'all', 'specific', 'disabled' ), true ) ? $shipping : 'unknown';
+            $countries = count( (array) get_option( 'woocommerce_specific_allowed_countries', array() ) );
+            $destinations = count( (array) get_option( 'woocommerce_specific_ship_to_countries', array() ) );
+            $review = 'unknown' === $selling || 'unknown' === $shipping || ( 'specific' === $selling && ! $countries ) || ( 'specific' === $shipping && ! $destinations );
+            self::row( $rows, 'market', $review ? 'review' : 'ok', __( 'Mercados y envío configurados', 'taxocommerce-system-check' ),
+                __( 'Se leen los ajustes de la instalación; no se calculan zonas ni portes.', 'taxocommerce-system-check' ),
+                array( 'selling_policy'=>$selling, 'shipping_policy'=>$shipping, 'specific_selling_countries'=>$countries, 'specific_shipping_countries'=>$destinations ) );
+            self::product( $rows, $product_id, $shipping );
+        }
+        $runtime = array(
+            'session'=>__( 'Visitar tienda y medir session_start', 'taxocommerce-system-check' ),
+            'view'=>__( 'Abrir ficha y medir view_item', 'taxocommerce-system-check' ),
+            'cart'=>__( 'Añadir al carrito y medir add_to_cart', 'taxocommerce-system-check' ),
+            'checkout'=>__( 'Iniciar compra y medir begin_checkout', 'taxocommerce-system-check' ),
+            'shipping'=>__( 'Calcular portes y medir add_shipping_info', 'taxocommerce-system-check' ),
+            'payment'=>__( 'Seleccionar pago y medir add_payment_info', 'taxocommerce-system-check' ),
+            'purchase'=>__( 'Finalizar pedido y medir purchase', 'taxocommerce-system-check' ),
+            'isolation'=>__( 'Aislamiento de estadísticas de prueba', 'taxocommerce-system-check' ),
+        );
+        foreach ( $runtime as $id => $label ) {
+            self::row( $rows, 'runtime_' . $id, 'skip', $label, __( 'No ejecutado: requiere una prueba integral aislada. No se ha creado ninguna sesión, pedido ni evento comercial.', 'taxocommerce-system-check' ) );
+        }
+        $totals = array( 'ok'=>0, 'review'=>0, 'skip'=>0 );
+        foreach ( $rows as $row ) {
+            ++$totals[$row['status']];
+        }
+        return array( 'schema'=>1, 'version'=>TAXOCOMMERCE_SYSTEM_CHECK_VERSION, 'mode'=>'configuration_preflight',
+            'generated_at'=>gmdate( 'c' ), 'environment'=>function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'unknown',
+            'product_id'=>$product_id, 'totals'=>$totals, 'rows'=>$rows, 'purchase_executed'=>false, 'analytics_events_sent'=>false );
+    }
+
+    private static function key() {
+        return 'tcs_checkout_preflight_' . get_current_blog_id() . '_' . get_current_user_id();
+    }
+
+    private static function guard( $action ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Acceso no autorizado.', 'taxocommerce-system-check' ) );
+        }
+        check_admin_referer( $action );
+    }
+
+    public static function run() {
+        self::guard( self::RUN );
+        $id = isset( $_POST['product_id'] ) && is_scalar( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
+        set_transient( self::key(), self::collect( $id ), HOUR_IN_SECONDS );
+        wp_safe_redirect( taxocommerce_system_check_tab_url( 'checkout' ) );
+        exit;
+    }
+
+    public static function download() {
+        self::guard( self::DOWNLOAD );
+        $report = get_transient( self::key() );
+        if ( ! is_array( $report ) || 'configuration_preflight' !== ( $report['mode'] ?? '' ) ) {
+            wp_die( esc_html__( 'No hay diagnóstico guardado. Ejecuta primero la comprobación.', 'taxocommerce-system-check' ) );
+        }
+        nocache_headers();
+        header( 'Content-Type: application/json; charset=utf-8' );
+        header( 'Content-Disposition: attachment; filename="taxocommerce-checkout-preflight.json"' );
+        echo wp_json_encode( $report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Explicit JSON download.
+        exit;
+    }
+
+    public static function render() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Acceso no autorizado.', 'taxocommerce-system-check' ) );
+        }
+        $report = get_transient( self::key() );
+        echo '<div class="wrap tcc-family-screen"><h2>' . esc_html__( 'Simulador de compra — diagnóstico inicial', 'taxocommerce-system-check' ) . '</h2>';
+        echo '<p>' . esc_html__( 'Fase 1: comprobación local sin compra. No se generan carritos, pedidos, cobros ni estadísticas artificiales. Los pasos reales del embudo todavía no se ejecutan.', 'taxocommerce-system-check' ) . '</p>';
+        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::RUN ) . '">';
+        wp_nonce_field( self::RUN );
+        echo '<label for="tcs_checkout_product">' . esc_html__( 'ID de producto (opcional)', 'taxocommerce-system-check' ) . '</label> ';
+        echo '<input id="tcs_checkout_product" type="number" min="1" name="product_id" value="' . esc_attr( ! empty( $report['product_id'] ) ? (string) $report['product_id'] : '' ) . '">';
+        submit_button( __( 'Ejecutar diagnóstico', 'taxocommerce-system-check' ), 'primary', 'submit', false );
+        echo '</form>';
+        if ( is_array( $report ) && 'configuration_preflight' === ( $report['mode'] ?? '' ) ) {
+            echo '<p>' . esc_html( $report['generated_at'] ) . ' · ' . esc_html( $report['environment'] ) . '</p>';
+            $labels = array( 'ok'=>__( 'Correcto', 'taxocommerce-system-check' ), 'review'=>__( 'Revisar', 'taxocommerce-system-check' ), 'skip'=>__( 'No ejecutado', 'taxocommerce-system-check' ) );
+            echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Comprobación', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Estado', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Resultado y evidencia', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
+            foreach ( $report['rows'] as $row ) {
+                echo '<tr><td>' . esc_html( $row['label'] ) . '</td><td><strong>' . esc_html( $labels[$row['status']] ?? $row['status'] ) . '</strong></td><td>' . esc_html( $row['detail'] );
+                if ( ! empty( $row['evidence'] ) ) {
+                    echo '<p><code>' . esc_html( wp_json_encode( $row['evidence'], JSON_UNESCAPED_UNICODE ) ) . '</code></p>';
+                }
+                echo '</td></tr>';
+            }
+            echo '</tbody></table><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::DOWNLOAD ) . '">';
+            wp_nonce_field( self::DOWNLOAD );
+            submit_button( __( 'Descargar diagnóstico JSON', 'taxocommerce-system-check' ), 'secondary' );
+            echo '</form>';
+        }
+        echo '</div>';
+    }
+}
