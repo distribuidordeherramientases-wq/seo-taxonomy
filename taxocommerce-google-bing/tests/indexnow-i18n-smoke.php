@@ -159,7 +159,19 @@ foreach ($expected as $locale => $translation) {
             exit( 1 );
         }
     }
-    if ( count( $catalog ) < ( 'es_ES' === $locale ? 740 : 742 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
+    $catalog_demand_key = 'Relaciona consultas reales de Search Console con las categorias y productos actuales de WooCommerce.';
+    $catalog_demand_translations = array(
+        'es_ES' => 'Relaciona consultas reales de Search Console con las categorías y productos actuales de WooCommerce.',
+        'en_US' => 'Matches actual Search Console queries with current WooCommerce categories and products.',
+        'fr_FR' => 'Associe les requêtes réelles de Search Console aux catégories et produits actuels de WooCommerce.',
+        'de_DE' => 'Ordnet tatsächliche Search Console-Suchanfragen den aktuellen Kategorien und Produkten von WooCommerce zu.',
+        'nl_NL' => 'Koppelt werkelijke Search Console-zoekopdrachten aan de huidige WooCommerce-categorieën en -producten.',
+    );
+    if ( ( $catalog[$catalog_demand_key] ?? null ) !== $catalog_demand_translations[$locale] ) {
+        fwrite( STDERR, "FAIL catalog demand translation $locale\n" );
+        exit( 1 );
+    }
+    if ( count( $catalog ) < ( 'es_ES' === $locale ? 759 : 761 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
         fwrite( STDERR, "FAIL insufficient administrative catalog coverage $locale\n" );
         exit( 1 );
     }

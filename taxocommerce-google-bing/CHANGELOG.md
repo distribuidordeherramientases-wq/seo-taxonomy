@@ -1,3 +1,7 @@
+## [1.1.89] — 2026-11-29 — Administrative guidance localization (#3053)
+
+- Complete 19 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (95 entries), covering catalog demand, OAuth authorization, import recovery, analysis guidance, security and maintenance. Preserve existing translations and concurrent content report improvements; regenerate the five MO catalogs and extend the catalog regression. Coverage: 758/841 es_ES, 760/841 in each of en_US, fr_FR, de_DE and nl_NL. Catalog coverage does not measure all hardcoded UI text.
+
 ## [1.1.88] — 2026-11-29 — Provider reporting and diagnostic localization (#3053)
 
 - Complete 30 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (150 entries) for Trends charts and manual searches, Merchant benchmarks, Search Console coverage and partial-data warnings, and the market-opportunity radar. Preserve all previous translations, provider requests, calculations and data. Rebuild the five MO catalogs and extend catalog regression tests. Coverage: 739/841 es_ES, 741/841 in each of en_US, fr_FR, de_DE and nl_NL.

@@ -2273,7 +2273,7 @@ msgid ""
 "Analysis integra el motor de Analista recuperado. No ejecuta los once "
 "informes al abrir la pestaña: eliges el bloque y se calcula bajo demanda. La"
 " disponibilidad de resultados depende de los datos y módulos instalados."
-msgstr ""
+msgstr "Analyse intègre le moteur Analyst restauré. Les onze rapports ne sont pas exécutés à l’ouverture de l’onglet : choisissez une section et son calcul est lancé à la demande. La disponibilité des résultats dépend des données et des modules installés."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:202
 msgid "Los once informes disponibles"
@@ -2341,7 +2341,7 @@ msgid ""
 "Google/Bing. Los gráficos de Google Trends son una excepción visual: algunas"
 " comparaciones se solicitan automáticamente al navegador cuando se abre esa "
 "pestaña."
-msgstr ""
+msgstr "L’ouverture de Connexions ou des rapports enregistrés ne déclenche pas de téléchargement Google/Bing. Les graphiques Google Trends constituent une exception visuelle : le navigateur demande automatiquement certaines comparaisons à l’ouverture de cet onglet."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:229
 msgid "¿Por qué falta información?"
@@ -2572,7 +2572,7 @@ msgid ""
 "diagnósticos. Cada botón solicita el informe elegido. Algunas fuentes "
 "internas y compatibilidades pueden faltar: cuando no hay evidencia "
 "disponible, el resultado debe indicarlo y no inventar valores."
-msgstr ""
+msgstr "L’ouverture de l’onglet construit l’interface sans exécuter les onze diagnostics en même temps. Chaque bouton demande le rapport sélectionné. Certaines sources internes et intégrations peuvent manquer : en l’absence de données probantes, le résultat doit l’indiquer au lieu d’inventer des valeurs."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:290
 msgid ""
@@ -2580,7 +2580,7 @@ msgid ""
 "Estructura, Catálogo, Tendencias, Plan de acción, Competencia, Proveedores y"
 " Fuentes. Los periodos usados por Analista son 28, 60 y 90 días, distintos "
 "de los de los informes directos de proveedor."
-msgstr ""
+msgstr "Les onze sections sont : Que faire, Vue d’ensemble, Search Console, Contenu, Structure, Catalogue, Tendances, Plan d’action, Concurrence, Fournisseurs et Sources. Analyst utilise des périodes de 28, 60 et 90 jours, différentes de celles des rapports directs des fournisseurs."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:291
 msgid ""
@@ -2588,7 +2588,7 @@ msgid ""
 "verificarse las dependencias de la instalación real. No debe interpretarse "
 "como un sistema independiente de captación de datos de mercado ni como "
 "contabilidad de ventas de afiliación."
-msgstr ""
+msgstr "L’analyse réutilise les données et API internes disponibles ; les dépendances de l’installation réelle doivent donc être vérifiées. Elle ne doit pas être interprétée comme un système indépendant de collecte de données de marché ni comme une comptabilité des ventes d’affiliation."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:294
 msgid "6. Google Trends: fuente, jerarquía y límites"
@@ -2714,7 +2714,7 @@ msgid ""
 "administración. El módulo de informes define una ventana CACHE_TTL de 900 "
 "segundos para su contrato de caché, y usa un bloqueo transient por proveedor"
 " de dos minutos para evitar solapamientos."
-msgstr ""
+msgstr "Les téléchargements Search, GA4 et Bing sont des actions explicites de l’administration. Le module de rapports définit une fenêtre CACHE_TTL de 900 secondes pour son contrat de cache et utilise un verrou transient de deux minutes par fournisseur pour éviter les chevauchements."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:328
 msgid ""
@@ -2722,7 +2722,7 @@ msgid ""
 "jerárquicos de Trends se cargan secuencialmente en el navegador; su "
 "velocidad no es un regulador del uso global de CPU. No se programan "
 "descargas periódicas nuevas desde el simple hecho de abrir la documentación."
-msgstr ""
+msgstr "Analyse traite chaque rapport gourmand en ressources dans une requête AJAX distincte. Les graphiques hiérarchiques Trends sont chargés séquentiellement dans le navigateur ; leur vitesse ne régule pas l’utilisation globale du processeur. La simple ouverture de la documentation ne programme aucun nouveau téléchargement périodique."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:329
 msgid ""
@@ -2754,7 +2754,7 @@ msgstr ""
 msgid ""
 "Ejecuta pruebas sin red para garantizar que abrir pantallas documentales o "
 "informes guardados no dispara peticiones externas."
-msgstr ""
+msgstr "Exécutez des tests hors ligne pour garantir que l’ouverture des écrans de documentation ou des rapports enregistrés ne déclenche pas de requêtes externes."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:337
 msgid ""
@@ -2822,7 +2822,7 @@ msgid ""
 "compatibilidad. Antes de cualquier migración de producción haz backup de "
 "WordPress/MySQL y verifica que los accesos OAuth no se invalidan. El manual "
 "no instala, modifica ni reconecta servicios."
-msgstr ""
+msgstr "Les anciennes clés d’options et les callbacks font partie du contrat de compatibilité. Avant toute migration de production, sauvegardez WordPress/MySQL et vérifiez que les accès OAuth ne sont pas invalidés. Le manuel n’installe, ne modifie et ne reconnecte aucun service."
 
 #: includes/google/google-python-runner.php:226
 #: includes/google/google-search.php:317
@@ -2845,7 +2845,7 @@ msgstr "Demande × Catalogue"
 msgid ""
 "Relaciona consultas reales de Search Console con las categorias y productos "
 "actuales de WooCommerce."
-msgstr ""
+msgstr "Associe les requêtes réelles de Search Console aux catégories et produits actuels de WooCommerce."
 
 #: includes/google/seo-google-demand-catalog.php:1530
 msgid "No mide todo el mercado"
@@ -3071,26 +3071,26 @@ msgstr "Limites de cette version"
 msgid ""
 "Search Console solo revela demanda donde Google ya relaciona el dominio con "
 "una consulta; no representa todo lo que busca el mercado."
-msgstr ""
+msgstr "Search Console ne révèle la demande que lorsque Google associe déjà le domaine à une requête ; elle ne représente pas l’ensemble des recherches du marché."
 
 #: includes/google/seo-google-demand-catalog.php:1793
 msgid ""
 "La atribucion se hace a la categoria mas profunda de la landing de producto,"
 " o directamente a la categoria cuando Google muestra su URL."
-msgstr ""
+msgstr "L’attribution se fait à la catégorie la plus profonde de la page de destination du produit, ou directement à la catégorie lorsque Google affiche son URL."
 
 #: includes/google/seo-google-demand-catalog.php:1794
 msgid ""
 "Las consultas no mapeadas se agrupan por similitud lexical para descubrir "
 "intenciones. La agrupacion es orientativa y conserva siempre la evidencia "
 "original."
-msgstr ""
+msgstr "Les requêtes non associées sont regroupées par similarité lexicale afin de découvrir les intentions de recherche. Le regroupement est indicatif et conserve toujours les données d’origine."
 
 #: includes/google/seo-google-demand-catalog.php:1795
 msgid ""
 "La baja senal organica no se interpreta como orden de reducir catalogo. Para"
 " eso necesitaremos mas historico y ventas, margen, stock y estacionalidad."
-msgstr ""
+msgstr "Un faible signal organique n’est pas interprété comme un ordre de réduire le catalogue. Il faudrait pour cela davantage de données historiques, de ventes, de marge, de stock et de saisonnalité."
 
 #: includes/google/seo-google-demand-catalog.php:1796
 msgid ""
@@ -3211,7 +3211,7 @@ msgid ""
 "Cópiala exactamente en “URI de redireccionamiento autorizados” de Google "
 "Cloud. La misma dirección se usa al autorizar y al intercambiar el código "
 "por tokens."
-msgstr ""
+msgstr "Copiez-la à l’identique dans les URI de redirection autorisés de Google Cloud. La même adresse est utilisée lors de l’autorisation et de l’échange du code contre des jetons."
 
 #: includes/google/seo-google-info.php:2217
 msgid "Propiedad de Search Console"
@@ -3331,7 +3331,7 @@ msgid ""
 "La aplicación está en modo Pruebas y la cuenta no figura como usuario de "
 "prueba. Añádela en Google Auth Platform → Público/Audiencia → Usuarios de "
 "prueba, o publica la aplicación si corresponde."
-msgstr ""
+msgstr "L’application est en mode Test et le compte ne figure pas parmi les utilisateurs de test. Ajoutez-le dans Google Auth Platform → Audience → Utilisateurs de test, ou publiez l’application si cela convient."
 
 #: includes/google/seo-google-info.php:2311
 msgid "Credenciales guardadas; falta autorizar Google"
@@ -3340,7 +3340,7 @@ msgstr "Identifiants enregistrés ; autorisation Google requise"
 #: includes/google/seo-google-info.php:2311
 msgid ""
 "Las claves existen, pero todavía no hay tokens. Pulsa “Conectar con Google”."
-msgstr ""
+msgstr "Les clés existent, mais aucun jeton n’est encore disponible. Cliquez sur Se connecter à Google."
 
 #: includes/google/seo-google-info.php:2317
 msgid "Permiso solicitado"
@@ -3399,7 +3399,7 @@ msgstr "Synchroniser maintenant"
 msgid ""
 "Mantén esta pestaña abierta durante la primera importación. Si se "
 "interrumpe, vuelve a pulsar el botón para reanudar."
-msgstr ""
+msgstr "Gardez cet onglet ouvert pendant le premier import. En cas d’interruption, cliquez de nouveau sur le bouton pour reprendre."
 
 #: includes/google/seo-google-info.php:2494
 msgid "Historial reciente"
@@ -3456,7 +3456,7 @@ msgstr "Mensuel"
 msgid ""
 "· La posición sigue ponderada por impresiones, igual que en las tarjetas "
 "superiores."
-msgstr ""
+msgstr "· La position reste pondérée par les impressions, comme dans les cartes ci-dessus."
 
 #: includes/google/seo-google-info.php:2961
 #: includes/google/seo-google-info.php:3084
