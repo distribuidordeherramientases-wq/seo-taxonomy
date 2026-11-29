@@ -46,6 +46,13 @@ $required_manual_translations = array(
     'de_DE' => array( 'Benutzerleitfaden', 'Technisches Handbuch', 'Verbindungen öffnen', '11. Diagnose und Wartung' ),
     'nl_NL' => array( 'Gebruikersgids', 'Technische handleiding', 'Verbindingen openen', '11. Diagnose en onderhoud' ),
 );
+$required_reporting_translations = array(
+    'es_ES' => array( 'Plan estratégico integrado: ventas, SEO y visibilidad en IA', 'Analytics no está disponible. Comprueba la conexión antes de interpretar ventas o conversión.', 'No se muestran las claves guardadas. Esta pantalla no efectúa consultas de mercado.' ),
+    'en_US' => array( 'Integrated strategic plan: sales, SEO and AI visibility', 'Analytics is unavailable. Check the connection before interpreting sales or conversion.', 'Saved keys are not displayed. This screen does not perform market queries.' ),
+    'fr_FR' => array( 'Plan stratégique intégré : ventes, SEO et visibilité dans l\'IA', 'Analytics est indisponible. Vérifiez la connexion avant d\'interpréter les ventes ou la conversion.', 'Les clés enregistrées ne sont pas affichées. Cet écran n\'effectue pas de requêtes de marché.' ),
+    'de_DE' => array( 'Integrierter Strategieplan: Verkäufe, SEO und KI-Sichtbarkeit', 'Analytics ist nicht verfügbar. Prüfen Sie die Verbindung, bevor Sie Verkäufe oder Conversion interpretieren.', 'Gespeicherte Schlüssel werden nicht angezeigt. Diese Seite führt keine Marktabfragen aus.' ),
+    'nl_NL' => array( 'Geïntegreerd strategisch plan: verkoop, SEO en AI-zichtbaarheid', 'Analytics is niet beschikbaar. Controleer de verbinding voordat je verkopen of conversie interpreteert.', 'Opgeslagen sleutels worden niet weergegeven. Dit scherm voert geen marktquery\'s uit.' ),
+);
 foreach ($expected as $locale => $translation) {
     $po = file_get_contents($root . $locale . '.po');
     $bytes = file_get_contents($root . $locale . '.mo');
@@ -93,7 +100,14 @@ foreach ($expected as $locale => $translation) {
             exit( 1 );
         }
     }
-    if ( count( $catalog ) < 593 || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
+    $reporting_keys = array( 'Plan estratégico integrado: ventas, SEO y visibilidad en IA', 'Analytics no está disponible. Comprueba la conexión antes de interpretar ventas o conversión.', 'No se muestran las claves guardadas. Esta pantalla no efectúa consultas de mercado.' );
+    foreach ( $reporting_keys as $i => $key ) {
+        if ( ( $catalog[$key] ?? null ) !== $required_reporting_translations[$locale][$i] ) {
+            fwrite( STDERR, "FAIL administrative reporting translation $locale: $key\n" );
+            exit( 1 );
+        }
+    }
+    if ( count( $catalog ) < 641 || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
         fwrite( STDERR, "FAIL insufficient administrative catalog coverage $locale\n" );
         exit( 1 );
     }

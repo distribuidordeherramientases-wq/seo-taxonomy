@@ -1,3 +1,7 @@
+## [1.1.84] — 2026-11-29 — Administrative reporting and connection guidance (#3053)
+
+- Complete 48 additional gettext keys in ES/EN/FR/DE/NL (240 entries), covering Analyst report descriptions, evidence and conversion notices, provider connection guidance and the self-check legend. Preserve existing translations, report calculations, stored data and configuration. Rebuild and verify the five PO/MO pairs and extend the i18n regression. The current catalog covers 640/817 keys in es_ES and 642/817 in each of the other four locales.
+
 ## [1.1.83] — 2026-11-29 — Evidencia editorial y prioridad real (#3045)
 
 - Contenido y Estructura solo comparan filas GSC observadas de dos periodos completos equivalentes. La ausencia de fila histórica no genera un cero ni crecimiento ficticio. Desde una base cero medida se conserva el delta, pero no un porcentaje inventado.
