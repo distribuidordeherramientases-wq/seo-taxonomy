@@ -334,8 +334,8 @@ final class TaxoCommerce_Insights_Data_Quality {
                         $item['metrics'][$metric] = self::number( $data['summary']['current'][$metric] ?? null );
                     }
                 } elseif ( 'analytics' === $source ) {
-                    foreach ( array( 'sessions', 'users', 'pageviews', 'purchases', 'revenue' ) as $metric ) {
-                        $item['metrics'][$metric] = self::number( $data['summary']['current'][$metric] ?? null );
+                    foreach ( array( 'sessions'=>'sessions', 'users'=>'activeUsers', 'pageviews'=>'screenPageViews', 'purchases'=>'ecommercePurchases' ) as $metric => $field ) {
+                        $item['metrics'][$metric] = self::number( $data['summary']['current'][$field] ?? null );
                     }
                 }
                 $item['partial'] = ! empty( $data['warnings'] );

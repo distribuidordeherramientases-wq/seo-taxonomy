@@ -118,16 +118,17 @@ gsc_assert( 10 === count( array_filter( $GLOBALS['gsc_calls'], static function (
     return 'Bearer modern-good' === $call['header'] && $correct === $call['site'];
 } ) ), 'No source mix between credential and property' );
 
-// Stale modern OAuth must not block the still-working historical OAuth token.
+// A formerly valid legacy token must not override the current connection.
 gsc_scenario(
     $wrong, $wrong, $domain,
     array( 'Bearer legacy-good' => array( $domain ) )
 );
 $result = gsc_download();
-gsc_assert( ! is_wp_error( $result ), 'Legacy live OAuth works when new and copied OAuth return 403' );
-gsc_assert( $domain === $result['source_property'] && 'legacy_oauth' === $result['credential_source'], 'Legacy authorized site chosen' );
-gsc_assert( count( $GLOBALS['gsc_calls'] ) > 10, 'Failed modern candidate should not block legacy probe' );
-gsc_assert( 'Bearer legacy-good' === $GLOBALS['gsc_calls'][ count( $GLOBALS['gsc_calls'] ) - 1 ]['header'], 'Later requests reuse legacy authorization' );
+gsc_assert( is_wp_error( $result ) && 'tgb_gsc_incomplete' === $result->get_error_code(), 'Historical token cannot revive a different property' );
+gsc_assert( 2 === count( $GLOBALS['gsc_calls'] ), 'Only two current configured candidates tried' );
+foreach ( $GLOBALS['gsc_calls'] as $call ) {
+    gsc_assert( 'Bearer legacy-good' !== $call['header'] && $domain !== $call['site'], 'No old token or property used' );
+}
 
 // Service account is supported when it is the only configured valid identity.
 gsc_scenario( '', $correct, '', array( 'Bearer service-good' => array( $correct ) ) );
@@ -161,4 +162,4 @@ $result = gsc_download();
 gsc_assert( is_wp_error( $result ) && 'tgb_gsc_missing_site' === $result->get_error_code(), 'Missing property' );
 gsc_assert( 0 === count( $GLOBALS['gsc_calls'] ), 'No API traffic without a configured property' );
 
-echo "GSC existing connection fallback smoke: OK (OAuth, legacy, service, 403, 500, no credentials)\n";
+echo "GSC existing connection fallback smoke: OK (current OAuth and service, blocked legacy, 403, 500, no credentials)\n";
