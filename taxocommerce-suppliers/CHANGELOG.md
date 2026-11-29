@@ -1,3 +1,9 @@
+## [0.2.33] — 2026-11-29 — Exportación persistente de inventario (#3072)
+
+- La exportación pasa de la memoria del navegador a una tarea de servidor por lotes (Action Scheduler o WP-Cron). Se conservan filtros, 29 columnas, cinco velocidades y cancelación.
+- El progreso y el punto de control persisten al navegar por WordPress. Descarga privada autenticada desde Inventario, automática si se permanece en la pantalla, recuperación de un trabajo interrumpido y limpieza tras 48 horas de inactividad. Límite de archivo: 512 MiB.
+- Sin cambios en inventario, productos, histórico, precios, stock ni sincronización de proveedores. No requiere otros plugins TaxoCommerce. La ejecución depende de un programador operativo.
+
 ## [0.2.32] — 2026-11-29 — Exportación del inventario de proveedores (#3030)
 
 - Exportación CSV de todos los registros que coinciden con los filtros aplicados, opción de solo productos vinculados, cinco tamaños de lote y cancelación.

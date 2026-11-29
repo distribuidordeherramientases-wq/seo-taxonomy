@@ -34,31 +34,48 @@ final class TCSUP_Admin {
 		TCSUP_Profiles_Transfer::boot();
 		TCSUP_URL_Sync::boot();
 		add_action( 'wp_ajax_tcsup_inventory_export', array( __CLASS__, 'inventory_export_batch' ) );
+		TCSUP_Inventory_Export::boot();
 	}
 
-	/** Read-only export with stable ID cursor, independent of screen pagination. */
+	/** Retain the bounded read-only AJAX API; the persistent worker shares its query. */
 	public static function inventory_export_batch() {
 		if ( ! current_user_can( self::capability() ) ) {
 			wp_send_json_error( array(), 403 );
 		}
 		check_ajax_referer( 'tcsup_inventory_export' );
-		global $wpdb;
 		foreach ( array( 'supplier', 'selection', 'country', 's', 'cursor', 'linked', 'batch_size' ) as $key ) {
 			if ( isset( $_POST[ $key ] ) && ! is_string( $_POST[ $key ] ) ) {
 				wp_send_json_error( array(), 400 );
 			}
 		}
-		$filters = array();
-		foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) {
-			$filters[ $key ] = isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
-		}
-		$country = strtoupper( $filters['country'] );
-		$search = $filters['s'];
-		$like = '%' . $wpdb->esc_like( $search ) . '%';
+		$filters = self::inventory_export_filters();
 		$cursor = isset( $_POST['cursor'] ) ? absint( $_POST['cursor'] ) : 0;
 		$linked = isset( $_POST['linked'] ) ? absint( $_POST['linked'] ) : 0;
 		$limit = isset( $_POST['batch_size'] ) ? absint( $_POST['batch_size'] ) : 100;
-		$limit = max( 1, min( 200, $limit ) );
+		$data = self::inventory_export_data( $filters, $cursor, $linked, $limit );
+		if ( false === $data ) {
+			wp_send_json_error( array(), 500 );
+		}
+		wp_send_json_success( $data );
+	}
+
+	/** Called only after the authenticated export command has checked its nonce. */
+	public static function inventory_export_filters() {
+		$filters = array();
+		foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Both public callers validate the export nonce before reading filters.
+			$filters[ $key ] = isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+		}
+		return $filters;
+	}
+
+	/** Fixed schema and stable cursor, without depending on the HTTP request. */
+	public static function inventory_export_data( $filters, $cursor, $linked, $limit ) {
+		global $wpdb;
+		$country = strtoupper( $filters['country'] );
+		$search = $filters['s'];
+		$like = '%' . $wpdb->esc_like( $search ) . '%';
+		$limit = max( 1, min( 200, absint( $limit ) ) );
 		$headers = array( 'id', 'object_id', 'proveedor', 'proveedor_id_externo', 'source_row_key', 'sku', 'mpn', 'pais_origen', 'idioma_origen', 'nombre', 'descripcion', 'marca', 'categoria_proveedor', 'url_origen', 'url_canonica', 'precio_sin_iva', 'precio_con_iva', 'iva_porcentaje', 'moneda', 'stock_estado', 'stock_cantidad', 'stock_texto', 'imagenes', 'estado_seleccion', 'estado_sincronizacion', 'primera_importacion', 'ultima_importacion', 'ultima_sincronizacion', 'actualizado' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Current inventory, explicit columns, bounded read-only export.
 		$rows = $wpdb->get_results( $wpdb->prepare(
@@ -66,7 +83,7 @@ final class TCSUP_Admin {
 			TCSUP_Schema::catalog_table(), $cursor, $filters['supplier'], $filters['supplier'], $filters['selection'], $filters['selection'], $country, $country, $search, $like, $like, $like, $linked, $limit
 		), ARRAY_A );
 		if ( ! is_array( $rows ) || $wpdb->last_error ) {
-			wp_send_json_error( array(), 500 );
+			return false;
 		}
 		$payload = array();
 		foreach ( $rows as $row ) {
@@ -77,7 +94,7 @@ final class TCSUP_Admin {
 			}
 			$payload[] = $line;
 		}
-		wp_send_json_success( array( 'headers' => $headers, 'rows' => $payload, 'cursor' => $cursor, 'done' => count( $rows ) < $limit ) );
+		return array( 'headers' => $headers, 'rows' => $payload, 'cursor' => $cursor, 'done' => count( $rows ) < $limit );
 	}
 
 	public static function capability() {
@@ -118,6 +135,9 @@ final class TCSUP_Admin {
 				'done' => __( 'CSV exported. Rows: ', 'taxocommerce-suppliers' ),
 				'error' => __( 'Server request failed.', 'taxocommerce-suppliers' ),
 				'stop' => __( 'Inventory export cancelled.', 'taxocommerce-suppliers' ),
+				'running' => __( 'Inventory export running in the background. Rows: ', 'taxocommerce-suppliers' ),
+				'waiting' => __( 'Export has not advanced recently. Check the scheduler or resume.', 'taxocommerce-suppliers' ),
+				'failed' => __( 'Inventory export interrupted. Resume to continue.', 'taxocommerce-suppliers' ),
 			) );
 		}
 		if ( 'sync' === self::active_tab() ) {
@@ -761,7 +781,15 @@ final class TCSUP_Admin {
 					<?php foreach ( array( 25 => '1', 50 => '2', 100 => '3', 150 => '4', 200 => '5' ) as $size => $label ) : ?><option value="<?php echo esc_attr( $size ); ?>" <?php selected( $size, 100 ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?>
 				</select></label>
 				<button type="button" class="button" id="tcsup-export-stop" disabled><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
+				<button type="button" class="button" id="tcsup-export-resume" hidden><?php esc_html_e( 'Resume', 'taxocommerce-suppliers' ); ?></button>
 				<span id="tcsup-export-status" role="status" aria-live="polite"></span></p>
+				<p class="description"><?php esc_html_e( 'You can leave this screen while the server exports. Return to Inventory to download the CSV.', 'taxocommerce-suppliers' ); ?></p>
+				<form id="tcsup-export-download" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+					<input type="hidden" name="action" value="tcsup_inventory_download">
+					<input type="hidden" name="token" value="">
+					<?php wp_nonce_field( 'tcsup_inventory_download' ); ?>
+					<button type="submit" class="button button-primary"><?php esc_html_e( 'Download CSV', 'taxocommerce-suppliers' ); ?></button>
+				</form>
 			</div>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_bulk_action">

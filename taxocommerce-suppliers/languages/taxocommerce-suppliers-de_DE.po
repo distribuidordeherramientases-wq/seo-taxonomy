@@ -2088,3 +2088,21 @@ msgstr "Bestandsexport abgebrochen."
 
 msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
 msgstr "Exportiert alle Bestandszeilen entsprechend den angewendeten Filtern, nicht nur die aktuelle Seite. Produktdaten werden nicht geändert."
+
+msgid "Download CSV"
+msgstr "CSV herunterladen"
+
+msgid "Inventory export running in the background. Rows: "
+msgstr "Bestandsexport läuft im Hintergrund. Zeilen: "
+
+msgid "Export has not advanced recently. Check the scheduler or resume."
+msgstr "Der Export wurde zuletzt nicht fortgesetzt. Prüfen Sie den Aufgabenplaner oder setzen Sie den Export fort."
+
+msgid "Inventory export interrupted. Resume to continue."
+msgstr "Bestandsexport unterbrochen. Setzen Sie den Export fort."
+
+msgid "You can leave this screen while the server exports. Return to Inventory to download the CSV."
+msgstr "Sie können diese Ansicht während des Serverexports verlassen. Kehren Sie zum Bestand zurück, um die CSV-Datei herunterzuladen."
+
+msgid "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
+msgstr "Der Export erfordert einen funktionsfähigen Aufgabenplaner. Private Dateien laufen nach 48 Stunden Inaktivität ab; das Dateilimit beträgt 512 MiB."
