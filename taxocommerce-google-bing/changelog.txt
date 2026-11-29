@@ -1,5 +1,8 @@
+= 1.1.92 (2026-11-29) =
+* Complete 37 administrator-facing gettext keys in ES/EN/FR/DE/NL (185 entries since 1.1.88): catalog demand, OAuth authorization, recovery instructions, technical manuals, Search Console synchronization and diagnostic messages, and Trends radar guidance. Preserve all previous translations and concurrent report improvements (#3075, #3077, #3080, #3084). Rebuild PO/MO and extend catalog regression. Coverage: 776/841 es_ES and 778/841 in each of en_US, fr_FR, de_DE and nl_NL; hardcoded UI is not included in this metric. Issue #3053.
+
 = 1.1.91 (2026-11-29) =
-* Complete 19 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (95 entries), covering catalog demand, OAuth authorization, import recovery, analysis guidance, security and maintenance. Preserve existing translations and concurrent content report improvements; regenerate the five MO catalogs and extend the catalog regression. Coverage: 758/841 es_ES, 760/841 in each of en_US, fr_FR, de_DE and nl_NL. Catalog coverage does not measure all hardcoded UI text. Issue #3053.
+* Unify report execution and add versioned evidence metadata without duplicating payloads or changing historical downloads. Issue #3084.
 
 = 1.1.90 (2026-11-29) =
 * Share metric comparison semantics across quality, Content, Search Console, Summary and Indicators; preserve observed zeros and unavailable values. Issue #3080.

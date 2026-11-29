@@ -612,9 +612,12 @@ add_action( 'admin_post_taxocommerce_insights_competition_export', 'taxocommerce
  * @param int $days Period in days.
  * @return void
  */
-function taxocommerce_insights_competitive_render_panel( $days = 28 ) {
+function taxocommerce_insights_competitive_render_panel( $days = 28, $report = null ) {
     $days = in_array( absint( $days ), array( 28, 90 ), true ) ? absint( $days ) : 28;
-    $report = get_option( TAXOCOMMERCE_INSIGHTS_COMPETITIVE_REPORT_OPTION, array() );
+    // Render the exact AJAX snapshot; old manual routes still read storage.
+    if ( null === $report ) {
+        $report = get_option( TAXOCOMMERCE_INSIGHTS_COMPETITIVE_REPORT_OPTION, array() );
+    }
     $report = is_array( $report ) ? $report : array();
     echo '<section class="seo-analista-section seo-analista-forms">';
     echo '<h2>' . esc_html__( 'Inteligencia competitiva · fuentes oficiales', 'taxocommerce-google-bing' ) . '</h2>';

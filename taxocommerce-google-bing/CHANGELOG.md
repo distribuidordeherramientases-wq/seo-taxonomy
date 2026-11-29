@@ -1,6 +1,13 @@
-## [1.1.91] — 2026-11-29 — Administrative guidance localization (#3053)
+## [1.1.92] — 2026-11-29 — Administrative guidance and diagnostics localization (#3053)
 
-- Complete 19 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (95 entries), covering catalog demand, OAuth authorization, import recovery, analysis guidance, security and maintenance. Preserve existing translations and concurrent content report improvements; regenerate the five MO catalogs and extend the catalog regression. Coverage: 758/841 es_ES, 760/841 in each of en_US, fr_FR, de_DE and nl_NL. Catalog coverage does not measure all hardcoded UI text.
+- Complete 37 administrator-facing gettext keys in ES/EN/FR/DE/NL (185 entries since 1.1.88): catalog demand, OAuth authorization, recovery instructions, technical manuals, Search Console synchronization and diagnostic messages, and Trends radar guidance. Preserve all previous translations and concurrent report improvements (#3075, #3077, #3080, #3084). Rebuild PO/MO and extend catalog regression. Coverage: 776/841 es_ES and 778/841 in each of en_US, fr_FR, de_DE and nl_NL; hardcoded UI is not included in this metric.
+
+## [1.1.91] — 2026-11-29 — Unified report execution and evidence contract (#3084)
+
+- Use the eleven-report registry as the source of builder, renderer, dependencies, evidence field, period kind and architectural layer. Seven presentation-only reports call their existing renderer directly; four structured reports build once and render the same snapshot. Preserve the historical public registry/dispatcher and existing routes, storage keys, permissions and downloads.
+- Add versioned `report_contract` metadata to newly generated individual and calendar reports, referencing existing payloads, requested and known effective periods, source states/coverage and blocking automatic reuse until identity and freshness are verified. Preserve current JSON schemas, old snapshots and complete export.
+- Competition renders the computed snapshot, preserves its dedicated history/manual path and distinguishes the effective 28/90-day horizon from the requested horizon. No new external calls, SQL tables or source processing.
+- Extend execution and compatibility regressions for direct rendering, missing callbacks and evidence metadata.
 
 ## [1.1.90] — 2026-11-29 — Shared metric comparison semantics (#3080)
 

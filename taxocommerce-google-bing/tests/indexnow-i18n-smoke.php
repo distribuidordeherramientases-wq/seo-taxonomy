@@ -171,7 +171,19 @@ foreach ($expected as $locale => $translation) {
         fwrite( STDERR, "FAIL catalog demand translation $locale\n" );
         exit( 1 );
     }
-    if ( count( $catalog ) < ( 'es_ES' === $locale ? 759 : 761 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
+    $radar_empty_key = 'Todavía no hay señales almacenadas. Actualiza el radar o importa un CSV de Explore.';
+    $radar_empty_translations = array(
+        'es_ES' => 'Todavía no hay señales almacenadas. Actualiza el radar o importa un CSV de Explore.',
+        'en_US' => 'No signals are stored yet. Update the radar or import an Explore CSV.',
+        'fr_FR' => 'Aucun signal n’est encore enregistré. Actualisez le radar ou importez un fichier CSV Explore.',
+        'de_DE' => 'Es sind noch keine Signale gespeichert. Aktualisieren Sie den Radar oder importieren Sie eine Explore-CSV-Datei.',
+        'nl_NL' => 'Er zijn nog geen signalen opgeslagen. Werk de radar bij of importeer een CSV-bestand uit Explore.',
+    );
+    if ( ( $catalog[$radar_empty_key] ?? null ) !== $radar_empty_translations[$locale] ) {
+        fwrite( STDERR, "FAIL empty radar translation $locale\n" );
+        exit( 1 );
+    }
+    if ( count( $catalog ) < ( 'es_ES' === $locale ? 777 : 779 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
         fwrite( STDERR, "FAIL insufficient administrative catalog coverage $locale\n" );
         exit( 1 );
     }

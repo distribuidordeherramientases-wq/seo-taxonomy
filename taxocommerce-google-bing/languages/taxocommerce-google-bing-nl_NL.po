@@ -2856,7 +2856,7 @@ msgid ""
 ": mide la demanda en la que Google ya relaciona alguna URL de la web. Las "
 "consultas genericas reciben menos peso para que volumen no sea igual a "
 "prioridad."
-msgstr ""
+msgstr ": meet de vraag waarvoor Google al een URL van de website koppelt. Algemene zoekopdrachten krijgen minder gewicht, zodat volume niet gelijkstaat aan prioriteit."
 
 #: includes/google/seo-google-demand-catalog.php:1552
 msgid "Como leerlo:"
@@ -2866,7 +2866,7 @@ msgstr "Zo lees je de analyse:"
 msgid ""
 "“Demanda util” = impresiones ponderadas por accionabilidad de la consulta. "
 "Search Console sirve para priorizar oportunidades, pero"
-msgstr ""
+msgstr "‘Bruikbare vraag’ = vertoningen gewogen naar de mate waarin de zoekopdracht aanknopingspunten voor actie biedt. Search Console helpt kansen te prioriteren, maar"
 
 #: includes/google/seo-google-demand-catalog.php:1552
 msgid "no autoriza por si solo a reducir o eliminar catalogo"
@@ -2876,7 +2876,7 @@ msgstr "rechtvaardigt op zichzelf niet dat de catalogus wordt verkleind of dat a
 msgid ""
 ". La baja senal se muestra como demanda insuficiente o sin senal reciente "
 "hasta incorporar mas historico y datos comerciales."
-msgstr ""
+msgstr ". Een zwak signaal wordt weergegeven als onvoldoende vraag of geen recent signaal totdat meer historische en commerciële gegevens zijn opgenomen."
 
 #: includes/google/seo-google-demand-catalog.php:1570
 #: includes/google/seo-google-demand-catalog.php:1669
@@ -3021,18 +3021,18 @@ msgstr "Niet duidelijk vertegenwoordigde intenties"
 msgid ""
 "Agrupa variantes de consultas no mapeadas para responder a una pregunta mas "
 "util:"
-msgstr ""
+msgstr "Groepeert varianten van niet-toegewezen zoekopdrachten om een nuttigere vraag te beantwoorden:"
 
 #: includes/google/seo-google-demand-catalog.php:1718
 msgid ""
 "que familias o necesidades esta insinuando Google aunque hoy no tengan una "
 "categoria claramente asociada"
-msgstr ""
+msgstr "welke productfamilies of behoeften Google suggereert, ook als er momenteel geen categorie duidelijk aan gekoppeld is"
 
 #: includes/google/seo-google-demand-catalog.php:1718
 msgid ""
 ". La agrupacion es heuristica; siempre se muestran las consultas originales."
-msgstr ""
+msgstr ". De groepering is heuristisch; de oorspronkelijke zoekopdrachten worden altijd getoond."
 
 #: includes/google/seo-google-demand-catalog.php:1721
 msgid "No hay intenciones no mapeadas con los filtros actuales."
@@ -3184,7 +3184,7 @@ msgstr ""
 msgid ""
 "Si la reparación vuelve a fallar, copia el mensaje completo de MySQL "
 "mostrado en esta pantalla."
-msgstr ""
+msgstr "Als het herstel opnieuw mislukt, kopieer dan de volledige MySQL-melding op dit scherm."
 
 #: includes/google/seo-google-info.php:2193
 msgid "Conexión con Google Search Console"
@@ -3305,7 +3305,7 @@ msgstr ""
 msgid ""
 "Después de autorizar, selecciona la propiedad de Search Console y vuelve a "
 "guardar."
-msgstr ""
+msgstr "Selecteer na autorisatie de Search Console-property en sla opnieuw op."
 
 #: includes/google/seo-google-info.php:2306
 msgid "Problemas frecuentes y solución"
@@ -3313,7 +3313,7 @@ msgstr "Veelvoorkomende problemen en oplossingen"
 
 #: includes/google/seo-google-info.php:2308
 msgid "Error 400: redirect_uri_mismatch"
-msgstr ""
+msgstr "Fout 400: redirect_uri_mismatch"
 
 #: includes/google/seo-google-info.php:2308
 msgid ""
@@ -3324,7 +3324,7 @@ msgstr ""
 
 #: includes/google/seo-google-info.php:2309
 msgid "Error 403: access_denied / solo testers"
-msgstr ""
+msgstr "Fout 403: access_denied / alleen testgebruikers"
 
 #: includes/google/seo-google-info.php:2309
 msgid ""
@@ -3366,7 +3366,7 @@ msgstr "Synchronisatie"
 
 #: includes/google/seo-google-info.php:2352
 msgid "No se consultará el historial hasta que todas las tablas indiquen"
-msgstr ""
+msgstr "Historische gegevens worden pas opgevraagd wanneer alle tabellen het volgende aangeven:"
 
 #: includes/google/seo-google-info.php:2358
 msgid "Completa la conexión y selecciona una propiedad antes de sincronizar."
@@ -3379,7 +3379,7 @@ msgstr "Eerste synchronisatie of migratie:"
 #: includes/google/seo-google-info.php:2372
 msgid ""
 "descarga 90 días de totales de propiedad, páginas y consultas finalizados."
-msgstr ""
+msgstr "downloadt 90 dagen aan definitieve propertytotalen, paginagegevens en zoekopdrachten."
 
 #: includes/google/seo-google-info.php:2373
 msgid "Sincronizaciones posteriores:"
@@ -3389,7 +3389,7 @@ msgstr "Volgende synchronisaties:"
 msgid ""
 "actualizan los últimos 7 días con solapamiento para recoger correcciones de "
 "Google."
-msgstr ""
+msgstr "werken de afgelopen 7 dagen met overlap bij om correcties van Google mee te nemen."
 
 #: includes/google/seo-google-info.php:2376
 msgid "Sincronizar ahora"
@@ -3434,7 +3434,7 @@ msgstr "Details"
 msgid ""
 "Mismos datos almacenados por Search Console, vistos como tendencia. En "
 "posición,"
-msgstr ""
+msgstr "Dezelfde opgeslagen Search Console-gegevens, weergegeven als trend. Voor de positie geldt:"
 
 #: includes/google/seo-google-info.php:2645
 msgid "menos es mejor"
@@ -3827,7 +3827,7 @@ msgid ""
 "catálogo, las categorías y los hubs solo delimitan el negocio; las páginas, "
 "landings y posts se consultan después para medir cobertura y decidir qué "
 "mejorar."
-msgstr ""
+msgstr "externe vraag en opkomende onderwerpen binnen het commerciële werkgebied ontdekken. De catalogus, categorieën en hubs bakenen alleen het bedrijf af; pagina’s, landingspagina’s en berichten worden daarna geraadpleegd om de dekking te meten en te bepalen wat moet worden verbeterd."
 
 #: includes/google/seo-google-trends.php:2584
 msgid "Se han eliminado las señales almacenadas de Trends."
@@ -3849,7 +3849,7 @@ msgstr "Laatste technische diagnose:"
 msgid ""
 "Se usa para saber dónde ya aparece vuestra web y con qué consultas. No "
 "alimenta el radar ni sustituye la demanda externa."
-msgstr ""
+msgstr "Wordt gebruikt om te achterhalen waar je website al verschijnt en bij welke zoekopdrachten. Het voedt de radar niet en vervangt externe vraag niet."
 
 #: includes/google/seo-google-trends.php:2650
 msgid "Perímetro comercial del radar"
@@ -3859,7 +3859,7 @@ msgstr "Commercieel bereik van de radar"
 msgid ""
 "Se genera con áreas manuales, clusters, hubs, categorías y atributos de "
 "producto."
-msgstr ""
+msgstr "De radar wordt gegenereerd uit handmatig gedefinieerde gebieden, clusters, hubs, categorieën en productattributen."
 
 #: includes/google/seo-google-trends.php:2651
 msgid "No se escanean landings ni posts para decidir qué busca el mercado."
@@ -3911,7 +3911,7 @@ msgstr "Opgeslagen externe signalen"
 msgid ""
 "Todavía no hay señales almacenadas. Actualiza el radar o importa un CSV de "
 "Explore."
-msgstr ""
+msgstr "Er zijn nog geen signalen opgeslagen. Werk de radar bij of importeer een CSV-bestand uit Explore."
 
 #: includes/google/seo-google-trends.php:2687
 msgid "Señal"

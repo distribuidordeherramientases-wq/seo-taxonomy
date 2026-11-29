@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.91
+Stable tag: 1.1.92
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,8 +67,11 @@ It is the continued plugin under the historical slug taxocommerce-google-bing, r
 
 == Changelog ==
 
+= 1.1.92 =
+* Complete 37 administrator-facing gettext keys in ES/EN/FR/DE/NL (185 entries since 1.1.88): catalog demand, OAuth authorization, recovery instructions, technical manuals, Search Console synchronization and diagnostic messages, and Trends radar guidance. Preserve all previous translations and concurrent report improvements (#3075, #3077, #3080, #3084). Rebuild PO/MO and extend catalog regression. Coverage: 776/841 es_ES and 778/841 in each of en_US, fr_FR, de_DE and nl_NL; hardcoded UI is not included in this metric.
+
 = 1.1.91 =
-* Complete 19 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (95 entries), covering catalog demand, OAuth authorization, import recovery, analysis guidance, security and maintenance. Preserve existing translations and concurrent content report improvements; regenerate the five MO catalogs and extend the catalog regression. Coverage: 758/841 es_ES, 760/841 in each of en_US, fr_FR, de_DE and nl_NL. Catalog coverage does not measure all hardcoded UI text.
+* Consolidate report execution and add an additive, versioned JSON evidence contract for new reports. (#3084)
 
 = 1.1.90 =
 * Normalize metric comparisons and missing/zero observations without repeating source collection. (#3080)

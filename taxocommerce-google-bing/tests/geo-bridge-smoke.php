@@ -10,11 +10,11 @@ $checks = array(
     strpos( $plugin, "wp_create_nonce( 'taxocommerce_insights_analysis' )" ) !== false,
     strpos( $client, "action: 'taxocommerce_insights_analysis'" ) !== false,
     strpos( $bridge, "add_action( 'wp_ajax_taxocommerce_insights_analysis'" ) !== false,
-    strpos( $bridge, "seo_analista_lazy_render_partial( \$report, \$days )" ) !== false,
-    strpos( $bridge, "taxocommerce_insights_indicators_render( \$plan_export )" ) !== false,
+    strpos( $bridge, "seo_analista_lazy_render_partial( \$report, \$days )" ) === false && strpos( $bridge, "call_user_func( \$definition['renderer'], \$days )" ) !== false,
+    strpos( $bridge, "'renderer' => 'taxocommerce_insights_indicators_render'" ) !== false,
     strpos( $bridge, "check_ajax_referer( 'taxocommerce_insights_analysis'" ) !== false,
     strpos( $bridge, 'seo_analista_lazy_reports()' ) === false && strpos( $bridge, "'trabajo' => array(" ) === false,
-    strpos( $bridge, "taxocommerce_insights_indicators_build( \$period_mode )" ) !== false,
+    strpos( $bridge, "'builder' => 'taxocommerce_insights_indicators_build'" ) !== false && strpos( $bridge, "'period_kind' => 'calendar'" ) !== false,
     strpos( $bridge, "require_once __DIR__ . '/analista-mercado-ejecutivo.php'" ) !== false,
 );
 foreach ( $checks as $i => $ok ) {
