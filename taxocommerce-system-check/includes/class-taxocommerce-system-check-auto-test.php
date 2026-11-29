@@ -127,6 +127,9 @@ final class TaxoCommerce_System_Check_Auto_Test {
                     ? self::result( 'pass', __( 'La pantalla de diagnóstico del servidor tiene un motor ejecutable.', 'taxocommerce-system-check' ) )
                     : self::result( 'fail', __( 'No hay un motor de diagnóstico del servidor ejecutable. Comprueba la carga del módulo independiente.', 'taxocommerce-system-check' ) );
             case 'external_monitor':
+                if ( ! function_exists( 'seo_server_status_monitor_summary' ) && defined( 'SEO_SYSTEM_FILE' ) && defined( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE' ) && SEO_SYSTEM_FILE !== TAXOCOMMERCE_SYSTEM_CHECK_FILE ) {
+                    return self::result( 'skip', __( 'El motor histórico activo no ofrece este monitor. No se han enviado peticiones.', 'taxocommerce-system-check' ) );
+                }
                 if ( ! function_exists( 'seo_server_status_monitor_summary' ) || ! has_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' ) ) {
                     return self::result( 'fail', __( 'El receptor o el monitor externo no están disponibles.', 'taxocommerce-system-check' ) );
                 }

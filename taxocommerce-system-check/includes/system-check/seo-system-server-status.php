@@ -1030,7 +1030,7 @@ function seo_server_status_monitor_svg($points, $range) {
         $timestamp = (int) $point['timestamp'];
         $x = $left + max(0, min(1, ($timestamp - $start_time) / max(1, $end_time - $start_time))) * $plot_width;
         $status = in_array($point['status'], array('ok', 'warning', 'important', 'error', 'info'), true) ? $point['status'] : 'info';
-        $title = esc_html(date_i18n('Y-m-d H:i', $timestamp) . ' · HTTP ' . (int) $point['http_code'] . ' · ' . (null === $point['response_ms'] ? '—' : $point['response_ms'] . ' ms') . ' · TTFB ' . (null === $point['ttfb_ms'] ? '—' : $point['ttfb_ms'] . ' ms'));
+        $title = esc_html(wp_date('Y-m-d H:i', $timestamp) . ' · HTTP ' . (int) $point['http_code'] . ' · ' . (null === $point['response_ms'] ? '—' : $point['response_ms'] . ' ms') . ' · TTFB ' . (null === $point['ttfb_ms'] ? '—' : $point['ttfb_ms'] . ' ms'));
         foreach (array_keys($series) as $metric) {
             if (null === $point[$metric] || (null !== $previous && $timestamp - $previous > $config['bucket'])) {
                 if (count($series[$metric]) > 1) {
@@ -1062,7 +1062,7 @@ function seo_server_status_monitor_svg($points, $range) {
         $svg .= '<text class="seo-monitor-axis" x="' . esc_attr($left - 8) . '" y="' . esc_attr(round($y + 4, 1)) . '" text-anchor="end">' . esc_html($label . ' ms') . '</text>';
         $timestamp = $start_time + ($config['seconds'] / 4) * $i;
         $x = $left + ($plot_width / 4) * $i;
-        $label = date_i18n('day' === $range ? 'H:i' : ('week' === $range ? 'D H:i' : 'd M'), (int) $timestamp);
+        $label = wp_date('day' === $range ? 'H:i' : ('week' === $range ? 'D H:i' : 'd M'), (int) $timestamp);
         $svg .= '<text class="seo-monitor-axis" x="' . esc_attr(round($x, 1)) . '" y="' . esc_attr($height - 42) . '" text-anchor="middle">' . esc_html($label) . '</text>';
     }
     foreach ($segments as $metric => $lines) {
@@ -1089,10 +1089,11 @@ function seo_server_status_monitor_setup_box() {
     echo '<tr><td><strong>SEO_MONITOR_ENABLED</strong></td><td><code>true</code> · ' . esc_html__( 'Variable de GitHub Actions, solo para activar un destino autorizado.', 'taxocommerce-system-check' ) . '</td></tr>';
     echo '<tr><td><strong>SEO_MONITOR_ALERT_URL</strong></td><td>' . esc_html__( 'Webhook HTTPS opcional para avisos de incidencia y recuperación.', 'taxocommerce-system-check' ) . '</td></tr>';
     echo '<tr><td><strong>SEO_MONITOR_WARNING_MS / SEO_MONITOR_CRITICAL_MS</strong></td><td>1500 / 3000</td></tr>';
+    echo '<tr><td><strong>SEO_MONITOR_SECONDARY_*</strong></td><td>' . esc_html__( 'Prefijo alternativo para una segunda instalación independiente.', 'taxocommerce-system-check' ) . '</td></tr>';
     echo '</tbody></table>';
     echo '<form method="post" style="margin-top:12px;">';
     wp_nonce_field('seo_server_status_monitor_rotate_secret', 'seo_server_status_monitor_rotate_secret_nonce');
-    submit_button($secret ? __( 'Rotar secreto', 'taxocommerce-system-check' ) : __( 'Crear secreto', 'taxocommerce-system-check' ), 'secondary', 'seo_server_status_monitor_rotate_secret', false);
+    submit_button($secret ? __( 'Rotar secreto', 'taxocommerce-system-check' ) : __( 'Crear secreto', 'taxocommerce-system-check' ), 'secondary', 'seo_server_status_monitor_rotate_secret', false, $secret ? array('onclick' => "return confirm('Rotar el secreto requiere actualizar GitHub y reiniciar su cola externa.');") : array());
     echo '</form>';
     echo '</details>';
 }
@@ -1114,9 +1115,9 @@ function seo_server_status_render_response_monitor($snapshot) {
     }
     echo '</div><span class="seo-status-badge seo-status-info">GitHub Actions</span></div></div>';
     $state = !$summary['fresh'] ? __( 'Sin muestra externa reciente', 'taxocommerce-system-check' ) : (!empty($latest['http_code']) ? 'HTTP ' . (int) $latest['http_code'] : __( 'Sin respuesta', 'taxocommerce-system-check' ));
-    echo '<div class="seo-response-monitor-kpis"><div class="seo-response-monitor-kpi"><strong>' . esc_html__( 'Estado actual', 'taxocommerce-system-check' ) . '</strong><div class="seo-response-monitor-kpi-value">' . wp_kses_post(seo_server_status_badge($status)) . '</div><span class="seo-muted">' . esc_html($state) . '</span></div>';
+    echo '<div class="seo-response-monitor-kpis"><div class="seo-response-monitor-kpi"><strong>' . esc_html__( 'Estado actual', 'taxocommerce-system-check' ) . '</strong><div class="seo-response-monitor-kpi-value">' . wp_kses_post(seo_server_status_badge($status)) . '</div><span class="seo-muted">' . esc_html($state . (!empty($latest['error']) ? ' · ' . (string) $latest['error'] : '')) . '</span></div>';
     $metrics = array(
-        array(__( 'Última respuesta', 'taxocommerce-system-check' ), $format_ms($latest['response_ms'] ?? null), !empty($latest['timestamp']) ? date_i18n('Y-m-d H:i:s', (int) $latest['timestamp']) : '—'),
+        array(__( 'Última respuesta', 'taxocommerce-system-check' ), $format_ms($latest['response_ms'] ?? null), !empty($latest['timestamp']) ? wp_date('Y-m-d H:i:s', (int) $latest['timestamp']) : '—'),
         array('TTFB', $format_ms($latest['ttfb_ms'] ?? null), 'DNS ' . $format_ms($latest['dns_ms'] ?? null) . ' · TLS ' . $format_ms($latest['tls_ms'] ?? null)),
         array(__( 'Conexión', 'taxocommerce-system-check' ), $format_ms($latest['connect_ms'] ?? null), __( 'Tiempos acumulados desde el inicio de la petición.', 'taxocommerce-system-check' )),
         array(__( 'Media / P95', 'taxocommerce-system-check' ), $format_ms($summary['average']), 'P95: ' . $format_ms($summary['p95'])),
@@ -1152,9 +1153,9 @@ function seo_server_status_render_response_monitor($snapshot) {
     if (!$summary['incidents']) {
         echo '<p>' . esc_html__( 'No hay incidencias en las muestras disponibles.', 'taxocommerce-system-check' ) . '</p>';
     } else {
-        echo '<table class="widefat striped seo-monitor-incident-table"><thead><tr><th>' . esc_html__( 'Estado', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Primera observación', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Última observación', 'taxocommerce-system-check' ) . '</th><th>HTTP</th><th>' . esc_html__( 'Muestras', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Recuperación observada', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
+        echo '<table class="widefat striped seo-monitor-incident-table"><thead><tr><th>' . esc_html__( 'Estado', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Primera observación', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Última observación', 'taxocommerce-system-check' ) . '</th><th>HTTP</th><th>' . esc_html__( 'Muestras', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Tramo observado', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Recuperación observada', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
         foreach (array_slice($summary['incidents'], 0, 30) as $incident) {
-            echo '<tr><td>' . esc_html('slow' === $incident['kind'] ? __( 'Lento', 'taxocommerce-system-check' ) : __( 'Sin respuesta válida', 'taxocommerce-system-check' )) . '</td><td>' . esc_html(date_i18n('Y-m-d H:i:s', $incident['first'])) . '</td><td>' . esc_html(date_i18n('Y-m-d H:i:s', $incident['last'])) . '</td><td>' . esc_html(($incident['http_code'] ?: '—') . ' ' . $incident['error']) . '</td><td>' . esc_html($incident['samples']) . '</td><td>' . esc_html($incident['recovered'] ? date_i18n('Y-m-d H:i:s', $incident['recovered']) : '—') . '</td></tr>';
+            echo '<tr><td>' . esc_html('slow' === $incident['kind'] ? __( 'Lento', 'taxocommerce-system-check' ) : __( 'Sin respuesta válida', 'taxocommerce-system-check' )) . '</td><td>' . esc_html(wp_date('Y-m-d H:i:s', $incident['first'])) . '</td><td>' . esc_html(wp_date('Y-m-d H:i:s', $incident['last'])) . '</td><td>' . esc_html(($incident['http_code'] ?: '—') . ' ' . $incident['error']) . '</td><td>' . esc_html($incident['samples']) . '</td><td>' . esc_html($incident['samples'] > 1 ? number_format_i18n(($incident['last'] - $incident['first']) / 60, 1) . ' min' : '—') . '</td><td>' . esc_html($incident['recovered'] ? wp_date('Y-m-d H:i:s', $incident['recovered']) : '—') . '</td></tr>';
         }
         echo '</tbody></table>';
     }

@@ -4,11 +4,12 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
-      reset_state:
-        description: 'Reset external state after changing target or rotating secret (drops pending samples)'
-        type: boolean
+      reset_slot:
+        description: 'Reset only the selected collector after changing target or rotating secret (drops its pending samples)'
+        type: choice
+        options: [none, primary, secondary]
         required: false
-        default: false
+        default: none
 
 permissions:
   contents: read
@@ -37,8 +38,7 @@ jobs:
       SEO_MONITOR_ALERT_TOKEN: ${{ matrix.slot == 'primary' && secrets.SEO_MONITOR_ALERT_TOKEN || matrix.slot == 'secondary' && secrets.SEO_MONITOR_SECONDARY_ALERT_TOKEN || '' }}
       SEO_MONITOR_WARNING_MS: ${{ vars.SEO_MONITOR_WARNING_MS }}
       SEO_MONITOR_CRITICAL_MS: ${{ vars.SEO_MONITOR_CRITICAL_MS }}
-      TCS_MONITOR_RESET: ${{ github.event_name == 'workflow_dispatch' && inputs.reset_state && 'true' || 'false' }}
-      TCS_MONITOR_DIR: ${{ runner.temp }}/tcs-monitor
+      TCS_MONITOR_RESET: ${{ github.event_name == 'workflow_dispatch' && inputs.reset_slot == matrix.slot && 'true' || 'false' }}
       TCS_ARTIFACT: system-check-monitor-state-${{ matrix.slot }}
     steps:
       - name: Configuration
@@ -52,6 +52,7 @@ jobs:
             exit 0
           fi
           echo "enabled=true" >> "$GITHUB_OUTPUT"
+          echo "TCS_MONITOR_DIR=$RUNNER_TEMP/tcs-monitor" >> "$GITHUB_ENV"
           test -n "$SEO_MONITOR_TARGET_URL" && test -n "$SEO_MONITOR_INGEST_URL" && test -n "$SEO_MONITOR_SECRET" || { echo "::error::Missing authorized monitor secrets"; exit 1; }
       - uses: actions/checkout@v4
         if: steps.config.outputs.enabled == 'true'

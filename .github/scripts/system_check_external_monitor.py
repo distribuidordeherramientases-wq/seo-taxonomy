@@ -226,7 +226,9 @@ def deliver(state, cfg, now):
         receipt = {}
     # Old receivers omit duplicates; their zero-rejection acknowledgement is
     # still accepted. New receivers explicitly account for all sample IDs.
-    accounted = "duplicates" not in receipt or int(receipt.get("inserted", 0)) + int(receipt["duplicates"]) == len(batch)
+    if not isinstance(receipt, dict):
+        receipt = {}
+    accounted = "duplicates" not in receipt or (isinstance(receipt.get("inserted"), int) and isinstance(receipt["duplicates"], int) and receipt["inserted"] + receipt["duplicates"] == len(batch))
     if receipt.get("ok") is True and receipt.get("rejected") == 0 and accounted:
         del state["pending"][:len(batch)]
         state["ingest_failures"] = 0

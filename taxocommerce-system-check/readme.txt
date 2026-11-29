@@ -24,6 +24,10 @@ TaxoCommerce System Check helps administrators investigate their WordPress insta
 
 Checks are administrator-initiated and generally read-only. A job cancellation or another explicitly selected administrative action may change its corresponding queue state. System Check does not silently execute the checks of other plugins or alter WooCommerce products.
 
+= External availability (optional) =
+
+The System > Availability and performance tab reads saved samples only. Configure a trusted external collector using the existing signed REST endpoint. This repository includes an optional GitHub Actions workflow with explicit enable variables, 5-minute nominal scheduling, reduced frequency during incidents and encrypted pending samples retained outside the hosting. GitHub scheduling is best effort, not a real-time SLA. Configure a trusted HTTPS webhook for notifications and recovery if desired. Keep the HMAC secret private; rotating it or changing the target requires an explicit reset of the selected external queue. No third-party requests are initiated by WordPress when this tab is opened.
+
 == Installation ==
 
 1. Upload the standalone `taxocommerce-system-check` ZIP through Plugins > Add New > Upload Plugin, or install it from the WordPress plugin directory when available.
