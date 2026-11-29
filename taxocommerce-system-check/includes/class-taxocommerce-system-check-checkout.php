@@ -138,7 +138,7 @@ final class TaxoCommerce_System_Check_Checkout {
         check_admin_referer( self::RUN );
         $id = isset( $_POST['product_id'] ) && is_scalar( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
         $example = isset( $_POST['example_product'] ) && is_scalar( $_POST['example_product'] ) ? absint( wp_unslash( $_POST['example_product'] ) ) : 0;
-        if ( ! $id && $example ) $id = $example;
+        if ( $example ) $id = $example;
         $mode = isset( $_POST['mode'] ) && is_scalar( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : 'preflight';
         if ( 'rehearsal' === $mode ) {
             if ( ! class_exists( 'TaxoCommerce_System_Check_Checkout_Rehearsal', false ) ) {

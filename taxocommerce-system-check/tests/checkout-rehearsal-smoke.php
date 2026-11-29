@@ -99,6 +99,17 @@ check_rehearsal($c::collect(99,$es)['estimate']['shipping_options'][0]['estimate
 $GLOBALS['virtual']=false;
 $invalid=$es;$invalid['country']='US';
 check_rehearsal(indexed($c::collect(99,$invalid))['rehearsal_amount']['status']==='skip','disallowed country not quoted');
+check_rehearsal(indexed($c::collect(99,$es))['rehearsal_measurement']['status']==='skip','optional Insights absent');
+if (!class_exists('TaxoCommerce_Insights_Ecommerce')) {
+    class TaxoCommerce_Insights_Ecommerce {
+        public static function readiness(){return $GLOBALS['measurement_state'];}
+    }
+}
+$GLOBALS['measurement_state']='ready';
+$m=indexed($c::collect(99,$es))['rehearsal_measurement'];
+check_rehearsal($m['status']==='ok'&&!$m['evidence']['event_delivery_verified'],'readiness never implies actual delivery');
+$GLOBALS['measurement_state']='legacy_conflict';
+check_rehearsal(indexed($c::collect(99,$es))['rehearsal_measurement']['status']==='review','duplicate tracking risk');
 $GLOBALS['throw']=true;
 $r=$c::collect(99,$es);
 check_rehearsal(!$GLOBALS['guard']&&indexed($r)['rehearsal_error']['status']==='review','guard removed on failure');

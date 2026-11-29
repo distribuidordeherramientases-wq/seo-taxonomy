@@ -210,6 +210,27 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
             array( 'configured_enabled_ids'=>$enabled, 'inventory_complete'=>false, 'payment_executed'=>false ) );
     }
 
+    /** Optional, read-only integration with the tracking provider. */
+    private static function measurement( array &$rows ) {
+        $label = __( 'Preparación de la medición del embudo', 'taxocommerce-system-check' );
+        if ( ! is_callable( array( 'TaxoCommerce_Insights_Ecommerce', 'readiness' ) ) ) {
+            self::row( $rows, 'rehearsal_measurement', 'skip', $label, __( 'No se dispone de un adaptador de medición compatible. No se presupone que Analytics esté configurado.', 'taxocommerce-system-check' ) );
+            return;
+        }
+        $state = TaxoCommerce_Insights_Ecommerce::readiness();
+        if ( ! in_array( $state, array( 'ready', 'disabled', 'missing_tag', 'legacy_conflict', 'missing_woocommerce' ), true ) ) $state = 'unknown';
+        $details = array(
+            'ready'=>__( 'Insights declara preparada la configuración del seguimiento. No acredita que el navegador genere eventos ni que Google los reciba.', 'taxocommerce-system-check' ),
+            'disabled'=>__( 'El seguimiento de comercio electrónico de Insights está desactivado.', 'taxocommerce-system-check' ),
+            'missing_tag'=>__( 'No hay una etiqueta GA4 activa asociada al seguimiento.', 'taxocommerce-system-check' ),
+            'legacy_conflict'=>__( 'Insights detecta seguimiento antiguo activo; existe riesgo de duplicidad.', 'taxocommerce-system-check' ),
+            'missing_woocommerce'=>__( 'El adaptador de medición no detecta WooCommerce.', 'taxocommerce-system-check' ),
+            'unknown'=>__( 'El adaptador no permite acreditar la configuración actual.', 'taxocommerce-system-check' ),
+        );
+        self::row( $rows, 'rehearsal_measurement', 'ready' === $state ? 'ok' : 'review', $label, $details[$state],
+            array( 'adapter'=>'insights', 'readiness'=>$state, 'event_delivery_verified'=>false ) );
+    }
+
     public static function collect( $product_id, array $input ) {
         $id = absint( $product_id );
         $quantity = max( 1, min( self::MAX_QUANTITY, absint( $input['quantity'] ?? 1 ) ) );
@@ -263,7 +284,7 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
                             __( 'Estimación de una línea con el precio almacenado y las reglas fiscales nativas. Sin cupones, descuentos dinámicos, recargos ni exenciones de cliente. Cero tasas coincidentes requiere revisión, no implica error fiscal.', 'taxocommerce-system-check' ),
                             array( 'currency'=>$currency, 'amount'=>$line ) );
                         $virtual = (bool) $product->get_virtual( 'edit' );
-                        if ( ! $virtual && ! isset( $shipping[$destination['country']] ) ) {
+                        if ( ! $virtual && ( 'disabled' === get_option( 'woocommerce_ship_to_countries', '' ) || ! isset( $shipping[$destination['country']] ) ) ) {
                             self::row( $rows, 'rehearsal_shipping', 'review', __( 'Zona, métodos y estimación de portes', 'taxocommerce-system-check' ), __( 'El destino no está habilitado para envío.', 'taxocommerce-system-check' ) );
                         } else {
                             $quotes = self::shipping( $rows, $product, $destination, $line );
@@ -274,6 +295,7 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
                 }
                 self::payment( $rows );
             }
+            self::measurement( $rows );
             foreach ( $base_rows as $row ) {
                 if ( 0 === strpos( $row['id'], 'runtime_' ) ) $rows[] = $row;
             }
