@@ -46,7 +46,7 @@ final class TCTKL_Check {
                     $changed = TCTKL_Store::status( $id, 'resolved', true ) && 'resolved' === ( TCTKL_Store::ticket( $id, true )->status ?? '' );
                     $add( 'status_update', $changed ? 'ok' : 'error', $changed ? __( 'Ticket status can be updated.', 'taxocommerce-ticketing-lite' ) : __( 'Unable to update the ticket.', 'taxocommerce-ticketing-lite' ) );
                     $private = ! TCTKL_Store::authorized_ticket( $id, $token ) && ! TCTKL_Store::ticket( $id );
-                    $add( 'probe_private', $private ? 'ok' : 'error', __( 'Synthetic ticket is excluded from public and staff views.', 'taxocommerce-ticketing-lite' ) );
+                    $add( 'probe_private', $private ? 'ok' : 'error', $private ? __( 'Synthetic ticket is excluded from public and staff views.', 'taxocommerce-ticketing-lite' ) : __( 'The functional probe failed.', 'taxocommerce-ticketing-lite' ) );
                 }
             } catch ( Throwable $error ) {
                 $add( 'probe', 'error', __( 'The functional probe failed.', 'taxocommerce-ticketing-lite' ) );

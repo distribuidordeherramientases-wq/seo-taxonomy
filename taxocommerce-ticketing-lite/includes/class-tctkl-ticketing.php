@@ -13,6 +13,7 @@ final class TCTKL_Ticketing {
     public static function boot() {
         add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
         add_action( 'admin_init', array( __CLASS__, 'ensure_schema' ) );
+        add_action( 'template_redirect', array( __CLASS__, 'uncache_form' ) );
         add_shortcode( self::SHORTCODE, array( __CLASS__, 'shortcode' ) );
         foreach ( array( 'submit', 'view', 'customer_reply' ) as $action ) {
             add_action( 'admin_post_tctkl_' . $action, array( __CLASS__, $action ) );
@@ -70,8 +71,17 @@ final class TCTKL_Ticketing {
     }
 
     private static function page_link( $id ) {
-        $post = get_post( $id );
+        $post = $id ? get_post( $id ) : null;
         return $post && 'page' === $post->post_type && 'publish' === $post->post_status && has_shortcode( $post->post_content, self::SHORTCODE ) ? get_permalink( $post ) : false;
+    }
+
+    public static function uncache_form() {
+        if ( is_singular( 'page' ) && self::page_link( get_queried_object_id() ) ) {
+            if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+                define( 'DONOTCACHEPAGE', true );
+            }
+            nocache_headers();
+        }
     }
 
     public static function shortcode() {
@@ -188,7 +198,7 @@ final class TCTKL_Ticketing {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- A private read-only view is authorized by the per-ticket bearer secret.
         $id = isset( $_GET['ticket'] ) ? absint( $_GET['ticket'] ) : 0;
         $token = isset( $_GET['key'] ) && is_string( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '';
-        $page = isset( $_GET['thread'] ) ? max( 1, absint( $_GET['thread'] ) ) : 1;
+        $page = isset( $_GET['thread'] ) ? max( 1, min( 1000000, absint( $_GET['thread'] ) ) ) : 1;
         $notice = isset( $_GET['notice'] ) && is_string( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $ticket = TCTKL_Store::authorized_ticket( $id, $token );
@@ -279,8 +289,8 @@ final class TCTKL_Ticketing {
         $id = isset( $_GET['ticket'] ) ? absint( $_GET['ticket'] ) : 0;
         $notice = isset( $_GET['notice'] ) && is_string( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
         $status = isset( $_GET['status'] ) && is_string( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : '';
-        $page = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
-        $thread = isset( $_GET['thread'] ) ? max( 1, absint( $_GET['thread'] ) ) : 1;
+        $page = isset( $_GET['paged'] ) ? max( 1, min( 1000000, absint( $_GET['paged'] ) ) ) : 1;
+        $thread = isset( $_GET['thread'] ) ? max( 1, min( 1000000, absint( $_GET['thread'] ) ) ) : 1;
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $tabs = self::tabs();
         $tab = isset( $tabs[ $tab ] ) ? $tab : 'tickets';

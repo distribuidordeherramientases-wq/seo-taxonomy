@@ -112,7 +112,8 @@ KEY ticket_id (ticket_id,id)
     public static function add_message( $id, $author, $body, $staff, $diagnostic = false ) {
         global $wpdb;
         $t = self::tables();
-        if ( ! self::ticket( $id, $diagnostic ) ) {
+        $ticket = self::ticket( $id, $diagnostic );
+        if ( ! $ticket || ( ! $diagnostic && 'closed' === $ticket->status ) ) {
             return 0;
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Insert a reply for the selected ticket.

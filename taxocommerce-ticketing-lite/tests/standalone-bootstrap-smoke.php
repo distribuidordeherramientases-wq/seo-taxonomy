@@ -159,6 +159,8 @@ tctkl_assert( $mid > 0 && (int) TCTKL_Store::messages( $id, 1 )[0]->id === $mid,
 tctkl_assert( ! TCTKL_Store::messages( $id2, 1 ), 'No other ticket messages' );
 tctkl_assert( TCTKL_Store::status( $id, 'closed' ) && 'closed' === TCTKL_Store::ticket( $id )->status && ! TCTKL_Store::status( $id, 'unknown' ), 'Validated status update' );
 tctkl_assert( 1 === count( TCTKL_Store::inbox( 'closed', 1 ) ), 'Inbox status filter' );
+tctkl_assert( ! TCTKL_Store::add_message( $id, 'Support', 'Closed reply', true ), 'Cannot reply to a closed ticket' );
+tctkl_assert( TCTKL_Store::status( $id, 'open' ), 'Staff can reopen a closed ticket' );
 tctkl_assert( ! TCTKL_Store::remove_probe( $id, 'Real fixture' ), 'Diagnostic cannot delete real record' );
 $GLOBALS['wpdb']->fail_insert = true;
 tctkl_assert( ! TCTKL_Store::add_message( $id, 'Support', 'Failed', true ), 'Failed reply insert is not a success' );
