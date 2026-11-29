@@ -5,7 +5,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "1. Set the start date; 2. import paid WooCommerce orders page by page; 3. enter actual supplier invoices and expenses; 4. verify tax classification and the issued invoice before validating an entry; 5. review months and export the ledger for your accountant."
-msgstr "1. Set the start date; 2. import paid WooCommerce orders page by page; 3. enter actual supplier invoices and expenses; 4. verify tax classification and the issued invoice before validating an entry; 5. review months and export the ledger for your accountant."
+msgstr "1. Définissez la date de début ; 2. importez les commandes WooCommerce payées page par page ; 3. saisissez les factures fournisseurs et les dépenses réelles ; 4. vérifiez le traitement fiscal et la facture émise avant de valider une écriture ; 5. examinez les mois et exportez le registre pour votre comptable."
 
 msgid "Accounting"
 msgstr "Comptabilité"
@@ -26,28 +26,28 @@ msgid "Assets"
 msgstr "Immobilisations"
 
 msgid "Autocheck"
-msgstr "Autocheck"
+msgstr "Contrôle automatique"
 
 msgid "Base"
 msgstr "Base"
 
 msgid "Base country:"
-msgstr "Base country:"
+msgstr "Pays de référence :"
 
 msgid "CSV and JSON are internal fiscal registers, not official AEAT files. Each export has a 20,000-row upper bound."
-msgstr "CSV and JSON are internal fiscal registers, not official AEAT files. Each export has a 20,000-row upper bound."
+msgstr "Les fichiers CSV et JSON sont des registres fiscaux internes, et non des fichiers officiels de l’AEAT. Chaque export est limité à 20 000 lignes."
 
 msgid "Cannot read orders."
-msgstr "Cannot read orders."
+msgstr "Impossible de lire les commandes."
 
 msgid "Changing this date does not erase previously imported records."
-msgstr "Changing this date does not erase previously imported records."
+msgstr "La modification de cette date ne supprime pas les écritures déjà importées."
 
 msgid "Concept"
 msgstr "Objet"
 
 msgid "Currency:"
-msgstr "Currency:"
+msgstr "Devise :"
 
 msgid "Date"
 msgstr "Date"
@@ -83,10 +83,10 @@ msgid "Exports"
 msgstr "Exports"
 
 msgid "Failure of draft/review checks means fiscal data needs validation, not that the plugin runtime has failed."
-msgstr "Failure of draft/review checks means fiscal data needs validation, not that the plugin runtime has failed."
+msgstr "Un échec des contrôles des brouillons ou des écritures à vérifier signifie que les données fiscales doivent être validées, et non que l’extension présente une défaillance de fonctionnement."
 
 msgid "Fecha de ejecución:"
-msgstr "Fecha de ejecución:"
+msgstr "Date d’exécution :"
 
 msgid "Financial year:"
 msgstr "Exercice :"
@@ -98,19 +98,19 @@ msgid "Fiscal ledger settings"
 msgstr "Paramètres du registre fiscal"
 
 msgid "Fiscal register, VAT review, supplier invoices and export. No tax return is filed automatically."
-msgstr "Fiscal register, VAT review, supplier invoices and export. No tax return is filed automatically."
+msgstr "Registre fiscal, contrôle de la TVA, factures fournisseurs et export. Aucune déclaration fiscale n’est déposée automatiquement."
 
 msgid "Import page %d (up to 25 orders)"
 msgstr "Importer la page %d (25 commandes maximum)"
 
 msgid "Imports only paid-status orders dated after the configured start. All imported records remain drafts until invoice and VAT verification; repeated imports do not duplicate them."
-msgstr "Imports only paid-status orders dated after the configured start. All imported records remain drafts until invoice and VAT verification; repeated imports do not duplicate them."
+msgstr "Seules les commandes au statut payé et datées après la date de début configurée sont importées. Toutes les écritures importées restent à l’état de brouillon jusqu’à la vérification de la facture et de la TVA ; les importations répétées ne créent pas de doublons."
 
 msgid "Input VAT amount"
 msgstr "TVA déductible potentielle"
 
 msgid "Insufficient permissions."
-msgstr "Insufficient permissions."
+msgstr "Droits insuffisants."
 
 msgid "Internal exports"
 msgstr "Exports internes"
@@ -119,7 +119,7 @@ msgid "Intra-EU"
 msgstr "Intracommunautaire"
 
 msgid "Invalid year."
-msgstr "Invalid year."
+msgstr "Année non valide."
 
 msgid "Invoice number"
 msgstr "Numéro de facture"
@@ -170,7 +170,7 @@ msgid "Received invoices"
 msgstr "Factures reçues"
 
 msgid "Refund requires credit-note and VAT verification."
-msgstr "Refund requires credit-note and VAT verification."
+msgstr "Un remboursement nécessite la vérification de l’avoir et de la TVA."
 
 msgid "Requires review"
 msgstr "À vérifier"
@@ -218,7 +218,7 @@ msgid "Total"
 msgstr "Total"
 
 msgid "Unverified order: reconcile the issued invoice, taxes and possible refunds before approval."
-msgstr "Unverified order: reconcile the issued invoice, taxes and possible refunds before approval."
+msgstr "Commande non vérifiée : rapprochez la facture émise, les taxes et les éventuels remboursements avant validation."
 
 msgid "User guide"
 msgstr "Guide utilisateur"
@@ -233,13 +233,13 @@ msgid "Validate"
 msgstr "Valider"
 
 msgid "WooCommerce is unavailable."
-msgstr "WooCommerce is unavailable."
+msgstr "WooCommerce est indisponible."
 
 msgid "WooCommerce sales / refunds"
 msgstr "Ventes et remboursements WooCommerce"
 
 msgid "Year contains over 400 entries; use the exports for full reporting. This dashboard is limited."
-msgstr "Year contains over 400 entries; use the exports for full reporting. This dashboard is limited."
+msgstr "L’année contient plus de 400 écritures ; utilisez les exports pour obtenir des rapports complets. Ce tableau de bord est limité."
 
 msgid "Invoice storage is unavailable."
 msgstr "Le stockage des factures est indisponible."

@@ -175,25 +175,25 @@ msgstr "Plan de acción"
 msgid ""
 "Cola validada: hacer ahora, hacer después e investigar cuando falta "
 "evidencia."
-msgstr ""
+msgstr "Cola validada: hacer ahora, hacer después e investigar cuando falta evidencia."
 
 #: includes/analysis/analista-geo.php:419
 msgid "Plan estratégico integrado: ventas, SEO y visibilidad en IA"
-msgstr ""
+msgstr "Plan estratégico integrado: ventas, SEO y visibilidad en IA"
 
 #: includes/analysis/analista-geo.php:420
 msgid ""
 "Una única selección de actuaciones basada en Analytics, Analista, Auditor, "
 "Merchant y evidencias de datos estructurados, cuando estén disponibles. Se "
 "distingue lo ejecutable de lo que requiere investigación."
-msgstr ""
+msgstr "Una única selección de actuaciones basada en Analytics, Analista, Auditor, Merchant y evidencias de datos estructurados, cuando estén disponibles. Se distingue lo ejecutable de lo que requiere investigación."
 
 #: includes/analysis/analista-geo.php:422
 msgid ""
 "No hay recomendaciones con evidencia suficiente en las fuentes disponibles. "
 "El plan de acción completo conserva las tareas para investigar o vigilar, "
 "sin fabricar intervenciones."
-msgstr ""
+msgstr "No hay recomendaciones con evidencia suficiente en las fuentes disponibles. El plan de acción completo conserva las tareas para investigar o vigilar, sin fabricar intervenciones."
 
 #: includes/analysis/analista-geo.php:443
 msgid "Sesiones atribuidas a asistentes IA:"
@@ -209,7 +209,7 @@ msgid ""
 "garantizan apariciones en ChatGPT, Gemini o Claude. Las referencias a "
 "autoridad, backlinks o menciones reales se omiten si no hay mediciones "
 "verificables. No se ejecutan acciones automáticamente."
-msgstr ""
+msgstr "Las buenas prácticas SEO/GEO no implican una integración con GPTCore ni garantizan apariciones en ChatGPT, Gemini o Claude. Las referencias a autoridad, backlinks o menciones reales se omiten si no hay mediciones verificables. No se ejecutan acciones automáticamente."
 
 #: includes/analysis/analista-informe.php:142
 msgid "Cómo avanzan nuestras posiciones"
@@ -219,7 +219,7 @@ msgstr "Cómo avanzan nuestras posiciones"
 msgid ""
 "No importa solo el Top 10: aquí vemos si las consultas están subiendo desde "
 "las posiciones bajas hacia los primeros resultados."
-msgstr ""
+msgstr "No importa solo el Top 10: aquí vemos si las consultas están subiendo desde las posiciones bajas hacia los primeros resultados."
 
 #: includes/analysis/analista-informe.php:143
 msgid "Actual"
@@ -237,7 +237,7 @@ msgstr "Movimiento de keywords"
 msgid ""
 "Comparación consulta a consulta contra el periodo anterior. Una mejora de al"
 " menos una posición cuenta como subida."
-msgstr ""
+msgstr "Comparación consulta a consulta contra el periodo anterior. Una mejora de al menos una posición cuenta como subida."
 
 #: includes/analysis/analista-informe.php:174
 msgid "Cómo se posiciona el catálogo"
@@ -247,7 +247,7 @@ msgstr "Cómo se posiciona el catálogo"
 msgid ""
 "Qué parte de la visibilidad está llegando a categorías, productos, landings "
 "y contenidos."
-msgstr ""
+msgstr "Qué parte de la visibilidad está llegando a categorías, productos, landings y contenidos."
 
 #: includes/analysis/analista-informe.php:174
 msgid "Tipo de URL"
@@ -302,7 +302,7 @@ msgid ""
 "Analytics complementa Search Console: separa adquisición, mercado objetivo y"
 " pasos del embudo. Los eventos no representan necesariamente usuarios "
 "únicos."
-msgstr ""
+msgstr "Analytics complementa Search Console: separa adquisición, mercado objetivo y pasos del embudo. Los eventos no representan necesariamente usuarios únicos."
 
 #: includes/analysis/analista-informe.php:318
 msgid "Fuente / medio"
@@ -342,7 +342,7 @@ msgstr "Evolución en Google"
 msgid ""
 "Serie histórica para ver si el sitio está avanzando antes de que ese "
 "progreso se convierta en clics."
-msgstr ""
+msgstr "Serie histórica para ver si el sitio está avanzando antes de que ese progreso se convierta en clics."
 
 #: includes/analysis/analista-informe.php:353
 msgid "Arquitectura que Analista tiene en cuenta"
@@ -352,7 +352,7 @@ msgstr "Arquitectura que Analista tiene en cuenta"
 msgid ""
 "La lectura no se limita a keywords: conoce la estructura cluster → hub "
 "primario → hub secundario → categoría y el catálogo publicado."
-msgstr ""
+msgstr "La lectura no se limita a keywords: conoce la estructura cluster → hub primario → hub secundario → categoría y el catálogo publicado."
 
 #: includes/analysis/analista-informe.php:393
 #: includes/analysis/analista-informe.php:397
@@ -364,7 +364,7 @@ msgstr "Palabras clave vigiladas"
 msgid ""
 "Añade las palabras que quieres seguir para ver nuestra posición, evolución y"
 " distancia respecto a los competidores."
-msgstr ""
+msgstr "Añade las palabras que quieres seguir para ver nuestra posición, evolución y distancia respecto a los competidores."
 
 #: includes/analysis/analista-informe.php:393
 msgid "Todavía no has definido palabras clave de seguimiento."
@@ -375,7 +375,7 @@ msgid ""
 "Seguimiento directo de las palabras que hemos decidido controlar. La "
 "proyección solo aparece cuando existe ritmo propio suficiente y no asume que"
 " el competidor permanezca inmóvil."
-msgstr ""
+msgstr "Seguimiento directo de las palabras que hemos decidido controlar. La proyección solo aparece cuando existe ritmo propio suficiente y no asume que el competidor permanezca inmóvil."
 
 #: includes/analysis/analista-informe.php:398
 #: includes/analysis/analista-informe.php:454
@@ -423,7 +423,7 @@ msgid ""
 "Search Console solo informa de nuestro sitio. Analista seguirá nuestra "
 "evolución y las palabras clave vigiladas; cuando el adaptador automático de "
 "rankings disponga de datos, completará la comparación con los competidores."
-msgstr ""
+msgstr "Search Console solo informa de nuestro sitio. Analista seguirá nuestra evolución y las palabras clave vigiladas; cuando el adaptador automático de rankings disponga de datos, completará la comparación con los competidores."
 
 #: includes/analysis/analista-informe.php:446
 msgid "Nosotros frente a competidores"
@@ -432,7 +432,7 @@ msgstr "Nosotros frente a competidores"
 #: includes/analysis/analista-informe.php:446
 msgid ""
 "Cuántas palabras controla cada dominio y en qué tramos de posicionamiento."
-msgstr ""
+msgstr "Cuántas palabras controla cada dominio y en qué tramos de posicionamiento."
 
 #: includes/analysis/analista-informe.php:446
 msgid "Visibilidad"
@@ -471,7 +471,7 @@ msgstr "Palabras clave que debemos disputar"
 msgid ""
 "Brechas con más valor. Si ya aparecemos, muestra cuánto nos separa del mejor"
 " competidor."
-msgstr ""
+msgstr "Brechas con más valor. Si ya aparecemos, muestra cuánto nos separa del mejor competidor."
 
 #: includes/analysis/analista-informe.php:454
 msgid "Volumen"
@@ -493,7 +493,7 @@ msgstr "Demanda exterior · Google Trends"
 msgid ""
 "Qué interesa fuera de nuestra web para no limitar las decisiones a lo que ya"
 " estamos posicionando."
-msgstr ""
+msgstr "Qué interesa fuera de nuestra web para no limitar las decisiones a lo que ya estamos posicionando."
 
 #: includes/analysis/analista-informe.php:465
 msgid "Tema"
@@ -530,7 +530,7 @@ msgid ""
 "Define a quién queremos superar y qué palabras queremos vigilar. Analista "
 "usará estos objetivos en cuanto la fuente automática de rankings disponga de"
 " posiciones externas."
-msgstr ""
+msgstr "Define a quién queremos superar y qué palabras queremos vigilar. Analista usará estos objetivos en cuanto la fuente automática de rankings disponga de posiciones externas."
 
 #: includes/analysis/analista-informe.php:479
 msgid "Un dominio por línea."
@@ -541,7 +541,7 @@ msgid ""
 "Una palabra o intención por línea. Analista seguirá nuestra posición y, "
 "cuando haya posiciones externas automáticas, la distancia con los "
 "competidores."
-msgstr ""
+msgstr "Una palabra o intención por línea. Analista seguirá nuestra posición y, cuando haya posiciones externas automáticas, la distancia con los competidores."
 
 #: includes/analysis/analista-informe.php:484
 msgid "Umbrales de evidencia · Analista 3.8.1"
@@ -552,7 +552,7 @@ msgid ""
 "Son parámetros internos configurables, no reglas SEO universales. Se usan "
 "para decidir cuándo una muestra es demasiado pequeña y cuándo un match puede"
 " ejecutarse."
-msgstr ""
+msgstr "Son parámetros internos configurables, no reglas SEO universales. Se usan para decidir cuándo una muestra es demasiado pequeña y cuándo un match puede ejecutarse."
 
 #: includes/analysis/analista-informe.php:528
 msgid "Validación antes de ejecutar"
@@ -587,7 +587,7 @@ msgstr "Google Trends no está entregando señales almacenadas."
 msgid ""
 "Analista muestra aparte la aceleración de Search Console para no confundirla"
 " con demanda exterior."
-msgstr ""
+msgstr "Analista muestra aparte la aceleración de Search Console para no confundirla con demanda exterior."
 
 #: includes/analysis/analista-informe.php:816
 msgid "Señales de clientes que no debemos perder"
@@ -597,7 +597,7 @@ msgstr "Señales de clientes que no debemos perder"
 msgid ""
 "Búsquedas internas con pocos resultados, útiles para validar el guion de "
 "catálogo."
-msgstr ""
+msgstr "Búsquedas internas con pocos resultados, útiles para validar el guion de catálogo."
 
 #: includes/analysis/analista-informe.php:816
 #: includes/google/seo-google-opportunity-engine.php:1642
@@ -661,7 +661,7 @@ msgstr "No se ha podido generar el JSON de Analista."
 msgid ""
 "Al abrir esta página no se ejecuta ningún informe pesado. Elige un bloque y "
 "Analista calculará únicamente ese informe."
-msgstr ""
+msgstr "Al abrir esta página no se ejecuta ningún informe pesado. Elige un bloque y Analista calculará únicamente ese informe."
 
 #: includes/analysis/analista-lazy.php:88 taxocommerce-google-bing.php:288
 msgid "Ningún informe cargado."
@@ -679,13 +679,13 @@ msgstr "Qué hacer para vender más"
 msgid ""
 "Directrices basadas en datos disponibles. No confundir visibilidad con "
 "compradores ni compras externas de afiliación con WooCommerce."
-msgstr ""
+msgstr "Directrices basadas en datos disponibles. No confundir visibilidad con compradores ni compras externas de afiliación con WooCommerce."
 
 #: includes/analysis/analista-lazy.php:126
 msgid ""
 "Analytics no está disponible. Comprueba la conexión antes de interpretar "
 "ventas o conversión."
-msgstr ""
+msgstr "Analytics no está disponible. Comprueba la conexión antes de interpretar ventas o conversión."
 
 #: includes/analysis/analista-lazy.php:137
 msgid "Comprobar medición."
@@ -704,7 +704,7 @@ msgid ""
 "Hay más inicios de compra que compras registradas. Realiza una compra de "
 "prueba y comprueba transporte, pagos y eventos GA4; no se puede atribuir el "
 "abandono sin datos por usuario."
-msgstr ""
+msgstr "Hay más inicios de compra que compras registradas. Realiza una compra de prueba y comprueba transporte, pagos y eventos GA4; no se puede atribuir el abandono sin datos por usuario."
 
 #: includes/analysis/analista-lazy.php:140
 msgid "Revisar carrito y gastos de envío."
@@ -714,7 +714,7 @@ msgstr "Revisar carrito y gastos de envío."
 msgid ""
 "Los eventos de carrito superan los inicios de compra. Verifica los costes "
 "finales y los enlaces al checkout."
-msgstr ""
+msgstr "Los eventos de carrito superan los inicios de compra. Verifica los costes finales y los enlaces al checkout."
 
 #: includes/analysis/analista-lazy.php:141
 msgid "Comprobar intención de compra y precios."
@@ -724,7 +724,7 @@ msgstr "Comprobar intención de compra y precios."
 msgid ""
 "Hay visitas pero ninguna compra registrada. Contrasta productos visitados "
 "con stock, precios y competencia antes de modificar el catálogo."
-msgstr ""
+msgstr "Hay visitas pero ninguna compra registrada. Contrasta productos visitados con stock, precios y competencia antes de modificar el catálogo."
 
 #: includes/analysis/analista-lazy.php:142
 msgid "Separar ventas y afiliación."
@@ -745,7 +745,7 @@ msgstr "Priorizar oportunidades reales."
 msgid ""
 "Revisa en Plan de acción las tareas con destino validado; no publiques "
 "contenido nuevo solo por aumentar impresiones."
-msgstr ""
+msgstr "Revisa en Plan de acción las tareas con destino validado; no publiques contenido nuevo solo por aumentar impresiones."
 
 #: includes/analysis/analista-lazy.php:146
 msgid "Verificar eventos de Analytics."
@@ -755,14 +755,14 @@ msgstr "Verificar eventos de Analytics."
 msgid ""
 "Se registra información de pago pero no de envío; puede ser una "
 "configuración legítima o una medición incompleta."
-msgstr ""
+msgstr "Se registra información de pago pero no de envío; puede ser una configuración legítima o una medición incompleta."
 
 #: includes/analysis/analista-lazy.php:148
 msgid ""
 "Los recuentos del embudo son eventos agregados, no necesariamente los mismos"
 " usuarios. Las directrices son verificaciones, no causas de pérdida "
 "demostradas."
-msgstr ""
+msgstr "Los recuentos del embudo son eventos agregados, no necesariamente los mismos usuarios. Las directrices son verificaciones, no causas de pérdida demostradas."
 
 #: includes/analysis/analista-lazy.php:161
 msgid "Search Console no tiene datos utilizables para este periodo."
@@ -776,7 +776,7 @@ msgstr "Consultas principales"
 msgid ""
 "Vista parcial de Search Console. No ejecuta Contenido, Catálogo, Trends ni "
 "Competencia."
-msgstr ""
+msgstr "Vista parcial de Search Console. No ejecuta Contenido, Catálogo, Trends ni Competencia."
 
 #: includes/analysis/analista-lazy.php:187
 #: includes/google/seo-google-demand-catalog.php:1758
@@ -806,7 +806,7 @@ msgstr "Catálogo y demanda"
 msgid ""
 "Familias, categorías o huecos de surtido detectados. Este bloque no ejecuta "
 "los informes de contenido, estructura ni competencia."
-msgstr ""
+msgstr "Familias, categorías o huecos de surtido detectados. Este bloque no ejecuta los informes de contenido, estructura ni competencia."
 
 #: includes/analysis/analista-lazy.php:226
 msgid "Oportunidad"
@@ -869,7 +869,7 @@ msgstr "Actualidad operativa · Action Scheduler"
 msgid ""
 "Se revisa por separado porque una cola vencida puede dejar fuentes "
 "desactualizadas sin que el dato parezca erróneo."
-msgstr ""
+msgstr "Se revisa por separado porque una cola vencida puede dejar fuentes desactualizadas sin que el dato parezca erróneo."
 
 #: includes/analysis/analista-lazy.php:318
 msgid "Prueba"
@@ -1130,26 +1130,26 @@ msgstr ""
 msgid ""
 "Keep the JSON box empty to preserve this key. Give this email access to your"
 " Search Console property if you use service-account authentication."
-msgstr ""
+msgstr "Deja vacío el campo JSON para conservar esta clave. Concede a este correo acceso a tu propiedad de Search Console si utilizas autenticación mediante cuenta de servicio."
 
 #: includes/class-taxocommerce-connections-guide.php:29
 msgid ""
 "No saved service-account identity found. Google Search Console can also be "
 "connected using OAuth below."
-msgstr ""
+msgstr "No se ha encontrado una identidad de cuenta de servicio guardada. También puedes conectar Google Search Console mediante OAuth más abajo."
 
 #: includes/class-taxocommerce-connections-guide.php:55
 msgid ""
 "Follow the steps here, enter the requested values in the form on the left, "
 "then Save and Test. Existing secrets stay stored when their fields are left "
 "blank."
-msgstr ""
+msgstr "Sigue estos pasos, introduce los valores solicitados en el formulario de la izquierda y después guarda y comprueba la conexión. Los secretos existentes se conservan cuando dejas sus campos vacíos."
 
 #: includes/class-taxocommerce-connections-guide.php:88
 msgid ""
 "Navigation illustrations are not live screenshots. Provider menus may "
 "change; the linked official pages are the source of truth."
-msgstr ""
+msgstr "Las ilustraciones de navegación no son capturas en directo. Los menús de los proveedores pueden cambiar; las páginas oficiales enlazadas son la referencia."
 
 #: includes/class-taxocommerce-connections-guide.php:110
 msgid "Illustrated click path (not a live screenshot)."
@@ -1309,7 +1309,7 @@ msgid ""
 "o no aplicable. El autochequeo no equivale a probar compras, llamadas API ni"
 " autorizaciones externas en producción. Para validar proveedores utiliza "
 "también las acciones «Comprobar» de Connections."
-msgstr ""
+msgstr "Verde: contrato comprobado. Rojo: error detectado. Gris: sin prueba en vivo o no aplicable. El autochequeo no equivale a probar compras, llamadas API ni autorizaciones externas en producción. Para validar proveedores utiliza también las acciones «Comprobar» de Connections."
 
 #: includes/class-taxocommerce-google-bing-connections.php:191
 msgid "Modo conexión:"
@@ -1320,7 +1320,7 @@ msgid ""
 "este plugin únicamente guarda credenciales, obtiene/renueva tokens y "
 "verifica acceso mediante metadatos. No descarga visitas, búsquedas, "
 "consultas, rankings, ventas, productos ni informes."
-msgstr ""
+msgstr "este plugin únicamente guarda credenciales, obtiene/renueva tokens y verifica acceso mediante metadatos. No descarga visitas, búsquedas, consultas, rankings, ventas, productos ni informes."
 
 #: includes/class-taxocommerce-google-bing-connections.php:218
 msgid "Google Analytics / Search Console · Cuenta de servicio"
@@ -1330,7 +1330,7 @@ msgstr "Google Analytics / Search Console · Cuenta de servicio"
 msgid ""
 "Credencial compartida para APIs Google. La prueba consulta únicamente "
 "metadatos de acceso."
-msgstr ""
+msgstr "Credencial compartida para APIs Google. La prueba consulta únicamente metadatos de acceso."
 
 #: includes/class-taxocommerce-google-bing-connections.php:239
 msgid "Google Merchant Center"
@@ -1340,7 +1340,7 @@ msgstr ""
 msgid ""
 "Identificación de la cuenta Merchant. No se consultan benchmarks, productos "
 "ni ventas."
-msgstr ""
+msgstr "Identificación de la cuenta Merchant. No se consultan benchmarks, productos ni ventas."
 
 #: includes/class-taxocommerce-google-bing-connections.php:252
 msgid "Google Cloud Run"
@@ -1350,7 +1350,7 @@ msgstr ""
 msgid ""
 "Credenciales y referencia del Job. El plugin no ejecuta el Job desde esta "
 "pantalla."
-msgstr ""
+msgstr "Credenciales y referencia del Job. El plugin no ejecuta el Job desde esta pantalla."
 
 #: includes/class-taxocommerce-google-bing-connections.php:273
 #: includes/class-taxocommerce-google-bing-reports.php:507
@@ -1361,7 +1361,7 @@ msgstr ""
 msgid ""
 "API key y sitio verificado. La prueba sólo obtiene la lista de sitios "
 "autorizados."
-msgstr ""
+msgstr "API key y sitio verificado. La prueba sólo obtiene la lista de sitios autorizados."
 
 #: includes/class-taxocommerce-google-bing-connections.php:296
 msgid "Proveedores de Mercado · YouTube y SerpApi"
@@ -1371,7 +1371,7 @@ msgstr "Proveedores de mercado · YouTube y SerpApi"
 msgid ""
 "Las credenciales se administran aquí; Mercado muestra sus estados y realiza "
 "los análisis."
-msgstr ""
+msgstr "Las credenciales se administran aquí; Mercado muestra sus estados y realiza los análisis."
 
 #: includes/class-taxocommerce-google-bing-connections.php:297
 msgid "YouTube Data API v3:"
@@ -1381,7 +1381,7 @@ msgstr ""
 msgid ""
 "API de Google, pero requiere una clave propia habilitada en Google Cloud. La"
 " credencial de Google Analytics / Search Console no la sustituye."
-msgstr ""
+msgstr "API de Google, pero requiere una clave propia habilitada en Google Cloud. La credencial de Google Analytics / Search Console no la sustituye."
 
 #: includes/class-taxocommerce-google-bing-connections.php:298
 msgid "SerpApi:"
@@ -1391,13 +1391,13 @@ msgstr ""
 msgid ""
 "proveedor externo y opcional para búsquedas web y ofertas Shopping. Puede "
 "generar costes y está sujeto a las cuotas del proveedor."
-msgstr ""
+msgstr "proveedor externo y opcional para búsquedas web y ofertas Shopping. Puede generar costes y está sujeto a las cuotas del proveedor."
 
 #: includes/class-taxocommerce-google-bing-connections.php:315
 msgid ""
 "No se muestran las claves guardadas. Esta pantalla no efectúa consultas de "
 "mercado."
-msgstr ""
+msgstr "No se muestran las claves guardadas. Esta pantalla no efectúa consultas de mercado."
 
 #: includes/class-taxocommerce-google-bing-connections.php:805
 #: includes/class-taxocommerce-google-bing-reports.php:174
@@ -2045,14 +2045,14 @@ msgid ""
 "visitas de la web y un apartado de análisis para ayudar a entender la "
 "evolución de una tienda online. Consulta Google Search Console, Google "
 "Analytics 4 y Bing; también permite explorar Google Trends."
-msgstr ""
+msgstr "TaxoCommerce Insights reúne conexiones externas, datos de buscadores, visitas de la web y un apartado de análisis para ayudar a entender la evolución de una tienda online. Consulta Google Search Console, Google Analytics 4 y Bing; también permite explorar Google Trends."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:143
 msgid ""
 "No publica productos ni modifica el SEO de la tienda. Las métricas externas "
 "necesitan permisos de acceso y una descarga solicitada por un administrador."
 " Si no hay datos guardados, el informe puede aparecer vacío."
-msgstr ""
+msgstr "No publica productos ni modifica el SEO de la tienda. Las métricas externas necesitan permisos de acceso y una descarga solicitada por un administrador. Si no hay datos guardados, el informe puede aparecer vacío."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:146
 msgid "2. Primeros pasos"
@@ -2066,31 +2066,31 @@ msgstr "Abre Insights y entra en Conexiones."
 msgid ""
 "Configura cada servicio que quieras consultar. Las instrucciones y los "
 "enlaces oficiales están junto a los campos de conexión."
-msgstr ""
+msgstr "Configura cada servicio que quieras consultar. Las instrucciones y los enlaces oficiales están junto a los campos de conexión."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:150
 msgid ""
 "Guarda y utiliza el botón de prueba de cada conexión. Tener una credencial "
 "almacenada no confirma que tenga acceso a la cuenta o propiedad."
-msgstr ""
+msgstr "Guarda y utiliza el botón de prueba de cada conexión. Tener una credencial almacenada no confirma que tenga acceso a la cuenta o propiedad."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:151
 msgid ""
 "Abre Google Search, Google Analytics o Bing, selecciona las fechas y pulsa "
 "Actualizar datos."
-msgstr ""
+msgstr "Abre Google Search, Google Analytics o Bing, selecciona las fechas y pulsa Actualizar datos."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:152
 msgid ""
 "Consulta las gráficas y, si necesitas una copia, exporta el JSON del informe"
 " disponible."
-msgstr ""
+msgstr "Consulta las gráficas y, si necesitas una copia, exporta el JSON del informe disponible."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:153
 msgid ""
 "En Analysis solicita de forma individual el informe que necesites; contrasta"
 " sus conclusiones con las fuentes y la fecha de los datos."
-msgstr ""
+msgstr "En Análisis, solicita de forma individual el informe que necesites; contrasta sus conclusiones con las fuentes y la fecha de los datos."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:157
 msgid "3. Connections: conectar servicios"
@@ -2101,7 +2101,7 @@ msgid ""
 "La pantalla presenta los campos de conexión a la izquierda y una guía de "
 "configuración con enlaces oficiales a la derecha. Incluye indicadores de "
 "salud de las conexiones y pruebas manuales."
-msgstr ""
+msgstr "La pantalla presenta los campos de conexión a la izquierda y una guía de configuración con enlaces oficiales a la derecha. Incluye indicadores de salud de las conexiones y pruebas manuales."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:159
 msgid "Servicios disponibles"
@@ -2120,7 +2120,7 @@ msgstr "ID de propiedad y permisos adecuados de la identidad configurada."
 msgid ""
 "ID numérico de Merchant Center y permisos de la cuenta; no es el ID de "
 "Analytics."
-msgstr ""
+msgstr "ID numérico de Merchant Center y permisos de la cuenta; no es el ID de Analytics."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:164
 msgid "sitio verificado y clave API."
@@ -2130,13 +2130,13 @@ msgstr "sitio verificado y clave API."
 msgid ""
 "Partner Tag para enlaces de afiliación y, opcionalmente, credenciales para "
 "enriquecer datos."
-msgstr ""
+msgstr "Partner Tag para enlaces de afiliación y, opcionalmente, credenciales para enriquecer datos."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:166
 msgid ""
 "OAuth, tablero de destino y configuración de verificación del dominio y "
 "catálogo."
-msgstr ""
+msgstr "OAuth, tablero de destino y configuración de verificación del dominio y catálogo."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:168
 msgid "Si una conexión falla"
@@ -2147,7 +2147,7 @@ msgid ""
 "Comprueba el identificador de propiedad, los permisos de la cuenta, la "
 "activación de la API correspondiente y el resultado de Test. Una conexión "
 "GA4 correcta no concede por sí misma acceso a Search Console."
-msgstr ""
+msgstr "Comprueba el identificador de propiedad, los permisos de la cuenta, la activación de la API correspondiente y el resultado de la prueba. Una conexión GA4 correcta no concede por sí misma acceso a Search Console."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:170
 msgid "Abrir Connections"
@@ -2162,7 +2162,7 @@ msgid ""
 "Presenta clics, impresiones, CTR, posición media y desgloses por consultas, "
 "páginas, países o dispositivos, según los datos descargados. Permite "
 "comparar periodos equivalentes."
-msgstr ""
+msgstr "Presenta clics, impresiones, CTR, posición media y desgloses por consultas, páginas, países o dispositivos, según los datos descargados. Permite comparar periodos equivalentes."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:175
 msgid "Cómo interpretar los resultados"
@@ -2174,7 +2174,7 @@ msgid ""
 " clics e impresiones; la posición es una media que requiere contexto. "
 "Comprueba qué páginas y consultas cambian antes de decidir una modificación "
 "SEO."
-msgstr ""
+msgstr "Las impresiones indican apariciones en Google y no visitas. El CTR relaciona clics e impresiones; la posición es una media que requiere contexto. Comprueba qué páginas y consultas cambian antes de decidir una modificación SEO."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:177
 msgid "Abrir Google Search"
@@ -2190,7 +2190,7 @@ msgid ""
 "dispositivos y eventos de comercio electrónico cuando están medidos. Puede "
 "ayudar a detectar diferencias entre visitas, uso del catálogo y compras "
 "registradas."
-msgstr ""
+msgstr "Muestra sesiones, usuarios, interacción, canales, páginas, países, dispositivos y eventos de comercio electrónico cuando están medidos. Puede ayudar a detectar diferencias entre visitas, uso del catálogo y compras registradas."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:182
 msgid "Lectura de las conversiones"
@@ -2202,7 +2202,7 @@ msgid ""
 "ventas realizadas en una tienda externa mediante afiliación. Para conocer "
 "comisiones necesitas la atribución confirmada por el proveedor y la medición"
 " específica de clics o conversiones externas."
-msgstr ""
+msgstr "Las compras de WooCommerce y sus eventos GA4 no representan automáticamente ventas realizadas en una tienda externa mediante afiliación. Para conocer comisiones necesitas la atribución confirmada por el proveedor y la medición específica de clics o conversiones externas."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:184
 msgid "Abrir Google Analytics"
@@ -2218,7 +2218,7 @@ msgid ""
 "páginas y señales de rastreo e indexación, cuando los devuelve el servicio. "
 "Es una fuente complementaria: las métricas no deben confundirse con las de "
 "Google."
-msgstr ""
+msgstr "Consulta datos de Bing Webmaster sobre impresiones, clics, consultas, páginas y señales de rastreo e indexación, cuando los devuelve el servicio. Es una fuente complementaria: las métricas no deben confundirse con las de Google."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:189
 msgid "Abrir Bing"
@@ -2245,7 +2245,7 @@ msgid ""
 "Dispone de velocidades 1–5, pausa, reanudación y detención de las "
 "comparaciones. La velocidad regula intervalos entre gráficos solicitados por"
 " el navegador; no representa la carga real de CPU del servidor."
-msgstr ""
+msgstr "Dispone de velocidades 1–5, pausa, reanudación y detención de las comparaciones. La velocidad regula intervalos entre gráficos solicitados por el navegador; no representa la carga real de CPU del servidor."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:196
 msgid ""
@@ -2253,7 +2253,7 @@ msgid ""
 "número absoluto de búsquedas. No proporcionan automáticamente una serie "
 "numérica exportable ni acreditan que una palabra signifique exactamente lo "
 "mismo que tu categoría."
-msgstr ""
+msgstr "Los gráficos incrustados de Google muestran interés relativo de 0 a 100, no número absoluto de búsquedas. No proporcionan automáticamente una serie numérica exportable ni acreditan que una palabra signifique exactamente lo mismo que tu categoría."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:197
 msgid "Abrir Google Trends"
@@ -2280,7 +2280,7 @@ msgid ""
 "concreto. Cuando está habilitada, la exportación JSON reúne el análisis. Las"
 " recomendaciones son apoyo a la decisión: una señal de tendencia no "
 "demuestra por sí sola una oportunidad comercial rentable."
-msgstr ""
+msgstr "Elige el periodo admitido de 28, 60 o 90 días y solicita un informe concreto. Cuando está habilitada, la exportación JSON reúne el análisis. Las recomendaciones son apoyo a la decisión: una señal de tendencia no demuestra por sí sola una oportunidad comercial rentable."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:209
 msgid "Abrir Analysis"
@@ -2300,7 +2300,7 @@ msgid ""
 " un intervalo personalizado de hasta 90 días completos. El día actual y los "
 "días futuros no son válidos como fecha final. Se compara con el periodo "
 "anterior de igual duración."
-msgstr ""
+msgstr "Google Search, Google Analytics y Bing admiten periodos de 7, 30 y 90 días o un intervalo personalizado de hasta 90 días completos. El día actual y los días futuros no son válidos como fecha final. Se compara con el periodo anterior de igual duración."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:215
 msgid ""
@@ -2308,7 +2308,7 @@ msgid ""
 "una nueva descarga; el resultado se almacena localmente. Si no existe una "
 "copia para esas fechas, puede mostrarse el último informe guardado con un "
 "aviso."
-msgstr ""
+msgstr "Cambiar la selección no llama a la API. Pulsa Actualizar datos si necesitas una nueva descarga; el resultado se almacena localmente. Si no existe una copia para esas fechas, puede mostrarse el último informe guardado con un aviso."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:216
 msgid "Exportar el resultado"
@@ -2320,7 +2320,7 @@ msgid ""
 "proveedor correspondiente. El fichero representa una foto de los datos "
 "descargados y lleva sus fechas; no garantiza datos actuales si la descarga "
 "es antigua."
-msgstr ""
+msgstr "Cuando haya datos guardados, utiliza la opción de exportar una copia JSON en la pantalla del proveedor correspondiente. El fichero representa una foto de los datos descargados y lleva sus fechas; no garantiza datos actuales si la descarga es antigua."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:226
 msgid "10. Preguntas habituales"
@@ -2347,7 +2347,7 @@ msgid ""
 "Puede faltar una conexión, permisos, histórico descargado o datos publicados"
 " por el proveedor para las fechas elegidas. Una cifra no disponible no debe "
 "interpretarse como cero."
-msgstr ""
+msgstr "Puede faltar una conexión, permisos, histórico descargado o datos publicados por el proveedor para las fechas elegidas. Una cifra no disponible no debe interpretarse como cero."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:231
 msgid "¿Analysis sustituye el informe de mercado?"

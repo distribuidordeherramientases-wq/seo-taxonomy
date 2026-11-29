@@ -1,3 +1,8 @@
+## [0.2.32] — 2026-11-29 — Exportación del inventario de proveedores (#3030)
+
+- Exportación CSV de todos los registros que coinciden con los filtros aplicados, opción de solo productos vinculados, cinco tamaños de lote y cancelación.
+- 29 campos de identidad, contenido, costes, IVA, disponibilidad, URLs, imágenes y sincronización. Descarga local, permisos y nonce, protección frente a fórmulas CSV; sin modificaciones de datos ni exportación de fichas privadas o JSON bruto.
+
 ## [0.2.31] — 2026-11-27 — Filtros de sincronización (#3007)
 
 - Selectores de proveedores del directorio, ID de WooCommerce y SKU de WooCommerce o proveedor, y filtros de clúster, hubs y categoría mediante relaciones opcionales. Los filtros se combinan en la consulta del inventario; no cambian los datos comerciales. Sin Core se mantienen categorías nativas.

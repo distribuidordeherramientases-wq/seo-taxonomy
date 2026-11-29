@@ -53,6 +53,7 @@ function determine_locale() { return $GLOBALS['tc_test_locale'] ?? 'es_ES'; }
 function esc_html( $value ) {
     return htmlspecialchars( (string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 }
+function esc_html__( $value, $domain = '' ) { return esc_html( $value ); }
 function esc_html_e( $value, $domain = '' ) {
     echo esc_html( $value );
 }
@@ -91,7 +92,7 @@ function tc_test_assert( $passed, $message ) {
 }
 
 $slugs = array(
-    'auditor', 'redirects', 'faqs', 'images', 'social', 'database',
+    'auditor', 'redirects', 'faqs', 'images', 'social', 'database', 'database-lite',
     'campaigns', 'suppliers', 'scrappers', 'logistica', 'vocabulary',
     'facturacion', 'dependiente', 'google-bing', 'distribution',
     'import-export', 'system-check', 'templates', 'tasks', 'customers', 'ticketing', 'mail-lite',
