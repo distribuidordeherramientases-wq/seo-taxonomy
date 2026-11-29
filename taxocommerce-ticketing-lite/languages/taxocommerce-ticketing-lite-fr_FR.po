@@ -1,0 +1,299 @@
+# Copyright (C) 2026 TaxoCommerce
+# GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: TaxoCommerce Ticketing Lite 0.1.0\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "A handler is missing."
+msgstr "Un gestionnaire est manquant."
+
+msgid "A message can be inserted and read."
+msgstr "Un message peut être inséré et lu."
+
+msgid "A new synthetic ticket can be inserted and read."
+msgstr "Un nouveau ticket de test peut être inséré et lu."
+
+msgid "Access denied."
+msgstr "Accès refusé."
+
+msgid "Activity log"
+msgstr "Journal d'activité"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "Autocheck"
+msgstr "Autocontrôle"
+
+msgid "Changes saved."
+msgstr "Modifications enregistrées."
+
+msgid "Check"
+msgstr "Contrôle"
+
+msgid "Checks notification email syntax only; does not send mail."
+msgstr "Vérifie uniquement la syntaxe de l'adresse de notification ; aucun e-mail n'est envoyé."
+
+msgid "Checks storage, replies, status changes and registered handlers using temporary records. No customer data or outgoing email is used."
+msgstr "Vérifie le stockage, les réponses, les changements d’état et les gestionnaires avec des enregistrements temporaires. Aucune donnée client ni aucun e-mail envoyé."
+
+msgid "Closed"
+msgstr "Fermé"
+
+msgid "Contact us"
+msgstr "Contactez-nous"
+
+msgid "Could not insert a synthetic message."
+msgstr "Impossible d'insérer un message de test."
+
+msgid "Could not insert a synthetic ticket."
+msgstr "Impossible d'insérer un ticket de test."
+
+msgid "Custom forms, categories and private attachments"
+msgstr "Formulaires personnalisés, catégories et pièces jointes privées"
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "Diagnostic cleanup failed. Review the Lite tables."
+msgstr "Échec du nettoyage du diagnostic. Vérifiez les tables Lite."
+
+msgid "Download JSON report"
+msgstr "Télécharger le rapport JSON"
+
+msgid "Email address"
+msgstr "Adresse e-mail"
+
+msgid "Feature"
+msgstr "Fonctionnalité"
+
+msgid "Functionality Check"
+msgstr "Contrôle des fonctionnalités"
+
+msgid "How can we help?"
+msgstr "Comment pouvons-nous vous aider ?"
+
+msgid "In progress"
+msgstr "En cours"
+
+msgid "Included"
+msgstr "Inclus"
+
+msgid "Internal tickets, notes, priorities and assignments"
+msgstr "Tickets internes, notes, priorités et attributions"
+
+msgid "Invalid form session."
+msgstr "Session de formulaire invalide."
+
+msgid "Invalid ticket data."
+msgstr "Données du ticket invalides."
+
+msgid "Last updated"
+msgstr "Dernière mise à jour"
+
+msgid "Lite and Pro store tickets separately. Deactivation keeps Lite records. Keep private links confidential and manage personal data, retention and backups according to your site privacy policy."
+msgstr "Lite et Pro stockent les tickets séparément. La désactivation conserve les données Lite. Gardez les liens privés confidentiels et gérez les données personnelles, leur conservation et les sauvegardes selon votre politique de confidentialité."
+
+msgid "Lite is free, independent and fully functional. Pro is a separate optional plugin for advanced ticket management."
+msgstr "Lite est gratuite, indépendante et pleinement fonctionnelle. Pro est une extension distincte et facultative pour la gestion avancée des tickets."
+
+msgid "Mail delivery is not tested. No email was sent."
+msgstr "La livraison des e-mails n’est pas testée. Aucun e-mail n’a été envoyé."
+
+#, php-format
+msgid "New activity on ticket #%d"
+msgstr "Nouvelle activité sur le ticket n° %d"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "No tickets found."
+msgstr "Aucun ticket trouvé."
+
+msgid "Not included"
+msgstr "Non inclus"
+
+msgid "Notifications use WordPress mail and the site administrator email. A successful mail call does not confirm delivery. Test with a mailbox you control."
+msgstr "Les notifications utilisent la messagerie WordPress et l’adresse de l’administrateur du site. Un appel réussi ne confirme pas la livraison. Testez avec une boîte que vous contrôlez."
+
+msgid "Official plugin page"
+msgstr "Voir la fiche officielle"
+
+msgid "Open"
+msgstr "Ouvert"
+
+msgid "Open Tickets Lite in the main WordPress menu. Select a ticket, read the conversation, reply or change its status. Customers receive a private link by email to follow and reply to their request."
+msgstr "Ouvrez Tickets Lite dans le menu principal WordPress. Sélectionnez un ticket, lisez la conversation, répondez ou modifiez son état. Les clients reçoivent un lien privé par e-mail pour suivre leur demande et répondre."
+
+msgid "Optional integration into the TaxoCommerce Core menu"
+msgstr "Intégration facultative dans le menu TaxoCommerce Core"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "Public form and private customer links"
+msgstr "Formulaire public et liens clients privés"
+
+msgid "Publish a WordPress page containing the shortcode below. Use HTTPS and exclude that page and private ticket links from caching."
+msgstr "Publiez une page WordPress contenant le shortcode ci-dessous. Utilisez HTTPS et excluez cette page et les liens privés du cache."
+
+msgid "Receive and manage support tickets with a simple public form and private replies."
+msgstr "Recevez et gérez les tickets d’assistance avec un formulaire public simple et des réponses privées."
+
+msgid "Reply saved, but email notification could not be confirmed."
+msgstr "Réponse enregistrée, mais la notification par e-mail n’a pas pu être confirmée."
+
+msgid "Reply saved, but the ticket timestamp could not be updated."
+msgstr "Réponse enregistrée, mais la date du ticket n’a pas pu être mise à jour."
+
+msgid "Request saved, but email notification could not be confirmed. Please contact the site administrator."
+msgstr "Demande enregistrée, mais l'envoi de la notification par e-mail n'a pas pu être confirmé. Contactez l'administrateur du site."
+
+msgid "Requester"
+msgstr "Demandeur"
+
+msgid "Resolved"
+msgstr "Résolu"
+
+msgid "Run functionality check"
+msgstr "Lancer le contrôle fonctionnel"
+
+msgid "Run the functionality check after installation. It uses temporary synthetic records, removes them and sends no email. Download the JSON report if you need support."
+msgstr "Lancez le contrôle fonctionnel après l’installation. Il utilise des données synthétiques temporaires, les supprime et n’envoie aucun e-mail. Téléchargez le rapport JSON si nécessaire."
+
+msgid "Run the functionality check first."
+msgstr "Lancez d’abord le contrôle fonctionnel."
+
+msgid "Save changes"
+msgstr "Enregistrer les modifications"
+
+msgid "Send reply"
+msgstr "Envoyer la réponse"
+
+msgid "Send request"
+msgstr "Envoyer la demande"
+
+msgid "Send us your question or report an issue."
+msgstr "Envoyez-nous votre question ou signalez un problème."
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Subject"
+msgstr "Objet"
+
+msgid "Support"
+msgstr "Assistance"
+
+msgid "Synthetic ticket is excluded from public and staff views."
+msgstr "Le ticket synthétique est exclu des vues publiques et administratives."
+
+msgid "Table available"
+msgstr "Table disponible"
+
+msgid "Table missing"
+msgstr "Table manquante"
+
+msgid "Technical manual and code check"
+msgstr "Manuel technique et contrôle du code"
+
+msgid "Temporary diagnostic data was deleted."
+msgstr "Les données temporaires de diagnostic ont été supprimées."
+
+msgid "The functional probe failed."
+msgstr "Le test fonctionnel a échoué."
+
+msgid "This private ticket link is invalid or expired."
+msgstr "Ce lien privé de ticket est invalide ou a expiré."
+
+msgid "This ticket is closed. Please open a new request."
+msgstr "Ce ticket est fermé. Ouvrez une nouvelle demande."
+
+#, php-format
+msgid "Ticket #%1$d: %2$s"
+msgstr "Ticket #%1$d : %2$s"
+
+#, php-format
+msgid "Ticket #%d received"
+msgstr "Ticket n° %d reçu"
+
+msgid "Ticket access denied."
+msgstr "Accès au ticket refusé."
+
+msgid "Ticket form and handlers are registered."
+msgstr "Le formulaire et les gestionnaires de tickets sont enregistrés."
+
+msgid "Ticket inbox"
+msgstr "Boîte de réception des tickets"
+
+msgid "Ticket inbox, replies and status changes"
+msgstr "Boîte de tickets, réponses et changements d’état"
+
+msgid "Ticket not found."
+msgstr "Ticket introuvable."
+
+msgid "Ticket status can be updated."
+msgstr "L’état du ticket peut être mis à jour."
+
+msgid "Ticketing administration tabs"
+msgstr "Onglets d'administration de Ticketing"
+
+msgid "Tickets Lite"
+msgstr "Tickets Lite"
+
+msgid "Too many requests. Please try again later."
+msgstr "Trop de demandes. Veuillez réessayer plus tard."
+
+msgid "Unable to read tickets."
+msgstr "Impossible de lire les tickets."
+
+msgid "Unable to save your request. Check the fields."
+msgstr "Impossible d’enregistrer votre demande. Vérifiez les champs."
+
+msgid "Unable to update the ticket."
+msgstr "Impossible de mettre à jour le ticket."
+
+msgid "Updated"
+msgstr "Mis à jour"
+
+msgid "Use the private ticket link from your original confirmation email to reply."
+msgstr "Utilisez le lien privé du ticket figurant dans votre e-mail de confirmation initial pour répondre."
+
+msgid "User Manual"
+msgstr "Manuel d'utilisation"
+
+msgid "User manual and functionality check"
+msgstr "Manuel utilisateur et contrôle fonctionnel"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Version history and improvements"
+msgstr "Historique des versions et améliorations"
+
+msgid "Waiting for customer"
+msgstr "En attente du client"
+
+#, php-format
+msgid "We received your request.\n\nTrack and reply securely here:\n%s\n\nDo not share this private link."
+msgstr "Nous avons reçu votre demande.\n\nSuivez-la et répondez en toute sécurité ici :\n%s\n\nNe partagez pas ce lien privé."
+
+msgid "Your details will only be used to manage this request. Do not include passwords or payment card information."
+msgstr "Vos données ne seront utilisées que pour gérer cette demande. N’incluez pas de mots de passe ni de données de carte de paiement."
+
+msgid "Your name"
+msgstr "Votre nom"
+
+msgid "Your reply"
+msgstr "Votre réponse"
+
+msgid "Your reply has been recorded."
+msgstr "Votre réponse a été enregistrée."
+
+msgid "Your request has been registered. Check your email for a private follow-up link."
+msgstr "Votre demande a été enregistrée. Consultez vos e-mails pour accéder au lien privé de suivi."

@@ -28,7 +28,7 @@ def include(path: pathlib.Path, module: pathlib.Path) -> bool:
         return False
     if path.name.endswith(SKIP_SUFFIXES):
         # The standalone Database Lite header consumes its root changelog.
-        return module.name == "taxocommerce-database-lite" and relative.as_posix() == "CHANGELOG.md"
+        return module.name in ("taxocommerce-database-lite", "taxocommerce-ticketing-lite") and relative.as_posix() == "CHANGELOG.md"
     return True
 
 
