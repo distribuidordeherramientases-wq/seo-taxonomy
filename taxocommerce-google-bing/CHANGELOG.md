@@ -1,3 +1,9 @@
+## [1.1.93] — 2026-11-29 — Specialized Structure evidence (#3088)
+
+- Scope the shared collector to WooCommerce categories and optional published structural pages, without scanning unrelated posts or products in the specialist entity collector. Share URL evidence, historical coverage, query samples and presentation with Content.
+- Export `structure_data` (140 entities, 70 displayed), category parent/child and product counts, optional Vocabulary/relations, and bounded heuristic architecture findings (80/60). Optional category metadata is not a required field. Preserve the legacy architecture checks and consumers without presenting execution orders or attributed market demand as measured URL traffic.
+- Register the new snapshot under the common JSON contract; preserve historic downloads and complete export. Automatic reuse remains blocked. No new provider calls or tables. Extend regression fixtures for scope, optional data and architecture findings.
+
 ## [1.1.92] — 2026-11-29 — Administrative guidance and diagnostics localization (#3053)
 
 - Complete 37 administrator-facing gettext keys in ES/EN/FR/DE/NL (185 entries since 1.1.88): catalog demand, OAuth authorization, recovery instructions, technical manuals, Search Console synchronization and diagnostic messages, and Trends radar guidance. Preserve all previous translations and concurrent report improvements (#3075, #3077, #3080, #3084). Rebuild PO/MO and extend catalog regression. Coverage: 776/841 es_ES and 778/841 in each of en_US, fr_FR, de_DE and nl_NL; hardcoded UI is not included in this metric.

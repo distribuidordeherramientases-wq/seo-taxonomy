@@ -9,6 +9,7 @@ require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php
 require_once __DIR__ . '/analista-mercado-ejecutivo.php';
 require_once __DIR__ . '/analista-direccion.php';
 require_once __DIR__ . '/analista-contenido.php';
+require_once __DIR__ . '/analista-estructura.php';
 if ( ! function_exists( 'taxocommerce_insights_indicators_build' ) ) {
     require_once __DIR__ . '/analista-indicadores.php';
 }
@@ -52,8 +53,11 @@ function taxocommerce_google_bing_analysis_reports() {
         ),
         'estructura' => array(
             'label' => __( 'Estructura', 'taxocommerce-google-bing' ),
-            'description' => __( 'Categorías, hubs y clusters que necesitan literatura, relaciones o impulso.', 'taxocommerce-google-bing' ),
-            'renderer' => 'seo_analista_render_structure_view',
+            'description' => __( 'Categorías, hubs y clusters: relaciones, contenido y visibilidad observada.', 'taxocommerce-google-bing' ),
+            'builder' => 'taxocommerce_insights_structure_build',
+            'renderer' => 'taxocommerce_insights_structure_render',
+            'payload_field' => 'structure_data',
+            'requires' => array( 'seo_analista_content_work' ),
         ),
         'catalogo' => array(
             'label' => __( 'Catálogo', 'taxocommerce-google-bing' ),
@@ -145,7 +149,8 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
         return $contract;
     }
 
-    if ( 'contenido' === $report ) {
+    if ( in_array( $report, array( 'contenido', 'estructura' ), true ) ) {
+        $path = '/' . $definition['payload_field'];
         $period = (array) ( $payload['period'] ?? array() );
         $coverage = (array) ( $payload['gsc_property_coverage'] ?? array() );
         foreach ( array( 'current' => '', 'previous' => 'previous_' ) as $name => $prefix ) {
@@ -163,10 +168,14 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
         $contract['sources']['gsc'] = array(
             'state' => empty( $payload['gsc_ready'] ) ? 'unavailable' : ( empty( $coverage['current']['complete'] ) ? 'incomplete' : 'observed' ),
             'coverage' => $coverage,
-            'evidence_path' => '/content_data/gsc_property_coverage',
+            'evidence_path' => $path . '/gsc_property_coverage',
         );
-        $contract['sources']['wordpress'] = array( 'state' => 'observed', 'evidence_path' => '/content_data/items' );
+        $contract['sources']['wordpress'] = array( 'state' => 'observed', 'evidence_path' => $path . '/items' );
         $contract['sources']['vocabulary'] = array( 'state' => empty( $payload['vocabulary_available'] ) ? 'unavailable' : 'observed', 'optional' => true );
+        if ( 'estructura' === $report ) {
+            $contract['sources']['woocommerce_categories'] = array( 'state' => $payload['architecture']['category_state'] ?? 'unavailable', 'evidence_path' => $path . '/items' );
+            $contract['sources']['advanced_relations'] = array( 'state' => empty( $payload['architecture']['optional_relations_available'] ) ? 'unavailable' : 'observed', 'optional' => true, 'evidence_path' => $path . '/architecture' );
+        }
     } elseif ( 'competencia' === $report ) {
         // A requested 60 days can be normalized to 28 by Competition.
         // Its providers do not share a proven exact date interval.

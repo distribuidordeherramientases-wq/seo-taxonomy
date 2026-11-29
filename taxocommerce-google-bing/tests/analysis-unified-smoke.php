@@ -51,7 +51,7 @@ function esc_html__( $value, $domain ) { return esc_html( $value ); }
 function __( $value, $domain ) { return $value; }
 function number_format_i18n( $value, $decimals = 0 ) { return number_format( (float) $value, $decimals ); }
 function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
-function seo_analista_content_work( $days, $limit, &$context ) { $context = array(); return array(); }
+function seo_analista_content_work( $days, $limit, &$context, $scope = 'content' ) { $context = array(); return array(); }
 function wp_send_json_success( $payload ) {
     $GLOBALS['last_response'] = array( 'success' => true, 'data' => $payload );
     throw new Insights_Stop_Response();
@@ -258,7 +258,7 @@ insights_check( true === $GLOBALS['last_response']['success'], 'specialist repor
 insights_check( 60 === taxocommerce_insights_last_report_export( 'resumen', 60 )['period_days'], 'specialist report saved' );
 $presentation = taxocommerce_insights_last_report_export( 'resumen', 60 )['report_contract'];
 insights_check( 'presentation_only' === $presentation['format'] && null === $presentation['data_path'] && array() === $presentation['period']['windows'] && false === $presentation['reuse']['eligible'], 'presentation-only cannot imply measured dates or reuse' );
-foreach ( array( 'search_console', 'estructura', 'catalogo', 'tendencias', 'proveedores', 'fuentes' ) as $key ) {
+foreach ( array( 'search_console', 'catalogo', 'tendencias', 'proveedores', 'fuentes' ) as $key ) {
     $_POST = array( 'report' => $key, 'days' => '90' );
     $before = $GLOBALS['invocations']['other'];
     try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
@@ -307,7 +307,7 @@ insights_check( 60 === $competition['report_contract']['period']['requested_days
 
 }
 
-foreach ( array( 'contenido' => 'content_data', 'calidad_datos' => 'data_quality' ) as $native => $field ) {
+foreach ( array( 'contenido' => 'content_data', 'estructura' => 'structure_data', 'calidad_datos' => 'data_quality' ) as $native => $field ) {
     $_POST = array( 'report' => $native, 'days' => '28' );
     ob_start();
     try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
