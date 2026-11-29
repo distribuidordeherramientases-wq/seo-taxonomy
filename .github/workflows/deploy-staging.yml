@@ -108,6 +108,8 @@ jobs:
               php "$slug/tests/gsc-freshness-smoke.php"
               php "$slug/tests/analysis-full-refresh-smoke.php"
               php "$slug/tests/data-quality-smoke.php"
+              php "$slug/tests/analysis-export-consistency-smoke.php"
+              php "$slug/tests/analysis-chunked-json-smoke.php"
               php "$slug/tests/analysis-standalone-smoke.php"
               php "$slug/tests/analista-second-review-smoke.php"
               node --check "$slug/includes/analysis/assets/analista-lazy.js"
