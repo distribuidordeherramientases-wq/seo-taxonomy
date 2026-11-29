@@ -1,6 +1,12 @@
-## [1.1.81] — 2026-11-29 — Installation-independent Analysis (#3034)
+## [1.1.82] — 2026-11-29 — Installation-independent Analysis (#3034)
 
-- Use the active installation's Connections settings for Bing, Google Search Console and GA4; reuse matching individual reports with their original dates. Remove store-specific defaults for brand, competitors and target country. Preserve the merged consistent-report and lightweight-quality changes. No production deployment. Issue #3034.
+- Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
+
+## [1.1.81] — 2026-11-29 — Tendencias y aceleraciones con evidencia comparable (#3041)
+
+- Las aceleraciones GSC requieren dos periodos completos equivalentes y una consulta con impresiones anteriores realmente observadas y positivas. Una consulta ausente en el histórico limitado no se interpreta como un cero ni genera crecimiento artificial; mantiene sus oportunidades actuales. No se otorga bonificación de posición anterior en el shortlist GSC si faltan periodos comparables.
+- Google Trends y aceleraciones ordenan y limitan las señales antes de enriquecer el catálogo. Tendencias reutiliza las mismas listas para construir sus directrices (límites existentes), con un aviso cuando GSC no es evaluable. Google Trends sigue funcionando independientemente.
+- Sin nuevas llamadas externas, tablas, cron, pestañas, ni modificación de contenido. Regresión determinista de comparabilidad, muestra anterior, límites de enriquecimiento y reutilización de listas.
 
 ## [1.1.80] — 2026-11-29 — Reutilización de bloques y coherencia del JSON (#3039)
 

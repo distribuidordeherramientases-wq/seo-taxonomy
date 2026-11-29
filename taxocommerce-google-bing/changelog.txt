@@ -1,5 +1,8 @@
-= 1.1.81 - 2026-11-29 =
-* Use the active installation's Connections settings for Bing, Google Search Console and GA4; reuse matching individual reports with their original dates. Remove store-specific defaults for brand, competitors and target country. Preserve the merged consistent-report and lightweight-quality changes. No production deployment. Issue #3034.
+= 1.1.82 - 2026-11-29 =
+* Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
+
+= 1.1.81 (2026-11-29) =
+* Require comparable GSC periods and an observed positive baseline for accelerations. Bound catalog enrichment to selected trend signals and reuse the displayed lists. Issue #3041.
 
 = 1.1.80 (2026-11-29) =
 * Reuse collected data within Summary and Search Console; avoid heavy queries for metadata. Build the complete export plan once, preserve both JSON keys and legitimate null values, and support in-progress legacy exports. Issue #3039.
