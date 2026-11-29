@@ -33,6 +33,7 @@ final class TaxoCommerce_System_Check_Auto_Test {
             'checkout_rehearsal' => array( 'diagnostics', __( 'Motor de ensayo local de cesta', 'taxocommerce-system-check' ) ),
             'server_engine'  => array( 'diagnostics', 'Motor de diagnóstico del servidor' ),
             'server_snapshot'=> array( 'diagnostics', __( 'Último diagnóstico del servidor', 'taxocommerce-system-check' ) ),
+            'external_monitor' => array( 'diagnostics', __( 'Disponibilidad externa', 'taxocommerce-system-check' ) ),
             'modules'        => array( 'diagnostics', 'Registro de módulos activos' ),
             'url_engine'     => array( 'http', 'Motor y controles de auditoría HTTP' ),
             'url_hooks'      => array( 'http', 'Acciones y watchdog del auditor' ),
@@ -125,6 +126,19 @@ final class TaxoCommerce_System_Check_Auto_Test {
                 return is_callable( 'seo_server_status' )
                     ? self::result( 'pass', __( 'La pantalla de diagnóstico del servidor tiene un motor ejecutable.', 'taxocommerce-system-check' ) )
                     : self::result( 'fail', __( 'No hay un motor de diagnóstico del servidor ejecutable. Comprueba la carga del módulo independiente.', 'taxocommerce-system-check' ) );
+            case 'external_monitor':
+                if ( ! function_exists( 'seo_server_status_monitor_summary' ) && defined( 'SEO_SYSTEM_FILE' ) && defined( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE' ) && SEO_SYSTEM_FILE !== TAXOCOMMERCE_SYSTEM_CHECK_FILE ) {
+                    return self::result( 'skip', __( 'El motor histórico activo no ofrece este monitor. No se han enviado peticiones.', 'taxocommerce-system-check' ) );
+                }
+                if ( ! function_exists( 'seo_server_status_monitor_summary' ) || ! has_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' ) ) {
+                    return self::result( 'fail', __( 'El receptor o el monitor externo no están disponibles.', 'taxocommerce-system-check' ) );
+                }
+                $rows = seo_server_status_monitor_raw_for_range( 'day' );
+                $monitor = seo_server_status_monitor_summary( $rows, DAY_IN_SECONDS, time() );
+                if ( ! $monitor['fresh'] ) {
+                    return self::result( 'skip', __( 'Monitor disponible, pero sin mediciones externas recientes. No se han enviado peticiones.', 'taxocommerce-system-check' ), array( 'samples' => count( $rows ) ) );
+                }
+                return self::result( 'pass', __( 'El receptor tiene mediciones recientes; la disponibilidad se consulta en Sistema. No se han enviado peticiones.', 'taxocommerce-system-check' ), array( 'samples' => count( $rows ), 'observed_at' => gmdate( 'c', (int) $monitor['latest']['timestamp'] ), 'coverage' => $monitor['coverage'], 'last_status' => $monitor['latest']['status'] ?? 'unknown' ) );
             case 'server_snapshot':
                 // Only inspect previously stored data: never invoke collect_snapshot(),
                 // get_current_snapshot() or get_reporting_snapshot(), which can scan or write.
