@@ -5,7 +5,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "1. Set the start date; 2. import paid WooCommerce orders page by page; 3. enter actual supplier invoices and expenses; 4. verify tax classification and the issued invoice before validating an entry; 5. review months and export the ledger for your accountant."
-msgstr "1. Set the start date; 2. import paid WooCommerce orders page by page; 3. enter actual supplier invoices and expenses; 4. verify tax classification and the issued invoice before validating an entry; 5. review months and export the ledger for your accountant."
+msgstr "1. Stel de begindatum in; 2. importeer betaalde WooCommerce-bestellingen pagina voor pagina; 3. voer de werkelijke leveranciersfacturen en uitgaven in; 4. controleer de fiscale indeling en de uitgereikte factuur voordat u een boeking valideert; 5. controleer de maanden en exporteer het register voor uw boekhouder."
 
 msgid "Accounting"
 msgstr "Boekhouding"
@@ -26,28 +26,28 @@ msgid "Assets"
 msgstr "Vaste activa"
 
 msgid "Autocheck"
-msgstr "Autocheck"
+msgstr "Zelfcontrole"
 
 msgid "Base"
 msgstr "Grondslag"
 
 msgid "Base country:"
-msgstr "Base country:"
+msgstr "Basisland:"
 
 msgid "CSV and JSON are internal fiscal registers, not official AEAT files. Each export has a 20,000-row upper bound."
-msgstr "CSV and JSON are internal fiscal registers, not official AEAT files. Each export has a 20,000-row upper bound."
+msgstr "CSV- en JSON-bestanden zijn interne fiscale registers, geen officiële bestanden van de Spaanse belastingdienst AEAT. Elke export is beperkt tot 20.000 rijen."
 
 msgid "Cannot read orders."
-msgstr "Cannot read orders."
+msgstr "Kan bestellingen niet lezen."
 
 msgid "Changing this date does not erase previously imported records."
-msgstr "Changing this date does not erase previously imported records."
+msgstr "Als u deze datum wijzigt, worden eerder geïmporteerde boekingen niet verwijderd."
 
 msgid "Concept"
 msgstr "Omschrijving"
 
 msgid "Currency:"
-msgstr "Currency:"
+msgstr "Valuta:"
 
 msgid "Date"
 msgstr "Datum"
@@ -83,10 +83,10 @@ msgid "Exports"
 msgstr "Exporteren"
 
 msgid "Failure of draft/review checks means fiscal data needs validation, not that the plugin runtime has failed."
-msgstr "Failure of draft/review checks means fiscal data needs validation, not that the plugin runtime has failed."
+msgstr "Als controles van concepten of te beoordelen boekingen niet slagen, moeten de fiscale gegevens worden gevalideerd. Dit betekent niet dat de plugin tijdens de uitvoering is vastgelopen."
 
 msgid "Fecha de ejecución:"
-msgstr "Fecha de ejecución:"
+msgstr "Uitvoeringsdatum:"
 
 msgid "Financial year:"
 msgstr "Boekjaar:"
@@ -98,19 +98,19 @@ msgid "Fiscal ledger settings"
 msgstr "Instellingen fiscaal register"
 
 msgid "Fiscal register, VAT review, supplier invoices and export. No tax return is filed automatically."
-msgstr "Fiscal register, VAT review, supplier invoices and export. No tax return is filed automatically."
+msgstr "Fiscaal register, btw-controle, leveranciersfacturen en export. Er wordt geen belastingaangifte automatisch ingediend."
 
 msgid "Import page %d (up to 25 orders)"
 msgstr "Pagina %d importeren (max. 25 bestellingen)"
 
 msgid "Imports only paid-status orders dated after the configured start. All imported records remain drafts until invoice and VAT verification; repeated imports do not duplicate them."
-msgstr "Imports only paid-status orders dated after the configured start. All imported records remain drafts until invoice and VAT verification; repeated imports do not duplicate them."
+msgstr "Importeert alleen bestellingen met een betaalde status die na de ingestelde begindatum zijn gedateerd. Alle geïmporteerde boekingen blijven concepten totdat de factuur en btw zijn gecontroleerd; herhaalde imports maken geen duplicaten."
 
 msgid "Input VAT amount"
 msgstr "Voorbelasting"
 
 msgid "Insufficient permissions."
-msgstr "Insufficient permissions."
+msgstr "Onvoldoende rechten."
 
 msgid "Internal exports"
 msgstr "Interne exports"
@@ -119,7 +119,7 @@ msgid "Intra-EU"
 msgstr "Intracommunautair"
 
 msgid "Invalid year."
-msgstr "Invalid year."
+msgstr "Ongeldig jaar."
 
 msgid "Invoice number"
 msgstr "Factuurnummer"
@@ -170,7 +170,7 @@ msgid "Received invoices"
 msgstr "Ontvangen facturen"
 
 msgid "Refund requires credit-note and VAT verification."
-msgstr "Refund requires credit-note and VAT verification."
+msgstr "Een terugbetaling vereist controle van de creditnota en de btw."
 
 msgid "Requires review"
 msgstr "Controle vereist"
@@ -218,7 +218,7 @@ msgid "Total"
 msgstr "Totaal"
 
 msgid "Unverified order: reconcile the issued invoice, taxes and possible refunds before approval."
-msgstr "Unverified order: reconcile the issued invoice, taxes and possible refunds before approval."
+msgstr "Niet-gecontroleerde bestelling: stem de uitgereikte factuur, belastingen en eventuele terugbetalingen af vóór goedkeuring."
 
 msgid "User guide"
 msgstr "Gebruikershandleiding"
@@ -233,13 +233,13 @@ msgid "Validate"
 msgstr "Valideren"
 
 msgid "WooCommerce is unavailable."
-msgstr "WooCommerce is unavailable."
+msgstr "WooCommerce is niet beschikbaar."
 
 msgid "WooCommerce sales / refunds"
 msgstr "WooCommerce-verkopen / terugbetalingen"
 
 msgid "Year contains over 400 entries; use the exports for full reporting. This dashboard is limited."
-msgstr "Year contains over 400 entries; use the exports for full reporting. This dashboard is limited."
+msgstr "Het jaar bevat meer dan 400 boekingen; gebruik de exports voor volledige rapportages. Dit dashboard is beperkt."
 
 msgid "Invoice storage is unavailable."
 msgstr "De opslag voor facturen is niet beschikbaar."
