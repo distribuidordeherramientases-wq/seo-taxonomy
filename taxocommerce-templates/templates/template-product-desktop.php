@@ -1106,6 +1106,11 @@ $schema_product_graph = array(
     </section>
   <?php endif; ?>
 
+  <?php
+  require_once __DIR__ . '/template-discovery-links.php';
+  TCT_Discovery_Links::product($product_id, $product_category_terms, $classification_category_terms);
+  ?>
+
   <div class="dh-product-complementary">
     <header class="dh-product-complementary__header">
       <span>Información complementaria</span>
