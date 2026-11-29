@@ -115,3 +115,8 @@ Una sola entrada visible System Check. Pestañas: Sistema, Plugin Validation y H
 ## Simulador de compra: diagnóstico inicial (0.2.46)
 
 Prechequeo exclusivamente local y manual. Comprueba WooCommerce, páginas, moneda, HTTPS, ajustes de checkout y envío y un producto opcional por ID. No crea sesiones, carritos, pagos ni eventos analíticos. Distingue configuración y recorrido real no ejecutado. El JSON temporal queda aislado por usuario y sitio durante una hora. No se trata todavía de una simulación integral.
+
+
+## Ensayo local de cesta (0.2.47)
+
+Junto al diagnóstico inicial, selecciona un producto simple publicado, cantidad y destino ficticio. El motor lee el precio almacenado, stock, países autorizados, impuestos y zonas nativas de WooCommerce. Estima portes fijos inequívocos y envío gratuito sin requisitos; no calcula transportistas externos, fórmulas, cupones, recargos, descuentos o reglas dinámicas. La lista de pagos es un inventario parcial de opciones guardadas, no una prueba de disponibilidad. El informe no contiene dirección personal, credenciales ni identificadores de clientes. No se abre ninguna sesión ni carrito real, ni se llaman pasarelas o se envían eventos. Bloqueo HTTP de WordPress únicamente durante la petición del ensayo, no un firewall de extensiones. El recorrido real y aislamiento de Analytics siguen pendientes de una prueba integral en un entorno independiente.
