@@ -2376,7 +2376,7 @@ msgid ""
 "por compatibilidad. WordPress 5.8+ y PHP 7.4+ son los mínimos declarados; "
 "Core y WooCommerce son opcionales para el arranque, aunque algunos informes "
 "necesitan sus datos."
-msgstr ""
+msgstr "Insights is de onafhankelijke TaxoCommerce-module voor verbindingen en analyses. De map en slug blijven taxocommerce-google-bing om compatibiliteitsredenen. De opgegeven minimumversies zijn WordPress 5.8+ en PHP 7.4+; Core en WooCommerce zijn optioneel bij het opstarten, hoewel sommige rapporten hun gegevens nodig hebben."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:242
 msgid "Versión cargada:"
@@ -2400,7 +2400,7 @@ msgid ""
 "servicios en plugins_loaded con prioridad 100. Se integra de manera opcional"
 " en el registro de Core mediante taxocommerce_core_register_modules y crea "
 "una pantalla propia o un submenú según exista Core."
-msgstr ""
+msgstr "taxocommerce-google-bing.php laadt onderdelen uit includes/ en registreert de diensten op plugins_loaded met prioriteit 100. Het integreert optioneel met het Core-register via taxocommerce_core_register_modules en maakt een eigen scherm of submenu aan, afhankelijk van de aanwezigheid van Core."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:248
 msgid "Componentes relevantes"
@@ -2469,7 +2469,7 @@ msgid ""
 "anteriores cuando las modernas están vacías. Los valores ya configurados "
 "tienen prioridad: instalar Insights no debería obligar a reconectar todas "
 "las fuentes."
-msgstr ""
+msgstr "Het verbindingsregister behoudt historische sleutels en haalt eerdere opties op wanneer de huidige leeg zijn. Reeds geconfigureerde waarden hebben voorrang: de installatie van Insights zou niet mogen vereisen dat alle bronnen opnieuw worden verbonden."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:270
 msgid "Flujos de autenticación"
@@ -2482,7 +2482,7 @@ msgid ""
 "correspondientes. Bing utiliza la URL verificada y una clave API. Merchant, "
 "Amazon y Pinterest gestionan sus credenciales y acciones dentro de "
 "Connections."
-msgstr ""
+msgstr "Search Console ondersteunt OAuth met de scope webmasters.readonly en toegang via een geconfigureerd serviceaccount. GA4 gebruikt de bijbehorende property en inloggegevens. Bing gebruikt de geverifieerde URL en een API-sleutel. Merchant, Amazon en Pinterest beheren hun inloggegevens en acties in Verbindingen."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:272
 msgid ""
@@ -2490,7 +2490,7 @@ msgid ""
 "muestra sus contenidos. Las pruebas de conexión comprueban permisos o "
 "acceso, pero no sustituyen una descarga real ni demuestran que todas las "
 "métricas estén disponibles."
-msgstr ""
+msgstr "Inloggegevens worden opgeslagen in WordPress-opties; de handleiding leest of toont de inhoud ervan niet. Verbindingstests controleren rechten of toegang, maar vervangen geen echte download en bewijzen niet dat alle statistieken beschikbaar zijn."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:273
 msgid "Contrato de administración"
@@ -2501,7 +2501,7 @@ msgid ""
 "Las operaciones de configuración, conexión, test y descarga usan acciones "
 "admin_post_* protegidas. El callback OAuth mantiene su ruta histórica para "
 "evitar perder compatibilidad con autorizaciones previas."
-msgstr ""
+msgstr "Configuratie, verbindingen, tests en downloads gebruiken beveiligde admin_post_*-acties. De OAuth-callback behoudt de historische route om compatibiliteit met eerdere autorisaties te behouden."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:277
 msgid "4. Informes: flujo de datos y almacenamiento"
@@ -2513,13 +2513,13 @@ msgid ""
 "lectura mediante TaxoCommerce_Google_Bing_Reports::saved_reports() y "
 "get_saved_snapshot(). La visualización GET lee opciones guardadas; las "
 "llamadas externas ocurren al utilizar admin_post_tgb_download_report."
-msgstr ""
+msgstr "Rapporten van Google Search, Analytics en Bing bieden een lokale leesinterface via TaxoCommerce_Google_Bing_Reports::saved_reports() en get_saved_snapshot(). De GET-weergave leest opgeslagen opties; externe aanroepen vinden plaats bij gebruik van admin_post_tgb_download_report."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:279
 msgid ""
 "Conexión autorizada → Descarga solicitada → API del proveedor → Snapshot en "
 "options → Visualización / JSON"
-msgstr ""
+msgstr "Geautoriseerde verbinding → Aangevraagde download → API van de aanbieder → Momentopname in opties → Weergave / JSON"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:280
 msgid "Selección de fechas y comparación"
@@ -2531,7 +2531,7 @@ msgid ""
 " día actual. El comparador usa el periodo anterior de igual duración. La "
 "descarga guarda el snapshot en la opción tgb_manual_report_v1_{source} con "
 "autoload deshabilitado."
-msgstr ""
+msgstr "Ondersteunt 7, 30, 90 of een aangepast bereik van 1–90 volledige dagen, exclusief vandaag. De vergelijking gebruikt de voorafgaande periode van gelijke duur. De download bewaart de momentopname in de optie tgb_manual_report_v1_{source} met autoload uitgeschakeld."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:282
 msgid ""
@@ -2539,7 +2539,7 @@ msgid ""
 " por fechas. La opción no se reemplaza por la mera apertura de una pantalla."
 " Un bloqueo transient por fuente evita descargas simultáneas durante una "
 "ventana de dos minutos."
-msgstr ""
+msgstr "Per aanbieder worden maximaal tien recente momentopnamen met datumaanduiding bewaard. Het openen van een scherm vervangt de optie niet. Een transient-vergrendeling per bron voorkomt gelijktijdige downloads gedurende twee minuten."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:283
 msgid ""
@@ -2547,7 +2547,7 @@ msgid ""
 "módulos reaccionen a una nueva descarga. El exportador de informes utiliza "
 "admin_post_tgb_export_report y genera una copia JSON sin repetir la consulta"
 " externa."
-msgstr ""
+msgstr "Via het meldingscontract tgb_manual_report_saved kunnen andere modules reageren op een nieuwe download. De rapportexport gebruikt admin_post_tgb_export_report en genereert een JSON-kopie zonder de externe aanvraag te herhalen."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:286
 msgid "5. Motor Analysis y once informes"
@@ -2628,7 +2628,7 @@ msgid ""
 "wp_options mediante la API de opciones de WordPress (el prefijo wp_ es solo "
 "un ejemplo). No se debe asumir una nueva tabla SQL propia para cada "
 "proveedor."
-msgstr ""
+msgstr "Instellingen en rapportkopieën worden voornamelijk via de WordPress Options API opgeslagen in wp_options (het voorvoegsel wp_ is slechts een voorbeeld). Ga er niet van uit dat iedere aanbieder een eigen nieuwe SQL-tabel heeft."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:304
 msgid "Clave o prefijo"
@@ -2675,7 +2675,7 @@ msgid ""
 "Las clases históricas TaxoCommerce_Connections_* y el plugin puente "
 "TaxoCommerce Connections conservan contratos de migración. No renombres "
 "slugs, callbacks ni claves de opciones sin plan de compatibilidad y pruebas."
-msgstr ""
+msgstr "De historische klassen TaxoCommerce_Connections_* en de bridge-plugin TaxoCommerce Connections behouden migratiecontracten. Wijzig geen slugs, callbacks of optiesleutels zonder compatibiliteitsplan en tests."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:320
 msgid "8. Seguridad, permisos y privacidad"
@@ -2687,7 +2687,7 @@ msgid ""
 "que guardan credenciales, prueban conexiones y descargan datos validan "
 "capacidades y nonces. El manual no contiene acciones de escritura ni "
 "consulta credenciales almacenadas."
-msgstr ""
+msgstr "Toegang tot het Insights-scherm vereist manage_options. Bewerkingen die inloggegevens opslaan, verbindingen testen en gegevens downloaden controleren bevoegdheden en nonces. De handleiding bevat geen schrijfacties en leest geen opgeslagen inloggegevens."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:322
 msgid ""
@@ -2695,14 +2695,14 @@ msgid ""
 "proveedor elegido. Verifica sus permisos, límites de API y condiciones. No "
 "incluyas tokens OAuth, JSON de cuentas de servicio o claves API en "
 "incidencias, informes compartidos ni repositorios."
-msgstr ""
+msgstr "Sommige externe diensten vereisen het verzenden van aanvragen en metadata naar de gekozen aanbieder. Controleer de rechten, API-limieten en voorwaarden. Neem geen OAuth-tokens, serviceaccount-JSON of API-sleutels op in issues, gedeelde rapporten of repositories."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:323
 msgid ""
 "Las métricas agregadas no constituyen una relación individual demostrada "
 "entre comprador, pedido y comisión de afiliado. Las conclusiones de ventas "
 "fuera de WooCommerce necesitan otra fuente de atribución."
-msgstr ""
+msgstr "Geaggregeerde statistieken vormen geen bewezen individueel verband tussen een koper, bestelling en affiliatecommissie. Conclusies over verkopen buiten WooCommerce vereisen een andere attributiebron."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:326
 msgid "9. Recursos, caché y procesos"
@@ -2730,7 +2730,7 @@ msgid ""
 "guardada, la conexión probada, la cuota del proveedor y el resultado HTTP "
 "antes de repetir solicitudes. Reintentos innecesarios pueden agotar las "
 "cuotas."
-msgstr ""
+msgstr "Controleer bij een fout eerst de datum van de laatst opgeslagen kopie, de geteste verbinding, het quotum van de aanbieder en het HTTP-resultaat voordat je aanvragen herhaalt. Onnodige nieuwe pogingen kunnen quota uitputten."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:332
 msgid "10. Pruebas, versiones y despliegue"
@@ -2788,7 +2788,7 @@ msgid ""
 "Comprueba que la propiedad exacta esté verificada y compartida con la "
 "identidad usada. Diferencia la cuenta de servicio, OAuth moderno y "
 "autorización heredada. GA4 no hereda permisos de Search Console."
-msgstr ""
+msgstr "Controleer of de exacte property is geverifieerd en gedeeld met de gebruikte identiteit. Maak onderscheid tussen het serviceaccount, moderne OAuth en oudere autorisatie. GA4 neemt geen rechten van Search Console over."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:352
 msgid "No aparecen métricas o Analysis está incompleto"
@@ -2799,7 +2799,7 @@ msgid ""
 "Comprueba qué fuentes guardadas existen, la fecha de descarga y los módulos "
 "que aportan cada dato. Un informe sin fuente fiable debe marcar información "
 "no disponible en lugar de presentar ceros como hechos."
-msgstr ""
+msgstr "Controleer welke opgeslagen bronnen beschikbaar zijn, de downloaddatum en de modules die de gegevens leveren. Een rapport zonder betrouwbare bron moet informatie als niet beschikbaar markeren in plaats van nullen als feiten weer te geven."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:354
 msgid "Google Trends no muestra un gráfico"
@@ -2810,7 +2810,7 @@ msgid ""
 "Las inserciones dependen de Google y del navegador: algunas pueden quedar "
 "limitadas. Abre el enlace oficial Explore y compara los términos "
 "manualmente. Una gráfica vacía no demuestra ausencia de demanda."
-msgstr ""
+msgstr "Ingesloten grafieken zijn afhankelijk van Google en de browser; sommige kunnen beperkt zijn. Open de officiële Explore-link en vergelijk de termen handmatig. Een lege grafiek bewijst niet dat er geen vraag is."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:356
 msgid "Migraciones y credenciales"

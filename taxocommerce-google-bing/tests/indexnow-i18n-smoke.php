@@ -133,7 +133,19 @@ foreach ($expected as $locale => $translation) {
             exit( 1 );
         }
     }
-    if ( count( $catalog ) < ( 'es_ES' === $locale ? 690 : 692 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
+    $technical_guide_key = 'Conexión autorizada → Descarga solicitada → API del proveedor → Snapshot en options → Visualización / JSON';
+    $technical_guide_translations = array(
+        'es_ES' => 'Conexión autorizada → Descarga solicitada → API del proveedor → Snapshot en options → Visualización / JSON',
+        'en_US' => 'Authorized connection → Requested download → Provider API → Snapshot in options → Display / JSON',
+        'fr_FR' => 'Connexion autorisée → Téléchargement demandé → API du fournisseur → Instantané dans les options → Affichage / JSON',
+        'de_DE' => 'Autorisierte Verbindung → Angeforderter Download → Anbieter-API → Snapshot in Optionen → Anzeige / JSON',
+        'nl_NL' => 'Geautoriseerde verbinding → Aangevraagde download → API van de aanbieder → Momentopname in opties → Weergave / JSON',
+    );
+    if ( ( $catalog[$technical_guide_key] ?? null ) !== $technical_guide_translations[$locale] ) {
+        fwrite( STDERR, "FAIL technical guide translation $locale\n" );
+        exit( 1 );
+    }
+    if ( count( $catalog ) < ( 'es_ES' === $locale ? 710 : 712 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
         fwrite( STDERR, "FAIL insufficient administrative catalog coverage $locale\n" );
         exit( 1 );
     }
