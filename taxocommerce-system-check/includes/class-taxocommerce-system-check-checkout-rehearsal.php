@@ -28,12 +28,50 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
     }
 
     private static function location( array $input ) {
+        $country = strtoupper( sanitize_text_field( (string) ( $input['country'] ?? '' ) ) );
         return array(
-            'country'=>strtoupper( substr( sanitize_text_field( (string) ( $input['country'] ?? '' ) ), 0, 2 ) ),
-            'state'=>strtoupper( substr( sanitize_text_field( (string) ( $input['state'] ?? '' ) ), 0, 12 ) ),
+            'country'=>preg_match( '/^[A-Z]{2}$/D', $country ) ? $country : '',
+            'state'=>substr( sanitize_text_field( (string) ( $input['state'] ?? '' ) ), 0, 80 ),
             'postcode'=>substr( sanitize_text_field( (string) ( $input['postcode'] ?? '' ) ), 0, 16 ),
             'city'=>substr( sanitize_text_field( (string) ( $input['city'] ?? '' ) ), 0, 80 ),
         );
+    }
+
+    /** Match actual configured codes or an unambiguous localized state name. */
+    public static function normalize_state( $value, $states ) {
+        $value = trim( (string) $value );
+        if ( ! is_array( $states ) || ! $states || '' === $value ) return $value;
+        if ( isset( $states[$value] ) ) return $value;
+        $code = strtoupper( $value );
+        if ( isset( $states[$code] ) ) return $code;
+        $normalize = static function ( $text ) {
+            $text = trim( (string) $text );
+            if ( function_exists( 'remove_accents' ) ) $text = remove_accents( $text );
+            return function_exists( 'mb_strtolower' ) ? mb_strtolower( $text, 'UTF-8' ) : strtolower( $text );
+        };
+        $needle = $normalize( $value );
+        $matches = array();
+        foreach ( $states as $key => $label ) {
+            if ( $needle === $normalize( $label ) ) $matches[] = (string) $key;
+        }
+        return 1 === count( $matches ) ? $matches[0] : $value;
+    }
+
+    /** The form is derived from WooCommerce's current selling-country list. */
+    public static function destination_choices() {
+        $choices = array();
+        if ( ! class_exists( 'WC_Countries' ) ) return $choices;
+        try {
+            $countries = new WC_Countries();
+            foreach ( array_slice( (array) $countries->get_allowed_countries(), 0, 250, true ) as $code => $name ) {
+                if ( ! preg_match( '/^[A-Z]{2}$/D', (string) $code ) ) continue;
+                $states = $countries->get_states( $code );
+                $choices[$code] = array( 'name'=>(string) $name, 'states'=>is_array( $states ) ? $states : array() );
+            }
+        } catch ( Throwable $error ) {
+            return array();
+        }
+        return $choices;
     }
 
     private static function money( $value ) {
@@ -119,7 +157,7 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
     private static function shipping( array &$rows, $product, array $destination, $line ) {
         $label = __( 'Zona, métodos y estimación de portes', 'taxocommerce-system-check' );
         if ( $product->get_virtual( 'edit' ) ) {
-            self::row( $rows, 'rehearsal_shipping', 'ok', $label, __( 'Producto virtual: no requiere envío. No se ha calculado una tarifa de transportista.', 'taxocommerce-system-check' ),
+            self::row( $rows, 'rehearsal_shipping', 'na', $label, __( 'Producto virtual: no requiere envío. No se ha calculado una tarifa de transportista.', 'taxocommerce-system-check' ),
                 array( 'required'=>false, 'gross'=>0.0 ) );
             return array( array( 'method'=>'not_required', 'shipping_gross'=>0.0, 'estimated_total'=>is_array( $line ) ? $line['gross'] : null ) );
         }
@@ -199,15 +237,21 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
         $order = get_option( 'woocommerce_gateway_order', array() );
         $ids = array_slice( array_unique( array_merge( array( 'bacs', 'cheque', 'cod' ), array_keys( is_array( $order ) ? $order : array() ) ) ), 0, self::MAX_METHODS );
         $enabled = array();
+        $methods = array();
         foreach ( $ids as $id ) {
             $id = (string) $id;
             if ( '' === $id || sanitize_key( $id ) !== $id ) continue;
             $settings = get_option( 'woocommerce_' . $id . '_settings', array() );
-            if ( is_array( $settings ) && 'yes' === ( $settings['enabled'] ?? '' ) ) $enabled[] = $id;
+            if ( ! is_array( $settings ) || ! array_key_exists( 'enabled', $settings ) ) continue;
+            $active = 'yes' === $settings['enabled'];
+            if ( $active ) $enabled[] = $id;
+            // Export only the administrator's public-facing title and flag.
+            $methods[] = array( 'id'=>$id, 'title'=>substr( sanitize_text_field( (string) ( $settings['title'] ?? '' ) ), 0, 120 ), 'configured_enabled'=>$active );
         }
-        self::row( $rows, 'rehearsal_payment', $enabled ? 'ok' : 'review', __( 'Configuración de métodos de pago', 'taxocommerce-system-check' ),
-            __( 'Inventario parcial de indicadores de activación guardados. No verifica disponibilidad para el cliente, credenciales, autorización ni cobro; algunos proveedores no aparecen en este inventario.', 'taxocommerce-system-check' ),
-            array( 'configured_enabled_ids'=>$enabled, 'inventory_complete'=>false, 'payment_executed'=>false ) );
+        self::row( $rows, 'rehearsal_payment', $enabled ? 'ok' : 'skip', __( 'Configuración de métodos de pago', 'taxocommerce-system-check' ),
+            $enabled ? __( 'Indicadores de activación y títulos guardados. No verifica disponibilidad para el cliente, credenciales, autorización ni cobro.', 'taxocommerce-system-check' )
+                : __( 'No se han encontrado métodos habilitados en el inventario parcial. Esto no demuestra que no haya pasarelas disponibles.', 'taxocommerce-system-check' ),
+            array( 'configured_enabled_ids'=>$enabled, 'observed_methods'=>$methods, 'inventory_complete'=>false, 'payment_executed'=>false ) );
     }
 
     /** Optional, read-only integration with the tracking provider. */
@@ -221,13 +265,13 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
         if ( ! in_array( $state, array( 'ready', 'disabled', 'missing_tag', 'legacy_conflict', 'missing_woocommerce' ), true ) ) $state = 'unknown';
         $details = array(
             'ready'=>__( 'Insights declara preparada la configuración del seguimiento. No acredita que el navegador genere eventos ni que Google los reciba.', 'taxocommerce-system-check' ),
-            'disabled'=>__( 'El seguimiento de comercio electrónico de Insights está desactivado.', 'taxocommerce-system-check' ),
+            'disabled'=>__( 'El seguimiento de comercio electrónico de Insights está desactivado. No se ha verificado si otro proveedor realiza la medición.', 'taxocommerce-system-check' ),
             'missing_tag'=>__( 'No hay una etiqueta GA4 activa asociada al seguimiento.', 'taxocommerce-system-check' ),
             'legacy_conflict'=>__( 'Insights detecta seguimiento antiguo activo; existe riesgo de duplicidad.', 'taxocommerce-system-check' ),
             'missing_woocommerce'=>__( 'El adaptador de medición no detecta WooCommerce.', 'taxocommerce-system-check' ),
             'unknown'=>__( 'El adaptador no permite acreditar la configuración actual.', 'taxocommerce-system-check' ),
         );
-        self::row( $rows, 'rehearsal_measurement', 'ready' === $state ? 'ok' : 'review', $label, $details[$state],
+        self::row( $rows, 'rehearsal_measurement', 'ready' === $state ? 'ok' : ( 'disabled' === $state ? 'not_configured' : 'review' ), $label, $details[$state],
             array( 'adapter'=>'insights', 'readiness'=>$state, 'event_delivery_verified'=>false ) );
     }
 
@@ -251,19 +295,33 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
                 $countries = new WC_Countries();
                 $allowed = $countries->get_allowed_countries();
                 $shipping = $countries->get_shipping_countries();
-                $states = $countries->get_states( $destination['country'] );
-                $country_ok = isset( $allowed[$destination['country']] );
-                $state_ok = ! is_array( $states ) || ! $states || isset( $states[$destination['state']] );
-                $fields = $countries->get_address_fields( $destination['country'], 'shipping_' );
-                $postal_ok = empty( $fields['shipping_postcode']['required'] ) || '' !== $destination['postcode'];
-                $city_ok = empty( $fields['shipping_city']['required'] ) || '' !== $destination['city'];
-                $valid_destination = $country_ok && $state_ok && $postal_ok && $city_ok;
-                self::row( $rows, 'rehearsal_destination', $valid_destination ? 'ok' : 'review', __( 'Destino de prueba', 'taxocommerce-system-check' ),
-                    __( 'Se comprueba el mercado permitido y los campos geográficos requeridos. Se utiliza el mismo destino ficticio para facturación y envío; no se valida una dirección postal real.', 'taxocommerce-system-check' ),
-                    array( 'country'=>$destination['country'], 'state'=>$destination['state'], 'country_allowed'=>$country_ok,
-                        'state_valid'=>$state_ok, 'postcode_present'=>'' !== $destination['postcode'], 'city_present'=>'' !== $destination['city'] ) );
                 $post = $id ? get_post( $id ) : null;
                 $product = $post && 'product' === $post->post_type && 'publish' === $post->post_status && '' === (string) $post->post_password ? wc_get_product( $id ) : null;
+                $virtual = $product && (bool) $product->get_virtual( 'edit' );
+                $country_ok = isset( $allowed[$destination['country']] );
+                $states = $country_ok ? $countries->get_states( $destination['country'] ) : array();
+                $destination['state'] = self::normalize_state( $destination['state'], $states );
+                $billing = $country_ok ? (array) $countries->get_address_fields( $destination['country'], 'billing_' ) : array();
+                $delivery = $country_ok && ! $virtual ? (array) $countries->get_address_fields( $destination['country'], 'shipping_' ) : array();
+                $required = static function ( $field ) use ( $billing, $delivery ) {
+                    return ! empty( $billing['billing_' . $field]['required'] ) || ! empty( $delivery['shipping_' . $field]['required'] );
+                };
+                $state_present = '' !== $destination['state'];
+                $state_ok = ( ! $state_present && ! $required( 'state' ) )
+                    || ( $state_present && ( ! is_array( $states ) || ! $states || isset( $states[$destination['state']] ) ) );
+                $postal_ok = ! $required( 'postcode' ) || '' !== $destination['postcode'];
+                $city_ok = ! $required( 'city' ) || '' !== $destination['city'];
+                $valid_destination = $country_ok && $state_ok && $postal_ok && $city_ok;
+                // Only canonical region codes are exported. Free text is used
+                // transiently for calculation, not retained as address data.
+                $region_code = is_array( $states ) && isset( $states[$destination['state']] ) ? $destination['state'] : '';
+                self::row( $rows, 'rehearsal_destination', $valid_destination ? 'ok' : 'review', __( 'Destino de prueba', 'taxocommerce-system-check' ),
+                    $virtual ? __( 'Producto virtual: solo se comprueban los requisitos geográficos de facturación. No se valida una dirección postal real.', 'taxocommerce-system-check' )
+                        : __( 'Se comprueban los campos geográficos de facturación y envío. No se valida una dirección postal real.', 'taxocommerce-system-check' ),
+                    array( 'country'=>$destination['country'], 'state'=>$region_code, 'country_allowed'=>$country_ok,
+                        'shipping_required'=>! $virtual, 'state_valid'=>$state_ok, 'state_required'=>$required( 'state' ),
+                        'postcode_present'=>'' !== $destination['postcode'], 'postcode_required'=>$required( 'postcode' ),
+                        'city_present'=>'' !== $destination['city'], 'city_required'=>$required( 'city' ) ) );
                 if ( ! $product || 'simple' !== $product->get_type() ) {
                     self::row( $rows, 'rehearsal_quantity', 'skip', __( 'Cantidad y stock', 'taxocommerce-system-check' ), __( 'Selecciona un producto simple publicado. No se presupone una variación.', 'taxocommerce-system-check' ) );
                 } else {
@@ -291,6 +349,8 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
                         }
                     } else {
                         self::row( $rows, 'rehearsal_amount', 'skip', __( 'Subtotal e impuestos estimados', 'taxocommerce-system-check' ), __( 'Completa un destino ficticio válido para calcular importes.', 'taxocommerce-system-check' ) );
+                        self::row( $rows, 'rehearsal_shipping', $virtual ? 'na' : 'skip', __( 'Zona, métodos y estimación de portes', 'taxocommerce-system-check' ),
+                            $virtual ? __( 'Producto virtual: no requiere envío.', 'taxocommerce-system-check' ) : __( 'Completa el destino antes de comprobar la zona y los métodos de envío.', 'taxocommerce-system-check' ) );
                     }
                 }
                 self::payment( $rows );
@@ -301,7 +361,8 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
             }
         } catch ( Throwable $error ) {
             // Do not export arbitrary exception messages from integrations.
-            $report = isset( $report ) && is_array( $report ) ? $report : array( 'schema'=>1, 'version'=>TAXOCOMMERCE_SYSTEM_CHECK_VERSION,
+            $report = isset( $report ) && is_array( $report ) ? $report : array( 'schema'=>2, 'version'=>TAXOCOMMERCE_SYSTEM_CHECK_VERSION,
+                'site_host'=>(string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ),
                 'generated_at'=>gmdate( 'c' ), 'environment'=>function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'unknown', 'product_id'=>$id );
             $rows = isset( $base_rows ) ? $base_rows : array();
             self::row( $rows, 'rehearsal_error', 'review', __( 'Ensayo local', 'taxocommerce-system-check' ), __( 'No se pudo completar la lectura o el cálculo local. No se ejecutó el checkout.', 'taxocommerce-system-check' ) );
@@ -310,14 +371,14 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
         } finally {
             remove_filter( 'pre_http_request', array( __CLASS__, 'block_http' ), PHP_INT_MAX );
         }
-        $totals = array( 'ok'=>0, 'review'=>0, 'skip'=>0 );
+        $totals = array( 'ok'=>0, 'review'=>0, 'skip'=>0, 'na'=>0, 'not_configured'=>0 );
         foreach ( $rows as $row ) ++$totals[$row['status']];
         $report['mode'] = 'local_rehearsal';
         $report['rows'] = $rows;
         $report['totals'] = $totals;
         $report['quantity'] = $quantity;
         // Export only country/state, not full address or arbitrary input.
-        $report['destination'] = array( 'country'=>$destination['country'], 'state'=>$destination['state'] );
+        $report['destination'] = array( 'country'=>$destination['country'], 'state'=>$region_code ?? '' );
         $report['estimate'] = array( 'line'=>$line, 'shipping_options'=>$quotes, 'is_final_checkout_total'=>false );
         $report['purchase_executed'] = false;
         $report['analytics_events_sent'] = false;

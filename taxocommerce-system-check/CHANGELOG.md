@@ -1,3 +1,7 @@
+## [0.2.48] — 2026-11-29 — Adaptive purchase diagnostics (#3086)
+
+- Adapt purchase diagnostics to the configured installation and product. Select WooCommerce countries/states and resolve unique localized state names (e.g. Madrid); validate billing and physical shipping requirements separately. Add logistics and downloadable-file metadata without exposing private file URLs; new not-applicable and not-configured statuses; configured payment titles and honest incomplete inventory. Keep separate temporary reports per site/admin and site host in schema 2. Real browser/payment/events remain unexecuted; no commercial writes or synthetic analytics. Issue #3086.
+
 ## [0.2.47] — 2026-11-29 — Local basket rehearsal (#3067)
 
 - Add local basket rehearsal to the purchase simulator: bounded recent-product selection or ID, quantity 1–10, fictional geographic destination, stored price/stock checks, native tax and zone matching, unambiguous flat-rate/free shipping estimates and partial payment settings inventory. Block WordPress HTTP within the rehearsal, never call actual checkout, gateways, orders or analytics. Preserve configuration preflight and JSON. Unknown dynamic quotes and all real funnel events remain unverified. Issue #3067.
