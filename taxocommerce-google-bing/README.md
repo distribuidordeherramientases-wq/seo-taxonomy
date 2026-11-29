@@ -103,3 +103,8 @@ La pestaña **Etiquetas de cabecera** de Insights permite a un administrador con
 - Las etiquetas se aplican a la web pública; no se insertan en las pantallas de administración ni en feeds. Cada instalación WordPress mantiene sus propias opciones.
 
 Prueba de humo autocontenida: `php taxocommerce-google-bing/tests/head-tags-smoke.php` (sin llamadas a proveedores).
+
+
+### Bing connection ownership
+
+Configure Bing only under Insights > Connections. The individual report and Analysis use that connection, including its enabled state, verified site and effective API key. The legacy Analysis form no longer stores separate credentials. Changing or clearing the connection prevents reuse of previous cached responses or acquisition evidence. Historical saved reports are retained; manually refresh the report after switching site/account. No site-specific credentials are bundled.

@@ -1,3 +1,7 @@
+## [1.1.79] — 2026-11-29 — Shared Bing connection (#3034)
+
+- Reuse the administrator-configured Bing connection and a single read-only API client in Analysis and the individual report. Manual refresh stays explicit, Analysis reuses connection-scoped responses, disabled or cleared settings do not fall back to legacy credentials, and Autocheck records current collection evidence. No fixed merchant or site settings, no new credentials and no production deployment.
+
 ## [1.1.78] — 2026-11-25 — ChatGPT Search referral reporting (#2969)
 
 - Add a standalone ChatGPT Search tab to Insights with GA4-attributed sessions, users, engaged sessions, pageviews and landing pages, plus comparison across two closed 28-day periods. Refresh is manual, permission/nonce protected, and saved locally with autoload disabled; opening the tab makes no remote request.
