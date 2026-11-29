@@ -159,7 +159,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             ),
             'limit' => 1,
         ));
-        if (!is_wp_error($report) && $limited($report, 1)) {
+        if (!is_wp_error($report) && $limited($report, 2)) {
             $report = new WP_Error('tgb_ga4_partial_summary', __('Respuesta de resumen GA4 incompleta.', 'taxocommerce-google-bing'));
         }
         if (is_wp_error($report)) {
