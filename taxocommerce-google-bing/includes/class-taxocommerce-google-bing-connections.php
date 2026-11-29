@@ -192,7 +192,9 @@ final class TaxoCommerce_Google_Bing_Connections {
             if ( ( '' === $oauth_site || '' === $oauth_token ) && ( '' === $service_site || '' === $service ) ) {
                 return '';
             }
-            return hash_hmac( 'sha256', wp_json_encode( array( 'gsc', $oauth_site, $oauth_token, $service_site, $service ) ), wp_salt( 'auth' ) );
+            $selected = is_callable( array( 'TaxoCommerce_Google_Bing_GSC_Sync_Bridge', 'selected' ) )
+                ? TaxoCommerce_Google_Bing_GSC_Sync_Bridge::selected() : array();
+            return hash_hmac( 'sha256', wp_json_encode( array( 'gsc', $oauth_site, $oauth_token, $service_site, $service, $selected ) ), wp_salt( 'auth' ) );
         }
         return '';
     }

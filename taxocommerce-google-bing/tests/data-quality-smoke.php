@@ -36,6 +36,7 @@ quality_assert( 'partial' === $evidence['state'] && null === $evidence['funnel']
 
 // Exercise the actual existing provider snapshot, not just fabricated evidence.
 define('MINUTE_IN_SECONDS', 60);
+define('DAY_IN_SECONDS', 86400);
 class WP_Error {
     private $message;
     public function __construct($code, $message) { $this->message = $message; }
