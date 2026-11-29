@@ -3,6 +3,9 @@
 - Contenido y Estructura solo comparan filas GSC observadas de dos periodos completos equivalentes. La ausencia de fila histórica no genera un cero ni crecimiento ficticio. Desde una base cero medida se conserva el delta, pero no un porcentaje inventado.
 - El perfil de demanda y estrategia deja de bonificar posiciones no medidas. Se conserva la prioridad editorial y las señales actuales; las comparaciones no disponibles no añaden bonificaciones ni penalizaciones históricas.
 - El indicador `comparison_available` y los null se propagan al perfil estratégico, evidencias y nuevas líneas base; el histórico y las funciones existentes permanecen intactos. Sin consultas adicionales ni nuevos procesos, tablas, pestañas o modificaciones de contenido.
+## [1.1.83] — 2026-11-29 — Manual navigation translations (#3053)
+
+- Complete 412 previously empty gettext entries across five locales, including the plugin header description, manual navigation, section titles, table labels, configuration and troubleshooting descriptions. Retain all existing translations and technical identifiers. Rebuild and validate the five independent MO catalogs and extend the i18n regression. Each catalog now covers 592 (es_ES) or 594 (en_US, fr_FR, de_DE, nl_NL) of 817 extracted keys. No report, configuration, data or functional changes.
 
 ## [1.1.82] — 2026-11-29 — Installation-independent Analysis (#3034)
 

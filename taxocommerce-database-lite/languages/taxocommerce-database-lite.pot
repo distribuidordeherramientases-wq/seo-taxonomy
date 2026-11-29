@@ -1,0 +1,253 @@
+# Copyright (C) 2026 TaxoCommerce
+# GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: TaxoCommerce Database Lite 0.1.0\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A handler is missing."
+msgstr ""
+
+msgid "Access denied."
+msgstr ""
+
+msgid "Action"
+msgstr ""
+
+msgid "Action Scheduler completed or canceled logs older than 30 days"
+msgstr ""
+
+msgid "Action Scheduler orphan claims older than 24 hours"
+msgstr ""
+
+msgid "Action Scheduler orphan logs"
+msgstr ""
+
+msgid "All five content and taxonomy tables"
+msgstr ""
+
+msgid "Auto-drafts older than 7 days"
+msgstr ""
+
+msgid "Autocheck"
+msgstr ""
+
+msgid "Check"
+msgstr ""
+
+msgid "Check the indicators before cleaning. Make a complete backup with your hosting provider before deleting data. The five-table export is not a complete backup."
+msgstr ""
+
+msgid "Checked:"
+msgstr ""
+
+msgid "Choose an individual table or all five tables and download the SQL file. Check the completion marker and keep the file private. The file does not include all database tables, users, options or media files."
+msgstr ""
+
+msgid "Clean WordPress database residue and export content and taxonomy tables."
+msgstr ""
+
+msgid "Clean next batch"
+msgstr ""
+
+msgid "Cleanup actions"
+msgstr ""
+
+msgid "Cleanup and export handlers are registered."
+msgstr ""
+
+msgid "Cleanup failed or was interrupted. Refresh the indicators before trying again."
+msgstr ""
+
+msgid "Cleanup indicators"
+msgstr ""
+
+msgid "Confirm permanent deletion"
+msgstr ""
+
+msgid "Content and taxonomy export"
+msgstr ""
+
+msgid "Data"
+msgstr ""
+
+msgid "Database Lite"
+msgstr ""
+
+msgid "Database cleanup"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Download JSON report"
+msgstr ""
+
+msgid "Download SQL"
+msgstr ""
+
+msgid "Download SQL structure and data for the five WordPress content and taxonomy tables, individually or together. No usage quota. The actual site prefix is used."
+msgstr ""
+
+msgid "Each confirmed request processes up to 100 candidates. Repeat as needed until the count is zero. There is no total usage limit and no automatic cleanup."
+msgstr ""
+
+msgid "Expired WooCommerce sessions"
+msgstr ""
+
+msgid "Expired WooCommerce stock reservations"
+msgstr ""
+
+msgid "Expired transients"
+msgstr ""
+
+msgid "Explore the project documentation"
+msgstr ""
+
+msgid "Export database"
+msgstr ""
+
+msgid "Exports may contain private content and metadata. Store them securely. This is not a complete backup or a consistent snapshot of a changing database. No restore or import is included."
+msgstr ""
+
+msgid "Feature"
+msgstr ""
+
+msgid "Found"
+msgstr ""
+
+msgid "Full database export, SEO integrity checks and table explorer"
+msgstr ""
+
+msgid "Functionality check"
+msgstr ""
+
+msgid "Included"
+msgstr ""
+
+msgid "Install and activate Database Lite from the WordPress plugin screen. Open Database Lite in the main menu. No other plugin or WooCommerce is required."
+msgstr ""
+
+msgid "Invalid cleanup or missing confirmation."
+msgstr ""
+
+msgid "Invalid export selection."
+msgstr ""
+
+msgid "Last execution (UTC):"
+msgstr ""
+
+msgid "Last updated"
+msgstr ""
+
+msgid "Lite is free, independent and fully functional. Pro is a separate optional plugin for advanced database administration."
+msgstr ""
+
+msgid "Not applicable"
+msgstr ""
+
+msgid "Not included"
+msgstr ""
+
+msgid "Official plugin page"
+msgstr ""
+
+msgid "Orphan comment metadata"
+msgstr ""
+
+msgid "Orphan post metadata"
+msgstr ""
+
+msgid "Orphan term metadata"
+msgstr ""
+
+msgid "Orphan user metadata"
+msgstr ""
+
+msgid "Pro adds advanced maintenance tools, a table inventory and exploration, and optional integration in the TaxoCommerce Core menu. No purchase is required to use Lite."
+msgstr ""
+
+msgid "Public content in Trash (excluding media and orders)"
+msgstr ""
+
+msgid "Read error"
+msgstr ""
+
+msgid "Read-only check of the 17 indicators, five table schemas and registered handlers. No data is deleted or exported by this check."
+msgstr ""
+
+msgid "Registered actions"
+msgstr ""
+
+msgid "Remaining:"
+msgstr ""
+
+msgid "Removed:"
+msgstr ""
+
+msgid "Review the 17 counts. Back up your site, select the confirmation for a cleanup action and process batches until no candidates remain. Deletion is permanent. Media, orders and recent auto-drafts are excluded from content deletion."
+msgstr ""
+
+msgid "Revisions"
+msgstr ""
+
+msgid "Run functionality check"
+msgstr ""
+
+msgid "Run the functionality check first."
+msgstr ""
+
+msgid "Run the read-only check after installation. Review failures and download the JSON report for support. Skipped checks indicate optional tables or network permissions, not a plugin failure."
+msgstr ""
+
+msgid "Spam comments"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Table schema can be read."
+msgstr ""
+
+msgid "Table schema cannot be read."
+msgstr ""
+
+msgid "Tables to export"
+msgstr ""
+
+msgid "Technical manual and code check"
+msgstr ""
+
+msgid "Term relationships without a matching post"
+msgstr ""
+
+msgid "The export could not be prepared. Check the database connection and tables."
+msgstr ""
+
+msgid "The other seven indicators are informational. Optional WooCommerce and Action Scheduler tables are not required. A network administrator is required for global user metadata on multisite."
+msgstr ""
+
+msgid "Trashed comments"
+msgstr ""
+
+msgid "Use only files ending with EXPORT COMPLETE. For a reliable backup of the entire site, use your hosting backup tool."
+msgstr ""
+
+msgid "User manual"
+msgstr ""
+
+msgid "User manual and functionality check"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Version history and improvements"
+msgstr ""
+
+msgid "WooCommerce orphan order item metadata"
+msgstr ""
