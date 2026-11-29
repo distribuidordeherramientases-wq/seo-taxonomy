@@ -174,7 +174,7 @@ function taxocommerce_insights_indicators_render( array $report ) {
 require dirname( __DIR__ ) . '/includes/analysis/analista-geo-bridge.php';
 
 $reports = taxocommerce_google_bing_analysis_reports();
-insights_check( 10 === count( $reports ) && isset( $reports['calidad_datos'], $reports['contenido'] ), 'all ten Insights reports registered' );
+insights_check( 11 === count( $reports ) && isset( $reports['calidad_datos'], $reports['contenido'] ), 'all eleven Insights reports registered' );
 if ( $without_legacy ) {
     insights_check( ! function_exists( 'seo_analista_lazy_reports' ) && ! function_exists( 'seo_analista_lazy_render_partial' ), 'both legacy functions truly absent' );
 }

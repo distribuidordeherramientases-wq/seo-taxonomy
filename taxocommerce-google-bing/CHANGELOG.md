@@ -1,6 +1,6 @@
 ## [1.1.89] — 2026-11-29 — Analysis report dependency isolation (#3077)
 
-- The ten Insights report definitions, screen and historical snapshot reader no longer depend on the legacy lazy registry. Native Content, Competition, Data Quality and Indicators can execute without the generic historical dispatcher. Only the six legacy reports require their own dispatcher/render callback.
+- The eleven Insights report definitions, screen and historical snapshot reader no longer depend on the legacy lazy registry. Native Content, Competition, Data Quality and Indicators can execute without the generic historical dispatcher. Only the seven legacy reports require their own dispatcher/render callback.
 - Validate the requested report and its callable dependencies before execution: unknown report returns HTTP 400; missing callback returns a specific HTTP 503. Preserve existing capabilities, nonce, periods, stored report keys and schema, complete export, legacy APIs, historical data and source connections.
 - Add offline regression cases for the native routes without either legacy function, legacy routes with missing dependencies, missing native builder, saved snapshots, malformed report identifiers, and clean error responses. No new SQL, API calls, tables or background processing.
 
