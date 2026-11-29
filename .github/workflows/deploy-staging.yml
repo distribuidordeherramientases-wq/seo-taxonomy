@@ -113,6 +113,7 @@ jobs:
               php "$slug/tests/analysis-export-consistency-smoke.php"
               php "$slug/tests/analysis-trend-evidence-smoke.php"
               php "$slug/tests/analysis-content-baseline-smoke.php"
+              php "$slug/tests/analysis-content-report-smoke.php"
               php "$slug/tests/analysis-chunked-json-smoke.php"
               php "$slug/tests/analysis-standalone-smoke.php"
               php "$slug/tests/analista-second-review-smoke.php"

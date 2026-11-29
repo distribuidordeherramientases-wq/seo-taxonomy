@@ -1,3 +1,9 @@
+## [1.1.88] — 2026-11-29 — Content evidence report (#3075)
+
+- El informe individual Contenido presenta mediciones y señales editoriales, no prioridades estratégicas, tareas ni estados de ejecución. El JSON conserva HTML/texto compatibles y añade `content_data` con hasta 120 entidades, fechas, cobertura, histórico observado, consultas de la URL y límites; pantalla hasta 60. Una fila ausente no equivale a cero.
+- Lecturas locales de páginas GSC e indicadores de literatura sin rankings globales, análisis de categorías ni similitud prescriptiva. Selección por impresiones, URL local exacta y base de permalink configurable; Vocabulary opcional. Se conservan los consumidores heredados y la exportación completa.
+- Pruebas de medidas ausentes, cobertura incompleta, coincidencia de URL, consultas observadas y renderizado sin acciones.
+
 ## [1.1.87] — 2026-11-29 — Technical manual localization (#3053)
 
 - Complete 20 additional technical manual gettext keys in ES/EN/FR/DE/NL (100 entries), covering connections, credentials, security, data storage, report snapshots, permissions and troubleshooting. Preserve previous translations and code behavior; regenerate the five MO catalogs and extend the catalog regression. Coverage: 709/841 es_ES, 711/841 in each of en_US, fr_FR, de_DE and nl_NL.
