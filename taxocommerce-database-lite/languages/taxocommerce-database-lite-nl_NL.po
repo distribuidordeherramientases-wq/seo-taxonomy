@@ -1,0 +1,253 @@
+# Copyright (C) 2026 TaxoCommerce
+# GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: TaxoCommerce Database Lite 0.1.0\n"
+"Language: nl_NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A handler is missing."
+msgstr "Een handler ontbreekt."
+
+msgid "Access denied."
+msgstr "Toegang geweigerd."
+
+msgid "Action"
+msgstr "Actie"
+
+msgid "Action Scheduler completed or canceled logs older than 30 days"
+msgstr "Action Scheduler: voltooide of geannuleerde logs ouder dan 30 dagen"
+
+msgid "Action Scheduler orphan claims older than 24 hours"
+msgstr "Action Scheduler: verweesde claims ouder dan 24 uur"
+
+msgid "Action Scheduler orphan logs"
+msgstr "Action Scheduler: verweesde logs"
+
+msgid "All five content and taxonomy tables"
+msgstr "Alle vijf inhouds- en taxonomietabellen"
+
+msgid "Auto-drafts older than 7 days"
+msgstr "Automatische concepten ouder dan 7 dagen"
+
+msgid "Autocheck"
+msgstr "Zelfcontrole"
+
+msgid "Check"
+msgstr "Controle"
+
+msgid "Check the indicators before cleaning. Make a complete backup with your hosting provider before deleting data. The five-table export is not a complete backup."
+msgstr "Bekijk de indicatoren vóór het opschonen. Maak een volledige back-up bij uw hostingprovider voordat u gegevens verwijdert. De export van vijf tabellen is geen volledige back-up."
+
+msgid "Checked:"
+msgstr "Gecontroleerd:"
+
+msgid "Choose an individual table or all five tables and download the SQL file. Check the completion marker and keep the file private. The file does not include all database tables, users, options or media files."
+msgstr "Kies één tabel of alle vijf en download het SQL-bestand. Controleer de eindmarkering en houd het bestand privé. Niet alle tabellen, gebruikers, opties of mediabestanden zijn opgenomen."
+
+msgid "Clean WordPress database residue and export content and taxonomy tables."
+msgstr "Ruim WordPress-databaseresten op en exporteer inhouds- en taxonomietabellen."
+
+msgid "Clean next batch"
+msgstr "Volgende batch opschonen"
+
+msgid "Cleanup actions"
+msgstr "Opschoonacties"
+
+msgid "Cleanup and export handlers are registered."
+msgstr "Opschoon- en exporthandlers zijn geregistreerd."
+
+msgid "Cleanup failed or was interrupted. Refresh the indicators before trying again."
+msgstr "Het opschonen is mislukt of onderbroken. Vernieuw de indicatoren voordat u het opnieuw probeert."
+
+msgid "Cleanup indicators"
+msgstr "Opschoonindicatoren"
+
+msgid "Confirm permanent deletion"
+msgstr "Definitieve verwijdering bevestigen"
+
+msgid "Content and taxonomy export"
+msgstr "Inhouds- en taxonomie-export"
+
+msgid "Data"
+msgstr "Gegevens"
+
+msgid "Database Lite"
+msgstr "Database Lite"
+
+msgid "Database cleanup"
+msgstr "Database opschonen"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Download JSON report"
+msgstr "JSON-rapport downloaden"
+
+msgid "Download SQL"
+msgstr "SQL downloaden"
+
+msgid "Download SQL structure and data for the five WordPress content and taxonomy tables, individually or together. No usage quota. The actual site prefix is used."
+msgstr "Download SQL-structuur en gegevens van de vijf inhouds- en taxonomietabellen, afzonderlijk of samen. Geen gebruiksquota. Het werkelijke siteprefix wordt gebruikt."
+
+msgid "Each confirmed request processes up to 100 candidates. Repeat as needed until the count is zero. There is no total usage limit and no automatic cleanup."
+msgstr "Elk bevestigd verzoek verwerkt maximaal 100 kandidaten. Herhaal indien nodig tot de teller nul is. Geen totaallimiet of automatische opschoning."
+
+msgid "Expired WooCommerce sessions"
+msgstr "Verlopen WooCommerce-sessies"
+
+msgid "Expired WooCommerce stock reservations"
+msgstr "Verlopen WooCommerce-voorraadreserveringen"
+
+msgid "Expired transients"
+msgstr "Verlopen transients"
+
+msgid "Explore the project documentation"
+msgstr "Projectdocumentatie bekijken"
+
+msgid "Export database"
+msgstr "Database exporteren"
+
+msgid "Exports may contain private content and metadata. Store them securely. This is not a complete backup or a consistent snapshot of a changing database. No restore or import is included."
+msgstr "Exports kunnen privé-inhoud en metadata bevatten. Bewaar ze veilig. Dit is geen volledige back-up of consistente momentopname bij wijzigingen. Geen import of herstel inbegrepen."
+
+msgid "Feature"
+msgstr "Functie"
+
+msgid "Found"
+msgstr "Gevonden"
+
+msgid "Full database export, SEO integrity checks and table explorer"
+msgstr "Volledige export, SEO-integriteitscontroles en tabelverkenner"
+
+msgid "Functionality check"
+msgstr "Functiecontrole"
+
+msgid "Included"
+msgstr "Inbegrepen"
+
+msgid "Install and activate Database Lite from the WordPress plugin screen. Open Database Lite in the main menu. No other plugin or WooCommerce is required."
+msgstr "Installeer en activeer Database Lite via het WordPress-pluginscherm. Open Database Lite in het hoofdmenu. Geen andere plugin of WooCommerce vereist."
+
+msgid "Invalid cleanup or missing confirmation."
+msgstr "Ongeldige opschoning of ontbrekende bevestiging."
+
+msgid "Invalid export selection."
+msgstr "Ongeldige exportselectie."
+
+msgid "Last execution (UTC):"
+msgstr "Laatste uitvoering (UTC):"
+
+msgid "Last updated"
+msgstr "Laatst bijgewerkt"
+
+msgid "Lite is free, independent and fully functional. Pro is a separate optional plugin for advanced database administration."
+msgstr "Lite is gratis, zelfstandig en volledig functioneel. Pro is een afzonderlijke optionele plugin voor geavanceerd databasebeheer."
+
+msgid "Not applicable"
+msgstr "Niet van toepassing"
+
+msgid "Not included"
+msgstr "Niet inbegrepen"
+
+msgid "Official plugin page"
+msgstr "Officiële pluginpagina"
+
+msgid "Orphan comment metadata"
+msgstr "Verweesde reactiemetadata"
+
+msgid "Orphan post metadata"
+msgstr "Verweesde berichtmetadata"
+
+msgid "Orphan term metadata"
+msgstr "Verweesde termmetadata"
+
+msgid "Orphan user metadata"
+msgstr "Verweesde gebruikersmetadata"
+
+msgid "Pro adds advanced maintenance tools, a table inventory and exploration, and optional integration in the TaxoCommerce Core menu. No purchase is required to use Lite."
+msgstr "Pro biedt geavanceerd onderhoud, tabelinventarisatie en -verkenning en optionele integratie in TaxoCommerce Core. Voor Lite is geen aankoop vereist."
+
+msgid "Public content in Trash (excluding media and orders)"
+msgstr "Openbare inhoud in de prullenbak (exclusief media en bestellingen)"
+
+msgid "Read error"
+msgstr "Leesfout"
+
+msgid "Read-only check of the 17 indicators, five table schemas and registered handlers. No data is deleted or exported by this check."
+msgstr "Alleen-lezencontrole van 17 indicatoren, vijf tabelschema’s en geregistreerde handlers. Er worden geen gegevens verwijderd of geëxporteerd."
+
+msgid "Registered actions"
+msgstr "Geregistreerde acties"
+
+msgid "Remaining:"
+msgstr "Resterend:"
+
+msgid "Removed:"
+msgstr "Verwijderd:"
+
+msgid "Review the 17 counts. Back up your site, select the confirmation for a cleanup action and process batches until no candidates remain. Deletion is permanent. Media, orders and recent auto-drafts are excluded from content deletion."
+msgstr "Bekijk de 17 tellingen. Maak een back-up, bevestig een opschoonactie en verwerk batches tot er geen kandidaten meer zijn. Verwijdering is definitief. Media, bestellingen en recente automatische concepten zijn uitgesloten."
+
+msgid "Revisions"
+msgstr "Revisies"
+
+msgid "Run functionality check"
+msgstr "Functiecontrole uitvoeren"
+
+msgid "Run the functionality check first."
+msgstr "Voer eerst de functiecontrole uit."
+
+msgid "Run the read-only check after installation. Review failures and download the JSON report for support. Skipped checks indicate optional tables or network permissions, not a plugin failure."
+msgstr "Voer na installatie de alleen-lezencontrole uit. Bekijk fouten en download het JSON-rapport voor ondersteuning. Overgeslagen controles wijzen op optionele tabellen of netwerkrechten, niet op een pluginfout."
+
+msgid "Spam comments"
+msgstr "Spamreacties"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Table schema can be read."
+msgstr "Tabelschema is leesbaar."
+
+msgid "Table schema cannot be read."
+msgstr "Tabelschema kan niet worden gelezen."
+
+msgid "Tables to export"
+msgstr "Te exporteren tabellen"
+
+msgid "Technical manual and code check"
+msgstr "Technische handleiding en codecontrole"
+
+msgid "Term relationships without a matching post"
+msgstr "Termrelaties zonder bijbehorend bericht"
+
+msgid "The export could not be prepared. Check the database connection and tables."
+msgstr "De export kon niet worden voorbereid. Controleer de databaseverbinding en tabellen."
+
+msgid "The other seven indicators are informational. Optional WooCommerce and Action Scheduler tables are not required. A network administrator is required for global user metadata on multisite."
+msgstr "De overige zeven indicatoren zijn informatief. WooCommerce- en Action Scheduler-tabellen zijn optioneel. Globale gebruikersmetadata in multisite vereisen een netwerkbeheerder."
+
+msgid "Trashed comments"
+msgstr "Reacties in de prullenbak"
+
+msgid "Use only files ending with EXPORT COMPLETE. For a reliable backup of the entire site, use your hosting backup tool."
+msgstr "Gebruik alleen bestanden die eindigen met EXPORT COMPLETE. Gebruik voor een betrouwbare back-up van de volledige site het back-upprogramma van uw hostingprovider."
+
+msgid "User manual"
+msgstr "Gebruikershandleiding"
+
+msgid "User manual and functionality check"
+msgstr "Gebruikershandleiding en functiecontrole"
+
+msgid "Version"
+msgstr "Versie"
+
+msgid "Version history and improvements"
+msgstr "Versiegeschiedenis en verbeteringen"
+
+msgid "WooCommerce orphan order item metadata"
+msgstr "Verweesde WooCommerce-bestelregelmetadata"

@@ -93,7 +93,6 @@ final class TCDBL_Admin {
         echo '<p>' . esc_html__( 'Each confirmed request processes up to 100 candidates. Repeat as needed until the count is zero. There is no total usage limit and no automatic cleanup.', 'taxocommerce-database-lite' ) . '</p>';
         $result = get_user_meta( get_current_user_id(), '_tcdbl_last_cleanup', true );
         if ( is_array( $result ) ) {
-            delete_user_meta( get_current_user_id(), '_tcdbl_last_cleanup' );
             if ( ! empty( $result['error'] ) ) {
                 echo '<div class="notice notice-error"><p>' . esc_html__( 'Cleanup failed or was interrupted. Refresh the indicators before trying again.', 'taxocommerce-database-lite' ) . '</p></div>';
             } else {

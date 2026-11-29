@@ -79,7 +79,7 @@ final class TCDBL_Data {
         }
         $specs = array(
             'revisions' => array( 'id' => 'ID', 'sql' => "FROM %i WHERE post_type = 'revision'", 'args' => array( $wpdb->posts ), 'optional' => array() ),
-            'auto_drafts' => array( 'id' => 'ID', 'sql' => "FROM %i WHERE post_status = 'auto-draft' AND post_modified < %s", 'args' => array( $wpdb->posts, $auto_cutoff ), 'optional' => array() ),
+            'auto_drafts' => array( 'id' => 'ID', 'sql' => "FROM %i WHERE post_status = 'auto-draft' AND post_modified < %s AND post_type NOT IN ('attachment','shop_order','shop_order_refund','shop_order_placehold')", 'args' => array( $wpdb->posts, $auto_cutoff ), 'optional' => array() ),
             'spam_comments' => array( 'id' => 'comment_ID', 'sql' => "FROM %i WHERE comment_approved = 'spam'", 'args' => array( $wpdb->comments ), 'optional' => array() ),
             'trashed_comments' => array( 'id' => 'comment_ID', 'sql' => "FROM %i WHERE comment_approved = 'trash'", 'args' => array( $wpdb->comments ), 'optional' => array() ),
             'expired_transients' => array( 'id' => 'option_name', 'sql' => 'FROM %i WHERE option_name LIKE %s AND CAST(option_value AS UNSIGNED) < %d', 'args' => array( $wpdb->options, $wpdb->esc_like( '_transient_timeout_' ) . '%', $now ), 'optional' => array() ),
@@ -172,13 +172,22 @@ final class TCDBL_Data {
                 if ( 0 !== strpos( $id, $prefix ) ) {
                     return false;
                 }
-                $expiration = get_option( $id, false );
-                if ( ! is_numeric( $expiration ) || (int) $expiration >= time() ) {
-                    return false;
+                global $wpdb;
+                $value_name = '_transient_' . substr( $id, strlen( $prefix ) );
+                // Recheck expiration in the same statement, so a refreshed timeout
+                // cannot be deleted based on a stale earlier read.
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Explicit administrator cleanup of one expired timeout/value pair, restricted by name and timestamp.
+                $deleted = $wpdb->query( $wpdb->prepare( 'DELETE timeout_option, value_option FROM %i timeout_option LEFT JOIN %i value_option ON value_option.option_name = %s WHERE timeout_option.option_name = %s AND CAST(timeout_option.option_value AS UNSIGNED) < %d', $wpdb->options, $wpdb->options, $value_name, $id, time() ) );
+                if ( false === $deleted ) {
+                    throw new RuntimeException( 'database_write_failed' );
                 }
-                // Only expired persisted values; do not evict a live external-cache value.
-                delete_option( '_transient_' . substr( $id, strlen( $prefix ) ) );
-                return delete_option( $id );
+                if ( $deleted > 0 ) {
+                    wp_cache_delete( $id, 'options' );
+                    wp_cache_delete( $value_name, 'options' );
+                    wp_cache_delete( 'alloptions', 'options' );
+                    wp_cache_delete( 'notoptions', 'options' );
+                }
+                return $deleted > 0;
             case 'orphan_postmeta':
             case 'orphan_commentmeta':
             case 'orphan_termmeta':
@@ -193,6 +202,9 @@ final class TCDBL_Data {
                     return false;
                 }
                 $parent_id = (int) $meta->{ $type . '_id' };
+                if ( $parent_id <= 0 ) {
+                    return delete_metadata_by_mid( $type, (int) $id );
+                }
                 if ( 'post' === $type ) {
                     $parent = get_post( $parent_id );
                 } elseif ( 'comment' === $type ) {
@@ -212,6 +224,9 @@ final class TCDBL_Data {
 
     public static function clean( $key ) {
         if ( ! current_user_can( 'manage_options' ) || ! in_array( $key, self::actions(), true ) ) {
+            throw new RuntimeException( 'invalid_cleanup' );
+        }
+        if ( 'orphan_usermeta' === $key && ! self::global_user_meta_allowed() ) {
             throw new RuntimeException( 'invalid_cleanup' );
         }
         $ids = self::candidates( $key );
