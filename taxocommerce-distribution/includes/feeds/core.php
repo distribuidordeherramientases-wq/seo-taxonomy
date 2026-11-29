@@ -482,6 +482,7 @@ function tcdist_feed_stop_build( $reason = 'manual' ) {
     tcdist_feed_save_state( $state );
 
     tcdist_feed_unschedule_batch( $run_id, $cursor );
+    delete_option( tcdist_feed_pending_key( $run_id ) );
     tcdist_feed_record_history( $state );
     if ( function_exists( 'tcdist_process_managed_update' ) ) {
         tcdist_process_managed_update(
@@ -566,9 +567,11 @@ function tcdist_feed_mark_failed( array $state, $message = '' ) {
     }
     $state['completed_at'] = current_time( 'mysql', true );
     unset( $state['batch_checkpoint'], $state['retry_pending'] );
-    tcdist_feed_save_state( $state );
-    tcdist_feed_cleanup_temp_files( $state );
-    tcdist_feed_record_history( $state );
+    if ( tcdist_feed_commit_state( $state ) ) {
+        tcdist_feed_cleanup_temp_files( $state );
+        delete_option( tcdist_feed_pending_key( $state['run_id'] ?? '' ) );
+        tcdist_feed_record_history( $state );
+    }
     return $state;
 }
 
@@ -687,6 +690,10 @@ function tcdist_feed_schedule_refresh( $origin = 'supplier_sync', $delay = 120 )
  * Solicita una regeneracion. Si ya hay una en curso se recuerda la peticion y
  * se lanza otra al terminar, para no perder cambios aplicados a IDs ya leidos.
  */
+function tcdist_feed_pending_key( $run_id ) {
+    return 'tcdist_feed_pending_' . md5( (string) $run_id );
+}
+
 function tcdist_feed_request_refresh( $origin = 'supplier_sync' ) {
     if ( ! tcdist_feed_is_production() ) {
         return false;
@@ -694,9 +701,16 @@ function tcdist_feed_request_refresh( $origin = 'supplier_sync' ) {
 
     $state = tcdist_feed_state();
     if ( 'running' === ( $state['status'] ?? '' ) ) {
-        $state['pending_refresh'] = sanitize_key( (string) $origin );
-        $state['pending_refresh_at'] = current_time( 'mysql', true );
-        tcdist_feed_save_state( $state );
+        // Never overwrite the worker's checkpoint or committed cursor from a
+        // concurrent WooCommerce product-change request.
+        $key = tcdist_feed_pending_key( $state['run_id'] ?? '' );
+        $origin = sanitize_key( (string) $origin );
+        update_option( $key, $origin, false );
+        $latest = tcdist_feed_reload_state();
+        if ( 'running' !== ( $latest['status'] ?? '' ) || (string) ( $latest['run_id'] ?? '' ) !== (string) ( $state['run_id'] ?? '' ) ) {
+            delete_option( $key );
+            return tcdist_feed_schedule_refresh( $origin, 120 );
+        }
         return true;
     }
 
@@ -910,6 +924,9 @@ function tcdist_feed_start_locked( $origin ) {
     }
     if ( function_exists( 'tcdist_process_log' ) ) {
         tcdist_process_log( 'info', 'commercial_feeds_started', 'Inventarios comerciales entregado al Gestor de workers.', 'Inventarios comerciales', [ 'run_id' => $run_id ] );
+    }
+    if ( function_exists( 'tcdist_process_arm_watchdog' ) ) {
+        tcdist_process_arm_watchdog( $run_id );
     }
     if ( function_exists( 'tcdist_process_nudge' ) ) {
         tcdist_process_nudge( 0, 'commercial_feeds' );
@@ -1259,6 +1276,10 @@ function tcdist_feed_run_manager_slice( $budget = 45, $source = 'process_manager
             tcdist_feed_retry_batch( $state, __( 'Could not schedule the recovery watchdog.', 'taxocommerce-distribution' ) );
             return false;
         }
+        if ( ! empty( $state['publish_ready'] ) ) {
+            tcdist_feed_finish_build( $state );
+            return true;
+        }
         if ( ! empty( $state['batch_checkpoint'] ) ) {
             if ( empty( $state['retry_pending'] ) ) {
                 tcdist_feed_retry_batch( $state, __( 'Previous PHP request ended before committing the batch.', 'taxocommerce-distribution' ) );
@@ -1432,44 +1453,90 @@ function tcdist_feed_cleanup_temp_files( array $state ) {
  * Cierra y publica los archivos temporales.
  */
 function tcdist_feed_finish_build( array $state ) {
-    foreach ( (array) $state['files'] as $channel => $file ) {
-        $temp  = (string) ( $file['temp'] ?? '' );
-        $final = (string) ( $file['final'] ?? '' );
-        if ( '' === $temp || '' === $final || ! file_exists( $temp ) ) {
-            $state['status'] = 'failed';
-            $state['errors'][] = $channel . ': falta el archivo temporal al finalizar.';
-            continue;
+    $run_id = (string) $state['run_id'];
+    if ( absint( $state['processed'] ?? 0 ) !== absint( $state['written'] ?? 0 ) + absint( $state['excluded'] ?? 0 ) ) {
+        throw new RuntimeException( 'Inconsistent generation totals.' );
+    }
+    if ( empty( $state['publish_ready'] ) ) {
+        // Finalize every temporary file before any public path is replaced.
+        // The checkpoint also permits replay if PHP stops while adding footers.
+        $state = tcdist_feed_checkpoint( $state, 1 );
+        $ready = array();
+        foreach ( $state['files'] as $channel => $file ) {
+            $temp = (string) ( $file['temp'] ?? '' );
+            $final = (string) ( $file['final'] ?? '' );
+            if ( ! $temp || ! $final || ! is_file( $temp ) ) {
+                throw new RuntimeException( 'Missing temporary feed: ' . sanitize_key( $channel ) );
+            }
+            $closed = tcdist_feed_channel_finalize( $channel, $temp );
+            if ( is_wp_error( $closed ) || true !== $closed ) {
+                throw new RuntimeException( 'Could not finalize feed: ' . sanitize_key( $channel ) );
+            }
+            clearstatcache( true, $temp );
+            $size = filesize( $temp );
+            $digest = hash_file( 'sha256', $temp );
+            if ( false === $size || ! $digest ) {
+                throw new RuntimeException( 'Could not verify finalized feed.' );
+            }
+            $ready[ $channel ] = array( 'size' => (int) $size, 'sha256' => $digest );
         }
-
-        $close = tcdist_feed_channel_finalize( $channel, $temp );
-        if ( is_wp_error( $close ) ) {
-            $state['status'] = 'failed';
-            $state['errors'][] = $channel . ': ' . $close->get_error_message();
-            continue;
+        $state['publish_ready'] = $ready;
+        unset( $state['batch_checkpoint'], $state['retry_pending'] );
+        if ( ! tcdist_feed_commit_state( $state ) ) {
+            throw new RuntimeException( 'Could not commit verified publication manifest.' );
         }
-
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic feed publication inside the managed directory; current semantics are preserved.
-        if ( ! @rename( $temp, $final ) ) {
-            $state['status'] = 'failed';
-            $state['errors'][] = $channel . ': no se pudo publicar el archivo final.';
-            continue;
-        }
-
-        $state['files'][ $channel ]['size'] = (int) @filesize( $final );
     }
 
-    if ( 'failed' !== ( $state['status'] ?? '' ) ) {
-        $state['status'] = 'completed';
+    // Each stable file is atomically replaced only by a complete, verified
+    // file. If a later rename fails, that channel retains its previous file.
+    // The manifest allows recovery after interruption without duplicate footers.
+    foreach ( $state['publish_ready'] as $channel => $ready ) {
+        $latest = tcdist_feed_reload_state();
+        if ( 'running' !== ( $latest['status'] ?? '' ) || $run_id !== (string) ( $latest['run_id'] ?? '' ) ) {
+            return;
+        }
+        $temp = (string) $state['files'][ $channel ]['temp'];
+        $final = (string) $state['files'][ $channel ]['final'];
+        clearstatcache( true, $temp );
+        if ( is_file( $temp ) ) {
+            if ( (int) filesize( $temp ) !== $ready['size'] || ! hash_equals( $ready['sha256'], (string) hash_file( 'sha256', $temp ) ) ) {
+                throw new RuntimeException( 'Temporary feed integrity check failed.' );
+            }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomically publish a complete verified file within the managed uploads directory.
+            if ( ! @rename( $temp, $final ) ) {
+                throw new RuntimeException( 'Could not publish feed: ' . sanitize_key( $channel ) );
+            }
+        } else {
+            clearstatcache( true, $final );
+            if ( ! is_file( $final ) || (int) filesize( $final ) !== $ready['size'] || ! hash_equals( $ready['sha256'], (string) hash_file( 'sha256', $final ) ) ) {
+                throw new RuntimeException( 'Published file does not match the verified manifest.' );
+            }
+        }
+        $state['files'][ $channel ]['size'] = $ready['size'];
     }
+
+    $latest = tcdist_feed_reload_state();
+    if ( 'running' !== ( $latest['status'] ?? '' ) || $run_id !== (string) ( $latest['run_id'] ?? '' ) ) {
+        return;
+    }
+    $pending_refresh = sanitize_key( (string) ( $latest['pending_refresh'] ?? '' ) );
+    $state['status'] = 'completed';
     $state['completed_at'] = current_time( 'mysql', true );
-
-    $pending_refresh = sanitize_key( (string) ( $state['pending_refresh'] ?? '' ) );
+    $state['last_activity_at'] = time();
     $state['pending_refresh'] = '';
-    tcdist_feed_save_state( $state );
+    $state['not_before'] = 0;
+    $state['retry_count'] = 0;
+    unset( $state['publish_ready'], $state['batch_checkpoint'], $state['retry_pending'] );
+    if ( ! tcdist_feed_commit_state( $state ) ) {
+        throw new RuntimeException( 'Could not confirm completed feed generation.' );
+    }
     tcdist_feed_record_history( $state );
-
-    if ( '' !== $pending_refresh && tcdist_feed_is_production() ) {
-        tcdist_feed_schedule_refresh( $pending_refresh, 120 );
+    $key = tcdist_feed_pending_key( $run_id );
+    wp_cache_delete( $key, 'options' );
+    $queued = sanitize_key( (string) get_option( $key, '' ) );
+    delete_option( $key );
+    if ( ( $queued || $pending_refresh ) && tcdist_feed_is_production() ) {
+        tcdist_feed_schedule_refresh( $queued ?: $pending_refresh, 120 );
     }
 }
 
@@ -1519,6 +1586,10 @@ function tcdist_feed_processes_monitor_items( $items ) {
         $load .= ' · pausa propia ' . number_format_i18n( $delay ) . ' s';
     }
     $load .= ' · presion ' . ( $pressure ?: 'baja' );
+    if ( isset( $state['last_batch_cpu_percent'] ) ) {
+        $load .= ' · CPU PHP ' . number_format_i18n( $state['last_batch_cpu_percent'], 1 ) . '%';
+    }
+    $load .= ' · ' . __( 'Retries', 'taxocommerce-distribution' ) . ': ' . absint( $state['total_retries'] ?? 0 );
 
     $response = $duration > 0.0
         ? number_format_i18n( $duration, 2 ) . ' s last batch · ' . number_format_i18n( $rows ) . ' products'
@@ -1699,7 +1770,7 @@ function tcdist_feed_supplier_image_rows( $id, $limit ) {
     $rows = array();
     foreach ( $keys as $key ) {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded read of active product image records in an optional existing registry.
-        $result = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE %i = %d AND status = %s AND image_url <> %s LIMIT %d', $schema['table'], $key, $id, 'active', '', min( 30, $limit * 3 ) ), ARRAY_A );
+        $result = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY image_url ASC LIMIT %d', $schema['table'], $key, $id, 'active', '', min( 30, $limit * 3 ) ), ARRAY_A );
         if ( $wpdb->last_error || ! is_array( $result ) ) {
             return new WP_Error( 'tcdist_feed_read_error', 'Supplier images could not be read.' );
         }
@@ -1729,9 +1800,16 @@ function tcdist_feed_product_images( $product, $limit = 6 ) {
         }
     };
     $add_attachment = static function ( $attachment_id ) use ( $add ) {
+        global $wpdb;
         $attachment_id = absint( $attachment_id );
         if ( $attachment_id && wp_attachment_is_image( $attachment_id ) ) {
-            $add( wp_get_attachment_image_url( $attachment_id, 'full' ), $attachment_id );
+            $url = wp_get_attachment_image_url( $attachment_id, 'full' );
+            if ( $wpdb->last_error ) {
+                throw new RuntimeException( 'Media URL read failed.' );
+            }
+            $add( $url, $attachment_id );
+        } elseif ( $wpdb->last_error ) {
+            throw new RuntimeException( 'Media attachment read failed.' );
         }
     };
     $ids = array( absint( $product->get_id() ) );
