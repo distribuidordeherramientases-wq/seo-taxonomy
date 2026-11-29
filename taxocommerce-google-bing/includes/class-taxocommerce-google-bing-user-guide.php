@@ -200,6 +200,7 @@ final class TaxoCommerce_Google_Bing_User_Guide {
             <h2><?php esc_html_e( '8. Analysis: informes de Analista', 'taxocommerce-google-bing' ); ?></h2>
             <p><?php esc_html_e( 'Analysis integra el motor de Analista recuperado. No ejecuta los once informes al abrir la pestaña: eliges el bloque y se calcula bajo demanda. La disponibilidad de resultados depende de los datos y módulos instalados.', 'taxocommerce-google-bing' ); ?></p>
             <p><?php esc_html_e( 'Calidad y coherencia de datos reutiliza las últimas mediciones de Resumen. Una fuente ausente no equivale a cero; las variaciones de Search Console se omiten si alguno de los periodos está incompleto. Las acciones listas para ejecutar requieren una instrucción concreta y un destino validado.', 'taxocommerce-google-bing' ); ?></p>
+            <p><?php esc_html_e( 'El informe completo reutiliza los resultados ya calculados: el plan de acción y sus indicadores se mantienen coherentes en el JSON, sin recalcular las mismas tareas. Los datos no disponibles se conservan como null, distintos de cero.', 'taxocommerce-google-bing' ); ?></p>
             <h3><?php esc_html_e( 'Los once informes disponibles', 'taxocommerce-google-bing' ); ?></h3>
             <ol>
                 <?php foreach ( array( 'Qué hacer', 'Resumen', 'Search Console', 'Contenido', 'Estructura', 'Catálogo', 'Tendencias', 'Plan de acción', 'Competencia', 'Proveedores', 'Fuentes' ) as $name ) : ?>

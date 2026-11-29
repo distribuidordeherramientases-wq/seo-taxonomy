@@ -1,6 +1,13 @@
-## [1.1.80] — 2026-11-29 — Installation-independent Analysis (#3034)
+## [1.1.81] — 2026-11-29 — Installation-independent Analysis (#3034)
 
-- Unify Bing's report client and modern connection, scope GA4 cache and report evidence to current configured credentials, prevent automatic selection of obsolete GSC properties, and remove store-specific brand, competitor and country defaults. Use WordPress name/domain and a single WooCommerce selling country when configured; otherwise do not assume a market. Read matching individual reports with original periods in data quality, and show measurable Copilot referral sessions via GA4, not a new API. Preserve existing data and quality improvements. No production deployment.
+- Use the active installation's Connections settings for Bing, Google Search Console and GA4; reuse matching individual reports with their original dates. Remove store-specific defaults for brand, competitors and target country. Preserve the merged consistent-report and lightweight-quality changes. No production deployment. Issue #3034.
+
+## [1.1.80] — 2026-11-29 — Reutilización de bloques y coherencia del JSON (#3039)
+
+- Resumen y Search Console reutilizan los datos de su propia petición para calcular evolución; se evita repetir la recopilación de consultas, páginas y oportunidades. El bloque de metadatos consulta solo las fechas y la comprobación GSC no se repite en fragmentos que no la exportan.
+- El informe completo calcula una sola vez las 40 tareas y utiliza ese mismo resultado en `estrategia` y `hacia_donde_vamos`. Se conservan ambas claves, el JSON v9, los límites y el control de velocidad. Los trabajos iniciados antes de actualizar mantienen su orden original.
+- El limpiador JSON conserva valores null reales (no disponibles) sin levantar su límite de profundidad ni incluir campos eliminados por seguridad. Cero, ausencia y falta de medición ya no se confunden por la serialización.
+- Pruebas de ejecución de los dos formatos de trabajos, plan idéntico, recuento de consultas, orden y validez JSON. Sin nuevas tablas, API, procesos, cachés persistentes, pestañas ni cambios en Auditor o producción.
 
 ## [1.1.79] — 2026-11-29 — Calidad de datos ligera y acciones coherentes (#3036)
 
