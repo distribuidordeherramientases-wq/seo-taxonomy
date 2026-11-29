@@ -2075,3 +2075,15 @@ msgstr ""
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. Incluye los proveedores importados y los creados manualmente, incluso con cero productos. Rellena las columnas y vuelve a importarlo: los nombres deben existir ya en el listado; el CSV no da de alta proveedores nuevos. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y puede detenerse."
 msgstr ""
+
+msgid "Export inventory CSV"
+msgstr ""
+
+msgid "Only linked products"
+msgstr ""
+
+msgid "Inventory export cancelled."
+msgstr ""
+
+msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
+msgstr ""
