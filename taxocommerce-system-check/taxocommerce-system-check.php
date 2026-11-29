@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.48
+ * Version: 0.2.49
  * Release Date: 2026-11-29
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.48' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.49' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -127,6 +127,10 @@ function taxocommerce_system_check_boot() {
         TaxoCommerce_System_Check_URL_Audit::register_hooks();
     }
 
+    // Restore the existing signed endpoint when the standalone engine owns it.
+    if ( function_exists( 'seo_server_status_register_external_monitor_route' ) && ! has_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' ) ) {
+        add_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' );
+    }
     add_action( 'taxocommerce_core_register_modules', 'taxocommerce_system_check_register_with_core' );
     // Core registers at plugins_loaded:20; this plugin boots at priority 100.
     // Register immediately if Core has already completed its bootstrap.

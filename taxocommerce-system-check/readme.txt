@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.48
+Stable tag: 0.2.49
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,10 @@ TaxoCommerce System Check helps administrators investigate their WordPress insta
 * When other TaxoCommerce plugins are active and registered by TaxoCommerce Core, run their available individual checks or use "Check all plugins" to process them sequentially, with progress and individual logs.
 
 Checks are administrator-initiated and generally read-only. A job cancellation or another explicitly selected administrative action may change its corresponding queue state. System Check does not silently execute the checks of other plugins or alter WooCommerce products.
+
+= External availability (optional) =
+
+The System > Availability and performance tab reads saved samples only. Configure a trusted external collector using the existing signed REST endpoint. This repository includes an optional GitHub Actions workflow with explicit enable variables, 5-minute nominal scheduling, reduced frequency during incidents and encrypted pending samples retained outside the hosting. GitHub scheduling is best effort, not a real-time SLA. Configure a trusted HTTPS webhook for notifications and recovery if desired. Keep the HMAC secret private; rotating it or changing the target requires an explicit reset of the selected external queue. No third-party requests are initiated by WordPress when this tab is opened.
 
 == Installation ==
 
@@ -58,6 +62,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.49 =
+* Expose stored external availability and latency charts, incident observations and coverage without triggering diagnostics; restore signed ingestion, bounded daily history and read-only functional monitor check. Optional GitHub Actions collector with encrypted pending records, backoff and alerts; requires explicit administrator configuration.
 
 = 0.2.48 =
 * Adaptive checkout diagnostics: select actual WooCommerce countries/states, resolve unambiguous region names, distinguish virtual/downloadable products and logistics requirements, retain both independent reports, and identify the installation. No commercial actions. (#3086)

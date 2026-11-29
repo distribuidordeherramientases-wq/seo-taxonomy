@@ -5,12 +5,18 @@ on:
     paths:
       - 'taxocommerce-system-check/**'
       - '.github/workflows/system-check-family-pilot.yml'
+      - '.github/workflows/system-check-external-monitor.yml'
+      - '.github/scripts/system_check_external_monitor.py'
+      - '.github/tests/test_system_check_external_monitor.py'
   push:
     branches:
       - staging
     paths:
       - 'taxocommerce-system-check/**'
       - '.github/workflows/system-check-family-pilot.yml'
+      - '.github/workflows/system-check-external-monitor.yml'
+      - '.github/scripts/system_check_external_monitor.py'
+      - '.github/tests/test_system_check_external_monitor.py'
 
 jobs:
   core-pilot:
@@ -39,3 +45,8 @@ jobs:
           php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-processes.php
           php -l taxocommerce-system-check/tests/process-details-partial-deploy-smoke.php
           php taxocommerce-system-check/tests/process-details-partial-deploy-smoke.php
+      - name: External availability monitor regression (offline)
+        run: |
+          php -l taxocommerce-system-check/includes/system-check/seo-system-server-status.php
+          php taxocommerce-system-check/tests/external-monitor-smoke.php
+          python3 -m unittest discover -s .github/tests -p test_system_check_external_monitor.py -v
