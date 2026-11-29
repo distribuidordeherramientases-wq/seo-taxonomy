@@ -120,3 +120,8 @@ taxocommerce_insights_search_render( $report );
 $html = ob_get_clean();
 metric_assert( false !== strpos($html,'Solo en muestra actual') && false !== strpos($html,'Saldo Top 10 (coincidentes)') && false !== strpos($html,'Consultas principales'), 'same structured evidence rendered without strategy' );
 echo "Insights Search Console: scoped collector, actual windows, bounded samples, observed positions and neutral movement OK.\n";
+
+$GLOBALS['search_reads'] = array();
+$query_only = seo_analista_get_data(28,true,false);
+metric_assert(array('queries','queries','totals','totals') === $GLOBALS['search_reads'] && array() === $query_only['pages'] && array() === $query_only['previous_pages'],'real query-only collector does not read pages or legacy rankings');
+echo "Insights query-only evidence collector: four local inputs, no page reads OK.\n";
