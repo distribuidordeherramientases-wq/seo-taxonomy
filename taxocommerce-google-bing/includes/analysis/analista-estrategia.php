@@ -294,8 +294,15 @@ if (!function_exists('seo_analista_business_scores')) {
         $position = max(0.0, (float) ($metrics['position'] ?? 0));
         if ($position <= 0) $position = max(0.0, (float) ($metrics['bing_position'] ?? 0));
         $queries = max(0, (int) ($metrics['queries'] ?? 0));
-        $previous_impressions = max(0.0, (float) ($metrics['previous_impressions'] ?? ($impressions - (float) ($metrics['impressions_delta'] ?? 0))));
-        $growth = seo_analista_growth_signal($impressions, $previous_impressions);
+        $comparison_available = $metrics['comparison_available'] ?? true;
+        if (!$comparison_available) {
+            // Neutral score, but no fabricated historical measurement.
+            $growth = array('current'=>$impressions, 'previous'=>null, 'delta'=>null, 'raw_growth_pct'=>null, 'smoothed_growth_pct'=>null, 'signal'=>0.0);
+        } else {
+            $previous_impressions = max(0.0, (float) ($metrics['previous_impressions'] ?? ($impressions - (float) ($metrics['impressions_delta'] ?? 0))));
+            $growth = seo_analista_growth_signal($impressions, $previous_impressions);
+            if (isset($metrics['comparison_available']) && 0.0 === $previous_impressions) $growth['raw_growth_pct'] = null;
+        }
 
         $volume = min(35.0, log(1.0 + $weighted_impressions) * 5.2);
         $query_breadth = min(10.0, log(1.0 + $queries) * 3.0);
@@ -320,10 +327,10 @@ if (!function_exists('seo_analista_business_scores')) {
         elseif ($position > 0 && $position <= 50) $traffic += 18;
         elseif ($position > 0 && $position <= 100) $traffic += 7;
         if ($impressions >= 20 && $position > 0 && $position <= 20 && $ctr < 0.01) $traffic += 20;
-        elseif ($impressions >= 10 && $position <= 10 && $ctr < 0.02) $traffic += 10;
+        elseif ($impressions >= 10 && $position > 0 && $position <= 10 && $ctr < 0.02) $traffic += 10;
         $traffic += min(12.0, max(0.0, $growth['signal']) * 0.12);
-        if ($growth['delta'] >= 30) $traffic += 5;
-        elseif ($growth['delta'] >= 10) $traffic += 3;
+        if (($growth['delta'] ?? 0) >= 30) $traffic += 5;
+        elseif (($growth['delta'] ?? 0) >= 10) $traffic += 3;
         if ($bing_impressions >= 20 && $impressions >= 10) $traffic += 4;
         $traffic = max(0, min(100, (int) round($traffic)));
 
@@ -470,7 +477,8 @@ if (!function_exists('seo_analista_enrich_business_row')) {
         $priority += $family_demand_bonus;
         if ($family_demand_bonus !== 0) $priority_breakdown['adjustments']['family_demand'] = $family_demand_bonus;
 
-        $previous_position = max(0.0, (float) ($metrics['previous_position'] ?? 0));
+        $comparison_available = $metrics['comparison_available'] ?? true;
+        $previous_position = $comparison_available ? max(0.0, (float) ($metrics['previous_position'] ?? 0)) : 0.0;
         $position_gain = ($previous_position > 0 && $position > 0) ? $previous_position - $position : 0.0;
         if ($position_gain >= 5) {
             $priority += 3;
@@ -486,6 +494,11 @@ if (!function_exists('seo_analista_enrich_business_row')) {
         if (isset($growth['previous'])) $metrics['previous_impressions'] = (float) $growth['previous'];
         if (isset($growth['delta'])) $metrics['impressions_delta'] = (float) $growth['delta'];
         if (isset($growth['raw_growth_pct'])) $metrics['impressions_growth_pct'] = (float) $growth['raw_growth_pct'];
+        if (array_key_exists('comparison_available', $metrics)) {
+            $metrics['previous_impressions'] = $growth['previous'] ?? null;
+            $metrics['impressions_delta'] = $growth['delta'] ?? null;
+            $metrics['impressions_growth_pct'] = $growth['raw_growth_pct'] ?? null;
+        }
 
         $catalog_strategy = seo_analista_catalog_strategy(array_merge($row, array('metrics'=>$metrics)));
         if ($catalog_strategy) {
@@ -520,11 +533,12 @@ if (!function_exists('seo_analista_enrich_business_row')) {
         $row['work_bucket'] = $bucket;
         $row['metrics'] = $metrics;
         $row['intervention'] = $position_profile;
+        $position_comparable = $comparison_available && (!array_key_exists('comparison_available', $metrics) || ($previous_position > 0 && $position > 0));
         $row['position_movement'] = array(
-            'previous_position' => $previous_position,
+            'previous_position' => !$position_comparable ? null : $previous_position,
             'current_position' => $position,
-            'gain' => $position_gain,
-            'state' => $position_gain >= 2 ? 'improved' : ($position_gain <= -2 ? 'declined' : 'stable'),
+            'gain' => !$position_comparable ? null : $position_gain,
+            'state' => !$position_comparable ? 'unavailable' : ($position_gain >= 2 ? 'improved' : ($position_gain <= -2 ? 'declined' : 'stable')),
         );
         if ($family_demand_bonus > 0) {
             $row['family_demand'] = array(

@@ -68,6 +68,7 @@ It is the continued plugin under the historical slug taxocommerce-google-bing, r
 == Changelog ==
 
 = 1.1.83 =
+* Correct editorial demand and strategy scores when previous measurements or position are unavailable. Preserve measured zero and null distinctly. (#3045)
 * Complete 412 previously empty gettext entries across five locales, including the plugin header description, manual navigation, section titles, table labels, configuration and troubleshooting descriptions. Retain all existing translations and technical identifiers. Rebuild and validate the five independent MO catalogs and extend the i18n regression. Each catalog now covers 592 (es_ES) or 594 (en_US, fr_FR, de_DE, nl_NL) of 817 extracted keys. No report, configuration, data or functional changes.
 
 = 1.1.82 =

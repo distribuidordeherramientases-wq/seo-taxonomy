@@ -468,8 +468,9 @@ if (!function_exists('seo_analista_evidence_profile')) {
         $impressions = max(0, (int) round((float) ($metrics['impressions'] ?? 0)));
         $clicks = max(0, (int) round((float) ($metrics['clicks'] ?? 0)));
         $queries = max(0, (int) ($metrics['queries'] ?? count((array) ($row['keywords'] ?? array()))));
-        $previous = max(0, (int) round((float) ($metrics['previous_impressions'] ?? 0)));
-        $delta = isset($metrics['impressions_delta']) ? (float) $metrics['impressions_delta'] : ($impressions - $previous);
+        $comparison_available = $metrics['comparison_available'] ?? true;
+        $previous = $comparison_available ? max(0, (int) round((float) ($metrics['previous_impressions'] ?? 0))) : null;
+        $delta = $comparison_available ? (isset($metrics['impressions_delta']) ? (float) $metrics['impressions_delta'] : ($impressions - $previous)) : null;
         $sources = array_values(array_unique(array_filter((array) ($row['sources'] ?? array()))));
         $legacy_source = trim((string) ($row['source'] ?? ''));
         if ($legacy_source !== '') {
@@ -483,7 +484,7 @@ if (!function_exists('seo_analista_evidence_profile')) {
         if ($queries > 0) $independent += min(3, $queries);
 
         $small = $impressions > 0 && $impressions <= $settings['small_sample_max'];
-        $growth_unstable = $previous < $settings['minimum_previous_base'] && abs($delta) > 0;
+        $growth_unstable = $comparison_available && $previous < $settings['minimum_previous_base'] && abs($delta) > 0;
         $penalty = 0;
         if ($small) $penalty += 24;
         elseif ($impressions > 0 && $impressions < $settings['reliable_impressions']) $penalty += 10;
@@ -498,6 +499,7 @@ if (!function_exists('seo_analista_evidence_profile')) {
             'impressions'=>$impressions,
             'clicks'=>$clicks,
             'queries'=>$queries,
+            'comparison_available'=>$comparison_available,
             'previous_impressions'=>$previous,
             'absolute_delta'=>$delta,
             'evidence_count'=>$independent,
@@ -1072,6 +1074,9 @@ if (!function_exists('seo_analista_signal_state')) {
             );
         }
 
+        if (false === ($row['metrics']['comparison_available'] ?? true)) {
+            return array('code'=>'NOT_COMPARABLE','label'=>__('Sin comparación histórica', 'taxocommerce-google-bing'),'detail'=>__('Se conserva la evidencia actual, pero no se puede evaluar su evolución.', 'taxocommerce-google-bing'));
+        }
         $growth = (array) ($row['growth_quality'] ?? array());
         $signal = (float) ($growth['signal'] ?? 0);
         $movement = (array) ($row['position_movement'] ?? array());
@@ -1790,8 +1795,8 @@ if (!function_exists('seo_analista_validate_and_finalize_task')) {
             'clicks'=>(float) ($row['metrics']['clicks'] ?? 0),
             'ctr'=>(float) ($row['metrics']['ctr'] ?? 0),
             'position'=>(float) ($row['metrics']['position'] ?? 0),
-            'previous_impressions'=>(float) ($evidence['previous_impressions'] ?? 0),
-            'absolute_delta'=>(float) ($evidence['absolute_delta'] ?? 0),
+            'previous_impressions'=>isset($evidence['previous_impressions']) ? (float) $evidence['previous_impressions'] : null,
+            'absolute_delta'=>isset($evidence['absolute_delta']) ? (float) $evidence['absolute_delta'] : null,
         );
 
         /*
