@@ -15,8 +15,8 @@ final class TaxoCommerce_Insights_Chunked_Export {
     const TTL = 3600;
     const COMPLETE_TTL = 86400;
 
-    public static function steps() {
-        return array(
+    public static function steps( $layout = 2 ) {
+        $steps = array(
             array( 'meta', '' ),
             array( 'donde_estamos', '' ),
             array( 'directrices', 'literatura' ),
@@ -30,16 +30,27 @@ final class TaxoCommerce_Insights_Chunked_Export {
             array( 'comparacion', 'bing_google_queries' ),
             array( 'comparacion', 'catalog_guidance' ),
             array( 'comparacion', 'suppliers' ),
-            array( 'estrategia', 'plan' ),
-            array( 'estrategia', 'validation' ),
-            array( 'campanas', '' ),
-            array( 'arquitectura', '' ),
-            array( 'hacia_donde_vamos', '' ),
+        );
+        // Preserve the order of pre-upgrade jobs; new jobs emit both plan
+        // sections from the same calculation after strategy validation.
+        if ( 1 === $layout ) {
+            $steps[] = array( 'estrategia', 'plan' );
+            $steps[] = array( 'estrategia', 'validation' );
+        } else {
+            $steps[] = array( 'estrategia', 'validation' );
+            $steps[] = array( 'estrategia', 'plan' );
+        }
+        $steps[] = array( 'campanas', '' );
+        $steps[] = array( 'arquitectura', '' );
+        if ( 1 === $layout ) {
+            $steps[] = array( 'hacia_donde_vamos', '' );
+        }
+        return array_merge( $steps, array(
             array( 'sources', '' ),
             array( 'operational_health', '' ),
             array( 'calidad_datos', '' ),
             array( 'privacy', '' ),
-        );
+        ) );
     }
 
     /**
@@ -146,7 +157,7 @@ final class TaxoCommerce_Insights_Chunked_Export {
     }
 
     private static function response( $state, $elapsed = 0, $cpu = null ) {
-        $total = count( self::steps() );
+        $total = count( self::steps( (int) ( $state['layout'] ?? 1 ) ) );
         $memory = self::memory_pressure();
         $delay = 500;
         if ( $elapsed > 8000 || $memory >= 80 || ( null !== $cpu && $cpu > 6500 ) ) {
@@ -237,6 +248,7 @@ final class TaxoCommerce_Insights_Chunked_Export {
                 'speed' => $speed,
                 'file' => $file,
                 'next' => 0,
+                'layout' => 2,
                 'complete' => false,
                 'gsc_warning' => (string) $gsc_health['warning'],
             );
@@ -275,7 +287,8 @@ final class TaxoCommerce_Insights_Chunked_Export {
         }
         $started = microtime( true );
         $before_cpu = self::cpu_ms();
-        $steps = self::steps();
+        $layout = (int) ( $state['layout'] ?? 1 );
+        $steps = self::steps( $layout );
         $index = (int) $state['next'];
         $current = $steps[$index];
         $section = $current[0];
@@ -323,6 +336,14 @@ final class TaxoCommerce_Insights_Chunked_Export {
         }
         if ( 'meta' !== $section && '' !== $part && $next_section !== $section ) {
             $chunk .= '}';
+        }
+        if ( 2 === $layout && 'estrategia' === $section && 'plan' === $part ) {
+            // Both keys retain the historic contract. No second plan build,
+            // persistent copy, provider request or extra job is necessary.
+            $chunk .= ',"hacia_donde_vamos":' . self::encode( array(
+                'summary' => (array) ( $items['summary'] ?? array() ),
+                'plan' => (array) ( $items['plan_accion'] ?? array() ),
+            ) );
         }
         if ( $index + 1 === count( $steps ) ) $chunk .= '}';
         if ( '' === $chunk ) {

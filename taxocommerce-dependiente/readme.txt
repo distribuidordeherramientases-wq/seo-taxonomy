@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.45
+Stable tag: 0.3.47
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ An auditable catalog assistant for WooCommerce, with independent learning, seman
 
 == Description ==
 
-Version 0.3.45 completes administration translations for learning progress, diagnostics, backups, knowledge import and permission notices in ES/EN/FR/DE/NL. The assistant's generated text and learning logic remain unchanged.
+The administration translations cover learning progress, diagnostics, backups, knowledge import and permission notices in ES/EN/FR/DE/NL. Version 0.3.47 completes all 368 currently extracted gettext keys, including the built-in user and technical manuals. The assistant's generated text and learning logic remain unchanged.
 
 
 TaxoCommerce Assistant builds searchable product knowledge from the site's WooCommerce catalog and available editorial content.
@@ -66,6 +66,12 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.47 =
+* Complete the remaining 34 technical manual passages in ES/EN/FR/DE/NL (170 newly filled entries). All five catalogs now cover 368 of 368 extracted gettext keys (1,840 translated entries). Preserve technical identifiers, existing translations, learning data, generated text, permissions and search behavior. Rebuild and verify five independent PO/MO pairs; require complete POT/PO/MO coverage in the catalog regression.
+
+= 0.3.46 =
+* Translate 62 manual labels, section headings, table descriptions and introductory texts in ES/EN/FR/DE/NL (307 newly filled entries, including the English and French Content label). All five catalogs now cover 334 of 368 extracted gettext keys. Rebuild and verify PO/MO pairs, preserve previous translations, technical identifiers, generated content, learning data and search behavior. Leave 34 longer technical manual passages per locale for the next review.
 
 = 0.3.39 =
 * Local Description and Plugin URI replace REST excerpt requests and caches in the header. Issue #2494.

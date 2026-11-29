@@ -1,3 +1,19 @@
+= 1.1.83 (2026-11-29) =
+* Require observed comparable page measurements for historical editorial signals, preserve unavailable baselines and avoid rewarding unknown positions. Issue #3045.
+* Complete 412 previously empty gettext entries across five locales, including the plugin header description, manual navigation, section titles, table labels, configuration and troubleshooting descriptions. Retain all existing translations and technical identifiers. Rebuild and validate the five independent MO catalogs and extend the i18n regression. Each catalog now covers 592 (es_ES) or 594 (en_US, fr_FR, de_DE, nl_NL) of 817 extracted keys. No report, configuration, data or functional changes. Issue #3053.
+
+= 1.1.82 - 2026-11-29 =
+* Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
+
+= 1.1.81 (2026-11-29) =
+* Require comparable GSC periods and an observed positive baseline for accelerations. Bound catalog enrichment to selected trend signals and reuse the displayed lists. Issue #3041.
+
+= 1.1.80 (2026-11-29) =
+* Reuse collected data within Summary and Search Console; avoid heavy queries for metadata. Build the complete export plan once, preserve both JSON keys and legitimate null values, and support in-progress legacy exports. Issue #3039.
+
+= 1.1.79 (2026-11-29) =
+* Connect existing GA4/Bing snapshots to data quality evidence; validate API responses, distinguish missing data from zero and suppress unreliable Search Console comparisons. Fix executable action contracts. No extra provider requests, background jobs, tables or tabs. Issue #3036.
+
 = 1.1.78 - 2026-11-25 =
 * Added ChatGPT Search referral traffic tab backed by GA4, with closed 28-day comparisons, landing pages and manual cached snapshots.
 * Explicitly mark unavailable organic ChatGPT query, impression, click and CTR statistics as unavailable; no new OpenAI connection or Analysis changes.

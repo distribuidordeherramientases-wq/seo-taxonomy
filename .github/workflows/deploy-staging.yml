@@ -106,7 +106,16 @@ jobs:
             if [ "$slug" = "taxocommerce-google-bing" ]; then
               php "$slug/tests/chatgpt-search-smoke.php"
               php "$slug/tests/gsc-freshness-smoke.php"
+              php "$slug/tests/bing-shared-connection-smoke.php"
+              php "$slug/tests/dynamic-installation-smoke.php"
               php "$slug/tests/analysis-full-refresh-smoke.php"
+              php "$slug/tests/data-quality-smoke.php"
+              php "$slug/tests/analysis-export-consistency-smoke.php"
+              php "$slug/tests/analysis-trend-evidence-smoke.php"
+              php "$slug/tests/analysis-content-baseline-smoke.php"
+              php "$slug/tests/analysis-chunked-json-smoke.php"
+              php "$slug/tests/analysis-standalone-smoke.php"
+              php "$slug/tests/analista-second-review-smoke.php"
               node --check "$slug/includes/analysis/assets/analista-lazy.js"
             fi
             if [ "$slug" = "taxocommerce-vocabulary" ]; then

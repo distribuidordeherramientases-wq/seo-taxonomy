@@ -1,0 +1,253 @@
+# Copyright (C) 2026 TaxoCommerce
+# GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: TaxoCommerce Database Lite 0.1.0\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "A handler is missing."
+msgstr "Un gestionnaire est manquant."
+
+msgid "Access denied."
+msgstr "Accès refusé."
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Action Scheduler completed or canceled logs older than 30 days"
+msgstr "Action Scheduler : journaux terminés ou annulés de plus de 30 jours"
+
+msgid "Action Scheduler orphan claims older than 24 hours"
+msgstr "Action Scheduler : réservations orphelines de plus de 24 heures"
+
+msgid "Action Scheduler orphan logs"
+msgstr "Action Scheduler : journaux orphelins"
+
+msgid "All five content and taxonomy tables"
+msgstr "Les cinq tables de contenu et de taxonomie"
+
+msgid "Auto-drafts older than 7 days"
+msgstr "Brouillons automatiques de plus de 7 jours"
+
+msgid "Autocheck"
+msgstr "Autocontrôle"
+
+msgid "Check"
+msgstr "Vérification"
+
+msgid "Check the indicators before cleaning. Make a complete backup with your hosting provider before deleting data. The five-table export is not a complete backup."
+msgstr "Consultez les indicateurs avant le nettoyage. Effectuez une sauvegarde complète auprès de votre hébergeur avant toute suppression. L’export de cinq tables n’est pas une sauvegarde complète."
+
+msgid "Checked:"
+msgstr "Vérifiés :"
+
+msgid "Choose an individual table or all five tables and download the SQL file. Check the completion marker and keep the file private. The file does not include all database tables, users, options or media files."
+msgstr "Sélectionnez une table ou les cinq et téléchargez le SQL. Vérifiez le marqueur de fin et conservez le fichier en privé. Il ne contient pas toutes les tables, les utilisateurs, les options ni les fichiers multimédias."
+
+msgid "Clean WordPress database residue and export content and taxonomy tables."
+msgstr "Nettoyez les résidus de la base WordPress et exportez les tables de contenu et de taxonomie."
+
+msgid "Clean next batch"
+msgstr "Nettoyer le lot suivant"
+
+msgid "Cleanup actions"
+msgstr "Actions de nettoyage"
+
+msgid "Cleanup and export handlers are registered."
+msgstr "Les gestionnaires de nettoyage et d’export sont enregistrés."
+
+msgid "Cleanup failed or was interrupted. Refresh the indicators before trying again."
+msgstr "Le nettoyage a échoué ou a été interrompu. Actualisez les indicateurs avant de réessayer."
+
+msgid "Cleanup indicators"
+msgstr "Indicateurs de nettoyage"
+
+msgid "Confirm permanent deletion"
+msgstr "Confirmer la suppression définitive"
+
+msgid "Content and taxonomy export"
+msgstr "Export de contenu et de taxonomie"
+
+msgid "Data"
+msgstr "Données"
+
+msgid "Database Lite"
+msgstr "Base de données Lite"
+
+msgid "Database cleanup"
+msgstr "Nettoyage de la base de données"
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "Download JSON report"
+msgstr "Télécharger le rapport JSON"
+
+msgid "Download SQL"
+msgstr "Télécharger le SQL"
+
+msgid "Download SQL structure and data for the five WordPress content and taxonomy tables, individually or together. No usage quota. The actual site prefix is used."
+msgstr "Téléchargez la structure et les données SQL des cinq tables de contenu et de taxonomie, séparément ou ensemble. Sans quota. Le préfixe réel du site est utilisé."
+
+msgid "Each confirmed request processes up to 100 candidates. Repeat as needed until the count is zero. There is no total usage limit and no automatic cleanup."
+msgstr "Chaque demande confirmée traite jusqu’à 100 candidats. Répétez si nécessaire jusqu’à zéro. Aucun quota total ni nettoyage automatique."
+
+msgid "Expired WooCommerce sessions"
+msgstr "Sessions WooCommerce expirées"
+
+msgid "Expired WooCommerce stock reservations"
+msgstr "Réservations de stock WooCommerce expirées"
+
+msgid "Expired transients"
+msgstr "Données transitoires expirées"
+
+msgid "Explore the project documentation"
+msgstr "Consulter la documentation du projet"
+
+msgid "Export database"
+msgstr "Exporter la base de données"
+
+msgid "Exports may contain private content and metadata. Store them securely. This is not a complete backup or a consistent snapshot of a changing database. No restore or import is included."
+msgstr "Les exports peuvent contenir des contenus et métadonnées privés. Conservez-les en sécurité. Ce n’est ni une sauvegarde complète ni un instantané cohérent d’une base en cours de modification. Aucun import ni restauration."
+
+msgid "Feature"
+msgstr "Fonctionnalité"
+
+msgid "Found"
+msgstr "Trouvés"
+
+msgid "Full database export, SEO integrity checks and table explorer"
+msgstr "Export complet, contrôles d’intégrité SEO et explorateur de tables"
+
+msgid "Functionality check"
+msgstr "Contrôle fonctionnel"
+
+msgid "Included"
+msgstr "Inclus"
+
+msgid "Install and activate Database Lite from the WordPress plugin screen. Open Database Lite in the main menu. No other plugin or WooCommerce is required."
+msgstr "Installez et activez Database Lite depuis l’écran des extensions WordPress. Ouvrez Database Lite dans le menu principal. Aucune autre extension ni WooCommerce n’est nécessaire."
+
+msgid "Invalid cleanup or missing confirmation."
+msgstr "Nettoyage invalide ou confirmation manquante."
+
+msgid "Invalid export selection."
+msgstr "Sélection d’export invalide."
+
+msgid "Last execution (UTC):"
+msgstr "Dernière exécution (UTC) :"
+
+msgid "Last updated"
+msgstr "Dernière mise à jour"
+
+msgid "Lite is free, independent and fully functional. Pro is a separate optional plugin for advanced database administration."
+msgstr "Lite est gratuite, indépendante et pleinement fonctionnelle. Pro est une extension distincte et facultative pour l’administration avancée des bases."
+
+msgid "Not applicable"
+msgstr "Non applicable"
+
+msgid "Not included"
+msgstr "Non inclus"
+
+msgid "Official plugin page"
+msgstr "Voir la fiche officielle"
+
+msgid "Orphan comment metadata"
+msgstr "Métadonnées de commentaires orphelines"
+
+msgid "Orphan post metadata"
+msgstr "Métadonnées de contenus orphelines"
+
+msgid "Orphan term metadata"
+msgstr "Métadonnées de termes orphelines"
+
+msgid "Orphan user metadata"
+msgstr "Métadonnées utilisateur orphelines"
+
+msgid "Pro adds advanced maintenance tools, a table inventory and exploration, and optional integration in the TaxoCommerce Core menu. No purchase is required to use Lite."
+msgstr "Pro ajoute des outils de maintenance avancés, l’inventaire et l’exploration des tables et l’intégration facultative au menu TaxoCommerce Core. Aucun achat n’est requis pour Lite."
+
+msgid "Public content in Trash (excluding media and orders)"
+msgstr "Contenu public à la corbeille (hors médias et commandes)"
+
+msgid "Read error"
+msgstr "Erreur de lecture"
+
+msgid "Read-only check of the 17 indicators, five table schemas and registered handlers. No data is deleted or exported by this check."
+msgstr "Contrôle en lecture seule des 17 indicateurs, des cinq structures de tables et des gestionnaires. Aucune suppression ni export de données."
+
+msgid "Registered actions"
+msgstr "Actions enregistrées"
+
+msgid "Remaining:"
+msgstr "Restants :"
+
+msgid "Removed:"
+msgstr "Supprimés :"
+
+msgid "Review the 17 counts. Back up your site, select the confirmation for a cleanup action and process batches until no candidates remain. Deletion is permanent. Media, orders and recent auto-drafts are excluded from content deletion."
+msgstr "Consultez les 17 compteurs. Sauvegardez le site, confirmez une action et traitez les lots jusqu’à épuisement des candidats. La suppression est définitive. Les médias, commandes et brouillons automatiques récents sont exclus."
+
+msgid "Revisions"
+msgstr "Révisions"
+
+msgid "Run functionality check"
+msgstr "Lancer le contrôle fonctionnel"
+
+msgid "Run the functionality check first."
+msgstr "Lancez d’abord le contrôle fonctionnel."
+
+msgid "Run the read-only check after installation. Review failures and download the JSON report for support. Skipped checks indicate optional tables or network permissions, not a plugin failure."
+msgstr "Lancez le contrôle en lecture seule après installation. Examinez les erreurs et téléchargez le rapport JSON pour l’assistance. Les contrôles ignorés indiquent des tables facultatives ou des droits réseau, pas une panne."
+
+msgid "Spam comments"
+msgstr "Commentaires indésirables"
+
+msgid "Status"
+msgstr "État"
+
+msgid "Table schema can be read."
+msgstr "La structure de la table est lisible."
+
+msgid "Table schema cannot be read."
+msgstr "La structure de la table ne peut pas être lue."
+
+msgid "Tables to export"
+msgstr "Tables à exporter"
+
+msgid "Technical manual and code check"
+msgstr "Manuel technique et contrôle du code"
+
+msgid "Term relationships without a matching post"
+msgstr "Relations de termes sans contenu correspondant"
+
+msgid "The export could not be prepared. Check the database connection and tables."
+msgstr "Impossible de préparer l’export. Vérifiez la connexion et les tables."
+
+msgid "The other seven indicators are informational. Optional WooCommerce and Action Scheduler tables are not required. A network administrator is required for global user metadata on multisite."
+msgstr "Les sept autres indicateurs sont informatifs. Les tables WooCommerce et Action Scheduler sont facultatives. Les métadonnées utilisateur globales en multisite exigent un administrateur réseau."
+
+msgid "Trashed comments"
+msgstr "Commentaires à la corbeille"
+
+msgid "Use only files ending with EXPORT COMPLETE. For a reliable backup of the entire site, use your hosting backup tool."
+msgstr "Utilisez uniquement les fichiers se terminant par EXPORT COMPLETE. Pour une sauvegarde fiable du site entier, utilisez l’outil de votre hébergeur."
+
+msgid "User manual"
+msgstr "Manuel utilisateur"
+
+msgid "User manual and functionality check"
+msgstr "Manuel utilisateur et contrôle fonctionnel"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Version history and improvements"
+msgstr "Historique des versions et améliorations"
+
+msgid "WooCommerce orphan order item metadata"
+msgstr "Métadonnées orphelines de lignes de commande WooCommerce"

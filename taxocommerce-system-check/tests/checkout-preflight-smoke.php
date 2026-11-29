@@ -1,0 +1,66 @@
+<?php
+/** Offline fixture: reject any network, session or order operation. */
+define('ABSPATH', __DIR__);
+define('TAXOCOMMERCE_SYSTEM_CHECK_VERSION', 'test');
+$GLOBALS['settings']=array('woocommerce_currency'=>'USD','woocommerce_allowed_countries'=>'specific','woocommerce_specific_allowed_countries'=>array('US'),'woocommerce_ship_to_countries'=>'specific','woocommerce_specific_ship_to_countries'=>array('US'));
+$GLOBALS['pages']=array('cart'=>12,'checkout'=>13);
+$GLOBALS['stock']='instock';
+$GLOBALS['price']='15.50';
+$GLOBALS['product_type']='simple';
+$GLOBALS['virtual']=false;
+function __($v,$d=''){return $v;}
+function absint($x){return abs((int)$x);}
+function sanitize_key($x){return preg_replace('/[^a-z0-9_-]/','',strtolower($x));}
+function get_option($k,$d=false){return $GLOBALS['settings'][$k]??$d;}
+function wp_parse_url($url,$part){return parse_url($url,$part);}
+function home_url($path='/'){return 'https://example.test'.$path;}
+function wp_get_environment_type(){return 'production';}
+function get_post($id){return (object)array('post_type'=>$id===99?'product':'page','post_status'=>'publish','post_password'=>'','post_content'=>$id===12?'[woocommerce_cart]':'[woocommerce_checkout]');}
+function has_block($block,$post){return false;}
+function has_shortcode($content,$code){return false!==strpos($content,'['.$code.']');}
+function check_checkout($ok,$label){if(!$ok)throw new RuntimeException($label);}
+function wc_create_order(){throw new RuntimeException('No order');}
+function wp_remote_get(){throw new RuntimeException('No HTTP');}
+function wp_remote_post(){throw new RuntimeException('No HTTP');}
+function WC(){throw new RuntimeException('No session or cart');}
+function indexed($r){return array_column($r['rows'],null,'id');}
+require dirname(__DIR__).'/includes/class-taxocommerce-system-check-checkout.php';
+$c='TaxoCommerce_System_Check_Checkout';
+check_checkout('skip'===indexed($c::collect())['woocommerce']['status'],'independent of WooCommerce');
+if(!function_exists('wc_get_page_id')){
+    function wc_get_page_id($name){return $GLOBALS['pages'][$name]??-1;}
+    function wc_get_product($id){
+        if(99!==$id)return false;
+        return new class {
+            public function get_type(){return $GLOBALS['product_type'];}
+            public function get_stock_status($context){return $GLOBALS['stock'];}
+            public function get_price($context){return $GLOBALS['price'];}
+            public function get_virtual($context){return $GLOBALS['virtual'];}
+        };
+    }
+}
+$r=$c::collect(99);
+$rows=indexed($r);
+check_checkout('ok'===$rows['product']['status']&&'ok'===$rows['cart_page']['status']&&'ok'===$rows['checkout_page']['status'],'configured simple product and pages');
+check_checkout('USD'===$rows['currency']['evidence']['currency'],'dynamic currency');
+foreach($rows as $id=>$row)if(0===strpos($id,'runtime_'))check_checkout('skip'===$row['status'],'runtime remains unexecuted');
+check_checkout(false===$r['purchase_executed']&&false===$r['analytics_events_sent'],'no commercial effects');
+$GLOBALS['settings']['woocommerce_ship_to_countries']='disabled';
+check_checkout('review'===indexed($c::collect(99))['product']['status'],'physical product shipping disabled');
+$GLOBALS['virtual']=true;
+check_checkout('ok'===indexed($c::collect(99))['product']['status'],'virtual product without shipping');
+$GLOBALS['product_type']='variable';
+check_checkout('review'===indexed($c::collect(99))['product']['status'],'variable needs selection');
+$GLOBALS['product_type']='simple';
+$GLOBALS['stock']='outofstock';
+check_checkout('review'===indexed($c::collect(99))['product']['status'],'out of stock');
+$GLOBALS['stock']='instock';
+$GLOBALS['price']='';
+check_checkout('review'===indexed($c::collect(99))['product']['status'],'missing price');
+$GLOBALS['price']='0';
+check_checkout('ok'===indexed($c::collect(99))['product']['status'],'valid zero price');
+$GLOBALS['pages']['checkout']=-1;
+check_checkout('review'===indexed($c::collect(99))['checkout_page']['status'],'missing checkout');
+check_checkout('skip'===indexed($c::collect())['product']['status'],'optional product not guessed');
+check_checkout('review'===indexed($c::collect(123))['product']['status'],'invalid product');
+echo "Checkout configuration preflight regression: OK (no sessions, orders, HTTP or analytics).\n";

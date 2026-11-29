@@ -103,3 +103,8 @@ La pestaña **Etiquetas de cabecera** de Insights permite a un administrador con
 - Las etiquetas se aplican a la web pública; no se insertan en las pantallas de administración ni en feeds. Cada instalación WordPress mantiene sus propias opciones.
 
 Prueba de humo autocontenida: `php taxocommerce-google-bing/tests/head-tags-smoke.php` (sin llamadas a proveedores).
+
+
+### Installation-independent Analysis
+
+Manage credentials in Insights > Connections. Analysis uses the current account/property, never a hard-coded store or a separate legacy Bing option. Brand terms come from WordPress; competitors from saved Analysis settings; a target market is inferred only when exactly one WooCommerce selling country is configured. AI traffic is GA4 attribution, not native ChatGPT or Copilot search statistics. Quality includes newly downloaded, connection-matched individual reports with their original dates; historical untagged snapshots remain in their own tabs and need a manual refresh before reuse. No API requests are added by the new offline report context. Search Console uses currently configured OAuth and service-account property/credential pairs; historical data are retained but obsolete tokens are not tried.

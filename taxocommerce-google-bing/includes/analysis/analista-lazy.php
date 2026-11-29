@@ -153,9 +153,10 @@ if (!function_exists('seo_analista_lazy_render_search_console')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_lazy_render_search_console($days) {
         $data = seo_analista_get_data($days);
-        $evolution = seo_analista_evolution_snapshot($days);
+        $evolution = seo_analista_evolution_snapshot($days, $data);
         $current = (array) ($data['current'] ?? array());
         $previous = (array) ($data['previous'] ?? array());
+        $comparable = !empty($evolution['comparison_quality']['comparable']);
 
         if (empty($data['ready'])) {
             echo '<div class="notice notice-warning inline">' . '<p>' . esc_html__( 'Search Console no tiene datos utilizables para este periodo.', 'taxocommerce-google-bing' ) . '</p>' . '</div>';
@@ -169,12 +170,12 @@ if (!function_exists('seo_analista_lazy_render_search_console')) {
         }
 
         echo '<div class="seo-analista-grid">';
-        seo_analista_render_metric_card('Impresiones', number_format_i18n((float) ($current['impressions'] ?? 0), 0), seo_analista_metric_delta($current['impressions'] ?? 0, $previous['impressions'] ?? 0));
-        seo_analista_render_metric_card('Clics', number_format_i18n((float) ($current['clicks'] ?? 0), 0), seo_analista_metric_delta($current['clicks'] ?? 0, $previous['clicks'] ?? 0));
-        seo_analista_render_metric_card('Posición media', number_format_i18n((float) ($current['position'] ?? 0), 1), seo_analista_metric_delta($current['position'] ?? 0, $previous['position'] ?? 0, true));
-        seo_analista_render_metric_card('Consultas', number_format_i18n((int) ($current['queries'] ?? 0)), seo_analista_metric_delta($current['queries'] ?? 0, $previous['queries'] ?? 0));
-        seo_analista_render_metric_card('Páginas', number_format_i18n((int) ($current['pages'] ?? 0)), seo_analista_metric_delta($current['pages'] ?? 0, $previous['pages'] ?? 0));
-        seo_analista_render_metric_card('CTR', number_format_i18n(((float) ($current['ctr'] ?? 0)) * 100, 2) . '%', seo_analista_metric_delta($current['ctr'] ?? 0, $previous['ctr'] ?? 0));
+        seo_analista_render_metric_card('Impresiones', number_format_i18n((float) ($current['impressions'] ?? 0), 0), ($comparable ? seo_analista_metric_delta($current['impressions'] ?? 0, $previous['impressions'] ?? 0) : ''));
+        seo_analista_render_metric_card('Clics', number_format_i18n((float) ($current['clicks'] ?? 0), 0), ($comparable ? seo_analista_metric_delta($current['clicks'] ?? 0, $previous['clicks'] ?? 0) : ''));
+        seo_analista_render_metric_card('Posición media', number_format_i18n((float) ($current['position'] ?? 0), 1), ($comparable ? seo_analista_metric_delta($current['position'] ?? 0, $previous['position'] ?? 0, true) : ''));
+        seo_analista_render_metric_card('Consultas', number_format_i18n((int) ($current['queries'] ?? 0)), ($comparable ? seo_analista_metric_delta($current['queries'] ?? 0, $previous['queries'] ?? 0) : ''));
+        seo_analista_render_metric_card('Páginas', number_format_i18n((int) ($current['pages'] ?? 0)), ($comparable ? seo_analista_metric_delta($current['pages'] ?? 0, $previous['pages'] ?? 0) : ''));
+        seo_analista_render_metric_card('CTR', number_format_i18n(((float) ($current['ctr'] ?? 0)) * 100, 2) . '%', ($comparable ? seo_analista_metric_delta($current['ctr'] ?? 0, $previous['ctr'] ?? 0) : ''));
         echo '</div>';
 
         seo_analista_render_distribution((array) ($data['distribution'] ?? array()), (array) ($data['previous_distribution'] ?? array()));
@@ -200,7 +201,7 @@ if (!function_exists('seo_analista_lazy_render_summary')) {
     function seo_analista_lazy_render_summary($days) {
         $data = seo_analista_get_data($days);
         $google = seo_analista_google_snapshot($days, false);
-        $evolution = seo_analista_evolution_snapshot($days);
+        $evolution = seo_analista_evolution_snapshot($days, $data);
         $search = seo_analista_internal_search_snapshot($days, 40);
         $catalog_structure = seo_analista_catalog_structure_snapshot((array) ($data['pages'] ?? array()));
         seo_analista_render_where_we_are($data, $google, $evolution, $search, $catalog_structure);

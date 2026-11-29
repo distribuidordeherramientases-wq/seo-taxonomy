@@ -154,6 +154,13 @@ if ( count( $required_admin_ids ) < 170 ) {
 	tcd_i18n_fail( 'Administration source inventory unexpectedly incomplete.' );
 }
 
+$required_manual_labels = array(
+	'es_ES' => array( 'Contenido', 'Responsabilidad', 'Versión cargada:', '10. Seguridad, permisos y privacidad' ),
+	'en_US' => array( 'Content', 'Responsibility', 'Loaded version:', '10. Security, permissions and privacy' ),
+	'fr_FR' => array( 'Contenu', 'Responsabilité', 'Version chargée :', '10. Sécurité, autorisations et confidentialité' ),
+	'de_DE' => array( 'Inhalt', 'Verantwortungsbereich', 'Geladene Version:', '10. Sicherheit, Berechtigungen und Datenschutz' ),
+	'nl_NL' => array( 'Inhoud', 'Verantwoordelijkheid', 'Geladen versie:', '10. Beveiliging, machtigingen en privacy' ),
+);
 foreach ( $examples as $locale => $expected_label ) {
 	$base = $root . '/languages/taxocommerce-dependiente-' . $locale;
 	$po   = tcd_i18n_parse_po( $base . '.po' );
@@ -167,9 +174,10 @@ foreach ( $examples as $locale => $expected_label ) {
 	}
 	$translated = array();
 	foreach ( $po as $id => $value ) {
-		if ( '' === $id || '' !== $value ) {
-			$translated[$id] = $value;
+		if ( '' === $value ) {
+			tcd_i18n_fail( 'Empty gettext entry in ' . $locale . ': ' . $id );
 		}
+		$translated[$id] = $value;
 	}
 	if ( $translated !== $mo ) {
 		ksort( $translated, SORT_STRING );
@@ -178,12 +186,22 @@ foreach ( $examples as $locale => $expected_label ) {
 			tcd_i18n_fail( 'PO/MO mismatch: ' . $locale );
 		}
 	}
-	if ( ! isset( $mo['Guardar prioridad'] ) || $expected_label !== $mo['Guardar prioridad'] || count( $translated ) < 220 ) {
+	if ( ! isset( $mo['Guardar prioridad'] ) || $expected_label !== $mo['Guardar prioridad'] || count( $translated ) !== count( $pot ) ) {
 		tcd_i18n_fail( 'Admin label missing or insufficient coverage: ' . $locale );
 	}
 	if ( ( $mo['7. Utilizar el buscador en la tienda'] ?? '' ) !== $required_user_guide[ $locale ] ) {
         tcd_i18n_fail( 'Search guide translation missing: ' . $locale );
     }
+	foreach ( array( 'Contenido', 'Responsabilidad', 'Versión cargada:', '10. Seguridad, permisos y privacidad' ) as $index => $manual_id ) {
+		if ( ( $mo[ $manual_id ] ?? '' ) !== $required_manual_labels[ $locale ][ $index ] ) {
+			tcd_i18n_fail( 'Manual label missing or incorrect: ' . $locale . ': ' . $manual_id );
+		}
+	}
+	foreach ( array_keys( $pot ) as $message_id ) {
+		if ( ! isset( $mo[ $message_id ] ) || '' === $mo[ $message_id ] ) {
+			tcd_i18n_fail( 'Missing compiled gettext entry in ' . $locale . ': ' . $message_id );
+		}
+	}
 	foreach ( array_keys( $required_admin_ids ) as $admin_id ) {
 		if ( ! isset( $po[ $admin_id ] ) || '' === $po[ $admin_id ] || ! isset( $mo[ $admin_id ] ) || $mo[ $admin_id ] !== $po[ $admin_id ] ) {
 			tcd_i18n_fail( 'Missing or mismatched administration message in ' . $locale . ': ' . $admin_id );

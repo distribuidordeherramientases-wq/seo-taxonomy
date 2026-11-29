@@ -1,3 +1,37 @@
+## [1.1.83] — 2026-11-29 — Evidencia editorial y prioridad real (#3045)
+
+- Contenido y Estructura solo comparan filas GSC observadas de dos periodos completos equivalentes. La ausencia de fila histórica no genera un cero ni crecimiento ficticio. Desde una base cero medida se conserva el delta, pero no un porcentaje inventado.
+- El perfil de demanda y estrategia deja de bonificar posiciones no medidas. Se conserva la prioridad editorial y las señales actuales; las comparaciones no disponibles no añaden bonificaciones ni penalizaciones históricas.
+- El indicador `comparison_available` y los null se propagan al perfil estratégico, evidencias y nuevas líneas base; el histórico y las funciones existentes permanecen intactos. Sin consultas adicionales ni nuevos procesos, tablas, pestañas o modificaciones de contenido.
+## [1.1.83] — 2026-11-29 — Manual navigation translations (#3053)
+
+- Complete 412 previously empty gettext entries across five locales, including the plugin header description, manual navigation, section titles, table labels, configuration and troubleshooting descriptions. Retain all existing translations and technical identifiers. Rebuild and validate the five independent MO catalogs and extend the i18n regression. Each catalog now covers 592 (es_ES) or 594 (en_US, fr_FR, de_DE, nl_NL) of 817 extracted keys. No report, configuration, data or functional changes.
+
+## [1.1.82] — 2026-11-29 — Installation-independent Analysis (#3034)
+
+- Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
+
+## [1.1.81] — 2026-11-29 — Tendencias y aceleraciones con evidencia comparable (#3041)
+
+- Las aceleraciones GSC requieren dos periodos completos equivalentes y una consulta con impresiones anteriores realmente observadas y positivas. Una consulta ausente en el histórico limitado no se interpreta como un cero ni genera crecimiento artificial; mantiene sus oportunidades actuales. No se otorga bonificación de posición anterior en el shortlist GSC si faltan periodos comparables.
+- Google Trends y aceleraciones ordenan y limitan las señales antes de enriquecer el catálogo. Tendencias reutiliza las mismas listas para construir sus directrices (límites existentes), con un aviso cuando GSC no es evaluable. Google Trends sigue funcionando independientemente.
+- Sin nuevas llamadas externas, tablas, cron, pestañas, ni modificación de contenido. Regresión determinista de comparabilidad, muestra anterior, límites de enriquecimiento y reutilización de listas.
+
+## [1.1.80] — 2026-11-29 — Reutilización de bloques y coherencia del JSON (#3039)
+
+- Resumen y Search Console reutilizan los datos de su propia petición para calcular evolución; se evita repetir la recopilación de consultas, páginas y oportunidades. El bloque de metadatos consulta solo las fechas y la comprobación GSC no se repite en fragmentos que no la exportan.
+- El informe completo calcula una sola vez las 40 tareas y utiliza ese mismo resultado en `estrategia` y `hacia_donde_vamos`. Se conservan ambas claves, el JSON v9, los límites y el control de velocidad. Los trabajos iniciados antes de actualizar mantienen su orden original.
+- El limpiador JSON conserva valores null reales (no disponibles) sin levantar su límite de profundidad ni incluir campos eliminados por seguridad. Cero, ausencia y falta de medición ya no se confunden por la serialización.
+- Pruebas de ejecución de los dos formatos de trabajos, plan idéntico, recuento de consultas, orden y validez JSON. Sin nuevas tablas, API, procesos, cachés persistentes, pestañas ni cambios en Auditor o producción.
+
+## [1.1.79] — 2026-11-29 — Calidad de datos ligera y acciones coherentes (#3036)
+
+- Reutiliza las seis respuestas GA4 existentes para registrar evidencia de la ventana actual; valida columnas, fechas y cobertura de filas, mantiene caché de 15 minutos y no sobrescribe la captura con periodos históricos. Conserva métricas independientes y no sustituye purchase por ecommercePurchases. Registra la zona horaria y las sesiones identificables de ChatGPT sin inferir compras.
+- Bing sin conexión o sin registros devuelve valores no disponibles, no ceros artificiales. La evidencia de Bing se conserva de forma acotada.
+- Los informes Resumen y Search Console conservan los valores observados y omiten variaciones/movimientos si no hay dos ventanas completas de totales de propiedad; el JSON incluye comparison_quality y null en los movimientos no evaluables.
+- Corrige la normalización de códigos de acción y exige verbo, objeto, destino y responsable; las acciones de investigación, espera o vigilancia no se declaran ejecutables. Mantiene identidad de tareas y su histórico.
+- Sin nuevas llamadas API, tablas, procesos, pestañas ni dependencias. Reutiliza la comprobación local de pedidos pagados ya existente (máximo 500). Añade regresiones sobre captura real simulada, caché, periodos parciales y contrato de acción. No modifica Auditor, contenidos ni producción.
+
 ## [1.1.78] — 2026-11-25 — ChatGPT Search referral reporting (#2969)
 
 - Add a standalone ChatGPT Search tab to Insights with GA4-attributed sessions, users, engaged sessions, pageviews and landing pages, plus comparison across two closed 28-day periods. Refresh is manual, permission/nonce protected, and saved locally with autoload disabled; opening the tab makes no remote request.

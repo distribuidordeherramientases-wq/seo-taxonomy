@@ -110,3 +110,8 @@ a STAGING desde la rama staging.
 ## Interfaz 0.2.1
 
 Una sola entrada visible System Check. Pestañas: Sistema, Plugin Validation y HTTP. En HTTP permanecen las cuatro subpestañas: Páginas, Posts, Imágenes y Productos. Las rutas administrativas antiguas siguen disponibles de forma oculta; los enlaces y los formularios del auditor HTTP apuntan a la pantalla unificada.
+
+
+## Simulador de compra: diagnóstico inicial (0.2.46)
+
+Prechequeo exclusivamente local y manual. Comprueba WooCommerce, páginas, moneda, HTTPS, ajustes de checkout y envío y un producto opcional por ID. No crea sesiones, carritos, pagos ni eventos analíticos. Distingue configuración y recorrido real no ejecutado. El JSON temporal queda aislado por usuario y sitio durante una hora. No se trata todavía de una simulación integral.

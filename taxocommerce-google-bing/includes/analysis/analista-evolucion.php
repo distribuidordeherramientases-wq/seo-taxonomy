@@ -210,8 +210,15 @@ if (!function_exists('seo_analista_trend_series')) {
 
 if (!function_exists('seo_analista_evolution_snapshot')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_evolution_snapshot($days = 28) {
-        $data = seo_analista_get_data($days);
+    function seo_analista_evolution_snapshot($days = 28, $data = null) {
+        // Use the caller's exact window and rows, including an empty snapshot.
+        $data = is_array($data) ? $data : seo_analista_get_data($days);
+        $quality = class_exists('TaxoCommerce_Insights_Data_Quality', false)
+            ? TaxoCommerce_Insights_Data_Quality::comparison_coverage($data) : array('comparable'=>false);
+        $movement = seo_analista_movement_snapshot((array) ($data['queries'] ?? array()), (array) ($data['previous_queries'] ?? array()));
+        if (empty($quality['comparable'])) {
+            $movement = array_fill_keys(array_keys($movement), null);
+        }
         return array(
             'ready' => !empty($data['ready']),
             'period' => (array) ($data['period'] ?? array()),
@@ -219,10 +226,8 @@ if (!function_exists('seo_analista_evolution_snapshot')) {
             'previous_visibility_index' => (float) ($data['previous_visibility_index'] ?? 0),
             'distribution' => (array) ($data['distribution'] ?? array()),
             'previous_distribution' => (array) ($data['previous_distribution'] ?? array()),
-            'movement' => seo_analista_movement_snapshot(
-                (array) ($data['queries'] ?? array()),
-                (array) ($data['previous_queries'] ?? array())
-            ),
+            'movement' => $movement,
+            'comparison_quality' => $quality,
             'trend' => seo_analista_trend_series(max(120, seo_analista_days($days) * 3)),
             'trend_health' => taxocommerce_insights_gsc_trend_health(seo_analista_resolve_property_id(), max(120, seo_analista_days($days) * 3)),
         );

@@ -916,7 +916,7 @@ msgstr "Benutzerhandbuch"
 msgid ""
 "Documentación integrada del asistente: instrucciones para utilizarlo y "
 "referencia para mantener su funcionamiento."
-msgstr ""
+msgstr "Integrierte Dokumentation des Assistenten: Nutzungsanleitung und Referenz zur Aufrechterhaltung des Betriebs."
 
 #: includes/class-tcd-manual.php:102
 msgid "Tipo de manual"
@@ -947,7 +947,7 @@ msgid ""
 "TaxoCommerce Dependiente es un asistente de búsqueda para tiendas "
 "WooCommerce. Aprende el catálogo y su vocabulario para interpretar "
 "necesidades de los compradores y sugerir productos adecuados."
-msgstr ""
+msgstr "TaxoCommerce Dependiente ist ein Suchassistent für WooCommerce-Shops. Er lernt den Katalog und dessen Vokabular, um die Bedürfnisse der Käufer zu verstehen und passende Produkte vorzuschlagen."
 
 #: includes/class-tcd-manual.php:138
 msgid ""
@@ -955,7 +955,7 @@ msgid ""
 "datos existentes de WooCommerce y contenidos disponibles de WordPress, FAQs "
 "y Vocabulary. El sistema funciona localmente sin requerir un servicio "
 "externo de IA para la búsqueda habitual."
-msgstr ""
+msgstr "Das Lernen verändert weder Produkte noch Preise oder Beschreibungen. Es nutzt vorhandene WooCommerce-Daten und verfügbare Inhalte aus WordPress, FAQs und Vocabulary. Das System arbeitet lokal und benötigt für gewöhnliche Suchvorgänge keinen externen KI-Dienst."
 
 #: includes/class-tcd-manual.php:142
 msgid "2. Primeros pasos"
@@ -1299,33 +1299,33 @@ msgstr "Ist das Importieren von Wissen dasselbe wie das Wiederherstellen eines B
 msgid ""
 "No. Importar conocimiento fusiona datos reutilizables; restaurar un backup "
 "sustituye el estado incluido en su manifiesto."
-msgstr ""
+msgstr "Nein. Der Wissensimport führt wiederverwendbare Daten zusammen; die Wiederherstellung einer Sicherung ersetzt den im Manifest enthaltenen Zustand."
 
 #: includes/class-tcd-manual.php:258
 msgid "1. Requisitos y alcance técnico"
-msgstr ""
+msgstr "1. Anforderungen und technischer Umfang"
 
 #: includes/class-tcd-manual.php:259
 msgid ""
 "Dependiente es un plugin independiente de WooCommerce. Requiere WordPress "
 "6.5+, PHP 7.4+ y WooCommerce, según su cabecera. TaxoCommerce Core solo "
 "proporciona integración opcional en el menú de administración."
-msgstr ""
+msgstr "Dependiente ist ein eigenständiges Plugin für WooCommerce. Laut Plugin-Header benötigt es WordPress 6.5+, PHP 7.4+ und WooCommerce. TaxoCommerce Core bietet lediglich eine optionale Integration in das Verwaltungsmenü."
 
 #: includes/class-tcd-manual.php:260
 msgid "Versión cargada:"
-msgstr ""
+msgstr "Geladene Version:"
 
 #: includes/class-tcd-manual.php:261
 msgid ""
 "La arquitectura distingue el aprendizaje L1–L10, la comprensión lingüística "
 "original del M11 y la actualización incremental M12. El asistente no "
 "sobrescribe los contenidos fuente durante el entrenamiento."
-msgstr ""
+msgstr "Die Architektur unterscheidet das Lernen L1–L10, das ursprüngliche Sprachverständnis M11 und die inkrementelle Aktualisierung M12. Der Assistent überschreibt während des Trainings keine Quellinhalte."
 
 #: includes/class-tcd-manual.php:265
 msgid "2. Arquitectura y componentes"
-msgstr ""
+msgstr "2. Architektur und Komponenten"
 
 #: includes/class-tcd-manual.php:266
 msgid ""
@@ -1333,80 +1333,80 @@ msgid ""
 "servicios en plugins_loaded con prioridad 30 cuando WooCommerce está "
 "disponible. La activación crea las tablas propias y la desactivación elimina"
 " las tareas programadas indicadas por el plugin."
-msgstr ""
+msgstr "Die Datei taxocommerce-dependiente.php lädt die Klassen und startet die Dienste bei plugins_loaded mit Priorität 30, sofern WooCommerce verfügbar ist. Die Aktivierung erstellt die eigenen Tabellen; die Deaktivierung entfernt die vom Plugin angegebenen geplanten Aufgaben."
 
 #: includes/class-tcd-manual.php:269
 msgid "Clase"
-msgstr ""
+msgstr "Klasse"
 
 #: includes/class-tcd-manual.php:269
 msgid "Responsabilidad"
-msgstr ""
+msgstr "Verantwortungsbereich"
 
 #: includes/class-tcd-manual.php:271
 msgid "Pantallas de administración, estado y controles."
-msgstr ""
+msgstr "Verwaltungsseiten, Status und Steuerelemente."
 
 #: includes/class-tcd-manual.php:272
 msgid "Motor L1–L10, fotos fijas, colas, estados y worker."
-msgstr ""
+msgstr "L1–L10-Engine, Snapshots, Warteschlangen, Zustände und Worker."
 
 #: includes/class-tcd-manual.php:273
 msgid ""
 "Lectores de productos, categorías, contenido editorial, FAQs y Vocabulary."
-msgstr ""
+msgstr "Lesekomponenten für Produkte, Kategorien, redaktionelle Inhalte, FAQs und Vocabulary."
 
 #: includes/class-tcd-manual.php:274
 msgid "Memoria semántica, ranking, calidad y promoción de reglas."
-msgstr ""
+msgstr "Semantischer Speicher, Ranking, Qualität und Regelfreigabe."
 
 #: includes/class-tcd-manual.php:275
 msgid ""
 "Prioridades 1–5, tamaño adaptativo de lotes y medidas de coste de la "
 "petición."
-msgstr ""
+msgstr "Prioritäten 1–5, adaptive Stapelgröße und Messung des Ressourcenverbrauchs pro Anfrage."
 
 #: includes/class-tcd-manual.php:276
 msgid "Formación lingüística del Intérprete original (M11)."
-msgstr ""
+msgstr "Sprachliches Training des ursprünglichen Interpreters (M11)."
 
 #: includes/class-tcd-manual.php:277
 msgid "Normalización e interpretación lingüística de la consulta."
-msgstr ""
+msgstr "Normalisierung und sprachliche Interpretation der Suchanfrage."
 
 #: includes/class-tcd-manual.php:278
 msgid "Shortcode y endpoints REST públicos."
-msgstr ""
+msgstr "Shortcode und öffentliche REST-Endpunkte."
 
 #: includes/class-tcd-manual.php:279
 msgid "Evidencia de consultas, clics y aclaraciones y su consolidación."
-msgstr ""
+msgstr "Nachweise aus Suchanfragen, Klicks und Rückfragen sowie deren Konsolidierung."
 
 #: includes/class-tcd-manual.php:280
 msgid "Actualización incremental (M12)."
-msgstr ""
+msgstr "Inkrementelle Aktualisierung (M12)."
 
 #: includes/class-tcd-manual.php:281
 msgid "Transferencia portable y restauración del estado respaldado."
-msgstr ""
+msgstr "Portabler Transfer und Wiederherstellung des gesicherten Zustands."
 
 #: includes/class-tcd-manual.php:282
 msgid "Trazabilidad y comprobaciones de salud de solo lectura."
-msgstr ""
+msgstr "Nachvollziehbarkeit und schreibgeschützte Zustandsprüfungen."
 
 #: includes/class-tcd-manual.php:289
 msgid "3. Persistencia, tablas y opciones"
-msgstr ""
+msgstr "3. Persistenz, Tabellen und Optionen"
 
 #: includes/class-tcd-manual.php:290
 msgid ""
 "Las tablas usan el prefijo real de WordPress ($wpdb->prefix). Los sufijos "
 "siguientes pertenecen al modelo propio de Dependiente:"
-msgstr ""
+msgstr "Die Tabellen verwenden das tatsächliche WordPress-Präfix ($wpdb->prefix). Die folgenden Suffixe gehören zum eigenen Datenmodell von Dependiente:"
 
 #: includes/class-tcd-manual.php:293
 msgid "Sufijo SQL"
-msgstr ""
+msgstr "SQL-Suffix"
 
 #: includes/class-tcd-manual.php:293
 msgid "Contenido"
@@ -1414,51 +1414,51 @@ msgstr "Inhalt"
 
 #: includes/class-tcd-manual.php:295
 msgid "Conocimiento L1–L10 por fuente y estado."
-msgstr ""
+msgstr "L1–L10-Wissen nach Quelle und Status."
 
 #: includes/class-tcd-manual.php:296
 msgid "Foto fija de cada lección y run, firmas, recuentos y fechas."
-msgstr ""
+msgstr "Snapshot jeder Lektion und jedes Durchlaufs, Signaturen, Anzahlen und Daten."
 
 #: includes/class-tcd-manual.php:297
 msgid "Elementos concretos congelados y resultado de aprendizaje."
-msgstr ""
+msgstr "Einzelne eingefrorene Elemente und Lernergebnisse."
 
 #: includes/class-tcd-manual.php:298
 msgid "Resultados, métricas y diagnósticos de exámenes."
-msgstr ""
+msgstr "Prüfungsergebnisse, Kennzahlen und Diagnosen."
 
 #: includes/class-tcd-manual.php:299
 msgid "Reglas semánticas generadas o importadas."
-msgstr ""
+msgstr "Erzeugte oder importierte semantische Regeln."
 
 #: includes/class-tcd-manual.php:300
 msgid "Señales ponderadas de búsqueda por producto."
-msgstr ""
+msgstr "Gewichtete Suchsignale je Produkt."
 
 #: includes/class-tcd-manual.php:301
 msgid "Evidencia histórica de lecciones del plugin anterior."
-msgstr ""
+msgstr "Historische Lektionsnachweise aus dem vorherigen Plugin."
 
 #: includes/class-tcd-manual.php:302
 msgid "Eventos de consulta, clic o aclaración almacenados sin IP."
-msgstr ""
+msgstr "Ohne IP-Adressen gespeicherte Suchanfrage-, Klick- oder Rückfrageereignisse."
 
 #: includes/class-tcd-manual.php:303
 msgid "Asociaciones consolidadas con estados de validación."
-msgstr ""
+msgstr "Konsolidierte Zuordnungen mit Validierungsstatus."
 
 #: includes/class-tcd-manual.php:304
 msgid "Expresiones y equivalencias del Intérprete original."
-msgstr ""
+msgstr "Ausdrücke und Äquivalenzen des ursprünglichen Interpreters."
 
 #: includes/class-tcd-manual.php:305
 msgid "Procedencia y evidencias de cada equivalencia."
-msgstr ""
+msgstr "Herkunft und Nachweise jeder Äquivalenz."
 
 #: includes/class-tcd-manual.php:309
 msgid "Estado interno"
-msgstr ""
+msgstr "Interner Zustand"
 
 #: includes/class-tcd-manual.php:310
 msgid ""
@@ -1466,29 +1466,29 @@ msgid ""
 "tcd_interpreter_state, tcd_maintenance_state, tcd_work_priority y "
 "tcd_brain_id. Los metadatos y las tablas fuente de WooCommerce, seo_faq y "
 "Vocabulary pertenecen a sus respectivos sistemas."
-msgstr ""
+msgstr "Zu den wichtigsten Optionen gehören tcd_learning_state, tcd_interpreter_state, tcd_maintenance_state, tcd_work_priority und tcd_brain_id. Die Metadaten und Quelltabellen von WooCommerce, seo_faq und Vocabulary gehören zu den jeweiligen Systemen."
 
 #: includes/class-tcd-manual.php:314
 msgid "4. Pipeline de aprendizaje L1–L10"
-msgstr ""
+msgstr "4. Lernpipeline L1–L10"
 
 #: includes/class-tcd-manual.php:316
 msgid ""
 "TCD_Sources obtiene el material de la lección y TCD_Academy construye la "
 "foto fija (snapshot)."
-msgstr ""
+msgstr "TCD_Sources ruft das Lernmaterial ab und TCD_Academy erstellt den Snapshot."
 
 #: includes/class-tcd-manual.php:317
 msgid ""
 "Se sella la fuente y se aprende únicamente del material congelado, guardando"
 " estados learned y unlearned."
-msgstr ""
+msgstr "Die Quelle wird versiegelt und ausschließlich das eingefrorene Material zum Lernen verwendet; die Zustände learned und unlearned werden gespeichert."
 
 #: includes/class-tcd-manual.php:318
 msgid ""
 "TCD_Intelligence examina una muestra y calcula Top 1, Top 3, Top 8, fallos y"
 " el porcentaje de recuperación."
-msgstr ""
+msgstr "TCD_Intelligence prüft eine Stichprobe und berechnet Top 1, Top 3, Top 8, Fehlversuche und die Trefferquote."
 
 #: includes/class-tcd-manual.php:319
 msgid ""
@@ -1496,17 +1496,17 @@ msgid ""
 "configurado; un examen fallido genera diagnóstico y bloquea el avance hasta "
 "que se reevalúe o el responsable acepte expresamente un resultado que ya "
 "cumpla su nuevo mínimo."
-msgstr ""
+msgstr "Erzeugte Regeln bleiben bis zum Erreichen des konfigurierten Schwellenwerts vorgemerkt. Eine nicht bestandene Prüfung erzeugt eine Diagnose und blockiert den Fortschritt bis zur Neubewertung oder ausdrücklichen Annahme eines Ergebnisses durch die verantwortliche Person, das bereits den neuen Mindestwert erfüllt."
 
 #: includes/class-tcd-manual.php:320
 msgid ""
 "Una reevaluación dirigida conserva el snapshot y puede releer los casos "
 "fallidos sin reiniciar las diez lecciones."
-msgstr ""
+msgstr "Eine gezielte Neubewertung erhält den Snapshot und kann fehlgeschlagene Fälle erneut lesen, ohne alle zehn Lektionen neu zu starten."
 
 #: includes/class-tcd-manual.php:322
 msgid "Umbrales mínimos configurados"
-msgstr ""
+msgstr "Konfigurierte Mindestschwellen"
 
 #: includes/class-tcd-manual.php:328
 msgid ""
@@ -1515,11 +1515,11 @@ msgid ""
 "como opciones del plugin y solo afectan a evaluaciones futuras o a una "
 "aceptación manual explícita. La auditoría conserva nota real, casos "
 "fallidos, mínimo anterior, mínimo aceptado, fecha y usuario."
-msgstr ""
+msgstr "Die Standardwerte sind 94, 88, 88, 86, 85, 92, 87, 90, 88 und 90 %. Der Administrator legt jeden Mindestwert auf der Hauptseite fest. Diese Plugin-Optionen wirken sich nur auf zukünftige Bewertungen oder ausdrückliche manuelle Annahmen aus. Das Audit speichert die tatsächliche Bewertung, fehlgeschlagene Fälle, den vorherigen und akzeptierten Mindestwert, Datum und Benutzer."
 
 #: includes/class-tcd-manual.php:332
 msgid "5. Intérprete original M11"
-msgstr ""
+msgstr "5. Ursprünglicher Interpreter M11"
 
 #: includes/class-tcd-manual.php:333
 msgid ""
@@ -1527,7 +1527,7 @@ msgid ""
 "términos canónicos, contexto, confianza y evidencias. TCD_Original_Linguista"
 " entrena y valida ese léxico en un curso por fases con estado persistente y "
 "worker independiente."
-msgstr ""
+msgstr "Die Portierung des ursprünglichen Interpreters arbeitet mit einem Lexikon aus Ausdrücken, kanonischen Begriffen, Kontext, Konfidenz und Nachweisen. TCD_Original_Linguista trainiert und validiert das Lexikon in einem phasenweisen Kurs mit persistentem Zustand und unabhängigem Worker."
 
 #: includes/class-tcd-manual.php:334
 msgid ""
@@ -1536,42 +1536,42 @@ msgid ""
 "realiza la búsqueda de productos ni formula preguntas por sí mismo. Es "
 "TCD_Intelligence y TCD_Search quien puntúa productos y decide si pedir "
 "aclaraciones."
-msgstr ""
+msgstr "Ausführungsvertrag: TCD_Original_Interprete::interpret() bereinigt und übersetzt die Suchanfrage des Käufers in eine für Dependiente nutzbare Anfrage. Die Methode sucht nicht selbst nach Produkten und stellt keine eigenen Fragen. TCD_Intelligence und TCD_Search bewerten Produkte und entscheiden, ob Rückfragen nötig sind."
 
 #: includes/class-tcd-manual.php:335
 msgid ""
 "La prueba histórica de localizar exactamente 180 IDs de producto no "
 "constituye el control actual de comprensión lingüística y no debe emplearse "
 "para bloquear por sí sola el curso original."
-msgstr ""
+msgstr "Der historische Test, genau 180 Produkt-IDs zu finden, ist nicht die aktuelle Prüfung des Sprachverständnisses und darf nicht allein den ursprünglichen Kurs blockieren."
 
 #: includes/class-tcd-manual.php:339
 msgid "6. Frontend y contrato de búsqueda"
-msgstr ""
+msgstr "6. Frontend und Suchvertrag"
 
 #: includes/class-tcd-manual.php:340
 msgid "Shortcode y endpoints REST"
-msgstr ""
+msgstr "Shortcode und REST-Endpunkte"
 
 #: includes/class-tcd-manual.php:344
 msgid "Método y ruta"
-msgstr ""
+msgstr "Methode und Route"
 
 #: includes/class-tcd-manual.php:344
 msgid "Función"
-msgstr ""
+msgstr "Funktion"
 
 #: includes/class-tcd-manual.php:346
 msgid ""
 "Recibe q, session, depth y pistas opcionales; interpreta, devuelve decisión,"
 " posibles aclaraciones y resultados. q tiene límite de 180 caracteres."
-msgstr ""
+msgstr "Empfängt q, session, depth und optionale Hinweise; interpretiert die Anfrage und liefert eine Entscheidung, mögliche Rückfragen und Ergebnisse. q ist auf 180 Zeichen begrenzt."
 
 #: includes/class-tcd-manual.php:347
 msgid ""
 "Acepta el evento click contextualizado con sesión, consulta, producto y "
 "profundidad."
-msgstr ""
+msgstr "Akzeptiert das click-Ereignis mit dem Kontext aus Sitzung, Suchanfrage, Produkt und Tiefe."
 
 #: includes/class-tcd-manual.php:351
 msgid ""
@@ -1579,18 +1579,18 @@ msgid ""
 "API limita las aclaraciones a profundidad 2. El contrato actual de búsqueda "
 "no declara un parámetro de país; no se debe asumir una segmentación "
 "internacional garantizada por este endpoint."
-msgstr ""
+msgstr "Das Frontend verwendet öffentliche REST-Routen ohne Anmeldung. Die API begrenzt Rückfragen auf Tiefe 2. Der aktuelle Suchvertrag deklariert keinen Länderparameter; eine garantierte internationale Segmentierung durch diesen Endpunkt darf nicht vorausgesetzt werden."
 
 #: includes/class-tcd-manual.php:352
 msgid ""
 "El alias [taxocommerce_dependiente] solo se registra para el nuevo motor "
 "cuando se cumplen las condiciones de compatibilidad: por ejemplo en staging "
 "o si no está cargada la versión antigua."
-msgstr ""
+msgstr "Der Alias [taxocommerce_dependiente] wird für die neue Engine nur registriert, wenn die Kompatibilitätsbedingungen erfüllt sind, etwa auf staging oder wenn die alte Version nicht geladen ist."
 
 #: includes/class-tcd-manual.php:356
 msgid "7. Feedback y mantenimiento M12"
-msgstr ""
+msgstr "7. Feedback und Wartung M12"
 
 #: includes/class-tcd-manual.php:357
 msgid ""
@@ -1598,11 +1598,11 @@ msgid ""
 "sin promocionar un clic aislado. Los estados de asociación incluyen staged, "
 "validated y active; solo patrones repetidos con suficiente apoyo pueden "
 "influir en el runtime y materializar reglas portables."
-msgstr ""
+msgstr "TCD_Feedback erfasst Signale mit einem Sitzungshash und konsolidiert Nachweise, ohne einen einzelnen Klick aufzuwerten. Zu den Zuständen gehören staged, validated und active; nur wiederholte Muster mit ausreichender Evidenz können die Laufzeit beeinflussen und portable Regeln erzeugen."
 
 #: includes/class-tcd-manual.php:358
 msgid "Fuentes incrementales"
-msgstr ""
+msgstr "Inkrementelle Quellen"
 
 #: includes/class-tcd-manual.php:359
 msgid ""
@@ -1610,18 +1610,18 @@ msgid ""
 " revisa periódicamente FAQs, Vocabulary, asignaciones semánticas y feedback."
 " El mantenimiento se programa dos veces al día cuando se activa, además de "
 "reaccionar a hooks de contenido."
-msgstr ""
+msgstr "TCD_Maintenance reagiert auf Änderungen an Produkten, Kategorien, Beiträgen und Seiten und überprüft regelmäßig FAQs, Vocabulary, semantische Zuordnungen und Feedback. Bei aktivierter Wartung wird sie zweimal täglich geplant und reagiert zusätzlich auf Inhalts-Hooks."
 
 #: includes/class-tcd-manual.php:360
 msgid ""
 "Los eventos de feedback tienen retención configurada de 180 días. El "
 "administrador debe comprobar el aviso de privacidad de la tienda y la "
 "política de conservación antes de publicar el buscador."
-msgstr ""
+msgstr "Für Feedback-Ereignisse ist eine Aufbewahrungsdauer von 180 Tagen konfiguriert. Vor Veröffentlichung der Suche muss der Administrator den Datenschutzhinweis und die Aufbewahrungsrichtlinie des Shops prüfen."
 
 #: includes/class-tcd-manual.php:364
 msgid "8. Carga de procesador, lotes y cron"
-msgstr ""
+msgstr "8. CPU-Auslastung, Stapel und Cron"
 
 #: includes/class-tcd-manual.php:365
 msgid ""
@@ -1630,27 +1630,27 @@ msgid ""
 "porcentaje total de CPU disponible en el alojamiento. La prioridad 5 eleva "
 "el techo adaptativo hasta 600 elementos por lote, pero no garantiza ese "
 "tamaño en todas las fases."
-msgstr ""
+msgstr "TCD_Load verwaltet die Prioritäten 1–5 und passt die Stapelgröße an Dauer, Speicher- und CPU-Verbrauch der PHP-Anfrage an. Dieser Messwert entspricht nicht dem Prozentsatz der gesamten verfügbaren CPU des Hostings. Priorität 5 erhöht die adaptive Obergrenze auf 600 Elemente je Stapel, garantiert diese Größe aber nicht in jeder Phase."
 
 #: includes/class-tcd-manual.php:368
 msgid "Tarea"
-msgstr ""
+msgstr "Aufgabe"
 
 #: includes/class-tcd-manual.php:368
 msgid "Hook"
-msgstr ""
+msgstr "Hook"
 
 #: includes/class-tcd-manual.php:370
 msgid "Aprendizaje L1–L10"
-msgstr ""
+msgstr "Lernen L1–L10"
 
 #: includes/class-tcd-manual.php:371
 msgid "Lingüista original"
-msgstr ""
+msgstr "Ursprünglicher Linguist"
 
 #: includes/class-tcd-manual.php:372
 msgid "Mantenimiento M12"
-msgstr ""
+msgstr "Wartung M12"
 
 #: includes/class-tcd-manual.php:376
 msgid ""
@@ -1659,7 +1659,7 @@ msgid ""
 "supervisor de procesos, puede solicitarle trabajo; sin él utiliza la cola de"
 " WordPress. No presupongas que abrir o cerrar el navegador determina la "
 "ejecución."
-msgstr ""
+msgstr "TCD_Academy verwaltet eine Ausführungssperre und einen Watchdog, der bei Inaktivität Ticks aus dem Verwaltungsbereich neu plant. Ist der Prozess-Supervisor verfügbar, kann er dort Arbeit anfordern; andernfalls verwendet er die WordPress-Warteschlange. Das Öffnen oder Schließen des Browsers bestimmt nicht zwangsläufig die Ausführung."
 
 #: includes/class-tcd-manual.php:377
 msgid ""
@@ -1667,15 +1667,15 @@ msgid ""
 "private/learning.log, con archivos de protección de acceso web; rota a un "
 "máximo de 1 MiB. El archivo es diagnóstico y no reemplaza los snapshots ni "
 "un backup."
-msgstr ""
+msgstr "Das aktive Protokoll wird in uploads/taxocommerce-dependiente-private/learning.log mit Dateien zum Schutz vor Webzugriff gespeichert; bei maximal 1 MiB erfolgt eine Rotation. Es dient der Diagnose und ersetzt weder Snapshots noch eine Sicherung."
 
 #: includes/class-tcd-manual.php:381
 msgid "9. Exportación, importación y cobertura de backup"
-msgstr ""
+msgstr "9. Export, Import und Sicherungsumfang"
 
 #: includes/class-tcd-manual.php:382
 msgid "Conocimiento portable frente a restauración"
-msgstr ""
+msgstr "Portables Wissen gegenüber Wiederherstellung"
 
 #: includes/class-tcd-manual.php:383
 msgid ""
@@ -1683,7 +1683,7 @@ msgid ""
 "acepta el formato antiguo seo_dependiente_knowledge v1. Analizar no escribe;"
 " importar fusiona reglas y memoria, conservando el conocimiento local ante "
 "conflictos."
-msgstr ""
+msgstr "TCD_Knowledge_Transfer exportiert JSON entsprechend dem modernen Schema und akzeptiert das alte Format seo_dependiente_knowledge v1. Die Analyse schreibt nicht; der Import führt Regeln und Speicher zusammen und bewahrt bei Konflikten lokales Wissen."
 
 #: includes/class-tcd-manual.php:384
 msgid ""
@@ -1691,11 +1691,11 @@ msgid ""
 "de restaurarlo. La restauración requiere autorización, confirmación y "
 "aprendizaje detenido y sustituye las tablas y opciones cubiertas por su "
 "manifiesto."
-msgstr ""
+msgstr "TCD_Backup exportiert NDJSON per Streaming und ermöglicht die Dateianalyse vor der Wiederherstellung. Die Wiederherstellung erfordert Autorisierung, Bestätigung und angehaltenes Lernen und ersetzt die im Manifest erfassten Tabellen und Optionen."
 
 #: includes/class-tcd-manual.php:385
 msgid "Límites de cobertura que hay que comprobar"
-msgstr ""
+msgstr "Zu prüfende Abdeckungsgrenzen"
 
 #: includes/class-tcd-manual.php:386
 msgid ""
@@ -1705,25 +1705,25 @@ msgid ""
 "seo_interprete_lexicon_evidence utilizadas por el Intérprete original no "
 "aparecen en ese manifiesto: para una recuperación integral del sitio realiza"
 " también una copia verificada de MySQL y de los archivos necesarios."
-msgstr ""
+msgstr "Das Manifest TCD_Backup::tables() enthält neun tcd_-Tabellen für Lernen, Qualität, Regeln und Feedback. Quellinhalte von WordPress/WooCommerce sind ausgeschlossen. Die Tabellen seo_interprete_lexicon und seo_interprete_lexicon_evidence des ursprünglichen Interpreters fehlen im Manifest: Erstellen Sie zur vollständigen Wiederherstellung zusätzlich eine überprüfte Sicherung von MySQL und erforderlichen Dateien."
 
 #: includes/class-tcd-manual.php:387
 msgid ""
 "El backup excluye logs, locks, transitorios, cron y ajustes adaptativos "
 "temporales. Verifica que los identificadores de producto y Vocabulary de "
 "origen y destino correspondan antes de restaurar en otra instalación."
-msgstr ""
+msgstr "Die Sicherung schließt Protokolle, Sperren, Transients, Cron und temporäre adaptive Einstellungen aus. Prüfen Sie vor der Wiederherstellung in einer anderen Installation, ob Produkt- und Vocabulary-Bezeichner von Quelle und Ziel übereinstimmen."
 
 #: includes/class-tcd-manual.php:391
 msgid "10. Seguridad, permisos y privacidad"
-msgstr ""
+msgstr "10. Sicherheit, Berechtigungen und Datenschutz"
 
 #: includes/class-tcd-manual.php:392
 msgid ""
 "El menú administrativo exige manage_woocommerce; las operaciones protegidas "
 "admiten, según el controlador, manage_woocommerce o manage_options y nonces "
 "de WordPress. La documentación no contiene formularios que escriban estado."
-msgstr ""
+msgstr "Das Verwaltungsmenü erfordert manage_woocommerce; geschützte Vorgänge akzeptieren je nach Handler manage_woocommerce oder manage_options und erfordern WordPress-Nonces. Die Dokumentation enthält keine Formulare, die den Zustand verändern."
 
 #: includes/class-tcd-manual.php:393
 msgid ""
@@ -1732,22 +1732,22 @@ msgid ""
 "guarda hashes de sesión en lugar de direcciones IP, nombres o correos, pero "
 "las frases buscadas siguen siendo contenido aportado por visitantes y deben "
 "tratarse conforme a la política de privacidad."
-msgstr ""
+msgstr "Öffentliche REST-Routen verarbeiten Anfragen ohne Authentifizierung und sollten angemessen überwacht und vor Automatisierung geschützt werden. Feedback speichert Sitzungshashes statt IP-Adressen, Namen oder E-Mail-Adressen; Suchphrasen bleiben jedoch Besucherinhalte und müssen gemäß der Datenschutzrichtlinie behandelt werden."
 
 #: includes/class-tcd-manual.php:394
 msgid ""
 "El sistema aprende exclusivamente de las fuentes locales que pueda consultar"
 " y no requiere inferencia externa por defecto. No incluyas credenciales ni "
 "información personal en exportaciones compartidas o tickets."
-msgstr ""
+msgstr "Das System lernt ausschließlich aus zugänglichen lokalen Quellen und benötigt standardmäßig keine externe Inferenz. Geben Sie keine Zugangsdaten oder personenbezogenen Informationen in gemeinsam genutzten Exporten oder Tickets an."
 
 #: includes/class-tcd-manual.php:398
 msgid "11. Auto Test, regresiones y despliegue"
-msgstr ""
+msgstr "11. Auto Test, Regressionen und Bereitstellung"
 
 #: includes/class-tcd-manual.php:399
 msgid "Comprobaciones de ejecución"
-msgstr ""
+msgstr "Laufzeitprüfungen"
 
 #: includes/class-tcd-manual.php:400
 msgid ""
@@ -1756,47 +1756,47 @@ msgid ""
 "durante un día mediante transients. La prueba de escrituras reales (UAT) se "
 "marca como no ejecutada; Auto Test no lanza reentrenamientos ni "
 "restauraciones."
-msgstr ""
+msgstr "TCD_Auto_Test enthält 51 Prüfungen in zehn Blöcken mit den Zuständen pass, fail, skip und not_run. Berichte werden je Benutzer einen Tag lang über Transients gespeichert. Die Prüfung realer Schreibvorgänge (UAT) wird als nicht ausgeführt gekennzeichnet; Auto Test startet weder erneutes Training noch Wiederherstellungen."
 
 #: includes/class-tcd-manual.php:401
 msgid "Pruebas del repositorio"
-msgstr ""
+msgstr "Repository-Tests"
 
 #: includes/class-tcd-manual.php:402
 msgid ""
 "El workflow .github/workflows/ci-taxocommerce-dependiente.yml comprueba "
 "sintaxis PHP y ejecuta regresiones de aprendizaje, L9, calidad, Intérprete "
 "original, compatibilidad FAQ y Auto Test en PHP 7.4 y 8.4."
-msgstr ""
+msgstr "Der Workflow .github/workflows/ci-taxocommerce-dependiente.yml prüft die PHP-Syntax und führt Regressionstests für Lernen, L9, Qualität, den ursprünglichen Interpreter, FAQ-Kompatibilität und Auto Test unter PHP 7.4 und 8.4 aus."
 
 #: includes/class-tcd-manual.php:404
 msgid ""
 "Modifica el código en una rama y revisa los cambios funcionales y de "
 "versión."
-msgstr ""
+msgstr "Ändern Sie den Code in einem Branch und überprüfen Sie Funktions- und Versionsänderungen."
 
 #: includes/class-tcd-manual.php:405
 msgid "Ejecuta la batería de regresión y revisa el estado de la pull request."
-msgstr ""
+msgstr "Führen Sie die Regressionstests aus und prüfen Sie den Status des Pull Requests."
 
 #: includes/class-tcd-manual.php:406
 msgid ""
 "Integra en staging, comprueba que el despliegue se ha realizado y ejecuta "
 "pruebas reales allí."
-msgstr ""
+msgstr "Führen Sie die Änderungen in staging zusammen, bestätigen Sie die Bereitstellung und führen Sie dort reale Tests aus."
 
 #: includes/class-tcd-manual.php:407
 msgid ""
 "Despliega a producción únicamente después de la validación y con una copia "
 "recuperable."
-msgstr ""
+msgstr "Stellen Sie Änderungen erst nach Validierung und mit einer wiederherstellbaren Sicherung in der Produktion bereit."
 
 #: includes/class-tcd-manual.php:409
 msgid ""
 "La fusión en GitHub no demuestra por sí sola que el servidor WordPress haya "
 "sido actualizado. Verifica la versión efectiva, los logs y el funcionamiento"
 " de la búsqueda pública."
-msgstr ""
+msgstr "Die Zusammenführung in GitHub allein belegt nicht, dass der WordPress-Server aktualisiert wurde. Prüfen Sie die tatsächlich eingesetzte Version, Protokolle und Funktion der öffentlichen Suche."
 
 #: includes/interpreter/class-tcd-interpreter-legacy.php:138
 msgid "No tienes permisos para acceder al Intérprete."

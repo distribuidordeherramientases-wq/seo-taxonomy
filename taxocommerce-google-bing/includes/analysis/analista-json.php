@@ -20,7 +20,8 @@ if (!function_exists('seo_analista_json_clean_value')) {
             foreach ($value as $key => $item) {
                 $safe_key = is_int($key) ? $key : sanitize_key((string) $key);
                 $clean = seo_analista_json_clean_value($item, $depth + 1);
-                if (null !== $clean) $out[$safe_key] = $clean;
+                // A measured zero and a deliberately unavailable value are distinct.
+                if (null !== $clean || (null === $item && $depth < 8)) $out[$safe_key] = $clean;
             }
             return $out;
         }
@@ -72,10 +73,14 @@ if (!function_exists('seo_analista_build_json_export')) {
             return in_array($requested_part, (array) $parts, true);
         };
 
-        $data = ($wants('meta') || $wants('donde_estamos') || $wants('comparacion', array('tracked_keywords', 'bing_google_queries')))
+        // Metadata only needs the report window, never rankings or catalog context.
+        $data = ($wants('donde_estamos') || $wants('comparacion', array('tracked_keywords', 'bing_google_queries')))
             ? seo_analista_get_data($days) : array();
+        if ('meta' === $requested_section && seo_analista_is_ready()) {
+            $data['period'] = seo_analista_period(seo_analista_resolve_property_id(), $days);
+        }
         $google = $wants('donde_estamos') ? seo_analista_google_snapshot($days, false) : array();
-        $evolution = $wants('donde_estamos') ? seo_analista_evolution_snapshot($days) : array();
+        $evolution = $wants('donde_estamos') ? seo_analista_evolution_snapshot($days, $data) : array();
         $competition = $wants('comparacion', array('competition')) ? seo_analista_competition_snapshot(100) : array();
         $needs_plan = $wants('estrategia', array('plan')) || $wants('hacia_donde_vamos');
         $plan = $needs_plan ? seo_analista_decision_plan($days, 40) : array();
@@ -150,7 +155,7 @@ if (!function_exists('seo_analista_build_json_export')) {
                 'home_url' => home_url('/'),
                 'plugin_version' => defined('TAXOCOMMERCE_GOOGLE_BING_VERSION') ? TAXOCOMMERCE_GOOGLE_BING_VERSION : '',
                 'analista_version' => defined('SEO_ANALISTA_VERSION') ? SEO_ANALISTA_VERSION : '',
-                'gsc_data_health' => class_exists('TaxoCommerce_Insights_Chunked_Export', false)
+                'gsc_data_health' => $wants('meta') && class_exists('TaxoCommerce_Insights_Chunked_Export', false)
                     ? TaxoCommerce_Insights_Chunked_Export::gsc_freshness_state() : array(),
             ),
             'period' => (array) ($data['period'] ?? array()),
@@ -163,6 +168,7 @@ if (!function_exists('seo_analista_build_json_export')) {
                 'distribution' => (array) ($data['distribution'] ?? array()),
                 'previous_distribution' => (array) ($data['previous_distribution'] ?? array()),
                 'movement' => (array) ($evolution['movement'] ?? array()),
+                'comparison_quality' => (array) ($evolution['comparison_quality'] ?? array()),
                 'intent_distribution' => (array) ($data['intent_distribution'] ?? array()),
                 'page_types' => (array) ($data['page_types'] ?? array()),
                 'catalog_structure' => $catalog_structure,
@@ -222,7 +228,7 @@ if (!function_exists('seo_analista_build_json_export')) {
                 'gate_summary' => $gate_summary,
                 'plan_consistency' => $plan_consistency,
                 'plan_accion' => $plan,
-                'geo_recommendations' => function_exists('taxocommerce_google_bing_geo_recommendations') ? taxocommerce_google_bing_geo_recommendations($plan, 5) : array(),
+                'geo_recommendations' => $wants('estrategia', array('plan')) && function_exists('taxocommerce_google_bing_geo_recommendations') ? taxocommerce_google_bing_geo_recommendations($plan, 5) : array(),
                 'task_contract' => $task_contract,
                 'validation' => array(
                     'version' => '3.8.3',

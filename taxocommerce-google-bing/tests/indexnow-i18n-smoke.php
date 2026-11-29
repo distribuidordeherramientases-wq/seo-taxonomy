@@ -39,6 +39,13 @@ $required_trends_translations = array(
     'de_DE' => array( 'Radar-Einstellungen gespeichert.', 'CSV-Import · manuelle Alternative', 'Gespeicherte externe Signale', 'Region:', 'Analyse' ),
     'nl_NL' => array( 'Radarinstellingen opgeslagen.', 'CSV-import · handmatig alternatief', 'Opgeslagen externe signalen', 'Regio:', 'Analyse' ),
 );
+$required_manual_translations = array(
+    'es_ES' => array( 'Guía de usuario', 'Manual técnico', 'Abrir Conexiones', '11. Diagnóstico y mantenimiento' ),
+    'en_US' => array( 'User Guide', 'Technical Manual', 'Open Connections', '11. Diagnostics and maintenance' ),
+    'fr_FR' => array( 'Guide utilisateur', 'Manuel technique', 'Ouvrir Connexions', '11. Diagnostic et maintenance' ),
+    'de_DE' => array( 'Benutzerleitfaden', 'Technisches Handbuch', 'Verbindungen öffnen', '11. Diagnose und Wartung' ),
+    'nl_NL' => array( 'Gebruikersgids', 'Technische handleiding', 'Verbindingen openen', '11. Diagnose en onderhoud' ),
+);
 foreach ($expected as $locale => $translation) {
     $po = file_get_contents($root . $locale . '.po');
     $bytes = file_get_contents($root . $locale . '.mo');
@@ -78,6 +85,17 @@ foreach ($expected as $locale => $translation) {
         }
         $previous_original = $original;
         $catalog[$original] = $translated;
+    }
+    $manual_keys = array( 'User Guide', 'Technical Manual', 'Abrir Connections', '11. Diagnóstico y mantenimiento' );
+    foreach ( $manual_keys as $i => $key ) {
+        if ( ( $catalog[$key] ?? null ) !== $required_manual_translations[$locale][$i] ) {
+            fwrite( STDERR, "FAIL manual navigation translation $locale: $key\n" );
+            exit( 1 );
+        }
+    }
+    if ( count( $catalog ) < 593 || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
+        fwrite( STDERR, "FAIL insufficient administrative catalog coverage $locale\n" );
+        exit( 1 );
     }
     $trends_keys = array( 'Configuración del radar guardada.', 'Importación CSV · respaldo manual', 'Señales externas almacenadas', 'Región:', 'Analysis' );
     foreach ( $trends_keys as $i => $key ) {

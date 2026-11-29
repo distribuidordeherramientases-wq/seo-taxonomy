@@ -29,6 +29,7 @@ final class TaxoCommerce_System_Check_Auto_Test {
             'permissions'    => array( 'startup', 'Permisos de administración' ),
             'navigation'     => array( 'startup', 'Pantallas y pestañas' ),
             'native_php'     => array( 'diagnostics', 'Motor PHP independiente' ),
+            'checkout_preflight' => array( 'diagnostics', __( 'Diagnóstico no invasivo de compra', 'taxocommerce-system-check' ) ),
             'server_engine'  => array( 'diagnostics', 'Motor de diagnóstico del servidor' ),
             'server_snapshot'=> array( 'diagnostics', __( 'Último diagnóstico del servidor', 'taxocommerce-system-check' ) ),
             'modules'        => array( 'diagnostics', 'Registro de módulos activos' ),
@@ -71,6 +72,16 @@ final class TaxoCommerce_System_Check_Auto_Test {
                     && class_exists( 'TaxoCommerce_System_Check_User_Guide', false )
                     && has_action( 'admin_menu', 'taxocommerce_system_check_register_menu' ) ? 'pass' : 'fail',
                     'Página principal, navegación y manuales disponibles.'
+                );
+            case 'checkout_preflight':
+                if ( ! class_exists( 'TaxoCommerce_System_Check_Checkout', false ) ) {
+                    return self::result( 'skip', __( 'El módulo de diagnóstico de compra no está cargado.', 'taxocommerce-system-check' ) );
+                }
+                return self::result(
+                    is_callable( array( 'TaxoCommerce_System_Check_Checkout', 'collect' ) )
+                    && has_action( 'admin_post_taxocommerce_system_check_checkout_run', array( 'TaxoCommerce_System_Check_Checkout', 'run' ) )
+                    && has_action( 'admin_post_taxocommerce_system_check_checkout_json', array( 'TaxoCommerce_System_Check_Checkout', 'download' ) ) ? 'pass' : 'fail',
+                    __( 'Motor local y acciones registrados. No se ha realizado ninguna compra ni verificado el embudo real.', 'taxocommerce-system-check' )
                 );
             case 'native_php':
                 if ( ! class_exists( 'TaxoCommerce_System_Check_PHP', false ) ) {

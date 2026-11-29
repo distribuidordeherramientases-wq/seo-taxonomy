@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.78
+Stable tag: 1.1.83
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,7 +67,26 @@ It is the continued plugin under the historical slug taxocommerce-google-bing, r
 
 == Changelog ==
 
+= 1.1.83 =
+* Correct editorial demand and strategy scores when previous measurements or position are unavailable. Preserve measured zero and null distinctly. (#3045)
+* Complete 412 previously empty gettext entries across five locales, including the plugin header description, manual navigation, section titles, table labels, configuration and troubleshooting descriptions. Retain all existing translations and technical identifiers. Rebuild and validate the five independent MO catalogs and extend the i18n regression. Each catalog now covers 592 (es_ES) or 594 (en_US, fr_FR, de_DE, nl_NL) of 817 extracted keys. No report, configuration, data or functional changes.
+
+= 1.1.82 =
+* Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
+
+= 1.1.81 =
+* Prevent false accelerations from partial history or absent query rows; limit catalog enrichment and reuse trend evidence. (#3041)
+
+= 1.1.80 =
+* Reuse data in report blocks, generate a single consistent action plan for both JSON sections and preserve unavailable values as null. Keep existing pacing and legacy exports. (#3039)
+
+= 1.1.79 =
+* Reuse GA4 and Bing reports for local quality evidence; distinguish unavailable metrics, suppress incomplete Search Console comparisons and fix executable action contracts. No additional provider requests or new processes. (#3036)
+
 = 1.1.78 =
+* ChatGPT Search referral reporting using existing GA4 data; no new OpenAI connection.
+
+= 1.1.77 =
 * Localize 251 previously empty translation entries covering Google Trends, market radar, administrative permissions and report interface labels across es_ES, en_US, fr_FR, de_DE and nl_NL. Retain existing nonempty translations, rebuild five compiled MO catalogs, extend the locale smoke test and preserve all reporting behavior and data. No production deployment.
 
 = 1.1.76 =

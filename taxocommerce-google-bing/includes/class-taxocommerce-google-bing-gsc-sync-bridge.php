@@ -39,7 +39,7 @@ final class TaxoCommerce_Google_Bing_GSC_Sync_Bridge {
         return $candidates;
     }
 
-    private static function selected() {
+    public static function selected() {
         $candidates = self::candidates();
         $saved = get_option( self::SELECTION_OPTION, array() );
         if ( is_array( $saved ) ) {
@@ -71,9 +71,7 @@ final class TaxoCommerce_Google_Bing_GSC_Sync_Bridge {
             )
         );
         $choice = self::selected();
-        if ( $choice ) {
-            $settings['property_id'] = $choice['site'];
-        }
+        $settings['property_id'] = $choice['site'] ?? '';
         $settings['sync_frequency'] = 'manual';
         $settings['last_sync'] = (string) get_option( self::LAST_SYNC_OPTION, $settings['last_sync'] );
 
