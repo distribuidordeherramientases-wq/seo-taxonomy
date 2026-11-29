@@ -4,65 +4,110 @@
 	if (!root) return;
 	const start = document.getElementById('tcsup-export-start');
 	const stop = document.getElementById('tcsup-export-stop');
+	const resume = document.getElementById('tcsup-export-resume');
+	const download = document.getElementById('tcsup-export-download');
 	const status = document.getElementById('tcsup-export-status');
 	const linked = document.getElementById('tcsup-export-linked');
 	const speed = document.getElementById('tcsup-export-speed');
 	const strings = window.tcsupInventoryExport || {};
-	let cancelled = false;
-	function csvLine(row) {
-		return row.map(function (value) {
-			let cell = String(value == null ? '' : value);
-			if (/^[\s\uFEFF]*[=+\-@]/.test(cell) || /^[\t\r\n]/.test(cell)) cell = "'" + cell;
-			return '"' + cell.replace(/"/g, '""') + '"';
-		}).join(',') + '\r\n';
-	}
-	stop.addEventListener('click', function () { cancelled = true; stop.disabled = true; });
-	start.addEventListener('click', async function () {
-		if (start.disabled) return;
-		cancelled = false;
-		start.disabled = linked.disabled = speed.disabled = true;
-		stop.disabled = false;
-		const filters = new URLSearchParams({action:'tcsup_inventory_export', _ajax_nonce:root.dataset.nonce, linked:linked.checked?'1':'0', batch_size:speed.value});
-		['supplier','selection','country','s'].forEach(function (key) {
-			filters.set(key, root.querySelector('[name="'+key+'"]').value);
-		});
-		let cursor = 0, count = 0;
-		const chunks = ['\uFEFF'];
-		status.textContent = '0';
-		try {
-			while (!cancelled) {
-				filters.set('cursor', String(cursor));
-				const response = await fetch(root.dataset.ajax, {method:'POST',credentials:'same-origin',cache:'no-store',body:filters});
-				const payload = await response.json();
-				if (!response.ok || !payload.success) throw new Error(strings.error);
-				const result = payload.data;
-				if (cancelled) break;
-				if (chunks.length === 1) chunks.push(csvLine(result.headers));
-				chunks.push(result.rows.map(csvLine).join(''));
-				count += result.rows.length;
-				status.textContent = String(count);
-				if (result.done) {
-					const url = URL.createObjectURL(new Blob(chunks,{type:'text/csv;charset=utf-8'}));
-					const a = document.createElement('a');
-					a.href = url;
-					a.download = 'taxocommerce-supplier-inventory-' + new Date().toISOString().slice(0,10) + '.csv';
-					document.body.appendChild(a);
-					a.click();
-					a.remove();
-					setTimeout(function(){ URL.revokeObjectURL(url); },2000);
-					status.textContent = strings.done + count;
-					break;
-				}
-				if (Number(result.cursor) <= cursor) throw new Error(strings.error);
-				cursor = Number(result.cursor);
-				await new Promise(function(resolve){setTimeout(resolve,150);});
-			}
-			if (cancelled) status.textContent = strings.stop;
-		} catch (error) {
-			status.textContent = strings.error;
-		} finally {
-			start.disabled = linked.disabled = speed.disabled = false;
-			stop.disabled = true;
+	let state = {status:'idle',rows:0,token:''};
+	let timer = null;
+	let busy = false;
+	let autoDownload = false;
+
+	async function request(operation, fields) {
+		const data = new URLSearchParams(Object.assign({
+			action:'tcsup_inventory_job', _ajax_nonce:root.dataset.nonce, operation:operation, token:state.token
+		},fields || {}));
+		const response = await fetch(root.dataset.ajax,{method:'POST',credentials:'same-origin',cache:'no-store',body:data});
+		const payload = await response.json();
+		if (!response.ok || !payload.success || !payload.data) {
+			const error = new Error(strings.error);
+			error.retryable = response.status === 409;
+			throw error;
 		}
+		return payload.data;
+	}
+
+	function render() {
+		const running = state.status === 'running';
+		start.disabled = linked.disabled = speed.disabled = busy || running;
+		stop.disabled = busy || !(running || state.status === 'failed');
+		resume.hidden = !(state.status === 'failed' || (running && state.stale));
+		resume.disabled = busy;
+		download.hidden = state.status !== 'done';
+		download.querySelector('[name="token"]').value = state.token || '';
+		if (running) {
+			status.textContent = strings.running + state.rows + (state.stale ? ' — ' + strings.waiting : '');
+		} else if (state.status === 'done') {
+			status.textContent = strings.done + state.rows;
+			if (autoDownload) {
+				autoDownload = false;
+				download.submit();
+			}
+		} else if (state.status === 'cancelled') {
+			status.textContent = strings.stop;
+		} else if (state.status === 'failed') {
+			status.textContent = strings.failed;
+		} else {
+			status.textContent = '';
+		}
+	}
+	function poll() {
+		clearTimeout(timer);
+		if (state.status === 'running') timer = setTimeout(refresh, 2000);
+	}
+	async function refresh() {
+		if (busy) return;
+		busy = true;
+		try {
+			state = await request('status');
+			busy = false;
+			render();
+			poll();
+		} catch (error) {
+			busy = false;
+			render();
+			status.textContent = strings.error;
+			timer = setTimeout(refresh, 5000);
+		}
+	}
+	async function command(operation, fields) {
+		if (busy) return;
+		clearTimeout(timer);
+		busy = true;
+		render();
+		try {
+			for (let attempt = 0; ; attempt++) {
+				try {
+					state = await request(operation, fields);
+					break;
+				} catch (error) {
+					if (!error.retryable || attempt >= 5) throw error;
+					await new Promise(function(resolve){setTimeout(resolve,350);});
+				}
+			}
+			busy = false;
+			render();
+			poll();
+		} catch (error) {
+			busy = false;
+			render();
+			status.textContent = strings.error;
+			timer = setTimeout(refresh, 3000);
+		}
+	}
+	start.addEventListener('click', function () {
+		const filters = {linked:linked.checked?'1':'0',batch_size:speed.value};
+		['supplier','selection','country','s'].forEach(function(key) {
+			filters[key] = root.querySelector('[name="'+key+'"]').value;
+		});
+		autoDownload = true;
+		command('start',filters);
 	});
+	stop.addEventListener('click',function(){autoDownload = false;command('stop');});
+	resume.addEventListener('click',function(){command('resume');});
+	// Navigation only stops this status viewer. All CSV work lives on the server.
+	start.disabled = true;
+	refresh();
 })();
