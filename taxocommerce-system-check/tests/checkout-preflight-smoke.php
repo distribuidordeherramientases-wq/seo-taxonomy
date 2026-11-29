@@ -36,6 +36,13 @@ if(!function_exists('wc_get_page_id')){
             public function get_stock_status($context){return $GLOBALS['stock'];}
             public function get_price($context){return $GLOBALS['price'];}
             public function get_virtual($context){return $GLOBALS['virtual'];}
+            public function get_downloadable($context){return $GLOBALS['virtual'];}
+            public function get_downloads($context){return array('synthetic'=>array('file'=>'private-download-url'));}
+            public function get_weight($context){return '2';}
+            public function get_length($context){return '30';}
+            public function get_width($context){return '20';}
+            public function get_height($context){return '10';}
+            public function get_shipping_class_id($context){return 5;}
         };
     }
 }
@@ -48,7 +55,11 @@ check_checkout(false===$r['purchase_executed']&&false===$r['analytics_events_sen
 $GLOBALS['settings']['woocommerce_ship_to_countries']='disabled';
 check_checkout('review'===indexed($c::collect(99))['product']['status'],'physical product shipping disabled');
 $GLOBALS['virtual']=true;
-check_checkout('ok'===indexed($c::collect(99))['product']['status'],'virtual product without shipping');
+$virtual_report=$c::collect(99);
+check_checkout('ok'===indexed($virtual_report)['product']['status'],'virtual product without shipping');
+check_checkout('na'===indexed($virtual_report)['product_shipping_profile']['status']&&'na'===indexed($virtual_report)['runtime_shipping']['status'],'virtual logistics not applicable');
+check_checkout('ok'===indexed($virtual_report)['product_downloads']['status']&&strpos(json_encode($virtual_report),'private-download-url')===false,'only download count exported');
+check_checkout($virtual_report['site_host']==='example.test','site identity');
 $GLOBALS['product_type']='variable';
 check_checkout('review'===indexed($c::collect(99))['product']['status'],'variable needs selection');
 $GLOBALS['product_type']='simple';

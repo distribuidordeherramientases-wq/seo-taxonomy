@@ -59,9 +59,49 @@ final class TaxoCommerce_System_Check_Checkout {
             self::row( $rows, 'product', $ready ? 'ok' : 'review', $label,
                 $ready ? __( 'Producto simple con precio y stock configurados. No se ha añadido al carrito.', 'taxocommerce-system-check' )
                     : __( 'Revisar tipo, precio, stock o envío. Un producto variable necesita seleccionar una variación en la prueba real.', 'taxocommerce-system-check' ),
-                array( 'product_id'=>$id, 'type'=>$type, 'stock_status'=>$stock, 'price_valid'=>$valid_price, 'virtual'=>$virtual ) );
+                array( 'product_id'=>$id, 'type'=>$type, 'stock_status'=>$stock, 'price_valid'=>$valid_price, 'virtual'=>$virtual,
+                    'downloadable'=>is_callable( array( $product, 'get_downloadable' ) ) ? (bool) $product->get_downloadable( 'edit' ) : null ) );
+            self::product_requirements( $rows, $product, $virtual );
         } catch ( Throwable $error ) {
             self::row( $rows, 'product', 'review', $label, __( 'No se pudo completar la lectura local del producto.', 'taxocommerce-system-check' ), array( 'product_id'=>$id ) );
+        }
+    }
+
+    /** Product-specific requirements: no assumption that a store sells goods. */
+    private static function product_requirements( array &$rows, $product, $virtual ) {
+        $label = __( 'Datos logísticos del producto', 'taxocommerce-system-check' );
+        if ( $virtual ) {
+            self::row( $rows, 'product_shipping_profile', 'na', $label, __( 'Producto virtual: peso, dimensiones y clase de envío no son necesarios.', 'taxocommerce-system-check' ) );
+        } else {
+            $dimensions = array();
+            $missing = array();
+            $invalid = array();
+            foreach ( array( 'weight', 'length', 'width', 'height' ) as $field ) {
+                $getter = 'get_' . $field;
+                $raw = is_callable( array( $product, $getter ) ) ? $product->$getter( 'edit' ) : null;
+                $value = is_numeric( $raw ) && is_finite( (float) $raw ) && (float) $raw > 0 ? (float) $raw : null;
+                $dimensions[$field] = $value;
+                if ( null === $value ) {
+                    if ( '' === $raw || null === $raw || ( is_numeric( $raw ) && 0.0 === (float) $raw ) ) $missing[] = $field;
+                    else $invalid[] = $field;
+                }
+            }
+            $class_id = is_callable( array( $product, 'get_shipping_class_id' ) ) ? absint( $product->get_shipping_class_id( 'edit' ) ) : null;
+            self::row( $rows, 'product_shipping_profile', $invalid ? 'review' : ( $missing ? 'skip' : 'ok' ), $label,
+                $invalid ? __( 'Hay magnitudes no válidas en la ficha. Revisa los valores almacenados.', 'taxocommerce-system-check' )
+                    : ( $missing ? __( 'Faltan magnitudes positivas. Solo son obligatorias si las exige el método de envío; no se acredita un error de compra.', 'taxocommerce-system-check' )
+                        : __( 'Peso y dimensiones informados; no se ha verificado que un transportista acepte el paquete.', 'taxocommerce-system-check' ) ),
+                array( 'dimensions'=>$dimensions, 'weight_unit'=>(string) get_option( 'woocommerce_weight_unit', '' ),
+                    'dimension_unit'=>(string) get_option( 'woocommerce_dimension_unit', '' ), 'shipping_class_id'=>$class_id,
+                    'missing'=>$missing, 'invalid'=>$invalid ) );
+        }
+        if ( is_callable( array( $product, 'get_downloadable' ) ) && $product->get_downloadable( 'edit' ) ) {
+            $downloads = is_callable( array( $product, 'get_downloads' ) ) ? $product->get_downloads( 'edit' ) : null;
+            $count = is_array( $downloads ) ? count( $downloads ) : null;
+            self::row( $rows, 'product_downloads', $count ? 'ok' : 'review', __( 'Archivos descargables', 'taxocommerce-system-check' ),
+                $count ? __( 'Hay archivos asociados. No se han abierto ni verificado permisos de descarga.', 'taxocommerce-system-check' )
+                    : __( 'No se acreditan archivos registrados; comprueba si la entrega se realiza mediante otro sistema.', 'taxocommerce-system-check' ),
+                array( 'files_configured'=>$count ) );
         }
     }
 
@@ -108,14 +148,20 @@ final class TaxoCommerce_System_Check_Checkout {
             'purchase'=>__( 'Finalizar pedido y medir purchase', 'taxocommerce-system-check' ),
             'isolation'=>__( 'Aislamiento de estadísticas de prueba', 'taxocommerce-system-check' ),
         );
+        $product_rows = array_column( $rows, null, 'id' );
+        $virtual = true === ( $product_rows['product']['evidence']['virtual'] ?? false );
         foreach ( $runtime as $id => $label ) {
-            self::row( $rows, 'runtime_' . $id, 'skip', $label, __( 'No ejecutado: requiere una prueba integral aislada. No se ha creado ninguna sesión, pedido ni evento comercial.', 'taxocommerce-system-check' ) );
+            $na = 'shipping' === $id && $virtual;
+            self::row( $rows, 'runtime_' . $id, $na ? 'na' : 'skip', $label, $na
+                ? __( 'No aplicable al producto virtual seleccionado. No se ha ejecutado ningún evento.', 'taxocommerce-system-check' )
+                : __( 'No ejecutado: requiere una prueba integral aislada. No se ha creado ninguna sesión, pedido ni evento comercial.', 'taxocommerce-system-check' ) );
         }
-        $totals = array( 'ok'=>0, 'review'=>0, 'skip'=>0 );
+        $totals = array( 'ok'=>0, 'review'=>0, 'skip'=>0, 'na'=>0, 'not_configured'=>0 );
         foreach ( $rows as $row ) {
             ++$totals[$row['status']];
         }
-        return array( 'schema'=>1, 'version'=>TAXOCOMMERCE_SYSTEM_CHECK_VERSION, 'mode'=>'configuration_preflight',
+        return array( 'schema'=>2, 'version'=>TAXOCOMMERCE_SYSTEM_CHECK_VERSION, 'mode'=>'configuration_preflight',
+            'site_host'=>(string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ),
             'generated_at'=>gmdate( 'c' ), 'environment'=>function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'unknown',
             'product_id'=>$product_id, 'totals'=>$totals, 'rows'=>$rows, 'purchase_executed'=>false, 'analytics_events_sent'=>false );
     }

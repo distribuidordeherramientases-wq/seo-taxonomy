@@ -7,7 +7,7 @@ $GLOBALS['opt']=array('woocommerce_default_country'=>'ES:M','woocommerce_currenc
     'woocommerce_allowed_countries'=>'specific','woocommerce_specific_allowed_countries'=>array('ES','FR'),
     'woocommerce_ship_to_countries'=>'specific','woocommerce_specific_ship_to_countries'=>array('ES','FR'),
     'woocommerce_flat_rate_1_settings'=>array('cost'=>'5','tax_status'=>'taxable'),
-    'woocommerce_gateway_order'=>array('stripe'=>0),'woocommerce_stripe_settings'=>array('enabled'=>'yes','secret_key'=>'synthetic-private-key'));
+    'woocommerce_gateway_order'=>array('stripe'=>0),'woocommerce_stripe_settings'=>array('enabled'=>'yes','title'=>'Card payment','secret_key'=>'synthetic-private-key'));
 $GLOBALS['quantity']=8;
 $GLOBALS['virtual']=false;
 $GLOBALS['methods']=array((object)array('method_id'=>'flat_rate','instance_id'=>1));
@@ -50,7 +50,7 @@ class WC_Countries {
     function get_allowed_countries(){return array('ES'=>'Spain','FR'=>'France');}
     function get_shipping_countries(){return array('ES'=>'Spain','FR'=>'France');}
     function get_states($c){return $c==='ES'?array('M'=>'Madrid'):false;}
-    function get_address_fields($c,$prefix){return array('shipping_postcode'=>array('required'=>true),'shipping_city'=>array('required'=>true));}
+    function get_address_fields($c,$prefix){return array($prefix.'postcode'=>array('required'=>true),$prefix.'city'=>array('required'=>true),$prefix.'state'=>array('required'=>$c==='ES'&&$prefix==='shipping_'));}
     function get_base_country(){return 'ES';}
     function get_base_state(){return 'M';}
     function get_base_postcode(){return '28001';}
@@ -81,6 +81,15 @@ check_rehearsal($rows['rehearsal_payment']['evidence']['configured_enabled_ids']
 check_rehearsal(strpos(json_encode($r),'synthetic-private-key')===false&&strpos(json_encode($r),'28001')===false,'no credentials or postcode exported');
 foreach($rows as $id=>$row)if(strpos($id,'runtime_')===0)check_rehearsal($row['status']==='skip','actual funnel unexecuted');
 check_rehearsal(!$r['purchase_executed']&&!$r['analytics_events_sent']&&!$r['runtime_verified'],'no fake claims');
+$named=$es;$named['state']='MADRID';
+$r=$c::collect(99,$named);
+check_rehearsal(indexed($r)['rehearsal_destination']['status']==='ok'&&$r['destination']['state']==='M'&&is_array($r['estimate']['line']),'actual reported MADRID input resolves to current state code');
+$invalid_region=$es;$invalid_region['state']='unknown';
+$r=$c::collect(99,$invalid_region);
+check_rehearsal(indexed($r)['rehearsal_destination']['status']==='review'&&indexed($r)['rehearsal_shipping']['status']==='skip','invalid province is not guessed; shipping explicitly unexecuted');
+check_rehearsal($c::normalize_state('same',array('A'=>'Same','B'=>'Same'))==='same','ambiguous state name not guessed');
+check_rehearsal($c::destination_choices()['ES']['states']['M']==='Madrid','selectors use WooCommerce state definitions');
+check_rehearsal(indexed($r)['rehearsal_payment']['evidence']['observed_methods'][0]['title']==='Card payment','merchant configured gateway label');
 $fr=array('quantity'=>2,'country'=>'FR','state'=>'','postcode'=>'75001','city'=>'Paris');
 $r=$c::collect(99,$fr);check_rehearsal(abs($r['estimate']['shipping_options'][0]['estimated_total']-246)<0.00001,'destination tax rebase');
 $GLOBALS['quantity']=1;check_rehearsal(indexed($c::collect(99,$es))['rehearsal_quantity']['status']==='review','stock insufficient');
@@ -95,7 +104,11 @@ check_rehearsal($c::collect(99,$es)['estimate']['shipping_options']===array(),'c
 $GLOBALS['opt']['woocommerce_free_shipping_3_settings']['requires']='';
 check_rehearsal($c::collect(99,$es)['estimate']['shipping_options'][0]['shipping_gross']===0.0,'unconditional free shipping');
 $GLOBALS['virtual']=true;
-check_rehearsal($c::collect(99,$es)['estimate']['shipping_options'][0]['estimated_total']===242.0,'virtual no shipping');
+$v=$c::collect(99,$es);
+check_rehearsal($v['estimate']['shipping_options'][0]['estimated_total']===242.0,'virtual no shipping');
+check_rehearsal(indexed($v)['rehearsal_shipping']['status']==='na'&&indexed($v)['runtime_shipping']['status']==='na','virtual shipping correctly not applicable');
+$virtual_address=$es;$virtual_address['state']='';
+check_rehearsal(indexed($c::collect(99,$virtual_address))['rehearsal_destination']['status']==='ok','virtual billing does not require shipping state');
 $GLOBALS['virtual']=false;
 $invalid=$es;$invalid['country']='US';
 check_rehearsal(indexed($c::collect(99,$invalid))['rehearsal_amount']['status']==='skip','disallowed country not quoted');
@@ -108,6 +121,11 @@ if (!class_exists('TaxoCommerce_Insights_Ecommerce')) {
 $GLOBALS['measurement_state']='ready';
 $m=indexed($c::collect(99,$es))['rehearsal_measurement'];
 check_rehearsal($m['status']==='ok'&&!$m['evidence']['event_delivery_verified'],'readiness never implies actual delivery');
+$GLOBALS['measurement_state']='disabled';
+check_rehearsal(indexed($c::collect(99,$es))['rehearsal_measurement']['status']==='not_configured','disabled adapter distinguished from failure');
+$GLOBALS['opt']['woocommerce_stripe_settings']['enabled']='no';
+check_rehearsal(indexed($c::collect(99,$es))['rehearsal_payment']['status']==='skip','partial inventory not proof of gateway failure');
+$GLOBALS['opt']['woocommerce_stripe_settings']['enabled']='yes';
 $GLOBALS['measurement_state']='legacy_conflict';
 check_rehearsal(indexed($c::collect(99,$es))['rehearsal_measurement']['status']==='review','duplicate tracking risk');
 $GLOBALS['throw']=true;
