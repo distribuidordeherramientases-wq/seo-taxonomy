@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php';
 require_once __DIR__ . '/analista-mercado-ejecutivo.php';
 require_once __DIR__ . '/analista-direccion.php';
+require_once __DIR__ . '/analista-contenido.php';
 if ( ! function_exists( 'taxocommerce_insights_indicators_build' ) ) {
     require_once __DIR__ . '/analista-indicadores.php';
 }
@@ -24,6 +25,9 @@ function taxocommerce_google_bing_analysis_reports() {
     }
     $reports = (array) seo_analista_lazy_reports();
     unset( $reports['trabajo'] );
+    if ( isset( $reports['contenido'] ) ) {
+        $reports['contenido']['description'] = __( 'Mediciones de contenido, visibilidad y señales editoriales de entradas, páginas y productos.', 'taxocommerce-google-bing' );
+    }
     $reports['calidad_datos'] = array(
         'label' => __( 'Calidad y coherencia de datos', 'taxocommerce-google-bing' ),
         'description' => __( 'Comprueba fechas, cobertura y concordancia de métricas sin valorar los resultados comerciales.', 'taxocommerce-google-bing' ),
@@ -305,6 +309,7 @@ function taxocommerce_insights_analysis_ajax() {
     $plan_export = null;
     $competitive_export = null;
     $quality_export = null;
+    $content_export = null;
     ob_start();
     try {
         // Original commercial and specialist reports, without changing SEO.
@@ -317,6 +322,9 @@ function taxocommerce_insights_analysis_ajax() {
             $competitive_export = taxocommerce_insights_competitive_build_report( $days );
             taxocommerce_insights_competitive_save_report( $competitive_export );
             taxocommerce_insights_competitive_render_panel( $days );
+        } elseif ( 'contenido' === $report ) {
+            $content_export = taxocommerce_insights_content_build( $days );
+            taxocommerce_insights_content_render( $content_export );
         } elseif ( 'calidad_datos' === $report ) {
             $quality_export = TaxoCommerce_Insights_Data_Quality::build( $days );
             TaxoCommerce_Insights_Data_Quality::render( $quality_export );
@@ -358,6 +366,9 @@ function taxocommerce_insights_analysis_ajax() {
             // A single downloadable JSON now contains the actual structured
             // Merchant/Trends/GSC evidence, not just rendered admin HTML.
             $saved_report['competitive_data'] = $competitive_export;
+        }
+        if ( is_array( $content_export ) ) {
+            $saved_report['content_data'] = $content_export;
         }
         if ( is_array( $quality_export ) ) {
             $saved_report['data_quality'] = $quality_export;

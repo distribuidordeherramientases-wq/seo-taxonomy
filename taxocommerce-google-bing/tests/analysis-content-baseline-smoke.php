@@ -43,6 +43,8 @@ function fixture_row( $now, $old ) {
         'seo_meta'=>array('title'=>'Drill','description'=>'Drill specifications'),
     ),$now,$old,2,1);
 }
+$optional_profile = seo_analista_content_issue_profile('product',array('title'=>'Example drill','content'=>'Short product text','excerpt'=>'Drill'),array('title'=>'Drill','description'=>'Drill'),null,0,1);
+must_pass(!in_array('Sin Vocabulary asociado.',$optional_profile['issues'],true),'unavailable optional vocabulary is not an issue');
 $missing = fixture_row($current,array());
 must_pass(false === $missing['metrics']['comparison_available'] && null === $missing['metrics']['previous_impressions'] && null === $missing['metrics']['impressions_delta'] && null === $missing['metrics']['impressions_growth_pct'], 'absent prior has explicit nulls');
 must_pass(100.0 === $missing['metrics']['impressions'] && 5.0 === $missing['metrics']['clicks'] && !empty($missing['issues']), 'current evidence and genuine editorial controls retained');
