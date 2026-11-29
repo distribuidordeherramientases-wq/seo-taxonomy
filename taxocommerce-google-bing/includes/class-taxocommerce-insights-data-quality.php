@@ -111,7 +111,7 @@ final class TaxoCommerce_Insights_Data_Quality {
         $currency = (string) ( $snapshot['chatgpt']['currency'] ?? '' );
         $chatgpt['currency'] = preg_match( '/^[A-Z]{3}$/D', $currency ) ? $currency : '';
         $channels = null;
-        if ( $available && ! in_array( 'sources', $errors, true ) && empty( $snapshot['source_rows_limited'] ) ) {
+        if ( $available && ! in_array( 'sources', $errors, true ) && empty( $snapshot['source_rows_limited'] ) && ! empty( $snapshot['channels'] ) ) {
             $channels = array_sum( (array) ( $snapshot['channels'] ?? array() ) );
         }
         $timezone = (string) ( $snapshot['timezone'] ?? '' );
@@ -126,12 +126,37 @@ final class TaxoCommerce_Insights_Data_Quality {
     }
 
     public static function record_bing( array $snapshot ) {
-        self::store( 'bing_analyst', array(
+        $record = array(
             'state' => empty( $snapshot['enabled'] ) || empty( $snapshot['configured'] ) ? 'unavailable'
                 : ( empty( $snapshot['connected'] ) ? 'error' : ( ! empty( $snapshot['errors'] ) ? 'partial' : ( ! empty( $snapshot['available'] ) ? 'ok' : 'unavailable' ) ) ),
             'latest_date' => self::date( $snapshot['latest_date'] ?? '' ),
             'errors' => array_values( array_intersect( array( 'traffic', 'crawl', 'queries', 'pages' ), array_keys( (array) ( $snapshot['errors'] ?? array() ) ) ) ),
-        ) );
+        );
+        // Avoid rewriting identical evidence during consecutive cached reports.
+        $previous = self::evidence( 'bing_analyst' );
+        $observed = (int) ( $previous['observed_at'] ?? 0 );
+        unset( $previous['observed_at'] );
+        if ( $previous !== $record || time() - $observed >= 900 ) {
+            self::store( 'bing_analyst', $record );
+        }
+    }
+
+    /** Compare only equivalent, complete property-total periods. No new queries. */
+    public static function comparison_coverage( array $data ) {
+        $coverage = array();
+        foreach ( array( 'current', 'previous' ) as $key ) {
+            $row = (array) ( $data[$key] ?? array() );
+            $available = isset( $row['days_available'] ) ? (int) $row['days_available'] : null;
+            $expected = isset( $row['days_expected'] ) ? (int) $row['days_expected'] : null;
+            $coverage[$key] = array(
+                'days_available' => $available, 'days_expected' => $expected,
+                'complete' => 'gsc_property_web_final' === ( $row['source'] ?? '' )
+                    && $expected > 0 && $available === $expected,
+            );
+        }
+        $coverage['comparable'] = $coverage['current']['complete'] && $coverage['previous']['complete']
+            && $coverage['current']['days_expected'] === $coverage['previous']['days_expected'];
+        return $coverage;
     }
 
     public static function assessment( array $record, $now = null ) {

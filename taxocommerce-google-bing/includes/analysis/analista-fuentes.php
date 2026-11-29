@@ -39,6 +39,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
     function seo_analista_ga4_snapshot($days = 28, $end_date = '') {
         $days = seo_analista_days($days);
         $start_offset = max(0, $days - 1);
+        $current_end = (new DateTimeImmutable('yesterday', wp_timezone()))->format('Y-m-d');
         $end_date = (string) $end_date;
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_date)) {
             $end_date = (new DateTimeImmutable('yesterday', wp_timezone()))->format('Y-m-d');
@@ -106,15 +107,40 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             ),
             'errors' => array(),
             'error' => '',
+            'timezone' => '',
+            'currency' => '',
+            'source_rows_limited' => false,
+            'chatgpt' => array('sessions'=>null, 'purchases'=>null, 'revenue'=>null, 'currency'=>''),
         );
 
-        if (!function_exists('seo_google_analytics_run_report')) return $empty;
+        // Persist evidence only for the current report window, not comparisons
+        // with historical GA4 windows. Reuse existing data; no API request here.
+        $capture = static function(array $snapshot) use ($end_date, $current_end) {
+            if ($end_date === $current_end && class_exists('TaxoCommerce_Insights_Data_Quality', false)) {
+                TaxoCommerce_Insights_Data_Quality::record_ga4($snapshot);
+            }
+            return $snapshot;
+        };
+        if (!function_exists('seo_google_analytics_run_report')) return $capture($empty);
 
-        $cache_key = 'seo_analista_ga4_v4_' . get_current_blog_id() . '_' . $days . '_' . str_replace('-', '', $end_date);
+        $cache_key = 'seo_analista_ga4_v5_' . get_current_blog_id() . '_' . $days . '_' . str_replace('-', '', $end_date);
         $cached = get_transient($cache_key);
         if (is_array($cached)) return $cached;
 
         $date_ranges = array(array('startDate' => $start_date, 'endDate' => $end_date));
+        $run_report = static function(array $request) {
+            $response = seo_google_analytics_run_report($request);
+            return class_exists('TaxoCommerce_Insights_Data_Quality', false)
+                ? TaxoCommerce_Insights_Data_Quality::validate_ga4($response, array_column($request['metrics'], 'name'), array_column($request['dimensions'] ?? array(), 'name'))
+                : $response;
+        };
+        // rowCount is the complete result size, not the displayed sample.
+        $limited = static function(array $response, $limit) {
+            $count = count((array) ($response['rows'] ?? array()));
+            return (isset($response['rowCount']) ? (int) $response['rowCount'] > $count : $count >= $limit)
+                || !empty($response['metadata']['subjectToThresholding'])
+                || !empty($response['metadata']['dataLossFromOtherRow']);
+        };
         $metric_value = static function(array $row, $index) {
             return isset($row['metricValues'][$index]['value']) ? (float) $row['metricValues'][$index]['value'] : 0.0;
         };
@@ -122,7 +148,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             return isset($row['dimensionValues'][$index]['value']) ? (string) $row['dimensionValues'][$index]['value'] : '';
         };
 
-        $report = seo_google_analytics_run_report(array(
+        $report = $run_report(array(
             'dateRanges' => $date_ranges,
             'metrics' => array(
                 array('name'=>'sessions'),
@@ -136,12 +162,14 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
         if (is_wp_error($report)) {
             $empty['error'] = $report->get_error_message();
             set_transient($cache_key, $empty, 5 * MINUTE_IN_SECONDS);
-            return $empty;
+            return $capture($empty);
         }
 
         $summary_row = (array) ($report['rows'][0] ?? array());
         $out = $empty;
         $out['available'] = true;
+        $out['timezone'] = (string) ($report['metadata']['timeZone'] ?? '');
+        $out['currency'] = (string) ($report['metadata']['currencyCode'] ?? '');
         $out['sessions'] = (int) $metric_value($summary_row, 0);
         $out['users'] = (int) $metric_value($summary_row, 1);
         $out['pageviews'] = (int) $metric_value($summary_row, 2);
@@ -149,7 +177,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
         $out['revenue'] = (float) $metric_value($summary_row, 4);
 
         // Ultimo día con sesiones: sirve para detectar retrasos entre fuentes.
-        $latest = seo_google_analytics_run_report(array(
+        $latest = $run_report(array(
             'dateRanges' => $date_ranges,
             'dimensions' => array(array('name'=>'date')),
             'metrics' => array(array('name'=>'sessions')),
@@ -166,7 +194,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
         }
 
         // Embudo ecommerce medido con los eventos que ya envía TaxoCommerce SEO.
-        $events_report = seo_google_analytics_run_report(array(
+        $events_report = $run_report(array(
             'dateRanges' => $date_ranges,
             'dimensions' => array(array('name'=>'eventName')),
             'metrics' => array(array('name'=>'eventCount')),
@@ -183,8 +211,12 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
                 if ($event === '' || !isset($wanted[$event])) continue;
                 $out['funnel'][$event] = (int) $metric_value($row, 0);
             }
-            if ($out['funnel']['purchase'] <= 0 && $out['purchases'] > 0) {
-                $out['funnel']['purchase'] = $out['purchases'];
+            // ecommercePurchases and eventCount are separate measurements.
+            if ($limited($events_report, 250)) {
+                $out['errors']['events'] = __('Respuesta de eventos GA4 parcial; no se puede garantizar la cobertura.', 'taxocommerce-google-bing');
+                foreach ($wanted as $event => $unused) {
+                    $out['funnel'][$event] = null;
+                }
             }
             if ($out['funnel']['view_item'] > 0) {
                 $out['funnel']['view_item_to_cart_pct'] = round(($out['funnel']['add_to_cart'] / $out['funnel']['view_item']) * 100, 2);
@@ -197,11 +229,12 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             }
         } else {
             $out['errors']['events'] = $events_report->get_error_message();
+            $out['funnel'] = array_fill_keys(array_keys($out['funnel']), null);
         }
 
         // Fuente/medio de sesión. No equiparar sesiones GA4 con clics GSC/Bing:
         // son métricas distintas y pueden diferir por consentimiento/atribución.
-        $sources_report = seo_google_analytics_run_report(array(
+        $sources_report = $run_report(array(
             'dateRanges' => $date_ranges,
             'dimensions' => array(array('name'=>'sessionSourceMedium')),
             'metrics' => array(array('name'=>'sessions'), array('name'=>'activeUsers')),
@@ -209,6 +242,8 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             'limit' => 100,
         ));
         if (!is_wp_error($sources_report)) {
+            $out['source_rows_limited'] = $limited($sources_report, 100);
+            $chatgpt_sessions = 0;
             foreach ((array) ($sources_report['rows'] ?? array()) as $row) {
                 $row = (array) $row;
                 $label = trim($dimension_value($row, 0));
@@ -217,6 +252,10 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
                 if ($label === '' || $sessions <= 0) continue;
 
                 $lower = strtolower($label);
+                $session_source = trim(explode(' / ', $lower, 2)[0]);
+                if (in_array($session_source, array('chatgpt.com', 'chat.openai.com'), true)) {
+                    $chatgpt_sessions += $sessions;
+                }
                 $channel = 'other';
                 if (strpos($lower, '(direct)') !== false) {
                     $channel = 'direct';
@@ -241,6 +280,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
                     'channel' => $channel,
                 );
             }
+            $out['chatgpt']['sessions'] = $out['source_rows_limited'] ? null : $chatgpt_sessions;
             $out['sources'] = array_slice($out['sources'], 0, 20);
             $out['traffic_quality']['direct_sessions'] = (int) $out['channels']['direct'];
             $out['traffic_quality']['organic_sessions'] = (int) $out['channels']['organic'];
@@ -254,7 +294,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
 
         // Mercado objetivo: España se separa del resto para no interpretar
         // automáticamente tráfico internacional como avance comercial nacional.
-        $countries_report = seo_google_analytics_run_report(array(
+        $countries_report = $run_report(array(
             'dateRanges' => $date_ranges,
             'dimensions' => array(array('name'=>'countryId'), array('name'=>'country')),
             'metrics' => array(array('name'=>'activeUsers'), array('name'=>'sessions')),
@@ -292,7 +332,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
 
         // Páginas no encontradas. Se usa título + ruta porque la plantilla 404
         // conserva el título "Página no encontrada" pero la URL solicitada varía.
-        $pages_report = seo_google_analytics_run_report(array(
+        $pages_report = $run_report(array(
             'dateRanges' => $date_ranges,
             'dimensions' => array(array('name'=>'pageTitle'), array('name'=>'pagePath')),
             'metrics' => array(array('name'=>'screenPageViews'), array('name'=>'activeUsers')),
@@ -329,7 +369,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
         }
 
         set_transient($cache_key, $out, 15 * MINUTE_IN_SECONDS);
-        return $out;
+        return $capture($out);
     }
 }
 

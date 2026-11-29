@@ -163,6 +163,7 @@ if (!function_exists('seo_analista_build_json_export')) {
                 'distribution' => (array) ($data['distribution'] ?? array()),
                 'previous_distribution' => (array) ($data['previous_distribution'] ?? array()),
                 'movement' => (array) ($evolution['movement'] ?? array()),
+                'comparison_quality' => (array) ($evolution['comparison_quality'] ?? array()),
                 'intent_distribution' => (array) ($data['intent_distribution'] ?? array()),
                 'page_types' => (array) ($data['page_types'] ?? array()),
                 'catalog_structure' => $catalog_structure,
