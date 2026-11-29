@@ -35,6 +35,18 @@ function seo_server_status() {
         seo_server_status_monitor_rotate_secret();
     }
 
+    // Availability is deliberately independent of the intensive diagnostics.
+    if ('availability' === $active_tab) {
+        echo '<div class="wrap seo-server-status-wrap">';
+        echo '<h1>' . esc_html__( 'Server Status', 'taxocommerce-system-check' ) . '</h1>';
+        seo_server_status_render_styles();
+        seo_server_status_render_tabs($active_tab);
+        echo '<div class="seo-status-panel">';
+        seo_server_status_render_response_monitor(array());
+        echo '</div></div>';
+        return;
+    }
+
     if (
         isset($_POST['seo_server_status_run']) &&
         check_admin_referer('seo_server_status_run', 'seo_server_status_nonce')
@@ -108,7 +120,7 @@ function seo_server_status() {
  * Devuelve la pestaña activa solicitada por URL.
  */
 function seo_server_status_get_active_tab() {
-    $allowed_tabs = array('summary', 'php', 'mysql', 'wordpress', 'security', 'server', 'woocommerce', 'performance', 'logs');
+    $allowed_tabs = array('summary', 'php', 'mysql', 'wordpress', 'security', 'server', 'woocommerce', 'performance', 'availability', 'logs');
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only allowlisted admin tab.
     $tab = isset($_GET['seo_status_tab']) && is_string($_GET['seo_status_tab']) ? sanitize_key(wp_unslash($_GET['seo_status_tab'])) : 'summary';
     return in_array($tab, $allowed_tabs, true) ? $tab : 'summary';
@@ -143,6 +155,7 @@ function seo_server_status_render_tabs($active_tab) {
         'server' => 'Servidor',
         'woocommerce' => 'WooCommerce',
         'performance' => 'Rendimiento',
+        'availability' => __( 'Disponibilidad y rendimiento', 'taxocommerce-system-check' ),
         'logs' => 'Logs',
     );
 
@@ -211,6 +224,10 @@ function seo_server_status_render_styles() {
         .seo-monitor-grid{stroke:#dcdcde;stroke-width:1;}
         .seo-monitor-axis{fill:#646970;font-size:12px;}
         .seo-monitor-line{fill:none;stroke:#2271b1;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;}
+        .seo-monitor-ttfb{fill:none;stroke:#00857a;stroke-width:2;stroke-dasharray:5 3;}
+        .seo-monitor-dot-info{fill:#9ca3af;}
+        .seo-response-monitor-kpis{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));}
+        .seo-monitor-incident-table{margin-top:12px;}
         .seo-monitor-dot{stroke:#fff;stroke-width:2;}
         .seo-monitor-dot-ok{fill:#00a32a;}
         .seo-monitor-dot-warning{fill:#dba617;}
@@ -633,157 +650,214 @@ function seo_server_status_register_external_monitor_route() {
     ));
 }
 
-function seo_server_status_monitor_load_history() {
-    $history = get_option(seo_server_status_monitor_option_name(), array());
-    return is_array($history) ? $history : array();
+/**
+ * Keep the historical option readable and partition new samples by UTC day.
+ * A normal delivery reads and updates just one small non-autoloaded option.
+ */
+function seo_server_status_monitor_day_option($day) {
+    return 'seo_server_status_external_day_v1_' . $day;
 }
 
-function seo_server_status_monitor_status($http_code, $response_ms, $has_error = false) {
+function seo_server_status_monitor_days() {
+    $days = get_option('seo_server_status_external_days_v1', array());
+    return array_values(array_filter((array) $days, static function ($day) {
+        return is_string($day) && preg_match('/^[0-9]{8}$/D', $day);
+    }));
+}
+
+function seo_server_status_monitor_load_history($since = 0) {
+    $cutoff = max((int) $since, time() - 35 * DAY_IN_SECONDS);
+    $history = get_option(seo_server_status_monitor_option_name(), array());
+    $by_id = array();
+    $append = static function ($rows) use (&$by_id, $cutoff) {
+        foreach ((array) $rows as $row) {
+            if (!is_array($row) || empty($row['sample_id']) || (int) ($row['timestamp'] ?? 0) < $cutoff || (int) $row['timestamp'] > time() + 60) {
+                continue;
+            }
+            $by_id[(string) $row['sample_id']] = $row;
+        }
+    };
+    $append($history);
+    $first_day = gmdate('Ymd', $cutoff);
+    foreach (seo_server_status_monitor_days() as $day) {
+        if ($day >= $first_day) {
+            $append(get_option(seo_server_status_monitor_day_option($day), array()));
+        }
+    }
+    $rows = array_values($by_id);
+    usort($rows, static function ($a, $b) {
+        return ((int) $a['timestamp']) <=> ((int) $b['timestamp']);
+    });
+    return $rows;
+}
+
+function seo_server_status_monitor_status($http_code, $response_ms, $has_error = false, $warning_ms = 1500, $critical_ms = 3000) {
     $http_code = (int) $http_code;
     $response_ms = (float) $response_ms;
-
     if ($has_error || $http_code === 0 || $http_code >= 500) {
         return 'error';
     }
-    if ($http_code >= 400) {
+    if ($http_code < 200 || $http_code >= 300 || $response_ms >= $critical_ms) {
         return 'important';
     }
-    if ($http_code >= 300 || $response_ms >= 3000) {
-        return 'important';
+    return $response_ms >= $warning_ms ? 'warning' : 'ok';
+}
+
+function seo_server_status_monitor_success($row) {
+    $code = (int) ($row['http_code'] ?? 0);
+    return $code >= 200 && $code < 300 && 0 === (int) ($row['curl_exit'] ?? 0);
+}
+
+function seo_server_status_monitor_sample($sample, $now) {
+    if (!is_array($sample) || !isset($sample['timestamp'], $sample['http_code'], $sample['response_ms']) || !is_numeric($sample['timestamp']) || !is_numeric($sample['http_code']) || !is_numeric($sample['response_ms'])) {
+        return null;
     }
-    if ($response_ms >= 1500) {
-        return 'warning';
+    $timestamp = (int) $sample['timestamp'];
+    if ($timestamp < $now - 35 * DAY_IN_SECONDS || $timestamp > $now + 60) {
+        return null;
     }
-    return 'ok';
+    $code = (int) $sample['http_code'];
+    if ($code !== 0 && ($code < 100 || $code > 599)) {
+        return null;
+    }
+    $curl_exit = max(0, min(255, (int) ($sample['curl_exit'] ?? 0)));
+    $interval = max(300, min(3600, (int) ($sample['interval_seconds'] ?? 3600)));
+    $warning_ms = max(500, min(10000, (int) ($sample['warning_ms'] ?? 1500)));
+    $critical_ms = max($warning_ms + 500, min(30000, (int) ($sample['critical_ms'] ?? 3000)));
+    $sample_id = isset($sample['sample_id']) && is_string($sample['sample_id']) ? sanitize_key($sample['sample_id']) : '';
+    if (strlen($sample_id) > 80) {
+        return null;
+    }
+    $target_url = isset($sample['target_url']) && is_string($sample['target_url']) ? esc_url_raw($sample['target_url'], array('https', 'http')) : '';
+    // Do not store URL queries, credentials, fragments or remote IPs.
+    if ($target_url) {
+        $parts = wp_parse_url($target_url);
+        if (!is_array($parts) || empty($parts['host']) || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])) {
+            $target_url = '';
+        }
+    }
+    $row = array(
+        'sample_id' => $sample_id ?: sha1($timestamp . '|' . $code . '|' . (float) $sample['response_ms'] . '|' . $target_url),
+        'timestamp' => $timestamp,
+        'http_code' => $code,
+        'curl_exit' => $curl_exit,
+        'source' => 'github',
+        'interval_seconds' => $interval,
+        'warning_ms' => $warning_ms,
+        'critical_ms' => $critical_ms,
+        'target_url' => $target_url,
+        'redirects' => max(0, min(20, (int) ($sample['redirects'] ?? 0))),
+    );
+    foreach (array('response_ms', 'ttfb_ms', 'connect_ms', 'dns_ms', 'tls_ms') as $metric) {
+        $value = $sample[$metric] ?? null;
+        $row[$metric] = is_numeric($value) && (float) $value >= 0 && (float) $value <= 120000 ? round((float) $value, 1) : null;
+    }
+    if (null === $row['response_ms']) {
+        return null;
+    }
+    $row['status'] = seo_server_status_monitor_status($code, $row['response_ms'], $curl_exit !== 0, $warning_ms, $critical_ms);
+    $allowed_errors = array('dns', 'connect', 'tls', 'timeout', 'http', 'transport', 'redirect');
+    $error = isset($sample['error']) && is_string($sample['error']) ? sanitize_key($sample['error']) : '';
+    $row['error'] = in_array($error, $allowed_errors, true) ? $error : ($curl_exit ? 'transport' : '');
+    return $row;
 }
 
 function seo_server_status_external_monitor_receive($request) {
-    $secret = get_option(seo_server_status_monitor_secret_option_name(), '');
-    if (!is_string($secret) || strlen($secret) < 32) {
-        return new WP_Error('seo_monitor_not_configured', 'El monitor externo todavía no está configurado.', array('status' => 503));
+    $permission = seo_server_status_external_monitor_permission($request);
+    if (true !== $permission) {
+        return $permission;
     }
-
-    $body = (string) $request->get_body();
-    if ($body === '' || strlen($body) > 1048576) {
-        return new WP_Error('seo_monitor_bad_payload', 'Payload vacío o demasiado grande.', array('status' => 413));
-    }
-
-    $provided_signature = strtolower(trim((string) $request->get_header('x-seo-monitor-signature')));
-    if (strpos($provided_signature, 'sha256=') === 0) {
-        $provided_signature = substr($provided_signature, 7);
-    }
-    $expected_signature = hash_hmac('sha256', $body, $secret);
-    if ($provided_signature === '' || !hash_equals($expected_signature, $provided_signature)) {
-        return new WP_Error('seo_monitor_invalid_signature', 'Firma del monitor no válida.', array('status' => 401));
-    }
-
-    $payload = json_decode($body, true);
+    $payload = json_decode((string) $request->get_body(), true);
     if (!is_array($payload)) {
         return new WP_Error('seo_monitor_invalid_json', 'JSON no válido.', array('status' => 400));
     }
-
-    $sent_at = isset($payload['sent_at']) ? (int) $payload['sent_at'] : 0;
-    if ($sent_at <= 0 || abs(time() - $sent_at) > (15 * MINUTE_IN_SECONDS)) {
+    $sent_at = isset($payload['sent_at']) && is_numeric($payload['sent_at']) ? (int) $payload['sent_at'] : 0;
+    $now = time();
+    if ($sent_at <= 0 || abs($now - $sent_at) > 15 * MINUTE_IN_SECONDS) {
         return new WP_Error('seo_monitor_stale_envelope', 'La fecha del envío no es válida o es demasiado antigua.', array('status' => 401));
     }
-
     $samples = isset($payload['samples']) && is_array($payload['samples']) ? $payload['samples'] : array();
     if (empty($samples) || count($samples) > 1200) {
         return new WP_Error('seo_monitor_invalid_samples', 'Número de muestras no válido.', array('status' => 400));
     }
-
-    $history = seo_server_status_monitor_load_history();
-    $known_ids = array();
-    foreach ($history as $existing) {
-        if (!empty($existing['sample_id'])) {
-            $known_ids[(string) $existing['sample_id']] = true;
+    // An authenticated writer is serialized. Never block a PHP worker waiting.
+    $lock_key = 'seo_server_status_external_ingest_lock_v1';
+    $lock = wp_generate_uuid4();
+    $existing = get_option($lock_key, array());
+    if (is_array($existing) && !empty($existing['expires']) && (int) $existing['expires'] < $now) {
+        delete_option($lock_key);
+    }
+    if (!add_option($lock_key, array('token' => $lock, 'expires' => $now + 120), '', false)) {
+        return new WP_Error('seo_monitor_busy', 'Monitor ocupado; reintentar en otro intervalo.', array('status' => 429));
+    }
+    try {
+        $grouped = array();
+        $rejected = 0;
+        foreach ($samples as $sample) {
+            $row = seo_server_status_monitor_sample($sample, $now);
+            if (null === $row) {
+                $rejected++;
+                continue;
+            }
+            $grouped[gmdate('Ymd', $row['timestamp'])][] = $row;
+        }
+        $days = seo_server_status_monitor_days();
+        $inserted = 0;
+        $duplicates = 0;
+        $legacy_ids = array();
+        foreach ((array) get_option(seo_server_status_monitor_option_name(), array()) as $row) {
+            if (is_array($row) && !empty($row['sample_id'])) {
+                $legacy_ids[(string) $row['sample_id']] = true;
+            }
+        }
+        foreach ($grouped as $day => $rows) {
+            $day = (string) $day;
+            $key = seo_server_status_monitor_day_option($day);
+            $saved = get_option($key, array());
+            $saved = is_array($saved) ? $saved : array();
+            $known = array_fill_keys(array_column($saved, 'sample_id'), true);
+            $added = 0;
+            foreach ($rows as $row) {
+                $id = $row['sample_id'];
+                if (isset($known[$id]) || isset($legacy_ids[$id])) {
+                    $duplicates++;
+                } elseif (count($saved) >= 600) {
+                    $rejected++;
+                } else {
+                    $saved[] = $row;
+                    $known[$id] = true;
+                    $added++;
+                }
+            }
+            if ($added && !update_option($key, $saved, false)) {
+                return new WP_Error('seo_monitor_store_failed', 'No se pudo guardar el histórico.', array('status' => 503));
+            }
+            if (!empty($saved) && !in_array($day, $days, true)) {
+                $days[] = $day;
+            }
+            $inserted += $added;
+        }
+        $cutoff = gmdate('Ymd', $now - 35 * DAY_IN_SECONDS);
+        $keep = array();
+        foreach (array_unique($days) as $day) {
+            if ($day < $cutoff) {
+                delete_option(seo_server_status_monitor_day_option($day));
+            } else {
+                $keep[] = $day;
+            }
+        }
+        sort($keep);
+        $old_days = seo_server_status_monitor_days();
+        if ($keep !== $old_days && !update_option('seo_server_status_external_days_v1', $keep, false)) {
+            return new WP_Error('seo_monitor_store_failed', 'No se pudo guardar el índice del histórico.', array('status' => 503));
+        }
+        return new WP_REST_Response(array('ok' => true, 'inserted' => $inserted, 'duplicates' => $duplicates, 'rejected' => $rejected, 'stored_days' => count($keep)), 200);
+    } finally {
+        $current = get_option($lock_key, array());
+        if (is_array($current) && ($current['token'] ?? '') === $lock) {
+            delete_option($lock_key);
         }
     }
-
-    $now = time();
-    $oldest_allowed = $now - (36 * DAY_IN_SECONDS);
-    $inserted = 0;
-    $rejected = 0;
-
-    foreach ($samples as $sample) {
-        if (!is_array($sample)) {
-            $rejected++;
-            continue;
-        }
-
-        $timestamp = isset($sample['timestamp']) ? (int) $sample['timestamp'] : 0;
-        if ($timestamp < $oldest_allowed || $timestamp > ($now + 10 * MINUTE_IN_SECONDS)) {
-            $rejected++;
-            continue;
-        }
-
-        $http_code = max(0, min(599, (int) ($sample['http_code'] ?? 0)));
-        $curl_exit = max(0, (int) ($sample['curl_exit'] ?? 0));
-        $response_ms = max(0, min(120000, (float) ($sample['response_ms'] ?? 0)));
-        $ttfb_ms = max(0, min(120000, (float) ($sample['ttfb_ms'] ?? 0)));
-        $connect_ms = max(0, min(120000, (float) ($sample['connect_ms'] ?? 0)));
-        $dns_ms = max(0, min(120000, (float) ($sample['dns_ms'] ?? 0)));
-        $tls_ms = max(0, min(120000, (float) ($sample['tls_ms'] ?? 0)));
-        $sample_id = sanitize_key((string) ($sample['sample_id'] ?? ''));
-
-        if ($sample_id === '') {
-            $sample_id = sha1($timestamp . '|' . $http_code . '|' . $response_ms . '|' . (string) ($sample['runner'] ?? 'github'));
-        }
-        if (isset($known_ids[$sample_id])) {
-            continue;
-        }
-
-        $error = sanitize_text_field((string) ($sample['error'] ?? ''));
-        if (strlen($error) > 500) {
-            $error = substr($error, 0, 500);
-        }
-
-        $history[] = array(
-            'sample_id'      => $sample_id,
-            'timestamp'      => $timestamp,
-            'response_ms'    => round($response_ms, 1),
-            'ttfb_ms'        => round($ttfb_ms, 1),
-            'connect_ms'     => round($connect_ms, 1),
-            'dns_ms'         => round($dns_ms, 1),
-            'tls_ms'         => round($tls_ms, 1),
-            'http_code'      => $http_code,
-            'curl_exit'      => $curl_exit,
-            'status'         => seo_server_status_monitor_status($http_code, $response_ms, $curl_exit !== 0),
-            'error'          => $error,
-            'source'         => 'github',
-            'runner'         => sanitize_text_field((string) ($sample['runner'] ?? 'GitHub Actions')),
-            'remote_ip'      => sanitize_text_field((string) ($sample['remote_ip'] ?? '')),
-            'redirects'      => max(0, (int) ($sample['redirects'] ?? 0)),
-            'size_download'  => max(0, (int) ($sample['size_download'] ?? 0)),
-            'run_id'         => sanitize_text_field((string) ($sample['run_id'] ?? '')),
-            'run_attempt'    => max(1, (int) ($sample['run_attempt'] ?? 1)),
-            'target_url'     => esc_url_raw((string) ($sample['target_url'] ?? '')),
-        );
-        $known_ids[$sample_id] = true;
-        $inserted++;
-    }
-
-    usort($history, static function ($a, $b) {
-        return ((int) ($a['timestamp'] ?? 0)) <=> ((int) ($b['timestamp'] ?? 0));
-    });
-
-    $cutoff = $now - (35 * DAY_IN_SECONDS);
-    $history = array_values(array_filter($history, static function ($row) use ($cutoff) {
-        return isset($row['timestamp']) && (int) $row['timestamp'] >= $cutoff;
-    }));
-
-    if (count($history) > 2500) {
-        $history = array_slice($history, -2500);
-    }
-
-    update_option(seo_server_status_monitor_option_name(), $history, false);
-
-    return new WP_REST_Response(array(
-        'ok'       => true,
-        'inserted' => $inserted,
-        'rejected' => $rejected,
-        'stored'   => count($history),
-    ), 200);
 }
 
 function seo_server_status_monitor_range() {
@@ -794,9 +868,9 @@ function seo_server_status_monitor_range() {
 
 function seo_server_status_monitor_range_config($range) {
     $configs = array(
-        'day' => array('seconds' => DAY_IN_SECONDS, 'bucket' => HOUR_IN_SECONDS, 'label' => '24 horas'),
-        'week' => array('seconds' => 7 * DAY_IN_SECONDS, 'bucket' => 6 * HOUR_IN_SECONDS, 'label' => '7 días'),
-        'month' => array('seconds' => 30 * DAY_IN_SECONDS, 'bucket' => DAY_IN_SECONDS, 'label' => '30 días'),
+        'day' => array('seconds' => DAY_IN_SECONDS, 'bucket' => 15 * MINUTE_IN_SECONDS, 'label' => __( '24 horas', 'taxocommerce-system-check' )),
+        'week' => array('seconds' => 7 * DAY_IN_SECONDS, 'bucket' => 2 * HOUR_IN_SECONDS, 'label' => __( '7 días', 'taxocommerce-system-check' )),
+        'month' => array('seconds' => 30 * DAY_IN_SECONDS, 'bucket' => 12 * HOUR_IN_SECONDS, 'label' => __( '30 días', 'taxocommerce-system-check' )),
     );
     return $configs[$range] ?? $configs['day'];
 }
@@ -816,53 +890,102 @@ function seo_server_status_monitor_worst_status($statuses) {
 function seo_server_status_monitor_raw_for_range($range) {
     $config = seo_server_status_monitor_range_config($range);
     $cutoff = time() - $config['seconds'];
-    return array_values(array_filter(seo_server_status_monitor_load_history(), static function ($row) use ($cutoff) {
+    return array_values(array_filter(seo_server_status_monitor_load_history($cutoff), static function ($row) use ($cutoff) {
         return isset($row['timestamp']) && (int) $row['timestamp'] >= $cutoff && ($row['source'] ?? '') === 'github';
     }));
 }
 
-function seo_server_status_monitor_points_for_range($range) {
+function seo_server_status_monitor_points_for_range($range, $history = null) {
     $config = seo_server_status_monitor_range_config($range);
-    $bucket_size = max(1, (int) $config['bucket']);
-    $history = seo_server_status_monitor_raw_for_range($range);
+    $bucket_size = (int) $config['bucket'];
+    $history = is_array($history) ? $history : seo_server_status_monitor_raw_for_range($range);
     $buckets = array();
-
     foreach ($history as $row) {
-        $timestamp = (int) ($row['timestamp'] ?? 0);
-        $bucket = (int) floor($timestamp / $bucket_size) * $bucket_size;
+        $bucket = (int) floor((int) $row['timestamp'] / $bucket_size) * $bucket_size;
         if (!isset($buckets[$bucket])) {
-            $buckets[$bucket] = array(
-                'timestamp' => $bucket,
-                'response_total' => 0.0,
-                'ttfb_total' => 0.0,
-                'samples' => 0,
-                'statuses' => array(),
-                'http_code' => 0,
-            );
+            $buckets[$bucket] = array('timestamp' => $bucket, 'response_total' => 0.0, 'ttfb_total' => 0.0, 'samples' => 0, 'valid' => 0, 'ttfb_valid' => 0, 'statuses' => array(), 'http_code' => 0);
         }
-
-        $buckets[$bucket]['response_total'] += (float) ($row['response_ms'] ?? 0);
-        $buckets[$bucket]['ttfb_total'] += (float) ($row['ttfb_ms'] ?? 0);
         $buckets[$bucket]['samples']++;
         $buckets[$bucket]['statuses'][] = $row['status'] ?? 'info';
         $buckets[$bucket]['http_code'] = (int) ($row['http_code'] ?? 0);
+        if (seo_server_status_monitor_success($row) && is_numeric($row['response_ms'] ?? null)) {
+            $buckets[$bucket]['response_total'] += (float) $row['response_ms'];
+            $buckets[$bucket]['valid']++;
+            if (is_numeric($row['ttfb_ms'] ?? null) && (float) $row['ttfb_ms'] > 0) {
+                $buckets[$bucket]['ttfb_total'] += (float) $row['ttfb_ms'];
+                $buckets[$bucket]['ttfb_valid']++;
+            }
+        }
     }
-
     ksort($buckets);
     $points = array();
     foreach ($buckets as $bucket) {
-        $samples = max(1, (int) $bucket['samples']);
         $points[] = array(
-            'timestamp' => (int) $bucket['timestamp'],
-            'response_ms' => round($bucket['response_total'] / $samples, 1),
-            'ttfb_ms' => round($bucket['ttfb_total'] / $samples, 1),
-            'samples' => (int) $bucket['samples'],
+            'timestamp' => $bucket['timestamp'],
+            'response_ms' => $bucket['valid'] ? round($bucket['response_total'] / $bucket['valid'], 1) : null,
+            'ttfb_ms' => $bucket['ttfb_valid'] ? round($bucket['ttfb_total'] / $bucket['ttfb_valid'], 1) : null,
+            'samples' => $bucket['samples'],
             'status' => seo_server_status_monitor_worst_status($bucket['statuses']),
-            'http_code' => (int) $bucket['http_code'],
+            'http_code' => $bucket['http_code'],
         );
     }
-
     return $points;
+}
+
+/** Observed episodes, not an inferred exact outage interval. Gaps break evidence. */
+function seo_server_status_monitor_incidents($rows) {
+    $incidents = array();
+    $active = null;
+    foreach ($rows as $row) {
+        $time = (int) $row['timestamp'];
+        $kind = seo_server_status_monitor_success($row) ? (in_array($row['status'] ?? '', array('warning', 'important'), true) ? 'slow' : '') : 'unavailable';
+        if ($active && ($time - $active['last'] > max(900, 3 * (int) ($row['interval_seconds'] ?? 3600)) || $active['kind'] !== $kind)) {
+            if ('' === $kind && $time - $active['last'] <= max(900, 3 * (int) ($row['interval_seconds'] ?? 3600))) {
+                $active['recovered'] = $time;
+            }
+            $incidents[] = $active;
+            $active = null;
+        }
+        if ('' === $kind) {
+            continue;
+        }
+        if (!$active) {
+            $active = array('kind' => $kind, 'first' => $time, 'last' => $time, 'samples' => 0, 'http_code' => (int) ($row['http_code'] ?? 0), 'error' => (string) ($row['error'] ?? ''), 'recovered' => null);
+        }
+        $active['last'] = $time;
+        $active['samples']++;
+    }
+    if ($active) {
+        $incidents[] = $active;
+    }
+    return array_reverse($incidents);
+}
+
+function seo_server_status_monitor_summary($rows, $seconds, $now) {
+    $values = array();
+    $slots = array();
+    $good = 0;
+    $latest = !empty($rows) ? end($rows) : array();
+    // Old hourly samples are preserved, but do not pretend they cover 5-minute slots.
+    foreach ($rows as $row) {
+        $slots[(int) floor((int) $row['timestamp'] / 300)] = true;
+        if (seo_server_status_monitor_success($row)) {
+            $good++;
+            if (is_numeric($row['response_ms'] ?? null)) {
+                $values[] = (float) $row['response_ms'];
+            }
+        }
+    }
+    $fresh = !empty($latest) && $now - (int) $latest['timestamp'] <= max(900, 2 * (int) ($latest['interval_seconds'] ?? 3600) + 300);
+    return array(
+        'latest' => $latest,
+        'fresh' => $fresh,
+        'coverage' => min(100, round(count($slots) / max(1, $seconds / 300) * 100, 1)),
+        'availability' => count($rows) ? round($good / count($rows) * 100, 2) : null,
+        'average' => $values ? round(array_sum($values) / count($values), 1) : null,
+        'p95' => $values ? seo_server_status_monitor_percentile($values, 95) : null,
+        'incidents' => seo_server_status_monitor_incidents($rows),
+    );
 }
 
 function seo_server_status_monitor_percentile($values, $percentile) {
@@ -880,13 +1003,12 @@ function seo_server_status_monitor_percentile($values, $percentile) {
 
 function seo_server_status_monitor_svg($points, $range) {
     if (empty($points)) {
-        return '<div class="seo-response-monitor-empty">Esperando la primera muestra externa de GitHub Actions.</div>';
+        return '<div class="seo-response-monitor-empty">' . esc_html__( 'Esperando la primera muestra externa de GitHub Actions.', 'taxocommerce-system-check' ) . '</div>';
     }
-
     $config = seo_server_status_monitor_range_config($range);
     $width = 1000;
     $height = 280;
-    $left = 58;
+    $left = 66;
     $right = 20;
     $top = 22;
     $bottom = 58;
@@ -894,63 +1016,67 @@ function seo_server_status_monitor_svg($points, $range) {
     $plot_height = $height - $top - $bottom;
     $start_time = time() - $config['seconds'];
     $end_time = time();
-
-    $values = array_map(static function ($point) {
-        return (float) ($point['response_ms'] ?? 0);
-    }, $points);
-    $max_value = max($values);
-    $y_max = max(500, (int) ceil($max_value / 500) * 500);
-
-    $coords = array();
+    $max_value = 500;
+    foreach ($points as $point) {
+        $max_value = max($max_value, (float) ($point['response_ms'] ?? 0), (float) ($point['ttfb_ms'] ?? 0));
+    }
+    $y_max = (int) ceil($max_value / 500) * 500;
+    $series = array('response_ms' => array(), 'ttfb_ms' => array());
+    $segments = array('response_ms' => array(), 'ttfb_ms' => array());
     $circles = array();
     $status_marks = array();
+    $previous = null;
     foreach ($points as $point) {
         $timestamp = (int) $point['timestamp'];
-        $ratio_x = ($timestamp - $start_time) / max(1, ($end_time - $start_time));
-        $x = $left + max(0, min(1, $ratio_x)) * $plot_width;
-        $ratio_y = min(1, max(0, ((float) $point['response_ms']) / $y_max));
-        $y = $top + (1 - $ratio_y) * $plot_height;
+        $x = $left + max(0, min(1, ($timestamp - $start_time) / max(1, $end_time - $start_time))) * $plot_width;
         $status = in_array($point['status'], array('ok', 'warning', 'important', 'error', 'info'), true) ? $point['status'] : 'info';
-        $coords[] = round($x, 1) . ',' . round($y, 1);
-        $title = esc_attr(round((float) $point['response_ms'], 1) . ' ms · TTFB ' . round((float) ($point['ttfb_ms'] ?? 0), 1) . ' ms · HTTP ' . (int) $point['http_code'] . ' · ' . date_i18n('Y-m-d H:i', $timestamp));
-        $circles[] = '<circle class="seo-monitor-dot seo-monitor-dot-' . esc_attr($status) . '" cx="' . esc_attr(round($x, 1)) . '" cy="' . esc_attr(round($y, 1)) . '" r="4"><title>' . $title . '</title></circle>';
+        $title = esc_html(date_i18n('Y-m-d H:i', $timestamp) . ' · HTTP ' . (int) $point['http_code'] . ' · ' . (null === $point['response_ms'] ? '—' : $point['response_ms'] . ' ms') . ' · TTFB ' . (null === $point['ttfb_ms'] ? '—' : $point['ttfb_ms'] . ' ms'));
+        foreach (array_keys($series) as $metric) {
+            if (null === $point[$metric] || (null !== $previous && $timestamp - $previous > $config['bucket'])) {
+                if (count($series[$metric]) > 1) {
+                    $segments[$metric][] = $series[$metric];
+                }
+                $series[$metric] = array();
+            }
+            if (null !== $point[$metric]) {
+                $y = $top + (1 - min(1, max(0, (float) $point[$metric] / $y_max))) * $plot_height;
+                $series[$metric][] = round($x, 1) . ',' . round($y, 1);
+                if ('response_ms' === $metric) {
+                    $circles[] = '<circle class="seo-monitor-dot seo-monitor-dot-' . esc_attr($status) . '" cx="' . esc_attr(round($x, 1)) . '" cy="' . esc_attr(round($y, 1)) . '" r="3"><title>' . $title . '</title></circle>';
+                }
+            }
+        }
         $status_marks[] = '<circle class="seo-monitor-dot seo-monitor-dot-' . esc_attr($status) . '" cx="' . esc_attr(round($x, 1)) . '" cy="' . esc_attr($height - 24) . '" r="4"><title>' . $title . '</title></circle>';
+        $previous = $timestamp;
     }
-
-    $svg = '<svg viewBox="0 0 ' . esc_attr($width) . ' ' . esc_attr($height) . '" role="img" aria-label="Tiempo de respuesta externo de la portada y estado HTTP">';
+    foreach (array_keys($series) as $metric) {
+        if (count($series[$metric]) > 1) {
+            $segments[$metric][] = $series[$metric];
+        }
+    }
+    $svg = '<svg viewBox="0 0 ' . esc_attr($width) . ' ' . esc_attr($height) . '" role="img" aria-label="' . esc_attr__( 'Tiempo de respuesta HTTP y TTFB', 'taxocommerce-system-check' ) . '">';
     for ($i = 0; $i <= 4; $i++) {
         $y = $top + ($plot_height / 4) * $i;
         $label = (int) round($y_max - (($y_max / 4) * $i));
         $svg .= '<line class="seo-monitor-grid" x1="' . esc_attr($left) . '" y1="' . esc_attr(round($y, 1)) . '" x2="' . esc_attr($width - $right) . '" y2="' . esc_attr(round($y, 1)) . '"></line>';
         $svg .= '<text class="seo-monitor-axis" x="' . esc_attr($left - 8) . '" y="' . esc_attr(round($y + 4, 1)) . '" text-anchor="end">' . esc_html($label . ' ms') . '</text>';
-    }
-
-    for ($i = 0; $i <= 4; $i++) {
-        $timestamp = $start_time + (($config['seconds'] / 4) * $i);
+        $timestamp = $start_time + ($config['seconds'] / 4) * $i;
         $x = $left + ($plot_width / 4) * $i;
-        if ($range === 'day') {
-            $label = date_i18n('H:i', (int) $timestamp);
-        } elseif ($range === 'week') {
-            $label = date_i18n('D H:i', (int) $timestamp);
-        } else {
-            $label = date_i18n('d M', (int) $timestamp);
-        }
+        $label = date_i18n('day' === $range ? 'H:i' : ('week' === $range ? 'D H:i' : 'd M'), (int) $timestamp);
         $svg .= '<text class="seo-monitor-axis" x="' . esc_attr(round($x, 1)) . '" y="' . esc_attr($height - 42) . '" text-anchor="middle">' . esc_html($label) . '</text>';
     }
-
-    if (count($coords) > 1) {
-        $svg .= '<polyline class="seo-monitor-line" points="' . esc_attr(implode(' ', $coords)) . '"></polyline>';
+    foreach ($segments as $metric => $lines) {
+        foreach ($lines as $coords) {
+            $svg .= '<polyline class="' . esc_attr('response_ms' === $metric ? 'seo-monitor-line' : 'seo-monitor-ttfb') . '" points="' . esc_attr(implode(' ', $coords)) . '"></polyline>';
+        }
     }
     $svg .= implode('', $circles);
-    $svg .= '<text class="seo-monitor-axis" x="' . esc_attr($left) . '" y="' . esc_attr($height - 20) . '">Estado HTTP externo</text>';
-    $svg .= implode('', $status_marks);
-    $svg .= '</svg>';
-
-    return $svg;
+    $svg .= '<text class="seo-monitor-axis" x="' . esc_attr($left) . '" y="' . esc_attr($height - 9) . '">' . esc_html__( 'Estado HTTP externo', 'taxocommerce-system-check' ) . '</text>';
+    return $svg . implode('', $status_marks) . '</svg>';
 }
 
 function seo_server_status_monitor_setup_box() {
-    $secret = seo_server_status_monitor_get_secret(true);
+    $secret = seo_server_status_monitor_get_secret(false);
     $endpoint = seo_server_status_monitor_endpoint_url();
 
     echo '<details class="seo-status-card" style="margin:12px 0 16px;">';
@@ -959,11 +1085,14 @@ function seo_server_status_monitor_setup_box() {
     echo '<table class="seo-status-table"><tbody>';
     echo '<tr><td><strong>SEO_MONITOR_TARGET_URL</strong></td><td><code>' . esc_html(home_url('/')) . '</code></td></tr>';
     echo '<tr><td><strong>SEO_MONITOR_INGEST_URL</strong></td><td><code>' . esc_html($endpoint) . '</code></td></tr>';
-    echo '<tr><td><strong>SEO_MONITOR_SECRET</strong></td><td><code style="word-break:break-all;">' . esc_html($secret) . '</code></td></tr>';
+    echo '<tr><td><strong>SEO_MONITOR_SECRET</strong></td><td><code style="word-break:break-all;">' . esc_html($secret ?: __( 'Sin configurar', 'taxocommerce-system-check' )) . '</code></td></tr>';
+    echo '<tr><td><strong>SEO_MONITOR_ENABLED</strong></td><td><code>true</code> · ' . esc_html__( 'Variable de GitHub Actions, solo para activar un destino autorizado.', 'taxocommerce-system-check' ) . '</td></tr>';
+    echo '<tr><td><strong>SEO_MONITOR_ALERT_URL</strong></td><td>' . esc_html__( 'Webhook HTTPS opcional para avisos de incidencia y recuperación.', 'taxocommerce-system-check' ) . '</td></tr>';
+    echo '<tr><td><strong>SEO_MONITOR_WARNING_MS / SEO_MONITOR_CRITICAL_MS</strong></td><td>1500 / 3000</td></tr>';
     echo '</tbody></table>';
     echo '<form method="post" style="margin-top:12px;">';
     wp_nonce_field('seo_server_status_monitor_rotate_secret', 'seo_server_status_monitor_rotate_secret_nonce');
-    submit_button('Rotar secreto', 'secondary', 'seo_server_status_monitor_rotate_secret', false, array('onclick' => "return confirm('¿Rotar el secreto? Tendrás que actualizar SEO_MONITOR_SECRET en GitHub.');"));
+    submit_button($secret ? __( 'Rotar secreto', 'taxocommerce-system-check' ) : __( 'Crear secreto', 'taxocommerce-system-check' ), 'secondary', 'seo_server_status_monitor_rotate_secret', false);
     echo '</form>';
     echo '</details>';
 }
@@ -971,57 +1100,40 @@ function seo_server_status_monitor_setup_box() {
 function seo_server_status_render_response_monitor($snapshot) {
     $range = seo_server_status_monitor_range();
     $config = seo_server_status_monitor_range_config($range);
-    $points = seo_server_status_monitor_points_for_range($range);
     $raw = seo_server_status_monitor_raw_for_range($range);
-    $history = seo_server_status_monitor_load_history();
-    $latest = !empty($history) ? end($history) : array();
-
-    $response_values = array_map(static function ($row) {
-        return (float) ($row['response_ms'] ?? 0);
-    }, $raw);
-    $average = !empty($response_values) ? round(array_sum($response_values) / count($response_values), 1) : 0;
-    $p95 = seo_server_status_monitor_percentile($response_values, 95);
-    $up = 0;
-    foreach ($raw as $row) {
-        $code = (int) ($row['http_code'] ?? 0);
-        if ($code >= 200 && $code < 400 && ($row['status'] ?? 'error') !== 'error') {
-            $up++;
-        }
+    $summary = seo_server_status_monitor_summary($raw, $config['seconds'], time());
+    $latest = $summary['latest'];
+    $points = seo_server_status_monitor_points_for_range($range, $raw);
+    $format_ms = static function ($value) {
+        return is_numeric($value) ? number_format_i18n((float) $value, 1) . ' ms' : '—';
+    };
+    $status = $summary['fresh'] ? ($latest['status'] ?? 'info') : 'info';
+    echo '<section class="seo-response-monitor"><div class="seo-response-monitor-head"><div><h2>' . esc_html__( 'Disponibilidad y rendimiento', 'taxocommerce-system-check' ) . '</h2><div class="seo-muted">' . esc_html__( 'Mediciones externas guardadas. Abrir esta pantalla no genera ninguna petición HTTP, auditoría ni chequeo intensivo.', 'taxocommerce-system-check' ) . '</div></div><div class="seo-response-monitor-controls"><div class="seo-response-monitor-ranges">';
+    foreach (array('day' => __( '24 horas', 'taxocommerce-system-check' ), 'week' => __( '7 días', 'taxocommerce-system-check' ), 'month' => __( '30 días', 'taxocommerce-system-check' )) as $key => $label) {
+        echo '<a class="' . esc_attr($range === $key ? 'is-active' : '') . '" href="' . esc_url(add_query_arg('seo_monitor_range', $key, remove_query_arg('seo_monitor_range'))) . '">' . esc_html($label) . '</a>';
     }
-    $availability = !empty($raw) ? round(($up / count($raw)) * 100, 2) : 0;
-    $expected_samples = max(1, (int) floor($config['seconds'] / HOUR_IN_SECONDS));
-    $coverage = min(100, round((count($raw) / $expected_samples) * 100, 1));
-
-    $latest_timestamp = isset($latest['timestamp']) ? (int) $latest['timestamp'] : 0;
-    $is_stale = $latest_timestamp === 0 || $latest_timestamp < (time() - (150 * MINUTE_IN_SECONDS));
-    $latest_status = $is_stale ? 'warning' : (isset($latest['status']) ? $latest['status'] : 'info');
-    $latest_code = isset($latest['http_code']) ? (int) $latest['http_code'] : 0;
-    $latest_ms = isset($latest['response_ms']) ? (float) $latest['response_ms'] : 0;
-    $latest_ttfb = isset($latest['ttfb_ms']) ? (float) $latest['ttfb_ms'] : 0;
-    $status_text = $is_stale ? 'Sin muestra externa reciente' : ($latest_code > 0 ? 'HTTP ' . $latest_code : 'Sin respuesta');
-
-    echo '<section class="seo-response-monitor">';
-    echo '<div class="seo-response-monitor-head">';
-    echo '<div><h2>Disponibilidad y tiempo de respuesta externo</h2><div class="seo-muted">Medido desde un runner de GitHub Actions, fuera del hosting. Histórico: ' . esc_html($config['label']) . '.</div></div>';
-    echo '<div class="seo-response-monitor-controls">';
-    echo '<div class="seo-response-monitor-ranges">';
-    $base_url = remove_query_arg('seo_monitor_range');
-    foreach (array('day' => 'Día', 'week' => 'Semana', 'month' => 'Mes') as $key => $label) {
-        $class = $range === $key ? 'is-active' : '';
-        echo '<a class="' . esc_attr($class) . '" href="' . esc_url(add_query_arg('seo_monitor_range', $key, $base_url)) . '">' . esc_html($label) . '</a>';
+    echo '</div><span class="seo-status-badge seo-status-info">GitHub Actions</span></div></div>';
+    $state = !$summary['fresh'] ? __( 'Sin muestra externa reciente', 'taxocommerce-system-check' ) : (!empty($latest['http_code']) ? 'HTTP ' . (int) $latest['http_code'] : __( 'Sin respuesta', 'taxocommerce-system-check' ));
+    echo '<div class="seo-response-monitor-kpis"><div class="seo-response-monitor-kpi"><strong>' . esc_html__( 'Estado actual', 'taxocommerce-system-check' ) . '</strong><div class="seo-response-monitor-kpi-value">' . wp_kses_post(seo_server_status_badge($status)) . '</div><span class="seo-muted">' . esc_html($state) . '</span></div>';
+    $metrics = array(
+        array(__( 'Última respuesta', 'taxocommerce-system-check' ), $format_ms($latest['response_ms'] ?? null), !empty($latest['timestamp']) ? date_i18n('Y-m-d H:i:s', (int) $latest['timestamp']) : '—'),
+        array('TTFB', $format_ms($latest['ttfb_ms'] ?? null), 'DNS ' . $format_ms($latest['dns_ms'] ?? null) . ' · TLS ' . $format_ms($latest['tls_ms'] ?? null)),
+        array(__( 'Conexión', 'taxocommerce-system-check' ), $format_ms($latest['connect_ms'] ?? null), __( 'Tiempos acumulados desde el inicio de la petición.', 'taxocommerce-system-check' )),
+        array(__( 'Media / P95', 'taxocommerce-system-check' ), $format_ms($summary['average']), 'P95: ' . $format_ms($summary['p95'])),
+        array(__( 'Disponibilidad observada', 'taxocommerce-system-check' ), null === $summary['availability'] ? '—' : number_format_i18n($summary['availability'], 2) . '%', __( 'Respuestas HTTP 2xx entre muestras recibidas.', 'taxocommerce-system-check' )),
+        array(__( 'Cobertura', 'taxocommerce-system-check' ), number_format_i18n($summary['coverage'], 1) . '%', count($raw) . ' · ' . __( 'Intervalos de 5 minutos; huecos y pausas no son disponibilidad confirmada.', 'taxocommerce-system-check' )),
+        array(__( 'Incidencias observadas', 'taxocommerce-system-check' ), count($summary['incidents']), __( 'Episodios de lentitud o ausencia de respuesta válida.', 'taxocommerce-system-check' )),
+    );
+    foreach ($metrics as $item) {
+        echo '<div class="seo-response-monitor-kpi"><strong>' . esc_html($item[0]) . '</strong><div class="seo-response-monitor-kpi-value">' . esc_html($item[1]) . '</div><span class="seo-muted">' . esc_html($item[2]) . '</span></div>';
     }
     echo '</div>';
-    echo '<span class="seo-status-badge seo-status-info">' . esc_html__( 'GitHub externo', 'taxocommerce-system-check' ) . '</span>';
-    echo '</div></div>';
-
-    echo '<div class="seo-response-monitor-kpis">';
-    echo '<div class="seo-response-monitor-kpi"><strong>Estado actual</strong><div class="seo-response-monitor-kpi-value">' . wp_kses_post(seo_server_status_badge($latest_status)) . '</div><span class="seo-muted">' . esc_html($status_text) . '</span></div>';
-    echo '<div class="seo-response-monitor-kpi"><strong>Última respuesta</strong><div class="seo-response-monitor-kpi-value">' . esc_html(number_format_i18n($latest_ms, 1)) . ' ms</div><span class="seo-muted">TTFB: ' . esc_html(number_format_i18n($latest_ttfb, 1)) . ' ms · ' . ($latest_timestamp ? esc_html(date_i18n('Y-m-d H:i', $latest_timestamp)) : 'Sin muestra') . '</span></div>';
-    echo '<div class="seo-response-monitor-kpi"><strong>Media / P95</strong><div class="seo-response-monitor-kpi-value">' . esc_html(number_format_i18n($average, 1)) . ' ms</div><span class="seo-muted">P95: ' . esc_html(number_format_i18n($p95, 1)) . ' ms</span></div>';
-    echo '<div class="seo-response-monitor-kpi"><strong>Disponibilidad</strong><div class="seo-response-monitor-kpi-value">' . esc_html(number_format_i18n($availability, 2)) . '%</div><span class="seo-muted">' . esc_html(count($raw)) . ' muestras · cobertura ' . esc_html(number_format_i18n($coverage, 1)) . '%</span></div>';
-    echo '</div>';
-
-    $monitor_svg = seo_server_status_monitor_svg($points, $range);
+    if (!$summary['fresh']) {
+        echo '<p class="notice notice-warning">' . esc_html__( 'No hay evidencia reciente suficiente. La falta de muestras no demuestra una caída ni un servidor operativo.', 'taxocommerce-system-check' ) . '</p>';
+    }
+    if (!empty($latest['target_url'])) {
+        echo '<p class="seo-muted">' . esc_html($latest['target_url']) . '</p>';
+    }
     $monitor_svg_allowed = array(
         'div' => array('class' => true),
         'svg' => array('viewbox' => true, 'role' => true, 'aria-label' => true),
@@ -1031,16 +1143,22 @@ function seo_server_status_render_response_monitor($snapshot) {
         'circle' => array('class' => true, 'cx' => true, 'cy' => true, 'r' => true),
         'title' => array(),
     );
-    echo '<div class="seo-response-monitor-chart">' . wp_kses($monitor_svg, $monitor_svg_allowed) . '</div>';
-    echo '<div class="seo-response-monitor-legend">';
-    echo '<span>' . '<i style="background:#00a32a">' . '</i>' . esc_html__( 'Correcto', 'taxocommerce-system-check' ) . '</span>';
-    echo '<span>' . '<i style="background:#dba617">' . '</i>' . esc_html__( 'Lento', 'taxocommerce-system-check' ) . '</span>';
-    echo '<span>' . '<i style="background:#d97706">' . '</i>' . esc_html__( 'Importante', 'taxocommerce-system-check' ) . '</span>';
-    echo '<span>' . '<i style="background:#d63638">' . '</i>' . esc_html__( 'Error', 'taxocommerce-system-check' ) . '</span>';
-    echo '<span>GitHub conserva 35 días en la rama <code>monitor-data</code> y reenvía el histórico cuando WordPress vuelve a responder.</span>';
-    echo '</div>';
-    echo '</section>';
-
+    echo '<div class="seo-response-monitor-chart">' . wp_kses(seo_server_status_monitor_svg($points, $range), $monitor_svg_allowed) . '</div><div class="seo-response-monitor-legend">';
+    echo '<span><i style="background:#2271b1"></i>' . esc_html__( 'Tiempo HTTP', 'taxocommerce-system-check' ) . '</span><span><i style="background:#00857a"></i>TTFB</span>';
+    foreach (array('ok' => '#00a32a', 'warning' => '#dba617', 'important' => '#d97706', 'error' => '#d63638') as $key => $color) {
+        echo '<span><i style="background:' . esc_attr($color) . '"></i>' . esc_html(seo_server_status_status_label($key)) . '</span>';
+    }
+    echo '</div><h3>' . esc_html__( 'Incidencias observadas', 'taxocommerce-system-check' ) . '</h3><p>' . esc_html__( 'Los tiempos delimitan las observaciones, no la duración exacta de la caída ni su causa. Las muestras sin respuesta no se dibujan como latencia cero.', 'taxocommerce-system-check' ) . '</p>';
+    if (!$summary['incidents']) {
+        echo '<p>' . esc_html__( 'No hay incidencias en las muestras disponibles.', 'taxocommerce-system-check' ) . '</p>';
+    } else {
+        echo '<table class="widefat striped seo-monitor-incident-table"><thead><tr><th>' . esc_html__( 'Estado', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Primera observación', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Última observación', 'taxocommerce-system-check' ) . '</th><th>HTTP</th><th>' . esc_html__( 'Muestras', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Recuperación observada', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
+        foreach (array_slice($summary['incidents'], 0, 30) as $incident) {
+            echo '<tr><td>' . esc_html('slow' === $incident['kind'] ? __( 'Lento', 'taxocommerce-system-check' ) : __( 'Sin respuesta válida', 'taxocommerce-system-check' )) . '</td><td>' . esc_html(date_i18n('Y-m-d H:i:s', $incident['first'])) . '</td><td>' . esc_html(date_i18n('Y-m-d H:i:s', $incident['last'])) . '</td><td>' . esc_html(($incident['http_code'] ?: '—') . ' ' . $incident['error']) . '</td><td>' . esc_html($incident['samples']) . '</td><td>' . esc_html($incident['recovered'] ? date_i18n('Y-m-d H:i:s', $incident['recovered']) : '—') . '</td></tr>';
+        }
+        echo '</tbody></table>';
+    }
+    echo '<p class="seo-muted">' . esc_html__( 'GitHub conserva la cola de mediciones cifrada fuera del alojamiento y la reenvía en lotes pequeños al recuperarse. Las alertas dependen de la configuración externa. No se determina la causa de la saturación con este monitor.', 'taxocommerce-system-check' ) . '</p></section>';
     seo_server_status_monitor_setup_box();
 }
 

@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.48
+Stable tag: 0.2.49
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.49 =
+* Expose stored external availability and latency charts, incident observations and coverage without triggering diagnostics; restore signed ingestion, bounded daily history and read-only functional monitor check. Optional GitHub Actions collector with encrypted pending records, backoff and alerts; requires explicit administrator configuration.
 
 = 0.2.48 =
 * Adaptive checkout diagnostics: select actual WooCommerce countries/states, resolve unambiguous region names, distinguish virtual/downloadable products and logistics requirements, retain both independent reports, and identify the installation. No commercial actions. (#3086)
