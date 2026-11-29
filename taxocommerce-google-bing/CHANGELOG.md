@@ -1,3 +1,7 @@
+## [1.1.88] — 2026-11-29 — Provider reporting and diagnostic localization (#3053)
+
+- Complete 30 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (150 entries) for Trends charts and manual searches, Merchant benchmarks, Search Console coverage and partial-data warnings, and the market-opportunity radar. Preserve all previous translations, provider requests, calculations and data. Rebuild the five MO catalogs and extend catalog regression tests. Coverage: 739/841 es_ES, 741/841 in each of en_US, fr_FR, de_DE and nl_NL.
+
 ## [1.1.87] — 2026-11-29 — Technical manual localization (#3053)
 
 - Complete 20 additional technical manual gettext keys in ES/EN/FR/DE/NL (100 entries), covering connections, credentials, security, data storage, report snapshots, permissions and troubleshooting. Preserve previous translations and code behavior; regenerate the five MO catalogs and extend the catalog regression. Coverage: 709/841 es_ES, 711/841 in each of en_US, fr_FR, de_DE and nl_NL.

@@ -1412,7 +1412,7 @@ msgstr "Ongeautoriseerde toegang."
 msgid ""
 "Operación Merchant guardada. Revisa los recuentos y el estado de "
 "sincronización."
-msgstr ""
+msgstr "Merchant-bewerking opgeslagen. Controleer de aantallen en de synchronisatiestatus."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:311
 msgid "Google Merchant Center · informes de mercado"
@@ -1423,7 +1423,7 @@ msgid ""
 "Los benchmarks son referencias agregadas de Google, NO precios de comercios "
 "individuales. Los resultados antiguos de Shopping siguen disponibles como "
 "fotografía histórica y nunca se sobrescriben con benchmarks."
-msgstr ""
+msgstr "Benchmarks zijn geaggregeerde referentiewaarden van Google, GEEN prijzen van individuele winkels. Eerdere Shopping-resultaten blijven als historische momentopname beschikbaar en worden nooit door benchmarks overschreven."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:317
 msgid "Fuente de mercado"
@@ -1443,7 +1443,7 @@ msgid ""
 "autorizada como usuario de Merchant Center. Merchant Reports API debe estar "
 "habilitada y Market Insights disponible para la cuenta. No se envían claves "
 "a SerpApi."
-msgstr ""
+msgstr "Vereist het Google-serviceaccount dat in de plugin is geconfigureerd en als Merchant Center-gebruiker is geautoriseerd. De Merchant Reports API moet zijn ingeschakeld en Market Insights moet voor het account beschikbaar zijn. Er worden geen sleutels naar SerpApi verzonden."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:331
 msgid "Reiniciar lectura desde primera página"
@@ -1464,7 +1464,7 @@ msgstr ""
 msgid ""
 "Sin benchmarks reales Merchant no es posible medir ahorro ni diferencias. "
 "Las métricas anteriores no son equivalentes estadísticamente."
-msgstr ""
+msgstr "Zonder daadwerkelijke Merchant-benchmarks kunnen besparingen en verschillen niet worden gemeten. De eerdere statistieken zijn niet statistisch gelijkwaardig."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:343
 msgid "Producto"
@@ -1476,7 +1476,7 @@ msgstr "Mediaan van waargenomen aanbiedingen"
 
 #: includes/class-taxocommerce-google-bing-merchant.php:343
 msgid "Benchmark Merchant"
-msgstr ""
+msgstr "Merchant-benchmark"
 
 #: includes/class-taxocommerce-google-bing-merchant.php:343
 msgid "Diferencia"
@@ -1494,7 +1494,7 @@ msgstr "Populaire producten buiten de voorraad"
 msgid ""
 "Son candidatos de Merchant, no compras ni nuevas categorías autorizadas. No "
 "equivalen a un catálogo completo de precios de competidores."
-msgstr ""
+msgstr "Dit zijn Merchant-kandidaten, geen aankopen of goedgekeurde nieuwe categorieën. Ze vormen geen volledige catalogus van prijzen van concurrenten."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:355
 msgid "Producto / marca"
@@ -1759,7 +1759,7 @@ msgstr "Google Trends toont relatieve interesse (0–100), geen absoluut zoekvol
 msgid ""
 "Un gráfico vacío o que no se incrusta no demuestra falta de demanda, ni que "
 "el nombre esté mal definido."
-msgstr ""
+msgstr "Een lege grafiek of een grafiek die niet kan worden ingesloten, bewijst niet dat er geen vraag is of dat de naam slecht is gekozen."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:206
 msgid "Revisa las consultas en Google Trends antes de cambiar nombres de SEO."
@@ -1782,12 +1782,12 @@ msgstr "Deze vergelijking openen in Google Trends"
 msgid ""
 "Se han dividido los clústeres en varios gráficos por el límite de cinco "
 "términos de Google Trends."
-msgstr ""
+msgstr "De clusters zijn over meerdere grafieken verdeeld vanwege de limiet van vijf termen in Google Trends."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:225
 msgid ""
 "Las escalas 0–100 de gráficos distintos no son directamente comparables."
-msgstr ""
+msgstr "De schalen van 0 tot 100 van verschillende grafieken zijn niet rechtstreeks vergelijkbaar."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:231
 msgid "Sin consultar"
@@ -1825,7 +1825,7 @@ msgstr ""
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:279
 msgid ""
 "Que cargue un gráfico no prueba que Google haya devuelto datos válidos."
-msgstr ""
+msgstr "Dat een grafiek wordt geladen, bewijst niet dat Google geldige gegevens heeft geretourneerd."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:282
 msgid ""
@@ -1836,7 +1836,7 @@ msgstr ""
 msgid ""
 "Comprueba que TaxoCommerce Core esté activo y que existan relaciones "
 "canónicas."
-msgstr ""
+msgstr "Controleer of TaxoCommerce Core actief is en of er canonieke relaties bestaan."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:300
 msgid "Región: España"
@@ -1850,7 +1850,7 @@ msgstr "Belastingbeheer · snelheid"
 msgid ""
 "Los gráficos se solicitan por orden, a un ritmo controlado. Las cinco "
 "velocidades regulan las pausas entre consultas del navegador;"
-msgstr ""
+msgstr "De grafieken worden op volgorde en in een gecontroleerd tempo opgevraagd. De vijf snelheden bepalen de pauzes tussen browserverzoeken;"
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:310
 msgid "no son una medición del porcentaje real de CPU del servidor."
@@ -1904,7 +1904,7 @@ msgstr "Selecteer een trend"
 msgid ""
 "El gráfico de Google se carga únicamente al consultar un elemento o iniciar "
 "el análisis."
-msgstr ""
+msgstr "De Google-grafiek wordt alleen geladen wanneer je een item opvraagt of de analyse start."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:364
 msgid "Abrir en Google Trends"
@@ -1918,7 +1918,7 @@ msgstr "Als Google het insluiten van de grafiek blokkeert, gebruik dan de offici
 msgid ""
 "El estado «consultado» significa únicamente que se solicitó una "
 "visualización, no que exista un crecimiento confirmado."
-msgstr ""
+msgstr "De status ‘opgevraagd’ betekent alleen dat een visualisatie is aangevraagd, niet dat groei is bevestigd."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php
 #: includes/class-taxocommerce-google-bing-trends.php:187
@@ -1944,7 +1944,7 @@ msgstr "Te verkennen woorden of zinnen"
 msgid ""
 "Enter one word or phrase per line, up to five. Results are shown only for "
 "those searches."
-msgstr ""
+msgstr "Voer één woord of woordgroep per regel in, maximaal vijf. Er worden alleen resultaten voor die zoekopdrachten getoond."
 
 #: includes/class-taxocommerce-google-bing-trends.php:204
 msgid "Región:"
@@ -1975,7 +1975,7 @@ msgid ""
 "Esta búsqueda manual solo se ejecuta al pulsar el botón. Los gráficos "
 "comparativos de clústeres y hubs primarios se solicitan automáticamente "
 "arriba."
-msgstr ""
+msgstr "Deze handmatige zoekopdracht wordt alleen uitgevoerd als je op de knop klikt. De vergelijkingsgrafieken voor clusters en primaire hubs worden hierboven automatisch opgevraagd."
 
 #: includes/class-taxocommerce-google-bing-trends.php:236
 msgid "Source:"
@@ -3476,7 +3476,7 @@ msgid ""
 "Clics, impresiones, CTR y posición proceden del total de propiedad de Search"
 " Console cuando la cobertura está completa. Consultas y páginas son una "
 "muestra diagnóstica; no suman necesariamente el total."
-msgstr ""
+msgstr "Klikken, vertoningen, CTR en positie komen bij volledige dekking uit de totalen van de Search Console-property. Zoekopdrachten en pagina’s vormen een diagnostische steekproef; samen komen ze niet noodzakelijk overeen met het totaal."
 
 #: includes/google/seo-google-info.php:3022
 msgid "No hay datos para este período."
@@ -3504,13 +3504,13 @@ msgid ""
 "Esta vista agrupa consultas y páginas, pero no decide por ti si una señal es"
 " una oportunidad, un error histórico, una búsqueda comercial o una "
 "coincidencia accidental."
-msgstr ""
+msgstr "Deze weergave groepeert zoekopdrachten en pagina’s, maar bepaalt niet voor jou of een signaal een kans, een historische fout, een commerciële zoekopdracht of toeval is."
 
 #: includes/google/seo-google-info.php:3357
 msgid ""
 "Páginas parciales: faltan días sincronizados por URL. Las consultas visibles"
 " tampoco representan todas las búsquedas."
-msgstr ""
+msgstr "Gedeeltelijke paginagegevens: er ontbreken gesynchroniseerde dagen voor URL’s. De zichtbare zoekopdrachten vertegenwoordigen evenmin alle zoekopdrachten."
 
 #: includes/google/seo-google-info.php:3362
 msgid "Consultas y páginas asociadas"
@@ -3557,7 +3557,7 @@ msgstr "Veranderingen tussen gelijkwaardige perioden"
 msgid ""
 "Esta vista señala aumentos, descensos, apariciones y desapariciones. Un "
 "cambio no implica por sí solo que exista un problema o una oportunidad."
-msgstr ""
+msgstr "Deze weergave toont stijgingen, dalingen, nieuwe en verdwenen vermeldingen. Een verandering op zichzelf bewijst niet dat er een probleem of kans is."
 
 #: includes/google/seo-google-info.php:3536
 msgid "Duración de cada período"
@@ -3567,7 +3567,7 @@ msgstr "Duur van elke periode"
 msgid ""
 "Los cambios por página proceden de consultas visibles y son parciales hasta "
 "completar la sincronización de ambos períodos."
-msgstr ""
+msgstr "Wijzigingen per pagina zijn gebaseerd op zichtbare zoekopdrachten en blijven onvolledig totdat beide perioden volledig zijn gesynchroniseerd."
 
 #: includes/google/seo-google-info.php:3575
 msgid "No hay elementos con los filtros actuales."
@@ -3594,7 +3594,7 @@ msgid ""
 "Relaciona las URLs vistas por Google con entidades locales de "
 "WordPress/WooCommerce. Cuando una URL no existe directamente, se comprueba "
 "su cadena HTTP y se intenta relacionar el destino final."
-msgstr ""
+msgstr "Koppelt door Google waargenomen URL’s aan lokale WordPress-/WooCommerce-entiteiten. Als een URL niet rechtstreeks bestaat, wordt de HTTP-keten gecontroleerd en wordt geprobeerd de uiteindelijke bestemming te koppelen."
 
 #: includes/google/seo-google-info.php:4126
 msgid "URL de Google / destino"
@@ -3616,13 +3616,13 @@ msgstr "Waargenomen dekking"
 msgid ""
 "Distribución de las páginas que Google ha mostrado. Esta cobertura describe "
 "visibilidad; todavía no mide si el catálogo es suficiente o correcto."
-msgstr ""
+msgstr "Verdeling van de pagina’s die Google heeft getoond. Deze dekking beschrijft de zichtbaarheid; ze meet nog niet of de catalogus voldoende of correct is."
 
 #: includes/google/seo-google-info.php:4279
 msgid ""
 "Cobertura parcial basada en consultas visibles hasta completar la "
 "sincronización diaria de páginas."
-msgstr ""
+msgstr "Gedeeltelijke dekking op basis van zichtbare zoekopdrachten totdat de dagelijkse paginasynchronisatie is voltooid."
 
 #: includes/google/seo-google-info.php:4284
 msgid "Áreas URL"
@@ -3661,7 +3661,7 @@ msgstr "Datalab"
 msgid ""
 "Consulta los datos con tus propios filtros. El sistema agrupa y resume, pero"
 " conserva visibles la consulta, la URL y las métricas utilizadas."
-msgstr ""
+msgstr "Bekijk de gegevens met je eigen filters. Het systeem groepeert en vat de gegevens samen, maar houdt de zoekopdracht, URL en gebruikte statistieken zichtbaar."
 
 #: includes/google/seo-google-info.php:4506
 msgid "Agrupar por"
@@ -3696,7 +3696,7 @@ msgid ""
 "Una señal de Trends sin cobertura se marca como investigación o vigilancia; "
 "nunca crea automáticamente una landing, un post, una categoría ni un "
 "producto."
-msgstr ""
+msgstr "Een Trends-signaal zonder dekking wordt gemarkeerd voor onderzoek of monitoring; er wordt nooit automatisch een landingspagina, bericht, categorie of product aangemaakt."
 
 #: includes/google/seo-google-opportunity-engine.php:1626
 #: includes/google/seo-google-trends.php:2597
@@ -3707,13 +3707,13 @@ msgstr "Radar voor opkomende trends"
 msgid ""
 "Temas que están creciendo ahora y que el filtro ha relacionado con el "
 "perímetro comercial."
-msgstr ""
+msgstr "Onderwerpen die momenteel groeien en die het filter aan het commerciële werkgebied heeft gekoppeld."
 
 #: includes/google/seo-google-opportunity-engine.php:1628
 msgid ""
 "No hay tendencias actuales relevantes almacenadas. Esto puede significar que"
 " el radar funciona pero hoy no hay coincidencias comerciales."
-msgstr ""
+msgstr "Er zijn geen relevante actuele trends opgeslagen. Dit kan betekenen dat de radar werkt, maar dat er vandaag geen commerciële overeenkomsten zijn."
 
 #: includes/google/seo-google-opportunity-engine.php:1630
 msgid "Relevancia"
@@ -3741,13 +3741,13 @@ msgstr "Marktverkenning"
 msgid ""
 "Búsquedas relacionadas, principales o en aumento incorporadas desde CSV o "
 "proveedor autorizado."
-msgstr ""
+msgstr "Gerelateerde, populairste of stijgende zoekopdrachten die zijn geïmporteerd uit een CSV-bestand of via een geautoriseerde aanbieder."
 
 #: includes/google/seo-google-opportunity-engine.php:1640
 msgid ""
 "No hay datos de Explore almacenados. El radar de actualidad puede seguir "
 "operativo de forma independiente."
-msgstr ""
+msgstr "Er zijn geen Explore-gegevens opgeslagen. De radar voor actuele trends kan onafhankelijk blijven werken."
 
 #: includes/google/seo-google-opportunity-engine.php:1642
 msgid "Puntuación"

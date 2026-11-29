@@ -1412,7 +1412,7 @@ msgstr "Unauthorized access."
 msgid ""
 "Operación Merchant guardada. Revisa los recuentos y el estado de "
 "sincronización."
-msgstr ""
+msgstr "Merchant operation saved. Check the counts and synchronization status."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:311
 msgid "Google Merchant Center · informes de mercado"
@@ -1423,7 +1423,7 @@ msgid ""
 "Los benchmarks son referencias agregadas de Google, NO precios de comercios "
 "individuales. Los resultados antiguos de Shopping siguen disponibles como "
 "fotografía histórica y nunca se sobrescriben con benchmarks."
-msgstr ""
+msgstr "Benchmarks are aggregated Google reference values, NOT prices from individual retailers. Previous Shopping results remain available as a historical snapshot and are never overwritten by benchmarks."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:317
 msgid "Fuente de mercado"
@@ -1443,7 +1443,7 @@ msgid ""
 "autorizada como usuario de Merchant Center. Merchant Reports API debe estar "
 "habilitada y Market Insights disponible para la cuenta. No se envían claves "
 "a SerpApi."
-msgstr ""
+msgstr "Requires the Google service account configured in the plugin and authorized as a Merchant Center user. The Merchant Reports API must be enabled and Market Insights available for the account. No keys are sent to SerpApi."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:331
 msgid "Reiniciar lectura desde primera página"
@@ -1464,7 +1464,7 @@ msgstr ""
 msgid ""
 "Sin benchmarks reales Merchant no es posible medir ahorro ni diferencias. "
 "Las métricas anteriores no son equivalentes estadísticamente."
-msgstr ""
+msgstr "Without actual Merchant benchmarks, savings and differences cannot be measured. The previous metrics are not statistically equivalent."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:343
 msgid "Producto"
@@ -1476,7 +1476,7 @@ msgstr "Median of observed offers"
 
 #: includes/class-taxocommerce-google-bing-merchant.php:343
 msgid "Benchmark Merchant"
-msgstr ""
+msgstr "Merchant benchmark"
 
 #: includes/class-taxocommerce-google-bing-merchant.php:343
 msgid "Diferencia"
@@ -1494,7 +1494,7 @@ msgstr "Popular products outside the inventory"
 msgid ""
 "Son candidatos de Merchant, no compras ni nuevas categorías autorizadas. No "
 "equivalen a un catálogo completo de precios de competidores."
-msgstr ""
+msgstr "These are Merchant candidates, not purchases or approved new categories. They do not constitute a complete catalog of competitor prices."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:355
 msgid "Producto / marca"
@@ -1759,7 +1759,7 @@ msgstr "Google Trends shows relative interest (0–100), not absolute search vol
 msgid ""
 "Un gráfico vacío o que no se incrusta no demuestra falta de demanda, ni que "
 "el nombre esté mal definido."
-msgstr ""
+msgstr "An empty chart or a chart that cannot be embedded does not prove a lack of demand or that the name is poorly defined."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:206
 msgid "Revisa las consultas en Google Trends antes de cambiar nombres de SEO."
@@ -1782,12 +1782,12 @@ msgstr "Open this comparison in Google Trends"
 msgid ""
 "Se han dividido los clústeres en varios gráficos por el límite de cinco "
 "términos de Google Trends."
-msgstr ""
+msgstr "Clusters have been split across several charts because Google Trends limits comparisons to five terms."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:225
 msgid ""
 "Las escalas 0–100 de gráficos distintos no son directamente comparables."
-msgstr ""
+msgstr "The 0–100 scales of different charts are not directly comparable."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:231
 msgid "Sin consultar"
@@ -1825,7 +1825,7 @@ msgstr ""
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:279
 msgid ""
 "Que cargue un gráfico no prueba que Google haya devuelto datos válidos."
-msgstr ""
+msgstr "A chart loading does not prove that Google returned valid data."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:282
 msgid ""
@@ -1836,7 +1836,7 @@ msgstr ""
 msgid ""
 "Comprueba que TaxoCommerce Core esté activo y que existan relaciones "
 "canónicas."
-msgstr ""
+msgstr "Check that TaxoCommerce Core is active and that canonical relationships exist."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:300
 msgid "Región: España"
@@ -1850,7 +1850,7 @@ msgstr "Workload manager · speed"
 msgid ""
 "Los gráficos se solicitan por orden, a un ritmo controlado. Las cinco "
 "velocidades regulan las pausas entre consultas del navegador;"
-msgstr ""
+msgstr "Charts are requested in order at a controlled pace. The five speed settings control the pauses between browser requests;"
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:310
 msgid "no son una medición del porcentaje real de CPU del servidor."
@@ -1904,7 +1904,7 @@ msgstr "Select a trend"
 msgid ""
 "El gráfico de Google se carga únicamente al consultar un elemento o iniciar "
 "el análisis."
-msgstr ""
+msgstr "The Google chart loads only when you look up an item or start the analysis."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:364
 msgid "Abrir en Google Trends"
@@ -1918,7 +1918,7 @@ msgstr "If Google blocks chart embedding, use the official link."
 msgid ""
 "El estado «consultado» significa únicamente que se solicitó una "
 "visualización, no que exista un crecimiento confirmado."
-msgstr ""
+msgstr "The ‘queried’ status means only that a visualization was requested, not that growth has been confirmed."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php
 #: includes/class-taxocommerce-google-bing-trends.php:187
@@ -1944,7 +1944,7 @@ msgstr "Words or phrases to explore"
 msgid ""
 "Enter one word or phrase per line, up to five. Results are shown only for "
 "those searches."
-msgstr ""
+msgstr "Enter one word or phrase per line, up to five. Results are shown only for those searches."
 
 #: includes/class-taxocommerce-google-bing-trends.php:204
 msgid "Región:"
@@ -1975,7 +1975,7 @@ msgid ""
 "Esta búsqueda manual solo se ejecuta al pulsar el botón. Los gráficos "
 "comparativos de clústeres y hubs primarios se solicitan automáticamente "
 "arriba."
-msgstr ""
+msgstr "This manual search runs only when you click the button. The comparison charts for clusters and primary hubs are requested automatically above."
 
 #: includes/class-taxocommerce-google-bing-trends.php:236
 msgid "Source:"
@@ -3476,7 +3476,7 @@ msgid ""
 "Clics, impresiones, CTR y posición proceden del total de propiedad de Search"
 " Console cuando la cobertura está completa. Consultas y páginas son una "
 "muestra diagnóstica; no suman necesariamente el total."
-msgstr ""
+msgstr "Clicks, impressions, CTR and position come from the Search Console property totals when coverage is complete. Queries and pages are a diagnostic sample; they do not necessarily add up to the total."
 
 #: includes/google/seo-google-info.php:3022
 msgid "No hay datos para este período."
@@ -3504,13 +3504,13 @@ msgid ""
 "Esta vista agrupa consultas y páginas, pero no decide por ti si una señal es"
 " una oportunidad, un error histórico, una búsqueda comercial o una "
 "coincidencia accidental."
-msgstr ""
+msgstr "This view groups queries and pages, but does not decide for you whether a signal is an opportunity, a historical error, a commercial search or a coincidence."
 
 #: includes/google/seo-google-info.php:3357
 msgid ""
 "Páginas parciales: faltan días sincronizados por URL. Las consultas visibles"
 " tampoco representan todas las búsquedas."
-msgstr ""
+msgstr "Partial page data: synchronized days are missing for URLs. Visible queries do not represent all searches either."
 
 #: includes/google/seo-google-info.php:3362
 msgid "Consultas y páginas asociadas"
@@ -3557,7 +3557,7 @@ msgstr "Changes between equivalent periods"
 msgid ""
 "Esta vista señala aumentos, descensos, apariciones y desapariciones. Un "
 "cambio no implica por sí solo que exista un problema o una oportunidad."
-msgstr ""
+msgstr "This view highlights increases, decreases, appearances and disappearances. A change alone does not establish a problem or an opportunity."
 
 #: includes/google/seo-google-info.php:3536
 msgid "Duración de cada período"
@@ -3567,7 +3567,7 @@ msgstr "Length of each period"
 msgid ""
 "Los cambios por página proceden de consultas visibles y son parciales hasta "
 "completar la sincronización de ambos períodos."
-msgstr ""
+msgstr "Changes by page are based on visible queries and remain partial until both periods have been fully synchronized."
 
 #: includes/google/seo-google-info.php:3575
 msgid "No hay elementos con los filtros actuales."
@@ -3594,7 +3594,7 @@ msgid ""
 "Relaciona las URLs vistas por Google con entidades locales de "
 "WordPress/WooCommerce. Cuando una URL no existe directamente, se comprueba "
 "su cadena HTTP y se intenta relacionar el destino final."
-msgstr ""
+msgstr "Matches URLs seen by Google with local WordPress/WooCommerce entities. When a URL does not exist directly, its HTTP chain is checked and an attempt is made to match the final destination."
 
 #: includes/google/seo-google-info.php:4126
 msgid "URL de Google / destino"
@@ -3616,13 +3616,13 @@ msgstr "Observed coverage"
 msgid ""
 "Distribución de las páginas que Google ha mostrado. Esta cobertura describe "
 "visibilidad; todavía no mide si el catálogo es suficiente o correcto."
-msgstr ""
+msgstr "Distribution of the pages Google has shown. This coverage describes visibility; it does not yet measure whether the catalog is sufficient or correct."
 
 #: includes/google/seo-google-info.php:4279
 msgid ""
 "Cobertura parcial basada en consultas visibles hasta completar la "
 "sincronización diaria de páginas."
-msgstr ""
+msgstr "Partial coverage based on visible queries until daily page synchronization is complete."
 
 #: includes/google/seo-google-info.php:4284
 msgid "Áreas URL"
@@ -3661,7 +3661,7 @@ msgstr "Data lab"
 msgid ""
 "Consulta los datos con tus propios filtros. El sistema agrupa y resume, pero"
 " conserva visibles la consulta, la URL y las métricas utilizadas."
-msgstr ""
+msgstr "Explore the data using your own filters. The system groups and summarizes the data, but keeps the query, URL and metrics used visible."
 
 #: includes/google/seo-google-info.php:4506
 msgid "Agrupar por"
@@ -3696,7 +3696,7 @@ msgid ""
 "Una señal de Trends sin cobertura se marca como investigación o vigilancia; "
 "nunca crea automáticamente una landing, un post, una categoría ni un "
 "producto."
-msgstr ""
+msgstr "A Trends signal without coverage is marked for investigation or monitoring; it never automatically creates a landing page, post, category or product."
 
 #: includes/google/seo-google-opportunity-engine.php:1626
 #: includes/google/seo-google-trends.php:2597
@@ -3707,13 +3707,13 @@ msgstr "Emerging trends radar"
 msgid ""
 "Temas que están creciendo ahora y que el filtro ha relacionado con el "
 "perímetro comercial."
-msgstr ""
+msgstr "Topics that are growing now and that the filter has associated with the business scope."
 
 #: includes/google/seo-google-opportunity-engine.php:1628
 msgid ""
 "No hay tendencias actuales relevantes almacenadas. Esto puede significar que"
 " el radar funciona pero hoy no hay coincidencias comerciales."
-msgstr ""
+msgstr "No relevant current trends are stored. This may mean that the radar is working but there are no commercial matches today."
 
 #: includes/google/seo-google-opportunity-engine.php:1630
 msgid "Relevancia"
@@ -3741,13 +3741,13 @@ msgstr "Market exploration"
 msgid ""
 "Búsquedas relacionadas, principales o en aumento incorporadas desde CSV o "
 "proveedor autorizado."
-msgstr ""
+msgstr "Related, top or rising searches imported from a CSV or an authorized provider."
 
 #: includes/google/seo-google-opportunity-engine.php:1640
 msgid ""
 "No hay datos de Explore almacenados. El radar de actualidad puede seguir "
 "operativo de forma independiente."
-msgstr ""
+msgstr "No Explore data is stored. The current-trends radar can continue to operate independently."
 
 #: includes/google/seo-google-opportunity-engine.php:1642
 msgid "Puntuación"
