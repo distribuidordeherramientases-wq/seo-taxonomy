@@ -916,7 +916,7 @@ msgstr "Guía de usuario"
 msgid ""
 "Documentación integrada del asistente: instrucciones para utilizarlo y "
 "referencia para mantener su funcionamiento."
-msgstr ""
+msgstr "Documentación integrada del asistente: instrucciones para utilizarlo y referencia para mantener su funcionamiento."
 
 #: includes/class-tcd-manual.php:102
 msgid "Tipo de manual"
@@ -947,7 +947,7 @@ msgid ""
 "TaxoCommerce Dependiente es un asistente de búsqueda para tiendas "
 "WooCommerce. Aprende el catálogo y su vocabulario para interpretar "
 "necesidades de los compradores y sugerir productos adecuados."
-msgstr ""
+msgstr "TaxoCommerce Dependiente es un asistente de búsqueda para tiendas WooCommerce. Aprende el catálogo y su vocabulario para interpretar necesidades de los compradores y sugerir productos adecuados."
 
 #: includes/class-tcd-manual.php:138
 msgid ""
@@ -955,7 +955,7 @@ msgid ""
 "datos existentes de WooCommerce y contenidos disponibles de WordPress, FAQs "
 "y Vocabulary. El sistema funciona localmente sin requerir un servicio "
 "externo de IA para la búsqueda habitual."
-msgstr ""
+msgstr "El aprendizaje no cambia los productos, precios ni descripciones. Utiliza datos existentes de WooCommerce y contenidos disponibles de WordPress, FAQs y Vocabulary. El sistema funciona localmente sin requerir un servicio externo de IA para la búsqueda habitual."
 
 #: includes/class-tcd-manual.php:142
 msgid "2. Primeros pasos"
@@ -1299,33 +1299,33 @@ msgstr "¿Importar conocimiento es lo mismo que restaurar un backup?"
 msgid ""
 "No. Importar conocimiento fusiona datos reutilizables; restaurar un backup "
 "sustituye el estado incluido en su manifiesto."
-msgstr ""
+msgstr "No. Importar conocimiento fusiona datos reutilizables; restaurar un backup sustituye el estado incluido en su manifiesto."
 
 #: includes/class-tcd-manual.php:258
 msgid "1. Requisitos y alcance técnico"
-msgstr ""
+msgstr "1. Requisitos y alcance técnico"
 
 #: includes/class-tcd-manual.php:259
 msgid ""
 "Dependiente es un plugin independiente de WooCommerce. Requiere WordPress "
 "6.5+, PHP 7.4+ y WooCommerce, según su cabecera. TaxoCommerce Core solo "
 "proporciona integración opcional en el menú de administración."
-msgstr ""
+msgstr "Dependiente es un plugin independiente de WooCommerce. Requiere WordPress 6.5+, PHP 7.4+ y WooCommerce, según su cabecera. TaxoCommerce Core solo proporciona integración opcional en el menú de administración."
 
 #: includes/class-tcd-manual.php:260
 msgid "Versión cargada:"
-msgstr ""
+msgstr "Versión cargada:"
 
 #: includes/class-tcd-manual.php:261
 msgid ""
 "La arquitectura distingue el aprendizaje L1–L10, la comprensión lingüística "
 "original del M11 y la actualización incremental M12. El asistente no "
 "sobrescribe los contenidos fuente durante el entrenamiento."
-msgstr ""
+msgstr "La arquitectura distingue el aprendizaje L1–L10, la comprensión lingüística original del M11 y la actualización incremental M12. El asistente no sobrescribe los contenidos fuente durante el entrenamiento."
 
 #: includes/class-tcd-manual.php:265
 msgid "2. Arquitectura y componentes"
-msgstr ""
+msgstr "2. Arquitectura y componentes"
 
 #: includes/class-tcd-manual.php:266
 msgid ""
@@ -1333,80 +1333,80 @@ msgid ""
 "servicios en plugins_loaded con prioridad 30 cuando WooCommerce está "
 "disponible. La activación crea las tablas propias y la desactivación elimina"
 " las tareas programadas indicadas por el plugin."
-msgstr ""
+msgstr "El archivo taxocommerce-dependiente.php carga las clases y arranca los servicios en plugins_loaded con prioridad 30 cuando WooCommerce está disponible. La activación crea las tablas propias y la desactivación elimina las tareas programadas indicadas por el plugin."
 
 #: includes/class-tcd-manual.php:269
 msgid "Clase"
-msgstr ""
+msgstr "Clase"
 
 #: includes/class-tcd-manual.php:269
 msgid "Responsabilidad"
-msgstr ""
+msgstr "Responsabilidad"
 
 #: includes/class-tcd-manual.php:271
 msgid "Pantallas de administración, estado y controles."
-msgstr ""
+msgstr "Pantallas de administración, estado y controles."
 
 #: includes/class-tcd-manual.php:272
 msgid "Motor L1–L10, fotos fijas, colas, estados y worker."
-msgstr ""
+msgstr "Motor L1–L10, fotos fijas, colas, estados y worker."
 
 #: includes/class-tcd-manual.php:273
 msgid ""
 "Lectores de productos, categorías, contenido editorial, FAQs y Vocabulary."
-msgstr ""
+msgstr "Lectores de productos, categorías, contenido editorial, FAQs y Vocabulary."
 
 #: includes/class-tcd-manual.php:274
 msgid "Memoria semántica, ranking, calidad y promoción de reglas."
-msgstr ""
+msgstr "Memoria semántica, ranking, calidad y promoción de reglas."
 
 #: includes/class-tcd-manual.php:275
 msgid ""
 "Prioridades 1–5, tamaño adaptativo de lotes y medidas de coste de la "
 "petición."
-msgstr ""
+msgstr "Prioridades 1–5, tamaño adaptativo de lotes y medidas de coste de la petición."
 
 #: includes/class-tcd-manual.php:276
 msgid "Formación lingüística del Intérprete original (M11)."
-msgstr ""
+msgstr "Formación lingüística del Intérprete original (M11)."
 
 #: includes/class-tcd-manual.php:277
 msgid "Normalización e interpretación lingüística de la consulta."
-msgstr ""
+msgstr "Normalización e interpretación lingüística de la consulta."
 
 #: includes/class-tcd-manual.php:278
 msgid "Shortcode y endpoints REST públicos."
-msgstr ""
+msgstr "Shortcode y endpoints REST públicos."
 
 #: includes/class-tcd-manual.php:279
 msgid "Evidencia de consultas, clics y aclaraciones y su consolidación."
-msgstr ""
+msgstr "Evidencia de consultas, clics y aclaraciones y su consolidación."
 
 #: includes/class-tcd-manual.php:280
 msgid "Actualización incremental (M12)."
-msgstr ""
+msgstr "Actualización incremental (M12)."
 
 #: includes/class-tcd-manual.php:281
 msgid "Transferencia portable y restauración del estado respaldado."
-msgstr ""
+msgstr "Transferencia portable y restauración del estado respaldado."
 
 #: includes/class-tcd-manual.php:282
 msgid "Trazabilidad y comprobaciones de salud de solo lectura."
-msgstr ""
+msgstr "Trazabilidad y comprobaciones de salud de solo lectura."
 
 #: includes/class-tcd-manual.php:289
 msgid "3. Persistencia, tablas y opciones"
-msgstr ""
+msgstr "3. Persistencia, tablas y opciones"
 
 #: includes/class-tcd-manual.php:290
 msgid ""
 "Las tablas usan el prefijo real de WordPress ($wpdb->prefix). Los sufijos "
 "siguientes pertenecen al modelo propio de Dependiente:"
-msgstr ""
+msgstr "Las tablas usan el prefijo real de WordPress ($wpdb->prefix). Los sufijos siguientes pertenecen al modelo propio de Dependiente:"
 
 #: includes/class-tcd-manual.php:293
 msgid "Sufijo SQL"
-msgstr ""
+msgstr "Sufijo SQL"
 
 #: includes/class-tcd-manual.php:293
 msgid "Contenido"
@@ -1414,51 +1414,51 @@ msgstr "Contenido"
 
 #: includes/class-tcd-manual.php:295
 msgid "Conocimiento L1–L10 por fuente y estado."
-msgstr ""
+msgstr "Conocimiento L1–L10 por fuente y estado."
 
 #: includes/class-tcd-manual.php:296
 msgid "Foto fija de cada lección y run, firmas, recuentos y fechas."
-msgstr ""
+msgstr "Foto fija de cada lección y run, firmas, recuentos y fechas."
 
 #: includes/class-tcd-manual.php:297
 msgid "Elementos concretos congelados y resultado de aprendizaje."
-msgstr ""
+msgstr "Elementos concretos congelados y resultado de aprendizaje."
 
 #: includes/class-tcd-manual.php:298
 msgid "Resultados, métricas y diagnósticos de exámenes."
-msgstr ""
+msgstr "Resultados, métricas y diagnósticos de exámenes."
 
 #: includes/class-tcd-manual.php:299
 msgid "Reglas semánticas generadas o importadas."
-msgstr ""
+msgstr "Reglas semánticas generadas o importadas."
 
 #: includes/class-tcd-manual.php:300
 msgid "Señales ponderadas de búsqueda por producto."
-msgstr ""
+msgstr "Señales ponderadas de búsqueda por producto."
 
 #: includes/class-tcd-manual.php:301
 msgid "Evidencia histórica de lecciones del plugin anterior."
-msgstr ""
+msgstr "Evidencia histórica de lecciones del plugin anterior."
 
 #: includes/class-tcd-manual.php:302
 msgid "Eventos de consulta, clic o aclaración almacenados sin IP."
-msgstr ""
+msgstr "Eventos de consulta, clic o aclaración almacenados sin IP."
 
 #: includes/class-tcd-manual.php:303
 msgid "Asociaciones consolidadas con estados de validación."
-msgstr ""
+msgstr "Asociaciones consolidadas con estados de validación."
 
 #: includes/class-tcd-manual.php:304
 msgid "Expresiones y equivalencias del Intérprete original."
-msgstr ""
+msgstr "Expresiones y equivalencias del Intérprete original."
 
 #: includes/class-tcd-manual.php:305
 msgid "Procedencia y evidencias de cada equivalencia."
-msgstr ""
+msgstr "Procedencia y evidencias de cada equivalencia."
 
 #: includes/class-tcd-manual.php:309
 msgid "Estado interno"
-msgstr ""
+msgstr "Estado interno"
 
 #: includes/class-tcd-manual.php:310
 msgid ""
@@ -1470,7 +1470,7 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:314
 msgid "4. Pipeline de aprendizaje L1–L10"
-msgstr ""
+msgstr "4. Pipeline de aprendizaje L1–L10"
 
 #: includes/class-tcd-manual.php:316
 msgid ""
@@ -1506,7 +1506,7 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:322
 msgid "Umbrales mínimos configurados"
-msgstr ""
+msgstr "Umbrales mínimos configurados"
 
 #: includes/class-tcd-manual.php:328
 msgid ""
@@ -1519,7 +1519,7 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:332
 msgid "5. Intérprete original M11"
-msgstr ""
+msgstr "5. Intérprete original M11"
 
 #: includes/class-tcd-manual.php:333
 msgid ""
@@ -1547,19 +1547,19 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:339
 msgid "6. Frontend y contrato de búsqueda"
-msgstr ""
+msgstr "6. Frontend y contrato de búsqueda"
 
 #: includes/class-tcd-manual.php:340
 msgid "Shortcode y endpoints REST"
-msgstr ""
+msgstr "Shortcode y endpoints REST"
 
 #: includes/class-tcd-manual.php:344
 msgid "Método y ruta"
-msgstr ""
+msgstr "Método y ruta"
 
 #: includes/class-tcd-manual.php:344
 msgid "Función"
-msgstr ""
+msgstr "Función"
 
 #: includes/class-tcd-manual.php:346
 msgid ""
@@ -1590,7 +1590,7 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:356
 msgid "7. Feedback y mantenimiento M12"
-msgstr ""
+msgstr "7. Feedback y mantenimiento M12"
 
 #: includes/class-tcd-manual.php:357
 msgid ""
@@ -1602,7 +1602,7 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:358
 msgid "Fuentes incrementales"
-msgstr ""
+msgstr "Fuentes incrementales"
 
 #: includes/class-tcd-manual.php:359
 msgid ""
@@ -1621,7 +1621,7 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:364
 msgid "8. Carga de procesador, lotes y cron"
-msgstr ""
+msgstr "8. Carga de procesador, lotes y cron"
 
 #: includes/class-tcd-manual.php:365
 msgid ""
@@ -1634,23 +1634,23 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:368
 msgid "Tarea"
-msgstr ""
+msgstr "Tarea"
 
 #: includes/class-tcd-manual.php:368
 msgid "Hook"
-msgstr ""
+msgstr "Hook"
 
 #: includes/class-tcd-manual.php:370
 msgid "Aprendizaje L1–L10"
-msgstr ""
+msgstr "Aprendizaje L1–L10"
 
 #: includes/class-tcd-manual.php:371
 msgid "Lingüista original"
-msgstr ""
+msgstr "Lingüista original"
 
 #: includes/class-tcd-manual.php:372
 msgid "Mantenimiento M12"
-msgstr ""
+msgstr "Mantenimiento M12"
 
 #: includes/class-tcd-manual.php:376
 msgid ""
@@ -1671,11 +1671,11 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:381
 msgid "9. Exportación, importación y cobertura de backup"
-msgstr ""
+msgstr "9. Exportación, importación y cobertura de backup"
 
 #: includes/class-tcd-manual.php:382
 msgid "Conocimiento portable frente a restauración"
-msgstr ""
+msgstr "Conocimiento portable frente a restauración"
 
 #: includes/class-tcd-manual.php:383
 msgid ""
@@ -1695,7 +1695,7 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:385
 msgid "Límites de cobertura que hay que comprobar"
-msgstr ""
+msgstr "Límites de cobertura que hay que comprobar"
 
 #: includes/class-tcd-manual.php:386
 msgid ""
@@ -1716,7 +1716,7 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:391
 msgid "10. Seguridad, permisos y privacidad"
-msgstr ""
+msgstr "10. Seguridad, permisos y privacidad"
 
 #: includes/class-tcd-manual.php:392
 msgid ""
@@ -1743,11 +1743,11 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:398
 msgid "11. Auto Test, regresiones y despliegue"
-msgstr ""
+msgstr "11. Auto Test, regresiones y despliegue"
 
 #: includes/class-tcd-manual.php:399
 msgid "Comprobaciones de ejecución"
-msgstr ""
+msgstr "Comprobaciones de ejecución"
 
 #: includes/class-tcd-manual.php:400
 msgid ""
@@ -1760,7 +1760,7 @@ msgstr ""
 
 #: includes/class-tcd-manual.php:401
 msgid "Pruebas del repositorio"
-msgstr ""
+msgstr "Pruebas del repositorio"
 
 #: includes/class-tcd-manual.php:402
 msgid ""
