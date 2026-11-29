@@ -48,6 +48,7 @@ function get_current_blog_id() { return 1; }
 function get_transient($key) { return $GLOBALS['quality_cache'][$key] ?? false; }
 function set_transient($key, $value, $ttl) { $GLOBALS['quality_cache'][$key] = $value; }
 function remove_accents($text) { return $text; }
+function absint($value) { return abs((int) $value); }
 function sanitize_key($key) { return preg_replace('/[^a-z0-9_-]/', '', strtolower((string) $key)); }
 function home_url($path = '/') { return 'https://example.test' . $path; }
 function wp_parse_args($args, $defaults) { return array_merge($defaults, $args); }
