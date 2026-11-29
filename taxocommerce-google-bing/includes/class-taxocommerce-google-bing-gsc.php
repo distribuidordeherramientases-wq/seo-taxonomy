@@ -14,43 +14,29 @@ final class TaxoCommerce_Google_Bing_GSC {
         $settings = TaxoCommerce_Google_Bing_Connections::google_settings();
         $oauth = TaxoCommerce_Google_Bing_OAuth::settings();
 
-        // The historical Google Intelligence module uses OAuth + property_id.
-        // A service-account URL saved in Insights may differ (URL-prefix vs
-        // sc-domain:, or missing trailing slash) and is not necessarily
-        // authorized for the OAuth user. Always test matched credential/site
-        // pairs instead of retrying a second token with the first URL.
+        // Read only administrator-configured current property/credential pairs.
+        // Historical records remain readable in their own report; do not
+        // revive a disconnected or obsolete property by probing an old token.
         $oauth_site = trim( (string) ( $oauth['property_id'] ?? '' ) );
         $service_site = trim( (string) ( $settings['search_console_site_url'] ?? '' ) );
-        $legacy = get_option( 'seo_google_intelligence_settings', array() );
-        $legacy_site = is_array( $legacy ) ? trim( (string) ( $legacy['property_id'] ?? '' ) ) : '';
-
         $candidates = array();
         if ( '' !== $oauth_site ) {
             $candidates[] = array( 'auth' => 'oauth', 'site' => $oauth_site );
         }
-        if ( '' !== $legacy_site && $legacy_site !== $oauth_site ) {
-            $candidates[] = array( 'auth' => 'oauth', 'site' => $legacy_site );
-        }
-        // Optional bridge while the old monolith still runs. No dependency:
-        // when absent, the modern OAuth authorization remains independent.
-        // Never copy, log, revoke or rewrite the old plugin's credentials.
-        if ( '' !== $legacy_site && function_exists( 'seo_google_get_access_token' ) ) {
-            $candidates[] = array( 'auth' => 'legacy_oauth', 'site' => $legacy_site );
-        }
         if ( '' !== $service_site && ! empty( $settings['service_account_json'] ) ) {
             $candidates[] = array( 'auth' => 'service_account', 'site' => $service_site );
-        }
-        if ( '' === $oauth_site && '' !== $service_site ) {
-            $candidates[] = array( 'auth' => 'oauth', 'site' => $service_site );
-        }
-        if ( '' === $service_site && '' !== $oauth_site && ! empty( $settings['service_account_json'] ) ) {
-            $candidates[] = array( 'auth' => 'service_account', 'site' => $oauth_site );
         }
         if ( ! $candidates ) {
             return new WP_Error(
                 'tgb_gsc_missing_site',
-                'No hay una propiedad Search Console utilizable en la conexión OAuth, en la cuenta de servicio ni en la configuración histórica.'
+                __( 'No hay una propiedad Search Console configurada en Conexiones.', 'taxocommerce-google-bing' )
             );
+        }
+        if ( is_callable( array( 'TaxoCommerce_Google_Bing_GSC_Sync_Bridge', 'selected' ) ) ) {
+            $selected = TaxoCommerce_Google_Bing_GSC_Sync_Bridge::selected();
+            usort( $candidates, static function ( $a, $b ) use ( $selected ) {
+                return (int) ( $b === $selected ) - (int) ( $a === $selected );
+            } );
         }
 
         $tokens = array();
@@ -65,9 +51,7 @@ final class TaxoCommerce_Google_Bing_GSC {
         foreach ( $candidates as $candidate ) {
             $method = $candidate['auth'];
             if ( ! array_key_exists( $method, $tokens ) ) {
-                if ( 'legacy_oauth' === $method ) {
-                    $tokens[ $method ] = seo_google_get_access_token();
-                } elseif ( 'oauth' === $method ) {
+                if ( 'oauth' === $method ) {
                     $tokens[ $method ] = TaxoCommerce_Google_Bing_OAuth::access_token();
                 } else {
                     $tokens[ $method ] = TaxoCommerce_Google_Bing_Connections::access_token(
@@ -108,7 +92,7 @@ final class TaxoCommerce_Google_Bing_GSC {
             return new WP_Error(
                 'tgb_gsc_incomplete',
                 'No hay una combinación autorizada de credenciales y propiedad Search Console. '
-                . 'Se comprobaron las propiedades OAuth, histórica y de cuenta de servicio disponibles. '
+                . 'Se comprobaron las propiedades OAuth y de cuenta de servicio configuradas en Conexiones. '
                 . ( $denied ? 'Accesos denegados: ' . implode( '; ', array_unique( $denied ) ) . '. ' : '' )
                 . 'Revisa el identificador exacto de propiedad en Conexiones. '
                 . 'Una conexión GA4 correcta no concede permisos de Search Console.',
@@ -117,6 +101,11 @@ final class TaxoCommerce_Google_Bing_GSC {
         }
         $site = $chosen['site'];
         $token = $tokens[ $chosen['auth'] ];
+        // Keep the SQL importer and this individual report on the same
+        // currently authorized pair, without copying credentials.
+        if ( class_exists( 'TaxoCommerce_Google_Bing_GSC_Sync_Bridge', false ) ) {
+            update_option( TaxoCommerce_Google_Bing_GSC_Sync_Bridge::SELECTION_OPTION, $chosen, false );
+        }
         $specs = array(
             'current_total'  => array( 'current', array(), 1 ),
             'previous_total' => array( 'previous', array(), 1 ),

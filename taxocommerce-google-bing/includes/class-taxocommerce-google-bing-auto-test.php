@@ -574,8 +574,12 @@ final class TaxoCommerce_Google_Bing_Auto_Test {
     private static function check_capture_chatgpt() { return TaxoCommerce_Insights_Data_Quality::manual_check( 'chatgpt' ); }
     private static function check_capture_ga4_analyst() { return TaxoCommerce_Insights_Data_Quality::assessment( TaxoCommerce_Insights_Data_Quality::evidence( 'ga4_28' ) ); }
     private static function check_capture_bing_analyst() {
-        if ( ! function_exists( 'seo_analista_bing_api_key' ) || '' === seo_analista_bing_api_key() ) {
-            return self::skip( 'Analista no dispone de una clave Bing utilizable; comprobar la configuración de Connections.' );
+        $settings = TaxoCommerce_Google_Bing_Connections::bing_settings();
+        if ( empty( $settings['enabled'] ) ) {
+            return self::skip( 'Bing está desactivado en Conexiones.' );
+        }
+        if ( '' === TaxoCommerce_Google_Bing_Connections::bing_api_key_value() || empty( $settings['site_url'] ) ) {
+            return self::skip( 'Bing no está configurado en Conexiones.' );
         }
         return TaxoCommerce_Insights_Data_Quality::assessment( TaxoCommerce_Insights_Data_Quality::evidence( 'bing_analyst' ) );
     }

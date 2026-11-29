@@ -16,30 +16,20 @@ if (!defined('SEO_ANALISTA_BING_OPTION')) {
 if (!function_exists('seo_analista_bing_get_settings')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_bing_get_settings() {
-        $defaults = array(
-            'enabled' => true,
-            'site_url' => home_url('/'),
-            'api_key' => '',
-        );
-        $settings = get_option(SEO_ANALISTA_BING_OPTION, array());
-        $settings = wp_parse_args(is_array($settings) ? $settings : array(), $defaults);
-        $settings['enabled'] = !empty($settings['enabled']);
-        $settings['site_url'] = esc_url_raw((string) ($settings['site_url'] ?? home_url('/')));
-        if ($settings['site_url'] === '') $settings['site_url'] = home_url('/');
-        $settings['api_key'] = trim((string) ($settings['api_key'] ?? ''));
-        return $settings;
+        // The current Connections option is authoritative, including an
+        // intentional disable or cleared key. No second legacy setting.
+        return is_callable(array('TaxoCommerce_Google_Bing_Connections', 'bing_settings'))
+            ? TaxoCommerce_Google_Bing_Connections::bing_settings()
+            : array('enabled'=>false, 'site_url'=>'', 'api_key'=>'');
     }
 }
 
 if (!function_exists('seo_analista_bing_api_key')) {
-    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Historical public helper delegates to Insights.
     function seo_analista_bing_api_key() {
-        if (defined('SEO_BING_WEBMASTER_API_KEY') && trim((string) SEO_BING_WEBMASTER_API_KEY) !== '') {
-            return trim((string) SEO_BING_WEBMASTER_API_KEY);
-        }
-        $settings = seo_analista_bing_get_settings();
-        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing public hook name is retained to preserve connected callbacks.
-        return trim((string) apply_filters('seo_analista_bing_api_key', $settings['api_key'] ?? ''));
+        return is_callable(array('TaxoCommerce_Google_Bing_Connections', 'bing_api_key_value'))
+            ? TaxoCommerce_Google_Bing_Connections::bing_api_key_value()
+            : '';
     }
 }
 
@@ -60,41 +50,16 @@ if (!function_exists('seo_analista_bing_parse_date')) {
 if (!function_exists('seo_analista_bing_request')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_bing_request($method, array $params = array(), $ttl = 900) {
-        $allowed = array('GetRankAndTrafficStats', 'GetCrawlStats', 'GetQueryStats', 'GetPageStats');
-        if (!in_array($method, $allowed, true)) {
-            return new WP_Error('bing_method', 'Metodo de Bing no permitido.');
+        if (!is_callable(array('TaxoCommerce_Google_Bing_Connections', 'bing_report_rows'))) {
+            return new WP_Error('bing_not_configured', 'La conexión de Bing no está disponible en Insights.');
         }
-
+        // Keep the historical callable signature, but never let a caller
+        // substitute another site or key for the administrator's connection.
         $settings = seo_analista_bing_get_settings();
-        if (empty($settings['enabled'])) return new WP_Error('bing_disabled', 'Bing esta desactivado.');
-        $api_key = seo_analista_bing_api_key();
-        if ($api_key === '') return new WP_Error('bing_not_configured', 'Falta configurar la API key de Bing Webmaster.');
-
-        $params['siteUrl'] = (string) ($params['siteUrl'] ?? $settings['site_url']);
-        $params['apikey'] = $api_key;
-        $cache_key = 'seo_an_bing_' . md5($method . '|' . wp_json_encode($params));
-        $cached = get_transient($cache_key);
-        if (is_array($cached)) return $cached;
-
-        $url = add_query_arg($params, 'https://ssl.bing.com/webmaster/api.svc/json/' . rawurlencode($method));
-        $response = wp_remote_get($url, array(
-            'timeout' => 20,
-            'redirection' => 2,
-            'headers' => array('Accept' => 'application/json'),
-            'user-agent' => 'DHT-SEO-Analista/' . (defined('SEO_ANALISTA_VERSION') ? SEO_ANALISTA_VERSION : '1.0'),
-        ));
-        if (is_wp_error($response)) return $response;
-
-        $code = (int) wp_remote_retrieve_response_code($response);
-        if ($code < 200 || $code >= 300) {
-            return new WP_Error('bing_http', 'Bing Webmaster respondio HTTP ' . $code . '.');
+        if (isset($params['apikey']) || (isset($params['siteUrl']) && (string) $params['siteUrl'] !== (string) $settings['site_url'])) {
+            return new WP_Error('bing_connection_mismatch', 'Utiliza la conexión de Bing configurada en Insights.');
         }
-        $decoded = json_decode((string) wp_remote_retrieve_body($response), true);
-        if (!is_array($decoded)) return new WP_Error('bing_json', 'Bing Webmaster devolvio JSON no valido.');
-
-        $rows = isset($decoded['d']) && is_array($decoded['d']) ? $decoded['d'] : array();
-        set_transient($cache_key, $rows, max(300, absint($ttl)));
-        return $rows;
+        return TaxoCommerce_Google_Bing_Connections::bing_report_rows($method, false, $ttl);
     }
 }
 
@@ -103,11 +68,12 @@ if (!function_exists('seo_analista_bing_rows_in_period')) {
     function seo_analista_bing_rows_in_period(array $rows, $days) {
         $days = max(1, absint($days));
         $cutoff = gmdate('Y-m-d', time() - (($days - 1) * DAY_IN_SECONDS));
+        $today = gmdate('Y-m-d');
         $out = array();
         foreach ($rows as $row) {
             $row = (array) $row;
             $date = seo_analista_bing_parse_date($row['Date'] ?? '');
-            if ($date === '' || $date < $cutoff) continue;
+            if ($date === '' || $date < $cutoff || $date > $today) continue;
             $row['_date'] = $date;
             $out[] = $row;
         }
@@ -188,6 +154,7 @@ if (!function_exists('seo_analista_bing_snapshot')) {
             'configured' => seo_analista_bing_api_key() !== '',
             'enabled' => !empty($settings['enabled']),
             'days' => $days,
+            'period' => array('start'=>gmdate('Y-m-d', time() - (($days - 1) * DAY_IN_SECONDS)), 'end'=>gmdate('Y-m-d')),
             'latest_date' => '',
             'traffic' => array('clicks'=>null,'impressions'=>null,'ctr'=>null),
             'crawl' => array('crawled_pages'=>null,'code2xx'=>null,'code4xx'=>null,'code5xx'=>null,'blocked_robots'=>null,'crawl_errors'=>null,'in_index'=>null,'in_links'=>null),
@@ -272,7 +239,7 @@ if (!function_exists('seo_analista_bing_source_health')) {
             return array('label'=>'Bing Webmaster','state'=>'pending','connected'=>false,'detail'=>'Fuente desactivada.');
         }
         if (empty($snapshot['configured'])) {
-            return array('label'=>'Bing Webmaster','state'=>'pending','connected'=>false,'detail'=>'Falta configurar la API key.');
+            return array('label'=>'Bing Webmaster','state'=>'pending','connected'=>false,'detail'=>'Falta configurar Bing en Conexiones de Insights.');
         }
         if (empty($snapshot['connected'])) {
             return array('label'=>'Bing Webmaster','state'=>'partial','connected'=>false,'detail'=>'No se pudo conectar con Bing Webmaster.');
@@ -281,7 +248,8 @@ if (!function_exists('seo_analista_bing_source_health')) {
         $detail = isset($crawl['in_index'], $crawl['crawled_pages'])
             ? number_format_i18n((int) $crawl['in_index']) . ' URLs en indice Bing; ' . number_format_i18n((int) $crawl['crawled_pages']) . ' rastreadas en el periodo.'
             : __('Datos de rastreo de Bing no disponibles.', 'taxocommerce-google-bing');
-        if (!empty($snapshot['errors'])) $detail .= ' Algunas metricas no respondieron.';
+        if (!empty($snapshot['errors'])) $detail .= ' Bloques no recibidos: ' . implode(', ', array_keys($snapshot['errors'])) . '.';
+        if (empty($snapshot['available'])) $detail .= ' Sin filas utilizables en el periodo seleccionado.';
         return array(
             'label' => 'Bing Webmaster',
             'state' => !empty($snapshot['errors']) || empty($snapshot['available']) ? 'partial' : 'ok',
@@ -341,67 +309,23 @@ if (!function_exists('seo_analista_bing_google_query_compare')) {
 }
 
 if (!function_exists('seo_analista_bing_save_settings_handler')) {
-    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Keep old POST routes safe for previously opened forms.
     function seo_analista_bing_save_settings_handler() {
-        if (!current_user_can('manage_options')) wp_die('No tienes permisos para configurar Bing.');
+        if (!current_user_can('manage_options')) wp_die(esc_html__('No tienes permisos para configurar Bing.', 'taxocommerce-google-bing'));
         check_admin_referer('seo_analista_save_bing_settings', 'seo_analista_bing_nonce');
-
-        $old = seo_analista_bing_get_settings();
-
-        // Form fields are expected to be strings; reject array-shaped POST values.
-        $site_url = isset($_POST['bing_site_url']) && is_string($_POST['bing_site_url'])
-            ? esc_url_raw(wp_unslash($_POST['bing_site_url']))
-            : home_url('/');
-        if ($site_url === '') {
-            $site_url = home_url('/');
-        }
-
-        $api_key = isset($_POST['bing_api_key']) && is_string($_POST['bing_api_key'])
-            ? sanitize_text_field(wp_unslash($_POST['bing_api_key']))
-            : '';
-        if ($api_key === '') {
-            $api_key = (string) ($old['api_key'] ?? '');
-        }
-
-        $clear_api_key = isset($_POST['bing_clear_api_key']) && is_string($_POST['bing_clear_api_key'])
-            && '1' === sanitize_text_field(wp_unslash($_POST['bing_clear_api_key']));
-        if ($clear_api_key) {
-            $api_key = '';
-        }
-
-        $enabled = isset($_POST['bing_enabled']) && is_string($_POST['bing_enabled'])
-            && '1' === sanitize_text_field(wp_unslash($_POST['bing_enabled']));
-
-        update_option(SEO_ANALISTA_BING_OPTION, array(
-            'enabled'  => $enabled,
-            'site_url' => $site_url,
-            'api_key'  => sanitize_text_field($api_key),
-        ), false);
-
-        wp_safe_redirect(add_query_arg(array(
-            'page'=>'seo-reports','tab'=>'analista','analista_view'=>'donde_estamos','analista_notice'=>'bing_saved'
-        ), admin_url('admin.php')));
+        // Never update a second option or overwrite the current connection
+        // from an obsolete form. The administrator edits it in Connections.
+        wp_safe_redirect(admin_url('admin.php?page=taxocommerce-google-bing&tgb_tab=connections'));
         exit;
     }
 }
 
 if (!function_exists('seo_analista_render_bing_settings_form')) {
-    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Historical presentation hook.
     function seo_analista_render_bing_settings_form() {
         if (!current_user_can('manage_options')) return;
-        $settings = seo_analista_bing_get_settings();
-        $configured = seo_analista_bing_api_key() !== '';
-        echo '<details class="seo-analista-sources">' . '<summary>' . '<strong>' . esc_html__( 'Bing Webmaster', 'taxocommerce-google-bing' ) . '</strong>' . ' ' . esc_html__( '· conexion complementaria', 'taxocommerce-google-bing' ) . '</summary>';
-        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="margin-top:14px;max-width:780px">';
-        echo '<input type="hidden" name="action" value="seo_analista_save_bing_settings">';
-        wp_nonce_field('seo_analista_save_bing_settings', 'seo_analista_bing_nonce');
-        echo '<p><label><input type="checkbox" name="bing_enabled" value="1" ' . checked(!empty($settings['enabled']), true, false) . '> Activar Bing como fuente secundaria del Analista</label></p>';
-        echo '<p><strong>URL verificada en Bing Webmaster</strong><br><input class="regular-text code" type="url" name="bing_site_url" value="' . esc_attr((string) ($settings['site_url'] ?? home_url('/'))) . '"></p>';
-        echo '<p><strong>API key de Bing Webmaster</strong><br><input class="regular-text" type="password" autocomplete="new-password" name="bing_api_key" value="" placeholder="' . esc_attr($configured ? 'Clave ya configurada; dejala vacia para conservarla' : 'Pega aqui la API key') . '"></p>';
-        if ($configured && !defined('SEO_BING_WEBMASTER_API_KEY')) echo '<p>' . '<label>' . '<input type="checkbox" name="bing_clear_api_key" value="1">' . ' ' . esc_html__( 'Eliminar la API key guardada', 'taxocommerce-google-bing' ) . '</label>' . '</p>';
-        if (defined('SEO_BING_WEBMASTER_API_KEY')) echo '<p class="description">' . esc_html__( 'La clave se esta leyendo desde SEO_BING_WEBMASTER_API_KEY y no se guarda en Analista.', 'taxocommerce-google-bing' ) . '</p>';
-        echo '<p class="description">' . esc_html__( 'IndexNow puede activarse desde Conexiones de Insights si otro sistema no lo está gestionando. Bing Webmaster se usa aquí para informes de lectura.', 'taxocommerce-google-bing' ) . '</p>';
-        submit_button('Guardar Bing', 'secondary', 'submit', false);
-        echo '</form></details>';
+        echo '<details class="seo-analista-sources"><summary><strong>' . esc_html__('Bing Webmaster', 'taxocommerce-google-bing') . '</strong></summary>';
+        echo '<p>' . esc_html__('Analista utiliza la misma conexión Bing que el informe individual. La activación, el sitio y la API key se gestionan únicamente en Conexiones.', 'taxocommerce-google-bing') . '</p>';
+        echo '<p><a class="button" href="' . esc_url(admin_url('admin.php?page=taxocommerce-google-bing&tgb_tab=connections')) . '">' . esc_html__('Configurar Bing en Conexiones', 'taxocommerce-google-bing') . '</a></p></details>';
     }
 }

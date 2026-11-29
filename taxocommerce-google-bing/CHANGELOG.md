@@ -1,3 +1,7 @@
+## [1.1.82] — 2026-11-29 — Installation-independent Analysis (#3034)
+
+- Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
+
 ## [1.1.81] — 2026-11-29 — Tendencias y aceleraciones con evidencia comparable (#3041)
 
 - Las aceleraciones GSC requieren dos periodos completos equivalentes y una consulta con impresiones anteriores realmente observadas y positivas. Una consulta ausente en el histórico limitado no se interpreta como un cero ni genera crecimiento artificial; mantiene sus oportunidades actuales. No se otorga bonificación de posición anterior en el shortlist GSC si faltan periodos comparables.

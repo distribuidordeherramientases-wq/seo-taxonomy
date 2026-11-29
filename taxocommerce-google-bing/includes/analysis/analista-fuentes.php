@@ -51,6 +51,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             $start_date = (new DateTimeImmutable($end_date, wp_timezone()))->modify('-' . $start_offset . ' days')->format('Y-m-d');
         }
 
+        $market = function_exists('seo_analista_market_country') ? seo_analista_market_country() : array('country_id'=>'','label'=>'');
         $empty = array(
             'available' => false,
             'sessions' => null,
@@ -94,10 +95,10 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             ),
             'countries' => array(),
             'target_market' => array(
-                'country_id' => 'ES',
-                'label' => 'España',
-                'users' => 0,
-                'sessions' => 0,
+                'country_id' => $market['country_id'],
+                'label' => $market['label'],
+                'users' => null,
+                'sessions' => null,
                 'user_share_pct' => null,
             ),
             'not_found' => array(
@@ -111,6 +112,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             'currency' => '',
             'source_rows_limited' => false,
             'chatgpt' => array('sessions'=>null, 'purchases'=>null, 'revenue'=>null, 'currency'=>''),
+            'copilot' => array('sessions'=>null, 'source'=>'GA4 sessionSource', 'purchases'=>null),
         );
 
         // Persist evidence only for the current report window, not comparisons
@@ -123,7 +125,10 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
         };
         if (!function_exists('seo_google_analytics_run_report')) return $capture($empty);
 
-        $cache_key = 'seo_analista_ga4_v5_' . get_current_blog_id() . '_' . $days . '_' . str_replace('-', '', $end_date);
+        $identity = is_callable(array('TaxoCommerce_Google_Bing_Connections', 'report_connection_signature'))
+            ? TaxoCommerce_Google_Bing_Connections::report_connection_signature('analytics') : 'standalone';
+        if ($identity === '') return $capture($empty);
+        $cache_key = 'seo_analista_ga4_v6_' . get_current_blog_id() . '_' . $days . '_' . str_replace('-', '', $end_date) . '_' . substr(hash('sha256', $identity . '|' . $market['country_id']), 0, 32);
         $cached = get_transient($cache_key);
         if (is_array($cached)) return $cached;
 
@@ -250,6 +255,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
         if (!is_wp_error($sources_report)) {
             $out['source_rows_limited'] = $limited($sources_report, 100);
             $chatgpt_sessions = 0;
+            $copilot_sessions = 0;
             foreach ((array) ($sources_report['rows'] ?? array()) as $row) {
                 $row = (array) $row;
                 $label = trim($dimension_value($row, 0));
@@ -261,6 +267,9 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
                 $session_source = trim(explode(' / ', $lower, 2)[0]);
                 if (in_array($session_source, array('chatgpt.com', 'chat.openai.com'), true)) {
                     $chatgpt_sessions += $sessions;
+                }
+                if (in_array($session_source, array('copilot.microsoft.com', 'copilot.com'), true)) {
+                    $copilot_sessions += $sessions;
                 }
                 $channel = 'other';
                 if (strpos($lower, '(direct)') !== false) {
@@ -287,6 +296,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
                 );
             }
             $out['chatgpt']['sessions'] = $out['source_rows_limited'] ? null : $chatgpt_sessions;
+            $out['copilot']['sessions'] = $out['source_rows_limited'] ? null : $copilot_sessions;
             $out['sources'] = array_slice($out['sources'], 0, 20);
             $out['traffic_quality']['direct_sessions'] = (int) $out['channels']['direct'];
             $out['traffic_quality']['organic_sessions'] = (int) $out['channels']['organic'];
@@ -300,8 +310,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             $out['traffic_quality'] = array_fill_keys(array_keys($out['traffic_quality']), null);
         }
 
-        // Mercado objetivo: España se separa del resto para no interpretar
-        // automáticamente tráfico internacional como avance comercial nacional.
+        // Use the actual single selling country; do not assume a market.
         $countries_report = $run_report(array(
             'dateRanges' => $date_ranges,
             'dimensions' => array(array('name'=>'countryId'), array('name'=>'country')),
@@ -310,6 +319,11 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             'limit' => 100,
         ));
         if (!is_wp_error($countries_report)) {
+            $market_complete = !$limited($countries_report, 100) && $market['country_id'] !== '';
+            if ($market_complete) {
+                $out['target_market']['users'] = 0;
+                $out['target_market']['sessions'] = 0;
+            }
             foreach ((array) ($countries_report['rows'] ?? array()) as $row) {
                 $row = (array) $row;
                 $country_id = strtoupper(trim($dimension_value($row, 0)));
@@ -324,14 +338,13 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
                     'sessions' => $sessions,
                 );
                 $out['countries'][] = $item;
-                $country_key = strtolower(remove_accents($country));
-                if ($country_id === 'ES' || $country_key === 'spain' || $country_key === 'espana') {
+                if ($market['country_id'] !== '' && $country_id === $market['country_id']) {
                     $out['target_market']['users'] = $users;
                     $out['target_market']['sessions'] = $sessions;
                 }
             }
             $out['countries'] = array_slice($out['countries'], 0, 20);
-            if ($out['users'] > 0) {
+            if ($out['users'] > 0 && null !== $out['target_market']['users'] && $market_complete) {
                 $out['target_market']['user_share_pct'] = round(($out['target_market']['users'] / $out['users']) * 100, 2);
             }
         } else {

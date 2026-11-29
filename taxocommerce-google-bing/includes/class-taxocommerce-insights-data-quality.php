@@ -67,14 +67,29 @@ final class TaxoCommerce_Insights_Data_Quality {
         return new WP_Error( 'tgb_ga4_invalid_columns', __( 'GA4 devolvió columnas ausentes o una respuesta incompleta.', 'taxocommerce-google-bing' ) );
     }
 
+    private static function evidence_source( $key ) {
+        if ( 'bing_analyst' === $key ) return 'bing';
+        if ( 0 === strpos( $key, 'ga4_' ) ) return 'analytics';
+        return 0 === strpos( $key, 'manual_' ) ? substr( $key, 7 ) : '';
+    }
+
     private static function store( $key, array $record ) {
         $record['observed_at'] = time();
+        if ( is_callable( array( 'TaxoCommerce_Google_Bing_Connections', 'report_connection_signature' ) ) ) {
+            $record['connection_signature'] = TaxoCommerce_Google_Bing_Connections::report_connection_signature( self::evidence_source( $key ) );
+        }
         update_option( self::PREFIX . $key, $record, false );
     }
 
     public static function evidence( $key ) {
         $value = get_option( self::PREFIX . $key, array() );
-        return is_array( $value ) ? $value : array();
+        if ( ! is_array( $value ) ) return array();
+        if ( is_callable( array( 'TaxoCommerce_Google_Bing_Connections', 'report_connection_signature' ) ) ) {
+            $signature = TaxoCommerce_Google_Bing_Connections::report_connection_signature( self::evidence_source( $key ) );
+            if ( ! array_key_exists( 'connection_signature', $value ) || ! hash_equals( $signature, (string) $value['connection_signature'] ) ) return array();
+        }
+        unset( $value['connection_signature'] );
+        return $value;
     }
 
     public static function record_manual( $source, array $range, $success, $persisted = false, $partial = false ) {
@@ -133,6 +148,7 @@ final class TaxoCommerce_Insights_Data_Quality {
         $record = array(
             'state' => empty( $snapshot['enabled'] ) || empty( $snapshot['configured'] ) ? 'unavailable'
                 : ( empty( $snapshot['connected'] ) ? 'error' : ( ! empty( $snapshot['errors'] ) ? 'partial' : ( ! empty( $snapshot['available'] ) ? 'ok' : 'unavailable' ) ) ),
+            'period' => self::window( $snapshot['period'] ?? array() ),
             'latest_date' => self::date( $snapshot['latest_date'] ?? '' ),
             'errors' => array_values( array_intersect( array( 'traffic', 'crawl', 'queries', 'pages' ), array_keys( (array) ( $snapshot['errors'] ?? array() ) ) ) ),
         );
@@ -289,6 +305,46 @@ final class TaxoCommerce_Insights_Data_Quality {
         return $findings;
     }
 
+    /**
+     * Read the individual reports already collected with current credentials.
+     * Retain their original periods; never mix totals from different windows.
+     * No network requests or credential data in this exported context.
+     */
+    public static function individual_reports() {
+        $out = array();
+        foreach ( array( 'search', 'analytics', 'bing', 'chatgpt' ) as $source ) {
+            $entry = 'chatgpt' === $source
+                ? ( is_callable( array( 'TaxoCommerce_Insights_ChatGPT_Search', 'analysis_snapshot' ) ) ? TaxoCommerce_Insights_ChatGPT_Search::analysis_snapshot() : null )
+                : ( is_callable( array( 'TaxoCommerce_Google_Bing_Reports', 'analysis_snapshot' ) ) ? TaxoCommerce_Google_Bing_Reports::analysis_snapshot( $source ) : null );
+            $period = self::window( $entry['period'] ?? $entry['current'] ?? array() );
+            $item = array( 'available'=> is_array( $entry ) && ! empty( $period ), 'period'=>$period,
+                'downloaded_at'=> (int) ( $entry['downloaded_at'] ?? 0 ), 'metrics'=>array() );
+            if ( $item['available'] ) {
+                $data = (array) ( $entry['data'] ?? array() );
+                if ( 'chatgpt' === $source ) {
+                    foreach ( array( 'sessions', 'users', 'engaged_sessions', 'pageviews' ) as $metric ) {
+                        $item['metrics'][$metric] = self::number( $entry['current'][$metric] ?? null );
+                    }
+                } elseif ( 'bing' === $source ) {
+                    foreach ( array( 'clicks', 'impressions', 'ctr' ) as $metric ) {
+                        $item['metrics'][$metric] = self::number( $data['traffic']['current'][$metric] ?? null );
+                    }
+                } elseif ( 'search' === $source ) {
+                    foreach ( array( 'clicks', 'impressions', 'ctr', 'position' ) as $metric ) {
+                        $item['metrics'][$metric] = self::number( $data['summary']['current'][$metric] ?? null );
+                    }
+                } elseif ( 'analytics' === $source ) {
+                    foreach ( array( 'sessions'=>'sessions', 'users'=>'activeUsers', 'pageviews'=>'screenPageViews', 'purchases'=>'ecommercePurchases' ) as $metric => $field ) {
+                        $item['metrics'][$metric] = self::number( $data['summary']['current'][$field] ?? null );
+                    }
+                }
+                $item['partial'] = ! empty( $data['warnings'] );
+            }
+            $out[$source] = $item;
+        }
+        return $out;
+    }
+
     public static function build( $days ) {
         $days = in_array( (int) $days, array( 28, 60, 90 ), true ) ? (int) $days : 28;
         $ga4 = self::evidence( 'ga4_' . $days );
@@ -309,7 +365,7 @@ final class TaxoCommerce_Insights_Data_Quality {
             $captures[$source] = self::manual_check( $source );
         }
         return array( 'schema' => 1, 'generated_at' => gmdate( 'c' ), 'days' => $days, 'capture' => $captures,
-            'ga4' => $ga4, 'gsc_period' => $gsc, 'orders' => $orders, 'findings' => self::compare( $fresh ? $ga4 : array(), $gsc, $orders ) );
+            'ga4' => $ga4, 'gsc_period' => $gsc, 'orders' => $orders, 'individual_reports' => self::individual_reports(), 'findings' => self::compare( $fresh ? $ga4 : array(), $gsc, $orders ) );
     }
 
     public static function render( array $report ) {

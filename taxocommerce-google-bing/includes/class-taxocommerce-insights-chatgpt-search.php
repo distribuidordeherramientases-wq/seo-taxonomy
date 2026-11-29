@@ -39,6 +39,18 @@ final class TaxoCommerce_Insights_ChatGPT_Search {
         return empty( $stored ) ? null : end( $stored );
     }
 
+    /** Return only a saved report attributable to the current GA4 property. */
+    public static function analysis_snapshot() {
+        $signature = TaxoCommerce_Google_Bing_Connections::report_connection_signature( 'chatgpt' );
+        if ( '' === $signature ) return null;
+        foreach ( array_reverse( self::snapshots(), true ) as $report ) {
+            if ( ! is_array( $report ) || ! hash_equals( $signature, (string) ( $report['connection_signature'] ?? '' ) ) ) continue;
+            unset( $report['connection_signature'] );
+            return $report;
+        }
+        return null;
+    }
+
     private static function ga4_filter() {
         // Session-scoped attribution only. Do not guess anonymous/direct sources.
         return array(
@@ -141,6 +153,7 @@ final class TaxoCommerce_Insights_ChatGPT_Search {
                 MINUTE_IN_SECONDS
             );
         } else {
+            $report['connection_signature'] = TaxoCommerce_Google_Bing_Connections::report_connection_signature( 'chatgpt' );
             $stored = self::snapshots();
             $key = $report['period']['start'] . '/' . $report['period']['end'];
             unset( $stored[ $key ] );
