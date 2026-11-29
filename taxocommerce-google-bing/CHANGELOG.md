@@ -1,3 +1,9 @@
+## [1.1.90] — 2026-11-29 — Shared metric comparison semantics (#3080)
+
+- Centralize finite numeric observations and comparisons in the existing data quality component. Preserve measured zeros, distinguish absent/not-observed/incomplete/stale/failed evidence, retain absolute changes for a zero baseline without an undefined percentage, and require comparable periods/sources. No automatic claim of a new entity from missing data.
+- Summary and Search Console render unavailable GSC metrics and comparisons explicitly, preserve inverse position colors, and avoid fictitious visibility, ranking and movement statements. Content uses the shared contract and exports additive `impressions_comparison` evidence; Indicators preserves its JSON shape while using the same arithmetic and not defaulting absent prior impression values to zero.
+- Add isolated regression coverage of the shared contract, display, zero/missing baselines, partial/unequal coverage, stale/failed/not-observed status and position/CTR without impressions. No new queries, tables, provider calls, or stored history migrations. Calendar report periods and legacy download contracts remain unchanged.
+
 ## [1.1.89] — 2026-11-29 — Analysis report dependency isolation (#3077)
 
 - The eleven Insights report definitions, screen and historical snapshot reader no longer depend on the legacy lazy registry. Native Content, Competition, Data Quality and Indicators can execute without the generic historical dispatcher. Only the seven legacy reports require their own dispatcher/render callback.
