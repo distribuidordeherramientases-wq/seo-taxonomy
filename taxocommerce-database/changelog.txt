@@ -1,3 +1,6 @@
+= 0.4.22 (2026-11-29) =
+* Evita duplicar la cabecera en Database Lite; selector exacto y regresión con ambas ediciones. Issue #3059.
+
 = 0.4.21 (2026-11-13) =
 * Code Check equiparado a Core 0.4.82: reglas autónomas PHP/WordPress/seguridad, clasificación por gravedad, detalles de archivos y recomendaciones, resumen y JSON; sin modificar el Autotest funcional. Issue #2626.
 

@@ -40,7 +40,7 @@ final class TaxoCommerce_Database_Autotest_Code {
             'taxocommerce-database-autotest-code',
             plugins_url( 'assets/autotest-code.css', dirname( __DIR__ ) . '/taxocommerce-database.php' ),
             array(),
-            '0.4.21'
+            '0.4.22'
         );
         }
     }
