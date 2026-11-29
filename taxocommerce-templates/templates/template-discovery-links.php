@@ -66,6 +66,9 @@ final class TCT_Discovery_Links {
 
     private static function page_ids_es( $ids ) {
         $ids = array_slice( self::ids( $ids ), 0, self::QUERY_LIMIT );
+        if ( $ids && function_exists( '_prime_post_caches' ) ) {
+            _prime_post_caches( $ids, false, true );
+        }
         $valid = array();
         foreach ( $ids as $id ) {
             $post = get_post( $id );
@@ -94,7 +97,11 @@ final class TCT_Discovery_Links {
 
     private static function term_links( $ids, $exclude = array() ) {
         $links = array();
-        foreach ( array_slice( array_diff( self::ids( $ids ), self::ids( $exclude ) ), 0, self::QUERY_LIMIT ) as $id ) {
+        $ids = array_slice( array_diff( self::ids( $ids ), self::ids( $exclude ) ), 0, self::QUERY_LIMIT );
+        if ( $ids && function_exists( '_prime_term_caches' ) ) {
+            _prime_term_caches( $ids, true );
+        }
+        foreach ( $ids as $id ) {
             $term = get_term( $id, 'product_cat' );
             if ( ! $term instanceof WP_Term || 'ES' !== self::term_country( $id ) ) {
                 continue;
