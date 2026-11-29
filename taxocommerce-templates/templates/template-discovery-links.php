@@ -60,7 +60,10 @@ final class TCT_Discovery_Links {
                AND source_id IN (%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d)
              ORDER BY id ASC LIMIT %d",
             $table, $source_type, $target_type, $relation, $alias ?: $relation,
-            ...array_merge( $sources, array( self::QUERY_LIMIT ) )
+            $sources[0], $sources[1], $sources[2], $sources[3],
+            $sources[4], $sources[5], $sources[6], $sources[7],
+            $sources[8], $sources[9], $sources[10], $sources[11],
+            self::QUERY_LIMIT
         ) ) );
     }
 
@@ -216,7 +219,6 @@ final class TCT_Discovery_Links {
         $ids = get_terms( array(
             'taxonomy' => 'product_cat',
             'parent' => $parent,
-            'exclude' => self::ids( $exclude ),
             'hide_empty' => true,
             'number' => self::QUERY_LIMIT,
             'fields' => 'ids',
