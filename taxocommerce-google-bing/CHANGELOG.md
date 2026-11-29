@@ -1,3 +1,9 @@
+## [1.1.82] — 2026-11-29 — Evidencia editorial y prioridad real (#3045)
+
+- Contenido y Estructura solo comparan filas GSC observadas de dos periodos completos equivalentes. La ausencia de fila histórica no genera un cero ni crecimiento ficticio. Desde una base cero medida se conserva el delta, pero no un porcentaje inventado.
+- El perfil de demanda y estrategia deja de bonificar posiciones no medidas. Se conserva la prioridad editorial y las señales actuales; las comparaciones no disponibles no añaden bonificaciones ni penalizaciones históricas.
+- El indicador `comparison_available` y los null se propagan al perfil estratégico, evidencias y nuevas líneas base; el histórico y las funciones existentes permanecen intactos. Sin consultas adicionales ni nuevos procesos, tablas, pestañas o modificaciones de contenido.
+
 ## [1.1.81] — 2026-11-29 — Tendencias y aceleraciones con evidencia comparable (#3041)
 
 - Las aceleraciones GSC requieren dos periodos completos equivalentes y una consulta con impresiones anteriores realmente observadas y positivas. Una consulta ausente en el histórico limitado no se interpreta como un cero ni genera crecimiento artificial; mantiene sus oportunidades actuales. No se otorga bonificación de posición anterior en el shortlist GSC si faltan periodos comparables.

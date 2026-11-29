@@ -152,8 +152,12 @@ if (!function_exists('seo_analista_page_metric_maps')) {
         foreach ((array) ($data['pages'] ?? array()) as $row) {
             $current[seo_analista_path_key($row['page_url'] ?? '')] = $row;
         }
-        foreach ((array) ($data['previous_pages'] ?? array()) as $row) {
-            $previous[seo_analista_path_key($row['page_url'] ?? '')] = $row;
+        $coverage = class_exists('TaxoCommerce_Insights_Data_Quality', false)
+            ? TaxoCommerce_Insights_Data_Quality::comparison_coverage($data) : array();
+        if (!empty($coverage['comparable'])) {
+            foreach ((array) ($data['previous_pages'] ?? array()) as $row) {
+                $previous[seo_analista_path_key($row['page_url'] ?? '')] = $row;
+            }
         }
         return array($current, $previous);
     }
@@ -441,13 +445,21 @@ if (!function_exists('seo_analista_gsc_demand_score')) {
         $impressions = max(0.0, (float) ($current['impressions'] ?? 0));
         $position = max(0.0, (float) ($current['position'] ?? 0));
         $score = min(28, log(1 + $impressions) * 4.5);
-        if ($position > 0 && $position <= 10) $score += 22;
-        elseif ($position <= 20) $score += 18;
-        elseif ($position <= 50) $score += 13;
-        elseif ($position <= 80) $score += 7;
-        elseif ($position <= 100) $score += 3;
+        if ($impressions > 0 && $position > 0) {
+            if ($position <= 10) $score += 22;
+            elseif ($position <= 20) $score += 18;
+            elseif ($position <= 50) $score += 13;
+            elseif ($position <= 80) $score += 7;
+            elseif ($position <= 100) $score += 3;
+        }
 
-        $prev_impressions = max(0.0, (float) ($previous['impressions'] ?? 0));
+        // A missing row in a limited sample is not an observed zero.
+        if (!isset($current['impressions'], $previous['impressions'])
+            || !is_numeric($current['impressions']) || !is_numeric($previous['impressions'])
+            || (float) $current['impressions'] < 0 || (float) $previous['impressions'] < 0) {
+            return max(0, min(60, (int) round($score)));
+        }
+        $prev_impressions = (float) $previous['impressions'];
         $delta = $impressions - $prev_impressions;
         if ($impressions > 0 && $prev_impressions <= 0) {
             if ($impressions >= 50) $score += 10;
@@ -612,11 +624,13 @@ if (!function_exists('seo_analista_build_entity_work_row')) {
 
         $impressions = (float) ($gsc['impressions'] ?? 0);
         $position = (float) ($gsc['position'] ?? 0);
-        $previous_impressions = (float) ($previous_gsc['impressions'] ?? 0);
-        $delta_impressions = $impressions - $previous_impressions;
-        $growth = null;
-        if ($previous_impressions > 0) $growth = ($delta_impressions / $previous_impressions) * 100;
-        elseif ($impressions >= 8) $growth = 100.0;
+        $comparison_available = isset($gsc['impressions'], $previous_gsc['impressions'])
+            && is_numeric($gsc['impressions']) && is_numeric($previous_gsc['impressions'])
+            && (float) $gsc['impressions'] >= 0 && (float) $previous_gsc['impressions'] >= 0;
+        $previous_impressions = $comparison_available ? (float) $previous_gsc['impressions'] : null;
+        $delta_impressions = $comparison_available ? $impressions - $previous_impressions : null;
+        // Percentage growth from a measured zero has no finite denominator.
+        $growth = $comparison_available && $previous_impressions > 0 ? ($delta_impressions / $previous_impressions) * 100 : null;
 
         $page_role = sanitize_key((string) ($source['page_role'] ?? ''));
         $is_corporate = ($type === 'page' && $page_role === 'corporate_page');
@@ -633,8 +647,8 @@ if (!function_exists('seo_analista_build_entity_work_row')) {
 
         $priority = ($is_corporate ? 12 : 18) + (int) $profile['issue_score'] + $demand_score;
         if (!$has_issues && $impressions < 5) $priority -= 20;
-        $new_signal = !$is_corporate && $previous_impressions <= 0 && $impressions >= 10;
-        $accelerating = !$is_corporate && $previous_impressions > 0 && $growth !== null && $growth >= 40 && $impressions >= 10 && $delta_impressions >= 8;
+        $new_signal = !$is_corporate && $comparison_available && 0.0 === $previous_impressions && $impressions >= 10;
+        $accelerating = !$is_corporate && $comparison_available && $previous_impressions > 0 && $growth !== null && $growth >= 40 && $impressions >= 10 && $delta_impressions >= 8;
         if ($accelerating) $priority += 7;
         elseif ($new_signal) $priority += 3;
         if (!$is_corporate && $position > 0 && $position <= 20 && $impressions >= 5) $priority += 5;
@@ -686,6 +700,8 @@ if (!function_exists('seo_analista_build_entity_work_row')) {
                 'ctr' => $ctr,
                 'position' => $position,
                 'queries' => (int) ($gsc['queries'] ?? 0),
+                'comparison_available' => $comparison_available,
+                'previous_impressions' => $previous_impressions,
                 'impressions_growth_pct' => $growth,
                 'impressions_delta' => $delta_impressions,
                 'search_score' => $demand_score,
