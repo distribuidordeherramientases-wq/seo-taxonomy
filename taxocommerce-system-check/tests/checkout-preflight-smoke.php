@@ -2,6 +2,14 @@
 /** Offline fixture: reject any network, session or order operation. */
 define('ABSPATH', __DIR__);
 define('TAXOCOMMERCE_SYSTEM_CHECK_VERSION', 'test');
+define('HOUR_IN_SECONDS', 3600);
+$GLOBALS['checkout_reports']=array();
+$GLOBALS['checkout_admin']=1;
+$GLOBALS['checkout_blog']=1;
+function get_current_blog_id(){return $GLOBALS['checkout_blog'];}
+function get_current_user_id(){return $GLOBALS['checkout_admin'];}
+function set_transient($k,$v,$ttl){$GLOBALS['checkout_reports'][$k]=$v;return true;}
+function get_transient($k){return $GLOBALS['checkout_reports'][$k]??false;}
 $GLOBALS['settings']=array('woocommerce_currency'=>'USD','woocommerce_allowed_countries'=>'specific','woocommerce_specific_allowed_countries'=>array('US'),'woocommerce_ship_to_countries'=>'specific','woocommerce_specific_ship_to_countries'=>array('US'));
 $GLOBALS['pages']=array('cart'=>12,'checkout'=>13);
 $GLOBALS['stock']='instock';
@@ -74,4 +82,15 @@ $GLOBALS['pages']['checkout']=-1;
 check_checkout('review'===indexed($c::collect(99))['checkout_page']['status'],'missing checkout');
 check_checkout('skip'===indexed($c::collect())['product']['status'],'optional product not guessed');
 check_checkout('review'===indexed($c::collect(123))['product']['status'],'invalid product');
+$first=$c::collect(99);
+$second=$first;$second['mode']='local_rehearsal';$second['product_id']=12;
+check_checkout($c::save_report($first)&&$c::save_report($second),'save distinct modes');
+check_checkout($c::saved_report('configuration_preflight')===$first&&$c::saved_report('local_rehearsal')===$second,'second report cannot replace first');
+$GLOBALS['checkout_admin']=2;
+check_checkout(null===$c::saved_report('configuration_preflight'),'admin isolation');
+$GLOBALS['checkout_admin']=1;$GLOBALS['checkout_blog']=2;
+check_checkout(null===$c::saved_report('local_rehearsal'),'site isolation');
+$GLOBALS['checkout_reports']['tcs_checkout_preflight_2_1']=$second;
+check_checkout($c::saved_report('local_rehearsal')===$second&&null===$c::saved_report('configuration_preflight'),'legacy snapshot read only as correct mode');
+check_checkout(!$c::save_report(array('mode'=>'unexpected')),'invalid mode rejected');
 echo "Checkout configuration preflight regression: OK (no sessions, orders, HTTP or analytics).\n";
