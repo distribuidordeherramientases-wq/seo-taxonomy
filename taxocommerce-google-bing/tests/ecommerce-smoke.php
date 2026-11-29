@@ -38,7 +38,7 @@ require dirname( __DIR__ ) . '/includes/ecommerce/ga4-events.php';
 function ecommerce_assert( $condition, $error ) {
     if ( ! $condition ) { throw new RuntimeException( $error ); }
 }
-$id = 'G-DBBND5D5CS';
+$id = 'G-FIXTURE001';
 $GLOBALS['tci_options']['taxocommerce_insights_head_tags'] = array(
     'ga4' => array(
         'name' => 'Google Analytics 4',
@@ -73,7 +73,7 @@ $GLOBALS['tci_is_admin'] = false;
 ob_start();
 TaxoCommerce_Insights_Ecommerce::render();
 $html = ob_get_clean();
-foreach ( array( 'Comercio electrónico', 'Google Analytics 4', 'G-DBBND5D5CS',
+foreach ( array( 'Comercio electrónico', 'Google Analytics 4', 'G-FIXTURE001',
     'tci_ecommerce_save', 'enabled', 'measurement_id',
     'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart',
     'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase' ) as $needle ) {

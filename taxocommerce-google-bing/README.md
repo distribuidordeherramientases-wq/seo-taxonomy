@@ -108,3 +108,8 @@ Prueba de humo autocontenida: `php taxocommerce-google-bing/tests/head-tags-smok
 ### Installation-independent Analysis
 
 Manage credentials in Insights > Connections. Analysis uses the current account/property, never a hard-coded store or a separate legacy Bing option. Brand terms come from WordPress; competitors from saved Analysis settings; a target market is inferred only when exactly one WooCommerce selling country is configured. AI traffic is GA4 attribution, not native ChatGPT or Copilot search statistics. Quality includes newly downloaded, connection-matched individual reports with their original dates; historical untagged snapshots remain in their own tabs and need a manual refresh before reuse. No API requests are added by the new offline report context. Search Console uses currently configured OAuth and service-account property/credential pairs; historical data are retained but obsolete tokens are not tried.
+
+
+## Isolated ecommerce regression
+
+Run `node tests/ecommerce-event-contract-smoke.js` from the plugin directory (requires PHP CLI and Node). It generates the actual frontend script from synthetic PHP product/cart/order fixtures and executes it with a mock DOM, local session storage and captured gtag calls. No network or merchant installation is used. Checks the selected measurement ID, event payloads, classic checkout shipping and payment fields, consent and repeated purchase within the same session. This is not a browser checkout, payment authorization, Blocks compatibility, session_start test or GA4 delivery test. A separate isolated browser environment remains required (#3070).

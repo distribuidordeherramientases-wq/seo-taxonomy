@@ -593,6 +593,11 @@ if ( ! function_exists( 'tci_google_ecommerce_frontend_events' ) ) {
         $checkout = tci_google_ecommerce_cart_payload();
         $ajax_url = admin_url( 'admin-ajax.php' );
         $nonce = wp_create_nonce( 'tci_google_ecommerce_pop' );
+        $settings = TaxoCommerce_Insights_Ecommerce::settings();
+        $measurement_id = strtoupper( (string) $settings['measurement_id'] );
+        if ( ! preg_match( '/\AG-[A-Z0-9]{5,32}\z/', $measurement_id ) ) {
+            return;
+        }
         // Buffer only JavaScript, then emit using the WordPress inline-script API.
         ob_start();
         ?>
@@ -602,10 +607,11 @@ if ( ! function_exists( 'tci_google_ecommerce_frontend_events' ) ) {
             var checkoutPayload = <?php echo wp_json_encode( $checkout, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?> || {};
             var ajaxUrl = <?php echo wp_json_encode( $ajax_url ); ?>;
             var ajaxNonce = <?php echo wp_json_encode( $nonce ); ?>;
+            var measurementId = <?php echo wp_json_encode( $measurement_id ); ?>;
 
             function canSend(){ return typeof window.gtag === 'function'; }
             function eventKey(name, params){
-                if(name === 'purchase' && params && params.transaction_id){ return 'purchase:' + params.transaction_id; }
+                if(name === 'purchase' && params && params.transaction_id){ return 'purchase:' + measurementId + ':' + params.transaction_id; }
                 return '';
             }
             function alreadySent(key){
@@ -620,7 +626,8 @@ if ( ! function_exists( 'tci_google_ecommerce_frontend_events' ) ) {
                 if(!name || !params || !canSend()) return false;
                 key = key || eventKey(name, params);
                 if(alreadySent(key)) return true;
-                window.gtag('event', name, params);
+                // Route only to the GA4 property selected in Insights.
+                window.gtag('event', name, Object.assign({}, params, {send_to: measurementId}));
                 markSent(key);
                 return true;
             }
@@ -651,33 +658,42 @@ if ( ! function_exists( 'tci_google_ecommerce_frontend_events' ) ) {
                 if(extra && extra.shipping_tier) extraValue = String(extra.shipping_tier);
                 if(extra && extra.payment_type) extraValue = String(extra.payment_type);
                 var cartKey = (checkoutPayload.items || []).map(function(item){ return String(item.item_id) + 'x' + String(item.quantity || 1); }).join('-');
-                send(name, params, name + ':' + cartKey + ':' + extraValue);
+                send(name, params, name + ':' + measurementId + ':' + cartKey + ':' + extraValue);
             }
 
-            function selectedShipping(){
-                var el = document.querySelector('input[name^="shipping_method"]:checked, select[name^="shipping_method"]');
+            function fieldLabel(el){
                 if(!el) return '';
-                var label = '';
-                if(el.id){
-                    var lab = document.querySelector('label[for="' + CSS.escape(el.id) + '"]');
-                    if(lab) label = lab.textContent || '';
-                }
-                return String(label || el.value || '').trim();
-            }
-            function selectedPayment(){
-                var el = document.querySelector('input[name="payment_method"]:checked');
-                if(!el) return '';
-                var label = '';
-                if(el.id){
-                    var lab = document.querySelector('label[for="' + CSS.escape(el.id) + '"]');
-                    if(lab) label = lab.textContent || '';
+                var label = el.labels && el.labels.length ? el.labels[0].textContent : '';
+                if(!label && el.selectedOptions && el.selectedOptions.length){
+                    label = el.selectedOptions[0].textContent;
                 }
                 return String(label || el.value || '').replace(/\s+/g,' ').trim();
             }
-            function sendCheckoutSteps(){
-                var shipping = selectedShipping();
+            function selectedShipping(form){
+                // Classic checkout uses hidden inputs for packages with a
+                // single available rate. Read all packages, not just the first.
+                var rates = Object.create(null);
+                var order = [];
+                function add(el, overwrite){
+                    if(!el.name || !el.value) return;
+                    var value = fieldLabel(el);
+                    if(!value) return;
+                    if(!Object.prototype.hasOwnProperty.call(rates, el.name)){
+                        order.push(el.name);
+                        rates[el.name] = value;
+                    } else if(overwrite){
+                        rates[el.name] = value;
+                    }
+                }
+                Array.prototype.forEach.call(form.querySelectorAll('input[type="hidden"][name^="shipping_method"]'), function(el){ add(el, false); });
+                Array.prototype.forEach.call(form.querySelectorAll('input[name^="shipping_method"]:checked, select[name^="shipping_method"]'), function(el){ add(el, true); });
+                return order.map(function(name){ return rates[name]; }).join(' / ');
+            }
+            function sendCheckoutSteps(form){
+                if(!form || !form.querySelectorAll || !form.querySelector) return;
+                var shipping = selectedShipping(form);
                 if(shipping) checkoutStep('add_shipping_info', {shipping_tier: shipping});
-                var payment = selectedPayment();
+                var payment = fieldLabel(form.querySelector('input[name="payment_method"]:checked'));
                 if(payment) checkoutStep('add_payment_info', {payment_type: payment});
             }
 
@@ -687,7 +703,7 @@ if ( ! function_exists( 'tci_google_ecommerce_frontend_events' ) ) {
                 document.addEventListener('submit', function(ev){
                     var form = ev.target;
                     if(form && form.matches && form.matches('form.checkout, form.woocommerce-checkout')){
-                        sendCheckoutSteps();
+                        sendCheckoutSteps(form);
                     }
                 }, true);
 
@@ -697,7 +713,7 @@ if ( ! function_exists( 'tci_google_ecommerce_frontend_events' ) ) {
                             window.setTimeout(flushServerQueue, 50);
                         });
                         $('form.checkout').on('checkout_place_order', function(){
-                            sendCheckoutSteps();
+                            sendCheckoutSteps(this);
                             return true;
                         });
                     });
