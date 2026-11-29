@@ -107,7 +107,19 @@ foreach ($expected as $locale => $translation) {
             exit( 1 );
         }
     }
-    if ( count( $catalog ) < 641 || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
+    $user_guide_key = 'Configura cada servicio que quieras consultar. Las instrucciones y los enlaces oficiales están junto a los campos de conexión.';
+    $user_guide_translations = array(
+        'es_ES' => 'Configura cada servicio que quieras consultar. Las instrucciones y los enlaces oficiales están junto a los campos de conexión.',
+        'en_US' => 'Configure each service you want to use. Instructions and official links are next to the connection fields.',
+        'fr_FR' => 'Configurez chaque service que vous souhaitez consulter. Les instructions et les liens officiels se trouvent à côté des champs de connexion.',
+        'de_DE' => 'Konfigurieren Sie jeden Dienst, den Sie nutzen möchten. Anleitungen und offizielle Links stehen neben den Verbindungsfeldern.',
+        'nl_NL' => 'Configureer elke dienst die je wilt raadplegen. De instructies en officiële links staan naast de verbindingsvelden.',
+    );
+    if ( ( $catalog[$user_guide_key] ?? null ) !== $user_guide_translations[$locale] ) {
+        fwrite( STDERR, "FAIL user guide translation $locale\n" );
+        exit( 1 );
+    }
+    if ( count( $catalog ) < ( 'es_ES' === $locale ? 665 : 667 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
         fwrite( STDERR, "FAIL insufficient administrative catalog coverage $locale\n" );
         exit( 1 );
     }

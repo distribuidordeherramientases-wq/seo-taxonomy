@@ -2045,14 +2045,14 @@ msgid ""
 "visitas de la web y un apartado de análisis para ayudar a entender la "
 "evolución de una tienda online. Consulta Google Search Console, Google "
 "Analytics 4 y Bing; también permite explorar Google Trends."
-msgstr ""
+msgstr "TaxoCommerce Insights réunit les connexions externes, les données des moteurs de recherche, les visites du site et une section d’analyse pour suivre l’évolution d’une boutique en ligne. Il consulte Google Search Console, Google Analytics 4 et Bing et permet aussi d’explorer Google Trends."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:143
 msgid ""
 "No publica productos ni modifica el SEO de la tienda. Las métricas externas "
 "necesitan permisos de acceso y una descarga solicitada por un administrador."
 " Si no hay datos guardados, el informe puede aparecer vacío."
-msgstr ""
+msgstr "Il ne publie pas de produits et ne modifie pas le référencement de la boutique. Les indicateurs externes nécessitent des droits d’accès et un téléchargement demandé par un administrateur. En l’absence de données enregistrées, le rapport peut être vide."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:146
 msgid "2. Primeros pasos"
@@ -2066,31 +2066,31 @@ msgstr "Ouvrez Insights et accédez à Connexions."
 msgid ""
 "Configura cada servicio que quieras consultar. Las instrucciones y los "
 "enlaces oficiales están junto a los campos de conexión."
-msgstr ""
+msgstr "Configurez chaque service que vous souhaitez consulter. Les instructions et les liens officiels se trouvent à côté des champs de connexion."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:150
 msgid ""
 "Guarda y utiliza el botón de prueba de cada conexión. Tener una credencial "
 "almacenada no confirma que tenga acceso a la cuenta o propiedad."
-msgstr ""
+msgstr "Enregistrez les réglages et utilisez le bouton de test de chaque connexion. Des identifiants enregistrés ne garantissent pas l’accès au compte ou à la propriété."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:151
 msgid ""
 "Abre Google Search, Google Analytics o Bing, selecciona las fechas y pulsa "
 "Actualizar datos."
-msgstr ""
+msgstr "Ouvrez Google Search, Google Analytics ou Bing, sélectionnez les dates et cliquez sur Actualiser les données."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:152
 msgid ""
 "Consulta las gráficas y, si necesitas una copia, exporta el JSON del informe"
 " disponible."
-msgstr ""
+msgstr "Consultez les graphiques et, si vous avez besoin d’une copie, exportez le rapport disponible au format JSON."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:153
 msgid ""
 "En Analysis solicita de forma individual el informe que necesites; contrasta"
 " sus conclusiones con las fuentes y la fecha de los datos."
-msgstr ""
+msgstr "Dans Analyse, demandez individuellement le rapport dont vous avez besoin ; confrontez ses conclusions aux sources et à la date des données."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:157
 msgid "3. Connections: conectar servicios"
@@ -2101,7 +2101,7 @@ msgid ""
 "La pantalla presenta los campos de conexión a la izquierda y una guía de "
 "configuración con enlaces oficiales a la derecha. Incluye indicadores de "
 "salud de las conexiones y pruebas manuales."
-msgstr ""
+msgstr "L’écran présente les champs de connexion à gauche et un guide de configuration avec des liens officiels à droite. Il comprend des indicateurs d’état des connexions et des tests manuels."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:159
 msgid "Servicios disponibles"
@@ -2120,7 +2120,7 @@ msgstr "ID de propriété et autorisations appropriées pour l'identité configu
 msgid ""
 "ID numérico de Merchant Center y permisos de la cuenta; no es el ID de "
 "Analytics."
-msgstr ""
+msgstr "Identifiant numérique Merchant Center et droits du compte ; ce n’est pas l’identifiant Analytics."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:164
 msgid "sitio verificado y clave API."
@@ -2130,13 +2130,13 @@ msgstr "site vérifié et clé API."
 msgid ""
 "Partner Tag para enlaces de afiliación y, opcionalmente, credenciales para "
 "enriquecer datos."
-msgstr ""
+msgstr "Partner Tag pour les liens d’affiliation et, éventuellement, identifiants pour enrichir les données."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:166
 msgid ""
 "OAuth, tablero de destino y configuración de verificación del dominio y "
 "catálogo."
-msgstr ""
+msgstr "OAuth, tableau de destination et réglages de vérification du domaine et du catalogue."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:168
 msgid "Si una conexión falla"
@@ -2147,7 +2147,7 @@ msgid ""
 "Comprueba el identificador de propiedad, los permisos de la cuenta, la "
 "activación de la API correspondiente y el resultado de Test. Una conexión "
 "GA4 correcta no concede por sí misma acceso a Search Console."
-msgstr ""
+msgstr "Vérifiez l’identifiant de propriété, les droits du compte, l’activation de l’API correspondante et le résultat du test. Une connexion GA4 réussie ne donne pas à elle seule accès à Search Console."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:170
 msgid "Abrir Connections"
@@ -2162,7 +2162,7 @@ msgid ""
 "Presenta clics, impresiones, CTR, posición media y desgloses por consultas, "
 "páginas, países o dispositivos, según los datos descargados. Permite "
 "comparar periodos equivalentes."
-msgstr ""
+msgstr "Présente les clics, les impressions, le CTR, la position moyenne et les ventilations par requêtes, pages, pays ou appareils, selon les données téléchargées. Permet de comparer des périodes équivalentes."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:175
 msgid "Cómo interpretar los resultados"
@@ -2174,7 +2174,7 @@ msgid ""
 " clics e impresiones; la posición es una media que requiere contexto. "
 "Comprueba qué páginas y consultas cambian antes de decidir una modificación "
 "SEO."
-msgstr ""
+msgstr "Les impressions indiquent des apparitions dans Google, et non des visites. Le CTR rapporte les clics aux impressions ; la position est une moyenne qui nécessite du contexte. Vérifiez quelles pages et requêtes évoluent avant de décider d’une modification SEO."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:177
 msgid "Abrir Google Search"
@@ -2190,7 +2190,7 @@ msgid ""
 "dispositivos y eventos de comercio electrónico cuando están medidos. Puede "
 "ayudar a detectar diferencias entre visitas, uso del catálogo y compras "
 "registradas."
-msgstr ""
+msgstr "Affiche les sessions, les utilisateurs, l’engagement, les canaux, les pages, les pays, les appareils et les événements de commerce électronique lorsqu’ils sont mesurés. Peut aider à repérer les écarts entre visites, utilisation du catalogue et achats enregistrés."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:182
 msgid "Lectura de las conversiones"
@@ -2202,7 +2202,7 @@ msgid ""
 "ventas realizadas en una tienda externa mediante afiliación. Para conocer "
 "comisiones necesitas la atribución confirmada por el proveedor y la medición"
 " específica de clics o conversiones externas."
-msgstr ""
+msgstr "Les achats WooCommerce et leurs événements GA4 ne représentent pas automatiquement les ventes réalisées dans une boutique externe par affiliation. Pour connaître les commissions, il faut une attribution confirmée par le fournisseur et une mesure spécifique des clics ou conversions externes."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:184
 msgid "Abrir Google Analytics"
@@ -2218,7 +2218,7 @@ msgid ""
 "páginas y señales de rastreo e indexación, cuando los devuelve el servicio. "
 "Es una fuente complementaria: las métricas no deben confundirse con las de "
 "Google."
-msgstr ""
+msgstr "Consultez les données Bing Webmaster sur les impressions, les clics, les requêtes, les pages et les signaux d’exploration et d’indexation lorsqu’elles sont fournies par le service. Il s’agit d’une source complémentaire : ses indicateurs ne doivent pas être confondus avec ceux de Google."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:189
 msgid "Abrir Bing"
@@ -2245,7 +2245,7 @@ msgid ""
 "Dispone de velocidades 1–5, pausa, reanudación y detención de las "
 "comparaciones. La velocidad regula intervalos entre gráficos solicitados por"
 " el navegador; no representa la carga real de CPU del servidor."
-msgstr ""
+msgstr "Les comparaisons disposent de vitesses de 1 à 5 et de commandes de pause, de reprise et d’arrêt. La vitesse règle l’intervalle entre les demandes de graphiques du navigateur ; elle ne représente pas la charge réelle du processeur du serveur."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:196
 msgid ""
@@ -2253,7 +2253,7 @@ msgid ""
 "número absoluto de búsquedas. No proporcionan automáticamente una serie "
 "numérica exportable ni acreditan que una palabra signifique exactamente lo "
 "mismo que tu categoría."
-msgstr ""
+msgstr "Les graphiques Google intégrés montrent un intérêt relatif de 0 à 100, et non un nombre absolu de recherches. Ils ne fournissent pas automatiquement une série numérique exportable et ne prouvent pas qu’un mot signifie exactement la même chose que votre catégorie."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:197
 msgid "Abrir Google Trends"
@@ -2280,7 +2280,7 @@ msgid ""
 "concreto. Cuando está habilitada, la exportación JSON reúne el análisis. Las"
 " recomendaciones son apoyo a la decisión: una señal de tendencia no "
 "demuestra por sí sola una oportunidad comercial rentable."
-msgstr ""
+msgstr "Choisissez une période prise en charge de 28, 60 ou 90 jours et demandez un rapport précis. Lorsqu’il est activé, l’export JSON rassemble l’analyse. Les recommandations facilitent la prise de décision : un signal de tendance ne prouve pas à lui seul l’existence d’une opportunité commerciale rentable."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:209
 msgid "Abrir Analysis"
@@ -2300,7 +2300,7 @@ msgid ""
 " un intervalo personalizado de hasta 90 días completos. El día actual y los "
 "días futuros no son válidos como fecha final. Se compara con el periodo "
 "anterior de igual duración."
-msgstr ""
+msgstr "Google Search, Google Analytics et Bing acceptent des périodes de 7, 30 et 90 jours ou une plage personnalisée allant jusqu’à 90 jours complets. Le jour en cours et les dates futures ne sont pas des dates de fin valides. La comparaison porte sur la période précédente de même durée."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:215
 msgid ""
@@ -2308,7 +2308,7 @@ msgid ""
 "una nueva descarga; el resultado se almacena localmente. Si no existe una "
 "copia para esas fechas, puede mostrarse el último informe guardado con un "
 "aviso."
-msgstr ""
+msgstr "Modifier la sélection ne déclenche pas d’appel à l’API. Cliquez sur Actualiser les données si vous avez besoin d’un nouveau téléchargement ; le résultat est enregistré localement. S’il n’existe pas de copie pour ces dates, le dernier rapport enregistré peut s’afficher avec un avertissement."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:216
 msgid "Exportar el resultado"
@@ -2320,7 +2320,7 @@ msgid ""
 "proveedor correspondiente. El fichero representa una foto de los datos "
 "descargados y lleva sus fechas; no garantiza datos actuales si la descarga "
 "es antigua."
-msgstr ""
+msgstr "Lorsque des données sont enregistrées, utilisez l’option d’export de la copie JSON sur l’écran du fournisseur concerné. Le fichier représente un instantané des données téléchargées et contient leurs dates ; il ne garantit pas l’actualité des données si le téléchargement est ancien."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:226
 msgid "10. Preguntas habituales"
@@ -2347,7 +2347,7 @@ msgid ""
 "Puede faltar una conexión, permisos, histórico descargado o datos publicados"
 " por el proveedor para las fechas elegidas. Una cifra no disponible no debe "
 "interpretarse como cero."
-msgstr ""
+msgstr "Il peut manquer une connexion, des droits, un historique téléchargé ou des données publiées par le fournisseur pour les dates choisies. Une valeur indisponible ne doit pas être interprétée comme zéro."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:231
 msgid "¿Analysis sustituye el informe de mercado?"
