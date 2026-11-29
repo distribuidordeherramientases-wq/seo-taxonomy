@@ -43,6 +43,11 @@ final class TCSUP_Admin {
 		}
 		check_ajax_referer( 'tcsup_inventory_export' );
 		global $wpdb;
+		foreach ( array( 'supplier', 'selection', 'country', 's', 'cursor', 'linked', 'batch_size' ) as $key ) {
+			if ( isset( $_POST[ $key ] ) && ! is_string( $_POST[ $key ] ) ) {
+				wp_send_json_error( array(), 400 );
+			}
+		}
 		$filters = array();
 		foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) {
 			$filters[ $key ] = isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
@@ -112,7 +117,7 @@ final class TCSUP_Admin {
 			wp_localize_script( 'tcsup-inventory-export', 'tcsupInventoryExport', array(
 				'done' => __( 'CSV exported. Rows: ', 'taxocommerce-suppliers' ),
 				'error' => __( 'Server request failed.', 'taxocommerce-suppliers' ),
-				'stop' => __( 'Stop', 'taxocommerce-suppliers' ),
+				'stop' => __( 'Inventory export cancelled.', 'taxocommerce-suppliers' ),
 			) );
 		}
 		if ( 'sync' === self::active_tab() ) {
@@ -749,6 +754,7 @@ final class TCSUP_Admin {
 				<?php foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) : ?>
 					<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( self::request_filter( $key ) ); ?>">
 				<?php endforeach; ?>
+				<p class="description"><?php esc_html_e( 'Export all matching inventory rows using the applied filters, not just the current page. No product data is changed.', 'taxocommerce-suppliers' ); ?></p>
 				<p><button type="button" class="button button-primary" id="tcsup-export-start"><?php esc_html_e( 'Export inventory CSV', 'taxocommerce-suppliers' ); ?></button>
 				<label><input type="checkbox" id="tcsup-export-linked"> <?php esc_html_e( 'Only linked products', 'taxocommerce-suppliers' ); ?></label>
 				<label><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?> <select id="tcsup-export-speed">
