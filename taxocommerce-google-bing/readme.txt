@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.85
+Stable tag: 1.1.86
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ Only previously saved local information may be available. Live Google/Bing metri
 It is the continued plugin under the historical slug taxocommerce-google-bing, renamed to Insights and focused on unified connections and provider data downloads.
 
 == Changelog ==
+
+= 1.1.86 =
+* Make the 23 user/technical manual index labels and 11 report names translatable through gettext, keeping their anchor IDs, order and read-only rendering unchanged. Add 24 keys and fill the existing Google Trends label in five locales (125 entries), preserve previous translations and rebuild PO/MO/POT. Coverage: 689/841 es_ES, 691/841 in each of en_US, fr_FR, de_DE and nl_NL. Extend offline rendering and catalog regressions. Older pre/post Auto Test instructions remain unchanged pending separate accuracy review.
 
 = 1.1.85 =
 * Complete 24 additional user-guide gettext keys in ES/EN/FR/DE/NL (120 entries): connection setup, metric interpretation, date ranges, downloads and JSON exports. Preserve all previous translations, stored data and behavior; rebuild the five MO catalogs and extend the i18n smoke test. Catalog coverage: 664/817 in es_ES and 666/817 in each of en_US, fr_FR, de_DE and nl_NL.

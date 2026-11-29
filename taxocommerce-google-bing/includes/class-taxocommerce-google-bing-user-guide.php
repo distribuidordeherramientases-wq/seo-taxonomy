@@ -55,32 +55,32 @@ final class TaxoCommerce_Google_Bing_User_Guide {
     private static function index( $technical ) {
         if ( $technical ) {
             return array(
-                'scope'       => 'Alcance y requisitos',
-                'architecture'=> 'Arquitectura del plugin',
-                'connections' => 'Conexiones y OAuth',
-                'reports'     => 'Descarga y persistencia de informes',
-                'analysis'    => 'Motor Analysis',
-                'trends'      => 'Google Trends',
-                'data'        => 'Datos, opciones y compatibilidad',
-                'security'    => 'Seguridad y privacidad',
-                'performance' => 'Caché y límites de ejecución',
-                'tests'       => 'Pruebas y despliegue',
-                'support'     => 'Diagnóstico y mantenimiento',
-                'autotest'    => 'Auto Test y despliegues',
+                'scope'       => __( 'Alcance y requisitos', 'taxocommerce-google-bing' ),
+                'architecture'=> __( 'Arquitectura del plugin', 'taxocommerce-google-bing' ),
+                'connections' => __( 'Conexiones y OAuth', 'taxocommerce-google-bing' ),
+                'reports'     => __( 'Descarga y persistencia de informes', 'taxocommerce-google-bing' ),
+                'analysis'    => __( 'Motor Analysis', 'taxocommerce-google-bing' ),
+                'trends'      => __( 'Google Trends', 'taxocommerce-google-bing' ),
+                'data'        => __( 'Datos, opciones y compatibilidad', 'taxocommerce-google-bing' ),
+                'security'    => __( 'Seguridad y privacidad', 'taxocommerce-google-bing' ),
+                'performance' => __( 'Caché y límites de ejecución', 'taxocommerce-google-bing' ),
+                'tests'       => __( 'Pruebas y despliegue', 'taxocommerce-google-bing' ),
+                'support'     => __( 'Diagnóstico y mantenimiento', 'taxocommerce-google-bing' ),
+                'autotest'    => __( 'Auto Test y despliegues', 'taxocommerce-google-bing' ),
             );
         }
         return array(
-            'intro'      => '¿Para qué sirve?',
-            'start'      => 'Primeros pasos',
-            'connections'=> 'Connections',
-            'search'     => 'Google Search',
-            'analytics'  => 'Google Analytics',
-            'bing'       => 'Bing',
-            'trends'     => 'Google Trends',
-            'analysis'   => 'Analysis',
-            'export'     => 'Actualización y exportación',
-            'autotest'   => 'Auto Test: antes y después',
-            'questions'  => 'Preguntas habituales',
+            'intro'      => __( '¿Para qué sirve?', 'taxocommerce-google-bing' ),
+            'start'      => __( 'Primeros pasos', 'taxocommerce-google-bing' ),
+            'connections'=> __( 'Connections', 'taxocommerce-google-bing' ),
+            'search'     => __( 'Google Search', 'taxocommerce-google-bing' ),
+            'analytics'  => __( 'Google Analytics', 'taxocommerce-google-bing' ),
+            'bing'       => __( 'Bing', 'taxocommerce-google-bing' ),
+            'trends'     => __( 'Google Trends', 'taxocommerce-google-bing' ),
+            'analysis'   => __( 'Analysis', 'taxocommerce-google-bing' ),
+            'export'     => __( 'Actualización y exportación', 'taxocommerce-google-bing' ),
+            'autotest'   => __( 'Auto Test: antes y después', 'taxocommerce-google-bing' ),
+            'questions'  => __( 'Preguntas habituales', 'taxocommerce-google-bing' ),
         );
     }
 
@@ -205,7 +205,19 @@ final class TaxoCommerce_Google_Bing_User_Guide {
             <p><?php esc_html_e( 'Contenido y Estructura mantienen las oportunidades respaldadas por las mediciones actuales. La ausencia de histórico comparable no demuestra crecimiento, descenso o estabilidad, y no añade puntos de prioridad. Una posición no medida no equivale a una posición entre las primeras veinte.', 'taxocommerce-google-bing' ); ?></p>
             <h3><?php esc_html_e( 'Los once informes disponibles', 'taxocommerce-google-bing' ); ?></h3>
             <ol>
-                <?php foreach ( array( 'Qué hacer', 'Resumen', 'Search Console', 'Contenido', 'Estructura', 'Catálogo', 'Tendencias', 'Plan de acción', 'Competencia', 'Proveedores', 'Fuentes' ) as $name ) : ?>
+                <?php foreach ( array(
+                    __( 'Qué hacer', 'taxocommerce-google-bing' ),
+                    __( 'Resumen', 'taxocommerce-google-bing' ),
+                    __( 'Search Console', 'taxocommerce-google-bing' ),
+                    __( 'Contenido', 'taxocommerce-google-bing' ),
+                    __( 'Estructura', 'taxocommerce-google-bing' ),
+                    __( 'Catálogo', 'taxocommerce-google-bing' ),
+                    __( 'Tendencias', 'taxocommerce-google-bing' ),
+                    __( 'Plan de acción', 'taxocommerce-google-bing' ),
+                    __( 'Competencia', 'taxocommerce-google-bing' ),
+                    __( 'Proveedores', 'taxocommerce-google-bing' ),
+                    __( 'Fuentes', 'taxocommerce-google-bing' ),
+                ) as $name ) : ?>
                     <li><?php echo esc_html( $name ); ?></li>
                 <?php endforeach; ?>
             </ol>
