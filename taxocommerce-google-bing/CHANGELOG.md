@@ -1,3 +1,9 @@
+## [1.1.99] — 2026-11-29 — Structured source and quality diagnostics (#3114)
+
+- Add `sources_data` and per-source period metadata. Use saved connection-scoped captures, local Search Console coverage, a bounded Trends sample, optional table probes and the previously saved competition report. No full GA4/Bing/opportunity report generation, inventory/search-log scans or editorial self-tests in the new specialist source route. Preserve historical functions, exports, settings and Autotest.
+- Share capture metadata with `data_quality`; distinguish capture success, freshness, unknown coverage, invalid/future dates and historical windows. Check saved manual reports against the current connection and period. Preserve measured zeros and reject unavailable or limited GA4 attribution. Keep bounded Action Scheduler and WooCommerce checks; no new API, tables, refreshes or automatic reuse.
+- Regression fixtures cover evidence dates, local source probes, partial GSC coverage, no remote calls, specialist routing and report contract.
+
 ## [1.1.98] — 2026-11-29 — Structured supplier inventory evidence (#3110)
 
 - Share a read-only optional supplier inventory collector between the individual report and the legacy snapshot adapter. Combine three global counts into one SQL aggregate; retain bounded detail, existing warnings and legacy export keys. No provider refresh, schema installation or inventory writes.

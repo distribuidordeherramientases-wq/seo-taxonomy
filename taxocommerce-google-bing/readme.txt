@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.98
+Stable tag: 1.1.99
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ Only previously saved local information may be available. Live Google/Bing metri
 It is the continued plugin under the historical slug taxocommerce-google-bing, renamed to Insights and focused on unified connections and provider data downloads.
 
 == Changelog ==
+
+= 1.1.99 =
+* Structured source diagnostics and shared quality evidence; preserve independent source windows and legacy exports. (#3114)
 
 = 1.1.98 =
 * Structured current supplier inventory report with optional local source and preserved legacy adapter. (#3110)
