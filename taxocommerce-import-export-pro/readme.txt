@@ -5,7 +5,7 @@ Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,9 @@ No. It adapts row batches and pacing to the PHP worker's CPU, memory and time.
 No. It performs bounded local static checks and reports findings. Official Plugin Check and real functional testing remain necessary.
 
 == Changelog ==
+
+= 0.1.4 =
+* Complete the 18 remaining user and technical manual gettext keys in five locales (90 additional entries). All 313 extracted keys are now translated per locale (1,565 entries). Remove the outdated hardcoded version from the architecture paragraph, preserving the technical requirements and instructions. Recompile five independent MO catalogs and verify full POT/PO/MO key coverage and translated manual headings. No change to CSV processing, job states, permissions, data, or the Lite/Pro feature separation.
 
 = 0.1.3 =
 * Add independent POT and five PO/MO catalogs (es_ES, en_US, fr_FR, de_DE, nl_NL), 295 of 313 extracted gettext keys per locale (1,475 entries). Reuse equivalent Lite and Ticketing translations at build time only; translate Pro batch controls, workload profiles, validation and errors, native field labels and code-check messages. Localize functionality check result labels and correct one misleading Lite reference in a Pro error. Preserve CSV keys, job states, limits, permissions and all six Pro tabs. Leave 18 manual strings for the next translation review. Test compiled catalog integrity and use dynamic release metadata in existing tests.

@@ -540,12 +540,19 @@ $expected = array(
     'de_DE' => 'Stapel hochladen und CSV-Dateien prüfen',
     'nl_NL' => 'Batch uploaden en CSV-bestanden controleren',
 );
+$manual_headings = array(
+    'es_ES' => array( 'Campos y relaciones', 'Velocidad y continuidad' ),
+    'en_US' => array( 'Fields and relationships', 'Speed and continuity' ),
+    'fr_FR' => array( 'Champs et relations', 'Vitesse et continuité' ),
+    'de_DE' => array( 'Felder und Beziehungen', 'Geschwindigkeit und Kontinuität' ),
+    'nl_NL' => array( 'Velden en relaties', 'Snelheid en continuïteit' ),
+);
 foreach ( $expected as $locale => $label ) {
     $po = file_get_contents( $language_path . '-' . $locale . '.po' );
     $mo = file_get_contents( $language_path . '-' . $locale . '.mo' );
     check_tciep( $po && $mo && strlen( $mo ) >= 28, 'Bundled Pro catalogs: ' . $locale );
     $h = unpack( 'Vmagic/Vrevision/Vcount/Vorig/Vtrans', substr( $mo, 0, 20 ) );
-    check_tciep( 0x950412de === $h['magic'] && 296 === $h['count'] && $h['orig'] + 8 * $h['count'] <= strlen( $mo ) && $h['trans'] + 8 * $h['count'] <= strlen( $mo ), 'MO header: ' . $locale );
+    check_tciep( 0x950412de === $h['magic'] && 314 === $h['count'] && $h['orig'] + 8 * $h['count'] <= strlen( $mo ) && $h['trans'] + 8 * $h['count'] <= strlen( $mo ), 'MO header: ' . $locale );
     $translations = array();
     $previous = null;
     for ( $index = 0; $index < $h['count']; ++$index ) {
@@ -558,7 +565,7 @@ foreach ( $expected as $locale => $label ) {
         $translations[$key] = $value;
         $previous = $key;
     }
-    check_tciep( ! array_diff( array_keys( $translations ), $required ), 'MO keys belong to Pro POT: ' . $locale );
+    check_tciep( ! array_diff( array_keys( $translations ), $required ) && ! array_diff( $required, array_keys( $translations ) ), 'MO covers every active Pro POT key: ' . $locale );
     preg_match_all( '/^msgid (".*")\r?\nmsgstr (".*")$/m', $po, $pairs, PREG_SET_ORDER );
     $count = 0;
     foreach ( $pairs as $pair ) {
@@ -569,8 +576,10 @@ foreach ( $expected as $locale => $label ) {
             ++$count;
         }
     }
-    check_tciep( 295 === $count, 'Translated Pro entries: ' . $locale );
+    check_tciep( 313 === $count, 'Translated Pro entries: ' . $locale );
     check_tciep( $label === ( $translations['Cargar lote y comprobar CSV'] ?? '' ) && ! empty( $translations['Manual técnico'] ) && ! empty( $translations['Run Code Check'] ), 'Pro-specific controls and professional tabs: ' . $locale );
+    check_tciep( $manual_headings[$locale][0] === ( $translations['Campos y relaciones'] ?? '' ) && $manual_headings[$locale][1] === ( $translations['Velocidad y continuidad'] ?? '' ), 'Translated user manual headings: ' . $locale );
+    check_tciep( ! empty( $translations['Arquitectura: TaxoCommerce Import-Export Pro es un plugin autónomo con el motor CSV de Lite incorporado en su propio namespace. WordPress 6.7+, PHP 7.4+ y WooCommerce; no requiere Lite, Core ni el Import-Export original.'] ), 'Translated version-independent technical manual: ' . $locale );
     $format = $translations['%1$s: el CSV debe ser válido y tener hasta 30 MB. Código de recepción PHP: %2$d.'] ?? '';
     check_tciep( false !== strpos( $format, '%1$s' ) && false !== strpos( $format, '%2$d' ), 'Upload error placeholders: ' . $locale );
 }
