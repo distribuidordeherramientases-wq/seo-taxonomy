@@ -1,3 +1,6 @@
+= 1.1.91 (2026-11-29) =
+* Unify report execution and add versioned evidence metadata without duplicating payloads or changing historical downloads. Issue #3084.
+
 = 1.1.90 (2026-11-29) =
 * Share metric comparison semantics across quality, Content, Search Console, Summary and Indicators; preserve observed zeros and unavailable values. Issue #3080.
 

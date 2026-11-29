@@ -1,3 +1,10 @@
+## [1.1.91] — 2026-11-29 — Unified report execution and evidence contract (#3084)
+
+- Use the eleven-report registry as the source of builder, renderer, dependencies, evidence field, period kind and architectural layer. Seven presentation-only reports call their existing renderer directly; four structured reports build once and render the same snapshot. Preserve the historical public registry/dispatcher and existing routes, storage keys, permissions and downloads.
+- Add versioned `report_contract` metadata to newly generated individual and calendar reports, referencing existing payloads, requested and known effective periods, source states/coverage and blocking automatic reuse until identity and freshness are verified. Preserve current JSON schemas, old snapshots and complete export.
+- Competition renders the computed snapshot, preserves its dedicated history/manual path and distinguishes the effective 28/90-day horizon from the requested horizon. No new external calls, SQL tables or source processing.
+- Extend execution and compatibility regressions for direct rendering, missing callbacks and evidence metadata.
+
 ## [1.1.90] — 2026-11-29 — Shared metric comparison semantics (#3080)
 
 - Centralize finite numeric observations and comparisons in the existing data quality component. Preserve measured zeros, distinguish absent/not-observed/incomplete/stale/failed evidence, retain absolute changes for a zero baseline without an undefined percentage, and require comparable periods/sources. No automatic claim of a new entity from missing data.

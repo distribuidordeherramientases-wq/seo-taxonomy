@@ -57,5 +57,5 @@ taxocommerce_insights_content_render($report);
 $html = ob_get_clean();
 content_assert( false === strpos($html,'gate READY') && false === strpos($html,'Qué hacer') && false === strpos($html,'<script>') && false !== strpos($html,'Consultas observadas'), 'safe evidence renderer without execution blocks' );
 $bridge = file_get_contents($root . '/includes/analysis/analista-geo-bridge.php');
-content_assert( false !== strpos($bridge, 'taxocommerce_insights_content_render( $content_export )') && false !== strpos($bridge, "['content_data'] = \$content_export"), 'same snapshot persisted and rendered' );
+content_assert( false !== strpos($bridge, "'renderer' => 'taxocommerce_insights_content_render'") && false !== strpos($bridge, "'payload_field' => 'content_data'") && false !== strpos($bridge, "call_user_func( \$definition['renderer'], \$payload )") && false !== strpos($bridge, "\$saved_report[\$definition['payload_field']] = \$payload"), 'same registered snapshot persisted and rendered' );
 echo "Insights Content report: exact local URL, observed metrics, partial history, optional Vocabulary, bounded queries and neutral renderer OK.\n";
