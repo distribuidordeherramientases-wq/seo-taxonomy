@@ -1,3 +1,9 @@
+## [1.1.97] — 2026-11-29 — Consolidate Competition evidence (#3106)
+
+- Reuse the existing local Merchant snapshot for Best Sellers and visibility categories; select requested sources before processing. Share the bounded Trends market projection and query-only GSC acceleration without commercial ranking or catalog enrichment. No full Bing/GA4 report requests merely to show status: use connection-scoped stored capture evidence with its own period and freshness assessment.
+- Keep the existing competition schema, settings, snapshot/history and explicit authenticated refresh endpoints. New evidence metadata records actual source windows, selection, incomplete and cached states. Preserve the legacy opportunities list as neutral evidence records; older reports retain historical presentation. Partial visibility cannot imply complete evidence; unresolved selected category IDs do not silently broaden scope. No new tables, APIs or background work.
+- Extend regression fixtures for source selection, read counts, shared projections, partial/cached data, scope and period identity. Automatic cross-report reuse stays disabled pending compatibility validation.
+
 ## [1.1.96] — 2026-11-29 — Independent Trends evidence (#3101)
 
 - Export `trends_data` from a bounded local read of stored market signals, preserving provider, seed, geography, observation/import dates, original timeframe and distinct metric units. Autocomplete is discovery only, breakout qualitative and relative interest requires a valid anchor. Do not merge heterogeneous provider evidence or attribute the requested GSC period to Trends. No refresh, installation or remote request in the report reader.

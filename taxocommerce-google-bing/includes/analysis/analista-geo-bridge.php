@@ -213,6 +213,23 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
                 'complete' => isset( $source['complete'] ) ? (bool) $source['complete'] : null,
                 'evidence_path' => '/competitive_data/sources/' . $key,
             );
+            if ( isset( $source['observed_at'] ) ) {
+                $contract['sources'][$key]['observed_at'] = $source['observed_at'];
+            }
+            $window = TaxoCommerce_Insights_Data_Quality::window( $source['period'] ?? array() );
+            if ( $window ) {
+                $contract['period']['windows'][$key] = $window;
+            }
+        }
+        $gsc = (array) ( $payload['evidence_scope']['gsc_period'] ?? array() );
+        foreach ( array( 'current' => '', 'previous' => 'previous_' ) as $name => $prefix ) {
+            $window = TaxoCommerce_Insights_Data_Quality::window( array( 'start' => $gsc[$prefix . 'date_from'] ?? '', 'end' => $gsc[$prefix . 'date_to'] ?? '' ) );
+            if ( $window ) {
+                $contract['period']['windows']['gsc_' . $name] = $window;
+            }
+        }
+        if ( isset( $payload['evidence_scope']['gsc_property_fingerprint'] ) ) {
+            $contract['sources']['search_console']['property_fingerprint'] = $payload['evidence_scope']['gsc_property_fingerprint'];
         }
     } elseif ( 'calidad_datos' === $report ) {
         foreach ( array( 'gsc' => $payload['gsc_period'] ?? array(), 'ga4' => $payload['ga4']['period'] ?? array() ) as $source => $period ) {
