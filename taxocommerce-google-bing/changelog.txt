@@ -1,3 +1,6 @@
+= 1.1.79 (2026-11-29) =
+* Connect existing GA4/Bing snapshots to data quality evidence; validate API responses, distinguish missing data from zero and suppress unreliable Search Console comparisons. Fix executable action contracts. No extra provider requests, background jobs, tables or tabs. Issue #3036.
+
 = 1.1.78 - 2026-11-25 =
 * Added ChatGPT Search referral traffic tab backed by GA4, with closed 28-day comparisons, landing pages and manual cached snapshots.
 * Explicitly mark unavailable organic ChatGPT query, impression, click and CTR statistics as unavailable; no new OpenAI connection or Analysis changes.

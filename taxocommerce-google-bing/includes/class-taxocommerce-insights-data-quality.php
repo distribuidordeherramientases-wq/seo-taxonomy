@@ -36,7 +36,8 @@ final class TaxoCommerce_Insights_Data_Quality {
         if ( ! is_array( $response ) || ! is_array( $response['metricHeaders'] ?? null )
             || array_column( $response['metricHeaders'], 'name' ) !== $metrics
             || array_column( (array) ( $response['dimensionHeaders'] ?? array() ), 'name' ) !== $dimensions
-            || ( isset( $response['rows'] ) && ! is_array( $response['rows'] ) ) ) {
+            || ( isset( $response['rows'] ) && ! is_array( $response['rows'] ) )
+            || ( ! empty( $response['rowCount'] ) && empty( $response['rows'] ) ) ) {
             return false;
         }
         foreach ( (array) ( $response['rows'] ?? array() ) as $row ) {
@@ -98,6 +99,9 @@ final class TaxoCommerce_Insights_Data_Quality {
         foreach ( array( 'sessions', 'purchases' ) as $name ) {
             $metrics[$name] = $available ? self::number( $snapshot[$name] ?? null ) : null;
         }
+        $metrics['revenue'] = $available && is_numeric( $snapshot['revenue'] ?? null ) && is_finite( (float) $snapshot['revenue'] ) ? (float) $snapshot['revenue'] : null;
+        $currency = (string) ( $snapshot['currency'] ?? '' );
+        $metrics['currency'] = preg_match( '/^[A-Z]{3}$/D', $currency ) ? $currency : '';
         $funnel = array();
         foreach ( array( 'view_item', 'add_to_cart', 'view_cart', 'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase', 'view_search_results' ) as $name ) {
             $funnel[$name] = $available && ! in_array( 'events', $errors, true ) ? self::number( $snapshot['funnel'][$name] ?? null ) : null;

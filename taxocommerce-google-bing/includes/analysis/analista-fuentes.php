@@ -53,11 +53,11 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
 
         $empty = array(
             'available' => false,
-            'sessions' => 0,
-            'users' => 0,
-            'pageviews' => 0,
-            'purchases' => 0,
-            'revenue' => 0.0,
+            'sessions' => null,
+            'users' => null,
+            'pageviews' => null,
+            'purchases' => null,
+            'revenue' => null,
             'period' => array(
                 'days' => $days,
                 'start' => $start_date,
@@ -65,14 +65,14 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
                 'latest_date' => '',
             ),
             'funnel' => array(
-                'view_item' => 0,
-                'add_to_cart' => 0,
-                'view_cart' => 0,
-                'begin_checkout' => 0,
-                'add_shipping_info' => 0,
-                'add_payment_info' => 0,
-                'purchase' => 0,
-                'view_search_results' => 0,
+                'view_item' => null,
+                'add_to_cart' => null,
+                'view_cart' => null,
+                'begin_checkout' => null,
+                'add_shipping_info' => null,
+                'add_payment_info' => null,
+                'purchase' => null,
+                'view_search_results' => null,
                 'view_item_to_cart_pct' => null,
                 'cart_to_checkout_pct' => null,
                 'checkout_to_purchase_pct' => null,
@@ -159,6 +159,9 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             ),
             'limit' => 1,
         ));
+        if (!is_wp_error($report) && $limited($report, 1)) {
+            $report = new WP_Error('tgb_ga4_partial_summary', __('Respuesta de resumen GA4 incompleta.', 'taxocommerce-google-bing'));
+        }
         if (is_wp_error($report)) {
             $empty['error'] = $report->get_error_message();
             set_transient($cache_key, $empty, 5 * MINUTE_IN_SECONDS);
@@ -205,6 +208,9 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
                 'view_item','add_to_cart','view_cart','begin_checkout',
                 'add_shipping_info','add_payment_info','purchase','view_search_results'
             ), true);
+            foreach ($wanted as $event => $unused) {
+                $out['funnel'][$event] = 0;
+            }
             foreach ((array) ($events_report['rows'] ?? array()) as $row) {
                 $row = (array) $row;
                 $event = $dimension_value($row, 0);
@@ -290,6 +296,8 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             }
         } else {
             $out['errors']['sources'] = $sources_report->get_error_message();
+            $out['channels'] = array_fill_keys(array_keys($out['channels']), null);
+            $out['traffic_quality'] = array_fill_keys(array_keys($out['traffic_quality']), null);
         }
 
         // Mercado objetivo: España se separa del resto para no interpretar

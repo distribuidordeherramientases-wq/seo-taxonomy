@@ -33,4 +33,103 @@ quality_assert( 'ok' === $findings['chatgpt_attribution'] && 'unavailable' === $
 $class::record_ga4(array('available'=>true,'period'=>array_merge($period,array('days'=>28)), 'sessions'=>310, 'purchases'=>3, 'funnel'=>array('purchase'=>3), 'errors'=>array('events'=>'SECRET'), 'chatgpt'=>array('sessions'=>151,'purchases'=>0)));
 $evidence = $class::evidence('ga4_28');
 quality_assert( 'partial' === $evidence['state'] && null === $evidence['funnel']['purchase'] && false === strpos(json_encode($evidence),'SECRET'), 'partial capture and no raw error leakage' );
-echo "Insights data quality smoke: OK.\n";
+
+// Exercise the actual existing provider snapshot, not just fabricated evidence.
+define('MINUTE_IN_SECONDS', 60);
+class WP_Error {
+    private $message;
+    public function __construct($code, $message) { $this->message = $message; }
+    public function get_error_message() { return $this->message; }
+}
+function is_wp_error($value) { return $value instanceof WP_Error; }
+function wp_timezone() { return new DateTimeZone('UTC'); }
+function seo_analista_days($days) { return (int) $days; }
+function get_current_blog_id() { return 1; }
+function get_transient($key) { return $GLOBALS['quality_cache'][$key] ?? false; }
+function set_transient($key, $value, $ttl) { $GLOBALS['quality_cache'][$key] = $value; }
+function remove_accents($text) { return $text; }
+function sanitize_key($key) { return preg_replace('/[^a-z0-9_-]/', '', strtolower((string) $key)); }
+function home_url($path = '/') { return 'https://example.test' . $path; }
+function wp_parse_args($args, $defaults) { return array_merge($defaults, $args); }
+function esc_url_raw($url) { return $url; }
+function apply_filters($hook, $value) { return $value; }
+function seo_google_analytics_run_report($request) {
+    $GLOBALS['quality_api_calls'] = ($GLOBALS['quality_api_calls'] ?? 0) + 1;
+    $dims = array_column($request['dimensions'] ?? array(), 'name');
+    $kind = $dims[0] ?? 'summary';
+    $response = array(
+        'metricHeaders'=>$request['metrics'],
+        'dimensionHeaders'=>$request['dimensions'] ?? array(),
+        'metadata'=>array('timeZone'=>'Europe/Madrid','currencyCode'=>'EUR'),
+    );
+    if ('summary' === $kind) {
+        $values = array(array(array(), array('310','280','700','3','125.50')));
+    } elseif ('date' === $kind) {
+        $values = array(array(array(str_replace('-', '', $request['dateRanges'][0]['endDate'])), array('10')));
+    } elseif ('eventName' === $kind) {
+        if (!empty($GLOBALS['quality_bad_events'])) return array('rows'=>array());
+        $values = array(array(array('view_item'), array('50')), array(array('begin_checkout'), array('15')));
+    } elseif ('sessionSourceMedium' === $kind) {
+        $values = array(array(array('chatgpt.com / ai-assistant'), array('151','130')), array(array('google / organic'), array('159','150')));
+    } else {
+        $values = array();
+    }
+    $response['rows'] = array_map(static function($row) {
+        return array(
+            'dimensionValues'=>array_map(static function($v) { return array('value'=>$v); }, $row[0]),
+            'metricValues'=>array_map(static function($v) { return array('value'=>$v); }, $row[1]),
+        );
+    }, $values);
+    $response['rowCount'] = count($values);
+    if ('sessionSourceMedium' === $kind && !empty($GLOBALS['quality_partial_sources'])) $response['rowCount'] = 120;
+    return $response;
+}
+require dirname(__DIR__) . '/includes/analysis/analista-fuentes.php';
+require dirname(__DIR__) . '/includes/analysis/analista-bing.php';
+require dirname(__DIR__) . '/includes/analysis/analista-validacion.php';
+$snapshot = seo_analista_ga4_snapshot(90);
+$evidence = $class::evidence('ga4_90');
+quality_assert(6 === $GLOBALS['quality_api_calls'], 'original six GA4 requests only');
+quality_assert(true === $snapshot['available'] && 'ok' === $evidence['state'] && 310.0 === $evidence['metrics']['sessions'], 'real snapshot records current capture');
+quality_assert('Europe/Madrid' === $evidence['timezone'] && 'EUR' === $evidence['metrics']['currency'], 'provider timezone and currency retained');
+quality_assert(151.0 === $evidence['chatgpt']['sessions'] && null === $evidence['chatgpt']['purchases'], 'identifiable AI traffic without invented purchases');
+quality_assert(0 === $snapshot['funnel']['purchase'] && 3 === $snapshot['purchases'], 'purchase event not substituted by ecommercePurchases');
+quality_assert($snapshot === seo_analista_ga4_snapshot(90) && 6 === $GLOBALS['quality_api_calls'], 'cache reuses unchanged responses');
+quality_assert($evidence === $class::evidence('ga4_90'), 'cache hit does not rewrite evidence');
+seo_analista_ga4_snapshot(90, '2026-01-10');
+quality_assert(12 === $GLOBALS['quality_api_calls'] && $evidence === $class::evidence('ga4_90'), 'historic windows cannot overwrite current evidence');
+$GLOBALS['quality_cache'] = array();
+$GLOBALS['quality_bad_events'] = true;
+$GLOBALS['quality_partial_sources'] = true;
+$partial = seo_analista_ga4_snapshot(90);
+$evidence = $class::evidence('ga4_90');
+quality_assert(18 === $GLOBALS['quality_api_calls'], 'partial result no retries or extra calls');
+quality_assert(null === $partial['funnel']['purchase'] && 'partial' === $evidence['state'], 'failed event response not zero');
+quality_assert(null === $evidence['channel_sessions'] && null === $evidence['chatgpt']['sessions'], 'limited rows cannot prove total sessions');
+$bing = seo_analista_bing_snapshot(90);
+quality_assert(false === $bing['available'] && null === $bing['traffic']['clicks'] && null === $bing['crawl']['in_index'], 'unconfigured Bing not zero');
+quality_assert('unavailable' === $class::evidence('bing_analyst')['state'], 'Bing captured as unavailable');
+$complete = array('source'=>'gsc_property_web_final','days_available'=>90,'days_expected'=>90);
+$partial = array('source'=>'query_page_partial','days_available'=>60,'days_expected'=>90);
+quality_assert(true === $class::comparison_coverage(array('current'=>$complete,'previous'=>$complete))['comparable'], 'complete equal GSC periods comparable');
+quality_assert(false === $class::comparison_coverage(array('current'=>$complete,'previous'=>$partial))['comparable'], '90 versus 60 days cannot compare');
+quality_assert(false === $class::comparison_coverage(array())['comparable'], 'unknown periods cannot compare');
+$validation = array('target'=>array('url'=>home_url('/test/'),'resolved'=>true));
+$gate = array('state'=>'READY','bucket'=>'HACER_AHORA');
+$row = array('query'=>'test');
+foreach (array('REVISAR_META','MEJORAR_COBERTURA','MEJORAR_FICHA','ACTUALIZAR_CONTENIDO','revisar_enlazado') as $type) {
+    $action = seo_analista_action_execution_profile(array('type'=>$type,'owner'=>'Editor'), $row, $validation, $gate);
+    quality_assert($action['executable'] && '' !== $action['verb'] && '' !== $action['object'] && strtoupper($type) === $action['type'], 'valid action contract ' . $type);
+}
+foreach (array('VIGILAR','ESPERAR_DATOS','INVESTIGAR_COBERTURA','CORREGIR_ASOCIACION','CREAR_POST','REVISAR_OFERTA_PRECIO','UNKNOWN') as $type) {
+    $action = seo_analista_action_execution_profile(array('type'=>$type,'owner'=>'Editor'), $row, $validation, $gate);
+    quality_assert(false === $action['executable'], 'not executable: ' . $type);
+}
+$action = seo_analista_action_execution_profile(array('type'=>'REVISAR_META','owner'=>'Editor','verb'=>''), $row, $validation, $gate);
+quality_assert(false === $action['executable'], 'explicit missing verb cannot pass');
+$action = seo_analista_action_execution_profile(array('type'=>'REVISAR_META','owner'=>'Editor'), $row, $validation, array('state'=>'BLOCKED'));
+quality_assert(false === $action['executable'], 'blocked action cannot pass');
+$measure = seo_analista_measurement_for_primary_action(array('type'=>'REVISAR_META'), $row);
+quality_assert(false !== strpos($measure[0], 'CTR'), 'measurement uses normalized action type');
+echo "Insights data quality smoke: OK; live adapter fixture, six calls, cache, incomplete periods, Bing and action contracts.\n";
+
