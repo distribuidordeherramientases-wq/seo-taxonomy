@@ -20,6 +20,7 @@ class WP_Error {
         return '' === $code || $code === $this->code ? $this->data : null;
     }
 }
+function __( $value, $domain = '' ) { return $value; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function sanitize_text_field( $value ) { return preg_replace( '/<[^>]*>/', '', (string) $value ); }
 function wp_json_encode( $value ) { return json_encode( $value ); }

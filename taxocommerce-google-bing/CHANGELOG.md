@@ -1,3 +1,7 @@
+## [1.1.80] — 2026-11-29 — Installation-independent Analysis (#3034)
+
+- Unify Bing's report client and modern connection, scope GA4 cache and report evidence to current configured credentials, prevent automatic selection of obsolete GSC properties, and remove store-specific brand, competitor and country defaults. Use WordPress name/domain and a single WooCommerce selling country when configured; otherwise do not assume a market. Read matching individual reports with original periods in data quality, and show measurable Copilot referral sessions via GA4, not a new API. Preserve existing data and quality improvements. No production deployment.
+
 ## [1.1.79] — 2026-11-29 — Calidad de datos ligera y acciones coherentes (#3036)
 
 - Reutiliza las seis respuestas GA4 existentes para registrar evidencia de la ventana actual; valida columnas, fechas y cobertura de filas, mantiene caché de 15 minutos y no sobrescribe la captura con periodos históricos. Conserva métricas independientes y no sustituye purchase por ecommercePurchases. Registra la zona horaria y las sesiones identificables de ChatGPT sin inferir compras.

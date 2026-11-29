@@ -106,6 +106,8 @@ jobs:
             if [ "$slug" = "taxocommerce-google-bing" ]; then
               php "$slug/tests/chatgpt-search-smoke.php"
               php "$slug/tests/gsc-freshness-smoke.php"
+              php "$slug/tests/bing-shared-connection-smoke.php"
+              php "$slug/tests/dynamic-installation-smoke.php"
               php "$slug/tests/analysis-full-refresh-smoke.php"
               php "$slug/tests/data-quality-smoke.php"
               php "$slug/tests/analysis-standalone-smoke.php"

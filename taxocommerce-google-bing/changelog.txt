@@ -1,3 +1,6 @@
+= 1.1.80 - 2026-11-29 =
+* Unify Bing's report client and modern connection, scope GA4 cache and report evidence to current configured credentials, prevent automatic selection of obsolete GSC properties, and remove store-specific brand, competitor and country defaults. Use WordPress name/domain and a single WooCommerce selling country when configured; otherwise do not assume a market. Read matching individual reports with original periods in data quality, and show measurable Copilot referral sessions via GA4, not a new API. Preserve existing data and quality improvements. No production deployment.
+
 = 1.1.79 (2026-11-29) =
 * Connect existing GA4/Bing snapshots to data quality evidence; validate API responses, distinguish missing data from zero and suppress unreliable Search Console comparisons. Fix executable action contracts. No extra provider requests, background jobs, tables or tabs. Issue #3036.
 

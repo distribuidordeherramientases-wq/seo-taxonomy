@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.79
+Stable tag: 1.1.80
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ Only previously saved local information may be available. Live Google/Bing metri
 It is the continued plugin under the historical slug taxocommerce-google-bing, renamed to Insights and focused on unified connections and provider data downloads.
 
 == Changelog ==
+
+= 1.1.80 =
+* Read current Connections settings and reuse connection-scoped reports; remove store-specific brand, competitor and target country defaults. Preserve historical data, distinguish unavailable from zero, and retain individual report periods. Issue #3034.
 
 = 1.1.79 =
 * Reuse GA4 and Bing reports for local quality evidence; distinguish unavailable metrics, suppress incomplete Search Console comparisons and fix executable action contracts. No additional provider requests or new processes. (#3036)
