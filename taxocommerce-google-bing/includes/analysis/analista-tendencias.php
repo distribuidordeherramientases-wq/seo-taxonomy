@@ -44,9 +44,21 @@ function taxocommerce_insights_trend_market_row( array $row ) {
             'anchor' => '' !== $anchor ? $anchor : null,
             'anchor_average' => $anchor_average,
             'average_interest' => taxocommerce_insights_trend_number( $meta['average'] ?? null ),
-            'interest_change_pct' => taxocommerce_insights_trend_number( $meta['change_pct'] ?? null, true ),
+            'interest_change_pct' => null,
+            'recent_average' => taxocommerce_insights_trend_number( $meta['recent'] ?? null ),
+            'previous_average' => taxocommerce_insights_trend_number( $meta['previous'] ?? null ),
             'points' => taxocommerce_insights_trend_number( $meta['points'] ?? null ),
+            'comparison_basis' => 'stored_relative_series_summaries',
         );
+        // The acquisition code uses up to eight points per window. Its
+        // fallback for short series or a zero previous average is not a
+        // measured percentage change. Keep stored measurements, not that
+        // fallback. Do not imply exact dates for the point windows.
+        $points = $extra['points'];
+        $window = min( 8, max( 2, (int) floor( ( $points ?? 0 ) / 4 ) ) );
+        if ( $points >= 2 * $window && null !== $extra['recent_average'] && $extra['previous_average'] > 0 ) {
+            $extra['interest_change_pct'] = ( $extra['recent_average'] - $extra['previous_average'] ) / $extra['previous_average'] * 100;
+        }
         if ( empty( $extra['points'] ) ) {
             $extra['interest_change_pct'] = null;
             $extra['average_interest'] = null;
@@ -55,9 +67,13 @@ function taxocommerce_insights_trend_market_row( array $row ) {
     } elseif ( in_array( $provider, array( 'public_explore', 'csv' ), true ) && 'rising' === $type ) {
         $metric = 'related_growth_pct';
         // Breakout is a qualitative source label; stored 5000 may be a floor.
-        $value = $breakout ? null : $value;
+        // The CSV importer cannot distinguish a missing value from zero.
+        $value = $breakout || ( 'csv' === $provider && 0.0 === $value ) ? null : $value;
     } elseif ( in_array( $provider, array( 'public_explore', 'csv' ), true ) && 'top' === $type ) {
         $metric = 'related_interest_index';
+        if ( 'csv' === $provider && 0.0 === $value ) {
+            $value = null;
+        }
     } else {
         // An unknown provider/type has no demonstrated unit.
         $value = null;
@@ -68,6 +84,7 @@ function taxocommerce_insights_trend_market_row( array $row ) {
         'geo' => sanitize_text_field( $row['geo'] ?? '' ),
         'source_timeframe' => sanitize_text_field( $row['timeframe'] ?? '' ),
         'observed_at' => ! empty( $row['observed_at'] ) ? sanitize_text_field( $row['observed_at'] ) : null,
+        'observation_basis' => 'csv' === $provider ? 'import_timestamp_not_market_date' : 'stored_source_timestamp',
         'imported_at' => ! empty( $row['imported_at'] ) ? sanitize_text_field( $row['imported_at'] ) : null,
         'source_note' => sanitize_text_field( $row['source_note'] ?? '' ),
         'metric' => $metric, 'value' => $value, 'breakout' => $breakout,
@@ -79,6 +96,7 @@ function taxocommerce_insights_trends_build( $days ) {
     $state = 'unavailable';
     $stored = function_exists( 'seo_google_trends_get_signals' ) ? seo_google_trends_get_signals( 500, true, $state ) : array();
     $market = array();
+    $groups = array();
     $providers = array();
     foreach ( $stored as $row ) {
         if ( ! is_array( $row ) ) {
@@ -90,10 +108,24 @@ function taxocommerce_insights_trends_build( $days ) {
         }
         $key = $item['provider'];
         $providers[$key] = ( $providers[$key] ?? 0 ) + 1;
-        // Keep an explicitly bounded export. No score-based filtering or
-        // cross-provider deduplication: different observations are evidence.
-        if ( count( $market ) < 100 ) {
-            $market[] = $item;
+        // Round robin over provider/type groups in the bounded local sample
+        // so a large radar batch does not hide every other source present.
+        $group = $key . '|' . $item['result_type'];
+        $groups[$group][] = $item;
+    }
+    for ( $index = 0; count( $market ) < 100; ++$index ) {
+        $added = false;
+        foreach ( $groups as $group ) {
+            if ( isset( $group[$index] ) ) {
+                $market[] = $group[$index];
+                $added = true;
+                if ( 100 === count( $market ) ) {
+                    break;
+                }
+            }
+        }
+        if ( ! $added ) {
+            break;
         }
     }
     $data = function_exists( 'seo_analista_get_data' ) ? seo_analista_get_data( $days, true, false ) : array();
@@ -122,7 +154,7 @@ function taxocommerce_insights_trends_build( $days ) {
             'provider_rows_in_sample' => $providers,
             'read_limit' => 500, 'export_limit' => 100,
             'exported' => count( $market ),
-            'selection' => 'stored_radar_first_then_observation_date',
+            'selection' => 'provider_type_round_robin_from_bounded_radar_first_sample',
             'requested_gsc_period_applies' => false,
             'freshness_verified' => false,
             'items' => $market,
@@ -153,7 +185,7 @@ function taxocommerce_insights_trends_render( array $report ) {
     );
     $rows = array();
     foreach ( $market['items'] as $item ) {
-        $rows[] = array( $item['query'], $item['provider'], $item['seed'], $item['geo'], $item['source_timeframe'], $item['observed_at'] ?? '—', $labels[$item['metric']], $item['breakout'] ? 'Breakout' : $number( $item['value'], 2 ), $item['details']['anchor'] ?? '—' );
+        $rows[] = array( $item['query'], $item['provider'], $item['seed'], $item['geo'], $item['source_timeframe'], ( 'import_timestamp_not_market_date' === $item['observation_basis'] ? __( 'Importación:', 'taxocommerce-google-bing' ) . ' ' : '' ) . ( $item['observed_at'] ?? '—' ), $labels[$item['metric']], $item['breakout'] ? 'Breakout' : $number( $item['value'], 2 ), $item['details']['anchor'] ?? '—' );
     }
     taxocommerce_insights_search_table( __( 'Señales externas', 'taxocommerce-google-bing' ), array( __( 'Consulta', 'taxocommerce-google-bing' ), __( 'Proveedor', 'taxocommerce-google-bing' ), __( 'Semilla', 'taxocommerce-google-bing' ), __( 'Mercado', 'taxocommerce-google-bing' ), __( 'Periodo de origen', 'taxocommerce-google-bing' ), __( 'Fecha de observación', 'taxocommerce-google-bing' ), __( 'Métrica', 'taxocommerce-google-bing' ), __( 'Valor', 'taxocommerce-google-bing' ), __( 'Referencia', 'taxocommerce-google-bing' ) ), $rows );
     echo '<p>' . esc_html__( 'La aceleración de Search Console mide visibilidad de la propia web, no crecimiento del mercado. Solo se comparan consultas con base anterior positiva observada y ventanas completas y equivalentes.', 'taxocommerce-google-bing' ) . '</p>';

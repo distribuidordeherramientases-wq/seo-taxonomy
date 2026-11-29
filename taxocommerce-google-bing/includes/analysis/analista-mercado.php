@@ -81,25 +81,28 @@ if (!function_exists('seo_analista_search_acceleration')) {
             if ($query === '' || !seo_analista_query_is_actionable($query)) continue;
             $impressions = (float) ($row['impressions'] ?? 0);
             $position = (float) ($row['position'] ?? 0);
-            if ($impressions < 5 || $position <= 0 || $position > 100) continue;
+            if ($impressions < 5 || $position <= 0 || $position > 100 || ($evidence_only && (!is_finite($impressions) || !is_finite($position)))) continue;
 
             $prev = (array) ($previous[$row['query_hash'] ?? ''] ?? array());
             // The query sample is capped and may omit rows. Missing is not zero.
             if (!isset($prev['impressions']) || !is_numeric($prev['impressions']) || (float) $prev['impressions'] <= 0) continue;
             $prev_imp = (float) $prev['impressions'];
-            $growth_quality = function_exists('seo_analista_growth_signal')
+            if ($evidence_only && !is_finite($prev_imp)) continue;
+            $growth_quality = $evidence_only
+                ? array('delta'=>$impressions-$prev_imp, 'raw_growth_pct'=>(($impressions-$prev_imp)/$prev_imp)*100)
+                : (function_exists('seo_analista_growth_signal')
                 ? seo_analista_growth_signal($impressions, $prev_imp)
                 : array(
                     'delta' => $impressions - $prev_imp,
                     'raw_growth_pct' => $prev_imp > 0 ? (($impressions - $prev_imp) / $prev_imp) * 100 : ($impressions > 0 ? 100.0 : 0.0),
                     'smoothed_growth_pct' => 0.0,
                     'signal' => 0.0,
-                );
+                ));
             $delta = (float) ($growth_quality['delta'] ?? ($impressions - $prev_imp));
             $growth = (float) ($growth_quality['smoothed_growth_pct'] ?? 0);
             $raw_growth = (float) ($growth_quality['raw_growth_pct'] ?? 0);
             $growth_signal = (float) ($growth_quality['signal'] ?? 0);
-            $prev_pos = (float) ($prev['position'] ?? 0);
+            $prev_pos = is_numeric($prev['position'] ?? null) && is_finite((float) $prev['position']) ? (float) $prev['position'] : 0.0;
             $position_gain = ($prev_pos > 0 && $position > 0) ? $prev_pos - $position : 0.0;
             if ($evidence_only && $prev_pos <= 0) {
                 $prev_pos = null;

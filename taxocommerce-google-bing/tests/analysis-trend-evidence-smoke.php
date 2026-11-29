@@ -106,8 +106,8 @@ $GLOBALS['stored_market'] = array(
     array('provider'=>'public_explore','result_type'=>'top','trend_value'=>90) + $base,
     array('provider'=>'public_autocomplete','result_type'=>'suggestion','trend_value'=>0,'timeframe'=>'discovery') + $base,
     array('provider'=>'trending_now_rss','result_type'=>'trending_now','signal_meta'=>array('traffic'=>1000,'traffic_label'=>'1000+'),'timeframe'=>'now_24h') + $base,
-    array('provider'=>'public_explore','result_type'=>'interest','signal_meta'=>array('anchor'=>'Anchor','anchor_avg'=>20,'anchor_index'=>150,'average'=>30,'change_pct'=>-20,'points'=>12)) + $base,
-    array('provider'=>'public_explore','result_type'=>'interest','signal_meta'=>array('anchor'=>'Anchor','anchor_avg'=>0,'average'=>20,'points'=>12)) + $base,
+    array('provider'=>'public_explore','result_type'=>'interest','signal_meta'=>array('anchor'=>'Anchor','anchor_avg'=>20,'anchor_index'=>150,'average'=>30,'recent'=>24,'previous'=>30,'change_pct'=>-20,'points'=>12)) + $base,
+    array('provider'=>'public_explore','result_type'=>'interest','signal_meta'=>array('anchor'=>'Anchor','anchor_avg'=>0,'average'=>20,'recent'=>20,'previous'=>0,'change_pct'=>100,'points'=>12)) + $base,
     array('provider'=>'external','result_type'=>'unknown','trend_value'=>999) + $base,
 );
 $GLOBALS['stored_reads'] = 0;
@@ -122,12 +122,14 @@ $report = taxocommerce_insights_trends_build(90);
 must_pass(1 === $GLOBALS['stored_reads'] && array(true,false) === $GLOBALS['last_data_scope'],'one market read and query-only evidence collector');
 must_pass($before === array(count($GLOBALS['catalog_calls']),count($GLOBALS['local_calls']),$GLOBALS['data_calls']-1,$GLOBALS['trends_calls']),'no catalog enrichment or legacy market summary');
 $market = $report['market']['items'];
+// Group-aware selection can move the second interest row after other types.
+$market = array_merge(array_slice($market,0,5),array_slice($market,6,1),array_slice($market,5,1));
 must_pass(7 === count($market) && 'Query 100' === $market[0]['query'] && 'Query 100' === $market[1]['query'],'same query from distinct observations remains separate');
 must_pass('related_growth_pct' === $market[0]['metric'] && true === $market[0]['breakout'] && null === $market[0]['value'],'breakout qualitative not exact percent');
 must_pass('related_interest_index' === $market[1]['metric'] && 90.0 === $market[1]['value'],'top index not growth percent');
 must_pass('discovery_only' === $market[2]['metric'] && null === $market[2]['value'],'autocomplete discovery not demand');
 must_pass('approximate_searches' === $market[3]['metric'] && 1000.0 === $market[3]['value'] && 'now_24h' === $market[3]['source_timeframe'],'RSS estimate and independent source timeframe');
-must_pass(150.0 === $market[4]['value'] && -20.0 === $market[4]['details']['interest_change_pct'] && null === $market[5]['value'],'anchor-relative values and negative direction preserved');
+must_pass(150.0 === $market[4]['value'] && -20.0 === $market[4]['details']['interest_change_pct'] && null === $market[5]['value'] && null === $market[5]['details']['interest_change_pct'],'anchor-relative values, negative direction and zero baseline preserved');
 must_pass(null === $market[6]['value'] && 'FR' === $market[0]['geo'] && '2026-11-22 10:00:00' === $market[0]['observed_at'],'unknown units suppressed, geography and observation date preserved');
 $own = $report['own_search']['items'];
 must_pass(60 === count($own) && 'Query 100' === $own[0]['query'] && null === $own[0]['previous_position'] && null === $own[0]['position_gain'],'own-search evidence ordered by delta, missing position not zero');
@@ -135,10 +137,12 @@ must_pass(!isset($own[0]['score']) && !isset($own[0]['catalog']) && !in_array('N
 $GLOBALS['trend_data']['period']['previous_date_from'] = '2026-06-02';
 $invalid = taxocommerce_insights_trends_build(90);
 must_pass('not_comparable' === $invalid['own_search']['state'] && 7 === count($invalid['market']['items']),'incompatible GSC window does not block external signals');
-$GLOBALS['stored_market'] = array_fill(0,500,$GLOBALS['stored_market'][2]);
+$csv = taxocommerce_insights_trend_market_row(array('provider'=>'csv','result_type'=>'rising','query_text'=>'imported','trend_value'=>0,'observed_at'=>'2026-11-29 10:00:00'));
+must_pass(null === $csv['value'] && 'import_timestamp_not_market_date' === $csv['observation_basis'],'CSV defaults and import timestamps are not measurements');
+$GLOBALS['stored_market'] = array_merge(array_fill(0,499,$GLOBALS['stored_market'][3]),array($GLOBALS['stored_market'][2]));
 $GLOBALS['trend_data'] = $data;
 $bounded = taxocommerce_insights_trends_build(90);
-must_pass(500 === $bounded['market']['sample_rows'] && 100 === $bounded['market']['exported'],'explicit market read and export limits');
+must_pass(500 === $bounded['market']['sample_rows'] && 100 === $bounded['market']['exported'] && 'public_autocomplete' === $bounded['market']['items'][1]['provider'],'bounded export includes other source types present in sample');
 $GLOBALS['stored_state'] = 'unavailable';
 $GLOBALS['stored_market'] = array();
 $missing = taxocommerce_insights_trends_build(90);
