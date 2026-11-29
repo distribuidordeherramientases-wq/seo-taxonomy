@@ -98,7 +98,7 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
         return array( 'unit_price'=>$unit, 'quantity'=>$quantity, 'stored_subtotal'=>self::round_money( $raw ),
             'net'=>self::round_money( $net ), 'tax'=>self::round_money( $tax ),
             'gross'=>self::round_money( $net + $tax ), 'rates_matched'=>$matched,
-            'tax_class'=>$tax_class, 'tax_enabled'=>$tax_enabled, 'prices_include_tax'=>$inclusive );
+            'tax_class'=>$tax_class, 'tax_status'=>$product->get_tax_status( 'edit' ), 'tax_enabled'=>$tax_enabled, 'prices_include_tax'=>$inclusive );
     }
 
     /** Quote only unambiguous native methods; do not instantiate method classes. */
@@ -159,9 +159,15 @@ final class TaxoCommerce_System_Check_Checkout_Rehearsal {
                         $cost = null;
                     } else {
                         $class = (string) get_option( 'woocommerce_shipping_tax_class', 'inherit' );
-                        $class = 'inherit' === $class ? $line['tax_class'] : ( 'standard' === $class ? '' : $class );
-                        $rates = WC_Tax::find_shipping_rates( array_merge( self::tax_location( $destination ), array( 'tax_class'=>$class ) ) );
-                        $shipping_tax = is_array( $rates ) ? self::tax_sum( $cost, $rates, false ) : null;
+                        // Inheritance can depend on cart tax classes/exemptions.
+                        // Without a taxable item, do not guess the shipping rate.
+                        if ( 'inherit' === $class && 'taxable' !== $line['tax_status'] ) {
+                            $shipping_tax = null;
+                        } else {
+                            $class = 'inherit' === $class ? $line['tax_class'] : ( 'standard' === $class ? '' : $class );
+                            $rates = WC_Tax::find_shipping_rates( array_merge( self::tax_location( $destination ), array( 'tax_class'=>$class ) ) );
+                            $shipping_tax = is_array( $rates ) ? self::tax_sum( $cost, $rates, false ) : null;
+                        }
                         if ( null === $shipping_tax ) $cost = null;
                     }
                 } elseif ( 'none' !== ( $settings['tax_status'] ?? '' ) ) {

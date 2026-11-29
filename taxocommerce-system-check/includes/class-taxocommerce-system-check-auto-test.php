@@ -30,6 +30,7 @@ final class TaxoCommerce_System_Check_Auto_Test {
             'navigation'     => array( 'startup', 'Pantallas y pestañas' ),
             'native_php'     => array( 'diagnostics', 'Motor PHP independiente' ),
             'checkout_preflight' => array( 'diagnostics', __( 'Diagnóstico no invasivo de compra', 'taxocommerce-system-check' ) ),
+            'checkout_rehearsal' => array( 'diagnostics', __( 'Motor de ensayo local de cesta', 'taxocommerce-system-check' ) ),
             'server_engine'  => array( 'diagnostics', 'Motor de diagnóstico del servidor' ),
             'server_snapshot'=> array( 'diagnostics', __( 'Último diagnóstico del servidor', 'taxocommerce-system-check' ) ),
             'modules'        => array( 'diagnostics', 'Registro de módulos activos' ),
@@ -73,6 +74,13 @@ final class TaxoCommerce_System_Check_Auto_Test {
                     && has_action( 'admin_menu', 'taxocommerce_system_check_register_menu' ) ? 'pass' : 'fail',
                     'Página principal, navegación y manuales disponibles.'
                 );
+            case 'checkout_rehearsal':
+                if ( ! class_exists( 'TaxoCommerce_System_Check_Checkout_Rehearsal', false ) ) {
+                    return self::result( 'skip', __( 'El motor de ensayo local no está cargado.', 'taxocommerce-system-check' ) );
+                }
+                return self::result( is_callable( array( 'TaxoCommerce_System_Check_Checkout_Rehearsal', 'collect' ) )
+                    && is_callable( array( 'TaxoCommerce_System_Check_Checkout_Rehearsal', 'block_http' ) ) ? 'pass' : 'fail',
+                    __( 'Motor local y protección HTTP disponibles. No se han consultado productos, tarifas o pagos durante Autocheck.', 'taxocommerce-system-check' ) );
             case 'checkout_preflight':
                 if ( ! class_exists( 'TaxoCommerce_System_Check_Checkout', false ) ) {
                     return self::result( 'skip', __( 'El módulo de diagnóstico de compra no está cargado.', 'taxocommerce-system-check' ) );

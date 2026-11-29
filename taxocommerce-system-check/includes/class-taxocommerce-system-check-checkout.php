@@ -137,7 +137,22 @@ final class TaxoCommerce_System_Check_Checkout {
         }
         check_admin_referer( self::RUN );
         $id = isset( $_POST['product_id'] ) && is_scalar( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
-        set_transient( self::key(), self::collect( $id ), HOUR_IN_SECONDS );
+        $example = isset( $_POST['example_product'] ) && is_scalar( $_POST['example_product'] ) ? absint( wp_unslash( $_POST['example_product'] ) ) : 0;
+        if ( ! $id && $example ) $id = $example;
+        $mode = isset( $_POST['mode'] ) && is_scalar( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : 'preflight';
+        if ( 'rehearsal' === $mode ) {
+            if ( ! class_exists( 'TaxoCommerce_System_Check_Checkout_Rehearsal', false ) ) {
+                wp_die( esc_html__( 'El motor de ensayo local no está disponible.', 'taxocommerce-system-check' ) );
+            }
+            $input = array();
+            foreach ( array( 'quantity', 'country', 'state', 'postcode', 'city' ) as $field ) {
+                $input[$field] = isset( $_POST[$field] ) && is_scalar( $_POST[$field] ) ? sanitize_text_field( wp_unslash( $_POST[$field] ) ) : '';
+            }
+            $report = TaxoCommerce_System_Check_Checkout_Rehearsal::collect( $id, $input );
+        } else {
+            $report = self::collect( $id );
+        }
+        set_transient( self::key(), $report, HOUR_IN_SECONDS );
         wp_safe_redirect( taxocommerce_system_check_tab_url( 'checkout' ) );
         exit;
     }
@@ -145,12 +160,13 @@ final class TaxoCommerce_System_Check_Checkout {
     public static function download() {
         self::guard( self::DOWNLOAD );
         $report = get_transient( self::key() );
-        if ( ! is_array( $report ) || 'configuration_preflight' !== ( $report['mode'] ?? '' ) ) {
+        if ( ! is_array( $report ) || ! in_array( $report['mode'] ?? '', array( 'configuration_preflight', 'local_rehearsal' ), true ) ) {
             wp_die( esc_html__( 'No hay diagnóstico guardado. Ejecuta primero la comprobación.', 'taxocommerce-system-check' ) );
         }
         nocache_headers();
         header( 'Content-Type: application/json; charset=utf-8' );
-        header( 'Content-Disposition: attachment; filename="taxocommerce-checkout-preflight.json"' );
+        $filename = 'local_rehearsal' === $report['mode'] ? 'taxocommerce-checkout-rehearsal.json' : 'taxocommerce-checkout-preflight.json';
+        header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
         echo wp_json_encode( $report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Explicit JSON download.
         exit;
     }
@@ -160,16 +176,53 @@ final class TaxoCommerce_System_Check_Checkout {
             wp_die( esc_html__( 'Acceso no autorizado.', 'taxocommerce-system-check' ) );
         }
         $report = get_transient( self::key() );
-        echo '<div class="wrap tcc-family-screen"><h2>' . esc_html__( 'Simulador de compra — diagnóstico inicial', 'taxocommerce-system-check' ) . '</h2>';
-        echo '<p>' . esc_html__( 'Fase 1: comprobación local sin compra. No se generan carritos, pedidos, cobros ni estadísticas artificiales. Los pasos reales del embudo todavía no se ejecutan.', 'taxocommerce-system-check' ) . '</p>';
+        echo '<div class="wrap tcc-family-screen"><h2>' . esc_html__( 'Simulador de compra', 'taxocommerce-system-check' ) . '</h2>';
+        echo '<p>' . esc_html__( 'Diagnóstico de configuración y ensayo local de cesta. No se inicia un checkout real ni se emiten eventos analíticos. Los importes son estimaciones, no precios finales de compra.', 'taxocommerce-system-check' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::RUN ) . '">';
         wp_nonce_field( self::RUN );
         echo '<label for="tcs_checkout_product">' . esc_html__( 'ID de producto (opcional)', 'taxocommerce-system-check' ) . '</label> ';
         echo '<input id="tcs_checkout_product" type="number" min="1" name="product_id" value="' . esc_attr( ! empty( $report['product_id'] ) ? (string) $report['product_id'] : '' ) . '">';
-        submit_button( __( 'Ejecutar diagnóstico', 'taxocommerce-system-check' ), 'primary', 'submit', false );
+        if ( function_exists( 'wc_get_products' ) ) {
+            // Bounded convenience selector: no full catalogue load. The ID
+            // field still permits any published product selected by the admin.
+            try {
+                $products = wc_get_products( array( 'status'=>'publish', 'type'=>'simple', 'limit'=>20, 'orderby'=>'date', 'order'=>'DESC', 'return'=>'objects' ) );
+                echo '<p><label for="tcs_checkout_example">' . esc_html__( 'Productos simples recientes (opcional)', 'taxocommerce-system-check' ) . '</label> ';
+                echo '<select id="tcs_checkout_example" name="example_product"><option value="0">' . esc_html__( 'Usar el ID introducido', 'taxocommerce-system-check' ) . '</option>';
+                foreach ( is_array( $products ) ? $products : array() as $product ) {
+                    echo '<option value="' . esc_attr( (string) $product->get_id() ) . '">' . esc_html( $product->get_name( 'edit' ) . ' (#' . $product->get_id() . ')' ) . '</option>';
+                }
+                echo '</select></p>';
+            } catch ( Throwable $error ) {
+                echo '<p>' . esc_html__( 'Selector no disponible; introduce un ID de producto.', 'taxocommerce-system-check' ) . '</p>';
+            }
+        }
+        echo '<p><button class="button button-secondary" type="submit" name="mode" value="preflight">' . esc_html__( 'Ejecutar diagnóstico', 'taxocommerce-system-check' ) . '</button></p>';
+        if ( class_exists( 'TaxoCommerce_System_Check_Checkout_Rehearsal', false ) ) {
+            $defaults = TaxoCommerce_System_Check_Checkout_Rehearsal::defaults();
+            $destination = is_array( $report['destination'] ?? null ) ? $report['destination'] : array();
+            echo '<h3>' . esc_html__( 'Ensayo local de cesta', 'taxocommerce-system-check' ) . '</h3>';
+            echo '<p>' . esc_html__( 'Selecciona un producto simple e indica cantidad y un destino ficticio (sin nombre, correo ni dirección personal). No se crea un carrito real.', 'taxocommerce-system-check' ) . '</p>';
+            echo '<p><label for="tcs_quantity">' . esc_html__( 'Cantidad (1 a 10)', 'taxocommerce-system-check' ) . '</label> <input id="tcs_quantity" type="number" name="quantity" min="1" max="10" value="' . esc_attr( (string) ( $report['quantity'] ?? 1 ) ) . '"></p>';
+            $fields = array(
+                'country'=>__( 'País (código ISO de dos letras)', 'taxocommerce-system-check' ),
+                'state'=>__( 'Provincia o estado (código WooCommerce)', 'taxocommerce-system-check' ),
+                'postcode'=>__( 'Código postal ficticio', 'taxocommerce-system-check' ),
+                'city'=>__( 'Localidad de prueba', 'taxocommerce-system-check' ),
+            );
+            foreach ( $fields as $field => $label ) {
+                $value = in_array( $field, array( 'country', 'state' ), true ) ? ( $destination[$field] ?? $defaults[$field] ) : '';
+                echo '<p><label for="tcs_' . esc_attr( $field ) . '">' . esc_html( $label ) . '</label> <input id="tcs_' . esc_attr( $field ) . '" type="text" name="' . esc_attr( $field ) . '" maxlength="80" value="' . esc_attr( (string) $value ) . '"></p>';
+            }
+            echo '<p><button class="button button-primary" type="submit" name="mode" value="rehearsal">' . esc_html__( 'Ensayar cesta local', 'taxocommerce-system-check' ) . '</button></p>';
+        }
         echo '</form>';
-        if ( is_array( $report ) && 'configuration_preflight' === ( $report['mode'] ?? '' ) ) {
+        if ( is_array( $report ) && in_array( $report['mode'] ?? '', array( 'configuration_preflight', 'local_rehearsal' ), true ) ) {
             echo '<p>' . esc_html( $report['generated_at'] ) . ' · ' . esc_html( $report['environment'] ) . '</p>';
+            echo '<h3>' . ( 'local_rehearsal' === $report['mode'] ? esc_html__( 'Resultado del ensayo local', 'taxocommerce-system-check' ) : esc_html__( 'Resultado del diagnóstico de configuración', 'taxocommerce-system-check' ) ) . '</h3>';
+            foreach ( array( 'ok'=>__( 'Correcto', 'taxocommerce-system-check' ), 'review'=>__( 'Revisar', 'taxocommerce-system-check' ), 'skip'=>__( 'No ejecutado', 'taxocommerce-system-check' ) ) as $status => $label ) {
+                echo '<span style="display:inline-block;margin-right:18px"><strong>' . esc_html( (string) ( $report['totals'][$status] ?? 0 ) ) . '</strong> ' . esc_html( $label ) . '</span>';
+            }
             $labels = array( 'ok'=>__( 'Correcto', 'taxocommerce-system-check' ), 'review'=>__( 'Revisar', 'taxocommerce-system-check' ), 'skip'=>__( 'No ejecutado', 'taxocommerce-system-check' ) );
             echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Comprobación', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Estado', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Resultado y evidencia', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
             foreach ( $report['rows'] as $row ) {

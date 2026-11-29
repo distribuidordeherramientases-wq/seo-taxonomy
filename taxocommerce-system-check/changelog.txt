@@ -1,3 +1,6 @@
+= 0.2.47 (2026-11-29) =
+* Add local basket rehearsal to the purchase simulator: bounded recent-product selection or ID, quantity 1–10, fictional geographic destination, stored price/stock checks, native tax and zone matching, unambiguous flat-rate/free shipping estimates and partial payment settings inventory. Block WordPress HTTP within the rehearsal, never call actual checkout, gateways, orders or analytics. Preserve configuration preflight and JSON. Unknown dynamic quotes and all real funnel events remain unverified. Issue #3067.
+
 = 0.2.46 (2026-11-29) =
 * Add a purchase simulator preflight: local WooCommerce pages, HTTPS, currency, checkout/shipping settings, and optional product. Actual cart, rates, payment, order and analytics event tests remain unexecuted. No customer data, session creation, network calls or commercial writes. Manual run, nonce, temporary per-admin/site JSON, optional WooCommerce, Autocheck integration and documentation. Issue #3047.
 
