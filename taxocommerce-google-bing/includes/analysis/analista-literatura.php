@@ -701,6 +701,7 @@ if (!function_exists('seo_analista_build_entity_work_row')) {
                 'position' => $position,
                 'queries' => (int) ($gsc['queries'] ?? 0),
                 'comparison_available' => $comparison_available,
+                'previous_position' => $comparison_available && $position > 0 && (float) ($previous_gsc['position'] ?? 0) > 0 ? (float) $previous_gsc['position'] : null,
                 'previous_impressions' => $previous_impressions,
                 'impressions_growth_pct' => $growth,
                 'impressions_delta' => $delta_impressions,

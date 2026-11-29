@@ -533,11 +533,12 @@ if (!function_exists('seo_analista_enrich_business_row')) {
         $row['work_bucket'] = $bucket;
         $row['metrics'] = $metrics;
         $row['intervention'] = $position_profile;
+        $position_comparable = $comparison_available && (!array_key_exists('comparison_available', $metrics) || ($previous_position > 0 && $position > 0));
         $row['position_movement'] = array(
-            'previous_position' => !$comparison_available ? null : $previous_position,
+            'previous_position' => !$position_comparable ? null : $previous_position,
             'current_position' => $position,
-            'gain' => !$comparison_available ? null : $position_gain,
-            'state' => !$comparison_available ? 'unavailable' : ($position_gain >= 2 ? 'improved' : ($position_gain <= -2 ? 'declined' : 'stable')),
+            'gain' => !$position_comparable ? null : $position_gain,
+            'state' => !$position_comparable ? 'unavailable' : ($position_gain >= 2 ? 'improved' : ($position_gain <= -2 ? 'declined' : 'stable')),
         );
         if ($family_demand_bonus > 0) {
             $row['family_demand'] = array(
