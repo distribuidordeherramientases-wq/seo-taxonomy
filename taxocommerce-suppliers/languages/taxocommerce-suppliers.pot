@@ -2087,3 +2087,21 @@ msgstr ""
 
 msgid "Export all matching inventory rows using the applied filters, not just the current page. No product data is changed."
 msgstr ""
+
+msgid "Download CSV"
+msgstr ""
+
+msgid "Inventory export running in the background. Rows: "
+msgstr ""
+
+msgid "Export has not advanced recently. Check the scheduler or resume."
+msgstr ""
+
+msgid "Inventory export interrupted. Resume to continue."
+msgstr ""
+
+msgid "You can leave this screen while the server exports. Return to Inventory to download the CSV."
+msgstr ""
+
+msgid "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
+msgstr ""

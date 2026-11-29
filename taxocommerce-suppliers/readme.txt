@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.32
+Stable tag: 0.2.33
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -26,7 +26,7 @@ TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalo
 * Generic canonical CSV import format and price-only update format; no provider templates preinstalled.
 * Compatibility with existing regional CSV feed parsing without preloading third-party supplier presets.
 * Intermediate inventory with pending, review, accepted, and discarded decisions, including a direct link to the supplier product when available.
-* Read-only CSV export of filtered supplier inventory, optionally limited to linked rows, with five batch sizes and cancellation.
+* Persistent server-side read-only CSV export of filtered supplier inventory, optionally limited to linked rows, with five batch sizes, cancellation, recovery and authenticated download. Runs through WooCommerce Action Scheduler or WP-Cron; requires working scheduled tasks. Private file retained for 48 hours of inactivity, up to 512 MiB.
 * WooCommerce product linking/creation on acceptance.
 * Supplier price correction and optional WooCommerce price updates.
 * Append-only supplier and selling-price snapshots, with a read-only history viewer for each inventory row.
@@ -51,6 +51,9 @@ Explicitly excluded:
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.33 =
+* Continue inventory exports after navigating away. Persist checkpoints and private CSV; show progress, resume and download in Inventory.
 
 = 0.2.32 =
 * Export filtered supplier inventory in batches with optional linked-only scope and safe CSV cells. No product, price or stock changes.

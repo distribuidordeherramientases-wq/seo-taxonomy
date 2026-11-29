@@ -117,6 +117,8 @@ final class TCSUP_Manual {
 				<h2><?php esc_html_e( '5. Inventario intermedio y decisiones', 'taxocommerce-suppliers' ); ?></h2>
 				<p><?php esc_html_e( 'Export all matching inventory rows using the applied filters, not just the current page. No product data is changed.', 'taxocommerce-suppliers' ); ?></p>
 				<p><strong><?php esc_html_e( 'Export inventory CSV', 'taxocommerce-suppliers' ); ?></strong> · <?php esc_html_e( 'Only linked products', 'taxocommerce-suppliers' ); ?> · <?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?> · <?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></p>
+				<p><?php esc_html_e( 'You can leave this screen while the server exports. Return to Inventory to download the CSV.', 'taxocommerce-suppliers' ); ?> <?php esc_html_e( 'The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB.', 'taxocommerce-suppliers' ); ?></p>
+				<p><?php esc_html_e( 'Export has not advanced recently. Check the scheduler or resume.', 'taxocommerce-suppliers' ); ?></p>
 				<h3><?php esc_html_e( '5.1 Localizar una referencia', 'taxocommerce-suppliers' ); ?></h3>
 				<p><?php echo wp_kses_post( __( 'En <strong>Inventory</strong>, filtra por proveedor, decisión, país y texto (nombre, SKU o ID externo). La lista muestra 50 filas por página con precio, stock, estado de selección, estado de sincronización y, si existe, enlace al producto WooCommerce.', 'taxocommerce-suppliers' ) ); ?></p>
 				<h3><?php esc_html_e( '5.2 Qué significa cada decisión', 'taxocommerce-suppliers' ); ?></h3>
