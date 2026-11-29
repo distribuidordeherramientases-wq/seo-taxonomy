@@ -119,7 +119,21 @@ foreach ($expected as $locale => $translation) {
         fwrite( STDERR, "FAIL user guide translation $locale\n" );
         exit( 1 );
     }
-    if ( count( $catalog ) < ( 'es_ES' === $locale ? 665 : 667 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
+    $navigation_keys = array( 'Alcance y requisitos', 'Resumen', 'Primeros pasos' );
+    $navigation_expected = array(
+        'es_ES' => array( 'Alcance y requisitos', 'Resumen', 'Primeros pasos' ),
+        'en_US' => array( 'Scope and requirements', 'Overview', 'Getting started' ),
+        'fr_FR' => array( 'Périmètre et prérequis', 'Vue d’ensemble', 'Premiers pas' ),
+        'de_DE' => array( 'Umfang und Voraussetzungen', 'Übersicht', 'Erste Schritte' ),
+        'nl_NL' => array( 'Reikwijdte en vereisten', 'Overzicht', 'Aan de slag' ),
+    );
+    foreach ( $navigation_keys as $i => $key ) {
+        if ( ( $catalog[$key] ?? null ) !== $navigation_expected[$locale][$i] ) {
+            fwrite( STDERR, "FAIL manual navigation translation $locale: $key\n" );
+            exit( 1 );
+        }
+    }
+    if ( count( $catalog ) < ( 'es_ES' === $locale ? 690 : 692 ) || empty( $catalog['External connections, provider data downloads, and the restored legacy Analysis dashboard.'] ) ) {
         fwrite( STDERR, "FAIL insufficient administrative catalog coverage $locale\n" );
         exit( 1 );
     }

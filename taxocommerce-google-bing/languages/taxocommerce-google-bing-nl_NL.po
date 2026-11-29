@@ -167,6 +167,7 @@ msgstr "Kwaliteit en beperkingen van het bewijsmateriaal"
 msgid "No tienes permisos para configurar Analista."
 msgstr "Je hebt geen toestemming om Analista te configureren."
 
+#: includes/class-taxocommerce-google-bing-user-guide.php
 #: includes/analysis/analista-geo-bridge.php:36
 msgid "Plan de acción"
 msgstr "Actieplan"
@@ -999,6 +1000,7 @@ msgstr "Google heeft de autorisatie geweigerd."
 msgid "Accessible properties: %d."
 msgstr "Toegankelijke property's: %d."
 
+#: includes/class-taxocommerce-google-bing-user-guide.php
 #: includes/class-taxocommerce-connections-admin.php:201
 msgid "Connections"
 msgstr "Verbindingen"
@@ -1648,6 +1650,7 @@ msgstr "Prestaties in Google Search"
 msgid "Web results: trends, queries, pages, countries, and devices."
 msgstr "Webresultaten: trends, zoekopdrachten, pagina's, landen en apparaten."
 
+#: includes/class-taxocommerce-google-bing-user-guide.php
 #: includes/class-taxocommerce-google-bing-reports.php:322
 #: includes/google/seo-google-growth-guidance.php:58
 #: includes/google/seo-google-opportunity-engine.php:1698
@@ -1727,6 +1730,7 @@ msgstr "Verandering"
 msgid "Organic traffic, search terms, top pages, indexing, and crawl health."
 msgstr "Organisch verkeer, zoektermen, belangrijkste pagina's, indexering en crawlstatus."
 
+#: includes/class-taxocommerce-google-bing-user-guide.php
 #: includes/class-taxocommerce-google-bing-reports.php:507
 msgid "Bing"
 msgstr "Bing"
@@ -1916,10 +1920,11 @@ msgid ""
 "visualización, no que exista un crecimiento confirmado."
 msgstr ""
 
+#: includes/class-taxocommerce-google-bing-user-guide.php
 #: includes/class-taxocommerce-google-bing-trends.php:187
 #: includes/class-taxocommerce-google-bing-trends.php:236
 msgid "Google Trends"
-msgstr ""
+msgstr "Google Trends"
 
 #: includes/class-taxocommerce-google-bing-trends.php:188
 msgid ""
@@ -3101,6 +3106,7 @@ msgstr "Lijst op prioriteit"
 msgid "Nivel / área"
 msgstr "Niveau / gebied"
 
+#: includes/class-taxocommerce-google-bing-user-guide.php
 #: includes/google/seo-google-growth-guidance.php:58
 msgid "Qué hacer"
 msgstr "Wat te doen"
@@ -3109,6 +3115,7 @@ msgstr "Wat te doen"
 msgid "Trends"
 msgstr ""
 
+#: includes/class-taxocommerce-google-bing-user-guide.php
 #: includes/google/seo-google-growth-guidance.php:58
 msgid "Catálogo"
 msgstr "Catalogus"
@@ -3925,6 +3932,7 @@ msgid ""
 "un motor independiente que reproduzca estos once informes."
 msgstr ""
 
+#: includes/class-taxocommerce-google-bing-user-guide.php
 #: taxocommerce-google-bing.php:255
 msgid "Analysis"
 msgstr "Analyse"
@@ -3978,3 +3986,99 @@ msgstr "JSON van het actieplan downloaden"
 #: taxocommerce-google-bing.php
 msgid "Abrir JSON del plan (móvil)"
 msgstr "JSON van het actieplan openen (mobiel)"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Alcance y requisitos"
+msgstr "Reikwijdte en vereisten"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Arquitectura del plugin"
+msgstr "Pluginarchitectuur"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Conexiones y OAuth"
+msgstr "Verbindingen en OAuth"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Descarga y persistencia de informes"
+msgstr "Rapportdownloads en opslag"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Motor Analysis"
+msgstr "Analyse-engine"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Datos, opciones y compatibilidad"
+msgstr "Gegevens, opties en compatibiliteit"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Seguridad y privacidad"
+msgstr "Beveiliging en privacy"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Caché y límites de ejecución"
+msgstr "Cache en uitvoeringslimieten"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Pruebas y despliegue"
+msgstr "Testen en uitrollen"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Diagnóstico y mantenimiento"
+msgstr "Probleemoplossing en onderhoud"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Auto Test y despliegues"
+msgstr "Zelftest en uitrol"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "¿Para qué sirve?"
+msgstr "Waarvoor dient het?"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Primeros pasos"
+msgstr "Aan de slag"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Google Search"
+msgstr "Google Search"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Google Analytics"
+msgstr "Google Analytics"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Actualización y exportación"
+msgstr "Bijwerken en exporteren"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Auto Test: antes y después"
+msgstr "Zelftest: vóór en na"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Preguntas habituales"
+msgstr "Veelgestelde vragen"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Resumen"
+msgstr "Overzicht"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Estructura"
+msgstr "Structuur"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Tendencias"
+msgstr "Trends"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Competencia"
+msgstr "Concurrentie"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Proveedores"
+msgstr "Leveranciers"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php
+msgid "Fuentes"
+msgstr "Bronnen"
