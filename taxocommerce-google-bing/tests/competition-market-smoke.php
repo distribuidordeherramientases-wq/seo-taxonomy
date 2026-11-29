@@ -156,6 +156,16 @@ $GLOBALS['test_options']['taxocommerce_insights_competitive_settings_v1'] = arra
 $before = $GLOBALS['test_calls'];
 $new_only = taxocommerce_insights_competitive_build_report(28);
 check_market('not_selected' === $new_only['sources']['search_console']['status'] && $before === $GLOBALS['test_calls'],'new-only mode does not process own search or unselected sources');
+// Stored own-site capture evidence must not be mistaken for a live test
+// or for a different requested window.
+$record = $GLOBALS['test_options']['tgb_capture_evidence_ga4_28'];
+check_market('incompatible_period' === taxocommerce_insights_competitive_capture_status('ga4_28',90)['status'],'stored period length cannot be relabeled');
+$GLOBALS['test_options']['tgb_capture_evidence_ga4_28']['observed_at'] = time()-8*86400;
+check_market('unverified' === taxocommerce_insights_competitive_capture_status('ga4_28',28)['status'],'stale capture cannot imply current availability');
+$GLOBALS['test_options']['tgb_capture_evidence_ga4_28'] = $record;
+$GLOBALS['test_options']['tgb_capture_evidence_ga4_28']['state'] = 'partial';
+check_market('partial' === taxocommerce_insights_competitive_capture_status('ga4_28',28)['status'],'partial capture remains partial');
+$GLOBALS['test_options']['tgb_capture_evidence_ga4_28'] = $record;
 check_market( taxocommerce_insights_competitive_save_report( $report ), 'saved report' );
 check_market( ! isset( $GLOBALS['test_options']['seo_analista_competitive_report_v1'] ), 'legacy snapshot never overwritten' );
 check_market( isset( $GLOBALS['test_options'][TAXOCOMMERCE_INSIGHTS_COMPETITIVE_REPORT_OPTION] ), 'Insights-owned snapshot saved' );
