@@ -56,6 +56,7 @@ class TCTKL_Fixture_DB {
         return array( $query, $args );
     }
     public function get_var( $q ) {
+        $this->last_error = '';
         $name = $q[1][0];
         return isset( $this->data[ $name ] ) && $this->missing_table !== $name ? $name : null;
     }
@@ -78,6 +79,7 @@ class TCTKL_Fixture_DB {
         return true;
     }
     public function get_row( $q ) {
+        $this->last_error = '';
         $a = $q[1];
         $row = $this->data[ $a[0] ][ $a[1] ] ?? null;
         return $row && $this->matches( $row, array( 'is_diagnostic' => $a[2] ) ) ? clone $row : null;
