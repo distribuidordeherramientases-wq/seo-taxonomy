@@ -10,6 +10,7 @@ require_once __DIR__ . '/analista-mercado-ejecutivo.php';
 require_once __DIR__ . '/analista-direccion.php';
 require_once __DIR__ . '/analista-contenido.php';
 require_once __DIR__ . '/analista-estructura.php';
+require_once __DIR__ . '/analista-search-console.php';
 if ( ! function_exists( 'taxocommerce_insights_indicators_build' ) ) {
     require_once __DIR__ . '/analista-indicadores.php';
 }
@@ -41,7 +42,10 @@ function taxocommerce_google_bing_analysis_reports() {
         'search_console' => array(
             'label' => __( 'Search Console', 'taxocommerce-google-bing' ),
             'description' => __( 'Consultas, páginas, posiciones, distribución y movimiento orgánico.', 'taxocommerce-google-bing' ),
-            'renderer' => 'seo_analista_lazy_render_search_console',
+            'builder' => 'taxocommerce_insights_search_build',
+            'renderer' => 'taxocommerce_insights_search_render',
+            'payload_field' => 'search_console_data',
+            'requires' => array( 'seo_analista_get_data' ),
         ),
         'contenido' => array(
             'label' => __( 'Contenido', 'taxocommerce-google-bing' ),
@@ -149,7 +153,7 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
         return $contract;
     }
 
-    if ( in_array( $report, array( 'contenido', 'estructura' ), true ) ) {
+    if ( in_array( $report, array( 'contenido', 'estructura', 'search_console' ), true ) ) {
         $path = '/' . $definition['payload_field'];
         $period = (array) ( $payload['period'] ?? array() );
         $coverage = (array) ( $payload['gsc_property_coverage'] ?? array() );
@@ -170,8 +174,13 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
             'coverage' => $coverage,
             'evidence_path' => $path . '/gsc_property_coverage',
         );
-        $contract['sources']['wordpress'] = array( 'state' => 'observed', 'evidence_path' => $path . '/items' );
-        $contract['sources']['vocabulary'] = array( 'state' => empty( $payload['vocabulary_available'] ) ? 'unavailable' : 'observed', 'optional' => true );
+        if ( 'search_console' === $report ) {
+            $contract['sources']['gsc']['property_fingerprint'] = $payload['property_fingerprint'] ?? null;
+            $contract['sources']['gsc']['sample_scope_path'] = $path . '/scope';
+        } else {
+            $contract['sources']['wordpress'] = array( 'state' => 'observed', 'evidence_path' => $path . '/items' );
+            $contract['sources']['vocabulary'] = array( 'state' => empty( $payload['vocabulary_available'] ) ? 'unavailable' : 'observed', 'optional' => true );
+        }
         if ( 'estructura' === $report ) {
             $contract['sources']['woocommerce_categories'] = array( 'state' => $payload['architecture']['category_state'] ?? 'unavailable', 'evidence_path' => $path . '/items' );
             $contract['sources']['advanced_relations'] = array( 'state' => empty( $payload['architecture']['optional_relations_available'] ) ? 'unavailable' : 'observed', 'optional' => true, 'evidence_path' => $path . '/architecture' );
