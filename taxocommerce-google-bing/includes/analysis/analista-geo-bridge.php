@@ -14,29 +14,70 @@ if ( ! function_exists( 'taxocommerce_insights_indicators_build' ) ) {
 }
 
 /**
- * The executive action and the detailed roadmap are one report in Insights.
- * Do not mutate the historical list used by the old SEO plugin.
+ * Insights owns its report catalog, including when the historical lazy
+ * renderer is unavailable. Keep the old public registry for its consumers.
+ * Every callback is validated only when its report is requested.
  *
  * @return array
  */
 function taxocommerce_google_bing_analysis_reports() {
-    if ( ! function_exists( 'seo_analista_lazy_reports' ) ) {
-        return array();
-    }
-    $reports = (array) seo_analista_lazy_reports();
-    unset( $reports['trabajo'] );
-    if ( isset( $reports['contenido'] ) ) {
-        $reports['contenido']['description'] = __( 'Mediciones de contenido, visibilidad y señales editoriales de entradas, páginas y productos.', 'taxocommerce-google-bing' );
-    }
-    $reports['calidad_datos'] = array(
-        'label' => __( 'Calidad y coherencia de datos', 'taxocommerce-google-bing' ),
-        'description' => __( 'Comprueba fechas, cobertura y concordancia de métricas sin valorar los resultados comerciales.', 'taxocommerce-google-bing' ),
+    return array(
+        'directrices' => array(
+            'label' => __( 'Indicadores para la acción', 'taxocommerce-google-bing' ),
+            'description' => __( 'Semanas o meses completos, comparativas de GSC y GA4 y patrones medibles. No prescribe decisiones.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'taxocommerce_insights_indicators_build', 'taxocommerce_insights_indicators_render' ),
+        ),
+        'resumen' => array(
+            'label' => __( 'Resumen', 'taxocommerce-google-bing' ),
+            'description' => __( 'Visibilidad, evolución, GA4, búsqueda interna y arquitectura general.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'seo_analista_lazy_render_partial', 'seo_analista_lazy_render_summary' ),
+        ),
+        'search_console' => array(
+            'label' => __( 'Search Console', 'taxocommerce-google-bing' ),
+            'description' => __( 'Consultas, páginas, posiciones, distribución y movimiento orgánico.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'seo_analista_lazy_render_partial', 'seo_analista_lazy_render_search_console' ),
+        ),
+        'contenido' => array(
+            'label' => __( 'Contenido', 'taxocommerce-google-bing' ),
+            'description' => __( 'Mediciones de contenido, visibilidad y señales editoriales de entradas, páginas y productos.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'taxocommerce_insights_content_build', 'taxocommerce_insights_content_render', 'seo_analista_content_work' ),
+        ),
+        'estructura' => array(
+            'label' => __( 'Estructura', 'taxocommerce-google-bing' ),
+            'description' => __( 'Categorías, hubs y clusters que necesitan literatura, relaciones o impulso.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'seo_analista_lazy_render_partial', 'seo_analista_render_structure_view' ),
+        ),
+        'catalogo' => array(
+            'label' => __( 'Catálogo', 'taxocommerce-google-bing' ),
+            'description' => __( 'Huecos de surtido, familias y oportunidades detectadas contra la demanda.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'seo_analista_lazy_render_partial', 'seo_analista_lazy_render_catalog' ),
+        ),
+        'tendencias' => array(
+            'label' => __( 'Tendencias', 'taxocommerce-google-bing' ),
+            'description' => __( 'Google Trends y aceleraciones de Search Console, solo cuando lo solicitas.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'seo_analista_lazy_render_partial', 'seo_analista_render_trends_view' ),
+        ),
+        'competencia' => array(
+            'label' => __( 'Competencia', 'taxocommerce-google-bing' ),
+            'description' => __( 'Seguimiento propio y comparación externa cuando exista fuente conectada.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'taxocommerce_insights_competitive_build_report', 'taxocommerce_insights_competitive_save_report', 'taxocommerce_insights_competitive_render_panel' ),
+        ),
+        'proveedores' => array(
+            'label' => __( 'Proveedores', 'taxocommerce-google-bing' ),
+            'description' => __( 'Estado de feeds, sincronización y avisos que pueden afectar al catálogo.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'seo_analista_lazy_render_partial', 'seo_analista_lazy_render_suppliers' ),
+        ),
+        'fuentes' => array(
+            'label' => __( 'Fuentes', 'taxocommerce-google-bing' ),
+            'description' => __( 'Diagnóstico de disponibilidad y calidad de las fuentes de datos.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'seo_analista_lazy_render_partial', 'seo_analista_lazy_render_sources' ),
+        ),
+        'calidad_datos' => array(
+            'label' => __( 'Calidad y coherencia de datos', 'taxocommerce-google-bing' ),
+            'description' => __( 'Comprueba fechas, cobertura y concordancia de métricas sin valorar los resultados comerciales.', 'taxocommerce-google-bing' ),
+            'requires' => array( 'TaxoCommerce_Insights_Data_Quality::build', 'TaxoCommerce_Insights_Data_Quality::render' ),
+        ),
     );
-    if ( isset( $reports['directrices'] ) ) {
-        $reports['directrices']['label'] = __( 'Indicadores para la acción', 'taxocommerce-google-bing' );
-        $reports['directrices']['description'] = __( 'Semanas o meses completos, comparativas de GSC y GA4 y patrones medibles. No prescribe decisiones.', 'taxocommerce-google-bing' );
-    }
-    return $reports;
 }
 
 /**
@@ -294,14 +335,24 @@ function taxocommerce_insights_analysis_ajax() {
         return;
     }
     check_ajax_referer( 'taxocommerce_insights_analysis', 'nonce' );
-    $report = isset( $_POST['report'] ) ? sanitize_key( wp_unslash( $_POST['report'] ) ) : '';
-    $days = isset( $_POST['days'] ) ? absint( wp_unslash( $_POST['days'] ) ) : 28;
+    $report = isset( $_POST['report'] ) && is_scalar( $_POST['report'] ) ? sanitize_key( wp_unslash( (string) $_POST['report'] ) ) : '';
+    $days = isset( $_POST['days'] ) && is_scalar( $_POST['days'] ) ? absint( wp_unslash( $_POST['days'] ) ) : 28;
     $days = in_array( $days, array( 28, 60, 90 ), true ) ? $days : 28;
     $reports = taxocommerce_google_bing_analysis_reports();
-    if ( ! function_exists( 'seo_analista_lazy_render_partial' ) ||
-        ! isset( $reports[ $report ] ) ) {
-        wp_send_json_error( array( 'message' => 'Informe no disponible.' ), 400 );
+    if ( ! isset( $reports[ $report ] ) ) {
+        wp_send_json_error( array( 'message' => __( 'Informe no disponible.', 'taxocommerce-google-bing' ), 'code' => 'report_unknown' ), 400 );
         return;
+    }
+    foreach ( $reports[ $report ]['requires'] as $callback ) {
+        if ( ! is_callable( $callback ) ) {
+            wp_send_json_error( array(
+                /* translators: %s: missing report callback name. */
+                'message' => sprintf( __( 'Informe no disponible: falta el componente %s.', 'taxocommerce-google-bing' ), $callback ),
+                'code' => 'report_dependency_missing',
+                'report' => $report,
+            ), 503 );
+            return;
+        }
     }
     $started = microtime( true );
     $period_mode = isset( $_POST['period_mode'] ) && is_scalar( $_POST['period_mode'] )
