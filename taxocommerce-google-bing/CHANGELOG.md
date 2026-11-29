@@ -1,3 +1,7 @@
+## [1.1.92] — 2026-11-29 — Administrative guidance and diagnostics localization (#3053)
+
+- Complete 37 administrator-facing gettext keys in ES/EN/FR/DE/NL (185 entries since 1.1.88): catalog demand, OAuth authorization, recovery instructions, technical manuals, Search Console synchronization and diagnostic messages, and Trends radar guidance. Preserve all previous translations and concurrent report improvements (#3075, #3077, #3080, #3084). Rebuild PO/MO and extend catalog regression. Coverage: 776/841 es_ES and 778/841 in each of en_US, fr_FR, de_DE and nl_NL; hardcoded UI is not included in this metric.
+
 ## [1.1.91] — 2026-11-29 — Unified report execution and evidence contract (#3084)
 
 - Use the eleven-report registry as the source of builder, renderer, dependencies, evidence field, period kind and architectural layer. Seven presentation-only reports call their existing renderer directly; four structured reports build once and render the same snapshot. Preserve the historical public registry/dispatcher and existing routes, storage keys, permissions and downloads.
