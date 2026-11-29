@@ -13,6 +13,7 @@ require_once __DIR__ . '/analista-estructura.php';
 require_once __DIR__ . '/analista-search-console.php';
 require_once __DIR__ . '/analista-catalogo.php';
 require_once __DIR__ . '/analista-tendencias.php';
+require_once __DIR__ . '/analista-proveedores.php';
 if ( ! function_exists( 'taxocommerce_insights_indicators_build' ) ) {
     require_once __DIR__ . '/analista-indicadores.php';
 }
@@ -90,8 +91,11 @@ function taxocommerce_google_bing_analysis_reports() {
         ),
         'proveedores' => array(
             'label' => __( 'Proveedores', 'taxocommerce-google-bing' ),
-            'description' => __( 'Estado de feeds, sincronización y avisos que pueden afectar al catálogo.', 'taxocommerce-google-bing' ),
-            'renderer' => 'seo_analista_lazy_render_suppliers',
+            'description' => __( 'Inventario local, vínculos, fechas de importación y sincronización, y avisos observados.', 'taxocommerce-google-bing' ),
+            'builder' => 'taxocommerce_insights_supplier_build',
+            'renderer' => 'taxocommerce_insights_supplier_render',
+            'payload_field' => 'suppliers_data',
+            'period_kind' => 'snapshot',
         ),
         'fuentes' => array(
             'label' => __( 'Fuentes', 'taxocommerce-google-bing' ),
@@ -199,6 +203,17 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
             $contract['sources']['woocommerce_categories'] = array( 'state' => $payload['architecture']['category_state'] ?? 'unavailable', 'evidence_path' => $path . '/items' );
             $contract['sources']['advanced_relations'] = array( 'state' => empty( $payload['architecture']['optional_relations_available'] ) ? 'unavailable' : 'observed', 'optional' => true, 'evidence_path' => $path . '/architecture' );
         }
+    } elseif ( 'proveedores' === $report ) {
+        $contract['period']['requested_period_applies'] = false;
+        $contract['sources']['supplier_catalog'] = array(
+            'state' => $payload['state'] ?? 'unavailable',
+            'optional' => true,
+            'complete' => $payload['scope']['detail_complete'] ?? null,
+            'read_at' => $payload['read_at'] ?? null,
+            'evidence_path' => '/suppliers_data',
+            'scope_path' => '/suppliers_data/scope',
+            'freshness_verified' => false,
+        );
     } elseif ( 'competencia' === $report ) {
         // A requested 60 days can be normalized to 28 by Competition.
         // Its providers do not share a proven exact date interval.

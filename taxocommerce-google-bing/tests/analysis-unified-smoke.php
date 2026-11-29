@@ -6,6 +6,7 @@
  */
 define( 'ABSPATH', __DIR__ );
 define( 'SEO_ANALISTA_VERSION', '3.9.0' );
+define( 'DAY_IN_SECONDS', 86400 );
 class Insights_Stop_Response extends Exception {}
 $without_legacy = in_array( '--without-legacy', $argv, true );
 $without_dispatcher = in_array( '--without-dispatcher', $argv, true );
@@ -258,7 +259,7 @@ insights_check( true === $GLOBALS['last_response']['success'], 'specialist repor
 insights_check( 60 === taxocommerce_insights_last_report_export( 'resumen', 60 )['period_days'], 'specialist report saved' );
 $presentation = taxocommerce_insights_last_report_export( 'resumen', 60 )['report_contract'];
 insights_check( 'presentation_only' === $presentation['format'] && null === $presentation['data_path'] && array() === $presentation['period']['windows'] && false === $presentation['reuse']['eligible'], 'presentation-only cannot imply measured dates or reuse' );
-foreach ( array( 'proveedores', 'fuentes' ) as $key ) {
+foreach ( array( 'fuentes' ) as $key ) {
     $_POST = array( 'report' => $key, 'days' => '90' );
     $before = $GLOBALS['invocations']['other'];
     try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
@@ -307,7 +308,7 @@ insights_check( 60 === $competition['report_contract']['period']['requested_days
 
 }
 
-foreach ( array( 'contenido' => 'content_data', 'estructura' => 'structure_data', 'search_console' => 'search_console_data', 'catalogo' => 'catalog_data', 'tendencias' => 'trends_data', 'calidad_datos' => 'data_quality' ) as $native => $field ) {
+foreach ( array( 'contenido' => 'content_data', 'estructura' => 'structure_data', 'search_console' => 'search_console_data', 'catalogo' => 'catalog_data', 'tendencias' => 'trends_data', 'proveedores' => 'suppliers_data', 'calidad_datos' => 'data_quality' ) as $native => $field ) {
     $_POST = array( 'report' => $native, 'days' => '28' );
     ob_start();
     try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
@@ -317,6 +318,10 @@ foreach ( array( 'contenido' => 'content_data', 'estructura' => 'structure_data'
     insights_check( isset( $stored[$field] ) && isset( $stored['html'], $stored['text'] ), 'native structured and historical export fields preserved: ' . $native );
     if ( 'catalogo' === $native ) {
         insights_check( false === $stored[$field]['gsc_ready'] && null === $stored[$field]['scope']['current_pairs'], 'catalog source unavailable without fabricating zeros' );
+    }
+    if ( 'proveedores' === $native ) {
+        insights_check( 'unavailable' === $stored[$field]['state'] && null === $stored[$field]['summary']['providers'], 'optional source does not fabricate zero counts' );
+        insights_check( 'snapshot' === $stored['report_contract']['period']['kind'] && false === $stored['report_contract']['period']['requested_period_applies'] && null === $stored['report_contract']['period']['effective_days'] && array() === $stored['report_contract']['period']['windows'], 'supplier snapshot cannot imply a historical date window' );
     }
     insights_check( 'structured' === $stored['report_contract']['format'] && '/' . $field === $stored['report_contract']['data_path'] && false === $stored['report_contract']['reuse']['eligible'], 'structured contract references existing data: ' . $native );
 }
