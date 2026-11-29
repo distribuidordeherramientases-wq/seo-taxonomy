@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Tasks Pro
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-tasks/
  * Description: Pro edition of the private, standalone WordPress task agenda with calendar and dashboard.
- * Version: 0.1.19
- * Release Date: 2026-11-23
+ * Version: 0.1.20
+ * Release Date: 2026-11-29
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Author: David Perez
@@ -15,8 +15,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAXOCOMMERCE_TASKS_VERSION', '0.1.19' );
-define( 'TAXOCOMMERCE_TASKS_RELEASE_DATE', '2026-11-23' );
+define( 'TAXOCOMMERCE_TASKS_VERSION', '0.1.20' );
+define( 'TAXOCOMMERCE_TASKS_RELEASE_DATE', '2026-11-29' );
 
 require_once __DIR__ . '/includes/class-tctasks-manuals.php';
 require_once __DIR__ . '/includes/class-tctasks-calendar.php';
@@ -773,8 +773,8 @@ function tctasks_view_autocheck() {
     submit_button(tctasks_label('Run autocheck'),'primary','submit',false);
     echo '</form>';
     if(is_array($report)) {
-        echo '<p>' . esc_html(tctasks_label('Last executed')) . ' (Fecha de ejecución: ' . esc_html($report['executed_at']??'') . ')</p>';
-        echo '<p>' . esc_html('PASS ' . ($report['totals']['pass']??0) . ' / FAIL ' . ($report['totals']['fail']??0)) . '</p>';
+        echo '<p>' . esc_html(tctasks_label('Last executed')) . ' (' . esc_html__( 'Execution date', 'taxocommerce-tasks' ) . ': ' . esc_html($report['executed_at']??'') . ')</p>';
+        echo '<p>' . esc_html__( 'Passed', 'taxocommerce-tasks' ) . ' ' . esc_html( (string) ( $report['totals']['pass'] ?? 0 ) ) . ' / ' . esc_html__( 'Failed', 'taxocommerce-tasks' ) . ' ' . esc_html( (string) ( $report['totals']['fail'] ?? 0 ) ) . '</p>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="tctasks_autocheck_download">';
         wp_nonce_field('tctasks_autocheck_download');
         submit_button(tctasks_label('Download JSON'),'secondary','submit',false);
