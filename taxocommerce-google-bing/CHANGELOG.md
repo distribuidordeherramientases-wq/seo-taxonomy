@@ -1,3 +1,10 @@
+## [1.1.80] — 2026-11-29 — Reutilización de bloques y coherencia del JSON (#3039)
+
+- Resumen y Search Console reutilizan los datos de su propia petición para calcular evolución; se evita repetir la recopilación de consultas, páginas y oportunidades. El bloque de metadatos consulta solo las fechas y la comprobación GSC no se repite en fragmentos que no la exportan.
+- El informe completo calcula una sola vez las 40 tareas y utiliza ese mismo resultado en `estrategia` y `hacia_donde_vamos`. Se conservan ambas claves, el JSON v9, los límites y el control de velocidad. Los trabajos iniciados antes de actualizar mantienen su orden original.
+- El limpiador JSON conserva valores null reales (no disponibles) sin levantar su límite de profundidad ni incluir campos eliminados por seguridad. Cero, ausencia y falta de medición ya no se confunden por la serialización.
+- Pruebas de ejecución de los dos formatos de trabajos, plan idéntico, recuento de consultas, orden y validez JSON. Sin nuevas tablas, API, procesos, cachés persistentes, pestañas ni cambios en Auditor o producción.
+
 ## [1.1.79] — 2026-11-29 — Calidad de datos ligera y acciones coherentes (#3036)
 
 - Reutiliza las seis respuestas GA4 existentes para registrar evidencia de la ventana actual; valida columnas, fechas y cobertura de filas, mantiene caché de 15 minutos y no sobrescribe la captura con periodos históricos. Conserva métricas independientes y no sustituye purchase por ecommercePurchases. Registra la zona horaria y las sesiones identificables de ChatGPT sin inferir compras.
