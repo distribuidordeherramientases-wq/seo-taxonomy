@@ -266,7 +266,7 @@ function seo_google_demand_category_for_page($url, $local_only = false) {
 
     if ($post_id && 'product' === get_post_type($post_id) && (!$local_only || 'publish' === get_post_status($post_id))) {
         $term_id = seo_google_demand_pick_product_category($post_id, $index['by_id']);
-        if ($term_id) {
+        if ($term_id && (!$local_only || isset($index['by_id'][$term_id]))) {
             $cache[$cache_key] = array(
                 'term_id'    => $term_id,
                 'source'     => 'product',
@@ -691,6 +691,9 @@ function seo_google_demand_build_category_metrics($property_id, array $period, $
                 );
             }
 
+            if ($evidence_only) {
+                $categories[$target_term_id]['top_queries'][$query_hash]['previous_impressions'] = ($categories[$target_term_id]['top_queries'][$query_hash]['previous_impressions'] ?? 0.0) + $previous_imp;
+            }
             $categories[$target_term_id]['top_queries'][$query_hash]['impressions']            += $current_imp;
             $categories[$target_term_id]['top_queries'][$query_hash]['clicks']                 += $current_clk;
             $categories[$target_term_id]['top_queries'][$query_hash]['actionable_impressions'] += $current_imp * $quality;

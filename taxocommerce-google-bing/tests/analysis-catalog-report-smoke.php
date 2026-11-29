@@ -117,6 +117,8 @@ if ( in_array( '--no-taxonomy', $argv, true ) ) {
     catalog_assert( 'unavailable' === $report['catalog']['category_state'] && null === $report['catalog']['categories_in_catalog'], 'ordinary WordPress without WooCommerce: no fake zero categories' );
     catalog_assert( null === $report['summary']['mapped_sample_impressions'] && array() === $report['categories'] && 0 === $GLOBALS['wpdb']->catalog_reads, 'missing category mapping is not a zero coverage result' );
     catalog_assert( 2 === $GLOBALS['wpdb']->pair_reads && !empty($report['unmapped_queries']), 'GSC evidence remains visible without optional catalog' );
+    $unmapped = array_column($report['unmapped_queries'],null,'query');
+    catalog_assert( 20.0 === $unmapped['cordless drill']['impressions'], 'product with no category in the current index remains unmapped' );
     echo "Insights Catalog: unavailable WooCommerce taxonomy handled independently OK.\n";
     exit(0);
 }
@@ -129,6 +131,8 @@ catalog_assert( true === $report['gsc_property_coverage']['comparable'] && 30.0 
 $by_id = array_column($report['categories'],null,'term_id');
 catalog_assert( 2 === $by_id[10]['published_products_in_branch'] && 2 === $by_id[11]['published_products_in_branch'], 'native branch products deduplicated within branch, not across ancestors' );
 catalog_assert( 30.0 === $by_id[10]['impressions'] && 30.0 === $by_id[11]['impressions'], 'ancestor rollup retained, summary counts evidence only once' );
+$child_queries = array_column($by_id[11]['query_sample'],null,'query');
+catalog_assert( 10.0 === $child_queries['cordless drill']['previous_sample_impressions'], 'observed prior query evidence retained within the category' );
 catalog_assert( 16.0 === $by_id[10]['previous_sample_impressions'] && 10.0 === $by_id[11]['previous_sample_impressions'], 'previous sample preserved, not fabricated growth' );
 $unmapped = array_column($report['unmapped_queries'],null,'query');
 catalog_assert( 7.0 === $unmapped['remote drill']['impressions'] && 0.0 === $unmapped['remote drill']['clicks'] && null === $unmapped['remote drill']['previous_sample_impressions'], 'observed zero clicks and absent history differ' );

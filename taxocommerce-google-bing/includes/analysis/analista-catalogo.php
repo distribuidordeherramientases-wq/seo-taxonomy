@@ -271,6 +271,13 @@ function taxocommerce_insights_catalog_render( array $report ) {
     if ( 'observed' !== $report['catalog']['category_state'] ) {
         echo '<p>' . esc_html__( 'No se ha podido observar la taxonomía de categorías de WooCommerce. Una consulta no mapeada no demuestra un hueco de surtido.', 'taxocommerce-google-bing' ) . '</p>';
     }
+    if ( ! empty( $report['period']['date_from'] ) ) {
+        $period = $report['period'];
+        echo '<p>' . esc_html__( 'Periodo actual / anterior', 'taxocommerce-google-bing' ) . ': ' . esc_html( $period['date_from'] . ' / ' . $period['date_to'] . ' · ' . $period['previous_date_from'] . ' / ' . $period['previous_date_to'] ) . '</p>';
+    }
+    if ( empty( $report['gsc_property_coverage']['comparable'] ) || 'observed_sample' !== $report['scope']['previous_state'] ) {
+        echo '<p>' . esc_html__( 'Cobertura incompleta o histórico no disponible. Las muestras no permiten una comparación exhaustiva.', 'taxocommerce-google-bing' ) . '</p>';
+    }
     $number = 'taxocommerce_insights_content_number';
     $scope = $report['scope'];
     $summary = $report['summary'];
