@@ -766,7 +766,7 @@ if (!function_exists('seo_analista_content_work')) {
             : array();
         $relations_available = false;
         $child_map = $for_report && !$structure_report ? array() : seo_analista_structural_child_count_map($relations_available);
-        $functional_ids = seo_analista_functional_page_ids();
+        $functional_ids = $structure_report && !$role_map ? array() : seo_analista_functional_page_ids();
         $rows = array();
 
         // Posts y páginas: se analizan completos porque el volumen es manejable.
