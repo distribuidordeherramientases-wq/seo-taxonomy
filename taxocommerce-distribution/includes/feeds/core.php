@@ -1363,14 +1363,16 @@ function tcdist_feed_run_manager_slice( $budget = 45, $source = 'process_manager
         $duration = max( 0.001, microtime( true ) - $window_started );
         $cpu_end = tcdist_feed_php_cpu_seconds();
         $state['cursor'] = $last_id;
-        $state['last_batch_rows'] = $rows;
-        $state['last_batch_target_rows'] = $target;
-        $state['last_batch_duration'] = round( $duration, 4 );
-        $state['last_batch_seconds_per_row'] = $rows ? round( $duration / $rows, 4 ) : 0.0;
-        $memory = tcdist_feed_memory_ratio( true );
-        $state['last_batch_memory_ratio'] = null === $memory ? null : round( $memory, 4 );
-        $state['last_batch_cpu_percent'] = null !== $cpu_begin && null !== $cpu_end ? min( 100, round( 100 * max( 0, $cpu_end - $cpu_begin ) / $duration, 1 ) ) : null;
-        $state['last_batch_time_budget_reached'] = $cutoff ? 1 : 0;
+        if ( $rows > 0 ) {
+            $state['last_batch_rows'] = $rows;
+            $state['last_batch_target_rows'] = $target;
+            $state['last_batch_duration'] = round( $duration, 4 );
+            $state['last_batch_seconds_per_row'] = round( $duration / $rows, 4 );
+            $memory = tcdist_feed_memory_ratio( true );
+            $state['last_batch_memory_ratio'] = null === $memory ? null : round( $memory, 4 );
+            $state['last_batch_cpu_percent'] = null !== $cpu_begin && null !== $cpu_end ? min( 100, round( 100 * max( 0, $cpu_end - $cpu_begin ) / $duration, 1 ) ) : null;
+            $state['last_batch_time_budget_reached'] = $cutoff ? 1 : 0;
+        }
         $state['last_worker_backend'] = sanitize_key( (string) $source );
         $state['last_activity_at'] = time();
         $state['batch_count'] = absint( $state['batch_count'] ?? 0 ) + ( $rows > 0 ? 1 : 0 );
@@ -1819,6 +1821,9 @@ function tcdist_feed_product_images( $product, $limit = 6 ) {
     // Native WC image getters plus explicitly assigned WordPress media.
     foreach ( array_unique( array_filter( $ids ) ) as $id ) {
         $featured = absint( get_post_thumbnail_id( $id ) );
+        if ( $wpdb->last_error ) {
+            return new WP_Error( 'tcdist_feed_read_error', 'Featured image metadata could not be read.' );
+        }
         $gallery = array_map( 'absint', explode( ',', (string) get_post_meta( $id, '_product_image_gallery', true ) ) );
         if ( $wpdb->last_error ) {
             return new WP_Error( 'tcdist_feed_read_error', 'Product image metadata could not be read.' );

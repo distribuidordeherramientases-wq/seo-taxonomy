@@ -1579,3 +1579,159 @@ msgstr "Échec"
 #: includes/feeds/admin.php
 msgid "Stopped"
 msgstr "Arrêté"
+
+#. Distribution resumable feeds (#3112)
+msgid "A generation is already running. It will resume automatically when the worker is available."
+msgstr "Une génération est déjà en cours. Elle reprendra lorsque le traitement sera disponible."
+
+#. Distribution resumable feeds (#3112)
+msgid "Alta"
+msgstr "Élevée"
+
+#. Distribution resumable feeds (#3112)
+msgid "Baja"
+msgstr "Faible"
+
+#. Distribution resumable feeds (#3112)
+msgid "Bounded recovery pulse."
+msgstr "Impulsion de récupération limitée."
+
+#. Distribution resumable feeds (#3112)
+msgid "Completed batches"
+msgstr "Lots terminés"
+
+#. Distribution resumable feeds (#3112)
+msgid "Conservative start."
+msgstr "Démarrage prudent."
+
+#. Distribution resumable feeds (#3112)
+msgid "Could not read the product catalog. No new generation was started."
+msgstr "Impossible de lire le catalogue. Aucune nouvelle génération lancée."
+
+#. Distribution resumable feeds (#3112)
+msgid "Could not save the new generation."
+msgstr "Impossible d'enregistrer la nouvelle génération."
+
+#. Distribution resumable feeds (#3112)
+msgid "Could not schedule the recovery watchdog."
+msgstr "Impossible de programmer le mécanisme de récupération."
+
+#. Distribution resumable feeds (#3112)
+msgid "En Automation puedes elegir uno de cinco niveles de carga para los feeds. Cada lote confirma el cursor y los bytes de todos sus archivos; un fallo se recupera desde el último lote confirmado, con menor tamaño y pausas crecientes. La CPU y memoria son mediciones del proceso PHP, no cuotas del alojamiento. El trabajo continúa mediante WP-Cron y se puede recuperar desde la pantalla de generación. No se publica un lote parcial; revisa los IDs de ejemplo de las exclusiones de imagen."
+msgstr "Dans Automatisation, choisissez l'un des cinq niveaux de charge des flux. Chaque lot valide son curseur et les positions des fichiers ; en cas d'échec, reprise depuis le dernier lot validé avec moins de produits et des pauses croissantes. CPU et mémoire mesurent le processus PHP, pas les quotas d'hébergement. WP-Cron poursuit le travail ; l'écran de génération permet la reprise. Aucun lot partiel n'est publié ; consultez les identifiants exclus pour absence d'image."
+
+#. Distribution resumable feeds (#3112)
+msgid "Example product IDs without a resolved image"
+msgstr "Exemples d'identifiants de produits sans image résolue"
+
+#. Distribution resumable feeds (#3112)
+msgid "Feed workload"
+msgstr "Charge de travail des flux"
+
+#. Distribution resumable feeds (#3112)
+msgid "Generation started by an older worker; start a new generation to enable safe recovery."
+msgstr "Génération lancée par un ancien traitement ; lancez une nouvelle génération pour une reprise sûre."
+
+#. Distribution resumable feeds (#3112)
+msgid "High PHP pressure or deadline: smaller batch and longer pause."
+msgstr "Pression PHP élevée ou délai atteint : lot réduit et pause prolongée."
+
+#. Distribution resumable feeds (#3112)
+msgid "Last recovery reason"
+msgstr "Dernière raison de récupération"
+
+#. Distribution resumable feeds (#3112)
+msgid "More than half of processed candidates have no resolved image. Review image sources before assuming server overload."
+msgstr "Plus de la moitié des candidats traités n'ont pas d'image résolue. Vérifiez les sources d'images avant de conclure à une surcharge."
+
+#. Distribution resumable feeds (#3112)
+msgid "Máxima"
+msgstr "Maximale"
+
+#. Distribution resumable feeds (#3112)
+msgid "Next batch"
+msgstr "Lot suivant"
+
+#. Distribution resumable feeds (#3112)
+msgid "Normal"
+msgstr "Normale"
+
+#. Distribution resumable feeds (#3112)
+msgid "PHP memory"
+msgstr "Mémoire PHP"
+
+#. Distribution resumable feeds (#3112)
+msgid "PHP memory is already above the safe threshold."
+msgstr "La mémoire PHP dépasse déjà le seuil de sécurité."
+
+#. Distribution resumable feeds (#3112)
+msgid "Preventive PHP pressure: do not accelerate."
+msgstr "Pression PHP préventive : pas d'accélération."
+
+#. Distribution resumable feeds (#3112)
+msgid "Previous PHP request ended before committing the batch."
+msgstr "La requête PHP précédente s'est terminée avant la validation du lot."
+
+#. Distribution resumable feeds (#3112)
+msgid "Recovering the last uncommitted batch."
+msgstr "Récupération du dernier lot non validé."
+
+#. Distribution resumable feeds (#3112)
+msgid "Remaining candidates"
+msgstr "Candidats restants"
+
+#. Distribution resumable feeds (#3112)
+msgid "Retries"
+msgstr "Tentatives"
+
+#. Distribution resumable feeds (#3112)
+msgid "Retry limit reached; the last valid feed is retained."
+msgstr "Limite de tentatives atteinte ; le dernier flux valide est conservé."
+
+#. Distribution resumable feeds (#3112)
+msgid "Smaller resumable batches adjust to PHP CPU, memory and time. The next generation keeps the same public URLs. A working WP-Cron is required for unattended recovery."
+msgstr "Les petits lots récupérables s'adaptent au CPU, à la mémoire et au temps PHP. La génération suivante conserve les URL publiques. Un WP-Cron fonctionnel est nécessaire pour la reprise automatique."
+
+#. Distribution resumable feeds (#3112)
+msgid "Stable processing rate."
+msgstr "Rythme de traitement stable."
+
+#. Distribution resumable feeds (#3112)
+msgid "Suave"
+msgstr "Douce"
+
+#. Distribution resumable feeds (#3112)
+msgid "Temporary files cannot be restored safely; public feeds are retained."
+msgstr "Impossible de restaurer les fichiers temporaires en sécurité ; les flux publics sont conservés."
+
+#. Distribution resumable feeds (#3112)
+msgid "The feed worker is busy. Try again shortly."
+msgstr "Le traitement des flux est occupé. Réessayez bientôt."
+
+#. Distribution resumable feeds (#3112)
+msgid "These are PHP process measurements, not hosting account quotas."
+msgstr "Ces mesures concernent le processus PHP, pas les quotas d'hébergement."
+
+#. Distribution resumable feeds (#3112)
+msgid "Worker continuation scheduled."
+msgstr "Poursuite du traitement programmée."
+
+#. Distribution resumable feeds (#3112)
+msgid "prepared:"
+msgstr "préparés :"
+
+#. Distribution resumable feeds (#3112)
+msgid "Prepared records are not yet published. Public feeds contain complete files only."
+msgstr "Les enregistrements préparés ne sont pas encore publiés. Les flux publics ne contiennent que des fichiers complets."
+
+#. Distribution resumable feeds (#3112)
+msgid "Feed recovery"
+msgstr "Récupération des flux"
+
+#. Distribution resumable feeds (#3112)
+msgid "Recovery callback and checkpoint helpers are available; no generation was started."
+msgstr "Le mécanisme de récupération et les points de contrôle sont disponibles ; aucune génération lancée."
+
+#. Distribution resumable feeds (#3112)
+msgid "Feed recovery is not available."
+msgstr "La récupération des flux est indisponible."

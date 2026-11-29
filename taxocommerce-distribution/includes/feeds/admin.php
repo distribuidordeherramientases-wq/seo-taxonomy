@@ -386,7 +386,7 @@ function tcdist_feed_render_admin() {
                 <p><strong><?php esc_html_e( 'Status:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( tcdist_feed_admin_status_label( $status ) ); ?></p>
                 <p><strong><?php esc_html_e( 'Source:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( tcdist_feed_admin_origin_label( $state['origin'] ?? '' ) ); ?></p>
                 <p><strong><?php esc_html_e( 'Candidates:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( $total ) ); ?></p>
-                <p><strong><?php esc_html_e( 'Processed:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( $processed ) ); ?> · <strong><?php esc_html_e( 'published:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( absint( $state['written'] ?? 0 ) ) ); ?> · <strong><?php esc_html_e( 'excluded:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( absint( $state['excluded'] ?? 0 ) ) ); ?></p>
+                <p><strong><?php esc_html_e( 'Processed:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( $processed ) ); ?> · <strong><?php echo 'completed' === $status ? esc_html__( 'published:', 'taxocommerce-distribution' ) : esc_html__( 'prepared:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( absint( $state['written'] ?? 0 ) ) ); ?> · <strong><?php esc_html_e( 'excluded:', 'taxocommerce-distribution' ); ?></strong> <?php echo esc_html( number_format_i18n( absint( $state['excluded'] ?? 0 ) ) ); ?></p>
 
                 <p><strong><?php esc_html_e( 'Regulator:', 'taxocommerce-distribution' ); ?></strong>
                     <?php esc_html_e( 'next batch', 'taxocommerce-distribution' ); ?> <?php echo esc_html( number_format_i18n( absint( $state['adaptive_next_batch_size'] ?? TCDIST_FEED_BATCH_SIZE ) ) ); ?>
@@ -411,6 +411,9 @@ function tcdist_feed_render_admin() {
                 <?php endif; ?>
                 <?php if ( $processed > 0 && absint( $state['excluded_reasons']['missing_image'] ?? 0 ) > $processed / 2 ) : ?>
                     <p class="notice notice-warning"><?php esc_html_e( 'More than half of processed candidates have no resolved image. Review image sources before assuming server overload.', 'taxocommerce-distribution' ); ?></p>
+                <?php endif; ?>
+                <?php if ( 'completed' !== $status && 'never' !== $status ) : ?>
+                    <p class="description"><?php esc_html_e( 'Prepared records are not yet published. Public feeds contain complete files only.', 'taxocommerce-distribution' ); ?></p>
                 <?php endif; ?>
                 <?php if ( 'running' === $status ) : ?>
                     <div style="height:14px;background:#dcdcde;border-radius:7px;overflow:hidden;max-width:620px;">
@@ -450,7 +453,7 @@ function tcdist_feed_render_admin() {
                 <p class="description"><?php esc_html_e( 'Google, Microsoft y Pinterest descargan despues los archivos desde sus URLs; no existe un envio directo.', 'taxocommerce-distribution' ); ?></p>
 
                 <?php if ( isset( $state['files']['openai'] ) ) : ?>
-                    <p><strong>OpenAI:</strong> <?php esc_html_e( 'published:', 'taxocommerce-distribution' ); ?> <?php echo esc_html( number_format_i18n( absint( $state['openai_written'] ?? 0 ) ) ); ?> · <?php esc_html_e( 'excluded:', 'taxocommerce-distribution' ); ?> <?php echo esc_html( number_format_i18n( absint( $state['openai_excluded'] ?? 0 ) ) ); ?></p>
+                    <p><strong>OpenAI:</strong> <?php echo 'completed' === $status ? esc_html__( 'published:', 'taxocommerce-distribution' ) : esc_html__( 'prepared:', 'taxocommerce-distribution' ); ?> <?php echo esc_html( number_format_i18n( absint( $state['openai_written'] ?? 0 ) ) ); ?> · <?php esc_html_e( 'excluded:', 'taxocommerce-distribution' ); ?> <?php echo esc_html( number_format_i18n( absint( $state['openai_excluded'] ?? 0 ) ) ); ?></p>
                     <?php foreach ( (array) ( $state['openai_excluded_reasons'] ?? [] ) as $reason => $count ) : ?>
                         <p class="description"><code><?php echo esc_html( $reason ); ?></code>: <?php echo esc_html( number_format_i18n( absint( $count ) ) ); ?></p>
                     <?php endforeach; ?>
