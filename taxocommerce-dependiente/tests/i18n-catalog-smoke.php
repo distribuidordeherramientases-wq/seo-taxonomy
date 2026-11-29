@@ -174,9 +174,10 @@ foreach ( $examples as $locale => $expected_label ) {
 	}
 	$translated = array();
 	foreach ( $po as $id => $value ) {
-		if ( '' === $id || '' !== $value ) {
-			$translated[$id] = $value;
+		if ( '' === $value ) {
+			tcd_i18n_fail( 'Empty gettext entry in ' . $locale . ': ' . $id );
 		}
+		$translated[$id] = $value;
 	}
 	if ( $translated !== $mo ) {
 		ksort( $translated, SORT_STRING );
@@ -185,7 +186,7 @@ foreach ( $examples as $locale => $expected_label ) {
 			tcd_i18n_fail( 'PO/MO mismatch: ' . $locale );
 		}
 	}
-	if ( ! isset( $mo['Guardar prioridad'] ) || $expected_label !== $mo['Guardar prioridad'] || count( $translated ) < 335 ) {
+	if ( ! isset( $mo['Guardar prioridad'] ) || $expected_label !== $mo['Guardar prioridad'] || count( $translated ) !== count( $pot ) ) {
 		tcd_i18n_fail( 'Admin label missing or insufficient coverage: ' . $locale );
 	}
 	if ( ( $mo['7. Utilizar el buscador en la tienda'] ?? '' ) !== $required_user_guide[ $locale ] ) {
@@ -194,6 +195,11 @@ foreach ( $examples as $locale => $expected_label ) {
 	foreach ( array( 'Contenido', 'Responsabilidad', 'Versión cargada:', '10. Seguridad, permisos y privacidad' ) as $index => $manual_id ) {
 		if ( ( $mo[ $manual_id ] ?? '' ) !== $required_manual_labels[ $locale ][ $index ] ) {
 			tcd_i18n_fail( 'Manual label missing or incorrect: ' . $locale . ': ' . $manual_id );
+		}
+	}
+	foreach ( array_keys( $pot ) as $message_id ) {
+		if ( ! isset( $mo[ $message_id ] ) || '' === $mo[ $message_id ] ) {
+			tcd_i18n_fail( 'Missing compiled gettext entry in ' . $locale . ': ' . $message_id );
 		}
 	}
 	foreach ( array_keys( $required_admin_ids ) as $admin_id ) {
