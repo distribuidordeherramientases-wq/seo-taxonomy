@@ -186,7 +186,9 @@ function taxocommerce_insights_competitive_source_status( $key, $has_rows, $diag
     $entry = (array) ( $diagnostics[ $key ] ?? array() );
     $status = (string) ( $entry['status'] ?? '' );
     $result = array(
-        'status' => $has_rows ? 'available' : ( $status ?: 'not_checked' ),
+        'status' => $has_rows ? 'available' : ( 'available' === $status ? 'no_sample_rows' : ( $status ?: 'not_checked' ) ),
+        'refresh_status' => $status ?: 'not_checked',
+        'has_sample_rows' => (bool) $has_rows,
         'checked_at' => (string) ( $entry['checked_at'] ?? '' ),
         'updated_at' => (string) $updated_at,
         'detail' => (string) ( $entry['message'] ?? '' ),
@@ -415,12 +417,14 @@ function taxocommerce_insights_competitive_build_report( $days = 28 ) {
                 'status' => (string) ( $progress['status'] ?? 'not_checked' ),
                 'rows' => (array) ( $progress['rows'] ?? array() ),
                 'errors' => (array) ( $progress['errors'] ?? array() ),
-                'complete' => ! empty( $progress['complete'] ) && empty( $progress['errors'] ),
+                'complete' => ! empty( $progress['complete'] ) && empty( $progress['errors'] ) && in_array( (string) ( $progress['status'] ?? '' ), array( 'available', 'no_data' ), true ),
                 'pagination_finished' => ! empty( $progress['complete'] ),
                 'updated_at' => (string) ( $progress['updated_at'] ?? '' ),
             );
             if ( $visibility['rows'] && ( ! $visibility['complete'] || 'available' !== $visibility['status'] ) ) {
                 $visibility['status'] = 'partial';
+            } elseif ( ! $visibility['rows'] && $visibility['errors'] ) {
+                $visibility['status'] = 'error';
             }
         }
     }
@@ -482,6 +486,7 @@ function taxocommerce_insights_competitive_build_report( $days = 28 ) {
             'provider' => $row['provider'] ?? '',
             'metric' => $row['metric'] ?? 'unspecified',
             'value' => $row['value'] ?? null,
+            'growth' => 'related_growth_pct' === ( $row['metric'] ?? '' ) ? ( $row['value'] ?? null ) : null,
             'breakout' => ! empty( $row['breakout'] ),
             'observation' => $row['source_timeframe'] ?? '',
             'recommendation' => '',
@@ -755,6 +760,7 @@ function taxocommerce_insights_competitive_render_panel( $days = 28, $report = n
     echo '<p>' . esc_html( (string) ( $summary['statement'] ?? '' ) ) . '</p>';
     if ( ! empty( $report['evidence_version'] ) ) {
         echo '<p>' . esc_html__( 'Las fuentes conservan sus periodos propios. Bing y GA4 muestran la evidencia de recopilación almacenada; el informe no ejecuta sus informes completos.', 'taxocommerce-google-bing' ) . '</p>';
+        echo '<p>' . esc_html__( 'Periodo efectivo del informe (días)', 'taxocommerce-google-bing' ) . ': ' . esc_html( (string) ( $report['period_days'] ?? '' ) ) . '</p>';
         if ( empty( $report['evidence_scope']['scope_resolved'] ) ) {
             echo '<p>' . esc_html__( 'Las categorías seleccionadas ya no se pueden resolver. No se amplía el ámbito automáticamente.', 'taxocommerce-google-bing' ) . '</p>';
         }
@@ -764,6 +770,9 @@ function taxocommerce_insights_competitive_render_panel( $days = 28, $report = n
         echo '<li>' . esc_html( (string) $name ) . ': <strong>' . esc_html( (string) ( $source['status'] ?? 'unavailable' ) ) . '</strong>';
         if ( ! empty( $source['updated_at'] ) ) {
             echo ' · ' . esc_html( (string) $source['updated_at'] );
+        }
+        if ( ! empty( $source['observed_at'] ) ) {
+            echo ' · ' . esc_html( (string) $source['observed_at'] );
         }
         if ( ! empty( $source['checked_at'] ) ) {
             echo ' · ' . esc_html__( 'Consulta', 'taxocommerce-google-bing' ) . ': ' . esc_html( (string) $source['checked_at'] );
@@ -815,9 +824,10 @@ function taxocommerce_insights_competitive_render_panel( $days = 28, $report = n
     if ( ! empty( $report['evidence_version'] ) ) {
         echo '<h3>' . esc_html__( 'Señales externas y de la propia tienda', 'taxocommerce-google-bing' ) . '</h3>';
         echo '<p>' . esc_html__( 'Señales independientes, sin instrucciones comerciales ni comparación de magnitudes incompatibles.', 'taxocommerce-google-bing' ) . '</p>';
+        $labels = taxocommerce_insights_trends_metric_labels();
         $rows = array();
         foreach ( (array) ( $report['market_context'] ?? array() ) as $item ) {
-            $rows[] = array( $item['query'], $item['provider'], $item['geo'], $item['source_timeframe'], $item['observed_at'] ?? '—', $item['metric'], ! empty( $item['breakout'] ) ? 'Breakout' : taxocommerce_insights_content_number( $item['value'] ?? null, 2 ) );
+            $rows[] = array( $item['query'], $item['provider'], $item['geo'], $item['source_timeframe'], ( 'import_timestamp_not_market_date' === ( $item['observation_basis'] ?? '' ) ? __( 'Importación:', 'taxocommerce-google-bing' ) . ' ' : '' ) . ( $item['observed_at'] ?? '—' ), $labels[$item['metric']] ?? $labels['unspecified'], ! empty( $item['breakout'] ) ? 'Breakout' : taxocommerce_insights_content_number( $item['value'] ?? null, 2 ) );
         }
         taxocommerce_insights_search_table( __( 'Evidencia externa', 'taxocommerce-google-bing' ), array( __( 'Consulta', 'taxocommerce-google-bing' ), __( 'Proveedor', 'taxocommerce-google-bing' ), __( 'Mercado', 'taxocommerce-google-bing' ), __( 'Periodo de origen', 'taxocommerce-google-bing' ), __( 'Fecha registrada', 'taxocommerce-google-bing' ), __( 'Métrica', 'taxocommerce-google-bing' ), __( 'Valor', 'taxocommerce-google-bing' ) ), $rows );
         $rows = array();

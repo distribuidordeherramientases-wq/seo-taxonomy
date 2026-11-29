@@ -114,6 +114,7 @@ check_market( 0 === $GLOBALS['test_calls']['visibility'], 'report generation nev
 check_market( 'available' === $report['sources']['merchant_competitive_visibility']['status'], 'staged visibility reused' );
 check_market( true === $report['sources']['merchant_competitive_visibility']['complete'], 'staged visibility marked complete' );
 check_market( 2 === $report['schema']['version'], 'new structured report version' );
+check_market('no_sample_rows' === taxocommerce_insights_competitive_source_status('merchant',false,array('merchant'=>array('status'=>'available')))['status'],'successful prior refresh is not a current scoped sample');
 check_market( 1 === $report['summary']['competitor_count'], 'own domain excluded from competitors' );
 check_market( array() === $report['configuration']['competitors'], 'no hardcoded competitors in new report' );
 check_market( array() === $report['configuration']['suppliers'], 'no hardcoded suppliers' );
