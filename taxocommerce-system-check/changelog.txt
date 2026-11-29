@@ -1,3 +1,6 @@
+= 0.2.46 (2026-11-29) =
+* Add a purchase simulator preflight: local WooCommerce pages, HTTPS, currency, checkout/shipping settings, and optional product. Actual cart, rates, payment, order and analytics event tests remain unexecuted. No customer data, session creation, network calls or commercial writes. Manual run, nonce, temporary per-admin/site JSON, optional WooCommerce, Autocheck integration and documentation. Issue #3047.
+
 = 0.2.45 (2026-11-20) =
 * Defer translated optional Core registration to WordPress init to avoid early gettext notices corrupting WooCommerce AJAX JSON on checkout. Preserve existing checks and optional registry. Add initialization-order regression. Issue #2848.
 

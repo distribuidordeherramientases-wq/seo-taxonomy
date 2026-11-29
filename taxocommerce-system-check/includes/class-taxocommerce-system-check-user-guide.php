@@ -12,6 +12,13 @@ final class TaxoCommerce_System_Check_User_Guide {
     public static function sections( $technical = false ) {
         if ( $technical ) {
             return array(
+                'checkout_preflight' => array(
+                    'title' => __( 'Simulador de compra: arquitectura', 'taxocommerce-system-check' ),
+                    'body' => __( 'El diagnóstico inicial lee páginas, ajustes y un producto opcional mediante APIs locales de WordPress y WooCommerce. No crea sesiones, carritos, pedidos, pagos ni eventos.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Seguridad', 'taxocommerce-system-check' ), __( 'Ejecución y exportación con manage_options y nonce; el único almacenamiento propio es un informe temporal por sitio y administrador. WooCommerce es opcional. No se consultan proveedores externos.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
                 'architecture' => array(
                     'title' => 'Arquitectura e independencia',
                     'body'  => 'System Check es un plugin independiente con una entrada administrativa propia. Se integra opcionalmente en el menú de TaxoCommerce Core y conserva rutas antiguas para evitar perder enlaces existentes.',
@@ -89,6 +96,14 @@ final class TaxoCommerce_System_Check_User_Guide {
             );
         }
         return array(
+            'checkout_preflight' => array(
+                'title' => __( 'Simulador de compra: diagnóstico inicial', 'taxocommerce-system-check' ),
+                'body' => __( 'En System Check > Simulador de compra, introduce opcionalmente el ID de un producto publicado y pulsa Ejecutar diagnóstico. Se verifican requisitos locales sin realizar ninguna compra.', 'taxocommerce-system-check' ),
+                'parts' => array(
+                    array( __( 'Resultados', 'taxocommerce-system-check' ), __( 'Correcto acredita un requisito local; Revisar indica un requisito ausente o ambiguo; No ejecutado indica un paso del recorrido real que no se ha probado. Descarga el JSON para compartir la evidencia.', 'taxocommerce-system-check' ) ),
+                    array( __( 'Sin impacto comercial', 'taxocommerce-system-check' ), __( 'No se realizan cobros ni se generan eventos de Analytics. La compra integral todavía no se simula en esta fase.', 'taxocommerce-system-check' ) ),
+                ),
+            ),
             'purpose' => array(
                 'title' => '¿Para qué sirve System Check?',
                 'body'  => 'System Check ayuda a revisar el estado de WordPress, PHP, el servidor, los módulos instalados y determinadas URL del sitio. Sus resultados aportan información para el diagnóstico, no corrigen automáticamente incidencias.',

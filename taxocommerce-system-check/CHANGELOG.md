@@ -1,3 +1,7 @@
+## [0.2.46] — 2026-11-29 — Non-invasive purchase simulator preflight (#3047)
+
+- Add a purchase simulator preflight: local WooCommerce pages, HTTPS, currency, checkout/shipping settings, and optional product. Actual cart, rates, payment, order and analytics event tests remain unexecuted. No customer data, session creation, network calls or commercial writes. Manual run, nonce, temporary per-admin/site JSON, optional WooCommerce, Autocheck integration and documentation. Issue #3047.
+
 ## [0.2.45] — 2026-11-20 — Checkout-safe Core registration (#2848)
 
 - Defer optional Core module description translation until WordPress `init` (priority 11) instead of performing gettext at `plugins_loaded`. This prevents System Check from emitting an early-loading notice that pollutes WooCommerce AJAX JSON during checkout.
