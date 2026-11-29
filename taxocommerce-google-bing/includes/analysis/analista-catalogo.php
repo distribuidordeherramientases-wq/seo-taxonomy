@@ -259,6 +259,9 @@ function taxocommerce_insights_catalog_build( $days ) {
         }
         $report['families'][] = $row;
     }
+    $report['scope']['categories_exported'] = count( $report['categories'] );
+    $report['scope']['unmapped_queries_exported'] = count( $report['unmapped_queries'] );
+    $report['scope']['families_exported'] = count( $report['families'] );
     return $report;
 }
 
