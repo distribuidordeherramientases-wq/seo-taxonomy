@@ -60,6 +60,7 @@
 	async function refresh() {
 		if (busy) return;
 		busy = true;
+		render();
 		try {
 			state = await request('status');
 			busy = false;
@@ -81,6 +82,7 @@
 			for (let attempt = 0; ; attempt++) {
 				try {
 					state = await request(operation, fields);
+					if (operation === 'start') autoDownload = true;
 					break;
 				} catch (error) {
 					if (!error.retryable || attempt >= 5) throw error;
@@ -102,7 +104,6 @@
 		['supplier','selection','country','s'].forEach(function(key) {
 			filters[key] = root.querySelector('[name="'+key+'"]').value;
 		});
-		autoDownload = true;
 		command('start',filters);
 	});
 	stop.addEventListener('click',function(){autoDownload = false;command('stop');});

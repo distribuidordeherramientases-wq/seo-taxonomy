@@ -119,4 +119,5 @@ require_once __DIR__ . '/profiles-transfer-smoke.php';
 require_once __DIR__ . '/i18n-smoke.php';
 require_once __DIR__ . '/url-sync-smoke.php';
 require_once __DIR__ . '/inventory-export-smoke.php';
+require_once __DIR__ . '/inventory-job-smoke.php';
 echo "OK\n";
