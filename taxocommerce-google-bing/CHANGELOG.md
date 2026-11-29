@@ -1,3 +1,6 @@
+## [1.1.88] — 2026-11-29 — Provider reporting and diagnostic localization (#3053)
+
+- Complete 30 additional administrator-facing gettext keys in ES/EN/FR/DE/NL (150 entries) for Trends charts and manual searches, Merchant benchmarks, Search Console coverage and partial-data warnings, and the market-opportunity radar. Preserve all previous translations, provider requests, calculations and data. Rebuild the five MO catalogs and extend catalog regression tests. Coverage: 739/841 es_ES, 741/841 in each of en_US, fr_FR, de_DE and nl_NL.
 ## [1.1.88] — 2026-11-29 — Content evidence report (#3075)
 
 - El informe individual Contenido presenta mediciones y señales editoriales, no prioridades estratégicas, tareas ni estados de ejecución. El JSON conserva HTML/texto compatibles y añade `content_data` con hasta 120 entidades, fechas, cobertura, histórico observado, consultas de la URL y límites; pantalla hasta 60. Una fila ausente no equivale a cero.
