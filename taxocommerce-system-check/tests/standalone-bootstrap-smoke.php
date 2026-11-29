@@ -52,3 +52,8 @@ foreach ( $checks as $name => $ok ) {
     echo 'PASS: ' . $name . "\n";
 }
 echo "System Check standalone/bootstrap regression passed.\n";
+
+// Exercise checkout preflight in an isolated PHP process.
+$checkout_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/checkout-preflight-smoke.php' ), $checkout_status );
+if ( 0 !== $checkout_status ) exit( $checkout_status );
