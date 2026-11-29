@@ -13,7 +13,7 @@ function seo_analista_normalize_text( $value ) { return strtolower( trim( (strin
 function seo_analista_query_is_actionable( $query ) { return '' !== $query; }
 function seo_analista_intent( $query ) { return 'comercial'; }
 function seo_analista_rows_map( $rows, $key ) { return array_column( $rows, null, $key ); }
-function seo_analista_get_data( $days ) { $GLOBALS['data_calls']++; return $GLOBALS['trend_data']; }
+function seo_analista_get_data( $days, $evidence_only = false, $include_pages = true ) { $GLOBALS['data_calls']++; $GLOBALS['last_data_scope'] = array($evidence_only,$include_pages); return $GLOBALS['trend_data']; }
 function seo_google_trends_market_summary( $limit ) {
     $GLOBALS['trends_calls']++;
     return array_slice( $GLOBALS['market_rows'], 0, $limit );
@@ -85,3 +85,66 @@ must_pass( $before === array($GLOBALS['data_calls'],$GLOBALS['trends_calls'],cou
 $core = file_get_contents($root.'/includes/analysis/analista-core.php');
 must_pass( false !== strpos($core, "seo_analista_top_opportunities(\$queries, !empty(\$coverage['comparable']) ? \$previous_queries : array(), 40)"), 'partial periods do not add historical bonus to current shortlist' );
 echo "Insights trend evidence: comparable periods, observed baseline, 500-to-20 shortlist, source independence and reuse OK.\n";
+
+function sanitize_text_field( $value ) { return trim(strip_tags((string)$value)); }
+function esc_html( $value ) { return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8'); }
+function esc_html__( $value, $domain = '' ) { return esc_html($value); }
+function number_format_i18n( $value, $decimals = 0 ) { return number_format((float)$value,$decimals); }
+function seo_google_trends_meta_decode( $value ) { return is_array($value) ? $value : array(); }
+function seo_google_trends_get_signals( $limit, $read_only, &$state ) {
+    must_pass(500 === $limit && true === $read_only,'bounded local read only');
+    ++$GLOBALS['stored_reads'];
+    $state = $GLOBALS['stored_state'];
+    return $GLOBALS['stored_market'];
+}
+require $root . '/includes/analysis/analista-contenido.php';
+require $root . '/includes/analysis/analista-search-console.php';
+require $root . '/includes/analysis/analista-tendencias.php';
+$base = array('query_text'=>'Query 100','seed'=>'seed A','geo'=>'FR','timeframe'=>'today 12-m','observed_at'=>'2026-11-22 10:00:00','imported_at'=>'2026-11-23 09:00:00','trend_value'=>5000);
+$GLOBALS['stored_market'] = array(
+    array('provider'=>'public_explore','result_type'=>'rising','is_breakout'=>1) + $base,
+    array('provider'=>'public_explore','result_type'=>'top','trend_value'=>90) + $base,
+    array('provider'=>'public_autocomplete','result_type'=>'suggestion','trend_value'=>0,'timeframe'=>'discovery') + $base,
+    array('provider'=>'trending_now_rss','result_type'=>'trending_now','signal_meta'=>array('traffic'=>1000,'traffic_label'=>'1000+'),'timeframe'=>'now_24h') + $base,
+    array('provider'=>'public_explore','result_type'=>'interest','signal_meta'=>array('anchor'=>'Anchor','anchor_avg'=>20,'anchor_index'=>150,'average'=>30,'change_pct'=>-20,'points'=>12)) + $base,
+    array('provider'=>'public_explore','result_type'=>'interest','signal_meta'=>array('anchor'=>'Anchor','anchor_avg'=>0,'average'=>20,'points'=>12)) + $base,
+    array('provider'=>'external','result_type'=>'unknown','trend_value'=>999) + $base,
+);
+$GLOBALS['stored_reads'] = 0;
+$GLOBALS['stored_state'] = 'observed_sample';
+$data['ready'] = true;
+$data['period'] = array('date_from'=>'2026-09-01','date_to'=>'2026-11-29','previous_date_from'=>'2026-06-03','previous_date_to'=>'2026-08-31');
+$data['property_fingerprint'] = hash('sha256','sc-domain:example.test');
+$data['previous_queries'][99]['position'] = 0;
+$GLOBALS['trend_data'] = $data;
+$before = array(count($GLOBALS['catalog_calls']),count($GLOBALS['local_calls']),$GLOBALS['data_calls'],$GLOBALS['trends_calls']);
+$report = taxocommerce_insights_trends_build(90);
+must_pass(1 === $GLOBALS['stored_reads'] && array(true,false) === $GLOBALS['last_data_scope'],'one market read and query-only evidence collector');
+must_pass($before === array(count($GLOBALS['catalog_calls']),count($GLOBALS['local_calls']),$GLOBALS['data_calls']-1,$GLOBALS['trends_calls']),'no catalog enrichment or legacy market summary');
+$market = $report['market']['items'];
+must_pass(7 === count($market) && 'Query 100' === $market[0]['query'] && 'Query 100' === $market[1]['query'],'same query from distinct observations remains separate');
+must_pass('related_growth_pct' === $market[0]['metric'] && true === $market[0]['breakout'] && null === $market[0]['value'],'breakout qualitative not exact percent');
+must_pass('related_interest_index' === $market[1]['metric'] && 90.0 === $market[1]['value'],'top index not growth percent');
+must_pass('discovery_only' === $market[2]['metric'] && null === $market[2]['value'],'autocomplete discovery not demand');
+must_pass('approximate_searches' === $market[3]['metric'] && 1000.0 === $market[3]['value'] && 'now_24h' === $market[3]['source_timeframe'],'RSS estimate and independent source timeframe');
+must_pass(150.0 === $market[4]['value'] && -20.0 === $market[4]['details']['interest_change_pct'] && null === $market[5]['value'],'anchor-relative values and negative direction preserved');
+must_pass(null === $market[6]['value'] && 'FR' === $market[0]['geo'] && '2026-11-22 10:00:00' === $market[0]['observed_at'],'unknown units suppressed, geography and observation date preserved');
+$own = $report['own_search']['items'];
+must_pass(60 === count($own) && 'Query 100' === $own[0]['query'] && null === $own[0]['previous_position'] && null === $own[0]['position_gain'],'own-search evidence ordered by delta, missing position not zero');
+must_pass(!isset($own[0]['score']) && !isset($own[0]['catalog']) && !in_array('No historic row',array_column($own,'query'),true),'no priorities, no invented baseline');
+$GLOBALS['trend_data']['period']['previous_date_from'] = '2026-06-02';
+$invalid = taxocommerce_insights_trends_build(90);
+must_pass('not_comparable' === $invalid['own_search']['state'] && 7 === count($invalid['market']['items']),'incompatible GSC window does not block external signals');
+$GLOBALS['stored_market'] = array_fill(0,500,$GLOBALS['stored_market'][2]);
+$GLOBALS['trend_data'] = $data;
+$bounded = taxocommerce_insights_trends_build(90);
+must_pass(500 === $bounded['market']['sample_rows'] && 100 === $bounded['market']['exported'],'explicit market read and export limits');
+$GLOBALS['stored_state'] = 'unavailable';
+$GLOBALS['stored_market'] = array();
+$missing = taxocommerce_insights_trends_build(90);
+must_pass(null === $missing['market']['sample_rows'] && 60 === count($missing['own_search']['items']),'missing external source does not block own-search evidence');
+ob_start();
+taxocommerce_insights_trends_render($report);
+$html = ob_get_clean();
+must_pass(false !== strpos($html,'Señales externas') && false !== strpos($html,'Aceleraciones observadas de Search Console') && false !== strpos($html,'Descubrimiento sin medición de demanda'),'independent evidence rendered from saved snapshot');
+echo "Insights Trends report: independent source units, dates, read limits, observed baseline and neutral rendering OK.\n";

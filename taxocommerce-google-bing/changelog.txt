@@ -1,3 +1,6 @@
+= 1.1.96 (2026-11-29) =
+* Trends: separate stored external evidence and own-search acceleration; preserve source units and dates, avoid unused catalog work. Issue #3101.
+
 = 1.1.95 (2026-11-29) =
 * Catalog: shared local sample, neutral structured demand evidence, observed category coverage and bounded lexical families; preserve legacy demand UI. Issue #3098.
 

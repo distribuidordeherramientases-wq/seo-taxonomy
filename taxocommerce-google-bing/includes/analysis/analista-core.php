@@ -750,7 +750,7 @@ if (!function_exists('seo_analista_top_opportunities')) {
 
 if (!function_exists('seo_analista_get_data')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_get_data($days = 28, $evidence_only = false) {
+    function seo_analista_get_data($days = 28, $evidence_only = false, $include_pages = true) {
         $days = seo_analista_days($days);
         $empty = array(
             'ready' => false,
@@ -779,8 +779,8 @@ if (!function_exists('seo_analista_get_data')) {
 
         $queries = seo_analista_query_rows($property_id, $period['date_from'], $period['date_to'], 10000);
         $previous_queries = seo_analista_query_rows($property_id, $period['previous_date_from'], $period['previous_date_to'], 10000);
-        $pages = seo_analista_page_rows($property_id, $period['date_from'], $period['date_to'], 3000);
-        $previous_pages = seo_analista_page_rows($property_id, $period['previous_date_from'], $period['previous_date_to'], 3000);
+        $pages = (!$evidence_only || $include_pages) ? seo_analista_page_rows($property_id, $period['date_from'], $period['date_to'], 3000) : array();
+        $previous_pages = (!$evidence_only || $include_pages) ? seo_analista_page_rows($property_id, $period['previous_date_from'], $period['previous_date_to'], 3000) : array();
 
         $current_metrics = seo_analista_period_metrics($property_id, $period['date_from'], $period['date_to']);
         $previous_metrics = seo_analista_period_metrics($property_id, $period['previous_date_from'], $period['previous_date_to']);

@@ -65,10 +65,13 @@ if (!function_exists('seo_analista_market_signals')) {
 
 if (!function_exists('seo_analista_search_acceleration')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-    function seo_analista_search_acceleration($days = 28, $limit = 30, $data = null) {
-        $data = is_array($data) ? $data : seo_analista_get_data($days);
+    function seo_analista_search_acceleration($days = 28, $limit = 30, $data = null, $evidence_only = false) {
+        $data = is_array($data) ? $data : seo_analista_get_data($days, $evidence_only, !$evidence_only);
         $coverage = class_exists('TaxoCommerce_Insights_Data_Quality', false)
             ? TaxoCommerce_Insights_Data_Quality::comparison_coverage($data) : array();
+        if ($evidence_only && function_exists('taxocommerce_insights_search_coverage')) {
+            $coverage = taxocommerce_insights_search_coverage($data);
+        }
         if (empty($coverage['comparable'])) return array();
         $previous = seo_analista_rows_map((array) ($data['previous_queries'] ?? array()), 'query_hash');
         $out = array();
@@ -98,12 +101,26 @@ if (!function_exists('seo_analista_search_acceleration')) {
             $growth_signal = (float) ($growth_quality['signal'] ?? 0);
             $prev_pos = (float) ($prev['position'] ?? 0);
             $position_gain = ($prev_pos > 0 && $position > 0) ? $prev_pos - $position : 0.0;
+            if ($evidence_only && $prev_pos <= 0) {
+                $prev_pos = null;
+                $position_gain = null;
+            }
 
             // La aceleracion exige volumen absoluto o una mejora clara de
             // posicion. El porcentaje aislado no basta.
             if ($delta < 8 && $impressions < 25 && $position_gain < 8) continue;
             if ($delta < 3 && $position_gain < 4) continue;
 
+            if ($evidence_only) {
+                $out[] = array(
+                    'query' => $query,
+                    'impressions' => $impressions, 'previous_impressions' => $prev_imp,
+                    'delta_impressions' => $delta, 'raw_growth' => $raw_growth,
+                    'position' => $position, 'previous_position' => $prev_pos,
+                    'position_gain' => $position_gain,
+                );
+                continue;
+            }
             $score = 24;
             $score += min(25, log(1 + $impressions) * 4.0);
             $score += min(18, max(0, $delta) * 0.35);
@@ -130,6 +147,12 @@ if (!function_exists('seo_analista_search_acceleration')) {
             );
         }
 
+        if ($evidence_only) {
+            usort($out, static function ($a, $b) {
+                return $b['delta_impressions'] <=> $a['delta_impressions'] ?: ($b['position_gain'] ?? 0) <=> ($a['position_gain'] ?? 0);
+            });
+            return array_slice($out, 0, max(5, min(100, absint($limit))));
+        }
         usort($out, static function ($a, $b) {
             return (int) ($b['score'] ?? 0) <=> (int) ($a['score'] ?? 0);
         });

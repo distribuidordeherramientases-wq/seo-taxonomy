@@ -1,3 +1,9 @@
+## [1.1.96] — 2026-11-29 — Independent Trends evidence (#3101)
+
+- Export `trends_data` from a bounded local read of stored market signals, preserving provider, seed, geography, observation/import dates, original timeframe and distinct metric units. Autocomplete is discovery only, breakout qualitative and relative interest requires a valid anchor. Do not merge heterogeneous provider evidence or attribute the requested GSC period to Trends. No refresh, installation or remote request in the report reader.
+- Own-search acceleration uses equivalent complete property windows and observed positive previous impressions; reads only queries and totals, without page scans, scoring, catalog enrichment or directive building. Preserve legacy selectors and routes by default. Missing previous positions remain null; neither external nor own signals are commercial instructions.
+- Common structured contract, shared renderer and regression fixtures for independent sources, bounds, unavailable sources and observed values. Retain histories and complete export. No new tables, API or background work.
+
 ## [1.1.95] — 2026-11-29 — Structured Catalog demand evidence (#3098)
 
 - Replace the individual Catalog report's mismatched legacy guidance adapter with a structured evidence snapshot. Reuse the existing local query/URL sample once per period for category and unmapped-query aggregation; keep the legacy demand UI, scoring functions, public signatures/default behavior and exports available.

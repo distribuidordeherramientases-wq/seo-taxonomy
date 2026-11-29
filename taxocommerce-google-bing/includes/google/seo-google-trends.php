@@ -2220,14 +2220,19 @@ function seo_google_trends_clear_handler() {
 }
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-function seo_google_trends_get_signals($limit = 500) {
+function seo_google_trends_get_signals($limit = 500, $read_only = false, &$state = null) {
     global $wpdb;
-    seo_google_trends_maybe_install();
+    $state = 'unavailable';
+    if (!$read_only) {
+        seo_google_trends_maybe_install();
+    } elseif (function_exists('seo_google_table_exists') && !seo_google_table_exists(seo_google_trends_table())) {
+        return array();
+    }
     $table = esc_sql( seo_google_trends_table() );
     $limit = max(1, min(5000, absint($limit)));
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native live read/write of plugin-owned tables, retaining immediate reporting consistency; query values are prepared.
-    return (array) $wpdb->get_results(
+    $rows = $wpdb->get_results(
         // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Trusted internal table identifiers; generated value placeholders are bound using wpdb::prepare (WordPress 5.8 compatibility).
         $wpdb->prepare(
             "SELECT * FROM {$table}
@@ -2242,6 +2247,8 @@ function seo_google_trends_get_signals($limit = 500) {
         ),
         ARRAY_A
     );
+    $state = is_array($rows) && empty($wpdb->last_error) ? 'observed_sample' : 'unavailable';
+    return (array) $rows;
         // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 }
 
