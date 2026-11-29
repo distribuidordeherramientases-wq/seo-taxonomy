@@ -2248,7 +2248,7 @@ function seo_google_trends_get_signals($limit = 500, $read_only = false, &$state
         ARRAY_A
     );
     $state = is_array($rows) && empty($wpdb->last_error) ? 'observed_sample' : 'unavailable';
-    return (array) $rows;
+    return $read_only && 'observed_sample' !== $state ? array() : (array) $rows;
         // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 }
 
