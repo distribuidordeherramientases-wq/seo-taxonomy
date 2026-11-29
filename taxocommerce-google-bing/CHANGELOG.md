@@ -1,3 +1,9 @@
+## [1.1.95] — 2026-11-29 — Structured Catalog demand evidence (#3098)
+
+- Replace the individual Catalog report's mismatched legacy guidance adapter with a structured evidence snapshot. Reuse the existing local query/URL sample once per period for category and unmapped-query aggregation; keep the legacy demand UI, scoring functions, public signatures/default behavior and exports available.
+- Evidence mode skips hardware-specific query scoring, commercial decisions, priority and inferred trends; groups bounded unmapped queries by lexical similarity, with optional category candidates explicitly heuristic. Record actual sample thresholds, limits, property identity, coverage, missing observations, local URL mapping, and distinct current published product counts in category branches. Parent/child totals overlap; samples do not measure total market demand, stock or missing assortment.
+- Add catalog_data under the common JSON contract, render the same snapshot, and keep reuse disabled pending compatibility checks. No new remote calls, SQL statements, storage tables or background work. Use existing property coverage reads and avoid unused legacy diagnostics/scoring. Regression fixtures cover source failure, empty and zero values, mapping, one sample read per period, neutral display and historical paths.
+
 ## [1.1.94] — 2026-11-29 — Structured Search Console evidence (#3090)
 
 - Search Console uses the existing local collector in evidence-only mode, without computing commercial opportunities, whole-sample intent, unused historical trend series or health reads. Preserve legacy collector, dispatcher and complete report contracts.
