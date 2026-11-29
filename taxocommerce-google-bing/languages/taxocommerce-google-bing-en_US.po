@@ -12,14 +12,14 @@ msgstr ""
 #: taxocommerce-google-bing.php taxocommerce-google-bing.php:101
 #: taxocommerce-google-bing.php:111 taxocommerce-google-bing.php:138
 msgid "TaxoCommerce Insights"
-msgstr ""
+msgstr "TaxoCommerce Insights"
 
 #. Description of the plugin
 #: taxocommerce-google-bing.php
 msgid ""
 "External connections, provider data downloads, and the restored legacy "
 "Analysis dashboard."
-msgstr ""
+msgstr "External connections, provider data downloads, and the restored legacy Analysis dashboard."
 
 #. Author of the plugin
 #: taxocommerce-google-bing.php
@@ -2004,40 +2004,40 @@ msgstr "There are no saved data to export."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:89
 msgid "No tienes permisos para consultar esta documentación."
-msgstr ""
+msgstr "You do not have permission to view this documentation."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:102
 msgid "User Guide"
-msgstr ""
+msgstr "User Guide"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:103
 msgid ""
 "Manual de uso y documentación técnica del plugin TaxoCommerce Insights."
-msgstr ""
+msgstr "User manual and technical documentation for TaxoCommerce Insights."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:105
 msgid "Tipo de manual"
-msgstr ""
+msgstr "Manual type"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:109
 msgid "User Manual"
-msgstr ""
+msgstr "User Manual"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:114
 msgid "Technical Manual"
-msgstr ""
+msgstr "Technical Manual"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:118
 msgid "Índice del manual"
-msgstr ""
+msgstr "Manual contents"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:119
 msgid "Contenido"
-msgstr ""
+msgstr "Contents"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:141
 msgid "1. ¿Para qué sirve Insights?"
-msgstr ""
+msgstr "1. What is Insights for?"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:142
 msgid ""
@@ -2056,11 +2056,11 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:146
 msgid "2. Primeros pasos"
-msgstr ""
+msgstr "2. Getting started"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:148
 msgid "Abre Insights y entra en Connections."
-msgstr ""
+msgstr "Open Insights and go to Connections."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:149
 msgid ""
@@ -2094,7 +2094,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:157
 msgid "3. Connections: conectar servicios"
-msgstr ""
+msgstr "3. Connections: connect services"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:158
 msgid ""
@@ -2105,16 +2105,16 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:159
 msgid "Servicios disponibles"
-msgstr ""
+msgstr "Available services"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:161
 msgid ""
 "propiedad verificada; acceso por cuenta de servicio o autorización OAuth."
-msgstr ""
+msgstr "verified property; access via service account or OAuth authorization."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:162
 msgid "ID de propiedad y permisos adecuados de la identidad configurada."
-msgstr ""
+msgstr "Property ID and appropriate permissions for the configured identity."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:163
 msgid ""
@@ -2124,7 +2124,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:164
 msgid "sitio verificado y clave API."
-msgstr ""
+msgstr "verified site and API key."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:165
 msgid ""
@@ -2140,7 +2140,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:168
 msgid "Si una conexión falla"
-msgstr ""
+msgstr "If a connection fails"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:169
 msgid ""
@@ -2151,11 +2151,11 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:170
 msgid "Abrir Connections"
-msgstr ""
+msgstr "Open Connections"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:173
 msgid "4. Google Search: rendimiento orgánico"
-msgstr ""
+msgstr "4. Google Search: organic performance"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:174
 msgid ""
@@ -2166,7 +2166,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:175
 msgid "Cómo interpretar los resultados"
-msgstr ""
+msgstr "How to interpret the results"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:176
 msgid ""
@@ -2178,11 +2178,11 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:177
 msgid "Abrir Google Search"
-msgstr ""
+msgstr "Open Google Search"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:180
 msgid "5. Google Analytics: visitas y comportamiento"
-msgstr ""
+msgstr "5. Google Analytics: visits and behavior"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:181
 msgid ""
@@ -2194,7 +2194,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:182
 msgid "Lectura de las conversiones"
-msgstr ""
+msgstr "Interpreting conversions"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:183
 msgid ""
@@ -2206,11 +2206,11 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:184
 msgid "Abrir Google Analytics"
-msgstr ""
+msgstr "Open Google Analytics"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:187
 msgid "6. Bing: búsqueda e indexación"
-msgstr ""
+msgstr "6. Bing: search and indexing"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:188
 msgid ""
@@ -2222,11 +2222,11 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:189
 msgid "Abrir Bing"
-msgstr ""
+msgstr "Open Bing"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:192
 msgid "7. Google Trends: explorar la demanda"
-msgstr ""
+msgstr "7. Google Trends: explore demand"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:193
 msgid ""
@@ -2238,7 +2238,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:194
 msgid "Gestor de carga y límites"
-msgstr ""
+msgstr "Workload controller and limits"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:195
 msgid ""
@@ -2257,11 +2257,11 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:197
 msgid "Abrir Google Trends"
-msgstr ""
+msgstr "Open Google Trends"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:200
 msgid "8. Analysis: informes de Analista"
-msgstr ""
+msgstr "8. Analysis: Analyst reports"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:201
 msgid ""
@@ -2272,7 +2272,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:202
 msgid "Los once informes disponibles"
-msgstr ""
+msgstr "The eleven available reports"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:208
 msgid ""
@@ -2284,15 +2284,15 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:209
 msgid "Abrir Analysis"
-msgstr ""
+msgstr "Open Analysis"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:212
 msgid "9. Fechas, actualizaciones y exportación"
-msgstr ""
+msgstr "9. Dates, updates and export"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:213
 msgid "Datos descargados"
-msgstr ""
+msgstr "Downloaded data"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:214
 msgid ""
@@ -2312,7 +2312,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:216
 msgid "Exportar el resultado"
-msgstr ""
+msgstr "Export the result"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:217
 msgid ""
@@ -2324,11 +2324,11 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:226
 msgid "10. Preguntas habituales"
-msgstr ""
+msgstr "10. Frequently asked questions"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:227
 msgid "¿Abrir Insights inicia descargas?"
-msgstr ""
+msgstr "Does opening Insights start downloads?"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:228
 msgid ""
@@ -2340,7 +2340,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:229
 msgid "¿Por qué falta información?"
-msgstr ""
+msgstr "Why is information missing?"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:230
 msgid ""
@@ -2351,7 +2351,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:231
 msgid "¿Analysis sustituye el informe de mercado?"
-msgstr ""
+msgstr "Does Analysis replace the market report?"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:232
 msgid ""
@@ -2362,7 +2362,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:240
 msgid "1. Alcance y requisitos"
-msgstr ""
+msgstr "1. Scope and requirements"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:241
 msgid ""
@@ -2375,7 +2375,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:242
 msgid "Versión cargada:"
-msgstr ""
+msgstr "Loaded version:"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:243
 msgid ""
@@ -2387,7 +2387,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:246
 msgid "2. Arquitectura y ciclo de arranque"
-msgstr ""
+msgstr "2. Architecture and startup lifecycle"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:247
 msgid ""
@@ -2399,50 +2399,50 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:248
 msgid "Componentes relevantes"
-msgstr ""
+msgstr "Relevant components"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:251
 msgid "Clase o archivo"
-msgstr ""
+msgstr "Class or file"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:251
 msgid "Responsabilidad"
-msgstr ""
+msgstr "Responsibility"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:253
 msgid ""
 "Registro de ajustes, migración de credenciales, autenticación y "
 "comprobaciones."
-msgstr ""
+msgstr "Settings registration, credential migration, authentication and checks."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:254
 msgid "Autorización y tokens OAuth de Search Console."
-msgstr ""
+msgstr "Search Console OAuth authorization and tokens."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:255
 msgid "Formulario de conexiones y acciones de guardar/probar."
-msgstr ""
+msgstr "Connections form and save/test actions."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:256
 msgid "Estados de salud, comprobaciones explícitas y avisos."
-msgstr ""
+msgstr "Health status, explicit checks and notices."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:257
 msgid ""
 "Descarga, almacenamiento, renderizado y exportación de GA4, Search y Bing."
-msgstr ""
+msgstr "Download, storage, rendering and export of GA4, Search and Bing data."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:258
 msgid "Consultas a Search Console y comparación de periodos."
-msgstr ""
+msgstr "Search Console queries and period comparisons."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:259
 msgid "Consultas manuales y visualización de Google Trends."
-msgstr ""
+msgstr "Manual queries and Google Trends visualization."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:260
 msgid "Comparaciones españolas basadas en clústeres y hubs SEO."
-msgstr ""
+msgstr "Spanish market comparisons based on SEO clusters and hubs."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:261
 msgid ""
@@ -2452,11 +2452,11 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:262
 msgid "Compatibilidad y conexión de Amazon, Pinterest y servicios heredados."
-msgstr ""
+msgstr "Compatibility and connections for Amazon, Pinterest and legacy services."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:268
 msgid "3. Conexiones, credenciales y OAuth"
-msgstr ""
+msgstr "3. Connections, credentials and OAuth"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:269
 msgid ""
@@ -2468,7 +2468,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:270
 msgid "Flujos de autenticación"
-msgstr ""
+msgstr "Authentication flows"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:271
 msgid ""
@@ -2489,7 +2489,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:273
 msgid "Contrato de administración"
-msgstr ""
+msgstr "Administration contract"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:274
 msgid ""
@@ -2500,7 +2500,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:277
 msgid "4. Informes: flujo de datos y almacenamiento"
-msgstr ""
+msgstr "4. Reports: data flow and storage"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:278
 msgid ""
@@ -2518,7 +2518,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:280
 msgid "Selección de fechas y comparación"
-msgstr ""
+msgstr "Date selection and comparison"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:281
 msgid ""
@@ -2546,7 +2546,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:286
 msgid "5. Motor Analysis y once informes"
-msgstr ""
+msgstr "5. Analysis engine and eleven reports"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:287
 msgid ""
@@ -2559,7 +2559,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:288
 msgid "Ejecución bajo demanda"
-msgstr ""
+msgstr "On-demand execution"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:289
 msgid ""
@@ -2587,7 +2587,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:294
 msgid "6. Google Trends: fuente, jerarquía y límites"
-msgstr ""
+msgstr "6. Google Trends: source, hierarchy and limits"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:295
 msgid ""
@@ -2615,7 +2615,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:300
 msgid "7. Opciones y compatibilidad de datos"
-msgstr ""
+msgstr "7. Options and data compatibility"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:301
 msgid ""
@@ -2627,43 +2627,43 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:304
 msgid "Clave o prefijo"
-msgstr ""
+msgstr "Key or prefix"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:304
 msgid "Uso"
-msgstr ""
+msgstr "Usage"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:306
 msgid "Propiedad Search Console, GA4 y cuenta de servicio."
-msgstr ""
+msgstr "Search Console property, GA4 and service account."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:307
 msgid "Sitio Bing y API key."
-msgstr ""
+msgstr "Bing site and API key."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:308
 msgid "Identificador de Merchant Center."
-msgstr ""
+msgstr "Merchant Center identifier."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:309
 msgid "Configuración del cliente OAuth."
-msgstr ""
+msgstr "OAuth client configuration."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:310
 msgid "Tokens OAuth; dato sensible."
-msgstr ""
+msgstr "OAuth tokens; sensitive data."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:311
 msgid "Snapshots locales de analytics, search o bing."
-msgstr ""
+msgstr "Local snapshots for analytics, search or bing."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:312
 msgid "Resultados de comprobaciones de conexiones."
-msgstr ""
+msgstr "Connection check results."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:313
 msgid "Snapshots RSS históricos para compatibilidad, no series Explore."
-msgstr ""
+msgstr "Historical RSS snapshots for compatibility, not Explore series."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:317
 msgid ""
@@ -2674,7 +2674,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:320
 msgid "8. Seguridad, permisos y privacidad"
-msgstr ""
+msgstr "8. Security, permissions and privacy"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:321
 msgid ""
@@ -2701,7 +2701,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:326
 msgid "9. Recursos, caché y procesos"
-msgstr ""
+msgstr "9. Resources, cache and processes"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:327
 msgid ""
@@ -2729,7 +2729,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:332
 msgid "10. Pruebas, versiones y despliegue"
-msgstr ""
+msgstr "10. Tests, releases and deployment"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:333
 msgid ""
@@ -2772,11 +2772,11 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:349
 msgid "11. Diagnóstico y mantenimiento"
-msgstr ""
+msgstr "11. Diagnostics and maintenance"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:350
 msgid "Search Console devuelve error de permiso"
-msgstr ""
+msgstr "Search Console returns a permission error"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:351
 msgid ""
@@ -2787,7 +2787,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:352
 msgid "No aparecen métricas o Analysis está incompleto"
-msgstr ""
+msgstr "Metrics are missing or Analysis is incomplete"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:353
 msgid ""
@@ -2798,7 +2798,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:354
 msgid "Google Trends no muestra un gráfico"
-msgstr ""
+msgstr "Google Trends does not display a chart"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:355
 msgid ""
@@ -2809,7 +2809,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:356
 msgid "Migraciones y credenciales"
-msgstr ""
+msgstr "Migrations and credentials"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:357
 msgid ""
