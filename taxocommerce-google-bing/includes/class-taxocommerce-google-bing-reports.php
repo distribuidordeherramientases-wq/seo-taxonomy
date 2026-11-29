@@ -46,6 +46,21 @@ final class TaxoCommerce_Google_Bing_Reports {
         return isset( $entries[ $key ] ) && is_array( $entries[ $key ] ) ? $entries[ $key ] : null;
     }
 
+    /**
+     * Reuse only a report attributable to the current connection. Old
+     * untagged reports remain available in their own tab.
+     */
+    public static function analysis_snapshot( $source ) {
+        $signature = TaxoCommerce_Google_Bing_Connections::report_connection_signature( $source );
+        if ( '' === $signature ) return null;
+        foreach ( array_reverse( self::saved_reports( $source ), true ) as $entry ) {
+            if ( ! is_array( $entry ) || ! hash_equals( $signature, (string) ( $entry['connection_signature'] ?? '' ) ) ) continue;
+            unset( $entry['connection_signature'] );
+            return $entry;
+        }
+        return null;
+    }
+
     public static function render( $source = 'analytics' ) {
         if ( ! in_array( $source, array( 'analytics', 'search', 'bing' ), true ) ) {
             return;
@@ -217,6 +232,7 @@ final class TaxoCommerce_Google_Bing_Reports {
             'source'        => $source,
             'schema'        => 1,
             'downloaded_at' => time(),
+            'connection_signature' => TaxoCommerce_Google_Bing_Connections::report_connection_signature( $source ),
             'current'       => $ranges['current'],
             'previous'      => $ranges['previous'],
             'data'          => $data,
