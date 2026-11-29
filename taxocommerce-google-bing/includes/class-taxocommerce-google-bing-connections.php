@@ -51,12 +51,16 @@ final class TaxoCommerce_Google_Bing_Connections {
             'google_service_account',
             $copied
         );
-        self::copy_legacy_option(
-            self::LEGACY_BING_OPTION,
-            self::BING_OPTION,
-            'bing',
-            $copied
-        );
+        // Never restore an intentionally cleared or disabled modern Bing connection.
+        // An explicitly requested legacy migration is allowed only if absent.
+        if ( '__taxocommerce_missing_option__' === get_option( self::BING_OPTION, '__taxocommerce_missing_option__' ) ) {
+            self::copy_legacy_option(
+                self::LEGACY_BING_OPTION,
+                self::BING_OPTION,
+                'bing',
+                $copied
+            );
+        }
         self::copy_legacy_option(
             self::LEGACY_MERCHANT_ACCOUNT_OPTION,
             self::MERCHANT_ACCOUNT_OPTION,
@@ -131,6 +135,11 @@ final class TaxoCommerce_Google_Bing_Connections {
     }
 
     public static function bing_settings() {
+        if ( is_callable( array( 'TaxoCommerce_Connections_Google_Bing', 'bing_settings' ) ) ) {
+            return TaxoCommerce_Connections_Google_Bing::bing_settings();
+        }
+
+        // Compatibility for standalone callers of the old class: same option.
         $defaults = array(
             'enabled'  => true,
             'site_url' => home_url( '/' ),
@@ -148,6 +157,123 @@ final class TaxoCommerce_Google_Bing_Connections {
 
     public static function bing_api_key_value() {
         return self::bing_api_key( self::bing_settings() );
+    }
+
+    /**
+     * Internal identity for cached Bing data and acquisition evidence. The
+     * configured URL/key/enable flag are read at runtime. Never export this
+     * signature or credentials in reports.
+     */
+    /**
+     * Internal identity of the active connection. Not exported with reports.
+     */
+    public static function report_connection_signature( $source ) {
+        if ( 'bing' === $source ) {
+            $settings = self::bing_settings();
+            return ! empty( $settings['enabled'] ) && ! empty( $settings['site_url'] ) && '' !== self::bing_api_key( $settings )
+                ? self::bing_connection_signature() : '';
+        }
+        $settings = self::google_settings();
+        if ( in_array( $source, array( 'analytics', 'chatgpt', 'copilot' ), true ) ) {
+            $property = preg_replace( '/\D+/', '', (string) ( $settings['analytics_property_id'] ?? '' ) );
+            $account = (string) ( $settings['service_account_json'] ?? '' );
+            if ( '' === $property || '' === $account ) {
+                return '';
+            }
+            return hash_hmac( 'sha256', wp_json_encode( array( 'ga4', $property, $account ) ), wp_salt( 'auth' ) );
+        }
+        if ( 'search' === $source ) {
+            $oauth = class_exists( 'TaxoCommerce_Google_Bing_OAuth', false ) ? TaxoCommerce_Google_Bing_OAuth::settings() : array();
+            $tokens = class_exists( 'TaxoCommerce_Google_Bing_OAuth', false ) ? TaxoCommerce_Google_Bing_OAuth::tokens() : array();
+            $oauth_site = (string) ( $oauth['property_id'] ?? '' );
+            $oauth_token = (string) ( $tokens['refresh_token'] ?? $tokens['access_token'] ?? '' );
+            $service_site = (string) ( $settings['search_console_site_url'] ?? '' );
+            $service = (string) ( $settings['service_account_json'] ?? '' );
+            if ( ( '' === $oauth_site || '' === $oauth_token ) && ( '' === $service_site || '' === $service ) ) {
+                return '';
+            }
+            return hash_hmac( 'sha256', wp_json_encode( array( 'gsc', $oauth_site, $oauth_token, $service_site, $service ) ), wp_salt( 'auth' ) );
+        }
+        return '';
+    }
+
+    public static function bing_connection_signature() {
+        $settings = self::bing_settings();
+        return self::bing_signature( $settings, self::bing_api_key( $settings ) );
+    }
+
+    private static function bing_signature( array $settings, $key ) {
+        return hash_hmac(
+            'sha256',
+            wp_json_encode( array( ! empty( $settings['enabled'] ), (string) ( $settings['site_url'] ?? '' ), $key ) ),
+            wp_salt( 'auth' )
+        );
+    }
+
+    /**
+     * Shared read-only data client used by both Bing Reports and Analysis.
+     * Manual refresh bypasses the cache; Analysis reuses recent successful
+     * responses, scoped to the active connection and WordPress site.
+     */
+    public static function bing_report_rows( $method, $force = false, $ttl = 900 ) {
+        $allowed = array( 'GetRankAndTrafficStats', 'GetCrawlStats', 'GetQueryStats', 'GetPageStats' );
+        if ( ! in_array( $method, $allowed, true ) ) {
+            return new WP_Error( 'tgb_bing_method', __( 'Método de Bing no permitido.', 'taxocommerce-google-bing' ) );
+        }
+
+        $settings = self::bing_settings();
+        $key = self::bing_api_key( $settings );
+        if ( empty( $settings['enabled'] ) ) {
+            return new WP_Error( 'tgb_bing_disabled', __( 'Bing está desactivado en Conexiones.', 'taxocommerce-google-bing' ) );
+        }
+        if ( '' === $key || empty( $settings['site_url'] ) ) {
+            return new WP_Error( 'tgb_bing_not_configured', __( 'Configura la API key y el sitio en Conexiones de Insights.', 'taxocommerce-google-bing' ) );
+        }
+
+        $cache = 'tgb_bing_rows_v1_' . get_current_blog_id() . '_' . hash( 'sha256', $method . '|' . self::bing_signature( $settings, $key ) );
+        if ( ! $force ) {
+            $stored = get_transient( $cache );
+            if ( is_array( $stored ) ) {
+                return $stored;
+            }
+        }
+
+        $url = add_query_arg(
+            array( 'siteUrl' => (string) $settings['site_url'], 'apikey' => $key ),
+            'https://ssl.bing.com/webmaster/api.svc/json/' . rawurlencode( $method )
+        );
+        $response = wp_remote_get( $url, array(
+            'timeout' => 25,
+            // Do not forward a credential-bearing URL to redirects.
+            'redirection' => 0,
+            'headers' => array( 'Accept' => 'application/json' ),
+            'user-agent' => 'TaxoCommerce-Insights/' . TAXOCOMMERCE_GOOGLE_BING_VERSION,
+        ) );
+        if ( is_wp_error( $response ) ) {
+            delete_transient( $cache );
+            // Transport messages may include the credential-bearing URL.
+            return new WP_Error( 'tgb_bing_transport', __( 'No se pudo comunicar con Bing Webmaster.', 'taxocommerce-google-bing' ) );
+        }
+        $code = (int) wp_remote_retrieve_response_code( $response );
+        if ( $code < 200 || $code >= 300 ) {
+            delete_transient( $cache );
+            /* translators: %d: HTTP status code returned by Bing Webmaster. */
+            return new WP_Error( 'tgb_bing_http', sprintf( __( 'Bing Webmaster respondió HTTP %d.', 'taxocommerce-google-bing' ), $code ) );
+        }
+        $decoded = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+        if ( ! is_array( $decoded ) || ! isset( $decoded['d'] ) || ! is_array( $decoded['d'] ) ) {
+            delete_transient( $cache );
+            return new WP_Error( 'tgb_bing_response', __( 'Bing Webmaster no devolvió el bloque de datos esperado.', 'taxocommerce-google-bing' ) );
+        }
+        foreach ( $decoded['d'] as $row ) {
+            if ( ! is_array( $row ) ) {
+                delete_transient( $cache );
+                return new WP_Error( 'tgb_bing_response', __( 'Bing Webmaster devolvió filas no válidas.', 'taxocommerce-google-bing' ) );
+            }
+        }
+        $rows = array_values( $decoded['d'] );
+        set_transient( $cache, $rows, max( 300, min( 1800, (int) $ttl ) ) );
+        return $rows;
     }
 
     public static function merchant_account() {

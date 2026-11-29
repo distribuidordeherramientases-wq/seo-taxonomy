@@ -67,14 +67,29 @@ final class TaxoCommerce_Insights_Data_Quality {
         return new WP_Error( 'tgb_ga4_invalid_columns', __( 'GA4 devolvió columnas ausentes o una respuesta incompleta.', 'taxocommerce-google-bing' ) );
     }
 
+    private static function evidence_source( $key ) {
+        if ( 'bing_analyst' === $key ) return 'bing';
+        if ( 0 === strpos( $key, 'ga4_' ) ) return 'analytics';
+        return 0 === strpos( $key, 'manual_' ) ? substr( $key, 7 ) : '';
+    }
+
     private static function store( $key, array $record ) {
         $record['observed_at'] = time();
+        if ( is_callable( array( 'TaxoCommerce_Google_Bing_Connections', 'report_connection_signature' ) ) ) {
+            $record['connection_signature'] = TaxoCommerce_Google_Bing_Connections::report_connection_signature( self::evidence_source( $key ) );
+        }
         update_option( self::PREFIX . $key, $record, false );
     }
 
     public static function evidence( $key ) {
         $value = get_option( self::PREFIX . $key, array() );
-        return is_array( $value ) ? $value : array();
+        if ( ! is_array( $value ) ) return array();
+        if ( is_callable( array( 'TaxoCommerce_Google_Bing_Connections', 'report_connection_signature' ) ) ) {
+            $signature = TaxoCommerce_Google_Bing_Connections::report_connection_signature( self::evidence_source( $key ) );
+            if ( ! array_key_exists( 'connection_signature', $value ) || ! hash_equals( $signature, (string) $value['connection_signature'] ) ) return array();
+        }
+        unset( $value['connection_signature'] );
+        return $value;
     }
 
     public static function record_manual( $source, array $range, $success, $persisted = false, $partial = false ) {
@@ -133,6 +148,7 @@ final class TaxoCommerce_Insights_Data_Quality {
         $record = array(
             'state' => empty( $snapshot['enabled'] ) || empty( $snapshot['configured'] ) ? 'unavailable'
                 : ( empty( $snapshot['connected'] ) ? 'error' : ( ! empty( $snapshot['errors'] ) ? 'partial' : ( ! empty( $snapshot['available'] ) ? 'ok' : 'unavailable' ) ) ),
+            'period' => self::window( $snapshot['period'] ?? array() ),
             'latest_date' => self::date( $snapshot['latest_date'] ?? '' ),
             'errors' => array_values( array_intersect( array( 'traffic', 'crawl', 'queries', 'pages' ), array_keys( (array) ( $snapshot['errors'] ?? array() ) ) ) ),
         );
