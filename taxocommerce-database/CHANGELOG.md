@@ -1,3 +1,7 @@
+## [0.4.22] — 2026-11-29 — Cabecera aislada de Database Lite (#3059)
+
+- Restringe la cabecera y sus estilos a la página administrativa exacta del plugin completo. Database Lite conserva únicamente su propia cabecera, versión e historial incluso con ambas ediciones activas. Sin cambios en las funciones ni en los datos.
+
 ## [0.4.21] — 2026-11-13 — Code Check equiparado a Core 0.4.82 (#2626)
 
 - Code Check equiparado a Core 0.4.82: reglas autónomas PHP/WordPress/seguridad, clasificación por gravedad, detalles de archivos y recomendaciones, resumen y JSON; sin modificar el Autotest funcional. Issue #2626.
