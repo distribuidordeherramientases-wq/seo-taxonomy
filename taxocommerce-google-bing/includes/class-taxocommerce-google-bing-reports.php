@@ -46,6 +46,21 @@ final class TaxoCommerce_Google_Bing_Reports {
         return isset( $entries[ $key ] ) && is_array( $entries[ $key ] ) ? $entries[ $key ] : null;
     }
 
+    /**
+     * Reuse only a report attributable to the current connection. Old
+     * untagged reports remain available in their own tab.
+     */
+    public static function analysis_snapshot( $source ) {
+        $signature = TaxoCommerce_Google_Bing_Connections::report_connection_signature( $source );
+        if ( '' === $signature ) return null;
+        foreach ( array_reverse( self::saved_reports( $source ), true ) as $entry ) {
+            if ( ! is_array( $entry ) || ! hash_equals( $signature, (string) ( $entry['connection_signature'] ?? '' ) ) ) continue;
+            unset( $entry['connection_signature'] );
+            return $entry;
+        }
+        return null;
+    }
+
     public static function render( $source = 'analytics' ) {
         if ( ! in_array( $source, array( 'analytics', 'search', 'bing' ), true ) ) {
             return;
@@ -217,6 +232,7 @@ final class TaxoCommerce_Google_Bing_Reports {
             'source'        => $source,
             'schema'        => 1,
             'downloaded_at' => time(),
+            'connection_signature' => TaxoCommerce_Google_Bing_Connections::report_connection_signature( $source ),
             'current'       => $ranges['current'],
             'previous'      => $ranges['previous'],
             'data'          => $data,
@@ -255,6 +271,7 @@ final class TaxoCommerce_Google_Bing_Reports {
         nocache_headers();
         header( 'Content-Type: application/json; charset=utf-8' );
         header( 'Content-Disposition: attachment; filename="taxocommerce_' . $source . '_' . $range['start'] . '_' . $range['end'] . '.json"' );
+        unset( $snapshot['connection_signature'] );
         echo wp_json_encode( $snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Explicit JSON download.
         exit;
     }
@@ -1091,12 +1108,12 @@ final class TaxoCommerce_Google_Bing_Reports {
             return new WP_Error( 'tgb_bing_not_configured', 'Bing Webmaster is not configured or is disabled.' );
         }
 
-        $traffic_rows = self::bing_request( 'GetRankAndTrafficStats', $settings, $key );
+        $traffic_rows = self::bing_request( 'GetRankAndTrafficStats' );
         if ( is_wp_error( $traffic_rows ) ) {
             return $traffic_rows;
         }
 
-        $crawl_rows = self::bing_request( 'GetCrawlStats', $settings, $key );
+        $crawl_rows = self::bing_request( 'GetCrawlStats' );
         if ( is_wp_error( $crawl_rows ) ) {
             return $crawl_rows;
         }
@@ -1104,12 +1121,12 @@ final class TaxoCommerce_Google_Bing_Reports {
         // Older Bing endpoints may be unavailable for a site. Preserve the
         // successful traffic/crawl report and flag each unavailable breakdown.
         $warnings = array();
-        $queries_raw = self::bing_request( 'GetQueryStats', $settings, $key );
+        $queries_raw = self::bing_request( 'GetQueryStats' );
         if ( is_wp_error( $queries_raw ) ) {
             $warnings[] = 'Queries: ' . $queries_raw->get_error_message();
             $queries_raw = array();
         }
-        $pages_raw = self::bing_request( 'GetPageStats', $settings, $key );
+        $pages_raw = self::bing_request( 'GetPageStats' );
         if ( is_wp_error( $pages_raw ) ) {
             $warnings[] = 'Pages: ' . $pages_raw->get_error_message();
             $pages_raw = array();
@@ -1181,42 +1198,8 @@ final class TaxoCommerce_Google_Bing_Reports {
         return $out;
     }
 
-    private static function bing_request( $method, $settings, $key ) {
-        $allowed = array( 'GetRankAndTrafficStats', 'GetCrawlStats', 'GetQueryStats', 'GetPageStats' );
-        if ( ! in_array( $method, $allowed, true ) ) {
-            return new WP_Error( 'tgb_bing_method', 'Bing method not allowed for this report.' );
-        }
-
-        $url = add_query_arg(
-            array(
-                'siteUrl' => (string) $settings['site_url'],
-                'apikey'  => $key,
-            ),
-            'https://ssl.bing.com/webmaster/api.svc/json/' . rawurlencode( $method )
-        );
-
-        $response = wp_remote_get(
-            $url,
-            array(
-                'timeout'     => 25,
-                'redirection' => 2,
-                'headers'     => array( 'Accept' => 'application/json' ),
-                'user-agent'  => 'TaxoCommerce-Google-Bing/' . TAXOCOMMERCE_GOOGLE_BING_VERSION,
-            )
-        );
-
-        if ( is_wp_error( $response ) ) {
-            return $response;
-        }
-
-        $code = (int) wp_remote_retrieve_response_code( $response );
-        $body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
-
-        if ( $code < 200 || $code >= 300 || ! is_array( $body ) ) {
-            return new WP_Error( 'tgb_bing_report_error', 'Bing Webmaster returned HTTP ' . $code . '.' );
-        }
-
-        return array_values( (array) ( $body['d'] ?? array() ) );
+    private static function bing_request( $method ) {
+        return TaxoCommerce_Google_Bing_Connections::bing_report_rows( $method, true );
     }
 
     private static function bing_rank_rows( $rows, $range, $pages ) {

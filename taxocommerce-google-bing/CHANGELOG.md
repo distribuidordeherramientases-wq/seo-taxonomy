@@ -1,8 +1,12 @@
-## [1.1.82] — 2026-11-29 — Evidencia editorial y prioridad real (#3045)
+## [1.1.83] — 2026-11-29 — Evidencia editorial y prioridad real (#3045)
 
 - Contenido y Estructura solo comparan filas GSC observadas de dos periodos completos equivalentes. La ausencia de fila histórica no genera un cero ni crecimiento ficticio. Desde una base cero medida se conserva el delta, pero no un porcentaje inventado.
 - El perfil de demanda y estrategia deja de bonificar posiciones no medidas. Se conserva la prioridad editorial y las señales actuales; las comparaciones no disponibles no añaden bonificaciones ni penalizaciones históricas.
 - El indicador `comparison_available` y los null se propagan al perfil estratégico, evidencias y nuevas líneas base; el histórico y las funciones existentes permanecen intactos. Sin consultas adicionales ni nuevos procesos, tablas, pestañas o modificaciones de contenido.
+
+## [1.1.82] — 2026-11-29 — Installation-independent Analysis (#3034)
+
+- Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
 
 ## [1.1.81] — 2026-11-29 — Tendencias y aceleraciones con evidencia comparable (#3041)
 

@@ -1,5 +1,8 @@
-= 1.1.82 (2026-11-29) =
+= 1.1.83 (2026-11-29) =
 * Require observed comparable page measurements for historical editorial signals, preserve unavailable baselines and avoid rewarding unknown positions. Issue #3045.
+
+= 1.1.82 - 2026-11-29 =
+* Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
 
 = 1.1.81 (2026-11-29) =
 * Require comparable GSC periods and an observed positive baseline for accelerations. Bound catalog enrichment to selected trend signals and reuse the displayed lists. Issue #3041.

@@ -213,7 +213,7 @@ if (!function_exists('seo_analista_render_where_we_are')) {
         seo_analista_render_metric_card('Añadir al carrito', !empty($ga4['available']) && isset($ga4['funnel']['add_to_cart']) ? number_format_i18n((int) $ga4['funnel']['add_to_cart']) : '—', '', 'Evento add_to_cart; no equivale a usuarios únicos.');
         seo_analista_render_metric_card('Checkouts iniciados', !empty($ga4['available']) && isset($ga4['funnel']['begin_checkout']) ? number_format_i18n((int) $ga4['funnel']['begin_checkout']) : '—', '', 'Evento begin_checkout.');
         seo_analista_render_metric_card('Compras GA4', !empty($ga4['available']) ? number_format_i18n((int) ($ga4['purchases'] ?? 0)) : '—', '', 'Medición Analytics; validar siempre contra WooCommerce.');
-        seo_analista_render_metric_card('España', !empty($ga4['available']) ? number_format_i18n((int) (($ga4['target_market']['users'] ?? 0))) : '—', '', !empty($ga4['available']) && null !== ($ga4['target_market']['user_share_pct'] ?? null) ? number_format_i18n((float) $ga4['target_market']['user_share_pct'], 1) . '% de usuarios activos.' : 'Mercado objetivo no medido.');
+        seo_analista_render_metric_card(!empty($ga4['target_market']['label']) ? $ga4['target_market']['label'] : __('Mercado objetivo', 'taxocommerce-google-bing'), !empty($ga4['available']) && isset($ga4['target_market']['users']) ? number_format_i18n((int) $ga4['target_market']['users']) : '—', '', !empty($ga4['available']) && null !== ($ga4['target_market']['user_share_pct'] ?? null) ? number_format_i18n((float) $ga4['target_market']['user_share_pct'], 1) . '% de usuarios activos.' : 'Mercado objetivo no medido.');
         seo_analista_render_metric_card('404 vistas', !empty($ga4['available']) ? number_format_i18n((int) (($ga4['not_found']['views'] ?? 0))) : '—', '', 'Vistas en páginas no encontradas detectadas por GA4.');
         $search_total = (int) ($search['total'] ?? 0);
         $search_zero = (int) ($search['zero_results'] ?? 0);
@@ -258,7 +258,9 @@ if (!function_exists('seo_analista_render_where_we_are')) {
             if (null !== $direct_share) $traffic_text .= ' · ' . number_format_i18n((float) $direct_share, 1) . '% Direct.';
             echo '<div class="seo-analista-action"><strong>Adquisición</strong><p>' . esc_html($traffic_text) . '</p></div>';
 
-            $market_text = number_format_i18n((int) ($target['users'] ?? 0)) . ' usuarios activos de España';
+            $market_text = isset($target['users']) && !empty($target['label'])
+                ? number_format_i18n((int) $target['users']) . ' · ' . $target['label']
+                : __('Sin un único mercado objetivo medible.', 'taxocommerce-google-bing');
             if (null !== ($target['user_share_pct'] ?? null)) {
                 $market_text .= ' (' . number_format_i18n((float) $target['user_share_pct'], 1) . '% del total)';
             }

@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.82
+Stable tag: 1.1.83
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,8 +67,11 @@ It is the continued plugin under the historical slug taxocommerce-google-bing, r
 
 == Changelog ==
 
-= 1.1.82 =
+= 1.1.83 =
 * Correct editorial demand and strategy scores when previous measurements or position are unavailable. Preserve measured zero and null distinctly. (#3045)
+
+= 1.1.82 =
+* Read current user-configured Connections for Bing, Search Console and GA4; reuse connection-matched individual reports; remove fixed store identity, market and competitor defaults. Preserve the merged report-consistency and trend-evidence improvements. Issue #3034.
 
 = 1.1.81 =
 * Prevent false accelerations from partial history or absent query rows; limit catalog enrichment and reuse trend evidence. (#3041)
