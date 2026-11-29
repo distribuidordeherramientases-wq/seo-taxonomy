@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-campaigns 0.1.4\n"
+"Project-Id-Version: taxocommerce-campaigns 0.1.16\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -456,3 +456,295 @@ msgstr "productos"
 
 msgid "y pueden convivir el mismo día con entradas o landings. Solo se evita duplicar dos ofertas de campaña el mismo día en una misma red."
 msgstr "y pueden convivir el mismo día con entradas o landings. Solo se evita duplicar dos ofertas de campaña el mismo día en una misma red."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "The check failed but returned no source location."
+msgstr "La comprobación ha fallado, pero no ha indicado una ubicación en el código fuente."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect this check and rerun the analysis."
+msgstr "Revisa esta comprobación y vuelve a ejecutar el análisis."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in the checks implemented for this file."
+msgstr "Sin hallazgos en las comprobaciones implementadas para este archivo."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Debe revisarse la operación de instalación o actualización del plugin."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin activation must require an explicit user action."
+msgstr "La activación del plugin debe requerir una acción expresa del usuario."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "La desactivación del plugin debe requerir una acción expresa del usuario."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Los datos de entrada de la solicitud requieren un nonce verificado en su ruta de ejecución."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request handler needs an appropriate user permission check."
+msgstr "El controlador de solicitudes necesita una comprobación adecuada de los permisos del usuario."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Los datos de entrada de la solicitud requieren saneamiento y validación según el contexto."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File upload requires validation and safe handling."
+msgstr "La subida de archivos requiere validación y tratamiento seguro."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "La ruta temporal del archivo subido requiere una validación segura."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "El CSS dinámico requiere validación específica de su contexto."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output variable needs context-appropriate escaping."
+msgstr "La variable de salida requiere un escape adecuado al contexto."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Al hook personalizado de WordPress le falta el prefijo específico del plugin."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "El búfer de salida podría no cerrarse en el mismo flujo de ejecución."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "An early exit may bypass output buffer closure."
+msgstr "Una salida anticipada podría omitir el cierre del búfer de salida."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "La consulta SQL dinámica requiere validar los identificadores y parámetros."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "SQL construction and prepared statements need review."
+msgstr "Debe revisarse la construcción de SQL y las sentencias preparadas."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "AJAX handler may be missing nonce verification."
+msgstr "El controlador AJAX podría carecer de verificación del nonce."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Direct-file access protection needs review."
+msgstr "Debe revisarse la protección frente al acceso directo a archivos."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax error."
+msgstr "Error de sintaxis PHP."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Revisa que el código señalado cumple los requisitos de WordPress."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Confirma que existe una acción expresa del administrador y los permisos de WordPress. De lo contrario, utiliza la gestión nativa de plugins de WordPress."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Verifica el nonce y la capacidad de usuario en la ruta real de tratamiento de la entrada."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Valida el tipo de entrada, sanea los valores y comprueba las subidas mediante las API de WordPress."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Comprueba los parámetros SQL y utiliza $wpdb->prepare() para los valores no fiables."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Revisa el contexto de ejecución y aplica el escape a la salida en el punto de presentación."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Utiliza un prefijo único del plugin y conserva la compatibilidad mediante una migración revisada."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Comprueba que cada ob_start() se cierra en el mismo flujo lógico, incluidas las rutas de error."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Corrige la sintaxis PHP y vuelve a ejecutar el chequeo."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Revisa la línea de código y determina si este aviso requiere modificar el código."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors to fix"
+msgstr "Errores que corregir"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No confirmed errors in the implemented checks."
+msgstr "No hay errores confirmados en las comprobaciones implementadas."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Warnings to review"
+msgstr "Avisos que revisar"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No warnings detected."
+msgstr "No se han detectado avisos."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files without findings"
+msgstr "Archivos sin hallazgos"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No fully checked clean files yet."
+msgstr "Todavía no hay archivos comprobados por completo y sin hallazgos."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unchecked or incomplete"
+msgstr "Sin comprobar o incompleto"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All inventoried files have been checked."
+msgstr "Se han comprobado todos los archivos inventariados."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inventory"
+msgstr "Inventario"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Line"
+msgstr "Línea"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Not checked."
+msgstr "No comprobado."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Recommended action:"
+msgstr "Acción recomendada:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Access denied."
+msgstr "Acceso denegado."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Run Code Check first."
+msgstr "Ejecuta primero el chequeo de código."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unable to create JSON."
+msgstr "No se ha podido crear el JSON."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Autotest sections"
+msgstr "Secciones de autochequeo"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Functionality Check"
+msgstr "Chequeo de funcionalidades"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Code Check"
+msgstr "Chequeo de código"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
+msgstr "Sintaxis PHP, estructura WordPress e indicadores de seguridad de este plugin exclusivamente. No se necesita otro comprobador para este análisis. Los hallazgos no sustituyen al Plugin Check oficial ni a una auditoría de seguridad."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "CPU usage"
+msgstr "Uso de CPU"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Run Code Check"
+msgstr "Ejecutar chequeo de código"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors detected"
+msgstr "Errores detectados"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review required: warnings found"
+msgstr "Revisión necesaria: se han encontrado avisos"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "Sin hallazgos en las comprobaciones implementadas (no es una certificación de WordPress.org)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Incomplete: not all files were checked"
+msgstr "Incompleto: no se han comprobado todos los archivos"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files analysed:"
+msgstr "Archivos analizados:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Findings:"
+msgstr "Hallazgos:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Distinct rules:"
+msgstr "Reglas distintas:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security:"
+msgstr "Seguridad:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All rules with findings"
+msgstr "Todas las reglas con hallazgos"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Solo indicadores estáticos propios. Aquí no se han ejecutado el Plugin Check oficial, las pruebas de seguridad en funcionamiento ni las pruebas con versiones anteriores de PHP."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Progress"
+msgstr "Progreso"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Stop"
+msgstr "Detener"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Continue batch"
+msgstr "Continuar lote"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Resume"
+msgstr "Reanudar"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Detailed results by file (technical view)"
+msgstr "Resultados detallados por archivo (vista técnica)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Download JSON"
+msgstr "Descargar JSON"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File"
+msgstr "Archivo"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security"
+msgstr "Seguridad"
+
+#: includes/admin-branding.php
+msgid "Version"
+msgstr "Versión"
+
+#: includes/admin-branding.php
+msgid "Last updated"
+msgstr "Última actualización"
+
+#: includes/admin-branding.php
+msgid "Version history and improvements"
+msgstr "Historial de versiones y mejoras"
