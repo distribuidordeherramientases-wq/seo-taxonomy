@@ -86,7 +86,7 @@ final class TaxoCommerce_Insights_Data_Quality {
         if ( ! is_array( $value ) ) return array();
         if ( is_callable( array( 'TaxoCommerce_Google_Bing_Connections', 'report_connection_signature' ) ) ) {
             $signature = TaxoCommerce_Google_Bing_Connections::report_connection_signature( self::evidence_source( $key ) );
-            if ( ! array_key_exists( 'connection_signature', $value ) || ! hash_equals( $signature, (string) $value['connection_signature'] ) ) return array();
+            if ( ! array_key_exists( 'connection_signature', $value ) || ! hash_equals( $signature, (string) $value['connection_signature'] ) || ( '' === $signature && 'unavailable' !== ( $value['state'] ?? '' ) ) ) return array();
         }
         unset( $value['connection_signature'] );
         return $value;
@@ -109,6 +109,14 @@ final class TaxoCommerce_Insights_Data_Quality {
             return;
         }
         $errors = array_intersect( array( 'latest_date', 'events', 'sources', 'countries', 'not_found', 'chatgpt' ), array_keys( (array) ( $snapshot['errors'] ?? array() ) ) );
+        if ( ! empty( $snapshot['source_rows_limited'] ) ) {
+            $errors[] = 'sources_limited';
+        }
+        $latest = self::date( $snapshot['period']['latest_date'] ?? '' );
+        if ( ! empty( $snapshot['period']['latest_date'] ) && ! $latest ) {
+            $errors[] = 'latest_date';
+        }
+        $errors = array_unique( $errors );
         $available = ! empty( $snapshot['available'] );
         $metrics = array();
         foreach ( array( 'sessions', 'purchases' ) as $name ) {
@@ -123,10 +131,10 @@ final class TaxoCommerce_Insights_Data_Quality {
         }
         $chatgpt = array();
         foreach ( array( 'sessions', 'purchases' ) as $name ) {
-            $chatgpt[$name] = self::number( $snapshot['chatgpt'][$name] ?? null );
+            $chatgpt[$name] = $available && ! array_intersect( array( 'sources', 'sources_limited', 'chatgpt' ), $errors ) ? self::number( $snapshot['chatgpt'][$name] ?? null ) : null;
         }
         $revenue = $snapshot['chatgpt']['revenue'] ?? null;
-        $chatgpt['revenue'] = is_numeric( $revenue ) && is_finite( (float) $revenue ) ? (float) $revenue : null;
+        $chatgpt['revenue'] = $available && ! array_intersect( array( 'sources', 'sources_limited', 'chatgpt' ), $errors ) && is_numeric( $revenue ) && is_finite( (float) $revenue ) ? (float) $revenue : null;
         $currency = (string) ( $snapshot['chatgpt']['currency'] ?? '' );
         $chatgpt['currency'] = preg_match( '/^[A-Z]{3}$/D', $currency ) ? $currency : '';
         $channels = null;
@@ -258,50 +266,118 @@ final class TaxoCommerce_Insights_Data_Quality {
         return $coverage;
     }
 
-    public static function assessment( array $record, $now = null ) {
+    /** Stored evidence is not a live connection or proof of complete coverage. */
+    public static function capture_metadata( array $record, $now = null ) {
         $now = null === $now ? time() : (int) $now;
         $timestamp = (int) ( $record['observed_at'] ?? 0 );
+        $period = self::window( $record['period'] ?? array() );
+        $raw_latest = $record['latest_date'] ?? '';
+        $latest = self::date( $raw_latest );
+        $states = array( 'ok' => 'observed', 'partial' => 'partial', 'error' => 'failed', 'unavailable' => 'unavailable' );
+        $out = array(
+            'state' => $states[$record['state'] ?? ''] ?? 'unverified',
+            'observed_at' => $timestamp > 0 ? $timestamp : null,
+            'period' => $period, 'latest_date' => $latest ?: null,
+            'freshness' => 'unknown', 'freshness_basis' => null,
+            'complete' => null, 'live_connection_verified' => false,
+        );
+        if ( $timestamp > $now || ( $period && $period['end'] > gmdate( 'Y-m-d', $now ) )
+            || ( '' !== $raw_latest && ( ! $latest || ! $period || $latest < $period['start'] || $latest > $period['end'] ) ) ) {
+            $out['freshness'] = 'invalid';
+        } elseif ( $timestamp > 0 && $period ) {
+            $out['freshness_basis'] = $latest ? 'latest_observed_date' : 'period_end_only';
+            $date = $latest ?: $period['end'];
+            $out['freshness'] = $now - $timestamp > self::MAX_AGE || strtotime( $date . ' 23:59:59 UTC' ) < $now - self::MAX_AGE ? 'stale' : 'recent';
+        }
+        if ( 'observed' === $out['state'] && ! $period ) {
+            $out['state'] = 'unverified';
+        }
+        return $out;
+    }
+
+    public static function assessment( array $record, $now = null ) {
+        $meta = self::capture_metadata( $record, $now );
+        $timestamp = $meta['observed_at'];
         if ( ! $timestamp ) {
             return array( 'status' => 'skip', 'message' => __( 'Sin evidencia de recopilación desde esta versión. Actualiza la fuente y vuelve a comprobar.', 'taxocommerce-google-bing' ) );
         }
-        $state = (string) ( $record['state'] ?? '' );
-        $period = self::window( $record['period'] ?? array() );
         $detail = gmdate( 'Y-m-d H:i', $timestamp ) . ' UTC';
-        if ( $period ) {
-            $detail .= ' · ' . $period['start'] . ' / ' . $period['end'];
+        if ( $meta['period'] ) {
+            $detail .= ' · ' . $meta['period']['start'] . ' / ' . $meta['period']['end'];
         }
-        if ( ! empty( $record['latest_date'] ) ) {
-            $detail .= ' · ' . $record['latest_date'];
+        if ( $meta['latest_date'] ) {
+            $detail .= ' · ' . $meta['latest_date'];
         }
         if ( ! empty( $record['errors'] ) ) {
             $detail .= ' · ' . implode( ', ', (array) $record['errors'] );
         }
-        if ( 'error' === $state || 'partial' === $state ) {
-            return array( 'status' => 'fail', 'message' => __( 'Última recopilación fallida o parcial:', 'taxocommerce-google-bing' ) . ' ' . $detail );
+        if ( in_array( $meta['state'], array( 'failed', 'partial' ), true ) || 'invalid' === $meta['freshness'] ) {
+            return array( 'status' => 'fail', 'message' => __( 'Última recopilación fallida, parcial o con fechas incoherentes:', 'taxocommerce-google-bing' ) . ' ' . $detail );
         }
-        if ( 'ok' !== $state || $timestamp > $now || $now - $timestamp > self::MAX_AGE ) {
-            return array( 'status' => 'skip', 'message' => __( 'Fuente no disponible o evidencia antigua; no acredita una conexión actual.', 'taxocommerce-google-bing' ) . ' ' . $detail );
+        if ( 'observed' !== $meta['state'] || 'recent' !== $meta['freshness'] ) {
+            return array( 'status' => 'skip', 'message' => __( 'Fuente no disponible o evidencia antigua o insuficiente; no acredita una conexión actual.', 'taxocommerce-google-bing' ) . ' ' . $detail );
         }
-        // A successful historical query does not prove that recent data exist.
-        $date = $record['latest_date'] ?? ( $period['end'] ?? '' );
-        if ( $date && strtotime( $date . ' 23:59:59 UTC' ) < $now - self::MAX_AGE ) {
-            return array( 'status' => 'skip', 'message' => __( 'Recopilación histórica correcta, sin evidencia reciente de datos.', 'taxocommerce-google-bing' ) . ' ' . $detail );
-        }
-        return array( 'status' => 'pass', 'message' => __( 'Última recopilación observada correcta (no es una prueba HTTP en directo):', 'taxocommerce-google-bing' ) . ' ' . $detail );
+        return array( 'status' => 'pass', 'message' => __( 'Última recopilación observada correcta (no es una prueba HTTP en directo ni garantiza cobertura):', 'taxocommerce-google-bing' ) . ' ' . $detail );
     }
 
-    public static function manual_check( $source ) {
-        $record = self::evidence( 'manual_' . $source );
+    public static function manual_check( $source, $record = null ) {
+        $record = is_array( $record ) ? $record : self::evidence( 'manual_' . $source );
         if ( 'ok' === ( $record['state'] ?? '' ) ) {
             $period = self::window( $record['period'] ?? array() );
-            $saved = 'chatgpt' === $source
-                ? TaxoCommerce_Insights_ChatGPT_Search::latest()
-                : ( $period ? TaxoCommerce_Google_Bing_Reports::get_saved_snapshot( $source, $period['start'], $period['end'] ) : null );
-            if ( ! $period || ! is_array( $saved ) ) {
-                return array( 'status' => 'fail', 'message' => __( 'El informe de la última descarga no puede recuperarse del almacén.', 'taxocommerce-google-bing' ) );
+            $saved = null;
+            if ( $period ) {
+                if ( 'chatgpt' === $source && is_callable( array( 'TaxoCommerce_Insights_ChatGPT_Search', 'latest' ) ) ) {
+                    $saved = TaxoCommerce_Insights_ChatGPT_Search::latest();
+                } elseif ( 'chatgpt' !== $source && is_callable( array( 'TaxoCommerce_Google_Bing_Reports', 'get_saved_snapshot' ) ) ) {
+                    $saved = TaxoCommerce_Google_Bing_Reports::get_saved_snapshot( $source, $period['start'], $period['end'] );
+                }
+            }
+            $valid = is_array( $saved ) && $period === self::window( $saved['current'] ?? $saved['period'] ?? array() );
+            // ChatGPT stores metrics in current, and dates separately in period.
+            if ( 'chatgpt' === $source ) {
+                $valid = is_array( $saved ) && $period === self::window( $saved['period'] ?? array() );
+            }
+            if ( $valid && is_callable( array( 'TaxoCommerce_Google_Bing_Connections', 'report_connection_signature' ) ) ) {
+                $signature = TaxoCommerce_Google_Bing_Connections::report_connection_signature( $source );
+                $valid = '' !== $signature && hash_equals( $signature, (string) ( $saved['connection_signature'] ?? '' ) );
+            }
+            if ( ! $valid ) {
+                return array( 'status' => 'fail', 'message' => __( 'El informe de la última descarga no puede recuperarse del almacén con el periodo y la conexión actuales.', 'taxocommerce-google-bing' ) );
             }
         }
         return self::assessment( $record );
+    }
+
+    /** Shared connection-scoped capture context; each record is read once. */
+    public static function capture_context( $days ) {
+        $ga4 = self::evidence( 'ga4_' . $days );
+        $records = array( 'ga4_analyst' => $ga4, 'bing_analyst' => self::evidence( 'bing_analyst' ) );
+        foreach ( array( 'search', 'analytics', 'bing', 'chatgpt' ) as $source ) {
+            $records[$source] = self::evidence( 'manual_' . $source );
+        }
+        $checks = array();
+        $details = array();
+        $now = time();
+        foreach ( $records as $source => $record ) {
+            $manual = ! in_array( $source, array( 'ga4_analyst', 'bing_analyst' ), true );
+            $checks[$source] = $manual ? self::manual_check( $source, $record ) : self::assessment( $record, $now );
+            $details[$source] = self::capture_metadata( $record, $now );
+            $details[$source]['capture_status'] = $checks[$source]['status'];
+            if ( 'fail' === $checks[$source]['status'] && 'observed' === $details[$source]['state'] ) {
+                $details[$source]['state'] = 'failed';
+            }
+        }
+        return array( 'ga4' => $ga4, 'capture' => $checks, 'details' => $details );
+    }
+
+    /** Local property and selected window only. No provider report generation. */
+    public static function local_gsc_window( $days ) {
+        $property = function_exists( 'seo_analista_resolve_property_id' ) ? seo_analista_resolve_property_id() : '';
+        $period = $property && function_exists( 'seo_analista_period' ) ? (array) seo_analista_period( $property, $days ) : array();
+        return array(
+            'property' => $property,
+            'period' => self::window( array( 'start' => $period['date_from'] ?? '', 'end' => $period['date_to'] ?? '' ) ),
+        );
     }
 
     /** Read-only, bounded WooCommerce CRUD query. No order/customer IDs exported. */
@@ -346,13 +422,13 @@ final class TaxoCommerce_Insights_Data_Quality {
 
     public static function compare( array $ga4, array $gsc, array $orders ) {
         $period = self::window( $ga4['period'] ?? array() );
-        if ( ! $period || 'error' === ( $ga4['state'] ?? '' ) ) {
+        if ( ! $period || ! in_array( $ga4['state'] ?? '', array( 'ok', 'partial' ), true ) ) {
             return array( self::finding( 'ga4_missing', 'unavailable', __( 'No hay evidencia utilizable de GA4 para este periodo. Ejecuta el informe de Resumen.', 'taxocommerce-google-bing' ) ) );
         }
         $findings = array();
         $same = $period === self::window( $gsc );
         $findings[] = self::finding( 'periods', $same ? 'ok' : 'unavailable',
-            $same ? __( 'GA4 y Search Console cubren las mismas fechas; clics y sesiones siguen siendo métricas distintas.', 'taxocommerce-google-bing' )
+            $same ? __( 'Las ventanas de GA4 y Search Console coinciden; esto no acredita cobertura completa. Clics y sesiones son métricas distintas.', 'taxocommerce-google-bing' )
                 : __( 'Las ventanas no coinciden o falta una fuente. No comparar directamente clics y sesiones.', 'taxocommerce-google-bing' ),
             array( 'ga4' => $period, 'gsc' => self::window( $gsc ) ) );
         $metrics = (array) ( $ga4['metrics'] ?? array() );
@@ -426,25 +502,16 @@ final class TaxoCommerce_Insights_Data_Quality {
 
     public static function build( $days ) {
         $days = in_array( (int) $days, array( 28, 60, 90 ), true ) ? (int) $days : 28;
-        $ga4 = self::evidence( 'ga4_' . $days );
-        $gsc = array();
-        if ( function_exists( 'seo_analista_resolve_property_id' ) && function_exists( 'seo_analista_period' ) ) {
-            $property = seo_analista_resolve_property_id();
-            if ( $property ) {
-                $period = (array) seo_analista_period( $property, $days );
-                $gsc = self::window( array( 'start' => $period['date_from'] ?? '', 'end' => $period['date_to'] ?? '' ) );
-            }
-        }
-        $timestamp = (int) ( $ga4['observed_at'] ?? 0 );
-        $fresh = $timestamp > 0 && $timestamp <= time() && time() - $timestamp <= self::MAX_AGE;
-        $orders = $fresh && 'error' !== ( $ga4['state'] ?? '' )
+        $context = self::capture_context( $days );
+        $ga4 = $context['ga4'];
+        $gsc = self::local_gsc_window( $days )['period'];
+        $fresh = 'recent' === $context['details']['ga4_analyst']['freshness']
+            && in_array( $context['details']['ga4_analyst']['state'], array( 'observed', 'partial' ), true );
+        $orders = $fresh && null !== self::number( $ga4['metrics']['purchases'] ?? null )
             ? self::paid_orders( self::window( $ga4['period'] ?? array() ), $ga4['timezone'] ?? '' ) : array( 'available' => false );
-        $captures = array( 'ga4_analyst' => self::assessment( $ga4 ), 'bing_analyst' => self::assessment( self::evidence( 'bing_analyst' ) ) );
-        foreach ( array( 'search', 'analytics', 'bing', 'chatgpt' ) as $source ) {
-            $captures[$source] = self::manual_check( $source );
-        }
-        return array( 'schema' => 1, 'generated_at' => gmdate( 'c' ), 'days' => $days, 'capture' => $captures,
-            'ga4' => $ga4, 'gsc_period' => $gsc, 'orders' => $orders, 'individual_reports' => self::individual_reports(), 'findings' => self::compare( $fresh ? $ga4 : array(), $gsc, $orders ) );
+        return array( 'schema' => 1, 'generated_at' => gmdate( 'c' ), 'days' => $days, 'capture' => $context['capture'],
+            'capture_details' => $context['details'], 'ga4' => $ga4, 'gsc_period' => $gsc, 'orders' => $orders,
+            'individual_reports' => self::individual_reports(), 'findings' => self::compare( $fresh ? $ga4 : array(), $gsc, $orders ) );
     }
 
     public static function render( array $report ) {
