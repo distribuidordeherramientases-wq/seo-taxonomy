@@ -64,6 +64,10 @@ add_action( 'admin_notices', static function () use ( $tc_brand_on_screen, $tc_b
     }
     $plugin = get_file_data( $tc_brand_main, array( 'name' => 'Plugin Name', 'version' => 'Version', 'released' => 'Release Date', 'description' => 'Description' ) );
     $title = preg_replace( '/\\s+-\\s+.*$/', '', (string) ( $plugin['name'] ?? '' ) );
+    $description = trim( wp_strip_all_tags( (string) ( $plugin['description'] ?? '' ) ) );
+    if ( 'Pro edition of the private, standalone WordPress task agenda with calendar and dashboard.' === $description ) {
+        $description = __( 'Pro edition of the private, standalone WordPress task agenda with calendar and dashboard.', 'taxocommerce-tasks' );
+    }
     $version = (string) ( $plugin['version'] ?? '' );
     $released = (string) ( $plugin['released'] ?? '' );
     // Prefer native plugin gettext catalogs, with predictable fallbacks for
@@ -112,7 +116,7 @@ add_action( 'admin_notices', static function () use ( $tc_brand_on_screen, $tc_b
         <div class="tc-family-hero__copy">
             <p class="tc-family-hero__eyebrow">TaxoCommerce</p>
             <h1><?php echo esc_html( $title ); ?></h1>
-            <p class="tc-family-hero__desc"><?php echo esc_html( trim( wp_strip_all_tags( (string) ( $plugin['description'] ?? '' ) ) ) ); ?></p>
+            <p class="tc-family-hero__desc"><?php echo esc_html( $description ); ?></p>
             <?php $tc_brand_info->render( $tc_brand_slug, $tc_language ); ?>
         </div>
         <div class="tc-family-hero__history-zone">
