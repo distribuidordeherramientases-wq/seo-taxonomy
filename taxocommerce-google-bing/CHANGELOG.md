@@ -1,3 +1,9 @@
+## [1.1.92] — 2026-11-29 — Specialized Structure evidence (#3088)
+
+- Scope the shared collector to WooCommerce categories and optional published structural pages, without scanning unrelated posts or products in the specialist entity collector. Share URL evidence, historical coverage, query samples and presentation with Content.
+- Export `structure_data` (140 entities, 70 displayed), category parent/child and product counts, optional Vocabulary/relations, and bounded heuristic architecture findings (80/60). Optional category metadata is not a required field. Preserve the legacy architecture checks and consumers without presenting execution orders or attributed market demand as measured URL traffic.
+- Register the new snapshot under the common JSON contract; preserve historic downloads and complete export. Automatic reuse remains blocked. No new provider calls or tables. Extend regression fixtures for scope, optional data and architecture findings.
+
 ## [1.1.91] — 2026-11-29 — Unified report execution and evidence contract (#3084)
 
 - Use the eleven-report registry as the source of builder, renderer, dependencies, evidence field, period kind and architectural layer. Seven presentation-only reports call their existing renderer directly; four structured reports build once and render the same snapshot. Preserve the historical public registry/dispatcher and existing routes, storage keys, permissions and downloads.

@@ -8,6 +8,7 @@ function esc_url_raw( $value ) { return (string) $value; }
 function esc_url( $value ) { return esc_html( $value ); }
 function sanitize_text_field( $value ) { return strip_tags( (string) $value ); }
 function absint( $value ) { return abs( (int) $value ); }
+function sanitize_key( $value ) { return preg_replace('/[^a-z0-9_-]/', '', strtolower((string) $value)); }
 function number_format_i18n( $value, $decimals = 0 ) { return number_format( $value, $decimals ); }
 function wp_parse_url( $value, $component = -1 ) { return parse_url( $value, $component ); }
 function home_url( $path ) { return 'https://example.test' . $path; }
@@ -16,6 +17,7 @@ function content_assert( $ok, $message ) { if ( ! $ok ) throw new RuntimeExcepti
 $root = dirname( __DIR__ );
 require $root . '/includes/class-taxocommerce-insights-data-quality.php';
 require $root . '/includes/analysis/analista-contenido.php';
+require $root . '/includes/analysis/analista-estructura.php';
 
 $url = home_url( '/store/drill/' );
 $entity = array( 'type'=>'product', 'id'=>17, 'title'=>'Drill <script>', 'url'=>$url, 'edit_url'=>'https://example.test/wp-admin/post.php?post=17&action=edit' );
@@ -59,3 +61,22 @@ content_assert( false === strpos($html,'gate READY') && false === strpos($html,'
 $bridge = file_get_contents($root . '/includes/analysis/analista-geo-bridge.php');
 content_assert( false !== strpos($bridge, "'renderer' => 'taxocommerce_insights_content_render'") && false !== strpos($bridge, "'payload_field' => 'content_data'") && false !== strpos($bridge, "call_user_func( \$definition['renderer'], \$payload )") && false !== strpos($bridge, "\$saved_report[\$definition['payload_field']] = \$payload"), 'same registered snapshot persisted and rendered' );
 echo "Insights Content report: exact local URL, observed metrics, partial history, optional Vocabulary, bounded queries and neutral renderer OK.\n";
+
+$cat = $row;
+$cat['entity']['type'] = 'category';
+$cat['content']['child_count'] = 2;
+$cat['content']['category_product_count'] = 14;
+$cat['content']['parent_term_id'] = 0;
+$ctx = taxocommerce_insights_content_context($data,array($cat,$row),$now,$old,array(),false,'structure');
+$structure = taxocommerce_insights_content_snapshot(array($cat,$row),$ctx,28,'structure');
+content_assert('structure_evidence' === $structure['kind'] && 1 === $structure['scope']['exported'] && 1 === $structure['scope']['candidate_total'], 'structure does not include products');
+content_assert(2 === $structure['items'][0]['content']['child_count'] && 14 === $structure['items'][0]['content']['category_product_count'] && null === $structure['items'][0]['content']['vocabulary_count'], 'native hierarchy and absent optional vocabulary preserved');
+content_assert(140 === $structure['scope']['export_limit'] && 70 === $structure['scope']['display_limit'], 'explicit structure limits');
+$findings = taxocommerce_insights_structure_findings(array('recommendations'=>array(array('action'=>'MOVER_CATEGORIA_HUB','topic'=>'Drill family','entity'=>$cat['entity'],'catalog'=>array('products'=>14,'impressions'=>999),'evidence'=>array('Hub actual: A','Hub candidato: B'),'recommended_changes'=>array('Move now'),'priority'=>99))));
+content_assert('family_alignment' === $findings[0]['signal'] && $findings[0]['heuristic'] && 14 === $findings[0]['category_product_count_sum'] && !isset($findings[0]['action']) && !isset($findings[0]['recommended_changes']) && !isset($findings[0]['priority']) && !isset($findings[0]['impressions']), 'architecture evidence not orders or falsely attributed GSC totals');
+$structure['architecture'] = array('heuristics_available'=>true,'category_state'=>'observed','findings'=>$findings);
+ob_start();
+taxocommerce_insights_structure_render($structure);
+$html = ob_get_clean();
+content_assert(false !== strpos($html,'Descendencia directa') && false !== strpos($html,'Correspondencia de familia') && false === strpos($html,'Move now'), 'structure renderer uses evidence');
+echo "Insights Structure report: shared evidence, bounded scope, native hierarchy and neutral architecture findings OK.\n";

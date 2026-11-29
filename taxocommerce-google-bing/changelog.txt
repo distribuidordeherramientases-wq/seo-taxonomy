@@ -1,3 +1,6 @@
+= 1.1.92 (2026-11-29) =
+* Structure: scoped shared collector and structured evidence with optional architecture checks. Issue #3088.
+
 = 1.1.91 (2026-11-29) =
 * Unify report execution and add versioned evidence metadata without duplicating payloads or changing historical downloads. Issue #3084.
 
