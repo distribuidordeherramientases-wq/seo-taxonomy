@@ -115,6 +115,8 @@ jobs:
               php "$slug/tests/analysis-content-baseline-smoke.php"
               php "$slug/tests/analysis-content-report-smoke.php"
               php "$slug/tests/analysis-metric-comparison-smoke.php"
+              php "$slug/tests/analysis-catalog-report-smoke.php"
+              php "$slug/tests/analysis-catalog-report-smoke.php" --no-taxonomy
               php "$slug/tests/analysis-indicators-smoke.php"
               php "$slug/tests/analysis-unified-smoke.php"
               php "$slug/tests/analysis-unified-smoke.php" --without-legacy

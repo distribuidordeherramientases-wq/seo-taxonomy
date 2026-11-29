@@ -135,10 +135,12 @@ function seo_google_demand_query_profile($query) {
  * Indice de categorias por ID y mapa URL -> termino.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-function seo_google_demand_get_category_index() {
+function seo_google_demand_get_category_index(&$state = null) {
     static $cache = null;
+    static $cached_state = 'unavailable';
 
     if (null !== $cache) {
+        $state = $cached_state;
         return $cache;
     }
 
@@ -147,6 +149,7 @@ function seo_google_demand_get_category_index() {
         'by_url' => array(),
     );
 
+    $state = $cached_state;
     if (!taxonomy_exists('product_cat')) {
         return $cache;
     }
@@ -156,9 +159,11 @@ function seo_google_demand_get_category_index() {
         'hide_empty' => false,
     ));
 
-    if (is_wp_error($terms)) {
+    if (is_wp_error($terms) || !is_array($terms)) {
+        $state = $cached_state = 'failed';
         return $cache;
     }
+    $state = $cached_state = 'observed';
 
     foreach ($terms as $term) {
         $cache['by_id'][(int) $term->term_id] = $term;
@@ -225,11 +230,20 @@ function seo_google_demand_pick_product_category($post_id, array $by_id) {
  * Solo usa relaciones verificables: URL de categoria o producto existente.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-function seo_google_demand_category_for_page($url) {
+function seo_google_demand_category_for_page($url, $local_only = false) {
     static $cache = array();
 
+    if ($local_only) {
+        $parts = wp_parse_url($url);
+        $home = wp_parse_url(home_url('/'));
+        if (!is_array($parts) || !is_array($home) || empty($parts['host']) || empty($home['host'])
+            || strtolower($parts['host']) !== strtolower($home['host']) || ($parts['port'] ?? null) !== ($home['port'] ?? null)
+            || !in_array(strtolower($parts['scheme'] ?? ''), array('http','https'), true) || isset($parts['user']) || isset($parts['pass'])) {
+            return array('term_id'=>0, 'source'=>'unmapped', 'post_id'=>0, 'recognized'=>false);
+        }
+    }
     $normalized = seo_google_normalize_url($url);
-    $cache_key  = md5($normalized);
+    $cache_key  = ($local_only ? 'local:' : '') . md5($normalized);
 
     if (isset($cache[$cache_key])) {
         return $cache[$cache_key];
@@ -250,7 +264,7 @@ function seo_google_demand_category_for_page($url) {
 
     $post_id = url_to_postid($url);
 
-    if ($post_id && 'product' === get_post_type($post_id)) {
+    if ($post_id && 'product' === get_post_type($post_id) && (!$local_only || 'publish' === get_post_status($post_id))) {
         $term_id = seo_google_demand_pick_product_category($post_id, $index['by_id']);
         if ($term_id) {
             $cache[$cache_key] = array(
@@ -280,8 +294,9 @@ function seo_google_demand_category_for_page($url) {
  * fila por fecha + consulta + URL. La agregacion se hace por query_hash/page_hash.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-function seo_google_demand_get_period_query_page_rows($property_id, $date_from, $date_to, $min_impressions = 1, $limit = 40000) {
+function seo_google_demand_get_period_query_page_rows($property_id, $date_from, $date_to, $min_impressions = 1, $limit = 40000, &$read_ok = null) {
     global $wpdb;
+    $read_ok = false;
 
     $table = seo_google_table('search_data');
     if (!seo_google_table_exists($table)) {
@@ -312,6 +327,7 @@ function seo_google_demand_get_period_query_page_rows($property_id, $date_from, 
     // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- $prepared_sql es el resultado de $wpdb->prepare(). Native live read/write of plugin-owned tables, retaining immediate reporting consistency; query values are prepared.
     $rows = $wpdb->get_results($prepared_sql, ARRAY_A);
 
+    $read_ok = is_array($rows) && empty($wpdb->last_error);
     return is_array($rows) ? $rows : array();
 }
 
@@ -323,13 +339,16 @@ function seo_google_demand_get_period_query_page_rows($property_id, $date_from, 
  * entre distintas versiones/configuraciones de MySQL.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-function seo_google_demand_get_query_page_rows($property_id, array $period, $min_impressions = 1, $limit = 40000) {
+function seo_google_demand_get_query_page_rows($property_id, array $period, $min_impressions = 1, $limit = 40000, &$sample_scope = null) {
+    $current_ok = false;
+    $previous_ok = false;
     $current = seo_google_demand_get_period_query_page_rows(
         $property_id,
         $period['current_from'],
         $period['current_to'],
         $min_impressions,
-        $limit
+        $limit,
+        $current_ok
     );
 
     $previous = seo_google_demand_get_period_query_page_rows(
@@ -337,9 +356,19 @@ function seo_google_demand_get_query_page_rows($property_id, array $period, $min
         $period['previous_from'],
         $period['previous_to'],
         $min_impressions,
-        $limit
+        $limit,
+        $previous_ok
     );
 
+    $sample_scope = array(
+        'current_state' => $current_ok ? 'observed_sample' : 'unavailable',
+        'previous_state' => $previous_ok ? 'observed_sample' : 'unavailable',
+        'current_pairs' => $current_ok ? count($current) : null,
+        'previous_pairs' => $previous_ok ? count($previous) : null,
+        'limit_per_period' => max(1000, min(50000, absint($limit))),
+        'minimum_impressions_per_pair' => max(0, (float) $min_impressions),
+        'exhaustive' => false,
+    );
     $merged = array();
 
     foreach ($current as $row) {
@@ -465,10 +494,10 @@ function seo_google_demand_get_storage_diagnostics($property_id, array $period) 
  * Usa sets por ID para evitar contar dos veces el mismo producto dentro de una rama.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-function seo_google_demand_get_catalog_counts() {
+function seo_google_demand_get_catalog_counts(&$state = null) {
     global $wpdb;
 
-    $index = seo_google_demand_get_category_index();
+    $index = seo_google_demand_get_category_index($state);
     $by_id = $index['by_id'];
     $sets  = array();
 
@@ -488,6 +517,10 @@ function seo_google_demand_get_catalog_counts() {
         ARRAY_A
     );
 
+    if (!is_array($rows) || !empty($wpdb->last_error)) {
+        $state = 'failed';
+        return array();
+    }
     foreach ($rows as $row) {
         $product_id = absint($row['object_id']);
         $term_id    = absint($row['term_id']);
@@ -551,7 +584,7 @@ function seo_google_demand_empty_category_row($term_id, $term, $product_count) {
  * Agrega Search Console por categoria local.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-function seo_google_demand_build_category_metrics($property_id, array $period, $min_impressions = 1) {
+function seo_google_demand_build_category_metrics($property_id, array $period, $min_impressions = 1, $sample_rows = null, $evidence_only = false) {
     $cache_key = 'seo_g_demand_' . substr(
         hash(
             'sha256',
@@ -567,26 +600,28 @@ function seo_google_demand_build_category_metrics($property_id, array $period, $
         32
     );
 
-    $cached = get_transient($cache_key);
+    $cached = $evidence_only || is_array($sample_rows) ? false : get_transient($cache_key);
     if (is_array($cached) && isset($cached['categories'])) {
         return $cached;
     }
 
-    $rows           = seo_google_demand_get_query_page_rows($property_id, $period, $min_impressions);
-    $index          = seo_google_demand_get_category_index();
-    $catalog_counts = seo_google_demand_get_catalog_counts();
+    $rows           = is_array($sample_rows) ? $sample_rows : seo_google_demand_get_query_page_rows($property_id, $period, $min_impressions);
+    $category_state = null;
+    $catalog_state  = null;
+    $index          = seo_google_demand_get_category_index($category_state);
+    $catalog_counts = seo_google_demand_get_catalog_counts($catalog_state);
     $categories     = array();
     $unmapped_imp   = 0.0;
     $mapped_imp     = 0.0;
     $mapped_pairs   = 0;
     $unmapped_pairs = 0;
-    $diagnostics    = seo_google_demand_get_storage_diagnostics($property_id, $period);
+    $diagnostics    = $evidence_only ? array() : seo_google_demand_get_storage_diagnostics($property_id, $period);
 
     foreach ($rows as $row) {
         $current_imp  = (float) $row['current_impressions'];
         $previous_imp = (float) $row['previous_impressions'];
 
-        $relation = seo_google_demand_category_for_page($row['page_url']);
+        $relation = seo_google_demand_category_for_page($row['page_url'], $evidence_only);
         if (empty($relation['recognized']) || empty($relation['term_id'])) {
             $unmapped_imp += $current_imp;
             $unmapped_pairs++;
@@ -600,7 +635,7 @@ function seo_google_demand_build_category_metrics($property_id, array $period, $
             continue;
         }
 
-        $profile     = seo_google_demand_query_profile($row['query_text']);
+        $profile     = $evidence_only ? array('score'=>0.0, 'label'=>'') : seo_google_demand_query_profile($row['query_text']);
         $quality     = (float) $profile['score'];
         $current_clk = (float) $row['current_clicks'];
         $page_hash   = (string) $row['page_hash'];
@@ -625,6 +660,9 @@ function seo_google_demand_build_category_metrics($property_id, array $period, $
                     $index['by_id'][$target_term_id],
                     isset($catalog_counts[$target_term_id]) ? $catalog_counts[$target_term_id] : 0
                 );
+                if ($evidence_only && 'observed' !== $catalog_state) {
+                    $categories[$target_term_id]['product_count'] = null;
+                }
             }
 
             $categories[$target_term_id]['impressions']            += $current_imp;
@@ -674,11 +712,11 @@ function seo_google_demand_build_category_metrics($property_id, array $period, $
             ? $category['actionable_impressions'] / $category['impressions']
             : 0.0;
 
-        if ($category['previous_actionable'] > 0) {
+        if (!$evidence_only && $category['previous_actionable'] > 0) {
             $category['trend'] = (
                 $category['actionable_impressions'] - $category['previous_actionable']
             ) / $category['previous_actionable'];
-        } elseif ($category['actionable_impressions'] > 0) {
+        } elseif (!$evidence_only && $category['actionable_impressions'] > 0) {
             $category['trend'] = 1.0;
         }
 
@@ -701,13 +739,16 @@ function seo_google_demand_build_category_metrics($property_id, array $period, $
             $category['landing_hashes'],
             $category['product_landing_hashes'],
             $category['category_landing_hashes'],
-            $category['position_weight'],
-            $category['previous_impressions']
+            $category['position_weight']
         );
+        if (!$evidence_only) unset($category['previous_impressions']);
     }
     unset($category);
 
-    $categories = seo_google_demand_score_categories(array_values($categories));
+    $categories = array_values($categories);
+    if (!$evidence_only) {
+        $categories = seo_google_demand_score_categories($categories);
+    }
 
     $report = array(
         'categories'           => $categories,
@@ -719,7 +760,13 @@ function seo_google_demand_build_category_metrics($property_id, array $period, $
         'diagnostics'          => $diagnostics,
     );
 
-    set_transient($cache_key, $report, 15 * MINUTE_IN_SECONDS);
+    if ($evidence_only) {
+        $report['category_state'] = $category_state;
+        $report['catalog_state'] = $catalog_state;
+        $report['category_count'] = 'observed' === $category_state ? count($index['by_id']) : null;
+    } elseif (!is_array($sample_rows)) {
+        set_transient($cache_key, $report, 15 * MINUTE_IN_SECONDS);
+    }
 
     return $report;
 }
@@ -884,18 +931,18 @@ function seo_google_demand_format_trend($trend) {
  * no existe. Agrupa por consulta y conserva sus principales landing pages.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-function seo_google_demand_build_unmapped_queries($property_id, array $period, $min_impressions = 1, $limit = 40) {
-    $rows = seo_google_demand_get_query_page_rows($property_id, $period, $min_impressions, 40000);
+function seo_google_demand_build_unmapped_queries($property_id, array $period, $min_impressions = 1, $limit = 40, $sample_rows = null, $evidence_only = false) {
+    $rows = is_array($sample_rows) ? $sample_rows : seo_google_demand_get_query_page_rows($property_id, $period, $min_impressions, 40000);
     $queries = array();
 
     foreach ($rows as $row) {
-        $relation = seo_google_demand_category_for_page($row['page_url']);
+        $relation = seo_google_demand_category_for_page($row['page_url'], $evidence_only);
         if (!empty($relation['recognized']) && !empty($relation['term_id'])) {
             continue;
         }
 
         $query_hash = (string) $row['query_hash'];
-        $profile    = seo_google_demand_query_profile($row['query_text']);
+        $profile    = $evidence_only ? array('score'=>0.0, 'label'=>'') : seo_google_demand_query_profile($row['query_text']);
         $imp        = (float) $row['current_impressions'];
         $clicks     = (float) $row['current_clicks'];
 
@@ -939,9 +986,9 @@ function seo_google_demand_build_unmapped_queries($property_id, array $period, $
             ? $query['clicks'] / $query['impressions']
             : 0.0;
 
-        if ($query['previous_impressions'] > 0) {
+        if (!$evidence_only && $query['previous_impressions'] > 0) {
             $query['trend'] = ($query['impressions'] - $query['previous_impressions']) / $query['previous_impressions'];
-        } elseif ($query['impressions'] > 0) {
+        } elseif (!$evidence_only && $query['impressions'] > 0) {
             $query['trend'] = 1.0;
         } else {
             $query['trend'] = null;
@@ -953,7 +1000,8 @@ function seo_google_demand_build_unmapped_queries($property_id, array $period, $
         });
         $query['page_count'] = count($pages);
         $query['pages'] = array_slice($pages, 0, 4);
-        unset($query['position_weight'], $query['previous_impressions']);
+        unset($query['position_weight']);
+        if (!$evidence_only) unset($query['previous_impressions']);
     }
     unset($query);
 
@@ -1081,7 +1129,7 @@ function seo_google_demand_suggest_category(array $intent_tokens) {
  * no inventar relaciones semanticas que Search Console no demuestre.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
-function seo_google_demand_build_intent_clusters(array $queries, $limit = 30) {
+function seo_google_demand_build_intent_clusters(array $queries, $limit = 30, $evidence_only = false) {
     $clusters = array();
 
     foreach ($queries as $query) {
@@ -1144,8 +1192,9 @@ function seo_google_demand_build_intent_clusters(array $queries, $limit = 30) {
         usort($cluster['queries'], static function ($a, $b) {
             return (float) $b['actionable_impressions'] <=> (float) $a['actionable_impressions'];
         });
+        $query_count = count($cluster['queries']);
         $cluster['queries'] = array_slice($cluster['queries'], 0, 8);
-        $cluster['query_count'] = count($cluster['queries']);
+        $cluster['query_count'] = $evidence_only ? $query_count : count($cluster['queries']);
         $cluster['position'] = $cluster['impressions'] > 0
             ? $cluster['position_weight'] / $cluster['impressions']
             : 0.0;
@@ -1153,6 +1202,10 @@ function seo_google_demand_build_intent_clusters(array $queries, $limit = 30) {
             ? $cluster['quality_weight'] / $cluster['impressions']
             : 0.0;
         $cluster['ctr'] = $cluster['impressions'] > 0 ? $cluster['clicks'] / $cluster['impressions'] : 0.0;
+        if ($evidence_only) {
+            unset($cluster['position_weight'], $cluster['quality_weight'], $cluster['previous_estimate']);
+            continue;
+        }
         if ($cluster['previous_estimate'] > 0) {
             $cluster['trend'] = ($cluster['impressions'] - $cluster['previous_estimate']) / $cluster['previous_estimate'];
         } else {
@@ -1186,6 +1239,17 @@ function seo_google_demand_build_intent_clusters(array $queries, $limit = 30) {
     }
     unset($cluster);
 
+    if ($evidence_only) {
+        usort($clusters, static function ($a, $b) {
+            return (float) $b['impressions'] <=> (float) $a['impressions'];
+        });
+        $clusters = array_slice($clusters, 0, max(10, min(100, absint($limit))));
+        foreach ($clusters as &$cluster) {
+            $cluster['suggested_category'] = seo_google_demand_suggest_category($cluster['tokens']);
+        }
+        unset($cluster);
+        return $clusters;
+    }
     usort($clusters, static function ($a, $b) {
         if ((int) $a['score'] === (int) $b['score']) {
             return (float) $b['actionable_impressions'] <=> (float) $a['actionable_impressions'];

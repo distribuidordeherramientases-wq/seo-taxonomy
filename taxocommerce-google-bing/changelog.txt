@@ -1,3 +1,6 @@
+= 1.1.95 (2026-11-29) =
+* Catalog: shared local sample, neutral structured demand evidence, observed category coverage and bounded lexical families; preserve legacy demand UI. Issue #3098.
+
 = 1.1.94 (2026-11-29) =
 * Search Console: structured evidence, scope-aware comparisons and no unused commercial or trend processing. Issue #3090.
 

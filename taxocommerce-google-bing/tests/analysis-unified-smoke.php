@@ -258,7 +258,7 @@ insights_check( true === $GLOBALS['last_response']['success'], 'specialist repor
 insights_check( 60 === taxocommerce_insights_last_report_export( 'resumen', 60 )['period_days'], 'specialist report saved' );
 $presentation = taxocommerce_insights_last_report_export( 'resumen', 60 )['report_contract'];
 insights_check( 'presentation_only' === $presentation['format'] && null === $presentation['data_path'] && array() === $presentation['period']['windows'] && false === $presentation['reuse']['eligible'], 'presentation-only cannot imply measured dates or reuse' );
-foreach ( array( 'catalogo', 'tendencias', 'proveedores', 'fuentes' ) as $key ) {
+foreach ( array( 'tendencias', 'proveedores', 'fuentes' ) as $key ) {
     $_POST = array( 'report' => $key, 'days' => '90' );
     $before = $GLOBALS['invocations']['other'];
     try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
@@ -307,7 +307,7 @@ insights_check( 60 === $competition['report_contract']['period']['requested_days
 
 }
 
-foreach ( array( 'contenido' => 'content_data', 'estructura' => 'structure_data', 'search_console' => 'search_console_data', 'calidad_datos' => 'data_quality' ) as $native => $field ) {
+foreach ( array( 'contenido' => 'content_data', 'estructura' => 'structure_data', 'search_console' => 'search_console_data', 'catalogo' => 'catalog_data', 'calidad_datos' => 'data_quality' ) as $native => $field ) {
     $_POST = array( 'report' => $native, 'days' => '28' );
     ob_start();
     try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
@@ -315,6 +315,9 @@ foreach ( array( 'contenido' => 'content_data', 'estructura' => 'structure_data'
     insights_check( '' === $output && true === $GLOBALS['last_response']['success'], 'native route returns clean AJAX response: ' . $native );
     $stored = taxocommerce_insights_last_report_export( $native, 28 );
     insights_check( isset( $stored[$field] ) && isset( $stored['html'], $stored['text'] ), 'native structured and historical export fields preserved: ' . $native );
+    if ( 'catalogo' === $native ) {
+        insights_check( false === $stored[$field]['gsc_ready'] && null === $stored[$field]['scope']['current_pairs'], 'catalog source unavailable without fabricating zeros' );
+    }
     insights_check( 'structured' === $stored['report_contract']['format'] && '/' . $field === $stored['report_contract']['data_path'] && false === $stored['report_contract']['reuse']['eligible'], 'structured contract references existing data: ' . $native );
 }
 $_POST = array( 'report' => array( 'invalid' ), 'days' => '28' );
