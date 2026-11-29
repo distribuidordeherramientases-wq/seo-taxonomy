@@ -444,3 +444,104 @@ msgstr "Comprueba IMAP y envía un mensaje SMTP de prueba desde un buzón espec�
 
 msgid "Functionality Check verifies local encryption, IMAP and SMTP prerequisites and configuration. Code Check only checks PHP parsing and is not a security audit. Neither test performs remote mailbox changes; explicit IMAP connection and SMTP test are required."
 msgstr "El chequeo funcional revisa el cifrado, los requisitos IMAP y SMTP y la configuración local. El chequeo de código solo revisa la sintaxis PHP y no constituye una auditoría de seguridad. Ninguno modifica buzones remotos; las conexiones y el envío real se comprueban por separado."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Configuration"
+msgstr "Configuración"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "OK"
+msgstr "Correcto"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Warning"
+msgstr "Advertencia"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Error"
+msgstr "Error"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Plugin file scope"
+msgstr "Ámbito de archivos del plugin"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Official Plugin Check"
+msgstr "Plugin Check oficial"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Encrypted credentials"
+msgstr "Credenciales cifradas"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "IMAP transport"
+msgstr "Transporte IMAP"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Account configuration"
+msgstr "Configuración de cuentas"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Isolated SMTP transport"
+msgstr "Transporte SMTP aislado"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Live SMTP test"
+msgstr "Prueba real de SMTP"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Unexpected plugin file."
+msgstr "Archivo inesperado del plugin."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "PHP token syntax parsed."
+msgstr "Sintaxis de tokens PHP analizada."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "PHP parsing failed."
+msgstr "Error al analizar PHP."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "This is an internal static syntax scan, not an official WordPress Plugin Check or security audit."
+msgstr "Este es un análisis estático interno de sintaxis, no un Plugin Check oficial de WordPress ni una auditoría de seguridad."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "AES-256-GCM available for account secrets."
+msgstr "AES-256-GCM disponible para las credenciales de las cuentas."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "PHP OpenSSL and secure socket functions available."
+msgstr "OpenSSL de PHP y funciones de sockets seguros disponibles."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Plugin SMTP uses a new PHPMailer instance; does not modify wp_mail()."
+msgstr "El SMTP del plugin utiliza una nueva instancia de PHPMailer; no modifica wp_mail()."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "TCP"
+msgstr "TCP"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "TLS"
+msgstr "TLS"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "IMAP greeting"
+msgstr "Saludo IMAP"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Authentication"
+msgstr "Autenticación"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Completed"
+msgstr "Completado"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Not tested"
+msgstr "Sin probar"
+
+#: includes/class-tcmailpro-autocheck.php
+#, php-format
+msgid "OK: %1$d / Warnings: %2$d / Errors: %3$d"
+msgstr "Correctos: %1$d / Advertencias: %2$d / Errores: %3$d"
