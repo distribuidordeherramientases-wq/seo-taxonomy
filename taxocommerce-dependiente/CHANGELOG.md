@@ -1,3 +1,7 @@
+## [0.3.46] — 2026-11-29 — Integrated manual translations (#3044)
+
+- Translate 62 manual labels, section headings, table descriptions and introductory texts in ES/EN/FR/DE/NL (307 newly filled entries, including the English and French Content label). All five catalogs now cover 334 of 368 extracted gettext keys. Rebuild and verify PO/MO pairs, preserve previous translations, technical identifiers, generated content, learning data and search behavior. Leave 34 longer technical manual passages per locale for the next review.
+
 ## [0.3.45] — 2026-11-19 — Administration gettext coverage (#2783)
 
 - Translate the remaining 41 administration notices and explanatory controls in ES/EN/FR/DE/NL, including learning/Academy progress, diagnostics, backups, portable knowledge import, permission errors and Linguist export.
