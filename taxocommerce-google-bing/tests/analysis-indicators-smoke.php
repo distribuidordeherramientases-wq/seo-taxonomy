@@ -19,6 +19,7 @@ function number_format_i18n( $n, $decimals = 0 ) { return number_format( (float)
 function __( $value, $domain ) { return $value; }
 function esc_html__( $value, $domain ) { return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' ); }
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
+function esc_attr( $value ) { return esc_html( $value ); }
 function wp_parse_url( $url, $component = -1 ) { return parse_url( $url, $component ); }
 function sanitize_title( $title ) { return strtolower( trim( $title ) ); }
 function get_term_by( $field, $value, $taxonomy ) {
@@ -177,6 +178,23 @@ indicator_assert( ! empty( $report['findings'] ), 'Exported JSON includes docume
 indicator_assert( ! empty( $report['findings'][0]['observation'] ), 'Finding contains human-readable observation' );
 indicator_assert( 'week' === $report['period_mode'], 'Calendar mode in JSON' );
 indicator_assert( count( $report['periods'] ) === 4, 'Four historical periods exported' );
+$history = $report['historical_comparison'];
+$impressions = $history['metrics']['gsc_impressions'];
+indicator_assert( 'oldest_to_newest' === $history['period_order'] && '2026-11-02' === $history['periods'][3]['date_from'], 'Historical chart is chronological' );
+indicator_assert( 21.0 === $impressions['observations'][0]['value'] && 153.0 === $impressions['observations'][3]['value'], 'All observed blocks, not just previous period' );
+indicator_assert( 132.0 === $impressions['observations'][0]['current_vs_period']['absolute_change'] && 3 === $impressions['previous_mean']['periods_used'] && 21.0 === $impressions['previous_mean']['value'], 'Current versus each block and previous-block mean' );
+indicator_assert( null === $history['metrics']['ga4_purchases']['observations'][0]['current_vs_period']['percent_change'], 'Measured zero does not create infinite percentage' );
+$missing = $report['periods'];
+$missing[1]['gsc']['state'] = 'partial';
+$missing[2]['ga4']['state'] = 'partial';
+$missing[2]['ga4']['events'] = null;
+$partial_history = taxocommerce_insights_indicators_history( $missing, 'week' );
+indicator_assert( null === $partial_history['metrics']['gsc_impressions']['observations'][2]['value'] && 2 === $partial_history['metrics']['gsc_impressions']['previous_mean']['periods_used'], 'Partial source stays unknown, mean discloses coverage' );
+indicator_assert( null === $partial_history['metrics']['ga4_add_to_cart']['observations'][1]['value'] && 60.0 === $partial_history['metrics']['ga4_sessions']['observations'][1]['value'], 'Partial events do not invalidate validated summary' );
+$overlap = $report['periods'];
+$overlap[1]['date_from'] = $overlap[0]['date_from'];
+$overlap[1]['date_to'] = $overlap[0]['date_to'];
+indicator_assert( array() === taxocommerce_insights_indicators_history( $overlap, 'week' ), 'Duplicate or overlapping period is rejected' );
 indicator_assert( '2026-11-02' === $report['periods'][0]['date_from'], 'Same current window in GSC and GA4' );
 indicator_assert( 'available' === $report['periods'][0]['gsc']['state'] && 'available' === $report['periods'][0]['ga4']['state'], 'Both sources available' );
 indicator_assert( 153.0 === $report['periods'][0]['gsc']['metrics']['impressions'], 'GSC figures are sourced' );
@@ -195,6 +213,7 @@ ob_start();
 taxocommerce_insights_indicators_render( $report );
 $html = ob_get_clean();
 indicator_assert( false !== strpos( $html, 'Indicadores para la acción' ), 'New report title displayed' );
+indicator_assert( false !== strpos( $html, 'Comparativa histórica por bloques' ) && false !== strpos( $html, '<meter ' ) && false !== strpos( $html, 'Media anterior' ), 'Multi-block history and bars visible' );
 indicator_assert( false === strpos( $html, 'HACER AHORA' ), 'No execution queue in indicator report' );
 indicator_assert( false !== strpos( $html, 'Resumen para dirección' ), 'Main report displays clear executive summary' );
 indicator_assert( false !== strpos( $html, 'Productos más consultados' ), 'Executive product ranking is visible' );
@@ -204,6 +223,10 @@ indicator_assert( false !== strpos( $html, 'Tendencias, proveedores y competenci
 $monthly = taxocommerce_insights_indicators_build( 'month' );
 indicator_assert( '2026-10-01' === $monthly['periods'][0]['date_from'], 'Monthly indicators anchored to last complete month' );
 indicator_assert( '2026-10-31' === $monthly['periods'][0]['date_to'], 'Monthly GA4 aligned with GSC' );
+$monthly_sessions = $monthly['historical_comparison']['metrics']['ga4_sessions'];
+indicator_assert( 'per_day' === $monthly_sessions['comparison_basis'] && 60.0 === $monthly_sessions['observations'][1]['value'] && 2.0 === $monthly_sessions['observations'][1]['comparison_value'], 'Monthly totals are normalized by actual days' );
+indicator_assert( abs( $monthly_sessions['observations'][2]['comparison_value'] - 60 / 31 ) < 0.0001, '31-day month uses its own denominator' );
+indicator_assert( 'period' === $monthly['historical_comparison']['metrics']['gsc_ctr']['comparison_basis'], 'CTR is never divided by days' );
 
 $exact = array( 'date_from' => '2026-11-02', 'date_to' => '2026-11-08' );
 $before = count( $GLOBALS['ga4_calls'] );

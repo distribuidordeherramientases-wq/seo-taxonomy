@@ -1,3 +1,7 @@
+## [1.1.104] — 2026-11-30 — Historical block evaluation
+
+- Reuse existing complete calendar weeks and months in Indicators for chronological comparisons against each prior block and the historical mean, with coverage and monthly per-day normalization. ChatGPT Search uses only exact 28-day saved same-connection windows. Missing data remains unavailable; no additional provider requests or storage. Integrate PR #3138 without replacing specialist context consolidation in 1.1.103.
+
 ## [1.1.103] — 2026-11-30 — Specialist context consolidation (#3134)
 
 - Executive Indicators can reuse recent structured observations from Suppliers, Trends, Catalog and Competition without regenerating the specialist reports. Validate site identity, report schema, source scope, exact dates, coverage and observation age; a report older than 15 minutes or without the new context identity is ineligible. Merchant evidence additionally checks account/configuration and provider observation date. Rolling context never substitutes calendar totals. Keep general whole-report reuse disabled.

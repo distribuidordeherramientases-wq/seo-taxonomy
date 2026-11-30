@@ -35,6 +35,9 @@ function sanitize_text_field( $value ) { return strip_tags( $value ); }
 function wp_remote_get() { throw new RuntimeException( 'GET must not call external APIs' ); }
 function wp_remote_post() { throw new RuntimeException( 'GET must not call external APIs' ); }
 
+class TaxoCommerce_Google_Bing_Connections {
+    public static function report_connection_signature( $source ) { return $GLOBALS['chatgpt_signature'] ?? 'private-signature'; }
+}
 class TaxoCommerce_Google_Bing_Google_Service {
     public static $requests = array();
     public static function analytics_run_report( $request ) {
@@ -113,9 +116,48 @@ if ( 'chatgpt' !== $export['source'] || 1 !== $export['schema']
     || false !== strpos( json_encode( $export ), 'secret=123' ) ) {
     throw new RuntimeException( 'Incorrect or unsafe export contract.' );
 }
+$history = $export['data']['historical_comparison'];
+if ( 4 !== count( $history['periods'] )
+    || null !== $history['metrics']['sessions']['observations'][0]['value']
+    || 10.0 !== $history['metrics']['sessions']['observations'][3]['value']
+    || null !== $history['metrics']['sessions']['previous_mean']['value'] ) {
+    throw new RuntimeException( 'Unknown historical blocks must stay unknown.' );
+}
+$older = $report;
+$older['period']['start'] = ( new DateTimeImmutable( $period['start'] ) )->modify( '-56 days' )->format( 'Y-m-d' );
+$older['period']['end'] = ( new DateTimeImmutable( $older['period']['start'] ) )->modify( '+27 days' )->format( 'Y-m-d' );
+$older['period']['previous_start'] = ( new DateTimeImmutable( $older['period']['start'] ) )->modify( '-28 days' )->format( 'Y-m-d' );
+$older['period']['previous_end'] = ( new DateTimeImmutable( $older['period']['start'] ) )->modify( '-1 day' )->format( 'Y-m-d' );
+$older['downloaded_at'] -= 100;
+$older['current']['sessions'] = 5;
+$older['previous']['sessions'] = 0;
+$foreign = $older;
+$foreign['connection_signature'] = 'different-property';
+$foreign['downloaded_at'] += 10;
+$foreign['current']['sessions'] = 999;
+$overlap = $older;
+$overlap['period']['start'] = ( new DateTimeImmutable( $older['period']['start'] ) )->modify( '+1 day' )->format( 'Y-m-d' );
+$overlap['period']['end'] = ( new DateTimeImmutable( $older['period']['end'] ) )->modify( '+1 day' )->format( 'Y-m-d' );
+$overlap['current']['sessions'] = 888;
+$GLOBALS['chatgpt_options'][ TaxoCommerce_Insights_ChatGPT_Search::STORE ] = array( $older, $foreign, $overlap, $report );
+$history = TaxoCommerce_Insights_ChatGPT_Search::export_snapshot()['data']['historical_comparison'];
+if ( 0.0 !== $history['metrics']['sessions']['observations'][0]['value']
+    || 5.0 !== $history['metrics']['sessions']['observations'][1]['value']
+    || null !== $history['metrics']['sessions']['observations'][0]['current_vs_period']['percent_change']
+    || 3 !== $history['metrics']['sessions']['previous_mean']['periods_used'] ) {
+    throw new RuntimeException( 'History must use exact same-property blocks only.' );
+}
+$GLOBALS['chatgpt_signature'] = 'new-property';
+if ( array() !== TaxoCommerce_Insights_ChatGPT_Search::export_snapshot()['data']['historical_comparison'] ) {
+    throw new RuntimeException( 'History must not mix GA4 properties.' );
+}
+$GLOBALS['chatgpt_signature'] = 'private-signature';
 ob_start();
 TaxoCommerce_Insights_ChatGPT_Search::render();
 $html = ob_get_clean();
+if ( false === strpos( $html, 'Comparativa histórica por bloques' ) || false === strpos( $html, '<meter ' ) ) {
+    throw new RuntimeException( 'Historical comparison was not rendered.' );
+}
 if ( false === strpos( $html, 'Descargar JSON' ) || false === strpos( $html, 'tgb_chatgpt_export' ) ) {
     throw new RuntimeException( 'Missing saved-report export action.' );
 }

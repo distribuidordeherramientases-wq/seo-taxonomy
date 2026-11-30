@@ -1,3 +1,6 @@
+= 1.1.104 (2026-11-30) =
+* Reuse existing complete calendar weeks and months in Indicators for chronological comparisons against each prior block and the historical mean, with coverage and monthly per-day normalization. ChatGPT Search uses only exact 28-day saved same-connection windows. Missing data remains unavailable; no additional provider requests or storage. Integrate PR #3138 without replacing specialist context consolidation in 1.1.103.
+
 = 1.1.103 (2026-11-30) =
 * Consolidate compatible specialist observations in executive Indicators; preserve independent dates, source scopes and null values. Issue #3134.
 

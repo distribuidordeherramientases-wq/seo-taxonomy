@@ -12,6 +12,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php';
+require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-period-comparison.php';
 
 /**
  * Only closed calendar weeks or calendar months are comparable.
@@ -424,6 +425,50 @@ function taxocommerce_insights_indicators_categories( array $pages, array $old_p
 }
 
 /**
+ * Flatten the exact existing calendar evidence. A failed GA4 event query
+ * does not invalidate a separately validated GA4 summary.
+ */
+function taxocommerce_insights_indicators_history( array $series, $mode ) {
+    $periods = array();
+    foreach ( $series as $period ) {
+        $gsc = 'available' === ( $period['gsc']['state'] ?? '' ) ? (array) ( $period['gsc']['metrics'] ?? array() ) : array();
+        $ga4 = in_array( $period['ga4']['state'] ?? '', array( 'available', 'partial' ), true ) ? (array) ( $period['ga4']['metrics'] ?? array() ) : array();
+        $events = 'available' === ( $period['ga4']['state'] ?? '' ) ? (array) ( $period['ga4']['events'] ?? array() ) : array();
+        $periods[] = array(
+            'date_from' => $period['date_from'] ?? null,
+            'date_to' => $period['date_to'] ?? null,
+            'days' => $period['days'] ?? 0,
+            'metrics' => array(
+                'gsc_impressions' => $gsc['impressions'] ?? null,
+                'gsc_clicks' => $gsc['clicks'] ?? null,
+                'gsc_ctr' => $gsc['ctr_pct'] ?? null,
+                'gsc_position' => $gsc['position'] ?? null,
+                'ga4_sessions' => $ga4['sessions'] ?? null,
+                'ga4_pageviews' => $ga4['pageviews'] ?? null,
+                'ga4_add_to_cart' => $events['add_to_cart'] ?? null,
+                'ga4_begin_checkout' => $events['begin_checkout'] ?? null,
+                'ga4_purchases' => $ga4['purchases'] ?? null,
+            ),
+        );
+    }
+    return taxocommerce_insights_history_compare(
+        $periods,
+        array(
+            'gsc_impressions' => 'total',
+            'gsc_clicks' => 'total',
+            'gsc_ctr' => 'percent',
+            'gsc_position' => 'position',
+            'ga4_sessions' => 'total',
+            'ga4_pageviews' => 'total',
+            'ga4_add_to_cart' => 'total',
+            'ga4_begin_checkout' => 'total',
+            'ga4_purchases' => 'total',
+        ),
+        'month' === $mode
+    );
+}
+
+/**
  * Compile four complete weeks or three complete calendar months.
  * Original source cutoffs are recorded separately from the shared window.
  *
@@ -582,6 +627,7 @@ function taxocommerce_insights_indicators_build( $mode = 'week' ) {
         ),
         'periods' => $series,
         'changes' => $changes,
+        'historical_comparison' => taxocommerce_insights_indicators_history( $series, $mode ),
         'signals' => array(
             'categories' => $category_signals,
             'queries' => $query_signals,
@@ -654,6 +700,20 @@ function taxocommerce_insights_indicators_render( array $report ) {
         echo '<td>' . esc_html( isset( $ga4['purchases'] ) ? number_format_i18n( $ga4['purchases'], 0 ) : __( 'No disponible', 'taxocommerce-google-bing' ) ) . '</td></tr>';
     }
     echo '</tbody></table></section>';
+
+    $history = isset( $report['historical_comparison'] ) && is_array( $report['historical_comparison'] )
+        ? $report['historical_comparison'] : taxocommerce_insights_indicators_history( $periods, $report['period_mode'] ?? 'week' );
+    taxocommerce_insights_history_render( $history, array(
+        'gsc_impressions' => __( 'Impresiones GSC', 'taxocommerce-google-bing' ),
+        'gsc_clicks' => __( 'Clics GSC', 'taxocommerce-google-bing' ),
+        'gsc_ctr' => __( 'CTR GSC', 'taxocommerce-google-bing' ),
+        'gsc_position' => __( 'Posición media', 'taxocommerce-google-bing' ) . ' GSC',
+        'ga4_sessions' => __( 'Sesiones GA4', 'taxocommerce-google-bing' ),
+        'ga4_pageviews' => __( 'Páginas vistas', 'taxocommerce-google-bing' ) . ' GA4',
+        'ga4_add_to_cart' => __( 'Añadir al carrito', 'taxocommerce-google-bing' ) . ' GA4',
+        'ga4_begin_checkout' => __( 'Inicio de compra', 'taxocommerce-google-bing' ) . ' GA4',
+        'ga4_purchases' => __( 'Compras registradas GA4', 'taxocommerce-google-bing' ),
+    ) );
 
     $changes = (array) ( $report['changes'] ?? array() );
     echo '<section class="seo-analista-section"><h3>' . esc_html__( 'Variación respecto al periodo anterior', 'taxocommerce-google-bing' ) . '</h3><p>';
