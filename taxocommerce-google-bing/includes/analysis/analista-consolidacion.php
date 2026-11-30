@@ -160,16 +160,87 @@ function taxocommerce_insights_context_merchant_source( array $data, $source, $r
         $out['state'] = 'not_selected';
         return $out;
     }
+    // Best Sellers stores UTC ISO-8601; visibility stores WordPress local time.
+    $local = 'merchant_competitive_visibility' === $source;
     if ( ! in_array( $state, array( 'available', 'partial', 'no_data', 'no_sample_rows' ), true ) || ! is_array( $rows )
-        || ! taxocommerce_insights_context_recent( $date, $now, TaxoCommerce_Insights_Data_Quality::MAX_AGE, true ) ) {
+        || ! taxocommerce_insights_context_recent( $date, $now, TaxoCommerce_Insights_Data_Quality::MAX_AGE, $local ) ) {
         return $out;
     }
     $complete = true === ( $source_data['complete'] ?? null ) && 'partial' !== $state;
     $out['state'] = $complete ? 'observed_sample' : 'partial';
     $out['complete'] = $complete;
     $out['observed_at'] = $date;
-    $out['observation_timezone'] = function_exists( 'wp_timezone' ) ? wp_timezone()->getName() : 'UTC';
+    $out['observation_timezone'] = $local && function_exists( 'wp_timezone' ) ? wp_timezone()->getName() : 'UTC';
     $out['rows'] = array_slice( $rows, 0, 8 );
     $out['rows_are_exhaustive'] = false;
     return $out;
+}
+
+
+/** Keep unknown counts distinct from observed zero, including legacy rows. */
+function taxocommerce_insights_context_count( $value ) {
+    return is_numeric( $value ) && is_finite( (float) $value ) && (float) $value >= 0
+        && floor( (float) $value ) === (float) $value && (float) $value <= PHP_INT_MAX ? (int) $value : null;
+}
+
+function taxocommerce_insights_context_supplier_projection( array $data, $origin ) {
+    $rows = array();
+    foreach ( array_slice( (array) ( $data['rows'] ?? array() ), 0, 10 ) as $row ) {
+        $rows[] = array(
+            'name' => (string) ( $row['proveedor'] ?? '' ),
+            'products' => taxocommerce_insights_context_count( $row['total'] ?? null ),
+            'linked_products' => taxocommerce_insights_context_count( $row['linked'] ?? null ),
+            'sync_errors' => taxocommerce_insights_context_count( $row['errors'] ?? null ),
+            'stock_known' => taxocommerce_insights_context_count( $row['with_stock'] ?? null ),
+            'last_import' => $row['last_import'] ?? null,
+            'last_sync' => $row['last_sync'] ?? null,
+        );
+    }
+    $summary = (array) ( $data['summary'] ?? array() );
+    $state = $data['state'] ?? 'unavailable';
+    $scope = (array) ( $data['scope'] ?? array() );
+    $totals = 'observed' === ( $scope['totals_state'] ?? '' );
+    return array(
+        'state' => 'observed' === $state ? 'available' : $state,
+        'origin' => $origin, 'read_at' => $data['read_at'] ?? null,
+        'requested_period_applies' => false, 'current_stock_verified' => false,
+        'providers' => $totals ? taxocommerce_insights_context_count( $summary['providers'] ?? null ) : null,
+        'linked_products' => $totals ? taxocommerce_insights_context_count( $summary['linked_rows'] ?? null ) : null,
+        'linked_count_basis' => 'inventory_rows_with_object_id_not_verified_published_products',
+        'stock_count_basis' => 'stored_stock_indication_not_live_availability',
+        'scope' => $scope, 'display_limit' => 10,
+        'rows' => $rows,
+    );
+}
+
+function taxocommerce_insights_context_trends_projection( array $market, $origin ) {
+    $rows = array();
+    foreach ( array_slice( (array) ( $market['items'] ?? array() ), 0, 8 ) as $item ) {
+        $metric = $item['metric'] ?? 'unspecified';
+        $growth = 'related_growth_pct' === $metric ? ( $item['value'] ?? null ) : null;
+        $rows[] = array(
+            'name' => (string) ( $item['query'] ?? '' ),
+            'query' => (string) ( $item['query'] ?? '' ),
+            'provider' => $item['provider'] ?? null,
+            'result_type' => $item['result_type'] ?? null,
+            'metric' => $metric, 'value' => $item['value'] ?? null,
+            'growth' => is_numeric( $growth ) && is_finite( (float) $growth ) && empty( $item['breakout'] ) ? (float) $growth : null,
+            'breakout' => ! empty( $item['breakout'] ),
+            'geo' => $item['geo'] ?? null, 'seed' => $item['seed'] ?? null,
+            'source_timeframe' => $item['source_timeframe'] ?? null,
+            'observed_at' => $item['observed_at'] ?? null,
+            'imported_at' => $item['imported_at'] ?? null,
+            'observation_basis' => $item['observation_basis'] ?? null,
+            'details' => $item['details'] ?? array(),
+        );
+    }
+    $scope = $market;
+    unset( $scope['items'] );
+    return array(
+        'state' => 'observed_sample' === ( $market['state'] ?? '' ) ? ( $rows ? 'available' : 'empty_sample' ) : ( $market['state'] ?? 'unavailable' ),
+        'origin' => $origin, 'read_at' => $market['read_at'] ?? null,
+        'freshness_verified' => false, 'requested_period_applies' => false,
+        'scope' => $scope, 'rows' => $rows,
+        'note' => __( 'Muestra de señales con fuentes, unidades y fechas propias; no acredita demanda de compra ni cobertura del periodo de Indicadores.', 'taxocommerce-google-bing' ),
+    );
 }

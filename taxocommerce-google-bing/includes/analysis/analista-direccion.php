@@ -263,57 +263,109 @@ function taxocommerce_insights_executive_ga4_rankings( array $current, array $pr
  *
  * @return array
  */
-function taxocommerce_insights_executive_market_context() {
-    $suppliers = function_exists( 'seo_analista_supplier_snapshot' )
-        ? (array) seo_analista_supplier_snapshot( 10 ) : array();
-    $trends = function_exists( 'seo_analista_market_signals' )
-        ? (array) seo_analista_market_signals( 10 ) : array();
+function taxocommerce_insights_executive_market_context( array $report = array() ) {
+    $now = time();
+    $supplier_saved = taxocommerce_insights_context_find( 'proveedores', 'suppliers_data', static function ( $data, $saved ) use ( $now ) {
+        return taxocommerce_insights_context_supplier_valid( $data, $now )
+            && taxocommerce_insights_context_timestamp( $data['read_at'] ) <= taxocommerce_insights_context_timestamp( $saved['generated_at'] );
+    }, $now );
+    if ( $supplier_saved ) {
+        $suppliers = taxocommerce_insights_context_supplier_projection( $supplier_saved['data'], 'saved_specialist' );
+        $suppliers['report_generated_at'] = $supplier_saved['generated_at'];
+        $suppliers['report_slot_days'] = $supplier_saved['slot_days'];
+    } elseif ( function_exists( 'taxocommerce_insights_supplier_collect' ) ) {
+        $suppliers = taxocommerce_insights_context_supplier_projection( taxocommerce_insights_supplier_collect( 10 ), 'local_read' );
+    } else {
+        $legacy = function_exists( 'seo_analista_supplier_snapshot' ) ? (array) seo_analista_supplier_snapshot( 10 ) : array();
+        $suppliers = taxocommerce_insights_context_supplier_projection( array(
+            'state' => empty( $legacy['available'] ) ? 'unavailable' : 'legacy_unverified',
+            'rows' => (array) ( $legacy['rows'] ?? array() ),
+        ), $legacy ? 'legacy' : 'unavailable' );
+        // Retain legacy rows, but do not claim its default zero totals as observed.
+    }
+
+    $trends_saved = taxocommerce_insights_context_find( 'tendencias', 'trends_data', static function ( $data, $saved ) use ( $now ) {
+        $market = (array) ( $data['market'] ?? array() );
+        return 'trend_evidence' === ( $data['kind'] ?? '' )
+            && taxocommerce_insights_context_trends_valid( $market, $now )
+            && taxocommerce_insights_context_timestamp( $market['read_at'] ) <= taxocommerce_insights_context_timestamp( $saved['generated_at'] );
+    }, $now );
+    if ( $trends_saved ) {
+        $trends = taxocommerce_insights_context_trends_projection( $trends_saved['data']['market'], 'saved_specialist' );
+        $trends['report_generated_at'] = $trends_saved['generated_at'];
+        $trends['report_slot_days'] = $trends_saved['slot_days'];
+    } elseif ( function_exists( 'taxocommerce_insights_trends_market_snapshot' ) ) {
+        // No commercial ranking, catalog enrichment or Search Console query.
+        $trends = taxocommerce_insights_context_trends_projection( taxocommerce_insights_trends_market_snapshot( 8 ), 'local_read' );
+    } else {
+        $legacy = function_exists( 'seo_analista_market_signals' ) ? (array) seo_analista_market_signals( 10 ) : array();
+        $items = array();
+        foreach ( array_slice( $legacy, 0, 8 ) as $row ) {
+            $items[] = array( 'query' => $row['query'] ?? '', 'metric' => 'unspecified', 'breakout' => ! empty( $row['breakout'] ),
+                'observed_at' => $row['updated_at'] ?? $row['last_seen'] ?? null );
+        }
+        $trends = taxocommerce_insights_context_trends_projection( array( 'state' => $items ? 'legacy_unverified' : 'unavailable', 'items' => $items ), $items ? 'legacy' : 'unavailable' );
+    }
+
+    // Catalog is a rolling, sampled context. Never substitute it for the
+    // calendar category rankings, and never generate its large pair dataset.
+    $property = (string) ( $report['source_cutoffs']['gsc_property_fingerprint'] ?? '' );
+    $cutoff = (string) ( $report['source_cutoffs']['gsc_latest_imported_date'] ?? '' );
+    $catalog_saved = taxocommerce_insights_context_find( 'catalogo', 'catalog_data', static function ( $data, $saved ) use ( $property, $cutoff ) {
+        return taxocommerce_insights_context_catalog_valid( $data, $saved, $property, $cutoff );
+    }, $now );
+    $catalog = array( 'state' => 'unverified', 'origin' => 'unavailable', 'rows' => array(), 'requested_period_applies' => false );
+    if ( $catalog_saved ) {
+        $data = $catalog_saved['data'];
+        $catalog = array(
+            'state' => 'observed_sample', 'origin' => 'saved_specialist',
+            'report_generated_at' => $catalog_saved['generated_at'], 'report_slot_days' => $catalog_saved['slot_days'],
+            'period' => $data['period'], 'property_fingerprint' => $property,
+            'requested_period_applies' => false, 'sample_exhaustive' => false,
+            'coverage' => $data['gsc_property_coverage'], 'scope' => $data['scope'],
+            'summary' => $data['summary'], 'catalog' => $data['catalog'],
+            'rows' => array_slice( $data['categories'], 0, 8 ),
+            'unmapped_queries' => array_slice( (array) ( $data['unmapped_queries'] ?? array() ), 0, 8 ),
+        );
+    }
+
+    // Merchant visibility is not the independent adapter's keyword positions.
+    // Keep both sources and never regenerate the competitive report here.
+    $settings = function_exists( 'taxocommerce_insights_competitive_settings' ) ? taxocommerce_insights_competitive_settings() : array();
+    $merchant_fingerprint = taxocommerce_insights_context_merchant( $settings );
+    $competitive_saved = '' !== $merchant_fingerprint ? taxocommerce_insights_context_find( 'competencia', 'competitive_data', static function ( $data, $saved ) use ( $merchant_fingerprint ) {
+        return taxocommerce_insights_context_competition_valid( $data, $saved, $merchant_fingerprint );
+    }, $now ) : array();
+    $merchant = array( 'state' => 'unverified', 'origin' => 'unavailable', 'requested_period_applies' => false );
+    if ( $competitive_saved ) {
+        $data = $competitive_saved['data'];
+        $merchant = array(
+            'state' => 'stored_report', 'origin' => 'saved_specialist',
+            'report_generated_at' => $competitive_saved['generated_at'], 'report_slot_days' => $competitive_saved['slot_days'],
+            'requested_period_applies' => false, 'effective_report_days' => $data['period_days'] ?? null,
+            'category_scope' => $settings['scope'] ?? null, 'category_ids' => $settings['category_ids'] ?? array(),
+            'visibility' => taxocommerce_insights_context_merchant_source( $data, 'merchant_competitive_visibility', 'market_competitors', 'visibility', $now ),
+            'best_sellers' => taxocommerce_insights_context_merchant_source( $data, 'merchant_best_sellers', 'popular_products', 'popular', $now ),
+        );
+    }
     $competition = function_exists( 'seo_analista_competition_snapshot' )
         ? (array) seo_analista_competition_snapshot( 10 ) : array();
     $internal = function_exists( 'seo_analista_internal_search_snapshot' )
         ? (array) seo_analista_internal_search_snapshot( 28, 10 ) : array();
-    $rows = array();
-    foreach ( array_slice( (array) ( $suppliers['rows'] ?? array() ), 0, 10 ) as $row ) {
-        $rows[] = array(
-            'name' => (string) ( $row['proveedor'] ?? '' ),
-            'products' => (int) ( $row['total'] ?? 0 ),
-            'linked_products' => (int) ( $row['linked'] ?? 0 ),
-            'sync_errors' => (int) ( $row['errors'] ?? 0 ),
-            'stock_known' => (int) ( $row['with_stock'] ?? 0 ),
-            'last_import' => (string) ( $row['last_import'] ?? '' ),
-        );
-    }
-    $trend_rows = array();
-    foreach ( array_slice( $trends, 0, 8 ) as $row ) {
-        $trend_rows[] = array(
-            'query' => (string) ( $row['query'] ?? '' ),
-            'growth' => isset( $row['max_growth'] ) ? (float) $row['max_growth'] : null,
-            'breakout' => ! empty( $row['breakout'] ),
-            'observed_at' => (string) ( $row['updated_at'] ?? $row['last_seen'] ?? '' ),
-        );
-    }
     return array(
-        'suppliers' => array(
-            'state' => ! empty( $suppliers['available'] ) ? 'available' : 'unavailable',
-            'providers' => ! empty( $suppliers['available'] ) ? (int) ( $suppliers['providers'] ?? 0 ) : null,
-            'linked_products' => ! empty( $suppliers['available'] ) ? (int) ( $suppliers['published_links'] ?? 0 ) : null,
-            'rows' => $rows,
-        ),
-        'trends' => array(
-            'state' => $trend_rows ? 'available' : 'unavailable',
-            'rows' => $trend_rows,
-            'note' => __( 'Instantánea de Google Trends con periodo propio; no equivale a los clics de GSC ni demuestra demanda de compra.', 'taxocommerce-google-bing' ),
-        ),
+        'suppliers' => $suppliers, 'trends' => $trends, 'catalog' => $catalog,
         'competition' => array(
             'state' => ! empty( $competition['available'] ) ? 'available' : 'unavailable',
-            'positions_count' => ! empty( $competition['available'] ) ? (int) ( $competition['row_count'] ?? 0 ) : null,
+            'positions_count' => ! empty( $competition['available'] ) ? taxocommerce_insights_context_count( $competition['row_count'] ?? null ) : null,
             'keyword_gaps' => ! empty( $competition['available'] ) ? array_slice( (array) ( $competition['keyword_gaps'] ?? array() ), 0, 5 ) : array(),
+            'positions_source' => 'independent_external_rankings_adapter',
+            'merchant' => $merchant,
         ),
         'internal_search' => array(
             'state' => ! empty( $internal['available'] ) ? 'available' : 'unavailable',
             'period_days' => 28,
-            'total' => ! empty( $internal['available'] ) ? (int) ( $internal['total'] ?? 0 ) : null,
-            'zero_results' => ! empty( $internal['available'] ) ? (int) ( $internal['zero_results'] ?? 0 ) : null,
+            'total' => ! empty( $internal['available'] ) ? taxocommerce_insights_context_count( $internal['total'] ?? null ) : null,
+            'zero_results' => ! empty( $internal['available'] ) ? taxocommerce_insights_context_count( $internal['zero_results'] ?? null ) : null,
             'top' => ! empty( $internal['available'] ) ? array_slice( (array) ( $internal['top'] ?? array() ), 0, 8 ) : array(),
         ),
     );
@@ -447,7 +499,7 @@ function taxocommerce_insights_executive_build( array $report ) {
             $by_type[ $type ][] = $page_row;
         }
     }
-    $market = taxocommerce_insights_executive_market_context();
+    $market = taxocommerce_insights_executive_market_context( $report );
     foreach ( (array) ( $market['suppliers']['rows'] ?? array() ) as $provider ) {
         if ( (int) ( $provider['sync_errors'] ?? 0 ) > 0 ) {
             $checks[] = array(
@@ -507,7 +559,7 @@ function taxocommerce_insights_executive_build( array $report ) {
             __( 'Los rankings son parciales (máximo 100 filas por origen); un elemento ausente no equivale a cero visitas ni a ausencia de demanda.', 'taxocommerce-google-bing' ),
             __( 'Las páginas vistas de GA4, clics GSC y eventos de producto son métricas distintas y no deben sumarse.', 'taxocommerce-google-bing' ),
             __( 'Las variaciones por artículo solo existen si se encuentra en ambos listados limitados; en caso contrario el dato anterior es desconocido.', 'taxocommerce-google-bing' ),
-            __( 'Tendencias y proveedores son instantáneas con periodos independientes; su ausencia se indica como fuente no disponible.', 'taxocommerce-google-bing' ),
+            __( 'Catálogo, Tendencias, Merchant y proveedores son observaciones independientes; no sustituyen los periodos de calendario ni acreditan conexiones o inventario en directo.', 'taxocommerce-google-bing' ),
         ),
     );
 }
@@ -579,6 +631,7 @@ function taxocommerce_insights_executive_render( array $report ) {
     echo '<section class="seo-analista-section"><h2>' . esc_html__( 'Tendencias, proveedores y competencia', 'taxocommerce-google-bing' ) . '</h2>';
     echo '<h3>' . esc_html__( 'Tendencias observadas', 'taxocommerce-google-bing' ) . '</h3>';
     taxocommerce_insights_executive_render_rows( (array) ( $market['trends']['rows'] ?? array() ), 'trends' );
+    taxocommerce_insights_executive_render_context_origin( (array) ( $market['trends'] ?? array() ) );
     echo '<p class="description">' . esc_html( (string) ( $market['trends']['note'] ?? '' ) ) . '</p>';
     echo '<h3>' . esc_html__( 'Búsquedas dentro de la tienda (últimos 28 días)', 'taxocommerce-google-bing' ) . '</h3>';
     $internal = (array) ( $market['internal_search'] ?? array() );
@@ -594,8 +647,11 @@ function taxocommerce_insights_executive_render( array $report ) {
     }
     echo '<h3>' . esc_html__( 'Catálogo de proveedores', 'taxocommerce-google-bing' ) . '</h3>';
     taxocommerce_insights_executive_render_rows( (array) ( $market['suppliers']['rows'] ?? array() ), 'suppliers' );
-    echo '<p>' . esc_html__( 'Posiciones verificadas de competidores:', 'taxocommerce-google-bing' ) . ' ';
-    echo esc_html( 'available' === ( $market['competition']['state'] ?? '' ) ? number_format_i18n( (int) ( $market['competition']['positions_count'] ?? 0 ) ) : __( 'No disponibles', 'taxocommerce-google-bing' ) ) . '</p>';
+    taxocommerce_insights_executive_render_context_origin( (array) ( $market['suppliers'] ?? array() ) );
+    echo '<p class="description">' . esc_html__( 'Las vinculaciones son registros con identificador de WordPress; no equivalen a productos publicados. La indicación de stock es la almacenada, no una confirmación actual.', 'taxocommerce-google-bing' ) . '</p>';
+    echo '<p>' . esc_html__( 'Posiciones del adaptador externo de rankings:', 'taxocommerce-google-bing' ) . ' ';
+    echo esc_html( isset( $market['competition']['positions_count'] ) ? number_format_i18n( $market['competition']['positions_count'] ) : __( 'No disponibles', 'taxocommerce-google-bing' ) ) . '</p>';
+    taxocommerce_insights_executive_render_specialist_context( $market );
     echo '</section>';
 
     echo '<section class="seo-analista-section"><h2>' . esc_html__( 'Asuntos para contrastar antes de decidir', 'taxocommerce-google-bing' ) . '</h2>';
@@ -608,6 +664,64 @@ function taxocommerce_insights_executive_render( array $report ) {
         echo esc_html( (string) ( $item['evidence'] ?? '' ) . ' ' . (string) ( $item['check'] ?? '' ) ) . '</p>';
     }
     echo '</section>';
+}
+
+/** Print provenance independently from the age of provider data. */
+function taxocommerce_insights_executive_render_context_origin( array $context ) {
+    $read = $context['read_at'] ?? $context['report_generated_at'] ?? null;
+    if ( ! $read ) {
+        return;
+    }
+    $label = 'saved_specialist' === ( $context['origin'] ?? '' )
+        ? __( 'Evidencia de informe especializado guardado', 'taxocommerce-google-bing' )
+        : __( 'Lectura local', 'taxocommerce-google-bing' );
+    echo '<p class="description">' . esc_html( $label . ' · ' . $read ) . '</p>';
+}
+
+/** The specialist contexts never replace the calendar rankings. */
+function taxocommerce_insights_executive_render_specialist_context( array $market ) {
+    $catalog = (array) ( $market['catalog'] ?? array() );
+    echo '<h3>' . esc_html__( 'Catálogo: contexto de demanda y cobertura', 'taxocommerce-google-bing' ) . '</h3>';
+    if ( 'observed_sample' === ( $catalog['state'] ?? '' ) ) {
+        $period = $catalog['period'];
+        echo '<p>' . esc_html( $period['date_from'] . ' / ' . $period['date_to'] . ' · ' . __( 'Ventana móvil independiente; muestra de pares consulta/URL, no cobertura exhaustiva.', 'taxocommerce-google-bing' ) ) . '</p>';
+        foreach ( array( 'mapped_sample_impressions' => __( 'Impresiones mapeadas de la muestra', 'taxocommerce-google-bing' ), 'unmapped_sample_impressions' => __( 'Impresiones no mapeadas de la muestra', 'taxocommerce-google-bing' ) ) as $key => $label ) {
+            if ( isset( $catalog['summary'][$key] ) ) {
+                echo '<p>' . esc_html( $label . ': ' . number_format_i18n( $catalog['summary'][$key] ) ) . '</p>';
+            }
+        }
+        taxocommerce_insights_executive_render_context_origin( $catalog );
+    } else {
+        echo '<p>' . esc_html__( 'Sin informe reciente de Catálogo compatible con la propiedad y cobertura actuales. Genera Catálogo por separado; no se recalcula aquí.', 'taxocommerce-google-bing' ) . '</p>';
+    }
+    $merchant = (array) ( $market['competition']['merchant'] ?? array() );
+    echo '<h3>' . esc_html__( 'Merchant: evidencias independientes de posiciones orgánicas', 'taxocommerce-google-bing' ) . '</h3>';
+    if ( 'stored_report' !== ( $merchant['state'] ?? '' ) ) {
+        echo '<p>' . esc_html__( 'Sin informe competitivo reciente compatible con la cuenta y configuración actuales.', 'taxocommerce-google-bing' ) . '</p>';
+        return;
+    }
+    foreach ( array( 'visibility' => __( 'Visibilidad de comerciantes', 'taxocommerce-google-bing' ), 'best_sellers' => __( 'Productos de Best Sellers no registrados en inventario', 'taxocommerce-google-bing' ) ) as $key => $label ) {
+        $source = (array) ( $merchant[$key] ?? array() );
+        $states = array( 'not_selected' => __( 'No seleccionada', 'taxocommerce-google-bing' ), 'partial' => __( 'Parcial', 'taxocommerce-google-bing' ), 'observed_sample' => __( 'Muestra observada', 'taxocommerce-google-bing' ) );
+        $state = $states[$source['state'] ?? ''] ?? __( 'Sin verificar', 'taxocommerce-google-bing' );
+        echo '<p><strong>' . esc_html( $label ) . '</strong>: ' . esc_html( $state );
+        if ( ! empty( $source['observed_at'] ) ) {
+            echo ' · ' . esc_html( $source['observed_at'] . ' (' . $source['observation_timezone'] . ')' );
+        }
+        echo '</p>';
+        $rows = (array) ( $source['rows'] ?? array() );
+        if ( $rows ) {
+            echo '<ul>';
+            foreach ( $rows as $row ) {
+                $name = 'visibility' === $key ? ( $row['domain'] ?? '' ) : ( $row['title'] ?? '' );
+                if ( '' !== $name ) {
+                    echo '<li>' . esc_html( $name ) . '</li>';
+                }
+            }
+            echo '</ul>';
+        }
+    }
+    taxocommerce_insights_executive_render_context_origin( $merchant );
 }
 
 /**
@@ -654,8 +768,8 @@ function taxocommerce_insights_executive_render_rows( array $rows, $type ) {
         } elseif ( 'suppliers' === $type ) {
             $detail = sprintf(
                 /* translators: 1: supplier catalog products, 2: linked products, 3: synchronization errors */
-                __( '%1$d productos de catálogo; %2$d vinculados; %3$d errores de sincronización.', 'taxocommerce-google-bing' ),
-                (int) ( $row['products'] ?? 0 ), (int) ( $row['linked_products'] ?? 0 ), (int) ( $row['sync_errors'] ?? 0 )
+                __( '%1$s registros de catálogo; %2$s vinculados; %3$s errores de sincronización.', 'taxocommerce-google-bing' ),
+                isset( $row['products'] ) ? number_format_i18n( $row['products'] ) : '—', isset( $row['linked_products'] ) ? number_format_i18n( $row['linked_products'] ) : '—', isset( $row['sync_errors'] ) ? number_format_i18n( $row['sync_errors'] ) : '—'
             );
         } elseif ( 'trends' === $type ) {
             $detail = ! empty( $row['breakout'] ) ? __( 'Término emergente en la fuente.', 'taxocommerce-google-bing' )
@@ -664,6 +778,15 @@ function taxocommerce_insights_executive_render_rows( array $rows, $type ) {
                     __( 'Crecimiento indicado: %s %% (fuente externa).', 'taxocommerce-google-bing' ),
                     number_format_i18n( $row['growth'], 1 )
                 ) : __( 'Señal externa.', 'taxocommerce-google-bing' ) );
+            if ( ! empty( $row['provider'] ) ) {
+                $detail .= ' · ' . $row['provider'] . ' / ' . ( $row['metric'] ?? 'unspecified' );
+            }
+            if ( ! empty( $row['source_timeframe'] ) ) {
+                $detail .= ' · ' . $row['source_timeframe'];
+            }
+            if ( ! empty( $row['observed_at'] ) ) {
+                $detail .= ' · ' . $row['observed_at'];
+            }
         } else {
             $detail = sprintf(
                 /* translators: 1: GSC organic clicks, 2: GSC search impressions */
