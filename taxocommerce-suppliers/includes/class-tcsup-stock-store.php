@@ -38,6 +38,25 @@ final class TCSUP_Stock_Store {
 		return $row;
 	}
 
+	/** Read at most one diagnostics page, including observations recorded before this release. */
+	public static function diagnostics( $filters ) {
+		global $wpdb;
+		$http = (int) $filters['http'];
+		$limit = 101;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only latest observations; bounded keyset pagination.
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT id,proveedor,pais_origen,sku,object_id,stock_checked_at,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_confirmed_status,stock_availability_confirmed_at FROM %i WHERE id>%d AND stock_checked_at IS NOT NULL AND (%s='' OR proveedor=%s) AND (%s='' OR stock_observation_status=%s) AND (%d<0 OR stock_observation_http=%d) AND (%d=0 OR id=%d) AND (%s='' OR stock_checked_at>=%s) ORDER BY id ASC LIMIT %d",
+			TCSUP_Schema::catalog_table(), $filters['after'], $filters['supplier'], $filters['supplier'], $filters['status'], $filters['status'], $http, $http, $filters['id'], $filters['id'], $filters['since'], $filters['since'], $limit
+		), ARRAY_A );
+		if ( ! is_array( $rows ) || $wpdb->last_error ) {
+			throw new RuntimeException( 'diagnostics_query' );
+		}
+		$more = count( $rows ) > 100;
+		$rows = array_slice( $rows, 0, 100 );
+		$last = end( $rows );
+		return array( 'rows' => $rows, 'next_after' => $more ? (int) $last['id'] : null );
+	}
+
 	/** A catalogue identifier shared with another reference in this market is not a variant identifier. */
 	public static function shared_identity( $row, $result ) {
 		global $wpdb;

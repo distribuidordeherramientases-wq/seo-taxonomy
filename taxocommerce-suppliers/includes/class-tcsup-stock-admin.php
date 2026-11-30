@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || exit;
 final class TCSUP_Stock_Admin {
 	public static function boot() {
 		add_action( 'admin_post_tcsup_stock_job', array( __CLASS__, 'handle' ) );
+		add_action( 'admin_post_tcsup_stock_diagnostics', array( __CLASS__, 'download_diagnostics' ) );
 	}
 
 	private static function url() {
@@ -64,6 +65,130 @@ final class TCSUP_Stock_Admin {
 			'stale' => __( 'Stale availability', 'taxocommerce-suppliers' ),
 		);
 		return $labels[ $status ] ?? __( 'Not verified', 'taxocommerce-suppliers' );
+	}
+
+	/** Read-only filters; all values are sanitized and constrained before preparing SQL. */
+	private static function diagnostic_filters( $default_supplier = '' ) {
+		$values = array();
+		foreach ( array( 'supplier', 'status', 'http', 'id', 'since', 'after' ) as $key ) {
+			$name = 'stock_diag_' . $key;
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only report; download separately checks capability and nonce.
+			$values[ $key ] = isset( $_GET[ $name ] ) && is_string( $_GET[ $name ] ) ? sanitize_text_field( wp_unslash( $_GET[ $name ] ) ) : ( 'supplier' === $key ? $default_supplier : '' );
+		}
+		$values['supplier'] = substr( $values['supplier'], 0, 760 );
+		$values['status'] = in_array( $values['status'], self::observation_statuses(), true ) ? $values['status'] : '';
+		$values['http'] = ctype_digit( $values['http'] ) && (int) $values['http'] <= 599 ? (int) $values['http'] : -1;
+		$values['id'] = absint( $values['id'] );
+		$values['after'] = absint( $values['after'] );
+		$parts = explode( '-', $values['since'] );
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/D', $values['since'] ) || ! checkdate( (int) $parts[1], (int) $parts[2], (int) $parts[0] ) ) {
+			$values['since'] = '';
+		}
+		return $values;
+	}
+
+	private static function observation_statuses() {
+		return array( 'confirmed_available', 'confirmed_unavailable', 'backorder', 'preorder', 'discontinued', 'ambiguous', 'unknown', 'error', 'conflict' );
+	}
+
+	private static function diagnostic_args( $filters ) {
+		$args = array();
+		foreach ( $filters as $key => $value ) {
+			$args[ 'stock_diag_' . $key ] = 'http' === $key && $value < 0 ? '' : (string) $value;
+		}
+		return $args;
+	}
+
+	public static function recent_events( $state, $filters ) {
+		$events = array_slice( $state['recent'] ?? array(), -100 );
+		return array_values( array_filter( array_reverse( $events ), static function ( $event ) use ( $filters ) {
+			return ( '' === $filters['supplier'] || $filters['supplier'] === $event['supplier'] )
+				&& ( '' === $filters['status'] || $filters['status'] === $event['status'] )
+				&& ( $filters['http'] < 0 || $filters['http'] === (int) $event['http'] )
+				&& ( ! $filters['id'] || $filters['id'] === (int) $event['id'] )
+				&& ( '' === $filters['since'] || strcmp( $event['checked'], $filters['since'] ) >= 0 );
+		} ) );
+	}
+
+	public static function download_diagnostics() {
+		if ( ! current_user_can( TCSUP_Admin::capability() ) ) {
+			wp_die( esc_html__( 'You do not have permission to manage TaxoCommerce Suppliers.', 'taxocommerce-suppliers' ) );
+		}
+		check_admin_referer( 'tcsup_stock_diagnostics' );
+		$filters = self::diagnostic_filters();
+		try {
+			$page = TCSUP_Stock_Store::diagnostics( $filters );
+		} catch ( RuntimeException $exception ) {
+			wp_die( esc_html__( 'Unable to read availability diagnostics.', 'taxocommerce-suppliers' ) );
+		}
+		nocache_headers();
+		header( 'Content-Disposition: attachment; filename="suppliers-stock-diagnostics.json"' );
+		wp_send_json( array(
+			'generated_at_utc' => gmdate( 'c' ),
+			'filters' => $filters,
+			'latest_observations' => $page['rows'],
+			'next_after' => $page['next_after'],
+			'recent_events' => self::recent_events( TCSUP_Stock_Job::state(), $filters ),
+		) );
+	}
+
+	private static function render_diagnostics( $state ) {
+		$filters = self::diagnostic_filters( $state['supplier'] ?? '' );
+		try {
+			$page = TCSUP_Stock_Store::diagnostics( $filters );
+		} catch ( RuntimeException $exception ) {
+			echo '<p role="status">' . esc_html__( 'Unable to read availability diagnostics.', 'taxocommerce-suppliers' ) . '</p>';
+			return;
+		}
+		$recent = self::recent_events( $state, $filters );
+		$args = self::diagnostic_args( $filters );
+		$download = wp_nonce_url( add_query_arg( array_merge( array( 'action' => 'tcsup_stock_diagnostics' ), $args ), admin_url( 'admin-post.php' ) ), 'tcsup_stock_diagnostics' );
+		?>
+		<section class="tcsup-card">
+			<h2><?php esc_html_e( 'Availability diagnostics', 'taxocommerce-suppliers' ); ?></h2>
+			<p><?php esc_html_e( 'Latest observation per reference, including earlier scans. This is not a complete scan history.', 'taxocommerce-suppliers' ); ?></p>
+			<p><?php esc_html_e( 'HTTP 202 does not confirm availability. Requests to that supplier are deferred; its previous stock is preserved.', 'taxocommerce-suppliers' ); ?></p>
+			<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>">
+				<input type="hidden" name="page" value="taxocommerce-suppliers" />
+				<input type="hidden" name="tab" value="sync" />
+				<label><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?> <input name="stock_diag_supplier" type="text" value="<?php echo esc_attr( $filters['supplier'] ); ?>" /></label>
+				<label><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?>
+					<select name="stock_diag_status">
+						<option value=""><?php esc_html_e( 'All', 'taxocommerce-suppliers' ); ?></option>
+						<?php foreach ( self::observation_statuses() as $key ) : ?>
+							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['status'], $key ); ?>><?php echo esc_html( self::label( $key ) ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</label>
+				<label>HTTP <input name="stock_diag_http" type="number" min="0" max="599" value="<?php echo esc_attr( $filters['http'] < 0 ? '' : (string) $filters['http'] ); ?>" /></label>
+				<label><?php esc_html_e( 'ID de inventario (opcional)', 'taxocommerce-suppliers' ); ?> <input name="stock_diag_id" type="number" min="1" value="<?php echo esc_attr( $filters['id'] ? (string) $filters['id'] : '' ); ?>" /></label>
+				<label><?php esc_html_e( 'From date', 'taxocommerce-suppliers' ); ?> (UTC) <input name="stock_diag_since" type="date" value="<?php echo esc_attr( $filters['since'] ); ?>" /></label>
+				<button type="submit" class="button"><?php esc_html_e( 'Filter', 'taxocommerce-suppliers' ); ?></button>
+			</form>
+			<p><a class="button" href="<?php echo esc_url( $download ); ?>"><?php esc_html_e( 'Download JSON', 'taxocommerce-suppliers' ); ?></a> <?php esc_html_e( 'Up to 100 references per page and the last 100 matching recent events.', 'taxocommerce-suppliers' ); ?></p>
+			<table class="widefat striped"><thead><tr>
+				<th>ID</th><th><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></th><th>SKU</th><th><?php esc_html_e( 'Market', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Last check', 'taxocommerce-suppliers' ); ?> (UTC)</th><th><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?></th><th>HTTP</th><th><?php esc_html_e( 'Error', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Consecutive failures', 'taxocommerce-suppliers' ); ?></th>
+			</tr></thead><tbody>
+			<?php foreach ( $page['rows'] as $row ) : ?>
+				<tr><td><?php echo esc_html( (string) $row['id'] ); ?></td><td><?php echo esc_html( $row['proveedor'] ); ?></td><td><?php echo esc_html( $row['sku'] ); ?></td><td><?php echo esc_html( $row['pais_origen'] ); ?></td><td><?php echo esc_html( $row['stock_checked_at'] ); ?></td><td><?php echo esc_html( self::label( $row['stock_observation_status'] ) ); ?></td><td><?php echo esc_html( (string) $row['stock_observation_http'] ); ?></td><td><code><?php echo esc_html( $row['stock_observation_error'] ); ?></code></td><td><?php echo esc_html( (string) $row['stock_failure_count'] ); ?></td></tr>
+			<?php endforeach; ?>
+			<?php if ( ! $page['rows'] ) : ?><tr><td colspan="9"><?php esc_html_e( 'No scan results match these filters.', 'taxocommerce-suppliers' ); ?></td></tr><?php endif; ?>
+			</tbody></table>
+			<p>
+			<?php if ( $filters['after'] ) : ?><a class="button" href="<?php echo esc_url( add_query_arg( array_merge( $args, array( 'stock_diag_after' => 0 ) ), self::url() ) ); ?>"><?php esc_html_e( 'First page', 'taxocommerce-suppliers' ); ?></a><?php endif; ?>
+			<?php if ( null !== $page['next_after'] ) : ?><a class="button" href="<?php echo esc_url( add_query_arg( array_merge( $args, array( 'stock_diag_after' => $page['next_after'] ) ), self::url() ) ); ?>"><?php esc_html_e( 'Next page', 'taxocommerce-suppliers' ); ?></a><?php endif; ?>
+			</p>
+			<details>
+				<summary><?php esc_html_e( 'Recent scan events (last 100)', 'taxocommerce-suppliers' ); ?></summary>
+				<table class="widefat striped"><thead><tr><th>ID</th><th><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Last check', 'taxocommerce-suppliers' ); ?> (UTC)</th><th><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?></th><th>HTTP</th><th><?php esc_html_e( 'Error', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Duration', 'taxocommerce-suppliers' ); ?> (s)</th><th><?php esc_html_e( 'Response', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Supplier deferred until', 'taxocommerce-suppliers' ); ?></th></tr></thead><tbody>
+				<?php foreach ( $recent as $event ) : ?>
+					<tr><td><?php echo esc_html( (string) $event['id'] ); ?></td><td><?php echo esc_html( $event['supplier'] ); ?></td><td><?php echo esc_html( $event['checked'] ); ?></td><td><?php echo esc_html( self::label( $event['status'] ) ); ?></td><td><?php echo esc_html( (string) $event['http'] ); ?></td><td><code><?php echo esc_html( $event['error'] . ' ' . ( $event['response']['transport_code'] ?? '' ) ); ?></code></td><td><?php echo esc_html( (string) $event['seconds'] ); ?></td><td><?php echo esc_html( ( $event['response']['content_type'] ?? '' ) . ' ' . ( isset( $event['response']['bytes'] ) ? $event['response']['bytes'] . ' B' : '' ) ); ?></td><td><?php echo esc_html( $event['deferred_until'] ? wp_date( 'Y-m-d H:i:s', $event['deferred_until'] ) : '—' ); ?></td></tr>
+				<?php endforeach; ?>
+				<?php if ( ! $recent ) : ?><tr><td colspan="9"><?php esc_html_e( 'No scan results match these filters.', 'taxocommerce-suppliers' ); ?></td></tr><?php endif; ?>
+				</tbody></table>
+			</details>
+		</section>
+		<?php
 	}
 
 	public static function render() {
@@ -143,5 +268,6 @@ final class TCSUP_Stock_Admin {
 			<p class="description"><?php esc_html_e( 'Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability.', 'taxocommerce-suppliers' ); ?></p>
 		</section>
 		<?php
+		self::render_diagnostics( $state );
 	}
 }

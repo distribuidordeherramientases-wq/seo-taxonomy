@@ -5,7 +5,7 @@ defined( 'ARRAY_A' ) || define( 'ARRAY_A', 'ARRAY_A' );
 defined( 'DB_NAME' ) || define( 'DB_NAME', 'fixture' );
 defined( 'HOUR_IN_SECONDS' ) || define( 'HOUR_IN_SECONDS', 3600 );
 defined( 'DAY_IN_SECONDS' ) || define( 'DAY_IN_SECONDS', 86400 );
-defined( 'TAXOCOMMERCE_SUPPLIERS_VERSION' ) || define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.36' );
+defined( 'TAXOCOMMERCE_SUPPLIERS_VERSION' ) || define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.37' );
 
 if ( ! function_exists( 'tcsup_assert' ) ) {
 	function tcsup_assert( $value, $message ) { if ( ! $value ) { throw new RuntimeException( $message ); } }
@@ -52,7 +52,7 @@ if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) { function wp_rem
 if ( ! function_exists( 'wp_remote_retrieve_header' ) ) { function wp_remote_retrieve_header( $r, $key ) { return $r['headers'][ $key ] ?? ''; } }
 if ( ! function_exists( 'wp_remote_retrieve_body' ) ) { function wp_remote_retrieve_body( $r ) { return $r['body'] ?? ''; } }
 
-foreach ( array( 'schema', 'admin', 'stock-adapter', 'stock-store', 'stock-job' ) as $class ) {
+foreach ( array( 'schema', 'admin', 'stock-adapter', 'stock-store', 'stock-job', 'stock-admin' ) as $class ) {
 	require_once dirname( __DIR__ ) . '/includes/class-tcsup-' . $class . '.php';
 }
 function tcsup_stock_html( $data ) { return '<script type="application/ld+json">' . json_encode( $data ) . '</script>'; }
@@ -117,6 +117,20 @@ final class TCSUP_Stock_Test_DB {
 		throw new RuntimeException( 'Unexpected SQL: ' . $sql );
 	}
 	public function get_results( $sql, $format ) {
+		if ( false !== strpos( $sql, 'stock_checked_at IS NOT NULL' ) ) {
+			list( $table, $after, $supplier, , $status, , $http, , $id, , $since, , $limit ) = $this->args;
+			tcsup_assert( 'fixture_seo_proveedores_productos' === $table && 101 === $limit, 'diagnostics only read bounded supplier observations' );
+			$rows = array_filter( $this->rows, static function ( $item ) use ( $after, $supplier, $status, $http, $id, $since ) {
+				return $item['id'] > $after && null !== $item['stock_checked_at']
+					&& ( '' === $supplier || $supplier === $item['proveedor'] )
+					&& ( '' === $status || $status === $item['stock_observation_status'] )
+					&& ( $http < 0 || $http === (int) $item['stock_observation_http'] )
+					&& ( ! $id || $id === $item['id'] )
+					&& ( '' === $since || strcmp( $item['stock_checked_at'], $since ) >= 0 );
+			} );
+			ksort( $rows );
+			return array_slice( array_values( $rows ), 0, $limit );
+		}
 		list( $table, $accepted, $supplier, , $country, , $id ) = $this->args;
 		$group = array();
 		foreach ( $this->rows as $item ) {
@@ -224,6 +238,66 @@ $s = tcsup_stock_tick();
 $s = tcsup_stock_tick();
 tcsup_assert( 'waiting' === $s['status'] && $s['due'] >= time() + DAY_IN_SECONDS - 2, 'recurring cycle waits 24 hours after completion' );
 TCSUP_Stock_Job::command( 'stop' );
+
+// HTTP 202 may contain an intermediate page, not trustworthy availability.
+$GLOBALS['tcsup_smoke_options'] = array();
+$db->rows = array(
+	1 => tcsup_stock_row( 1, 'A', 'SKU-1', 'https://a.example/1' ),
+	2 => tcsup_stock_row( 2, 'A', 'SKU-2', 'https://a.example/2' ),
+	3 => tcsup_stock_row( 3, 'A', 'SKU-3', 'https://a.example/3' ),
+	4 => tcsup_stock_row( 4, 'A', 'SKU-4', 'https://a.example/4' ),
+	5 => tcsup_stock_row( 5, 'B', 'SKU-5', 'https://b.example/5' ),
+);
+$body = tcsup_stock_html( tcsup_stock_product( 'SKU-1', 'InStock', 99 ) );
+$GLOBALS['tcsup_stock_responses'] = array(
+	'https://a.example/1' => array( 'response' => array( 'code' => 202, 'headers' => array( 'retry-after' => '900', 'content-type' => 'text/html; charset=UTF-8' ), 'body' => $body ) ),
+	'https://a.example/2' => array( 'response' => array( 'code' => 202 ) ),
+	'https://a.example/3' => array( 'response' => array( 'code' => 202 ) ),
+	'https://b.example/5' => array( 'response' => array( 'code' => 200, 'body' => tcsup_stock_html( tcsup_stock_product( 'SKU-5', 'InStock', 7 ) ) ) ),
+);
+$GLOBALS['tcsup_stock_http'] = array();
+$filters = array( 'supplier' => '', 'country' => 'ES', 'id' => 0, 'level' => 5, 'repeat' => false );
+$s = TCSUP_Stock_Job::command( 'start', $filters );
+$s = tcsup_stock_tick();
+tcsup_assert( 1 === $s['processed'] && $s['queue'][0]['until'] >= time() + 895 && $s['effective'] <= 3, '202 defers immediately, respecting Retry-After' );
+tcsup_assert( '12.0000' === $db->rows[1]['stock_cantidad'] && 'http_202' === $db->rows[1]['stock_observation_error'] && null === $db->rows[1]['stock_availability_confirmed_at'], '202 with Product JSON never confirms stock' );
+$event = $s['recent'][0];
+tcsup_assert( 'http_202' === $event['error'] && 202 === $event['http'] && 'text/html' === $event['response']['content_type'] && strlen( $body ) === $event['response']['bytes'] && isset( $event['seconds'] ) && ! isset( $event['response']['body'] ), 'safe diagnostic event with latency, MIME and size, no body' );
+$s = tcsup_stock_tick();
+tcsup_assert( 2 === $s['processed'] && 7 === $db->rows[5]['stock_cantidad'], '202 does not block unrelated suppliers' );
+$s = tcsup_stock_tick();
+$s = tcsup_stock_tick();
+tcsup_assert( 2 === count( $GLOBALS['tcsup_stock_http'] ), 'deferred host receives no further HTTP before cooldown' );
+for ( $i = 0; $i < 2; ++$i ) {
+	$s['queue'][0]['until'] = time() - 1;
+	$s['hosts'] = array();
+	update_option( TCSUP_Stock_Job::OPTION, $s, false );
+	$s = tcsup_stock_tick();
+}
+tcsup_assert( 3 === $s['queue'][0]['errors'] && $s['queue'][0]['until'] >= time() + 21595 && 4 === count( $GLOBALS['tcsup_stock_http'] ), 'third 202 imposes at least six-hour cooldown' );
+tcsup_assert( '' === $db->rows[4]['stock_job_marker'], 'fourth reference not queried during circuit breaker' );
+$diag = array( 'supplier' => 'A', 'status' => 'error', 'http' => 202, 'id' => 0, 'since' => '', 'after' => 0 );
+$page = TCSUP_Stock_Store::diagnostics( $diag );
+tcsup_assert( 3 === count( $page['rows'] ) && null === $page['next_after'], 'diagnostics filter saved latest observations including 202' );
+tcsup_assert( 3 === count( TCSUP_Stock_Admin::recent_events( $s, $diag ) ), 'recent event filter' );
+$old_event = $s['recent'][0];
+$s['recent'] = array_fill( 0, 101, $old_event );
+tcsup_assert( 100 === count( TCSUP_Stock_Admin::recent_events( $s, $diag ) ), 'recent history bounded even with oversized old state' );
+for ( $id = 10; $id < 115; ++$id ) {
+	$item = tcsup_stock_row( $id, 'A', 'SKU-' . $id, 'https://a.example/item' );
+	$item['stock_checked_at'] = gmdate( 'Y-m-d H:i:s' );
+	$item['stock_observation_status'] = 'error';
+	$item['stock_observation_http'] = 202;
+	$item['stock_observation_error'] = 'http_error';
+	$db->rows[ $id ] = $item;
+}
+$page = TCSUP_Stock_Store::diagnostics( $diag );
+tcsup_assert( 100 === count( $page['rows'] ) && null !== $page['next_after'], 'latest observation report bounded and exposes next cursor' );
+$diag['after'] = $page['next_after'];
+$page = TCSUP_Stock_Store::diagnostics( $diag );
+tcsup_assert( 8 === count( $page['rows'] ) && null === $page['next_after'], 'subsequent report page includes legacy observations without rescan' );
+TCSUP_Stock_Job::command( 'stop' );
+
 $GLOBALS['wpdb'] = $prior_db;
 $GLOBALS['tcsup_smoke_options'] = $prior_options;
 echo "Supplier stock worker smoke passed\n";

@@ -148,6 +148,7 @@ final class TCSUP_Stock_Job {
 						'token' => wp_generate_uuid4(), 'step' => 1, 'supplier' => $filters['supplier'], 'country' => $filters['country'], 'id' => $filters['id'],
 						'level' => $filters['level'], 'repeat' => $filters['repeat'], 'owner' => get_current_user_id(), 'due' => time() + 1,
 						'hosts' => array_filter( $state['hosts'] ?? array(), static function ( $until ) { return $until > time(); } ),
+						'recent' => array_slice( $state['recent'] ?? array(), -100 ),
 					) );
 				} elseif ( 'pause' === $operation && self::active( $state ) ) {
 					$state['paused_from'] = $state['status'];
@@ -239,14 +240,23 @@ final class TCSUP_Stock_Job {
 		$url = trim( (string) ( $row['url_origen'] ?: $row['url_canonica'] ) );
 		$result = TCSUP_Stock_Adapter::result( 'error', 0, 'invalid_url' );
 		$retry = 0;
+		$diagnostic = array( 'bytes' => null, 'content_type' => '', 'transport_code' => '' );
 		if ( wp_http_validate_url( $url ) ) {
 			$response = wp_safe_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0, 'limit_response_size' => 1048576, 'cookies' => array(), 'user-agent' => 'TaxoCommerce Suppliers/' . TAXOCOMMERCE_SUPPLIERS_VERSION . ' (availability checker)' ) );
 			if ( is_wp_error( $response ) ) {
 				$result = TCSUP_Stock_Adapter::result( 'error', 0, 'request_error' );
+				$diagnostic['transport_code'] = substr( sanitize_key( $response->get_error_code() ), 0, 64 );
 			} else {
 				$code = (int) wp_remote_retrieve_response_code( $response );
-				$retry = self::retry_after( wp_remote_retrieve_header( $response, 'retry-after' ), time() );
+				$retry_header = wp_remote_retrieve_header( $response, 'retry-after' );
+				$retry = is_scalar( $retry_header ) && '' !== (string) $retry_header ? self::retry_after( $retry_header, time() ) : 0;
 				$body = wp_remote_retrieve_body( $response );
+				$diagnostic['bytes'] = strlen( $body );
+				$type_header = wp_remote_retrieve_header( $response, 'content-type' );
+				$type = is_scalar( $type_header ) ? strtolower( trim( explode( ';', (string) $type_header )[0] ) ) : '';
+				if ( strlen( $type ) <= 100 && preg_match( '~^[a-z0-9.+-]+/[a-z0-9.+-]+$~D', $type ) ) {
+					$diagnostic['content_type'] = $type;
+				}
 				if ( 200 === $code && strlen( $body ) < 1048576 ) {
 					$result = ( new TCSUP_Stock_Adapter() )->observe( $body, $row );
 					if ( TCSUP_Stock_Adapter::confirmed( $result ) && TCSUP_Stock_Store::shared_identity( $row, $result ) ) {
@@ -254,12 +264,12 @@ final class TCSUP_Stock_Job {
 						$result['meta']['error_code'] = 'shared_identity';
 					}
 				} else {
-					$result = TCSUP_Stock_Adapter::result( 'error', $code, 200 === $code ? 'response_limit' : 'http_error' );
+					$result = TCSUP_Stock_Adapter::result( 'error', $code, 200 === $code ? 'response_limit' : ( 202 === $code ? 'http_202' : 'http_error' ) );
 				}
 			}
 		}
 		$result['meta']['observed_at'] = $started;
-		return array( 'result' => $result, 'retry' => $retry );
+		return array( 'result' => $result, 'retry' => $retry, 'diagnostic' => $diagnostic );
 	}
 
 	/** One provider/cursor selected per invocation; no unbounded per-row loops. */
@@ -321,7 +331,7 @@ final class TCSUP_Stock_Job {
 			}
 			$begin = microtime( true );
 			$observation = self::observe( $row );
-			$state['pending'] = array( 'index' => $index, 'row' => $row, 'result' => $observation['result'], 'retry' => $observation['retry'], 'host' => $host, 'seconds' => microtime( true ) - $begin );
+			$state['pending'] = array( 'index' => $index, 'row' => $row, 'result' => $observation['result'], 'retry' => $observation['retry'], 'diagnostic' => $observation['diagnostic'], 'host' => $host, 'seconds' => microtime( true ) - $begin );
 			// Persist the result before the commercial write; retry uses the same marker.
 			$state = self::save( $state );
 			self::finish_pending( $state );
@@ -353,20 +363,38 @@ final class TCSUP_Stock_Job {
 		$state['position'] = ( $index + 1 ) % count( $state['queue'] );
 		$state['hosts'] = array_filter( $state['hosts'], static function ( $until ) { return $until > time(); } );
 		$code = (int) $result['meta']['http_status'];
-		$blocked = in_array( $code, array( 403, 429, 503 ), true ) || ( $code >= 400 && $pending['retry'] > time() ) || ( 0 === $code && 'request_error' === $result['meta']['error_code'] );
+		$blocked = in_array( $code, array( 202, 401, 403, 429 ), true ) || ( $code >= 500 && $code < 600 ) || ( $code >= 400 && $pending['retry'] > time() ) || ( 0 === $code && 'request_error' === $result['meta']['error_code'] );
 		$state['queue'][ $index ]['errors'] = $blocked ? $state['queue'][ $index ]['errors'] + 1 : 0;
 		$limits = self::limits( $state['effective'] );
 		if ( $blocked || $pending['seconds'] >= 6 ) {
 			$state['effective'] = max( 1, min( 3, $state['effective'] - 1 ) );
 		}
 		if ( $blocked ) {
-			$until = max( (int) $pending['retry'], time() + ( $state['queue'][ $index ]['errors'] >= 3 ? $limits[4] : 60 ) );
+			// A 202 is not product availability. Stop sending requests to this host for at least five minutes.
+			$cooldown = 202 === $code ? 300 : 60;
+			if ( $state['queue'][ $index ]['errors'] >= 3 ) {
+				$cooldown = max( $cooldown, $limits[4], 202 === $code ? 21600 : 0 );
+			}
+			$until = max( (int) $pending['retry'], time() + $cooldown );
 			$state['queue'][ $index ]['until'] = $until;
 			if ( '' !== $pending['host'] ) {
 				$state['hosts'][ $pending['host'] ] = $until;
 			}
 		}
-		$state['last'] = array( 'id' => (int) $row['id'], 'supplier' => $row['proveedor'], 'status' => $status, 'http' => $code, 'checked' => $result['meta']['observed_at'] );
+		$state['last'] = array(
+			'id' => (int) $row['id'], 'supplier' => $row['proveedor'], 'sku' => $row['sku'], 'market' => $row['pais_origen'],
+			'status' => $status, 'http' => $code, 'checked' => $result['meta']['observed_at'],
+			'error' => $applied ? $result['meta']['error_code'] : 'conflict',
+			'seconds' => round( (float) $pending['seconds'], 3 ),
+			'host' => (string) $pending['host'],
+			'retry_after' => (int) $pending['retry'],
+			'deferred_until' => $blocked ? (int) $state['queue'][ $index ]['until'] : 0,
+			'response' => $pending['diagnostic'] ?? array(),
+		);
+		// Checkpoint replay commits the same event at most once. Do not retain response bodies, headers or URLs.
+		$recent = $state['recent'] ?? array();
+		$recent[] = $state['last'];
+		$state['recent'] = array_slice( $recent, -100 );
 		$state['pending'] = null;
 		++$state['batch_items'];
 		$state['batch_seconds'] += $pending['seconds'];
