@@ -134,6 +134,7 @@ function taxocommerce_insights_trends_market_snapshot( $limit = 100, $filter = n
     }
     return array(
             'state' => $state,
+            'read_at' => gmdate( 'c' ),
             'sample_rows' => 'observed_sample' === $state ? count( $stored ) : null,
             'provider_rows_in_sample' => $providers,
             'read_limit' => 500, 'export_limit' => $limit,

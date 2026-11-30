@@ -32,6 +32,7 @@ function home_url( $path ) { return 'https://example.test' . $path; }
 function url_to_postid( $url ) { return false !== strpos( $url, '/producto/' ) ? 800 : ( false !== strpos( $url, '/noticias/' ) ? 900 : 0 ); }
 function get_post_type( $id ) { return 800 === $id ? 'product' : ( 900 === $id ? 'post' : false ); }
 function get_the_title( $id ) { return 800 === $id ? 'Taladro de muestra' : 'Noticia de muestra'; }
+$GLOBALS['context_reads'] = array( 'suppliers' => 0, 'trends' => 0, 'rankings' => 0 );
 $GLOBALS['ga4_calls'] = array();
 $GLOBALS['ga4_unavailable'] = false;
 $GLOBALS['indicator_cache'] = array();
@@ -271,5 +272,156 @@ ob_start();
 seo_analista_lazy_render_summary( 28 );
 $summary_html = ob_get_clean();
 indicator_assert( 'summary rendered' === $summary_html && 1 === $GLOBALS['summary_gsc_calls'] && 1 === $GLOBALS['summary_ga4_calls'], 'summary uses single evidence collection and original renderer' );
+
+// Specialist context reuse is deliberately separate from calendar metrics.
+// Stubs fail if consolidation attempts to regenerate expensive reports.
+$GLOBALS['context_reports'] = array();
+$GLOBALS['context_reads'] = array( 'suppliers' => 0, 'trends' => 0, 'rankings' => 0 );
+$GLOBALS['context_merchant_account'] = '';
+$GLOBALS['context_competitive_settings'] = array( 'scope' => 'all', 'category_ids' => array(), 'signals' => array( 'visibility', 'popular' ) );
+class TaxoCommerce_Google_Bing_Merchant {
+    public static function account() { return $GLOBALS['context_merchant_account'] ?? ''; }
+}
+function taxocommerce_insights_competitive_settings() { return $GLOBALS['context_competitive_settings'] ?? array(); }
+function taxocommerce_insights_last_report_export( $report, $days ) { return $GLOBALS['context_reports'][$report][$days] ?? array(); }
+function taxocommerce_insights_supplier_collect( $limit ) {
+    indicator_assert( 10 === $limit, 'supplier fallback bounded' );
+    ++$GLOBALS['context_reads']['suppliers'];
+    return $GLOBALS['context_supplier_fallback'] ?? array( 'state' => 'unavailable' );
+}
+function taxocommerce_insights_trends_market_snapshot( $limit ) {
+    indicator_assert( 8 === $limit, 'Trends fallback bounded' );
+    ++$GLOBALS['context_reads']['trends'];
+    return $GLOBALS['context_trends_fallback'] ?? array( 'state' => 'unavailable' );
+}
+function seo_analista_market_signals() { throw new RuntimeException( 'Commercial trend ranking must not run' ); }
+function taxocommerce_insights_catalog_build() { throw new RuntimeException( 'Catalog must not be regenerated' ); }
+function taxocommerce_insights_competitive_build_report() { throw new RuntimeException( 'Competition must not be regenerated' ); }
+function seo_analista_competition_snapshot( $limit ) {
+    indicator_assert( 10 === $limit, 'external position adapter preserved' );
+    ++$GLOBALS['context_reads']['rankings'];
+    return array( 'available' => true, 'row_count' => 7, 'keyword_gaps' => array() );
+}
+function indicator_context_saved( $report, $field, $data, $stamp, $extra = array() ) {
+    return array(
+        'schema' => array( 'name' => 'taxocommerce-insights-report', 'version' => 1 ),
+        'report' => $report, 'period_days' => 28, 'generated_at' => $stamp, 'html' => 'stored',
+        $field => $data,
+        'report_contract' => array_merge( array(
+            'schema_version' => 1, 'report' => $report, 'format' => 'structured', 'data_path' => '/' . $field,
+            'generated_at' => $stamp, 'context_identity' => array( 'site' => taxocommerce_insights_context_site() ),
+        ), $extra ),
+    );
+}
+$stamp = gmdate( 'c', time() - 10 );
+$supplier = array(
+    'kind' => 'supplier_inventory_snapshot', 'source' => 'local_supplier_catalog', 'state' => 'observed', 'read_at' => $stamp,
+    'scope' => array( 'requested_period_applies' => false, 'table_state' => 'observed', 'totals_state' => 'observed', 'detail_state' => 'observed',
+        'detail_limit' => 100, 'detail_rows' => 1, 'detail_complete' => true ),
+    'summary' => array( 'total' => 4, 'providers' => 1, 'linked_rows' => 2 ),
+    'rows' => array( array( 'proveedor' => 'Fixture supplier', 'total' => 4, 'linked' => 2, 'errors' => null, 'with_stock' => 0 ) ),
+);
+$trend_market = array(
+    'state' => 'observed_sample', 'read_at' => $stamp, 'scope_filtered' => false, 'requested_gsc_period_applies' => false,
+    'selection' => 'provider_type_round_robin_from_bounded_radar_first_sample', 'read_limit' => 500, 'export_limit' => 100, 'sample_rows' => 2, 'exported' => 2,
+    'items' => array(
+        array( 'query' => 'fixture discovery', 'provider' => 'public_autocomplete', 'metric' => 'discovery_only', 'value' => null ),
+        array( 'query' => 'fixture growth', 'provider' => 'public_explore', 'metric' => 'related_growth_pct', 'value' => 12, 'source_timeframe' => 'now 7-d' ),
+    ),
+);
+$cutoff = gmdate( 'Y-m-d', time() - 3 * DAY_IN_SECONDS );
+$from = gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS );
+$prior_to = gmdate( 'Y-m-d', time() - 31 * DAY_IN_SECONDS );
+$prior_from = gmdate( 'Y-m-d', time() - 58 * DAY_IN_SECONDS );
+$fingerprint = hash( 'sha256', 'sc-domain:example.test' );
+$catalog = array(
+    'kind' => 'catalog_evidence', 'property_fingerprint' => $fingerprint, 'gsc_ready' => true,
+    'period' => array( 'date_from' => $from, 'date_to' => $cutoff, 'previous_date_from' => $prior_from, 'previous_date_to' => $prior_to ),
+    'gsc_property_coverage' => array( 'comparable' => true, 'current' => array( 'complete' => true, 'days_expected' => 28 ), 'previous' => array( 'complete' => true, 'days_expected' => 28 ) ),
+    'scope' => array( 'current_state' => 'observed_sample', 'previous_state' => 'observed_sample', 'exhaustive' => false ),
+    'catalog' => array( 'category_state' => 'observed' ), 'summary' => array( 'mapped_sample_impressions' => 22, 'unmapped_sample_impressions' => 0 ),
+    'categories' => array( array( 'name' => 'Fixture category' ) ), 'unmapped_queries' => array(),
+);
+$GLOBALS['context_merchant_account'] = '12345';
+$settings = taxocommerce_insights_competitive_settings();
+$competitive = array(
+    'schema' => array( 'name' => 'seo_analista_competitive_report', 'version' => 2 ), 'evidence_version' => 1,
+    'evidence_scope' => array( 'scope_resolved' => true ), 'configuration' => $settings, 'period_days' => 28,
+    'sources' => array(
+        'merchant_competitive_visibility' => array( 'status' => 'partial', 'complete' => false, 'updated_at' => ( new DateTimeImmutable( 'now', wp_timezone() ) )->modify( '-1 minute' )->format( 'Y-m-d H:i:s' ) ),
+        'merchant_best_sellers' => array( 'status' => 'available', 'complete' => true, 'updated_at' => $stamp ),
+    ),
+    'market_competitors' => array( array( 'domain' => 'fixture.test' ) ),
+    'popular_products' => array( array( 'title' => 'Fixture product' ) ),
+);
+$GLOBALS['context_reports'] = array(
+    'proveedores' => array( 28 => indicator_context_saved( 'proveedores', 'suppliers_data', $supplier, $stamp ) ),
+    'tendencias' => array( 28 => indicator_context_saved( 'tendencias', 'trends_data', array( 'kind' => 'trend_evidence', 'market' => $trend_market ), $stamp ) ),
+    'catalogo' => array( 28 => indicator_context_saved( 'catalogo', 'catalog_data', $catalog, $stamp, array(
+        'period' => array( 'windows' => array( 'gsc_current' => array( 'start' => $from, 'end' => $cutoff ), 'gsc_previous' => array( 'start' => $prior_from, 'end' => $prior_to ) ) ),
+        'sources' => array( 'gsc' => array( 'property_fingerprint' => $fingerprint ) ),
+    ) ) ),
+    'competencia' => array( 28 => indicator_context_saved( 'competencia', 'competitive_data', $competitive, $stamp, array(
+        'context_identity' => array( 'site' => taxocommerce_insights_context_site(), 'merchant_scope' => taxocommerce_insights_context_merchant( $settings ) ),
+    ) ) ),
+);
+$context_report = array( 'source_cutoffs' => array( 'gsc_property_fingerprint' => $fingerprint, 'gsc_latest_imported_date' => $cutoff ), 'period_mode' => 'week' );
+$before = $GLOBALS['context_reads'];
+$market = taxocommerce_insights_executive_market_context( $context_report );
+indicator_assert( 'saved_specialist' === $market['suppliers']['origin'] && $before['suppliers'] === $GLOBALS['context_reads']['suppliers'], 'compatible supplier report avoids aggregate reads' );
+indicator_assert( 'saved_specialist' === $market['trends']['origin'] && $before['trends'] === $GLOBALS['context_reads']['trends'], 'compatible Trends report avoids local sample scan' );
+indicator_assert( null === $market['suppliers']['rows'][0]['sync_errors'] && 0 === $market['suppliers']['rows'][0]['stock_known'], 'unknown supplier count differs from measured zero' );
+indicator_assert( false === $market['suppliers']['current_stock_verified'] && false === $market['suppliers']['requested_period_applies'], 'stored inventory is not live or calendar scoped' );
+indicator_assert( null === $market['trends']['rows'][0]['growth'] && 12.0 === $market['trends']['rows'][1]['growth'], 'only valid growth units interpreted as percentage' );
+indicator_assert( 'observed_sample' === $market['catalog']['state'] && false === $market['catalog']['requested_period_applies'] && 0 === $market['catalog']['summary']['unmapped_sample_impressions'], 'catalog rolling context independent of calendar, observed zero retained' );
+indicator_assert( 7 === $market['competition']['positions_count'] && 'partial' === $market['competition']['merchant']['visibility']['state'] && 'observed_sample' === $market['competition']['merchant']['best_sellers']['state'], 'Merchant source coverage stays separate from external rankings' );
+indicator_assert( $before['rankings'] + 1 === $GLOBALS['context_reads']['rankings'], 'existing external ranking adapter retained' );
+ob_start();
+taxocommerce_insights_executive_render_specialist_context( $market );
+$html = ob_get_clean();
+indicator_assert( false !== strpos( $html, $from ) && false !== strpos( $html, 'fixture.test' ) && false !== strpos( $html, 'Parcial' ), 'saved context provenance, period and partial state visible' );
+
+$valid_reports = $GLOBALS['context_reports'];
+$GLOBALS['context_reports']['proveedores'][28]['report_contract']['context_identity']['site'] = 'other-site';
+$GLOBALS['context_reports']['tendencias'][28]['trends_data']['market']['scope_filtered'] = true;
+$GLOBALS['context_reports']['catalogo'][28]['catalog_data']['property_fingerprint'] = 'other-property';
+$GLOBALS['context_merchant_account'] = '67890';
+$before = $GLOBALS['context_reads'];
+$rejected = taxocommerce_insights_executive_market_context( $context_report );
+indicator_assert( $before['suppliers'] + 1 === $GLOBALS['context_reads']['suppliers'] && $before['trends'] + 1 === $GLOBALS['context_reads']['trends'], 'incompatible local snapshots fall back once to bounded collectors' );
+indicator_assert( 'unverified' === $rejected['catalog']['state'] && 'unverified' === $rejected['competition']['merchant']['state'], 'wrong property or Merchant account never reused' );
+$GLOBALS['context_reports'] = $valid_reports;
+$GLOBALS['context_merchant_account'] = '12345';
+$GLOBALS['context_competitive_settings']['signals'] = array( 'popular' );
+$rejected = taxocommerce_insights_executive_market_context( $context_report );
+indicator_assert( 'unverified' === $rejected['competition']['merchant']['state'], 'changed competitive settings reject old report' );
+$GLOBALS['context_competitive_settings'] = $settings;
+$invalid = $valid_reports['proveedores'][28];
+$invalid['generated_at'] = $invalid['report_contract']['generated_at'] = gmdate( 'c', time() - 901 );
+indicator_assert( array() === taxocommerce_insights_context_candidate( $invalid, 'proveedores', 'suppliers_data', time() ), 'expired report rejected' );
+$invalid = $valid_reports['proveedores'][28];
+unset( $invalid['report_contract']['context_identity'] );
+indicator_assert( array() === taxocommerce_insights_context_candidate( $invalid, 'proveedores', 'suppliers_data', time() ), 'old report without identity rejected' );
+$invalid = $supplier;
+$invalid['read_at'] = gmdate( 'c', time() + 60 );
+indicator_assert( ! taxocommerce_insights_context_supplier_valid( $invalid, time() ), 'future observation rejected' );
+$invalid = $supplier;
+$invalid['summary']['providers'] = 12;
+indicator_assert( ! taxocommerce_insights_context_supplier_valid( $invalid, time() ), 'insufficient detail for top sample rejected' );
+$invalid = $supplier;
+$invalid['scope']['totals_state'] = 'failed';
+indicator_assert( ! taxocommerce_insights_context_supplier_valid( $invalid, time() ), 'partial aggregate not reused as complete' );
+$invalid = $trend_market;
+$invalid['read_at'] = gmdate( 'c', time() - 901 );
+indicator_assert( ! taxocommerce_insights_context_trends_valid( $invalid, time() ), 'stale local Trend read rejected' );
+$invalid = $catalog;
+$invalid['gsc_property_coverage']['previous']['complete'] = false;
+indicator_assert( ! taxocommerce_insights_context_catalog_valid( $invalid, $valid_reports['catalogo'][28], $fingerprint, $cutoff ), 'catalog incomplete previous totals rejected' );
+indicator_assert( ! taxocommerce_insights_context_catalog_valid( $catalog, $valid_reports['catalogo'][28], $fingerprint, gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ) ), 'catalog window ending before current imported cutoff rejected' );
+$invalid = $competitive;
+$invalid['sources']['merchant_best_sellers']['updated_at'] = gmdate( 'c', time() - 8 * DAY_IN_SECONDS );
+indicator_assert( 'unverified' === taxocommerce_insights_context_merchant_source( $invalid, 'merchant_best_sellers', 'popular_products', 'popular', time() )['state'], 'recent report does not prove old provider evidence fresh' );
+indicator_assert( null === taxocommerce_insights_context_timestamp( '2026-02-31T12:00:00+00:00' ), 'invalid normalized date rejected' );
+echo "Insights specialist consolidation: source identity, periods, freshness, bounded reuse and no regeneration OK\n";
 
 echo "Insights calendar indicators: OK\n";
