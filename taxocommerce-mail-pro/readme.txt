@@ -4,7 +4,7 @@ Tags: imap, smtp, email, folders, webmail
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,9 @@ After a successful SMTP send, Pro attempts to append a copy to the IMAP Sent fol
 No. Only administrators with `manage_options` may use this first version.
 
 == Changelog ==
+
+= 0.1.2 =
+* Localize Autocheck result labels, statuses, static diagnostics, connection stages and totals in ES/EN/FR/DE/NL. Display saved known account diagnostics in the current administrator locale without changing stored rows, JSON exports, connection checks or mail operations. Regenerate POT/PO/MO and add offline presentation regression. Issue #3091.
 
 = 0.1.1 =
 * Run per-account IMAP connection checks on explicit administrator request. Results distinguish local settings, DNS/TCP, TLS, authentication and INBOX access. No emails are fetched or sent. SMTP delivery is not tested.

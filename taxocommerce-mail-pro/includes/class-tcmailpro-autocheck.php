@@ -166,6 +166,74 @@ final class TCMAILPRO_Autocheck {
         exit;
     }
 
+    /**
+     * Localize only the displayed copy of a saved diagnostic row.
+     *
+     * @param array $row Stored report row.
+     * @return array Display labels; the saved report and export are unchanged.
+     */
+    private static function display_row( $row ) {
+        $checks = array(
+            'file_scope' => __( 'Plugin file scope', 'taxocommerce-mail-pro' ),
+            'official_plugin_check' => __( 'Official Plugin Check', 'taxocommerce-mail-pro' ),
+            'encrypted_credentials' => __( 'Encrypted credentials', 'taxocommerce-mail-pro' ),
+            'imap_transport' => __( 'IMAP transport', 'taxocommerce-mail-pro' ),
+            'account_configuration' => __( 'Account configuration', 'taxocommerce-mail-pro' ),
+            'wp_mail_transport_isolated' => __( 'Isolated SMTP transport', 'taxocommerce-mail-pro' ),
+            'live_smtp' => __( 'Live SMTP test', 'taxocommerce-mail-pro' ),
+        );
+        $statuses = array(
+            'ok' => __( 'OK', 'taxocommerce-mail-pro' ),
+            'warning' => __( 'Warning', 'taxocommerce-mail-pro' ),
+            'error' => __( 'Error', 'taxocommerce-mail-pro' ),
+        );
+        $details = array(
+            'Unexpected plugin file.' => __( 'Unexpected plugin file.', 'taxocommerce-mail-pro' ),
+            'PHP token syntax parsed.' => __( 'PHP token syntax parsed.', 'taxocommerce-mail-pro' ),
+            'PHP parsing failed.' => __( 'PHP parsing failed.', 'taxocommerce-mail-pro' ),
+            'This is an internal static syntax scan, not an official WordPress Plugin Check or security audit.' => __( 'This is an internal static syntax scan, not an official WordPress Plugin Check or security audit.', 'taxocommerce-mail-pro' ),
+            'AES-256-GCM available for account secrets.' => __( 'AES-256-GCM available for account secrets.', 'taxocommerce-mail-pro' ),
+            'PHP OpenSSL and secure socket functions available.' => __( 'PHP OpenSSL and secure socket functions available.', 'taxocommerce-mail-pro' ),
+            'Plugin SMTP uses a new PHPMailer instance; does not modify wp_mail().' => __( 'Plugin SMTP uses a new PHPMailer instance; does not modify wp_mail().', 'taxocommerce-mail-pro' ),
+        );
+        $stages = array(
+            'configuration' => __( 'Configuration', 'taxocommerce-mail-pro' ),
+            'tcp' => __( 'TCP', 'taxocommerce-mail-pro' ),
+            'tls' => __( 'TLS', 'taxocommerce-mail-pro' ),
+            'greeting' => __( 'IMAP greeting', 'taxocommerce-mail-pro' ),
+            'authentication' => __( 'Authentication', 'taxocommerce-mail-pro' ),
+            'inbox' => __( 'Inbox', 'taxocommerce-mail-pro' ),
+            'complete' => __( 'Completed', 'taxocommerce-mail-pro' ),
+            'not_tested' => __( 'Not tested', 'taxocommerce-mail-pro' ),
+        );
+        $check = (string) $row['check'];
+        $status = (string) $row['status'];
+        $detail = (string) $row['details'];
+        $display_check = $checks[ $check ] ?? $check;
+        $display_detail = $details[ $detail ] ?? $detail;
+        if ( isset( $row['code'] ) && TCMAILPRO_Diagnostics::known( $row['code'] ) ) {
+            $display_detail = TCMAILPRO_Diagnostics::message( $row['code'] );
+            if ( isset( $row['stage'], $row['tested_at'] ) ) {
+                $stage = $stages[ $row['stage'] ] ?? $row['stage'];
+                $display_detail .= ' [' . $stage . '] ' . $row['tested_at'];
+            } elseif ( ! isset( $row['stage'] ) && in_array( $row['code'], array( 'configuration_ok', 'invalid_configuration', 'decrypt_failed' ), true ) ) {
+                $separator = strrpos( $check, ' / ' );
+                if ( false !== $separator ) {
+                    $display_check = substr( $check, 0, $separator ) . ' / ' . __( 'Configuration', 'taxocommerce-mail-pro' );
+                }
+            }
+        } elseif ( 'account_configuration' === $check ) {
+            $display_detail = TCMAILPRO_Diagnostics::message( 'ok' === $status ? 'accounts_present' : 'no_accounts' );
+        } elseif ( 'live_smtp' === $check ) {
+            $display_detail = TCMAILPRO_Diagnostics::message( 'smtp_not_tested' );
+        }
+        return array(
+            'check' => $display_check,
+            'status' => $statuses[ $status ] ?? $status,
+            'details' => $display_detail,
+        );
+    }
+
     public static function render() {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
@@ -191,10 +259,12 @@ final class TCMAILPRO_Autocheck {
             return;
         }
         echo '<p>' . esc_html__( 'Last executed', 'taxocommerce-mail-pro' ) . ': ' . esc_html( $report['executed_at'] ) . '</p>';
-        echo '<p><strong>' . esc_html( 'OK ' . (int) $report['totals']['ok'] . ' / WARN ' . (int) $report['totals']['warning'] . ' / ERROR ' . (int) $report['totals']['error'] ) . '</strong></p>';
+        /* translators: 1: successful checks, 2: warnings, 3: errors. */
+        echo '<p><strong>' . esc_html( sprintf( __( 'OK: %1$d / Warnings: %2$d / Errors: %3$d', 'taxocommerce-mail-pro' ), (int) $report['totals']['ok'], (int) $report['totals']['warning'], (int) $report['totals']['error'] ) ) . '</strong></p>';
         echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Check', 'taxocommerce-mail-pro' ) . '</th><th>' . esc_html__( 'Status', 'taxocommerce-mail-pro' ) . '</th><th>' . esc_html__( 'Details', 'taxocommerce-mail-pro' ) . '</th></tr></thead><tbody>';
         foreach ( $report['rows'] as $row ) {
-            echo '<tr><td>' . esc_html( $row['check'] ) . '</td><td>' . esc_html( $row['status'] ) . '</td><td>' . esc_html( $row['details'] ) . '</td></tr>';
+            $display = self::display_row( $row );
+            echo '<tr><td>' . esc_html( $display['check'] ) . '</td><td>' . esc_html( $display['status'] ) . '</td><td>' . esc_html( $display['details'] ) . '</td></tr>';
         }
         echo '</tbody></table>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tcmailpro_autocheck_export"><input type="hidden" name="check_mode" value="' . esc_attr( $mode ) . '">';

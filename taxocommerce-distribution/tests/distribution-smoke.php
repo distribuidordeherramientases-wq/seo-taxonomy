@@ -8,7 +8,7 @@ $admin = file_get_contents( $root . '/includes/admin.php' );
 $sitemaps = file_get_contents( $root . '/includes/sitemaps/engine.php' );
 
 $checks = array(
-    strpos( $main, 'Version: 0.1.8' ) !== false,
+    preg_match( '/Version:\s+([0-9]+\.[0-9]+\.[0-9]+)/', $main, $version ) && strpos( file_get_contents( $root . '/readme.txt' ), 'Stable tag: ' . $version[1] ) !== false,
     strpos( $main, "TCDIST_LEGACY_FEED_ACTIVE" ) !== false,
     strpos( $main, "TCDIST_LEGACY_SITEMAP_ACTIVE" ) !== false,
     strpos( $main, "taxocommerce_distribution_migrate_legacy_settings" ) !== false,

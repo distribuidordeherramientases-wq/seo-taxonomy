@@ -1,3 +1,9 @@
+## [0.1.21] — 2026-11-30 — Traducciones administrativas del chequeo de código (#3120)
+
+- Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 125 anteriores; 198 claves de interfaz por idioma.
+- Completa avisos, etiquetas, botones y recomendaciones del Code Check y cabecera mediante catálogos autónomos. Regenera los cinco MO y refuerza la regresión POT/PO/MO.
+- Sin cambios en preguntas, respuestas, CSV, permisos, rutas, datos ni otros plugins.
+
 ## [0.1.20] — 2026-11-14 — Autocheck inmediato y cabecera también en Contenidos de Core (#2675)
 
 - El Autocheck funcional adopta el formato de Import-Export: ejecución manual inmediata de las 25 comprobaciones, dos botones (ejecutar y descargar el último JSON), 6 grupos plegables y resultados con indicadores visuales.

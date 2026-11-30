@@ -104,6 +104,8 @@ jobs:
               php "$slug/tests/smoke.php"
             fi
             if [ "$slug" = "taxocommerce-google-bing" ]; then
+              php "$slug/tests/ecommerce-smoke.php"
+              node "$slug/tests/ecommerce-event-contract-smoke.js"
               php "$slug/tests/chatgpt-search-smoke.php"
               php "$slug/tests/gsc-freshness-smoke.php"
               php "$slug/tests/bing-shared-connection-smoke.php"
@@ -112,12 +114,17 @@ jobs:
               php "$slug/tests/data-quality-smoke.php"
               php "$slug/tests/analysis-export-consistency-smoke.php"
               php "$slug/tests/analysis-trend-evidence-smoke.php"
+              php "$slug/tests/analysis-trend-reader-smoke.php"
               php "$slug/tests/analysis-content-baseline-smoke.php"
               php "$slug/tests/analysis-content-report-smoke.php"
               php "$slug/tests/analysis-metric-comparison-smoke.php"
+              php "$slug/tests/analysis-catalog-report-smoke.php"
+              php "$slug/tests/analysis-catalog-report-smoke.php" --no-taxonomy
+              php "$slug/tests/analysis-supplier-report-smoke.php"
               php "$slug/tests/analysis-indicators-smoke.php"
               php "$slug/tests/analysis-unified-smoke.php"
               php "$slug/tests/analysis-unified-smoke.php" --without-legacy
+              php "$slug/tests/analysis-unified-smoke.php" --without-dispatcher
               php "$slug/tests/analysis-unified-smoke.php" --without-legacy --missing-competition-builder
               php "$slug/tests/geo-bridge-smoke.php"
               php "$slug/tests/analysis-chunked-json-smoke.php"
@@ -329,6 +336,7 @@ jobs:
           php taxocommerce-google-bing/tests/head-tags-smoke.php
           php taxocommerce-google-bing/tests/head-tags-inventory-smoke.php
           php taxocommerce-google-bing/tests/ecommerce-smoke.php
+          node taxocommerce-google-bing/tests/ecommerce-event-contract-smoke.js
           php taxocommerce-google-bing/tests/cloudflare-migration-smoke.php
           php -l taxocommerce-google-bing/includes/class-taxocommerce-insights-consent.php
           php taxocommerce-google-bing/tests/consent-smoke.php

@@ -1,3 +1,9 @@
+## [0.1.20] — 2026-11-29 — Traducciones administrativas y del chequeo de código (#3100)
+
+- Incorpora 82 claves gettext en ES/EN/FR/DE/NL (410 entradas); conserva las 132 anteriores. POT, PO y MO contienen 214 claves de interfaz por idioma.
+- Traduce avisos, validaciones, recomendaciones técnicas, cabecera y resumen visual del Autocheck. Los identificadores, informes JSON y datos de tareas no cambian.
+- Refuerza la prueba de correspondencia PO/MO. Sin cambios en Lite, Core ni otros plugins.
+
 ## [0.1.19] — 2026-11-23 — Aislamiento de la cabecera Pro frente a Lite (#2942)
 
 - La cabecera y el estilo de Tasks Pro se muestran solo en la página administrativa exacta `taxocommerce-tasks`; no se activan en `taxocommerce-tasks-lite`.

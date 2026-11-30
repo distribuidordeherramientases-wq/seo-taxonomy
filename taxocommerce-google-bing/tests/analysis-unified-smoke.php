@@ -6,8 +6,10 @@
  */
 define( 'ABSPATH', __DIR__ );
 define( 'SEO_ANALISTA_VERSION', '3.9.0' );
+define( 'DAY_IN_SECONDS', 86400 );
 class Insights_Stop_Response extends Exception {}
 $without_legacy = in_array( '--without-legacy', $argv, true );
+$without_dispatcher = in_array( '--without-dispatcher', $argv, true );
 $missing_builder = in_array( '--missing-competition-builder', $argv, true );
 set_error_handler( static function ( $severity, $message, $file, $line ) { throw new ErrorException( $message, 0, $severity, $file, $line ); } );
 $GLOBALS['invocations'] = array(
@@ -50,7 +52,7 @@ function esc_html__( $value, $domain ) { return esc_html( $value ); }
 function __( $value, $domain ) { return $value; }
 function number_format_i18n( $value, $decimals = 0 ) { return number_format( (float) $value, $decimals ); }
 function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
-function seo_analista_content_work( $days, $limit, &$context ) { $context = array(); return array(); }
+function seo_analista_content_work( $days, $limit, &$context, $scope = 'content' ) { $context = array(); return array(); }
 function wp_send_json_success( $payload ) {
     $GLOBALS['last_response'] = array( 'success' => true, 'data' => $payload );
     throw new Insights_Stop_Response();
@@ -62,6 +64,7 @@ function wp_send_json_error( $payload, $status ) {
 function wp_remote_get() { throw new RuntimeException( 'Unexpected remote request' ); }
 function wp_remote_post() { throw new RuntimeException( 'Unexpected remote request' ); }
 if ( ! $without_legacy ) {
+if ( ! $without_dispatcher ) {
 function seo_analista_lazy_reports() {
     return array(
         'directrices' => array( 'label' => 'Qué hacer', 'description' => 'Comercial' ),
@@ -79,7 +82,18 @@ function seo_analista_lazy_render_partial( $report, $days ) {
         echo '<section>Informe especializado ' . esc_html( $report ) . '</section>';
     }
 }
-function seo_analista_lazy_render_summary( $days ) {}
+}
+function insights_mock_legacy_renderer( $report, $days ) {
+    $GLOBALS['invocations']['other']++;
+    echo '<section>Informe especializado ' . esc_html( $report ) . '</section>';
+}
+function seo_analista_lazy_render_summary( $days ) { insights_mock_legacy_renderer( 'resumen', $days ); }
+function seo_analista_lazy_render_search_console( $days ) { insights_mock_legacy_renderer( 'search_console', $days ); }
+function seo_analista_render_structure_view( $days ) { insights_mock_legacy_renderer( 'estructura', $days ); }
+function seo_analista_lazy_render_catalog( $days ) { insights_mock_legacy_renderer( 'catalogo', $days ); }
+function seo_analista_render_trends_view( $days ) { insights_mock_legacy_renderer( 'tendencias', $days ); }
+function seo_analista_lazy_render_suppliers( $days ) { insights_mock_legacy_renderer( 'proveedores', $days ); }
+function seo_analista_lazy_render_sources( $days ) { insights_mock_legacy_renderer( 'fuentes', $days ); }
 }
 // The one-click Competition report introduced in Insights 1.1.54 builds
 // and saves before rendering. Stub its owned helpers in this offline test.
@@ -87,7 +101,7 @@ if ( ! $missing_builder ) {
 function taxocommerce_insights_competitive_build_report( $days ) {
     return array(
         'schema' => array( 'name' => 'seo_analista_competitive_report', 'version' => 2 ),
-        'period_days' => (int) $days,
+        'period_days' => in_array( (int) $days, array( 28, 90 ), true ) ? (int) $days : 28,
         'opportunities' => array(),
     );
 }
@@ -96,7 +110,8 @@ function taxocommerce_insights_competitive_save_report( $report ) {
     $GLOBALS['mock_options']['taxocommerce_insights_competitive_report_v2'] = $report;
     return true;
 }
-function taxocommerce_insights_competitive_render_panel( $days ) {
+function taxocommerce_insights_competitive_render_panel( $days, $report = null ) {
+    insights_check( is_array( $report ) && $GLOBALS['mock_options']['taxocommerce_insights_competitive_report_v2'] === $report, 'renderer receives exact saved competition payload' );
     $GLOBALS['invocations']['competition']++;
     echo '<section><h2>Inteligencia competitiva · fuentes oficiales</h2><p>Mercado sin scrapers</p></section>';
 }
@@ -175,7 +190,7 @@ require dirname( __DIR__ ) . '/includes/analysis/analista-geo-bridge.php';
 
 $reports = taxocommerce_google_bing_analysis_reports();
 insights_check( 11 === count( $reports ) && isset( $reports['calidad_datos'], $reports['contenido'] ), 'all eleven Insights reports registered' );
-if ( $without_legacy ) {
+if ( $without_legacy || $without_dispatcher ) {
     insights_check( ! function_exists( 'seo_analista_lazy_reports' ) && ! function_exists( 'seo_analista_lazy_render_partial' ), 'both legacy functions truly absent' );
 }
 insights_check( ! isset( $reports['trabajo'] ), 'duplicate work button remains absent' );
@@ -202,6 +217,10 @@ insights_check( ! isset( $export['plan_accion'] ), 'no executable action plan ex
 insights_check( 'Google Search Console' === (string) ( $export['periods'][0]['gsc']['source'] ?? '' ), 'source attribution preserved' );
 insights_check( '2026-11-08' === ( $export['source_cutoffs']['gsc_latest_imported_date'] ?? '' ), 'cutoff retained for provenance' );
 insights_check( 1 === $GLOBALS['invocations']['indicators'], 'new indicator builder runs once' );
+$contract = $export['report_contract'];
+insights_check( 1 === $contract['schema_version'] && 'consolidation' === $contract['layer'] && '' === $contract['data_path'], 'calendar contract references root payload' );
+insights_check( null === $contract['period']['requested_days'] && 'week' === $contract['period']['effective_mode'] && '2026-11-02' === $contract['period']['windows'][0]['start'], 'calendar contract preserves actual dates' );
+insights_check( false === $contract['reuse']['eligible'], 'calendar is not automatically reused' );
 insights_check( 0 === $GLOBALS['invocations']['directrices'], 'legacy directrices renderer is skipped' );
 insights_check( 0 === $GLOBALS['invocations']['decision_plan'], 'legacy editorial validation not executed' );
 insights_check( 0 === $GLOBALS['invocations']['roadmap'], 'legacy editorial roadmap not executed' );
@@ -238,6 +257,10 @@ try {
 }
 insights_check( true === $GLOBALS['last_response']['success'], 'specialist report still available' );
 insights_check( 60 === taxocommerce_insights_last_report_export( 'resumen', 60 )['period_days'], 'specialist report saved' );
+$presentation = taxocommerce_insights_last_report_export( 'resumen', 60 )['report_contract'];
+insights_check( 'presentation_only' === $presentation['format'] && null === $presentation['data_path'] && array() === $presentation['period']['windows'] && false === $presentation['reuse']['eligible'], 'presentation-only cannot imply measured dates or reuse' );
+$_POST = array( 'report' => 'resumen', 'days' => '60' );
+try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
 // Report URL returned inside the AJAX JSON must be usable by the same
 // session without an HTML entity decoding step.
 $report_url = (string) ( $GLOBALS['last_response']['data']['report_download_url'] ?? '' );
@@ -257,7 +280,7 @@ insights_check( 0 === $GLOBALS['invocations']['decision_plan'], 'specialist repo
 // Simulate legacy monolith's generic renderer already loaded. Competition
 // must use the Insights-owned callback and never emit historical SERP HTML.
 $other_before = $GLOBALS['invocations']['other'];
-$_POST = array( 'report' => 'competencia', 'days' => '28' );
+$_POST = array( 'report' => 'competencia', 'days' => '60' );
 try {
     taxocommerce_insights_analysis_ajax();
 } catch ( Insights_Stop_Response $stop ) {
@@ -272,10 +295,12 @@ insights_check( 1 === $GLOBALS['invocations']['competition'], 'Insights competit
 insights_check( $other_before === $GLOBALS['invocations']['other'], 'legacy renderer never executes for competition' );
 insights_check( false !== strpos( $GLOBALS['last_response']['data']['html'], 'Inteligencia competitiva' ), 'new market report displayed' );
 insights_check( false === strpos( $GLOBALS['last_response']['data']['html'], 'SerpApi/ScraperAPI' ), 'old SERP report not displayed' );
+$competition = taxocommerce_insights_last_report_export( 'competencia', 60 );
+insights_check( 60 === $competition['report_contract']['period']['requested_days'] && 28 === $competition['report_contract']['period']['effective_days'] && array() === $competition['report_contract']['period']['windows'], 'competition requested vs effective period, no fabricated dates' );
 
 }
 
-foreach ( array( 'contenido' => 'content_data', 'calidad_datos' => 'data_quality' ) as $native => $field ) {
+foreach ( array( 'contenido' => 'content_data', 'estructura' => 'structure_data', 'search_console' => 'search_console_data', 'catalogo' => 'catalog_data', 'tendencias' => 'trends_data', 'proveedores' => 'suppliers_data', 'fuentes' => 'sources_data', 'calidad_datos' => 'data_quality' ) as $native => $field ) {
     $_POST = array( 'report' => $native, 'days' => '28' );
     ob_start();
     try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
@@ -283,6 +308,19 @@ foreach ( array( 'contenido' => 'content_data', 'calidad_datos' => 'data_quality
     insights_check( '' === $output && true === $GLOBALS['last_response']['success'], 'native route returns clean AJAX response: ' . $native );
     $stored = taxocommerce_insights_last_report_export( $native, 28 );
     insights_check( isset( $stored[$field] ) && isset( $stored['html'], $stored['text'] ), 'native structured and historical export fields preserved: ' . $native );
+    if ( 'catalogo' === $native ) {
+        insights_check( false === $stored[$field]['gsc_ready'] && null === $stored[$field]['scope']['current_pairs'], 'catalog source unavailable without fabricating zeros' );
+    }
+    if ( 'fuentes' === $native ) {
+        insights_check( 'unverified' === $stored[$field]['sources']['ga4_analyst']['state'], 'source report uses only stored capture evidence' );
+        insights_check( null === $stored[$field]['scheduler']['overdue'] && null === $stored[$field]['sources']['suppliers']['complete'], 'optional local sources do not fabricate zero or coverage' );
+        insights_check( 'per_source' === $stored['report_contract']['period']['scope'] && array() === $stored['report_contract']['period']['windows'], 'no fabricated source windows' );
+    }
+    if ( 'proveedores' === $native ) {
+        insights_check( 'unavailable' === $stored[$field]['state'] && null === $stored[$field]['summary']['providers'], 'optional source does not fabricate zero counts' );
+        insights_check( 'snapshot' === $stored['report_contract']['period']['kind'] && false === $stored['report_contract']['period']['requested_period_applies'] && null === $stored['report_contract']['period']['effective_days'] && array() === $stored['report_contract']['period']['windows'], 'supplier snapshot cannot imply a historical date window' );
+    }
+    insights_check( 'structured' === $stored['report_contract']['format'] && '/' . $field === $stored['report_contract']['data_path'] && false === $stored['report_contract']['reuse']['eligible'], 'structured contract references existing data: ' . $native );
 }
 $_POST = array( 'report' => array( 'invalid' ), 'days' => '28' );
 try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
@@ -294,6 +332,65 @@ try {
 } catch ( Insights_Stop_Response $stop ) {
 }
 insights_check( 400 === $GLOBALS['last_response']['status'], 'duplicate work action remains rejected' );
+// Exercise local-source diagnostics independently of the legacy report engine.
+class Insights_Source_Probe_DB {
+    public $prefix = 'wp_';
+    public $last_error = '';
+    public $calls = 0;
+    private $suppressed = false;
+    public function suppress_errors( $value ) {
+        $old = $this->suppressed;
+        $this->suppressed = $value;
+        return $old;
+    }
+    public function esc_like( $value ) { return $value; }
+    public function prepare( $query, $table ) {
+        insights_check( 'SHOW TABLES LIKE %s' === $query, 'only optional table probes allowed' );
+        return $table;
+    }
+    public function get_var( $table ) {
+        ++$this->calls;
+        $this->last_error = 'wp_seo_search_log' === $table ? 'test database error' : '';
+        return 'wp_seo_proveedores_productos' === $table ? $table : null;
+    }
+}
+if ( ! function_exists( 'seo_google_trends_get_signals' ) ) {
+    function seo_google_trends_get_signals( $limit, $read_only, &$state ) {
+        insights_check( 1 === $limit && true === $read_only, 'only bounded read-only Trends sample' );
+        $state = 'observed_sample';
+        return array( array( 'query_text' => 'fixture' ) );
+    }
+}
+if ( ! function_exists( 'seo_analista_resolve_property_id' ) ) {
+    function seo_analista_resolve_property_id() { return 'sc-domain:example.test'; }
+}
+if ( ! function_exists( 'seo_analista_period' ) ) {
+    function seo_analista_period( $property, $days ) {
+        return array( 'date_from' => gmdate( 'Y-m-d', time() - 29 * 86400 ), 'date_to' => gmdate( 'Y-m-d', time() - 2 * 86400 ) );
+    }
+}
+if ( ! function_exists( 'seo_analista_period_metrics' ) ) {
+    function seo_analista_period_metrics( $property, $start, $end ) {
+        return array( 'source' => 'legacy_query_page', 'days_available' => 2, 'days_expected' => 28 );
+    }
+}
+$GLOBALS['wpdb'] = new Insights_Source_Probe_DB();
+$GLOBALS['mock_options']['tgb_capture_evidence_ga4_28'] = array(
+    'state' => 'ok', 'observed_at' => time(),
+    'period' => array( 'start' => gmdate( 'Y-m-d', time() - 29 * 86400 ), 'end' => gmdate( 'Y-m-d', time() - 2 * 86400 ) ),
+    'metrics' => array( 'sessions' => 150, 'purchases' => 0, 'revenue' => 0 ),
+);
+$before = $GLOBALS['invocations']['google_snapshot'];
+$source_report = taxocommerce_insights_sources_build( 28 );
+insights_check( 2 === $GLOBALS['wpdb']->calls, 'one probe per optional local integration' );
+insights_check( 'present_unverified' === $source_report['sources']['suppliers']['state'], 'table existence is not data availability' );
+insights_check( 'failed' === $source_report['sources']['internal_search']['state'], 'database error differs from absence' );
+insights_check( 'partial' === $source_report['sources']['search_console']['state'], 'partial GSC totals not complete' );
+insights_check( 'observed_sample' === $source_report['sources']['trends']['state'] && null === $source_report['sources']['trends']['complete'], 'sample is not coverage' );
+insights_check( 'review' === $source_report['sources']['ecommerce']['state'], 'observed zero purchases is a review signal' );
+insights_check( $before === $GLOBALS['invocations']['google_snapshot'], 'no GA4 or opportunity report is executed for diagnostics' );
+unset( $GLOBALS['wpdb'] );
+
 $GLOBALS['mock_options'] = array();
 insights_check( array() === taxocommerce_insights_last_plan_export(), 'empty snapshot handled' );
 echo "Insights market unified Analysis regression: OK (legacy=" . ( $without_legacy ? "absent" : "present" ) . ", competition builder=" . ( $missing_builder ? "absent" : "present" ) . ")\n";

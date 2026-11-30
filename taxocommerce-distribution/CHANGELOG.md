@@ -1,3 +1,8 @@
+## [0.1.23] - 2026-11-29 - Resumable commercial feed generation (#3112)
+
+- Five independent feed workload levels; PHP process CPU, memory and elapsed-time feedback; bounded windows, pauses, watchdog and retry of uncommitted batches using durable file checkpoints. Distinguish read/write failures from catalog exclusions and report progress, retries and sample IDs. Retain stable URLs and existing channels.
+- Resolve native WooCommerce media and optional historical image registries without requiring the monolith. Ignore confirmed missing external images and do not substitute fictitious product images. No HTTP requests to image providers. Preserve previously published complete files when a batch fails.
+
 ## [0.1.22] - 2026-11-25 - OpenAI discovery preparation (#2954)
 
 - Add an optional OpenAI CSV channel to the existing bounded worker with separate exclusion counts and organic-only eligibility.

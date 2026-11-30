@@ -199,8 +199,22 @@ if (!function_exists('seo_analista_lazy_render_search_console')) {
 if (!function_exists('seo_analista_lazy_render_summary')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_lazy_render_summary($days) {
-        $data = seo_analista_get_data($days);
-        $google = seo_analista_google_snapshot($days, false);
+        // The summary needs measured GSC rows and descriptive aggregates,
+        // not opportunity rankings or the commercial Google engine.
+        $data = seo_analista_get_data($days, true);
+        if (!empty($data['ready'])) {
+            $queries = (array) ($data['queries'] ?? array());
+            $previous_queries = (array) ($data['previous_queries'] ?? array());
+            $data['current']['queries'] = count($queries);
+            $data['previous']['queries'] = count($previous_queries);
+            $data['distribution'] = seo_analista_distribution($queries);
+            $data['previous_distribution'] = seo_analista_distribution($previous_queries);
+            $data['visibility_index'] = seo_analista_visibility_index($data['distribution']);
+            $data['previous_visibility_index'] = seo_analista_visibility_index($data['previous_distribution']);
+            $data['page_types'] = seo_analista_page_type_summary((array) ($data['pages'] ?? array()));
+        }
+        // Only GA4 is consumed by the established summary renderer.
+        $google = array('ga4'=>seo_analista_ga4_snapshot($days));
         $evolution = seo_analista_evolution_snapshot($days, $data);
         $search = seo_analista_internal_search_snapshot($days, 40);
         $catalog_structure = seo_analista_catalog_structure_snapshot((array) ($data['pages'] ?? array()));

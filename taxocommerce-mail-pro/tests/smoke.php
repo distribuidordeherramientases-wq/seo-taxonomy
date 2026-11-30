@@ -18,7 +18,7 @@ function wp_strip_all_tags( $value ) { return strip_tags( $value ); }
 function sanitize_text_field( $value ) { return preg_replace( '/[\x00-\x1f\x7f]/', '', strip_tags( (string) $value ) ); }
 require_once dirname( __DIR__ ) . '/includes/class-tcmailpro-accounts.php';
 require_once dirname( __DIR__ ) . '/includes/class-tcmailpro-diagnostics.php';
-function __($text, $domain = '') { return $text; }
+function __($text, $domain = '') { return ! empty( $GLOBALS['tcmailpro_test_translation'] ) && 'taxocommerce-mail-pro' === $domain ? 'i18n:' . $text : $text; }
 require_once dirname( __DIR__ ) . '/includes/class-tcmailpro-imap.php';
 function assert_mail( $value, $message ) {
     if ( ! $value ) {
@@ -78,3 +78,26 @@ assert_mail( 'imap_tcp_failed' === TCMAILPRO_IMAP::socket_failure( 111, 'Connect
 assert_mail( 'imap_timeout' === TCMAILPRO_IMAP::socket_failure( 110, 'Timed out' ), 'Timeout classification' );
 assert_mail( ! TCMAILPRO_Diagnostics::known( 'raw secret' ), 'Unknown diagnostics rejected' );
 echo "PASS: diagnostic classification.\n";
+
+// The saved diagnostic remains unchanged when the administrator changes locale.
+require_once dirname( __DIR__ ) . '/includes/class-tcmailpro-autocheck.php';
+$GLOBALS['tcmailpro_test_translation'] = true;
+$display_row = new ReflectionMethod( 'TCMAILPRO_Autocheck', 'display_row' );
+$display_row->setAccessible( true );
+$row = array( 'check' => 'official_plugin_check', 'status' => 'warning', 'details' => 'This is an internal static syntax scan, not an official WordPress Plugin Check or security audit.' );
+$original = $row;
+$display = $display_row->invoke( null, $row );
+assert_mail( 'i18n:Official Plugin Check' === $display['check'] && 'i18n:Warning' === $display['status'] && 0 === strpos( $display['details'], 'i18n:' ), 'Static diagnostic labels must be localized.' );
+assert_mail( $original === $row, 'Stored diagnostic row must not be changed.' );
+$row = array( 'check' => 'support@example.test / IMAP', 'status' => 'error', 'details' => 'Old locale message', 'code' => 'imap_auth_rejected', 'stage' => 'authentication', 'tested_at' => '2026-11-29T10:00:00+00:00' );
+$original = $row;
+$display = $display_row->invoke( null, $row );
+assert_mail( $row['check'] === $display['check'] && 'i18n:Error' === $display['status'] && TCMAILPRO_Diagnostics::message( 'imap_auth_rejected' ) . ' [i18n:Authentication] ' . $row['tested_at'] === $display['details'], 'Account diagnostic must use current locale and preserve stage date.' );
+assert_mail( $original === $row, 'Account evidence must remain unchanged.' );
+$row = array( 'check' => 'support@example.test / Configuración', 'status' => 'ok', 'details' => 'Old locale message', 'code' => 'configuration_ok' );
+$display = $display_row->invoke( null, $row );
+assert_mail( 'support@example.test / i18n:Configuration' === $display['check'], 'Saved configuration label must use current locale.' );
+$row = array( 'check' => 'future_check', 'status' => 'future_status', 'details' => 'Future detail' );
+assert_mail( $row === $display_row->invoke( null, $row ), 'Unknown legacy fields must remain visible.' );
+unset( $GLOBALS['tcmailpro_test_translation'] );
+echo "PASS: localized Autocheck presentation and stable saved reports.\n";

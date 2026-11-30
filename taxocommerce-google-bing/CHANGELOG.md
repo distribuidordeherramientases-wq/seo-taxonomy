@@ -1,3 +1,67 @@
+## [1.1.101] — 2026-11-30 — Isolated GA4 ecommerce event contract (#3092)
+
+- Verify actual PHP ecommerce event construction and emitted JavaScript in an offline fixture with a local intercepted gtag receiver. Route events only to the configured GA4 measurement ID; capture hidden single-rate and multiple-package shipping fields in classic checkout. Preserve consent/admin gating and distinguish session-scoped duplicate prevention from actual delivery. No live orders, payment, network calls or commercial analytics in the fixture. Checkout Blocks, real browser and Google receipt remain unverified. Issue #3092, refs #3070.
+- Integrate PR #3094 on top of 1.1.100 without replacing the already released 1.1.93–1.1.100 report changes.
+
+## [1.1.100] — 2026-11-30 — Consolidation and compatible GA4 evidence reuse (#3119)
+
+- Summary uses the existing evidence-only GSC collector and descriptive aggregates; no unused Google opportunity engine, intent or opportunity rankings. Retain the established renderer, normalized query counts, distribution, visibility, movement, historical trends, GA4, Bing, internal search and catalog structure.
+- Share validated summary/event GA4 responses only for identical unfiltered request arguments, current connection identity and closed property-timezone windows, with 15-minute observation expiry. Reject malformed, thresholded or truncated evidence; no credentials in exports. Scope executive breakdown caches by connection, type and exact dates, retaining explicitly bounded rankings. Calendar Indicators reuse the already-read GSC candidate within the same build; no persisted GSC snapshot is treated as current or calendar-compatible by requested length alone.
+- Preserve calendar and historical JSON schemas, existing refresh paths, legacy functions and zero vs unavailable semantics; add collection provenance. Tests cover repeat calls, connection/period changes, expiry, partial and malformed data, one GSC read per window and summary isolation. No new tables, API calls on cache hits, or background jobs. General cross-report reuse and measured site performance remain pending.
+
+## [1.1.99] — 2026-11-29 — Structured source and quality diagnostics (#3114)
+
+- Add `sources_data` and per-source period metadata. Use saved connection-scoped captures, local Search Console coverage, a bounded Trends sample, optional table probes and the previously saved competition report. No full GA4/Bing/opportunity report generation, inventory/search-log scans or editorial self-tests in the new specialist source route. Preserve historical functions, exports, settings and Autotest.
+- Share capture metadata with `data_quality`; distinguish capture success, freshness, unknown coverage, invalid/future dates and historical windows. Check saved manual reports against the current connection and period. Preserve measured zeros and reject unavailable or limited GA4 attribution. Keep bounded Action Scheduler and WooCommerce checks; no new API, tables, refreshes or automatic reuse.
+- Regression fixtures cover evidence dates, local source probes, partial GSC coverage, no remote calls, specialist routing and report contract.
+
+## [1.1.98] — 2026-11-29 — Structured supplier inventory evidence (#3110)
+
+- Share a read-only optional supplier inventory collector between the individual report and the legacy snapshot adapter. Combine three global counts into one SQL aggregate; retain bounded detail, existing warnings and legacy export keys. No provider refresh, schema installation or inventory writes.
+- Add `suppliers_data` and a snapshot period contract. Missing source, failed/partial reads and measured zero are distinct. Linked IDs are not verified published products; stock is the recorded indication, and maximum import/sync timestamps do not prove complete feed execution. Interpret valid DATETIME values using WordPress local timezone; disclose unresolved, invalid and future timestamps, sample limits and heuristic warning thresholds.
+- Keep historic report downloads, settings and other consumers. Add collector, optional source, error, date, sample and legacy regression fixtures. No new API, tables or background jobs.
+
+## [1.1.97] — 2026-11-29 — Consolidate Competition evidence (#3106)
+
+- Reuse the existing local Merchant snapshot for Best Sellers and visibility categories; select requested sources before processing. Share the bounded Trends market projection and query-only GSC acceleration without commercial ranking or catalog enrichment. No full Bing/GA4 report requests merely to show status: use connection-scoped stored capture evidence with its own period and freshness assessment.
+- Keep the existing competition schema, settings, snapshot/history and explicit authenticated refresh endpoints. New evidence metadata records actual source windows, selection, incomplete and cached states. Preserve the legacy opportunities list as neutral evidence records; older reports retain historical presentation. Partial visibility cannot imply complete evidence; unresolved selected category IDs do not silently broaden scope. No new tables, APIs or background work.
+- Extend regression fixtures for source selection, read counts, shared projections, partial/cached data, scope and period identity. Automatic cross-report reuse stays disabled pending compatibility validation.
+
+## [1.1.96] — 2026-11-29 — Independent Trends evidence (#3101)
+
+- Export `trends_data` from a bounded local read of stored market signals, preserving provider, seed, geography, observation/import dates, original timeframe and distinct metric units. Autocomplete is discovery only, breakout qualitative and relative interest requires a valid anchor. Do not merge heterogeneous provider evidence or attribute the requested GSC period to Trends. No refresh, installation or remote request in the report reader.
+- Own-search acceleration uses equivalent complete property windows and observed positive previous impressions; reads only queries and totals, without page scans, scoring, catalog enrichment or directive building. Preserve legacy selectors and routes by default. Missing previous positions remain null; neither external nor own signals are commercial instructions.
+- Common structured contract, shared renderer and regression fixtures for independent sources, bounds, unavailable sources and observed values. Retain histories and complete export. No new tables, API or background work.
+
+## [1.1.95] — 2026-11-29 — Structured Catalog demand evidence (#3098)
+
+- Replace the individual Catalog report's mismatched legacy guidance adapter with a structured evidence snapshot. Reuse the existing local query/URL sample once per period for category and unmapped-query aggregation; keep the legacy demand UI, scoring functions, public signatures/default behavior and exports available.
+- Evidence mode skips hardware-specific query scoring, commercial decisions, priority and inferred trends; groups bounded unmapped queries by lexical similarity, with optional category candidates explicitly heuristic. Record actual sample thresholds, limits, property identity, coverage, missing observations, local URL mapping, and distinct current published product counts in category branches. Parent/child totals overlap; samples do not measure total market demand, stock or missing assortment.
+- Add catalog_data under the common JSON contract, render the same snapshot, and keep reuse disabled pending compatibility checks. No new remote calls, SQL statements, storage tables or background work. Use existing property coverage reads and avoid unused legacy diagnostics/scoring. Regression fixtures cover source failure, empty and zero values, mapping, one sample read per period, neutral display and historical paths.
+
+## [1.1.94] — 2026-11-29 — Structured Search Console evidence (#3090)
+
+- Search Console uses the existing local collector in evidence-only mode, without computing commercial opportunities, whole-sample intent, unused historical trend series or health reads. Preserve legacy collector, dispatcher and complete report contracts.
+- Export `search_console_data` under the common contract: exact property fingerprint, actual windows and property coverage, measured totals/comparisons, bounded samples, position distributions, movement of matched observed queries and heuristic page groupings. Never infer real query births/losses from missing sample rows. Keep normalized query identity and page path classification limitations explicit.
+- Display the same structured result; preserve HTML/text downloads and stored histories. No new provider calls, SQL tables or background jobs. Reuse remains blocked pending full compatibility checks. Extend regressions for scope, zero, incomplete coverage, mismatched windows and observed movement.
+
+## [1.1.93] — 2026-11-29 — Specialized Structure evidence (#3088)
+
+- Scope the shared collector to WooCommerce categories and optional published structural pages, without scanning unrelated posts or products in the specialist entity collector. Share URL evidence, historical coverage, query samples and presentation with Content.
+- Export `structure_data` (140 entities, 70 displayed), category parent/child and product counts, optional Vocabulary/relations, and bounded heuristic architecture findings (80/60). Optional category metadata is not a required field. Preserve the legacy architecture checks and consumers without presenting execution orders or attributed market demand as measured URL traffic.
+- Register the new snapshot under the common JSON contract; preserve historic downloads and complete export. Automatic reuse remains blocked. No new provider calls or tables. Extend regression fixtures for scope, optional data and architecture findings.
+
+## [1.1.92] — 2026-11-29 — Administrative guidance and diagnostics localization (#3053)
+
+- Complete 37 administrator-facing gettext keys in ES/EN/FR/DE/NL (185 entries since 1.1.88): catalog demand, OAuth authorization, recovery instructions, technical manuals, Search Console synchronization and diagnostic messages, and Trends radar guidance. Preserve all previous translations and concurrent report improvements (#3075, #3077, #3080, #3084). Rebuild PO/MO and extend catalog regression. Coverage: 776/841 es_ES and 778/841 in each of en_US, fr_FR, de_DE and nl_NL; hardcoded UI is not included in this metric.
+
+## [1.1.91] — 2026-11-29 — Unified report execution and evidence contract (#3084)
+
+- Use the eleven-report registry as the source of builder, renderer, dependencies, evidence field, period kind and architectural layer. Seven presentation-only reports call their existing renderer directly; four structured reports build once and render the same snapshot. Preserve the historical public registry/dispatcher and existing routes, storage keys, permissions and downloads.
+- Add versioned `report_contract` metadata to newly generated individual and calendar reports, referencing existing payloads, requested and known effective periods, source states/coverage and blocking automatic reuse until identity and freshness are verified. Preserve current JSON schemas, old snapshots and complete export.
+- Competition renders the computed snapshot, preserves its dedicated history/manual path and distinguishes the effective 28/90-day horizon from the requested horizon. No new external calls, SQL tables or source processing.
+- Extend execution and compatibility regressions for direct rendering, missing callbacks and evidence metadata.
+
 ## [1.1.90] — 2026-11-29 — Shared metric comparison semantics (#3080)
 
 - Centralize finite numeric observations and comparisons in the existing data quality component. Preserve measured zeros, distinguish absent/not-observed/incomplete/stale/failed evidence, retain absolute changes for a zero baseline without an undefined percentage, and require comparable periods/sources. No automatic claim of a new entity from missing data.

@@ -66,8 +66,8 @@ function taxocommerce_insights_content_measurement( array $row ) {
 }
 
 /** Build a bounded snapshot from the collector's existing maps. */
-function taxocommerce_insights_content_context( array $data, array $rows, array $current, array $previous, array $query_map, $vocabulary_available ) {
-    $counts = array( 'post' => 0, 'page' => 0, 'landing' => 0, 'product' => 0 );
+function taxocommerce_insights_content_context( array $data, array $rows, array $current, array $previous, array $query_map, $vocabulary_available, $scope = 'content' ) {
+    $counts = taxocommerce_insights_entity_counts( $scope );
     foreach ( $rows as $row ) {
         $type = $row['entity']['type'] ?? '';
         if ( isset( $counts[$type] ) ) {
@@ -130,15 +130,27 @@ function taxocommerce_insights_content_context( array $data, array $rows, array 
     );
 }
 
-function taxocommerce_insights_content_snapshot( array $rows, array $context, $days ) {
+function taxocommerce_insights_entity_counts( $scope ) {
+    return 'structure' === $scope
+        ? array( 'category' => 0, 'cluster' => 0, 'hub_primary' => 0, 'hub_secondary' => 0 )
+        : array( 'post' => 0, 'page' => 0, 'landing' => 0, 'product' => 0 );
+}
+
+function taxocommerce_insights_content_snapshot( array $rows, array $context, $days, $scope = 'content' ) {
     $items = array();
-    $counts = array( 'post' => 0, 'page' => 0, 'landing' => 0, 'product' => 0 );
+    $counts = taxocommerce_insights_entity_counts( $scope );
     $flagged = 0;
+    $structure = 'structure' === $scope;
+    $export_limit = $structure ? 140 : 120;
+    $display_limit = $structure ? 70 : 60;
     foreach ( $rows as $row ) {
         $entity = (array) ( $row['entity'] ?? array() );
         $type = $entity['type'] ?? '';
         if ( ! isset( $counts[$type] ) ) {
             continue;
+        }
+        if ( count( $items ) >= $export_limit ) {
+            break;
         }
         ++$counts[$type];
         $key = taxocommerce_insights_content_url_key( $entity['url'] ?? '' );
@@ -166,14 +178,14 @@ function taxocommerce_insights_content_snapshot( array $rows, array $context, $d
         );
     }
     return array(
-        'kind' => 'content_evidence',
+        'kind' => $structure ? 'structure_evidence' : 'content_evidence',
         'period_days' => absint( $days ),
         'period' => (array) ( $context['period'] ?? array() ),
         'gsc_ready' => ! empty( $context['gsc_ready'] ),
         'gsc_property_coverage' => (array) ( $context['coverage'] ?? array() ),
         'vocabulary_available' => ! empty( $context['vocabulary_available'] ),
         'scope' => array(
-            'selection' => 'published_editorial_and_products_with_observed_current_local_url',
+            'selection' => $structure ? 'woocommerce_categories_and_published_optional_structural_pages' : 'published_editorial_and_products_with_observed_current_local_url',
             'order' => 'current_impressions_desc_then_id',
             'page_row_limit_per_period' => 3000,
             'page_rows_current' => (int) ( $context['page_rows_current'] ?? 0 ),
@@ -183,10 +195,10 @@ function taxocommerce_insights_content_snapshot( array $rows, array $context, $d
             'query_sample_is_exhaustive' => false,
             'candidate_counts' => (array) ( $context['candidate_counts'] ?? array() ),
             'candidate_total' => array_sum( (array) ( $context['candidate_counts'] ?? array() ) ),
-            'export_limit' => 120,
+            'export_limit' => $export_limit,
             'exported' => count( $items ),
-            'display_limit' => 60,
-            'displayed' => min( 60, count( $items ) ),
+            'display_limit' => $display_limit,
+            'displayed' => min( $display_limit, count( $items ) ),
             'editorial_signals_are_heuristic' => true,
             'seo_meta_is_local_snapshot_not_live_html' => true,
         ),
@@ -210,7 +222,8 @@ function taxocommerce_insights_content_render( array $report ) {
     $scope = $report['scope'];
     $counts = $report['summary']['types'];
     $period = $report['period'];
-    echo '<section class="seo-analista-section"><h2>' . esc_html__( 'Contenido', 'taxocommerce-google-bing' ) . '</h2><p>'
+    $structure = 'structure_evidence' === ( $report['kind'] ?? '' );
+    echo '<section class="seo-analista-section"><h2>' . esc_html( $structure ? __( 'Estructura', 'taxocommerce-google-bing' ) : __( 'Contenido', 'taxocommerce-google-bing' ) ) . '</h2><p>'
         . esc_html__( 'Mediciones de WordPress y Search Console. Las señales editoriales son heurísticas; no constituyen instrucciones de trabajo.', 'taxocommerce-google-bing' ) . '</p>';
     if ( ! empty( $report['gsc_ready'] ) && ! empty( $period['date_from'] ) ) {
         echo '<p>' . esc_html__( 'Periodo', 'taxocommerce-google-bing' ) . ': ' . esc_html( $period['date_from'] . ' / ' . $period['date_to'] )
@@ -224,22 +237,36 @@ function taxocommerce_insights_content_render( array $report ) {
     echo '<p>' . esc_html__( 'Candidatos', 'taxocommerce-google-bing' ) . ': ' . esc_html( number_format_i18n( $scope['candidate_total'] ) )
         . ' · ' . esc_html__( 'Exportados', 'taxocommerce-google-bing' ) . ': ' . esc_html( number_format_i18n( $scope['exported'] ) )
         . ' · ' . esc_html__( 'Mostrados', 'taxocommerce-google-bing' ) . ': ' . esc_html( number_format_i18n( $scope['displayed'] ) ) . '</p>';
-    echo '<p>' . esc_html__( 'Entradas', 'taxocommerce-google-bing' ) . ': ' . esc_html( number_format_i18n( $counts['post'] ) )
-        . ' · ' . esc_html__( 'Páginas', 'taxocommerce-google-bing' ) . ': ' . esc_html( number_format_i18n( $counts['page'] + $counts['landing'] ) )
-        . ' · ' . esc_html__( 'Productos', 'taxocommerce-google-bing' ) . ': ' . esc_html( number_format_i18n( $counts['product'] ) ) . '</p>';
+    if ( $structure ) {
+        $labels = array( 'category' => __( 'Categorías', 'taxocommerce-google-bing' ), 'cluster' => __( 'Clusters', 'taxocommerce-google-bing' ), 'hub_primary' => __( 'Hubs primarios', 'taxocommerce-google-bing' ), 'hub_secondary' => __( 'Hubs secundarios', 'taxocommerce-google-bing' ) );
+        $parts = array();
+        foreach ( $labels as $type => $label ) {
+            $parts[] = $label . ': ' . number_format_i18n( $counts[$type] );
+        }
+        echo '<p>' . esc_html( implode( ' · ', $parts ) ) . '</p>';
+    } else {
+        echo '<p>' . esc_html__( 'Entradas', 'taxocommerce-google-bing' ) . ': ' . esc_html( number_format_i18n( $counts['post'] ) )
+            . ' · ' . esc_html__( 'Páginas', 'taxocommerce-google-bing' ) . ': ' . esc_html( number_format_i18n( $counts['page'] + $counts['landing'] ) )
+            . ' · ' . esc_html__( 'Productos', 'taxocommerce-google-bing' ) . ': ' . esc_html( number_format_i18n( $counts['product'] ) ) . '</p>';
+    }
     echo '<p>' . esc_html__( 'Muestra limitada, ordenada por impresiones actuales. Una fila ausente no equivale a cero; las consultas observadas no son términos obligatorios.', 'taxocommerce-google-bing' ) . '</p>';
     echo '<div style="overflow-x:auto"><table class="widefat striped"><thead><tr>';
-    foreach ( array(
-        __( 'Contenido', 'taxocommerce-google-bing' ), __( 'Impresiones', 'taxocommerce-google-bing' ),
+    $columns = array(
+        $structure ? __( 'Nodo estructural', 'taxocommerce-google-bing' ) : __( 'Contenido', 'taxocommerce-google-bing' ), __( 'Impresiones', 'taxocommerce-google-bing' ),
         __( 'Clics', 'taxocommerce-google-bing' ), __( 'CTR', 'taxocommerce-google-bing' ),
         __( 'Posición', 'taxocommerce-google-bing' ), __( 'Impresiones anteriores', 'taxocommerce-google-bing' ),
         __( 'Variación absoluta', 'taxocommerce-google-bing' ), __( 'Palabras', 'taxocommerce-google-bing' ),
         __( 'Señales editoriales', 'taxocommerce-google-bing' ), __( 'Consultas observadas', 'taxocommerce-google-bing' ),
-    ) as $label ) {
+    );
+    if ( $structure ) {
+        $columns[] = __( 'Descendencia directa', 'taxocommerce-google-bing' );
+        $columns[] = __( 'Recuento de productos de categoría', 'taxocommerce-google-bing' );
+    }
+    foreach ( $columns as $label ) {
         echo '<th scope="col">' . esc_html( $label ) . '</th>';
     }
     echo '</tr></thead><tbody>';
-    foreach ( array_slice( $report['items'], 0, 60 ) as $item ) {
+    foreach ( array_slice( $report['items'], 0, (int) $scope['display_limit'] ) as $item ) {
         $entity = $item['entity'];
         $gsc = $item['search_console'];
         $now = (array) ( $gsc['current'] ?? array() );
@@ -250,7 +277,7 @@ function taxocommerce_insights_content_render( array $report ) {
             echo ' <a href="' . esc_url( $entity['edit_url'] ) . '">' . esc_html__( 'Editar', 'taxocommerce-google-bing' ) . '</a>';
         }
         echo '</td>';
-        foreach ( array(
+        $values = array(
             taxocommerce_insights_content_number( $now['impressions'] ?? null ),
             taxocommerce_insights_content_number( $now['clicks'] ?? null ),
             isset( $now['ctr'] ) ? taxocommerce_insights_content_number( 100 * $now['ctr'], 2 ) . '%' : '—',
@@ -260,7 +287,12 @@ function taxocommerce_insights_content_render( array $report ) {
             taxocommerce_insights_content_number( $item['content']['word_count'] ?? null ),
             implode( ' · ', $item['editorial_signals'] ),
             implode( ' · ', $queries ),
-        ) as $value ) {
+        );
+        if ( $structure ) {
+            $values[] = taxocommerce_insights_content_number( $item['content']['child_count'] ?? null );
+            $values[] = taxocommerce_insights_content_number( $item['content']['category_product_count'] ?? null );
+        }
+        foreach ( $values as $value ) {
             echo '<td>' . esc_html( $value ) . '</td>';
         }
         echo '</tr>';

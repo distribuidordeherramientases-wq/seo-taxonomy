@@ -16,7 +16,7 @@ final class TaxoCommerce_System_Check_User_Guide {
                     'title' => __( 'Simulador de compra: arquitectura', 'taxocommerce-system-check' ),
                     'body' => __( 'El diagnóstico y el ensayo local consultan las APIs de productos, países, impuestos y zonas de WooCommerce. No crean sesiones, carritos, pedidos, pagos ni eventos. La protección HTTP de WordPress se limita a la petición del ensayo; no es un aislamiento de todas las extensiones.', 'taxocommerce-system-check' ),
                     'parts' => array(
-                        array( __( 'Seguridad', 'taxocommerce-system-check' ), __( 'Ejecución y exportación con manage_options y nonce; el único almacenamiento propio es un informe temporal por sitio y administrador. WooCommerce es opcional. No se consultan proveedores externos.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Seguridad', 'taxocommerce-system-check' ), __( 'Ejecución y exportación con manage_options y nonce; el único almacenamiento propio son dos informes temporales independientes por sitio y administrador. WooCommerce es opcional. No se consultan proveedores externos.', 'taxocommerce-system-check' ) ),
                     ),
                 ),
                 'architecture' => array(
@@ -98,9 +98,9 @@ final class TaxoCommerce_System_Check_User_Guide {
         return array(
             'checkout_preflight' => array(
                 'title' => __( 'Simulador de compra: diagnóstico inicial', 'taxocommerce-system-check' ),
-                'body' => __( 'En System Check > Simulador de compra, introduce el ID de un producto publicado o selecciona uno de los productos recientes. Ejecuta el diagnóstico o indica cantidad y destino ficticio y pulsa Ensayar cesta local.', 'taxocommerce-system-check' ),
+                'body' => __( 'En System Check > Simulador de compra, introduce el ID de un producto publicado o selecciona uno de los productos recientes. Ejecuta el diagnóstico o indica cantidad y destino ficticio mediante los países y provincias de WooCommerce y pulsa Ensayar cesta local.', 'taxocommerce-system-check' ),
                 'parts' => array(
-                    array( __( 'Resultados', 'taxocommerce-system-check' ), __( 'Correcto acredita un requisito local; Revisar indica un requisito ausente o ambiguo; No ejecutado indica un paso del recorrido real que no se ha probado. Descarga el JSON para compartir la evidencia.', 'taxocommerce-system-check' ) ),
+                    array( __( 'Resultados', 'taxocommerce-system-check' ), __( 'Correcto acredita un requisito local; Revisar indica un requisito ausente o ambiguo; No ejecutado indica un paso aún no probado; No aplicable distingue requisitos que no afectan al producto; No configurado identifica una integración explícitamente desactivada. Los dos resultados conservan su propio JSON durante una hora.', 'taxocommerce-system-check' ) ),
                     array( __( 'Importes estimados', 'taxocommerce-system-check' ), __( 'El ensayo utiliza el precio almacenado, stock, impuestos nativos y costes de envío fijos sin condiciones. Los descuentos dinámicos, transportistas externos, tarifas condicionadas y disponibilidad real de pasarelas no se prueban.', 'taxocommerce-system-check' ) ),
                     array( __( 'Sin impacto comercial', 'taxocommerce-system-check' ), __( 'El motor no realiza cobros ni emite eventos de Analytics. Los eventos reales permanecen no ejecutados; la prueba integral requiere un entorno independiente con pasarelas y medición aisladas.', 'taxocommerce-system-check' ) ),
                 ),
@@ -123,6 +123,7 @@ final class TaxoCommerce_System_Check_User_Guide {
                 'title' => 'Pestaña Sistema',
                 'body'  => 'Presenta diagnósticos de WordPress, PHP, base de datos, seguridad, tareas programadas y rendimiento. Su contenido depende del motor histórico disponible en la instalación.',
                 'parts' => array(
+                    array( __( 'Disponibilidad y rendimiento', 'taxocommerce-system-check' ), __( 'Consulta el gráfico externo y las incidencias sin iniciar chequeos. Configura el destino público y el secreto HMAC en GitHub; activa SEO_MONITOR_ENABLED únicamente para un sitio autorizado. La segunda instalación puede usar las variables y secretos con prefijo SEO_MONITOR_SECONDARY. No compartas el secreto. Un webhook HTTPS opcional recibe avisos de incidencia y recuperación; las notificaciones de fallo de GitHub deben estar habilitadas. Los huecos de muestreo no demuestran disponibilidad ni una causa raíz.', 'taxocommerce-system-check' ) ),
                     array( 'Diagnóstico PHP independiente', 'Utiliza el enlace «Abrir diagnóstico PHP independiente» para ver versión de PHP, memoria, límites de ejecución, extensiones y otras observaciones sin iniciar un análisis remoto.' ),
                     array( 'Cómo leer los avisos', 'Una advertencia de entorno no implica necesariamente que una función haya fallado. Revisa cada detalle y compáralo con las necesidades de tu tienda.' ),
                 ),

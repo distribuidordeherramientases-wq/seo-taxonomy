@@ -6,6 +6,8 @@
 
 defined('ABSPATH') || exit;
 
+require_once __DIR__ . '/analista-proveedores.php';
+
 if (!defined('SEO_ANALISTA_OPTION_COMPETITION')) {
     define('SEO_ANALISTA_OPTION_COMPETITION', 'seo_analista_competition_source_snapshot');
 }
@@ -134,10 +136,9 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
 
         $date_ranges = array(array('startDate' => $start_date, 'endDate' => $end_date));
         $run_report = static function(array $request) {
-            $response = seo_google_analytics_run_report($request);
             return class_exists('TaxoCommerce_Insights_Data_Quality', false)
-                ? TaxoCommerce_Insights_Data_Quality::validate_ga4($response, array_column($request['metrics'], 'name'), array_column($request['dimensions'] ?? array(), 'name'))
-                : $response;
+                ? TaxoCommerce_Insights_Data_Quality::ga4_shared_report($request)
+                : seo_google_analytics_run_report($request);
         };
         // rowCount is the complete result size, not the displayed sample.
         $limited = static function(array $response, $limit) {
@@ -176,6 +177,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
         $summary_row = (array) ($report['rows'][0] ?? array());
         $out = $empty;
         $out['available'] = true;
+        $out['collection'] = array('summary'=>$report['_tgb_evidence'] ?? null, 'events'=>null);
         $out['timezone'] = (string) ($report['metadata']['timeZone'] ?? '');
         $out['currency'] = (string) ($report['metadata']['currencyCode'] ?? '');
         $out['sessions'] = (int) $metric_value($summary_row, 0);
@@ -209,6 +211,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             'limit' => 250,
         ));
         if (!is_wp_error($events_report)) {
+            $out['collection']['events'] = $events_report['_tgb_evidence'] ?? null;
             $wanted = array_fill_keys(array(
                 'view_item','add_to_cart','view_cart','begin_checkout',
                 'add_shipping_info','add_payment_info','purchase','view_search_results'
@@ -448,48 +451,23 @@ if (!function_exists('seo_analista_internal_search_snapshot')) {
 if (!function_exists('seo_analista_supplier_snapshot')) {
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Legacy callable name is used by existing modules; changing it requires a coordinated migration.
     function seo_analista_supplier_snapshot($limit = 20) {
-        global $wpdb;
-        $table = $wpdb->prefix . 'seo_proveedores_productos';
-        $out = array('available'=>false,'total'=>0,'providers'=>0,'published_links'=>0,'rows'=>array(),'issues'=>array());
-        if (!seo_analista_table_exists($table)) return $out;
-
-        $out['available'] = true;
-        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Trusted internal table identifiers; generated value placeholders are bound using wpdb::prepare (WordPress 5.8 compatibility).
-        // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native live read/write of plugin-owned tables, retaining immediate reporting consistency; query values are prepared.
-        $out['total'] = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
-        // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native live read/write of plugin-owned tables, retaining immediate reporting consistency; query values are prepared.
-        $out['providers'] = (int) $wpdb->get_var("SELECT COUNT(DISTINCT proveedor) FROM {$table}");
-        // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native live read/write of plugin-owned tables, retaining immediate reporting consistency; query values are prepared.
-        $out['published_links'] = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE object_id IS NOT NULL AND object_id > 0");
-        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-
-        $sql = "SELECT proveedor,
-                    COUNT(*) total,
-                    SUM(CASE WHEN object_id IS NOT NULL AND object_id>0 THEN 1 ELSE 0 END) linked,
-                    SUM(CASE WHEN estado_seleccion='descartado' THEN 1 ELSE 0 END) discarded,
-                    SUM(CASE WHEN estado_seleccion='pendiente' THEN 1 ELSE 0 END) pending,
-                    SUM(CASE WHEN ultimo_error_sync IS NOT NULL AND ultimo_error_sync<>'' THEN 1 ELSE 0 END) errors,
-                    SUM(CASE WHEN stock_estado IN ('instock','in_stock','disponible') OR stock_cantidad>0 THEN 1 ELSE 0 END) with_stock,
-                    MAX(ultima_importacion) last_import,
-                    MAX(ultima_sincronizacion) last_sync
-                FROM {$table}
-                GROUP BY proveedor
-                ORDER BY total DESC
-                LIMIT %d";
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Internal supplier table; limit is bound via $wpdb->prepare().
-        $sql = $wpdb->prepare($sql, max(5, min(100, absint($limit))));
-        // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- $sql is the result of $wpdb->prepare(). Native live read/write of plugin-owned tables, retaining immediate reporting consistency; query values are prepared.
-        $out['rows'] = (array) $wpdb->get_results($sql, ARRAY_A);
-        $now = current_time('timestamp');
-        foreach ($out['rows'] as $row) {
-            $problems = array();
-            if ((int) ($row['errors'] ?? 0) > 0) $problems[] = number_format_i18n((int)$row['errors']) . ' errores de sincronización';
-            $last = !empty($row['last_import']) ? strtotime((string)$row['last_import']) : 0;
-            if ($last && ($now - $last) > 7 * DAY_IN_SECONDS) $problems[] = 'importación sin actualizar > 7 días';
-            $total = max(1, (int) ($row['total'] ?? 0));
-            if (((int)($row['pending'] ?? 0) / $total) > 0.50) $problems[] = 'más del 50% pendiente de revisar';
+        $report = taxocommerce_insights_supplier_collect($limit);
+        // Preserve historical keys/defaults for existing consumers. The new
+        // structured report keeps unknown counts null and exposes read state.
+        $summary = $report['summary'];
+        $out = array(
+            'available'=>in_array($report['state'], array('observed','partial'), true),
+            'total'=>(int) ($summary['total'] ?? 0),
+            'providers'=>(int) ($summary['providers'] ?? 0),
+            'published_links'=>(int) ($summary['linked_rows'] ?? 0),
+            'rows'=>array(), 'issues'=>array(),
+        );
+        foreach ($report['rows'] as $item) {
+            $row = array_intersect_key($item, array_flip(array('proveedor','total','linked','discarded','pending','errors','with_stock','last_import','last_sync')));
+            $out['rows'][] = $row;
+            $problems = taxocommerce_insights_supplier_signal_labels($item);
             if ($problems) {
-                $out['issues'][] = array('provider'=>(string)$row['proveedor'],'problems'=>$problems,'row'=>$row);
+                $out['issues'][] = array('provider'=>$row['proveedor'],'problems'=>$problems,'row'=>$row);
             }
         }
         return $out;
