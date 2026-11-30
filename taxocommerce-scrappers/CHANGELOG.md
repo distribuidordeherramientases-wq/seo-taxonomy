@@ -1,3 +1,9 @@
+## [0.1.23] — 2026-11-30 — Traducciones administrativas de Autocheck y Code Check (#3141)
+
+- Añade 81 claves gettext en ES/EN/FR/DE/NL (405 entradas), manteniendo las 233 anteriores; 314 claves y 1.570 traducciones en total.
+- Completa 73 controles, mensajes y recomendaciones de Code Check y cabecera, y ocho mensajes de Autocheck, fechas, permisos y descarga JSON. Regenera los cinco MO y amplía la regresión POT/PO/MO.
+- Sin cambios en Ojeador, Ingeniero, conexiones, peticiones externas, procesos, datos ni otros plugins.
+
 ## [0.1.22] — 2026-11-13 — Code Check equiparado a Core 0.4.82 (#2626)
 
 - Code Check equiparado a Core 0.4.82: reglas autónomas PHP/WordPress/seguridad, clasificación por gravedad, detalles de archivos y recomendaciones, resumen y JSON; sin modificar el Autotest funcional. Issue #2626.
