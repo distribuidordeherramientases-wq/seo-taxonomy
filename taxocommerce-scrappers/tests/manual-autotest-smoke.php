@@ -101,3 +101,74 @@ if ( false === strpos( $main, "'autotest'   => __( 'Autocheck', 'taxocommerce-sc
     exit( 1 );
 }
 echo "TaxoCommerce Scrappers manual/autotest smoke passed.\n";
+
+
+// Verify all local gettext entries and compiled values without WordPress or external services.
+$catalog_root = dirname( __DIR__ ) . '/languages/taxocommerce-scrappers';
+$catalog_assert = static function ( $ok, $message ) {
+    if ( ! $ok ) {
+        fwrite( STDERR, 'FAIL Scrappers i18n: ' . $message . PHP_EOL );
+        exit( 1 );
+    }
+};
+$read_catalog = static function ( $path ) use ( $catalog_assert ) {
+    $content = file_get_contents( $path );
+    $catalog_assert( is_string( $content ), 'Readable catalog: ' . $path );
+    $quoted = '"(?:[^"\x5c]|\x5c.)*"';
+    $field = '(' . $quoted . '(?:\n' . $quoted . ')*)';
+    preg_match_all( '/^msgid ' . $field . '\nmsgstr ' . $field . '$/m', $content, $entries, PREG_SET_ORDER );
+    $decode = static function ( $field ) use ( $catalog_assert ) {
+        $decoded = '';
+        foreach ( explode( "\n", $field ) as $part ) {
+            $value = json_decode( $part, true );
+            $catalog_assert( is_string( $value ), 'Valid quoted gettext field' );
+            $decoded .= $value;
+        }
+        return $decoded;
+    };
+    $map = array();
+    foreach ( $entries as $entry ) {
+        $id = $decode( $entry[1] );
+        $catalog_assert( ! array_key_exists( $id, $map ), 'Unique key: ' . $id );
+        $map[$id] = $decode( $entry[2] );
+    }
+    $catalog_assert( count( $map ) >= 315 && count( $map ) === preg_match_all( '/^msgid /m', $content ), 'Complete singular catalog: ' . $path );
+    return $map;
+};
+$pot = $read_catalog( $catalog_root . '.pot' );
+foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
+    $po = $read_catalog( $catalog_root . '-' . $locale . '.po' );
+    $catalog_assert( ! array_diff_key( $pot, $po ) && ! array_diff_key( $po, $pot ), 'POT/PO key parity: ' . $locale );
+    $raw = file_get_contents( $catalog_root . '-' . $locale . '.mo' );
+    $catalog_assert( is_string( $raw ) && strlen( $raw ) >= 28, 'Readable MO: ' . $locale );
+    $hdr = unpack( 'Vmagic/Vrevision/Vcount/Voriginal/Vtranslation', $raw );
+    $catalog_assert( 0x950412de === $hdr['magic'] && 0 === $hdr['revision'] &&
+        count( $po ) === $hdr['count'] &&
+        $hdr['original'] >= 28 &&
+        $hdr['translation'] >= $hdr['original'] + 8 * $hdr['count'] &&
+        $hdr['translation'] + 8 * $hdr['count'] <= strlen( $raw ), 'MO header: ' . $locale );
+    $compiled = array();
+    for ( $i = 0; $i < $hdr['count']; ++$i ) {
+        $id = unpack( 'Vlength/Voffset', $raw, $hdr['original'] + 8 * $i );
+        $value = unpack( 'Vlength/Voffset', $raw, $hdr['translation'] + 8 * $i );
+        $catalog_assert( $id['offset'] + $id['length'] < strlen( $raw ) &&
+            $value['offset'] + $value['length'] < strlen( $raw ) &&
+            "\0" === $raw[$id['offset'] + $id['length']] &&
+            "\0" === $raw[$value['offset'] + $value['length']], 'MO string boundaries: ' . $locale );
+        $key = substr( $raw, $id['offset'], $id['length'] );
+        $catalog_assert( ! array_key_exists( $key, $compiled ), 'Unique MO key: ' . $locale );
+        $compiled[$key] = substr( $raw, $value['offset'], $value['length'] );
+    }
+    $catalog_assert( count( $compiled ) === count( $po ), 'PO/MO key count: ' . $locale );
+    foreach ( $po as $id => $value ) {
+        $catalog_assert( '' !== $value && ( $compiled[$id] ?? null ) === $value, 'PO/MO parity: ' . $locale . ': ' . $id );
+    }
+    foreach ( array( 'Code Check', 'Errors to fix', 'Recommended action:', 'Autocheck de Scrappers',
+        'Descargar resultados (JSON)', 'Fecha de ejecución:', 'Sin permisos para descargar el Autocheck.',
+        'Ejecuta el Autocheck antes de descargar el JSON.', 'No se pudo generar el informe JSON.',
+        'Se conserva el último resultado una hora para descargarlo. La conexión real de proveedores se prueba por separado desde Connections y puede consumir recursos del servicio externo.',
+        'Autocheck' ) as $label ) {
+        $catalog_assert( ! empty( $po[$label] ), 'Administrative message: ' . $locale . ': ' . $label );
+    }
+}
+echo "PASS: Scrappers five gettext catalogs, complete POT/PO/MO parity.\n";

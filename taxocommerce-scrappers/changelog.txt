@@ -1,3 +1,6 @@
+= 0.1.23 (2026-11-30) =
+* Completed 81 administrative gettext keys per locale (405 entries) for Code Check and Autocheck. Preserved 233 existing keys, rebuilt five MO catalogues and strengthened POT/PO/MO regression. No research engine, connection or data changes. Issue #3141.
+
 = 0.1.22 (2026-11-13) =
 * Code Check equiparado a Core 0.4.82: reglas autónomas PHP/WordPress/seguridad, clasificación por gravedad, detalles de archivos y recomendaciones, resumen y JSON; sin modificar el Autotest funcional. Issue #2626.
 
