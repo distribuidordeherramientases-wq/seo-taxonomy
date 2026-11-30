@@ -1,3 +1,9 @@
+## [1.1.100] — 2026-11-30 — Consolidation and compatible GA4 evidence reuse (#3119)
+
+- Summary uses the existing evidence-only GSC collector and descriptive aggregates; no unused Google opportunity engine, intent or opportunity rankings. Retain the established renderer, normalized query counts, distribution, visibility, movement, historical trends, GA4, Bing, internal search and catalog structure.
+- Share validated summary/event GA4 responses only for identical unfiltered request arguments, current connection identity and closed property-timezone windows, with 15-minute observation expiry. Reject malformed, thresholded or truncated evidence; no credentials in exports. Scope executive breakdown caches by connection, type and exact dates, retaining explicitly bounded rankings. Calendar Indicators reuse the already-read GSC candidate within the same build; no persisted GSC snapshot is treated as current or calendar-compatible by requested length alone.
+- Preserve calendar and historical JSON schemas, existing refresh paths, legacy functions and zero vs unavailable semantics; add collection provenance. Tests cover repeat calls, connection/period changes, expiry, partial and malformed data, one GSC read per window and summary isolation. No new tables, API calls on cache hits, or background jobs. General cross-report reuse and measured site performance remain pending.
+
 ## [1.1.99] — 2026-11-29 — Structured source and quality diagnostics (#3114)
 
 - Add `sources_data` and per-source period metadata. Use saved connection-scoped captures, local Search Console coverage, a bounded Trends sample, optional table probes and the previously saved competition report. No full GA4/Bing/opportunity report generation, inventory/search-log scans or editorial self-tests in the new specialist source route. Preserve historical functions, exports, settings and Autotest.
