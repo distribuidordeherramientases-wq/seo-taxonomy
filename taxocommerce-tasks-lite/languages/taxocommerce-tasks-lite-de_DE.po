@@ -1,0 +1,383 @@
+# German (Germany) translations for TaxoCommerce Tasks Lite.
+# Copyright (C) 2026 David Perez
+# This file is distributed under the same license as the TaxoCommerce Tasks
+# Lite project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TaxoCommerce Tasks Lite 0.1.4\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-23 12:11+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: de_DE\n"
+"Language-Team: de_DE <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid ""
+"A simple private task manager for WordPress. Unlimited tasks, no account "
+"or external service required."
+msgstr ""
+"Ein einfacher, privater Aufgabenmanager für WordPress. Unbegrenzte "
+"Aufgaben, kein Konto oder externer Dienst nötig."
+
+msgid "Actions"
+msgstr "Aktionen"
+
+msgid "Administration component is readable"
+msgstr "Die Administrationskomponente ist lesbar"
+
+msgid "Administrator capability"
+msgstr "Administratorberechtigung"
+
+msgid "Advanced filters and task analysis"
+msgstr "Erweiterte Filter und Aufgabenanalyse"
+
+msgid "All statuses"
+msgstr "Alle Status"
+
+msgid "Assignment to WordPress users"
+msgstr "Zuweisung an WordPress-Benutzer"
+
+msgid "Autocheck"
+msgstr "Selbsttest"
+
+msgid "Blocked"
+msgstr "Blockiert"
+
+msgid "Cancel editing"
+msgstr "Bearbeitung abbrechen"
+
+msgid "Check"
+msgstr "Prüfung"
+
+#: includes/class-user-guide.php:1
+msgid "Code Check and advanced diagnostics"
+msgstr "Codeprüfung und erweiterte Diagnosen"
+
+#: includes/class-user-guide.php:1
+msgid "Code Check and advanced diagnostics are available in Tasks Pro."
+msgstr "Codeprüfung und erweiterte Diagnosen sind in Tasks Pro verfügbar."
+
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+msgid "Create task"
+msgstr "Aufgabe erstellen"
+
+#: includes/class-user-guide.php:1
+msgid "Creating a task"
+msgstr "Aufgabe erstellen"
+
+msgid "Custom task categories"
+msgstr "Benutzerdefinierte Aufgabenkategorien"
+
+msgid "Dashboard and advanced indicators"
+msgstr "Dashboard und erweiterte Kennzahlen"
+
+msgid "Database error. Task was not deleted."
+msgstr "Datenbankfehler. Die Aufgabe wurde nicht gelöscht."
+
+msgid "Database error. Task was not saved."
+msgstr "Datenbankfehler. Die Aufgabe wurde nicht gespeichert."
+
+msgid "Database schema version"
+msgstr "Datenbankschemaversion"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Delete this task permanently?"
+msgstr "Diese Aufgabe endgültig löschen?"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Download JSON"
+msgstr "JSON herunterladen"
+
+msgid "Due date"
+msgstr "Fälligkeitsdatum"
+
+msgid "Due date cannot be earlier than start date."
+msgstr "Das Fälligkeitsdatum darf nicht vor dem Startdatum liegen."
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Edit task"
+msgstr "Aufgabe bearbeiten"
+
+#: includes/class-user-guide.php:1
+msgid "Editing or deleting a task"
+msgstr "Aufgabe bearbeiten oder löschen"
+
+msgid "Enter a task title (maximum 255 characters)."
+msgstr "Geben Sie einen Aufgabentitel ein (maximal 255 Zeichen)."
+
+#: includes/class-user-guide.php:1
+msgid ""
+"Enter a title and an optional description. Choose priority and status, "
+"and set start and due dates if needed. Save the task to add it to your "
+"list."
+msgstr ""
+"Geben Sie einen Titel und optional eine Beschreibung ein. Wählen Sie "
+"Priorität und Status sowie bei Bedarf Start- und Fälligkeitsdatum. "
+"Speichern Sie die Aufgabe."
+
+msgid "Extend your task manager"
+msgstr "Erweitern Sie Ihren Aufgabenmanager"
+
+msgid "Fail"
+msgstr "Fehler"
+
+msgid "Filter"
+msgstr "Filtern"
+
+msgid "Filter by status"
+msgstr "Nach Status filtern"
+
+#: includes/class-user-guide.php:1
+msgid "Getting started"
+msgstr "Erste Schritte"
+
+msgid "High"
+msgstr "Hoch"
+
+msgid "In progress"
+msgstr "In Bearbeitung"
+
+#: includes/class-user-guide.php:1
+msgid ""
+"Install and activate this plugin from Plugins in WordPress. Open Tasks "
+"Lite in the administration menu. No additional plugin or external account"
+" is required."
+msgstr ""
+"Installieren und aktivieren Sie das Plugin unter Plugins in WordPress. "
+"Öffnen Sie Tasks Lite im Verwaltungsmenü. Weitere Plugins oder externe "
+"Konten sind nicht erforderlich."
+
+#: includes/class-user-guide.php:1
+msgid "Instructions for the free, independent task manager."
+msgstr "Anleitung für den kostenlosen, unabhängigen Aufgabenmanager."
+
+msgid "Invalid date."
+msgstr "Ungültiges Datum."
+
+msgid "Invalid task status or priority."
+msgstr "Ungültiger Aufgabenstatus oder ungültige Priorität."
+
+msgid "Last executed"
+msgstr "Zuletzt ausgeführt"
+
+#: includes/class-header.php:1
+msgid "Last updated"
+msgstr "Zuletzt aktualisiert"
+
+msgid "Learn about Tasks Pro"
+msgstr "Mehr über Tasks Pro erfahren"
+
+msgid "Low"
+msgstr "Niedrig"
+
+msgid "Monthly calendar and schedule"
+msgstr "Monatskalender und Zeitplanung"
+
+#: includes/class-user-guide.php:1
+msgid "Moving to Tasks Pro"
+msgstr "Zu Tasks Pro wechseln"
+
+msgid "New task"
+msgstr "Neue Aufgabe"
+
+msgid "No report available."
+msgstr "Kein Bericht verfügbar."
+
+msgid "No tasks found."
+msgstr "Keine Aufgaben gefunden."
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Pass"
+msgstr "Bestanden"
+
+msgid "Pending"
+msgstr "Ausstehend"
+
+msgid "Priority"
+msgstr "Priorität"
+
+#: includes/class-user-guide.php:1
+msgid "Privacy and your data"
+msgstr "Datenschutz und Ihre Daten"
+
+msgid "Private task table exists"
+msgstr "Private Aufgabentabelle vorhanden"
+
+msgid "Pro features"
+msgstr "Pro-Funktionen"
+
+msgid ""
+"Pro is a separate product. This plugin never downloads or runs external "
+"code."
+msgstr ""
+"Pro ist ein separates Produkt. Dieses Plugin lädt keinen externen Code "
+"herunter und führt ihn nicht aus."
+
+#, python-format
+msgid "Read task count: %d"
+msgstr "Gelesene Aufgabenanzahl: %d"
+
+msgid ""
+"Read-only checks of the Lite database, components and administrator "
+"access. No tasks are modified."
+msgstr ""
+"Schreibgeschützte Prüfungen der Lite-Datenbank, Komponenten und "
+"Administratorrechte. Aufgaben werden nicht verändert."
+
+msgid "Required task columns are present"
+msgstr "Erforderliche Aufgabenspalten vorhanden"
+
+msgid "Result"
+msgstr "Ergebnis"
+
+msgid "Run autocheck"
+msgstr "Selbsttest ausführen"
+
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+msgid "Start date"
+msgstr "Startdatum"
+
+msgid "Status"
+msgstr "Status"
+
+#: includes/class-user-guide.php:1
+msgid "Statuses and dates"
+msgstr "Status und Termine"
+
+msgid "Storage component is readable"
+msgstr "Die Speicherkomponente ist lesbar"
+
+msgid "Task deleted."
+msgstr "Aufgabe gelöscht."
+
+msgid "Task not deleted"
+msgstr "Aufgabe nicht gelöscht"
+
+msgid "Task not found."
+msgstr "Aufgabe nicht gefunden."
+
+msgid "Task not saved"
+msgstr "Aufgabe nicht gespeichert"
+
+msgid "Task saved."
+msgstr "Aufgabe gespeichert."
+
+msgid "Tasks"
+msgstr "Aufgaben"
+
+msgid "Tasks Lite"
+msgstr "Aufgaben Lite"
+
+msgid ""
+"Tasks Lite includes unlimited manual tasks. Tasks Pro adds workflow tools"
+" for more complex teams and projects."
+msgstr ""
+"Tasks Lite bietet unbegrenzt viele manuelle Aufgaben. Tasks Pro ergänzt "
+"Werkzeuge für komplexere Teams und Projekte."
+
+#: includes/class-user-guide.php:1
+msgid ""
+"Tasks are private to this website and accessible only to administrators "
+"with the required permissions. Lite stores data in its own table; "
+"deactivating or uninstalling does not delete saved tasks."
+msgstr ""
+"Aufgaben bleiben auf dieser Website privat und sind nur für berechtigte "
+"Administratoren sichtbar. Lite nutzt eine eigene Tabelle; Deaktivierung "
+"und Deinstallation löschen gespeicherte Aufgaben nicht."
+
+#: includes/class-user-guide.php:1
+msgid ""
+"Tasks can be pending, in progress, blocked or completed. The due date "
+"cannot be earlier than the start date. You can filter the list by status."
+msgstr ""
+"Aufgaben können offen, in Bearbeitung, blockiert oder abgeschlossen sein."
+" Das Fälligkeitsdatum darf nicht vor dem Startdatum liegen. Die Liste "
+"kann nach Status gefiltert werden."
+
+msgid "Tasks navigation"
+msgstr "Aufgabennavigation"
+
+msgid "TaxoCommerce Tasks Lite"
+msgstr "TaxoCommerce Tasks Lite"
+
+#: includes/class-user-guide.php:1
+msgid "Technical manual"
+msgstr "Technisches Handbuch"
+
+#: includes/class-user-guide.php:1
+msgid ""
+"The Autocheck tab validates essential components, database structure and "
+"access permissions without changing tasks. You can download its "
+"diagnostic report as JSON."
+msgstr ""
+"Die Registerkarte Autocheck prüft grundlegende Komponenten, "
+"Datenbankschema und Zugriffsrechte, ohne Aufgaben zu ändern. Der JSON-"
+"Bericht kann heruntergeladen werden."
+
+#: includes/class-user-guide.php:1
+msgid ""
+"The current Lite and Pro editions use separate task tables. Installing "
+"Pro does not automatically transfer Lite tasks; keep a database backup "
+"and do not delete Lite until a migration is available."
+msgstr ""
+"Lite und Pro verwenden derzeit getrennte Aufgabentabellen. Die "
+"Installation von Pro überträgt keine Lite-Aufgaben automatisch; sichern "
+"Sie die Datenbank und entfernen Sie Lite nicht vor einer Migration."
+
+msgid "Title"
+msgstr "Titel"
+
+#, python-format
+msgid "Total tasks: %d"
+msgstr "Aufgaben insgesamt: %d"
+
+msgid "Urgent"
+msgstr "Dringend"
+
+#: includes/class-user-guide.php:1
+msgid ""
+"Use Edit in the task list to change a task. Delete permanently removes "
+"the selected Lite task after confirmation. Deletion cannot be undone."
+msgstr ""
+"Verwenden Sie Bearbeiten zum Ändern einer Aufgabe. Löschen entfernt die "
+"ausgewählte Lite-Aufgabe nach Bestätigung dauerhaft. Dies kann nicht "
+"rückgängig gemacht werden."
+
+#: includes/class-user-guide.php:1
+msgid "User manual"
+msgstr "Benutzerhandbuch"
+
+#: includes/class-header.php:1
+msgid "Version"
+msgstr "Version"
+
+#: includes/class-header.php:1
+msgid "Version history and improvements"
+msgstr "Versionsverlauf und Verbesserungen"
+
+#: includes/class-header.php:1
+msgid "View official page"
+msgstr "Offizielle Seite ansehen"
+
+msgid "You are not allowed to manage tasks."
+msgstr "Sie sind nicht berechtigt, Aufgaben zu verwalten."
+
