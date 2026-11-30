@@ -4,13 +4,15 @@ Tags: imap, smtp, email, folders, webmail
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Independent Pro mail administration for hosting accounts: Inbox, Sent, folders, search, moving selected messages, Trash and restore.
 
 == Description ==
+
+Choose the administration language in Users > Profile. Bundled catalogues cover Spanish, English, French, German and Dutch, including regional variants; installed WordPress language packs take priority. No separate plugin language setting is required.
 
 TaxoCommerce Mail Pro is a separate standalone plugin. It does not require TaxoCommerce Mail Lite, TaxoCommerce Core, WooCommerce or any other TaxoCommerce extension. No Lite options, accounts or email messages are modified.
 
@@ -54,6 +56,9 @@ After a successful SMTP send, Pro attempts to append a copy to the IMAP Sent fol
 No. Only administrators with `manage_options` may use this first version.
 
 == Changelog ==
+
+= 0.1.3 =
+* Respect administrator locale variants and translate plugin descriptions, header labels, IMAP diagnostics, JavaScript progress and current manuals. Preserve accounts, protocols, saved reports and the independent Pro domain. Issue #3148.
 
 = 0.1.2 =
 * Localize Autocheck result labels, statuses, static diagnostics, connection stages and totals in ES/EN/FR/DE/NL. Display saved known account diagnostics in the current administrator locale without changing stored rows, JSON exports, connection checks or mail operations. Regenerate POT/PO/MO and add offline presentation regression. Issue #3091.

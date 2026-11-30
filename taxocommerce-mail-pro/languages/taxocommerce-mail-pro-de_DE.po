@@ -293,16 +293,16 @@ msgid "Private hosting email client."
 msgstr "Privé e-mailclient voor hosting."
 
 msgid "Version"
-msgstr "Versie"
+msgstr "Version"
 
 msgid "Last updated"
-msgstr "Laatst bijgewerkt"
+msgstr "Zuletzt aktualisiert"
 
 msgid "Version history and improvements"
-msgstr "Versiegeschiedenis en verbeteringen"
+msgstr "Versionsverlauf und Verbesserungen"
 
 msgid "Official plugin page"
-msgstr "Officiële pluginpagina"
+msgstr "Offizielle Plugin-Seite"
 
 msgid "The Pro edition is planned as an optional separate add-on. Lite is free and fully functional as described in its manuals; no purchase or activation is required."
 msgstr "Die Pro-Edition ist als optionales, separates Zusatzmodul geplant. Lite ist kostenlos und bietet alle im Handbuch beschriebenen Funktionen; Kauf oder Aktivierung sind nicht erforderlich."
@@ -545,3 +545,152 @@ msgstr "Nicht getestet"
 #, php-format
 msgid "OK: %1$d / Warnings: %2$d / Errors: %3$d"
 msgstr "OK: %1$d / Warnungen: %2$d / Fehler: %3$d"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Checking IMAP accounts:"
+msgstr "IMAP-Konten werden geprüft:"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "The check was interrupted. Check accounts individually; completed results were retained."
+msgstr "Die Prüfung wurde unterbrochen. Prüfe die Konten einzeln; abgeschlossene Ergebnisse wurden gespeichert."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "IMAP checks authenticate and verify access to INBOX without reading messages or sending mail. SMTP delivery is not tested."
+msgstr "Die IMAP-Prüfungen authentifizieren das Konto und prüfen den Zugriff auf INBOX, ohne Nachrichten zu lesen oder E-Mails zu senden. Die SMTP-Zustellung wird nicht getestet."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Without JavaScript, use the individual account test buttons."
+msgstr "Ohne JavaScript kannst du die einzelnen Konto-Testschaltflächen verwenden."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Read operations use IMAP LOGIN, EXAMINE, UID SEARCH and BODY.PEEK without marking mail as read. Explicit administrator actions use SELECT, UID MOVE (RFC 6851), CREATE, RENAME and APPEND; there is no EXPUNGE or permanent deletion. Message viewing is bounded to 2 MB and complex encrypted/signed messages may not display."
+msgstr "Lesevorgänge verwenden IMAP LOGIN, EXAMINE, UID SEARCH und BODY.PEEK, ohne Nachrichten als gelesen zu markieren. Ausdrückliche Administratoraktionen verwenden SELECT, UID MOVE (RFC 6851), CREATE, RENAME und APPEND; EXPUNGE und endgültiges Löschen sind nicht vorgesehen. Die Nachrichtenanzeige ist auf 2 MB begrenzt; komplexe verschlüsselte oder signierte Nachrichten werden möglicherweise nicht angezeigt."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Functionality Check validates every account and explicitly tests IMAP authentication and read-only INBOX access. Code Check only checks PHP parsing. No emails are read or sent; SMTP delivery is not tested."
+msgstr "Die Funktionsprüfung validiert jedes Konto und prüft ausdrücklich die IMAP-Authentifizierung und den schreibgeschützten Zugriff auf INBOX. Die Codeprüfung prüft nur die PHP-Syntax. Es werden keine E-Mails gelesen oder gesendet; die SMTP-Zustellung wird nicht getestet."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Create the email address at your hosting provider, then open Mail Pro > Accounts. Enter the full mailbox address, hidden password and secure IMAP host. Additional accounts have separate settings; SMTP host, port and sender details are optional advanced fields."
+msgstr "Erstelle die E-Mail-Adresse bei deinem Hostinganbieter und öffne Mail Pro > Konten. Gib die vollständige Postfachadresse, das verdeckte Passwort und den sicheren IMAP-Server ein. Weitere Konten haben eigene Einstellungen; SMTP-Server, Port und Absenderdaten sind optionale erweiterte Felder."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Pro capabilities"
+msgstr "Pro-Funktionen"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Mail Pro is a standalone advanced edition. It manages Inbox, Sent and Trash folders, text search, folder creation and renaming, bulk move and restore. No permanent deletion is implemented; Mail Lite remains a separate free plugin and is not required."
+msgstr "Mail Pro ist eine eigenständige erweiterte Edition. Sie verwaltet Posteingang, Gesendet und Papierkorb, Textsuche, Ordnererstellung und -umbenennung, Sammelverschiebung und Wiederherstellung. Endgültiges Löschen ist nicht vorgesehen; Mail Lite bleibt ein separates kostenloses Plugin und ist nicht erforderlich."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Mailboxes are configured."
+msgstr "Postfächer sind konfiguriert."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "No mailbox is configured. Add a mailbox first."
+msgstr "Es ist kein Postfach konfiguriert. Füge zuerst ein Postfach hinzu."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Local account settings and encrypted credentials are valid."
+msgstr "Die lokalen Kontoeinstellungen und verschlüsselten Zugangsdaten sind gültig."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Invalid account settings. Verify the email address, username, server names and SMTP port (465 or 587). IMAP uses port 993."
+msgstr "Ungültige Kontoeinstellungen. Prüfe E-Mail-Adresse, Benutzername, Servernamen und SMTP-Port (465 oder 587). IMAP verwendet Port 993."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The saved credentials are missing or cannot be used. Check the username and password."
+msgstr "Die gespeicherten Zugangsdaten fehlen oder sind nicht verwendbar. Prüfe Benutzername und Passwort."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The stored password cannot be decrypted. Re-enter the mailbox password."
+msgstr "Das gespeicherte Passwort kann nicht entschlüsselt werden. Gib das Postfachpasswort erneut ein."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP server name is invalid."
+msgstr "Der IMAP-Servername ist ungültig."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The hosting PHP environment lacks the required secure socket or OpenSSL support."
+msgstr "Der PHP-Hostingumgebung fehlt die erforderliche Unterstützung für sichere Sockets oder OpenSSL."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP server name could not be resolved. Check DNS and the configured hostname."
+msgstr "Der IMAP-Servername konnte nicht aufgelöst werden. Prüfe DNS und den konfigurierten Hostnamen."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Could not connect to IMAP port 993. Check the server, firewall and hosting network restrictions."
+msgstr "Die Verbindung zu IMAP-Port 993 ist fehlgeschlagen. Prüfe Server, Firewall und Netzwerkbeschränkungen des Hostings."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "TLS negotiation or certificate verification failed. Check the secure hostname and certificate."
+msgstr "Die TLS-Aushandlung oder Zertifikatsprüfung ist fehlgeschlagen. Prüfe den sicheren Hostnamen und das Zertifikat."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server did not return a valid IMAP greeting."
+msgstr "Der Server hat keine gültige IMAP-Begrüßung zurückgegeben."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server rejected authentication. Check the mailbox username, password and server access policy; the server may not distinguish them."
+msgstr "Der Server hat die Authentifizierung abgelehnt. Prüfe Benutzername und Passwort des Postfachs sowie die Zugriffsrichtlinie des Servers; möglicherweise unterscheidet der Server diese Ursachen nicht."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server rejected authentication due to an access or security policy."
+msgstr "Der Server hat die Authentifizierung aufgrund einer Zugriffs- oder Sicherheitsrichtlinie abgelehnt."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server rejected an IMAP command as invalid. Protocol compatibility or a plugin defect needs investigation."
+msgstr "Der Server hat einen IMAP-Befehl als ungültig abgelehnt. Die Protokollkompatibilität oder ein möglicher Pluginfehler muss untersucht werden."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Authentication succeeded but access to INBOX was rejected."
+msgstr "Die Authentifizierung war erfolgreich, der Zugriff auf INBOX wurde jedoch abgelehnt."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server did not respond within the connection time limit."
+msgstr "Der Server hat nicht innerhalb des Verbindungslimits geantwortet."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP connection closed or a response could not be read."
+msgstr "Die IMAP-Verbindung wurde geschlossen oder eine Antwort konnte nicht gelesen werden."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP command could not be transmitted completely."
+msgstr "Der IMAP-Befehl konnte nicht vollständig übertragen werden."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP connection is unavailable."
+msgstr "Die IMAP-Verbindung ist nicht verfügbar."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server response exceeded the safe diagnostic limit."
+msgstr "Die Serverantwort hat das sichere Diagnoselimit überschritten."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "An unexpected server response exceeded the safe limit."
+msgstr "Eine unerwartete Serverantwort hat das sichere Limit überschritten."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server response could not be read completely."
+msgstr "Die Serverantwort konnte nicht vollständig gelesen werden."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "An unexpected internal error occurred. Review the plugin code and hosting PHP environment."
+msgstr "Ein unerwarteter interner Fehler ist aufgetreten. Prüfe den Plugin-Code und die PHP-Hostingumgebung."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Secure IMAP connection, authentication and INBOX access succeeded. No emails were read or sent."
+msgstr "Sichere IMAP-Verbindung, Authentifizierung und INBOX-Zugriff waren erfolgreich. Es wurden keine E-Mails gelesen oder gesendet."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "IMAP has not been tested for this configuration."
+msgstr "IMAP wurde für diese Konfiguration noch nicht getestet."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "SMTP authentication and delivery have not been tested. No email was sent."
+msgstr "SMTP-Authentifizierung und Zustellung wurden nicht getestet. Es wurde keine E-Mail gesendet."
+
+#. Description of the plugin
+#: taxocommerce-mail-pro.php
+msgid "Standalone Pro client for hosting mailboxes, folders, sent messages, search and secure bulk IMAP operations."
+msgstr "Eigenständiger Pro-Client für Hosting-Postfächer, Ordner, gesendete Nachrichten, Suche und sichere IMAP-Sammelvorgänge."

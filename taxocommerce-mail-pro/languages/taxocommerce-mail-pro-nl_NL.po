@@ -545,3 +545,152 @@ msgstr "Niet getest"
 #, php-format
 msgid "OK: %1$d / Warnings: %2$d / Errors: %3$d"
 msgstr "Geslaagd: %1$d / Waarschuwingen: %2$d / Fouten: %3$d"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Checking IMAP accounts:"
+msgstr "IMAP-accounts controleren:"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "The check was interrupted. Check accounts individually; completed results were retained."
+msgstr "De controle is onderbroken. Controleer de accounts afzonderlijk; voltooide resultaten zijn behouden."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "IMAP checks authenticate and verify access to INBOX without reading messages or sending mail. SMTP delivery is not tested."
+msgstr "IMAP-controles verifiëren de authenticatie en toegang tot INBOX zonder berichten te lezen of e-mails te verzenden. SMTP-bezorging wordt niet getest."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Without JavaScript, use the individual account test buttons."
+msgstr "Gebruik zonder JavaScript de afzonderlijke testknoppen per account."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Read operations use IMAP LOGIN, EXAMINE, UID SEARCH and BODY.PEEK without marking mail as read. Explicit administrator actions use SELECT, UID MOVE (RFC 6851), CREATE, RENAME and APPEND; there is no EXPUNGE or permanent deletion. Message viewing is bounded to 2 MB and complex encrypted/signed messages may not display."
+msgstr "Leesbewerkingen gebruiken IMAP LOGIN, EXAMINE, UID SEARCH en BODY.PEEK zonder berichten als gelezen te markeren. Expliciete beheerdersacties gebruiken SELECT, UID MOVE (RFC 6851), CREATE, RENAME en APPEND; er is geen EXPUNGE of definitieve verwijdering. De berichtweergave is beperkt tot 2 MB; complexe versleutelde of ondertekende berichten worden mogelijk niet weergegeven."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Functionality Check validates every account and explicitly tests IMAP authentication and read-only INBOX access. Code Check only checks PHP parsing. No emails are read or sent; SMTP delivery is not tested."
+msgstr "De functiecontrole valideert elk account en test expliciet IMAP-authenticatie en alleen-lezen toegang tot INBOX. De codecontrole controleert alleen de PHP-syntaxis. Er worden geen e-mails gelezen of verzonden; SMTP-bezorging wordt niet getest."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Create the email address at your hosting provider, then open Mail Pro > Accounts. Enter the full mailbox address, hidden password and secure IMAP host. Additional accounts have separate settings; SMTP host, port and sender details are optional advanced fields."
+msgstr "Maak het e-mailadres aan bij je hostingprovider en open Mail Pro > Accounts. Voer het volledige postvakadres, het verborgen wachtwoord en de beveiligde IMAP-host in. Extra accounts hebben eigen instellingen; SMTP-host, poort en afzendergegevens zijn optionele geavanceerde velden."
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Pro capabilities"
+msgstr "Pro-functies"
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Mail Pro is a standalone advanced edition. It manages Inbox, Sent and Trash folders, text search, folder creation and renaming, bulk move and restore. No permanent deletion is implemented; Mail Lite remains a separate free plugin and is not required."
+msgstr "Mail Pro is een zelfstandige geavanceerde editie. Deze beheert Postvak IN, Verzonden en Prullenbak, zoeken op tekst, mappen maken en hernoemen, meerdere berichten verplaatsen en herstellen. Definitieve verwijdering is niet geïmplementeerd; Mail Lite blijft een afzonderlijke gratis plugin en is niet vereist."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Mailboxes are configured."
+msgstr "Er zijn postvakken geconfigureerd."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "No mailbox is configured. Add a mailbox first."
+msgstr "Er is geen postvak geconfigureerd. Voeg eerst een postvak toe."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Local account settings and encrypted credentials are valid."
+msgstr "De lokale accountinstellingen en versleutelde inloggegevens zijn geldig."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Invalid account settings. Verify the email address, username, server names and SMTP port (465 or 587). IMAP uses port 993."
+msgstr "Ongeldige accountinstellingen. Controleer het e-mailadres, de gebruikersnaam, servernamen en SMTP-poort (465 of 587). IMAP gebruikt poort 993."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The saved credentials are missing or cannot be used. Check the username and password."
+msgstr "De opgeslagen inloggegevens ontbreken of zijn onbruikbaar. Controleer de gebruikersnaam en het wachtwoord."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The stored password cannot be decrypted. Re-enter the mailbox password."
+msgstr "Het opgeslagen wachtwoord kan niet worden ontsleuteld. Voer het postvakwachtwoord opnieuw in."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP server name is invalid."
+msgstr "De IMAP-servernaam is ongeldig."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The hosting PHP environment lacks the required secure socket or OpenSSL support."
+msgstr "De PHP-hostingomgeving mist de vereiste ondersteuning voor beveiligde sockets of OpenSSL."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP server name could not be resolved. Check DNS and the configured hostname."
+msgstr "De IMAP-servernaam kon niet worden omgezet. Controleer DNS en de geconfigureerde hostnaam."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Could not connect to IMAP port 993. Check the server, firewall and hosting network restrictions."
+msgstr "Verbinding met IMAP-poort 993 is mislukt. Controleer de server, firewall en netwerkbeperkingen van de hosting."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "TLS negotiation or certificate verification failed. Check the secure hostname and certificate."
+msgstr "TLS-onderhandeling of certificaatcontrole is mislukt. Controleer de beveiligde hostnaam en het certificaat."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server did not return a valid IMAP greeting."
+msgstr "De server heeft geen geldige IMAP-begroeting teruggegeven."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server rejected authentication. Check the mailbox username, password and server access policy; the server may not distinguish them."
+msgstr "De server heeft de authenticatie geweigerd. Controleer de gebruikersnaam en het wachtwoord van het postvak en het toegangsbeleid van de server; de server maakt mogelijk geen onderscheid tussen deze oorzaken."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server rejected authentication due to an access or security policy."
+msgstr "De server heeft de authenticatie geweigerd vanwege een toegangs- of beveiligingsbeleid."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server rejected an IMAP command as invalid. Protocol compatibility or a plugin defect needs investigation."
+msgstr "De server heeft een IMAP-opdracht als ongeldig afgewezen. Onderzoek de protocolcompatibiliteit of een mogelijk probleem met de plugin."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Authentication succeeded but access to INBOX was rejected."
+msgstr "De authenticatie is geslaagd, maar toegang tot INBOX is geweigerd."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server did not respond within the connection time limit."
+msgstr "De server heeft niet binnen de verbindingstijdlimiet gereageerd."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP connection closed or a response could not be read."
+msgstr "De IMAP-verbinding is gesloten of een antwoord kon niet worden gelezen."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP command could not be transmitted completely."
+msgstr "De IMAP-opdracht kon niet volledig worden verzonden."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP connection is unavailable."
+msgstr "De IMAP-verbinding is niet beschikbaar."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server response exceeded the safe diagnostic limit."
+msgstr "Het serverantwoord heeft de veilige diagnostische limiet overschreden."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "An unexpected server response exceeded the safe limit."
+msgstr "Een onverwacht serverantwoord heeft de veilige limiet overschreden."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server response could not be read completely."
+msgstr "Het serverantwoord kon niet volledig worden gelezen."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "An unexpected internal error occurred. Review the plugin code and hosting PHP environment."
+msgstr "Er is een onverwachte interne fout opgetreden. Controleer de plugincode en de PHP-hostingomgeving."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Secure IMAP connection, authentication and INBOX access succeeded. No emails were read or sent."
+msgstr "De beveiligde IMAP-verbinding, authenticatie en toegang tot INBOX zijn geslaagd. Er zijn geen e-mails gelezen of verzonden."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "IMAP has not been tested for this configuration."
+msgstr "IMAP is voor deze configuratie niet getest."
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "SMTP authentication and delivery have not been tested. No email was sent."
+msgstr "SMTP-authenticatie en bezorging zijn niet getest. Er is geen e-mail verzonden."
+
+#. Description of the plugin
+#: taxocommerce-mail-pro.php
+msgid "Standalone Pro client for hosting mailboxes, folders, sent messages, search and secure bulk IMAP operations."
+msgstr "Zelfstandige Pro-client voor hostingpostvakken, mappen, verzonden berichten, zoeken en beveiligde IMAP-bulkbewerkingen."

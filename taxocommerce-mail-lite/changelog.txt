@@ -1,3 +1,6 @@
+= 0.1.8 (2026-11-30) =
+* Respect administrator locale variants and translate plugin descriptions, header labels, activation guard and functional Autocheck results. Preserve accounts, protocols, saved reports and the independent Lite domain. Issue #3148.
+
 = 0.1.7 (2026-11-27) =
 * Expanded optional Pro overview, feature comparison, compatibility and translated documentation. Issue #3014.
 

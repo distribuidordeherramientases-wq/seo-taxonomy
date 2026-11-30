@@ -63,7 +63,12 @@ assert_mail( TCMAIL_Accounts::remove( $id ) && 0 === count( TCMAIL_Accounts::pub
 echo "PASS: encrypted account storage, mailbox validation and basic MIME reading.\n";
 
 // The same menu registration is used before and after Core activation.
-function __( $text, $domain = '' ) { return $text; }
+function __( $text, $domain = '' ) {
+    if ( 'taxocommerce-mail-lite' === $domain ) {
+        return $GLOBALS['tcmail_test_catalog'][$text] ?? $text;
+    }
+    return $text;
+}
 function add_menu_page( ...$args ) { $GLOBALS['tcmail_menus'][] = $args; }
 function add_submenu_page( ...$args ) { throw new RuntimeException( 'Lite must not register a submenu.' ); }
 require_once dirname( __DIR__ ) . '/includes/class-tcmail-admin.php';
@@ -74,7 +79,7 @@ assert_mail( 2 === count( $GLOBALS['tcmail_menus'] ), 'Menu must be registered i
 foreach ( $GLOBALS['tcmail_menus'] as $menu ) {
     assert_mail( 'taxocommerce-mail' === $menu[3] && 'manage_options' === $menu[2], 'Menu route or permission changed.' );
 }
-function add_action( ...$args ) {}
+function add_action( $hook, $callback, ...$args ) { $GLOBALS['tcmail_test_actions'][$hook][] = $callback; }
 function add_filter( $hook, $callback ) { $GLOBALS['tcmail_filters'][$hook] = $callback; }
 function wp_unslash( $value ) { return $value; }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_-]/', '', strtolower( $value ) ); }
@@ -85,3 +90,5 @@ $_GET['page'] = 'taxocommerce-mail-pro';
 assert_mail( '' === $GLOBALS['tcmail_filters']['admin_body_class']( '' ), 'Lite branding must not appear on Pro.' );
 unset( $_GET['page'] );
 echo "PASS: independent Lite menu with and without Core, isolated branding.\n";
+
+require_once __DIR__ . '/i18n-smoke.php';

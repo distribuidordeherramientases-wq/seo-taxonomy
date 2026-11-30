@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-11-30 (#3148)
+- Respect administrator locale variants and translate plugin descriptions, header labels, IMAP diagnostics, JavaScript progress and current manuals. Preserve accounts, protocols, saved reports and the independent Pro domain.
+- Verify exact and regional locale selection, official-pack precedence, rendered administration labels and POT/PO/MO consistency without contacting mail servers.
+
 ## 0.1.2 — 2026-11-29 (#3091)
 - Localize Autocheck result labels, statuses, static diagnostics, connection stages and totals in ES/EN/FR/DE/NL. Display saved known account diagnostics in the current administrator locale without changing stored rows, JSON exports, connection checks or mail operations. Regenerate POT/PO/MO and add offline presentation regression. Issue #3091.
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Read-only functionality and code checks. Does not connect to mail
+ * Read-only functionality checks. Does not connect to mail
  * servers or change messages unless administrator separately selects Test IMAP.
  *
  * @package TaxoCommerceMail
@@ -75,6 +75,46 @@ final class TCMAIL_Autocheck {
         exit;
     }
 
+    /**
+     * Translate known diagnostic evidence only for display. Stored reports and JSON stay unchanged.
+     *
+     * @param array $row Saved diagnostic result.
+     * @return array
+     */
+    private static function display_row( $row ) {
+        $checks = array(
+            'encrypted_credentials' => __( 'Encrypted credentials', 'taxocommerce-mail-lite' ),
+            'imap_transport' => __( 'IMAP transport', 'taxocommerce-mail-lite' ),
+            'account_configuration' => __( 'Account configuration', 'taxocommerce-mail-lite' ),
+            'wp_mail_transport_isolated' => __( 'Isolated SMTP transport', 'taxocommerce-mail-lite' ),
+            'live_imap_and_smtp' => __( 'Live IMAP and SMTP test', 'taxocommerce-mail-lite' ),
+        );
+        $statuses = array(
+            'ok' => __( 'OK', 'taxocommerce-mail-lite' ),
+            'warning' => __( 'Warning', 'taxocommerce-mail-lite' ),
+            'error' => __( 'Error', 'taxocommerce-mail-lite' ),
+        );
+        $details = array(
+            'AES-256-GCM available for account secrets.' => __( 'AES-256-GCM available for account secrets.', 'taxocommerce-mail-lite' ),
+            'PHP OpenSSL and secure socket functions available.' => __( 'PHP OpenSSL and secure socket functions available.', 'taxocommerce-mail-lite' ),
+            'At least one mailbox is configured.' => __( 'At least one mailbox is configured.', 'taxocommerce-mail-lite' ),
+            'Plugin SMTP uses a new PHPMailer instance; does not modify wp_mail().' => __( 'Plugin SMTP uses a new PHPMailer instance; does not modify wp_mail().', 'taxocommerce-mail-lite' ),
+            'No remote connections or emails were sent by Autocheck. Use Test IMAP per mailbox and send one controlled SMTP email.' => __( 'No remote connections or emails were sent by Autocheck. Use Test IMAP per mailbox and send one controlled SMTP email.', 'taxocommerce-mail-lite' ),
+        );
+        $check = (string) $row['check'];
+        $status = (string) $row['status'];
+        $detail = (string) $row['details'];
+        // Correct the contradictory legacy empty-account message for the screen only.
+        $display_detail = 'account_configuration' === $check && 'error' === $status && 'At least one mailbox is configured.' === $detail
+            ? __( 'No mailboxes configured.', 'taxocommerce-mail-lite' )
+            : ( $details[$detail] ?? $detail );
+        return array(
+            'check' => $checks[$check] ?? $check,
+            'status' => $statuses[$status] ?? $status,
+            'details' => $display_detail,
+        );
+    }
+
     public static function render() {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
@@ -91,10 +131,12 @@ final class TCMAIL_Autocheck {
             return;
         }
         echo '<p>' . esc_html__( 'Last executed', 'taxocommerce-mail-lite' ) . ': ' . esc_html( $report['executed_at'] ) . '</p>';
-        echo '<p><strong>' . esc_html( 'OK ' . (int) $report['totals']['ok'] . ' / WARN ' . (int) $report['totals']['warning'] . ' / ERROR ' . (int) $report['totals']['error'] ) . '</strong></p>';
+        /* translators: 1: successful checks, 2: warnings, 3: errors. */
+        echo '<p><strong>' . esc_html( sprintf( __( 'OK: %1$d / Warnings: %2$d / Errors: %3$d', 'taxocommerce-mail-lite' ), (int) $report['totals']['ok'], (int) $report['totals']['warning'], (int) $report['totals']['error'] ) ) . '</strong></p>';
         echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Check', 'taxocommerce-mail-lite' ) . '</th><th>' . esc_html__( 'Status', 'taxocommerce-mail-lite' ) . '</th><th>' . esc_html__( 'Details', 'taxocommerce-mail-lite' ) . '</th></tr></thead><tbody>';
         foreach ( $report['rows'] as $row ) {
-            echo '<tr><td>' . esc_html( $row['check'] ) . '</td><td>' . esc_html( $row['status'] ) . '</td><td>' . esc_html( $row['details'] ) . '</td></tr>';
+            $display = self::display_row( $row );
+            echo '<tr><td>' . esc_html( $display['check'] ) . '</td><td>' . esc_html( $display['status'] ) . '</td><td>' . esc_html( $display['details'] ) . '</td></tr>';
         }
         echo '</tbody></table>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tcmail_autocheck_export"><input type="hidden" name="check_mode" value="' . esc_attr( $mode ) . '">';
