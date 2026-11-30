@@ -8,6 +8,10 @@
 define( 'ABSPATH', __DIR__ );
 define( 'TAXOCOMMERCE_DISTRIBUTION_VERSION', '0.1.1' );
 define( 'TCDIST_WORKER_HOOK', 'taxocommerce_distribution_feed_worker' );
+define( 'TCDIST_FEED_WATCHDOG_HOOK', 'taxocommerce_distribution_feed_watchdog' );
+function __( $text, $domain = '' ) { return $text; }
+function tcdist_feed_checkpoint() { throw new RuntimeException( 'Autocheck must not create a checkpoint' ); }
+function tcdist_feed_restore_checkpoint() { throw new RuntimeException( 'Autocheck must not restore a checkpoint' ); }
 define( 'TCDIST_SITEMAP_WORKER_HOOK', 'tcdist_sitemap_background_worker' );
 define( 'TCDIST_SITEMAP_SPEED_OPTION', 'tcdist_sitemap_speed_v1' );
 define( 'TCDIST_SITEMAP_ITEMS_PER_WINDOW', 250 );
@@ -48,6 +52,7 @@ function wp_mkdir_p() { throw new RuntimeException( 'Autocheck created a directo
 function has_action( $name, $callback = false ) {
     $hooks = array(
         'taxocommerce_distribution_feed_worker',
+        'taxocommerce_distribution_feed_watchdog',
         'admin_post_tcdist_feed_save_settings',
         'admin_post_tcdist_feed_regenerate',
         'admin_post_tcdist_feed_stop',

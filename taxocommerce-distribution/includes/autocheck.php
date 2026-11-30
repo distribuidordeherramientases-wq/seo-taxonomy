@@ -80,6 +80,17 @@ function taxocommerce_distribution_autocheck_run() {
         $worker_registered ? 'ok' : 'error',
         $worker_registered ? 'Callback del worker registrado; no se ejecuta.' : 'No está registrado el worker de Distribution.'
     );
+    $recovery_available = defined( 'TCDIST_FEED_WATCHDOG_HOOK' )
+        && false !== has_action( TCDIST_FEED_WATCHDOG_HOOK, 'tcdist_distribution_feed_watchdog' )
+        && function_exists( 'tcdist_feed_checkpoint' )
+        && function_exists( 'tcdist_feed_restore_checkpoint' );
+    taxocommerce_distribution_autocheck_add(
+        $checks,
+        'Automatización',
+        __( 'Feed recovery', 'taxocommerce-distribution' ),
+        $recovery_available ? 'ok' : 'error',
+        $recovery_available ? __( 'Recovery callback and checkpoint helpers are available; no generation was started.', 'taxocommerce-distribution' ) : __( 'Feed recovery is not available.', 'taxocommerce-distribution' )
+    );
     $legacy_feed = defined( 'TCDIST_LEGACY_FEED_ACTIVE' ) && TCDIST_LEGACY_FEED_ACTIVE;
     $legacy_sitemap = defined( 'TCDIST_LEGACY_SITEMAP_ACTIVE' ) && TCDIST_LEGACY_SITEMAP_ACTIVE;
     taxocommerce_distribution_autocheck_add(

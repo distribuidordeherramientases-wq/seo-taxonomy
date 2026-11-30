@@ -173,7 +173,8 @@ function tcdist_feed_stream_open( $path, $mode ) {
  */
 function tcdist_feed_stream_write( $stream, $data ) {
     // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Required for incremental XML/JSON feed streaming.
-    return fwrite( $stream, $data );
+    $written = fwrite( $stream, $data );
+    return $written === strlen( $data ) ? $written : false;
 }
 
 /**
@@ -199,44 +200,44 @@ function tcdist_feed_channel_write_header( $channel, $path ) {
     if ( empty( $channels[ $channel ] ) ) {
         return new WP_Error( 'tcdist_feed_unknown_channel', 'Canal comercial no reconocido.' );
     }
-
     $format = (string) $channels[ $channel ]['format'];
     $handle = tcdist_feed_stream_open( $path, 'wb' );
     if ( ! $handle ) {
         return new WP_Error( 'tcdist_feed_open_failed', 'No se pudo crear el archivo temporal del feed.' );
     }
-
     if ( 'google_xml' === $format ) {
         $site_name = get_bloginfo( 'name' );
-        $home      = home_url( '/' );
-        tcdist_feed_stream_write( $handle, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" );
-        tcdist_feed_stream_write( $handle, "<rss version=\"2.0\" xmlns:g=\"http://base.google.com/ns/1.0\">\n<channel>\n" );
-        tcdist_feed_stream_write( $handle, '<title>' . tcdist_feed_xml( $site_name ) . "</title>\n" );
-        tcdist_feed_stream_write( $handle, '<link>' . tcdist_feed_xml( $home ) . "</link>\n" );
-        tcdist_feed_stream_write( $handle, '<description>' . tcdist_feed_xml( 'Catalogo comercial de ' . $site_name ) . "</description>\n" );
+        $data = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:g=\"http://base.google.com/ns/1.0\">\n<channel>\n";
+        $data .= '<title>' . tcdist_feed_xml( $site_name ) . "</title>\n";
+        $data .= '<link>' . tcdist_feed_xml( home_url( '/' ) ) . "</link>\n";
+        $data .= '<description>' . tcdist_feed_xml( 'Catalogo comercial de ' . $site_name ) . "</description>\n";
+        $ok = false !== tcdist_feed_stream_write( $handle, $data );
     } elseif ( 'universal_json' === $format ) {
-        $header = [
-            'schema_version' => '1.0',
-            'generated_at'   => gmdate( 'c' ),
-            'source'         => home_url( '/' ),
-        ];
-        tcdist_feed_stream_write( $handle, "{\n" );
-        tcdist_feed_stream_write( $handle, '  "schema_version": ' . wp_json_encode( $header['schema_version'] ) . ",\n" );
-        tcdist_feed_stream_write( $handle, '  "generated_at": ' . wp_json_encode( $header['generated_at'] ) . ",\n" );
-        tcdist_feed_stream_write( $handle, '  "source": ' . wp_json_encode( $header['source'], JSON_UNESCAPED_SLASHES ) . ",\n" );
-        tcdist_feed_stream_write( $handle, "  \"products\": [\n" );
-    } elseif ( 'openai_csv' === $format ) {
-        if ( false === fputcsv( $handle, tcdist_feed_openai_columns(), ',', '"', '' ) ) {
-            tcdist_feed_stream_close( $handle );
-            return new WP_Error( 'tcdist_feed_open_failed', 'Unable to write OpenAI header.' );
-        }
+        $data = "{\n  \"schema_version\": \"1.0\",\n";
+        $data .= '  "generated_at": ' . wp_json_encode( gmdate( 'c' ) ) . ",\n";
+        $data .= '  "source": ' . wp_json_encode( home_url( '/' ), JSON_UNESCAPED_SLASHES ) . ",\n";
+        $data .= "  \"products\": [\n";
+        $ok = false !== tcdist_feed_stream_write( $handle, $data );
     } else {
         $delimiter = 'microsoft_tsv' === $format ? "\t" : ',';
-        fputcsv( $handle, tcdist_feed_channel_columns( $channel ), $delimiter, '"', '\\' );
+        $row = 'openai_csv' === $format ? tcdist_feed_openai_columns() : tcdist_feed_channel_columns( $channel );
+        $ok = tcdist_feed_stream_csv( $handle, $row, $delimiter, 'openai_csv' === $format ? '' : '\\' );
     }
+    $closed = tcdist_feed_stream_close( $handle );
+    return $ok && $closed ? true : new WP_Error( 'tcdist_feed_open_failed', 'Unable to write the complete feed header.' );
+}
 
-    tcdist_feed_stream_close( $handle );
-    return true;
+/** Serialize a CSV row in memory so short writes to disk are detectable. */
+function tcdist_feed_stream_csv( $handle, array $row, $delimiter, $escape = '' ) {
+    $memory = tcdist_feed_stream_open( 'php://memory', 'w+b' );
+    if ( ! $memory ) {
+        return false;
+    }
+    $length = fputcsv( $memory, $row, $delimiter, '"', $escape );
+    rewind( $memory );
+    $data = stream_get_contents( $memory );
+    tcdist_feed_stream_close( $memory );
+    return false !== $length && is_string( $data ) && strlen( $data ) === $length && false !== tcdist_feed_stream_write( $handle, $data );
 }
 
 /**
@@ -247,74 +248,52 @@ function tcdist_feed_channel_append_record( $channel, $path, array $record, arra
     if ( empty( $channels[ $channel ] ) ) {
         return new WP_Error( 'tcdist_feed_unknown_channel', 'Canal comercial no reconocido.' );
     }
-
     $format = (string) $channels[ $channel ]['format'];
     if ( 'openai_csv' === $format ) {
         $row = tcdist_feed_openai_row( $record, $context );
         if ( is_wp_error( $row ) ) {
             return $row;
         }
-        $handle = tcdist_feed_stream_open( $path, 'ab' );
-        if ( ! $handle ) {
-            return new WP_Error( 'tcdist_feed_append_failed', 'Unable to append OpenAI feed.' );
-        }
-        $written = fputcsv( $handle, array_values( $row ), ',', '"', '' );
-        tcdist_feed_stream_close( $handle );
-        return false === $written ? new WP_Error( 'tcdist_feed_append_failed', 'Unable to write OpenAI feed.' ) : true;
     }
     $handle = tcdist_feed_stream_open( $path, 'ab' );
     if ( ! $handle ) {
         return new WP_Error( 'tcdist_feed_append_failed', 'No se pudo escribir en el feed temporal.' );
     }
-
     if ( 'google_xml' === $format ) {
         $fields = [
             'id', 'title', 'description', 'link', 'image_link', 'additional_image_link',
             'price', 'sale_price', 'sale_price_effective_date', 'availability', 'condition', 'brand', 'gtin', 'mpn',
-            'identifier_exists', 'google_product_category', 'product_type', 'item_group_id',
-            'shipping_weight',
+            'identifier_exists', 'google_product_category', 'product_type', 'item_group_id', 'shipping_weight',
         ];
-
-        tcdist_feed_stream_write( $handle, "<item>\n" );
+        $data = "<item>\n";
         foreach ( $fields as $field ) {
             if ( 'additional_image_link' === $field ) {
                 foreach ( (array) ( $record['additional_images'] ?? [] ) as $additional_url ) {
-                    $additional_url = trim( (string) $additional_url );
-                    if ( '' !== $additional_url ) {
-                        tcdist_feed_stream_write( $handle, '<g:additional_image_link>' . tcdist_feed_xml( $additional_url ) . "</g:additional_image_link>\n" );
+                    if ( '' !== trim( (string) $additional_url ) ) {
+                        $data .= '<g:additional_image_link>' . tcdist_feed_xml( $additional_url ) . "</g:additional_image_link>\n";
                     }
                 }
                 continue;
             }
-
             $value = isset( $record[ $field ] ) ? trim( (string) $record[ $field ] ) : '';
-            if ( '' === $value ) {
-                continue;
+            if ( '' !== $value ) {
+                $data .= '<g:' . $field . '>' . tcdist_feed_xml( $value ) . '</g:' . $field . ">\n";
             }
-            tcdist_feed_stream_write( $handle, '<g:' . $field . '>' . tcdist_feed_xml( $value ) . '</g:' . $field . ">\n" );
         }
-        tcdist_feed_stream_write( $handle, "</item>\n" );
+        $ok = false !== tcdist_feed_stream_write( $handle, $data . "</item>\n" );
     } elseif ( 'universal_json' === $format ) {
-        if ( tcdist_feed_json_has_records( $path ) ) {
-            tcdist_feed_stream_write( $handle, ",\n" );
-        }
-        $json = wp_json_encode(
-            $record,
-            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
-        );
-        if ( false === $json ) {
-            tcdist_feed_stream_close( $handle );
-            return new WP_Error( 'tcdist_feed_json_encode', 'A product could not be serialized into the JSON catalog.' );
-        }
-        tcdist_feed_stream_write( $handle, '    ' . $json );
+        $has_records = tcdist_feed_json_has_records( $path );
+        $json = wp_json_encode( $record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE );
+        $ok = null !== $has_records && false !== $json && false !== tcdist_feed_stream_write( $handle, ( $has_records ? ",\n" : '' ) . '    ' . $json );
+    } elseif ( 'openai_csv' === $format ) {
+        $ok = tcdist_feed_stream_csv( $handle, array_values( $row ), ',', '' );
     } else {
-        $row       = tcdist_feed_record_for_channel( $record, $channel );
+        $row = tcdist_feed_record_for_channel( $record, $channel );
         $delimiter = 'microsoft_tsv' === $format ? "\t" : ',';
-        fputcsv( $handle, array_values( $row ), $delimiter, '"', '\\' );
+        $ok = tcdist_feed_stream_csv( $handle, array_values( $row ), $delimiter, '\\' );
     }
-
-    tcdist_feed_stream_close( $handle );
-    return true;
+    $closed = tcdist_feed_stream_close( $handle );
+    return $ok && $closed ? true : new WP_Error( 'tcdist_feed_append_failed', 'Could not write a complete feed record.' );
 }
 
 /**
@@ -326,12 +305,12 @@ function tcdist_feed_channel_append_record( $channel, $path, array $record, arra
 function tcdist_feed_json_has_records( $path ) {
     $handle = tcdist_feed_stream_open( $path, 'rb' );
     if ( ! $handle ) {
-        return false;
+        return null;
     }
 
     if ( 0 !== fseek( $handle, 0, SEEK_END ) ) {
         tcdist_feed_stream_close( $handle );
-        return false;
+        return null;
     }
 
     $position = ftell( $handle );
@@ -349,7 +328,7 @@ function tcdist_feed_json_has_records( $path ) {
     }
 
     tcdist_feed_stream_close( $handle );
-    return false;
+    return null;
 }
 
 /**
@@ -360,24 +339,16 @@ function tcdist_feed_channel_finalize( $channel, $path ) {
     if ( empty( $channels[ $channel ] ) ) {
         return new WP_Error( 'tcdist_feed_unknown_channel', 'Canal comercial no reconocido.' );
     }
-
     $format = (string) $channels[ $channel ]['format'];
-
-    if ( 'google_xml' === $format ) {
-        $handle = tcdist_feed_stream_open( $path, 'ab' );
-        if ( ! $handle ) {
-            return new WP_Error( 'tcdist_feed_finalize_failed', 'No se pudo cerrar el feed XML.' );
-        }
-        tcdist_feed_stream_write( $handle, "</channel>\n</rss>\n" );
-        tcdist_feed_stream_close( $handle );
-    } elseif ( 'universal_json' === $format ) {
-        $handle = tcdist_feed_stream_open( $path, 'ab' );
-        if ( ! $handle ) {
-            return new WP_Error( 'tcdist_feed_finalize_failed', 'No se pudo cerrar el catalogo JSON.' );
-        }
-        tcdist_feed_stream_write( $handle, "\n  ]\n}\n" );
-        tcdist_feed_stream_close( $handle );
+    $footer = 'google_xml' === $format ? "</channel>\n</rss>\n" : ( 'universal_json' === $format ? "\n  ]\n}\n" : '' );
+    if ( '' === $footer ) {
+        return is_file( $path ) ? true : new WP_Error( 'tcdist_feed_finalize_failed', 'Missing temporary feed.' );
     }
-
-    return true;
+    $handle = tcdist_feed_stream_open( $path, 'ab' );
+    if ( ! $handle ) {
+        return new WP_Error( 'tcdist_feed_finalize_failed', 'Could not finalize the feed.' );
+    }
+    $ok = false !== tcdist_feed_stream_write( $handle, $footer );
+    $closed = tcdist_feed_stream_close( $handle );
+    return $ok && $closed ? true : new WP_Error( 'tcdist_feed_finalize_failed', 'Could not write the complete feed footer.' );
 }
