@@ -1,3 +1,9 @@
+## [0.3.48] — 2026-11-30 — Traducciones administrativas de Autocheck y Code Check (#3135)
+
+- Añade 82 claves gettext en ES/EN/FR/DE/NL (410 entradas), manteniendo las 368 anteriores; 450 claves y 2.250 traducciones en total.
+- Completa 73 controles, mensajes y avisos de Code Check y cabecera, y nueve etiquetas y mensajes de Autocheck, permisos y JSON. Regenera los cinco MO y amplía la regresión POT/PO/MO.
+- Sin cambios en aprendizaje, búsqueda, respuestas, datos, permisos, manual existente ni otros plugins.
+
 ## [0.3.47] — 2026-11-29 — Complete integrated manual translations (#3044)
 
 - Complete the remaining 34 technical manual passages in ES/EN/FR/DE/NL (170 newly filled entries). All five catalogs now cover 368 of 368 extracted gettext keys (1,840 translated entries). Preserve technical identifiers, existing translations, learning data, generated text, permissions and search behavior. Rebuild and verify five independent PO/MO pairs; require complete POT/PO/MO coverage in the catalog regression.
