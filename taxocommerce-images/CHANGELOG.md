@@ -1,3 +1,9 @@
+## [0.2.31] — 2026-11-30 — Traducciones administrativas del chequeo de código (#3123)
+
+- Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 257 anteriores; 330 claves de interfaz por idioma.
+- Completa avisos, etiquetas, botones y recomendaciones del Code Check y cabecera mediante catálogos autónomos. Regenera los cinco MO y refuerza la regresión POT/PO/MO.
+- Sin cambios en imágenes, optimización, inventario, auditoría, limpieza, datos ni otros plugins.
+
 ## [0.2.30] — 2026-11-13 — Code Check equiparado al Core 0.4.82 (#2626)
 
 - Unificar Code Check con Core 0.4.82: reglas nativas adicionales, resumen real de incidencias, grupos por gravedad y JSON clasificado. La pestaña de funcionalidades permanece intacta. Issue #2626.
