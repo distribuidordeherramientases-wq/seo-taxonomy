@@ -67,6 +67,87 @@ final class TaxoCommerce_Insights_Data_Quality {
         return new WP_Error( 'tgb_ga4_invalid_columns', __( 'GA4 devolvió columnas ausentes o una respuesta incompleta.', 'taxocommerce-google-bing' ) );
     }
 
+    /**
+     * True only when the response is not truncated or thresholded. A
+     * correctly formed empty report remains an observed zero.
+     */
+    public static function ga4_complete( array $response, $limit, $summary = false ) {
+        $count = count( (array) ( $response['rows'] ?? array() ) );
+        if ( ! empty( $response['metadata']['subjectToThresholding'] ) || ! empty( $response['metadata']['dataLossFromOtherRow'] ) ) {
+            return false;
+        }
+        if ( $summary && $count > 1 ) {
+            return false;
+        }
+        if ( isset( $response['rowCount'] ) ) {
+            return is_numeric( $response['rowCount'] ) && (float) $response['rowCount'] === (float) $count;
+        }
+        return $summary ? $count <= 1 : $count < $limit;
+    }
+
+    /**
+     * Only identical, unfiltered summary and event requests are reusable.
+     * Scope includes the configured connection and all request arguments.
+     * No general cross-report or cross-window reuse is enabled.
+     */
+    public static function ga4_shared_report( array $request ) {
+        $metrics = array_column( (array) ( $request['metrics'] ?? array() ), 'name' );
+        $dimensions = array_column( (array) ( $request['dimensions'] ?? array() ), 'name' );
+        $ranges = (array) ( $request['dateRanges'] ?? array() );
+        $range = count( $ranges ) === 1 ? (array) reset( $ranges ) : array();
+        $period = self::window( array( 'start' => $range['startDate'] ?? '', 'end' => $range['endDate'] ?? '' ) );
+        $summary = ! $dimensions && array( 'sessions', 'activeUsers', 'screenPageViews', 'ecommercePurchases', 'purchaseRevenue' ) === $metrics
+            && 1 === ( $request['limit'] ?? null );
+        $events = array( 'eventName' ) === $dimensions && array( 'eventCount' ) === $metrics && 250 === ( $request['limit'] ?? null );
+        $expected_keys = $summary ? array( 'dateRanges', 'metrics', 'limit' ) : array( 'dateRanges', 'dimensions', 'metrics', 'limit' );
+        $identity = is_callable( array( 'TaxoCommerce_Google_Bing_Connections', 'report_connection_signature' ) )
+            ? TaxoCommerce_Google_Bing_Connections::report_connection_signature( 'analytics' ) : '';
+        $key = '';
+        if ( ( $summary || $events ) && $period && '' !== $identity
+            && ! array_diff( array_keys( $request ), $expected_keys ) && ! array_diff( $expected_keys, array_keys( $request ) )
+            && function_exists( 'get_transient' ) && function_exists( 'set_transient' ) ) {
+            $canonical = $request;
+            ksort( $canonical );
+            $encoded = wp_json_encode( $canonical );
+            if ( is_string( $encoded ) ) {
+                $key = 'tgb_ga4_evidence_v1_' . hash( 'sha256', $identity . '|' . $encoded );
+            }
+        }
+        $now = time();
+        if ( $key ) {
+            $stored = get_transient( $key );
+            if ( is_array( $stored ) && ( $stored['period'] ?? null ) === $period
+                && isset( $stored['observed_at'], $stored['response'] )
+                && is_int( $stored['observed_at'] ) && $stored['observed_at'] <= $now && $now - $stored['observed_at'] < 900
+                && self::ga4_response_valid( $stored['response'], $metrics, $dimensions )
+                && self::ga4_complete( $stored['response'], $request['limit'], $summary )
+                && self::ga4_closed_window( $period, $stored['response'] ) ) {
+                $response = $stored['response'];
+                $response['_tgb_evidence'] = array( 'origin' => 'reused', 'observed_at' => $stored['observed_at'], 'period' => $period );
+                return $response;
+            }
+        }
+        $response = self::validate_ga4( seo_google_analytics_run_report( $request ), $metrics, $dimensions );
+        if ( is_wp_error( $response ) ) {
+            return $response;
+        }
+        $observed = time();
+        if ( $key && self::ga4_complete( $response, $request['limit'], $summary ) && self::ga4_closed_window( $period, $response ) ) {
+            set_transient( $key, array( 'period' => $period, 'observed_at' => $observed, 'response' => $response ), 900 );
+        }
+        $response['_tgb_evidence'] = array( 'origin' => 'collected', 'observed_at' => $observed, 'period' => $period );
+        return $response;
+    }
+
+    /** GA4 calendar windows are defined by the property's time zone. */
+    private static function ga4_closed_window( array $period, array $response ) {
+        $timezone = $response['metadata']['timeZone'] ?? '';
+        if ( ! is_string( $timezone ) || ! in_array( $timezone, DateTimeZone::listIdentifiers( DateTimeZone::ALL_WITH_BC ), true ) ) {
+            return false;
+        }
+        return $period['end'] < ( new DateTimeImmutable( 'today', new DateTimeZone( $timezone ) ) )->format( 'Y-m-d' );
+    }
+
     private static function evidence_source( $key ) {
         if ( 'bing_analyst' === $key ) return 'bing';
         if ( 0 === strpos( $key, 'ga4_' ) ) return 'analytics';

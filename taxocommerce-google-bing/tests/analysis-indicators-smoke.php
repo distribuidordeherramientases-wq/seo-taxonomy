@@ -35,6 +35,12 @@ function get_the_title( $id ) { return 800 === $id ? 'Taladro de muestra' : 'Not
 $GLOBALS['ga4_calls'] = array();
 $GLOBALS['ga4_unavailable'] = false;
 $GLOBALS['indicator_cache'] = array();
+$GLOBALS['indicator_identity'] = 'fixture-property-a';
+$GLOBALS['gsc_reads'] = array();
+class TaxoCommerce_Google_Bing_Connections {
+    public static function report_connection_signature( $source ) { return $GLOBALS['indicator_identity']; }
+}
+function wp_json_encode( $value ) { return json_encode( $value ); }
 function get_transient( $key ) { return $GLOBALS['indicator_cache'][ $key ] ?? false; }
 function set_transient( $key, $value, $ttl ) { $GLOBALS['indicator_cache'][ $key ] = $value; return true; }
 function seo_google_analytics_run_report( $args ) {
@@ -45,7 +51,9 @@ function seo_google_analytics_run_report( $args ) {
     $to = $args['dateRanges'][0]['endDate'];
     $GLOBALS['ga4_calls'][] = array( $from, $to );
     if ( isset( $args['dimensions'] ) && 'eventName' === $args['dimensions'][0]['name'] ) {
-        return array( 'rows' => array(
+        return array( 'metricHeaders' => $args['metrics'], 'dimensionHeaders' => $args['dimensions'], 'rowCount' => 2,
+            'metadata' => array( 'timeZone' => 'Europe/Madrid', 'subjectToThresholding' => ! empty( $GLOBALS['indicator_partial_events'] ) ),
+            'rows' => array(
             array( 'dimensionValues' => array( array( 'value' => 'view_item' ) ), 'metricValues' => array( array( 'value' => '40' ) ) ),
             array( 'dimensionValues' => array( array( 'value' => 'add_to_cart' ) ), 'metricValues' => array( array( 'value' => '4' ) ) ),
         ) );
@@ -57,7 +65,8 @@ function seo_google_analytics_run_report( $args ) {
         if ( 'itemName' === $dim ) return array( 'rows' => array( array( 'dimensionValues' => array( array( 'value' => 'Taladro de muestra' ), array( 'value' => '800' ) ), 'metricValues' => array( array( 'value' => '14' ), array( 'value' => '3' ), array( 'value' => '0' ) ) ) ) );
         return new WP_Error();
     }
-    return array( 'rows' => array( array( 'metricValues' => array_map(
+    if ( ! empty( $GLOBALS['indicator_malformed'] ) ) return array( 'rows' => array() );
+    return array( 'metricHeaders' => $args['metrics'], 'rowCount' => 1, 'metadata' => array( 'timeZone' => 'Europe/Madrid' ), 'rows' => array( array( 'metricValues' => array_map(
         static function( $v ) { return array( 'value' => (string) $v ); },
         array( 60, 50, 90, 0, 0 )
     ) ) ) );
@@ -65,6 +74,7 @@ function seo_google_analytics_run_report( $args ) {
 function seo_analista_resolve_property_id() { return 'sc-domain:example.test'; }
 function seo_google_latest_data_date( $property ) { return '2026-11-08'; }
 function seo_analista_period_metrics( $property, $from, $to ) {
+    $GLOBALS['gsc_reads'][] = array( $property, $from, $to );
     $days = ( new DateTimeImmutable( $from ) )->diff( new DateTimeImmutable( $to ) )->days + 1;
     return array(
         'source' => 'gsc_property_web_final',
@@ -147,6 +157,7 @@ indicator_assert( taxocommerce_insights_indicators_delta( 10, 0 )['growth_pct'] 
 indicator_assert( taxocommerce_insights_indicators_delta( null, 0 ) === null, 'Unavailable source is not a measured zero' );
 
 $report = taxocommerce_insights_indicators_build( 'week' );
+indicator_assert( 4 === count( $GLOBALS['gsc_reads'] ), 'four unique GSC windows; first candidate not queried twice' );
 indicator_assert( 'taxocommerce-insights-indicadores' === $report['schema']['name'], 'Evidence-only JSON schema' );
 indicator_assert( 3 === $report['schema']['version'], 'Structured executive report schema version 3' );
 indicator_assert( ! empty( $report['executive']['summary'] ), 'Executive summary with five clear business KPIs' );
@@ -191,6 +202,39 @@ indicator_assert( false !== strpos( $html, 'Tendencias, proveedores y competenci
 $monthly = taxocommerce_insights_indicators_build( 'month' );
 indicator_assert( '2026-10-01' === $monthly['periods'][0]['date_from'], 'Monthly indicators anchored to last complete month' );
 indicator_assert( '2026-10-31' === $monthly['periods'][0]['date_to'], 'Monthly GA4 aligned with GSC' );
+
+$exact = array( 'date_from' => '2026-11-02', 'date_to' => '2026-11-08' );
+$before = count( $GLOBALS['ga4_calls'] );
+$reuse = taxocommerce_insights_indicators_ga4( $exact );
+indicator_assert( $before === count( $GLOBALS['ga4_calls'] ) && 'reused' === $reuse['collection']['summary']['origin'] && 'reused' === $reuse['collection']['events']['origin'], 'exact compatible summary and event requests reuse validated data' );
+$GLOBALS['indicator_identity'] = 'fixture-property-b';
+$other = taxocommerce_insights_indicators_ga4( $exact );
+indicator_assert( $before + 2 === count( $GLOBALS['ga4_calls'] ) && 'collected' === $other['collection']['summary']['origin'], 'connection change cannot reuse old property' );
+$before = count( $GLOBALS['ga4_calls'] );
+$shift = array( 'date_from' => '2026-11-03', 'date_to' => '2026-11-09' );
+taxocommerce_insights_indicators_ga4( $shift );
+indicator_assert( $before + 2 === count( $GLOBALS['ga4_calls'] ), 'same length but different dates do not reuse' );
+foreach ( $GLOBALS['indicator_cache'] as $key => &$entry ) {
+    if ( 0 === strpos( $key, 'tgb_ga4_evidence_v1_' ) && isset( $entry['observed_at'] ) ) $entry['observed_at'] = time() - 901;
+}
+unset( $entry );
+$before = count( $GLOBALS['ga4_calls'] );
+taxocommerce_insights_indicators_ga4( $exact );
+indicator_assert( $before + 2 === count( $GLOBALS['ga4_calls'] ), 'expired collection cannot be reused' );
+$GLOBALS['indicator_identity'] = 'fixture-property-c';
+$GLOBALS['indicator_partial_events'] = true;
+$partial = taxocommerce_insights_indicators_ga4( $exact );
+indicator_assert( 'partial' === $partial['state'] && null === $partial['events'], 'thresholded event sample is not complete or zero' );
+$before = count( $GLOBALS['ga4_calls'] );
+taxocommerce_insights_indicators_ga4( $exact );
+indicator_assert( $before + 1 === count( $GLOBALS['ga4_calls'] ), 'partial events are not reused, valid summary still is' );
+$GLOBALS['indicator_partial_events'] = false;
+$GLOBALS['indicator_identity'] = 'fixture-property-d';
+$GLOBALS['indicator_malformed'] = true;
+$bad = taxocommerce_insights_indicators_ga4( $exact );
+indicator_assert( 'unavailable' === $bad['state'] && null === $bad['metrics'], 'malformed summary cannot become zero' );
+$GLOBALS['indicator_malformed'] = false;
+$GLOBALS['indicator_identity'] = 'fixture-property-a';
 
 $GLOBALS['ga4_unavailable'] = true;
 $missing_ga4 = taxocommerce_insights_indicators_ga4( array( 'date_from' => '2026-01-01', 'date_to' => '2026-01-31' ) );
