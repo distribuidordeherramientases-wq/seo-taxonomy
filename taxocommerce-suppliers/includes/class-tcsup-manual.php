@@ -115,6 +115,10 @@ final class TCSUP_Manual {
 
 			<section id="tcsup-user-inventory" class="tcsup-manual-section">
 				<h2><?php esc_html_e( '5. Inventario intermedio y decisiones', 'taxocommerce-suppliers' ); ?></h2>
+				<p><strong><?php esc_html_e( 'Update supplier availability', 'taxocommerce-suppliers' ); ?></strong> · <?php esc_html_e( 'Sincronización', 'taxocommerce-suppliers' ); ?></p>
+				<p><?php esc_html_e( 'Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices.', 'taxocommerce-suppliers' ); ?></p>
+				<p><?php esc_html_e( 'Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability.', 'taxocommerce-suppliers' ); ?></p>
+				<p><?php esc_html_e( 'An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues.', 'taxocommerce-suppliers' ); ?></p>
 				<p><?php esc_html_e( 'Export all matching inventory rows using the applied filters, not just the current page. No product data is changed.', 'taxocommerce-suppliers' ); ?></p>
 				<p><strong><?php esc_html_e( 'Export inventory CSV', 'taxocommerce-suppliers' ); ?></strong> · <?php esc_html_e( 'Only linked products', 'taxocommerce-suppliers' ); ?> · <?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?> · <?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></p>
 				<p><?php esc_html_e( 'You can leave this screen while the server exports. Return to Inventory to download the CSV.', 'taxocommerce-suppliers' ); ?> <?php esc_html_e( 'The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB.', 'taxocommerce-suppliers' ); ?></p>
