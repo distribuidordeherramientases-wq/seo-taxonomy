@@ -1,3 +1,9 @@
+## [0.4.23] — 2026-11-30 — Traducciones administrativas del chequeo de código (#3125)
+
+- Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 305 anteriores; 378 claves de interfaz por idioma.
+- Completa avisos, etiquetas, botones y recomendaciones del Code Check y cabecera mediante catálogos autónomos. Regenera los cinco MO y refuerza la regresión POT/PO/MO.
+- Sin cambios en Database Lite, tablas, limpieza, exportaciones, datos ni otros plugins.
+
 ## [0.4.22] — 2026-11-29 — Cabecera aislada de Database Lite (#3059)
 
 - Restringe la cabecera y sus estilos a la página administrativa exacta del plugin completo. Database Lite conserva únicamente su propia cabecera, versión e historial incluso con ambas ediciones activas. Sin cambios en las funciones ni en los datos.
