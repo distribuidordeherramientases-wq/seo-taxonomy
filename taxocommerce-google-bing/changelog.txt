@@ -1,3 +1,9 @@
+= 1.1.99 (2026-11-29) =
+* Sources and quality: structured local diagnostics, independent source windows, no full reports to check availability, explicit freshness and unknown coverage. Issue #3114.
+
+= 1.1.98 (2026-11-29) =
+* Suppliers: shared read-only collector, two aggregates, explicit sample/state/date evidence and snapshot contract. Issue #3110.
+
 = 1.1.97 (2026-11-29) =
 * Competition: scoped local evidence and shared Trends/GSC selectors, one Merchant snapshot, stored Bing/GA4 status and explicit partial coverage. Issue #3106.
 
