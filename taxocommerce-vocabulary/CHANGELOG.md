@@ -1,3 +1,9 @@
+## [0.3.25] — 2026-11-29 — Traducciones administrativas del chequeo de código (#3108)
+
+- Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 133 anteriores; 206 claves de interfaz por idioma.
+- Completa avisos, etiquetas, botones y recomendaciones del Code Check y cabecera mediante catálogos autónomos. Regenera los cinco MO y refuerza la regresión POT/PO/MO.
+- Sin cambios en clasificador, vocabulario, asignaciones, datos ni otros plugins.
+
 ## [0.3.24] — 2026-11-20 — Títulos de productos en las propuestas del Clasificador (#2891)
 
 - «Propuestas recientes» muestra el título completo del producto junto a su ID y enlace de edición para facilitar la revisión.
