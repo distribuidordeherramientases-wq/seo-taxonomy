@@ -296,13 +296,13 @@ msgid "Version"
 msgstr "Version"
 
 msgid "Last updated"
-msgstr "Dernière mise à jour"
+msgstr "Last updated"
 
 msgid "Version history and improvements"
-msgstr "Historique des versions et améliorations"
+msgstr "Version history and improvements"
 
 msgid "Official plugin page"
-msgstr "Page officielle du plugin"
+msgstr "Official plugin page"
 
 msgid "The Pro edition is planned as an optional separate add-on. Lite is free and fully functional as described in its manuals; no purchase or activation is required."
 msgstr "The Pro edition is planned as an optional separate add-on. Lite is free and fully functional as described in its manuals; no purchase or activation is required."
@@ -399,3 +399,69 @@ msgstr "Explore Mail Pro documentation"
 
 msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
 msgstr "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
+
+#: includes/class-tcmail-autocheck.php
+msgid "Encrypted credentials"
+msgstr "Encrypted credentials"
+
+#: includes/class-tcmail-autocheck.php
+msgid "IMAP transport"
+msgstr "IMAP transport"
+
+#: includes/class-tcmail-autocheck.php
+msgid "Account configuration"
+msgstr "Account configuration"
+
+#: includes/class-tcmail-autocheck.php
+msgid "Isolated SMTP transport"
+msgstr "Isolated SMTP transport"
+
+#: includes/class-tcmail-autocheck.php
+msgid "Live IMAP and SMTP test"
+msgstr "Live IMAP and SMTP test"
+
+#: includes/class-tcmail-autocheck.php
+msgid "OK"
+msgstr "OK"
+
+#: includes/class-tcmail-autocheck.php
+msgid "Warning"
+msgstr "Warning"
+
+#: includes/class-tcmail-autocheck.php
+msgid "Error"
+msgstr "Error"
+
+#: includes/class-tcmail-autocheck.php
+msgid "AES-256-GCM available for account secrets."
+msgstr "AES-256-GCM available for account secrets."
+
+#: includes/class-tcmail-autocheck.php
+msgid "PHP OpenSSL and secure socket functions available."
+msgstr "PHP OpenSSL and secure socket functions available."
+
+#: includes/class-tcmail-autocheck.php
+msgid "At least one mailbox is configured."
+msgstr "At least one mailbox is configured."
+
+#: includes/class-tcmail-autocheck.php
+msgid "Plugin SMTP uses a new PHPMailer instance; does not modify wp_mail()."
+msgstr "Plugin SMTP uses a new PHPMailer instance; does not modify wp_mail()."
+
+#: includes/class-tcmail-autocheck.php
+msgid "No remote connections or emails were sent by Autocheck. Use Test IMAP per mailbox and send one controlled SMTP email."
+msgstr "No remote connections or emails were sent by Autocheck. Use Test IMAP per mailbox and send one controlled SMTP email."
+
+#: includes/class-tcmail-autocheck.php
+#, php-format
+msgid "OK: %1$d / Warnings: %2$d / Errors: %3$d"
+msgstr "OK: %1$d / Warnings: %2$d / Errors: %3$d"
+
+#: taxocommerce-mail-lite.php
+msgid "Deactivate the previous Mail Lite installation before activating this version."
+msgstr "Deactivate the previous Mail Lite installation before activating this version."
+
+#. Description of the plugin
+#: taxocommerce-mail-lite.php
+msgid "Free, independent Lite mail client for hosting accounts with secure IMAP inbox reading, replies and authenticated SMTP."
+msgstr "Free, independent Lite mail client for hosting accounts with secure IMAP inbox reading, replies and authenticated SMTP."

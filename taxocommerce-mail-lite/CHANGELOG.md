@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 — 2026-11-30 (#3148)
+- Respect administrator locale variants and translate plugin descriptions, header labels, activation guard and functional Autocheck results. Preserve accounts, protocols, saved reports and the independent Lite domain.
+- Verify exact and regional locale selection, official-pack precedence, rendered administration labels and POT/PO/MO consistency without contacting mail servers.
+
 ## 0.1.7 — 2026-11-27 (#3014)
 - Expand the voluntary Pro information tab with benefits, a Lite/Pro feature comparison, compatibility requirements and a documentation link. Explain the current test-release status; do not advertise unreleased features or impose any purchase requirement.
 - Update the user manual, readme and translation catalogs. Mail functionality, independent menu and functional check are unchanged.

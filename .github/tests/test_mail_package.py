@@ -4,6 +4,7 @@ import gettext
 import io
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -50,8 +51,13 @@ class MailPackageTests(unittest.TestCase):
         admin = (root / "taxocommerce-mail-lite/includes/class-tcmail-admin.php").read_text(encoding="utf-8")
         readme = (root / "taxocommerce-mail-lite/readme.txt").read_text(encoding="utf-8")
         self.assertIn("Plugin Name: TaxoCommerce Mail Lite", entry)
-        self.assertIn("Version: 0.1.7", entry)
-        self.assertIn("Stable tag: 0.1.7", readme)
+        # A release must have consistent metadata; do not pin future versions to 0.1.7.
+        version = re.search(r"(?m)^\s*\* Version: (\d+\.\d+\.\d+)$", entry)
+        self.assertIsNotNone(version)
+        version = version.group(1)
+        self.assertGreaterEqual(tuple(map(int, version.split("."))), (0, 1, 7))
+        self.assertIn("define( 'TCMAIL_VERSION', '" + version + "' );", entry)
+        self.assertRegex(readme, r"(?m)^Stable tag: " + re.escape(version) + r"$")
         self.assertIn("Text Domain: taxocommerce-mail-lite", entry)
         self.assertIn("includes/class-tcmail-accounts.php", entry)
         self.assertIn("taxocommerce-mail/taxocommerce-mail.php", entry)

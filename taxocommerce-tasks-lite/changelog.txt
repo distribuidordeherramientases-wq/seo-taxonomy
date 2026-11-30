@@ -1,0 +1,14 @@
+= 0.1.4 (2026-11-30) =
+* Add the standalone responsive administrative header and translated labels. No changes to task data or functions. Issue #2967.
+
+= 0.1.3 (2026-11-23) =
+* Add translator comments and Tested up to metadata; document non-cacheable writes.
+
+= 0.1.2 (2026-11-23) =
+* Independent menu and local user manual; fix functional Autocheck schema-version false failure.
+
+= 0.1.1 (2026-11-23) =
+* Initial optional family integration, removed in 0.1.2.
+
+= 0.1.0 (2026-11-23) =
+* Initial independent edition with task CRUD, filters, Autocheck and JSON export.

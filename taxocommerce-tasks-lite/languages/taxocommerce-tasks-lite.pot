@@ -1,0 +1,353 @@
+# Translations template for TaxoCommerce Tasks Lite.
+# Copyright (C) 2026 David Perez
+# This file is distributed under the same license as the TaxoCommerce Tasks
+# Lite project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: TaxoCommerce Tasks Lite 0.1.4\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-23 12:11+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid ""
+"A simple private task manager for WordPress. Unlimited tasks, no account "
+"or external service required."
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Administration component is readable"
+msgstr ""
+
+msgid "Administrator capability"
+msgstr ""
+
+msgid "Advanced filters and task analysis"
+msgstr ""
+
+msgid "All statuses"
+msgstr ""
+
+msgid "Assignment to WordPress users"
+msgstr ""
+
+msgid "Autocheck"
+msgstr ""
+
+msgid "Blocked"
+msgstr ""
+
+msgid "Cancel editing"
+msgstr ""
+
+msgid "Check"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "Code Check and advanced diagnostics"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "Code Check and advanced diagnostics are available in Tasks Pro."
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Create task"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "Creating a task"
+msgstr ""
+
+msgid "Custom task categories"
+msgstr ""
+
+msgid "Dashboard and advanced indicators"
+msgstr ""
+
+msgid "Database error. Task was not deleted."
+msgstr ""
+
+msgid "Database error. Task was not saved."
+msgstr ""
+
+msgid "Database schema version"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete this task permanently?"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Download JSON"
+msgstr ""
+
+msgid "Due date"
+msgstr ""
+
+msgid "Due date cannot be earlier than start date."
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Edit task"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "Editing or deleting a task"
+msgstr ""
+
+msgid "Enter a task title (maximum 255 characters)."
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid ""
+"Enter a title and an optional description. Choose priority and status, "
+"and set start and due dates if needed. Save the task to add it to your "
+"list."
+msgstr ""
+
+msgid "Extend your task manager"
+msgstr ""
+
+msgid "Fail"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "Filter by status"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "Getting started"
+msgstr ""
+
+msgid "High"
+msgstr ""
+
+msgid "In progress"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid ""
+"Install and activate this plugin from Plugins in WordPress. Open Tasks "
+"Lite in the administration menu. No additional plugin or external account"
+" is required."
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "Instructions for the free, independent task manager."
+msgstr ""
+
+msgid "Invalid date."
+msgstr ""
+
+msgid "Invalid task status or priority."
+msgstr ""
+
+msgid "Last executed"
+msgstr ""
+
+#: includes/class-header.php:1
+msgid "Last updated"
+msgstr ""
+
+msgid "Learn about Tasks Pro"
+msgstr ""
+
+msgid "Low"
+msgstr ""
+
+msgid "Monthly calendar and schedule"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "Moving to Tasks Pro"
+msgstr ""
+
+msgid "New task"
+msgstr ""
+
+msgid "No report available."
+msgstr ""
+
+msgid "No tasks found."
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Pass"
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
+msgid "Priority"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "Privacy and your data"
+msgstr ""
+
+msgid "Private task table exists"
+msgstr ""
+
+msgid "Pro features"
+msgstr ""
+
+msgid ""
+"Pro is a separate product. This plugin never downloads or runs external "
+"code."
+msgstr ""
+
+#, python-format
+msgid "Read task count: %d"
+msgstr ""
+
+msgid ""
+"Read-only checks of the Lite database, components and administrator "
+"access. No tasks are modified."
+msgstr ""
+
+msgid "Required task columns are present"
+msgstr ""
+
+msgid "Result"
+msgstr ""
+
+msgid "Run autocheck"
+msgstr ""
+
+msgid "Save changes"
+msgstr ""
+
+msgid "Start date"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "Statuses and dates"
+msgstr ""
+
+msgid "Storage component is readable"
+msgstr ""
+
+msgid "Task deleted."
+msgstr ""
+
+msgid "Task not deleted"
+msgstr ""
+
+msgid "Task not found."
+msgstr ""
+
+msgid "Task not saved"
+msgstr ""
+
+msgid "Task saved."
+msgstr ""
+
+msgid "Tasks"
+msgstr ""
+
+msgid "Tasks Lite"
+msgstr ""
+
+msgid ""
+"Tasks Lite includes unlimited manual tasks. Tasks Pro adds workflow tools"
+" for more complex teams and projects."
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid ""
+"Tasks are private to this website and accessible only to administrators "
+"with the required permissions. Lite stores data in its own table; "
+"deactivating or uninstalling does not delete saved tasks."
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid ""
+"Tasks can be pending, in progress, blocked or completed. The due date "
+"cannot be earlier than the start date. You can filter the list by status."
+msgstr ""
+
+msgid "Tasks navigation"
+msgstr ""
+
+msgid "TaxoCommerce Tasks Lite"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "Technical manual"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid ""
+"The Autocheck tab validates essential components, database structure and "
+"access permissions without changing tasks. You can download its "
+"diagnostic report as JSON."
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid ""
+"The current Lite and Pro editions use separate task tables. Installing "
+"Pro does not automatically transfer Lite tasks; keep a database backup "
+"and do not delete Lite until a migration is available."
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+#, python-format
+msgid "Total tasks: %d"
+msgstr ""
+
+msgid "Urgent"
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid ""
+"Use Edit in the task list to change a task. Delete permanently removes "
+"the selected Lite task after confirmation. Deletion cannot be undone."
+msgstr ""
+
+#: includes/class-user-guide.php:1
+msgid "User manual"
+msgstr ""
+
+#: includes/class-header.php:1
+msgid "Version"
+msgstr ""
+
+#: includes/class-header.php:1
+msgid "Version history and improvements"
+msgstr ""
+
+#: includes/class-header.php:1
+msgid "View official page"
+msgstr ""
+
+msgid "You are not allowed to manage tasks."
+msgstr ""
+
