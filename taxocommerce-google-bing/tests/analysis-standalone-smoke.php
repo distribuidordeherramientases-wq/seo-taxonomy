@@ -95,7 +95,8 @@ $ga4_source = tci_analysis_source( $root, 'includes/analysis/analista-fuentes.ph
 tci_analysis_check(
     false !== strpos( $ga4_analysis, 'seo_analista_ga4_snapshot($days);' ) &&
     false !== strpos( $ga4_strategy, 'seo_analista_ga4_snapshot($days) : array();' ) &&
-    false !== strpos( $ga4_competitive, 'seo_analista_ga4_snapshot($days) : array();' ),
+    false === strpos( $ga4_competitive, 'seo_analista_ga4_snapshot(' ) &&
+    false !== strpos( $ga4_competitive, "taxocommerce_insights_competitive_capture_status( 'ga4_'" ),
     'GA4 Analysis callers must not be anchored to local GSC dates'
 );
 tci_analysis_check(

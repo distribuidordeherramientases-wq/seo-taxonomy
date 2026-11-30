@@ -73,3 +73,6 @@ must_pass(8.0 === $enriched_observed['position_movement']['gain'] && 'improved' 
 $enriched_zero = seo_analista_enrich_business_row($zero,$health);
 must_pass(null === $enriched_zero['metrics']['impressions_growth_pct'] && 'unavailable' === $enriched_zero['position_movement']['state'], 'zero baseline not represented as percentage or stable position');
 echo "Insights content evidence: partial history, observed zero, unknown position, strategy and evidence OK.\n";
+
+$native_category = seo_analista_content_issue_profile('category',array('title'=>'Native WooCommerce category','content'=>'Description','category_extended_fields_available'=>false),array(),null,0,0);
+must_pass(!in_array('Excerpt de categoría insuficiente.',$native_category['issues'],true) && !in_array('Categoría sin etiquetas SEO.',$native_category['issues'],true) && !in_array('Sin Vocabulary asociado.',$native_category['issues'],true),'optional extensions not required by standard WooCommerce');

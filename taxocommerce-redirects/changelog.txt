@@ -1,3 +1,6 @@
+= 0.1.25 (2026-11-30) =
+* Completed 73 administrative gettext keys per locale (365 entries) for Code Check and header. Preserved 144 previous keys, rebuilt five MO catalogues and strengthened POT/PO/MO regression. No redirects, deletion or data changes. Issue #3117.
+
 = 0.1.22 =
 * Chain redirects resolve to terminal destinations with one HTTP redirect, and individual stored chains can be flattened after review. Optional populated product category suggestion during assisted deletion. Issue #2647.
 

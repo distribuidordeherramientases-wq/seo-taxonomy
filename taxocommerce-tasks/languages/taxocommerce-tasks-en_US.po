@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-tasks 0.1.4\n"
+"Project-Id-Version: taxocommerce-tasks 0.1.20\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -534,3 +534,331 @@ msgstr "The task list returns up to 500 rows ordered by status, priority and due
 #: includes/class-tctasks-manuals.php
 msgid "The calendar splits intervals into week-sized segments and places overlapping tasks on separate lanes. Tasks without either date are omitted; the table schema is unchanged."
 msgstr "The calendar splits intervals into week-sized segments and places overlapping tasks on separate lanes. Tasks without either date are omitted; the table schema is unchanged."
+
+#: taxocommerce-tasks.php
+msgid "Sorry, you are not allowed to access this page."
+msgstr "Sorry, you are not allowed to access this page."
+
+#: taxocommerce-tasks.php
+msgid "Invalid task data."
+msgstr "Invalid task data."
+
+#: taxocommerce-tasks.php
+msgid "Invalid category."
+msgstr "Invalid category."
+
+#: taxocommerce-tasks.php
+msgid "Task not found."
+msgstr "Task not found."
+
+#: taxocommerce-tasks.php
+msgid "Forbidden"
+msgstr "Forbidden"
+
+#: taxocommerce-tasks.php
+msgid "Invalid category name."
+msgstr "Invalid category name."
+
+#: taxocommerce-tasks.php
+msgid "No report available."
+msgstr "No report available."
+
+#: includes/admin-branding.php
+msgid "Version"
+msgstr "Version"
+
+#: includes/admin-branding.php
+msgid "Last updated"
+msgstr "Last updated"
+
+#: includes/admin-branding.php
+msgid "Version history and improvements"
+msgstr "Version history and improvements"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "The check failed but returned no source location."
+msgstr "The check failed but returned no source location."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect this check and rerun the analysis."
+msgstr "Inspect this check and rerun the analysis."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in the checks implemented for this file."
+msgstr "No findings in the checks implemented for this file."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Plugin installation or upgrade operation needs review."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin activation must require an explicit user action."
+msgstr "Plugin activation must require an explicit user action."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "Plugin deactivation must require an explicit user action."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Request input needs a verified nonce in its execution path."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request handler needs an appropriate user permission check."
+msgstr "Request handler needs an appropriate user permission check."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Request input needs contextual sanitization and validation."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File upload requires validation and safe handling."
+msgstr "File upload requires validation and safe handling."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "Uploaded temporary file path needs secure validation."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "Dynamic CSS needs context-specific validation."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output variable needs context-appropriate escaping."
+msgstr "Output variable needs context-appropriate escaping."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Custom WordPress hook is missing the plugin-specific prefix."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "Output buffer may not be closed in the same execution flow."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "An early exit may bypass output buffer closure."
+msgstr "An early exit may bypass output buffer closure."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "Dynamic SQL query requires validation of identifiers and parameters."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "SQL construction and prepared statements need review."
+msgstr "SQL construction and prepared statements need review."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "AJAX handler may be missing nonce verification."
+msgstr "AJAX handler may be missing nonce verification."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Direct-file access protection needs review."
+msgstr "Direct-file access protection needs review."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax error."
+msgstr "PHP syntax error."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Review the flagged code for compliance with WordPress requirements."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Verify the nonce and capability along the actual input-handling path."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Validate the input type, sanitize values and check uploads with WordPress APIs."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Inspect the execution context and escape output at the point of rendering."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Ensure every ob_start() closes in the same logical flow, including error paths."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Correct the PHP syntax and rerun the check."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Inspect the source line and validate whether this warning requires a code change."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors to fix"
+msgstr "Errors to fix"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No confirmed errors in the implemented checks."
+msgstr "No confirmed errors in the implemented checks."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Warnings to review"
+msgstr "Warnings to review"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No warnings detected."
+msgstr "No warnings detected."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files without findings"
+msgstr "Files without findings"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No fully checked clean files yet."
+msgstr "No fully checked clean files yet."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unchecked or incomplete"
+msgstr "Unchecked or incomplete"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All inventoried files have been checked."
+msgstr "All inventoried files have been checked."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inventory"
+msgstr "Inventory"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Line"
+msgstr "Line"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Not checked."
+msgstr "Not checked."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Recommended action:"
+msgstr "Recommended action:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Access denied."
+msgstr "Access denied."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Run Code Check first."
+msgstr "Run Code Check first."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unable to create JSON."
+msgstr "Unable to create JSON."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Autotest sections"
+msgstr "Autotest sections"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Functionality Check"
+msgstr "Functionality Check"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Code Check"
+msgstr "Code Check"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
+msgstr "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "CPU usage"
+msgstr "CPU usage"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Run Code Check"
+msgstr "Run Code Check"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors detected"
+msgstr "Errors detected"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review required: warnings found"
+msgstr "Review required: warnings found"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "No findings in implemented checks (not a WordPress.org certification)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Incomplete: not all files were checked"
+msgstr "Incomplete: not all files were checked"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files analysed:"
+msgstr "Files analysed:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Findings:"
+msgstr "Findings:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Distinct rules:"
+msgstr "Distinct rules:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security:"
+msgstr "Security:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All rules with findings"
+msgstr "All rules with findings"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Progress"
+msgstr "Progress"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Stop"
+msgstr "Stop"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Continue batch"
+msgstr "Continue batch"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Resume"
+msgstr "Resume"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Detailed results by file (technical view)"
+msgstr "Detailed results by file (technical view)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File"
+msgstr "File"
+
+#: taxocommerce-tasks.php
+msgid "Execution date"
+msgstr "Execution date"
+
+#: taxocommerce-tasks.php
+msgid "Passed"
+msgstr "Passed"
+
+#: taxocommerce-tasks.php
+msgid "Failed"
+msgstr "Failed"
+
+#: includes/admin-branding.php
+msgid "Pro edition of the private, standalone WordPress task agenda with calendar and dashboard."
+msgstr "Pro edition of the private, standalone WordPress task agenda with calendar and dashboard."

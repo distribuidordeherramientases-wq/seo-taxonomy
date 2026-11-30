@@ -266,6 +266,11 @@ dht_template_render_header();
         </section>
     <?php endif; ?>
 
+    <?php
+    require_once __DIR__ . '/template-discovery-links.php';
+    TCT_Discovery_Links::secondary($current_id, $primary_id);
+    ?>
+
     <section class="dht-service-section dht-service-section--structural" aria-label="Nuestro servicio de acompañamiento">
         <div class="hub-container">
             <?php dht_template_render_service_promise('strip', 'browse'); ?>

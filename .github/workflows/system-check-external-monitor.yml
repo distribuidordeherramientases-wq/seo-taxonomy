@@ -1,0 +1,113 @@
+name: System Check - external availability
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      reset_slot:
+        description: 'Reset only the selected collector after changing target or rotating secret (drops its pending samples)'
+        type: choice
+        options: [none, primary, secondary]
+        required: false
+        default: none
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: taxocommerce-external-availability
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        slot: [primary, secondary]
+    env:
+      TCS_MONITOR_ENABLED: ${{ matrix.slot == 'primary' && vars.SEO_MONITOR_ENABLED || matrix.slot == 'secondary' && vars.SEO_MONITOR_SECONDARY_ENABLED || 'false' }}
+      SEO_MONITOR_TARGET_URL: ${{ matrix.slot == 'primary' && secrets.SEO_MONITOR_TARGET_URL || matrix.slot == 'secondary' && secrets.SEO_MONITOR_SECONDARY_TARGET_URL || '' }}
+      SEO_MONITOR_INGEST_URL: ${{ matrix.slot == 'primary' && secrets.SEO_MONITOR_INGEST_URL || matrix.slot == 'secondary' && secrets.SEO_MONITOR_SECONDARY_INGEST_URL || '' }}
+      SEO_MONITOR_SECRET: ${{ matrix.slot == 'primary' && secrets.SEO_MONITOR_SECRET || matrix.slot == 'secondary' && secrets.SEO_MONITOR_SECONDARY_SECRET || '' }}
+      SEO_MONITOR_ALERT_URL: ${{ matrix.slot == 'primary' && secrets.SEO_MONITOR_ALERT_URL || matrix.slot == 'secondary' && secrets.SEO_MONITOR_SECONDARY_ALERT_URL || '' }}
+      SEO_MONITOR_ALERT_TOKEN: ${{ matrix.slot == 'primary' && secrets.SEO_MONITOR_ALERT_TOKEN || matrix.slot == 'secondary' && secrets.SEO_MONITOR_SECONDARY_ALERT_TOKEN || '' }}
+      SEO_MONITOR_WARNING_MS: ${{ vars.SEO_MONITOR_WARNING_MS }}
+      SEO_MONITOR_CRITICAL_MS: ${{ vars.SEO_MONITOR_CRITICAL_MS }}
+      TCS_MONITOR_RESET: ${{ github.event_name == 'workflow_dispatch' && inputs.reset_slot == matrix.slot && 'true' || 'false' }}
+      TCS_ARTIFACT: system-check-monitor-state-${{ matrix.slot }}
+    steps:
+      - name: Configuration
+        id: config
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$TCS_MONITOR_ENABLED" != true ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "External monitor is disabled until explicitly configured." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+          echo "TCS_MONITOR_DIR=$RUNNER_TEMP/tcs-monitor" >> "$GITHUB_ENV"
+          test -n "$SEO_MONITOR_TARGET_URL" && test -n "$SEO_MONITOR_INGEST_URL" && test -n "$SEO_MONITOR_SECRET" || { echo "::error::Missing authorized monitor secrets"; exit 1; }
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.enabled == 'true'
+        with:
+          persist-credentials: false
+      - name: Restore last encrypted state
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$TCS_MONITOR_DIR"
+          if [ "$TCS_MONITOR_RESET" = true ]; then
+            echo "Explicit state reset requested." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          artifact_run="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name="$TCS_ARTIFACT" -f per_page=10 --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | reverse | .[0].workflow_run.id // empty')"
+          if [ -n "$artifact_run" ]; then
+            gh run download "$artifact_run" --name "$TCS_ARTIFACT" --dir "$TCS_MONITOR_DIR" >/dev/null
+            test -s "$TCS_MONITOR_DIR/state.enc"
+          else
+            echo "No retained external state; starting a new observation series." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Collect one observation and conditionally replay history
+        id: collect
+        if: steps.config.outputs.enabled == 'true'
+        run: python3 .github/scripts/system_check_external_monitor.py
+      - name: Preserve encrypted external state outside the hosting
+        if: always() && steps.config.outputs.enabled == 'true' && (steps.collect.outcome == 'success' || steps.collect.outcome == 'failure')
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.TCS_ARTIFACT }}
+          path: ${{ env.TCS_MONITOR_DIR }}/state.enc
+          retention-days: 35
+          overwrite: true
+          if-no-files-found: error
+      - name: Report confirmed transitions after preserving evidence
+        if: steps.config.outputs.enabled == 'true' && steps.collect.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, sys
+          outcome = json.loads((pathlib.Path(os.environ['TCS_MONITOR_DIR']) / 'outcome.json').read_text())
+          event = outcome.get('event')
+          notification = outcome.get('notification', 'not_needed')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('External monitoring: ' + outcome['result'] + '\n\n')
+              summary.write('Synchronization: ' + outcome['delivery'] + '\n\n')
+              if event:
+                  summary.write('Confirmed transition: ' + event + '; external webhook: ' + notification + '\n')
+          # Fail only on a newly confirmed incident or failed notification,
+          # not on each repeat observation. GitHub failure notifications must
+          # be enabled by the administrator; recovery uses the optional webhook.
+          if event in ('slow', 'unavailable') or notification == 'failed':
+              sys.exit(1)
+          PY

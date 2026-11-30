@@ -15,7 +15,9 @@ defined( 'ABSPATH' ) || exit;
 const TCDIST_FEED_SETTINGS_OPTION = 'tcdist_commercial_feeds_settings_v1';
 const TCDIST_FEED_STATE_OPTION    = 'tcdist_commercial_feeds_state_v1';
 const TCDIST_FEED_HISTORY_OPTION  = 'tcdist_commercial_feeds_history_v1';
-const TCDIST_FEED_BATCH_SIZE      = 180;
+const TCDIST_FEED_BATCH_SIZE      = 120;
+const TCDIST_FEED_CHECKPOINT_VERSION = 1;
+const TCDIST_FEED_MAX_RETRIES = 5;
 const TCDIST_FEED_DAILY_HOOK      = 'tcdist_feed_daily_refresh';
 const TCDIST_FEED_BATCH_HOOK      = 'tcdist_feed_build_batch';
 const TCDIST_FEED_QUEUED_HOOK     = 'tcdist_feed_queued_refresh';
@@ -287,28 +289,157 @@ function tcdist_feed_batch_lock_name( $run_id ) {
 }
 
 function tcdist_feed_batch_is_locked( $run_id ) {
+    // Keep a live lock from a previous revision during an incremental update.
     $key = tcdist_feed_batch_lock_name( $run_id );
     $started = absint( get_option( $key, 0 ) );
-    if ( 0 === $started ) {
+    if ( $started && time() - $started <= 10 * MINUTE_IN_SECONDS ) {
+        return true;
+    }
+    if ( $started ) {
+        delete_option( $key );
+    }
+    if ( ! tcdist_feed_acquire_batch_lock( $run_id ) ) {
+        return true;
+    }
+    tcdist_feed_release_batch_lock( $run_id );
+    return false;
+}
+
+function tcdist_feed_acquire_batch_lock( $run_id ) {
+    if ( is_resource( $GLOBALS['tcdist_feed_lock_stream'] ?? null ) ) {
         return false;
     }
-    if ( ( time() - $started ) > 10 * MINUTE_IN_SECONDS ) {
-        delete_option( $key );
+    $legacy = absint( get_option( tcdist_feed_batch_lock_name( $run_id ), 0 ) );
+    if ( $legacy && time() - $legacy <= 10 * MINUTE_IN_SECONDS ) {
         return false;
+    }
+    $storage = tcdist_feed_storage();
+    if ( is_wp_error( $storage ) ) {
+        return false;
+    }
+    $stream = tcdist_feed_stream_open( trailingslashit( $storage['dir'] ) . '.generation.lock', 'c' );
+    if ( ! $stream ) {
+        return false;
+    }
+    // The OS releases this lock even if a PHP request is killed.
+    if ( ! flock( $stream, LOCK_EX | LOCK_NB ) ) {
+        tcdist_feed_stream_close( $stream );
+        return false;
+    }
+    $GLOBALS['tcdist_feed_lock_stream'] = $stream;
+    return true;
+}
+
+function tcdist_feed_release_batch_lock( $run_id ) {
+    $stream = $GLOBALS['tcdist_feed_lock_stream'] ?? null;
+    if ( is_resource( $stream ) ) {
+        flock( $stream, LOCK_UN );
+        tcdist_feed_stream_close( $stream );
+    }
+    unset( $GLOBALS['tcdist_feed_lock_stream'] );
+}
+
+/** Save a durable checkpoint before modifying any temporary file. */
+function tcdist_feed_commit_state( array $state ) {
+    $state['updated_at'] = current_time( 'mysql', true );
+    if ( update_option( TCDIST_FEED_STATE_OPTION, $state, false ) ) {
+        return true;
+    }
+    wp_cache_delete( TCDIST_FEED_STATE_OPTION, 'options' );
+    return get_option( TCDIST_FEED_STATE_OPTION, array() ) === $state;
+}
+
+function tcdist_feed_reload_state() {
+    wp_cache_delete( TCDIST_FEED_STATE_OPTION, 'options' );
+    return tcdist_feed_state();
+}
+
+/** Record the bytes belonging to the committed cursor, not the pending batch. */
+function tcdist_feed_checkpoint( array $state, $target ) {
+    $offsets = array();
+    foreach ( (array) $state['files'] as $channel => $file ) {
+        $path = (string) ( $file['temp'] ?? '' );
+        clearstatcache( true, $path );
+        $size = is_file( $path ) ? filesize( $path ) : false;
+        if ( false === $size ) {
+            throw new RuntimeException( 'Temporary feed unavailable at checkpoint.' );
+        }
+        $offsets[ $channel ] = (int) $size;
+    }
+    if ( ! $offsets ) {
+        throw new RuntimeException( 'No feed files to checkpoint.' );
+    }
+    $state['batch_checkpoint'] = array(
+        'cursor' => absint( $state['cursor'] ?? 0 ),
+        'offsets' => $offsets,
+        'target' => max( 1, absint( $target ) ),
+        'started_at' => time(),
+    );
+    unset( $state['retry_pending'] );
+    if ( ! tcdist_feed_commit_state( $state ) ) {
+        throw new RuntimeException( 'Could not persist feed checkpoint.' );
+    }
+    return $state;
+}
+
+/** Truncate every temporary channel to the same committed batch boundary. */
+function tcdist_feed_restore_checkpoint( array $state ) {
+    $checkpoint = $state['batch_checkpoint'] ?? array();
+    $offsets = $checkpoint['offsets'] ?? array();
+    if ( ! is_array( $offsets ) || ! $offsets || absint( $checkpoint['cursor'] ?? 0 ) !== absint( $state['cursor'] ?? 0 ) || array_keys( $offsets ) !== array_keys( $state['files'] ) ) {
+        return false;
+    }
+    // Validate every channel first; a missing or shorter temporary file cannot
+    // be reconstructed from a byte offset. Never touch published files.
+    foreach ( $state['files'] as $channel => $file ) {
+        $path = (string) ( $file['temp'] ?? '' );
+        clearstatcache( true, $path );
+        $size = is_file( $path ) ? filesize( $path ) : false;
+        if ( false === $size || ! is_int( $offsets[ $channel ] ) || $offsets[ $channel ] < 0 || $size < $offsets[ $channel ] ) {
+            return false;
+        }
+    }
+    foreach ( $state['files'] as $channel => $file ) {
+        $stream = tcdist_feed_stream_open( $file['temp'], 'r+b' );
+        if ( ! $stream ) {
+            return false;
+        }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_ftruncate -- Restore the exact committed byte offset of a managed temporary feed.
+        $ok = ftruncate( $stream, $offsets[ $channel ] );
+        $closed = tcdist_feed_stream_close( $stream );
+        if ( ! $ok || ! $closed ) {
+            return false;
+        }
+        clearstatcache( true, $file['temp'] );
     }
     return true;
 }
 
-function tcdist_feed_acquire_batch_lock( $run_id ) {
-    $key = tcdist_feed_batch_lock_name( $run_id );
-    if ( tcdist_feed_batch_is_locked( $run_id ) ) {
+/** Retry only the uncommitted work, reducing batch size and increasing rest. */
+function tcdist_feed_retry_batch( array $state, $reason ) {
+    $state['retry_count'] = absint( $state['retry_count'] ?? 0 ) + 1;
+    $state['total_retries'] = absint( $state['total_retries'] ?? 0 ) + 1;
+    $state['last_retry_reason'] = sanitize_text_field( (string) $reason );
+    if ( $state['retry_count'] > TCDIST_FEED_MAX_RETRIES ) {
+        tcdist_feed_mark_failed( $state, __( 'Retry limit reached; the last valid feed is retained.', 'taxocommerce-distribution' ) );
         return false;
     }
-    return (bool) add_option( $key, time(), '', 'no' );
-}
-
-function tcdist_feed_release_batch_lock( $run_id ) {
-    delete_option( tcdist_feed_batch_lock_name( $run_id ) );
+    $last = absint( $state['batch_checkpoint']['target'] ?? $state['adaptive_next_batch_size'] ?? TCDIST_FEED_BATCH_SIZE );
+    $last = min( max( 1, $last ), max( 1, absint( $state['adaptive_next_batch_size'] ?? $last ) ) );
+    $state['adaptive_next_batch_size'] = max( 1, (int) floor( $last / 2 ) );
+    $state['adaptive_next_delay'] = min( 180, 10 * ( 2 ** min( 4, $state['retry_count'] - 1 ) ) );
+    $state['adaptive_pressure'] = 'alta';
+    $state['adaptive_reason'] = __( 'Recovering the last uncommitted batch.', 'taxocommerce-distribution' );
+    $state['not_before'] = time() + $state['adaptive_next_delay'];
+    $state['retry_pending'] = 1;
+    $state['last_activity_at'] = time();
+    if ( ! tcdist_feed_commit_state( $state ) ) {
+        return false; // The pre-armed watchdog can retry the persisted checkpoint.
+    }
+    if ( function_exists( 'tcdist_process_nudge' ) ) {
+        tcdist_process_nudge( $state['adaptive_next_delay'], 'feed_retry' );
+    }
+    return true;
 }
 
 /**
@@ -351,6 +482,7 @@ function tcdist_feed_stop_build( $reason = 'manual' ) {
     tcdist_feed_save_state( $state );
 
     tcdist_feed_unschedule_batch( $run_id, $cursor );
+    delete_option( tcdist_feed_pending_key( $run_id ) );
     tcdist_feed_record_history( $state );
     if ( function_exists( 'tcdist_process_managed_update' ) ) {
         tcdist_process_managed_update(
@@ -407,6 +539,9 @@ function tcdist_feed_record_history( array $state ) {
         'errors'          => array_slice( array_map( 'sanitize_text_field', (array) ( $state['errors'] ?? [] ) ), -5 ),
         'files'           => $files,
         'environment'     => sanitize_key( (string) ( $state['environment'] ?? '' ) ),
+        'batch_count'     => absint( $state['batch_count'] ?? 0 ),
+        'total_retries'   => absint( $state['total_retries'] ?? 0 ),
+        'excluded_reasons' => (array) ( $state['excluded_reasons'] ?? array() ),
     ];
 
     $history = array_values(
@@ -431,9 +566,12 @@ function tcdist_feed_mark_failed( array $state, $message = '' ) {
         $state['errors'] = array_slice( (array) $state['errors'], -20 );
     }
     $state['completed_at'] = current_time( 'mysql', true );
-    tcdist_feed_save_state( $state );
-    tcdist_feed_cleanup_temp_files( $state );
-    tcdist_feed_record_history( $state );
+    unset( $state['batch_checkpoint'], $state['retry_pending'] );
+    if ( tcdist_feed_commit_state( $state ) ) {
+        tcdist_feed_cleanup_temp_files( $state );
+        delete_option( tcdist_feed_pending_key( $state['run_id'] ?? '' ) );
+        tcdist_feed_record_history( $state );
+    }
     return $state;
 }
 
@@ -552,6 +690,10 @@ function tcdist_feed_schedule_refresh( $origin = 'supplier_sync', $delay = 120 )
  * Solicita una regeneracion. Si ya hay una en curso se recuerda la peticion y
  * se lanza otra al terminar, para no perder cambios aplicados a IDs ya leidos.
  */
+function tcdist_feed_pending_key( $run_id ) {
+    return 'tcdist_feed_pending_' . md5( (string) $run_id );
+}
+
 function tcdist_feed_request_refresh( $origin = 'supplier_sync' ) {
     if ( ! tcdist_feed_is_production() ) {
         return false;
@@ -559,9 +701,16 @@ function tcdist_feed_request_refresh( $origin = 'supplier_sync' ) {
 
     $state = tcdist_feed_state();
     if ( 'running' === ( $state['status'] ?? '' ) ) {
-        $state['pending_refresh'] = sanitize_key( (string) $origin );
-        $state['pending_refresh_at'] = current_time( 'mysql', true );
-        tcdist_feed_save_state( $state );
+        // Never overwrite the worker's checkpoint or committed cursor from a
+        // concurrent WooCommerce product-change request.
+        $key = tcdist_feed_pending_key( $state['run_id'] ?? '' );
+        $origin = sanitize_key( (string) $origin );
+        update_option( $key, $origin, false );
+        $latest = tcdist_feed_reload_state();
+        if ( 'running' !== ( $latest['status'] ?? '' ) || (string) ( $latest['run_id'] ?? '' ) !== (string) ( $state['run_id'] ?? '' ) ) {
+            delete_option( $key );
+            return tcdist_feed_schedule_refresh( $origin, 120 );
+        }
         return true;
     }
 
@@ -618,7 +767,7 @@ function tcdist_feed_candidate_count() {
     global $wpdb;
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live published catalog count for feed generation.
-    return (int) $wpdb->get_var(
+    $count = $wpdb->get_var(
         "SELECT COUNT(*)
          FROM {$wpdb->posts} p
          LEFT JOIN {$wpdb->posts} parent ON parent.ID = p.post_parent
@@ -628,6 +777,10 @@ function tcdist_feed_candidate_count() {
              (p.post_type = 'product_variation' AND p.post_status = 'publish' AND parent.post_status = 'publish')
          )"
     );
+    if ( $wpdb->last_error || ! is_numeric( $count ) ) {
+        throw new RuntimeException( 'Catalog count could not be read.' );
+    }
+    return (int) $count;
 }
 
 /**
@@ -642,14 +795,29 @@ function tcdist_feed_candidate_count() {
  */
 function tcdist_feed_start_build( $origin = 'manual' ) {
     $current = tcdist_feed_state();
-    $last_ts = ! empty( $current['updated_at'] ) ? strtotime( (string) $current['updated_at'] . ' UTC' ) : 0;
+    if ( 'running' === ( $current['status'] ?? '' ) ) {
+        return new WP_Error( 'tcdist_feed_running', __( 'A generation is already running. It will resume automatically when the worker is available.', 'taxocommerce-distribution' ) );
+    }
+    $lock_id = (string) ( $current['run_id'] ?? 'start' );
+    if ( ! tcdist_feed_acquire_batch_lock( $lock_id ) ) {
+        return new WP_Error( 'tcdist_feed_running', __( 'The feed worker is busy. Try again shortly.', 'taxocommerce-distribution' ) );
+    }
+    try {
+        return tcdist_feed_start_locked( $origin );
+    } finally {
+        tcdist_feed_release_batch_lock( $lock_id );
+    }
+}
 
-    if (
-        'running' === ( $current['status'] ?? '' )
-        && $last_ts
-        && ( time() - $last_ts ) < 2 * HOUR_IN_SECONDS
-    ) {
-        return new WP_Error( 'tcdist_feed_running', 'Ya hay una generacion de inventario en curso. Pulsa Parar antes de iniciar otra.' );
+function tcdist_feed_start_locked( $origin ) {
+    $current = tcdist_feed_reload_state();
+    if ( 'running' === ( $current['status'] ?? '' ) ) {
+        return new WP_Error( 'tcdist_feed_running', __( 'A generation is already running. It will resume automatically when the worker is available.', 'taxocommerce-distribution' ) );
+    }
+    try {
+        $candidate_total = tcdist_feed_candidate_count();
+    } catch ( Throwable $error ) {
+        return new WP_Error( 'tcdist_feed_read_error', __( 'Could not read the product catalog. No new generation was started.', 'taxocommerce-distribution' ) );
     }
 
     if ( ! empty( $current['files'] ) ) {
@@ -675,6 +843,8 @@ function tcdist_feed_start_build( $origin = 'manual' ) {
         $temp_path  = $final_path . '.tmp-' . sanitize_file_name( $run_id );
         $header = tcdist_feed_channel_write_header( $channel, $temp_path );
         if ( is_wp_error( $header ) ) {
+            tcdist_feed_cleanup_temp_files( array( 'files' => $files ) );
+            wp_delete_file( $temp_path );
             return $header;
         }
         $files[ $channel ] = [
@@ -699,7 +869,13 @@ function tcdist_feed_start_build( $origin = 'manual' ) {
         'updated_at'                     => current_time( 'mysql', true ),
         'completed_at'                   => '',
         'cursor'                         => 0,
-        'candidate_total'                => tcdist_feed_candidate_count(),
+        'candidate_total'                => $candidate_total,
+        'checkpoint_version'            => TCDIST_FEED_CHECKPOINT_VERSION,
+        'total_retries'                 => 0,
+        'retry_count'                   => 0,
+        'batch_count'                   => 0,
+        'excluded_examples'             => array(),
+        'last_batch_cpu_percent'        => null,
         'processed'                      => 0,
         'written'                        => 0,
         'excluded'                       => 0,
@@ -727,7 +903,10 @@ function tcdist_feed_start_build( $origin = 'manual' ) {
         'last_activity_at'               => time(),
         'last_worker_backend'            => 'process_manager',
     ];
-    tcdist_feed_save_state( $state );
+    if ( ! tcdist_feed_commit_state( $state ) ) {
+        tcdist_feed_cleanup_temp_files( $state );
+        return new WP_Error( 'tcdist_feed_state_failed', __( 'Could not save the new generation.', 'taxocommerce-distribution' ) );
+    }
 
     if ( function_exists( 'tcdist_process_managed_update' ) ) {
         tcdist_process_managed_update(
@@ -746,6 +925,9 @@ function tcdist_feed_start_build( $origin = 'manual' ) {
     if ( function_exists( 'tcdist_process_log' ) ) {
         tcdist_process_log( 'info', 'commercial_feeds_started', 'Inventarios comerciales entregado al Gestor de workers.', 'Inventarios comerciales', [ 'run_id' => $run_id ] );
     }
+    if ( function_exists( 'tcdist_process_arm_watchdog' ) ) {
+        tcdist_process_arm_watchdog( $run_id );
+    }
     if ( function_exists( 'tcdist_process_nudge' ) ) {
         tcdist_process_nudge( 0, 'commercial_feeds' );
     }
@@ -763,138 +945,128 @@ function tcdist_feed_start_build( $origin = 'manual' ) {
  * Usa el mismo regulador temporal/memoria que Import / Export: el panel
  * Processes may override these values through tcdist_feed_adaptive_config.
  */
-function tcdist_feed_adaptive_config() {
-    $config = [
-        'min_rows'               => 50,
-        'initial_rows'           => TCDIST_FEED_BATCH_SIZE,
-        'max_rows'               => 500,
-        'target_seconds'         => 35.0,
-        'hard_seconds'           => 100.0,
-        'min_rows_before_cutoff' => 1,
-        'memory_soft_ratio'      => 0.72,
-        'memory_hard_ratio'      => 0.84,
-        'growth_factor'          => 1.60,
-        'heavy_delay_seconds'    => 5,
-        'critical_delay_seconds' => 15,
-    ];
+function tcdist_feed_workload_level() {
+    return max( 1, min( 5, absint( get_option( 'tcdist_feed_workload_v1', 3 ) ) ) );
+}
 
+function tcdist_feed_workload_labels() {
+    return array(
+        1 => __( 'Suave', 'taxocommerce-distribution' ),
+        2 => __( 'Baja', 'taxocommerce-distribution' ),
+        3 => __( 'Normal', 'taxocommerce-distribution' ),
+        4 => __( 'Alta', 'taxocommerce-distribution' ),
+        5 => __( 'Máxima', 'taxocommerce-distribution' ),
+    );
+}
+
+function tcdist_feed_adaptive_config() {
+    // Initial rows, maximum rows, target seconds, hard seconds, minimum rest.
+    $levels = array(
+        1 => array( 30, 80, 2.0, 4.0, 8 ),
+        2 => array( 60, 150, 3.0, 6.0, 5 ),
+        3 => array( 120, 300, 4.0, 8.0, 3 ),
+        4 => array( 180, 400, 6.0, 10.0, 2 ),
+        5 => array( 250, 500, 8.0, 12.0, 1 ),
+    );
+    $level = $levels[ tcdist_feed_workload_level() ];
+    $config = array(
+        'min_rows' => 10, 'initial_rows' => $level[0], 'max_rows' => $level[1],
+        'target_seconds' => $level[2], 'hard_seconds' => $level[3],
+        'min_rows_before_cutoff' => 1, 'memory_soft_ratio' => 0.70,
+        'memory_hard_ratio' => 0.82, 'growth_factor' => 1.25,
+        'normal_delay_seconds' => $level[4], 'heavy_delay_seconds' => max( 6, $level[4] ),
+        'critical_delay_seconds' => max( 15, $level[4] ),
+    );
     $filtered = apply_filters( 'tcdist_feed_adaptive_config', $config );
     if ( is_array( $filtered ) ) {
         $config = array_merge( $config, $filtered );
     }
-
-    $config['min_rows']               = max( 1, absint( $config['min_rows'] ) );
-    $config['initial_rows']           = max( $config['min_rows'], absint( $config['initial_rows'] ) );
-    $config['max_rows']               = max( $config['initial_rows'], min( 5000, absint( $config['max_rows'] ) ) );
-    $config['target_seconds']         = max( 5.0, (float) $config['target_seconds'] );
-    $config['hard_seconds']           = max( $config['target_seconds'] + 5.0, (float) $config['hard_seconds'] );
-    $config['min_rows_before_cutoff'] = max( 1, absint( $config['min_rows_before_cutoff'] ) );
-    $config['memory_soft_ratio']      = min( 0.95, max( 0.20, (float) $config['memory_soft_ratio'] ) );
-    $config['memory_hard_ratio']      = min( 0.98, max( $config['memory_soft_ratio'] + 0.05, (float) $config['memory_hard_ratio'] ) );
-    $config['growth_factor']          = min( 2.0, max( 1.10, (float) $config['growth_factor'] ) );
-    $config['heavy_delay_seconds']    = max( 0, absint( $config['heavy_delay_seconds'] ) );
-    $config['critical_delay_seconds'] = max( $config['heavy_delay_seconds'], absint( $config['critical_delay_seconds'] ) );
-
+    $config['max_rows'] = max( 1, min( 500, absint( $config['max_rows'] ) ) );
+    $config['min_rows'] = max( 1, min( $config['max_rows'], absint( $config['min_rows'] ) ) );
+    $config['initial_rows'] = max( $config['min_rows'], min( $config['max_rows'], absint( $config['initial_rows'] ) ) );
+    $config['target_seconds'] = max( 1.0, min( 10.0, (float) $config['target_seconds'] ) );
+    $config['hard_seconds'] = max( $config['target_seconds'] + 1.0, min( 15.0, (float) $config['hard_seconds'] ) );
+    $config['memory_soft_ratio'] = min( 0.90, max( 0.20, (float) $config['memory_soft_ratio'] ) );
+    $config['memory_hard_ratio'] = min( 0.95, max( $config['memory_soft_ratio'] + 0.05, (float) $config['memory_hard_ratio'] ) );
+    $config['growth_factor'] = min( 1.5, max( 1.05, (float) $config['growth_factor'] ) );
+    $config['normal_delay_seconds'] = max( 1, min( 60, absint( $config['normal_delay_seconds'] ) ) );
+    $config['heavy_delay_seconds'] = max( $config['normal_delay_seconds'], min( 120, absint( $config['heavy_delay_seconds'] ) ) );
+    $config['critical_delay_seconds'] = max( $config['heavy_delay_seconds'], min( 180, absint( $config['critical_delay_seconds'] ) ) );
     return $config;
 }
 
 function tcdist_feed_memory_ratio( $peak = false ) {
-    if ( function_exists( 'seo_ie_product_import_memory_ratio' ) ) {
-        return (float) seo_ie_product_import_memory_ratio( $peak );
-    }
-
     $raw = trim( (string) ini_get( 'memory_limit' ) );
-    if ( '' === $raw || '-1' === $raw ) {
-        return 0.0;
-    }
-    $limit = function_exists( 'wp_convert_hr_to_bytes' ) ? (int) wp_convert_hr_to_bytes( $raw ) : 0;
+    $limit = function_exists( 'wp_convert_hr_to_bytes' ) && '-1' !== $raw ? (int) wp_convert_hr_to_bytes( $raw ) : 0;
     if ( $limit <= 0 ) {
-        return 0.0;
+        return null;
     }
-    $usage = $peak && function_exists( 'memory_get_peak_usage' ) ? memory_get_peak_usage( true ) : memory_get_usage( true );
-    return max( 0.0, (float) $usage / (float) $limit );
+    $usage = $peak ? memory_get_peak_usage( true ) : memory_get_usage( true );
+    return max( 0.0, (float) $usage / $limit );
+}
+
+function tcdist_feed_php_cpu_seconds() {
+    if ( ! function_exists( 'getrusage' ) ) {
+        return null;
+    }
+    $usage = getrusage();
+    if ( ! is_array( $usage ) || ! isset( $usage['ru_utime.tv_sec'], $usage['ru_stime.tv_sec'] ) ) {
+        return null;
+    }
+    return (float) $usage['ru_utime.tv_sec'] + (float) ( $usage['ru_utime.tv_usec'] ?? 0 ) / 1000000
+        + (float) $usage['ru_stime.tv_sec'] + (float) ( $usage['ru_stime.tv_usec'] ?? 0 ) / 1000000;
 }
 
 function tcdist_feed_adaptive_plan( $state ) {
-    $state  = is_array( $state ) ? $state : [];
     $config = tcdist_feed_adaptive_config();
-
-    $previous_target = absint( $state['last_batch_target_rows'] ?? 0 );
-    if ( 0 === $previous_target ) {
-        $previous_target = $config['initial_rows'];
-    }
-
-    $previous_rows   = absint( $state['last_batch_rows'] ?? 0 );
-    $duration        = max( 0.0, (float) ( $state['last_batch_duration'] ?? 0 ) );
-    $memory_ratio    = max( 0.0, (float) ( $state['last_batch_memory_ratio'] ?? 0 ) );
-    $budget_reached  = ! empty( $state['last_batch_time_budget_reached'] );
-    $seconds_per_row = 0.0;
-    $next            = $config['initial_rows'];
-    $reason          = 'arranque conservador';
-    $pressure        = 'baja';
-
-    if ( 0 < $previous_rows && 0.0 < $duration ) {
-        $seconds_per_row = $duration / max( 1, $previous_rows );
-        $ideal            = (int) floor( $config['target_seconds'] / max( 0.001, $seconds_per_row ) );
-        $ideal            = max( $config['min_rows'], min( $config['max_rows'], $ideal ) );
-        $next             = $previous_target;
-
-        if ( $memory_ratio >= $config['memory_hard_ratio'] ) {
-            $next     = max( $config['min_rows'], min( $ideal, (int) floor( $previous_target * 0.50 ) ) );
-            $reason   = 'memoria alta: se reduce el lote';
+    $previous = max( 1, min( $config['max_rows'], absint( $state['last_batch_target_rows'] ?? $config['initial_rows'] ) ) );
+    $rows = absint( $state['last_batch_rows'] ?? 0 );
+    $duration = max( 0.0, (float) ( $state['last_batch_duration'] ?? 0 ) );
+    $memory = $state['last_batch_memory_ratio'] ?? null;
+    $cpu = $state['last_batch_cpu_percent'] ?? null;
+    $per_row = $rows && $duration > 0 ? $duration / $rows : 0.0;
+    $next = $config['initial_rows'];
+    $pressure = 'baja';
+    $reason = __( 'Conservative start.', 'taxocommerce-distribution' );
+    if ( $per_row > 0 ) {
+        $ideal = max( $config['min_rows'], min( $config['max_rows'], (int) floor( $config['target_seconds'] / max( 0.001, $per_row ) ) ) );
+        if ( ! empty( $state['last_batch_time_budget_reached'] ) || ( null !== $memory && $memory >= $config['memory_hard_ratio'] ) || ( null !== $cpu && $cpu >= 85 && $duration >= 1.5 ) ) {
+            $next = max( $config['min_rows'], min( $ideal, (int) floor( $previous * 0.6 ) ) );
             $pressure = 'alta';
-        } elseif ( $budget_reached || $duration >= $config['hard_seconds'] ) {
-            $next     = max( $config['min_rows'], min( $ideal, (int) floor( $previous_target * 0.70 ) ) );
-            $reason   = 'lote largo: se reduce al coste observado';
-            $pressure = 'alta';
-        } elseif ( $memory_ratio >= $config['memory_soft_ratio'] ) {
-            $next     = max( $config['min_rows'], min( $previous_target, $ideal ) );
-            $reason   = 'memoria en zona preventiva: no se acelera';
+            $reason = __( 'High PHP pressure or deadline: smaller batch and longer pause.', 'taxocommerce-distribution' );
+        } elseif ( ( null !== $memory && $memory >= $config['memory_soft_ratio'] ) || ( null !== $cpu && $cpu >= 65 && $duration >= 1.0 ) || $duration > $config['target_seconds'] * 1.25 ) {
+            $next = min( $previous, $ideal );
             $pressure = 'media';
-        } elseif ( $duration > ( $config['target_seconds'] * 1.25 ) ) {
-            $next     = max( $config['min_rows'], min( $previous_target, $ideal ) );
-            $reason   = 'el lote supera el objetivo: se ajusta a la baja';
-            $pressure = 'media';
-        } elseif ( $ideal > $previous_target ) {
-            $growth_cap = max( $previous_target + 2, (int) ceil( $previous_target * $config['growth_factor'] ) );
-            $next       = min( $config['max_rows'], $ideal, $growth_cap );
-            $reason     = 'servidor respondiendo bien: se amplia el lote';
-        } elseif ( $ideal < $previous_target ) {
-            $next     = max( $config['min_rows'], $ideal );
-            $reason   = 'batch size adjusted to actual processing time per product';
-            $pressure = 'media';
+            $reason = __( 'Preventive PHP pressure: do not accelerate.', 'taxocommerce-distribution' );
         } else {
-            $next   = $previous_target;
-            $reason = 'ritmo estable';
+            $next = min( $ideal, (int) ceil( $previous * $config['growth_factor'] ) );
+            $reason = __( 'Stable processing rate.', 'taxocommerce-distribution' );
         }
     }
-
-    return [
-        'batch_size'      => max( $config['min_rows'], min( $config['max_rows'], absint( $next ) ) ),
-        'time_budget'     => (float) $config['hard_seconds'],
-        'reason'          => $reason,
-        'pressure'        => $pressure,
-        'seconds_per_row' => round( $seconds_per_row, 4 ),
-    ];
+    if ( ! empty( $state['retry_count'] ) ) {
+        $next = min( $next, max( 1, absint( $state['adaptive_next_batch_size'] ?? $next ) ) );
+        $pressure = 'alta';
+        $reason = __( 'Recovering the last uncommitted batch.', 'taxocommerce-distribution' );
+    }
+    return array( 'batch_size' => max( 1, min( $config['max_rows'], $next ) ), 'time_budget' => $config['hard_seconds'], 'reason' => $reason, 'pressure' => $pressure, 'seconds_per_row' => round( $per_row, 4 ) );
 }
 
 function tcdist_feed_adaptive_delay( $state ) {
-    $config       = tcdist_feed_adaptive_config();
-    $duration     = max( 0.0, (float) ( $state['last_batch_duration'] ?? 0 ) );
-    $memory_ratio = max( 0.0, (float) ( $state['last_batch_memory_ratio'] ?? 0 ) );
-
-    if ( $memory_ratio >= $config['memory_hard_ratio'] || $duration >= ( $config['hard_seconds'] * 1.15 ) ) {
-        return $config['critical_delay_seconds'];
+    $config = tcdist_feed_adaptive_config();
+    $plan = tcdist_feed_adaptive_plan( $state );
+    $duration = max( 0.0, (float) ( $state['last_batch_duration'] ?? 0 ) );
+    if ( 'alta' === $plan['pressure'] ) {
+        return max( $config['critical_delay_seconds'], (int) ceil( 2 * $duration ) );
     }
-    if (
-        ! empty( $state['last_batch_time_budget_reached'] )
-        || $memory_ratio >= $config['memory_soft_ratio']
-        || $duration > ( $config['target_seconds'] * 1.35 )
-    ) {
-        return $config['heavy_delay_seconds'];
+    if ( 'media' === $plan['pressure'] ) {
+        return max( $config['heavy_delay_seconds'], (int) ceil( $duration ) );
     }
-    return 0;
+    return $config['normal_delay_seconds'];
 }
+
+/**
+ * Preserve the independent worker contract.
+ */
 
 function tcdist_feed_supervisor_enabled() {
     if ( ! function_exists( 'tcdist_process_settings' ) ) {
@@ -1027,10 +1199,8 @@ function tcdist_feed_next_ids( $cursor, $limit ) {
     $cursor = absint( $cursor );
     $limit  = max( 1, min( 5000, absint( $limit ) ) );
 
-    return array_map(
-        'absint',
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live cursor batch must not be cached.
-        (array) $wpdb->get_col(
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live cursor batch must not be cached.
+    $ids = $wpdb->get_col(
             $wpdb->prepare(
                 "SELECT p.ID
                  FROM {$wpdb->posts} p
@@ -1046,8 +1216,11 @@ function tcdist_feed_next_ids( $cursor, $limit ) {
                 $cursor,
                 $limit
             )
-        )
     );
+    if ( $wpdb->last_error || ! is_array( $ids ) ) {
+        throw new RuntimeException( 'Product cursor query failed.' );
+    }
+    return array_map( 'absint', $ids );
 }
 
 /**
@@ -1080,150 +1253,159 @@ function tcdist_feed_process_batch( $run_id, $cursor = 0 ) {
  */
 function tcdist_feed_run_manager_slice( $budget = 45, $source = 'process_manager' ) {
     $state = tcdist_feed_state();
-    if ( 'running' !== ( $state['status'] ?? '' ) ) {
+    if ( 'running' !== ( $state['status'] ?? '' ) || absint( $state['not_before'] ?? 0 ) > time() ) {
         return false;
     }
-
-    $due = absint( $state['not_before'] ?? 0 );
-    if ( $due && $due > time() ) {
-        return false;
-    }
-
     $run_id = (string) ( $state['run_id'] ?? '' );
     if ( '' === $run_id || ! tcdist_feed_acquire_batch_lock( $run_id ) ) {
         return false;
     }
-
-    $worked = false;
     try {
-        $state = tcdist_feed_state();
-        if ( 'running' !== ( $state['status'] ?? '' ) || ! hash_equals( $run_id, (string) ( $state['run_id'] ?? '' ) ) ) {
+        $state = tcdist_feed_reload_state();
+        if ( 'running' !== ( $state['status'] ?? '' ) || $run_id !== (string) ( $state['run_id'] ?? '' ) || absint( $state['not_before'] ?? 0 ) > time() ) {
             return false;
         }
-
-        $plan   = tcdist_feed_adaptive_plan( $state );
-        $config = tcdist_feed_adaptive_config();
-        $target = max( 1, absint( $plan['batch_size'] ) );
-        $cursor = absint( $state['cursor'] ?? 0 );
-        $ids    = tcdist_feed_next_ids( $cursor, $target );
-
-        if ( empty( $ids ) ) {
+        // A previous release has no durable byte offsets; do not guess which
+        // rows were appended before an interruption. Preserve its public feed.
+        if ( TCDIST_FEED_CHECKPOINT_VERSION !== (int) ( $state['checkpoint_version'] ?? 0 ) ) {
+            tcdist_feed_mark_failed( $state, __( 'Generation started by an older worker; start a new generation to enable safe recovery.', 'taxocommerce-distribution' ) );
+            return false;
+        }
+        // Pre-arm an independent continuation BEFORE queries or file writes.
+        if ( function_exists( 'tcdist_process_arm_watchdog' ) && ! tcdist_process_arm_watchdog( $run_id ) ) {
+            tcdist_feed_retry_batch( $state, __( 'Could not schedule the recovery watchdog.', 'taxocommerce-distribution' ) );
+            return false;
+        }
+        if ( ! empty( $state['publish_ready'] ) ) {
             tcdist_feed_finish_build( $state );
             return true;
         }
+        if ( ! empty( $state['batch_checkpoint'] ) ) {
+            if ( empty( $state['retry_pending'] ) ) {
+                tcdist_feed_retry_batch( $state, __( 'Previous PHP request ended before committing the batch.', 'taxocommerce-distribution' ) );
+                return false;
+            }
+            if ( ! tcdist_feed_restore_checkpoint( $state ) ) {
+                tcdist_feed_mark_failed( $state, __( 'Temporary files cannot be restored safely; public feeds are retained.', 'taxocommerce-distribution' ) );
+                return false;
+            }
+        }
 
+        $config = tcdist_feed_adaptive_config();
+        $plan = tcdist_feed_adaptive_plan( $state );
+        $target = max( 1, absint( $plan['batch_size'] ) );
+        $cursor = absint( $state['cursor'] ?? 0 );
         $window_started = microtime( true );
-        $manager_budget = max( 5, min( 55, absint( $budget ) ) );
-        $time_budget    = min( (float) $plan['time_budget'], max( 3.0, (float) $manager_budget - 2.0 ) );
-        $rows           = 0;
-        $last_id        = $cursor;
-        $cutoff         = false;
-
+        $cpu_begin = tcdist_feed_php_cpu_seconds();
+        $manager_budget = max( 3, min( 17, absint( $budget ) ) );
+        $time_budget = min( (float) $plan['time_budget'], max( 2.0, (float) $manager_budget - 1.0 ) );
+        $memory_before = tcdist_feed_memory_ratio();
+        if ( null !== $memory_before && $memory_before >= $config['memory_hard_ratio'] ) {
+            tcdist_feed_retry_batch( $state, __( 'PHP memory is already above the safe threshold.', 'taxocommerce-distribution' ) );
+            return false;
+        }
+        $state = tcdist_feed_checkpoint( $state, $target );
+        $ids = tcdist_feed_next_ids( $cursor, $target );
+        $rows = 0;
+        $last_id = $cursor;
+        $cutoff = false;
         foreach ( $ids as $product_id ) {
-            if (
-                $rows >= $config['min_rows_before_cutoff']
-                && ( microtime( true ) - $window_started ) >= $time_budget
-            ) {
+            if ( $rows > 0 && ( microtime( true ) - $window_started >= $time_budget || ( tcdist_feed_memory_ratio() ?? 0.0 ) >= $config['memory_hard_ratio'] ) ) {
                 $cutoff = true;
                 break;
             }
-
-            $state['processed']++;
-            $rows++;
-            $last_id = (int) $product_id;
             $result = tcdist_feed_product_record( $product_id );
-
             if ( is_wp_error( $result ) ) {
-                $state['excluded']++;
                 $reason = sanitize_key( $result->get_error_code() );
-                if ( '' === $reason ) {
-                    $reason = 'unknown';
+                // Only actual catalog eligibility rules are permanent exclusions.
+                if ( ! in_array( $reason, array( 'invalid_product', 'variable_parent', 'catalog_hidden', 'parent_not_published', 'missing_title', 'missing_description', 'missing_link', 'missing_image', 'missing_price' ), true ) ) {
+                    throw new RuntimeException( 'Product read failed: ' . $reason );
                 }
+                $state['excluded']++;
                 $state['excluded_reasons'][ $reason ] = 1 + absint( $state['excluded_reasons'][ $reason ] ?? 0 );
-                continue;
-            }
-
-            $written_ok = true;
-            foreach ( (array) $state['files'] as $channel => $file ) {
-                if ( empty( $file['temp'] ) ) {
-                    continue;
+                if ( count( (array) ( $state['excluded_examples'][ $reason ] ?? array() ) ) < 12 ) {
+                    $state['excluded_examples'][ $reason ][] = absint( $product_id );
                 }
-                $context = [];
-                if ( 'openai' === $channel ) {
-                    $context = (array) ( $state['openai_context'] ?? [] );
-                    $context['variant_dict'] = ! empty( $result['item_group_id'] ) ? tcdist_feed_openai_variant_dict( $product_id ) : '';
-                }
-                $write = tcdist_feed_channel_append_record( $channel, (string) $file['temp'], $result, $context );
-                if ( 'openai' === $channel ) {
-                    if ( is_wp_error( $write ) && in_array( $write->get_error_code(), [ 'missing_product_data', 'missing_brand', 'missing_merchant_data', 'invalid_public_url', 'invalid_price', 'invalid_availability' ], true ) ) {
+            } else {
+                foreach ( (array) $state['files'] as $channel => $file ) {
+                    $context = array();
+                    if ( 'openai' === $channel ) {
+                        $context = (array) ( $state['openai_context'] ?? array() );
+                        $context['variant_dict'] = ! empty( $result['item_group_id'] ) ? tcdist_feed_openai_variant_dict( $product_id ) : '';
+                    }
+                    $write = tcdist_feed_channel_append_record( $channel, (string) $file['temp'], $result, $context );
+                    if ( 'openai' === $channel && is_wp_error( $write ) && in_array( $write->get_error_code(), array( 'missing_product_data', 'missing_brand', 'missing_merchant_data', 'invalid_public_url', 'invalid_price', 'invalid_availability' ), true ) ) {
                         $reason = $write->get_error_code();
                         $state['openai_excluded'] = 1 + absint( $state['openai_excluded'] ?? 0 );
                         $state['openai_excluded_reasons'][ $reason ] = 1 + absint( $state['openai_excluded_reasons'][ $reason ] ?? 0 );
                         continue;
                     }
-                    if ( ! is_wp_error( $write ) ) {
+                    if ( is_wp_error( $write ) || true !== $write ) {
+                        throw new RuntimeException( 'Feed channel write failed: ' . sanitize_key( $channel ) );
+                    }
+                    if ( 'openai' === $channel ) {
                         $state['openai_written'] = 1 + absint( $state['openai_written'] ?? 0 );
                     }
                 }
-                if ( is_wp_error( $write ) ) {
-                    $written_ok = false;
-                    $state['errors'][] = $channel . ': ' . $write->get_error_message();
-                    if ( count( $state['errors'] ) > 20 ) {
-                        $state['errors'] = array_slice( $state['errors'], -20 );
-                    }
-                }
-            }
-
-            if ( $written_ok ) {
                 $state['written']++;
-            } else {
-                $state['cursor'] = $last_id;
-                tcdist_feed_mark_failed( $state );
-                return true;
             }
+            $state['processed']++;
+            $rows++;
+            $last_id = (int) $product_id;
         }
 
-        $latest = tcdist_feed_state();
-        if ( 'running' !== ( $latest['status'] ?? '' ) || ! hash_equals( $run_id, (string) ( $latest['run_id'] ?? '' ) ) ) {
-            return $rows > 0;
+        $latest = tcdist_feed_reload_state();
+        if ( 'running' !== ( $latest['status'] ?? '' ) || $run_id !== (string) ( $latest['run_id'] ?? '' ) ) {
+            return false;
         }
-
+        // A change notification may arrive while this batch is working.
+        $state['pending_refresh'] = $latest['pending_refresh'] ?? '';
         $duration = max( 0.001, microtime( true ) - $window_started );
-        $state['cursor']                         = $last_id;
-        $state['last_batch_rows']                = $rows;
-        $state['last_batch_target_rows']         = $target;
-        $state['last_batch_duration']            = round( $duration, 4 );
-        $state['last_batch_seconds_per_row']     = round( $duration / max( 1, $rows ), 4 );
-        $state['last_batch_memory_ratio']        = round( tcdist_feed_memory_ratio( true ), 4 );
-        $state['last_batch_time_budget_reached'] = $cutoff ? 1 : 0;
-        $state['last_worker_backend']            = sanitize_key( (string) $source );
-        $state['last_activity_at']               = time();
-
+        $cpu_end = tcdist_feed_php_cpu_seconds();
+        $state['cursor'] = $last_id;
+        if ( $rows > 0 ) {
+            $state['last_batch_rows'] = $rows;
+            $state['last_batch_target_rows'] = $target;
+            $state['last_batch_duration'] = round( $duration, 4 );
+            $state['last_batch_seconds_per_row'] = round( $duration / $rows, 4 );
+            $memory = tcdist_feed_memory_ratio( true );
+            $state['last_batch_memory_ratio'] = null === $memory ? null : round( $memory, 4 );
+            $state['last_batch_cpu_percent'] = null !== $cpu_begin && null !== $cpu_end ? min( 100, round( 100 * max( 0, $cpu_end - $cpu_begin ) / $duration, 1 ) ) : null;
+            $state['last_batch_time_budget_reached'] = $cutoff ? 1 : 0;
+        }
+        $state['last_worker_backend'] = sanitize_key( (string) $source );
+        $state['last_activity_at'] = time();
+        $state['batch_count'] = absint( $state['batch_count'] ?? 0 ) + ( $rows > 0 ? 1 : 0 );
+        $state['retry_count'] = 0;
+        unset( $state['batch_checkpoint'], $state['retry_pending'] );
         $next_plan = tcdist_feed_adaptive_plan( $state );
-        $delay     = tcdist_feed_adaptive_delay( $state );
+        $delay = tcdist_feed_adaptive_delay( $state );
         $state['adaptive_next_batch_size'] = absint( $next_plan['batch_size'] );
-        $state['adaptive_next_delay']      = absint( $delay );
-        $state['adaptive_pressure']        = sanitize_key( (string) $next_plan['pressure'] );
-        $state['adaptive_reason']          = sanitize_text_field( (string) $next_plan['reason'] );
-        $state['not_before']               = $delay > 0 ? time() + $delay : 0;
-        tcdist_feed_save_state( $state );
-        $worked = $rows > 0;
-
-        // Si SQL devolvio menos IDs que el objetivo y se procesaron todos, no
-        // queda ninguna oferta por detras: finaliza sin esperar otro ciclo.
+        $state['adaptive_next_delay'] = $delay;
+        $state['adaptive_pressure'] = $next_plan['pressure'];
+        $state['adaptive_reason'] = $next_plan['reason'];
+        $state['not_before'] = time() + $delay;
+        if ( ! tcdist_feed_commit_state( $state ) ) {
+            throw new RuntimeException( 'Could not commit the batch cursor.' );
+        }
+        // SQL was checked for errors before deciding whether the catalog ended.
         if ( ! $cutoff && $rows === count( $ids ) && count( $ids ) < $target ) {
             tcdist_feed_finish_build( $state );
             return true;
         }
-
         if ( function_exists( 'tcdist_process_nudge' ) ) {
             tcdist_process_nudge( $delay, 'commercial_feeds' );
         }
+        return $rows > 0;
+    } catch ( Throwable $error ) {
+        $saved = tcdist_feed_reload_state();
+        if ( 'running' === ( $saved['status'] ?? '' ) && $run_id === (string) ( $saved['run_id'] ?? '' ) ) {
+            tcdist_feed_retry_batch( $saved, $error->getMessage() );
+        }
+        return false;
     } finally {
         tcdist_feed_release_batch_lock( $run_id );
     }
-
-    return $worked;
 }
 
 /**
@@ -1236,14 +1418,22 @@ function tcdist_feed_browser_continue( $minimum_idle = 8 ) {
         return [ 'ran' => false, 'message' => 'La generacion no esta en ejecucion.' ];
     }
 
+    $last = absint( $state['last_activity_at'] ?? 0 );
+    $due = absint( $state['not_before'] ?? 0 );
+    // Browser fallback only when the cron worker has not progressed; shared
+    // non-blocking lock, same deadlines, no parallel processing.
+    if ( $due <= time() && time() - $last >= max( 15, absint( $minimum_idle ) ) ) {
+        $ran = tcdist_feed_run_manager_slice( 10, 'admin_recovery' );
+        $after = tcdist_feed_state();
+        if ( 'running' === ( $after['status'] ?? '' ) && function_exists( 'tcdist_process_nudge' ) ) {
+            tcdist_process_nudge( max( 5, absint( $after['not_before'] ?? 0 ) - time() ), 'commercial_feeds_admin' );
+        }
+        return array( 'ran' => $ran, 'message' => __( 'Bounded recovery pulse.', 'taxocommerce-distribution' ) );
+    }
     if ( function_exists( 'tcdist_process_nudge' ) ) {
-        tcdist_process_nudge( 0, 'commercial_feeds_admin' );
+        tcdist_process_nudge( max( 1, $due - time() ), 'commercial_feeds_admin' );
     }
-    if ( function_exists( 'tcdist_process_start' ) ) {
-        tcdist_process_start( false, 'commercial_feeds_admin' );
-    }
-
-    return [ 'ran' => false, 'message' => 'Pulso entregado al Gestor de workers.' ];
+    return array( 'ran' => false, 'message' => __( 'Worker continuation scheduled.', 'taxocommerce-distribution' ) );
 }
 
 
@@ -1265,44 +1455,90 @@ function tcdist_feed_cleanup_temp_files( array $state ) {
  * Cierra y publica los archivos temporales.
  */
 function tcdist_feed_finish_build( array $state ) {
-    foreach ( (array) $state['files'] as $channel => $file ) {
-        $temp  = (string) ( $file['temp'] ?? '' );
-        $final = (string) ( $file['final'] ?? '' );
-        if ( '' === $temp || '' === $final || ! file_exists( $temp ) ) {
-            $state['status'] = 'failed';
-            $state['errors'][] = $channel . ': falta el archivo temporal al finalizar.';
-            continue;
+    $run_id = (string) $state['run_id'];
+    if ( absint( $state['processed'] ?? 0 ) !== absint( $state['written'] ?? 0 ) + absint( $state['excluded'] ?? 0 ) ) {
+        throw new RuntimeException( 'Inconsistent generation totals.' );
+    }
+    if ( empty( $state['publish_ready'] ) ) {
+        // Finalize every temporary file before any public path is replaced.
+        // The checkpoint also permits replay if PHP stops while adding footers.
+        $state = tcdist_feed_checkpoint( $state, 1 );
+        $ready = array();
+        foreach ( $state['files'] as $channel => $file ) {
+            $temp = (string) ( $file['temp'] ?? '' );
+            $final = (string) ( $file['final'] ?? '' );
+            if ( ! $temp || ! $final || ! is_file( $temp ) ) {
+                throw new RuntimeException( 'Missing temporary feed: ' . sanitize_key( $channel ) );
+            }
+            $closed = tcdist_feed_channel_finalize( $channel, $temp );
+            if ( is_wp_error( $closed ) || true !== $closed ) {
+                throw new RuntimeException( 'Could not finalize feed: ' . sanitize_key( $channel ) );
+            }
+            clearstatcache( true, $temp );
+            $size = filesize( $temp );
+            $digest = hash_file( 'sha256', $temp );
+            if ( false === $size || ! $digest ) {
+                throw new RuntimeException( 'Could not verify finalized feed.' );
+            }
+            $ready[ $channel ] = array( 'size' => (int) $size, 'sha256' => $digest );
         }
-
-        $close = tcdist_feed_channel_finalize( $channel, $temp );
-        if ( is_wp_error( $close ) ) {
-            $state['status'] = 'failed';
-            $state['errors'][] = $channel . ': ' . $close->get_error_message();
-            continue;
+        $state['publish_ready'] = $ready;
+        unset( $state['batch_checkpoint'], $state['retry_pending'] );
+        if ( ! tcdist_feed_commit_state( $state ) ) {
+            throw new RuntimeException( 'Could not commit verified publication manifest.' );
         }
-
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic feed publication inside the managed directory; current semantics are preserved.
-        if ( ! @rename( $temp, $final ) ) {
-            $state['status'] = 'failed';
-            $state['errors'][] = $channel . ': no se pudo publicar el archivo final.';
-            continue;
-        }
-
-        $state['files'][ $channel ]['size'] = (int) @filesize( $final );
     }
 
-    if ( 'failed' !== ( $state['status'] ?? '' ) ) {
-        $state['status'] = 'completed';
+    // Each stable file is atomically replaced only by a complete, verified
+    // file. If a later rename fails, that channel retains its previous file.
+    // The manifest allows recovery after interruption without duplicate footers.
+    foreach ( $state['publish_ready'] as $channel => $ready ) {
+        $latest = tcdist_feed_reload_state();
+        if ( 'running' !== ( $latest['status'] ?? '' ) || $run_id !== (string) ( $latest['run_id'] ?? '' ) ) {
+            return;
+        }
+        $temp = (string) $state['files'][ $channel ]['temp'];
+        $final = (string) $state['files'][ $channel ]['final'];
+        clearstatcache( true, $temp );
+        if ( is_file( $temp ) ) {
+            if ( (int) filesize( $temp ) !== $ready['size'] || ! hash_equals( $ready['sha256'], (string) hash_file( 'sha256', $temp ) ) ) {
+                throw new RuntimeException( 'Temporary feed integrity check failed.' );
+            }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomically publish a complete verified file within the managed uploads directory.
+            if ( ! @rename( $temp, $final ) ) {
+                throw new RuntimeException( 'Could not publish feed: ' . sanitize_key( $channel ) );
+            }
+        } else {
+            clearstatcache( true, $final );
+            if ( ! is_file( $final ) || (int) filesize( $final ) !== $ready['size'] || ! hash_equals( $ready['sha256'], (string) hash_file( 'sha256', $final ) ) ) {
+                throw new RuntimeException( 'Published file does not match the verified manifest.' );
+            }
+        }
+        $state['files'][ $channel ]['size'] = $ready['size'];
     }
+
+    $latest = tcdist_feed_reload_state();
+    if ( 'running' !== ( $latest['status'] ?? '' ) || $run_id !== (string) ( $latest['run_id'] ?? '' ) ) {
+        return;
+    }
+    $pending_refresh = sanitize_key( (string) ( $latest['pending_refresh'] ?? '' ) );
+    $state['status'] = 'completed';
     $state['completed_at'] = current_time( 'mysql', true );
-
-    $pending_refresh = sanitize_key( (string) ( $state['pending_refresh'] ?? '' ) );
+    $state['last_activity_at'] = time();
     $state['pending_refresh'] = '';
-    tcdist_feed_save_state( $state );
+    $state['not_before'] = 0;
+    $state['retry_count'] = 0;
+    unset( $state['publish_ready'], $state['batch_checkpoint'], $state['retry_pending'] );
+    if ( ! tcdist_feed_commit_state( $state ) ) {
+        throw new RuntimeException( 'Could not confirm completed feed generation.' );
+    }
     tcdist_feed_record_history( $state );
-
-    if ( '' !== $pending_refresh && tcdist_feed_is_production() ) {
-        tcdist_feed_start_build( $pending_refresh );
+    $key = tcdist_feed_pending_key( $run_id );
+    wp_cache_delete( $key, 'options' );
+    $queued = sanitize_key( (string) get_option( $key, '' ) );
+    delete_option( $key );
+    if ( ( $queued || $pending_refresh ) && tcdist_feed_is_production() ) {
+        tcdist_feed_schedule_refresh( $queued ?: $pending_refresh, 120 );
     }
 }
 
@@ -1352,6 +1588,10 @@ function tcdist_feed_processes_monitor_items( $items ) {
         $load .= ' · pausa propia ' . number_format_i18n( $delay ) . ' s';
     }
     $load .= ' · presion ' . ( $pressure ?: 'baja' );
+    if ( isset( $state['last_batch_cpu_percent'] ) ) {
+        $load .= ' · CPU PHP ' . number_format_i18n( $state['last_batch_cpu_percent'], 1 ) . '%';
+    }
+    $load .= ' · ' . __( 'Retries', 'taxocommerce-distribution' ) . ': ' . absint( $state['total_retries'] ?? 0 );
 
     $response = $duration > 0.0
         ? number_format_i18n( $duration, 2 ) . ' s last batch · ' . number_format_i18n( $rows ) . ' products'
@@ -1473,65 +1713,186 @@ function tcdist_feed_google_category( $term_id ) {
 /**
  * Imagenes locales/externas. Variaciones heredan las imagenes del padre.
  */
-function tcdist_feed_product_images( $product, $limit = 6 ) {
-    $limit = max( 1, min( 10, absint( $limit ) ) );
-
-    /*
-     * Single source for Merchant/feeds and structured data.
-     * The image core prioritizes Media and supplier images and only allows
-     * logo/site icon when the product has no real image.
-     */
-    if ( function_exists( 'seo_images_get_public_product_urls' ) ) {
-        return array_values(
-            array_filter(
-                array_map(
-                    'esc_url_raw',
-                    (array) seo_images_get_public_product_urls( $product, $limit, true )
-                )
-            )
-        );
+/**
+ * Optional historical image registry adapter. No tables are created, and
+ * native WooCommerce media works without any other TaxoCommerce plugin.
+ */
+function tcdist_feed_image_registry_schema( $suffix ) {
+    global $wpdb;
+    static $schemas = array();
+    if ( ! in_array( $suffix, array( 'seo_supplier_images', 'seo_media_usos' ), true ) ) {
+        return array();
     }
+    $table = $wpdb->prefix . $suffix;
+    if ( array_key_exists( $table, $schemas ) ) {
+        return $schemas[ $table ];
+    }
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Discover an optional existing registry once per request; no writes.
+    $exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+    if ( $wpdb->last_error ) {
+        return new WP_Error( 'tcdist_feed_read_error', 'Image registry discovery failed.' );
+    }
+    if ( $exists !== $table ) {
+        $schemas[ $table ] = array();
+        return array();
+    }
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Inspect only the known optional registry's schema.
+    $columns = $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ), 0 );
+    if ( $wpdb->last_error || ! is_array( $columns ) ) {
+        return new WP_Error( 'tcdist_feed_read_error', 'Image registry schema could not be read.' );
+    }
+    $schemas[ $table ] = array( 'table' => $table, 'columns' => $columns );
+    return $schemas[ $table ];
+}
 
-    // Compatibilidad defensiva para instalaciones incompletas/antiguas.
-    $ids = [ absint( $product->get_id() ) ];
+function tcdist_feed_registered_attachments( $id, $limit ) {
+    global $wpdb;
+    $schema = tcdist_feed_image_registry_schema( 'seo_media_usos' );
+    if ( is_wp_error( $schema ) || ! $schema ) {
+        return $schema;
+    }
+    if ( array_diff( array( 'object_id', 'object_type', 'attachment_id' ), $schema['columns'] ) ) {
+        return array();
+    }
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded optional image references for the current product.
+    $rows = $wpdb->get_col( $wpdb->prepare( 'SELECT attachment_id FROM %i WHERE object_id = %d AND object_type = %s AND attachment_id > 0 ORDER BY attachment_id ASC LIMIT %d', $schema['table'], $id, 'product', $limit ) );
+    return $wpdb->last_error || ! is_array( $rows ) ? new WP_Error( 'tcdist_feed_read_error', 'Registered images could not be read.' ) : $rows;
+}
+
+function tcdist_feed_supplier_image_rows( $id, $limit ) {
+    global $wpdb;
+    $schema = tcdist_feed_image_registry_schema( 'seo_supplier_images' );
+    if ( is_wp_error( $schema ) || ! $schema ) {
+        return $schema;
+    }
+    if ( array_diff( array( 'image_url', 'status' ), $schema['columns'] ) ) {
+        return array();
+    }
+    $keys = array_values( array_intersect( array( 'product_id', 'object_id' ), $schema['columns'] ) );
+    $rows = array();
+    foreach ( $keys as $key ) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded read of active product image records in an optional existing registry.
+        $result = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY image_url ASC LIMIT %d', $schema['table'], $key, $id, 'active', '', min( 30, $limit * 3 ) ), ARRAY_A );
+        if ( $wpdb->last_error || ! is_array( $result ) ) {
+            return new WP_Error( 'tcdist_feed_read_error', 'Supplier images could not be read.' );
+        }
+        $rows = array_merge( $rows, $result );
+    }
+    // Preserve primary/position priority when the historical schema exposes it.
+    usort( $rows, static function ( $a, $b ) {
+        return (int) ( $b['is_primary'] ?? 0 ) <=> (int) ( $a['is_primary'] ?? 0 )
+            ?: (int) ( $a['position'] ?? 0 ) <=> (int) ( $b['position'] ?? 0 )
+            ?: (int) ( $a['id'] ?? 0 ) <=> (int) ( $b['id'] ?? 0 );
+    } );
+    return $rows;
+}
+
+function tcdist_feed_product_images( $product, $limit = 6 ) {
+    global $wpdb;
+    $limit = max( 1, min( 10, absint( $limit ) ) );
+    $urls = array();
+    $logo = absint( get_theme_mod( 'custom_logo' ) );
+    $add = static function ( $url, $attachment_id = 0 ) use ( &$urls, $limit, $logo ) {
+        if ( count( $urls ) >= $limit || ( $logo && $logo === absint( $attachment_id ) ) || ! is_string( $url ) ) {
+            return;
+        }
+        $url = esc_url_raw( trim( $url ), array( 'http', 'https' ) );
+        if ( $url && preg_match( '#^https?://#i', $url ) ) {
+            $urls[ $url ] = $url;
+        }
+    };
+    $add_attachment = static function ( $attachment_id ) use ( $add ) {
+        global $wpdb;
+        $attachment_id = absint( $attachment_id );
+        if ( $attachment_id && wp_attachment_is_image( $attachment_id ) ) {
+            $url = wp_get_attachment_image_url( $attachment_id, 'full' );
+            if ( $wpdb->last_error ) {
+                throw new RuntimeException( 'Media URL read failed.' );
+            }
+            $add( $url, $attachment_id );
+        } elseif ( $wpdb->last_error ) {
+            throw new RuntimeException( 'Media attachment read failed.' );
+        }
+    };
+    $ids = array( absint( $product->get_id() ) );
     if ( method_exists( $product, 'get_parent_id' ) && $product->get_parent_id() ) {
         $ids[] = absint( $product->get_parent_id() );
     }
-    $ids  = array_values( array_unique( array_filter( $ids ) ) );
-    $urls = [];
-
-    foreach ( $ids as $product_id ) {
-        $featured = absint( get_post_thumbnail_id( $product_id ) );
-        $gallery  = (string) get_post_meta( $product_id, '_product_image_gallery', true );
-        $attachment_ids = [ $featured ];
-
-        if ( '' !== $gallery ) {
-            $attachment_ids = array_merge( $attachment_ids, array_map( 'absint', explode( ',', $gallery ) ) );
+    // Native WC image getters plus explicitly assigned WordPress media.
+    foreach ( array_unique( array_filter( $ids ) ) as $id ) {
+        $featured = absint( get_post_thumbnail_id( $id ) );
+        if ( $wpdb->last_error ) {
+            return new WP_Error( 'tcdist_feed_read_error', 'Featured image metadata could not be read.' );
         }
-
-        foreach ( array_values( array_unique( array_filter( $attachment_ids ) ) ) as $attachment_id ) {
-            $url = esc_url_raw( (string) wp_get_attachment_image_url( $attachment_id, 'full' ) );
-            if ( $url && ! isset( $urls[ $url ] ) ) {
-                $urls[ $url ] = $url;
+        $gallery = array_map( 'absint', explode( ',', (string) get_post_meta( $id, '_product_image_gallery', true ) ) );
+        if ( $wpdb->last_error ) {
+            return new WP_Error( 'tcdist_feed_read_error', 'Product image metadata could not be read.' );
+        }
+        $attachments = array_merge( array( $featured ), $gallery );
+        if ( $id === absint( $product->get_id() ) ) {
+            if ( method_exists( $product, 'get_image_id' ) ) {
+                $attachments[] = absint( $product->get_image_id() );
             }
+            if ( method_exists( $product, 'get_gallery_image_ids' ) ) {
+                $attachments = array_merge( $attachments, (array) $product->get_gallery_image_ids() );
+            }
+        }
+        foreach ( array_unique( array_filter( $attachments ) ) as $attachment ) {
+            $add_attachment( $attachment );
             if ( count( $urls ) >= $limit ) {
-                break 2;
+                break;
             }
         }
-
-        if ( function_exists( 'seo_images_get_external_product_images' ) ) {
-            foreach ( (array) seo_images_get_external_product_images( $product_id, $limit ) as $row ) {
-                $url = esc_url_raw( (string) ( $row['image_url'] ?? '' ) );
-                if ( $url && preg_match( '#^https?://#i', $url ) && ! isset( $urls[ $url ] ) ) {
-                    $urls[ $url ] = $url;
-                }
-                if ( count( $urls ) >= $limit ) {
-                    break 2;
+        if ( count( $urls ) < $limit ) {
+            $registered = tcdist_feed_registered_attachments( $id, $limit );
+            if ( is_wp_error( $registered ) ) {
+                return $registered;
+            }
+            foreach ( $registered as $attachment ) {
+                $add_attachment( $attachment );
+            }
+        }
+        if ( count( $urls ) < $limit ) {
+            $external = tcdist_feed_supplier_image_rows( $id, $limit );
+            if ( is_wp_error( $external ) ) {
+                return $external;
+            }
+            // Keep compatibility with an active legacy image provider, if any.
+            if ( ! $external && function_exists( 'seo_images_get_external_product_images' ) ) {
+                $external = (array) seo_images_get_external_product_images( $id, $limit );
+                if ( $wpdb->last_error ) {
+                    return new WP_Error( 'tcdist_feed_read_error', 'External image provider could not be read.' );
                 }
             }
+            foreach ( $external as $row ) {
+                if ( in_array( absint( $row['http_status'] ?? 0 ), array( 404, 410 ), true ) && ! empty( $row['last_checked'] ) ) {
+                    continue;
+                }
+                $add( $row['image_url'] ?? '' );
+            }
+        }
+        if ( count( $urls ) >= $limit ) {
+            break;
         }
     }
-
+    // Optional provider contract for other WooCommerce image extensions.
+    $extra = apply_filters( 'tcdist_feed_product_image_urls', array(), $product, $limit );
+    if ( is_wp_error( $extra ) ) {
+        return $extra;
+    }
+    foreach ( (array) $extra as $url ) {
+        $add( $url );
+    }
+    if ( ! $urls && function_exists( 'seo_images_get_public_product_urls' ) ) {
+        // Real product images only: no logo/placeholder as an offer image.
+        $extra = seo_images_get_public_product_urls( $product, $limit, false );
+        if ( $wpdb->last_error ) {
+            return new WP_Error( 'tcdist_feed_read_error', 'Image provider could not be read.' );
+        }
+        foreach ( (array) $extra as $url ) {
+            $add( $url );
+        }
+    }
     return array_slice( array_values( $urls ), 0, $limit );
 }
 
@@ -1727,7 +2088,11 @@ function tcdist_feed_product_record( $product_id ) {
         return new WP_Error( 'woocommerce_unavailable', 'WooCommerce no esta disponible.' );
     }
 
+    global $wpdb;
     $product = wc_get_product( absint( $product_id ) );
+    if ( $wpdb->last_error ) {
+        return new WP_Error( 'tcdist_feed_read_error', 'Product data read failed.' );
+    }
     if ( ! $product ) {
         return new WP_Error( 'invalid_product', 'WooCommerce product could not be resolved.' );
     }
@@ -1776,6 +2141,9 @@ function tcdist_feed_product_record( $product_id ) {
     }
 
     $images = tcdist_feed_product_images( $product, 6 );
+    if ( is_wp_error( $images ) ) {
+        return $images;
+    }
     if ( empty( $images ) ) {
         return new WP_Error( 'missing_image', 'No local or external image.' );
     }

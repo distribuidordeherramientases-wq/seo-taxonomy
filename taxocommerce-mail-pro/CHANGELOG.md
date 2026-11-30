@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2 — 2026-11-29 (#3091)
+- Localize Autocheck result labels, statuses, static diagnostics, connection stages and totals in ES/EN/FR/DE/NL. Display saved known account diagnostics in the current administrator locale without changing stored rows, JSON exports, connection checks or mail operations. Regenerate POT/PO/MO and add offline presentation regression. Issue #3091.
+
 ## 0.1.1 — 2026-11-27 (#2994)
 - Explicit per-account IMAP diagnostic with sequential checks, separate TCP/DNS, TLS, authentication and INBOX results; no messages fetched or sent.
 - Validate stored settings and encrypted credentials, invalidate previous results when accounts change, retain only bounded diagnostic codes and dates. SMTP delivery remains untested.

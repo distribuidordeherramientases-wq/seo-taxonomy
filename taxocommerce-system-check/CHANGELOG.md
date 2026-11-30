@@ -1,3 +1,8 @@
+## [0.2.49] — 2026-11-29 — External availability monitor (#3096)
+
+- Expose the existing HTTP monitor in System > Availability and performance, with saved-only visualization, HTTP/TTFB/DNS/connect/TLS, 24h/7d/30d, observed availability and coverage, and observed incident windows. Restore the existing signed REST route. Partition new history into bounded non-autoloaded UTC-day options, preserving legacy samples and idempotent ingestion. No diagnostic scan or secret creation on opening this tab.
+- Add opt-in external GitHub Actions producer, sequential bounded probes, failure backoff, encrypted durable pending samples outside the hosting, bounded replay on recovery and transition alerts. No automatic production activation. Add functional checks and synthetic regressions. Issue #3096.
+
 ## [0.2.48] — 2026-11-29 — Adaptive purchase diagnostics (#3086)
 
 - Adapt purchase diagnostics to the configured installation and product. Select WooCommerce countries/states and resolve unique localized state names (e.g. Madrid); validate billing and physical shipping requirements separately. Add logistics and downloadable-file metadata without exposing private file URLs; new not-applicable and not-configured statuses; configured payment titles and honest incomplete inventory. Keep separate temporary reports per site/admin and site host in schema 2. Real browser/payment/events remain unexecuted; no commercial writes or synthetic analytics. Issue #3086.

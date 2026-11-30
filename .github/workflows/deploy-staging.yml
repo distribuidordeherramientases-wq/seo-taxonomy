@@ -114,9 +114,13 @@ jobs:
               php "$slug/tests/data-quality-smoke.php"
               php "$slug/tests/analysis-export-consistency-smoke.php"
               php "$slug/tests/analysis-trend-evidence-smoke.php"
+              php "$slug/tests/analysis-trend-reader-smoke.php"
               php "$slug/tests/analysis-content-baseline-smoke.php"
               php "$slug/tests/analysis-content-report-smoke.php"
               php "$slug/tests/analysis-metric-comparison-smoke.php"
+              php "$slug/tests/analysis-catalog-report-smoke.php"
+              php "$slug/tests/analysis-catalog-report-smoke.php" --no-taxonomy
+              php "$slug/tests/analysis-supplier-report-smoke.php"
               php "$slug/tests/analysis-indicators-smoke.php"
               php "$slug/tests/analysis-unified-smoke.php"
               php "$slug/tests/analysis-unified-smoke.php" --without-legacy

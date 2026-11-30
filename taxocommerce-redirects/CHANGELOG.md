@@ -1,3 +1,9 @@
+## [0.1.25] — 2026-11-30 — Traducciones administrativas del chequeo de código (#3117)
+
+- Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 144 anteriores; 217 claves de interfaz por idioma.
+- Completa avisos, etiquetas, botones y recomendaciones del Code Check y cabecera mediante catálogos autónomos. Regenera los cinco MO y refuerza la regresión POT/PO/MO.
+- Sin cambios en redirecciones, asistente de borrado, datos ni otros plugins.
+
 ## [0.1.24] — 2026-11-14 — Informes de Autocheck homogéneos (#2682)
 
 - Informes funcionales de Redirects, Insights y Logistics con estructura común a Import-Export: versión, fecha UTC, duración, WordPress, PHP, resúmenes, grupos, estado, etiqueta, mensaje y tiempo por prueba.

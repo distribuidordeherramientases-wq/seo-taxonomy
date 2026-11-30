@@ -6,6 +6,7 @@
 defined( 'ABSPATH' ) || exit;
 
 const TCDIST_WORKER_HOOK = 'taxocommerce_distribution_feed_worker';
+const TCDIST_FEED_WATCHDOG_HOOK = 'taxocommerce_distribution_feed_watchdog';
 
 function tcdist_process_settings() {
     return array(
@@ -72,17 +73,43 @@ function tcdist_process_nudge( $delay = 0, $source = '' ) {
     $delay = max( 0, absint( $delay ) );
     $timestamp = time() + max( 1, $delay );
 
-    if ( ! wp_next_scheduled( TCDIST_WORKER_HOOK ) ) {
-        wp_schedule_single_event( $timestamp, TCDIST_WORKER_HOOK );
+    $existing = wp_next_scheduled( TCDIST_WORKER_HOOK );
+    if ( ! $existing ) {
+        $scheduled = wp_schedule_single_event( $timestamp, TCDIST_WORKER_HOOK, array(), true );
+        if ( is_wp_error( $scheduled ) || ! $scheduled ) {
+            tcdist_process_save_state( array( 'next_run_at' => 0, 'schedule_error' => 1 ) );
+            return false;
+        }
+    } else {
+        $timestamp = $existing;
     }
-
     tcdist_process_save_state(
         array(
             'next_run_at' => $timestamp,
             'source'      => sanitize_key( (string) $source ),
+            'schedule_error' => 0,
         )
     );
+    return true;
 }
+
+function tcdist_process_arm_watchdog( $run_id ) {
+    $args = array( (string) $run_id );
+    if ( wp_next_scheduled( TCDIST_FEED_WATCHDOG_HOOK, $args ) ) {
+        return true;
+    }
+    $scheduled = wp_schedule_single_event( time() + 60, TCDIST_FEED_WATCHDOG_HOOK, $args, true );
+    return ! is_wp_error( $scheduled ) && true === $scheduled;
+}
+
+function tcdist_distribution_feed_watchdog( $run_id ) {
+    $state = tcdist_feed_state();
+    if ( 'running' === ( $state['status'] ?? '' ) && (string) $run_id === (string) ( $state['run_id'] ?? '' ) ) {
+        tcdist_process_arm_watchdog( $run_id );
+        tcdist_distribution_feed_worker_tick();
+    }
+}
+add_action( TCDIST_FEED_WATCHDOG_HOOK, 'tcdist_distribution_feed_watchdog', 10, 1 );
 
 function tcdist_process_start( $force = false, $source = '' ) {
     tcdist_process_nudge( 0, $source );
@@ -109,12 +136,12 @@ function tcdist_distribution_feed_worker_tick() {
         return;
     }
 
-    tcdist_feed_run_manager_slice( 45, 'distribution_worker' );
+    $ran = tcdist_feed_run_manager_slice( 15, 'distribution_worker' );
 
     $after = tcdist_feed_state();
     if ( 'running' === sanitize_key( (string) ( $after['status'] ?? '' ) ) ) {
         $next_due = absint( $after['not_before'] ?? 0 );
-        tcdist_process_nudge( $next_due > time() ? $next_due - time() : 1, 'distribution_worker' );
+        tcdist_process_nudge( max( $ran ? 1 : 15, $next_due - time() ), 'distribution_worker' );
     }
 }
 add_action( TCDIST_WORKER_HOOK, 'tcdist_distribution_feed_worker_tick' );
@@ -130,7 +157,7 @@ add_action(
         }
         $state = tcdist_feed_state();
         if ( 'running' === sanitize_key( (string) ( $state['status'] ?? '' ) ) && ! wp_next_scheduled( TCDIST_WORKER_HOOK ) ) {
-            tcdist_process_nudge( 1, 'admin_recovery' );
+            tcdist_process_nudge( max( 1, absint( $state['not_before'] ?? 0 ) - time() ), 'admin_recovery' );
         }
     },
     50

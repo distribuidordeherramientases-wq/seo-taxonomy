@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.93
+Stable tag: 1.1.101
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,8 +67,32 @@ It is the continued plugin under the historical slug taxocommerce-google-bing, r
 
 == Changelog ==
 
-= 1.1.93 =
+= 1.1.101 =
 * Verify actual PHP ecommerce event construction and emitted JavaScript in an offline fixture with a local intercepted gtag receiver. Route events only to the configured GA4 measurement ID; capture hidden single-rate and multiple-package shipping fields in classic checkout. Preserve consent/admin gating and distinguish session-scoped duplicate prevention from actual delivery. No live orders, payment, network calls or commercial analytics in the fixture. Checkout Blocks, real browser and Google receipt remain unverified. Issue #3092, refs #3070.
+
+= 1.1.100 =
+* Consolidation: avoid unused commercial processing in Summary, and reuse only compatible GA4 evidence and exact calendar GSC reads. (#3119)
+
+= 1.1.99 =
+* Structured source diagnostics and shared quality evidence; preserve independent source windows and legacy exports. (#3114)
+
+= 1.1.98 =
+* Structured current supplier inventory report with optional local source and preserved legacy adapter. (#3110)
+
+= 1.1.97 =
+* Consolidate Competition evidence and avoid unused source processing. (#3106)
+
+= 1.1.96 =
+* Structured Trends report with independent source evidence and scoped local processing. (#3101)
+
+= 1.1.95 =
+* Separate Catalog evidence from commercial scoring and reuse a single query/URL sample across its aggregators. (#3098)
+
+= 1.1.94 =
+* Separate Search Console evidence from legacy strategy and historical processing. (#3090)
+
+= 1.1.93 =
+* Separate Structure evidence collection and presentation; support standard WooCommerce categories. (#3088)
 
 = 1.1.92 =
 * Complete 37 administrator-facing gettext keys in ES/EN/FR/DE/NL (185 entries since 1.1.88): catalog demand, OAuth authorization, recovery instructions, technical manuals, Search Console synchronization and diagnostic messages, and Trends radar guidance. Preserve all previous translations and concurrent report improvements (#3075, #3077, #3080, #3084). Rebuild PO/MO and extend catalog regression. Coverage: 776/841 es_ES and 778/841 in each of en_US, fr_FR, de_DE and nl_NL; hardcoded UI is not included in this metric.

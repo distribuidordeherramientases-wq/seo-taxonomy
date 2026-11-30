@@ -4,7 +4,7 @@ Tags: redirects, redirection, seo, woocommerce, delete
 Requires at least: 6.5
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 0.1.24
+Stable tag: 0.1.25
 License: GPLv2 or later
 
 Manage SEO redirects and assisted content deletion for WordPress and WooCommerce.
@@ -90,6 +90,9 @@ retired and all native relationships have been verified.
   requires separate authenticated wp-admin or WP-CLI access.
 
 == Changelog ==
+
+= 0.1.25 =
+* Completed 73 administrative gettext keys per locale in five languages, including Code Check diagnostics and controls; preserved all prior translations. No redirect, deletion or data changes. Issue #3117.
 
 = 0.1.24 =
 * Uniform functional AutoCheck report JSON fields and layout, retaining existing Code Check and historic report compatibility.

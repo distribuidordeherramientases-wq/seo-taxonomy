@@ -13,7 +13,24 @@ quality_assert( '' === $class::date( '2026-02-30' ), 'invalid dates rejected' );
 quality_assert( 'skip' === $class::assessment( array() )['status'], 'unknown does not pass' );
 quality_assert( 'skip' === $class::assessment( array( 'state'=>'ok', 'observed_at'=>100 ), 1000000 )['status'], 'old evidence does not pass' );
 quality_assert( 'fail' === $class::assessment( array( 'state'=>'partial', 'observed_at'=>100 ), 101 )['status'], 'partial is not pass' );
-quality_assert( 'pass' === $class::assessment( array( 'state'=>'ok', 'observed_at'=>100 ), 101 )['status'], 'fresh evidence passes' );
+quality_assert( 'skip' === $class::assessment( array( 'state'=>'ok', 'observed_at'=>100 ), 101 )['status'], 'missing window cannot pass' );
+$now = strtotime( '2026-11-29 12:00:00 UTC' );
+$recent = array( 'state'=>'ok', 'observed_at'=>$now-60, 'period'=>array( 'start'=>'2026-11-01', 'end'=>'2026-11-28' ) );
+quality_assert( 'pass' === $class::assessment( $recent, $now )['status'], 'valid recent collection passes' );
+quality_assert( 'period_end_only' === $class::capture_metadata( $recent, $now )['freshness_basis'], 'window is not last observed data date' );
+quality_assert( null === $class::capture_metadata( $recent, $now )['complete'], 'capture is not proof of coverage' );
+$future = $recent;
+$future['observed_at'] = $now + 1;
+quality_assert( 'fail' === $class::assessment( $future, $now )['status'], 'future capture cannot pass' );
+$future = $recent;
+$future['period']['end'] = '2026-11-30';
+quality_assert( 'invalid' === $class::capture_metadata( $future, $now )['freshness'], 'future window invalid' );
+$invalid = $recent;
+$invalid['latest_date'] = '2026-10-31';
+quality_assert( 'invalid' === $class::capture_metadata( $invalid, $now )['freshness'], 'latest date outside period rejected' );
+$historic = $recent;
+$historic['period'] = array( 'start'=>'2026-09-01', 'end'=>'2026-09-28' );
+quality_assert( 'stale' === $class::capture_metadata( $historic, $now )['freshness'] && 'skip' === $class::assessment( $historic, $now )['status'], 'recently retrieved historical report cannot prove freshness' );
 quality_assert( ! $class::ga4_response_valid( array(), array('sessions') ), 'malformed response rejected' );
 quality_assert( $class::ga4_response_valid( array('metricHeaders'=>array(array('name'=>'sessions'))), array('sessions') ), 'valid empty report is not malformed' );
 quality_assert( ! $class::ga4_response_valid( array('metricHeaders'=>array(array('name'=>'sessions')), 'rows'=>array(array('metricValues'=>array()))), array('sessions') ), 'missing values rejected' );
@@ -133,5 +150,36 @@ $action = seo_analista_action_execution_profile(array('type'=>'REVISAR_META','ow
 quality_assert(false === $action['executable'], 'blocked action cannot pass');
 $measure = seo_analista_measurement_for_primary_action(array('type'=>'REVISAR_META'), $row);
 quality_assert(false !== strpos($measure[0], 'CTR'), 'measurement uses normalized action type');
+// A saved download must belong to the configured connection and exact period.
+if ( ! class_exists( 'TaxoCommerce_Google_Bing_Connections', false ) ) {
+    class TaxoCommerce_Google_Bing_Connections {
+        public static function report_connection_signature( $source ) {
+            return $GLOBALS['quality_signatures'][$source] ?? '';
+        }
+    }
+}
+if ( ! class_exists( 'TaxoCommerce_Google_Bing_Reports', false ) ) {
+    class TaxoCommerce_Google_Bing_Reports {
+        public static function get_saved_snapshot( $source, $start, $end ) {
+            return $GLOBALS['quality_saved'][$source] ?? null;
+        }
+    }
+}
+$recent_period = array( 'start' => gmdate( 'Y-m-d', time() - 28 * 86400 ), 'end' => gmdate( 'Y-m-d', time() - 86400 ) );
+$GLOBALS['quality_signatures']['analytics'] = 'property-a';
+$class::record_manual( 'analytics', $recent_period, true, true );
+$GLOBALS['quality_saved']['analytics'] = array( 'current' => $recent_period, 'connection_signature' => 'property-a' );
+quality_assert( 'pass' === $class::manual_check( 'analytics' )['status'], 'manual download exact period and current connection' );
+$GLOBALS['quality_saved']['analytics']['current']['end'] = gmdate( 'Y-m-d', time() - 2 * 86400 );
+quality_assert( 'fail' === $class::manual_check( 'analytics' )['status'], 'wrong saved period cannot certify capture' );
+$GLOBALS['quality_saved']['analytics']['current'] = $recent_period;
+$GLOBALS['quality_saved']['analytics']['connection_signature'] = 'property-b';
+quality_assert( 'fail' === $class::manual_check( 'analytics' )['status'], 'wrong saved signature cannot certify capture' );
+$GLOBALS['quality_signatures']['analytics'] = 'property-b';
+quality_assert( 'skip' === $class::manual_check( 'analytics' )['status'], 'changed connection invalidates old evidence' );
+$GLOBALS['quality_signatures']['analytics'] = '';
+$class::record_manual( 'analytics', $recent_period, true, true );
+quality_assert( array() === $class::evidence( 'manual_analytics' ), 'empty connection signature cannot certify a successful capture' );
+
 echo "Insights data quality smoke: OK; live adapter fixture, six calls, cache, incomplete periods, Bing and action contracts.\n";
 

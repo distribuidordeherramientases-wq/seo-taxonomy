@@ -9,6 +9,12 @@ require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php
 require_once __DIR__ . '/analista-mercado-ejecutivo.php';
 require_once __DIR__ . '/analista-direccion.php';
 require_once __DIR__ . '/analista-contenido.php';
+require_once __DIR__ . '/analista-estructura.php';
+require_once __DIR__ . '/analista-search-console.php';
+require_once __DIR__ . '/analista-catalogo.php';
+require_once __DIR__ . '/analista-tendencias.php';
+require_once __DIR__ . '/analista-proveedores.php';
+require_once __DIR__ . '/analista-source-quality.php';
 if ( ! function_exists( 'taxocommerce_insights_indicators_build' ) ) {
     require_once __DIR__ . '/analista-indicadores.php';
 }
@@ -40,7 +46,10 @@ function taxocommerce_google_bing_analysis_reports() {
         'search_console' => array(
             'label' => __( 'Search Console', 'taxocommerce-google-bing' ),
             'description' => __( 'Consultas, páginas, posiciones, distribución y movimiento orgánico.', 'taxocommerce-google-bing' ),
-            'renderer' => 'seo_analista_lazy_render_search_console',
+            'builder' => 'taxocommerce_insights_search_build',
+            'renderer' => 'taxocommerce_insights_search_render',
+            'payload_field' => 'search_console_data',
+            'requires' => array( 'seo_analista_get_data' ),
         ),
         'contenido' => array(
             'label' => __( 'Contenido', 'taxocommerce-google-bing' ),
@@ -52,18 +61,25 @@ function taxocommerce_google_bing_analysis_reports() {
         ),
         'estructura' => array(
             'label' => __( 'Estructura', 'taxocommerce-google-bing' ),
-            'description' => __( 'Categorías, hubs y clusters que necesitan literatura, relaciones o impulso.', 'taxocommerce-google-bing' ),
-            'renderer' => 'seo_analista_render_structure_view',
+            'description' => __( 'Categorías, hubs y clusters: relaciones, contenido y visibilidad observada.', 'taxocommerce-google-bing' ),
+            'builder' => 'taxocommerce_insights_structure_build',
+            'renderer' => 'taxocommerce_insights_structure_render',
+            'payload_field' => 'structure_data',
+            'requires' => array( 'seo_analista_content_work' ),
         ),
         'catalogo' => array(
             'label' => __( 'Catálogo', 'taxocommerce-google-bing' ),
-            'description' => __( 'Huecos de surtido, familias y oportunidades detectadas contra la demanda.', 'taxocommerce-google-bing' ),
-            'renderer' => 'seo_analista_lazy_render_catalog',
+            'description' => __( 'Demanda observada, categorías, surtido publicado y consultas sin relación verificada.', 'taxocommerce-google-bing' ),
+            'builder' => 'taxocommerce_insights_catalog_build',
+            'renderer' => 'taxocommerce_insights_catalog_render',
+            'payload_field' => 'catalog_data',
         ),
         'tendencias' => array(
             'label' => __( 'Tendencias', 'taxocommerce-google-bing' ),
             'description' => __( 'Google Trends y aceleraciones de Search Console, solo cuando lo solicitas.', 'taxocommerce-google-bing' ),
-            'renderer' => 'seo_analista_render_trends_view',
+            'builder' => 'taxocommerce_insights_trends_build',
+            'renderer' => 'taxocommerce_insights_trends_render',
+            'payload_field' => 'trends_data',
         ),
         'competencia' => array(
             'label' => __( 'Competencia', 'taxocommerce-google-bing' ),
@@ -76,13 +92,18 @@ function taxocommerce_google_bing_analysis_reports() {
         ),
         'proveedores' => array(
             'label' => __( 'Proveedores', 'taxocommerce-google-bing' ),
-            'description' => __( 'Estado de feeds, sincronización y avisos que pueden afectar al catálogo.', 'taxocommerce-google-bing' ),
-            'renderer' => 'seo_analista_lazy_render_suppliers',
+            'description' => __( 'Inventario local, vínculos, fechas de importación y sincronización, y avisos observados.', 'taxocommerce-google-bing' ),
+            'builder' => 'taxocommerce_insights_supplier_build',
+            'renderer' => 'taxocommerce_insights_supplier_render',
+            'payload_field' => 'suppliers_data',
+            'period_kind' => 'snapshot',
         ),
         'fuentes' => array(
             'label' => __( 'Fuentes', 'taxocommerce-google-bing' ),
             'description' => __( 'Diagnóstico de disponibilidad y calidad de las fuentes de datos.', 'taxocommerce-google-bing' ),
-            'renderer' => 'seo_analista_lazy_render_sources',
+            'builder' => 'taxocommerce_insights_sources_build',
+            'renderer' => 'taxocommerce_insights_sources_render',
+            'payload_field' => 'sources_data',
             'layer' => 'quality',
         ),
         'calidad_datos' => array(
@@ -145,7 +166,8 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
         return $contract;
     }
 
-    if ( 'contenido' === $report ) {
+    if ( in_array( $report, array( 'contenido', 'estructura', 'search_console', 'catalogo', 'tendencias' ), true ) ) {
+        $path = '/' . $definition['payload_field'];
         $period = (array) ( $payload['period'] ?? array() );
         $coverage = (array) ( $payload['gsc_property_coverage'] ?? array() );
         foreach ( array( 'current' => '', 'previous' => 'previous_' ) as $name => $prefix ) {
@@ -163,10 +185,38 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
         $contract['sources']['gsc'] = array(
             'state' => empty( $payload['gsc_ready'] ) ? 'unavailable' : ( empty( $coverage['current']['complete'] ) ? 'incomplete' : 'observed' ),
             'coverage' => $coverage,
-            'evidence_path' => '/content_data/gsc_property_coverage',
+            'evidence_path' => $path . '/gsc_property_coverage',
         );
-        $contract['sources']['wordpress'] = array( 'state' => 'observed', 'evidence_path' => '/content_data/items' );
-        $contract['sources']['vocabulary'] = array( 'state' => empty( $payload['vocabulary_available'] ) ? 'unavailable' : 'observed', 'optional' => true );
+        if ( in_array( $report, array( 'search_console', 'catalogo', 'tendencias' ), true ) ) {
+            $contract['sources']['gsc']['property_fingerprint'] = $payload['property_fingerprint'] ?? null;
+            $contract['sources']['gsc']['sample_scope_path'] = $path . '/scope';
+        } else {
+            $contract['sources']['wordpress'] = array( 'state' => 'observed', 'evidence_path' => $path . '/items' );
+            $contract['sources']['vocabulary'] = array( 'state' => empty( $payload['vocabulary_available'] ) ? 'unavailable' : 'observed', 'optional' => true );
+        }
+        if ( 'tendencias' === $report ) {
+            $contract['sources']['trends'] = array( 'state' => $payload['market']['state'] ?? 'unavailable', 'evidence_path' => $path . '/market', 'freshness_verified' => false, 'period_scope' => 'per_source_observation' );
+        }
+        if ( 'catalogo' === $report ) {
+            $contract['sources']['gsc']['sample_state'] = $payload['scope']['current_state'] ?? 'unavailable';
+            $contract['sources']['woocommerce_categories'] = array( 'state' => $payload['catalog']['category_state'] ?? 'unavailable', 'evidence_path' => $path . '/catalog' );
+            $contract['sources']['published_products'] = array( 'state' => $payload['catalog']['product_count_state'] ?? 'unavailable', 'evidence_path' => $path . '/catalog' );
+        }
+        if ( 'estructura' === $report ) {
+            $contract['sources']['woocommerce_categories'] = array( 'state' => $payload['architecture']['category_state'] ?? 'unavailable', 'evidence_path' => $path . '/items' );
+            $contract['sources']['advanced_relations'] = array( 'state' => empty( $payload['architecture']['optional_relations_available'] ) ? 'unavailable' : 'observed', 'optional' => true, 'evidence_path' => $path . '/architecture' );
+        }
+    } elseif ( 'proveedores' === $report ) {
+        $contract['period']['requested_period_applies'] = false;
+        $contract['sources']['supplier_catalog'] = array(
+            'state' => $payload['state'] ?? 'unavailable',
+            'optional' => true,
+            'complete' => $payload['scope']['detail_complete'] ?? null,
+            'read_at' => $payload['read_at'] ?? null,
+            'evidence_path' => '/suppliers_data',
+            'scope_path' => '/suppliers_data/scope',
+            'freshness_verified' => false,
+        );
     } elseif ( 'competencia' === $report ) {
         // A requested 60 days can be normalized to 28 by Competition.
         // Its providers do not share a proven exact date interval.
@@ -181,6 +231,38 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
                 'complete' => isset( $source['complete'] ) ? (bool) $source['complete'] : null,
                 'evidence_path' => '/competitive_data/sources/' . $key,
             );
+            if ( isset( $source['observed_at'] ) ) {
+                $contract['sources'][$key]['observed_at'] = $source['observed_at'];
+            }
+            $window = TaxoCommerce_Insights_Data_Quality::window( $source['period'] ?? array() );
+            if ( $window ) {
+                $contract['period']['windows'][$key] = $window;
+            }
+        }
+        $gsc = (array) ( $payload['evidence_scope']['gsc_period'] ?? array() );
+        foreach ( array( 'current' => '', 'previous' => 'previous_' ) as $name => $prefix ) {
+            $window = TaxoCommerce_Insights_Data_Quality::window( array( 'start' => $gsc[$prefix . 'date_from'] ?? '', 'end' => $gsc[$prefix . 'date_to'] ?? '' ) );
+            if ( $window ) {
+                $contract['period']['windows']['gsc_' . $name] = $window;
+            }
+        }
+        if ( isset( $payload['evidence_scope']['gsc_property_fingerprint'] ) ) {
+            $contract['sources']['search_console']['property_fingerprint'] = $payload['evidence_scope']['gsc_property_fingerprint'];
+        }
+    } elseif ( 'fuentes' === $report ) {
+        $contract['period']['scope'] = 'per_source';
+        foreach ( (array) ( $payload['sources'] ?? array() ) as $source => $row ) {
+            $contract['sources'][$source] = array(
+                'state' => $row['state'] ?? 'unverified',
+                'freshness' => $row['freshness'] ?? 'unknown',
+                'complete' => $row['complete'] ?? null,
+                'observed_at' => $row['observed_at'] ?? null,
+                'evidence_path' => '/sources_data/sources/' . $source,
+            );
+            $window = TaxoCommerce_Insights_Data_Quality::window( $row['period'] ?? array() );
+            if ( $window ) {
+                $contract['period']['windows'][$source] = $window;
+            }
         }
     } elseif ( 'calidad_datos' === $report ) {
         foreach ( array( 'gsc' => $payload['gsc_period'] ?? array(), 'ga4' => $payload['ga4']['period'] ?? array() ) as $source => $period ) {
@@ -192,7 +274,10 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
         foreach ( (array) ( $payload['capture'] ?? array() ) as $source => $capture ) {
             $contract['sources'][$source] = array(
                 'state' => (string) ( $capture['status'] ?? 'unavailable' ),
+                'observation_state' => $payload['capture_details'][$source]['state'] ?? 'unverified',
+                'freshness' => $payload['capture_details'][$source]['freshness'] ?? 'unknown',
                 'evidence_path' => '/data_quality/capture/' . $source,
+                'metadata_path' => '/data_quality/capture_details/' . $source,
             );
         }
     } elseif ( $calendar ) {
