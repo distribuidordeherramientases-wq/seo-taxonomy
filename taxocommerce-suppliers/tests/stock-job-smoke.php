@@ -5,7 +5,7 @@ defined( 'ARRAY_A' ) || define( 'ARRAY_A', 'ARRAY_A' );
 defined( 'DB_NAME' ) || define( 'DB_NAME', 'fixture' );
 defined( 'HOUR_IN_SECONDS' ) || define( 'HOUR_IN_SECONDS', 3600 );
 defined( 'DAY_IN_SECONDS' ) || define( 'DAY_IN_SECONDS', 86400 );
-defined( 'TAXOCOMMERCE_SUPPLIERS_VERSION' ) || define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.35' );
+defined( 'TAXOCOMMERCE_SUPPLIERS_VERSION' ) || define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.36' );
 
 if ( ! function_exists( 'tcsup_assert' ) ) {
 	function tcsup_assert( $value, $message ) { if ( ! $value ) { throw new RuntimeException( $message ); } }
@@ -62,7 +62,7 @@ function tcsup_stock_product( $sku, $state, $qty = null ) {
 	return array( '@type' => 'Product', 'sku' => $sku, 'offers' => $offer );
 }
 function tcsup_stock_row( $id, $supplier, $sku, $url ) {
-	$row = array_fill_keys( explode( ',', TCSUP_Stock_Store::FIELDS ), null );
+	$row = array_fill_keys( explode( ',', 'id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,url_origen,url_canonica,object_id,estado_seleccion,hash_producto,actualizado,ultima_importacion,stock_estado,stock_cantidad,stock_texto,stock_checked_at,stock_availability_confirmed_at,stock_quantity_confirmed_at,stock_last_known_quantity,stock_confirmed_status,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_job_marker' ), null );
 	return array_merge( $row, array(
 		'id' => $id, 'proveedor' => $supplier, 'proveedor_id_externo' => (string) $id, 'source_row_key' => '', 'sku' => $sku, 'mpn' => '', 'pais_origen' => 'ES',
 		'url_origen' => $url, 'url_canonica' => null, 'object_id' => 100 + $id, 'estado_seleccion' => 'aceptado',
@@ -128,6 +128,7 @@ final class TCSUP_Stock_Test_DB {
 		ksort( $group ); return array_values( $group );
 	}
 	public function get_row( $sql, $format ) {
+		tcsup_assert( false !== strpos( $sql, 'SELECT id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,url_origen,url_canonica,object_id,estado_seleccion,hash_producto,actualizado,ultima_importacion,stock_estado,stock_cantidad,stock_texto,stock_checked_at,stock_availability_confirmed_at,stock_quantity_confirmed_at,stock_last_known_quantity,stock_confirmed_status,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_job_marker FROM %i' ), 'literal bounded projection with prepared table identifier' );
 		list( $table, $supplier, $accepted, $cursor, $boundary, $country, , $id ) = $this->args;
 		foreach ( $this->rows as $item ) {
 			if ( $item['proveedor'] === $supplier && $item['estado_seleccion'] === $accepted && $item['id'] > $cursor && $item['id'] <= $boundary && ( ! $country || $item['pais_origen'] === $country ) && ( ! $id || $item['id'] === $id ) ) { return $item; }
