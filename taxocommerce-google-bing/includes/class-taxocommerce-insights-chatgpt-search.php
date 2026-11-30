@@ -15,6 +15,7 @@ final class TaxoCommerce_Insights_ChatGPT_Search {
 
     public static function register() {
         add_action( 'admin_post_tgb_chatgpt_refresh', array( __CLASS__, 'refresh' ) );
+        add_action( 'admin_post_tgb_chatgpt_export', array( __CLASS__, 'export_json' ) );
     }
 
     public static function periods() {
@@ -171,6 +172,89 @@ final class TaxoCommerce_Insights_ChatGPT_Search {
         exit;
     }
 
+    /**
+     * Export the saved report shown in the tab, not a fresh GA4 request.
+     * Allowlist the public report contract; never export connection signatures.
+     */
+    public static function export_snapshot() {
+        $report = self::latest();
+        if ( ! is_array( $report ) || ! isset( $report['period'] ) || ! is_array( $report['period'] ) ) {
+            return null;
+        }
+        $period = $report['period'];
+        foreach ( array( 'start', 'end', 'previous_start', 'previous_end' ) as $key ) {
+            $value = $period[ $key ] ?? '';
+            if ( ! is_string( $value ) || ! preg_match( '/\\A[0-9]{4}-[0-9]{2}-[0-9]{2}\\z/', $value ) ) {
+                return null;
+            }
+        }
+        $ranges = array(
+            'current'  => array( 'start' => $period['start'], 'end' => $period['end'] ),
+            'previous' => array( 'start' => $period['previous_start'], 'end' => $period['previous_end'] ),
+        );
+        $metrics = array();
+        foreach ( $ranges as $range => $dates ) {
+            foreach ( array( 'sessions', 'users', 'engaged_sessions', 'pageviews' ) as $key ) {
+                $value = $report[ $range ][ $key ] ?? null;
+                $metrics[ $range ][ $key ] = is_numeric( $value ) && $value >= 0 ? (int) $value : null;
+            }
+            // The current snapshot does not collect attributed ecommerce metrics.
+            $metrics[ $range ]['purchases'] = null;
+            $metrics[ $range ]['revenue'] = null;
+        }
+        $pages = array();
+        foreach ( array_slice( (array) ( $report['landing_pages'] ?? array() ), 0, 25, true ) as $path => $count ) {
+            $clean_path = strtok( (string) $path, '?#' );
+            if ( ! is_string( $clean_path ) || '/' !== substr( $clean_path, 0, 1 ) ) {
+                continue;
+            }
+            $clean_path = sanitize_text_field( $clean_path );
+            if ( '' === $clean_path || strlen( $clean_path ) > 512 || ! is_numeric( $count ) || $count < 0 ) {
+                continue;
+            }
+            $pages[ $clean_path ] = ( $pages[ $clean_path ] ?? 0 ) + (int) $count;
+        }
+        return array(
+            'source'        => 'chatgpt',
+            'schema'        => 1,
+            'downloaded_at' => (int) ( $report['downloaded_at'] ?? 0 ),
+            'current'       => $ranges['current'],
+            'previous'      => $ranges['previous'],
+            'data'          => array(
+                'attribution'                => 'Google Analytics 4 / sessionSource (ChatGPT referral)',
+                'session_sources'            => array( 'chatgpt.com', 'chat.openai.com' ),
+                'summary'                    => $metrics,
+                'landing_pages'              => $pages,
+                'landing_pages_limit'        => 25,
+                'organic_search_impressions' => null,
+                'organic_search_clicks'      => null,
+                'organic_search_ctr'         => null,
+                'search_queries'             => null,
+            ),
+        );
+    }
+
+    public static function export_json() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Acceso no autorizado.', 'taxocommerce-google-bing' ) );
+        }
+        check_admin_referer( 'tgb_chatgpt_export' );
+        $snapshot = self::export_snapshot();
+        if ( null === $snapshot ) {
+            wp_die( esc_html__( 'Report not available. Download it first.', 'taxocommerce-google-bing' ) );
+        }
+        $json = wp_json_encode( $snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+        if ( ! is_string( $json ) ) {
+            wp_die( esc_html__( 'No se pudo preparar el JSON.', 'taxocommerce-google-bing' ) );
+        }
+        nocache_headers();
+        header( 'Content-Type: application/json; charset=utf-8' );
+        header( 'X-Content-Type-Options: nosniff' );
+        header( 'Content-Disposition: attachment; filename="taxocommerce_chatgpt_' . $snapshot['current']['start'] . '_' . $snapshot['current']['end'] . '.json"' );
+        echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Explicit JSON download, not HTML.
+        exit;
+    }
+
     public static function render() {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
@@ -201,6 +285,10 @@ final class TaxoCommerce_Insights_ChatGPT_Search {
         if ( null === $report ) {
             echo '<p>' . esc_html__( 'Todavía no hay datos descargados. Usa la conexión de Google Analytics 4 ya configurada en Insights.', 'taxocommerce-google-bing' ) . '</p>';
         } else {
+            echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+            echo '<input type="hidden" name="action" value="tgb_chatgpt_export">';
+            wp_nonce_field( 'tgb_chatgpt_export' );
+            echo '<p><button class="button" type="submit">' . esc_html__( 'Descargar JSON', 'taxocommerce-google-bing' ) . '</button></p></form>';
             $dates = $report['period'];
             echo '<p>' . esc_html__( 'Origen:', 'taxocommerce-google-bing' ) . ' '
                 . esc_html( $report['source'] ) . ' · '
