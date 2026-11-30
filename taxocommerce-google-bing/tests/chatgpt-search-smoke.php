@@ -14,8 +14,10 @@ class WP_Error {
 }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function wp_timezone() { return new DateTimeZone( 'Europe/Madrid' ); }
-function get_option( $key, $fallback = array() ) { return $fallback; }
-function current_user_can( $cap ) { return 'manage_options' === $cap; }
+function get_option( $key, $fallback = array() ) { return $GLOBALS['chatgpt_options'][ $key ] ?? $fallback; }
+function current_user_can( $cap ) { return 'manage_options' === $cap && empty( $GLOBALS['chatgpt_denied'] ); }
+function wp_die( $message ) { throw new RuntimeException( $message ); }
+function check_admin_referer( $action ) { throw new RuntimeException( 'nonce:' . $action ); }
 function get_current_user_id() { return 1; }
 function get_transient( $key ) { return false; }
 function delete_transient( $key ) { return true; }
@@ -83,10 +85,55 @@ $html = ob_get_clean();
 if ( false === strpos( $html, 'Consultar GA4' )
     || false === strpos( $html, 'no proporciona actualmente una API pública' )
     || false !== strpos( $html, 'secret=123' )
+    || false !== strpos( $html, 'Descargar JSON' )
     || false !== strpos( $html, '100 %' ) ) {
     throw new RuntimeException( 'Incorrect tab rendering or leakage of query parameters.' );
 }
 if ( 3 !== count( TaxoCommerce_Google_Bing_Google_Service::$requests ) ) {
     throw new RuntimeException( 'Rendering unexpectedly called GA4.' );
 }
-echo "ChatGPT Search GA4 tab smoke: OK.\n";
+if ( null !== TaxoCommerce_Insights_ChatGPT_Search::export_snapshot() ) {
+    throw new RuntimeException( 'Missing saved snapshot must not fabricate a report.' );
+}
+$report['connection_signature'] = 'private-signature';
+$report['unexpected_private_value'] = 'private-token';
+$report['landing_pages']['/producto/taladro/?secret=123'] = 2;
+$GLOBALS['chatgpt_options'][ TaxoCommerce_Insights_ChatGPT_Search::STORE ] = array( $report );
+$export = TaxoCommerce_Insights_ChatGPT_Search::export_snapshot();
+if ( 'chatgpt' !== $export['source'] || 1 !== $export['schema']
+    || $period['start'] !== $export['current']['start']
+    || $period['previous_end'] !== $export['previous']['end']
+    || $report['downloaded_at'] !== $export['downloaded_at']
+    || 10 !== $export['data']['summary']['current']['sessions']
+    || 8 !== $export['data']['landing_pages']['/producto/taladro/']
+    || null !== $export['data']['summary']['current']['purchases']
+    || null !== $export['data']['summary']['previous']['revenue']
+    || null !== $export['data']['organic_search_clicks']
+    || false !== strpos( json_encode( $export ), 'private-' )
+    || false !== strpos( json_encode( $export ), 'secret=123' ) ) {
+    throw new RuntimeException( 'Incorrect or unsafe export contract.' );
+}
+ob_start();
+TaxoCommerce_Insights_ChatGPT_Search::render();
+$html = ob_get_clean();
+if ( false === strpos( $html, 'Descargar JSON' ) || false === strpos( $html, 'tgb_chatgpt_export' ) ) {
+    throw new RuntimeException( 'Missing saved-report export action.' );
+}
+$GLOBALS['chatgpt_denied'] = true;
+try {
+    TaxoCommerce_Insights_ChatGPT_Search::export_json();
+    throw new RuntimeException( 'Unauthorized export allowed.' );
+} catch ( RuntimeException $e ) {
+    if ( 'Acceso no autorizado.' !== $e->getMessage() ) { throw $e; }
+}
+$GLOBALS['chatgpt_denied'] = false;
+try {
+    TaxoCommerce_Insights_ChatGPT_Search::export_json();
+    throw new RuntimeException( 'Export without nonce allowed.' );
+} catch ( RuntimeException $e ) {
+    if ( 'nonce:tgb_chatgpt_export' !== $e->getMessage() ) { throw $e; }
+}
+if ( 3 !== count( TaxoCommerce_Google_Bing_Google_Service::$requests ) ) {
+    throw new RuntimeException( 'Export unexpectedly called GA4.' );
+}
+echo "ChatGPT Search GA4 tab and saved JSON export smoke: OK.\n";
