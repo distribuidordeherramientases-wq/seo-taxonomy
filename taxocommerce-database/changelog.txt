@@ -1,3 +1,6 @@
+= 0.4.23 (2026-11-30) =
+* Completed 73 administrative gettext keys per locale (365 entries) for Code Check and header. Preserved 305 previous keys, rebuilt five MO catalogues and strengthened POT/PO/MO regression. No database, cleanup, export or Lite changes. Issue #3125.
+
 = 0.4.22 (2026-11-29) =
 * Evita duplicar la cabecera en Database Lite; selector exacto y regresión con ambas ediciones. Issue #3059.
 
