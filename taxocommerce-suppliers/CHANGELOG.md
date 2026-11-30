@@ -1,3 +1,9 @@
+## [0.2.34] — 2026-11-30 — Traducciones administrativas de sincronización e inventario (#3139)
+
+- Añade 74 claves gettext en ES/EN/FR/DE/NL (370 entradas), manteniendo las 700 anteriores; 774 claves y 3.870 traducciones en total.
+- Completa 53 mensajes y recomendaciones de Code Check y 21 etiquetas, avisos y controles de sincronización, estados de inventario y protección de disponibilidad. Regenera los cinco MO y amplía la regresión POT/PO/MO para comparar cada valor compilado.
+- Sin cambios funcionales en proveedores, inventario, precios, stock, productos, filtros, datos ni otros plugins.
+
 ## [0.2.33] — 2026-11-29 — Exportación persistente de inventario (#3072)
 
 - La exportación pasa de la memoria del navegador a una tarea de servidor por lotes (Action Scheduler o WP-Cron). Se conservan filtros, 29 columnas, cinco velocidades y cancelación.

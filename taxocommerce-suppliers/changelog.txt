@@ -1,3 +1,6 @@
+= 0.2.34 (2026-11-30) =
+* Completed 74 administrative gettext keys per locale (370 entries) for Code Check, synchronization, inventory and availability protection. Preserved 700 previous keys, rebuilt five MO catalogues and verified each compiled value through the expanded regression. No supplier, inventory, price, stock or product behavior changes. Issue #3139.
+
 = 0.2.33 (2026-11-29) =
 * Exportación de inventario persistente por lotes en servidor, independiente de la pantalla, con recuperación y descarga privada. Issue #3072.
 
