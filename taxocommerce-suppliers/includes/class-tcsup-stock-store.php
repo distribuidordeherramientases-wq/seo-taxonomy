@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Established plugin namespace.
 final class TCSUP_Stock_Store {
 	/** Only the fields required by the worker, never descriptions or raw CSV payloads. */
-	const FIELDS = 'id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,url_origen,url_canonica,object_id,estado_seleccion,hash_producto,actualizado,ultima_importacion,stock_estado,stock_cantidad,stock_texto,stock_checked_at,stock_availability_confirmed_at,stock_quantity_confirmed_at,stock_last_known_quantity,stock_confirmed_status,stock_observation_status,stock_failure_count';
+	const FIELDS = 'id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,url_origen,url_canonica,object_id,estado_seleccion,hash_producto,actualizado,ultima_importacion,stock_estado,stock_cantidad,stock_texto,stock_checked_at,stock_availability_confirmed_at,stock_quantity_confirmed_at,stock_last_known_quantity,stock_confirmed_status,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_job_marker';
 
 	public static function provider_queue( $supplier, $country, $id ) {
 		global $wpdb;
@@ -94,18 +94,27 @@ final class TCSUP_Stock_Store {
 	}
 
 	/** Compare the original commercial/identity snapshot in the same SQL statement as the write. */
-	public static function apply( $row, $result ) {
+	public static function apply( $row, $result, $marker ) {
 		global $wpdb;
 		$where = array();
-		foreach ( array( 'id', 'proveedor', 'proveedor_id_externo', 'source_row_key', 'sku', 'mpn', 'pais_origen', 'url_origen', 'url_canonica', 'object_id', 'estado_seleccion', 'hash_producto', 'actualizado', 'ultima_importacion', 'stock_estado', 'stock_cantidad', 'stock_texto', 'stock_checked_at', 'stock_availability_confirmed_at', 'stock_quantity_confirmed_at', 'stock_last_known_quantity', 'stock_confirmed_status', 'stock_observation_status', 'stock_failure_count' ) as $key ) {
+		foreach ( array( 'id', 'proveedor', 'proveedor_id_externo', 'source_row_key', 'sku', 'mpn', 'pais_origen', 'url_origen', 'url_canonica', 'object_id', 'estado_seleccion', 'hash_producto', 'actualizado', 'ultima_importacion', 'stock_estado', 'stock_cantidad', 'stock_texto', 'stock_checked_at', 'stock_availability_confirmed_at', 'stock_quantity_confirmed_at', 'stock_last_known_quantity', 'stock_confirmed_status', 'stock_observation_status', 'stock_observation_http', 'stock_observation_error', 'stock_failure_count', 'stock_job_marker' ) as $key ) {
 			$where[ $key ] = $row[ $key ];
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic compare-and-set on supplier inventory only.
-		$written = $wpdb->update( TCSUP_Schema::catalog_table(), self::changes( $row, $result ), $where );
+		$written = $wpdb->update( TCSUP_Schema::catalog_table(), array_merge( self::changes( $row, $result ), array( 'stock_job_marker' => $marker ) ), $where );
 		if ( false === $written ) {
 			throw new RuntimeException( 'inventory_write' );
 		}
-		return $written > 0;
+		if ( $written > 0 ) {
+			return true;
+		}
+		// If execution stopped after committing the row, recognize the same logical operation.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the durable write marker after a failed compare-and-set.
+		$applied = $wpdb->get_var( $wpdb->prepare( 'SELECT stock_job_marker FROM %i WHERE id=%d', TCSUP_Schema::catalog_table(), $row['id'] ) );
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( 'inventory_query' );
+		}
+		return $marker === $applied;
 	}
 
 	public static function stale( $confirmed_at, $now = null, $hours = 72 ) {
