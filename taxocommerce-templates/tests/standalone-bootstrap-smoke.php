@@ -1,0 +1,118 @@
+<?php
+/**
+ * Isolated bootstrap/render smoke test for the contextual navigation component.
+ * No WordPress installation, database or external services are required.
+ */
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+define( 'ABSPATH', __DIR__ );
+class WP_Term {
+    public $term_id;
+    public $taxonomy = 'product_cat';
+    public $parent;
+    public $name;
+    public function __construct( $id, $parent = 0 ) {
+        $this->term_id = $id;
+        $this->parent = $parent;
+        $this->name = 'Term ' . $id;
+    }
+}
+class Mock_WPDB {
+    public $prefix = 'wp_';
+    public function esc_like( $value ) { return $value; }
+    public function prepare( $sql, ...$args ) {
+        if ( preg_match_all( '/%[ids]/', $sql ) !== count( $args ) ) {
+            throw new RuntimeException( 'SQL placeholder mismatch' );
+        }
+        return array( $sql, $args );
+    }
+}
+$wpdb = new Mock_WPDB();
+class TCT_DB {
+    public static $queries = 0;
+    public static function get_var( $query ) {
+        return 'wp_seo_relations' === $query[1][0] ? 'wp_seo_relations' : '';
+    }
+    public static function get_col( $query ) {
+        ++self::$queries;
+        if ( 24 !== end( $query[1] ) ) {
+            throw new RuntimeException( 'Unbounded relation read' );
+        }
+        if ( false !== strpos( $query[0], 'SELECT source_id' ) ) {
+            return array( 11, 31, 32 );
+        }
+        if ( 'hub_primary' === $query[1][1] ) {
+            return array( 21, 21, 31, 32, 33, 34, 35, 36, 37, 38, 39 );
+        }
+        if ( 'cluster' === $query[1][1] ) {
+            return array( 11, 12 );
+        }
+        return array( 100, 101, 102 );
+    }
+}
+function absint( $v ) { return abs( (int) $v ); }
+function dht_cluster_country_for_page( $id ) { return 32 === $id ? 'FR' : 'ES'; }
+function get_post( $id ) {
+    return (object) array( 'post_type' => 'page', 'post_status' => 31 === $id ? 'draft' : 'publish', 'post_password' => 33 === $id ? 'secret' : '' );
+}
+function get_permalink( $id ) { return 'https://example.test/page/' . $id; }
+function get_the_title( $id ) { return 'Page <' . $id . '>'; }
+function get_term( $id, $taxonomy ) { return new WP_Term( $id, 90 ); }
+function get_term_meta( $id, $key, $single ) { return 102 === $id ? 'FR' : ''; }
+function dht_template_safe_term_link( $term ) { return 'https://example.test/category/' . $term->term_id; }
+function get_ancestors( $id, $taxonomy, $type ) { return array( 90 ); }
+function get_query_var( $key ) { return $GLOBALS['paged'] ?? 1; }
+function dht_template_category_has_filter_query() { return $GLOBALS['faceted'] ?? false; }
+function get_terms( $args ) {
+    if ( 90 !== $args['parent'] || 24 !== $args['number'] || ! $args['hide_empty'] ) {
+        throw new RuntimeException( 'Unexpected sibling query' );
+    }
+    return array( 90, 100, 101, 102, 103, 104, 105, 106, 107, 108 );
+}
+function is_wp_error( $value ) { return false; }
+function __( $value, $domain ) { return $value; }
+function esc_html( $value ) { return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' ); }
+function esc_attr( $value ) { return esc_html( $value ); }
+function esc_url( $value ) { return esc_html( $value ); }
+
+require dirname( __DIR__ ) . '/templates/template-discovery-links.php';
+function capture( $callback ) { ob_start(); $callback(); return ob_get_clean(); }
+function check( $condition, $message ) {
+    if ( ! $condition ) {
+        fwrite( STDERR, "FAIL: $message\n" );
+        exit( 1 );
+    }
+}
+$cluster = capture( static function () { TCT_Discovery_Links::cluster( 1, array( 11 ) ); } );
+check( 6 === substr_count( $cluster, '<a href=' ), 'cluster block limited to six links' );
+check( 1 === substr_count( $cluster, '/page/21"' ), 'duplicate relations omitted' );
+check( false === strpos( $cluster, '/page/31"' ) && false === strpos( $cluster, '/page/32"' ) && false === strpos( $cluster, '/page/33"' ), 'draft, foreign market and password-protected pages excluded' );
+check( false !== strpos( $cluster, 'Page &lt;21&gt;' ), 'escaped anchor text' );
+$primary = capture( static function () { TCT_Discovery_Links::primary( 11, 1, array( 21 ), array( 100 ) ); } );
+check( false !== strpos( $primary, '/page/12"' ) && false === strpos( $primary, '/page/11"' ), 'primary siblings without self-link' );
+check( false !== strpos( $primary, '/category/101"' ) && false === strpos( $primary, '/category/100"' ) && false === strpos( $primary, '/category/102"' ), 'descendant category links exclude direct or foreign categories' );
+$secondary = capture( static function () { TCT_Discovery_Links::secondary( 21, 11 ); } );
+check( false !== strpos( $secondary, '/page/34"' ) && false === strpos( $secondary, '/page/21"' ), 'secondary siblings exclude current page' );
+$category = capture( static function () { TCT_Discovery_Links::category( new WP_Term( 100 ) ); } );
+check( false !== strpos( $category, '/page/11"' ) && 1 === substr_count( $category, '<a href=' ), 'explicit reverse links to published Spanish pages' );
+$GLOBALS['faceted'] = true;
+$before = TCT_DB::$queries;
+check( '' === capture( static function () { TCT_Discovery_Links::category( new WP_Term( 100 ) ); } ) && $before === TCT_DB::$queries, 'faceted category omits queries and markup' );
+$GLOBALS['faceted'] = false;
+$assigned = array( new WP_Term( 100, 90 ) );
+$classification = array( new WP_Term( 90 ), $assigned[0] );
+$product = capture( static function () use ( $assigned, $classification ) { TCT_Discovery_Links::product( 200, $assigned, $classification ); } );
+check( 6 === substr_count( $product, '<a href=' ), 'product sibling block bounded' );
+check( false === strpos( $product, '/category/90"' ) && false === strpos( $product, '/category/100"' ) && false === strpos( $product, '/category/102"' ), 'product excludes ancestors, assigned and foreign categories' );
+$before = TCT_DB::$queries;
+check( '' === capture( static function () { TCT_Discovery_Links::cluster( 32, array( 11 ) ); } ) && $before === TCT_DB::$queries, 'international market unchanged' );
+$wpdb->prefix = 'missing_';
+check( '' === capture( static function () { TCT_Discovery_Links::category( new WP_Term( 100 ) ); } ), 'missing relation table is safe' );
+foreach ( array( 'cluster', 'hub-primary', 'hub-secondary', 'category', 'product' ) as $kind ) {
+    foreach ( array( 'desktop', 'mobile' ) as $device ) {
+        $source = file_get_contents( dirname( __DIR__ ) . '/templates/template-' . $kind . '-' . $device . '.php' );
+        check( 1 === substr_count( $source, 'TCT_Discovery_Links::' ), 'one shared block call in ' . $kind . ' ' . $device );
+    }
+}
+echo "PASS: contextual navigation bootstrap, bounded links, exclusions, markets and ten integrations.\n";
