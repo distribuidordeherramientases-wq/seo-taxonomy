@@ -146,6 +146,7 @@ function taxocommerce_insights_context_competition_valid( array $data, array $sa
     return '' !== $fingerprint
         && $fingerprint === ( $saved['report_contract']['context_identity']['merchant_scope'] ?? '' )
         && $fingerprint === taxocommerce_insights_context_merchant( (array) ( $data['configuration'] ?? array() ) )
+        && 'seo_analista_competitive_report' === ( $data['schema']['name'] ?? '' )
         && 2 === ( $data['schema']['version'] ?? null ) && 1 === ( $data['evidence_version'] ?? null )
         && true === ( $data['evidence_scope']['scope_resolved'] ?? null );
 }

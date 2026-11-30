@@ -675,6 +675,9 @@ function taxocommerce_insights_executive_render_context_origin( array $context )
     $label = 'saved_specialist' === ( $context['origin'] ?? '' )
         ? __( 'Evidencia de informe especializado guardado', 'taxocommerce-google-bing' )
         : __( 'Lectura local', 'taxocommerce-google-bing' );
+    if ( 'partial' === ( $context['state'] ?? '' ) ) {
+        $label .= ' · ' . __( 'Datos parciales', 'taxocommerce-google-bing' );
+    }
     echo '<p class="description">' . esc_html( $label . ' · ' . $read ) . '</p>';
 }
 
@@ -767,7 +770,7 @@ function taxocommerce_insights_executive_render_rows( array $rows, $type ) {
             );
         } elseif ( 'suppliers' === $type ) {
             $detail = sprintf(
-                /* translators: 1: supplier catalog products, 2: linked products, 3: synchronization errors */
+                /* translators: 1: supplier catalog records, 2: linked records, 3: synchronization errors (formatted numbers or unknown). */
                 __( '%1$s registros de catálogo; %2$s vinculados; %3$s errores de sincronización.', 'taxocommerce-google-bing' ),
                 isset( $row['products'] ) ? number_format_i18n( $row['products'] ) : '—', isset( $row['linked_products'] ) ? number_format_i18n( $row['linked_products'] ) : '—', isset( $row['sync_errors'] ) ? number_format_i18n( $row['sync_errors'] ) : '—'
             );
@@ -779,7 +782,8 @@ function taxocommerce_insights_executive_render_rows( array $rows, $type ) {
                     number_format_i18n( $row['growth'], 1 )
                 ) : __( 'Señal externa.', 'taxocommerce-google-bing' ) );
             if ( ! empty( $row['provider'] ) ) {
-                $detail .= ' · ' . $row['provider'] . ' / ' . ( $row['metric'] ?? 'unspecified' );
+                $metrics = function_exists( 'taxocommerce_insights_trends_metric_labels' ) ? taxocommerce_insights_trends_metric_labels() : array();
+                $detail .= ' · ' . $row['provider'] . ' / ' . ( $metrics[$row['metric'] ?? ''] ?? __( 'Unidad no verificada', 'taxocommerce-google-bing' ) );
             }
             if ( ! empty( $row['source_timeframe'] ) ) {
                 $detail .= ' · ' . $row['source_timeframe'];
