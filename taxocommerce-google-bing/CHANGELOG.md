@@ -1,6 +1,12 @@
-## [1.1.103] — 2026-11-30 — Historical block evaluation
+## [1.1.104] — 2026-11-30 — Historical block evaluation
 
-- Reuse the four weekly or three monthly closed calendar blocks already collected by Indicators to export and render chronological per-metric bars, latest versus every prior block, and previous-block mean with coverage. Normalize monthly additive totals by actual days; keep CTR and position differences, measured zero and unavailable distinct. ChatGPT Search compares four exact 28-day windows using saved same-connection snapshots only; do not reconstruct overlapping or missing data. No additional GA4/API requests, SQL reads, jobs or storage. Preserve existing report schemas and comparisons; add regressions for missing, zero, overlap, dates, source identity and monthly normalization.
+- Reuse existing complete calendar weeks and months in Indicators for chronological comparisons against each prior block and the historical mean, with coverage and monthly per-day normalization. ChatGPT Search uses only exact 28-day saved same-connection windows. Missing data remains unavailable; no additional provider requests or storage. Integrate PR #3138 without replacing specialist context consolidation in 1.1.103.
+
+## [1.1.103] — 2026-11-30 — Specialist context consolidation (#3134)
+
+- Executive Indicators can reuse recent structured observations from Suppliers, Trends, Catalog and Competition without regenerating the specialist reports. Validate site identity, report schema, source scope, exact dates, coverage and observation age; a report older than 15 minutes or without the new context identity is ineligible. Merchant evidence additionally checks account/configuration and provider observation date. Rolling context never substitutes calendar totals. Keep general whole-report reuse disabled.
+- Suppliers preserve unknown counts, measured zeros and linked-row semantics; Trends uses the existing bounded unfiltered projection instead of commercial scoring and catalog enrichment. When compatible evidence is absent, only bounded local supplier/Trends collectors run. Catalog and Merchant stay unavailable as context until a compatible report is generated separately. Existing external positions adapter, internal searches, historical exports, legacy functions and explicit refresh paths remain unchanged.
+- Add source provenance and independent observation windows to the executive JSON/presentation, label partial data, and distinguish Merchant visibility from organic positions, stored stock from live inventory and discovery from measured growth. No new API, tables or background jobs. Offline tests exercise reuse, rejection, coverage, dates, source identity and no report regeneration. Real site performance and authenticated validation remain pending.
 
 ## [1.1.102] — 2026-11-30 — ChatGPT Search saved JSON export
 

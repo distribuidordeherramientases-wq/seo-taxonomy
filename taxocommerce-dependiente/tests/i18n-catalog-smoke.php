@@ -101,8 +101,25 @@ function tcd_i18n_parse_mo( $path ) {
 }
 
 $pot = tcd_i18n_parse_po( $root . '/languages/taxocommerce-dependiente.pot' );
-if ( 369 !== count( $pot ) ) {
+if ( 451 !== count( $pot ) ) {
 	tcd_i18n_fail( 'Unexpected POT size: ' . count( $pot ) );
+}
+$required_check_ids = array(
+    'Code Check', 'Errors to fix', 'Recommended action:',
+    'No tienes permisos para ejecutar Autocheck.',
+    'Sin permisos para descargar el autocheck.',
+    'Ejecuta el autocheck antes de descargar el JSON.',
+    'No se pudo generar el informe JSON.',
+    'No tienes permisos para abrir Autocheck.',
+    'Descargar resultados (JSON)',
+    'Autocheck',
+    'Ejecutar Autocheck completo',
+    'Fecha de ejecución:',
+);
+foreach ( $required_check_ids as $id ) {
+    if ( ! array_key_exists( $id, $pot ) ) {
+        tcd_i18n_fail( 'Missing administrative check key: ' . $id );
+    }
 }
 $examples = array(
 	'es_ES' => 'Guardar prioridad',

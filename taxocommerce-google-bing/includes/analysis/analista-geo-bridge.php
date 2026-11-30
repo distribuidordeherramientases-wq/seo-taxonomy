@@ -165,6 +165,12 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
     if ( ! $structured ) {
         return $contract;
     }
+    if ( in_array( $report, array( 'catalogo', 'tendencias', 'competencia', 'proveedores' ), true ) ) {
+        $contract['context_identity'] = array( 'site' => taxocommerce_insights_context_site() );
+        if ( 'competencia' === $report ) {
+            $contract['context_identity']['merchant_scope'] = taxocommerce_insights_context_merchant( (array) ( $payload['configuration'] ?? array() ) );
+        }
+    }
 
     if ( in_array( $report, array( 'contenido', 'estructura', 'search_console', 'catalogo', 'tendencias' ), true ) ) {
         $path = '/' . $definition['payload_field'];
