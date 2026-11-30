@@ -24,6 +24,12 @@ final class TCSUP_Stock_Admin {
 		$operation = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
 		$filters = array();
 		if ( 'start' === $operation ) {
+			foreach ( array( 'supplier', 'country', 'inventory_id', 'level', 'repeat' ) as $key ) {
+				if ( isset( $_POST[ $key ] ) && ! is_string( $_POST[ $key ] ) ) {
+					wp_safe_redirect( add_query_arg( 'stock_notice', 'invalid_operation', self::url() ) );
+					exit;
+				}
+			}
 			$supplier = isset( $_POST['supplier'] ) && is_string( $_POST['supplier'] ) ? sanitize_text_field( wp_unslash( $_POST['supplier'] ) ) : '';
 			$country = isset( $_POST['country'] ) && is_string( $_POST['country'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_POST['country'] ) ) ) : '';
 			$id = isset( $_POST['inventory_id'] ) && is_string( $_POST['inventory_id'] ) ? sanitize_text_field( wp_unslash( $_POST['inventory_id'] ) ) : '';
@@ -32,7 +38,7 @@ final class TCSUP_Stock_Admin {
 				wp_safe_redirect( add_query_arg( 'stock_notice', 'invalid_operation', self::url() ) );
 				exit;
 			}
-			$filters = array( 'supplier' => $supplier, 'country' => $country, 'id' => absint( $id ), 'level' => $level, 'repeat' => isset( $_POST['repeat'] ) && '1' === $_POST['repeat'] );
+			$filters = array( 'supplier' => $supplier, 'country' => $country, 'id' => absint( $id ), 'level' => $level, 'repeat' => isset( $_POST['repeat'] ) && '1' === sanitize_key( wp_unslash( $_POST['repeat'] ) ) );
 		}
 		$result = TCSUP_Stock_Job::command( $operation, $filters );
 		wp_safe_redirect( add_query_arg( 'stock_notice', is_wp_error( $result ) ? $result->get_error_code() : 'ok', self::url() ) );
@@ -113,7 +119,7 @@ final class TCSUP_Stock_Admin {
 				<?php wp_nonce_field( 'tcsup_stock_job' ); ?>
 				<?php if ( ! $active && ! $paused ) : ?>
 					<p><label for="tcsup-stock-supplier"><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></label> <?php TCSUP_URL_Sync::provider_select( 'tcsup-stock-supplier', 'supplier' ); ?></p>
-					<p><label for="tcsup-stock-market"><?php esc_html_e( 'Market country', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-stock-market" name="country" type="text" maxlength="2" pattern="[A-Za-z]{2}" placeholder="ES" /></p>
+					<p><label for="tcsup-stock-market"><?php esc_html_e( 'Market country', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-stock-market" name="country" type="text" maxlength="2" pattern="[A-Za-z]{2}" /></p>
 					<p><label for="tcsup-stock-id"><?php esc_html_e( 'ID de inventario (opcional)', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-stock-id" name="inventory_id" type="number" min="1" /></p>
 					<p><label for="tcsup-stock-level"><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?></label>
 						<select id="tcsup-stock-level" name="level">
