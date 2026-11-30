@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.102
+Stable tag: 1.1.103
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ Only previously saved local information may be available. Live Google/Bing metri
 It is the continued plugin under the historical slug taxocommerce-google-bing, renamed to Insights and focused on unified connections and provider data downloads.
 
 == Changelog ==
+
+= 1.1.103 =
+* Reuse the four weekly or three monthly closed calendar blocks already collected by Indicators to export and render chronological per-metric bars, latest versus every prior block, and previous-block mean with coverage. Normalize monthly additive totals by actual days; keep CTR and position differences, measured zero and unavailable distinct. ChatGPT Search compares four exact 28-day windows using saved same-connection snapshots only; do not reconstruct overlapping or missing data. No additional GA4/API requests, SQL reads, jobs or storage. Preserve existing report schemas and comparisons; add regressions for missing, zero, overlap, dates, source identity and monthly normalization.
 
 = 1.1.102 =
 * Add a protected JSON download to ChatGPT Search for the existing saved GA4 referral report. Export exact saved comparison periods and download timestamp, attribution, current/previous metrics and bounded landing pages; omit connection signatures and URL parameters. Unavailable organic and ecommerce attribution metrics stay null. No new API calls or storage writes on export. Extend the offline ChatGPT regression.

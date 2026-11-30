@@ -10,6 +10,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/class-taxocommerce-insights-period-comparison.php';
+
 final class TaxoCommerce_Insights_ChatGPT_Search {
     const STORE = 'tgb_chatgpt_search_snapshots_v1';
 
@@ -173,6 +175,77 @@ final class TaxoCommerce_Insights_ChatGPT_Search {
     }
 
     /**
+     * Four consecutive 28-day windows anchored to the saved report.
+     * Only exact windows from the same currently configured connection
+     * are eligible. Never split, prorate or add overlapping snapshots.
+     */
+    public static function historical_comparison( array $report ) {
+        if ( ! class_exists( 'TaxoCommerce_Google_Bing_Connections' ) ) {
+            return array();
+        }
+        $signature = TaxoCommerce_Google_Bing_Connections::report_connection_signature( 'chatgpt' );
+        if ( '' === $signature || ! hash_equals( $signature, (string) ( $report['connection_signature'] ?? '' ) ) ) {
+            return array();
+        }
+        $start = taxocommerce_insights_history_date( $report['period']['start'] ?? null );
+        $end = taxocommerce_insights_history_date( $report['period']['end'] ?? null );
+        if ( ! $start || ! $end || $start->modify( '+27 days' )->format( 'Y-m-d' ) !== $end->format( 'Y-m-d' ) ) {
+            return array();
+        }
+        $saved = array();
+        foreach ( array_slice( self::snapshots(), -10 ) as $snapshot ) {
+            if ( ! is_array( $snapshot ) || ! hash_equals( $signature, (string) ( $snapshot['connection_signature'] ?? '' ) ) ) {
+                continue;
+            }
+            foreach ( array( 'current', 'previous' ) as $kind ) {
+                $prefix = 'previous' === $kind ? 'previous_' : '';
+                $from = taxocommerce_insights_history_date( $snapshot['period'][ $prefix . 'start' ] ?? null );
+                $to = taxocommerce_insights_history_date( $snapshot['period'][ $prefix . 'end' ] ?? null );
+                if ( ! $from || ! $to || $from->modify( '+27 days' )->format( 'Y-m-d' ) !== $to->format( 'Y-m-d' ) || ! is_array( $snapshot[ $kind ] ?? null ) ) {
+                    continue;
+                }
+                $key = $from->format( 'Y-m-d' ) . '/' . $to->format( 'Y-m-d' );
+                $stamp = (int) ( $snapshot['downloaded_at'] ?? 0 );
+                if ( $stamp <= 0 || ( isset( $saved[ $key ] ) && $saved[ $key ]['downloaded_at'] > $stamp ) ) {
+                    continue;
+                }
+                $saved[ $key ] = array( 'metrics' => $snapshot[ $kind ], 'downloaded_at' => $stamp );
+            }
+        }
+        $periods = array();
+        for ( $i = 0; $i < 4; $i++ ) {
+            $from = $start->modify( '-' . ( 28 * $i ) . ' days' );
+            $to = $from->modify( '+27 days' );
+            $key = $from->format( 'Y-m-d' ) . '/' . $to->format( 'Y-m-d' );
+            // Current and previous values must match the report displayed.
+            $row = $saved[ $key ] ?? array();
+            if ( 0 === $i ) {
+                $row = array( 'metrics' => $report['current'] ?? array(), 'downloaded_at' => (int) ( $report['downloaded_at'] ?? 0 ) );
+            } elseif ( 1 === $i && $from->format( 'Y-m-d' ) === ( $report['period']['previous_start'] ?? '' ) && $to->format( 'Y-m-d' ) === ( $report['period']['previous_end'] ?? '' ) ) {
+                $row = array( 'metrics' => $report['previous'] ?? array(), 'downloaded_at' => (int) ( $report['downloaded_at'] ?? 0 ) );
+            }
+            $metrics = (array) ( $row['metrics'] ?? array() );
+            $sessions = taxocommerce_insights_history_value( $metrics['sessions'] ?? null, 'total' );
+            $engaged = taxocommerce_insights_history_value( $metrics['engaged_sessions'] ?? null, 'total' );
+            $metrics['engagement_rate'] = null !== $sessions && $sessions > 0 && null !== $engaged && $engaged <= $sessions
+                ? 100 * $engaged / $sessions : null;
+            $periods[] = array(
+                'date_from' => $from->format( 'Y-m-d' ),
+                'date_to' => $to->format( 'Y-m-d' ),
+                'days' => 28,
+                'metrics' => $metrics,
+            );
+        }
+        return taxocommerce_insights_history_compare( $periods, array(
+            'sessions' => 'total',
+            'users' => 'period_count',
+            'engaged_sessions' => 'total',
+            'pageviews' => 'total',
+            'engagement_rate' => 'percent',
+        ) );
+    }
+
+    /**
      * Export the saved report shown in the tab, not a fresh GA4 request.
      * Allowlist the public report contract; never export connection signatures.
      */
@@ -224,6 +297,7 @@ final class TaxoCommerce_Insights_ChatGPT_Search {
                 'attribution'                => 'Google Analytics 4 / sessionSource (ChatGPT referral)',
                 'session_sources'            => array( 'chatgpt.com', 'chat.openai.com' ),
                 'summary'                    => $metrics,
+                'historical_comparison'      => self::historical_comparison( $report ),
                 'landing_pages'              => $pages,
                 'landing_pages_limit'        => 25,
                 'organic_search_impressions' => null,
@@ -313,6 +387,17 @@ final class TaxoCommerce_Insights_ChatGPT_Search {
                     . esc_html( number_format_i18n( (int) ( $report['previous'][ $key ] ?? 0 ) ) ) . '</td></tr>';
             }
             echo '</tbody></table>';
+            $history = self::historical_comparison( $report );
+            if ( $history ) {
+                echo '<p>' . esc_html__( 'Histórico de ChatGPT: únicamente periodos guardados exactos de la conexión actual. Los bloques no guardados permanecen sin datos.', 'taxocommerce-google-bing' ) . '</p>';
+                taxocommerce_insights_history_render( $history, array(
+                    'sessions' => __( 'Sesiones', 'taxocommerce-google-bing' ),
+                    'users' => __( 'Usuarios', 'taxocommerce-google-bing' ),
+                    'engaged_sessions' => __( 'Sesiones con interacción', 'taxocommerce-google-bing' ),
+                    'pageviews' => __( 'Páginas vistas', 'taxocommerce-google-bing' ),
+                    'engagement_rate' => __( 'Tasa de interacción', 'taxocommerce-google-bing' ),
+                ) );
+            }
             echo '<h3>' . esc_html__( 'Páginas de entrada desde ChatGPT', 'taxocommerce-google-bing' ) . '</h3>';
             echo '<p>' . esc_html__( 'Sesiones atribuidas al origen ChatGPT. No equivalen a impresiones de respuestas ni a clics medidos por OpenAI.', 'taxocommerce-google-bing' ) . '</p>';
             if ( empty( $report['landing_pages'] ) ) {

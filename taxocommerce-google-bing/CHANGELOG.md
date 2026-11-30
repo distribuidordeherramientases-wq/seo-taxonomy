@@ -1,3 +1,7 @@
+## [1.1.103] — 2026-11-30 — Historical block evaluation
+
+- Reuse the four weekly or three monthly closed calendar blocks already collected by Indicators to export and render chronological per-metric bars, latest versus every prior block, and previous-block mean with coverage. Normalize monthly additive totals by actual days; keep CTR and position differences, measured zero and unavailable distinct. ChatGPT Search compares four exact 28-day windows using saved same-connection snapshots only; do not reconstruct overlapping or missing data. No additional GA4/API requests, SQL reads, jobs or storage. Preserve existing report schemas and comparisons; add regressions for missing, zero, overlap, dates, source identity and monthly normalization.
+
 ## [1.1.102] — 2026-11-30 — ChatGPT Search saved JSON export
 
 - Add a protected JSON download to ChatGPT Search for the existing saved GA4 referral report. Export exact saved comparison periods and download timestamp, attribution, current/previous metrics and bounded landing pages; omit connection signatures and URL parameters. Unavailable organic and ecommerce attribution metrics stay null. No new API calls or storage writes on export. Extend the offline ChatGPT regression.
