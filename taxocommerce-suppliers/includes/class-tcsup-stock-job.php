@@ -16,6 +16,7 @@ final class TCSUP_Stock_Job {
 	public static function boot() {
 		add_action( self::HOOK, array( __CLASS__, 'tick' ), 10, 2 );
 		add_action( self::WATCHDOG, array( __CLASS__, 'watchdog' ) );
+		add_action( 'admin_init', array( __CLASS__, 'recover_schedule' ) );
 		add_filter( 'cron_schedules', array( __CLASS__, 'interval' ) );
 	}
 
@@ -89,6 +90,13 @@ final class TCSUP_Stock_Job {
 		return (bool) wp_next_scheduled( self::WATCHDOG ) || ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::WATCHDOG, array(), self::GROUP ) );
 	}
 
+	public static function recover_schedule() {
+		$state = self::state();
+		if ( self::active( $state ) && ! wp_next_scheduled( self::WATCHDOG ) ) {
+			self::ensure_watchdog();
+		}
+	}
+
 	public static function deactivate() {
 		wp_unschedule_hook( self::HOOK );
 		wp_clear_scheduled_hook( self::WATCHDOG );
@@ -100,7 +108,7 @@ final class TCSUP_Stock_Job {
 
 	private static function schedule( $state ) {
 		$args = array( $state['token'], (int) $state['step'] );
-		$due = max( time() + 1, (int) $state['due'] );
+		$due = min( time() + DAY_IN_SECONDS, max( time() + 1, (int) $state['due'] ) );
 		if ( function_exists( 'as_schedule_single_action' ) && function_exists( 'as_has_scheduled_action' ) ) {
 			if ( as_has_scheduled_action( self::HOOK, $args, self::GROUP ) || as_schedule_single_action( $due, self::HOOK, $args, self::GROUP, true ) ) {
 				return true;
@@ -220,7 +228,7 @@ final class TCSUP_Stock_Job {
 	public static function retry_after( $value, $now ) {
 		$value = trim( (string) $value );
 		if ( ctype_digit( $value ) ) {
-			return $now + (int) min( (float) $value, 2147483647 - min( $now, 2147483646 ) );
+			return (float) $value >= PHP_INT_MAX - $now - 1 ? PHP_INT_MAX - 1 : $now + (int) $value;
 		}
 		$date = '' !== $value ? strtotime( $value ) : false;
 		return false !== $date ? max( $now, $date ) : $now;
