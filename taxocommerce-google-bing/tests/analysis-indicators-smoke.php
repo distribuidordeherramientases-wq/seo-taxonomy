@@ -60,9 +60,10 @@ function seo_google_analytics_run_report( $args ) {
     }
     if ( isset( $args['dimensions'] ) ) {
         $dim = $args['dimensions'][0]['name'];
-        if ( 'sessionSourceMedium' === $dim ) return array( 'rows' => array( array( 'dimensionValues' => array( array( 'value' => 'google / organic' ) ), 'metricValues' => array( array( 'value' => '25' ) ) ) ) );
-        if ( 'pagePath' === $dim ) return array( 'rows' => array( array( 'dimensionValues' => array( array( 'value' => '/producto/taladro/' ), array( 'value' => 'Taladro de muestra' ) ), 'metricValues' => array( array( 'value' => '22' ) ) ), array( 'dimensionValues' => array( array( 'value' => '/noticias/articulo/' ), array( 'value' => 'Artículo nuevo' ) ), 'metricValues' => array( array( 'value' => '17' ) ) ) ) );
-        if ( 'itemName' === $dim ) return array( 'rows' => array( array( 'dimensionValues' => array( array( 'value' => 'Taladro de muestra' ), array( 'value' => '800' ) ), 'metricValues' => array( array( 'value' => '14' ), array( 'value' => '3' ), array( 'value' => '0' ) ) ) ) );
+        $headers = array( 'metricHeaders' => $args['metrics'], 'dimensionHeaders' => $args['dimensions'], 'metadata' => array( 'timeZone' => 'Europe/Madrid' ) );
+        if ( 'sessionSourceMedium' === $dim ) return $headers + array( 'rows' => array( array( 'dimensionValues' => array( array( 'value' => 'google / organic' ) ), 'metricValues' => array( array( 'value' => '25' ) ) ) ) );
+        if ( 'pagePath' === $dim ) return $headers + array( 'rows' => array( array( 'dimensionValues' => array( array( 'value' => '/producto/taladro/' ), array( 'value' => 'Taladro de muestra' ) ), 'metricValues' => array( array( 'value' => '22' ) ) ), array( 'dimensionValues' => array( array( 'value' => '/noticias/articulo/' ), array( 'value' => 'Artículo nuevo' ) ), 'metricValues' => array( array( 'value' => '17' ) ) ) ) );
+        if ( 'itemName' === $dim ) return $headers + array( 'rows' => array( array( 'dimensionValues' => array( array( 'value' => 'Taladro de muestra' ), array( 'value' => '800' ) ), 'metricValues' => array( array( 'value' => '14' ), array( 'value' => '3' ), array( 'value' => '0' ) ) ) ) );
         return new WP_Error();
     }
     if ( ! empty( $GLOBALS['indicator_malformed'] ) ) return array( 'rows' => array() );
@@ -241,4 +242,34 @@ $missing_ga4 = taxocommerce_insights_indicators_ga4( array( 'date_from' => '2026
 indicator_assert( 'unavailable' === $missing_ga4['state'] && null === $missing_ga4['metrics'], 'Unavailable GA4 never reported as zero sessions/sales' );
 $partial_gsc = taxocommerce_insights_indicators_gsc( 'sc-domain:example.test', array( 'date_from' => '2026-11-02', 'date_to' => '2026-11-15', 'days' => 14 ) );
 indicator_assert( 'partial' === $partial_gsc['state'] && null === $partial_gsc['metrics'], 'Incomplete GSC interval never treated as complete' );
+// Exercise the actual summary adapter, without a WordPress installation.
+if ( ! function_exists( 'seo_analista_get_data' ) ) {
+    function seo_analista_get_data( $days, $evidence_only = false ) {
+        indicator_assert( true === $evidence_only, 'summary uses evidence-only GSC collector' );
+        ++$GLOBALS['summary_gsc_calls'];
+        return array( 'ready' => true, 'period' => array( 'days' => $days ), 'current' => array( 'impressions' => 20 ), 'previous' => array( 'impressions' => 10 ), 'queries' => array( array( 'query' => 'a' ) ), 'previous_queries' => array(), 'pages' => array( array( 'page_url' => '/sample/' ) ) );
+    }
+    function seo_analista_distribution( $rows ) { return array( 'top10' => count( $rows ) ); }
+    function seo_analista_visibility_index( $distribution ) { return $distribution['top10']; }
+    function seo_analista_page_type_summary( $pages ) { return array( 'sample' => count( $pages ) ); }
+    function seo_analista_ga4_snapshot( $days ) { ++$GLOBALS['summary_ga4_calls']; return array( 'available' => true, 'sessions' => 0 ); }
+    function seo_analista_google_snapshot() { throw new RuntimeException( 'Summary must not execute commercial Google engine' ); }
+    function seo_analista_evolution_snapshot( $days, $data ) { indicator_assert( 1 === $data['visibility_index'], 'same measured rows for evolution' ); return array( 'ready' => true ); }
+    function seo_analista_internal_search_snapshot( $days, $limit ) { return array( 'available' => true, 'total' => 0 ); }
+    function seo_analista_catalog_structure_snapshot( $pages ) { return array( 'available' => true, 'products' => count( $pages ) ); }
+    function seo_analista_render_where_we_are( $data, $google, $evolution, $search, $catalog ) {
+        indicator_assert( 1 === $data['current']['queries'] && 0 === $data['previous']['queries'], 'normalized query counts preserved' );
+        indicator_assert( 1 === $data['page_types']['sample'] && 1 === $catalog['products'], 'page groups and catalog retained' );
+        indicator_assert( 0 === $google['ga4']['sessions'] && true === $evolution['ready'] && 0 === $search['total'], 'GA4, evolution and searches retained' );
+        echo 'summary rendered';
+    }
+}
+require dirname( __DIR__ ) . '/includes/analysis/analista-lazy.php';
+$GLOBALS['summary_gsc_calls'] = 0;
+$GLOBALS['summary_ga4_calls'] = 0;
+ob_start();
+seo_analista_lazy_render_summary( 28 );
+$summary_html = ob_get_clean();
+indicator_assert( 'summary rendered' === $summary_html && 1 === $GLOBALS['summary_gsc_calls'] && 1 === $GLOBALS['summary_ga4_calls'], 'summary uses single evidence collection and original renderer' );
+
 echo "Insights calendar indicators: OK\n";
