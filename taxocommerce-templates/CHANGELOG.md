@@ -1,4 +1,8 @@
-## [0.4.35] — 2026-11-29 — Enlazado interno contextual
+## [0.4.36] — 2026-11-30 — Manual and traceability (#3151)
+
+- Document the contextual discovery modules introduced in 0.4.35 in the integrated user and technical manuals, including market scope, limits, maintenance and verification. Complete historic entries for 0.4.34 and 0.4.35 and link PR #3109 / issue #3151. Documentation only; no routing, catalog or template changes.
+
+## [0.4.35] — 2026-11-29 — Enlazado interno contextual (#3151, PR #3109)
 
 - Clúster: especializaciones de hubs primarios; hub primario: familias hermanas y categorías de sus especializaciones; hub secundario: especializaciones hermanas.
 - Categoría: navegación a páginas temáticas que la enlazan explícitamente; producto: otras categorías de la misma familia WooCommerce, sin repetir categorías asignadas ni ancestros.
