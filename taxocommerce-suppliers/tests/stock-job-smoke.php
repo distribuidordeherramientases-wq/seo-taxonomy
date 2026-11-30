@@ -5,7 +5,7 @@ defined( 'ARRAY_A' ) || define( 'ARRAY_A', 'ARRAY_A' );
 defined( 'DB_NAME' ) || define( 'DB_NAME', 'fixture' );
 defined( 'HOUR_IN_SECONDS' ) || define( 'HOUR_IN_SECONDS', 3600 );
 defined( 'DAY_IN_SECONDS' ) || define( 'DAY_IN_SECONDS', 86400 );
-defined( 'TAXOCOMMERCE_SUPPLIERS_VERSION' ) || define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.34' );
+defined( 'TAXOCOMMERCE_SUPPLIERS_VERSION' ) || define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.35' );
 
 if ( ! function_exists( 'tcsup_assert' ) ) {
 	function tcsup_assert( $value, $message ) { if ( ! $value ) { throw new RuntimeException( $message ); } }

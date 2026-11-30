@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.34
+Stable tag: 0.2.35
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -53,8 +53,11 @@ Explicitly excluded:
 
 == Changelog ==
 
-= 0.2.34 =
+= 0.2.35 =
 * Add opt-in persistent supplier availability checks, five speed ceilings, safe identity validation and guarded inventory-only updates. No automatic WooCommerce stock or price updates.
+
+= 0.2.34 =
+* Completed 74 administrative gettext keys per locale in five languages (370 entries), including Code Check, supplier synchronization, inventory states and supplier availability protection. Preserved all previous translations and functional behavior. Issue #3139.
 
 = 0.2.33 =
 * Continue inventory exports after navigating away. Persist checkpoints and private CSV; show progress, resume and download in Inventory.

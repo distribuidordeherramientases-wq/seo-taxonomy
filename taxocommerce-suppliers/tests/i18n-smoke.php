@@ -66,7 +66,7 @@ $key_sets = null;
 foreach ( $locales as $locale ) {
     $prefix = $base . '/languages/taxocommerce-suppliers-' . $locale;
     $po = tcsup_i18n_parse_po( $prefix . '.po' );
-    if ( count( $po ) < 561 ) {
+    if ( count( $po ) < 775 ) {
         tcsup_i18n_fail( $locale . ' catalog has too few entries: ' . count( $po ) );
     }
     foreach ( $po as $key => $value ) {
@@ -79,7 +79,7 @@ foreach ( $locales as $locale ) {
     if ( $keys !== $pot_keys ) {
         tcsup_i18n_fail( 'PO/POT key mismatch for ' . $locale );
     }
-    foreach ( array( 'Price history', 'Read-only price snapshots. The first entry reflects the first captured price, not a reconstructed earlier price.', 'Code Check', 'Functionality Check', 'Official plugin page' ) as $required_ui ) {
+    foreach ( array( 'Price history', 'Read-only price snapshots. The first entry reflects the first captured price, not a reconstructed earlier price.', 'Code Check', 'Functionality Check', 'Official plugin page', 'Errors to fix', 'Recommended action:', 'Select supplier', 'Sincronización', 'Comprobar enlaces', 'Vincular producto manual', 'Supplier availability protection', 'Stopped', 'Completed', 'Update supplier availability', 'Confirmed available', 'Confirmed unavailable', 'Ambiguous identity or availability', 'Repeat 24 hours after each completed cycle', 'Stale availability' ) as $required_ui ) {
         if ( empty( $po[ $required_ui ] ) ) {
             tcsup_i18n_fail( $locale . ' missing visible UI translation: ' . $required_ui );
         }
@@ -104,6 +104,31 @@ foreach ( $locales as $locale ) {
         || $header['hash_table'] > strlen( $mo )
     ) {
         tcsup_i18n_fail( 'malformed MO index table for ' . $locale );
+    }
+    // Check every compiled translation, not only the MO header and entry count.
+    $compiled = array();
+    for ( $i = 0; $i < $header['count']; ++$i ) {
+        $id = unpack( 'Vlength/Voffset', $mo, $header['original'] + 8 * $i );
+        $value = unpack( 'Vlength/Voffset', $mo, $header['translation'] + 8 * $i );
+        if ( $id['offset'] + $id['length'] >= strlen( $mo ) ||
+             $value['offset'] + $value['length'] >= strlen( $mo ) ||
+             "\0" !== $mo[ $id['offset'] + $id['length'] ] ||
+             "\0" !== $mo[ $value['offset'] + $value['length'] ] ) {
+            tcsup_i18n_fail( 'invalid MO string boundaries ' . $locale );
+        }
+        $key = substr( $mo, $id['offset'], $id['length'] );
+        if ( array_key_exists( $key, $compiled ) ) {
+            tcsup_i18n_fail( 'duplicate MO key ' . $locale . ': ' . $key );
+        }
+        $compiled[$key] = substr( $mo, $value['offset'], $value['length'] );
+    }
+    if ( count( $compiled ) !== count( $po ) ) {
+        tcsup_i18n_fail( 'MO/PO count mismatch ' . $locale );
+    }
+    foreach ( $po as $key => $value ) {
+        if ( ! array_key_exists( $key, $compiled ) || $value !== $compiled[$key] ) {
+            tcsup_i18n_fail( 'MO/PO translation mismatch ' . $locale . ': ' . $key );
+        }
     }
     if ( 'en_US' === $locale && '1.1 What it solves' !== ( $po['1.1 Qué resuelve'] ?? '' ) ) {
         tcsup_i18n_fail( 'English translation for manual heading is wrong' );

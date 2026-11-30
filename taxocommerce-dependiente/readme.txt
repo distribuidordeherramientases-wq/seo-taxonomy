@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.47
+Stable tag: 0.3.48
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.48 =
+* Completed 82 administrative gettext keys per locale in five languages (410 entries), covering Code Check, Autocheck actions, permissions and JSON messages. Preserve existing translations and functional behavior. Issue #3135.
 
 = 0.3.47 =
 * Complete the remaining 34 technical manual passages in ES/EN/FR/DE/NL (170 newly filled entries). All five catalogs now cover 368 of 368 extracted gettext keys (1,840 translated entries). Preserve technical identifiers, existing translations, learning data, generated text, permissions and search behavior. Rebuild and verify five independent PO/MO pairs; require complete POT/PO/MO coverage in the catalog regression.

@@ -1,3 +1,17 @@
+## [1.1.104] — 2026-11-30 — Historical block evaluation
+
+- Reuse existing complete calendar weeks and months in Indicators for chronological comparisons against each prior block and the historical mean, with coverage and monthly per-day normalization. ChatGPT Search uses only exact 28-day saved same-connection windows. Missing data remains unavailable; no additional provider requests or storage. Integrate PR #3138 without replacing specialist context consolidation in 1.1.103.
+
+## [1.1.103] — 2026-11-30 — Specialist context consolidation (#3134)
+
+- Executive Indicators can reuse recent structured observations from Suppliers, Trends, Catalog and Competition without regenerating the specialist reports. Validate site identity, report schema, source scope, exact dates, coverage and observation age; a report older than 15 minutes or without the new context identity is ineligible. Merchant evidence additionally checks account/configuration and provider observation date. Rolling context never substitutes calendar totals. Keep general whole-report reuse disabled.
+- Suppliers preserve unknown counts, measured zeros and linked-row semantics; Trends uses the existing bounded unfiltered projection instead of commercial scoring and catalog enrichment. When compatible evidence is absent, only bounded local supplier/Trends collectors run. Catalog and Merchant stay unavailable as context until a compatible report is generated separately. Existing external positions adapter, internal searches, historical exports, legacy functions and explicit refresh paths remain unchanged.
+- Add source provenance and independent observation windows to the executive JSON/presentation, label partial data, and distinguish Merchant visibility from organic positions, stored stock from live inventory and discovery from measured growth. No new API, tables or background jobs. Offline tests exercise reuse, rejection, coverage, dates, source identity and no report regeneration. Real site performance and authenticated validation remain pending.
+
+## [1.1.102] — 2026-11-30 — ChatGPT Search saved JSON export
+
+- Add a protected JSON download to ChatGPT Search for the existing saved GA4 referral report. Export exact saved comparison periods and download timestamp, attribution, current/previous metrics and bounded landing pages; omit connection signatures and URL parameters. Unavailable organic and ecommerce attribution metrics stay null. No new API calls or storage writes on export. Extend the offline ChatGPT regression.
+
 ## [1.1.101] — 2026-11-30 — Isolated GA4 ecommerce event contract (#3092)
 
 - Verify actual PHP ecommerce event construction and emitted JavaScript in an offline fixture with a local intercepted gtag receiver. Route events only to the configured GA4 measurement ID; capture hidden single-rate and multiple-package shipping fields in classic checkout. Preserve consent/admin gating and distinguish session-scoped duplicate prevention from actual delivery. No live orders, payment, network calls or commercial analytics in the fixture. Checkout Blocks, real browser and Google receipt remain unverified. Issue #3092, refs #3070.

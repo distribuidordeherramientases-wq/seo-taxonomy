@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.101
+Stable tag: 1.1.104
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,15 @@ Only previously saved local information may be available. Live Google/Bing metri
 It is the continued plugin under the historical slug taxocommerce-google-bing, renamed to Insights and focused on unified connections and provider data downloads.
 
 == Changelog ==
+
+= 1.1.104 =
+* Reuse existing complete calendar weeks and months in Indicators for chronological comparisons against each prior block and the historical mean, with coverage and monthly per-day normalization. ChatGPT Search uses only exact 28-day saved same-connection windows. Missing data remains unavailable; no additional provider requests or storage. Integrate PR #3138 without replacing specialist context consolidation in 1.1.103.
+
+= 1.1.103 =
+* Consolidate compatible Catalog, Trends, Competition and Supplier observations with explicit source identity, age and coverage. (#3134)
+
+= 1.1.102 =
+* Add a protected JSON download to ChatGPT Search for the existing saved GA4 referral report. Export exact saved comparison periods and download timestamp, attribution, current/previous metrics and bounded landing pages; omit connection signatures and URL parameters. Unavailable organic and ecommerce attribution metrics stay null. No new API calls or storage writes on export. Extend the offline ChatGPT regression.
 
 = 1.1.101 =
 * Verify actual PHP ecommerce event construction and emitted JavaScript in an offline fixture with a local intercepted gtag receiver. Route events only to the configured GA4 measurement ID; capture hidden single-rate and multiple-package shipping fields in classic checkout. Preserve consent/admin gating and distinguish session-scoped duplicate prevention from actual delivery. No live orders, payment, network calls or commercial analytics in the fixture. Checkout Blocks, real browser and Google receipt remain unverified. Issue #3092, refs #3070.
