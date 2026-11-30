@@ -2106,3 +2106,150 @@ msgstr "Sie können diese Ansicht während des Serverexports verlassen. Kehren S
 
 msgid "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
 msgstr "Der Export erfordert einen funktionsfähigen Aufgabenplaner. Private Dateien laufen nach 48 Stunden Inaktivität ab; das Dateilimit beträgt 512 MiB."
+
+msgid "Running"
+msgstr "Läuft"
+
+msgid "Waiting for next cycle"
+msgstr "Warten auf den nächsten Zyklus"
+
+msgid "Paused"
+msgstr "Pausiert"
+
+msgid "Stopped"
+msgstr "Gestoppt"
+
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+msgid "Confirmed available"
+msgstr "Verfügbarkeit bestätigt"
+
+msgid "Confirmed unavailable"
+msgstr "Nichtverfügbarkeit bestätigt"
+
+msgid "Backorder"
+msgstr "Nachbestellung"
+
+msgid "Preorder"
+msgstr "Vorbestellung"
+
+msgid "Discontinued"
+msgstr "Eingestellt"
+
+msgid "Ambiguous identity or availability"
+msgstr "Identität oder Verfügbarkeit unklar"
+
+msgid "Not verified"
+msgstr "Nicht verifiziert"
+
+msgid "Changed during the check"
+msgstr "Während der Prüfung geändert"
+
+msgid "Stale availability"
+msgstr "Veraltete Verfügbarkeit"
+
+msgid "Job settings saved."
+msgstr "Aufgabeneinstellungen gespeichert."
+
+msgid "Another availability operation is active. Try again after the current request."
+msgstr "Eine andere Verfügbarkeitsprüfung läuft. Versuchen Sie es nach der aktuellen Anfrage erneut."
+
+msgid "The background scheduler is unavailable."
+msgstr "Der Hintergrundplaner ist nicht verfügbar."
+
+msgid "Invalid availability job request."
+msgstr "Ungültige Anfrage für eine Verfügbarkeitsaufgabe."
+
+msgid "Availability job interrupted. Review the scheduler and resume."
+msgstr "Verfügbarkeitsaufgabe unterbrochen. Prüfen Sie den Planer und setzen Sie die Aufgabe fort."
+
+msgid "Update supplier availability"
+msgstr "Lieferantenverfügbarkeit aktualisieren"
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+msgstr "Aktualisiert nur den akzeptierten Lieferantenbestand bei bestätigter exakter Referenz. Ändert keine WooCommerce-Produkte oder Preise."
+
+msgid "Next scheduled step"
+msgstr "Nächster geplanter Schritt"
+
+msgid "The background scheduler is delayed. Check scheduled tasks."
+msgstr "Der Hintergrundplaner ist im Verzug. Prüfen Sie die geplanten Aufgaben."
+
+msgid "Rows"
+msgstr "Zeilen"
+
+msgid "Last check"
+msgstr "Letzte Prüfung"
+
+msgid "Supplier deferred until"
+msgstr "Lieferant zurückgestellt bis"
+
+msgid "ID de inventario (opcional)"
+msgstr "Bestands-ID (optional)"
+
+msgid "Repeat 24 hours after each completed cycle"
+msgstr "24 Stunden nach Abschluss jedes Zyklus wiederholen"
+
+msgid "Pause"
+msgstr "Pausieren"
+
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+msgstr "Beginnen Sie mit einer Referenz. Sie können diese Seite während der Ausführung verlassen. Fehlende oder mehrdeutige Nachweise überschreiben die Verfügbarkeit nicht."
+
+msgid "Every five minutes"
+msgstr "Alle fünf Minuten"
+
+msgid "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+msgstr "Eine Verfügbarkeitsbestätigung, die älter als 72 Stunden ist, wird als veraltet markiert. Bei großen Katalogen kann ein vollständiger Zyklus länger dauern."
+
+msgid "Sincronización"
+msgstr "Synchronisierung"
+
+msgid "Select supplier"
+msgstr "Lieferanten auswählen"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Consulta de solo lectura: no modifica precios, stock ni contenidos."
+msgstr "Schreibgeschützte Abfrage: ändert keine Preise, Bestände oder Inhalte."
+
+msgid "WooCommerce product ID"
+msgstr "WooCommerce-Produkt-ID"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "Clúster"
+msgstr "Cluster"
+
+msgid "Hub primario"
+msgstr "Primärer Hub"
+
+msgid "Hub secundario"
+msgstr "Sekundärer Hub"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Comprobar enlaces"
+msgstr "Links prüfen"
+
+msgid "Price"
+msgstr "Preis"
+
+msgid "Vincular producto manual"
+msgstr "Produkt manuell verknüpfen"
+
+msgid "Supplier URL"
+msgstr "Lieferanten-URL"
+
+msgid "Possible published WooCommerce product without a verified supplier link. Review before selling."
+msgstr "Möglicherweise veröffentlichtes WooCommerce-Produkt ohne bestätigte Lieferantenverknüpfung. Vor dem Verkauf prüfen."
+
+msgid "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."
+msgstr "Löscht das WooCommerce-Produkt nicht. Bei der letzten verknüpften und überprüfbaren Bezugsquelle wird es unveröffentlicht und für neue Käufe gesperrt. Treffer ohne Verknüpfung müssen geprüft werden."

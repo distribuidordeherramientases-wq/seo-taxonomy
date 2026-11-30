@@ -2106,3 +2106,150 @@ msgstr "You can leave this screen while the server exports. Return to Inventory 
 
 msgid "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
 msgstr "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
+
+msgid "Running"
+msgstr "Running"
+
+msgid "Waiting for next cycle"
+msgstr "Waiting for next cycle"
+
+msgid "Paused"
+msgstr "Paused"
+
+msgid "Stopped"
+msgstr "Stopped"
+
+msgid "Completed"
+msgstr "Completed"
+
+msgid "Confirmed available"
+msgstr "Confirmed available"
+
+msgid "Confirmed unavailable"
+msgstr "Confirmed unavailable"
+
+msgid "Backorder"
+msgstr "Backorder"
+
+msgid "Preorder"
+msgstr "Preorder"
+
+msgid "Discontinued"
+msgstr "Discontinued"
+
+msgid "Ambiguous identity or availability"
+msgstr "Ambiguous identity or availability"
+
+msgid "Not verified"
+msgstr "Not verified"
+
+msgid "Changed during the check"
+msgstr "Changed during the check"
+
+msgid "Stale availability"
+msgstr "Stale availability"
+
+msgid "Job settings saved."
+msgstr "Job settings saved."
+
+msgid "Another availability operation is active. Try again after the current request."
+msgstr "Another availability operation is active. Try again after the current request."
+
+msgid "The background scheduler is unavailable."
+msgstr "The background scheduler is unavailable."
+
+msgid "Invalid availability job request."
+msgstr "Invalid availability job request."
+
+msgid "Availability job interrupted. Review the scheduler and resume."
+msgstr "Availability job interrupted. Review the scheduler and resume."
+
+msgid "Update supplier availability"
+msgstr "Update supplier availability"
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+msgstr "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+
+msgid "Next scheduled step"
+msgstr "Next scheduled step"
+
+msgid "The background scheduler is delayed. Check scheduled tasks."
+msgstr "The background scheduler is delayed. Check scheduled tasks."
+
+msgid "Rows"
+msgstr "Rows"
+
+msgid "Last check"
+msgstr "Last check"
+
+msgid "Supplier deferred until"
+msgstr "Supplier deferred until"
+
+msgid "ID de inventario (opcional)"
+msgstr "Inventory ID (optional)"
+
+msgid "Repeat 24 hours after each completed cycle"
+msgstr "Repeat 24 hours after each completed cycle"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Refresh"
+msgstr "Refresh"
+
+msgid "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+msgstr "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+
+msgid "Every five minutes"
+msgstr "Every five minutes"
+
+msgid "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+msgstr "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+
+msgid "Sincronización"
+msgstr "Synchronization"
+
+msgid "Select supplier"
+msgstr "Select supplier"
+
+msgid "All"
+msgstr "All"
+
+msgid "Consulta de solo lectura: no modifica precios, stock ni contenidos."
+msgstr "Read-only check: does not modify prices, stock or content."
+
+msgid "WooCommerce product ID"
+msgstr "WooCommerce product ID"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "Clúster"
+msgstr "Cluster"
+
+msgid "Hub primario"
+msgstr "Primary hub"
+
+msgid "Hub secundario"
+msgstr "Secondary hub"
+
+msgid "Category"
+msgstr "Category"
+
+msgid "Comprobar enlaces"
+msgstr "Check links"
+
+msgid "Price"
+msgstr "Price"
+
+msgid "Vincular producto manual"
+msgstr "Link product manually"
+
+msgid "Supplier URL"
+msgstr "Supplier URL"
+
+msgid "Possible published WooCommerce product without a verified supplier link. Review before selling."
+msgstr "Possible published WooCommerce product without a verified supplier link. Review before selling."
+
+msgid "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."
+msgstr "Does not delete the WooCommerce product; if it is the last verified linked source, it unpublishes the product and blocks new purchases. Unlinked matches require review."

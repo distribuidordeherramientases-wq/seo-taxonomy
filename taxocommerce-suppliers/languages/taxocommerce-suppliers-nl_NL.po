@@ -2105,3 +2105,150 @@ msgstr "Je kunt dit scherm verlaten terwijl de server exporteert. Ga terug naar 
 
 msgid "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
 msgstr "Voor de export is een werkende planner vereist. Privébestanden verlopen na 48 uur inactiviteit; de bestandslimiet is 512 MiB."
+
+msgid "Running"
+msgstr "Actief"
+
+msgid "Waiting for next cycle"
+msgstr "Wachten op de volgende cyclus"
+
+msgid "Paused"
+msgstr "Gepauzeerd"
+
+msgid "Stopped"
+msgstr "Gestopt"
+
+msgid "Completed"
+msgstr "Voltooid"
+
+msgid "Confirmed available"
+msgstr "Beschikbaarheid bevestigd"
+
+msgid "Confirmed unavailable"
+msgstr "Niet beschikbaar bevestigd"
+
+msgid "Backorder"
+msgstr "Nabestelling"
+
+msgid "Preorder"
+msgstr "Voorbestelling"
+
+msgid "Discontinued"
+msgstr "Uit assortiment"
+
+msgid "Ambiguous identity or availability"
+msgstr "Onduidelijke identiteit of beschikbaarheid"
+
+msgid "Not verified"
+msgstr "Niet geverifieerd"
+
+msgid "Changed during the check"
+msgstr "Gewijzigd tijdens de controle"
+
+msgid "Stale availability"
+msgstr "Verouderde beschikbaarheid"
+
+msgid "Job settings saved."
+msgstr "Taakinstellingen opgeslagen."
+
+msgid "Another availability operation is active. Try again after the current request."
+msgstr "Er is een andere beschikbaarheidsbewerking actief. Probeer het opnieuw na het huidige verzoek."
+
+msgid "The background scheduler is unavailable."
+msgstr "De achtergrondplanner is niet beschikbaar."
+
+msgid "Invalid availability job request."
+msgstr "Ongeldig verzoek voor een beschikbaarheidstaak."
+
+msgid "Availability job interrupted. Review the scheduler and resume."
+msgstr "Beschikbaarheidstaak onderbroken. Controleer de planner en hervat."
+
+msgid "Update supplier availability"
+msgstr "Beschikbaarheid van leveranciers bijwerken"
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+msgstr "Werkt alleen geaccepteerde leveranciersvoorraad bij wanneer de exacte referentie is geverifieerd. Wijzigt geen WooCommerce-producten of prijzen."
+
+msgid "Next scheduled step"
+msgstr "Volgende geplande stap"
+
+msgid "The background scheduler is delayed. Check scheduled tasks."
+msgstr "De achtergrondplanner heeft vertraging. Controleer de geplande taken."
+
+msgid "Rows"
+msgstr "Rijen"
+
+msgid "Last check"
+msgstr "Laatste controle"
+
+msgid "Supplier deferred until"
+msgstr "Leverancier uitgesteld tot"
+
+msgid "ID de inventario (opcional)"
+msgstr "Voorraad-ID (optioneel)"
+
+msgid "Repeat 24 hours after each completed cycle"
+msgstr "Herhalen 24 uur na voltooiing van elke cyclus"
+
+msgid "Pause"
+msgstr "Pauzeren"
+
+msgid "Refresh"
+msgstr "Vernieuwen"
+
+msgid "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+msgstr "Begin met één referentie. U kunt dit scherm verlaten terwijl de planner actief is. Ontbrekend of onduidelijk bewijs overschrijft de beschikbaarheid niet."
+
+msgid "Every five minutes"
+msgstr "Elke vijf minuten"
+
+msgid "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+msgstr "Een bevestiging van beschikbaarheid ouder dan 72 uur wordt als verouderd gemarkeerd. Bij grote catalogi kan een volledige cyclus langer duren."
+
+msgid "Sincronización"
+msgstr "Synchronisatie"
+
+msgid "Select supplier"
+msgstr "Leverancier selecteren"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Consulta de solo lectura: no modifica precios, stock ni contenidos."
+msgstr "Alleen-lezencontrole: wijzigt geen prijzen, voorraad of inhoud."
+
+msgid "WooCommerce product ID"
+msgstr "WooCommerce-product-ID"
+
+msgid "SKU"
+msgstr "SKU"
+
+msgid "Clúster"
+msgstr "Cluster"
+
+msgid "Hub primario"
+msgstr "Primaire hub"
+
+msgid "Hub secundario"
+msgstr "Secundaire hub"
+
+msgid "Category"
+msgstr "Categorie"
+
+msgid "Comprobar enlaces"
+msgstr "Links controleren"
+
+msgid "Price"
+msgstr "Prijs"
+
+msgid "Vincular producto manual"
+msgstr "Product handmatig koppelen"
+
+msgid "Supplier URL"
+msgstr "Leveranciers-URL"
+
+msgid "Possible published WooCommerce product without a verified supplier link. Review before selling."
+msgstr "Mogelijk gepubliceerd WooCommerce-product zonder geverifieerde leverancierskoppeling. Controleer vóór verkoop."
+
+msgid "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."
+msgstr "Verwijdert het WooCommerce-product niet. Als dit de laatste gekoppelde en verifieerbare bron is, wordt het product gedepubliceerd en worden nieuwe aankopen geblokkeerd. Overeenkomsten zonder koppeling moeten worden gecontroleerd."
