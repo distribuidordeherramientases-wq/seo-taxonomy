@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.35
+Stable tag: 0.2.36
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -52,6 +52,9 @@ Explicitly excluded:
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.36 =
+* Use a literal prepared SQL projection in the availability worker, preserving the existing fields, filters and behavior.
 
 = 0.2.35 =
 * Add opt-in persistent supplier availability checks, five speed ceilings, safe identity validation and guarded inventory-only updates. No automatic WooCommerce stock or price updates.

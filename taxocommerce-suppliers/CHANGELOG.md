@@ -1,3 +1,7 @@
+## [0.2.36] — 2026-11-30 — Corrección de Plugin Check (#3129)
+
+- Utiliza una proyección SQL literal y preparada en la lectura por cursor del sincronizador de disponibilidad; elimina la concatenación de columnas rechazada por WordPress Plugin Check. Mantiene exactamente los campos y filtros anteriores. Añade regresión de la consulta. Sin cambios en datos, stock de WooCommerce ni precios.
+
 ## [0.2.35] — 2026-11-30 — Sincronización de disponibilidad (#3129)
 
 - Nuevo proceso opt-in en Sincronización: filtros proveedor, país e ID de inventario, cinco niveles, pausa, reanudación, parada, repetición a las 24 horas de finalizar cada ciclo y contadores por resultado.

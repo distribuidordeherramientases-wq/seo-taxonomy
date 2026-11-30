@@ -8,9 +8,6 @@ defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Established plugin namespace.
 final class TCSUP_Stock_Store {
-	/** Only the fields required by the worker, never descriptions or raw CSV payloads. */
-	const FIELDS = 'id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,url_origen,url_canonica,object_id,estado_seleccion,hash_producto,actualizado,ultima_importacion,stock_estado,stock_cantidad,stock_texto,stock_checked_at,stock_availability_confirmed_at,stock_quantity_confirmed_at,stock_last_known_quantity,stock_confirmed_status,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_job_marker';
-
 	public static function provider_queue( $supplier, $country, $id ) {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Snapshot the accepted inventory boundaries at job start.
@@ -30,9 +27,9 @@ final class TCSUP_Stock_Store {
 
 	public static function next_row( $provider, $country, $id ) {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed internal field list, all dynamic values prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read only the fields needed by the worker, using a literal prepared projection.
 		$row = $wpdb->get_row( $wpdb->prepare(
-			'SELECT ' . self::FIELDS . " FROM %i WHERE proveedor=%s AND estado_seleccion=%s AND id>%d AND id<=%d AND (%s='' OR pais_origen=%s) AND (%d=0 OR id=%d) ORDER BY id LIMIT 1",
+			"SELECT id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,url_origen,url_canonica,object_id,estado_seleccion,hash_producto,actualizado,ultima_importacion,stock_estado,stock_cantidad,stock_texto,stock_checked_at,stock_availability_confirmed_at,stock_quantity_confirmed_at,stock_last_known_quantity,stock_confirmed_status,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_job_marker FROM %i WHERE proveedor=%s AND estado_seleccion=%s AND id>%d AND id<=%d AND (%s='' OR pais_origen=%s) AND (%d=0 OR id=%d) ORDER BY id LIMIT 1",
 			TCSUP_Schema::catalog_table(), $provider['supplier'], 'aceptado', $provider['cursor'], $provider['boundary'], $country, $country, $id, $id
 		), ARRAY_A );
 		if ( $wpdb->last_error ) {
