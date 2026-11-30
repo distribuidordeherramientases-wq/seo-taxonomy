@@ -26,7 +26,7 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 		return in_array( $type, $types, true ) || in_array( 'https://schema.org/' . $type, $types, true ) || in_array( 'http://schema.org/' . $type, $types, true );
 	}
 
-	private static function collect( $node, &$products, &$group, &$overflow, $depth = 0 ) {
+	private static function collect( $node, &$products, &$group, &$overflow, &$parents, $depth = 0, $variant = false ) {
 		if ( ! is_array( $node ) ) {
 			return;
 		}
@@ -36,24 +36,31 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 		}
 		if ( self::typed( $node, 'ProductGroup' ) || isset( $node['hasVariant'] ) ) {
 			$group = true;
+			foreach ( array( 'sku', 'mpn', 'productID' ) as $key ) {
+				if ( isset( $node[ $key ] ) && is_scalar( $node[ $key ] ) ) {
+					$parents[] = (string) $node[ $key ];
+				}
+			}
 		}
 		if ( self::typed( $node, 'Product' ) && ! isset( $node['hasVariant'] ) ) {
-			$products[] = $node;
+			$products[] = array( 'node' => $node, 'variant' => $variant || isset( $node['isVariantOf'] ) );
 		}
-		foreach ( $node as $value ) {
+		foreach ( $node as $key => $value ) {
 			if ( is_array( $value ) ) {
-				self::collect( $value, $products, $group, $overflow, $depth + 1 );
+				self::collect( $value, $products, $group, $overflow, $parents, $depth + 1, 'hasVariant' === $key || ( $variant && is_int( $key ) ) );
 			}
 		}
 	}
 
 	/** Do not match an external reference against an unrelated identifier type. */
-	private static function identity( $product, $row, $group ) {
+	private static function identity( $product, $row, $group, $variant, $parents ) {
 		$matches = array();
 		foreach ( array( 'mpn' => 'mpn', 'sku' => 'sku', 'productID' => 'proveedor_id_externo' ) as $key => $field ) {
 			$ref = $row[ $field ] ?? '';
 			if ( is_scalar( $ref ) && '' !== (string) $ref && isset( $product[ $key ] ) && is_scalar( $product[ $key ] ) && (string) $ref === (string) $product[ $key ] ) {
-				$matches[] = array( $field, (string) $ref );
+				if ( ! $group || ( $variant && 'productID' !== $key && ! in_array( (string) $ref, $parents, true ) ) ) {
+					$matches[] = array( $field, (string) $ref );
+				}
 			}
 		}
 		// In a group, an explicit individual identifier is needed; no URL/parent ID fallback.
@@ -72,20 +79,22 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 		$products = array();
 		$group = false;
 		$overflow = false;
+		$parents = array();
 		if ( preg_match_all( '~<script\b[^>]*\btype\s*=\s*["\x27]application/ld\+json["\x27][^>]*>(.*?)</script\s*>~is', $html, $matches ) ) {
 			foreach ( $matches[1] as $json ) {
-				self::collect( json_decode( trim( $json ), true ), $products, $group, $overflow );
+				self::collect( json_decode( trim( $json ), true ), $products, $group, $overflow, $parents );
 			}
 		}
 		$result['identity']['variants_detected_on_page'] = count( $products );
 		$matched = array();
-		foreach ( $products as $product ) {
-			$identity = self::identity( $product, $row, $group );
+		foreach ( $products as $entry ) {
+			$product = $entry['node'];
+			$identity = self::identity( $product, $row, $group, $entry['variant'], $parents );
 			if ( $identity ) {
 				$matched[] = array( $product, $identity );
 			}
 		}
-		if ( $overflow || count( $matched ) > 1 || ( ( $group || count( $products ) > 1 ) && 1 !== count( $matched ) ) ) {
+		if ( $overflow || ( ! $group && count( $products ) > 1 ) || count( $matched ) > 1 || ( ( $group || count( $products ) > 1 ) && 1 !== count( $matched ) ) ) {
 			$result['availability']['status'] = 'ambiguous';
 			return $result;
 		}
@@ -95,6 +104,7 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 		list( $product, $identity ) = $matched[0];
 		// A variant-bearing ProductGroup without individual Product evidence is not a match.
 		$result['identity']['matched'] = true;
+		$result['identity']['individual_variant'] = $group;
 		$result['identity']['match_method'] = $identity[0];
 		$result['identity']['matched_identifier'] = $identity[1];
 		$offer = $product['offers'] ?? array();
