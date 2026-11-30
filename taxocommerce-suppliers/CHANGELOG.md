@@ -1,3 +1,10 @@
+## [0.2.34] — 2026-11-30 — Sincronización de disponibilidad (#3129)
+
+- Nuevo proceso de disponibilidad en Sincronización, opt-in, persistente y recuperable, con filtros de proveedor, país e ID de inventario, cinco niveles, pausa, reanudación, parada, repetición a las 24 horas de finalizar cada ciclo y contadores por resultado.
+- Una consulta HTTP por ejecución, sin esperas bloqueantes, con identificación exacta JSON-LD, bloqueo compartido con el comprobador manual, aplazamiento por proveedor y host, Retry-After, reducción de ritmo por presión de memoria, latencia y errores. No se evaden bloqueos. Los niveles son límites, no garantías de rendimiento.
+- Escritura exclusiva en inventario intermedio aceptado, con revisión de importación CSV, marcador idempotente y fechas independientes de comprobación, estado y cantidad. Si falta evidencia, se conserva lo confirmado. Cuando se confirma estado pero no cantidad, la cantidad anterior queda como histórico, no como cantidad actual. Vigencia informativa de 72 horas.
+- Sin cambios automáticos en stock de WooCommerce, precios, productos, pedidos, enlaces, contenidos ni decisiones de selección. Se mantiene la comprobación manual de enlaces y la vinculación manual. Adaptador inicial genérico, no garantiza cobertura de todos los proveedores o variantes.
+
 ## [0.2.33] — 2026-11-29 — Exportación persistente de inventario (#3072)
 
 - La exportación pasa de la memoria del navegador a una tarea de servidor por lotes (Action Scheduler o WP-Cron). Se conservan filtros, 29 columnas, cinco velocidades y cancelación.
