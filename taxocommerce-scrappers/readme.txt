@@ -4,7 +4,7 @@ Tags: ecommerce, market-research, pricing, serpapi, scraperapi
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.22
+Stable tag: 0.1.23
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,9 @@ This plugin can connect to:
 The administrator supplies and controls all API credentials. Provider usage can incur external costs according to the administrator's provider plan.
 
 == Changelog ==
+
+= 0.1.23 =
+* Completed 81 administrative gettext keys per locale in five languages (405 entries), covering Code Check, Autocheck, JSON downloads and diagnostic notices. Preserved all previous translations and functional behavior. Issue #3141.
 
 = 0.1.19 =
 * Local Description and Plugin URI replace REST excerpt requests and caches in the header. Issue #2494.

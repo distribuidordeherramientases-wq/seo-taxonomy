@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.28\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.35\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2106,3 +2106,392 @@ msgstr "Sie können diese Ansicht während des Serverexports verlassen. Kehren S
 
 msgid "The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB."
 msgstr "Der Export erfordert einen funktionsfähigen Aufgabenplaner. Private Dateien laufen nach 48 Stunden Inaktivität ab; das Dateilimit beträgt 512 MiB."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "The check failed but returned no source location."
+msgstr "Die Prüfung ist fehlgeschlagen, hat aber keine Quellcodeposition zurückgegeben."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect this check and rerun the analysis."
+msgstr "Prüfen Sie diese Kontrolle und führen Sie die Analyse erneut aus."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in the checks implemented for this file."
+msgstr "Keine Befunde in den für diese Datei implementierten Prüfungen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Die Installation oder Aktualisierung des Plugins muss überprüft werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin activation must require an explicit user action."
+msgstr "Die Plugin-Aktivierung muss eine ausdrückliche Benutzeraktion erfordern."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "Die Plugin-Deaktivierung muss eine ausdrückliche Benutzeraktion erfordern."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Eingabedaten einer Anfrage erfordern eine Nonce-Prüfung im Ausführungspfad."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request handler needs an appropriate user permission check."
+msgstr "Der Request-Handler muss die erforderlichen Benutzerberechtigungen prüfen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Eingabedaten einer Anfrage erfordern kontextgerechte Bereinigung und Validierung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File upload requires validation and safe handling."
+msgstr "Dateiuploads erfordern Validierung und sichere Verarbeitung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "Der temporäre Pfad einer hochgeladenen Datei muss sicher validiert werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "Dynamisches CSS erfordert eine kontextspezifische Validierung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output variable needs context-appropriate escaping."
+msgstr "Die Ausgabevariable muss kontextgerecht maskiert werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Dem benutzerdefinierten WordPress-Hook fehlt das Plugin-spezifische Präfix."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "Der Ausgabepuffer wird möglicherweise nicht im selben Ausführungsablauf geschlossen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "An early exit may bypass output buffer closure."
+msgstr "Ein vorzeitiger Abbruch kann das Schließen des Ausgabepuffers umgehen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "Eine dynamische SQL-Abfrage erfordert die Validierung von Bezeichnern und Parametern."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "SQL construction and prepared statements need review."
+msgstr "Die SQL-Konstruktion und vorbereitete Anweisungen müssen überprüft werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "AJAX handler may be missing nonce verification."
+msgstr "Im AJAX-Handler fehlt möglicherweise die Nonce-Prüfung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Direct-file access protection needs review."
+msgstr "Der Schutz vor direktem Dateizugriff muss überprüft werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax error."
+msgstr "PHP-Syntaxfehler."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Prüfen Sie den markierten Code auf Einhaltung der WordPress-Anforderungen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Bestätigen Sie eine ausdrückliche Administratoraktion und die WordPress-Berechtigungen. Andernfalls verwenden Sie die native WordPress-Plugin-Verwaltung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Prüfen Sie Nonce und Benutzerberechtigung im tatsächlichen Pfad der Eingabeverarbeitung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Validieren Sie den Eingabetyp, bereinigen Sie Werte und prüfen Sie Uploads mit den WordPress-APIs."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Prüfen Sie die SQL-Parameter und verwenden Sie $wpdb->prepare() für nicht vertrauenswürdige Werte."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Prüfen Sie den Ausführungskontext und maskieren Sie die Ausgabe an der Ausgabestelle."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Verwenden Sie ein eindeutiges Plugin-spezifisches Präfix und erhalten Sie die Kompatibilität durch eine geprüfte Migration."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Stellen Sie sicher, dass jeder Aufruf von ob_start() im selben logischen Ablauf geschlossen wird, auch in Fehlerpfaden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Korrigieren Sie die PHP-Syntax und führen Sie die Prüfung erneut aus."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Prüfen Sie die Quellcodezeile und stellen Sie fest, ob diese Warnung eine Codeänderung erfordert."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors to fix"
+msgstr "Zu behebende Fehler"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No confirmed errors in the implemented checks."
+msgstr "Keine bestätigten Fehler in den implementierten Prüfungen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Warnings to review"
+msgstr "Zu prüfende Warnungen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No warnings detected."
+msgstr "Keine Warnungen erkannt."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files without findings"
+msgstr "Dateien ohne Befunde"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No fully checked clean files yet."
+msgstr "Noch keine vollständig geprüften Dateien ohne Befunde."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unchecked or incomplete"
+msgstr "Nicht geprüft oder unvollständig"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All inventoried files have been checked."
+msgstr "Alle inventarisierten Dateien wurden geprüft."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Line"
+msgstr "Zeile"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Not checked."
+msgstr "Nicht geprüft."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Recommended action:"
+msgstr "Empfohlene Maßnahme:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors detected"
+msgstr "Fehler erkannt"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review required: warnings found"
+msgstr "Überprüfung erforderlich: Warnungen gefunden"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "Keine Befunde in den implementierten Prüfungen (keine WordPress.org-Zertifizierung)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Incomplete: not all files were checked"
+msgstr "Unvollständig: Nicht alle Dateien wurden geprüft"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files analysed:"
+msgstr "Analysierte Dateien:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Findings:"
+msgstr "Befunde:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Distinct rules:"
+msgstr "Unterschiedliche Regeln:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security:"
+msgstr "Sicherheit:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All rules with findings"
+msgstr "Alle Regeln mit Befunden"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Nur eigene statische Indikatoren. Offizieller Plugin Check, Sicherheitstests im laufenden Betrieb und Tests mit älteren PHP-Versionen wurden hier nicht durchgeführt."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Detailed results by file (technical view)"
+msgstr "Detaillierte Ergebnisse je Datei (technische Ansicht)"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Select supplier"
+msgstr "Lieferanten auswählen"
+
+#: includes/class-tcsup-url-sync.php
+msgid "All"
+msgstr "Alle"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Sincronización"
+msgstr "Synchronisierung"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Consulta de solo lectura: no modifica precios, stock ni contenidos."
+msgstr "Schreibgeschützte Abfrage: Preise, Lagerbestände und Inhalte bleiben unverändert."
+
+#: includes/class-tcsup-url-sync.php
+msgid "ID de inventario (opcional)"
+msgstr "Inventar-ID (optional)"
+
+#: includes/class-tcsup-url-sync.php
+msgid "WooCommerce product ID"
+msgstr "WooCommerce-Produkt-ID"
+
+#: includes/class-tcsup-url-sync.php
+msgid "SKU"
+msgstr "SKU"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Clúster"
+msgstr "Cluster"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Hub primario"
+msgstr "Primärer Hub"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Hub secundario"
+msgstr "Sekundärer Hub"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Category"
+msgstr "Kategorie"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Comprobar enlaces"
+msgstr "Links prüfen"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Price"
+msgstr "Preis"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Vincular producto manual"
+msgstr "Produkt manuell verknüpfen"
+
+#: includes/class-tcsup-url-sync.php
+msgid "Supplier URL"
+msgstr "Lieferanten-URL"
+
+#: includes/class-tcsup-admin.php
+msgid "Stopped"
+msgstr "Gestoppt"
+
+#: includes/class-tcsup-admin.php
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+#: includes/class-tcsup-admin.php
+msgid "Possible published WooCommerce product without a verified supplier link. Review before selling."
+msgstr "Möglicherweise veröffentlichtes WooCommerce-Produkt ohne verifizierte Lieferantenverknüpfung. Prüfe es vor dem Verkauf."
+
+#: includes/class-tcsup-autotest.php
+msgid "Supplier availability protection"
+msgstr "Schutz der Lieferantenverfügbarkeit"
+
+#: includes/class-tcsup-autotest.php
+msgid "Supplier discard guards are registered for WooCommerce visibility and purchasing."
+msgstr "Die Schutzmechanismen für verworfene Lieferantenquellen sind für die Sichtbarkeit und Kaufbarkeit in WooCommerce registriert."
+
+#: includes/class-tcsup-autotest.php
+msgid "Missing purchase or visibility filter for discarded supplier sources."
+msgstr "Kauf- oder Sichtbarkeitsfilter für verworfene Lieferantenquellen fehlt."
+
+msgid "Running"
+msgstr "Läuft"
+
+msgid "Waiting for next cycle"
+msgstr "Warten auf den nächsten Zyklus"
+
+msgid "Paused"
+msgstr "Pausiert"
+
+msgid "Confirmed available"
+msgstr "Verfügbarkeit bestätigt"
+
+msgid "Confirmed unavailable"
+msgstr "Nichtverfügbarkeit bestätigt"
+
+msgid "Backorder"
+msgstr "Nachbestellung"
+
+msgid "Preorder"
+msgstr "Vorbestellung"
+
+msgid "Discontinued"
+msgstr "Eingestellt"
+
+msgid "Ambiguous identity or availability"
+msgstr "Identität oder Verfügbarkeit unklar"
+
+msgid "Not verified"
+msgstr "Nicht verifiziert"
+
+msgid "Changed during the check"
+msgstr "Während der Prüfung geändert"
+
+msgid "Stale availability"
+msgstr "Veraltete Verfügbarkeit"
+
+msgid "Job settings saved."
+msgstr "Aufgabeneinstellungen gespeichert."
+
+msgid "Another availability operation is active. Try again after the current request."
+msgstr "Eine andere Verfügbarkeitsprüfung läuft. Versuchen Sie es nach der aktuellen Anfrage erneut."
+
+msgid "The background scheduler is unavailable."
+msgstr "Der Hintergrundplaner ist nicht verfügbar."
+
+msgid "Invalid availability job request."
+msgstr "Ungültige Anfrage für eine Verfügbarkeitsaufgabe."
+
+msgid "Availability job interrupted. Review the scheduler and resume."
+msgstr "Verfügbarkeitsaufgabe unterbrochen. Prüfen Sie den Planer und setzen Sie die Aufgabe fort."
+
+msgid "Update supplier availability"
+msgstr "Lieferantenverfügbarkeit aktualisieren"
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+msgstr "Aktualisiert nur den akzeptierten Lieferantenbestand bei bestätigter exakter Referenz. Ändert keine WooCommerce-Produkte oder Preise."
+
+msgid "Next scheduled step"
+msgstr "Nächster geplanter Schritt"
+
+msgid "The background scheduler is delayed. Check scheduled tasks."
+msgstr "Der Hintergrundplaner ist im Verzug. Prüfen Sie die geplanten Aufgaben."
+
+msgid "Rows"
+msgstr "Zeilen"
+
+msgid "Last check"
+msgstr "Letzte Prüfung"
+
+msgid "Supplier deferred until"
+msgstr "Lieferant zurückgestellt bis"
+
+msgid "Repeat 24 hours after each completed cycle"
+msgstr "24 Stunden nach Abschluss jedes Zyklus wiederholen"
+
+msgid "Pause"
+msgstr "Pausieren"
+
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+msgstr "Beginnen Sie mit einer Referenz. Sie können diese Seite während der Ausführung verlassen. Fehlende oder mehrdeutige Nachweise überschreiben die Verfügbarkeit nicht."
+
+msgid "Every five minutes"
+msgstr "Alle fünf Minuten"
+
+msgid "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+msgstr "Eine Verfügbarkeitsbestätigung, die älter als 72 Stunden ist, wird als veraltet markiert. Bei großen Katalogen kann ein vollständiger Zyklus länger dauern."
+
+msgid "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."
+msgstr "Löscht das WooCommerce-Produkt nicht. Bei der letzten verknüpften und überprüfbaren Bezugsquelle wird es unveröffentlicht und für neue Käufe gesperrt. Treffer ohne Verknüpfung müssen geprüft werden."

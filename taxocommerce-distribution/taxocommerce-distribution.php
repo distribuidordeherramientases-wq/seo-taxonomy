@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Distribution - Feeds & Sitemaps for WooCommerce
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-distribution/
  * Description: Publishes commercial feeds and professional XML sitemaps through independent bounded processes.
- * Version: 0.1.23
- * Release Date: 2026-11-29
+ * Version: 0.1.24
+ * Release Date: 2026-11-30
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -21,12 +21,12 @@ require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Distribution_Autotest_Code::boot();
 
-define( 'TAXOCOMMERCE_DISTRIBUTION_VERSION', '0.1.23' );
+define( 'TAXOCOMMERCE_DISTRIBUTION_VERSION', '0.1.24' );
 define( 'TAXOCOMMERCE_DISTRIBUTION_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_DISTRIBUTION_PATH', plugin_dir_path( __FILE__ ) );
 
 if ( ! defined( 'TCDIST_FEED_VERSION' ) ) {
-    define( 'TCDIST_FEED_VERSION', '0.1.23' );
+    define( 'TCDIST_FEED_VERSION', '0.1.24' );
 }
 if ( ! defined( 'TCDIST_FEED_DIR' ) ) {
     define( 'TCDIST_FEED_DIR', TAXOCOMMERCE_DISTRIBUTION_PATH . 'includes/feeds' );

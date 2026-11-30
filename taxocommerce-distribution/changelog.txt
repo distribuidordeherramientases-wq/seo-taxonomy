@@ -1,3 +1,6 @@
+= 0.1.24 (2026-11-30) =
+* Completed 84 administrative gettext keys per locale (420 entries), including Code Check, sitemap controls, OpenAI notices and manual. Preserved 366 previous keys, rebuilt five MO catalogues and strengthened POT/PO/MO regression. No feed generation or data changes. Issue #3130.
+
 = 0.1.23 (2026-11-29) =
 * Recover interrupted feed batches, five workload levels, PHP CPU/memory feedback, independent image resolution and checked file writes. Issue #3112.
 

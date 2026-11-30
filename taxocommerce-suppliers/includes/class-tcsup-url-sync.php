@@ -27,7 +27,7 @@ final class TCSUP_URL_Sync {
 		return (array) $wpdb->get_col( $wpdb->prepare( "SELECT proveedor FROM %i WHERE proveedor<>'' UNION SELECT proveedor FROM %i WHERE proveedor<>'' ORDER BY proveedor", TCSUP_Schema::catalog_table(), TCSUP_Schema::profiles_table() ) );
 	}
 
-	private static function provider_select( $id, $name = '', $required = false ) {
+	public static function provider_select( $id, $name = '', $required = false ) {
 		printf( '<select id="%s" name="%s" %s>', esc_attr( $id ), esc_attr( $name ), $required ? 'required' : '' );
 		printf( '<option value="">%s</option>', esc_html( $required ? __( 'Select supplier', 'taxocommerce-suppliers' ) : __( 'All suppliers', 'taxocommerce-suppliers' ) ) );
 		foreach ( self::providers() as $provider ) {
@@ -203,7 +203,12 @@ final class TCSUP_URL_Sync {
 		}
 		$result = array( 'id' => absint( $row['id'] ), 'name' => (string) $row['nombre'], 'provider' => (string) $row['proveedor'], 'http' => 0, 'identity' => 'unverified', 'price' => '', 'currency' => '', 'stock' => '', 'status' => 'invalid_url', 'checked' => gmdate( 'c' ) );
 		if ( wp_http_validate_url( $url ) ) {
-			$response = wp_safe_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0, 'limit_response_size' => 1048576, 'cookies' => array() ) );
+			$response = TCSUP_Stock_Job::locked( static function () use ( $url ) {
+				return wp_safe_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0, 'limit_response_size' => 1048576, 'cookies' => array() ) );
+			} );
+			if ( is_wp_error( $response ) && 'busy' === $response->get_error_code() ) {
+				wp_send_json_error( array( 'code' => 'busy' ), 409 );
+			}
 			if ( is_wp_error( $response ) ) {
 				$result['status'] = 'request_error';
 			} else {
@@ -278,6 +283,7 @@ final class TCSUP_URL_Sync {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice.
 		$status = isset( $_GET['link_status'] ) ? sanitize_key( wp_unslash( $_GET['link_status'] ) ) : '';
 		$log = get_transient( 'tcsup_url_log_' . get_current_user_id() );
+		TCSUP_Stock_Admin::render();
 		?>
 		<section class="tcsup-card">
 			<h2><?php esc_html_e( 'Sincronización', 'taxocommerce-suppliers' ); ?></h2>

@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.33
+Stable tag: 0.2.36
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -22,6 +22,7 @@ TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalo
 * Bulk CSV import/export of private supplier contact profiles for imported and manually created suppliers, including providers with zero products, with CPU-batched processing and error reporting. Unknown CSV supplier names are not created automatically; deleting a private profile never removes catalogue products.
 * CSV supplier imports and explicit manual product-source registration.
 * User-initiated URL observations using public structured product data, without automatic commercial updates.
+* Opt-in persistent supplier availability checks for accepted inventory, with five speed ceilings, pause/resume, provider backoff and optional repetition 24 hours after a completed cycle. Uses WordPress HTTP API to request existing supplier URLs with an identifiable user agent, Action Scheduler or WP-Cron. Only exact structured availability evidence updates the intermediate inventory; ambiguous results preserve the prior values. No additional external service or AI is used.
 * Reusable CSV mapping templates.
 * Generic canonical CSV import format and price-only update format; no provider templates preinstalled.
 * Compatibility with existing regional CSV feed parsing without preloading third-party supplier presets.
@@ -38,10 +39,10 @@ TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalo
 * Read-only, manually triggered Autotest of services, administration hooks, WooCommerce, settings and schema.
 
 Explicitly excluded:
-* Unattended crawling and unstructured website extraction.
+* Unstructured website extraction or bypassing supplier access controls.
 * GitHub Actions runners.
 * Cloud Run jobs.
-* Automatic supplier price and stock application.
+* Automatic application of supplier prices or availability to WooCommerce products.
 
 == Installation ==
 
@@ -51,6 +52,15 @@ Explicitly excluded:
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.36 =
+* Use a literal prepared SQL projection in the availability worker, preserving the existing fields, filters and behavior.
+
+= 0.2.35 =
+* Add opt-in persistent supplier availability checks, five speed ceilings, safe identity validation and guarded inventory-only updates. No automatic WooCommerce stock or price updates.
+
+= 0.2.34 =
+* Completed 74 administrative gettext keys per locale in five languages (370 entries), including Code Check, supplier synchronization, inventory states and supplier availability protection. Preserved all previous translations and functional behavior. Issue #3139.
 
 = 0.2.33 =
 * Continue inventory exports after navigating away. Persist checkpoints and private CSV; show progress, resume and download in Inventory.

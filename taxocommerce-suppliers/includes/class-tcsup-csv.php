@@ -1004,6 +1004,19 @@ final class TCSUP_CSV {
 				$changed = self::changed_fields( $existing, $data );
 				$data['estado_sincronizacion'] = $changed ? 'modificado' : (string) ( $existing['estado_sincronizacion'] ?? 'sin_cambios' );
 				$data['cambios_detectados']    = $changed ? implode( ',', $changed ) : '';
+				// Every import has a new compare-and-set revision, even within the same second.
+				$data['stock_job_marker'] = 'csv:' . wp_generate_uuid4();
+				if ( 'price_update' !== $mode && ( array_intersect( array_keys( $data ), array( 'stock_estado', 'stock_cantidad', 'stock_texto' ) ) || array_intersect( $changed, array( 'proveedor', 'proveedor_id_externo', 'source_row_key', 'sku', 'mpn', 'pais_origen', 'url_origen', 'url_canonica' ) ) ) ) {
+					// CSV data is not a verified live observation. Invalidate previous confirmations.
+					$data['stock_availability_confirmed_at'] = null;
+					$data['stock_quantity_confirmed_at'] = null;
+					$data['stock_last_known_quantity'] = null;
+					$data['stock_confirmed_status'] = '';
+					$data['stock_observation_status'] = '';
+					$data['stock_observation_http'] = 0;
+					$data['stock_observation_error'] = '';
+					$data['stock_failure_count'] = 0;
+				}
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Synchronous write to Suppliers-owned inventory/lock state; caching writes is not applicable.
 				$result = $wpdb->update( $table, $data, array( 'id' => absint( $existing['id'] ) ) );
 				if ( false === $result ) {
