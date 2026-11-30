@@ -79,7 +79,7 @@ foreach ( $locales as $locale ) {
     if ( $keys !== $pot_keys ) {
         tcsup_i18n_fail( 'PO/POT key mismatch for ' . $locale );
     }
-    foreach ( array( 'Price history', 'Read-only price snapshots. The first entry reflects the first captured price, not a reconstructed earlier price.', 'Code Check', 'Functionality Check', 'Official plugin page', 'Errors to fix', 'Recommended action:', 'Select supplier', 'Sincronización', 'Comprobar enlaces', 'Vincular producto manual', 'Supplier availability protection', 'Stopped', 'Completed', 'Update supplier availability', 'Confirmed available', 'Confirmed unavailable', 'Ambiguous identity or availability', 'Repeat 24 hours after each completed cycle', 'Stale availability' ) as $required_ui ) {
+    foreach ( array( 'Price history', 'Read-only price snapshots. The first entry reflects the first captured price, not a reconstructed earlier price.', 'Code Check', 'Functionality Check', 'Official plugin page', 'Errors to fix', 'Recommended action:', 'Select supplier', 'Sincronización', 'Comprobar enlaces', 'Vincular producto manual', 'Supplier availability protection', 'Stopped', 'Completed', 'Update supplier availability', 'Confirmed available', 'Confirmed unavailable', 'Ambiguous identity or availability', 'Repeat 24 hours after each completed cycle', 'Stale availability', 'Availability diagnostics', 'Recent scan events (last 100)', 'Consecutive failures' ) as $required_ui ) {
         if ( empty( $po[ $required_ui ] ) ) {
             tcsup_i18n_fail( $locale . ' missing visible UI translation: ' . $required_ui );
         }

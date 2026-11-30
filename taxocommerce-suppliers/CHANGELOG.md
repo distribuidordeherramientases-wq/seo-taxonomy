@@ -1,3 +1,9 @@
+## [0.2.37] — 2026-11-30 — Diagnóstico y protección HTTP 202 (#3129)
+
+- HTTP 202, 401 y respuestas 5xx transitorias activan la reducción de carga y el aplazamiento del proveedor/host. Para HTTP 202: mínimo 5 minutos desde el primer fallo, al menos 6 horas tras tres fallos consecutivos, respetando Retry-After. Nunca confirman stock.
+- Nuevo informe paginado de últimas observaciones por referencia (incluidas las ya guardadas), filtros de proveedor, estado, HTTP, ID y fecha UTC. Descarga JSON autenticada y registro acotado de los últimos 100 eventos nuevos, con duración, tamaño, MIME, error y aplazamiento; no se guardan cuerpos, cookies, credenciales ni URLs completas. No es un histórico exhaustivo. Sin nuevas tablas ni reactivación automática de tareas detenidas.
+- Regresiones de HTTP 202, aislamiento, conservación de stock, paginación y traducciones en cinco idiomas. No modifica WooCommerce, precios ni datos comerciales sin evidencia concluyente.
+
 ## [0.2.36] — 2026-11-30 — Corrección de Plugin Check (#3129)
 
 - Utiliza una proyección SQL literal y preparada en la lectura por cursor del sincronizador de disponibilidad; elimina la concatenación de columnas rechazada por WordPress Plugin Check. Mantiene exactamente los campos y filtros anteriores. Añade regresión de la consulta. Sin cambios en datos, stock de WooCommerce ni precios.

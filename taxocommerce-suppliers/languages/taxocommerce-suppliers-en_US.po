@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.35\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.37\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2495,3 +2495,39 @@ msgstr "An availability confirmation older than 72 hours is flagged as stale. A 
 
 msgid "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."
 msgstr "Does not delete the WooCommerce product; if it is the last verified linked source, it unpublishes the product and blocks new purchases. Unlinked matches require review."
+
+msgid "Unable to read availability diagnostics."
+msgstr "Unable to read availability diagnostics."
+
+msgid "Availability diagnostics"
+msgstr "Availability diagnostics"
+
+msgid "Latest observation per reference, including earlier scans. This is not a complete scan history."
+msgstr "Latest observation per reference, including earlier scans. This is not a complete scan history."
+
+msgid "HTTP 202 does not confirm availability. Requests to that supplier are deferred; its previous stock is preserved."
+msgstr "HTTP 202 does not confirm availability. Requests to that supplier are deferred; its previous stock is preserved."
+
+msgid "Up to 100 references per page and the last 100 matching recent events."
+msgstr "Up to 100 references per page and the last 100 matching recent events."
+
+msgid "Consecutive failures"
+msgstr "Consecutive failures"
+
+msgid "No scan results match these filters."
+msgstr "No scan results match these filters."
+
+msgid "First page"
+msgstr "First page"
+
+msgid "Next page"
+msgstr "Next page"
+
+msgid "Recent scan events (last 100)"
+msgstr "Recent scan events (last 100)"
+
+msgid "Duration"
+msgstr "Duration"
+
+msgid "Response"
+msgstr "Response"
