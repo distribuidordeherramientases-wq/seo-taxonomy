@@ -1,3 +1,6 @@
+= 0.1.21 (2026-11-30) =
+* Completed 73 administrative gettext keys per locale (365 entries) for Code Check and header. Preserved 125 previous keys, rebuilt five MO catalogues and strengthened POT/PO/MO regression. No FAQ, CSV, routing or data changes. Issue #3120.
+
 = 0.1.20 (2026-11-14) =
 * Autocheck funcional homogéneo con Import-Export: ejecutar, JSON del último resultado y grupos de diagnóstico, sin interfaz antes/después.
 * Cabecera visible también desde Contenidos de TaxoCommerce Core, limitada al contexto FAQs.
