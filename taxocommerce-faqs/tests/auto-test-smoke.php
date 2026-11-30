@@ -5,7 +5,7 @@
  */
 if ( 'cli' !== PHP_SAPI ) { exit( 1 ); }
 define( 'ABSPATH', __DIR__ );
-define( 'TAXOCOMMERCE_FAQS_VERSION', '0.1.20' );
+define( 'TAXOCOMMERCE_FAQS_VERSION', '0.1.21' );
 define( 'HOUR_IN_SECONDS', 3600 );
 function tc_faq_at_check( $ok, $name ) {
 	if ( ! $ok ) { fwrite( STDERR, 'FAIL FAQ Auto Test: ' . $name . PHP_EOL ); exit( 1 ); }
@@ -141,7 +141,7 @@ foreach ( array(
     $hero = ob_get_clean();
     tc_faq_at_check( 1 === substr_count( $hero, '<header class="tc-family-hero">' ), 'exactly one FAQ header: ' . json_encode( $route ) );
     tc_faq_at_check( false !== strpos( $hero, 'TaxoCommerce FAQs' ), 'FAQ title visible' );
-    tc_faq_at_check( false !== strpos( $hero, '0.1.20' ), 'FAQ release version visible' );
+    tc_faq_at_check( false !== strpos( $hero, TAXOCOMMERCE_FAQS_VERSION ), 'FAQ release version visible' );
     tc_faq_at_check( false !== strpos( $hero, 'Historial de versiones y mejoras' ), 'version history visible' );
 }
 foreach ( array(
@@ -158,3 +158,54 @@ foreach ( array(
 $_GET = array();
 
 echo 'FAQ Auto Test smoke passed: 25 checks, compatible comparison helper, unified UI, protected JSON and no FAQ writes.' . PHP_EOL;
+
+
+// Verify complete local gettext catalogues, including multiline PO strings.
+$catalog_root = dirname( __DIR__ ) . '/languages/taxocommerce-faqs';
+$read_catalog = static function ( $path ) {
+    $content = file_get_contents( $path );
+    tc_faq_at_check( is_string( $content ), 'Readable catalogue ' . $path );
+    $quoted = '"(?:[^"\x5c]|\x5c.)*"';
+    $field = '(' . $quoted . '(?:\n' . $quoted . ')*)';
+    preg_match_all( '/^msgid ' . $field . '\nmsgstr ' . $field . '$/m', $content, $entries, PREG_SET_ORDER );
+    $decode = static function ( $field ) {
+        $decoded = '';
+        foreach ( explode( "\n", $field ) as $part ) {
+            $value = json_decode( $part, true );
+            tc_faq_at_check( is_string( $value ), 'Valid quoted gettext field' );
+            $decoded .= $value;
+        }
+        return $decoded;
+    };
+    $map = array();
+    foreach ( $entries as $entry ) {
+        $id = $decode( $entry[1] );
+        tc_faq_at_check( ! array_key_exists( $id, $map ), 'Unique gettext key' );
+        $map[$id] = $decode( $entry[2] );
+    }
+    tc_faq_at_check( 199 === count( $map ) && 199 === preg_match_all( '/^msgid /m', $content ), '199 catalogue entries including metadata' );
+    return $map;
+};
+$pot = $read_catalog( $catalog_root . '.pot' );
+foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
+    $po = $read_catalog( $catalog_root . '-' . $locale . '.po' );
+    tc_faq_at_check( ! array_diff_key( $pot, $po ) && ! array_diff_key( $po, $pot ), 'POT/PO key parity ' . $locale );
+    $raw = file_get_contents( $catalog_root . '-' . $locale . '.mo' );
+    tc_faq_at_check( is_string( $raw ) && strlen( $raw ) >= 28, 'Readable MO ' . $locale );
+    $hdr = unpack( 'Vmagic/Vrevision/Vcount/Voriginal/Vtranslation', $raw );
+    tc_faq_at_check( 0x950412de === $hdr['magic'] && 199 === $hdr['count'], 'Valid MO header ' . $locale );
+    $compiled = array();
+    for ( $i = 0; $i < $hdr['count']; ++$i ) {
+        $id = unpack( 'Vlength/Voffset', $raw, $hdr['original'] + 8 * $i );
+        $value = unpack( 'Vlength/Voffset', $raw, $hdr['translation'] + 8 * $i );
+        $compiled[ substr( $raw, $id['offset'], $id['length'] ) ] = substr( $raw, $value['offset'], $value['length'] );
+    }
+    tc_faq_at_check( count( $compiled ) === count( $po ), 'MO key count ' . $locale );
+    foreach ( $po as $id => $value ) {
+        tc_faq_at_check( '' !== $value && ( $compiled[$id] ?? null ) === $value, 'PO/MO parity ' . $locale . ': ' . $id );
+    }
+    foreach ( array( 'Code Check', 'Errors to fix', 'Recommended action:', 'Version history and improvements' ) as $label ) {
+        tc_faq_at_check( ! empty( $po[$label] ), 'Administrative label ' . $locale . ': ' . $label );
+    }
+}
+echo "FAQs five gettext catalogues: POT/PO/MO parity passed.\n";
