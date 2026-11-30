@@ -104,6 +104,8 @@ jobs:
               php "$slug/tests/smoke.php"
             fi
             if [ "$slug" = "taxocommerce-google-bing" ]; then
+              php "$slug/tests/ecommerce-smoke.php"
+              node "$slug/tests/ecommerce-event-contract-smoke.js"
               php "$slug/tests/chatgpt-search-smoke.php"
               php "$slug/tests/gsc-freshness-smoke.php"
               php "$slug/tests/bing-shared-connection-smoke.php"
@@ -334,6 +336,7 @@ jobs:
           php taxocommerce-google-bing/tests/head-tags-smoke.php
           php taxocommerce-google-bing/tests/head-tags-inventory-smoke.php
           php taxocommerce-google-bing/tests/ecommerce-smoke.php
+          node taxocommerce-google-bing/tests/ecommerce-event-contract-smoke.js
           php taxocommerce-google-bing/tests/cloudflare-migration-smoke.php
           php -l taxocommerce-google-bing/includes/class-taxocommerce-insights-consent.php
           php taxocommerce-google-bing/tests/consent-smoke.php
