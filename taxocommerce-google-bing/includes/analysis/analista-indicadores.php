@@ -116,12 +116,16 @@ function taxocommerce_insights_indicators_gsc( $property, array $period ) {
         'days_available' => $available,
         'data_source' => $source,
     );
-    if ( 'gsc_property_web_final' !== $source || $expected <= 0 || $available !== $expected ) {
+    if ( 'gsc_property_web_final' !== $source || $expected <= 0 || $expected !== (int) $period['days'] || $available !== $expected ) {
         $out['state'] = 'partial';
         return $out;
     }
-    $impressions = max( 0.0, (float) ( $row['impressions'] ?? 0 ) );
-    $clicks = max( 0.0, (float) ( $row['clicks'] ?? 0 ) );
+    $impressions = TaxoCommerce_Insights_Data_Quality::gsc_metric( $row, 'impressions' );
+    $clicks = TaxoCommerce_Insights_Data_Quality::gsc_metric( $row, 'clicks' );
+    if ( null === $impressions || null === $clicks ) {
+        $out['state'] = 'partial';
+        return $out;
+    }
     $out['state'] = 'available';
     $out['metrics'] = array(
         'impressions' => $impressions,
@@ -149,16 +153,9 @@ function taxocommerce_insights_indicators_ga4( array $period ) {
     if ( ! function_exists( 'seo_google_analytics_run_report' ) ) {
         return $empty;
     }
-    $cache_key = 'tgb_indicators_ga4_v1_' . md5( $period['date_from'] . '|' . $period['date_to'] );
-    if ( function_exists( 'get_transient' ) ) {
-        $cached = get_transient( $cache_key );
-        if ( is_array( $cached ) ) {
-            return $cached;
-        }
-    }
     $date_ranges = array( array( 'startDate' => $period['date_from'], 'endDate' => $period['date_to'] ) );
     try {
-        $response = seo_google_analytics_run_report(
+        $response = TaxoCommerce_Insights_Data_Quality::ga4_shared_report(
             array(
                 'dateRanges' => $date_ranges,
                 'metrics' => array(
@@ -174,7 +171,7 @@ function taxocommerce_insights_indicators_ga4( array $period ) {
     } catch ( Throwable $error ) {
         return $empty;
     }
-    if ( is_wp_error( $response ) || ! is_array( $response ) ) {
+    if ( is_wp_error( $response ) || ! is_array( $response ) || ! TaxoCommerce_Insights_Data_Quality::ga4_complete( $response, 1, true ) ) {
         return $empty;
     }
     $row = (array) ( $response['rows'][0]['metricValues'] ?? array() );
@@ -183,6 +180,7 @@ function taxocommerce_insights_indicators_ga4( array $period ) {
     };
     $out = $empty;
     $out['state'] = 'available';
+    $out['collection'] = array( 'summary' => $response['_tgb_evidence'] ?? null, 'events' => null );
     $out['metrics'] = array(
         'sessions'   => (int) $metric( 0 ),
         'users'      => (int) $metric( 1 ),
@@ -193,7 +191,7 @@ function taxocommerce_insights_indicators_ga4( array $period ) {
 
     // Event counts are aggregated, not unique users or true funnel cohorts.
     try {
-        $events = seo_google_analytics_run_report(
+        $events = TaxoCommerce_Insights_Data_Quality::ga4_shared_report(
             array(
                 'dateRanges' => $date_ranges,
                 'dimensions' => array( array( 'name' => 'eventName' ) ),
@@ -201,7 +199,8 @@ function taxocommerce_insights_indicators_ga4( array $period ) {
                 'limit' => 250,
             )
         );
-        if ( ! is_wp_error( $events ) && is_array( $events ) ) {
+        if ( ! is_wp_error( $events ) && is_array( $events ) && TaxoCommerce_Insights_Data_Quality::ga4_complete( $events, 250 ) ) {
+            $out['collection']['events'] = $events['_tgb_evidence'] ?? null;
             $event_counts = array_fill_keys(
                 array( 'view_item', 'add_to_cart', 'begin_checkout', 'purchase' ),
                 0
@@ -220,9 +219,6 @@ function taxocommerce_insights_indicators_ga4( array $period ) {
         $out['state'] = 'partial';
     }
 
-    if ( function_exists( 'set_transient' ) ) {
-        set_transient( $cache_key, $out, 30 * MINUTE_IN_SECONDS );
-    }
     return $out;
 }
 
@@ -445,11 +441,22 @@ function taxocommerce_insights_indicators_build( $mode = 'week' ) {
 
     $periods = taxocommerce_insights_indicators_periods( $mode, $gsc_latest, $ga4_cutoff, 'week' === $mode ? 4 : 3 );
 
+    // Reuse only the identical property/window read during this build. No
+    // persisted GSC snapshot can prove that local imports have not changed.
+    $gsc_reads = array();
+    $read_gsc = static function ( array $period ) use ( $property, &$gsc_reads ) {
+        $key = $period['date_from'] . '|' . $period['date_to'];
+        if ( ! array_key_exists( $key, $gsc_reads ) ) {
+            $gsc_reads[$key] = taxocommerce_insights_indicators_gsc( $property, $period );
+        }
+        return $gsc_reads[$key];
+    };
+
     // If GSC has imported totals but not a complete selected interval, try
     // earlier closed intervals; never silently sum partial property rows.
     if ( $property && $gsc_latest && $periods ) {
         for ( $attempt = 0; $attempt < 4; $attempt++ ) {
-            $first = taxocommerce_insights_indicators_gsc( $property, $periods[0] );
+            $first = $read_gsc( $periods[0] );
             if ( 'available' === $first['state'] ) {
                 break;
             }
@@ -469,7 +476,7 @@ function taxocommerce_insights_indicators_build( $mode = 'week' ) {
             'date_to' => $period['date_to'],
             'days' => $period['days'],
             'label' => $period['label'],
-            'gsc' => taxocommerce_insights_indicators_gsc( $property, $period ),
+            'gsc' => $read_gsc( $period ),
             'ga4' => taxocommerce_insights_indicators_ga4( $period ),
         );
     }

@@ -10,6 +10,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php';
+
 /**
  * Run a bounded GA4 breakdown for an already closed calendar period.
  *
@@ -27,10 +29,18 @@ function taxocommerce_insights_executive_ga4_breakdown( $type, array $period ) {
         || ! in_array( $type, array( 'sources', 'pages', 'items' ), true ) ) {
         return $unavailable;
     }
-    $cache_key = 'tgb_exec_v1_' . md5( $type . '|' . $period['date_from'] . '|' . $period['date_to'] );
-    if ( function_exists( 'get_transient' ) ) {
+    $window = TaxoCommerce_Insights_Data_Quality::window( array( 'start' => $period['date_from'], 'end' => $period['date_to'] ) );
+    if ( ! $window ) {
+        return $unavailable;
+    }
+    // Earlier cache keys did not identify the connected GA4 property.
+    $identity = is_callable( array( 'TaxoCommerce_Google_Bing_Connections', 'report_connection_signature' ) )
+        ? TaxoCommerce_Google_Bing_Connections::report_connection_signature( 'analytics' ) : '';
+    $cache_key = '' === $identity ? '' : 'tgb_exec_v2_' . hash( 'sha256', $identity . '|' . $type . '|' . $window['start'] . '|' . $window['end'] );
+    if ( $cache_key && function_exists( 'get_transient' ) ) {
         $cache = get_transient( $cache_key );
-        if ( is_array( $cache ) ) {
+        if ( is_array( $cache ) && isset( $cache['observed_at'] ) && $cache['observed_at'] <= time() && time() - $cache['observed_at'] < 900
+            && ( $cache['period']['date_from'] ?? '' ) === $window['start'] && ( $cache['period']['date_to'] ?? '' ) === $window['end'] ) {
             return $cache;
         }
     }
@@ -61,10 +71,12 @@ function taxocommerce_insights_executive_ga4_breakdown( $type, array $period ) {
     } catch ( Throwable $error ) {
         return $unavailable;
     }
-    if ( ! is_array( $response ) || is_wp_error( $response ) ) {
+    if ( ! is_array( $response ) || is_wp_error( $response ) || ! TaxoCommerce_Insights_Data_Quality::ga4_response_valid( $response, array_column( $args['metrics'], 'name' ), array_column( $args['dimensions'], 'name' ) ) ) {
         return $unavailable;
     }
-    $result = array( 'state' => 'available', 'rows' => array(), 'period' => $period );
+    $complete = TaxoCommerce_Insights_Data_Quality::ga4_complete( $response, $args['limit'] );
+    // Rankings remain visible as bounded samples; they do not prove coverage.
+    $result = array( 'state' => 'available', 'rows' => array(), 'period' => $period, 'complete' => $complete, 'observed_at' => time() );
     foreach ( (array) ( $response['rows'] ?? array() ) as $row ) {
         $dimensions = (array) ( $row['dimensionValues'] ?? array() );
         $values = (array) ( $row['metricValues'] ?? array() );
@@ -101,8 +113,11 @@ function taxocommerce_insights_executive_ga4_breakdown( $type, array $period ) {
             );
         }
     }
-    if ( function_exists( 'set_transient' ) ) {
-        set_transient( $cache_key, $result, 15 * MINUTE_IN_SECONDS );
+    $timezone = $response['metadata']['timeZone'] ?? '';
+    $closed = is_string( $timezone ) && in_array( $timezone, DateTimeZone::listIdentifiers( DateTimeZone::ALL_WITH_BC ), true )
+        && $window['end'] < ( new DateTimeImmutable( 'today', new DateTimeZone( $timezone ) ) )->format( 'Y-m-d' );
+    if ( $cache_key && $complete && $closed && function_exists( 'set_transient' ) ) {
+        set_transient( $cache_key, $result, 900 );
     }
     return $result;
 }

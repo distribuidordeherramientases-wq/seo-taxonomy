@@ -136,10 +136,9 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
 
         $date_ranges = array(array('startDate' => $start_date, 'endDate' => $end_date));
         $run_report = static function(array $request) {
-            $response = seo_google_analytics_run_report($request);
             return class_exists('TaxoCommerce_Insights_Data_Quality', false)
-                ? TaxoCommerce_Insights_Data_Quality::validate_ga4($response, array_column($request['metrics'], 'name'), array_column($request['dimensions'] ?? array(), 'name'))
-                : $response;
+                ? TaxoCommerce_Insights_Data_Quality::ga4_shared_report($request)
+                : seo_google_analytics_run_report($request);
         };
         // rowCount is the complete result size, not the displayed sample.
         $limited = static function(array $response, $limit) {
@@ -178,6 +177,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
         $summary_row = (array) ($report['rows'][0] ?? array());
         $out = $empty;
         $out['available'] = true;
+        $out['collection'] = array('summary'=>$report['_tgb_evidence'] ?? null, 'events'=>null);
         $out['timezone'] = (string) ($report['metadata']['timeZone'] ?? '');
         $out['currency'] = (string) ($report['metadata']['currencyCode'] ?? '');
         $out['sessions'] = (int) $metric_value($summary_row, 0);
@@ -211,6 +211,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             'limit' => 250,
         ));
         if (!is_wp_error($events_report)) {
+            $out['collection']['events'] = $events_report['_tgb_evidence'] ?? null;
             $wanted = array_fill_keys(array(
                 'view_item','add_to_cart','view_cart','begin_checkout',
                 'add_shipping_info','add_payment_info','purchase','view_search_results'
