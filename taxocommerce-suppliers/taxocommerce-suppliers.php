@@ -34,6 +34,10 @@ require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-products.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-source-safety.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-purchasing.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-url-sync.php';
+require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-adapter.php';
+require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-store.php';
+require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-job.php';
+require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-admin.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-inventory-export.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-admin.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-profiles.php';
@@ -51,10 +55,13 @@ function taxocommerce_suppliers_activate() {
 	}
 }
 register_activation_hook( __FILE__, 'taxocommerce_suppliers_activate' );
+register_deactivation_hook( __FILE__, array( 'TCSUP_Stock_Job', 'deactivate' ) );
 
 function taxocommerce_suppliers_boot() {
 	TCSUP_Schema::maybe_install();
 	TCSUP_Admin::boot();
+	TCSUP_Stock_Job::boot();
+	TCSUP_Stock_Admin::boot();
 }
 add_action( 'plugins_loaded', 'taxocommerce_suppliers_boot', 30 );
 add_action( 'woocommerce_after_product_object_save', array( 'TCSUP_Price_History', 'on_product_save' ), 20, 1 );
