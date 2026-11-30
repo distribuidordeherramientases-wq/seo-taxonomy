@@ -2,6 +2,7 @@
 import importlib
 import io
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -22,9 +23,13 @@ class ProPackageTests(unittest.TestCase):
 
     def test_zip_is_standalone_and_excludes_tests(self):
         data, info = pack.package_mail_pro(ROOT)
-        self.assertEqual(info["version"], "0.1.1")
+        source = (ROOT / "taxocommerce-mail-pro/taxocommerce-mail-pro.php").read_text(encoding="utf-8")
+        version = re.search(r"^\s*\*\s*Version:\s*([^\s]+)\s*$", source, re.MULTILINE)
+        self.assertIsNotNone(version)
+        self.assertEqual(info["version"], version.group(1))
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             names = set(z.namelist())
+            self.assertEqual(z.read("taxocommerce-mail-pro/taxocommerce-mail-pro.php").decode("utf-8"), source)
         self.assertIn("taxocommerce-mail-pro/taxocommerce-mail-pro.php", names)
         self.assertIn("taxocommerce-mail-pro/includes/class-tcmailpro-mailbox.php", names)
         self.assertIn("taxocommerce-mail-pro/CHANGELOG.md", names)
@@ -55,6 +60,12 @@ class ProPackageTests(unittest.TestCase):
                     catalog = gettext.GNUTranslations(handle)
                 self.assertEqual(catalog.gettext("TaxoCommerce Mail Pro"), "TaxoCommerce Mail Pro")
                 self.assertNotEqual(catalog.gettext("Folders"), "")
+                self.assertEqual(catalog.gettext("Warning"), {
+                    "es_ES": "Advertencia", "en_US": "Warning",
+                    "fr_FR": "Avertissement", "de_DE": "Warnung", "nl_NL": "Waarschuwing",
+                }[locale])
+                summary = catalog.gettext("OK: %1$d / Warnings: %2$d / Errors: %3$d")
+                self.assertEqual(sorted(re.findall(r"%\d+\$d", summary)), ["%1$d", "%2$d", "%3$d"])
                 if locale != "en_US":
                     self.assertNotEqual(catalog.gettext("Folders"), "Folders")
 
