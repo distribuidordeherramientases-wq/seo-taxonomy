@@ -575,6 +575,7 @@ function taxocommerce_insights_indicators_build( $mode = 'week' ) {
         'period_mode' => $mode,
         'period_label' => 'week' === $mode ? 'Semanas completas (lunes-domingo)' : 'Meses naturales completos',
         'source_cutoffs' => array(
+            'gsc_property_fingerprint' => $property ? hash( 'sha256', $property ) : null,
             'gsc_latest_imported_date' => $gsc_latest ?: null,
             'ga4_latest_candidate_date' => $ga4_cutoff,
             'ga4_cutoff_method' => 'Día natural anterior; GA4 puede corregir datos posteriores. No equivale a fecha de evento con sesiones.',

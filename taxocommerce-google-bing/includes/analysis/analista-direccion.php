@@ -11,6 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php';
+require_once __DIR__ . '/analista-consolidacion.php';
 
 /**
  * Run a bounded GA4 breakdown for an already closed calendar period.
