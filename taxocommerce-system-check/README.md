@@ -125,3 +125,8 @@ Junto al diagnóstico inicial, selecciona un producto simple publicado, cantidad
 ## Diagnóstico adaptativo (0.2.48)
 
 Los países y provincias se obtienen de WooCommerce y los nombres de provincia inequívocos se normalizan al código configurado. El producto virtual no requiere envío, aunque sí puede necesitar datos fiscales de facturación; el descargable informa del número de archivos registrados sin exponer URLs. Peso, dimensiones y clase de envío se comprueban como requisitos potenciales, no como un fallo automático si faltan. Los estados No aplicable y No configurado se distinguen de No ejecutado. La lista de pagos muestra los títulos guardados y continúa siendo parcial. El esquema JSON 2 identifica el host y conserva ambos informes de forma independiente durante una hora por administrador y sitio. No se ejecuta el checkout, ni se efectúan pagos o se generan estadísticas.
+
+
+## Disponibilidad externa (0.2.49 y posteriores)
+
+Sistema > Disponibilidad y rendimiento presenta únicamente las muestras guardadas de las sondas externas: HTTP, TTFB, DNS, conexión, TLS, cobertura y episodios observados en 24h/7d/30d. El productor opcional se autoriza explícitamente; el endpoint `seo-system/v1/external-monitor` exige autenticación HMAC. El histórico nuevo se particiona por día UTC sin autoload y la ingestión es idempotente. Las sondas son secuenciales, con backoff y reenvío acotado. La vista no activa el monitor ni lanza chequeos. El smoke `tests/external-monitor-smoke.php` comprueba el contrato sintético, no la recepción real. Un HTTP correcto para la sonda no certifica el acceso de rastreadores ni el éxito de un checkout. Issues #3096 y #3155.
