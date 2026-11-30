@@ -177,9 +177,10 @@ final class TCSUP_Stock_Job {
 				$state = self::state();
 				if ( self::active( $state ) ) {
 					// The same checkpoint/marker is retained if a worker was interrupted.
-					self::schedule( $state );
 					if ( time() >= (int) $state['due'] ) {
 						self::advance( $state );
+					} else {
+						self::schedule( $state );
 					}
 				}
 			} );
@@ -219,7 +220,7 @@ final class TCSUP_Stock_Job {
 	public static function retry_after( $value, $now ) {
 		$value = trim( (string) $value );
 		if ( ctype_digit( $value ) ) {
-			return $now + min( (float) $value, PHP_INT_MAX - $now - 1 );
+			return $now + (int) min( (float) $value, 2147483647 - min( $now, 2147483646 ) );
 		}
 		$date = '' !== $value ? strtotime( $value ) : false;
 		return false !== $date ? max( $now, $date ) : $now;
@@ -260,7 +261,7 @@ final class TCSUP_Stock_Job {
 				throw new RuntimeException( 'permission' );
 			}
 			if ( 'waiting' === $state['status'] ) {
-				$state = self::initialise( $state );
+				$state = self::save( self::initialise( $state ) );
 			}
 			if ( is_array( $state['pending'] ) ) {
 				self::finish_pending( $state );
@@ -344,7 +345,7 @@ final class TCSUP_Stock_Job {
 		$state['position'] = ( $index + 1 ) % count( $state['queue'] );
 		$state['hosts'] = array_filter( $state['hosts'], static function ( $until ) { return $until > time(); } );
 		$code = (int) $result['meta']['http_status'];
-		$blocked = in_array( $code, array( 403, 429, 503 ), true ) || ( 0 === $code && 'request_error' === $result['meta']['error_code'] );
+		$blocked = in_array( $code, array( 403, 429, 503 ), true ) || ( $code >= 400 && $pending['retry'] > time() ) || ( 0 === $code && 'request_error' === $result['meta']['error_code'] );
 		$state['queue'][ $index ]['errors'] = $blocked ? $state['queue'][ $index ]['errors'] + 1 : 0;
 		$limits = self::limits( $state['effective'] );
 		if ( $blocked || $pending['seconds'] >= 6 ) {
