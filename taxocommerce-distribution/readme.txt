@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.23
+Stable tag: 0.1.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,6 +69,9 @@ English is the base source and UI language. Future localization should use stand
 6. Validate staging feeds before registering production URLs with Google, Microsoft or Pinterest.
 
 == Changelog ==
+
+= 0.1.24 =
+* Completed 84 administrative gettext keys in five languages (420 entries), including Code Check, sitemap controls, OpenAI channel notices and manual help. Preserved existing translations and feed generation logic. Issue #3130.
 
 = 0.1.23 =
 * Recover uncommitted feed batches with durable checkpoints, five workload levels, bounded PHP CPU/memory/time feedback, watchdog and retry. Resolve existing product image sources without a legacy PHP dependency. Issue #3112.

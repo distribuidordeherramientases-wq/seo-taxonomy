@@ -12,7 +12,7 @@ define( 'HOUR_IN_SECONDS', 3600 );
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'TCDIST_FEED_GROUP', 'fixture' );
-define( 'TCDIST_FEED_VERSION', '0.1.23' );
+define( 'TCDIST_FEED_VERSION', '0.1.24' );
 $GLOBALS['fixture_options'] = array();
 $GLOBALS['fixture_actions'] = array();
 $GLOBALS['fixture_cron'] = array();
@@ -207,3 +207,5 @@ try {
     }
     rmdir( $dir );
 }
+
+require __DIR__ . '/overview-i18n-smoke.php';
