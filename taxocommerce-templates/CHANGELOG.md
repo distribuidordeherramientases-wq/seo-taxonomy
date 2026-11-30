@@ -1,3 +1,10 @@
+## [0.4.35] — 2026-11-29 — Enlazado interno contextual
+
+- Clúster: especializaciones de hubs primarios; hub primario: familias hermanas y categorías de sus especializaciones; hub secundario: especializaciones hermanas.
+- Categoría: navegación a páginas temáticas que la enlazan explícitamente; producto: otras categorías de la misma familia WooCommerce, sin repetir categorías asignadas ni ancestros.
+- Bloques HTML compartidos en móvil y escritorio; máximo seis enlaces por bloque, consultas acotadas, sin imágenes, procesos, escrituras de catálogo ni nuevos requisitos. Pilotos internacionales no afectados. Mantener migas de pan, canonicals y JSON-LD existentes.
+- Validar en STAGING antes de producción; los datos incompletos omiten los bloques.
+
 ## [0.4.34] — 2026-11-27 — Transparencia de ofertas (#2998)
 
 - Aviso legal informativo plegado en la franja pública de campañas, móvil y escritorio, para tiendas con país base España. Sin cambios en precios ni cálculos; no certifica la comprobación histórica.

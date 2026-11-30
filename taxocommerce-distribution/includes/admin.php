@@ -545,6 +545,18 @@ function taxocommerce_distribution_render_automation() {
     ?>
     <div class="card" style="max-width:1000px;padding:20px;">
         <h2 style="margin-top:0;"><?php esc_html_e( 'Automation and workload', 'taxocommerce-distribution' ); ?></h2>
+        <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+            <input type="hidden" name="action" value="tcdist_feed_workload">
+            <?php wp_nonce_field( 'tcdist_feed_workload' ); ?>
+            <label for="tcdist-feed-workload"><?php esc_html_e( 'Feed workload', 'taxocommerce-distribution' ); ?></label>
+            <select id="tcdist-feed-workload" name="workload_level">
+                <?php foreach ( tcdist_feed_workload_labels() as $level => $label ) : ?>
+                    <option value="<?php echo esc_attr( $level ); ?>" <?php selected( tcdist_feed_workload_level(), $level ); ?>><?php echo esc_html( $level . ' — ' . $label ); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit" class="button button-primary"><?php esc_html_e( 'Save settings', 'taxocommerce-distribution' ); ?></button>
+        </form>
+        <p class="description"><?php esc_html_e( 'Smaller resumable batches adjust to PHP CPU, memory and time. The next generation keeps the same public URLs. A working WP-Cron is required for unattended recovery.', 'taxocommerce-distribution' ); ?></p>
         <p><?php esc_html_e( 'Feeds keep the adaptive regulator from the previous system, but work now runs through the dedicated Distribution worker. Each window uses a cursor, lock, and execution deadline; there is no dependency on the legacy central manager.', 'taxocommerce-distribution' ); ?></p>
 
         <table class="widefat striped">
@@ -552,6 +564,9 @@ function taxocommerce_distribution_render_automation() {
                 <tr><th><?php esc_html_e( 'Feed worker', 'taxocommerce-distribution' ); ?></th><td><?php echo $legacy_feed ? esc_html__( 'Legacy automation has priority during coexistence; manual execution is available here.', 'taxocommerce-distribution' ) : esc_html__( 'Owned by Distribution', 'taxocommerce-distribution' ); ?></td></tr>
                 <tr><th><?php esc_html_e( 'Daily regeneration', 'taxocommerce-distribution' ); ?></th><td><?php echo ! empty( $settings['auto_refresh'] ) ? esc_html( (string) ( $settings['daily_time'] ?? '03:30' ) ) : esc_html__( 'Disabled', 'taxocommerce-distribution' ); ?></td></tr>
                 <tr><th><?php esc_html_e( 'Last batch', 'taxocommerce-distribution' ); ?></th><td><?php echo esc_html( number_format_i18n( absint( $feed['last_batch_rows'] ?? 0 ) ) ); ?> <?php esc_html_e( 'products', 'taxocommerce-distribution' ); ?> · <?php echo esc_html( number_format_i18n( (float) ( $feed['last_batch_duration'] ?? 0 ), 2 ) ); ?> s</td></tr>
+                <tr><th><?php esc_html_e( 'Next batch', 'taxocommerce-distribution' ); ?></th><td><?php echo esc_html( number_format_i18n( absint( $feed['adaptive_next_batch_size'] ?? TCDIST_FEED_BATCH_SIZE ) ) ); ?> · <?php esc_html_e( 'pause', 'taxocommerce-distribution' ); ?> <?php echo esc_html( absint( $feed['adaptive_next_delay'] ?? 0 ) ); ?> s</td></tr>
+                <tr><th>CPU PHP</th><td><?php echo isset( $feed['last_batch_cpu_percent'] ) ? esc_html( number_format_i18n( $feed['last_batch_cpu_percent'], 1 ) . '%' ) : '—'; ?> · <?php esc_html_e( 'PHP memory', 'taxocommerce-distribution' ); ?>: <?php echo isset( $feed['last_batch_memory_ratio'] ) ? esc_html( number_format_i18n( 100 * $feed['last_batch_memory_ratio'], 1 ) . '%' ) : '—'; ?></td></tr>
+                <tr><th><?php esc_html_e( 'Completed batches', 'taxocommerce-distribution' ); ?> / <?php esc_html_e( 'Retries', 'taxocommerce-distribution' ); ?></th><td><?php echo esc_html( absint( $feed['batch_count'] ?? 0 ) . ' / ' . absint( $feed['total_retries'] ?? 0 ) ); ?></td></tr>
                 <tr><th><?php esc_html_e( 'Automatic sitemaps', 'taxocommerce-distribution' ); ?></th><td><?php echo $legacy_sitemap ? esc_html__( 'Temporarily managed by the legacy plugin', 'taxocommerce-distribution' ) : esc_html__( 'Distribution regenerates after product, page, post, and category changes', 'taxocommerce-distribution' ); ?></td></tr>
             </tbody>
         </table>

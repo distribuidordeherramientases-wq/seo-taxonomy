@@ -724,6 +724,11 @@ $json = array(
     <?php endif; ?>
 
 
+    <?php
+    require_once __DIR__ . '/template-discovery-links.php';
+    TCT_Discovery_Links::category($term);
+    ?>
+
     <!-- =====================================================
          CONSULTA HUMANA: FORMULARIO CONSERVADO, COMPACTO
     ====================================================== -->
