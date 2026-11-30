@@ -2,9 +2,6 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-msgid "Content-Type: text/plain; charset=UTF-8\nLanguage: es_ES\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
-msgstr ""
-
 msgid "Settings"
 msgstr ""
 
@@ -545,4 +542,153 @@ msgstr ""
 #: includes/class-tcmailpro-autocheck.php
 #, php-format
 msgid "OK: %1$d / Warnings: %2$d / Errors: %3$d"
+msgstr ""
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Checking IMAP accounts:"
+msgstr ""
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "The check was interrupted. Check accounts individually; completed results were retained."
+msgstr ""
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "IMAP checks authenticate and verify access to INBOX without reading messages or sending mail. SMTP delivery is not tested."
+msgstr ""
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Without JavaScript, use the individual account test buttons."
+msgstr ""
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Read operations use IMAP LOGIN, EXAMINE, UID SEARCH and BODY.PEEK without marking mail as read. Explicit administrator actions use SELECT, UID MOVE (RFC 6851), CREATE, RENAME and APPEND; there is no EXPUNGE or permanent deletion. Message viewing is bounded to 2 MB and complex encrypted/signed messages may not display."
+msgstr ""
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Functionality Check validates every account and explicitly tests IMAP authentication and read-only INBOX access. Code Check only checks PHP parsing. No emails are read or sent; SMTP delivery is not tested."
+msgstr ""
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Create the email address at your hosting provider, then open Mail Pro > Accounts. Enter the full mailbox address, hidden password and secure IMAP host. Additional accounts have separate settings; SMTP host, port and sender details are optional advanced fields."
+msgstr ""
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Pro capabilities"
+msgstr ""
+
+#: includes/class-tcmailpro-autocheck.php
+msgid "Mail Pro is a standalone advanced edition. It manages Inbox, Sent and Trash folders, text search, folder creation and renaming, bulk move and restore. No permanent deletion is implemented; Mail Lite remains a separate free plugin and is not required."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Mailboxes are configured."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "No mailbox is configured. Add a mailbox first."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Local account settings and encrypted credentials are valid."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Invalid account settings. Verify the email address, username, server names and SMTP port (465 or 587). IMAP uses port 993."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The saved credentials are missing or cannot be used. Check the username and password."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The stored password cannot be decrypted. Re-enter the mailbox password."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP server name is invalid."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The hosting PHP environment lacks the required secure socket or OpenSSL support."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP server name could not be resolved. Check DNS and the configured hostname."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Could not connect to IMAP port 993. Check the server, firewall and hosting network restrictions."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "TLS negotiation or certificate verification failed. Check the secure hostname and certificate."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server did not return a valid IMAP greeting."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server rejected authentication. Check the mailbox username, password and server access policy; the server may not distinguish them."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server rejected authentication due to an access or security policy."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server rejected an IMAP command as invalid. Protocol compatibility or a plugin defect needs investigation."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Authentication succeeded but access to INBOX was rejected."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server did not respond within the connection time limit."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP connection closed or a response could not be read."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP command could not be transmitted completely."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The IMAP connection is unavailable."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server response exceeded the safe diagnostic limit."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "An unexpected server response exceeded the safe limit."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "The server response could not be read completely."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "An unexpected internal error occurred. Review the plugin code and hosting PHP environment."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "Secure IMAP connection, authentication and INBOX access succeeded. No emails were read or sent."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "IMAP has not been tested for this configuration."
+msgstr ""
+
+#: includes/class-tcmailpro-diagnostics.php
+msgid "SMTP authentication and delivery have not been tested. No email was sent."
+msgstr ""
+
+#. Description of the plugin
+#: taxocommerce-mail-pro.php
+msgid "Standalone Pro client for hosting mailboxes, folders, sent messages, search and secure bulk IMAP operations."
 msgstr ""

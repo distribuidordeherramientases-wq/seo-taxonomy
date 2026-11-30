@@ -4,13 +4,15 @@ Tags: email, imap, smtp, webmail, multiple-accounts
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.7
+Stable tag: 0.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 TaxoCommerce Mail Lite: a free, standalone WordPress hosting mailbox reader and SMTP sender.
 
 == Description ==
+
+Choose the administration language in Users > Profile. Bundled catalogues cover Spanish, English, French, German and Dutch, including regional variants; installed WordPress language packs take priority. No separate plugin language setting is required.
 
 Lite is free and includes all existing mailbox configuration, inbox reading, reply, compose, user manual, and functional self-check features. It is not a full webmail suite. A separate optional Pro plugin adds advanced folder and message management, but is not included or required. Pro is a test release pending live mailbox validation and commercial availability.
 
@@ -59,6 +61,9 @@ No. SMTP configured for a mailbox in this plugin is used only by this plugin, no
 No. In this initial version, only administrators can access mail and manage accounts.
 
 == Changelog ==
+
+= 0.1.8 =
+* Respect administrator locale variants and translate plugin descriptions, header labels, activation guard and functional Autocheck results. Preserve accounts, protocols, saved reports and the independent Lite domain. Issue #3148.
 
 = 0.1.7 =
 * Expand the optional Pro information tab with a feature comparison, practical benefits, compatibility notes, and documentation link. No changes to mail functionality.

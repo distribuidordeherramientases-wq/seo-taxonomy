@@ -399,3 +399,69 @@ msgstr "Bekijk de documentatie van Mail Pro"
 
 msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
 msgstr "Mail Lite is de gratis zelfstandige editie. U kunt meerdere accounts instellen, de 12 nieuwste ontvangen berichten lezen, schrijven en antwoorden. Mail Pro is een afzonderlijke optionele plugin met geavanceerde mailfuncties; Lite heeft deze niet nodig."
+
+#: includes/class-tcmail-autocheck.php
+msgid "Encrypted credentials"
+msgstr "Versleutelde inloggegevens"
+
+#: includes/class-tcmail-autocheck.php
+msgid "IMAP transport"
+msgstr "IMAP-transport"
+
+#: includes/class-tcmail-autocheck.php
+msgid "Account configuration"
+msgstr "Accountconfiguratie"
+
+#: includes/class-tcmail-autocheck.php
+msgid "Isolated SMTP transport"
+msgstr "Geïsoleerd SMTP-transport"
+
+#: includes/class-tcmail-autocheck.php
+msgid "Live IMAP and SMTP test"
+msgstr "Live IMAP- en SMTP-test"
+
+#: includes/class-tcmail-autocheck.php
+msgid "OK"
+msgstr "OK"
+
+#: includes/class-tcmail-autocheck.php
+msgid "Warning"
+msgstr "Waarschuwing"
+
+#: includes/class-tcmail-autocheck.php
+msgid "Error"
+msgstr "Fout"
+
+#: includes/class-tcmail-autocheck.php
+msgid "AES-256-GCM available for account secrets."
+msgstr "AES-256-GCM beschikbaar voor geheime accountgegevens."
+
+#: includes/class-tcmail-autocheck.php
+msgid "PHP OpenSSL and secure socket functions available."
+msgstr "PHP OpenSSL en beveiligde socketfuncties beschikbaar."
+
+#: includes/class-tcmail-autocheck.php
+msgid "At least one mailbox is configured."
+msgstr "Er is minstens één postvak geconfigureerd."
+
+#: includes/class-tcmail-autocheck.php
+msgid "Plugin SMTP uses a new PHPMailer instance; does not modify wp_mail()."
+msgstr "De SMTP-functie van de plugin gebruikt een nieuwe PHPMailer-instantie; wp_mail() wordt niet gewijzigd."
+
+#: includes/class-tcmail-autocheck.php
+msgid "No remote connections or emails were sent by Autocheck. Use Test IMAP per mailbox and send one controlled SMTP email."
+msgstr "Autocheck heeft geen externe verbindingen gemaakt en geen e-mails verzonden. Gebruik de IMAP-test per postvak en verzend één gecontroleerde SMTP-testmail."
+
+#: includes/class-tcmail-autocheck.php
+#, php-format
+msgid "OK: %1$d / Warnings: %2$d / Errors: %3$d"
+msgstr "Geslaagd: %1$d / Waarschuwingen: %2$d / Fouten: %3$d"
+
+#: taxocommerce-mail-lite.php
+msgid "Deactivate the previous Mail Lite installation before activating this version."
+msgstr "Deactiveer de vorige Mail Lite-installatie voordat je deze versie activeert."
+
+#. Description of the plugin
+#: taxocommerce-mail-lite.php
+msgid "Free, independent Lite mail client for hosting accounts with secure IMAP inbox reading, replies and authenticated SMTP."
+msgstr "Gratis, zelfstandige Lite-mailclient voor hostingaccounts, met beveiligde IMAP-postvakweergave, antwoorden en geauthenticeerde SMTP."

@@ -1,3 +1,6 @@
+= 0.1.3 (2026-11-30) =
+* Respect administrator locale variants and translate plugin descriptions, header labels, IMAP diagnostics, JavaScript progress and current manuals. Preserve accounts, protocols, saved reports and the independent Pro domain. Issue #3148.
+
 = 0.1.2 =
 * Localize Autocheck result labels, statuses, static diagnostics, connection stages and totals in ES/EN/FR/DE/NL. Display saved known account diagnostics in the current administrator locale without changing stored rows, JSON exports, connection checks or mail operations. Regenerate POT/PO/MO and add offline presentation regression. Issue #3091.
 

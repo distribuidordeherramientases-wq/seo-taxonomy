@@ -18,7 +18,13 @@ function wp_strip_all_tags( $value ) { return strip_tags( $value ); }
 function sanitize_text_field( $value ) { return preg_replace( '/[\x00-\x1f\x7f]/', '', strip_tags( (string) $value ) ); }
 require_once dirname( __DIR__ ) . '/includes/class-tcmailpro-accounts.php';
 require_once dirname( __DIR__ ) . '/includes/class-tcmailpro-diagnostics.php';
-function __($text, $domain = '') { return ! empty( $GLOBALS['tcmailpro_test_translation'] ) && 'taxocommerce-mail-pro' === $domain ? 'i18n:' . $text : $text; }
+function __( $text, $domain = '' ) {
+    if ( 'taxocommerce-mail-pro' === $domain ) {
+        if ( ! empty( $GLOBALS['tcmailpro_test_translation'] ) ) { return 'i18n:' . $text; }
+        return $GLOBALS['tcmailpro_test_catalog'][$text] ?? $text;
+    }
+    return $text;
+}
 require_once dirname( __DIR__ ) . '/includes/class-tcmailpro-imap.php';
 function assert_mail( $value, $message ) {
     if ( ! $value ) {
@@ -101,3 +107,5 @@ $row = array( 'check' => 'future_check', 'status' => 'future_status', 'details' 
 assert_mail( $row === $display_row->invoke( null, $row ), 'Unknown legacy fields must remain visible.' );
 unset( $GLOBALS['tcmailpro_test_translation'] );
 echo "PASS: localized Autocheck presentation and stable saved reports.\n";
+
+require_once __DIR__ . '/i18n-smoke.php';

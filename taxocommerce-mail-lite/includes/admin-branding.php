@@ -61,10 +61,11 @@ add_action( 'admin_notices', static function () use ( $tc_brand_on_screen, $tc_b
     if ( ! $tc_brand_on_screen() || ! is_readable( $tc_brand_main ) ) {
         return;
     }
-    $plugin = get_file_data( $tc_brand_main, array( 'name' => 'Plugin Name', 'version' => 'Version', 'released' => 'Release Date', 'description' => 'Description' ) );
-    $title = preg_replace( '/\\s+-\\s+.*$/', '', (string) ( $plugin['name'] ?? '' ) );
-    $version = (string) ( $plugin['version'] ?? '' );
-    $released = (string) ( $plugin['released'] ?? '' );
+    $plugin = get_plugin_data( $tc_brand_main, false, true );
+    $release = get_file_data( $tc_brand_main, array( 'released' => 'Release Date' ) );
+    $title = preg_replace( '/\\s+-\\s+.*$/', '', (string) ( $plugin['Name'] ?? '' ) );
+    $version = (string) ( $plugin['Version'] ?? '' );
+    $released = (string) ( $release['released'] ?? '' );
     // Prefer native plugin gettext catalogs, with predictable fallbacks for
     // the five supported base languages until new catalogs are compiled.
     $tc_version_label = __( 'Version', 'taxocommerce-mail-lite' );
@@ -111,7 +112,7 @@ add_action( 'admin_notices', static function () use ( $tc_brand_on_screen, $tc_b
         <div class="tc-family-hero__copy">
             <p class="tc-family-hero__eyebrow">TaxoCommerce</p>
             <h1><?php echo esc_html( $title ); ?></h1>
-            <p class="tc-family-hero__desc"><?php echo esc_html( trim( wp_strip_all_tags( (string) ( $plugin['description'] ?? '' ) ) ) ); ?></p>
+            <p class="tc-family-hero__desc"><?php echo esc_html( trim( wp_strip_all_tags( (string) ( $plugin['Description'] ?? '' ) ) ) ); ?></p>
             <?php $tc_brand_info->render( $tc_brand_slug, $tc_language ); ?>
         </div>
         <div class="tc-family-hero__history-zone">
