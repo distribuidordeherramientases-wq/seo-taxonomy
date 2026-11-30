@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.34\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.35\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -2400,4 +2400,97 @@ msgstr ""
 
 #: includes/class-tcsup-autotest.php
 msgid "Missing purchase or visibility filter for discarded supplier sources."
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Waiting for next cycle"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Confirmed available"
+msgstr ""
+
+msgid "Confirmed unavailable"
+msgstr ""
+
+msgid "Backorder"
+msgstr ""
+
+msgid "Preorder"
+msgstr ""
+
+msgid "Discontinued"
+msgstr ""
+
+msgid "Ambiguous identity or availability"
+msgstr ""
+
+msgid "Not verified"
+msgstr ""
+
+msgid "Changed during the check"
+msgstr ""
+
+msgid "Stale availability"
+msgstr ""
+
+msgid "Job settings saved."
+msgstr ""
+
+msgid "Another availability operation is active. Try again after the current request."
+msgstr ""
+
+msgid "The background scheduler is unavailable."
+msgstr ""
+
+msgid "Invalid availability job request."
+msgstr ""
+
+msgid "Availability job interrupted. Review the scheduler and resume."
+msgstr ""
+
+msgid "Update supplier availability"
+msgstr ""
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+msgstr ""
+
+msgid "Next scheduled step"
+msgstr ""
+
+msgid "The background scheduler is delayed. Check scheduled tasks."
+msgstr ""
+
+msgid "Rows"
+msgstr ""
+
+msgid "Last check"
+msgstr ""
+
+msgid "Supplier deferred until"
+msgstr ""
+
+msgid "Repeat 24 hours after each completed cycle"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+msgstr ""
+
+msgid "Every five minutes"
+msgstr ""
+
+msgid "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+msgstr ""
+
+msgid "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."
 msgstr ""

@@ -824,7 +824,19 @@ final class TCSUP_Admin {
 							<td><?php if ( '' !== $supplier_url ) : ?><a class="button button-small" href="<?php echo esc_url( $supplier_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Purchase', 'taxocommerce-suppliers' ); ?></a><?php else : ?>—<?php endif; ?></td>
 							<td><?php echo esc_html( $row['pais_origen'] ?: '—' ); ?></td>
 							<td><?php echo esc_html( ( '' !== (string) $row['precio_con_iva'] ? $row['precio_con_iva'] : $row['precio_sin_iva'] ) . ' ' . $row['moneda'] ); ?></td>
-							<td><?php echo esc_html( '' !== (string) $row['stock_cantidad'] ? $row['stock_cantidad'] : $row['stock_estado'] ); ?></td>
+							<td><?php echo esc_html( '' !== (string) $row['stock_cantidad'] ? $row['stock_cantidad'] : $row['stock_estado'] ); ?>
+								<?php if ( ! empty( $row['stock_checked_at'] ) ) : ?>
+									<br><small><?php esc_html_e( 'Last check', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( $row['stock_checked_at'] ); ?> UTC · <?php echo esc_html( TCSUP_Stock_Admin::label( $row['stock_observation_status'] ?? '' ) ); ?></small>
+								<?php endif; ?>
+								<?php if ( ! empty( $row['stock_availability_confirmed_at'] ) ) : ?>
+									<br><small><?php echo esc_html( TCSUP_Stock_Admin::label( $row['stock_confirmed_status'] ) . ' · ' . $row['stock_availability_confirmed_at'] ); ?> UTC</small>
+									<?php if ( TCSUP_Stock_Store::stale( $row['stock_availability_confirmed_at'] ) ) : ?>
+										<br><small><?php esc_html_e( 'Stale availability', 'taxocommerce-suppliers' ); ?></small>
+									<?php endif; ?>
+								<?php elseif ( 'aceptado' === $row['estado_seleccion'] ) : ?>
+									<br><small><?php esc_html_e( 'Not verified', 'taxocommerce-suppliers' ); ?></small>
+								<?php endif; ?>
+							</td>
 							<td><strong><?php echo esc_html( self::selection_label( $row['estado_seleccion'] ) ); ?></strong></td>
 							<td><?php echo esc_html( self::sync_label( $row['estado_sincronizacion'] ) ); ?><?php echo $row['cambios_detectados'] ? '<br><small>' . esc_html( $row['cambios_detectados'] ) . '</small>' : ''; ?><?php if ( ! empty( $row['ultimo_error_sync'] ) ) : ?><br><small style="color:#b32d2e"><?php echo esc_html( $row['ultimo_error_sync'] ); ?></small><?php endif; ?></td>
 							<td>

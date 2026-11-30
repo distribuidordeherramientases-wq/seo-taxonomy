@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.34\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.35\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2402,3 +2402,96 @@ msgstr "Las protecciones para fuentes de proveedor descartadas están registrada
 #: includes/class-tcsup-autotest.php
 msgid "Missing purchase or visibility filter for discarded supplier sources."
 msgstr "Falta el filtro de compra o de visibilidad para las fuentes de proveedor descartadas."
+
+msgid "Running"
+msgstr "En ejecución"
+
+msgid "Waiting for next cycle"
+msgstr "Esperando al siguiente ciclo"
+
+msgid "Paused"
+msgstr "En pausa"
+
+msgid "Confirmed available"
+msgstr "Disponibilidad confirmada"
+
+msgid "Confirmed unavailable"
+msgstr "Agotado confirmado"
+
+msgid "Backorder"
+msgstr "Bajo pedido"
+
+msgid "Preorder"
+msgstr "Preventa"
+
+msgid "Discontinued"
+msgstr "Descatalogado"
+
+msgid "Ambiguous identity or availability"
+msgstr "Identidad o disponibilidad ambigua"
+
+msgid "Not verified"
+msgstr "Sin verificar"
+
+msgid "Changed during the check"
+msgstr "Modificado durante la comprobación"
+
+msgid "Stale availability"
+msgstr "Disponibilidad desactualizada"
+
+msgid "Job settings saved."
+msgstr "Configuración de la tarea guardada."
+
+msgid "Another availability operation is active. Try again after the current request."
+msgstr "Hay otra operación de disponibilidad activa. Vuelve a intentarlo después de la petición actual."
+
+msgid "The background scheduler is unavailable."
+msgstr "El programador de tareas en segundo plano no está disponible."
+
+msgid "Invalid availability job request."
+msgstr "Solicitud de tarea de disponibilidad no válida."
+
+msgid "Availability job interrupted. Review the scheduler and resume."
+msgstr "Tarea de disponibilidad interrumpida. Revisa el programador y reanuda el proceso."
+
+msgid "Update supplier availability"
+msgstr "Actualizar disponibilidad de proveedores"
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. Does not update WooCommerce products or prices."
+msgstr "Actualiza únicamente el inventario aceptado de proveedores cuando se verifica la referencia exacta. No modifica los productos ni los precios de WooCommerce."
+
+msgid "Next scheduled step"
+msgstr "Próximo paso programado"
+
+msgid "The background scheduler is delayed. Check scheduled tasks."
+msgstr "El programador de tareas en segundo plano lleva retraso. Comprueba las tareas programadas."
+
+msgid "Rows"
+msgstr "Filas"
+
+msgid "Last check"
+msgstr "Última comprobación"
+
+msgid "Supplier deferred until"
+msgstr "Proveedor aplazado hasta"
+
+msgid "Repeat 24 hours after each completed cycle"
+msgstr "Repetir 24 horas después de finalizar cada ciclo"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Refresh"
+msgstr "Actualizar"
+
+msgid "Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability."
+msgstr "Comienza con una referencia. Puedes salir de esta pantalla mientras se ejecuta el programador. La falta de evidencia o una evidencia ambigua no sobrescribe la disponibilidad."
+
+msgid "Every five minutes"
+msgstr "Cada cinco minutos"
+
+msgid "An availability confirmation older than 72 hours is flagged as stale. A complete cycle may take longer on large catalogues."
+msgstr "Una confirmación de disponibilidad de más de 72 horas se marca como desactualizada. Un ciclo completo puede durar más en catálogos grandes."
+
+msgid "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."
+msgstr "No borra el producto WooCommerce; si es su última fuente vinculada y verificable, lo despublica y bloquea nuevas compras. Las coincidencias sin vínculo requieren revisión."

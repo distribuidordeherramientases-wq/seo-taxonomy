@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Stable TCSUP_ public class names are an existing namespace/API contract; renaming would break extensions.
 final class TCSUP_Schema {
 
-	const DB_VERSION = '1.2.0';
+	const DB_VERSION = '1.3.0';
 
 	public static function catalog_table() {
 		global $wpdb;
@@ -65,6 +65,16 @@ final class TCSUP_Schema {
 			stock_estado VARCHAR(50) NOT NULL DEFAULT '',
 			stock_cantidad DECIMAL(18,4) NULL,
 			stock_texto VARCHAR(255) NOT NULL DEFAULT '',
+			stock_checked_at DATETIME NULL,
+			stock_availability_confirmed_at DATETIME NULL,
+			stock_quantity_confirmed_at DATETIME NULL,
+			stock_last_known_quantity DECIMAL(18,4) NULL,
+			stock_confirmed_status VARCHAR(32) NOT NULL DEFAULT '',
+			stock_observation_status VARCHAR(32) NOT NULL DEFAULT '',
+			stock_observation_http SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+			stock_observation_error VARCHAR(64) NOT NULL DEFAULT '',
+			stock_failure_count INT UNSIGNED NOT NULL DEFAULT 0,
+			stock_job_marker VARCHAR(64) NOT NULL DEFAULT '',
 			imagenes LONGTEXT NULL,
 			hash_producto CHAR(64) NOT NULL DEFAULT '',
 			hash_aplicado CHAR(64) NULL,
@@ -90,6 +100,8 @@ final class TCSUP_Schema {
 			KEY proveedor_externo (proveedor,proveedor_id_externo),
 			KEY proveedor_sku (proveedor,sku),
 			KEY proveedor_pais_sku (proveedor,pais_origen,sku),
+			KEY proveedor_pais_mpn (proveedor,pais_origen,mpn),
+			KEY proveedor_seleccion_id (proveedor,estado_seleccion,id),
 			KEY object_id (object_id),
 			KEY estado_seleccion (estado_seleccion),
 			KEY estado_sincronizacion (estado_sincronizacion),

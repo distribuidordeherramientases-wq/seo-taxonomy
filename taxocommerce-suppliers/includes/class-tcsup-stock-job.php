@@ -1,0 +1,382 @@
+<?php
+/**
+ * Persistent supplier availability worker. One HTTP request per invocation.
+ *
+ * @package TaxoCommerceSuppliers
+ */
+defined( 'ABSPATH' ) || exit;
+
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Established plugin namespace.
+final class TCSUP_Stock_Job {
+	const OPTION = 'tcsup_stock_job';
+	const HOOK = 'tcsup_stock_tick';
+	const WATCHDOG = 'tcsup_stock_watchdog';
+	const GROUP = 'taxocommerce-suppliers-stock';
+
+	public static function boot() {
+		add_action( self::HOOK, array( __CLASS__, 'tick' ), 10, 2 );
+		add_action( self::WATCHDOG, array( __CLASS__, 'watchdog' ) );
+		add_action( 'admin_init', array( __CLASS__, 'recover_schedule' ) );
+		add_filter( 'cron_schedules', array( __CLASS__, 'interval' ) );
+	}
+
+	public static function interval( $schedules ) {
+		$schedules['tcsup_stock_five_minutes'] = array( 'interval' => 300, 'display' => __( 'Every five minutes', 'taxocommerce-suppliers' ) );
+		return $schedules;
+	}
+
+	public static function limits( $level ) {
+		// Subsecond delays are rounded up by the scheduler. No PHP worker sleeps.
+		$levels = array( 1 => array( 5, 3, 20, 600, 21600 ), 2 => array( 10, 2, 25, 300, 10800 ), 3 => array( 20, 1, 30, 180, 3600 ), 4 => array( 35, 1, 40, 120, 3600 ), 5 => array( 50, 1, 45, 60, 3600 ) );
+		return $levels[ max( 1, min( 5, (int) $level ) ) ];
+	}
+
+	private static function lock_name() {
+		global $wpdb;
+		return 'tcsup_stock_' . substr( hash( 'sha256', DB_NAME . '|' . $wpdb->prefix ), 0, 40 );
+	}
+
+	public static function owns_lock() {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Session-scoped advisory lock; fail closed if the connection changed.
+		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT IS_USED_LOCK(%s)=CONNECTION_ID()', self::lock_name() ) );
+	}
+
+	/** Serialize admin commands, worker and watchdog across PHP processes. */
+	public static function locked( $callback ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic, nonblocking database lock; releases on connection close.
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s,0)', self::lock_name() ) ) ) {
+			return new WP_Error( 'busy' );
+		}
+		try {
+			wp_cache_delete( self::OPTION, 'options' );
+			wp_cache_delete( 'notoptions', 'options' );
+			return $callback();
+		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Release only our session's advisory lock.
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name() ) );
+		}
+	}
+
+	public static function state() {
+		$state = get_option( self::OPTION, false );
+		return is_array( $state ) && isset( $state['token'], $state['step'], $state['status'] ) ? $state : array();
+	}
+
+	private static function save( $state ) {
+		if ( ! self::owns_lock() ) {
+			throw new RuntimeException( 'lost_lock' );
+		}
+		$state['updated'] = time();
+		if ( ! update_option( self::OPTION, $state, false ) && self::state() !== $state ) {
+			throw new RuntimeException( 'checkpoint_failed' );
+		}
+		return $state;
+	}
+
+	private static function active( $state ) {
+		return in_array( $state['status'] ?? '', array( 'running', 'waiting' ), true );
+	}
+
+	private static function ensure_watchdog() {
+		if ( ! wp_next_scheduled( self::WATCHDOG ) ) {
+			wp_schedule_event( time() + 300, 'tcsup_stock_five_minutes', self::WATCHDOG );
+		}
+		// AS is an independent recovery route when WP-Cron is delayed.
+		if ( function_exists( 'as_schedule_recurring_action' ) && function_exists( 'as_has_scheduled_action' ) && ! as_has_scheduled_action( self::WATCHDOG, array(), self::GROUP ) ) {
+			as_schedule_recurring_action( time() + 300, 300, self::WATCHDOG, array(), self::GROUP, true );
+		}
+		return (bool) wp_next_scheduled( self::WATCHDOG ) || ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::WATCHDOG, array(), self::GROUP ) );
+	}
+
+	public static function recover_schedule() {
+		$state = self::state();
+		if ( self::active( $state ) && ! wp_next_scheduled( self::WATCHDOG ) ) {
+			self::ensure_watchdog();
+		}
+	}
+
+	public static function deactivate() {
+		wp_unschedule_hook( self::HOOK );
+		wp_clear_scheduled_hook( self::WATCHDOG );
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			as_unschedule_all_actions( self::HOOK, array(), self::GROUP );
+			as_unschedule_all_actions( self::WATCHDOG, array(), self::GROUP );
+		}
+	}
+
+	private static function schedule( $state ) {
+		$args = array( $state['token'], (int) $state['step'] );
+		$due = min( time() + DAY_IN_SECONDS, max( time() + 1, (int) $state['due'] ) );
+		if ( function_exists( 'as_schedule_single_action' ) && function_exists( 'as_has_scheduled_action' ) ) {
+			if ( as_has_scheduled_action( self::HOOK, $args, self::GROUP ) || as_schedule_single_action( $due, self::HOOK, $args, self::GROUP, true ) ) {
+				return true;
+			}
+		}
+		return (bool) wp_next_scheduled( self::HOOK, $args ) || (bool) wp_schedule_single_event( $due, self::HOOK, $args );
+	}
+
+	private static function initialise( $state ) {
+		$state['queue'] = TCSUP_Stock_Store::provider_queue( $state['supplier'], $state['country'], $state['id'] );
+		$state['total'] = array_sum( array_column( $state['queue'], 'total' ) );
+		$state['processed'] = 0;
+		$state['counts'] = array();
+		$state['position'] = 0;
+		$state['batch_items'] = 0;
+		$state['batch_seconds'] = 0.0;
+		$state['effective'] = $state['level'];
+		$state['pending'] = null;
+		$state['status'] = 'running';
+		$state['error'] = '';
+		$state['started'] = time();
+		return $state;
+	}
+
+	public static function command( $operation, $filters = array() ) {
+		try {
+			return self::locked( static function () use ( $operation, $filters ) {
+				$state = self::state();
+				if ( 'start' === $operation ) {
+					if ( self::active( $state ) || 'paused' === ( $state['status'] ?? '' ) ) {
+						return new WP_Error( 'busy' );
+					}
+					if ( ! self::ensure_watchdog() ) {
+						return new WP_Error( 'scheduler' );
+					}
+					$state = self::initialise( array(
+						'token' => wp_generate_uuid4(), 'step' => 1, 'supplier' => $filters['supplier'], 'country' => $filters['country'], 'id' => $filters['id'],
+						'level' => $filters['level'], 'repeat' => $filters['repeat'], 'owner' => get_current_user_id(), 'due' => time() + 1,
+						'hosts' => array_filter( $state['hosts'] ?? array(), static function ( $until ) { return $until > time(); } ),
+					) );
+				} elseif ( 'pause' === $operation && self::active( $state ) ) {
+					$state['paused_from'] = $state['status'];
+					$state['status'] = 'paused';
+				} elseif ( 'resume' === $operation && 'paused' === ( $state['status'] ?? '' ) ) {
+					if ( ! self::ensure_watchdog() ) {
+						return new WP_Error( 'scheduler' );
+					}
+					$state['status'] = $state['paused_from'] ?? 'running';
+					$state['owner'] = get_current_user_id();
+					$state['due'] = max( time() + 1, (int) $state['due'] );
+					$state['error'] = '';
+				} elseif ( 'stop' === $operation && ( self::active( $state ) || 'paused' === ( $state['status'] ?? '' ) ) ) {
+					$state['status'] = 'stopped';
+					$state['repeat'] = false;
+					$state['pending'] = null;
+				} else {
+					return new WP_Error( 'invalid_operation' );
+				}
+				// Do not change the in-flight marker on pause/resume. Old callbacks are harmless.
+				$state = self::save( $state );
+				if ( self::active( $state ) ) {
+					self::schedule( $state );
+				}
+				return $state;
+			} );
+		} catch ( Throwable $exception ) {
+			return new WP_Error( 'stock_job_error' );
+		}
+	}
+
+	public static function watchdog() {
+		try {
+			self::locked( static function () {
+				$state = self::state();
+				if ( self::active( $state ) ) {
+					// The same checkpoint/marker is retained if a worker was interrupted.
+					if ( time() >= (int) $state['due'] ) {
+						self::advance( $state );
+					} else {
+						self::schedule( $state );
+					}
+				}
+			} );
+		} catch ( Throwable $exception ) {
+			// A later watchdog can retry the last persisted checkpoint.
+		}
+	}
+
+	public static function tick( $token, $step ) {
+		try {
+			self::locked( static function () use ( $token, $step ) {
+				$state = self::state();
+				if ( ! self::active( $state ) || $token !== $state['token'] || (int) $step !== (int) $state['step'] || time() < (int) $state['due'] ) {
+					return;
+				}
+				self::advance( $state );
+			} );
+		} catch ( Throwable $exception ) {
+			// No cursor is advanced on an unexpected failure.
+		}
+	}
+
+	private static function next( $state, $delay ) {
+		++$state['step'];
+		$state['due'] = time() + max( 1, (int) $delay );
+		$state = self::save( $state );
+		if ( self::active( $state ) ) {
+			self::schedule( $state );
+		}
+	}
+
+	private static function pressure() {
+		$limit = wp_convert_hr_to_bytes( ini_get( 'memory_limit' ) );
+		return $limit > 0 && memory_get_usage( true ) > 0.75 * $limit;
+	}
+
+	public static function retry_after( $value, $now ) {
+		$value = trim( (string) $value );
+		if ( ctype_digit( $value ) ) {
+			return (float) $value >= PHP_INT_MAX - $now - 1 ? PHP_INT_MAX - 1 : $now + (int) $value;
+		}
+		$date = '' !== $value ? strtotime( $value ) : false;
+		return false !== $date ? max( $now, $date ) : $now;
+	}
+
+	private static function observe( $row ) {
+		$started = gmdate( 'Y-m-d H:i:s' );
+		$url = trim( (string) ( $row['url_origen'] ?: $row['url_canonica'] ) );
+		$result = TCSUP_Stock_Adapter::result( 'error', 0, 'invalid_url' );
+		$retry = 0;
+		if ( wp_http_validate_url( $url ) ) {
+			$response = wp_safe_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0, 'limit_response_size' => 1048576, 'cookies' => array(), 'user-agent' => 'TaxoCommerce Suppliers/' . TAXOCOMMERCE_SUPPLIERS_VERSION . ' (availability checker)' ) );
+			if ( is_wp_error( $response ) ) {
+				$result = TCSUP_Stock_Adapter::result( 'error', 0, 'request_error' );
+			} else {
+				$code = (int) wp_remote_retrieve_response_code( $response );
+				$retry = self::retry_after( wp_remote_retrieve_header( $response, 'retry-after' ), time() );
+				$body = wp_remote_retrieve_body( $response );
+				if ( 200 === $code && strlen( $body ) < 1048576 ) {
+					$result = ( new TCSUP_Stock_Adapter() )->observe( $body, $row );
+					if ( TCSUP_Stock_Adapter::confirmed( $result ) && TCSUP_Stock_Store::shared_identity( $row, $result ) ) {
+						$result['availability']['status'] = 'ambiguous';
+						$result['meta']['error_code'] = 'shared_identity';
+					}
+				} else {
+					$result = TCSUP_Stock_Adapter::result( 'error', $code, 200 === $code ? 'response_limit' : 'http_error' );
+				}
+			}
+		}
+		$result['meta']['observed_at'] = $started;
+		return array( 'result' => $result, 'retry' => $retry );
+	}
+
+	/** One provider/cursor selected per invocation; no unbounded per-row loops. */
+	private static function advance( $state ) {
+		try {
+			if ( ! user_can( (int) $state['owner'], TCSUP_Admin::capability() ) ) {
+				throw new RuntimeException( 'permission' );
+			}
+			if ( 'waiting' === $state['status'] ) {
+				$state = self::save( self::initialise( $state ) );
+			}
+			if ( is_array( $state['pending'] ) ) {
+				self::finish_pending( $state );
+				return;
+			}
+			if ( self::pressure() ) {
+				$state['effective'] = max( 1, $state['effective'] - 1 );
+				self::next( $state, self::limits( $state['effective'] )[3] );
+				return;
+			}
+			$now = time();
+			$count = count( $state['queue'] );
+			$index = null;
+			$earliest = PHP_INT_MAX;
+			for ( $offset = 0; $offset < $count; ++$offset ) {
+				$i = ( $state['position'] + $offset ) % $count;
+				$provider = $state['queue'][ $i ];
+				if ( $provider['done'] ) {
+					continue;
+				}
+				if ( $provider['until'] <= $now ) {
+					$index = $i;
+					break;
+				}
+				$earliest = min( $earliest, $provider['until'] );
+			}
+			if ( null === $index ) {
+				if ( PHP_INT_MAX !== $earliest ) {
+					self::next( $state, max( 1, $earliest - $now ) );
+				} else {
+					$state['status'] = $state['repeat'] ? 'waiting' : 'completed';
+					$state['finished'] = $now;
+					self::next( $state, DAY_IN_SECONDS );
+				}
+				return;
+			}
+			$provider = $state['queue'][ $index ];
+			$row = TCSUP_Stock_Store::next_row( $provider, $state['country'], $state['id'] );
+			if ( ! $row ) {
+				$state['queue'][ $index ]['done'] = true;
+				self::next( $state, 1 );
+				return;
+			}
+			$host = strtolower( (string) wp_parse_url( (string) ( $row['url_origen'] ?: $row['url_canonica'] ), PHP_URL_HOST ) );
+			if ( '' !== $host && ( $state['hosts'][ $host ] ?? 0 ) > $now ) {
+				$state['queue'][ $index ]['until'] = $state['hosts'][ $host ];
+				self::next( $state, 1 );
+				return;
+			}
+			$begin = microtime( true );
+			$observation = self::observe( $row );
+			$state['pending'] = array( 'index' => $index, 'row' => $row, 'result' => $observation['result'], 'retry' => $observation['retry'], 'host' => $host, 'seconds' => microtime( true ) - $begin );
+			// Persist the result before the commercial write; retry uses the same marker.
+			$state = self::save( $state );
+			self::finish_pending( $state );
+		} catch ( Throwable $exception ) {
+			if ( self::owns_lock() ) {
+				$current = self::state();
+				$current['paused_from'] = $current['status'];
+				$current['status'] = 'paused';
+				$current['error'] = 'stock_job_error';
+				self::save( $current );
+			}
+		}
+	}
+
+	private static function finish_pending( $state ) {
+		$pending = $state['pending'];
+		$row = $pending['row'];
+		$result = $pending['result'];
+		$index = $pending['index'];
+		$marker = $state['token'] . ':' . $state['step'];
+		if ( ! self::owns_lock() ) {
+			throw new RuntimeException( 'lost_lock' );
+		}
+		$applied = TCSUP_Stock_Store::apply( $row, $result, $marker );
+		$status = $applied ? $result['availability']['status'] : 'conflict';
+		$state['counts'][ $status ] = (int) ( $state['counts'][ $status ] ?? 0 ) + 1;
+		++$state['processed'];
+		$state['queue'][ $index ]['cursor'] = (int) $row['id'];
+		$state['position'] = ( $index + 1 ) % count( $state['queue'] );
+		$state['hosts'] = array_filter( $state['hosts'], static function ( $until ) { return $until > time(); } );
+		$code = (int) $result['meta']['http_status'];
+		$blocked = in_array( $code, array( 403, 429, 503 ), true ) || ( $code >= 400 && $pending['retry'] > time() ) || ( 0 === $code && 'request_error' === $result['meta']['error_code'] );
+		$state['queue'][ $index ]['errors'] = $blocked ? $state['queue'][ $index ]['errors'] + 1 : 0;
+		$limits = self::limits( $state['effective'] );
+		if ( $blocked || $pending['seconds'] >= 6 ) {
+			$state['effective'] = max( 1, min( 3, $state['effective'] - 1 ) );
+		}
+		if ( $blocked ) {
+			$until = max( (int) $pending['retry'], time() + ( $state['queue'][ $index ]['errors'] >= 3 ? $limits[4] : 60 ) );
+			$state['queue'][ $index ]['until'] = $until;
+			if ( '' !== $pending['host'] ) {
+				$state['hosts'][ $pending['host'] ] = $until;
+			}
+		}
+		$state['last'] = array( 'id' => (int) $row['id'], 'supplier' => $row['proveedor'], 'status' => $status, 'http' => $code, 'checked' => $result['meta']['observed_at'] );
+		$state['pending'] = null;
+		++$state['batch_items'];
+		$state['batch_seconds'] += $pending['seconds'];
+		$limits = self::limits( $state['effective'] );
+		$delay = $limits[1];
+		if ( $state['batch_items'] >= $limits[0] || $state['batch_seconds'] >= $limits[2] ) {
+			$delay = $limits[3];
+			$state['batch_items'] = 0;
+			$state['batch_seconds'] = 0.0;
+		}
+		self::next( $state, $delay );
+	}
+}

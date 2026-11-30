@@ -1,3 +1,10 @@
+## [0.2.35] — 2026-11-30 — Sincronización de disponibilidad (#3129)
+
+- Nuevo proceso opt-in en Sincronización: filtros proveedor, país e ID de inventario, cinco niveles, pausa, reanudación, parada, repetición a las 24 horas de finalizar cada ciclo y contadores por resultado.
+- Una consulta HTTP por ejecución, sin esperas bloqueantes, identificación exacta JSON-LD, bloqueo compartido con comprobador manual, aplazamiento por proveedor y host, Retry-After y reducción de ritmo por presión de memoria, latencia y errores. Los niveles son límites, no garantías de rendimiento.
+- Escritura exclusiva en inventario intermedio aceptado, con revisión de importación CSV, marcador idempotente y fechas independientes de comprobación, estado y cantidad. Si falta evidencia, se conserva lo confirmado. Cuando se confirma estado pero no cantidad, la cantidad anterior queda como histórico, no como cantidad actual. Vigencia informativa de 72 horas.
+- Se mantienen los catálogos de traducción de 0.2.34 y se añaden 31 claves en los cinco idiomas (805 claves de interfaz en total). Sin actualización automática de WooCommerce, precios, productos, pedidos, enlaces, contenidos ni decisiones de selección. El adaptador genérico inicial no garantiza cobertura de todos los proveedores o variantes.
+
 ## [0.2.34] — 2026-11-30 — Traducciones administrativas de sincronización e inventario (#3139)
 
 - Añade 74 claves gettext en ES/EN/FR/DE/NL (370 entradas), manteniendo las 700 anteriores; 774 claves y 3.870 traducciones en total.
