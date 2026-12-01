@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.49
+Stable tag: 0.2.50
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.50 =
+* Complete the integrated user and technical documentation for the optional external HTTP monitor (0.2.49, issue #3096): read-only views, coverage, signed ingestion, bounded history, recovery, actual crawler-access limits and verification. Documentation only; no monitor activation, diagnostic or route change. Refs #3155.
 
 = 0.2.49 =
 * Expose stored external availability and latency charts, incident observations and coverage without triggering diagnostics; restore signed ingestion, bounded daily history and read-only functional monitor check. Optional GitHub Actions collector with encrypted pending records, backoff and alerts; requires explicit administrator configuration.

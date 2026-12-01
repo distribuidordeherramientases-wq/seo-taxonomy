@@ -1,3 +1,7 @@
+## [0.2.50] — 2026-11-30 — External monitor manuals (#3155)
+
+- Complete the integrated user and technical documentation for the optional external HTTP monitor (0.2.49, issue #3096): read-only views, coverage, signed ingestion, bounded history, recovery, actual crawler-access limits and verification. Documentation only; no monitor activation, diagnostic or route change. Refs #3155.
+
 ## [0.2.49] — 2026-11-29 — External availability monitor (#3096)
 
 - Expose the existing HTTP monitor in System > Availability and performance, with saved-only visualization, HTTP/TTFB/DNS/connect/TLS, 24h/7d/30d, observed availability and coverage, and observed incident windows. Restore the existing signed REST route. Partition new history into bounded non-autoloaded UTC-day options, preserving legacy samples and idempotent ingestion. No diagnostic scan or secret creation on opening this tab.
