@@ -392,6 +392,8 @@ final class TCD_Academy {
             $updated=TCD_Load::set_priority($priority);
             if(is_wp_error($updated))self::log('priority_invalid',array('error'=>$updated->get_error_message()));
             else self::log('priority_saved',array('priority'=>$updated,'label'=>TCD_Load::label($updated)));
+        }elseif('stop'===$action && class_exists( 'TCD_Continuous_Training', false ) && TCD_Continuous_Training::busy()){
+            $result='m12_busy';
         }elseif('stop'===$action){
             update_option('tcd_learning_stop',(string)$state['run_id'],false);
             self::save(array('status'=>'stopped','last_message'=>'Detenido: no se iniciarán más lotes; se conserva la foto fija y el progreso.'));
@@ -1241,6 +1243,7 @@ final class TCD_Academy {
             'SELECT id FROM %i WHERE lesson=%d AND source_type=%s AND source_id=%d LIMIT 1',
             self::knowledge_table(),$lesson,$row['source_type'],$row['source_id']
         )));
+        if ( $wpdb->last_error ) return false;
         if($existing_id){
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Academy updates or inspects mutable plugin-owned lesson/snapshot tables; direct $wpdb is required and live state must not be cached.
             return false!==$wpdb->update(self::knowledge_table(),$row,array('id'=>$existing_id));

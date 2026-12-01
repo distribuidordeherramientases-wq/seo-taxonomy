@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-dependiente 0.3.48\n"
+"Project-Id-Version: taxocommerce-dependiente 0.3.49\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2149,3 +2149,163 @@ msgstr "Exécuter Autocheck complet"
 #: includes/class-tcd-auto-test.php
 msgid "Fecha de ejecución:"
 msgstr "Date d’exécution :"
+
+#: includes/class-tcd-continuous-training.php
+msgid "M12 · Continuous training"
+msgstr "M12 · Formation continue"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Review new and changed published products, product categories, pages, posts and available semantic sources without resetting the original course. Only changed learning signatures are queued."
+msgstr "Réexamine les produits publiés, catégories de produits, pages, articles et sources sémantiques disponibles, nouveaux ou modifiés, sans réinitialiser la formation initiale. Seules les signatures d'apprentissage modifiées sont mises en file."
+
+#: includes/class-tcd-continuous-training.php
+msgid "M12 could not read its checkpoint."
+msgstr "M12 n'a pas pu lire son point de reprise."
+
+#: includes/class-tcd-continuous-training.php
+msgid "M12 scheduled."
+msgstr "M12 planifié."
+
+#: includes/class-tcd-continuous-training.php
+msgid "M12 stopped; progress preserved."
+msgstr "M12 arrêté ; progression conservée."
+
+#: includes/class-tcd-continuous-training.php
+msgid "M12 is processing a batch. Try again after the batch finishes."
+msgstr "M12 traite un lot. Réessayez une fois le lot terminé."
+
+#: includes/class-tcd-continuous-training.php
+msgid "Complete L1–L10 and M11 before starting M12 training."
+msgstr "Terminez L1–L10 et M11 avant de lancer la formation M12."
+
+#: includes/class-tcd-continuous-training.php
+msgid "M12 could not start. Check the learning log."
+msgstr "Impossible de lancer M12. Consultez le journal d'apprentissage."
+
+#: includes/class-tcd-continuous-training.php
+msgid "Last completed M12 training:"
+msgstr "Dernière formation M12 terminée :"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Start / resume continuous training M12"
+msgstr "Démarrer / reprendre la formation continue M12"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Stop M12 training"
+msgstr "Arrêter la formation M12"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Detecting changes"
+msgstr "Détection des modifications"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Learning and evaluating"
+msgstr "Apprentissage et évaluation"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Stopped"
+msgstr "Arrêté"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Error"
+msgstr "Erreur"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Completed"
+msgstr "Terminé"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Completed with pending corrections"
+msgstr "Terminé avec des corrections en attente"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Status:"
+msgstr "État :"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Product categories"
+msgstr "Catégories de produits"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Products"
+msgstr "Produits"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Pages"
+msgstr "Pages"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Posts"
+msgstr "Articles"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Scanned"
+msgstr "Examinés"
+
+#: includes/class-tcd-continuous-training.php
+msgid "New"
+msgstr "Nouveaux"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Modified"
+msgstr "Modifiés"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Unchanged"
+msgstr "Inchangés"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Retired"
+msgstr "Retirés"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Processed"
+msgstr "Traités"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Failed"
+msgstr "En échec"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Deferred"
+msgstr "Reportés"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Source"
+msgstr "Source"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Pending:"
+msgstr "En attente :"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Lesson"
+msgstr "Leçon"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Evaluated"
+msgstr "Évalués"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Failed units"
+msgstr "Sources non validées"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Download M12 audit (JSON)"
+msgstr "Télécharger l'audit M12 (JSON)"
+
+#: includes/class-tcd-continuous-training.php
+msgid "No M12 training yet."
+msgstr "Aucune formation M12 pour le moment."
+
+#: includes/class-tcd-manual.php
+msgid "After a catalog or editorial update, use Start / resume continuous training M12 in the M12 panel. Only new or modified learning material is studied again. Stop preserves the checkpoint; failed or superseded sources remain pending for the next run. Do not restart the full course."
+msgstr "Après une mise à jour du catalogue ou du contenu éditorial, utilisez Démarrer / reprendre la formation continue M12 dans le panneau M12. Seul le matériel nouveau ou modifié est réétudié. L'arrêt conserve le point de reprise ; les sources en échec ou modifiées pendant l'exécution restent en attente pour la prochaine exécution. Ne redémarrez pas la formation complète."
+
+#: includes/class-tcd-manual.php
+msgid "Manual M12 uses its own lesson-12 snapshots and item records, included in existing complete backups. It scans live and previously learned IDs in bounded keyset batches, compares signatures against the original snapshots or last successful M12 unit, and commits each source only after the applicable L1–L10 evaluations. The cron hook is tcd_continuous_training_tick. MySQL InnoDB transactions preserve prior knowledge on failure; a connection-owned lock prevents overlapping M12 runs. The automatic maintenance and M11 remain independent."
+msgstr "M12 manuel utilise ses propres instantanés de leçon 12 et enregistrements, inclus dans les sauvegardes complètes existantes. Il parcourt les identifiants actuels et déjà appris par lots bornés sur les clés, compare les signatures aux instantanés initiaux ou à la dernière unité M12 validée et confirme chaque source après les évaluations L1–L10 applicables. Le hook cron est tcd_continuous_training_tick. Les transactions MySQL InnoDB préservent les connaissances antérieures en cas d'échec ; un verrou lié à la connexion empêche les exécutions M12 simultanées. La maintenance automatique et M11 restent indépendants."
+
+#: includes/class-tcd-backup.php
+msgid "Stop M12 before restoring a backup or restarting the full course."
+msgstr "Arrêtez M12 avant de restaurer une sauvegarde ou de redémarrer la formation complète."

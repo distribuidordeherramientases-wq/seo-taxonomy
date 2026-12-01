@@ -299,8 +299,8 @@ final class TCD_Continuous_Training {
         if ( 'product' === $kind ) {
             $items = array();
             foreach ( array( 2, 4, 9 ) as $lesson ) {
-                $item = TCD_Sources::product_item( $lesson, $id );
-                if ( ! is_array( $item ) ) return array();
+                $item = self::checked( TCD_Sources::product_item( $lesson, $id ) );
+                if ( ! is_array( $item ) || absint( $item['source_id'] ?? 0 ) !== $id || 'product' !== ( $item['source_type'] ?? '' ) ) return array();
                 $items[] = $item;
             }
             return $items;
@@ -314,7 +314,8 @@ final class TCD_Continuous_Training {
             case 'cross': $item = TCD_Sources::cross_item( $id ); break;
             default: return array();
         }
-        return is_array( $item ) ? array( $item ) : array();
+        self::checked( $item );
+        return is_array( $item ) && absint( $item['source_id'] ?? 0 ) === $id && self::kinds()[ $kind ][1] === ( $item['source_type'] ?? '' ) ? array( $item ) : array();
     }
 
     public static function signature( $items ) {
@@ -584,11 +585,11 @@ final class TCD_Continuous_Training {
         );
         if ( isset( $notices[ $notice ] ) ) echo '<p role="status">' . esc_html( $notices[ $notice ] ) . '</p>';
         echo '<p><strong>' . esc_html__( 'Last completed M12 training:', 'taxocommerce-dependiente' ) . '</strong> ' . esc_html( $last ?: '—' ) . '</p>';
-        if ( self::ready() ) {
+        if ( self::ready() || in_array( (string) ( $state['status'] ?? '' ), array( 'building', 'learning' ), true ) ) {
             echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
             wp_nonce_field( 'tcd_continuous_training' );
             echo '<input type="hidden" name="action" value="tcd_continuous_training">';
-            echo '<button class="button button-primary" name="tcd_m12_action" value="start">' . esc_html__( 'Start / resume continuous training M12', 'taxocommerce-dependiente' ) . '</button> ';
+            if ( self::ready() ) echo '<button class="button button-primary" name="tcd_m12_action" value="start">' . esc_html__( 'Start / resume continuous training M12', 'taxocommerce-dependiente' ) . '</button> ';
             echo '<button class="button" name="tcd_m12_action" value="stop">' . esc_html__( 'Stop M12 training', 'taxocommerce-dependiente' ) . '</button></form>';
         } else {
             echo '<p>' . esc_html( $notices['not_ready'] ) . '</p>';

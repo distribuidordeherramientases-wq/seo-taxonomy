@@ -296,6 +296,7 @@ final class TCD_Admin {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only feedback after an admin-post action validated with a nonce.
         $result=isset($_GET['tcd_result']) ? sanitize_key(wp_unslash($_GET['tcd_result'])) : '';
         $messages=array(
+            'm12_busy'=>array('error',__( 'Stop M12 before restoring a backup or restarting the full course.', 'taxocommerce-dependiente' )),
             'thresholds_saved'=>array('success','Umbrales guardados. La puntuación de los exámenes anteriores no se ha modificado.'),
             'thresholds_invalid'=>array('error','No se han guardado los umbrales: indica diez valores entre 0 y 100, con un decimal como máximo.'),
             'quality_accepted'=>array('success','Lección aceptada expresamente con el umbral configurado. El examen y sus fallos permanecen registrados.'),
