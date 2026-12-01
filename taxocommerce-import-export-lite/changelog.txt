@@ -1,0 +1,37 @@
+= 0.1.10 =
+* Correct the WordPress.org contributor identifier to the verified publishing account. Preserve all CSV operations, languages and plugin dependencies. Issue #3168.
+
+= 0.1.9 =
+* Complete 77 untranslated active gettext keys per locale (385 entries), including import validation messages and the user manual. Refresh the POT/PO references for the current four-tab Lite edition, removing 12 obsolete technical-manual keys; all 192 active keys are translated in each of the five locales. Rebuild five MO catalogs and verify format placeholders and canonical CSV examples. Make the header regression read the current version and release date from plugin metadata instead of pinning old release numbers. Preserve CSV processing, data, permissions, existing active translations and the Lite/Pro feature separation.
+
+= 0.1.8 =
+* Simplify Lite administration to import, export, functional check and user manual; remove the technical manual screen. Retain all five bundled language catalogs and CSV operations.
+
+= 0.1.7 =
+* Add standalone gettext catalogs for five locales: 116 of 204 keys per locale (580 entries), including administrative controls, CSV field labels, upload errors and progress counters. Localize JavaScript progress and check results. Preserve canonical CSV keys, accepted values, data and import behavior. Remaining validation and manual strings will be translated separately.
+
+= 0.1.6 =
+* Receive CSV uploads into private temporary files independently of Media; validate upload origin, size and storage, with safe fallback and actionable errors.
+
+= 0.1.5 =
+* Separate import and export blocks for every supported content type; automatic create-or-update and server-side header recognition.
+* Remove type, action and manual field-mapping selectors; retain read-only preflight and explicit confirmation.
+
+= 0.1.4 =
+* Restrict slug lookup to the requested post type; media attachments no longer block new product imports.
+
+= 0.1.3 =
+* Consistent three-zone admin header with plugin metadata, a local collapsible CHANGELOG.md, version and date.
+* Responsive presentation and WordPress-language labels. No change to CSV logic or independent operation.
+
+= 0.1.2 =
+* Fix WooCommerce SKU/slug lookups pointing to missing or trashed records: create safely in upsert mode; report real conflicts without modifying other products.
+
+
+= 0.1.1 =
+* Discover native public scalar custom metadata and global/local WooCommerce attributes.
+* Read-only full-CSV precheck and explicit confirmation before importing.
+* Independent from every other TaxoCommerce plugin; no custom TaxoCommerce tables.
+
+= 0.1.0 =
+* New independent Lite plugin. See CHANGELOG.md.

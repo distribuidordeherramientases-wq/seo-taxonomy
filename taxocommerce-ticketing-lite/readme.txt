@@ -4,7 +4,7 @@ Tags: tickets, support, helpdesk, contact, customer-service
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,9 @@ Lite handles text tickets and replies. The complete edition provides private att
 No. Customers submit requests using the form and reply using the emailed private link. Configure outgoing mail for notifications.
 
 == Changelog ==
+
+= 0.1.1 =
+* Document the targeted Plugin Check naming exception for the established DONOTCACHEPAGE cache-plugin interoperability constant. Add regression tests for cache exclusion on published pages containing the Lite form and ensure unrelated pages are unaffected. Preserve nonce protection, private conversations, ticket data and all existing functions. Issue #3168.
 
 = 0.1.0 =
 * Initial independent edition: basic public form, private replies, ticket inbox, functional check, user manual, corporate header and history. Issue #3066.

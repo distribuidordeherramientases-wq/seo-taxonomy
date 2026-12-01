@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-01 (#3168)
+
+- Document the narrowly scoped Plugin Check false positives for fixed internal SQL templates with prepared arguments; verify all metric and cleanup predicates, allowed identifiers and rejection of unknown keys. No change to queries, database writes, permissions, data or cleanup behavior. Issue #3168.
+
 ## 0.1.0 — 2026-11-29 (#3050)
 
 - First standalone edition of TaxoCommerce Database Lite, based on the generic maintenance functionality of Database.
