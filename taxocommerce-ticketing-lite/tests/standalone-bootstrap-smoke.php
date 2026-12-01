@@ -13,6 +13,15 @@ $GLOBALS['tctkl_shortcodes'] = array();
 $GLOBALS['tctkl_menu'] = array();
 $GLOBALS['tctkl_cap'] = true;
 $GLOBALS['tctkl_sent'] = 0;
+$GLOBALS['tctkl_form_page'] = null;
+$GLOBALS['tctkl_is_page'] = false;
+$GLOBALS['tctkl_nocache_headers'] = 0;
+function is_singular( $type ) { return 'page' === $type && $GLOBALS['tctkl_is_page']; }
+function get_queried_object_id() { return 73; }
+function get_post( $id ) { return 73 === $id ? $GLOBALS['tctkl_form_page'] : null; }
+function has_shortcode( $content, $shortcode ) { return false !== strpos( $content, '[' . $shortcode . ']' ); }
+function get_permalink( $post ) { return 'https://example.test/contact/'; }
+function nocache_headers() { ++$GLOBALS['tctkl_nocache_headers']; }
 function add_action( $hook, $callback, $priority = 10 ) { $GLOBALS['tctkl_hooks'][ $hook ][] = $callback; }
 function add_filter( $hook, $callback ) {}
 function has_action( $hook ) { return isset( $GLOBALS['tctkl_hooks'][ $hook ] ); }
@@ -140,6 +149,24 @@ foreach ( $GLOBALS['tctkl_menu'] as $menu ) {
 }
 tctkl_assert( array( 'tickets', 'autocheck', 'manual', 'pro' ) === array_keys( TCTKL_Ticketing::tabs() ), 'Only agreed Lite tabs' );
 tctkl_assert( shortcode_exists( 'taxocommerce_ticket_form_lite' ) && ! shortcode_exists( 'taxocommerce_ticket_form' ), 'Distinct shortcode' );
+// Only a published page containing the Lite form requires cache exclusion.
+$fixture = (object) array( 'ID' => 73, 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[taxocommerce_ticket_form_lite]' );
+$GLOBALS['tctkl_form_page'] = $fixture;
+TCTKL_Ticketing::uncache_form();
+tctkl_assert( ! defined( 'DONOTCACHEPAGE' ) && 0 === $GLOBALS['tctkl_nocache_headers'], 'Non-page request must not affect cache' );
+$GLOBALS['tctkl_is_page'] = true;
+$fixture->post_content = 'Unrelated page';
+TCTKL_Ticketing::uncache_form();
+tctkl_assert( ! defined( 'DONOTCACHEPAGE' ) && 0 === $GLOBALS['tctkl_nocache_headers'], 'Unrelated published page remains cacheable' );
+$fixture->post_content = '[taxocommerce_ticket_form_lite]';
+$fixture->post_status = 'draft';
+TCTKL_Ticketing::uncache_form();
+tctkl_assert( ! defined( 'DONOTCACHEPAGE' ) && 0 === $GLOBALS['tctkl_nocache_headers'], 'Draft form page is not served as public form' );
+$fixture->post_status = 'publish';
+TCTKL_Ticketing::uncache_form();
+tctkl_assert( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE && 1 === $GLOBALS['tctkl_nocache_headers'], 'Published form requires cache-plugin exclusion and no-cache headers' );
+TCTKL_Ticketing::uncache_form();
+tctkl_assert( 2 === $GLOBALS['tctkl_nocache_headers'], 'Repeated exclusion is idempotent for the shared constant' );
 foreach ( array( 'staff_reply', 'status', 'check', 'json' ) as $action ) {
     tctkl_assert( ! has_action( 'admin_post_nopriv_tctkl_' . $action ), 'Staff handler must not be public' );
 }

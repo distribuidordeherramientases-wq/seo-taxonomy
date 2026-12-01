@@ -4,7 +4,7 @@ Tags: database, cleanup, maintenance, sql, export
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,9 @@ No. Use your hosting backup service for the entire database and files.
 Yes. The separate optional Database Pro edition contains additional advanced maintenance, SEO data checks and table exploration tools. Lite does not require Pro and contains no locked premium execution paths.
 
 == Changelog ==
+
+= 0.1.1 =
+* Document the narrowly scoped Plugin Check false positives for fixed internal SQL templates with prepared arguments; verify all metric and cleanup predicates, allowed identifiers and rejection of unknown keys. No change to queries, database writes, permissions, data or cleanup behavior. Issue #3168.
 
 = 0.1.0 =
 * Initial independent Lite release: 17 indicators, ten cleanup actions, five-table SQL export, user manual, functional Autocheck and corporate header. Issue #3050.

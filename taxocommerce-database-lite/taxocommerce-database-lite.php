@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Database Lite
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-database-lite
  * Description: Clean WordPress database residue and export content and taxonomy tables.
- * Version: 0.1.0
- * Release Date: 2026-11-29
+ * Version: 0.1.1
+ * Release Date: 2026-12-01
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Author: David Perez
@@ -17,7 +17,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCDBL_VERSION', '0.1.0' );
+define( 'TCDBL_VERSION', '0.1.1' );
 require_once __DIR__ . '/includes/class-tcdbl-data.php';
 require_once __DIR__ . '/includes/class-tcdbl-admin.php';
 require_once __DIR__ . '/includes/class-tcdbl-export.php';

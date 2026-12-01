@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Ticketing Lite
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-ticketing-lite
  * Description: Receive and manage support tickets with a simple public form and private replies.
- * Version: 0.1.0
- * Release Date: 2026-11-29
+ * Version: 0.1.1
+ * Release Date: 2026-12-01
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Author: David Perez
@@ -16,7 +16,7 @@
  * @package TaxoCommerceTicketingLite
  */
 defined( 'ABSPATH' ) || exit;
-define( 'TCTKL_VERSION', '0.1.0' );
+define( 'TCTKL_VERSION', '0.1.1' );
 define( 'TCTKL_PATH', plugin_dir_path( __FILE__ ) );
 require_once TCTKL_PATH . 'includes/class-tctkl-store.php';
 require_once TCTKL_PATH . 'includes/class-tctkl-ticketing.php';

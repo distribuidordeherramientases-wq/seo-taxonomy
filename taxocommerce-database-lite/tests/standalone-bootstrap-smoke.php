@@ -63,6 +63,8 @@ class TCDBL_Test_DB {
     public $charset = 'utf8mb4';
     public $missing_optional = false;
     public $read_failure = false;
+    public $last_count_query = null;
+    public $last_candidate_query = null;
     public function esc_like( $s ) { return $s; }
     public function prepare( $query, ...$args ) {
         if ( 1 === count( $args ) && is_array( $args[0] ) ) {
@@ -83,9 +85,11 @@ class TCDBL_Test_DB {
             $this->last_error = 'fixture failure';
             return null;
         }
+        $this->last_count_query = $q;
         return '1';
     }
     public function get_col( $q ) {
+        $this->last_candidate_query = $q;
         $this->last_error = '';
         if ( false === strpos( $q[0], 'LIMIT %d' ) || 100 !== end( $q[1] ) ) {
             throw new RuntimeException( 'Cleanup batch missing' );
@@ -116,16 +120,30 @@ foreach ( $GLOBALS['tcdbl_menu'] as $menu ) {
     tcdbl_assert( 'taxocommerce-database-lite' === $menu[3] && 'manage_options' === $menu[2], 'Independent admin menu' );
 }
 tcdbl_assert( array( 'cleanup', 'export', 'autocheck', 'manual', 'pro' ) === array_keys( TCDBL_Admin::tabs() ), 'Exactly five Lite tabs' );
-tcdbl_assert( 17 === count( TCDBL_Data::metrics() ) && 10 === count( TCDBL_Data::actions() ), 'Exact agreed scope' );
+$metrics = TCDBL_Data::metrics();
+tcdbl_assert( 17 === count( $metrics ) && 10 === count( TCDBL_Data::actions() ), 'Exact agreed scope' );
+foreach ( $metrics as $key => $metric ) {
+    tcdbl_assert( 'ok' === $metric['status'] && 1 === $metric['value'], 'Prepared count succeeds for every metric: ' . $key );
+}
+$GLOBALS['wpdb']->last_count_query = null;
+tcdbl_assert( null === TCDBL_Data::count( "revisions' OR 1=1" ) && null === $GLOBALS['wpdb']->last_count_query, 'Reject unknown count key without querying' );
 tcdbl_assert( 5 === count( TCDBL_Export::selection( 'all' ) ) && 1 === count( TCDBL_Export::selection( 'posts' ) ), 'Five exports or single table' );
 tcdbl_assert( ! TCDBL_Export::selection( 'options' ) && ! TCDBL_Export::selection( 'users' ) && ! TCDBL_Export::selection( 'seo_nodes' ), 'No arbitrary export' );
 tcdbl_assert( 'custom_posts' === TCDBL_Export::tables()['posts'][0], 'Real WordPress table prefix' );
 $sql = TCDBL_Export::insert_sql( 'custom_posts', array( 'ID' => '123', 'post_content' => "a'\\\n; DROP TABLE test;", 'value' => null ), 'utf8mb4' );
 tcdbl_assert( false !== strpos( $sql, "CONVERT(X'313233' USING utf8mb4)" ) && false !== strpos( $sql, 'NULL' ) && false === strpos( $sql, 'DROP TABLE' ), 'Safe SQL encoding' );
+$allowed_ids = array( 'revisions' => 'ID', 'auto_drafts' => 'ID', 'trashed_posts' => 'ID', 'spam_comments' => 'comment_ID', 'trashed_comments' => 'comment_ID', 'expired_transients' => 'option_name', 'orphan_postmeta' => 'm.meta_id', 'orphan_commentmeta' => 'm.meta_id', 'orphan_termmeta' => 'm.meta_id', 'orphan_usermeta' => 'm.umeta_id' );
 foreach ( TCDBL_Data::actions() as $key ) {
     $GLOBALS['tcdbl_mode'] = $key;
     $result = TCDBL_Data::clean( $key );
     tcdbl_assert( 1 === $result['removed'] && 1 === $result['checked'], 'Cleanup action works: ' . $key );
+    $count = $GLOBALS['wpdb']->last_count_query;
+    $candidate = $GLOBALS['wpdb']->last_candidate_query;
+    $id = $allowed_ids[ $key ];
+    tcdbl_assert( 0 === strpos( $count[0], 'SELECT COUNT(*) FROM %i' ), 'Count uses prepared table placeholder: ' . $key );
+    $predicate = substr( $count[0], strlen( 'SELECT COUNT(*) ' ) );
+    tcdbl_assert( 'SELECT ' . $id . ' ' . $predicate . ' ORDER BY ' . $id . ' LIMIT %d' === $candidate[0], 'Candidate selection shares exact predicate and fixed ID expression: ' . $key );
+    tcdbl_assert( $count[1][0] === $candidate[1][0] && count( $count[1] ) + 1 === count( $candidate[1] ), 'Candidate arguments are bound with same table and extra limit: ' . $key );
 }
 tcdbl_assert( 10 === count( $GLOBALS['tcdbl_deleted'] ), 'All ten operations called appropriate deletion API' );
 $GLOBALS['tcdbl_mode'] = 'orphan_postmeta';
@@ -137,6 +155,12 @@ try {
     tcdbl_assert( false, 'Permission check missing' );
 } catch ( RuntimeException $e ) {}
 $GLOBALS['tcdbl_cap'] = true;
+$GLOBALS['wpdb']->last_candidate_query = null;
+try {
+    TCDBL_Data::clean( "revisions' OR 1=1" );
+    tcdbl_assert( false, 'Unknown cleanup key accepted' );
+} catch ( RuntimeException $e ) {}
+tcdbl_assert( null === $GLOBALS['wpdb']->last_candidate_query, 'Unknown cleanup key never reaches SQL' );
 try {
     TCDBL_Data::clean( 'wc_sessions' );
     tcdbl_assert( false, 'Read-only indicator must not execute cleanup' );
