@@ -1,3 +1,16 @@
+## [0.1.28] — 2026-12-01 — Manual de usuario e índice en el idioma del administrador (#3164)
+
+- Traduce íntegramente los seis capítulos del manual de usuario y el índice común en ES/EN/FR/DE/NL mediante gettext nativo. Conserva enlaces, tablas, variables y nombres de campos CSV.
+- Corrige indicaciones obsoletas de disponibilidad CSV y número de comprobaciones; documenta cancelaciones CSV y la protección vigente de un intento por red y día, sin cambiar el comportamiento.
+- Regenera PO/MO/POT y verifica la representación del manual completo en los cinco idiomas y sus variantes. El cuerpo del manual técnico y los resultados históricos del Autocheck siguen pendientes en #3164.
+- No se modifican publicaciones, programación, datos, credenciales ni otros plugins.
+
+## [0.1.27] — 2026-12-01 — Idioma del administrador, calendario y diagnósticos (#3162)
+
+- Completa los catálogos ES/EN/FR/DE/NL de las cadenas gettext detectadas en calendario, entrega, límites de publicación, WP-Cron, Autocheck y chequeo de código. Conserva las traducciones anteriores.
+- Carga el catálogo bajo el locale real de WordPress, incluidos fallback regional y prioridad de los paquetes oficiales. Traduce la descripción de cabecera y comprueba la renderización de controles sin conectar redes.
+- Sin cambios en agenda, reservas diarias, cron, campañas, publicaciones, credenciales ni datos. Pendientes los párrafos literales de manual y la presentación de evidencias históricas del Autocheck.
+
 ## [0.1.26] — 2026-11-26 — Protección contra publicaciones masivas (#2978)
 
 - Límite de un intento de publicación por red y día natural de WordPress, compartido por los ejecutores propios de Social y la publicación manual. Reserva atómica antes de contactar con la API; si falla la comprobación, no se envía. Un fallo o resultado incierto también consume el turno del día.

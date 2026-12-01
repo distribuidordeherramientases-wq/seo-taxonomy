@@ -1,4 +1,12 @@
-## [1.1.104] — 2026-11-30 — Historical block evaluation
+## [1.1.106] — 2026-12-01 — Navigation and outbound clicks (#3158)
+
+- Add an on-demand GA4 report with host-scoped outbound domains, source and destination paths, previous-period comparison, internal referrals and page interaction. Preserve unavailable/partial states; reuse saved evidence only without new consolidation queries.
+
+## [1.1.105] — 2026-11-30 — Manual and traceability (#3152, #3153)
+
+- Document individual Indicators calendar history, saved ChatGPT JSON and compatible historical windows in the integrated user and technical manuals and README. Clarify dates, comparison bases, unknown values, coverage and tests. Link issues #3152, #3153 and evaluation #3155 to PRs #3133 and #3138. Documentation only; no report calculation, provider request or schema changes.
+
+## [1.1.104] — 2026-11-30 — Historical block evaluation (#3153, PR #3138)
 
 - Reuse existing complete calendar weeks and months in Indicators for chronological comparisons against each prior block and the historical mean, with coverage and monthly per-day normalization. ChatGPT Search uses only exact 28-day saved same-connection windows. Missing data remains unavailable; no additional provider requests or storage. Integrate PR #3138 without replacing specialist context consolidation in 1.1.103.
 
@@ -8,7 +16,7 @@
 - Suppliers preserve unknown counts, measured zeros and linked-row semantics; Trends uses the existing bounded unfiltered projection instead of commercial scoring and catalog enrichment. When compatible evidence is absent, only bounded local supplier/Trends collectors run. Catalog and Merchant stay unavailable as context until a compatible report is generated separately. Existing external positions adapter, internal searches, historical exports, legacy functions and explicit refresh paths remain unchanged.
 - Add source provenance and independent observation windows to the executive JSON/presentation, label partial data, and distinguish Merchant visibility from organic positions, stored stock from live inventory and discovery from measured growth. No new API, tables or background jobs. Offline tests exercise reuse, rejection, coverage, dates, source identity and no report regeneration. Real site performance and authenticated validation remain pending.
 
-## [1.1.102] — 2026-11-30 — ChatGPT Search saved JSON export
+## [1.1.102] — 2026-11-30 — ChatGPT Search saved JSON export (#3152, PR #3133)
 
 - Add a protected JSON download to ChatGPT Search for the existing saved GA4 referral report. Export exact saved comparison periods and download timestamp, attribution, current/previous metrics and bounded landing pages; omit connection signatures and URL parameters. Unavailable organic and ecommerce attribution metrics stay null. No new API calls or storage writes on export. Extend the offline ChatGPT regression.
 

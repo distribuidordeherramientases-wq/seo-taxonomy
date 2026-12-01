@@ -1,3 +1,6 @@
+= 0.3.27 (2026-11-30) =
+* Document the product AI-recommendations view introduced in 0.3.26 (#2807) in the integrated user and technical manuals: persisted sample, evidence, edit destination, read-only scope and limitations. Documentation only; no audit rule, data or recommendation changes. Refs #3155.
+
 = 0.3.26 =
 * Added an evidence-based AI discovery recommendations tab under Products. Read-only, with explicit sample-coverage limitations.
 

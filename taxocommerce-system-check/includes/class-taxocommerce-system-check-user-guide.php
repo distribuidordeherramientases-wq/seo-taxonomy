@@ -51,6 +51,15 @@ final class TaxoCommerce_System_Check_User_Guide {
                         array( 'Compatibilidad', 'Los informes históricos dependen de que sus funciones estén cargadas. Si no están disponibles, Auto Test declara esa prueba no aplicable en vez de inventar un resultado.' ),
                     ),
                 ),
+                'external_availability' => array(
+                    'title' => __( 'Monitor externo: arquitectura y cobertura', 'taxocommerce-system-check' ),
+                    'body'  => __( 'Desde 0.2.49, el productor externo opcional registra observaciones HTTP y tiempos de respuesta. El endpoint firmado seo-system/v1/external-monitor recibe muestras autenticadas; conserva los registros anteriores y almacena el histórico nuevo en opciones UTC diarias acotadas sin autoload. La ingestión es idempotente.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Carga y recuperación', 'taxocommerce-system-check' ), __( 'El productor usa sondas secuenciales, límites, pausas ante fallos y reenvío acotado de muestras pendientes conservadas fuera del alojamiento. La vista de disponibilidad solo lee resultados guardados. No activa el monitor ni genera secretos al abrirla.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Interpretación y seguridad', 'taxocommerce-system-check' ), __( 'No publiques secretos HMAC ni detalles sensibles de las muestras. La disponibilidad observada, latencia y cobertura de 24 horas, 7 y 30 días describen las sondas registradas, no todos los visitantes ni todos los rastreadores. Contrasta errores HTTP con registros y pruebas reales antes de atribuirlos a saturación.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Validación', 'taxocommerce-system-check' ), __( 'tests/external-monitor-smoke.php comprueba el contrato firmado y la vista de solo lectura con datos sintéticos. Verifica por separado la configuración autorizada, recepción real, huecos, avisos y recuperación en cada instalación.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
                 'plugins' => array(
                     'title' => 'Plugin Validation y módulos',
                     'body'  => 'taxocommerce_system_check_registered_modules() consulta los módulos activos registrados en Core. module_checks() comprueba carga, versión y, para System Check, disponibilidad de motores. Este inventario es básico y no sustituye las pruebas funcionales de cada extensión.',
@@ -126,6 +135,13 @@ final class TaxoCommerce_System_Check_User_Guide {
                     array( __( 'Disponibilidad y rendimiento', 'taxocommerce-system-check' ), __( 'Consulta el gráfico externo y las incidencias sin iniciar chequeos. Configura el destino público y el secreto HMAC en GitHub; activa SEO_MONITOR_ENABLED únicamente para un sitio autorizado. La segunda instalación puede usar las variables y secretos con prefijo SEO_MONITOR_SECONDARY. No compartas el secreto. Un webhook HTTPS opcional recibe avisos de incidencia y recuperación; las notificaciones de fallo de GitHub deben estar habilitadas. Los huecos de muestreo no demuestran disponibilidad ni una causa raíz.', 'taxocommerce-system-check' ) ),
                     array( 'Diagnóstico PHP independiente', 'Utiliza el enlace «Abrir diagnóstico PHP independiente» para ver versión de PHP, memoria, límites de ejecución, extensiones y otras observaciones sin iniciar un análisis remoto.' ),
                     array( 'Cómo leer los avisos', 'Una advertencia de entorno no implica necesariamente que una función haya fallado. Revisa cada detalle y compáralo con las necesidades de tu tienda.' ),
+                ),
+            ),
+            'availability_limits' => array(
+                'title' => __( 'Interpretar la disponibilidad y el rastreo', 'taxocommerce-system-check' ),
+                'body'  => __( 'En Sistema, consulta Disponibilidad y rendimiento y elige una ventana de 24 horas, 7 o 30 días. Revisa cobertura, antigüedad, códigos HTTP, tiempos e incidencias observadas. Si no existen muestras suficientes, no interpretes un hueco como disponibilidad o caída demostrada.', 'taxocommerce-system-check' ),
+                'parts' => array(
+                    array( __( 'Buscadores e IA', 'taxocommerce-system-check' ), __( 'Una sonda HTTP correcta no confirma acceso de Googlebot, Bingbot u OAI-SearchBot. Contrasta robots.txt, respuestas reales y registros disponibles para las URL públicas. No modifiques reglas de rastreo ni lances auditorías masivas solo por una muestra aislada.', 'taxocommerce-system-check' ) ),
                 ),
             ),
             'processes' => array(
