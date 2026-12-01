@@ -658,6 +658,9 @@ function taxocommerce_insights_indicators_build( $mode = 'week' ) {
     if ( function_exists( 'taxocommerce_insights_executive_build' ) ) {
         $report['executive'] = taxocommerce_insights_executive_build( $report );
     }
+    if ( class_exists( 'TaxoCommerce_Insights_Navigation', false ) ) {
+        $report['navigation_context'] = TaxoCommerce_Insights_Navigation::latest_context();
+    }
     return $report;
 }
 
@@ -681,6 +684,9 @@ function taxocommerce_insights_indicators_render( array $report ) {
     }
     if ( function_exists( 'taxocommerce_insights_executive_render' ) ) {
         taxocommerce_insights_executive_render( $report );
+    }
+    if ( ! empty( $report['navigation_context'] ) && class_exists( 'TaxoCommerce_Insights_Navigation', false ) ) {
+        TaxoCommerce_Insights_Navigation::render_context( $report['navigation_context'] );
     }
     echo '<section class="seo-analista-section"><h3>' . esc_html__( 'Evolución por periodos completos', 'taxocommerce-google-bing' ) . '</h3>';
     echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Periodo', 'taxocommerce-google-bing' ) . '</th>';
