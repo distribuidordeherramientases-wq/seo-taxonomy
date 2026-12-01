@@ -87,6 +87,7 @@ final class TCMAILPRO_IMAP {
         // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Never expose raw socket errors; map them to bounded diagnostic codes.
         $stream = @stream_socket_client( 'tcp://' . $host . ':993', $errno, $error, 8, STREAM_CLIENT_CONNECT, $context );
         if ( false === $stream ) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Classifier returns only fixed internal diagnostic identifiers, never raw socket errors; translated messages are escaped at presentation.
             throw new RuntimeException( self::socket_failure( $errno, $error ) );
         }
         $this->stream = $stream;
@@ -127,8 +128,8 @@ final class TCMAILPRO_IMAP {
             throw new RuntimeException( 'imap_disconnected' );
         }
         $tag = 'T' . str_pad( (string) ++$this->counter, 5, '0', STR_PAD_LEFT );
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- IMAP TLS socket, not a WordPress filesystem path.
         $wire = $tag . ' ' . $command . "\r\n";
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- IMAP TLS socket, not a WordPress filesystem path.
         $sent = fwrite( $this->stream, $wire );
         if ( strlen( $wire ) !== $sent ) {
             throw new RuntimeException( 'imap_write_failed' );
@@ -166,6 +167,7 @@ final class TCMAILPRO_IMAP {
             }
             if ( 0 === strpos( $line, $tag . ' ' ) ) {
                 if ( ! preg_match( '/^' . preg_quote( $tag, '/' ) . ' OK(?:\s|\r|\n)/i', $line ) ) {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Classifier returns only fixed internal identifiers, not server response text; diagnostic presentation escapes the translated message.
                     throw new RuntimeException( self::command_rejection( $line, $tag, $phase ) );
                 }
                 return array( 'response' => $output, 'literals' => $literals );
