@@ -395,6 +395,8 @@ $GLOBALS['mock_options'] = array();
 insights_check( array() === taxocommerce_insights_last_plan_export(), 'empty snapshot handled' );
 
 // Exercise the actual navigation builder through the authenticated report dispatcher.
+// Install GA4 fixtures only after the unavailable-source regressions have run.
+if ( ! function_exists( 'seo_google_analytics_run_report' ) ) {
 function wp_timezone() { return new DateTimeZone( 'UTC' ); }
 function home_url() { return 'https://example.test/'; }
 function wp_parse_url( $url, $component = -1 ) { return parse_url( $url, $component ); }
@@ -431,6 +433,7 @@ function seo_google_analytics_run_report( $request ) {
                 'metricValues' => array_map( static function ( $value ) { return array( 'value' => $value ); }, $row[1] ) );
         }, $rows ),
     );
+}
 }
 $_POST = array( 'report' => 'navegacion', 'days' => '28' );
 try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
