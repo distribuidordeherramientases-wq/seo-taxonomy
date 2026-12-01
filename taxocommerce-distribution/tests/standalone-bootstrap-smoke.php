@@ -12,7 +12,7 @@ define( 'HOUR_IN_SECONDS', 3600 );
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'TCDIST_FEED_GROUP', 'fixture' );
-define( 'TCDIST_FEED_VERSION', '0.1.24' );
+define( 'TCDIST_FEED_VERSION', '0.1.25' );
 $GLOBALS['fixture_options'] = array();
 $GLOBALS['fixture_actions'] = array();
 $GLOBALS['fixture_cron'] = array();
@@ -64,7 +64,7 @@ function wp_convert_hr_to_bytes( $value ) { return 1024 * 1024 * 1024; }
 function wp_get_environment_type() { return 'staging'; }
 function get_theme_mod( $key ) { return 900; }
 function get_post_thumbnail_id( $id ) { return 3 === $id ? 300 : ( 5 === $id ? 900 : 0 ); }
-function get_post_meta( $id, $key, $single = true ) { return ''; }
+function get_post_meta( $id, $key, $single = true ) { return 9 === $id && '_tcsup_commercial_context' === $key ? 'ES-AF' : ''; }
 function wp_attachment_is_image( $id ) { return in_array( $id, array( 300, 301, 900 ), true ); }
 function wp_get_attachment_image_url( $id, $size ) { return 'https://example.test/media/' . $id . '.jpg'; }
 function esc_url_raw( $url, $protocols = null ) { return preg_match( '#^https?://#', $url ) ? $url : ''; }
@@ -185,12 +185,12 @@ try {
     tcdist_test( 'running' === $after_error['status'] && 0 === $after_error['processed'] && 2 === $after_error['retry_count'], 'Failed SQL cursor read cannot complete generation' );
     $GLOBALS['wpdb']->error = false;
     $GLOBALS['wpdb']->last_error = '';
-    $GLOBALS['wpdb']->ids = array( 1, 2 );
+    $GLOBALS['wpdb']->ids = array( 1, 9 );
     $after_error['not_before'] = 0;
     tcdist_feed_commit_state( $after_error );
     tcdist_feed_run_manager_slice( 8, 'fixture' );
     $done = tcdist_feed_state();
-    tcdist_test( 'completed' === $done['status'] && 2 === $done['processed'] && 2 === $done['excluded'] && 2 === $done['excluded_reasons']['variable_parent'], 'All committed candidates counted once, completion after successful cursor read' );
+    tcdist_test( 'completed' === $done['status'] && 2 === $done['processed'] && 2 === $done['excluded'] && 1 === $done['excluded_reasons']['variable_parent'] && 1 === $done['excluded_reasons']['affiliate_product'], 'Affiliate exclusion and ordinary eligibility counted once, without retry or feed record' );
     tcdist_test( array() === json_decode( file_get_contents( $final_b ), true )['products'], 'Final JSON is valid after replay' );
     tcdist_test( 1 === substr_count( file_get_contents( $final_a ), '</rss>' ), 'XML footer written exactly once' );
     // A real record must round-trip and write errors must propagate.
