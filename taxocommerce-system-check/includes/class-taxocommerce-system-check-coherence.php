@@ -50,6 +50,10 @@ final class TaxoCommerce_System_Check_Coherence {
         if ( '' === $path || ( '' !== $root && $path !== $root && 0 !== strpos( $path, $root . '/' ) ) ) {
             return '';
         }
+        $relative = substr( $path, strlen( $root ) );
+        if ( preg_match( '~^/(?:wp-admin|wp-login\.php|wp-json)(?:/|$)~i', rawurldecode( $relative ) ) ) {
+            return '';
+        }
         return $path;
     }
 
@@ -222,7 +226,7 @@ final class TaxoCommerce_System_Check_Coherence {
             libxml_clear_errors();
             libxml_use_internal_errors( $previous );
         }
-        if ( ! $loaded ) {
+        if ( ! $loaded || ! $dom->getElementsByTagName( 'html' )->length || ! $dom->getElementsByTagName( 'body' )->length ) {
             return array( 'html' => self::check( 'unavailable', 'invalid_html' ) );
         }
         $xp = new DOMXPath( $dom );
@@ -260,6 +264,10 @@ final class TaxoCommerce_System_Check_Coherence {
             }
         }
         $menu_state = ! $profile['menu'] ? 'unavailable' : ( ! count( $menus ) || $missing || $forbidden || false === $label_match ? 'error' : ( $profile['required'] || $profile['forbidden'] || $profile['menu_text'] ? 'ok' : 'warning' ) );
+        if ( 'ok' === $menu_state && count( $menus ) > 1 ) {
+            // A broad selector cannot certify that each matching menu is correct.
+            $menu_state = 'warning';
+        }
         $out['menu'] = self::check( $menu_state, 'menu_rules', array(
             'selector' => $profile['menu'], 'containers' => count( $menus ),
             'missing' => $missing, 'forbidden' => $forbidden,
@@ -348,71 +356,79 @@ final class TaxoCommerce_System_Check_Coherence {
         }
         check_ajax_referer( 'taxocommerce_system_check_coherence', 'nonce' );
         $command = isset( $_POST['command'] ) && is_string( $_POST['command'] ) ? sanitize_key( wp_unslash( $_POST['command'] ) ) : '';
+        if ( ! in_array( $command, array( 'start', 'stop', 'step' ), true ) ) {
+            wp_send_json_error( array( 'message' => __( 'Invalid operation.', 'taxocommerce-system-check' ) ), 400 );
+        }
+        // Serialize every mutation, including start/stop, across administrators.
+        // Lock expires only after a conservative window, well beyond HTTP timeout.
+        $now = time();
+        $held = get_option( self::LOCK, 0 );
+        if ( $held && (int) $held < $now - 60 ) {
+            delete_option( self::LOCK );
+        }
+        if ( ! add_option( self::LOCK, $now, '', false ) ) {
+            wp_send_json_error( array( 'message' => __( 'Another check is active. Retry later.', 'taxocommerce-system-check' ) ), 429 );
+        }
+        try {
+            $response = self::command( $command );
+        } finally {
+            delete_option( self::LOCK );
+        }
+        if ( 200 !== $response['status'] ) {
+            wp_send_json_error( $response['data'], $response['status'] );
+        }
+        wp_send_json_success( $response['data'] );
+    }
+
+    private static function outcome( $status, array $data ) {
+        return array( 'status' => $status, 'data' => $data );
+    }
+
+    private static function command( $command ) {
         $run = get_transient( self::transient_key() );
         if ( 'start' === $command ) {
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON is decoded then each field validated and sanitized before use.
             $json = isset( $_POST['profiles'] ) && is_string( $_POST['profiles'] ) ? wp_unslash( $_POST['profiles'] ) : '';
             $profiles = strlen( $json ) <= 24000 ? self::validate( json_decode( $json, true, 16 ) ) : null;
             if ( ! $profiles ) {
-                wp_send_json_error( array( 'message' => __( 'Invalid rules or sample. Check the paths, selectors and limits.', 'taxocommerce-system-check' ) ), 400 );
+                return self::outcome( 400, array( 'message' => __( 'Invalid rules or sample. Check the paths, selectors and limits.', 'taxocommerce-system-check' ) ) );
             }
             $run = array( 'token' => wp_generate_uuid4(), 'started_at' => gmdate( 'c' ), 'status' => 'running', 'profiles' => $profiles, 'samples' => self::samples( $profiles ), 'results' => array(), 'next_at' => 0 );
             update_option( self::OPTION, $profiles, false );
             self::store( $run );
-            wp_send_json_success( array( 'token' => $run['token'], 'report' => self::public_report( $run ) ) );
+            return self::outcome( 200, array( 'token' => $run['token'], 'report' => self::public_report( $run ) ) );
         }
         $token = isset( $_POST['token'] ) && is_string( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
         if ( ! is_array( $run ) || ! hash_equals( $run['token'], $token ) || 'running' !== $run['status'] ) {
-            wp_send_json_error( array( 'message' => __( 'No active sample. Start a new check.', 'taxocommerce-system-check' ) ), 409 );
+            return self::outcome( 409, array( 'message' => __( 'No active sample. Start a new check.', 'taxocommerce-system-check' ) ) );
         }
         if ( 'stop' === $command ) {
             $run['status'] = 'stopped';
             self::store( $run );
-            wp_send_json_success( array( 'report' => self::public_report( $run ) ) );
+            return self::outcome( 200, array( 'report' => self::public_report( $run ) ) );
         }
-        if ( 'step' !== $command ) {
-            wp_send_json_error( array( 'message' => __( 'Invalid operation.', 'taxocommerce-system-check' ) ), 400 );
+        $cooldown = (float) get_transient( 'tcs_coherence_next_probe' );
+        if ( $run['next_at'] > microtime( true ) || $cooldown > microtime( true ) ) {
+            return self::outcome( 429, array( 'message' => __( 'Another check is active. Retry later.', 'taxocommerce-system-check' ) ) );
         }
-        // A single site-wide in-flight probe, with a stale-lock recovery window.
-        $now = time();
-        $held = get_option( self::LOCK, 0 );
-        if ( $held && (int) $held < $now - 60 ) {
-            delete_option( self::LOCK );
+        $index = isset( $_POST['index'] ) && is_scalar( $_POST['index'] ) ? absint( wp_unslash( $_POST['index'] ) ) : -1;
+        if ( $index !== count( $run['results'] ) || ! isset( $run['samples'][ $index ] ) ) {
+            return self::outcome( 409, array( 'message' => __( 'Sample changed. Start a new check.', 'taxocommerce-system-check' ) ) );
         }
-        if ( $run['next_at'] > microtime( true ) || ! add_option( self::LOCK, $now, '', false ) ) {
-            wp_send_json_error( array( 'message' => __( 'Another check is active. Retry later.', 'taxocommerce-system-check' ) ), 429 );
+        $result = self::probe( $run['samples'][ $index ] );
+        if ( $result['repeat'] ) {
+            $first = $run['results'][0]['signature'] ?? '';
+            $last = $result['signature'] ?? '';
+            $result['checks']['repeat'] = self::check( ! $first || ! $last ? 'unavailable' : ( hash_equals( $first, $last ) ? 'ok' : 'warning' ), 'repeat_observation' );
         }
-        $payload = null;
-        try {
-            // Re-read after acquiring the lock: duplicate requests cannot advance twice.
-            $run = get_transient( self::transient_key() );
-            $index = isset( $_POST['index'] ) && is_scalar( $_POST['index'] ) ? absint( wp_unslash( $_POST['index'] ) ) : -1;
-            if ( is_array( $run ) && 'running' === $run['status'] && hash_equals( $run['token'], $token ) && $index === count( $run['results'] ) && isset( $run['samples'][ $index ] ) ) {
-                $result = self::probe( $run['samples'][ $index ] );
-                if ( $result['repeat'] ) {
-                    $first = $run['results'][0]['signature'] ?? '';
-                    $last = $result['signature'] ?? '';
-                    $result['checks']['repeat'] = self::check( ! $first || ! $last ? 'unavailable' : ( hash_equals( $first, $last ) ? 'ok' : 'warning' ), 'repeat_observation' );
-                }
-                // A concurrent stop/start must not be overwritten by an older probe.
-                $latest = get_transient( self::transient_key() );
-                if ( is_array( $latest ) && 'running' === $latest['status'] && hash_equals( $latest['token'], $token ) ) {
-                    $run['results'][] = $result;
-                    $run['next_at'] = microtime( true ) + 1;
-                    if ( count( $run['results'] ) === count( $run['samples'] ) ) {
-                        $run['status'] = 'complete';
-                    }
-                    self::store( $run );
-                    $payload = self::public_report( $run );
-                }
-            }
-        } finally {
-            delete_option( self::LOCK );
+        $run['results'][] = $result;
+        $run['next_at'] = microtime( true ) + 1;
+        set_transient( 'tcs_coherence_next_probe', $run['next_at'], 5 );
+        if ( count( $run['results'] ) === count( $run['samples'] ) ) {
+            $run['status'] = 'complete';
         }
-        if ( null === $payload ) {
-            wp_send_json_error( array( 'message' => __( 'Sample changed. Start a new check.', 'taxocommerce-system-check' ) ), 409 );
-        }
-        wp_send_json_success( array( 'report' => $payload ) );
+        self::store( $run );
+        return self::outcome( 200, array( 'report' => self::public_report( $run ) ) );
     }
 
     public static function download() {
@@ -494,6 +510,17 @@ final class TaxoCommerce_System_Check_Coherence {
                 'complete' => __( 'Complete', 'taxocommerce-system-check' ), 'paused' => __( 'Paused', 'taxocommerce-system-check' ),
                 'failed' => __( 'Check interrupted. Saved results are retained.', 'taxocommerce-system-check' ),
                 'limit' => __( 'Maximum 5 markets and 20 pages in total.', 'taxocommerce-system-check' ),
+                'declared_language' => __( 'Declared HTML language', 'taxocommerce-system-check' ),
+                'menu_rules' => __( 'Configured menu rules', 'taxocommerce-system-check' ),
+                'market_marker' => __( 'Configured market marker', 'taxocommerce-system-check' ),
+                'switch_links' => __( 'Switcher destinations in HTML', 'taxocommerce-system-check' ),
+                'repeat_observation' => __( 'Navigation signature comparison', 'taxocommerce-system-check' ),
+                'http_status' => __( 'HTTP response status', 'taxocommerce-system-check' ),
+                'http_failed' => __( 'Public HTTP request failed', 'taxocommerce-system-check' ),
+                'html_incomplete' => __( 'HTML missing, truncated or unsupported', 'taxocommerce-system-check' ),
+                'invalid_html' => __( 'HTML could not be parsed', 'taxocommerce-system-check' ),
+                'dom_missing' => __( 'PHP DOM extension is unavailable', 'taxocommerce-system-check' ),
+                'invalid_site_url' => __( 'Invalid site URL', 'taxocommerce-system-check' ),
             ),
         ) );
     }
