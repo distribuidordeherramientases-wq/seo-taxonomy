@@ -39,7 +39,7 @@ final class TaxoCommerce_Insights_Navigation {
         }
         $path = preg_split( '/[?#]/', $value, 2 )[0];
         $decoded = rawurldecode( $path );
-        if ( strlen( $path ) > 300 || preg_match( '~[\x00-\x20\x7f<>"@\\\\]|(?:^|/)(?:order-pay|order-received|reset-password|lost-password|wp-admin|wp-login\.php|checkout|my-account|account)(?:/|$)|[a-z0-9_-]{32,}~i', $decoded ) ) {
+        if ( strlen( $path ) > 300 || preg_match( '~[\x00-\x20\x7f<>"@\\\\]|(?:^|/)(?:order-pay|order-received|reset-password|lost-password|wp-admin|wp-login\.php|checkout|my-account|account)(?:/|$)|(?:^|/)[a-z0-9_]{32,}(?:/|$)|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|%[a-f0-9]{2}~i', $decoded ) ) {
             return '';
         }
         return $path;
@@ -173,18 +173,51 @@ final class TaxoCommerce_Insights_Navigation {
         return $out;
     }
 
+    /** Compare equal-length windows only if both complete domain projections agree on timezone. */
+    public static function compare_domains( array $current, array $previous ) {
+        $result = array( 'state' => 'unavailable', 'rows' => array() );
+        if ( empty( $current['complete'] ) || empty( $previous['complete'] )
+            || 'observed' !== ( $current['state'] ?? '' ) || 'observed' !== ( $previous['state'] ?? '' )
+            || empty( $current['timezone'] ) || $current['timezone'] !== ( $previous['timezone'] ?? '' ) ) {
+            return $result;
+        }
+        $domains = array();
+        foreach ( array( 'current' => $current, 'previous' => $previous ) as $window => $section ) {
+            foreach ( $section['rows'] as $row ) {
+                $domain = $row['domain'];
+                if ( ! isset( $domains[ $domain ] ) ) {
+                    $domains[ $domain ] = array( 'domain' => $domain, 'current' => 0, 'previous' => 0 );
+                }
+                $domains[ $domain ][ $window ] = $row['count'];
+            }
+        }
+        foreach ( $domains as &$row ) {
+            $row['change'] = $row['current'] - $row['previous'];
+            $row['growth_pct'] = $row['previous'] > 0 ? round( 100 * $row['change'] / $row['previous'], 2 ) : null;
+        }
+        unset( $row );
+        $result['rows'] = array_values( $domains );
+        usort( $result['rows'], static function ( $a, $b ) { return $b['current'] <=> $a['current'] ?: strcmp( $a['domain'], $b['domain'] ); } );
+        $result['state'] = 'observed';
+        return $result;
+    }
+
     public static function build( $days ) {
         $period = self::period( $days );
+        $start = new DateTimeImmutable( $period['start'], wp_timezone() );
+        $end = new DateTimeImmutable( $period['end'], wp_timezone() );
+        $length = $start->diff( $end )->days + 1;
+        $previous_period = array( 'start' => $start->modify( '-' . $length . ' days' )->format( 'Y-m-d' ), 'end' => $start->modify( '-1 day' )->format( 'Y-m-d' ) );
         $host = self::host();
         $identity = self::identity();
         $report = array(
             'schema_version' => 1, 'state' => 'unavailable', 'period' => $period, 'host' => $host, 'connection_fingerprint' => $identity,
-            'generated_at' => gmdate( 'c' ), 'exits' => array( 'state' => 'unavailable', 'value' => null, 'reason' => 'metric_not_in_standard_data_api' ),
+            'generated_at' => gmdate( 'c' ), 'previous_period' => $previous_period, 'sessions_with_outbound_click' => array( 'state' => 'unavailable', 'value' => null, 'reason' => 'not_verified' ), 'exits' => array( 'state' => 'unavailable', 'value' => null, 'reason' => 'metric_not_in_standard_data_api' ),
             'affiliate_attribution' => array( 'state' => 'unavailable', 'reason' => 'domain_is_not_attribution' ),
             'sections' => array(),
         );
         $started = microtime( true );
-        foreach ( array( 'domains', 'links', 'internal', 'pages' ) as $kind ) {
+        foreach ( array( 'domains', 'links', 'previous_domains', 'internal', 'pages' ) as $kind ) {
             if ( ! $host || ! $identity || ! function_exists( 'seo_google_analytics_run_report' ) ) {
                 $report['sections'][ $kind ] = self::empty_section( 'connection_unavailable' );
                 continue;
@@ -193,9 +226,11 @@ final class TaxoCommerce_Insights_Navigation {
                 $report['sections'][ $kind ] = self::empty_section( 'time_budget' );
                 continue;
             }
-            $request = self::request( $period, $host, $kind );
+            $previous = 'previous_domains' === $kind;
+            $request_kind = $previous ? 'domains' : $kind;
+            $request = self::request( $previous ? $previous_period : $period, $host, $request_kind );
             $response = TaxoCommerce_Insights_Data_Quality::ga4_shared_report( $request );
-            $report['sections'][ $kind ] = self::normalize( $response, $request, $kind, $host );
+            $report['sections'][ $kind ] = self::normalize( $response, $request, $request_kind, $host );
         }
         $states = array_column( $report['sections'], 'state' );
         $report['state'] = count( array_filter( $states, static function ( $state ) { return 'observed' === $state; } ) ) === count( $states )
@@ -208,6 +243,7 @@ final class TaxoCommerce_Insights_Navigation {
             $report['state'] = 'unavailable';
             $report['connection_fingerprint'] = '';
         }
+        $report['comparison'] = self::compare_domains( $report['sections']['domains'], $report['sections']['previous_domains'] );
         return $report;
     }
 
@@ -228,9 +264,25 @@ final class TaxoCommerce_Insights_Navigation {
         return array( 'period' => $period, 'host' => $data['host'], 'observed_at' => $data['sections']['domains']['observed_at'], 'clicks' => $data['sections']['domains']['observed_count'], 'domains' => array_slice( $data['sections']['domains']['rows'], 0, 10 ), 'state' => 'observed' );
     }
 
+    /** A dated rolling context, never a substitute for calendar indicators. */
+    public static function latest_context() {
+        if ( ! function_exists( 'wp_timezone' ) || ! function_exists( 'home_url' ) ) {
+            return null;
+        }
+        $latest = null;
+        foreach ( array( 28, 60, 90 ) as $days ) {
+            $candidate = self::saved_context( $days, self::period( $days ) );
+            if ( $candidate && ( ! $latest || $candidate['observed_at'] > $latest['observed_at'] ) ) {
+                $latest = $candidate;
+            }
+        }
+        return $latest;
+    }
+
     public static function render_context( array $data ) {
         echo '<section class="seo-analista-section"><h3>' . esc_html__( 'Navegación y salidas', 'taxocommerce-google-bing' ) . '</h3>';
         echo '<p>' . esc_html( $data['period']['start'] . ' – ' . $data['period']['end'] ) . ' · ' . esc_html__( 'Clics salientes observados', 'taxocommerce-google-bing' ) . ': ' . esc_html( number_format_i18n( $data['clicks'] ) ) . '</p>';
+        echo '<p>' . esc_html__( 'Evidencia guardada de un periodo móvil propio. No sustituye a los indicadores de calendario.', 'taxocommerce-google-bing' ) . '</p>';
         self::table( $data['domains'], 'domains' );
         echo '</section>';
     }
@@ -238,6 +290,7 @@ final class TaxoCommerce_Insights_Navigation {
     private static function table( array $rows, $kind ) {
         $columns = array(
             'domains' => array( 'domain' => __( 'Dominio de destino', 'taxocommerce-google-bing' ), 'count' => __( 'Clics', 'taxocommerce-google-bing' ) ),
+            'comparison' => array( 'domain' => __( 'Dominio de destino', 'taxocommerce-google-bing' ), 'current' => __( 'Clics actuales', 'taxocommerce-google-bing' ), 'previous' => __( 'Clics anteriores', 'taxocommerce-google-bing' ), 'change' => __( 'Variación de clics', 'taxocommerce-google-bing' ) ),
             'links' => array( 'origin' => __( 'Página de origen', 'taxocommerce-google-bing' ), 'domain' => __( 'Dominio de destino', 'taxocommerce-google-bing' ), 'destination_path' => __( 'Ruta de destino', 'taxocommerce-google-bing' ), 'count' => __( 'Clics', 'taxocommerce-google-bing' ) ),
             'internal' => array( 'origin' => __( 'Página de origen', 'taxocommerce-google-bing' ), 'destination_path' => __( 'Ruta de destino', 'taxocommerce-google-bing' ), 'count' => __( 'Vistas', 'taxocommerce-google-bing' ) ),
             'pages' => array( 'page' => __( 'Página', 'taxocommerce-google-bing' ), 'count' => __( 'Vistas', 'taxocommerce-google-bing' ), 'engagement_seconds' => __( 'Interacción total (s)', 'taxocommerce-google-bing' ) ),
@@ -251,7 +304,7 @@ final class TaxoCommerce_Insights_Navigation {
             echo '<tr>';
             foreach ( $columns[ $kind ] as $key => $label ) {
                 $value = $row[ $key ] ?? '';
-                echo '<td>' . esc_html( is_numeric( $value ) && in_array( $key, array( 'count', 'engagement_seconds' ), true ) ? number_format_i18n( $value ) : ( '' === $value ? '—' : (string) $value ) ) . '</td>';
+                echo '<td>' . esc_html( is_numeric( $value ) && in_array( $key, array( 'count', 'engagement_seconds', 'current', 'previous', 'change' ), true ) ? number_format_i18n( $value ) : ( '' === $value ? '—' : (string) $value ) ) . '</td>';
             }
             echo '</tr>';
         }
@@ -262,6 +315,14 @@ final class TaxoCommerce_Insights_Navigation {
         echo '<section class="seo-analista-section"><h2>' . esc_html__( 'Navegación y salidas', 'taxocommerce-google-bing' ) . '</h2><p>' . esc_html( $report['host'] . ' · ' . $report['period']['start'] . ' – ' . $report['period']['end'] ) . '</p>';
         echo '<p>' . esc_html__( 'Los clics salientes no equivalen a pérdida de clientes, compras ni comisiones. No se observa la navegación posterior a un abandono sin clic.', 'taxocommerce-google-bing' ) . '</p>';
         echo '<p>' . esc_html__( 'Páginas de salida: no disponibles en la API estándar de GA4. Los recorridos internos son referencias entre páginas, no sesiones individuales.', 'taxocommerce-google-bing' ) . '</p></section>';
+        echo '<section class="seo-analista-section"><h3>' . esc_html__( 'Comparación de clics por dominio', 'taxocommerce-google-bing' ) . '</h3>';
+        echo '<p>' . esc_html( $report['previous_period']['start'] . ' – ' . $report['previous_period']['end'] ) . ' · ' . esc_html__( 'Periodo anterior de igual duración', 'taxocommerce-google-bing' ) . '</p>';
+        if ( 'observed' === ( $report['comparison']['state'] ?? '' ) ) {
+            self::table( $report['comparison']['rows'], 'comparison' );
+        } else {
+            echo '<p>' . esc_html__( 'Comparación no disponible: se necesitan ambos periodos completos y compatibles.', 'taxocommerce-google-bing' ) . '</p>';
+        }
+        echo '<p>' . esc_html__( 'Los recuentos corresponden a eventos, no a sesiones únicas. GA4 puede revisar los datos recientes.', 'taxocommerce-google-bing' ) . '</p></section>';
         $labels = array(
             'domains' => __( 'Dominios de destino', 'taxocommerce-google-bing' ),
             'links' => __( 'Enlaces salientes y páginas de origen', 'taxocommerce-google-bing' ),
