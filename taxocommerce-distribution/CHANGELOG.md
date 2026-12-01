@@ -1,3 +1,7 @@
+## [0.1.25] - 2026-12-01 - Affiliate commercial context (#3167)
+
+- Exclude products with explicit `_tcsup_commercial_context` from all direct-sale commercial feeds, before price/image processing. Separate exclusion counter; existing external products without that marker and other eligibility rules retain their behavior. Metadata read failures remain retryable. No mandatory Suppliers dependency, sitemap changes or automatic generation.
+
 ## [0.1.24] - 2026-11-30 - Traducciones administrativas de Code Check, sitemaps y ayuda (#3130)
 
 - Añade 84 claves gettext en ES/EN/FR/DE/NL (420 entradas), manteniendo las 366 anteriores; 450 claves por idioma.

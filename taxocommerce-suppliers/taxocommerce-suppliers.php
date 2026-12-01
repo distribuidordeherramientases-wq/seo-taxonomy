@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Suppliers
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-suppliers/
  * Description: Supplier catalogue intake, purchasing, product decisions, supplier prices, WooCommerce linking, and external image references.
- * Version: 0.2.37
- * Release Date: 2026-11-30
+ * Version: 0.2.38
+ * Release Date: 2026-12-01
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -21,7 +21,7 @@ require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Suppliers_Autotest_Code::boot();
 
-define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.37' );
+define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.38' );
 define( 'TAXOCOMMERCE_SUPPLIERS_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SUPPLIERS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SUPPLIERS_URL', plugin_dir_url( __FILE__ ) );

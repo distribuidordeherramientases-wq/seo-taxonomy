@@ -1,3 +1,9 @@
+## [0.2.38] — 2026-12-01 — Mercado de afiliación y aceptación externa (#3167)
+
+- Campo comercial independiente del país y de la identidad original del proveedor; filtro Mercado en inventario y exportación. Contexto vacío conserva venta directa.
+- Aceptación de contextos `<CC>-AF` como productos externos WooCommerce en borrador, ocultos y en la categoría predeterminada. Validación HTTPS, identidad exacta, protección frente a duplicados, sin márgenes ni stock gestionado de venta directa. No modifica automáticamente los productos existentes ajenos a la referencia.
+- Conserva las URL de imágenes en inventario sin reescribir el registro legado por SKU al aceptar afiliados. La edición y publicación se realizan después de la revisión. Migración de esquema, manual y comprobaciones. No activa filas ni publica productos automáticamente.
+
 ## [0.2.37] — 2026-11-30 — Diagnóstico y protección HTTP 202 (#3129)
 
 - HTTP 202, 401 y respuestas 5xx transitorias activan la reducción de carga y el aplazamiento del proveedor/host. Para HTTP 202: mínimo 5 minutos desde el primer fallo, al menos 6 horas tras tres fallos consecutivos, respetando Retry-After. Nunca confirman stock.

@@ -79,7 +79,7 @@ final class TCSUP_Admin {
 		$headers = array( 'id', 'object_id', 'proveedor', 'proveedor_id_externo', 'source_row_key', 'sku', 'mpn', 'pais_origen', 'idioma_origen', 'nombre', 'descripcion', 'marca', 'categoria_proveedor', 'url_origen', 'url_canonica', 'precio_sin_iva', 'precio_con_iva', 'iva_porcentaje', 'moneda', 'stock_estado', 'stock_cantidad', 'stock_texto', 'imagenes', 'estado_seleccion', 'estado_sincronizacion', 'primera_importacion', 'ultima_importacion', 'ultima_sincronizacion', 'actualizado' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Current inventory, explicit columns, bounded read-only export.
 		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT id,object_id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,idioma_origen,nombre,descripcion,marca,categoria_proveedor,url_origen,url_canonica,precio_sin_iva,precio_con_iva,iva_porcentaje,moneda,stock_estado,stock_cantidad,stock_texto,imagenes,estado_seleccion,estado_sincronizacion,primera_importacion,ultima_importacion,ultima_sincronizacion,actualizado FROM %i WHERE id>%d AND (%s='' OR proveedor=%s) AND (%s='' OR estado_seleccion=%s) AND (%s='' OR pais_origen=%s) AND (%s='' OR nombre LIKE %s OR sku LIKE %s OR proveedor_id_externo LIKE %s) AND (%d=0 OR object_id>0) ORDER BY id ASC LIMIT %d",
+			"SELECT id,object_id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,idioma_origen,nombre,descripcion,marca,categoria_proveedor,url_origen,url_canonica,precio_sin_iva,precio_con_iva,iva_porcentaje,moneda,stock_estado,stock_cantidad,stock_texto,imagenes,estado_seleccion,estado_sincronizacion,primera_importacion,ultima_importacion,ultima_sincronizacion,actualizado FROM %i WHERE id>%d AND (%s='' OR proveedor=%s) AND (%s='' OR estado_seleccion=%s) AND (%s='' OR COALESCE(NULLIF(contexto_comercial,''),pais_origen)=%s) AND (%s='' OR nombre LIKE %s OR sku LIKE %s OR proveedor_id_externo LIKE %s) AND (%d=0 OR object_id>0) ORDER BY id ASC LIMIT %d",
 			TCSUP_Schema::catalog_table(), $cursor, $filters['supplier'], $filters['supplier'], $filters['selection'], $filters['selection'], $country, $country, $search, $like, $like, $like, $linked, $limit
 		), ARRAY_A );
 		if ( ! is_array( $rows ) || $wpdb->last_error ) {
@@ -594,7 +594,7 @@ final class TCSUP_Admin {
 						(%d=0 AND (%s='' OR estado_seleccion=%s))
 					 )
 					 AND (%s='' OR proveedor=%s)
-					 AND (%s='' OR pais_origen=%s)
+					 AND (%s='' OR COALESCE(NULLIF(contexto_comercial,''),pais_origen)=%s)
 					 AND (%s='' OR nombre LIKE %s OR sku LIKE %s OR proveedor_id_externo LIKE %s)",
 					$table,
 					$accepted_flag,
@@ -626,7 +626,7 @@ final class TCSUP_Admin {
 					(%d=0 AND (%s='' OR estado_seleccion=%s))
 				 )
 				 AND (%s='' OR proveedor=%s)
-				 AND (%s='' OR pais_origen=%s)
+				 AND (%s='' OR COALESCE(NULLIF(contexto_comercial,''),pais_origen)=%s)
 				 AND (%s='' OR nombre LIKE %s OR sku LIKE %s OR proveedor_id_externo LIKE %s)
 				 ORDER BY actualizado DESC,id DESC
 				 LIMIT %d OFFSET %d",
@@ -724,7 +724,7 @@ final class TCSUP_Admin {
 				<?php endforeach; ?>
 			</select>
 			<?php endif; ?>
-			<input type="text" name="country" value="<?php echo esc_attr( self::request_filter( 'country' ) ); ?>" placeholder="<?php echo esc_attr__( 'Country', 'taxocommerce-suppliers' ); ?>">
+			<input type="text" name="country" value="<?php echo esc_attr( self::request_filter( 'country' ) ); ?>" placeholder="<?php echo esc_attr__( 'Market', 'taxocommerce-suppliers' ); ?>">
 			<input type="search" name="s" value="<?php echo esc_attr( self::request_filter( 's' ) ); ?>" placeholder="<?php echo esc_attr__( 'Name, SKU or external ID', 'taxocommerce-suppliers' ); ?>">
 			<button class="button"><?php esc_html_e( 'Filter', 'taxocommerce-suppliers' ); ?></button>
 		</form>
@@ -822,7 +822,7 @@ final class TCSUP_Admin {
 							}
 							?>
 							<td><?php if ( '' !== $supplier_url ) : ?><a class="button button-small" href="<?php echo esc_url( $supplier_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Purchase', 'taxocommerce-suppliers' ); ?></a><?php else : ?>—<?php endif; ?></td>
-							<td><?php echo esc_html( $row['pais_origen'] ?: '—' ); ?></td>
+							<td><?php echo esc_html( ( $row['contexto_comercial'] ?? '' ) ?: ( $row['pais_origen'] ?: '—' ) ); ?></td>
 							<td><?php echo esc_html( ( '' !== (string) $row['precio_con_iva'] ? $row['precio_con_iva'] : $row['precio_sin_iva'] ) . ' ' . $row['moneda'] ); ?></td>
 							<td><?php echo esc_html( '' !== (string) $row['stock_cantidad'] ? $row['stock_cantidad'] : $row['stock_estado'] ); ?>
 								<?php if ( ! empty( $row['stock_checked_at'] ) ) : ?>
