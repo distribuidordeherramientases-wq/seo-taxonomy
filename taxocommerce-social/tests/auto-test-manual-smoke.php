@@ -26,7 +26,16 @@ function set_transient( $name, $value, $ttl ) { ++$GLOBALS['social_writes']; $GL
 function get_current_user_id() { return 4; }
 function current_time( $format ) { return '2026-10-31 23:52:00'; }
 function wp_die( $message ) { throw new RuntimeException( $message ); }
-function __( $value, $domain = '' ) { return 'taxocommerce-social' === $domain ? ( $GLOBALS['social_test_catalog'][$value] ?? $value ) : $value; }
+function __( $value, $domain = '' ) {
+    if ( 'taxocommerce-social' === $domain ) {
+        if ( isset( $GLOBALS['social_manual_lookups'] ) ) {
+            $GLOBALS['social_manual_lookups'][] = $value;
+        }
+        return $GLOBALS['social_test_catalog'][$value] ?? $value;
+    }
+    return $value;
+}
+function wp_kses_post( $value ) { return strip_tags( $value, '<strong><code><a>' ); }
 function esc_html__( $value, $domain ) { return esc_html( __( $value, $domain ) ); }
 // Match WordPress escaping: an already escaped entity must not be encoded again.
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8', false ); }

@@ -4,7 +4,7 @@ Tags: social-media, scheduling, pinterest, publishing, calendar
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.27
+Stable tag: 0.1.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Manage authorized social connections, publication templates and a content calend
 
 == Description ==
 
-Choose the administration language in Users > Profile. Bundled catalogues cover Spanish, English, French, German and Dutch, including regional variants; official WordPress language packs take priority. This release covers calendar, delivery notices and diagnostic controls; some manual paragraphs and historical diagnostic text remain in Spanish.
+Choose the administration language in Users > Profile. Bundled catalogues cover Spanish, English, French, German and Dutch, including regional variants; official WordPress language packs take priority. This release covers calendar, delivery notices, diagnostic controls, the complete user manual and its index. The technical manual body and historical diagnostic text remain in Spanish.
 
 Version 0.1.26 prevents mass publication after a delayed WP-Cron run. Social permits one remote publication attempt per provider per WordPress calendar day, including manual sends; failures and uncertain responses consume that day's turn. Jobs from earlier days are not replayed automatically. Existing agenda dates and content are retained for deliberate replanning; independent campaign scheduling is not changed.
 
@@ -48,6 +48,9 @@ The plugin interacts with selected social network services when an administrator
 Social publishing sends authorized content and associated account data to the selected external social network. Store tokens securely, review provider policies and avoid including personal information in generated posts without permission. Disconnect accounts when the integration is not required.
 
 == Changelog ==
+
+= 0.1.28 =
+* Localize the complete user manual and both index sections in five administrator languages using native gettext. Preserve chapter anchors, tables, template variables and CSV identifiers. Update outdated Autocheck count, CSV availability, cancellation and daily publishing limit guidance. Add rendering regression for all exact and regional locales. Technical manual body and historical diagnostic evidence remain pending in #3164. No functional publishing or data changes.
 
 = 0.1.27 =
 * Complete native administrative translations for calendar controls, delivery and daily publishing limits, Autocheck notices, Code Check and header. Respect administrator locale variants and official packs; translate the visible plugin description. Preserve all publishing, cron, campaign, account and calendar behavior. Existing literal manual paragraphs and saved Autocheck evidence require separate localization. Issue #3162.

@@ -1,3 +1,6 @@
+= 0.1.28 (2026-12-01) =
+* Localize the complete user manual and both index sections in five administrator languages using native gettext. Preserve chapter anchors, tables, template variables and CSV identifiers. Update outdated Autocheck count, CSV availability, cancellation and daily publishing limit guidance. Add rendering regression for all exact and regional locales. Technical manual body and historical diagnostic evidence remain pending in #3164. No functional publishing or data changes.
+
 = 0.1.27 (2026-12-01) =
 * Complete native administrative translations for calendar controls, delivery and daily publishing limits, Autocheck notices, Code Check and header. Respect administrator locale variants and official packs; translate the visible plugin description. Preserve all publishing, cron, campaign, account and calendar behavior. Existing literal manual paragraphs and saved Autocheck evidence require separate localization. Issue #3162.
 

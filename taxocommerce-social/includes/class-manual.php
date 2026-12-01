@@ -14,119 +14,119 @@ function tcsocial_manual_render() {
     ?>
     <div class="tcsocial-manual" style="max-width:1180px" id="tcsocial-manual-index">
         <div class="seo-social-card">
-            <h2>Documentación de TaxoCommerce Social · v<?php echo esc_html( TAXOCOMMERCE_SOCIAL_VERSION ); ?></h2>
-            <p>Dos manuales independientes y actualizables con el plugin. Consultarlos no conecta redes, envía publicaciones ni modifica ajustes.</p>
-            <nav aria-label="Índice de manuales">
-                <h3>Índice de contenidos</h3>
-                <p><strong><a href="#tcsocial-manual-user">Manual de usuario</a></strong>: funcionamiento y procedimientos de administración.</p>
+            <h2><?php /* translators: %s: plugin version. */ echo esc_html( sprintf( __( 'Documentación de TaxoCommerce Social · v%s', 'taxocommerce-social' ), TAXOCOMMERCE_SOCIAL_VERSION ) ); ?></h2>
+            <p><?php echo esc_html__( 'Dos manuales independientes y actualizables con el plugin. Consultarlos no conecta redes, envía publicaciones ni modifica ajustes.', 'taxocommerce-social' ); ?></p>
+            <nav aria-label="<?php echo esc_attr__( 'Índice de manuales', 'taxocommerce-social' ); ?>">
+                <h3><?php echo esc_html__( 'Índice de contenidos', 'taxocommerce-social' ); ?></h3>
+                <p><?php echo wp_kses_post( __( '<strong><a href="#tcsocial-manual-user">Manual de usuario</a></strong>: funcionamiento y procedimientos de administración.', 'taxocommerce-social' ) ); ?></p>
                 <ol>
-                    <li><a href="#tcsocial-user-start">Acceso y requisitos</a></li>
-                    <li><a href="#tcsocial-user-connections">Conexiones y redes</a></li>
-                    <li><a href="#tcsocial-user-templates">Plantillas y variables</a></li>
-                    <li><a href="#tcsocial-user-calendar">Programar y consultar el calendario</a></li>
-                    <li><a href="#tcsocial-user-csv">CSV: disponibilidad y precauciones</a></li>
-                    <li><a href="#tcsocial-user-results">Resultados, errores y Auto Test</a></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-user-start">Acceso y requisitos</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-user-connections">Conexiones y redes</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-user-templates">Plantillas y variables</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-user-calendar">Programar y consultar el calendario</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-user-csv">CSV: disponibilidad y precauciones</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-user-results">Resultados, errores y Auto Test</a>', 'taxocommerce-social' ) ); ?></li>
                 </ol>
-                <p><strong><a href="#tcsocial-manual-tech">Manual técnico para futuros desarrolladores</a></strong>: arquitectura, APIs, seguridad y mantenimiento.</p>
+                <p><?php echo wp_kses_post( __( '<strong><a href="#tcsocial-manual-tech">Manual técnico para futuros desarrolladores</a></strong>: arquitectura, APIs, seguridad y mantenimiento.', 'taxocommerce-social' ) ); ?></p>
                 <ol>
-                    <li><a href="#tcsocial-dev-architecture">Punto de entrada y componentes</a></li>
-                    <li><a href="#tcsocial-dev-storage">Persistencia y compatibilidad histórica</a></li>
-                    <li><a href="#tcsocial-dev-providers">Contratos de proveedores</a></li>
-                    <li><a href="#tcsocial-dev-hooks">Acciones, filtros, permisos y nonces</a></li>
-                    <li><a href="#tcsocial-dev-cron">Flujo de publicación y WP-Cron</a></li>
-                    <li><a href="#tcsocial-dev-csv">Importación y exportación CSV</a></li>
-                    <li><a href="#tcsocial-dev-autotest">Auto Test, seguridad y diagnóstico</a></li>
-                    <li><a href="#tcsocial-dev-workflow">Cómo mantener, probar y publicar cambios</a></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-dev-architecture">Punto de entrada y componentes</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-dev-storage">Persistencia y compatibilidad histórica</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-dev-providers">Contratos de proveedores</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-dev-hooks">Acciones, filtros, permisos y nonces</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-dev-cron">Flujo de publicación y WP-Cron</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-dev-csv">Importación y exportación CSV</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-dev-autotest">Auto Test, seguridad y diagnóstico</a>', 'taxocommerce-social' ) ); ?></li>
+                    <li><?php echo wp_kses_post( __( '<a href="#tcsocial-dev-workflow">Cómo mantener, probar y publicar cambios</a>', 'taxocommerce-social' ) ); ?></li>
                 </ol>
             </nav>
         </div>
 
         <section class="seo-social-card" id="tcsocial-manual-user" aria-labelledby="tcsocial-user-heading">
-            <h1 id="tcsocial-user-heading">Manual de usuario</h1>
-            <p>Destinado al administrador que gestiona las cuentas sociales y programa publicaciones. No requiere conocimientos de PHP ni acceso al servidor.</p>
+            <h1 id="tcsocial-user-heading"><?php echo esc_html__( 'Manual de usuario', 'taxocommerce-social' ); ?></h1>
+            <p><?php echo esc_html__( 'Destinado al administrador que gestiona las cuentas sociales y programa publicaciones. No requiere conocimientos de PHP ni acceso al servidor.', 'taxocommerce-social' ); ?></p>
 
-            <h2 id="tcsocial-user-start">1. Acceso y requisitos</h2>
-            <h3>1.1 Dónde se encuentra</h3>
-            <p>Desde WordPress, entra en <strong>TaxoCommerce Core → Social</strong>, si Core está activo, o en <strong>TaxoCommerce Social</strong> cuando funciona de forma independiente. Requiere un usuario con permisos <code>manage_options</code>.</p>
-            <p>La navegación principal mantiene <strong>Conexiones</strong>, <strong>Plantillas</strong> y <strong>Calendario</strong>. Las pestañas <strong>Auto Test</strong> y <strong>Manual</strong> se encuentran al final. Las campañas comerciales se administran en el plugin Campaigns, no en esta agenda.</p>
-            <h3>1.2 Qué hace y qué no hace</h3>
-            <p>Social permite configurar redes autorizadas, preparar textos y programar <strong>publicaciones únicas</strong> de entradas y páginas/landings. Instalar el plugin no publica ni conecta una cuenta automáticamente. La recurrencia y la republicación periódica no están disponibles en el Programador actual.</p>
+            <h2 id="tcsocial-user-start"><?php echo esc_html__( '1. Acceso y requisitos', 'taxocommerce-social' ); ?></h2>
+            <h3><?php echo esc_html__( '1.1 Dónde se encuentra', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo wp_kses_post( __( 'Desde WordPress, entra en <strong>TaxoCommerce Core → Social</strong>, si Core está activo, o en <strong>TaxoCommerce Social</strong> cuando funciona de forma independiente. Requiere un usuario con permisos <code>manage_options</code>.', 'taxocommerce-social' ) ); ?></p>
+            <p><?php echo wp_kses_post( __( 'La navegación principal mantiene <strong>Conexiones</strong>, <strong>Plantillas</strong> y <strong>Calendario</strong>. Las pestañas <strong>Autocheck</strong> y <strong>Manual</strong> se encuentran al final. Las campañas comerciales se administran en el plugin Campaigns, no en esta agenda.', 'taxocommerce-social' ) ); ?></p>
+            <h3><?php echo esc_html__( '1.2 Qué hace y qué no hace', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo wp_kses_post( __( 'Social permite configurar redes autorizadas, preparar textos y programar <strong>publicaciones únicas</strong> de entradas y páginas/landings. Instalar el plugin no publica ni conecta una cuenta automáticamente. La recurrencia y la republicación periódica no están disponibles en el Programador actual. Se permite un intento de publicación por red y día natural de WordPress, incluidos los fallos y resultados inciertos. Las tareas vencidas de días anteriores no se reenvían automáticamente.', 'taxocommerce-social' ) ); ?></p>
 
-            <h2 id="tcsocial-user-connections">2. Conexiones y redes</h2>
-            <h3>2.1 Procedimiento para conectar una cuenta</h3>
+            <h2 id="tcsocial-user-connections"><?php echo esc_html__( '2. Conexiones y redes', 'taxocommerce-social' ); ?></h2>
+            <h3><?php echo esc_html__( '2.1 Procedimiento para conectar una cuenta', 'taxocommerce-social' ); ?></h3>
             <ol>
-                <li>Abre <strong>Conexiones</strong> y selecciona una de las cinco redes.</li>
-                <li>Introduce únicamente los identificadores y credenciales de una cuenta que tengas autorización para administrar.</li>
-                <li>Guarda la conexión. Si aparece la opción, activa la prueba posterior al guardado y revisa el resultado.</li>
-                <li>Comprueba las autorizaciones en el servicio externo antes de programar una publicación real.</li>
+                <li><?php echo wp_kses_post( __( 'Abre <strong>Conexiones</strong> y selecciona una de las cinco redes.', 'taxocommerce-social' ) ); ?></li>
+                <li><?php echo esc_html__( 'Introduce únicamente los identificadores y credenciales de una cuenta que tengas autorización para administrar.', 'taxocommerce-social' ); ?></li>
+                <li><?php echo esc_html__( 'Guarda la conexión. Si aparece la opción, activa la prueba posterior al guardado y revisa el resultado.', 'taxocommerce-social' ); ?></li>
+                <li><?php echo esc_html__( 'Comprueba las autorizaciones en el servicio externo antes de programar una publicación real.', 'taxocommerce-social' ); ?></li>
             </ol>
-            <div style="overflow-x:auto"><table class="widefat striped"><thead><tr><th>Red</th><th>Requisito de uso</th><th>Comprobación práctica</th></tr></thead><tbody>
-                <tr><td>Facebook</td><td>Página y token con permisos adecuados</td><td>Comprueba la página seleccionada y el modo enlace/foto</td></tr>
-                <tr><td>Instagram</td><td>Cuenta profesional; puede reutilizar la conexión a Facebook Pages</td><td>Verifica la cuenta vinculada y la imagen necesaria</td></tr>
-                <tr><td>LinkedIn</td><td>Aplicación OAuth y permisos de publicación de organización</td><td>Comprueba la organización y la autorización de la cuenta</td></tr>
-                <tr><td>Pinterest</td><td>Aplicación autorizada y tablero de destino</td><td>Comprueba tablero e imagen del Pin</td></tr>
-                <tr><td>X</td><td>Aplicación y autorización OAuth 2.0</td><td>Comprueba acceso de escritura y restricciones del plan de API</td></tr>
+            <div style="overflow-x:auto"><table class="widefat striped"><thead><tr><th><?php echo esc_html__( 'Red', 'taxocommerce-social' ); ?></th><th><?php echo esc_html__( 'Requisito de uso', 'taxocommerce-social' ); ?></th><th><?php echo esc_html__( 'Comprobación práctica', 'taxocommerce-social' ); ?></th></tr></thead><tbody>
+                <tr><td>Facebook</td><td><?php echo esc_html__( 'Página y token con permisos adecuados', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Comprueba la página seleccionada y el modo enlace/foto', 'taxocommerce-social' ); ?></td></tr>
+                <tr><td>Instagram</td><td><?php echo esc_html__( 'Cuenta profesional; puede reutilizar la conexión a Facebook Pages', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Verifica la cuenta vinculada y la imagen necesaria', 'taxocommerce-social' ); ?></td></tr>
+                <tr><td>LinkedIn</td><td><?php echo esc_html__( 'Aplicación OAuth y permisos de publicación de organización', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Comprueba la organización y la autorización de la cuenta', 'taxocommerce-social' ); ?></td></tr>
+                <tr><td>Pinterest</td><td><?php echo esc_html__( 'Aplicación autorizada y tablero de destino', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Comprueba tablero e imagen del Pin', 'taxocommerce-social' ); ?></td></tr>
+                <tr><td>X</td><td><?php echo esc_html__( 'Aplicación y autorización OAuth 2.0', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Comprueba acceso de escritura y restricciones del plan de API', 'taxocommerce-social' ); ?></td></tr>
             </tbody></table></div>
-            <h3>2.2 Qué significa «conectado»</h3>
-            <p>La etiqueta de conexión refleja la configuración local guardada, no una garantía de que el token siga vigente o que la API acepte publicaciones. Un error de permisos, de imagen o de límite de API requiere revisar el proveedor. <strong>No pegues tokens, secretos ni datos privados en informes o capturas.</strong></p>
-            <h3>2.3 Desconectar</h3>
-            <p>Utiliza <strong>Desconectar</strong> en la red correspondiente para restablecer sus datos de conexión locales. Comprueba también, si procede, la revocación del acceso en la plataforma externa. No borres directamente opciones de WordPress para desconectar.</p>
+            <h3><?php echo esc_html__( '2.2 Qué significa «conectado»', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo wp_kses_post( __( 'La etiqueta de conexión refleja la configuración local guardada, no una garantía de que el token siga vigente o que la API acepte publicaciones. Un error de permisos, de imagen o de límite de API requiere revisar el proveedor. <strong>No pegues tokens, secretos ni datos privados en informes o capturas.</strong>', 'taxocommerce-social' ) ); ?></p>
+            <h3><?php echo esc_html__( '2.3 Desconectar', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo wp_kses_post( __( 'Utiliza <strong>Desconectar</strong> en la red correspondiente para restablecer sus datos de conexión locales. Comprueba también, si procede, la revocación del acceso en la plataforma externa. No borres directamente opciones de WordPress para desconectar.', 'taxocommerce-social' ) ); ?></p>
 
-            <h2 id="tcsocial-user-templates">3. Plantillas de publicación</h2>
-            <h3>3.1 Crear o modificar un formato</h3>
-            <p>Abre <strong>Plantillas</strong>, edita el texto de <strong>entradas</strong> y <strong>páginas</strong> de la red deseada y guarda. El plugin dispone de formatos predeterminados para las cinco redes. Entre las variables admitidas están <code>{titulo}</code>, <code>{extracto}</code>, <code>{fecha}</code>, <code>{url}</code>, <code>{sitio}</code>, <code>{autor}</code>, <code>{tipo}</code>, <code>{categorias}</code> e <code>{imagen}</code>.</p>
-            <p>El texto que se envía depende de las características de cada proveedor, su formato y los recursos multimedia del contenido. <strong>Guardar una plantilla no envía ninguna publicación.</strong></p>
-            <h3>3.2 Texto personalizado al programar</h3>
-            <p>En el formulario del Programador puedes introducir una plantilla opcional para la tarea. Si la dejas vacía se utiliza la plantilla vigente de cada red cuando se publica. Si seleccionas varias redes y escribes un texto específico, comprueba que es adecuado para todas.</p>
+            <h2 id="tcsocial-user-templates"><?php echo esc_html__( '3. Plantillas de publicación', 'taxocommerce-social' ); ?></h2>
+            <h3><?php echo esc_html__( '3.1 Crear o modificar un formato', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo wp_kses_post( __( 'Abre <strong>Plantillas</strong>, edita el texto de <strong>entradas</strong> y <strong>páginas</strong> de la red deseada y guarda. El plugin dispone de formatos predeterminados para las cinco redes. Entre las variables admitidas están <code>{titulo}</code>, <code>{extracto}</code>, <code>{fecha}</code>, <code>{url}</code>, <code>{sitio}</code>, <code>{autor}</code>, <code>{tipo}</code>, <code>{categorias}</code> e <code>{imagen}</code>.', 'taxocommerce-social' ) ); ?></p>
+            <p><?php echo wp_kses_post( __( 'El texto que se envía depende de las características de cada proveedor, su formato y los recursos multimedia del contenido. <strong>Guardar una plantilla no envía ninguna publicación.</strong>', 'taxocommerce-social' ) ); ?></p>
+            <h3><?php echo esc_html__( '3.2 Texto personalizado al programar', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo esc_html__( 'En el formulario del Programador puedes introducir una plantilla opcional para la tarea. Si la dejas vacía se utiliza la plantilla vigente de cada red cuando se publica. Si seleccionas varias redes y escribes un texto específico, comprueba que es adecuado para todas.', 'taxocommerce-social' ); ?></p>
 
-            <h2 id="tcsocial-user-calendar">4. Calendario y publicaciones programadas</h2>
-            <h3>4.1 Programar manualmente</h3>
+            <h2 id="tcsocial-user-calendar"><?php echo esc_html__( '4. Calendario y publicaciones programadas', 'taxocommerce-social' ); ?></h2>
+            <h3><?php echo esc_html__( '4.1 Programar manualmente', 'taxocommerce-social' ); ?></h3>
             <ol>
-                <li>Abre <strong>Calendario → Programador</strong> y selecciona una entrada o landing publicada. El selector muestra hasta 150 contenidos recientes.</li>
-                <li>Elige fecha y hora según la zona horaria configurada en WordPress.</li>
-                <li>Marca una o varias redes conectadas y, opcionalmente, introduce una plantilla y una nota interna.</li>
-                <li>Pulsa <strong>Programar publicación</strong> y comprueba que aparece en <strong>Cola y historial</strong>.</li>
+                <li><?php echo wp_kses_post( __( 'Abre <strong>Calendario → Programador</strong> y selecciona una entrada o landing publicada. El selector muestra hasta 150 contenidos recientes.', 'taxocommerce-social' ) ); ?></li>
+                <li><?php echo esc_html__( 'Elige fecha y hora según la zona horaria configurada en WordPress.', 'taxocommerce-social' ); ?></li>
+                <li><?php echo esc_html__( 'Marca una o varias redes conectadas y, opcionalmente, introduce una plantilla y una nota interna.', 'taxocommerce-social' ); ?></li>
+                <li><?php echo wp_kses_post( __( 'Pulsa <strong>Programar publicación</strong> y comprueba que aparece en <strong>Cola y historial</strong>.', 'taxocommerce-social' ) ); ?></li>
             </ol>
-            <h3>4.2 Estados y acciones permitidas</h3>
-            <div style="overflow-x:auto"><table class="widefat striped"><thead><tr><th>Estado</th><th>Significado</th><th>Acción disponible</th></tr></thead><tbody>
-                <tr><td>Programada</td><td>Esperando su ejecución WP-Cron</td><td>Cancelar</td></tr>
-                <tr><td>Publicando</td><td>Tarea en ejecución</td><td>Consultar el resultado posterior</td></tr>
-                <tr><td>Publicada</td><td>El proveedor ha devuelto éxito</td><td>Abrir el enlace remoto, si existe</td></tr>
-                <tr><td>Fallida</td><td>Se produjo un error de ejecución o del proveedor</td><td>Revisar error y Reintentar ahora</td></tr>
-                <tr><td>Cancelada</td><td>La ejecución fue cancelada</td><td>Reintentar ahora, si corresponde</td></tr>
+            <h3><?php echo esc_html__( '4.2 Estados y acciones permitidas', 'taxocommerce-social' ); ?></h3>
+            <div style="overflow-x:auto"><table class="widefat striped"><thead><tr><th><?php echo esc_html__( 'Estado', 'taxocommerce-social' ); ?></th><th><?php echo esc_html__( 'Significado', 'taxocommerce-social' ); ?></th><th><?php echo esc_html__( 'Acción disponible', 'taxocommerce-social' ); ?></th></tr></thead><tbody>
+                <tr><td><?php echo esc_html__( 'Programada', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Esperando su ejecución WP-Cron', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Cancelar', 'taxocommerce-social' ); ?></td></tr>
+                <tr><td><?php echo esc_html__( 'Publicando', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Tarea en ejecución', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Consultar el resultado posterior', 'taxocommerce-social' ); ?></td></tr>
+                <tr><td><?php echo esc_html__( 'Publicada', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'El proveedor ha devuelto éxito', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Abrir el enlace remoto, si existe', 'taxocommerce-social' ); ?></td></tr>
+                <tr><td><?php echo esc_html__( 'Fallida', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Se produjo un error de ejecución o del proveedor', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Revisar el error y, tras comprobar la red y el límite diario, usar Reintentar ahora', 'taxocommerce-social' ); ?></td></tr>
+                <tr><td><?php echo esc_html__( 'Cancelada', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'La ejecución fue cancelada', 'taxocommerce-social' ); ?></td><td><?php echo esc_html__( 'Reintentar ahora, si corresponde y se permite por el límite diario', 'taxocommerce-social' ); ?></td></tr>
             </tbody></table></div>
-            <h3>4.3 Vista de agenda</h3>
-            <p>La agenda mensual y su vista compacta permiten filtrar por red, revisar publicaciones previstas y localizar coincidencias de horario y proveedor. Una tarea guardada no es una publicación confirmada; revisa siempre el estado final, especialmente si WordPress recibe pocas visitas o WP-Cron está retrasado.</p>
+            <h3><?php echo esc_html__( '4.3 Vista de agenda', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo esc_html__( 'La agenda mensual y su vista compacta permiten filtrar por red, revisar publicaciones previstas y localizar coincidencias de horario y proveedor. Una tarea guardada no es una publicación confirmada; revisa siempre el estado final, especialmente si WordPress recibe pocas visitas o WP-Cron está retrasado.', 'taxocommerce-social' ); ?></p>
 
-            <h2 id="tcsocial-user-csv">5. CSV: disponibilidad y precauciones</h2>
-            <h3>5.1 Estado de la interfaz</h3>
-            <p>En <strong>Calendario</strong> se ha recuperado el bloque <strong>Programación masiva con Excel / CSV</strong> y sus controles de descarga, validación y confirmación. Sigue disponible el programador manual independiente. La validación no crea tareas: revisa el resultado antes de pulsar <strong>Importar programaciones</strong>.</p>
-            <p>Los encabezados del formato heredado son <code>contenido_id</code>, <code>titulo</code>, <code>redes</code>, <code>fecha_hora</code> y <code>prioridad</code>. El importador admite alias y separadores habituales de Excel/LibreOffice; estos detalles se documentan para una futura integración o para instalaciones que todavía expongan la pantalla heredada.</p>
-            <h3>5.2 Procedimiento únicamente si existe una interfaz CSV disponible</h3>
+            <h2 id="tcsocial-user-csv"><?php echo esc_html__( '5. CSV: disponibilidad y precauciones', 'taxocommerce-social' ); ?></h2>
+            <h3><?php echo esc_html__( '5.1 Estado de la interfaz', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo wp_kses_post( __( 'En <strong>Calendario</strong> está disponible el bloque <strong>Programación masiva con Excel / CSV</strong> y sus controles de descarga, validación y confirmación. Sigue disponible el programador manual independiente. La validación no crea tareas: revisa el resultado antes de confirmar la importación.', 'taxocommerce-social' ) ); ?></p>
+            <p><?php echo wp_kses_post( __( 'Los encabezados del formato heredado son <code>contenido_id</code>, <code>titulo</code>, <code>redes</code>, <code>fecha_hora</code> y <code>prioridad</code>. El importador admite alias y separadores habituales de Excel/LibreOffice.', 'taxocommerce-social' ) ); ?></p>
+            <h3><?php echo esc_html__( '5.2 Procedimiento de importación CSV', 'taxocommerce-social' ); ?></h3>
             <ol>
-                <li>Prepara un archivo <code>.csv</code>, <code>.txt</code> o <code>.tsv</code> de hasta <strong>2 MB</strong>, con los IDs de contenido, las redes y las fechas deseadas.</li>
-                <li>Sube el archivo mediante la opción de <strong>previsualización</strong>. Este primer paso valida el formato sin programar publicaciones.</li>
-                <li>Revisa los registros aceptados, avisos y errores. La previsualización temporal caduca a los <strong>20 minutos</strong>.</li>
-                <li>Confirma únicamente cuando los datos sean correctos. En esta fase sí se crean o reprograman tareas.</li>
+                <li><?php echo wp_kses_post( __( 'Prepara un archivo <code>.csv</code>, <code>.txt</code> o <code>.tsv</code> de hasta <strong>2 MB</strong>, con los IDs de contenido, las redes y las fechas deseadas.', 'taxocommerce-social' ) ); ?></li>
+                <li><?php echo wp_kses_post( __( 'Sube el archivo mediante la opción de <strong>previsualización</strong>. Este primer paso valida el formato sin programar publicaciones.', 'taxocommerce-social' ) ); ?></li>
+                <li><?php echo wp_kses_post( __( 'Revisa los registros aceptados, avisos y errores. La previsualización temporal caduca a los <strong>20 minutos</strong>.', 'taxocommerce-social' ) ); ?></li>
+                <li><?php echo wp_kses_post( __( 'Confirma únicamente cuando los datos sean correctos. En esta fase sí se crean o reprograman tareas; si el CSV contiene <code>accion=cancelar</code>, se cancelan las programaciones seleccionadas sin crear publicaciones nuevas.', 'taxocommerce-social' ) ); ?></li>
             </ol>
-            <h3>5.3 Contratos de exportación conservados</h3>
-            <p>El backend incluye descargas de plantilla vacía, contenidos publicables, agenda social e historial de publicaciones. Estos endpoints no equivalen a botones visibles en la interfaz modular actual. Los archivos, cuando se generen desde una interfaz autorizada, pueden contener información editorial y enlaces; protégelos como datos operativos.</p>
+            <h3><?php echo esc_html__( '5.3 Contratos de exportación conservados', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo esc_html__( 'Los controles de exportación de Calendario permiten descargar una plantilla vacía, los contenidos publicables, la agenda social y el historial de publicaciones. Los archivos pueden contener información editorial y enlaces; protégelos como datos operativos.', 'taxocommerce-social' ); ?></p>
 
-            <h2 id="tcsocial-user-results">6. Resultados, incidencias y Auto Test</h2>
-            <h3>6.1 Interpretar resultados</h3>
-            <p>La tabla de publicaciones puede recoger identificadores externos, enlaces, visitas atribuidas y métricas como reacciones o comentarios. La disponibilidad de métricas varía por proveedor y permisos. Una métrica sin datos no implica necesariamente cero actividad.</p>
-            <h3>6.2 Ejecutar Auto Test de Social</h3>
-            <p>En <strong>Auto Test</strong> pulsa <strong>Ejecutar Auto Test</strong>. Ejecuta <strong>16 comprobaciones</strong> locales: 15 controles seguros y una omisión deliberada de operaciones externas. Muestra Correcto, Error o No ejecutado; conserva los dos últimos resultados por administrador durante 30 días y señala las regresiones entre ejecuciones.</p>
-            <p>No valida contraseñas, tokens, autorizaciones remotas, publicaciones reales ni tareas de producción. Si falta una tabla, informa del problema pero no la crea. Una red sin conectar no supone un fallo técnico del conector.</p>
-            <h3>6.3 Diagnóstico rápido</h3>
+            <h2 id="tcsocial-user-results"><?php echo esc_html__( '6. Resultados, incidencias y Auto Test', 'taxocommerce-social' ); ?></h2>
+            <h3><?php echo esc_html__( '6.1 Interpretar resultados', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo esc_html__( 'La tabla de publicaciones puede recoger identificadores externos, enlaces, visitas atribuidas y métricas como reacciones o comentarios. La disponibilidad de métricas varía por proveedor y permisos. Una métrica sin datos no implica necesariamente cero actividad.', 'taxocommerce-social' ); ?></p>
+            <h3><?php echo esc_html__( '6.2 Ejecutar Autocheck de Social', 'taxocommerce-social' ); ?></h3>
+            <p><?php echo wp_kses_post( __( 'En <strong>Autocheck</strong> pulsa <strong>Ejecutar Autocheck</strong>. Ejecuta 22 comprobaciones locales de solo lectura y omite expresamente las operaciones externas. Muestra Correcto, Error o No ejecutado; conserva los dos últimos resultados por administrador durante 30 días y señala las regresiones entre ejecuciones.', 'taxocommerce-social' ) ); ?></p>
+            <p><?php echo esc_html__( 'No valida contraseñas, tokens, autorizaciones remotas, publicaciones reales ni tareas de producción. Si falta una tabla, informa del problema pero no la crea. Una red sin conectar no supone un fallo técnico del conector.', 'taxocommerce-social' ); ?></p>
+            <h3><?php echo esc_html__( '6.3 Diagnóstico rápido', 'taxocommerce-social' ); ?></h3>
             <ul>
-                <li><strong>Falta una red:</strong> revisa que su módulo esté cargado y activa Auto Test.</li>
-                <li><strong>Conexión rechazada:</strong> revisa permisos de la plataforma y usa su prueba de conexión, no Auto Test.</li>
-                <li><strong>Publicación retrasada:</strong> revisa WP-Cron, la zona horaria y el estado de la tarea.</li>
-                <li><strong>Publicación fallida:</strong> consulta el mensaje de la cola, las imágenes y el permiso de publicar en esa red.</li>
-                <li><strong>CSV no disponible:</strong> verifica que la versión instalada exponga un formulario. El módulo independiente actual conserva las funciones de backend, pero no muestra esos controles en Calendario.</li>
+                <li><?php echo wp_kses_post( __( '<strong>Falta una red:</strong> revisa que su módulo esté cargado y activa Auto Test.', 'taxocommerce-social' ) ); ?></li>
+                <li><?php echo wp_kses_post( __( '<strong>Conexión rechazada:</strong> revisa permisos de la plataforma y usa su prueba de conexión, no Auto Test.', 'taxocommerce-social' ) ); ?></li>
+                <li><?php echo wp_kses_post( __( '<strong>Publicación retrasada:</strong> revisa WP-Cron, la zona horaria y el estado de la tarea.', 'taxocommerce-social' ) ); ?></li>
+                <li><?php echo wp_kses_post( __( '<strong>Publicación fallida:</strong> consulta el mensaje de la cola, las imágenes y el permiso de publicar en esa red.', 'taxocommerce-social' ) ); ?></li>
+                <li><?php echo wp_kses_post( __( '<strong>CSV no disponible:</strong> comprueba que la versión instalada incluya el bloque de importación y exportación en Calendario; revisa los permisos del administrador y la versión del plugin.', 'taxocommerce-social' ) ); ?></li>
             </ul>
-            <p><a href="#tcsocial-manual-index">Volver al índice</a></p>
+            <p><?php echo wp_kses_post( __( '<a href="#tcsocial-manual-index">Volver al índice</a>', 'taxocommerce-social' ) ); ?></p>
         </section>
 
         <section class="seo-social-card" id="tcsocial-manual-tech" aria-labelledby="tcsocial-dev-heading">
