@@ -601,6 +601,8 @@ final class TCD_Admin {
         echo '<div class="description">' . esc_html__( 'Un clic aislado no enseña una regla. Las aclaraciones pesan más, pero también necesitan repetición antes de activarse.', 'taxocommerce-dependiente' ) . '</div>';
         echo '</td></tr></tbody></table>';
 
+        TCD_Continuous_Training::render();
+
         echo '<h2>' . esc_html__( 'Asistente e integración', 'taxocommerce-dependiente' ) . '</h2>';
         echo '<p>El shortcode canónico del plugin moderno es <code>[taxocommerce_dependiente_moderno]</code>. En STAGING, <code>[taxocommerce_dependiente]</code> también apunta al moderno para facilitar pruebas; en PRO, si el Dependiente antiguo está cargado, ese alias queda reservado al plugin antiguo.</p>';
         echo '<p>' . '<strong>' . esc_html__( 'PHP para una plantilla:', 'taxocommerce-dependiente' ) . '</strong>' . '</p>';

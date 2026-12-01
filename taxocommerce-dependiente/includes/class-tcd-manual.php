@@ -188,6 +188,7 @@ final class TCD_Manual {
             <p><?php esc_html_e( 'Después de aprender el catálogo, el Intérprete trabaja con gramática, expresiones, verbos, erratas, sinónimos y contexto. Limpia e interpreta la petición; es Dependiente quien se encarga de buscar los productos. En la pantalla principal puedes consultar el estado del curso lingüístico y desplegar sus fases.', 'taxocommerce-dependiente' ); ?></p>
             <h3><?php esc_html_e( 'M12: mantenimiento y feedback', 'taxocommerce-dependiente' ); ?></h3>
             <p><?php esc_html_e( 'M12 actualiza conocimiento cuando cambian productos o contenidos y realiza revisiones incrementales. Las consultas, clics y aclaraciones pueden aportar evidencia, pero un único clic no activa una regla nueva: se exige repetición y validación.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'After a catalog or editorial update, use Start / resume continuous training M12 in the M12 panel. Only new or modified learning material is studied again. Stop preserves the checkpoint; failed or superseded sources remain pending for the next run. Do not restart the full course.', 'taxocommerce-dependiente' ); ?></p>
         </section>
 
         <section id="tcd-user-quality">
@@ -357,6 +358,7 @@ final class TCD_Manual {
             <p><?php esc_html_e( 'TCD_Feedback registra señales con un hash de sesión y consolida evidencias sin promocionar un clic aislado. Los estados de asociación incluyen staged, validated y active; solo patrones repetidos con suficiente apoyo pueden influir en el runtime y materializar reglas portables.', 'taxocommerce-dependiente' ); ?></p>
             <h3><?php esc_html_e( 'Fuentes incrementales', 'taxocommerce-dependiente' ); ?></h3>
             <p><?php esc_html_e( 'TCD_Maintenance responde a cambios de producto, categoría, posts y páginas y revisa periódicamente FAQs, Vocabulary, asignaciones semánticas y feedback. El mantenimiento se programa dos veces al día cuando se activa, además de reaccionar a hooks de contenido.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'Manual M12 uses its own lesson-12 snapshots and item records, included in existing complete backups. It scans live and previously learned IDs in bounded keyset batches, compares signatures against the original snapshots or last successful M12 unit, and commits each source only after the applicable L1–L10 evaluations. The cron hook is tcd_continuous_training_tick. MySQL InnoDB transactions preserve prior knowledge on failure; a connection-owned lock prevents overlapping M12 runs. The automatic maintenance and M11 remain independent.', 'taxocommerce-dependiente' ); ?></p>
             <p><?php esc_html_e( 'Los eventos de feedback tienen retención configurada de 180 días. El administrador debe comprobar el aviso de privacidad de la tienda y la política de conservación antes de publicar el buscador.', 'taxocommerce-dependiente' ); ?></p>
         </section>
 

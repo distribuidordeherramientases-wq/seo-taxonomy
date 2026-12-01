@@ -440,13 +440,25 @@ final class TCD_Academy {
             self::nudge_manager();
             self::log('started',array('lesson'=>$state['lesson'],'phase'=>$state['phase'],'run'=>$run,'quality_retry'=>$retry));
         }elseif('restart'===$action && in_array($state['status'],array('idle','stopped','error','completed'),true)){
-            self::clear_learning_tables();
-            delete_option('tcd_learning_stop');
-            delete_option(self::WATCHDOG);
-            self::save(array_merge(self::initial_state(),array('status'=>'running','run_id'=>wp_generate_uuid4())));
-            self::queue();
-            self::nudge_manager();
-            self::log('restarted');
+            $m12_locked = false;
+            try {
+                $m12_locked = ! class_exists( 'TCD_Continuous_Training', false ) || TCD_Continuous_Training::acquire();
+                if ( ! $m12_locked || ( class_exists( 'TCD_Continuous_Training', false ) && TCD_Continuous_Training::busy() ) ) {
+                    $result = 'm12_busy';
+                    self::log( 'restart_blocked_by_m12', array() );
+                } else {
+                    if ( class_exists( 'TCD_Continuous_Training', false ) ) TCD_Continuous_Training::stop();
+                    self::clear_learning_tables();
+                    delete_option('tcd_learning_stop');
+                    delete_option(self::WATCHDOG);
+                    self::save(array_merge(self::initial_state(),array('status'=>'running','run_id'=>wp_generate_uuid4())));
+                    self::queue();
+                    self::nudge_manager();
+                    self::log('restarted');
+                }
+            } finally {
+                if ( $m12_locked && class_exists( 'TCD_Continuous_Training', false ) ) TCD_Continuous_Training::release();
+            }
         }
         $redirect=admin_url('admin.php?page=taxocommerce-dependiente');
         if($result)$redirect=add_query_arg('tcd_result',$result,$redirect);
