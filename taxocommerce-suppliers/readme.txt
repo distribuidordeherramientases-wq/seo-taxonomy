@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.37
+Stable tag: 0.2.38
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -14,6 +14,8 @@ Supplier catalogue management and a private directory with manual supplier recor
 TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalogue workflow.
 
 = Key Features =
+
+* Separate affiliate market contexts (for example ES-AF) from original supplier country codes. Explicit acceptance creates external, hidden WooCommerce drafts in the configured default category without direct-sale prices or stock; conflicts require review. Existing ordinary acceptance is preserved. No affiliate product is published automatically.
 
 * **Supplier withdrawal protection:** Discarding a clearly linked supplier record removes a WooCommerce product from sale only when it has no other accepted supplier source. Existing rejected sources also prevent purchases and catalog visibility for positively identified products. Existing orders, own stock quantities and prices remain untouched; accepting a supplier record never republishes automatically. Legacy SKU-only matches are flagged for manual identity review, not automatically removed.
 
@@ -52,6 +54,9 @@ Explicitly excluded:
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.38 =
+* Affiliate market filtering, schema migration and safe external draft acceptance (#3167).
 
 = 0.2.37 =
 * Defer HTTP 202 responses and transient failures; expose bounded per-reference availability diagnostics and recent events with authenticated JSON download. No WooCommerce stock or price updates.
