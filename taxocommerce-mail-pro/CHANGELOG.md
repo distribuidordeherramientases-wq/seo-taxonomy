@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.4 — 2026-12-01 (#3159)
+- Correct the scope of the IMAP socket-write WPCS annotation and document fixed internal diagnostic exceptions. Add regression coverage proving remote error text cannot become a diagnostic identifier. No changes to transport, classification, localization or stored data. Issue #3159.
+
 ## 0.1.3 — 2026-11-30 (#3148)
 - Respect administrator locale variants and translate plugin descriptions, header labels, IMAP diagnostics, JavaScript progress and current manuals. Preserve accounts, protocols, saved reports and the independent Pro domain.
 - Verify exact and regional locale selection, official-pack precedence, rendered administration labels and POT/PO/MO consistency without contacting mail servers.

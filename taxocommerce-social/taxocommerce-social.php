@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Social
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-social/
  * Description: Social network connections, publishing templates and calendar for the TaxoCommerce family.
- * Version: 0.1.26
- * Release Date: 2026-11-26
+ * Version: 0.1.27
+ * Release Date: 2026-12-01
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Author: David Perez
@@ -20,7 +20,7 @@ require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Social_Autotest_Code::boot();
 
-define( 'TAXOCOMMERCE_SOCIAL_VERSION', '0.1.26' );
+define( 'TAXOCOMMERCE_SOCIAL_VERSION', '0.1.27' );
 define( 'TAXOCOMMERCE_SOCIAL_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SOCIAL_URL', plugin_dir_url( __FILE__ ) );
 
@@ -72,13 +72,16 @@ if ( function_exists( 'taxocommerce_core' ) && did_action( 'taxocommerce_core_lo
     taxocommerce_social_register_with_core( taxocommerce_core() );
 }
 
-/* Native local gettext catalog fallback (#2062). */
-add_action( 'init', static function () {
+/** Load the independent catalog for the current WordPress request locale. */
+function tcsocial_load_textdomain() {
     $domain = 'taxocommerce-social';
     if ( is_textdomain_loaded( $domain ) ) {
         return;
     }
     $locale = sanitize_file_name( determine_locale() );
+    if ( '' === $locale ) {
+        return;
+    }
     // Prefer official WordPress language packs when installed.
     $official_pack = WP_LANG_DIR . '/plugins/' . $domain . '-' . $locale;
     if ( is_readable( $official_pack . '.mo' ) || is_readable( $official_pack . '.l10n.php' ) ) {
@@ -87,7 +90,7 @@ add_action( 'init', static function () {
     $catalog = __DIR__ . '/languages/' . $domain . '-' . $locale . '.mo';
     if ( ! is_readable( $catalog ) ) {
         // Use a bundled base-language catalog for WordPress locale variants.
-        $language = strtolower( substr( $locale, 0, 2 ) );
+        $language = strtolower( explode( '_', $locale, 2 )[0] );
         $fallback_locales = array(
             'es' => 'es_ES',
             'en' => 'en_US',
@@ -100,6 +103,7 @@ add_action( 'init', static function () {
         }
     }
     if ( is_readable( $catalog ) ) {
-        load_textdomain( $domain, $catalog );
+        load_textdomain( $domain, $catalog, $locale );
     }
-}, 1 );
+}
+add_action( 'init', 'tcsocial_load_textdomain', 1 );

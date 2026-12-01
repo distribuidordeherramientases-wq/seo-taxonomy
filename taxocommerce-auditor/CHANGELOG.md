@@ -1,3 +1,7 @@
+## [0.3.27] — 2026-11-30 — Manual de recomendaciones IA (#3155)
+
+- Document the product AI-recommendations view introduced in 0.3.26 (#2807) in the integrated user and technical manuals: persisted sample, evidence, edit destination, read-only scope and limitations. Documentation only; no audit rule, data or recommendation changes. Refs #3155.
+
 ## [0.3.26] — 2026-11-18 — Recomendaciones IA en Productos (#2807)
 
 - Nueva subpestaña «Recomendaciones IA» dentro del informe de Productos, con tareas editoriales específicas derivadas exclusivamente de hallazgos comprobados de la muestra persistida.

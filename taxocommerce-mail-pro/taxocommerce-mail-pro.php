@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Mail Pro
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-mail-pro
  * Description: Standalone Pro client for hosting mailboxes, folders, sent messages, search and secure bulk IMAP operations.
- * Version: 0.1.3
- * Release Date: 2026-11-30
+ * Version: 0.1.4
+ * Release Date: 2026-12-01
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Author: David Perez
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/includes/i18n.php';
-define( 'TCMAILPRO_VERSION', '0.1.3' );
+define( 'TCMAILPRO_VERSION', '0.1.4' );
 define( 'TCMAILPRO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TCMAILPRO_URL', plugin_dir_url( __FILE__ ) );
 require_once TCMAILPRO_PATH . 'includes/class-tcmailpro-accounts.php';

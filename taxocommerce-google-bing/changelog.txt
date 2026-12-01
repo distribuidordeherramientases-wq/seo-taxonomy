@@ -1,5 +1,8 @@
-= 1.1.105 (2026-12-01) =
+= 1.1.106 (2026-12-01) =
 * Add host-scoped GA4 navigation and outbound click report with comparable periods, protected JSON and explicit coverage limits. Issue #3158.
+
+= 1.1.105 (2026-11-30) =
+* Document individual Indicators calendar history, saved ChatGPT JSON and compatible historical windows in the integrated user and technical manuals and README. Clarify dates, comparison bases, unknown values, coverage and tests. Link issues #3152, #3153 and evaluation #3155 to PRs #3133 and #3138. Documentation only; no report calculation, provider request or schema changes.
 
 = 1.1.104 (2026-11-30) =
 * Reuse existing complete calendar weeks and months in Indicators for chronological comparisons against each prior block and the historical mean, with coverage and monthly per-day normalization. ChatGPT Search uses only exact 28-day saved same-connection windows. Missing data remains unavailable; no additional provider requests or storage. Integrate PR #3138 without replacing specialist context consolidation in 1.1.103.

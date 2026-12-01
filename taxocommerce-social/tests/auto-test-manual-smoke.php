@@ -26,15 +26,17 @@ function set_transient( $name, $value, $ttl ) { ++$GLOBALS['social_writes']; $GL
 function get_current_user_id() { return 4; }
 function current_time( $format ) { return '2026-10-31 23:52:00'; }
 function wp_die( $message ) { throw new RuntimeException( $message ); }
-function esc_html__( $value, $domain ) { return $value; }
-function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
+function __( $value, $domain = '' ) { return 'taxocommerce-social' === $domain ? ( $GLOBALS['social_test_catalog'][$value] ?? $value ) : $value; }
+function esc_html__( $value, $domain ) { return esc_html( __( $value, $domain ) ); }
+// Match WordPress escaping: an already escaped entity must not be encoded again.
+function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8', false ); }
 function number_format_i18n( $number, $decimals = 0 ) { return number_format( (float) $number, $decimals, '.', ',' ); }
 function esc_attr( $value ) { return esc_html( $value ); }
 function esc_url( $value ) { return esc_html( $value ); }
 function admin_url( $path = '' ) { return '/wp-admin/' . $path; }
 function remove_query_arg( $key, $url = '/wp-admin/admin.php?page=taxocommerce-social' ) { return $url; }
 function add_query_arg( $key, $value = null, $url = '' ) { return ( $url ?: admin_url( 'admin.php?page=taxocommerce-social' ) ) . '&' . rawurlencode( $key ) . '=' . rawurlencode( (string) $value ); }
-function esc_attr__( $message, $domain = '' ) { return esc_attr( $message ); }
+function esc_attr__( $message, $domain = '' ) { return esc_attr( __( $message, $domain ) ); }
 function wp_nonce_field( $action, $name = '_wpnonce' ) { echo '<input type="hidden" name="' . esc_html( $name ) . '" value="test">'; }
 function submit_button( $label, $type = 'primary', $name = 'submit', $wrap = true ) { echo '<button type="submit">' . esc_html( $label ) . '</button>'; }
 function sanitize_key( $s ) { return strtolower( preg_replace( '/[^a-z0-9_-]/i', '', (string) $s ) ); }
@@ -189,23 +191,5 @@ $_GET['tab'] = 'connections';
 social_assert( tcsocial_admin_current_tab() === 'connections', 'legacy tab preserved' );
 unset( $_GET['tab'] );
 social_assert( $GLOBALS['social_remote_calls'] === 0 && $GLOBALS['social_writes'] === 0, 'manual and tabs do not mutate or connect' );
-// Five native gettext catalogs must match the POT and have no blank translations.
-$catalog_root = dirname( __DIR__ ) . '/languages/taxocommerce-social';
-$pot_content = file_get_contents( $catalog_root . '.pot' );
-social_assert( false !== $pot_content, 'gettext template exists' );
-$pot_entries = preg_match_all( '/^msgid /m', $pot_content );
-social_assert( 161 === $pot_entries, '160 translated catalog messages plus header' );
-foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
-    $po_path = $catalog_root . '-' . $locale . '.po';
-    $mo_path = $catalog_root . '-' . $locale . '.mo';
-    $po_content = file_get_contents( $po_path );
-    social_assert( false !== $po_content, 'gettext PO exists: ' . $locale );
-    social_assert( 161 === preg_match_all( '/^msgid /m', $po_content ), 'same gettext messages: ' . $locale );
-    social_assert( 1 === preg_match_all( '/^msgstr ""$/m', $po_content ), 'no untranslated msgstr: ' . $locale );
-    $header = file_get_contents( $mo_path, false, null, 0, 28 );
-    social_assert( false !== $header && 28 === strlen( $header ), 'gettext MO exists: ' . $locale );
-    $meta = unpack( 'Vmagic/Vrevision/Vcount', $header );
-    social_assert( 0x950412de === $meta['magic'] && 161 === $meta['count'], 'valid GNU MO header: ' . $locale );
-}
-echo "TaxoCommerce Social i18n catalogs (ES/EN/FR/DE/NL) verified.\\n";
+require __DIR__ . '/i18n-smoke.php';
 echo "TaxoCommerce Social Auto Test + Manual smoke passed.\n";
