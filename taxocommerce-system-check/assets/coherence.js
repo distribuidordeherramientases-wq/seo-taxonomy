@@ -172,9 +172,9 @@
                 // Stop issuing new probes after rate limits / hosting distress.
                 const last = report.results[report.results.length - 1];
                 const code = last && last.checks.http && last.checks.http.evidence.status;
-                if (report.status === 'running' && (code === 429 || code === 503)) {
+                if (report.status === 'running' && ([423, 429, 500, 502, 503, 504].includes(code) || (last && last.checks.http && last.checks.http.reason === 'http_failed'))) {
                     paused = true;
-                    status.textContent = labels.paused + ' · HTTP ' + code;
+                    status.textContent = labels.paused + (code ? ' · HTTP ' + code : '');
                 }
                 await wait(1250);
             }
