@@ -1,3 +1,7 @@
+## [1.1.105] — 2026-12-01 — Navigation and outbound clicks (#3158)
+
+- Add an on-demand GA4 report with host-scoped outbound domains, source and destination paths, previous-period comparison, internal referrals and page interaction. Preserve unavailable/partial states; reuse saved evidence only without new consolidation queries.
+
 ## [1.1.104] — 2026-11-30 — Historical block evaluation
 
 - Reuse existing complete calendar weeks and months in Indicators for chronological comparisons against each prior block and the historical mean, with coverage and monthly per-day normalization. ChatGPT Search uses only exact 28-day saved same-connection windows. Missing data remains unavailable; no additional provider requests or storage. Integrate PR #3138 without replacing specialist context consolidation in 1.1.103.
