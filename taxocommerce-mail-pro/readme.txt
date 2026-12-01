@@ -4,7 +4,7 @@ Tags: imap, smtp, email, folders, webmail
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,9 @@ After a successful SMTP send, Pro attempts to append a copy to the IMAP Sent fol
 No. Only administrators with `manage_options` may use this first version.
 
 == Changelog ==
+
+= 0.1.4 =
+* Correct the scope of the IMAP socket-write WPCS annotation and document fixed internal diagnostic exceptions. Add regression coverage proving remote error text cannot become a diagnostic identifier. No changes to transport, classification, localization or stored data. Issue #3159.
 
 = 0.1.3 =
 * Respect administrator locale variants and translate plugin descriptions, header labels, IMAP diagnostics, JavaScript progress and current manuals. Preserve accounts, protocols, saved reports and the independent Pro domain. Issue #3148.

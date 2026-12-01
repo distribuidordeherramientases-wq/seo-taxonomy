@@ -83,6 +83,20 @@ assert_mail( 'imap_dns_failed' === TCMAILPRO_IMAP::socket_failure( 0, 'getaddrin
 assert_mail( 'imap_tcp_failed' === TCMAILPRO_IMAP::socket_failure( 111, 'Connection refused' ), 'TCP classification' );
 assert_mail( 'imap_timeout' === TCMAILPRO_IMAP::socket_failure( 110, 'Timed out' ), 'Timeout classification' );
 assert_mail( ! TCMAILPRO_Diagnostics::known( 'raw secret' ), 'Unknown diagnostics rejected' );
+// External error text and IMAP replies must never become exception messages or diagnostic codes.
+$remote_marker = '<script>alert("remote-secret")</script>';
+foreach ( array( 0, 60, 110, 111, 10060 ) as $errno ) {
+    foreach ( array( $remote_marker, 'getaddrinfo ' . $remote_marker ) as $remote_error ) {
+        $code = TCMAILPRO_IMAP::socket_failure( $errno, $remote_error );
+        assert_mail( in_array( $code, array( 'imap_dns_failed', 'imap_timeout', 'imap_tcp_failed' ), true ) && TCMAILPRO_Diagnostics::known( $code ), 'Socket error maps only to a fixed known identifier.' );
+    }
+}
+foreach ( array( 'authentication', 'inbox', 'other' ) as $phase ) {
+    foreach ( array( 'NO', 'BAD', 'NO [PRIVACYREQUIRED]' ) as $reply ) {
+        $code = TCMAILPRO_IMAP::command_rejection( 'T00001 ' . $reply . ' ' . $remote_marker, 'T00001', $phase );
+        assert_mail( in_array( $code, array( 'imap_auth_rejected', 'imap_auth_policy', 'imap_protocol_rejected', 'imap_inbox_rejected', 'imap_command_rejected' ), true ), 'IMAP rejection maps only to a fixed internal identifier.' );
+    }
+}
 echo "PASS: diagnostic classification.\n";
 
 // The saved diagnostic remains unchanged when the administrator changes locale.
