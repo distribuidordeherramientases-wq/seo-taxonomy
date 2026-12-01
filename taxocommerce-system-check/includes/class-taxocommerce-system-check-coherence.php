@@ -103,7 +103,7 @@ final class TaxoCommerce_System_Check_Coherence {
                 return null;
             }
             $item = array();
-            foreach ( array( 'market', 'language', 'menu', 'menu_text', 'marker', 'switch' ) as $key ) {
+            foreach ( array( 'market', 'language', 'menu', 'menu_text', 'marker', 'market_text', 'switch' ) as $key ) {
                 $value = $profile[ $key ] ?? '';
                 if ( ! is_string( $value ) || strlen( $value ) > 200 ) {
                     return null;
@@ -212,6 +212,38 @@ final class TaxoCommerce_System_Check_Coherence {
         return $expected === $actual || ( false === strpos( $expected, '-' ) && 0 === strpos( $actual, $expected . '-' ) );
     }
 
+    private static function contains_text( $nodes, $expected ) {
+        foreach ( $nodes as $node ) {
+            $text = preg_replace( '/\s+/u', ' ', $node->textContent );
+            if ( ! is_string( $text ) ) {
+                continue;
+            }
+            $position = function_exists( 'mb_stripos' ) ? mb_stripos( $text, $expected, 0, 'UTF-8' ) : stripos( $text, $expected );
+            if ( false !== $position ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Evidence to help configure a selector without assuming an expected menu. */
+    private static function candidates( $xp ) {
+        $selectors = array();
+        foreach ( $xp->query( '//nav | //*[@role="navigation"]' ) as $nav ) {
+            $id = $nav->getAttribute( 'id' );
+            if ( $id && self::selector( '#' . $id ) ) {
+                $selectors[] = '#' . $id;
+            }
+            foreach ( preg_split( '/\s+/', trim( $nav->getAttribute( 'class' ) ), -1, PREG_SPLIT_NO_EMPTY ) as $class ) {
+                $selector = strtolower( $nav->nodeName ) . '.' . $class;
+                if ( self::selector( $selector ) ) {
+                    $selectors[] = $selector;
+                }
+            }
+        }
+        return array_slice( array_values( array_unique( $selectors ) ), 0, 30 );
+    }
+
     /** Pure HTML evaluation, no network or data writes. */
     public static function inspect( $html, $url, array $profile ) {
         if ( ! class_exists( 'DOMDocument' ) ) {
@@ -251,18 +283,7 @@ final class TaxoCommerce_System_Check_Coherence {
                 $forbidden[] = $path;
             }
         }
-        $label_match = null;
-        if ( $profile['menu_text'] && count( $menus ) ) {
-            $label_match = false;
-            foreach ( $menus as $menu ) {
-                $text = preg_replace( '/\s+/u', ' ', $menu->textContent );
-                $position = function_exists( 'mb_stripos' ) ? mb_stripos( $text, $profile['menu_text'], 0, 'UTF-8' ) : stripos( $text, $profile['menu_text'] );
-                if ( false !== $position ) {
-                    $label_match = true;
-                    break;
-                }
-            }
-        }
+        $label_match = $profile['menu_text'] && count( $menus ) ? self::contains_text( $menus, $profile['menu_text'] ) : null;
         $menu_state = ! $profile['menu'] ? 'unavailable' : ( ! count( $menus ) || $missing || $forbidden || false === $label_match ? 'error' : ( $profile['required'] || $profile['forbidden'] || $profile['menu_text'] ? 'ok' : 'warning' ) );
         if ( 'ok' === $menu_state && count( $menus ) > 1 ) {
             // A broad selector cannot certify that each matching menu is correct.
@@ -272,10 +293,13 @@ final class TaxoCommerce_System_Check_Coherence {
             'selector' => $profile['menu'], 'containers' => count( $menus ),
             'missing' => $missing, 'forbidden' => $forbidden,
             'expected_text' => $profile['menu_text'], 'text_found' => $label_match,
-            'links' => array_slice( $menu_links, 0, 60 ), 'link_count' => count( $menu_links ),
+            'links' => array_slice( $menu_links, 0, 60 ), 'link_count' => count( $menu_links ), 'candidate_selectors' => self::candidates( $xp ),
         ) );
-        $marker = $profile['marker'] ? count( $xp->query( self::xpath( $profile['marker'] ) ) ) : 0;
-        $out['market'] = self::check( ! $profile['marker'] ? 'unavailable' : ( $marker ? 'ok' : 'error' ), 'market_marker', array( 'market' => $profile['market'], 'selector' => $profile['marker'], 'matches' => $marker ) );
+        $markers = $profile['marker'] ? $xp->query( self::xpath( $profile['marker'] ) ) : array();
+        $marker = count( $markers );
+        $marker_text = $profile['market_text'] ?? '';
+        $marker_match = $marker_text && $marker ? self::contains_text( $markers, $marker_text ) : null;
+        $out['market'] = self::check( ! $profile['marker'] ? 'unavailable' : ( $marker && false !== $marker_match ? 'ok' : 'error' ), 'market_marker', array( 'market' => $profile['market'], 'selector' => $profile['marker'], 'matches' => $marker, 'expected_text' => $marker_text, 'text_found' => $marker_match ) );
         $missing_targets = array();
         foreach ( self::rule_paths( $profile['targets'] ) as $target ) {
             // Switch destinations must be exact, not descendants.
@@ -288,7 +312,7 @@ final class TaxoCommerce_System_Check_Coherence {
             'selector' => $profile['switch'], 'containers' => count( $switch ), 'missing' => $missing_targets, 'links' => array_slice( $switch_links, 0, 60 ),
         ) );
         // Signature from normalized navigation evidence, not from volatile page HTML.
-        $out['signature'] = hash( 'sha256', wp_json_encode( array( $lang, $menu_links, $switch_links, $marker, $label_match, $menu_state ) ) );
+        $out['signature'] = hash( 'sha256', wp_json_encode( array( $lang, $menu_links, $switch_links, $marker, $marker_match, $label_match, $menu_state ) ) );
         return $out;
     }
 
@@ -490,6 +514,7 @@ final class TaxoCommerce_System_Check_Coherence {
             'forbidden' => __( 'Forbidden menu paths (one per line)', 'taxocommerce-system-check' ),
             'menu_text' => __( 'Expected menu text (optional)', 'taxocommerce-system-check' ),
             'marker' => __( 'Expected market marker selector (optional)', 'taxocommerce-system-check' ),
+            'market_text' => __( 'Expected market label text (optional)', 'taxocommerce-system-check' ),
             'switch' => __( 'Market switcher selector (optional)', 'taxocommerce-system-check' ),
             'targets' => __( 'Expected switcher target paths (one per line)', 'taxocommerce-system-check' ),
         );
