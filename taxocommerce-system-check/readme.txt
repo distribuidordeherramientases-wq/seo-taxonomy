@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.50
+Stable tag: 0.2.51
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ TaxoCommerce System Check helps administrators investigate their WordPress insta
 * Review WP-Cron and Action Scheduler application jobs, their available diagnostics and eligible cancellation controls; active PHP requests cannot be forcibly terminated.
 * Run System Check's own functionality and code checks, review findings and export JSON reports.
 * Run optional, bounded HTTP URL audits only when explicitly started by an administrator.
+* Check the coherence of anonymous public navigation against administrator-defined market, language and menu rules. No other TaxoCommerce plugin is required.
 * When other TaxoCommerce plugins are active and registered by TaxoCommerce Core, run their available individual checks or use "Check all plugins" to process them sequentially, with progress and individual logs.
 
 Checks are administrator-initiated and generally read-only. A job cancellation or another explicitly selected administrative action may change its corresponding queue state. System Check does not silently execute the checks of other plugins or alter WooCommerce products.
@@ -62,6 +63,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.51 =
+* Add administrator-defined coherence checks of sampled public HTML, language, menus and market selectors; bounded same-site requests, temporary JSON and explicit limitations (#3173).
 
 = 0.2.50 =
 * Complete the integrated user and technical documentation for the optional external HTTP monitor (0.2.49, issue #3096): read-only views, coverage, signed ingestion, bounded history, recovery, actual crawler-access limits and verification. Documentation only; no monitor activation, diagnostic or route change. Refs #3155.

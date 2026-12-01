@@ -61,3 +61,7 @@ if ( 0 !== $checkout_status ) exit( $checkout_status );
 $rehearsal_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/checkout-rehearsal-smoke.php' ), $rehearsal_status );
 if ( 0 !== $rehearsal_status ) exit( $rehearsal_status );
+
+$coherence_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/coherence-smoke.php' ), $coherence_status );
+if ( 0 !== $coherence_status ) exit( $coherence_status );
