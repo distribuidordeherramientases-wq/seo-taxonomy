@@ -28,7 +28,8 @@ function current_time( $format ) { return '2026-10-31 23:52:00'; }
 function wp_die( $message ) { throw new RuntimeException( $message ); }
 function __( $value, $domain = '' ) { return 'taxocommerce-social' === $domain ? ( $GLOBALS['social_test_catalog'][$value] ?? $value ) : $value; }
 function esc_html__( $value, $domain ) { return esc_html( __( $value, $domain ) ); }
-function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
+// Match WordPress escaping: an already escaped entity must not be encoded again.
+function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8', false ); }
 function number_format_i18n( $number, $decimals = 0 ) { return number_format( (float) $number, $decimals, '.', ',' ); }
 function esc_attr( $value ) { return esc_html( $value ); }
 function esc_url( $value ) { return esc_html( $value ); }
