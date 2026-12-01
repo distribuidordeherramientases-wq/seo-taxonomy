@@ -1,3 +1,9 @@
+## [0.1.27] — 2026-12-01 — Idioma del administrador, calendario y diagnósticos (#3162)
+
+- Completa los catálogos ES/EN/FR/DE/NL de las cadenas gettext detectadas en calendario, entrega, límites de publicación, WP-Cron, Autocheck y chequeo de código. Conserva las traducciones anteriores.
+- Carga el catálogo bajo el locale real de WordPress, incluidos fallback regional y prioridad de los paquetes oficiales. Traduce la descripción de cabecera y comprueba la renderización de controles sin conectar redes.
+- Sin cambios en agenda, reservas diarias, cron, campañas, publicaciones, credenciales ni datos. Pendientes los párrafos literales de manual y la presentación de evidencias históricas del Autocheck.
+
 ## [0.1.26] — 2026-11-26 — Protección contra publicaciones masivas (#2978)
 
 - Límite de un intento de publicación por red y día natural de WordPress, compartido por los ejecutores propios de Social y la publicación manual. Reserva atómica antes de contactar con la API; si falla la comprobación, no se envía. Un fallo o resultado incierto también consume el turno del día.
