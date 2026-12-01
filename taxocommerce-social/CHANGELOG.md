@@ -1,3 +1,10 @@
+## [0.1.28] — 2026-12-01 — Manual de usuario e índice en el idioma del administrador (#3164)
+
+- Traduce íntegramente los seis capítulos del manual de usuario y el índice común en ES/EN/FR/DE/NL mediante gettext nativo. Conserva enlaces, tablas, variables y nombres de campos CSV.
+- Corrige indicaciones obsoletas de disponibilidad CSV y número de comprobaciones; documenta cancelaciones CSV y la protección vigente de un intento por red y día, sin cambiar el comportamiento.
+- Regenera PO/MO/POT y verifica la representación del manual completo en los cinco idiomas y sus variantes. El cuerpo del manual técnico y los resultados históricos del Autocheck siguen pendientes en #3164.
+- No se modifican publicaciones, programación, datos, credenciales ni otros plugins.
+
 ## [0.1.27] — 2026-12-01 — Idioma del administrador, calendario y diagnósticos (#3162)
 
 - Completa los catálogos ES/EN/FR/DE/NL de las cadenas gettext detectadas en calendario, entrega, límites de publicación, WP-Cron, Autocheck y chequeo de código. Conserva las traducciones anteriores.

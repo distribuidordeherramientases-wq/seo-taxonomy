@@ -43,7 +43,7 @@ function tcsocial_test_read_po( $file ) {
         social_assert( ! array_key_exists( $id, $map ), 'Unique gettext key.' );
         $map[$id] = $decode( $row[2] );
     }
-    social_assert( count( $map ) >= 302 && count( $map ) === preg_match_all( '/^msgid /m', $source ), 'All singular catalog keys parsed.' );
+    social_assert( count( $map ) >= 406 && count( $map ) === preg_match_all( '/^msgid /m', $source ), 'All singular catalog keys parsed.' );
     return $map;
 }
 
@@ -135,6 +135,44 @@ try {
         social_assert( false !== strpos( $check, esc_html( $expected[$bundled][8] ) ) &&
             false !== strpos( $check, esc_html( __( 'Ejecutar Autocheck', 'taxocommerce-social' ) ) ) &&
             false !== strpos( $check, esc_html( __( 'No existen resultados todavía. Pulsa Ejecutar Autocheck.', 'taxocommerce-social' ) ) ), 'Real Autocheck screen translated: ' . $requested );
+
+        // Render the complete user manual and index, not only individual translations.
+        $GLOBALS['social_manual_lookups'] = array();
+        ob_start();
+        tcsocial_manual_render();
+        $manual = ob_get_clean();
+        $lookups = $GLOBALS['social_manual_lookups'];
+        unset( $GLOBALS['social_manual_lookups'] );
+        $boundary = strpos( $manual, '<section class="seo-social-card" id="tcsocial-manual-tech"' );
+        social_assert( false !== $boundary, 'Technical manual remains available.' );
+        $user_manual = substr( $manual, 0, $boundary );
+        $titles = array( 'es_ES' => 'Manual de usuario', 'en_US' => 'User manual', 'fr_FR' => 'Manuel utilisateur', 'de_DE' => 'Benutzerhandbuch', 'nl_NL' => 'Gebruikershandleiding' );
+        social_assert( false !== strpos( $user_manual, '<h1 id="tcsocial-user-heading">' . esc_html( $titles[$bundled] ) . '</h1>' ), 'User manual title rendered in selected language: ' . $requested );
+        social_assert( 108 === count( $lookups ), 'All 107 index/user manual nodes and index aria-label call gettext.' );
+        foreach ( $lookups as $id ) {
+            social_assert( array_key_exists( $id, $GLOBALS['social_test_catalog'] ), 'Manual gettext key available: ' . $requested . ' ' . $id );
+            $value = $GLOBALS['social_test_catalog'][$id];
+            if ( 'Documentación de TaxoCommerce Social · v%s' === $id ) {
+                $value = sprintf( $value, TAXOCOMMERCE_SOCIAL_VERSION );
+            }
+            $rendered = false !== strpos( $value, '<' ) ? wp_kses_post( $value ) : esc_html( $value );
+            social_assert( false !== strpos( $user_manual, $rendered ), 'Translated manual content rendered: ' . $requested . ' ' . $id );
+            preg_match_all( '~<code>(.*?)</code>~s', $id, $source_codes );
+            preg_match_all( '~<code>(.*?)</code>~s', $value, $translated_codes );
+            social_assert( $source_codes[1] === $translated_codes[1], 'Preserved literal technical tokens: ' . $requested );
+            preg_match_all( '~href="([^"]+)"~', $id, $source_links );
+            preg_match_all( '~href="([^"]+)"~', $value, $translated_links );
+            social_assert( $source_links[1] === $translated_links[1], 'Preserved internal manual links: ' . $requested );
+        }
+        foreach ( array( 'start', 'connections', 'templates', 'calendar', 'csv', 'results' ) as $section ) {
+            social_assert( false !== strpos( $user_manual, 'id="tcsocial-user-' . $section . '"' ) &&
+                false !== strpos( $user_manual, 'href="#tcsocial-user-' . $section . '"' ), 'Every user chapter and index anchor preserved.' );
+        }
+        foreach ( array( '{titulo}', '{extracto}', '{fecha}', '{url}', '{sitio}', '{autor}', '{tipo}', '{categorias}', '{imagen}', 'manage_options', 'contenido_id', 'fecha_hora', 'accion=cancelar' ) as $token ) {
+            social_assert( false !== strpos( $user_manual, '<code>' . $token . '</code>' ), 'Untranslated operational identifier: ' . $token );
+        }
+        social_assert( false !== strpos( $user_manual, '22 ' ) && false === strpos( $user_manual, '16 comprobaciones' ), 'Current Autocheck count is documented.' );
+
     }
     $GLOBALS['social_test_locale'] = 'it_IT';
     unset( $GLOBALS['social_test_catalog'] );
@@ -158,4 +196,4 @@ try {
     rmdir( WP_LANG_DIR );
     unset( $GLOBALS['social_test_catalog'] );
 }
-echo "PASS: Social real locale loader, header, Autocheck rendering and all POT/PO/MO values.\n";
+echo "PASS: Social real locale loader, header, Autocheck and complete user manual rendering with all POT/PO/MO values.\n";

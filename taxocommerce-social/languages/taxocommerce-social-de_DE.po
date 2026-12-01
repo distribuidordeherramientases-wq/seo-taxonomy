@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-social 0.1.27\n"
+"Project-Id-Version: taxocommerce-social 0.1.28\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1275,3 +1275,420 @@ msgstr "Das WordPress-Ereignis existiert nicht. Es wurde nichts an das Netzwerk 
 #: includes/programador.php
 msgid "La fecha ha pasado y WP-Cron no ha ejecutado esta tarea."
 msgstr "Der Termin ist verstrichen und WP-Cron hat diese Aufgabe nicht ausgeführt."
+
+#: includes/class-manual.php
+#, php-format
+msgid "Documentación de TaxoCommerce Social · v%s"
+msgstr "TaxoCommerce Social – Dokumentation · v%s"
+
+#: includes/class-manual.php
+msgid "Dos manuales independientes y actualizables con el plugin. Consultarlos no conecta redes, envía publicaciones ni modifica ajustes."
+msgstr "Zwei unabhängige Handbücher, die mit dem Plugin aktualisiert werden. Beim Lesen werden keine Netzwerke verbunden, Beiträge versendet oder Einstellungen geändert."
+
+#: includes/class-manual.php
+msgid "Índice de contenidos"
+msgstr "Inhaltsverzeichnis"
+
+#: includes/class-manual.php
+msgid "<strong><a href=\"#tcsocial-manual-user\">Manual de usuario</a></strong>: funcionamiento y procedimientos de administración."
+msgstr "<strong><a href=\"#tcsocial-manual-user\">Benutzerhandbuch</a></strong>: Bedienung und Verwaltungsabläufe."
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-user-start\">Acceso y requisitos</a>"
+msgstr "<a href=\"#tcsocial-user-start\">Zugang und Voraussetzungen</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-user-connections\">Conexiones y redes</a>"
+msgstr "<a href=\"#tcsocial-user-connections\">Verbindungen und Netzwerke</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-user-templates\">Plantillas y variables</a>"
+msgstr "<a href=\"#tcsocial-user-templates\">Vorlagen und Variablen</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-user-calendar\">Programar y consultar el calendario</a>"
+msgstr "<a href=\"#tcsocial-user-calendar\">Planen und Kalender anzeigen</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-user-csv\">CSV: disponibilidad y precauciones</a>"
+msgstr "<a href=\"#tcsocial-user-csv\">CSV: Verfügbarkeit und Vorsichtsmaßnahmen</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-user-results\">Resultados, errores y Auto Test</a>"
+msgstr "<a href=\"#tcsocial-user-results\">Ergebnisse, Fehler und Selbstprüfung</a>"
+
+#: includes/class-manual.php
+msgid "<strong><a href=\"#tcsocial-manual-tech\">Manual técnico para futuros desarrolladores</a></strong>: arquitectura, APIs, seguridad y mantenimiento."
+msgstr "<strong><a href=\"#tcsocial-manual-tech\">Technisches Handbuch für zukünftige Entwickler</a></strong>: Architektur, APIs, Sicherheit und Wartung."
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-dev-architecture\">Punto de entrada y componentes</a>"
+msgstr "<a href=\"#tcsocial-dev-architecture\">Einstiegspunkt und Komponenten</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-dev-storage\">Persistencia y compatibilidad histórica</a>"
+msgstr "<a href=\"#tcsocial-dev-storage\">Persistenz und Abwärtskompatibilität</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-dev-providers\">Contratos de proveedores</a>"
+msgstr "<a href=\"#tcsocial-dev-providers\">Anbieterschnittstellen</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-dev-hooks\">Acciones, filtros, permisos y nonces</a>"
+msgstr "<a href=\"#tcsocial-dev-hooks\">Aktionen, Filter, Berechtigungen und Nonces</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-dev-cron\">Flujo de publicación y WP-Cron</a>"
+msgstr "<a href=\"#tcsocial-dev-cron\">Veröffentlichungsablauf und WP-Cron</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-dev-csv\">Importación y exportación CSV</a>"
+msgstr "<a href=\"#tcsocial-dev-csv\">CSV-Import und -Export</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-dev-autotest\">Auto Test, seguridad y diagnóstico</a>"
+msgstr "<a href=\"#tcsocial-dev-autotest\">Selbstprüfung, Sicherheit und Diagnose</a>"
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-dev-workflow\">Cómo mantener, probar y publicar cambios</a>"
+msgstr "<a href=\"#tcsocial-dev-workflow\">Änderungen warten, testen und veröffentlichen</a>"
+
+#: includes/class-manual.php
+msgid "Manual de usuario"
+msgstr "Benutzerhandbuch"
+
+#: includes/class-manual.php
+msgid "Destinado al administrador que gestiona las cuentas sociales y programa publicaciones. No requiere conocimientos de PHP ni acceso al servidor."
+msgstr "Für Administratoren, die Social-Media-Konten verwalten und Beiträge planen. PHP-Kenntnisse oder Serverzugriff sind nicht erforderlich."
+
+#: includes/class-manual.php
+msgid "1. Acceso y requisitos"
+msgstr "1. Zugang und Voraussetzungen"
+
+#: includes/class-manual.php
+msgid "1.1 Dónde se encuentra"
+msgstr "1.1 Wo du das Plugin findest"
+
+#: includes/class-manual.php
+msgid "Desde WordPress, entra en <strong>TaxoCommerce Core → Social</strong>, si Core está activo, o en <strong>TaxoCommerce Social</strong> cuando funciona de forma independiente. Requiere un usuario con permisos <code>manage_options</code>."
+msgstr "Öffne in WordPress <strong>TaxoCommerce Core → Social</strong>, wenn Core aktiv ist, oder <strong>TaxoCommerce Social</strong> im eigenständigen Betrieb. Erforderlich ist ein Benutzer mit der Berechtigung <code>manage_options</code>."
+
+#: includes/class-manual.php
+msgid "La navegación principal mantiene <strong>Conexiones</strong>, <strong>Plantillas</strong> y <strong>Calendario</strong>. Las pestañas <strong>Autocheck</strong> y <strong>Manual</strong> se encuentran al final. Las campañas comerciales se administran en el plugin Campaigns, no en esta agenda."
+msgstr "Die Hauptnavigation enthält <strong>Verbindungen</strong>, <strong>Vorlagen</strong> und <strong>Kalender</strong>. Die Registerkarten <strong>Selbstprüfung</strong> und <strong>Handbuch</strong> stehen am Ende. Geschäftliche Kampagnen werden im Plugin Campaigns verwaltet, nicht in diesem Kalender."
+
+#: includes/class-manual.php
+msgid "1.2 Qué hace y qué no hace"
+msgstr "1.2 Funktionen und Grenzen"
+
+#: includes/class-manual.php
+msgid "Social permite configurar redes autorizadas, preparar textos y programar <strong>publicaciones únicas</strong> de entradas y páginas/landings. Instalar el plugin no publica ni conecta una cuenta automáticamente. La recurrencia y la republicación periódica no están disponibles en el Programador actual. Se permite un intento de publicación por red y día natural de WordPress, incluidos los fallos y resultados inciertos. Las tareas vencidas de días anteriores no se reenvían automáticamente."
+msgstr "Mit Social kannst du autorisierte Netzwerke konfigurieren, Texte vorbereiten und <strong>einmalige Veröffentlichungen</strong> von Beiträgen und Seiten/Landingpages planen. Die Installation veröffentlicht nichts und verbindet kein Konto automatisch. Wiederkehrende und regelmäßige Wiederveröffentlichungen unterstützt die aktuelle Planung nicht. Pro Netzwerk und WordPress-Kalendertag ist ein Veröffentlichungsversuch zulässig, einschließlich Fehlern und unklaren Ergebnissen. Überfällige Aufgaben früherer Tage werden nicht automatisch erneut gesendet."
+
+#: includes/class-manual.php
+msgid "2. Conexiones y redes"
+msgstr "2. Verbindungen und Netzwerke"
+
+#: includes/class-manual.php
+msgid "2.1 Procedimiento para conectar una cuenta"
+msgstr "2.1 Ein Konto verbinden"
+
+#: includes/class-manual.php
+msgid "Abre <strong>Conexiones</strong> y selecciona una de las cinco redes."
+msgstr "Öffne <strong>Verbindungen</strong> und wähle eines der fünf Netzwerke."
+
+#: includes/class-manual.php
+msgid "Introduce únicamente los identificadores y credenciales de una cuenta que tengas autorización para administrar."
+msgstr "Gib nur Kennungen und Zugangsdaten eines Kontos ein, das du verwalten darfst."
+
+#: includes/class-manual.php
+msgid "Guarda la conexión. Si aparece la opción, activa la prueba posterior al guardado y revisa el resultado."
+msgstr "Speichere die Verbindung. Falls die Option angezeigt wird, aktiviere den Test nach dem Speichern und prüfe das Ergebnis."
+
+#: includes/class-manual.php
+msgid "Comprueba las autorizaciones en el servicio externo antes de programar una publicación real."
+msgstr "Prüfe die Berechtigungen beim externen Dienst, bevor du eine tatsächliche Veröffentlichung planst."
+
+#: includes/class-manual.php
+msgid "Requisito de uso"
+msgstr "Nutzungsvoraussetzung"
+
+#: includes/class-manual.php
+msgid "Comprobación práctica"
+msgstr "Praktische Prüfung"
+
+#: includes/class-manual.php
+msgid "Página y token con permisos adecuados"
+msgstr "Seite und Token mit geeigneten Berechtigungen"
+
+#: includes/class-manual.php
+msgid "Comprueba la página seleccionada y el modo enlace/foto"
+msgstr "Prüfe die ausgewählte Seite und den Link-/Fotomodus"
+
+#: includes/class-manual.php
+msgid "Cuenta profesional; puede reutilizar la conexión a Facebook Pages"
+msgstr "Professionelles Konto; kann die Facebook-Pages-Verbindung wiederverwenden"
+
+#: includes/class-manual.php
+msgid "Verifica la cuenta vinculada y la imagen necesaria"
+msgstr "Prüfe das verknüpfte Konto und das erforderliche Bild"
+
+#: includes/class-manual.php
+msgid "Aplicación OAuth y permisos de publicación de organización"
+msgstr "OAuth-Anwendung und Veröffentlichungsberechtigungen der Organisation"
+
+#: includes/class-manual.php
+msgid "Comprueba la organización y la autorización de la cuenta"
+msgstr "Prüfe die Organisation und die Kontoberechtigung"
+
+#: includes/class-manual.php
+msgid "Aplicación autorizada y tablero de destino"
+msgstr "Autorisierte Anwendung und Ziel-Pinnwand"
+
+#: includes/class-manual.php
+msgid "Comprueba tablero e imagen del Pin"
+msgstr "Prüfe die Pinnwand und das Pin-Bild"
+
+#: includes/class-manual.php
+msgid "Aplicación y autorización OAuth 2.0"
+msgstr "Anwendung und OAuth-2.0-Autorisierung"
+
+#: includes/class-manual.php
+msgid "Comprueba acceso de escritura y restricciones del plan de API"
+msgstr "Prüfe Schreibzugriff und Einschränkungen des API-Tarifs"
+
+#: includes/class-manual.php
+msgid "2.2 Qué significa «conectado»"
+msgstr "2.2 Was „verbunden“ bedeutet"
+
+#: includes/class-manual.php
+msgid "La etiqueta de conexión refleja la configuración local guardada, no una garantía de que el token siga vigente o que la API acepte publicaciones. Un error de permisos, de imagen o de límite de API requiere revisar el proveedor. <strong>No pegues tokens, secretos ni datos privados en informes o capturas.</strong>"
+msgstr "Die Verbindungsanzeige spiegelt die gespeicherte lokale Konfiguration wider. Sie garantiert nicht, dass der Token noch gültig ist oder die API Beiträge annimmt. Bei Berechtigungs-, Bild- oder API-Limitfehlern muss der Anbieter geprüft werden. <strong>Füge keine Tokens, Geheimnisse oder privaten Daten in Berichte oder Screenshots ein.</strong>"
+
+#: includes/class-manual.php
+msgid "2.3 Desconectar"
+msgstr "2.3 Verbindung trennen"
+
+#: includes/class-manual.php
+msgid "Utiliza <strong>Desconectar</strong> en la red correspondiente para restablecer sus datos de conexión locales. Comprueba también, si procede, la revocación del acceso en la plataforma externa. No borres directamente opciones de WordPress para desconectar."
+msgstr "Nutze <strong>Verbindung trennen</strong> beim entsprechenden Netzwerk, um lokale Verbindungsdaten zurückzusetzen. Prüfe gegebenenfalls auch den Widerruf des Zugriffs auf der externen Plattform. Lösche zum Trennen keine WordPress-Optionen direkt."
+
+#: includes/class-manual.php
+msgid "3. Plantillas de publicación"
+msgstr "3. Veröffentlichungsvorlagen"
+
+#: includes/class-manual.php
+msgid "3.1 Crear o modificar un formato"
+msgstr "3.1 Ein Format erstellen oder ändern"
+
+#: includes/class-manual.php
+msgid "Abre <strong>Plantillas</strong>, edita el texto de <strong>entradas</strong> y <strong>páginas</strong> de la red deseada y guarda. El plugin dispone de formatos predeterminados para las cinco redes. Entre las variables admitidas están <code>{titulo}</code>, <code>{extracto}</code>, <code>{fecha}</code>, <code>{url}</code>, <code>{sitio}</code>, <code>{autor}</code>, <code>{tipo}</code>, <code>{categorias}</code> e <code>{imagen}</code>."
+msgstr "Öffne <strong>Vorlagen</strong>, bearbeite den Text für <strong>Beiträge</strong> und <strong>Seiten</strong> des gewünschten Netzwerks und speichere. Das Plugin bietet Standardformate für alle fünf Netzwerke. Unterstützte Variablen sind unter anderem <code>{titulo}</code>, <code>{extracto}</code>, <code>{fecha}</code>, <code>{url}</code>, <code>{sitio}</code>, <code>{autor}</code>, <code>{tipo}</code>, <code>{categorias}</code> und <code>{imagen}</code>."
+
+#: includes/class-manual.php
+msgid "El texto que se envía depende de las características de cada proveedor, su formato y los recursos multimedia del contenido. <strong>Guardar una plantilla no envía ninguna publicación.</strong>"
+msgstr "Der versendete Text hängt von den Eigenschaften des Anbieters, seinem Format und den Medien des Inhalts ab. <strong>Beim Speichern einer Vorlage wird kein Beitrag versendet.</strong>"
+
+#: includes/class-manual.php
+msgid "3.2 Texto personalizado al programar"
+msgstr "3.2 Individueller Text bei der Planung"
+
+#: includes/class-manual.php
+msgid "En el formulario del Programador puedes introducir una plantilla opcional para la tarea. Si la dejas vacía se utiliza la plantilla vigente de cada red cuando se publica. Si seleccionas varias redes y escribes un texto específico, comprueba que es adecuado para todas."
+msgstr "Im Planungsformular kannst du optional eine Vorlage für die Aufgabe eingeben. Bleibt sie leer, wird bei der Veröffentlichung die aktuelle Vorlage des jeweiligen Netzwerks verwendet. Wenn du mehrere Netzwerke auswählst und einen eigenen Text eingibst, prüfe, ob er für alle geeignet ist."
+
+#: includes/class-manual.php
+msgid "4. Calendario y publicaciones programadas"
+msgstr "4. Kalender und geplante Veröffentlichungen"
+
+#: includes/class-manual.php
+msgid "4.1 Programar manualmente"
+msgstr "4.1 Manuell planen"
+
+#: includes/class-manual.php
+msgid "Abre <strong>Calendario → Programador</strong> y selecciona una entrada o landing publicada. El selector muestra hasta 150 contenidos recientes."
+msgstr "Öffne <strong>Kalender → Planung</strong> und wähle einen veröffentlichten Beitrag oder eine Landingpage aus. Die Auswahl zeigt bis zu 150 aktuelle Inhalte."
+
+#: includes/class-manual.php
+msgid "Elige fecha y hora según la zona horaria configurada en WordPress."
+msgstr "Wähle Datum und Uhrzeit entsprechend der in WordPress eingestellten Zeitzone."
+
+#: includes/class-manual.php
+msgid "Marca una o varias redes conectadas y, opcionalmente, introduce una plantilla y una nota interna."
+msgstr "Wähle ein oder mehrere verbundene Netzwerke und gib optional eine Vorlage sowie eine interne Notiz ein."
+
+#: includes/class-manual.php
+msgid "Pulsa <strong>Programar publicación</strong> y comprueba que aparece en <strong>Cola y historial</strong>."
+msgstr "Klicke auf <strong>Veröffentlichung planen</strong> und prüfe, ob sie unter <strong>Warteschlange und Verlauf</strong> erscheint."
+
+#: includes/class-manual.php
+msgid "4.2 Estados y acciones permitidas"
+msgstr "4.2 Status und zulässige Aktionen"
+
+#: includes/class-manual.php
+msgid "Significado"
+msgstr "Bedeutung"
+
+#: includes/class-manual.php
+msgid "Acción disponible"
+msgstr "Verfügbare Aktion"
+
+#: includes/class-manual.php
+msgid "Esperando su ejecución WP-Cron"
+msgstr "Wartet auf WP-Cron-Ausführung"
+
+#: includes/class-manual.php
+msgid "Publicando"
+msgstr "Wird veröffentlicht"
+
+#: includes/class-manual.php
+msgid "Tarea en ejecución"
+msgstr "Aufgabe läuft"
+
+#: includes/class-manual.php
+msgid "Consultar el resultado posterior"
+msgstr "Später das Ergebnis prüfen"
+
+#: includes/class-manual.php
+msgid "Publicada"
+msgstr "Veröffentlicht"
+
+#: includes/class-manual.php
+msgid "El proveedor ha devuelto éxito"
+msgstr "Anbieter hat Erfolg gemeldet"
+
+#: includes/class-manual.php
+msgid "Abrir el enlace remoto, si existe"
+msgstr "Externen Link öffnen, falls vorhanden"
+
+#: includes/class-manual.php
+msgid "Fallida"
+msgstr "Fehlgeschlagen"
+
+#: includes/class-manual.php
+msgid "Se produjo un error de ejecución o del proveedor"
+msgstr "Ein Ausführungs- oder Anbieterfehler ist aufgetreten"
+
+#: includes/class-manual.php
+msgid "Revisar el error y, tras comprobar la red y el límite diario, usar Reintentar ahora"
+msgstr "Fehler prüfen und nach Prüfung des Netzwerks und des Tageslimits Jetzt erneut versuchen wählen"
+
+#: includes/class-manual.php
+msgid "Cancelada"
+msgstr "Storniert"
+
+#: includes/class-manual.php
+msgid "La ejecución fue cancelada"
+msgstr "Die Ausführung wurde storniert"
+
+#: includes/class-manual.php
+msgid "Reintentar ahora, si corresponde y se permite por el límite diario"
+msgstr "Jetzt erneut versuchen, falls sinnvoll und vom Tageslimit erlaubt"
+
+#: includes/class-manual.php
+msgid "4.3 Vista de agenda"
+msgstr "4.3 Kalenderansicht"
+
+#: includes/class-manual.php
+msgid "La agenda mensual y su vista compacta permiten filtrar por red, revisar publicaciones previstas y localizar coincidencias de horario y proveedor. Una tarea guardada no es una publicación confirmada; revisa siempre el estado final, especialmente si WordPress recibe pocas visitas o WP-Cron está retrasado."
+msgstr "Der Monatskalender und seine kompakte Ansicht ermöglichen das Filtern nach Netzwerk, das Prüfen geplanter Beiträge und das Erkennen zeitlicher und anbieterspezifischer Überschneidungen. Eine gespeicherte Aufgabe ist keine bestätigte Veröffentlichung; prüfe stets den Endstatus, besonders bei wenigen WordPress-Besuchen oder verzögertem WP-Cron."
+
+#: includes/class-manual.php
+msgid "5. CSV: disponibilidad y precauciones"
+msgstr "5. CSV: Verfügbarkeit und Vorsichtsmaßnahmen"
+
+#: includes/class-manual.php
+msgid "5.1 Estado de la interfaz"
+msgstr "5.1 Verfügbarkeit der Oberfläche"
+
+#: includes/class-manual.php
+msgid "En <strong>Calendario</strong> está disponible el bloque <strong>Programación masiva con Excel / CSV</strong> y sus controles de descarga, validación y confirmación. Sigue disponible el programador manual independiente. La validación no crea tareas: revisa el resultado antes de confirmar la importación."
+msgstr "Im <strong>Kalender</strong> steht der Bereich <strong>Massenplanung mit Excel / CSV</strong> mit Download-, Validierungs- und Bestätigungsfunktionen zur Verfügung. Die eigenständige manuelle Planung bleibt verfügbar. Die Validierung legt keine Aufgaben an: Prüfe das Ergebnis vor der Importbestätigung."
+
+#: includes/class-manual.php
+msgid "Los encabezados del formato heredado son <code>contenido_id</code>, <code>titulo</code>, <code>redes</code>, <code>fecha_hora</code> y <code>prioridad</code>. El importador admite alias y separadores habituales de Excel/LibreOffice."
+msgstr "Die Kopfzeilen des bisherigen Formats sind <code>contenido_id</code>, <code>titulo</code>, <code>redes</code>, <code>fecha_hora</code> und <code>prioridad</code>. Der Import unterstützt Aliase und übliche Trennzeichen aus Excel/LibreOffice."
+
+#: includes/class-manual.php
+msgid "5.2 Procedimiento de importación CSV"
+msgstr "5.2 Ablauf des CSV-Imports"
+
+#: includes/class-manual.php
+msgid "Prepara un archivo <code>.csv</code>, <code>.txt</code> o <code>.tsv</code> de hasta <strong>2 MB</strong>, con los IDs de contenido, las redes y las fechas deseadas."
+msgstr "Bereite eine <code>.csv</code>-, <code>.txt</code>- oder <code>.tsv</code>-Datei mit bis zu <strong>2 MB</strong> mit Inhalts-IDs, Netzwerken und gewünschten Terminen vor."
+
+#: includes/class-manual.php
+msgid "Sube el archivo mediante la opción de <strong>previsualización</strong>. Este primer paso valida el formato sin programar publicaciones."
+msgstr "Lade die Datei über die <strong>Vorschau</strong> hoch. Dieser erste Schritt prüft das Format, ohne Veröffentlichungen zu planen."
+
+#: includes/class-manual.php
+msgid "Revisa los registros aceptados, avisos y errores. La previsualización temporal caduca a los <strong>20 minutos</strong>."
+msgstr "Prüfe akzeptierte Datensätze, Warnungen und Fehler. Die temporäre Vorschau läuft nach <strong>20 Minuten</strong> ab."
+
+#: includes/class-manual.php
+msgid "Confirma únicamente cuando los datos sean correctos. En esta fase sí se crean o reprograman tareas; si el CSV contiene <code>accion=cancelar</code>, se cancelan las programaciones seleccionadas sin crear publicaciones nuevas."
+msgstr "Bestätige nur bei korrekten Daten. Dieser Schritt erstellt oder ändert Aufgaben; enthält die CSV-Datei <code>accion=cancelar</code>, werden die ausgewählten Planungen storniert, ohne neue Beiträge zu erstellen."
+
+#: includes/class-manual.php
+msgid "5.3 Contratos de exportación conservados"
+msgstr "5.3 Bestehende Exportverträge"
+
+#: includes/class-manual.php
+msgid "Los controles de exportación de Calendario permiten descargar una plantilla vacía, los contenidos publicables, la agenda social y el historial de publicaciones. Los archivos pueden contener información editorial y enlaces; protégelos como datos operativos."
+msgstr "Über die Exportfunktionen des Kalenders kannst du eine leere Vorlage, veröffentlichbare Inhalte, den Social-Media-Kalender und den Veröffentlichungsverlauf herunterladen. Die Dateien können redaktionelle Informationen und Links enthalten; schütze sie als Betriebsdaten."
+
+#: includes/class-manual.php
+msgid "6. Resultados, incidencias y Auto Test"
+msgstr "6. Ergebnisse, Störungen und Selbstprüfung"
+
+#: includes/class-manual.php
+msgid "6.1 Interpretar resultados"
+msgstr "6.1 Ergebnisse interpretieren"
+
+#: includes/class-manual.php
+msgid "La tabla de publicaciones puede recoger identificadores externos, enlaces, visitas atribuidas y métricas como reacciones o comentarios. La disponibilidad de métricas varía por proveedor y permisos. Una métrica sin datos no implica necesariamente cero actividad."
+msgstr "Die Veröffentlichungstabelle kann externe Kennungen, Links, zugeordnete Besuche und Kennzahlen wie Reaktionen oder Kommentare enthalten. Die Verfügbarkeit von Kennzahlen hängt vom Anbieter und den Berechtigungen ab. Fehlende Daten bedeuten nicht zwangsläufig null Aktivität."
+
+#: includes/class-manual.php
+msgid "6.2 Ejecutar Autocheck de Social"
+msgstr "6.2 Social-Selbstprüfung ausführen"
+
+#: includes/class-manual.php
+msgid "En <strong>Autocheck</strong> pulsa <strong>Ejecutar Autocheck</strong>. Ejecuta 22 comprobaciones locales de solo lectura y omite expresamente las operaciones externas. Muestra Correcto, Error o No ejecutado; conserva los dos últimos resultados por administrador durante 30 días y señala las regresiones entre ejecuciones."
+msgstr "Klicke unter <strong>Selbstprüfung</strong> auf <strong>Auto-Test ausführen</strong>. Es werden 22 lokale schreibgeschützte Prüfungen ausgeführt und externe Vorgänge ausdrücklich ausgelassen. Die Anzeige lautet Erfolgreich, Fehler oder Nicht ausgeführt; die letzten zwei Ergebnisse pro Administrator bleiben 30 Tage erhalten und Regressionen zwischen Ausführungen werden angezeigt."
+
+#: includes/class-manual.php
+msgid "No valida contraseñas, tokens, autorizaciones remotas, publicaciones reales ni tareas de producción. Si falta una tabla, informa del problema pero no la crea. Una red sin conectar no supone un fallo técnico del conector."
+msgstr "Passwörter, Tokens, externe Berechtigungen, tatsächliche Veröffentlichungen und Produktionsaufgaben werden nicht geprüft. Fehlt eine Tabelle, wird das Problem gemeldet, ohne sie anzulegen. Ein getrenntes Netzwerk bedeutet nicht zwingend einen technischen Connector-Fehler."
+
+#: includes/class-manual.php
+msgid "6.3 Diagnóstico rápido"
+msgstr "6.3 Schnelle Fehlerdiagnose"
+
+#: includes/class-manual.php
+msgid "<strong>Falta una red:</strong> revisa que su módulo esté cargado y activa Auto Test."
+msgstr "<strong>Netzwerk fehlt:</strong> prüfe, ob das Modul geladen ist, und führe die Selbstprüfung aus."
+
+#: includes/class-manual.php
+msgid "<strong>Conexión rechazada:</strong> revisa permisos de la plataforma y usa su prueba de conexión, no Auto Test."
+msgstr "<strong>Verbindung abgelehnt:</strong> prüfe die Plattformberechtigungen und nutze den Verbindungstest, nicht die Selbstprüfung."
+
+#: includes/class-manual.php
+msgid "<strong>Publicación retrasada:</strong> revisa WP-Cron, la zona horaria y el estado de la tarea."
+msgstr "<strong>Veröffentlichung verzögert:</strong> prüfe WP-Cron, die Zeitzone und den Aufgabenstatus."
+
+#: includes/class-manual.php
+msgid "<strong>Publicación fallida:</strong> consulta el mensaje de la cola, las imágenes y el permiso de publicar en esa red."
+msgstr "<strong>Veröffentlichung fehlgeschlagen:</strong> prüfe die Meldung in der Warteschlange, die Bilder und die Veröffentlichungsberechtigung für dieses Netzwerk."
+
+#: includes/class-manual.php
+msgid "<strong>CSV no disponible:</strong> comprueba que la versión instalada incluya el bloque de importación y exportación en Calendario; revisa los permisos del administrador y la versión del plugin."
+msgstr "<strong>CSV nicht verfügbar:</strong> prüfe, ob die installierte Version den Import-/Exportbereich im Kalender enthält; kontrolliere die Administratorberechtigungen und die Plugin-Version."
+
+#: includes/class-manual.php
+msgid "<a href=\"#tcsocial-manual-index\">Volver al índice</a>"
+msgstr "<a href=\"#tcsocial-manual-index\">Zurück zum Inhaltsverzeichnis</a>"
+
+#: includes/class-manual.php
+msgid "Índice de manuales"
+msgstr "Handbuch-Inhaltsverzeichnis"
