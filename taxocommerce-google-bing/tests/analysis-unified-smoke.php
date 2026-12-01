@@ -393,4 +393,82 @@ unset( $GLOBALS['wpdb'] );
 
 $GLOBALS['mock_options'] = array();
 insights_check( array() === taxocommerce_insights_last_plan_export(), 'empty snapshot handled' );
+
+// Exercise the actual navigation builder through the authenticated report dispatcher.
+function wp_timezone() { return new DateTimeZone( 'UTC' ); }
+function home_url() { return 'https://example.test/'; }
+function wp_parse_url( $url, $component = -1 ) { return parse_url( $url, $component ); }
+function is_wp_error( $value ) { return false; }
+function remove_accents( $value ) { return str_replace( 'á', 'a', $value ); }
+class TaxoCommerce_Google_Bing_Connections {
+    public static function report_connection_signature( $source ) { return $GLOBALS['navigation_connection'] ?? 'test-analytics'; }
+}
+$GLOBALS['navigation_requests'] = array();
+function seo_google_analytics_run_report( $request ) {
+    $GLOBALS['navigation_requests'][] = $request;
+    $names = array_column( $request['dimensions'], 'name' );
+    $rows = array();
+    if ( array( 'linkDomain' ) === $names ) {
+        $current = $request['dateRanges'][0]['endDate'] === TaxoCommerce_Insights_Navigation::period( 28 )['end'];
+        $rows = array( array( array( 'supplier.example' ), array( $current ? '7' : '3' ) ) );
+    } elseif ( array( 'pagePath', 'linkDomain', 'linkUrl' ) === $names ) {
+        $rows = array(
+            array( array( '/product/long-product-title-with-many-words-and-specifications/', 'supplier.example', 'https://supplier.example/item?tag=SECRET#fragment' ), array( '4' ) ),
+            array( array( '/product/long-product-title-with-many-words-and-specifications/', 'supplier.example', 'https://supplier.example/item?tag=OTHER' ), array( '3' ) ),
+        );
+    } elseif ( array( 'pageReferrer', 'pagePath' ) === $names ) {
+        $rows = array( array( array( 'https://example.test/catalog?token=SECRET', '/product/item' ), array( '5' ) ) );
+    } else {
+        $rows = array( array( array( '/missing', 'Page not found' ), array( '2', '3.5' ) ) );
+    }
+    return array(
+        'dimensionHeaders' => $request['dimensions'],
+        'metricHeaders' => $request['metrics'],
+        'metadata' => array( 'timeZone' => 'UTC' ),
+        'rowCount' => count( $rows ),
+        'rows' => array_map( static function ( $row ) {
+            return array( 'dimensionValues' => array_map( static function ( $value ) { return array( 'value' => $value ); }, $row[0] ),
+                'metricValues' => array_map( static function ( $value ) { return array( 'value' => $value ); }, $row[1] ) );
+        }, $rows ),
+    );
+}
+$_POST = array( 'report' => 'navegacion', 'days' => '28' );
+try { taxocommerce_insights_analysis_ajax(); } catch ( Insights_Stop_Response $stop ) {}
+insights_check( true === $GLOBALS['last_response']['success'], 'navigation AJAX succeeds' );
+$navigation_saved = taxocommerce_insights_last_report_export( 'navegacion', 28 );
+$navigation = $navigation_saved['navigation_data'];
+insights_check( 5 === count( $GLOBALS['navigation_requests'] ), 'five bounded report reads' );
+insights_check( 'observed' === $navigation['state'] && 7 === $navigation['sections']['domains']['observed_count'], 'measured outbound clicks' );
+insights_check( 4 === $navigation['comparison']['rows'][0]['change'], 'previous period comparison' );
+insights_check( 7 === $navigation['sections']['links']['rows'][0]['count'] && '/item' === $navigation['sections']['links']['rows'][0]['destination_path'], 'aggregate sanitized links' );
+insights_check( '/product/long-product-title-with-many-words-and-specifications/' === $navigation['sections']['links']['rows'][0]['origin'], 'long SEO product slug retained' );
+insights_check( false === strpos( wp_json_encode( $navigation_saved ), 'SECRET' ) && false === strpos( wp_json_encode( $navigation_saved ), 'OTHER' ), 'query parameters never persisted' );
+insights_check( true === $navigation['sections']['pages']['rows'][0]['not_found_signal'], 'title is a potential 404 only' );
+insights_check( null === $navigation['exits']['value'], 'unknown exits are not invented' );
+insights_check( '' === TaxoCommerce_Insights_Navigation::path( '/checkout/order-pay/123' ), 'sensitive path suppressed' );
+insights_check( '' === TaxoCommerce_Insights_Navigation::path( '/reset-password/abcd' ), 'reset path suppressed' );
+foreach ( $GLOBALS['navigation_requests'] as $request ) {
+    $filters = $request['dimensionFilter']['andGroup']['expressions'];
+    insights_check( 'hostName' === $filters[0]['filter']['fieldName'] && 'example.test' === $filters[0]['filter']['stringFilter']['value'], 'each query scoped to site' );
+    insights_check( 150 === $request['limit'], 'each query bounded' );
+}
+$domain_request = $GLOBALS['navigation_requests'][0];
+$bad = seo_google_analytics_run_report( $domain_request );
+$bad['metadata']['subjectToThresholding'] = true;
+$partial = TaxoCommerce_Insights_Navigation::normalize( $bad, $domain_request, 'domains', 'example.test' );
+insights_check( 'partial' === $partial['state'] && ! $partial['complete'], 'thresholding prevents complete comparison' );
+insights_check( 'unavailable' === TaxoCommerce_Insights_Navigation::compare_domains( $partial, $navigation['sections']['previous_domains'] )['state'], 'partial comparisons suppressed' );
+$bad['metadata']['subjectToThresholding'] = false;
+$bad['rows'] = array();
+$bad['rowCount'] = 0;
+$zero = TaxoCommerce_Insights_Navigation::normalize( $bad, $domain_request, 'domains', 'example.test' );
+insights_check( 'observed' === $zero['state'] && 0 === $zero['observed_count'], 'observed empty differs from unavailable' );
+insights_check( 'unavailable' === TaxoCommerce_Insights_Navigation::normalize( array(), $domain_request, 'domains', 'example.test' )['state'], 'malformed response unavailable' );
+$before = count( $GLOBALS['navigation_requests'] );
+insights_check( 7 === TaxoCommerce_Insights_Navigation::latest_context()['clicks'], 'saved navigation reused' );
+insights_check( $before === count( $GLOBALS['navigation_requests'] ), 'saved context makes no GA4 call' );
+$GLOBALS['navigation_connection'] = 'changed-property';
+insights_check( null === TaxoCommerce_Insights_Navigation::latest_context(), 'different connection cannot reuse evidence' );
+unset( $GLOBALS['navigation_connection'] );
+
 echo "Insights market unified Analysis regression: OK (legacy=" . ( $without_legacy ? "absent" : "present" ) . ", competition builder=" . ( $missing_builder ? "absent" : "present" ) . ")\n";
