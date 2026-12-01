@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.105
+Stable tag: 1.1.106
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,11 @@ Only previously saved local information may be available. Live Google/Bing metri
 It is the continued plugin under the historical slug taxocommerce-google-bing, renamed to Insights and focused on unified connections and provider data downloads.
 
 == Changelog ==
+
+= 1.1.106 =
+* Add on-demand GA4 navigation and outbound click reporting, with previous-period comparison and explicit data limits (#3158).
+
+
 
 = 1.1.105 =
 * Document individual Indicators calendar history, saved ChatGPT JSON and compatible historical windows in the integrated user and technical manuals and README. Clarify dates, comparison bases, unknown values, coverage and tests. Link issues #3152, #3153 and evaluation #3155 to PRs #3133 and #3138. Documentation only; no report calculation, provider request or schema changes.

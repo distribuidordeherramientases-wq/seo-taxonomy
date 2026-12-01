@@ -1,3 +1,7 @@
+## [1.1.106] — 2026-12-01 — Navigation and outbound clicks (#3158)
+
+- Add an on-demand GA4 report with host-scoped outbound domains, source and destination paths, previous-period comparison, internal referrals and page interaction. Preserve unavailable/partial states; reuse saved evidence only without new consolidation queries.
+
 ## [1.1.105] — 2026-11-30 — Manual and traceability (#3152, #3153)
 
 - Document individual Indicators calendar history, saved ChatGPT JSON and compatible historical windows in the integrated user and technical manuals and README. Clarify dates, comparison bases, unknown values, coverage and tests. Link issues #3152, #3153 and evaluation #3155 to PRs #3133 and #3138. Documentation only; no report calculation, provider request or schema changes.

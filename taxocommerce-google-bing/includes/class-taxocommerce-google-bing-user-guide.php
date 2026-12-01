@@ -198,24 +198,26 @@ final class TaxoCommerce_Google_Bing_User_Guide {
         </section>
         <section id="tgb-user-analysis">
             <h2><?php esc_html_e( '8. Analysis: informes de Analista', 'taxocommerce-google-bing' ); ?></h2>
-            <p><?php esc_html_e( 'Analysis integra el motor de Analista recuperado. No ejecuta los once informes al abrir la pestaña: eliges el bloque y se calcula bajo demanda. La disponibilidad de resultados depende de los datos y módulos instalados.', 'taxocommerce-google-bing' ); ?></p>
+            <p><?php esc_html_e( 'Analysis integra el motor de Analista recuperado. No ejecuta los doce informes al abrir la pestaña: eliges el bloque y se calcula bajo demanda. La disponibilidad de resultados depende de los datos y módulos instalados.', 'taxocommerce-google-bing' ); ?></p>
             <p><?php esc_html_e( 'Calidad y coherencia de datos reutiliza las últimas mediciones de Resumen. Una fuente ausente no equivale a cero; las variaciones de Search Console se omiten si alguno de los periodos está incompleto. Las acciones listas para ejecutar requieren una instrucción concreta y un destino validado.', 'taxocommerce-google-bing' ); ?></p>
             <p><?php esc_html_e( 'El informe completo reutiliza los resultados ya calculados: el plan de acción y sus indicadores se mantienen coherentes en el JSON, sin recalcular las mismas tareas. Los datos no disponibles se conservan como null, distintos de cero.', 'taxocommerce-google-bing' ); ?></p>
             <p><?php esc_html_e( 'Tendencias diferencia las señales de Google Trends de las aceleraciones de Search Console. Estas últimas requieren dos periodos completos equivalentes y una consulta con impresiones anteriores observadas; una consulta ausente en la muestra no demuestra crecimiento. Se cruza el catálogo solo con las señales seleccionadas.', 'taxocommerce-google-bing' ); ?></p>
             <p><?php esc_html_e( 'Contenido y Estructura mantienen las oportunidades respaldadas por las mediciones actuales. La ausencia de histórico comparable no demuestra crecimiento, descenso o estabilidad, y no añade puntos de prioridad. Una posición no medida no equivale a una posición entre las primeras veinte.', 'taxocommerce-google-bing' ); ?></p>
             <p><?php esc_html_e( 'Contenido exporta mediciones y señales editoriales estructuradas, con fechas y límites de muestra. Las consultas son observaciones de la URL, no instrucciones de trabajo. La ausencia de datos no equivale a cero; el informe no asigna tareas.', 'taxocommerce-google-bing' ); ?></p>
-            <h3><?php esc_html_e( 'Los once informes disponibles', 'taxocommerce-google-bing' ); ?></h3>
+            <p><?php esc_html_e( 'Navegación y salidas usa los clics salientes de GA4 con medición mejorada activa. Muestra dominios, página de origen y ruta sin parámetros, y compara periodos completos. No identifica destinos tras cerrar el navegador ni acredita ventas de afiliación.', 'taxocommerce-google-bing' ); ?></p>
+            <h3><?php esc_html_e( 'Los doce informes disponibles', 'taxocommerce-google-bing' ); ?></h3>
             <ol>
                 <?php foreach ( array(
-                    __( 'Qué hacer', 'taxocommerce-google-bing' ),
+                    __( 'Indicadores para la acción', 'taxocommerce-google-bing' ),
                     __( 'Resumen', 'taxocommerce-google-bing' ),
                     __( 'Search Console', 'taxocommerce-google-bing' ),
                     __( 'Contenido', 'taxocommerce-google-bing' ),
                     __( 'Estructura', 'taxocommerce-google-bing' ),
                     __( 'Catálogo', 'taxocommerce-google-bing' ),
                     __( 'Tendencias', 'taxocommerce-google-bing' ),
-                    __( 'Plan de acción', 'taxocommerce-google-bing' ),
                     __( 'Competencia', 'taxocommerce-google-bing' ),
+                    __( 'Navegación y salidas', 'taxocommerce-google-bing' ),
+                    __( 'Calidad y coherencia de datos', 'taxocommerce-google-bing' ),
                     __( 'Proveedores', 'taxocommerce-google-bing' ),
                     __( 'Fuentes', 'taxocommerce-google-bing' ),
                 ) as $name ) : ?>
@@ -255,7 +257,7 @@ final class TaxoCommerce_Google_Bing_User_Guide {
             <h3><?php esc_html_e( '¿Por qué falta información?', 'taxocommerce-google-bing' ); ?></h3>
             <p><?php esc_html_e( 'Puede faltar una conexión, permisos, histórico descargado o datos publicados por el proveedor para las fechas elegidas. Una cifra no disponible no debe interpretarse como cero.', 'taxocommerce-google-bing' ); ?></p>
             <h3><?php esc_html_e( '¿Analysis sustituye el informe de mercado?', 'taxocommerce-google-bing' ); ?></h3>
-            <p><?php esc_html_e( 'No. La versión actual presenta los once informes de Analista dentro de Analysis. Las antiguas pestañas independientes Market y Executive Reports ya no forman parte de la interfaz activa.', 'taxocommerce-google-bing' ); ?></p>
+            <p><?php esc_html_e( 'No. La versión actual presenta los doce informes de Analista dentro de Analysis. Las antiguas pestañas independientes Market y Executive Reports ya no forman parte de la interfaz activa.', 'taxocommerce-google-bing' ); ?></p>
         </section>
         <?php
     }
@@ -312,16 +314,17 @@ final class TaxoCommerce_Google_Bing_User_Guide {
             <p><?php esc_html_e( 'El contrato de notificación tgb_manual_report_saved permite que otros módulos reaccionen a una nueva descarga. El exportador de informes utiliza admin_post_tgb_export_report y genera una copia JSON sin repetir la consulta externa.', 'taxocommerce-google-bing' ); ?></p>
         </section>
         <section id="tgb-tech-analysis">
-            <h2><?php esc_html_e( '5. Motor Analysis y once informes', 'taxocommerce-google-bing' ); ?></h2>
+            <h2><?php esc_html_e( '5. Motor Analysis y doce informes', 'taxocommerce-google-bing' ); ?></h2>
             <p><?php esc_html_e( 'includes/analysis/analista-bootstrap.php carga el motor Analista 3.9.0 recuperado. La vista Analysis usa seo_analista_render_report() y los informes parciales definidos en seo_analista_lazy_reports(). Las peticiones de cálculo se atienden por wp_ajax_seo_analista_partial_report con nonce y permisos de administración.', 'taxocommerce-google-bing' ); ?></p>
+            <p><?php esc_html_e( 'Navegación y salidas usa el registro de informes de Insights y el controlador autenticado taxocommerce_insights_analysis. Limita la consulta GA4 por host, elimina parámetros y fragmentos antes de guardar rutas, distingue cobertura parcial y reutiliza únicamente evidencia guardada compatible. No incorpora scripts de seguimiento.', 'taxocommerce-google-bing' ); ?></p>
             <h3><?php esc_html_e( 'Contrato de comparativas históricas', 'taxocommerce-google-bing' ); ?></h3>
             <p><?php esc_html_e( 'includes/analysis/analista-indicadores.php prepara los bloques de calendario y class-taxocommerce-insights-period-comparison.php calcula comparaciones de solo lectura a partir de sus métricas. El JSON individual añade historical_comparison (schema 1, oldest_to_newest, periods, metrics), sin eliminar periods ni changes.', 'taxocommerce-google-bing' ); ?></p>
             <p><?php esc_html_e( 'Cada indicador conserva value, comparison_value, current_vs_period y previous_mean con cobertura. Solo los totales aditivos mensuales se comparan por día; una base cero conserva la diferencia absoluta sin porcentaje infinito. Los bloques sin observación válida se mantienen como null. No se hacen nuevas consultas SQL o GA4 para calcular la serie.', 'taxocommerce-google-bing' ); ?></p>
             <p><?php esc_html_e( 'Pruebas: tests/analysis-indicators-smoke.php y tests/chatgpt-search-smoke.php verifican periodos, valores ausentes, cero, normalización mensual y aislamiento de conexión. Contrasta también los JSON semanal, mensual y de ChatGPT con sus tablas en una instalación autorizada.', 'taxocommerce-google-bing' ); ?></p>
             <h3><?php esc_html_e( 'Ejecución bajo demanda', 'taxocommerce-google-bing' ); ?></h3>
             <p><?php esc_html_e( 'La calidad registra evidencia compacta a partir de las consultas existentes, no solicita datos adicionales. Solo conserva la captura GA4 del periodo actual y reutiliza su caché. La comparación de pedidos pagados usa la consulta acotada existente y la zona horaria informada por GA4. Una compra medida por Analytics no demuestra una venta atribuible a una intervención.', 'taxocommerce-google-bing' ); ?></p>
-            <p><?php esc_html_e( 'Abrir la pestaña construye la interfaz, no ejecuta de golpe los once diagnósticos. Cada botón solicita el informe elegido. Algunas fuentes internas y compatibilidades pueden faltar: cuando no hay evidencia disponible, el resultado debe indicarlo y no inventar valores.', 'taxocommerce-google-bing' ); ?></p>
-            <p><?php esc_html_e( 'Los once bloques son: Qué hacer, Resumen, Search Console, Contenido, Estructura, Catálogo, Tendencias, Plan de acción, Competencia, Proveedores y Fuentes. Los periodos usados por Analista son 28, 60 y 90 días, distintos de los de los informes directos de proveedor.', 'taxocommerce-google-bing' ); ?></p>
+            <p><?php esc_html_e( 'Abrir la pestaña construye la interfaz, no ejecuta de golpe los doce diagnósticos. Cada botón solicita el informe elegido. Algunas fuentes internas y compatibilidades pueden faltar: cuando no hay evidencia disponible, el resultado debe indicarlo y no inventar valores.', 'taxocommerce-google-bing' ); ?></p>
+            <p><?php esc_html_e( 'Los doce bloques son: Indicadores para la acción, Resumen, Search Console, Contenido, Estructura, Catálogo, Tendencias, Competencia, Navegación y salidas, Proveedores, Fuentes y Calidad y coherencia de datos. Los periodos usados por Analista son 28, 60 y 90 días, distintos de los de los informes directos de proveedor.', 'taxocommerce-google-bing' ); ?></p>
             <p><?php esc_html_e( 'El análisis reutiliza datos y APIs internos disponibles, por lo que deben verificarse las dependencias de la instalación real. No debe interpretarse como un sistema independiente de captación de datos de mercado ni como contabilidad de ventas de afiliación.', 'taxocommerce-google-bing' ); ?></p>
         </section>
         <section id="tgb-tech-trends">

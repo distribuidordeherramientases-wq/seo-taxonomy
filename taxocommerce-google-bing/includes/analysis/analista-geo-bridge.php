@@ -15,6 +15,7 @@ require_once __DIR__ . '/analista-catalogo.php';
 require_once __DIR__ . '/analista-tendencias.php';
 require_once __DIR__ . '/analista-proveedores.php';
 require_once __DIR__ . '/analista-source-quality.php';
+require_once __DIR__ . '/analista-navegacion.php';
 if ( ! function_exists( 'taxocommerce_insights_indicators_build' ) ) {
     require_once __DIR__ . '/analista-indicadores.php';
 }
@@ -89,6 +90,13 @@ function taxocommerce_google_bing_analysis_reports() {
             'save' => 'taxocommerce_insights_competitive_save_report',
             'render_with_days' => true,
             'payload_field' => 'competitive_data',
+        ),
+        'navegacion' => array(
+            'label' => __( 'Navegación y salidas', 'taxocommerce-google-bing' ),
+            'description' => __( 'Clics salientes, dominios de destino, páginas de origen y recorridos internos observados en GA4.', 'taxocommerce-google-bing' ),
+            'builder' => 'TaxoCommerce_Insights_Navigation::build',
+            'renderer' => 'TaxoCommerce_Insights_Navigation::render',
+            'payload_field' => 'navigation_data',
         ),
         'proveedores' => array(
             'label' => __( 'Proveedores', 'taxocommerce-google-bing' ),
@@ -212,6 +220,23 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
             $contract['sources']['woocommerce_categories'] = array( 'state' => $payload['architecture']['category_state'] ?? 'unavailable', 'evidence_path' => $path . '/items' );
             $contract['sources']['advanced_relations'] = array( 'state' => empty( $payload['architecture']['optional_relations_available'] ) ? 'unavailable' : 'observed', 'optional' => true, 'evidence_path' => $path . '/architecture' );
         }
+    } elseif ( 'navegacion' === $report ) {
+        foreach ( array( 'current' => 'period', 'previous' => 'previous_period' ) as $key => $field ) {
+            $window = TaxoCommerce_Insights_Data_Quality::window( $payload[$field] ?? array() );
+            if ( $window ) {
+                $contract['period']['windows']['ga4_' . $key] = $window;
+                if ( 'current' === $key ) {
+                    $contract['period']['effective_days'] = ( new DateTimeImmutable( $window['start'] ) )->diff( new DateTimeImmutable( $window['end'] ) )->days + 1;
+                }
+            }
+        }
+        $contract['sources']['ga4'] = array(
+            'state' => $payload['state'] ?? 'unavailable',
+            'host' => $payload['host'] ?? '',
+            'connection_fingerprint' => $payload['connection_fingerprint'] ?? '',
+            'evidence_path' => '/navigation_data/sections',
+            'complete' => 'observed' === ( $payload['state'] ?? '' ),
+        );
     } elseif ( 'proveedores' === $report ) {
         $contract['period']['requested_period_applies'] = false;
         $contract['sources']['supplier_catalog'] = array(
@@ -603,6 +628,12 @@ function taxocommerce_insights_analysis_ajax() {
             }
         } else {
             call_user_func( $definition['renderer'], $days );
+            if ( 'resumen' === $report && function_exists( 'wp_timezone' ) ) {
+                $navigation = TaxoCommerce_Insights_Navigation::saved_context( $days, TaxoCommerce_Insights_Navigation::period( $days ) );
+                if ( $navigation ) {
+                    TaxoCommerce_Insights_Navigation::render_context( $navigation );
+                }
+            }
         }
         $html = ob_get_clean();
     } catch ( Throwable $error ) {
