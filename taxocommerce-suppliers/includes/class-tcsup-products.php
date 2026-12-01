@@ -126,6 +126,83 @@ final class TCSUP_Products {
 		return 0;
 	}
 
+	/**
+	 * Resolve only an explicitly linked affiliate product. Never adopt an
+	 * existing direct-sale product or silently create a duplicate.
+	 */
+	private static function affiliate_product( $row ) {
+		$catalog_id = absint( $row['id'] ?? 0 );
+		$provider = trim( (string) ( $row['proveedor'] ?? '' ) );
+		$external = trim( (string) ( $row['proveedor_id_externo'] ?? '' ) );
+		$conflict = new WP_Error( 'tcsup_affiliate_conflict', __( 'An existing product or ambiguous supplier identity requires review before accepting this affiliate reference.', 'taxocommerce-suppliers' ) );
+		if ( ! $catalog_id || '' === $provider || '' === $external ) {
+			return $conflict;
+		}
+
+		$args = array(
+			'post_type'      => 'product',
+			'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' ),
+			'fields'         => 'ids',
+			'posts_per_page' => 2,
+			'no_found_rows'  => true,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Bounded exact catalogue identity.
+			'meta_key'       => '_seo_proveedor_catalogo_id',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Exact catalogue row, including interrupted acceptance.
+			'meta_value'     => $catalog_id,
+		);
+		global $wpdb;
+		$matches = get_posts( $args );
+		if ( $wpdb->last_error || count( $matches ) > 1 ) {
+			return $conflict;
+		}
+		$product_id = $matches ? absint( $matches[0] ) : 0;
+		$mapped_id = absint( $row['object_id'] ?? 0 );
+		if ( $mapped_id && $mapped_id !== $product_id ) {
+			return $conflict;
+		}
+		if ( $product_id && 'trash' === get_post_status( $product_id ) ) {
+			return $conflict;
+		}
+
+		$args['posts_per_page'] = 50;
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Bounded exact external identity; provider checked below.
+		$args['meta_key'] = '_seo_proveedor_id_externo';
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Exact supplier identifier.
+		$args['meta_value'] = $external;
+		$matches = get_posts( $args );
+		if ( $wpdb->last_error || count( $matches ) >= 50 ) {
+			return $conflict;
+		}
+		foreach ( $matches as $candidate ) {
+			if ( absint( $candidate ) !== $product_id && 0 === strcasecmp( (string) get_post_meta( $candidate, '_seo_proveedor', true ), $provider ) ) {
+				return $conflict;
+			}
+		}
+
+		foreach ( array( trim( (string) ( $row['sku'] ?? '' ) ), 'tcsup-af-' . $catalog_id ) as $sku ) {
+			if ( '' !== $sku ) {
+				$owner = absint( wc_get_product_id_by_sku( $sku ) );
+				if ( $wpdb->last_error || ( $owner && $owner !== $product_id ) ) {
+					return $conflict;
+				}
+			}
+		}
+		return $product_id;
+	}
+
+	/** Validate the operator-provided supplier destination without fetching it. */
+	private static function affiliate_url( $row ) {
+		foreach ( array( 'url_origen', 'url_canonica' ) as $field ) {
+			$raw = trim( (string) ( $row[ $field ] ?? '' ) );
+			$url = esc_url_raw( $raw, array( 'https' ) );
+			$parts = wp_parse_url( $url );
+			if ( is_array( $parts ) && 'https' === strtolower( (string) ( $parts['scheme'] ?? '' ) ) && ! empty( $parts['host'] ) && ! isset( $parts['user'] ) && ! isset( $parts['pass'] ) ) {
+				return $url;
+			}
+		}
+		return '';
+	}
+
 	private static function internal_sku( $row, $is_new ) {
 		$supplier_sku = trim( (string) ( $row['sku'] ?? '' ) );
 		if ( ! function_exists( 'wc_get_product_id_by_sku' ) ) {
@@ -211,6 +288,12 @@ final class TCSUP_Products {
 	}
 
 	private static function acceptance_lock_name( $row ) {
+		// Serialise affiliate acceptance of the same provider identity even
+		// when two inventory rows happen to refer to it.
+		if ( '' !== (string) ( $row['contexto_comercial'] ?? '' ) ) {
+			$identity = strtoupper( trim( (string) ( $row['proveedor'] ?? '' ) ) ) . '|' . strtolower( trim( (string) ( $row['proveedor_id_externo'] ?? '' ) ) );
+			return 'tcsup_af_' . substr( hash( 'sha256', $identity ), 0, 48 );
+		}
 		$identity = implode(
 			'|',
 			array(
@@ -258,6 +341,8 @@ final class TCSUP_Products {
 
 		try {
 			return self::accept_unlocked( $id );
+		} catch ( Throwable $e ) {
+			return new WP_Error( 'tcsup_accept_failed', __( 'WooCommerce could not save the supplier product. Review the reference before retrying.', 'taxocommerce-suppliers' ) );
 		} finally {
 			self::release_acceptance_lock( $lock );
 		}
@@ -273,19 +358,46 @@ final class TCSUP_Products {
 			return new WP_Error( 'tcsup_missing_row', __( 'Supplier catalogue row was not found.', 'taxocommerce-suppliers' ) );
 		}
 
-		$product_match = self::existing_product( $row );
+		$context = (string) ( $row['contexto_comercial'] ?? '' );
+		$affiliate = '' !== $context;
+		$affiliate_url = '';
+		if ( $affiliate ) {
+			$origin = strtoupper( trim( (string) ( $row['pais_origen'] ?? '' ) ) );
+			if ( ! preg_match( '/^[A-Z]{2}-AF$/D', $context ) || ( '' !== $origin && $origin !== substr( $context, 0, 2 ) ) || ! class_exists( 'WC_Product_External' ) || ! function_exists( 'wc_get_product_id_by_sku' ) ) {
+				return new WP_Error( 'tcsup_affiliate_context', __( 'Invalid affiliate market or WooCommerce external products unavailable.', 'taxocommerce-suppliers' ) );
+			}
+			$affiliate_url = self::affiliate_url( $row );
+			if ( '' === $affiliate_url ) {
+				return new WP_Error( 'tcsup_affiliate_url', __( 'A valid HTTPS supplier product URL is required for affiliate products.', 'taxocommerce-suppliers' ) );
+			}
+		}
+		$product_match = $affiliate ? self::affiliate_product( $row ) : self::existing_product( $row );
 		if ( is_wp_error( $product_match ) ) {
 			return $product_match;
 		}
 		$product_id = absint( $product_match );
 		$is_new     = ! $product_id;
-		$product    = $product_id ? wc_get_product( $product_id ) : new WC_Product_Simple();
+		$product    = $product_id ? wc_get_product( $product_id ) : ( $affiliate ? new WC_Product_External() : new WC_Product_Simple() );
 		if ( ! $product ) {
 			return new WP_Error( 'tcsup_product', __( 'WooCommerce product could not be loaded.', 'taxocommerce-suppliers' ) );
 		}
 
+		if ( ! $is_new ) {
+			$stored_context = (string) get_post_meta( $product_id, '_tcsup_commercial_context', true );
+			if ( $affiliate ) {
+				if ( ! $product->is_type( 'external' ) || $context !== $stored_context || absint( get_post_meta( $product_id, '_seo_proveedor_catalogo_id', true ) ) !== absint( $row['id'] ) || 0 !== strcasecmp( (string) get_post_meta( $product_id, '_seo_proveedor', true ), (string) $row['proveedor'] ) || (string) get_post_meta( $product_id, '_seo_proveedor_id_externo', true ) !== (string) $row['proveedor_id_externo'] ) {
+					return new WP_Error( 'tcsup_affiliate_conflict', __( 'An existing product or ambiguous supplier identity requires review before accepting this affiliate reference.', 'taxocommerce-suppliers' ) );
+				}
+			} elseif ( '' !== $stored_context ) {
+				return new WP_Error( 'tcsup_affiliate_conflict', __( 'An existing product or ambiguous supplier identity requires review before accepting this affiliate reference.', 'taxocommerce-suppliers' ) );
+			}
+		}
+
 		if ( $is_new ) {
-			$category_id = self::default_category_id();
+			$category_id = $affiliate ? absint( get_option( 'default_product_cat', 0 ) ) : self::default_category_id();
+			if ( $affiliate && ! term_exists( $category_id, 'product_cat' ) ) {
+				$category_id = 0;
+			}
 			if ( ! $category_id ) {
 				return new WP_Error( 'tcsup_category', __( 'A default WooCommerce product category is required before accepting new products.', 'taxocommerce-suppliers' ) );
 			}
@@ -298,7 +410,20 @@ final class TCSUP_Products {
 			$product->set_name( sanitize_text_field( (string) ( $row['nombre'] ?? '' ) ) );
 		}
 
-		$sku = self::internal_sku( $row, $is_new );
+		if ( $affiliate && $is_new ) {
+			$product->set_sku( 'tcsup-af-' . absint( $row['id'] ) );
+			$product->set_product_url( $affiliate_url );
+			$product->set_manage_stock( false );
+			// Persist identity with the initial WC save so a failed catalogue
+			// update can be recovered without creating another product.
+			$product->update_meta_data( '_tcsup_commercial_context', $context );
+			$product->update_meta_data( '_seo_pais_origen', substr( $context, 0, 2 ) );
+			$product->update_meta_data( '_seo_proveedor_catalogo_id', absint( $row['id'] ) );
+			$product->update_meta_data( '_seo_proveedor', (string) $row['proveedor'] );
+			$product->update_meta_data( '_seo_proveedor_id_externo', (string) $row['proveedor_id_externo'] );
+			$product->update_meta_data( '_seo_proveedor_pais', (string) ( $row['pais_origen'] ?? '' ) );
+		}
+		$sku = $affiliate ? '' : self::internal_sku( $row, $is_new );
 		if ( '' !== $sku ) {
 			$current_sku = (string) $product->get_sku();
 			if ( $is_new || '' === $current_sku || $current_sku === $sku ) {
@@ -306,7 +431,7 @@ final class TCSUP_Products {
 			}
 		}
 
-		$base = self::base_price( $row );
+		$base = $affiliate ? null : self::base_price( $row );
 		if ( null !== $base ) {
 			$sale_margin    = (float) get_option( 'taxocommerce_suppliers_sale_margin', 20 );
 			$regular_margin = (float) get_option( 'taxocommerce_suppliers_regular_margin', 45 );
@@ -320,19 +445,21 @@ final class TCSUP_Products {
 			$product->set_price( wc_format_decimal( $sale ) );
 		}
 
-		$qty = $row['stock_cantidad'] ?? null;
-		if ( null !== $qty && '' !== (string) $qty && is_numeric( $qty ) ) {
-			$product->set_manage_stock( true );
-			$product->set_stock_quantity( max( 0, (float) $qty ) );
-			$product->set_stock_status( (float) $qty > 0 ? 'instock' : 'outofstock' );
-		} else {
-			$product->set_manage_stock( false );
-			$stock_state = sanitize_key( (string) ( $row['stock_estado'] ?? '' ) );
-			$product->set_stock_status(
-				in_array( $stock_state, array( 'out_of_stock', 'outofstock', 'agotado', 'sin_stock' ), true )
-					? 'outofstock'
-					: 'instock'
-			);
+		if ( ! $affiliate ) {
+			$qty = $row['stock_cantidad'] ?? null;
+			if ( null !== $qty && '' !== (string) $qty && is_numeric( $qty ) ) {
+				$product->set_manage_stock( true );
+				$product->set_stock_quantity( max( 0, (float) $qty ) );
+				$product->set_stock_status( (float) $qty > 0 ? 'instock' : 'outofstock' );
+			} else {
+				$product->set_manage_stock( false );
+				$stock_state = sanitize_key( (string) ( $row['stock_estado'] ?? '' ) );
+				$product->set_stock_status(
+					in_array( $stock_state, array( 'out_of_stock', 'outofstock', 'agotado', 'sin_stock' ), true )
+						? 'outofstock'
+						: 'instock'
+				);
+			}
 		}
 
 		$product_id = absint( $product->save() );
@@ -373,7 +500,9 @@ final class TCSUP_Products {
 		}
 
 		$image_mode = sanitize_key( (string) ( $row['modo_imagenes'] ?? 'inherit' ) );
-		if ( 'external' === $image_mode ) {
+		// Affiliate drafts retain source image URLs in inventory; the legacy
+		// image registry is keyed by supplier SKU rather than commercial market.
+		if ( ! $affiliate && 'external' === $image_mode ) {
 			$images_result = self::sync_external_images( $row, $product_id );
 			if ( is_wp_error( $images_result ) ) {
 				update_post_meta( $product_id, '_seo_imagen_import_error', $images_result->get_error_message() );
@@ -382,14 +511,14 @@ final class TCSUP_Products {
 				update_post_meta( $product_id, '_seo_imagenes_externas', 1 );
 				update_post_meta( $product_id, '_seo_imagenes_externas_total', absint( $images_result['count'] ?? 0 ) );
 			}
-		} elseif ( 'local' === $image_mode ) {
+		} elseif ( ! $affiliate && 'local' === $image_mode ) {
 			delete_post_meta( $product_id, '_seo_imagenes_externas' );
 			delete_post_meta( $product_id, '_seo_imagenes_externas_total' );
 		}
 
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Synchronous write to Suppliers-owned inventory/lock state; caching writes is not applicable.
-		$wpdb->update(
+		$linked = $wpdb->update(
 			TCSUP_Schema::catalog_table(),
 			array(
 				'object_id'               => $product_id,
@@ -403,6 +532,10 @@ final class TCSUP_Products {
 			),
 			array( 'id' => absint( $row['id'] ) )
 		);
+
+		if ( false === $linked ) {
+			return new WP_Error( 'tcsup_accept_link_failed', __( 'WooCommerce product saved but the catalogue link could not be updated. Retry after reviewing the reference.', 'taxocommerce-suppliers' ) );
+		}
 
 		// Re-acceptance makes the product eligible again; it does not publish
 		// products automatically after a previous supplier-source withdrawal.
@@ -608,6 +741,10 @@ final class TCSUP_Products {
 		$row = self::row( $id );
 		if ( ! $row ) {
 			self::redirect( 'prices', array( 'tc_error' => 'missing' ) );
+		}
+
+		if ( ! empty( $_POST['apply_woo'] ) && ( ! empty( $row['contexto_comercial'] ) || ( ! empty( $row['object_id'] ) && get_post_meta( absint( $row['object_id'] ), '_tcsup_commercial_context', true ) ) ) ) {
+			self::redirect( 'prices', array( 'tc_error_message' => rawurlencode( __( 'Affiliate products do not use direct-sale WooCommerce prices.', 'taxocommerce-suppliers' ) ) ) );
 		}
 
 		TCSUP_Price_History::capture( $id, 'baseline' );
