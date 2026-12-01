@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.24
+Stable tag: 0.1.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,8 @@ Publish WooCommerce commercial feeds and professional XML sitemaps with bounded 
 TaxoCommerce Distribution separates technical catalog publication from marketing, templates and supplier imports.
 
 = Key Features =
+
+* Products with an explicit affiliate commercial context (`_tcsup_commercial_context`) are excluded from all direct-sale feeds; public sitemaps and previously supported unmarked products retain their existing behavior. No dependency on Suppliers.
 
 * An administrator checkbox in Distribution > Sitemaps enables or relinquishes TaxoCommerce XML sitemap publication. With it disabled, native WordPress or another plugin can publish sitemaps; commercial feeds are unaffected. The existing WordPress filter continues to support third-party ownership.
 
@@ -69,6 +71,9 @@ English is the base source and UI language. Future localization should use stand
 6. Validate staging feeds before registering production URLs with Google, Microsoft or Pinterest.
 
 == Changelog ==
+
+= 0.1.25 =
+* Exclude explicitly marked affiliate products from direct-sale commercial feeds (#3167).
 
 = 0.1.24 =
 * Completed 84 administrative gettext keys in five languages (420 entries), including Code Check, sitemap controls, OpenAI channel notices and manual help. Preserved existing translations and feed generation logic. Issue #3130.
