@@ -1,3 +1,8 @@
+## [0.3.49] — 2026-12-01 — Manual M12 continuous training (#3172)
+
+- Add manual, resumable M12 continuous training of changed published products, product categories, pages, posts and available FAQ/Vocabulary/cross sources. Compare immutable course signatures and successful M12 units, traverse by ID, preserve original snapshots and M11, evaluate applicable L1–L10 phases per source, commit passing units transactionally and retain failures/deferred changes for another run. Add per-source progress, Top 1/3/8 audit JSON, backup/restore and restart guards, shared CPU regulation, translated controls and manuals. Restore L2 identity during existing automatic product refresh. Issue #3172.
+- Each changed source has its own applicable quality checks; failure rolls back only that unit. Existing automatic maintenance remains separate. No historical L1–L10 exam is overwritten. A scan reads all current/previously learned IDs, but unchanged signatures are never retrained.
+
 ## [0.3.48] — 2026-11-30 — Traducciones administrativas de Autocheck y Code Check (#3135)
 
 - Añade 82 claves gettext en ES/EN/FR/DE/NL (410 entradas), manteniendo las 368 anteriores; 450 claves y 2.250 traducciones en total.

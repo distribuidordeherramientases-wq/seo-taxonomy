@@ -101,7 +101,7 @@ function tcd_i18n_parse_mo( $path ) {
 }
 
 $pot = tcd_i18n_parse_po( $root . '/languages/taxocommerce-dependiente.pot' );
-if ( 451 !== count( $pot ) ) {
+if ( 491 !== count( $pot ) ) {
 	tcd_i18n_fail( 'Unexpected POT size: ' . count( $pot ) );
 }
 $required_check_ids = array(
@@ -115,6 +115,10 @@ $required_check_ids = array(
     'Autocheck',
     'Ejecutar Autocheck completo',
     'Fecha de ejecución:',
+    'Start / resume continuous training M12',
+    'Stop M12 training',
+    'Download M12 audit (JSON)',
+    'Completed with pending corrections',
 );
 foreach ( $required_check_ids as $id ) {
     if ( ! array_key_exists( $id, $pot ) ) {

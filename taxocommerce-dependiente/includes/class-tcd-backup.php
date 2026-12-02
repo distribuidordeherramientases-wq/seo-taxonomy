@@ -408,7 +408,22 @@ final class TCD_Backup {
             self::redirect();
         }
 
-        $result = self::restore_file( $path );
+        $m12_locked = false;
+        try {
+            $m12_locked = ! class_exists( 'TCD_Continuous_Training', false ) || TCD_Continuous_Training::acquire();
+            if ( ! $m12_locked || ( class_exists( 'TCD_Continuous_Training', false ) && TCD_Continuous_Training::busy() ) ) {
+                $result = new WP_Error( 'tcd_m12_busy', __( 'Stop M12 before restoring a backup or restarting the full course.', 'taxocommerce-dependiente' ) );
+            } else {
+                $result = self::restore_file( $path );
+                if ( ! is_wp_error( $result ) && class_exists( 'TCD_Continuous_Training', false ) ) {
+                    TCD_Continuous_Training::stop();
+                }
+            }
+        } catch ( Throwable $error ) {
+            $result = new WP_Error( 'tcd_m12_restore_guard', $error->getMessage() );
+        } finally {
+            if ( $m12_locked && class_exists( 'TCD_Continuous_Training', false ) ) TCD_Continuous_Training::release();
+        }
         if ( is_wp_error( $result ) ) {
             $report['error'] = $result->get_error_message();
             self::save_report( $report );

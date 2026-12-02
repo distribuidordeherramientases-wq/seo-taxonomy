@@ -392,6 +392,8 @@ final class TCD_Academy {
             $updated=TCD_Load::set_priority($priority);
             if(is_wp_error($updated))self::log('priority_invalid',array('error'=>$updated->get_error_message()));
             else self::log('priority_saved',array('priority'=>$updated,'label'=>TCD_Load::label($updated)));
+        }elseif('stop'===$action && class_exists( 'TCD_Continuous_Training', false ) && TCD_Continuous_Training::busy()){
+            $result='m12_busy';
         }elseif('stop'===$action){
             update_option('tcd_learning_stop',(string)$state['run_id'],false);
             self::save(array('status'=>'stopped','last_message'=>'Detenido: no se iniciarán más lotes; se conserva la foto fija y el progreso.'));
@@ -440,13 +442,25 @@ final class TCD_Academy {
             self::nudge_manager();
             self::log('started',array('lesson'=>$state['lesson'],'phase'=>$state['phase'],'run'=>$run,'quality_retry'=>$retry));
         }elseif('restart'===$action && in_array($state['status'],array('idle','stopped','error','completed'),true)){
-            self::clear_learning_tables();
-            delete_option('tcd_learning_stop');
-            delete_option(self::WATCHDOG);
-            self::save(array_merge(self::initial_state(),array('status'=>'running','run_id'=>wp_generate_uuid4())));
-            self::queue();
-            self::nudge_manager();
-            self::log('restarted');
+            $m12_locked = false;
+            try {
+                $m12_locked = ! class_exists( 'TCD_Continuous_Training', false ) || TCD_Continuous_Training::acquire();
+                if ( ! $m12_locked || ( class_exists( 'TCD_Continuous_Training', false ) && TCD_Continuous_Training::busy() ) ) {
+                    $result = 'm12_busy';
+                    self::log( 'restart_blocked_by_m12', array() );
+                } else {
+                    if ( class_exists( 'TCD_Continuous_Training', false ) ) TCD_Continuous_Training::stop();
+                    self::clear_learning_tables();
+                    delete_option('tcd_learning_stop');
+                    delete_option(self::WATCHDOG);
+                    self::save(array_merge(self::initial_state(),array('status'=>'running','run_id'=>wp_generate_uuid4())));
+                    self::queue();
+                    self::nudge_manager();
+                    self::log('restarted');
+                }
+            } finally {
+                if ( $m12_locked && class_exists( 'TCD_Continuous_Training', false ) ) TCD_Continuous_Training::release();
+            }
         }
         $redirect=admin_url('admin.php?page=taxocommerce-dependiente');
         if($result)$redirect=add_query_arg('tcd_result',$result,$redirect);
@@ -1229,6 +1243,7 @@ final class TCD_Academy {
             'SELECT id FROM %i WHERE lesson=%d AND source_type=%s AND source_id=%d LIMIT 1',
             self::knowledge_table(),$lesson,$row['source_type'],$row['source_id']
         )));
+        if ( $wpdb->last_error ) return false;
         if($existing_id){
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Academy updates or inspects mutable plugin-owned lesson/snapshot tables; direct $wpdb is required and live state must not be cached.
             return false!==$wpdb->update(self::knowledge_table(),$row,array('id'=>$existing_id));
