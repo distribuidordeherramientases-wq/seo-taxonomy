@@ -361,8 +361,13 @@ final class TaxoCommerce_System_Check_Coherence {
         $wrong = array_diff_key( array_intersect_key( $observed, $other ), $expected );
         $missing = array_diff_key( $expected, $observed );
         $changed = array();
+        $cross_market = array();
         foreach ( $matched as $id => $item ) {
             $rule = $expected[ $id ];
+            $target = $rule['target_market'] ?? '';
+            if ( $target && 'Global' !== $profile['market'] && $target !== $profile['market'] ) {
+                $cross_market[] = array( 'id' => $id, 'target_market' => $target, 'observed' => $item );
+            }
             $text = trim( preg_replace( '/\s+/u', ' ', $rule['text'] ) ?? '' );
             $seen = trim( preg_replace( '/\s+/u', ' ', $item['text'] ) ?? '' );
             if ( ( $rule['path'] && rtrim( $rule['path'], '/' ) !== rtrim( $item['path'], '/' ) )
@@ -374,7 +379,7 @@ final class TaxoCommerce_System_Check_Coherence {
         if ( $expected ) {
             if ( $wrong && ! $matched ) {
                 $state = 'error';
-            } elseif ( $wrong || $changed || ( $matched && $missing ) ) {
+            } elseif ( $wrong || $changed || $cross_market || count( $expected ) >= 150 || ( $matched && $missing ) ) {
                 $state = 'warning';
             } elseif ( $matched ) {
                 $state = 'ok';
@@ -393,13 +398,15 @@ final class TaxoCommerce_System_Check_Coherence {
                 'expected_items' => count( $expected ), 'matched_items' => count( $matched ),
                 'foreign_items' => array_slice( $foreign, 0, 30 ), 'foreign_count' => count( $foreign ),
                 'missing_count' => count( $missing ), 'changed_count' => count( $changed ),
+                'cross_market_count' => count( $cross_market ), 'cross_market_items' => array_slice( $cross_market, 0, 20 ),
+                'menu_item_limit_reached' => count( $expected ) >= 150,
                 'changed_items' => array_slice( $changed, 0, 20 ), 'observed_items' => array_slice( $ids, 0, 80 ),
                 'candidate_selectors' => self::candidates( $xp ), 'links' => array_slice( $paths, 0, 40 ),
             ) ),
             // The assignment comes from configuration, not the visitor's language.
             // Country switches have no native menu item identity and are not classified as foreign.
-            'market' => self::check( ! $expected || ! $matched ? ( $wrong && $expected ? 'error' : 'unavailable' ) : ( $wrong ? 'warning' : 'ok' ), 'native_market_menu', array(
-                'expected' => $profile['market'], 'foreign_count' => count( $foreign ),
+            'market' => self::check( ! $expected || ! $matched ? ( $wrong && $expected ? 'error' : 'unavailable' ) : ( $wrong || $cross_market ? 'warning' : 'ok' ), 'native_market_menu', array(
+                'expected' => $profile['market'], 'foreign_count' => count( $foreign ), 'cross_market_count' => count( $cross_market ),
             ) ),
             'signature' => hash( 'sha256', wp_json_encode( array( $lang, $ids, $paths, $changed ) ) ),
         );
@@ -678,7 +685,7 @@ final class TaxoCommerce_System_Check_Coherence {
             <h2><?php esc_html_e( 'Market, language and menu coherence', 'taxocommerce-system-check' ); ?></h2>
             <p><?php esc_html_e( 'Run an automatic sample of published content by configured market. No manual selectors or URLs are required. External products are excluded.', 'taxocommerce-system-check' ); ?></p>
             <p><button class="button button-primary" type="button" id="tcs-coherence-auto"><?php esc_html_e( 'Run automatic sample', 'taxocommerce-system-check' ); ?></button></p>
-            <p><?php esc_html_e( 'Up to 30 pages across five markets. The report shows the sampled types and gaps, the declared language, the expected menu and actual navigation evidence.', 'taxocommerce-system-check' ); ?></p>
+            <p><?php esc_html_e( 'Up to 42 pages across six markets. The report shows the sampled types and gaps, the declared language, the expected menu and actual navigation evidence.', 'taxocommerce-system-check' ); ?></p>
             <p><?php esc_html_e( 'Checks compare public anonymous HTML with configured data, not a translation of the full text or visual browser rendering.', 'taxocommerce-system-check' ); ?></p>
             <form id="tcs-coherence-form">
             <details id="tcs-coherence-advanced"><summary><?php esc_html_e( 'Advanced manual checks', 'taxocommerce-system-check' ); ?></summary>
