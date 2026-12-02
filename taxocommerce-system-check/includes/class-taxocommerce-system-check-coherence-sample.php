@@ -5,9 +5,9 @@
 defined( 'ABSPATH' ) || exit;
 
 final class TaxoCommerce_System_Check_Coherence_Sample {
-    const LIMIT = 30;
-    const PER_MARKET = 6;
-    const MARKET_LIMIT = 5;
+    const LIMIT = 42;
+    const PER_MARKET = 7;
+    const MARKET_LIMIT = 6;
 
     private static function core() {
         return is_callable( array( 'TaxoCommerce_Core_Menu', 'managed_menu_id' ) )
@@ -59,7 +59,7 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
             return $result;
         }
         // Only public items with an actual native ID. No raw custom URL exported.
-        foreach ( array_slice( $items, 0, 250 ) as $item ) {
+        foreach ( array_slice( $items, 0, 150 ) as $item ) {
             if ( empty( $item->ID ) ) {
                 continue;
             }
@@ -147,7 +147,7 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
                 return array( 'value' => $locale, 'source' => 'content_locale' );
             }
         }
-        if ( $market === $default ) {
+        if ( $market === $default && ( '' === $market || ! defined( 'TCT_VERSION' ) ) ) {
             return array( 'value' => self::language( get_locale() ), 'source' => 'site_locale' );
         }
         // These are the explicit language contracts of the optional existing Templates pilot,
@@ -155,7 +155,8 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
         $contract = defined( 'TCT_VERSION' ) && self::core()
             ? array( 'ES' => 'es-ES', 'US' => 'en-US', 'FR' => 'fr-FR', 'DE' => 'de-DE', 'NL' => 'nl-NL' )
             : array();
-        $value = apply_filters( 'taxocommerce_system_check_market_language', $contract[ $market ] ?? '', $market, $id, $type );
+        $fallback = $contract[ $market ] ?? ( $market === $default ? self::language( get_locale() ) : '' );
+        $value = apply_filters( 'taxocommerce_system_check_market_language', $fallback, $market, $id, $type );
         return array( 'value' => self::language( $value ), 'source' => 'optional_market_contract' );
     }
 
@@ -334,14 +335,24 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
                 $samples[] = self::sample( $path[0], $market, $path[1], $path[2], $default, $expected, $others );
             }
             $menu_obj = $menus[ $market ] ? wp_get_nav_menu_object( $menus[ $market ] ) : false;
+            $types = array( 'page' => 0, 'post' => 0 );
+            if ( $market === $default ) {
+                $types['home'] = 0;
+            }
+            if ( taxonomy_exists( 'product_cat' ) ) {
+                $types['product_cat'] = 0;
+            }
+            if ( post_type_exists( 'product' ) ) {
+                $types['product'] = 0;
+            }
             $coverage[] = array( 'market' => $market ?: 'Global', 'menu' => $menu_obj && ! is_wp_error( $menu_obj ) ? sanitize_text_field( $menu_obj->name ) : '',
-                'types' => array_count_values( $selected ), 'sampled' => count( $selected ), 'menu_items' => count( $expected ) );
+                'types' => array_replace( $types, array_count_values( $selected ) ), 'sampled' => count( $selected ), 'menu_items' => count( $expected ) );
         }
         if ( count( array_unique( array_column( $coverage, 'market' ) ) ) > 1 && count( $samples ) > 1 ) {
             $repeat = $samples[0];
             $repeat['repeat'] = true;
             $samples[] = $repeat;
         }
-        return array( 'samples' => $samples, 'coverage' => $coverage, 'discovered_markets' => $all_markets );
+        return array( 'samples' => $samples, 'coverage' => $coverage, 'discovered_markets' => $all_markets, 'default_market' => $default ?: 'Global' );
     }
 }
