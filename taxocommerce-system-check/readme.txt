@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.51
+Stable tag: 0.2.52
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ TaxoCommerce System Check helps administrators investigate their WordPress insta
 * Review WP-Cron and Action Scheduler application jobs, their available diagnostics and eligible cancellation controls; active PHP requests cannot be forcibly terminated.
 * Run System Check's own functionality and code checks, review findings and export JSON reports.
 * Run optional, bounded HTTP URL audits only when explicitly started by an administrator.
-* Check the coherence of anonymous public navigation against administrator-defined market, language and menu rules. No other TaxoCommerce plugin is required.
+* Run a one-click sample of anonymous public navigation against configured language and native menus; optional market metadata enriches the sample. Advanced administrator-defined rules remain available. No other TaxoCommerce plugin is required.
 * When other TaxoCommerce plugins are active and registered by TaxoCommerce Core, run their available individual checks or use "Check all plugins" to process them sequentially, with progress and individual logs.
 
 Checks are administrator-initiated and generally read-only. A job cancellation or another explicitly selected administrative action may change its corresponding queue state. System Check does not silently execute the checks of other plugins or alter WooCommerce products.
@@ -63,6 +63,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.52 =
+* Add one-click automatic coherence sampling by configured market and public content type, native menu evidence, coverage gaps and external product exclusion. Preserve manual mode and fix nonce verification structure (#3176).
 
 = 0.2.51 =
 * Add administrator-defined coherence checks of sampled public HTML, language, menus and market selectors; bounded same-site requests, temporary JSON and explicit limitations (#3173).
