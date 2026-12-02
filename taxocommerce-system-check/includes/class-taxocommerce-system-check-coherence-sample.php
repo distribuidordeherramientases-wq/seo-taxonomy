@@ -217,14 +217,13 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
         return array_keys( $ids );
     }
 
-    private static function sample( $path, $market, $type, $id, $default, array $menu, array $others ) {
+    private static function sample( $path, $market, $type, $id, $default ) {
         $lang = self::expected_language( $market, $default, $id, $type );
         return array(
             'path' => $path, 'repeat' => false, 'type' => $type,
             'profile' => array(
                 'market' => $market ?: 'Global', 'language' => $lang['value'],
                 'language_source' => $lang['source'], 'auto' => true,
-                'expected_menu' => $menu, 'other_menus' => $others,
             ),
         );
     }
@@ -274,6 +273,7 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
         }
         $samples = array();
         $coverage = array();
+        $rules = array();
         $seen = array();
         foreach ( $ordered as $market ) {
             $expected = $items[ $market ];
@@ -285,10 +285,11 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
                     }
                 }
             }
+            $rules[ $market ?: 'Global' ] = array( 'expected_menu' => $expected, 'other_menus' => $others );
             $selected = array();
             $roots = array();
             $paths = array();
-            if ( $market === $default ) {
+            if ( $market === $default && ( ! $front || 'excluded' !== self::post_market( $front ) ) ) {
                 $paths[] = array( self::path( home_url( '/' ) ), 'home', $front );
             }
             foreach ( $expected as $item ) {
@@ -354,7 +355,7 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
                 }
                 $seen[ $path[0] ] = true;
                 $selected[] = $path[1];
-                $samples[] = self::sample( $path[0], $market, $path[1], $path[2], $default, $expected, $others );
+                $samples[] = self::sample( $path[0], $market, $path[1], $path[2], $default );
             }
             $menu_obj = $menus[ $market ] ? wp_get_nav_menu_object( $menus[ $market ] ) : false;
             $types = array( 'page' => 0, 'post' => 0 );
@@ -375,6 +376,6 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
             $repeat['repeat'] = true;
             $samples[] = $repeat;
         }
-        return array( 'samples' => $samples, 'coverage' => $coverage, 'discovered_markets' => $all_markets, 'default_market' => $default ?: 'Global' );
+        return array( 'samples' => $samples, 'coverage' => $coverage, 'rules' => $rules, 'discovered_markets' => $all_markets, 'default_market' => $default ?: 'Global' );
     }
 }

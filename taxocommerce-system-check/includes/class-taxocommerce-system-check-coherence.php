@@ -463,7 +463,7 @@ final class TaxoCommerce_System_Check_Coherence {
 
     private static function public_report( array $run ) {
         return array( 'schema' => 1, 'mode' => $run['mode'] ?? 'manual', 'coverage' => $run['coverage'] ?? array(),
-            'discovered_markets' => $run['discovered_markets'] ?? null, 'source' => 'anonymous_same_site_html', 'site' => home_url( '/' ), 'started_at' => $run['started_at'], 'status' => $run['status'],
+            'discovered_markets' => $run['discovered_markets'] ?? null, 'default_market' => $run['default_market'] ?? null, 'source' => 'anonymous_same_site_html', 'site' => home_url( '/' ), 'started_at' => $run['started_at'], 'status' => $run['status'],
             'total' => count( $run['samples'] ), 'processed' => count( $run['results'] ), 'profiles' => $run['profiles'], 'results' => $run['results'] );
     }
 
@@ -522,6 +522,7 @@ final class TaxoCommerce_System_Check_Coherence {
             }
             $run = array( 'token' => wp_generate_uuid4(), 'started_at' => gmdate( 'c' ), 'status' => 'running',
                 'mode' => 'automatic', 'coverage' => $plan['coverage'], 'discovered_markets' => $plan['discovered_markets'],
+                'default_market' => $plan['default_market'], 'rules' => $plan['rules'],
                 'profiles' => array(), 'samples' => $plan['samples'], 'results' => array(), 'next_at' => 0 );
             self::store( $run );
             return self::outcome( 200, array( 'token' => $run['token'], 'report' => self::public_report( $run ) ) );
@@ -551,7 +552,11 @@ final class TaxoCommerce_System_Check_Coherence {
         if ( $index !== count( $run['results'] ) || ! isset( $run['samples'][ $index ] ) ) {
             return self::outcome( 409, array( 'message' => __( 'Sample changed. Start a new check.', 'taxocommerce-system-check' ) ) );
         }
-        $result = self::probe( $run['samples'][ $index ] );
+        $sample = $run['samples'][ $index ];
+        if ( ! empty( $sample['profile']['auto'] ) ) {
+            $sample['profile'] += $run['rules'][ $sample['profile']['market'] ] ?? array();
+        }
+        $result = self::probe( $sample );
         if ( $result['repeat'] ) {
             $first = $run['results'][0]['signature'] ?? '';
             $last = $result['signature'] ?? '';

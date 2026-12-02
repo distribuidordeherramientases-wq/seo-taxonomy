@@ -161,7 +161,7 @@
     function setActive(value) {
         active = value;
         submit.disabled = value;
-        automatic.disabled = value;
+        if (automatic) automatic.disabled = value;
         add.disabled = value;
         pause.disabled = !value;
         stop.disabled = !value;
@@ -223,7 +223,7 @@
     add.addEventListener('click', () => addProfile({}));
     pause.addEventListener('click', () => { paused = !paused; });
     stop.addEventListener('click', () => { stopping = true; paused = false; stop.disabled = true; });
-    automatic.addEventListener('click', () => { if (!active) run(true); });
+    if (automatic) automatic.addEventListener('click', () => { if (!active) run(true); });
     form.addEventListener('submit', event => {
         event.preventDefault();
         if (!active && form.reportValidity()) run(false);

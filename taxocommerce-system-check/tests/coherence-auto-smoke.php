@@ -93,11 +93,11 @@ $paths = array_column( $plan['samples'], 'path' );
 tcs_coherence_assert( ! in_array( '/post-5/', $paths, true ) && ! in_array( '/post-6/', $paths, true ), 'external and affiliate routing values excluded' );
 tcs_coherence_assert( 2 === $plan['coverage'][0]['types']['product'] && 2 === $plan['coverage'][1]['types']['product'], 'two direct products per market' );
 tcs_coherence_assert( ! empty( $plan['samples'][ count( $plan['samples'] ) - 1 ]['repeat'] ), 'repeat first page after market transition' );
-$es = $plan['samples'][0]['profile'];
+$es = $plan['samples'][0]['profile'] + $plan['rules']['ES'];
 $fr = null;
 foreach ( $plan['samples'] as $sample ) {
     if ( 'FR' === $sample['profile']['market'] ) {
-        $fr = $sample['profile'];
+        $fr = $sample['profile'] + $plan['rules']['FR'];
         break;
     }
 }
