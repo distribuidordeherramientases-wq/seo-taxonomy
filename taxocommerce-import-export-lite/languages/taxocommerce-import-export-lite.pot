@@ -1,10 +1,10 @@
 # TaxoCommerce Import-Export Lite gettext catalog.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Import-Export Lite 0.1.9\n"
+"Project-Id-Version: TaxoCommerce Import-Export Lite 0.1.11\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
-"POT-Creation-Date: 2026-11-28 00:00+0000\n"
-"PO-Revision-Date: 2026-11-28 00:00+0000\n"
+"POT-Creation-Date: 2026-12-02 00:00+0000\n"
+"PO-Revision-Date: 2026-12-02 00:00+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -801,4 +801,12 @@ msgstr ""
 
 #: includes/class-csv.php:572
 msgid "WooCommerce no está disponible o faltan permisos."
+msgstr ""
+
+#: includes/class-csv.php:624
+msgid "Todos los estados"
+msgstr ""
+
+#: includes/class-manual.php:21
+msgid "En la exportación de productos, elige el estado de publicación. Todos los estados conserva la exportación habitual de publicados, borradores, pendientes y privados."
 msgstr ""
