@@ -59,16 +59,31 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
             return $result;
         }
         // Only public items with an actual native ID. No raw custom URL exported.
+        $target_budget = 40;
         foreach ( array_slice( $items, 0, 150 ) as $item ) {
             if ( empty( $item->ID ) ) {
                 continue;
+            }
+            $object = sanitize_key( $item->object ?? '' );
+            $object_id = absint( $item->object_id ?? 0 );
+            $target = '';
+            if ( $target_budget > 0 && $object_id && self::core() && in_array( $object, array( 'page', 'post', 'product_cat', 'product' ), true ) ) {
+                --$target_budget;
+                if ( 'product_cat' === $object ) {
+                    $target = self::term_market( $object_id );
+                } elseif ( 'product' === $object ) {
+                    $target = self::product_market( $object_id );
+                } else {
+                    $target = self::post_market( $object_id );
+                }
             }
             $result[] = array(
                 'id' => (int) $item->ID,
                 'path' => self::path( $item->url ?? '' ),
                 'text' => substr( sanitize_text_field( wp_strip_all_tags( $item->title ?? '' ) ), 0, 180 ),
-                'object' => sanitize_key( $item->object ?? '' ),
-                'object_id' => absint( $item->object_id ?? 0 ),
+                'object' => $object,
+                'object_id' => $object_id,
+                'target_market' => self::code( $target ),
                 'parent' => absint( $item->menu_item_parent ?? 0 ),
             );
         }
