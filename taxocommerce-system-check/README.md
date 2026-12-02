@@ -1,5 +1,9 @@
 # TaxoCommerce System Check
 
+## Coherencia (0.2.51)
+
+La pestaña Coherencia comprueba una muestra de HTML público anónimo frente a reglas explícitas de cada mercado. Configura idioma declarado, selector de menú, rutas exigidas o prohibidas, texto del menú y marcador de mercado, y destinos del selector. No deduce el mercado a partir del idioma. La ejecución es manual, hasta 20 páginas y cinco mercados, con peticiones seguras al propio sitio, sin redirecciones, límite de 1 MiB, seis segundos, exclusión de peticiones simultáneas y pausa ante errores del alojamiento. La repetición de la primera página tras otros mercados compara firmas de navegación: no acredita aislamiento de caché, renderizado visual ni JavaScript. Se guardan reglas por sitio y resultados temporales por administrador; exportación JSON protegida. Incluye los destinos del selector en la muestra para comprobar su HTML. No corrige contenidos ni requiere otros plugins.
+
 ## Procesos (0.2.38)
 
 La pestaña Procesos incorpora un cuadro diagnóstico **de solo lectura** que muestra el evento WP-Cron más atrasado, el hook más antiguo pendiente de Action Scheduler, el último intento fallido y cuántos intentos se completaron/fallaron en la última hora. Diferencia una cola con actividad de errores recientes y evita afirmar que el ejecutor está detenido cuando los datos no lo demuestran. No mide tiempo efectivo de callback PHP. Los procesos HTTP locales muestran el tamaño real máximo de lote (1 a 8 URL), el progreso guardado y la posición aproximada de la siguiente URL pendiente, incluso si una ejecución se ha pausado. No se expone una URL sensible ni se deduce que la reanudación ocurrirá automáticamente. Ningún cambio en permisos, botones, algoritmos de cancelación o solapes con Sistema.

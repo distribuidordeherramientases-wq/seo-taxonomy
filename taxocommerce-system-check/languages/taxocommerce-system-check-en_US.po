@@ -2565,3 +2565,283 @@ msgstr "Last observation"
 #. External availability monitor (#3096)
 msgid "Última respuesta"
 msgstr "Last response"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Invalid operation."
+msgstr "Invalid operation."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Another check is active. Retry later."
+msgstr "Another check is active. Retry later."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Invalid rules or sample. Check the paths, selectors and limits."
+msgstr "Invalid rules or sample. Check the paths, selectors and limits."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No active sample. Start a new check."
+msgstr "No active sample. Start a new check."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sample changed. Start a new check."
+msgstr "Sample changed. Start a new check."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No saved sample."
+msgstr "No saved sample."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market name"
+msgstr "Market name"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sample paths (one per line)"
+msgstr "Sample paths (one per line)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected HTML language (e.g. es or es-ES)"
+msgstr "Expected HTML language (e.g. es or es-ES)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Menu selector (e.g. #primary-menu or nav.main-nav)"
+msgstr "Menu selector (e.g. #primary-menu or nav.main-nav)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Required menu paths (one per line)"
+msgstr "Required menu paths (one per line)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Forbidden menu paths (one per line)"
+msgstr "Forbidden menu paths (one per line)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected menu text (optional)"
+msgstr "Expected menu text (optional)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected market marker selector (optional)"
+msgstr "Expected market marker selector (optional)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected market label text (optional)"
+msgstr "Expected market label text (optional)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market switcher selector (optional)"
+msgstr "Market switcher selector (optional)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected switcher target paths (one per line)"
+msgstr "Expected switcher target paths (one per line)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Remove market"
+msgstr "Remove market"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market"
+msgstr "Market"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Page"
+msgstr "Page"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Check"
+msgstr "Check"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "State"
+msgstr "State"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Evidence"
+msgstr "Evidence"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Correct"
+msgstr "Correct"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Warning"
+msgstr "Warning"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Not evaluable"
+msgstr "Not evaluable"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTML"
+msgstr "HTML"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Language"
+msgstr "Language"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Menu"
+msgstr "Menu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market selector"
+msgstr "Market selector"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Repeated observation (not a cache proof)"
+msgstr "Repeated observation (not a cache proof)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Stopped"
+msgstr "Stopped"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Complete"
+msgstr "Complete"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Check interrupted. Saved results are retained."
+msgstr "Check interrupted. Saved results are retained."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Maximum 5 markets and 20 pages in total."
+msgstr "Maximum 5 markets and 20 pages in total."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Declared HTML language"
+msgstr "Declared HTML language"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Configured menu rules"
+msgstr "Configured menu rules"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Configured market marker"
+msgstr "Configured market marker"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Switcher destinations in HTML"
+msgstr "Switcher destinations in HTML"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Navigation signature comparison"
+msgstr "Navigation signature comparison"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTTP response status"
+msgstr "HTTP response status"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Public HTTP request failed"
+msgstr "Public HTTP request failed"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTML missing, truncated or unsupported"
+msgstr "HTML missing, truncated or unsupported"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTML could not be parsed"
+msgstr "HTML could not be parsed"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "PHP DOM extension is unavailable"
+msgstr "PHP DOM extension is unavailable"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Invalid site URL"
+msgstr "Invalid site URL"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market, language and menu coherence"
+msgstr "Market, language and menu coherence"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Define the expected rules for each market and select representative public paths. No market is inferred from language. Opening this tab does not request public pages."
+msgstr "Define the expected rules for each market and select representative public paths. No market is inferred from language. Opening this tab does not request public pages."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Use site-relative paths starting with /, without query strings. Menu paths match exactly or by descendant; switcher targets match exactly. Selectors accept a tag, #id, .class or tag.class. Missing expectations are not evaluable."
+msgstr "Use site-relative paths starting with /, without query strings. Menu paths match exactly or by descendant; switcher targets match exactly. Selectors accept a tag, #id, .class or tag.class. Missing expectations are not evaluable."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The sample checks server-rendered anonymous HTML, not JavaScript, visual layout or the entire catalogue. A repeated first page after other markets is only a consistency observation, not proof of cache isolation."
+msgstr "The sample checks server-rendered anonymous HTML, not JavaScript, visual layout or the entire catalogue. A repeated first page after other markets is only a consistency observation, not proof of cache isolation."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Suggested sample paths (not assigned to a market)"
+msgstr "Suggested sample paths (not assigned to a market)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Add market"
+msgstr "Add market"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Maximum 20 pages, 5 markets, one request at a time, at least one second between requests. Results are saved for one hour per administrator."
+msgstr "Maximum 20 pages, 5 markets, one request at a time, at least one second between requests. Results are saved for one hour per administrator."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run sample"
+msgstr "Run sample"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Pause / resume"
+msgstr "Pause / resume"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Download JSON"
+msgstr "Download JSON"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence: technical contract"
+msgstr "Coherence: technical contract"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The independent coherence module compares public anonymous HTML with explicit market rules. It uses safe same-site HTTP GET, no redirects, six-second timeout and a one MiB response limit. The browser requests one sample at a time; a site-wide lock and cooldown serialize probes. No automatic catalogue or menu modifications."
+msgstr "The independent coherence module compares public anonymous HTML with explicit market rules. It uses safe same-site HTTP GET, no redirects, six-second timeout and a one MiB response limit. The browser requests one sample at a time; a site-wide lock and cooldown serialize probes. No automatic catalogue or menu modifications."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Evidence and limits"
+msgstr "Evidence and limits"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The DOM parser checks the declared HTML language, scoped menu links and text, configured market marker and switcher targets. Cross-market switcher links are excluded from menu rules. A repeated observation compares navigation signatures, not cache internals or browser rendering. HTTP failures and missing rules do not certify correctness."
+msgstr "The DOM parser checks the declared HTML language, scoped menu links and text, configured market marker and switcher targets. Cross-market switcher links are excluded from menu rules. A repeated observation compares navigation signatures, not cache internals or browser rendering. HTTP failures and missing rules do not certify correctness."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Security and storage"
+msgstr "Security and storage"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "All actions require manage_options and a nonce. Only validated site-relative paths and limited selectors are accepted; no query strings, raw HTML or cookies are stored. Rules are stored per site and the current report expires after one hour per administrator. The JSON export uses the saved report without new requests."
+msgstr "All actions require manage_options and a nonce. Only validated site-relative paths and limited selectors are accepted; no query strings, raw HTML or cookies are stored. Rules are stored per site and the current report expires after one hour per administrator. The JSON export uses the saved report without new requests."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence: market, language and menu"
+msgstr "Coherence: market, language and menu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Open Coherence and add one profile per market. Enter the expected HTML language, menu selector, required and forbidden internal paths, optional market label and switcher destinations. Choose public sample pages; suggested paths are not automatically assigned to any market."
+msgstr "Open Coherence and add one profile per market. Enter the expected HTML language, menu selector, required and forbidden internal paths, optional market label and switcher destinations. Choose public sample pages; suggested paths are not automatically assigned to any market."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run and review"
+msgstr "Run and review"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run up to 20 pages across five markets. Pause, resume or stop after the current request. Inspect each check and its evidence, including candidate navigation selectors, missing paths and forbidden paths. Download the saved JSON. Opening the tab does not start the sample."
+msgstr "Run up to 20 pages across five markets. Pause, resume or stop after the current request. Inspect each check and its evidence, including candidate navigation selectors, missing paths and forbidden paths. Download the saved JSON. Opening the tab does not start the sample."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Interpretation"
+msgstr "Interpretation"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Correct means the configured rule matched the observed HTML, not that every page or market is correct. Missing rules are not evaluable. Include switcher target pages in the sample to check their own HTML. Repeated observations may flag inconsistency, not prove a cache defect."
+msgstr "Correct means the configured rule matched the observed HTML, not that every page or market is correct. Missing rules are not evaluable. Include switcher target pages in the sample to check their own HTML. Repeated observations may flag inconsistency, not prove a cache defect."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence"
+msgstr "Coherence"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence module is unavailable."
+msgstr "Coherence module is unavailable."
