@@ -112,6 +112,13 @@ final class Admin {
 		foreach ( CSV::types() as $type => $title ) {
 			echo '<section class="tciel-panel"><h2>' . esc_html( $title ) . '</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tciel_export"><input type="hidden" name="type" value="' . esc_attr( $type ) . '">';
 			wp_nonce_field( 'tciel_export_' . $type );
+			if ( 'product' === $type ) {
+				echo '<label for="tciel-product-export-status">' . esc_html__( 'Estado', 'taxocommerce-import-export-lite' ) . '</label> <select id="tciel-product-export-status" name="product_status">';
+				foreach ( CSV::product_export_status_labels() as $value => $label ) {
+					echo '<option value="' . esc_attr( $value ) . '">' . esc_html( $label ) . '</option>';
+				}
+				echo '</select> ';
+			}
 			echo '<details><summary>' . esc_html__( 'Campos opcionales de exportación', 'taxocommerce-import-export-lite' ) . '</summary><fieldset class="tciel-field-group">';
 			foreach ( CSV::fields( $type ) as $field => $name ) {
 				echo '<label><input type="checkbox" name="fields[' . esc_attr( $type ) . '][]" value="' . esc_attr( $field ) . '" checked> ' . esc_html( $name ) . '</label>';
@@ -379,6 +386,13 @@ final class Admin {
 		$type = isset( $_POST['type'] ) && is_string( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
 		if ( ! isset( CSV::types()[ $type ] ) ) wp_die( esc_html__( 'Tipo de datos incorrecto.', 'taxocommerce-import-export-lite' ) );
 		check_admin_referer( 'tciel_export_' . $type );
+		$product_status = 'all';
+		if ( 'product' === $type && isset( $_POST['product_status'] ) ) {
+			$product_status = is_string( $_POST['product_status'] ) ? sanitize_key( wp_unslash( $_POST['product_status'] ) ) : '';
+			if ( is_wp_error( CSV::product_export_statuses( $product_status ) ) ) {
+				wp_die( esc_html__( 'Estado de publicación no válido.', 'taxocommerce-import-export-lite' ) );
+			}
+		}
 		$selected = isset( $_POST['fields'][ $type ] ) && is_array( $_POST['fields'][ $type ] ) ? wp_unslash( $_POST['fields'][ $type ] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Every value filtered with allowlist below.
 		$allowed = CSV::fields( $type );
 		$fields = array_values( array_unique( array_filter( array_map( 'sanitize_text_field', $selected ), static function ( $field ) use ( $allowed ) { return isset( $allowed[ $field ] ); } ) ) );
@@ -389,8 +403,11 @@ final class Admin {
 		$out = fopen( 'php://output', 'wb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streaming CSV response to authorized administrator.
 		fputcsv( $out, $fields, ',', '"', '' );
 		for ( $page = 1; $page <= 1000; ++$page ) {
-			$ids = CSV::export_ids( $type, $page, 200 );
+			$ids = CSV::export_ids( $type, $page, 200, $product_status );
 			foreach ( $ids as $id ) {
+				if ( 'product' === $type && 'all' !== $product_status && get_post_status( $id ) !== $product_status ) {
+					continue;
+				}
 				$row = array();
 				foreach ( $fields as $field ) $row[] = CSV::csv_safe( CSV::export_value( $type, $id, $field ) );
 				fputcsv( $out, $row, ',', '"', '' );

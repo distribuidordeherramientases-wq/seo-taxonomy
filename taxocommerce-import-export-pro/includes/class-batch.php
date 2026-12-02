@@ -331,8 +331,13 @@ final class Batch {
 		} );
 	}
 
-	public static function create_export( $type, $speed ) {
-		return self::locked( static function () use ( $type, $speed ) {
+	public static function create_export( $type, $speed, $product_status = 'all' ) {
+		$product_status = 'product' === $type ? $product_status : 'all';
+		$statuses = CSV::product_export_statuses( $product_status );
+		if ( is_wp_error( $statuses ) ) {
+			return $statuses;
+		}
+		return self::locked( static function () use ( $type, $speed, $product_status ) {
 			$state = self::initial( 'export', $type, $speed );
 			if ( is_wp_error( $state ) ) {
 				return $state;
@@ -354,7 +359,7 @@ final class Batch {
 				self::clean( $state );
 				return self::error( 'export', __( 'No se pudo escribir la cabecera.', 'taxocommerce-import-export-pro' ) );
 			}
-			$state['export'] = array( 'fields' => $fields, 'page' => 1, 'ids' => array(), 'index' => 0, 'offset' => $offset, 'rows' => 0 );
+			$state['export'] = array( 'fields' => $fields, 'product_status' => $product_status, 'page' => 1, 'ids' => array(), 'index' => 0, 'offset' => $offset, 'rows' => 0 );
 			return self::activate( $state );
 		} );
 	}
@@ -455,6 +460,11 @@ final class Batch {
 
 	private static function export_chunk( &$state, $window ) {
 		$out =& $state['export'];
+		// Legacy jobs did not store a status; keep their original export scope.
+		$product_status = $out['product_status'] ?? 'all';
+		if ( 'product' === $state['type'] && is_wp_error( CSV::product_export_statuses( $product_status ) ) ) {
+			throw new \RuntimeException( 'Invalid product export status.' );
+		}
 		$dir = self::directory( $state['token'] );
 		if ( ! $dir ) {
 			throw new \RuntimeException( 'Private export directory unavailable.' );
@@ -472,7 +482,7 @@ final class Batch {
 			}
 			while ( Load::can_continue( $window, $rows ) ) {
 				if ( ! $out['ids'] ) {
-					$ids = CSV::export_ids( $state['type'], $out['page'], self::EXPORT_PAGE );
+					$ids = CSV::export_ids( $state['type'], $out['page'], self::EXPORT_PAGE, $product_status );
 					if ( is_wp_error( $ids ) || ! is_array( $ids ) ) {
 						throw new \RuntimeException( 'Export query failed.' );
 					}
@@ -487,18 +497,21 @@ final class Batch {
 				if ( in_array( $state['type'], array( 'product', 'page', 'post' ), true ) && ! current_user_can( 'read_post', $id ) ) {
 					throw new \RuntimeException( 'Record access denied.' );
 				}
-				$row = array();
-				foreach ( $out['fields'] as $field ) {
-					$row[] = CSV::csv_safe( CSV::export_value( $state['type'], $id, $field ) );
+				// Cached page IDs may have changed status while a job was paused.
+				if ( 'product' !== $state['type'] || 'all' === $product_status || get_post_status( $id ) === $product_status ) {
+					$row = array();
+					foreach ( $out['fields'] as $field ) {
+						$row[] = CSV::csv_safe( CSV::export_value( $state['type'], $id, $field ) );
+					}
+					if ( false === fputcsv( $handle, $row, ',', '"', '' ) ) {
+						throw new \RuntimeException( 'Export write failed.' );
+					}
+					$out['offset'] = ftell( $handle );
+					if ( $out['offset'] > self::MAX_TOTAL_BYTES ) {
+						throw new \RuntimeException( 'Export limit exceeded.' );
+					}
+					++$out['rows'];
 				}
-				if ( false === fputcsv( $handle, $row, ',', '"', '' ) ) {
-					throw new \RuntimeException( 'Export write failed.' );
-				}
-				$out['offset'] = ftell( $handle );
-				if ( $out['offset'] > self::MAX_TOTAL_BYTES ) {
-					throw new \RuntimeException( 'Export limit exceeded.' );
-				}
-				++$out['rows'];
 				++$rows;
 				++$out['index'];
 				if ( $out['index'] >= count( $out['ids'] ) ) {

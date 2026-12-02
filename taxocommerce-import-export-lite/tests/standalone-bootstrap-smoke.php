@@ -72,7 +72,15 @@ function is_protected_meta( $key, $object ) { return '_' === substr( $key, 0, 1 
 function wc_get_attribute_taxonomies() { return array( (object) array( 'attribute_name' => 'color', 'attribute_label' => 'Color', 'attribute_id' => 3 ) ); }
 function wc_attribute_taxonomy_name( $name ) { return 'pa_' . $name; }
 function taxonomy_exists( $name ) { return 'pa_color' === $name; }
-function wc_get_products( $query ) { return array_keys( $GLOBALS['products'] ); }
+function wc_get_products( $query ) {
+	$ids = array_keys( array_filter( $GLOBALS['products'], static function ( $product ) use ( $query ) {
+		return ! isset( $query['status'] ) || in_array( $product->get_status(), (array) $query['status'], true );
+	} ) );
+	sort( $ids, SORT_NUMERIC );
+	$limit = $query['limit'] ?? count( $ids );
+	return $limit > 0 ? array_slice( $ids, ( ( $query['page'] ?? 1 ) - 1 ) * $limit, $limit ) : $ids;
+}
+function get_post_status_object( $status ) { return (object) array( 'label' => ucfirst( $status ) ); }
 function get_post_meta( $id, $key = '', $single = true ) { return $GLOBALS['postmeta'][ $id ][ $key ] ?? ''; }
 function update_post_meta( $id, $key, $value ) { $GLOBALS['postmeta'][ $id ][ $key ] = $value; return true; }
 function get_term_meta( $id, $key, $single = true ) { return $GLOBALS['termmeta'][ $id ][ $key ] ?? ''; }
@@ -414,7 +422,27 @@ ob_start();
 $export_html = ob_get_clean();
 check_tciel( 7 === substr_count( $import_html, 'name="csv_file"' ), 'One import form per supported type' );
 check_tciel( 7 === substr_count( $export_html, 'value="tciel_export"' ), 'One export form per supported type' );
-check_tciel( false === strpos( $import_html . $export_html, '<select' ), 'No content or mapping selectors remain' );
+check_tciel( false === strpos( $import_html, '<select' ) && 1 === substr_count( $export_html, '<select' ) && 1 === substr_count( $export_html, 'name="product_status"' ), 'Only product export has a status selector' );
+foreach ( array( 'all', 'publish', 'private', 'draft', 'pending' ) as $status ) {
+	check_tciel( false !== strpos( $export_html, '<option value="' . $status . '">' ), 'Status selector option: ' . $status );
+}
+$fixture_products = $GLOBALS['products'];
+$GLOBALS['products'] = array();
+foreach ( array( 'draft', 'publish', 'draft', 'private', 'pending', 'trash' ) as $status ) {
+	$fixture = new WC_Product_Simple();
+	$fixture->set_status( $status );
+	$fixture->save();
+}
+$drafts = array_keys( array_filter( $GLOBALS['products'], static function ( $p ) { return 'draft' === $p->get_status(); } ) );
+check_tciel( array( $drafts[0] ) === CSV::export_ids( 'product', 1, 1, 'draft' ) && array( $drafts[1] ) === CSV::export_ids( 'product', 2, 1, 'draft' ) && array() === CSV::export_ids( 'product', 3, 1, 'draft' ), 'Draft filtering persists across pages' );
+check_tciel( 5 === count( CSV::export_ids( 'product', 1 ) ), 'Default product scope preserved; trash excluded' );
+foreach ( array( 'publish', 'private', 'pending' ) as $status ) {
+	$ids = CSV::export_ids( 'product', 1, 200, $status );
+	check_tciel( 1 === count( $ids ) && $status === get_post_status( $ids[0] ), 'Exact state filter: ' . $status );
+}
+check_tciel( is_wp_error( CSV::export_ids( 'product', 1, 200, 'trash' ) ) && is_wp_error( CSV::export_ids( 'product', 1, 200, array( 'draft' ) ) ), 'Invalid status cannot broaden export' );
+$GLOBALS['products'] = $fixture_products;
+echo "Product status export filter: PASS\n";
 foreach ( CSV::types() as $kind => $title ) {
 	check_tciel( false !== strpos( $import_html, 'id="tciel-import-' . $kind . '"' ), 'Fixed import block for ' . $kind );
 	check_tciel( false !== strpos( $export_html, 'name="type" value="' . $kind . '"' ), 'Fixed export block for ' . $kind );
@@ -456,7 +484,7 @@ $language_path = dirname( __DIR__ ) . '/languages/taxocommerce-import-export-lit
 $pot = file_get_contents( $language_path . '.pot' );
 preg_match_all( '/^msgid (".*")$/m', $pot, $pot_matches );
 $required = array_map( static function ( $quoted ) { return json_decode( $quoted, true ); }, $pot_matches[1] );
-check_tciel( 193 === count( $required ) && 193 === count( array_unique( $required ) ), 'Current Lite gettext template' );
+check_tciel( 195 === count( $required ) && 195 === count( array_unique( $required ) ), 'Current Lite gettext template' );
 check_tciel( ! in_array( 'Manual técnico', $required, true ), 'Professional manual key absent from Lite' );
 foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
     $po = file_get_contents( $language_path . '-' . $locale . '.po' );
