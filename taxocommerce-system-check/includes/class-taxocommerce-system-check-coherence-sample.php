@@ -182,6 +182,10 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
             'posts_per_page' => 20, 'fields' => 'ids', 'no_found_rows' => true,
             'orderby' => 'date', 'order' => 'DESC', 'ignore_sticky_posts' => true,
         );
+        if ( 'product' === $type && taxonomy_exists( 'product_type' ) ) {
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Exclude external products before the bounded sample limit.
+            $args['tax_query'] = array( array( 'taxonomy' => 'product_type', 'field' => 'slug', 'terms' => array( 'external' ), 'operator' => 'NOT IN' ) );
+        }
         $queries = array();
         if ( self::core() && $market ) {
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Bounded per-market sample; explicit indexed country metadata, no full catalogue scan.
@@ -190,7 +194,9 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
         }
         if ( 'product' === $type && $roots && taxonomy_exists( 'product_cat' ) ) {
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- At most twenty products under selected market categories.
-            $queries[] = array_merge( $args, array( 'tax_query' => array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array_slice( $roots, 0, 12 ), 'include_children' => true ) ) ) );
+            $tax_query = $args['tax_query'] ?? array();
+            $tax_query[] = array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array_slice( $roots, 0, 12 ), 'include_children' => true );
+            $queries[] = array_merge( $args, array( 'tax_query' => $tax_query ) );
         }
         if ( $market === $default ) {
             $queries[] = $args;
@@ -229,7 +235,8 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
         $codes = array();
         if ( self::core() ) {
             // Only actual configured menus or explicitly assigned published content introduce markets.
-            foreach ( array_slice( (array) wp_get_nav_menus(), 0, 100 ) as $menu ) {
+            $native_menus = wp_get_nav_menus();
+            foreach ( array_slice( is_array( $native_menus ) ? $native_menus : array(), 0, 100 ) as $menu ) {
                 if ( preg_match( '/^TaxoCommerce - ([A-Z]{2})$/D', $menu->name, $match ) ) {
                     $codes[ $match[1] ] = true;
                 } elseif ( 'TaxoCommerce' === $menu->name ) {
