@@ -1,10 +1,10 @@
 # TaxoCommerce Import-Export Pro gettext catalog.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.4\n"
+"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.5\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
-"POT-Creation-Date: 2026-11-29 00:00+0000\n"
-"PO-Revision-Date: 2026-11-29 00:00+0000\n"
+"POT-Creation-Date: 2026-12-02 00:00+0000\n"
+"PO-Revision-Date: 2026-12-02 00:00+0000\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1296,3 +1296,15 @@ msgstr "Het opslaan van alle gecontroleerde CSV-bestanden in dit onderdeel beves
 #: includes/class-admin.php:75
 msgid "¿Reanudar desde el último punto de control? Si hubo una interrupción, revisa antes los registros guardados."
 msgstr "Hervatten vanaf het laatste controlepunt? Controleer na een onderbreking eerst de opgeslagen records."
+
+#: includes/class-csv.php:624
+msgid "Todos los estados"
+msgstr "Alle statussen"
+
+#: includes/class-manual.php:17
+msgid "En la exportación de productos, elige el estado de publicación. Todos los estados conserva la exportación habitual de publicados, borradores, pendientes y privados."
+msgstr "Kies bij het exporteren van producten de publicatiestatus. Alle statussen behoudt de gebruikelijke export van gepubliceerde, concept-, wachtende en privéproducten."
+
+#: includes/class-manual.php:33
+msgid "El filtro de estado de los productos se guarda en el punto de control y se conserva al pausar y reanudar. Los trabajos anteriores sin filtro mantienen todos los estados habituales."
+msgstr "Het productstatusfilter wordt opgeslagen in het controlepunt en blijft behouden bij pauzeren en hervatten. Eerdere taken zonder filter behouden alle gebruikelijke statussen."
