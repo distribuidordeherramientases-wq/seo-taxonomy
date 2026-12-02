@@ -1,5 +1,9 @@
 # TaxoCommerce Import-Export Lite
 
+## [0.1.11] — 2026-12-02 — Product export status filter (#3178)
+
+- Restore the product publication-status filter (all existing supported states, published, drafts, pending and private). Preserve all other export and import blocks, fields, permissions and native APIs. Include translated labels and manual instructions, with regression tests. Issue #3178.
+
 ## [0.1.10] — 2026-12-01 — WordPress.org submission metadata (#3168)
 
 - Correct the WordPress.org contributor identifier to the verified publishing account. Preserve all CSV operations, languages and plugin dependencies. Issue #3168.
