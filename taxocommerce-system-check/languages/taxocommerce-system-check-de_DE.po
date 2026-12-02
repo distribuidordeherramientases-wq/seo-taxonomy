@@ -2845,3 +2845,91 @@ msgstr "Kohärenz"
 #: includes/class-taxocommerce-system-check-coherence.php
 msgid "Coherence module is unavailable."
 msgstr "Das Kohärenzmodul ist nicht verfügbar."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No public sample available."
+msgstr "Keine öffentliche Stichprobe verfügbar."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Content type"
+msgstr "Inhaltstyp"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Homepage"
+msgstr "Startseite"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Post"
+msgstr "Beitrag"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Product category"
+msgstr "Produktkategorie"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Product"
+msgstr "Produkt"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sampled"
+msgstr "Geprüfte Seiten"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sample coverage by market"
+msgstr "Stichprobenabdeckung je Markt"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No identifiable configured menu"
+msgstr "Kein konfiguriertes Menü identifizierbar"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Native menu identity and labels"
+msgstr "Identität und Texte des nativen Menüs"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected market menu"
+msgstr "Erwartetes Marktmenü"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Not sampled"
+msgstr "Nicht geprüft"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Discovered markets"
+msgstr "Ermittelte Märkte"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Configured menu items"
+msgstr "Konfigurierte Menüeinträge"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run an automatic sample of published content by configured market. No manual selectors or URLs are required. External products are excluded."
+msgstr "Starten Sie eine automatische Stichprobe veröffentlichter Inhalte je konfiguriertem Markt. Keine manuellen Selektoren oder URLs nötig. Externe Produkte sind ausgeschlossen."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run automatic sample"
+msgstr "Automatische Stichprobe starten"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Up to 42 pages across six markets. The report shows the sampled types and gaps, the declared language, the expected menu and actual navigation evidence."
+msgstr "Bis zu 42 Seiten in sechs Märkten. Der Bericht zeigt geprüfte Inhaltstypen und Lücken, deklarierte Sprache, erwartetes Menü und beobachtete Navigation."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Checks compare public anonymous HTML with configured data, not a translation of the full text or visual browser rendering."
+msgstr "Die Prüfungen vergleichen anonymes öffentliches HTML mit konfigurierten Daten, nicht die vollständige Übersetzung oder visuelle Browserdarstellung."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Advanced manual checks"
+msgstr "Erweiterte manuelle Prüfungen"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The automatic sample uses public post types, native menus and optional Core country metadata. It compares rendered native menu item IDs, labels and internal links against saved configuration; flags mixed markets and explicitly foreign target assignments. Missing menu identities are not evaluable. The bounded plan stores menu rules once; the existing safe HTTP probe runs sequentially. No full catalogue scan."
+msgstr "Die automatische Stichprobe nutzt öffentliche Inhaltstypen, native Menüs und optionale Länder-Metadaten von Core. Sie vergleicht ausgegebene Menüeintrags-IDs, Texte und interne Links mit der gespeicherten Konfiguration und meldet gemischte Märkte sowie ausdrücklich anderen Märkten zugewiesene Ziele. Nicht identifizierbare Menüs sind nicht bewertbar. Der begrenzte Plan speichert Menüregeln einmal; die sichere HTTP-Prüfung läuft sequenziell. Keine vollständige Katalogprüfung."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Open Coherence and click Run automatic sample. It selects published homepage, pages, posts, product categories and up to two non-external products per discovered market, up to 42 pages and six markets. Review the coverage and result totals; a zero means that type was not sampled. Advanced manual checks remain available."
+msgstr "Öffnen Sie Kohärenz und klicken Sie auf Automatische Stichprobe starten. Die Prüfung wählt die Startseite, veröffentlichte Seiten, Beiträge, Produktkategorien und bis zu zwei nicht externe Produkte je erkanntem Markt, höchstens 42 Seiten und sechs Märkte. Prüfen Sie Abdeckung und Ergebnisse; null bedeutet, dass der Typ nicht geprüft wurde. Erweiterte manuelle Prüfungen bleiben verfügbar."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Pause, resume or stop after the current request. Review each page and its detected menu, language and cross-market links. Download the JSON. Manual mode retains its 20-page limit. Opening the tab does not start the sample."
+msgstr "Pausieren, fortsetzen oder nach der laufenden Anfrage anhalten. Prüfen Sie jede Seite, ihr erkanntes Menü, die Sprache und marktübergreifende Links. Laden Sie das JSON herunter. Der manuelle Modus behält sein Limit von 20 Seiten. Das Öffnen des Tabs startet keine Stichprobe."
