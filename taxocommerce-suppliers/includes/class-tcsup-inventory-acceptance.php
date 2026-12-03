@@ -195,7 +195,8 @@ final class TCSUP_Inventory_Acceptance {
 			return array( 'status' => 'idle' );
 		}
 		if ( (int) $state['owner'] !== $owner ) {
-			return array( 'status' => self::active( $state ) ? 'busy' : 'idle', 'can_stop' => self::active( $state ) && current_user_can( 'manage_options' ) );
+			$can_stop = self::active( $state ) && current_user_can( 'manage_options' );
+			return array( 'status' => self::active( $state ) ? 'busy' : 'idle', 'can_stop' => $can_stop, 'token' => $can_stop ? $state['token'] : '' );
 		}
 		return $state;
 	}
@@ -219,7 +220,7 @@ final class TCSUP_Inventory_Acceptance {
 			}
 			$owns = (int) $state['owner'] === $owner;
 			if ( ! $owns ) {
-				if ( 'stop' !== $operation || ! current_user_can( 'manage_options' ) ) {
+				if ( 'stop' !== $operation || ! current_user_can( 'manage_options' ) || ! hash_equals( $state['token'], $token ) ) {
 					return new WP_Error( 'owner', __( 'Another administrator owns this acceptance job.', 'taxocommerce-suppliers' ) );
 				}
 			} elseif ( ! hash_equals( $state['token'], $token ) ) {
@@ -291,6 +292,12 @@ final class TCSUP_Inventory_Acceptance {
 			'done' => __( 'Completed', 'taxocommerce-suppliers' ),
 			'cancelled' => __( 'Stopped', 'taxocommerce-suppliers' ),
 			'busy' => __( 'Another administrator owns this acceptance job.', 'taxocommerce-suppliers' ),
+			'filter_labels' => array(
+				'supplier' => __( 'Supplier', 'taxocommerce-suppliers' ),
+				'selection' => __( 'Decision', 'taxocommerce-suppliers' ),
+				'country' => __( 'Market', 'taxocommerce-suppliers' ),
+				's' => __( 'Name, SKU or external ID', 'taxocommerce-suppliers' ),
+			),
 		);
 	}
 
@@ -311,9 +318,11 @@ final class TCSUP_Inventory_Acceptance {
 				<button type="button" class="button" data-command="pause" hidden><?php esc_html_e( 'Pause', 'taxocommerce-suppliers' ); ?></button>
 				<button type="button" class="button" data-command="resume" hidden><?php esc_html_e( 'Resume', 'taxocommerce-suppliers' ); ?></button>
 				<button type="button" class="button" data-command="stop" hidden><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
+				<button type="button" class="button" data-command="refresh" hidden><?php esc_html_e( 'Refresh inventory results', 'taxocommerce-suppliers' ); ?></button>
 			</p>
 			<p data-job-message role="status" aria-live="polite"></p>
 			<div data-job-progress hidden>
+				<p><strong><?php esc_html_e( 'Applied job filters', 'taxocommerce-suppliers' ); ?>:</strong> <span data-job-filters></span></p>
 				<p><progress max="1" value="0" aria-label="<?php esc_attr_e( 'Progress', 'taxocommerce-suppliers' ); ?>"></progress> <span data-count="position">0</span> / <span data-count="total">0</span></p>
 				<p><?php esc_html_e( 'New drafts', 'taxocommerce-suppliers' ); ?>: <strong data-count="created">0</strong> · <?php esc_html_e( 'Existing products linked or updated', 'taxocommerce-suppliers' ); ?>: <strong data-count="linked">0</strong> · <?php esc_html_e( 'Error', 'taxocommerce-suppliers' ); ?>: <strong data-count="errors">0</strong> · <?php esc_html_e( 'Skipped', 'taxocommerce-suppliers' ); ?>: <strong data-count="skipped">0</strong></p>
 				<details data-job-issues hidden><summary><?php esc_html_e( 'Recent errors or skipped references (up to 100)', 'taxocommerce-suppliers' ); ?></summary><ul></ul></details>

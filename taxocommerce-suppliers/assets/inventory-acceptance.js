@@ -36,6 +36,7 @@
         const status = job.status;
         const active = status === 'running' || status === 'paused' || status === 'busy';
         buttons.start.disabled = busy || active || panel.dataset.canStart !== '1';
+        buttons.refresh.hidden = status !== 'done' && status !== 'cancelled';
         buttons.pause.hidden = status !== 'running' || !pumping;
         buttons.resume.hidden = status !== 'paused' && !(status === 'running' && !pumping);
         buttons.stop.hidden = !(status === 'running' || status === 'paused' || (status === 'busy' && job.can_stop));
@@ -46,6 +47,10 @@
         if (job.total) {
             bar.max = job.total;
             bar.value = job.position;
+            panel.querySelector('[data-job-filters]').textContent = Object.entries(job.filters || {})
+                .filter(([, value]) => value !== '')
+                .map(([key, value]) => (labels.filter_labels[key] || key) + ': ' + value)
+                .join(' · ');
             progress.querySelectorAll('[data-count]').forEach(el => { el.textContent = String(job[el.dataset.count] || 0); });
             const issues = job.issues || [];
             issueBox.hidden = !issues.length;
@@ -93,11 +98,12 @@
             render();
             message.textContent = error.message || labels.error;
             // Do not automatically replay a write after losing its response.
-            return;
+            return false;
         }
         busy = false;
         render();
         schedule();
+        return true;
     }
 
     buttons.start.addEventListener('click', () => {
@@ -111,13 +117,13 @@
         if (job.inflight && !window.confirm('#' + job.inflight + ' — ' + labels.resume_confirm)) return;
         if (job.status === 'running') {
             // Recover from navigation or a failed response without replaying a stale position.
-            await run('status');
-            if (job.status === 'running') { pumping = true; render(); schedule(); }
+            if (await run('status') && job.status === 'running') { pumping = true; render(); schedule(); }
         } else run('resume');
     });
     buttons.stop.addEventListener('click', () => {
         pumping = false;
         if (busy) { queued = 'stop'; render(); } else run('stop');
     });
+    buttons.refresh.addEventListener('click', () => window.location.reload());
     run('status');
 }());
