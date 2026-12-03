@@ -47,14 +47,14 @@ msgstr "Gespeicherten API-Schlüssel löschen"
 msgid ""
 "La clave se esta leyendo desde SEO_BING_WEBMASTER_API_KEY y no se guarda en "
 "Analista."
-msgstr ""
+msgstr "Der Schlüssel wird aus SEO_BING_WEBMASTER_API_KEY gelesen und nicht in Analyst gespeichert."
 
 #: includes/analysis/analista-bing.php:388
 #: includes/class-taxocommerce-google-bing-bing-service.php:388
 msgid ""
 "IndexNow no se duplica: Cloudflare sigue siendo el responsable de los "
 "envios. Bing se usa aqui solo para lectura y comparacion."
-msgstr ""
+msgstr "IndexNow-Übermittlungen werden nicht dupliziert: Cloudflare bleibt für die Übermittlungen zuständig. Bing wird hier nur zum Lesen und Vergleichen verwendet."
 
 #: includes/analysis/analista-competitivo.php:849
 msgid "No tienes permisos para generar el informe competitivo."
@@ -81,14 +81,14 @@ msgid ""
 "Compara dominios con una base homogénea de evidencia pública y añade, sólo "
 "para nuestra web, Search Console, GA4 y Bing. La generación es explícita: "
 "abrir esta pantalla no consume SerpApi/ScraperAPI ni rastrea competidores."
-msgstr ""
+msgstr "Vergleichen Sie Domains anhand einer einheitlichen Grundlage öffentlich verfügbarer Daten und ergänzen Sie Search Console, GA4 und Bing nur für die eigene Website. Die Generierung erfolgt ausdrücklich auf Anforderung: Beim Öffnen dieser Ansicht werden weder SerpApi/ScraperAPI verwendet noch Wettbewerber gecrawlt."
 
 #: includes/analysis/analista-competitivo.php:962
 msgid ""
 "Coste: hasta 12 búsquedas SERP y un muestreo público acotado por dominio. "
 "SerpApi se usa primero y ScraperAPI como fallback, según la conexión "
 "compartida ya configurada."
-msgstr ""
+msgstr "Kosten: bis zu 12 SERP-Suchen und eine begrenzte öffentliche Stichprobe pro Domain. Entsprechend der vorhandenen gemeinsamen Verbindungskonfiguration wird zuerst SerpApi verwendet, ScraperAPI dient als Ausweichlösung."
 
 #: includes/analysis/analista-competitivo.php:965
 msgid "Configura primero los dominios en"
@@ -736,7 +736,7 @@ msgid ""
 "Analiza España y mercados internacionales por separado. Los clics hacia "
 "proveedores y las comisiones confirmadas requieren su propia medición: no "
 "están representados por las compras WooCommerce."
-msgstr ""
+msgstr "Analysieren Sie Spanien und internationale Märkte getrennt. Klicks zu Lieferanten und bestätigte Provisionen müssen separat gemessen werden: Sie werden nicht durch WooCommerce-Käufe abgebildet."
 
 #: includes/analysis/analista-lazy.php:143
 msgid "Priorizar oportunidades reales."
@@ -1296,14 +1296,14 @@ msgstr "Regressionsvergleich — VORHER / NACHHER"
 msgid ""
 "No se detectan nuevas regresiones entre las pruebas comparables. Las "
 "comprobaciones omitidas y las APIs externas requieren revisión manual."
-msgstr ""
+msgstr "Bei vergleichbaren Tests wurden keine neuen Regressionen festgestellt. Übersprungene Prüfungen und externe APIs müssen manuell überprüft werden."
 
 #: includes/class-taxocommerce-google-bing-auto-test.php:741
 msgid ""
 "Para comparar, ejecuta «Comprobar DESPUÉS» con el conjunto completo en la "
 "misma instalación. Las pruebas por grupo no sustituyen la comparación "
 "completa."
-msgstr ""
+msgstr "Führen Sie zum Vergleichen „NACHHER prüfen“ mit dem vollständigen Prüfsatz in derselben Installation aus. Gruppentests ersetzen nicht den vollständigen Vergleich."
 
 #: includes/class-taxocommerce-google-bing-auto-test.php:769
 msgid ""
@@ -1435,7 +1435,7 @@ msgid ""
 "Trends/Search; no se borran resultados. La opción tradicional exige una "
 "elección explícita. Ingeniero y otros servicios utilizan sus propias "
 "políticas de API."
-msgstr ""
+msgstr "Neue Shopping-Scans von Scout und dessen Trends/Search-Radar sind standardmäßig gesperrt; vorhandene Ergebnisse werden nicht gelöscht. Die herkömmliche Option erfordert eine ausdrückliche Auswahl. Engineer und andere Dienste verwenden eigene API-Richtlinien."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:322
 msgid ""
@@ -1768,7 +1768,7 @@ msgstr "Prüfen Sie Google-Trends-Suchanfragen, bevor Sie SEO-Bezeichnungen änd
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:214
 msgid ""
 "Este clúster no tiene hubs primarios españoles publicados y relacionados."
-msgstr ""
+msgstr "Dieser Cluster enthält keine veröffentlichten, zugeordneten spanischen primären Hubs."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:217
 msgid "Pendiente de consultar"
@@ -1820,7 +1820,7 @@ msgstr "Google stellt visuelle Diagramme bereit, doch diese Integration"
 msgid ""
 "no dispone de series numéricas verificables. Por tanto no calcula "
 "crecimientos porcentuales ni clasifica oportunidades automáticamente."
-msgstr ""
+msgstr "verfügt über keine überprüfbaren numerischen Zeitreihen. Daher werden weder prozentuale Wachstumsraten berechnet noch Chancen automatisch bewertet."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:279
 msgid ""
@@ -1830,7 +1830,7 @@ msgstr "Das Laden eines Diagramms belegt nicht, dass Google gültige Daten zurü
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:282
 msgid ""
 "No se han encontrado clústeres españoles publicados en la jerarquía de Core."
-msgstr ""
+msgstr "In der Core-Hierarchie wurden keine veröffentlichten spanischen Cluster gefunden."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:283
 msgid ""
@@ -1930,7 +1930,7 @@ msgstr "Google Trends"
 msgid ""
 "Consulta las tendencias de clústeres y hubs españoles. Las categorías se "
 "consultan únicamente bajo demanda."
-msgstr ""
+msgstr "Rufen Sie Trends für spanische Cluster und Hubs ab. Kategorien werden nur auf Anforderung abgefragt."
 
 #: includes/class-taxocommerce-google-bing-trends.php:192
 msgid "Búsqueda manual de términos"
@@ -2239,7 +2239,7 @@ msgid ""
 " de la jerarquía SEO. Los hubs secundarios y las categorías se consultan "
 "manualmente. También puedes abrir Búsqueda manual de términos y comparar "
 "hasta cinco expresiones."
-msgstr ""
+msgstr "Die Registerkarte vergleicht spanische Cluster und primäre Hubs der SEO-Hierarchie grafisch. Sekundäre Hubs und Kategorien werden manuell abgefragt. Sie können auch die manuelle Begriffssuche öffnen und bis zu fünf Begriffe vergleichen."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:194
 msgid "Gestor de carga y límites"
@@ -3096,7 +3096,7 @@ msgstr "Ein schwaches organisches Signal wird nicht als Anweisung verstanden, de
 msgid ""
 "Keyword Planner se incorporara despues como fuente separada para descubrir "
 "demanda de mercado donde el dominio aun no aparece."
-msgstr ""
+msgstr "Keyword Planner wird später als separate Quelle ergänzt, um die Marktnachfrage dort zu ermitteln, wo die Domain noch nicht erscheint."
 
 #: includes/google/seo-google-growth-guidance.php:58
 msgid "Lista priorizada"
@@ -3144,7 +3144,7 @@ msgid ""
 "coherentes bajo el mismo tema pueden justificar un nuevo hub "
 "secundario/primario, pero esa promoción jerárquica debe exigir varias "
 "señales antes de automatizarse."
-msgstr ""
+msgstr "Starke externe Nachfrage + Verbesserung in Search Console + begrenzter Katalog → erweitern. Starke Nachfrage + umfangreicher Katalog + schlechte Platzierung → SEO. Starke externe Nachfrage ohne Kategorie → neue Kategorie prüfen; mehrere zusammengehörige Kategorien zum selben Thema können einen neuen sekundären/primären Hub rechtfertigen, doch eine Automatisierung dieser Hierarchieänderung muss mehrere Signale voraussetzen."
 
 #: includes/google/seo-google-info.php:239
 msgid "No tienes permisos para configurar Google Intelligence."
@@ -3178,7 +3178,7 @@ msgstr ""
 msgid ""
 "Google descubre y mide la demanda; WordPress y el catálogo comprueban "
 "cobertura; el sistema recomienda qué mejorar."
-msgstr ""
+msgstr "Google erkennt und misst die Nachfrage; WordPress und der Katalog prüfen die Abdeckung; das System empfiehlt Verbesserungen."
 
 #: includes/google/seo-google-info.php:2055
 msgid ""
@@ -3233,7 +3233,7 @@ msgstr "Häufigkeit"
 msgid ""
 "La sincronización manual ya está disponible. La ejecución automática diaria "
 "o semanal se incorporará en la siguiente fase."
-msgstr ""
+msgstr "Die manuelle Synchronisierung ist bereits verfügbar. Die automatische tägliche oder wöchentliche Ausführung wird in der nächsten Phase ergänzt."
 
 #: includes/google/seo-google-info.php:2292
 msgid "Cómo obtener las credenciales"
@@ -3320,7 +3320,7 @@ msgid ""
 "La URI enviada por TaxoCommerce SEO no coincide exactamente con Google "
 "Cloud. Copia la URI mostrada arriba y regístrala, carácter por carácter, en "
 "“URIs de redireccionamiento autorizados”."
-msgstr ""
+msgstr "Die von TaxoCommerce SEO gesendete URI stimmt nicht genau mit der Google-Cloud-Konfiguration überein. Kopieren Sie die oben angezeigte URI und registrieren Sie sie zeichengetreu unter „Autorisierte Weiterleitungs-URIs“."
 
 #: includes/google/seo-google-info.php:2309
 msgid "Error 403: access_denied / solo testers"
@@ -3350,7 +3350,7 @@ msgstr "Angeforderte Berechtigung"
 msgid ""
 "Es un permiso de solo lectura. TaxoCommerce SEO no podrá añadir ni eliminar "
 "propiedades o sitemaps."
-msgstr ""
+msgstr "Dies ist eine schreibgeschützte Berechtigung. TaxoCommerce SEO kann keine Properties oder Sitemaps hinzufügen oder entfernen."
 
 #: includes/google/seo-google-info.php:2322
 msgid "Abrir credenciales de Google Cloud"
@@ -3795,7 +3795,7 @@ msgstr "Beibehaltene technische Berichte"
 msgid ""
 "Estas pantallas siguen disponibles como evidencia y diagnóstico; ya no "
 "tienen que interpretarse una a una para saber qué hacer."
-msgstr ""
+msgstr "Diese Ansichten bleiben für die Belegprüfung und Diagnose verfügbar; sie müssen nicht mehr einzeln ausgewertet werden, um erforderliche Maßnahmen zu ermitteln."
 
 #: includes/google/seo-google-trends.php:178
 msgid "No tienes permisos para configurar Google Trends."
@@ -3941,7 +3941,7 @@ msgstr "Analyse"
 msgid ""
 "Qué hacer y Plan de acción se presentan juntos; el resto de informes sigue "
 "bajo demanda."
-msgstr ""
+msgstr "Was zu tun ist und Maßnahmenplan werden gemeinsam dargestellt; die übrigen Berichte bleiben auf Anforderung verfügbar."
 
 #: includes/class-taxocommerce-connections-admin.php includes/class-taxocommerce-google-bing-indexnow.php
 msgid "No tienes permisos para enviar URL a IndexNow."
