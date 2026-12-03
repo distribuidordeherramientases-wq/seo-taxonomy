@@ -21,7 +21,11 @@ foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
         throw new RuntimeException( 'Unexpected MO header in ' . $locale );
     }
     $count = $header['count'];
-    $required_translations = array( 'Páginas', 'Crear CSV por bloques', 'Detener importación actual', 'Descargar CSV terminado', 'No se pudo crear el CSV temporal.', 'Importar ZIP de Media', 'El ZIP no contiene media.csv.', 'Media · imágenes', 'Qué se transporta' );
+    if ( 398 !== $count ) {
+        throw new RuntimeException( 'Incomplete gettext catalog in ' . $locale );
+    }
+    $plural_keys = 0;
+    $required_translations = array( 'Páginas', 'Crear CSV por bloques', 'Detener importación actual', 'Descargar CSV terminado', 'No se pudo crear el CSV temporal.', 'Importar ZIP de Media', 'El ZIP no contiene media.csv.', 'Media · imágenes', 'Qué se transporta', 'Manual de usuario', 'Manual técnico', 'Code Check', 'Recommended action:' );
     $seen_translations = array();
     $expected_localizations = array(
         'es_ES' => 'El nombre del producto no puede quedar vacío.',
@@ -43,6 +47,12 @@ foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
         }
         $original = substr( $data, $o['offset'], $o['length'] );
         $translated = substr( $data, $t['offset'], $t['length'] );
+        if ( false !== strpos( $original, chr( 0 ) ) ) {
+            ++$plural_keys;
+            if ( 2 !== count( explode( chr( 0 ), $translated ) ) || in_array( '', explode( chr( 0 ), $translated ), true ) ) {
+                throw new RuntimeException( 'Invalid plural forms in ' . $locale );
+            }
+        }
         if ( 'El nombre del producto no puede quedar vacío.' === $original ) {
             if ( $translated !== $expected_localizations[ $locale ] ) {
                 throw new RuntimeException( 'Incorrect locale-specific product error in ' . $locale );
@@ -55,6 +65,9 @@ foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
         if ( '' !== $original && '' === str_replace( chr( 0 ), '', $translated ) ) {
             throw new RuntimeException( 'Empty translation hides UI label in ' . $locale . ': ' . $original );
         }
+    }
+    if ( 2 !== $plural_keys ) {
+        throw new RuntimeException( 'Missing plural keys in ' . $locale );
     }
     if ( ! $localized_product_error_seen ) {
         throw new RuntimeException( 'Missing translated product error in ' . $locale );
