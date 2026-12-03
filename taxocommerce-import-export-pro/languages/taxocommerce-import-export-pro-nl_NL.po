@@ -1,10 +1,10 @@
 # TaxoCommerce Import-Export Pro gettext catalog.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.5\n"
+"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.6\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
-"POT-Creation-Date: 2026-12-02 00:00+0000\n"
-"PO-Revision-Date: 2026-12-02 00:00+0000\n"
+"POT-Creation-Date: 2026-12-03 00:00+0000\n"
+"PO-Revision-Date: 2026-12-03 00:00+0000\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1301,10 +1301,17 @@ msgstr "Hervatten vanaf het laatste controlepunt? Controleer na een onderbreking
 msgid "Todos los estados"
 msgstr "Alle statussen"
 
-#: includes/class-manual.php:17
-msgid "En la exportación de productos, elige el estado de publicación. Todos los estados conserva la exportación habitual de publicados, borradores, pendientes y privados."
-msgstr "Kies bij het exporteren van producten de publicatiestatus. Alle statussen behoudt de gebruikelijke export van gepubliceerde, concept-, wachtende en privéproducten."
+msgid "Archivar y generar nuevo CSV"
+msgstr "Archiveren en nieuwe CSV genereren"
 
-#: includes/class-manual.php:33
-msgid "El filtro de estado de los productos se guarda en el punto de control y se conserva al pausar y reanudar. Los trabajos anteriores sin filtro mantienen todos los estados habituales."
-msgstr "Het productstatusfilter wordt opgeslagen in het controlepunt en blijft behouden bij pauzeren en hervatten. Eerdere taken zonder filter behouden alle gebruikelijke statussen."
+msgid "Elige otro estado cuando termine la exportación actual. Descarga el CSV anterior antes de generar otro: se archivará el informe y se eliminará su archivo temporal."
+msgstr "Kies een andere status zodra de huidige export voltooid is. Download de vorige CSV voordat je een nieuwe genereert: het rapport wordt gearchiveerd en het tijdelijke bestand verwijderd."
+
+msgid "Estado de la exportación actual"
+msgstr "Statusfilter van de huidige export"
+
+msgid "En Exportar CSV, el selector de estado de los productos siempre está visible. Todos los estados incluye publicados, borradores, pendientes y privados. Durante un trabajo activo o pausado el filtro está bloqueado. Al finalizar, descarga el CSV y elige otro estado; Archivar y generar nuevo CSV conserva el informe anterior y sustituye su archivo temporal."
+msgstr "In CSV exporteren is de productstatusselector altijd zichtbaar. Alle statussen omvat gepubliceerde, concept-, wachtende en privéproducten. Tijdens een actieve of gepauzeerde taak is het filter vergrendeld. Download na voltooiing de CSV en kies een andere status; Archiveren en nieuwe CSV genereren bewaart het vorige rapport en vervangt het tijdelijke bestand."
+
+msgid "El filtro de estado de los productos se guarda en el punto de control y se conserva al pausar y reanudar. Los trabajos anteriores sin filtro mantienen todos los estados habituales. Solo se puede sustituir directamente una exportación de productos finalizada del mismo usuario y token. Se valida el nuevo filtro y se guarda el nuevo punto de control antes de archivar el anterior."
+msgstr "Het productstatusfilter wordt opgeslagen in het controlepunt en blijft behouden bij pauzeren en hervatten. Oudere taken zonder filter behouden alle gebruikelijke statussen. Alleen een voltooide productexport van dezelfde gebruiker met hetzelfde token kan direct worden vervangen. Het nieuwe filter wordt gevalideerd en het nieuwe controlepunt opgeslagen voordat het vorige wordt gearchiveerd."
