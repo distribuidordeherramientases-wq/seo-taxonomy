@@ -1,3 +1,6 @@
+= 0.4.37 (2026-12-03) =
+* Add 88 administrative gettext strings in each of ES, EN, FR, DE and NL (440 translations), including code-check findings, Autocheck, headings and error messages. Preserve existing translations and plural forms, rebuild all five MO catalogs, and extend offline catalog regression. No routing, templates, public content or data changes. Refs #3198.
+
 = 0.4.36 (2026-11-30) =
 * Document the contextual discovery modules introduced in 0.4.35 in the integrated user and technical manuals, including market scope, limits, maintenance and verification. Complete historic entries for 0.4.34 and 0.4.35 and link PR #3109 / issue #3151. Documentation only; no routing, catalog or template changes.
 
