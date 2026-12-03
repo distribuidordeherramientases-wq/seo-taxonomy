@@ -1,3 +1,7 @@
+## [0.3.52] — 2026-12-03 — L9 source-backed question generation (#3208)
+
+- Rebuild L9 exam wording from frozen title and corroborated source facts: retain product identity, complete measurements, explicit constraints and model tokens; select relevant attributes and context instead of concatenating generic classifications. Preserve legacy snapshot signatures and existing grading scope, thresholds, memory and frontend. Mark older L9/L10 reports stale; no automatic restart or re-examination. Add report-derived regression fixtures and independent-catalog tests. Issue #3208.
+
 ## [0.3.51] — 2026-12-03 — Diseño de consulta e imagen lateral (#3204)
 
 - Restaura la distribución anterior del Dependiente: registro de la consulta e interpretación en una columna izquierda, respuesta del Dependiente y valoración explícita («Sí»/«No») en la columna principal, y productos debajo de la respuesta solo cuando existan resultados. La valoración se registra como evidencia de feedback sin modificar automáticamente el aprendizaje.
