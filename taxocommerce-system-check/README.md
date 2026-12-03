@@ -1,5 +1,9 @@
 # TaxoCommerce System Check
 
+## Traducciones administrativas (0.2.53)
+
+53 nuevas cadenas del chequeo de código en cinco idiomas (castellano, inglés, francés, alemán y neerlandés). Los catálogos locales se cargan según el idioma de la petición de WordPress, incluido el perfil del administrador. Sin cambios de diagnóstico ni configuración.
+
 ## Coherencia automática (0.2.52)
 
 Pulsa **Ejecutar muestra automática**. Se descubren mercados mediante menús y asignaciones públicas de Core cuando está activo; sin él se utiliza el idioma del sitio y el menú nativo identificable. La muestra acotada incluye portada, páginas, entradas, categorías y hasta dos productos no externos por mercado (máximo 42 páginas, seis mercados y una repetición). La cobertura muestra los tipos sin muestra. Se comparan identificadores de elementos del menú nativo, sus enlaces y títulos con el HTML anónimo; se señalan menús extranjeros y destinos con mercado distinto cuando existe asignación explícita. No se certifica una traducción semántica, un menú no identificable ni el aislamiento de caché. Se conserva el modo manual avanzado, el límite de peticiones y el informe JSON.
