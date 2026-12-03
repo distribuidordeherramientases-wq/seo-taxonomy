@@ -73,7 +73,7 @@ class ProDirectFTPWorkflowTests(unittest.TestCase):
             if "--diff-filter=D" in args:
                 return b""
             if "--diff-filter=ACMT" in args:
-                return ("\\0".join(changes) + "\\0").encode()
+                return ("\0".join(changes) + "\0").encode()
             raise AssertionError("Unexpected git call: " + repr(args))
 
         with tempfile.TemporaryDirectory() as tmp:
