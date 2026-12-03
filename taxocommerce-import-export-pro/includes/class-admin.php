@@ -155,11 +155,22 @@ final class Admin {
 					echo '<label for="tciep-files-' . esc_attr( $type ) . '"><strong>' . esc_html__( 'Seleccionar archivos CSV del lote', 'taxocommerce-import-export-pro' ) . '</strong></label><p><input type="file" id="tciep-files-' . esc_attr( $type ) . '" name="csv_files[]" accept=".csv,text/csv" multiple required aria-describedby="tciep-help-' . esc_attr( $type ) . '"></p>';
 					echo '<p class="description" id="tciep-help-' . esc_attr( $type ) . '">' . esc_html__( 'Puedes elegir varios archivos en el mismo selector (Ctrl/Cmd o Mayús en ordenador, selección múltiple en móvil). Hasta 20 archivos, 30 MB por archivo y 100 MB en conjunto, sujetos al límite del servidor. Orden natural por nombre.', 'taxocommerce-import-export-pro' ) . '</p>';
 					echo '<p class="tciep-selection" role="status" aria-live="polite">' . esc_html__( 'Ningún archivo seleccionado.', 'taxocommerce-import-export-pro' ) . '</p>';
+				} elseif ( 'product' === $type ) {
+					echo '<label for="tciep-product-export-status">' . esc_html__( 'Estado', 'taxocommerce-import-export-pro' ) . '</label> <select id="tciep-product-export-status" name="product_status">';
+					foreach ( CSV::product_export_status_labels() as $value => $label ) {
+						echo '<option value="' . esc_attr( $value ) . '">' . esc_html( $label ) . '</option>';
+					}
+					echo '</select> ';
 				}
 				self::speeds( 'tciep-speed-' . $kind . '-' . $type );
 				submit_button( 'import' === $kind ? __( 'Cargar lote y comprobar CSV', 'taxocommerce-import-export-pro' ) : __( 'Generar CSV por lotes', 'taxocommerce-import-export-pro' ), 'primary', 'submit', false );
 				echo '</form>';
 			} else {
+				if ( 'export' === $kind && 'product' === $type ) {
+					$labels = CSV::product_export_status_labels();
+					$status = $state['export']['product_status'] ?? 'all';
+					echo '<p>' . esc_html__( 'Estado', 'taxocommerce-import-export-pro' ) . ': ' . esc_html( $labels[ $status ] ?? $status ) . '</p>';
+				}
 				$view = Batch::view( $state );
 				echo '<div class="tciep-job" data-job="' . esc_attr( wp_json_encode( $view ) ) . '">';
 				echo '<p class="tciep-progress" role="status" aria-live="polite">' . esc_html( self::labels()[ $state['phase'] ] ?? $state['phase'] ) . '</p><p class="tciep-telemetry"></p><div class="tciep-files"></div><div class="tciep-notices"></div><div class="tciep-controls">';
@@ -227,7 +238,11 @@ final class Admin {
 		}
 		check_admin_referer( 'tciep_create_export_' . $type );
 		$speed = isset( $_POST['speed'] ) && is_scalar( $_POST['speed'] ) ? absint( wp_unslash( $_POST['speed'] ) ) : 3;
-		self::redirect( 'export', $type, Batch::create_export( $type, $speed ) );
+		$product_status = 'all';
+		if ( 'product' === $type && isset( $_POST['product_status'] ) ) {
+			$product_status = is_string( $_POST['product_status'] ) ? sanitize_key( wp_unslash( $_POST['product_status'] ) ) : '';
+		}
+		self::redirect( 'export', $type, Batch::create_export( $type, $speed, $product_status ) );
 	}
 
 	public static function command() {

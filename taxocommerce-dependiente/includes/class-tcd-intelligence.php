@@ -371,7 +371,7 @@ final class TCD_Intelligence {
         return $rules;
     }
 
-    private static function stage_rule( $lesson, $item, $rule, $stage ) {
+    private static function stage_rule( $lesson, $item, $rule, $stage, $strict = false ) {
         global $wpdb;
         $table = TCD_Knowledge_Transfer::rules_table();
         $source_type = sanitize_key( (string) ( $item['source_type'] ?? 'source' ) );
@@ -420,11 +420,21 @@ final class TCD_Intelligence {
             'created_at'=>$now,
             'updated_at'=>$now,
         );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
-        $wpdb->replace( $table, $payload );
+        if ( $strict ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Preserve existing active shared semantic rules during M12; an identical active rule is already learned.
+            $existing = $wpdb->get_row( $wpdb->prepare( 'SELECT active,rule_hash FROM %i WHERE rule_key=%s LIMIT 1', $table, $rule_key ), ARRAY_A );
+            if ( $wpdb->last_error ) throw new RuntimeException( 'm12_rule_read_error' );
+            if ( is_array( $existing ) && ! empty( $existing['active'] ) ) {
+                if ( ! hash_equals( $rule_hash, (string) $existing['rule_hash'] ) ) throw new RuntimeException( 'm12_rule_conflict' );
+                return;
+            }
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned rule; a strict M12 transaction must observe write failures.
+        $result = $wpdb->replace( $table, $payload );
+        if ( $strict && false === $result ) throw new RuntimeException( 'm12_rule_write_error' );
     }
 
-    private static function stage_l2_identity( $item, $stage ) {
+    private static function stage_l2_identity( $item, $stage, $strict = false ) {
         global $wpdb;
         $table = TCD_Knowledge_Transfer::l9_table();
         $product_id = absint( $item['source_id'] ?? 0 );
@@ -465,8 +475,14 @@ final class TCD_Intelligence {
                 sanitize_key( (string) ( $signal['signal_type'] ?? 'identity' ) ),
                 $normalized,
             ) ) );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
-            $wpdb->replace( $table, array(
+            if ( $strict ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Preserve any existing active imported signal with this exact unique key.
+                $active = $wpdb->get_var( $wpdb->prepare( 'SELECT active FROM %i WHERE lesson_key=%s AND product_id=%d AND source_hash=%s LIMIT 1', $table, 'v2_l2_identity', $product_id, $hash ) );
+                if ( $wpdb->last_error ) throw new RuntimeException( 'm12_signal_read_error' );
+                if ( '1' === (string) $active ) continue;
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Strict M12 writes are checked and committed only after evaluation.
+            $result = $wpdb->replace( $table, array(
                 'lesson_key'=>'v2_l2_identity',
                 'product_id'=>$product_id,
                 'signal_type'=>sanitize_key( (string) ( $signal['signal_type'] ?? 'identity' ) ),
@@ -486,6 +502,7 @@ final class TCD_Intelligence {
                 'source_brain_id'=>$stage,
                 'updated_at'=>current_time( 'mysql' ),
             ) );
+            if ( $strict && false === $result ) throw new RuntimeException( 'm12_signal_write_error' );
         }
     }
 
@@ -496,7 +513,7 @@ final class TCD_Intelligence {
         return ! in_array( $normalized, array( '#¡VALOR!', '#VALOR!', '#VALUE!', 'N/A', 'NA', 'NULL', 'NONE', '-' ), true );
     }
 
-    private static function stage_l9_item( $item, $stage ) {
+    private static function stage_l9_item( $item, $stage, $strict = false ) {
         global $wpdb;
         $table = TCD_Knowledge_Transfer::l9_table();
         $product_id = absint( $item['source_id'] ?? 0 );
@@ -512,8 +529,14 @@ final class TCD_Intelligence {
                 sanitize_key( (string) ( $signal['semantic_group'] ?? '' ) ),
                 absint( $signal['vocabulary_id'] ?? 0 ),
             ) ) );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
-            $wpdb->replace( $table, array(
+            if ( $strict ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Preserve any existing active imported signal with this exact unique key.
+                $active = $wpdb->get_var( $wpdb->prepare( 'SELECT active FROM %i WHERE lesson_key=%s AND product_id=%d AND source_hash=%s LIMIT 1', $table, 'v2_l9_product_language', $product_id, $hash ) );
+                if ( $wpdb->last_error ) throw new RuntimeException( 'm12_signal_read_error' );
+                if ( '1' === (string) $active ) continue;
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Strict M12 writes are checked and committed only after evaluation.
+            $result = $wpdb->replace( $table, array(
                 'lesson_key'=>'v2_l9_product_language',
                 'product_id'=>$product_id,
                 'signal_type'=>sanitize_key( (string) ( $signal['signal_type'] ?? 'term' ) ),
@@ -528,6 +551,7 @@ final class TCD_Intelligence {
                 'source_brain_id'=>$stage,
                 'updated_at'=>current_time( 'mysql' ),
             ) );
+            if ( $strict && false === $result ) throw new RuntimeException( 'm12_signal_write_error' );
         }
     }
 
@@ -2381,12 +2405,14 @@ final class TCD_Intelligence {
         return null;
     }
 
-    private static function activate_stage( $stage ) {
+    private static function activate_stage( $stage, $strict = false ) {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
-        $wpdb->query( $wpdb->prepare( 'UPDATE %i SET active=1,updated_at=%s WHERE source_brain_id=%s', TCD_Knowledge_Transfer::rules_table(), current_time( 'mysql' ), $stage ) );
+        $result = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET active=1,updated_at=%s WHERE source_brain_id=%s', TCD_Knowledge_Transfer::rules_table(), current_time( 'mysql' ), $stage ) );
+        if ( $strict && false === $result ) throw new RuntimeException( 'm12_activation_error' );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
-        $wpdb->query( $wpdb->prepare( 'UPDATE %i SET active=1,updated_at=%s WHERE source_brain_id=%s', TCD_Knowledge_Transfer::l9_table(), current_time( 'mysql' ), $stage ) );
+        $result = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET active=1,updated_at=%s WHERE source_brain_id=%s', TCD_Knowledge_Transfer::l9_table(), current_time( 'mysql' ), $stage ) );
+        if ( $strict && false === $result ) throw new RuntimeException( 'm12_activation_error' );
     }
 
     /**
@@ -3506,6 +3532,146 @@ final class TCD_Intelligence {
         return is_array( $state ) ? $state : array();
     }
 
+
+    /**
+     * Learn and examine a single changed source under the caller's InnoDB
+     * transaction. An unsuccessful unit must be rolled back by the caller.
+     * Each applicable phase uses the real existing evaluator, never a
+     * synthetic pass or an overwrite of the original course's exam.
+     */
+    public static function train_continuous_source( $items, $stage, $thresholds ) {
+        $phases = array();
+        $reviews = array();
+        $prepared = array();
+        foreach ( $items as $item ) {
+            $lesson = absint( $item['lesson'] ?? 0 );
+            if ( ! in_array( $lesson, array( 1, 2, 3, 4, 5, 6, 7, 9 ), true ) || isset( $prepared[ $lesson ] ) ) {
+                return array( 'passed' => false, 'reason' => 'invalid_source_lesson', 'phases' => $phases );
+            }
+            $reason = TCD_Sources::validate_snapshot( $item );
+            if ( $reason ) {
+                $phases[ $lesson ] = array( 'evaluated' => 0, 'passed' => false, 'reason' => $reason );
+                return array( 'passed' => false, 'reason' => $reason, 'phases' => $phases );
+            }
+            $prepared[ $lesson ] = $item;
+        }
+        if ( ! $prepared ) return array( 'passed' => false, 'reason' => 'empty_source', 'phases' => $phases );
+        ksort( $prepared, SORT_NUMERIC );
+        if ( isset( $prepared[2] ) ) {
+            self::remove_continuous_product_signals( absint( $prepared[2]['source_id'] ) );
+        }
+
+        // L1-L7 first, integrated L8, then L9 and final L10 regression.
+        foreach ( $prepared as $lesson => $item ) {
+            if ( 9 === $lesson ) continue;
+            self::stage_continuous_item( $lesson, $item, $stage );
+            $row = self::continuous_row( $item );
+            $phases[ $lesson ] = self::continuous_exam( $lesson, array( $row ), $stage, $thresholds );
+            $reviews[] = self::continuous_review( $item );
+        }
+        if ( $reviews ) {
+            $phases[8] = self::continuous_exam( 8, $reviews, $stage, $thresholds );
+        }
+        if ( isset( $prepared[9] ) ) {
+            $item = $prepared[9];
+            self::stage_continuous_item( 9, $item, $stage );
+            $phases[9] = self::continuous_exam( 9, array( self::continuous_row( $item ) ), $stage, $thresholds );
+            $reviews[] = self::continuous_review( $item );
+        }
+        $phases[10] = self::continuous_exam( 10, $reviews, $stage, $thresholds );
+        foreach ( $phases as $phase ) {
+            if ( empty( $phase['passed'] ) ) return array( 'passed' => false, 'reason' => 'quality_gate_failed', 'phases' => $phases );
+        }
+        foreach ( $prepared as $lesson => $item ) {
+            if ( ! TCD_Academy::upsert_maintenance_item( $lesson, $item ) ) throw new RuntimeException( 'm12_knowledge_write_error' );
+        }
+        self::activate_stage( $stage, true );
+        return array( 'passed' => true, 'phases' => $phases );
+    }
+
+    private static function stage_continuous_item( $lesson, $item, $stage ) {
+        if ( in_array( $lesson, array( 1, 3, 4, 5, 6, 7 ), true ) ) {
+            foreach ( self::rules_from_item( $lesson, $item ) as $rule ) {
+                self::stage_rule( $lesson, $item, $rule, $stage, true );
+            }
+        } elseif ( 2 === $lesson ) {
+            self::stage_l2_identity( $item, $stage, true );
+        } elseif ( 9 === $lesson ) {
+            self::stage_l9_item( $item, $stage, true );
+        }
+    }
+
+    private static function continuous_row( $item ) {
+        return array(
+            'source_type' => (string) $item['source_type'],
+            'source_id' => absint( $item['source_id'] ),
+            'title' => (string) $item['title'],
+            'context_json' => wp_json_encode( $item['facts'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
+            'status' => 'learned',
+        );
+    }
+
+    private static function continuous_review( $item ) {
+        return self::continuous_row( array(
+            'source_type' => 'review',
+            'source_id' => absint( $item['source_id'] ),
+            'title' => $item['title'],
+            'facts' => array(
+                'original_lesson' => absint( $item['lesson'] ),
+                'original_type' => $item['source_type'],
+                'original_id' => absint( $item['source_id'] ),
+                'original_context' => $item['facts'],
+                'previous_status' => 'learned',
+            ),
+        ) );
+    }
+
+    private static function continuous_exam( $lesson, $rows, $stage, $thresholds ) {
+        global $wpdb;
+        $report = array(
+            'evaluated' => 0, 'top1' => 0, 'top3' => 0, 'top8' => 0,
+            'threshold' => (float) ( $thresholds[ $lesson ] ?? self::default_quality_thresholds()[ $lesson ] ),
+            'cases' => array(),
+        );
+        foreach ( $rows as $row ) {
+            $case = self::evaluate_row( $lesson, $row, $stage );
+            if ( $wpdb->last_error ) throw new RuntimeException( 'm12_exam_read_error' );
+            ++$report['evaluated'];
+            foreach ( array( 'top1', 'top3', 'top8' ) as $key ) {
+                if ( ! empty( $case[ $key ] ) ) ++$report[ $key ];
+            }
+            $report['cases'][] = $case;
+        }
+        $report['ratio'] = $report['evaluated'] ? 100 * $report['top8'] / $report['evaluated'] : null;
+        $report['passed'] = null !== $report['ratio'] && $report['ratio'] >= $report['threshold'];
+        return $report;
+    }
+
+    private static function remove_continuous_product_signals( $id ) {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Replace only generated identity and language for the affected product, retaining imported memory, feedback and quality repair signals; caller can roll back.
+        $result = $wpdb->query( $wpdb->prepare(
+            "DELETE FROM %i WHERE product_id=%d AND lesson_key IN ('v2_l2_identity','v2_l9_product_language') AND (source_brain_id LIKE %s OR source_brain_id LIKE %s)",
+            TCD_Knowledge_Transfer::l9_table(), $id, 'modern:%', 'maintenance:%'
+        ) );
+        if ( false === $result ) throw new RuntimeException( 'm12_signal_cleanup_error' );
+    }
+
+    public static function retire_continuous_source( $kind, $id ) {
+        global $wpdb;
+        $id = absint( $id );
+        $kinds = TCD_Continuous_Training::kinds();
+        if ( ! $id || ! isset( $kinds[ $kind ] ) ) throw new RuntimeException( 'm12_invalid_retirement' );
+        list( $lesson, $type ) = $kinds[ $kind ];
+        $lessons = 'product' === $kind ? array( 2, 4, 9 ) : array( $lesson );
+        if ( 'product' === $kind ) self::remove_continuous_product_signals( $id );
+        foreach ( $lessons as $number ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Mark only the withdrawn source; original frozen snapshots, imported knowledge and globally shared rules are preserved.
+            $result = $wpdb->update( TCD_Academy::knowledge_table(), array( 'status' => 'unlearned', 'reason' => 'source_retired' ), array( 'lesson' => $number, 'source_type' => $type, 'source_id' => $id ) );
+            if ( false === $result ) throw new RuntimeException( 'm12_retirement_write_error' );
+        }
+    }
+
     public static function refresh_product( $product_id ) {
         global $wpdb;
         $product_id = absint( $product_id );
@@ -3519,6 +3685,8 @@ final class TCD_Intelligence {
             $table, $product_id, 'modern:%', 'maintenance:%'
         ) );
         $stage = 'maintenance:product:' . $product_id;
+        $identity = TCD_Sources::product_item( 2, $product_id );
+        if ( is_array( $identity ) ) self::stage_l2_identity( $identity, $stage );
         self::stage_l9_item( $item, $stage );
         self::activate_stage( $stage );
     }

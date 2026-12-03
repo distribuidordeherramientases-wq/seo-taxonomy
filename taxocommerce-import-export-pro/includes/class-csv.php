@@ -611,10 +611,34 @@ final class CSV {
 		return true;
 	}
 
+	/** Keep the existing default export scope; reject unknown product states. */
+	public static function product_export_statuses( $status = 'all' ) {
+		$allowed = array( 'publish', 'private', 'draft', 'pending' );
+		if ( 'all' === $status ) {
+			return $allowed;
+		}
+		return in_array( $status, $allowed, true ) ? array( $status ) : new \WP_Error( 'status_invalid', __( 'Estado de publicación no válido.', 'taxocommerce-import-export-pro' ) );
+	}
+
+	public static function product_export_status_labels() {
+		$labels = array( 'all' => __( 'Todos los estados', 'taxocommerce-import-export-pro' ) );
+		foreach ( self::product_export_statuses() as $status ) {
+			$object = get_post_status_object( $status );
+			if ( $object ) {
+				$labels[ $status ] = $object->label;
+			}
+		}
+		return $labels;
+	}
+
 	/** Batch IDs from standard APIs; no SEO tables, custom taxonomies or direct SQL. */
-	public static function export_ids( $type, $page, $per_page = 200 ) {
+	public static function export_ids( $type, $page, $per_page = 200, $product_status = 'all' ) {
 		if ( 'product' === $type ) {
-			return wc_get_products( array( 'limit' => $per_page, 'page' => $page, 'status' => array( 'publish', 'private', 'draft', 'pending' ), 'return' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) );
+			$statuses = self::product_export_statuses( $product_status );
+			if ( is_wp_error( $statuses ) ) {
+				return $statuses;
+			}
+			return wc_get_products( array( 'limit' => $per_page, 'page' => $page, 'status' => $statuses, 'return' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) );
 		}
 		if ( in_array( $type, array( 'category', 'post_tag', 'product_cat', 'product_tag' ), true ) ) {
 			$terms = get_terms( array( 'taxonomy' => $type, 'hide_empty' => false, 'fields' => 'ids', 'number' => $per_page, 'offset' => ( $page - 1 ) * $per_page, 'orderby' => 'term_id', 'order' => 'ASC' ) );

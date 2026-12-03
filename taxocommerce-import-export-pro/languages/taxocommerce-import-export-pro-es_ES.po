@@ -1,10 +1,10 @@
 # TaxoCommerce Import-Export Pro gettext catalog.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.4\n"
+"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.5\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
-"POT-Creation-Date: 2026-11-29 00:00+0000\n"
-"PO-Revision-Date: 2026-11-29 00:00+0000\n"
+"POT-Creation-Date: 2026-12-02 00:00+0000\n"
+"PO-Revision-Date: 2026-12-02 00:00+0000\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1296,3 +1296,15 @@ msgstr "¿Confirmas la escritura de todos los CSV comprobados de este bloque?"
 #: includes/class-admin.php:75
 msgid "¿Reanudar desde el último punto de control? Si hubo una interrupción, revisa antes los registros guardados."
 msgstr "¿Reanudar desde el último punto de control? Si hubo una interrupción, revisa antes los registros guardados."
+
+#: includes/class-csv.php:624
+msgid "Todos los estados"
+msgstr "Todos los estados"
+
+#: includes/class-manual.php:17
+msgid "En la exportación de productos, elige el estado de publicación. Todos los estados conserva la exportación habitual de publicados, borradores, pendientes y privados."
+msgstr "En la exportación de productos, elige el estado de publicación. Todos los estados conserva la exportación habitual de publicados, borradores, pendientes y privados."
+
+#: includes/class-manual.php:33
+msgid "El filtro de estado de los productos se guarda en el punto de control y se conserva al pausar y reanudar. Los trabajos anteriores sin filtro mantienen todos los estados habituales."
+msgstr "El filtro de estado de los productos se guarda en el punto de control y se conserva al pausar y reanudar. Los trabajos anteriores sin filtro mantienen todos los estados habituales."

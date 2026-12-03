@@ -1,3 +1,11 @@
+## [0.2.52] — 2026-12-02 — Automatic coherence sample (#3176)
+
+- Make automatic sampling the default: discover configured markets, select public content by type, exclude external products and nonstandard affiliate routing codes when the optional Core metadata is available. Compare anonymous HTML with configured locale and native menu item IDs, labels and links; flag cross-market targets, report coverage gaps and per-market outcomes. Retain manual rules and the existing bounded HTTP controls. Store common menu rules once. Read and validate AJAX fields in the nonce-verified entrypoint. Add standalone and multi-market regression fixtures.
+
+## [0.2.51] — 2026-12-01 — Public navigation coherence (#3173)
+
+- Add an independent Coherence tab for administrator-defined market/language/menu expectations, sample paths, optional market label and selector links. Compare anonymous same-site HTML with evidence, explicit unknown states and a repeated observation. Bound sequential probes, pause on hosting failures, store rules and temporary JSON reports. No automatic corrections or new dependency. Include offline fixtures and both manuals.
+
 ## [0.2.50] — 2026-11-30 — External monitor manuals (#3155)
 
 - Complete the integrated user and technical documentation for the optional external HTTP monitor (0.2.49, issue #3096): read-only views, coverage, signed ingestion, bounded history, recovery, actual crawler-access limits and verification. Documentation only; no monitor activation, diagnostic or route change. Refs #3155.

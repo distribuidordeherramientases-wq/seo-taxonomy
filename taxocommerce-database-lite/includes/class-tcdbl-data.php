@@ -111,7 +111,7 @@ final class TCDBL_Data {
                 return null;
             }
         }
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only fixed internal SQL templates from spec(); every identifier and value is bound with prepare().
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- False positives: spec() only selects private, fixed SQL fragments (the only dynamic syntax is a generated list of %s placeholders). All table names, columns in joins and values are bound by prepare().
         $value = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) ' . $spec['sql'], $spec['args'] ) );
         if ( $wpdb->last_error || null === $value ) {
             throw new RuntimeException( 'database_read_failed' );
@@ -138,7 +138,7 @@ final class TCDBL_Data {
         if ( ! $spec || ! $spec['id'] || ! in_array( $key, self::actions(), true ) ) {
             throw new RuntimeException( 'invalid_cleanup' );
         }
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ID expressions and predicates are fixed internal constants, not request-controlled. prepare() binds all values/identifiers.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- False positive: the selected ID expression is from the fixed internal allowlist; predicates come from spec(), never request text. prepare() binds table names, join identifiers, values and batch limit.
         $ids = $wpdb->get_col( $wpdb->prepare( 'SELECT ' . $spec['id'] . ' ' . $spec['sql'] . ' ORDER BY ' . $spec['id'] . ' LIMIT %d', array_merge( $spec['args'], array( self::BATCH ) ) ) );
         if ( $wpdb->last_error || ! is_array( $ids ) ) {
             throw new RuntimeException( 'database_read_failed' );

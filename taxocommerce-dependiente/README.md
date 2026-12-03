@@ -36,6 +36,8 @@ Las reglas y señales importadas desde el Dependiente antiguo también forman pa
 
 ### M12 · Actualización continua
 
+Desde 0.3.49 el botón **Iniciar / reanudar formación continua M12** crea una foto fija incremental propia (lección 12) cuando el curso inicial está completado. Recorre IDs de productos publicados, categorías de producto, páginas, entradas y fuentes semánticas opcionales; compara sus firmas de aprendizaje con las fotos originales o la última unidad M12 aprobada. Solo encola cambios, no reinicia ni repite L1–L10 ni M11 completos. Cada fuente se examina en las fases aplicables, incluidas las regresiones L8/L10, con los umbrales registrados al iniciar la ejecución; los fallos no sustituyen el conocimiento válido. Los cambios durante la ejecución se difieren. El cursor es por ID, los lotes respetan la prioridad 1–5 y el panel ofrece parada/reanudación, resultados por fase y JSON. Las copias completas existentes incluyen las fotos M12; la restauración deja cualquier ejecución activa detenida. Se requieren tablas InnoDB y WP-Cron operativo. El mantenimiento automático anterior continúa por separado.
+
 Una vez completado M11, el conocimiento se mantiene incrementalmente sin repetir L1-L10.
 
 Se actualizan:

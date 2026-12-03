@@ -78,6 +78,7 @@ final class TCTKL_Ticketing {
     public static function uncache_form() {
         if ( is_singular( 'page' ) && self::page_link( get_queried_object_id() ) ) {
             if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Shared cache-plugin interoperability constant, intentionally not prefixed; prevents caching the nonce-bearing form.
                 define( 'DONOTCACHEPAGE', true );
             }
             nocache_headers();

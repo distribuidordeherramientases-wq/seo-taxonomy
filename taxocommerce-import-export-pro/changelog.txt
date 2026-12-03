@@ -1,3 +1,6 @@
+= 0.1.5 (2026-12-02) =
+* Restore the product publication-status filter (all existing supported states, published, drafts, pending and private). Preserve all other export and import blocks, fields, permissions and native APIs. Persist the filter across resumable batches and keep pre-existing jobs compatible. Include translated labels and manual instructions, with regression tests. Issue #3178.
+
 = 0.1.4 (2026-11-29) =
 * Complete the 18 remaining user and technical manual gettext keys in five locales (90 additional entries). All 313 extracted keys are now translated per locale (1,565 entries). Remove the outdated hardcoded version from the architecture paragraph, preserving the technical requirements and instructions. Recompile five independent MO catalogs and verify full POT/PO/MO key coverage and translated manual headings. No change to CSV processing, job states, permissions, data, or the Lite/Pro feature separation.
 

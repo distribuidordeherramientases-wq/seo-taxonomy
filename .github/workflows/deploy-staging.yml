@@ -142,6 +142,7 @@ jobs:
               php -l "$slug/tests/source-safety-smoke.php"
               php "$slug/tests/source-safety-smoke.php"
               php "$slug/tests/smoke.php"
+              php "$slug/tests/affiliate-acceptance-smoke.php"
             fi
             if [ "$slug" = "taxocommerce-accounting" ]; then
               php -l "$slug/tests/depreciation-smoke.php"

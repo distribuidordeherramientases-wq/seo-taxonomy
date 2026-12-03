@@ -74,7 +74,15 @@ function is_protected_meta( $key, $object ) { return '_' === substr( $key, 0, 1 
 function wc_get_attribute_taxonomies() { return array( (object) array( 'attribute_name' => 'color', 'attribute_label' => 'Color', 'attribute_id' => 3 ) ); }
 function wc_attribute_taxonomy_name( $name ) { return 'pa_' . $name; }
 function taxonomy_exists( $name ) { return 'pa_color' === $name; }
-function wc_get_products( $query ) { $ids = array_keys( $GLOBALS['products'] ); sort( $ids, SORT_NUMERIC ); $limit = $query['limit'] ?? count( $ids ); return $limit > 0 ? array_slice( $ids, ( ( $query['page'] ?? 1 ) - 1 ) * $limit, $limit ) : $ids; }
+function wc_get_products( $query ) {
+	$ids = array_keys( array_filter( $GLOBALS['products'], static function ( $product ) use ( $query ) {
+		return ! isset( $query['status'] ) || in_array( $product->get_status(), (array) $query['status'], true );
+	} ) );
+	sort( $ids, SORT_NUMERIC );
+	$limit = $query['limit'] ?? count( $ids );
+	return $limit > 0 ? array_slice( $ids, ( ( $query['page'] ?? 1 ) - 1 ) * $limit, $limit ) : $ids;
+}
+function get_post_status_object( $status ) { return (object) array( 'label' => ucfirst( $status ) ); }
 function get_post_meta( $id, $key = '', $single = true ) { return $GLOBALS['postmeta'][ $id ][ $key ] ?? ''; }
 function update_post_meta( $id, $key, $value ) { $GLOBALS['postmeta'][ $id ][ $key ] = $value; return true; }
 function get_term_meta( $id, $key, $single = true ) { return $GLOBALS['termmeta'][ $id ][ $key ] ?? ''; }
@@ -465,6 +473,9 @@ for ( $i = 0; $i < 115; ++$i ) {
 $expected_fields = array_keys( CSV::fields( 'product' ) );
 $e = Batch::create_export( 'product', 1 );
 check_tciep( is_array( $e ) && $expected_fields === $e['export']['fields'], 'Complete compatible export schema fixed by content type' );
+// Simulate a job created before the status filter was introduced.
+unset( $e['export']['product_status'] );
+update_option( 'tciep_job_1_export_product', $e, false );
 check_tciep( false === Batch::download_path( $e ), 'Partial export is not downloadable' );
 $e = command_job( $e, 'step' );
 check_tciep( 'exporting' === $e['phase'] && $e['export']['rows'] > 0, 'Export proceeds by bounded chunks' );
@@ -485,6 +496,38 @@ command_job( $e, 'clear' );
 check_tciep( ! is_file( $path ), 'Archive removes private export' );
 check_tciep( ! isset( $GLOBALS['tciep_events'][ serialize( array( 1, 'export', 'product', $e['token'] ) ) ] ), 'Completed job cron cleared' );
 
+// Mixed product states with more than one page of drafts; resume the same filter.
+for ( $i = 0; $i < 108; ++$i ) {
+    $fixture = new WC_Product_Simple();
+    $fixture->set_sku( 'FILTER-DRAFT-' . $i );
+    $fixture->set_status( 'draft' );
+    $fixture->save();
+}
+foreach ( array( 'publish', 'private', 'pending', 'trash' ) as $status ) {
+    $fixture = new WC_Product_Simple();
+    $fixture->set_sku( 'FILTER-' . $status );
+    $fixture->set_status( $status );
+    $fixture->save();
+}
+check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'trash' ) ) && is_wp_error( Batch::create_export( 'product', 1, array( 'draft' ) ) ), 'Reject invalid status before job creation' );
+$draft_ids = CSV::export_ids( 'product', 1, 1000, 'draft' );
+check_tciep( count( $draft_ids ) > Batch::EXPORT_PAGE, 'Filtered fixture spans more than one page' );
+$filtered = Batch::create_export( 'product', 1, 'draft' );
+check_tciep( 'draft' === $filtered['export']['product_status'], 'Filter stored in export checkpoint' );
+$filtered = command_job( $filtered, 'step' );
+$filtered = command_job( $filtered, 'pause' );
+check_tciep( $filtered['paused'] && 'draft' === $filtered['export']['product_status'], 'Filter retained on pause' );
+$filtered = command_job( $filtered, 'resume' );
+$filtered = command_job( $filtered, 'speed', 5 );
+$filtered = run_until( $filtered, 'exporting' );
+check_tciep( 'done' === $filtered['phase'] && 'draft' === $filtered['export']['product_status'], 'Filter retained through resume and pages' );
+$filtered_csv = array_map( 'str_getcsv', file( Batch::download_path( $filtered ), FILE_IGNORE_NEW_LINES ) );
+check_tciep( $expected_fields === array_shift( $filtered_csv ), 'Filtered export has identical header' );
+check_tciep( count( $draft_ids ) === count( $filtered_csv ) && array( 'draft' ) === array_values( array_unique( array_column( $filtered_csv, array_search( 'status', $expected_fields, true ) ) ) ), 'Only drafts exported exactly once across all pages' );
+command_job( $filtered, 'clear' );
+echo "Product status export filter and legacy checkpoint: PASS\n";
+
+
 ob_start();
 \TaxoCommerce\ImportExportPro\Header::render();
 $header = ob_get_clean();
@@ -503,6 +546,10 @@ check_tciep( 7 === substr_count( $export, 'value="tciep_create_export"' ), 'Seve
 check_tciep( false === strpos( $import, 'name="map' ) && false === strpos( $import, 'name="mode' ), 'No mapping or action selector' );
 check_tciep( false === strpos( $export, 'name="fields' ) && false === strpos( $export, 'type="checkbox"' ), 'No export field selectors' );
 check_tciep( false === strpos( $import . $export, '<select name="type"' ), 'No type selection' );
+check_tciep( false === strpos( $import, 'name="product_status"' ) && 1 === substr_count( $export, 'name="product_status"' ), 'Only product export has status selector' );
+foreach ( array( 'all', 'publish', 'private', 'draft', 'pending' ) as $status ) {
+    check_tciep( false !== strpos( $export, '<option value="' . $status . '">' ), 'Status selector option: ' . $status );
+}
 check_tciep( class_exists( 'TaxoCommerce_Import_Export_Pro_Autotest_Code' ) && 5 === count( TaxoCommerce_Import_Export_Pro_Autotest_Code::speeds() ), 'Independent code check is available' );
 // Optional integration registers only one route, with or without Core.
 $GLOBALS['tciep_menus'] = array();
@@ -532,7 +579,7 @@ $language_path = dirname( __DIR__ ) . '/languages/taxocommerce-import-export-pro
 $pot = file_get_contents( $language_path . '.pot' );
 preg_match_all( '/^msgid (".*")$/m', $pot, $pot_matches );
 $required = array_map( static function ( $quoted ) { return json_decode( $quoted, true ); }, $pot_matches[1] );
-check_tciep( 314 === count( $required ) && count( $required ) === count( array_unique( $required ) ), 'Pro gettext template' );
+check_tciep( 317 === count( $required ) && count( $required ) === count( array_unique( $required ) ), 'Pro gettext template' );
 $expected = array(
     'es_ES' => 'Cargar lote y comprobar CSV',
     'en_US' => 'Upload batch and check CSV files',
@@ -552,7 +599,7 @@ foreach ( $expected as $locale => $label ) {
     $mo = file_get_contents( $language_path . '-' . $locale . '.mo' );
     check_tciep( $po && $mo && strlen( $mo ) >= 28, 'Bundled Pro catalogs: ' . $locale );
     $h = unpack( 'Vmagic/Vrevision/Vcount/Vorig/Vtrans', substr( $mo, 0, 20 ) );
-    check_tciep( 0x950412de === $h['magic'] && 314 === $h['count'] && $h['orig'] + 8 * $h['count'] <= strlen( $mo ) && $h['trans'] + 8 * $h['count'] <= strlen( $mo ), 'MO header: ' . $locale );
+    check_tciep( 0x950412de === $h['magic'] && 317 === $h['count'] && $h['orig'] + 8 * $h['count'] <= strlen( $mo ) && $h['trans'] + 8 * $h['count'] <= strlen( $mo ), 'MO header: ' . $locale );
     $translations = array();
     $previous = null;
     for ( $index = 0; $index < $h['count']; ++$index ) {
@@ -576,7 +623,7 @@ foreach ( $expected as $locale => $label ) {
             ++$count;
         }
     }
-    check_tciep( 313 === $count, 'Translated Pro entries: ' . $locale );
+    check_tciep( 316 === $count, 'Translated Pro entries: ' . $locale );
     check_tciep( $label === ( $translations['Cargar lote y comprobar CSV'] ?? '' ) && ! empty( $translations['Manual técnico'] ) && ! empty( $translations['Run Code Check'] ), 'Pro-specific controls and professional tabs: ' . $locale );
     check_tciep( $manual_headings[$locale][0] === ( $translations['Campos y relaciones'] ?? '' ) && $manual_headings[$locale][1] === ( $translations['Velocidad y continuidad'] ?? '' ), 'Translated user manual headings: ' . $locale );
     check_tciep( ! empty( $translations['Arquitectura: TaxoCommerce Import-Export Pro es un plugin autónomo con el motor CSV de Lite incorporado en su propio namespace. WordPress 6.7+, PHP 7.4+ y WooCommerce; no requiere Lite, Core ni el Import-Export original.'] ), 'Translated version-independent technical manual: ' . $locale );

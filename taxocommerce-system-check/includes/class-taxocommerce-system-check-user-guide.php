@@ -12,6 +12,14 @@ final class TaxoCommerce_System_Check_User_Guide {
     public static function sections( $technical = false ) {
         if ( $technical ) {
             return array(
+                'coherence' => array(
+                    'title' => __( 'Coherence: technical contract', 'taxocommerce-system-check' ),
+                    'body' => __( 'The automatic sample uses public post types, native menus and optional Core country metadata. It compares rendered native menu item IDs, labels and internal links against saved configuration; flags mixed markets and explicitly foreign target assignments. Missing menu identities are not evaluable. The bounded plan stores menu rules once; the existing safe HTTP probe runs sequentially. No full catalogue scan.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Evidence and limits', 'taxocommerce-system-check' ), __( 'The DOM parser checks the declared HTML language, scoped menu links and text, configured market marker and switcher targets. Cross-market switcher links are excluded from menu rules. A repeated observation compares navigation signatures, not cache internals or browser rendering. HTTP failures and missing rules do not certify correctness.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Security and storage', 'taxocommerce-system-check' ), __( 'All actions require manage_options and a nonce. Only validated site-relative paths and limited selectors are accepted; no query strings, raw HTML or cookies are stored. Rules are stored per site and the current report expires after one hour per administrator. The JSON export uses the saved report without new requests.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
                 'checkout_preflight' => array(
                     'title' => __( 'Simulador de compra: arquitectura', 'taxocommerce-system-check' ),
                     'body' => __( 'El diagnóstico y el ensayo local consultan las APIs de productos, países, impuestos y zonas de WooCommerce. No crean sesiones, carritos, pedidos, pagos ni eventos. La protección HTTP de WordPress se limita a la petición del ensayo; no es un aislamiento de todas las extensiones.', 'taxocommerce-system-check' ),
@@ -105,6 +113,14 @@ final class TaxoCommerce_System_Check_User_Guide {
             );
         }
         return array(
+            'coherence' => array(
+                'title' => __( 'Coherence: market, language and menu', 'taxocommerce-system-check' ),
+                'body' => __( 'Open Coherence and click Run automatic sample. It selects published homepage, pages, posts, product categories and up to two non-external products per discovered market, up to 42 pages and six markets. Review the coverage and result totals; a zero means that type was not sampled. Advanced manual checks remain available.', 'taxocommerce-system-check' ),
+                'parts' => array(
+                    array( __( 'Run and review', 'taxocommerce-system-check' ), __( 'Pause, resume or stop after the current request. Review each page and its detected menu, language and cross-market links. Download the JSON. Manual mode retains its 20-page limit. Opening the tab does not start the sample.', 'taxocommerce-system-check' ) ),
+                    array( __( 'Interpretation', 'taxocommerce-system-check' ), __( 'Correct means the configured rule matched the observed HTML, not that every page or market is correct. Missing rules are not evaluable. Include switcher target pages in the sample to check their own HTML. Repeated observations may flag inconsistency, not prove a cache defect.', 'taxocommerce-system-check' ) ),
+                ),
+            ),
             'checkout_preflight' => array(
                 'title' => __( 'Simulador de compra: diagnóstico inicial', 'taxocommerce-system-check' ),
                 'body' => __( 'En System Check > Simulador de compra, introduce el ID de un producto publicado o selecciona uno de los productos recientes. Ejecuta el diagnóstico o indica cantidad y destino ficticio mediante los países y provincias de WooCommerce y pulsa Ensayar cesta local.', 'taxocommerce-system-check' ),

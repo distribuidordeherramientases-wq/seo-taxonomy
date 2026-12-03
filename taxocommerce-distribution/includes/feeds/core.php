@@ -1318,7 +1318,7 @@ function tcdist_feed_run_manager_slice( $budget = 45, $source = 'process_manager
             if ( is_wp_error( $result ) ) {
                 $reason = sanitize_key( $result->get_error_code() );
                 // Only actual catalog eligibility rules are permanent exclusions.
-                if ( ! in_array( $reason, array( 'invalid_product', 'variable_parent', 'catalog_hidden', 'parent_not_published', 'missing_title', 'missing_description', 'missing_link', 'missing_image', 'missing_price' ), true ) ) {
+                if ( ! in_array( $reason, array( 'invalid_product', 'affiliate_product', 'variable_parent', 'catalog_hidden', 'parent_not_published', 'missing_title', 'missing_description', 'missing_link', 'missing_image', 'missing_price' ), true ) ) {
                     throw new RuntimeException( 'Product read failed: ' . $reason );
                 }
                 $state['excluded']++;
@@ -2097,6 +2097,16 @@ function tcdist_feed_product_record( $product_id ) {
         return new WP_Error( 'invalid_product', 'WooCommerce product could not be resolved.' );
     }
 
+    // Native product metadata is sufficient; no Suppliers dependency.
+    // Preserve legacy external products unless explicitly marked for the
+    // separate affiliate commercial context.
+    $commercial_context = (string) get_post_meta( absint( $product->get_id() ), '_tcsup_commercial_context', true );
+    if ( $wpdb->last_error ) {
+        return new WP_Error( 'tcdist_feed_read_error', 'Product commercial context read failed.' );
+    }
+    if ( '' !== $commercial_context ) {
+        return new WP_Error( 'affiliate_product', 'Affiliate product excluded from direct-sale commercial feeds.' );
+    }
     if ( $product->is_type( 'variable' ) ) {
         return new WP_Error( 'variable_parent', 'Variable products are represented by their variations.' );
     }

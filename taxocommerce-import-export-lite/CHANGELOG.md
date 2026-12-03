@@ -1,5 +1,14 @@
 # TaxoCommerce Import-Export Lite
 
+## [0.1.11] — 2026-12-02 — Product export status filter (#3178)
+
+- Restore the product publication-status filter (all existing supported states, published, drafts, pending and private). Preserve all other export and import blocks, fields, permissions and native APIs. Include translated labels and manual instructions, with regression tests. Issue #3178.
+
+## [0.1.10] — 2026-12-01 — WordPress.org submission metadata (#3168)
+
+- Correct the WordPress.org contributor identifier to the verified publishing account. Preserve all CSV operations, languages and plugin dependencies. Issue #3168.
+- Add the plain-text release history without removing any prior entry.
+
 ## [0.1.9] — 2026-11-28 — Complete active Lite translations (#2997)
 
 - Complete 77 untranslated active gettext keys per locale (385 entries), including import validation messages and the user manual. Refresh the POT/PO references for the current four-tab Lite edition, removing 12 obsolete technical-manual keys; all 192 active keys are translated in each of the five locales. Rebuild five MO catalogs and verify format placeholders and canonical CSV examples. Make the header regression read the current version and release date from plugin metadata instead of pinning old release numbers. Preserve CSV processing, data, permissions, existing active translations and the Lite/Pro feature separation.

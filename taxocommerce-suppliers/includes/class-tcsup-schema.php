@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Stable TCSUP_ public class names are an existing namespace/API contract; renaming would break extensions.
 final class TCSUP_Schema {
 
-	const DB_VERSION = '1.3.0';
+	const DB_VERSION = '1.4.0';
 
 	public static function catalog_table() {
 		global $wpdb;
@@ -50,6 +50,7 @@ final class TCSUP_Schema {
 			source_row_key VARCHAR(64) NOT NULL DEFAULT '',
 			sku VARCHAR(190) NOT NULL DEFAULT '',
 			pais_origen VARCHAR(2) NOT NULL DEFAULT '',
+			contexto_comercial VARCHAR(16) NOT NULL DEFAULT '',
 			idioma_origen VARCHAR(10) NOT NULL DEFAULT '',
 			mpn VARCHAR(190) NOT NULL DEFAULT '',
 			url_origen TEXT NULL,
@@ -102,6 +103,7 @@ final class TCSUP_Schema {
 			KEY proveedor_pais_sku (proveedor,pais_origen,sku),
 			KEY proveedor_pais_mpn (proveedor,pais_origen,mpn),
 			KEY proveedor_seleccion_id (proveedor,estado_seleccion,id),
+			KEY contexto_comercial (contexto_comercial),
 			KEY object_id (object_id),
 			KEY estado_seleccion (estado_seleccion),
 			KEY estado_sincronizacion (estado_sincronizacion),
@@ -185,7 +187,12 @@ final class TCSUP_Schema {
 		dbDelta( $sql_history );
 		dbDelta( $sql_profiles );
 
-		update_option( 'taxocommerce_suppliers_db_version', self::DB_VERSION, false );
+		// Record the migration only after the new field exists. Retry on failure.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema migration verification must reflect the actual database.
+		$column = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $catalog, $wpdb->esc_like( 'contexto_comercial' ) ) );
+		if ( 'contexto_comercial' === $column ) {
+			update_option( 'taxocommerce_suppliers_db_version', self::DB_VERSION, false );
+		}
 	}
 
 	public static function maybe_install() {

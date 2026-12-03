@@ -2565,3 +2565,371 @@ msgstr "Laatste waarneming"
 #. External availability monitor (#3096)
 msgid "Última respuesta"
 msgstr "Laatste antwoord"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Invalid operation."
+msgstr "Ongeldige bewerking."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Another check is active. Retry later."
+msgstr "Er is een andere controle actief. Probeer het later opnieuw."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Invalid rules or sample. Check the paths, selectors and limits."
+msgstr "Ongeldige regels of steekproef. Controleer de paden, selectors en limieten."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No active sample. Start a new check."
+msgstr "Geen actieve steekproef. Start een nieuwe controle."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sample changed. Start a new check."
+msgstr "De steekproef is gewijzigd. Start een nieuwe controle."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No saved sample."
+msgstr "Geen opgeslagen steekproef."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market name"
+msgstr "Marktnaam"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sample paths (one per line)"
+msgstr "Steekproefpaden (één per regel)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected HTML language (e.g. es or es-ES)"
+msgstr "Verwachte HTML-taal (bijv. nl of nl-NL)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Menu selector (e.g. #primary-menu or nav.main-nav)"
+msgstr "Menuselector (bijv. #primary-menu of nav.main-nav)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Required menu paths (one per line)"
+msgstr "Vereiste menupaden (één per regel)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Forbidden menu paths (one per line)"
+msgstr "Verboden menupaden (één per regel)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected menu text (optional)"
+msgstr "Verwachte menutekst (optioneel)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected market marker selector (optional)"
+msgstr "Selector van de verwachte marktmarkering (optioneel)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected market label text (optional)"
+msgstr "Verwachte tekst van het marktlabel (optioneel)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market switcher selector (optional)"
+msgstr "Selector van de marktkeuze (optioneel)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected switcher target paths (one per line)"
+msgstr "Verwachte doelpaden van de marktkeuze (één per regel)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Remove market"
+msgstr "Markt verwijderen"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market"
+msgstr "Markt"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Page"
+msgstr "Pagina"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Check"
+msgstr "Controle"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "State"
+msgstr "Status"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Evidence"
+msgstr "Bewijs"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Correct"
+msgstr "Correct"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Warning"
+msgstr "Waarschuwing"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Not evaluable"
+msgstr "Niet beoordeelbaar"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTML"
+msgstr "HTML"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Language"
+msgstr "Taal"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Menu"
+msgstr "Menu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market selector"
+msgstr "Marktkeuze"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Repeated observation (not a cache proof)"
+msgstr "Herhaalde waarneming (geen bewijs van cache-isolatie)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Stopped"
+msgstr "Gestopt"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Complete"
+msgstr "Voltooid"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Check interrupted. Saved results are retained."
+msgstr "Controle onderbroken. Opgeslagen resultaten blijven behouden."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Maximum 5 markets and 20 pages in total."
+msgstr "Maximaal 5 markten en in totaal 20 pagina’s."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Declared HTML language"
+msgstr "Opgegeven HTML-taal"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Configured menu rules"
+msgstr "Ingestelde menuregels"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Configured market marker"
+msgstr "Ingestelde marktmarkering"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Switcher destinations in HTML"
+msgstr "Bestemmingen van de marktkeuze in HTML"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Navigation signature comparison"
+msgstr "Vergelijking van navigatiehandtekeningen"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTTP response status"
+msgstr "HTTP-antwoordstatus"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Public HTTP request failed"
+msgstr "Openbaar HTTP-verzoek mislukt"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTML missing, truncated or unsupported"
+msgstr "HTML ontbreekt, is afgekapt of wordt niet ondersteund"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "HTML could not be parsed"
+msgstr "HTML kon niet worden geanalyseerd"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "PHP DOM extension is unavailable"
+msgstr "De PHP DOM-extensie is niet beschikbaar"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Invalid site URL"
+msgstr "Ongeldige site-URL"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Market, language and menu coherence"
+msgstr "Samenhang van markt, taal en menu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Define the expected rules for each market and select representative public paths. No market is inferred from language. Opening this tab does not request public pages."
+msgstr "Definieer de verwachte regels per markt en kies representatieve openbare paden. De markt wordt niet afgeleid uit de taal. Dit tabblad openen vraagt geen openbare pagina’s op."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Use site-relative paths starting with /, without query strings. Menu paths match exactly or by descendant; switcher targets match exactly. Selectors accept a tag, #id, .class or tag.class. Missing expectations are not evaluable."
+msgstr "Gebruik site-relatieve paden die beginnen met /, zonder queryparameters. Menupaden komen exact of als onderliggend pad overeen; keuze-doelen exact. Selectors accepteren een tag, #id, .klasse of tag.klasse. Ontbrekende verwachtingen zijn niet beoordeelbaar."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The sample checks server-rendered anonymous HTML, not JavaScript, visual layout or the entire catalogue. A repeated first page after other markets is only a consistency observation, not proof of cache isolation."
+msgstr "De steekproef controleert anonieme server-HTML, niet JavaScript, de visuele lay-out of de hele catalogus. De eerste pagina na andere markten herhalen geeft alleen een consistentiewaarneming, geen bewijs van cache-isolatie."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Suggested sample paths (not assigned to a market)"
+msgstr "Voorgestelde steekproefpaden (niet aan een markt toegewezen)"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Add market"
+msgstr "Markt toevoegen"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Maximum 20 pages, 5 markets, one request at a time, at least one second between requests. Results are saved for one hour per administrator."
+msgstr "Maximaal 20 pagina’s en 5 markten, één verzoek tegelijk en minstens één seconde tussen verzoeken. Resultaten worden per beheerder één uur bewaard."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run sample"
+msgstr "Steekproef uitvoeren"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Pause / resume"
+msgstr "Pauzeren / hervatten"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Download JSON"
+msgstr "JSON downloaden"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence: technical contract"
+msgstr "Samenhang: technisch contract"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The independent coherence module compares public anonymous HTML with explicit market rules. It uses safe same-site HTTP GET, no redirects, six-second timeout and a one MiB response limit. The browser requests one sample at a time; a site-wide lock and cooldown serialize probes. No automatic catalogue or menu modifications."
+msgstr "De onafhankelijke module vergelijkt openbare anonieme HTML met expliciete marktregels. Deze gebruikt veilige HTTP GET-verzoeken aan dezelfde site, zonder omleidingen, met zes seconden time-out en een antwoordlimiet van één MiB. De browser vraagt één pagina tegelijk op; een sitebrede vergrendeling en wachttijd serialiseren de controles. Geen automatische wijzigingen aan catalogus of menu."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Evidence and limits"
+msgstr "Bewijs en beperkingen"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The DOM parser checks the declared HTML language, scoped menu links and text, configured market marker and switcher targets. Cross-market switcher links are excluded from menu rules. A repeated observation compares navigation signatures, not cache internals or browser rendering. HTTP failures and missing rules do not certify correctness."
+msgstr "De DOM-parser controleert de opgegeven HTML-taal, links en tekst van het gekozen menu, de marktmarkering en bestemmingen van de marktkeuze. Links naar andere markten in de marktkeuze zijn uitgesloten van menuregels. Herhaalde waarnemingen vergelijken navigatiehandtekeningen, niet de werking van de cache of browserweergave. HTTP-fouten en ontbrekende regels bevestigen geen juistheid."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Security and storage"
+msgstr "Beveiliging en opslag"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "All actions require manage_options and a nonce. Only validated site-relative paths and limited selectors are accepted; no query strings, raw HTML or cookies are stored. Rules are stored per site and the current report expires after one hour per administrator. The JSON export uses the saved report without new requests."
+msgstr "Alle acties vereisen manage_options en een nonce. Alleen gevalideerde site-relatieve paden en beperkte selectors worden geaccepteerd; queryparameters, ruwe HTML en cookies worden niet opgeslagen. Regels worden per site bewaard en het huidige rapport verloopt per beheerder na één uur. De JSON-export gebruikt het opgeslagen rapport zonder nieuwe verzoeken."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence: market, language and menu"
+msgstr "Samenhang: markt, taal en menu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Open Coherence and add one profile per market. Enter the expected HTML language, menu selector, required and forbidden internal paths, optional market label and switcher destinations. Choose public sample pages; suggested paths are not automatically assigned to any market."
+msgstr "Open Samenhang en voeg per markt één profiel toe. Voer de verwachte HTML-taal, menuselector, vereiste en verboden interne paden, optioneel marktlabel en bestemmingen van de marktkeuze in. Kies openbare steekproefpagina’s; voorgestelde paden worden niet automatisch aan een markt toegewezen."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run and review"
+msgstr "Uitvoeren en beoordelen"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run up to 20 pages across five markets. Pause, resume or stop after the current request. Inspect each check and its evidence, including candidate navigation selectors, missing paths and forbidden paths. Download the saved JSON. Opening the tab does not start the sample."
+msgstr "Controleer maximaal 20 pagina’s in vijf markten. Pauzeer, hervat of stop na het huidige verzoek. Bekijk elke controle met bewijs, inclusief mogelijke navigatieselectors en ontbrekende of verboden paden. Download de opgeslagen JSON. Het tabblad openen start geen steekproef."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Interpretation"
+msgstr "Interpretatie"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Correct means the configured rule matched the observed HTML, not that every page or market is correct. Missing rules are not evaluable. Include switcher target pages in the sample to check their own HTML. Repeated observations may flag inconsistency, not prove a cache defect."
+msgstr "Correct betekent dat de ingestelde regel overeenkomt met de waargenomen HTML, niet dat alle pagina’s of markten correct zijn. Ontbrekende regels zijn niet beoordeelbaar. Neem doelpagina’s van de marktkeuze op om hun HTML te controleren. Herhaling kan inconsistentie signaleren, maar bewijst geen cachefout."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence"
+msgstr "Samenhang"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Coherence module is unavailable."
+msgstr "De samenhangmodule is niet beschikbaar."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No public sample available."
+msgstr "Geen openbare steekproef beschikbaar."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Content type"
+msgstr "Inhoudstype"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Homepage"
+msgstr "Startpagina"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Post"
+msgstr "Bericht"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Product category"
+msgstr "Productcategorie"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Product"
+msgstr "Product"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sampled"
+msgstr "Bemonsterd"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sample coverage by market"
+msgstr "Steekproefdekking per markt"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No identifiable configured menu"
+msgstr "Geen herkenbaar ingesteld menu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Native menu identity and labels"
+msgstr "Identiteit en labels van het native menu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected market menu"
+msgstr "Verwacht marktmenu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Not sampled"
+msgstr "Niet bemonsterd"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Discovered markets"
+msgstr "Gedetecteerde markten"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Configured menu items"
+msgstr "Ingestelde menu-items"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run an automatic sample of published content by configured market. No manual selectors or URLs are required. External products are excluded."
+msgstr "Voer een automatische steekproef uit van gepubliceerde inhoud per ingestelde markt. Geen handmatige selectors of URL’s nodig. Externe producten worden uitgesloten."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run automatic sample"
+msgstr "Automatische steekproef uitvoeren"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Up to 42 pages across six markets. The report shows the sampled types and gaps, the declared language, the expected menu and actual navigation evidence."
+msgstr "Maximaal 42 pagina’s in zes markten. Het rapport toont bemonsterde typen en hiaten, de opgegeven taal, het verwachte menu en waargenomen navigatie."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Checks compare public anonymous HTML with configured data, not a translation of the full text or visual browser rendering."
+msgstr "De controles vergelijken openbare anonieme HTML met ingestelde gegevens, niet de volledige vertaling of visuele browserweergave."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Advanced manual checks"
+msgstr "Geavanceerde handmatige controles"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The automatic sample uses public post types, native menus and optional Core country metadata. It compares rendered native menu item IDs, labels and internal links against saved configuration; flags mixed markets and explicitly foreign target assignments. Missing menu identities are not evaluable. The bounded plan stores menu rules once; the existing safe HTTP probe runs sequentially. No full catalogue scan."
+msgstr "De automatische steekproef gebruikt openbare inhoudstypen, native menu’s en optionele landmetadata van Core. Deze vergelijkt weergegeven menu-item-ID’s, labels en interne links met de opgeslagen configuratie en signaleert gemengde markten en expliciet buitenlandse bestemmingen. Niet-identificeerbare menu’s zijn niet beoordeelbaar. Het begrensde plan bewaart menuregels één keer; de bestaande veilige HTTP-controle verloopt sequentieel. Geen volledige catalogusscan."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Open Coherence and click Run automatic sample. It selects published homepage, pages, posts, product categories and up to two non-external products per discovered market, up to 42 pages and six markets. Review the coverage and result totals; a zero means that type was not sampled. Advanced manual checks remain available."
+msgstr "Open Samenhang en klik op Automatische steekproef uitvoeren. De controle selecteert de startpagina, gepubliceerde pagina’s, berichten, productcategorieën en maximaal twee niet-externe producten per gedetecteerde markt, maximaal 42 pagina’s en zes markten. Bekijk de dekking en resultaten; nul betekent dat dit type niet bemonsterd is. Geavanceerde handmatige controles blijven beschikbaar."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Pause, resume or stop after the current request. Review each page and its detected menu, language and cross-market links. Download the JSON. Manual mode retains its 20-page limit. Opening the tab does not start the sample."
+msgstr "Pauzeer, hervat of stop na het huidige verzoek. Bekijk elke pagina, het gedetecteerde menu, de taal en links tussen markten. Download de JSON. De handmatige modus behoudt de limiet van 20 pagina’s. Het tabblad openen start geen steekproef."
