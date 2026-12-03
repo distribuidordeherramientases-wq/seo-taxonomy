@@ -4082,3 +4082,219 @@ msgstr "Fournisseurs"
 #: includes/class-taxocommerce-google-bing-user-guide.php
 msgid "Fuentes"
 msgstr "Sources"
+
+#: taxocommerce-google-bing.php:187 includes/class-taxocommerce-google-bing-user-guide.php:240
+msgid "ChatGPT Search"
+msgstr "ChatGPT Search"
+
+#: taxocommerce-google-bing.php:190
+msgid "Etiquetas de cabecera"
+msgstr "Balises d’en-tête"
+
+#: taxocommerce-google-bing.php:191
+msgid "Comercio electrónico"
+msgstr "Commerce électronique"
+
+#: taxocommerce-google-bing.php:192
+msgid "Consentimientos"
+msgstr "Consentements"
+
+#: taxocommerce-google-bing.php:194
+msgid "Autocheck"
+msgstr "Autocheck"
+
+#: taxocommerce-google-bing.php:231
+msgid "Sincronización de Search Console para Analysis"
+msgstr "Synchronisation de Search Console pour Analysis"
+
+#: taxocommerce-google-bing.php:232
+msgid "Actualiza las tablas históricas que utiliza Analysis. Es independiente de los informes guardados y utiliza las credenciales actuales de Connections."
+msgstr "Actualise les tables historiques utilisées par Analysis. Cette opération est indépendante des rapports enregistrés et utilise les identifiants actuels de Connections."
+
+#: taxocommerce-google-bing.php:257
+msgid "El motor de informes incluido en Insights no está disponible. Comprueba los archivos de Insights y el registro de errores."
+msgstr "Le moteur de rapports inclus dans Insights n’est pas disponible. Vérifiez les fichiers d’Insights et le journal des erreurs."
+
+#: taxocommerce-google-bing.php:286
+msgid "Descargar JSON de indicadores"
+msgstr "Télécharger le JSON des indicateurs"
+
+#: taxocommerce-google-bing.php:288
+msgid "Abrir JSON de indicadores (móvil)"
+msgstr "Ouvrir le JSON des indicateurs (mobile)"
+
+#: taxocommerce-google-bing.php:296
+msgid "Indicadores de demanda, tráfico y catálogo: recopila señales verificables sin decidir acciones. Los informes históricos mantienen su periodo propio."
+msgstr "Indicateurs de demande, de trafic et de catalogue : collecter des signaux vérifiables sans décider des actions. Les rapports historiques conservent leur propre période."
+
+#: taxocommerce-google-bing.php:309
+msgid "Control de CPU"
+msgstr "Contrôle du processeur"
+
+#: taxocommerce-google-bing.php:310
+msgid "Velocidad de ejecución"
+msgstr "Vitesse d’exécution"
+
+#: taxocommerce-google-bing.php:316
+msgid "Periodo de Indicadores para la acción"
+msgstr "Période des indicateurs d’action"
+
+#: taxocommerce-google-bing.php:318
+msgid "Semanas naturales completas (lunes-domingo)"
+msgstr "Semaines calendaires complètes (lundi–dimanche)"
+
+#: taxocommerce-google-bing.php:319
+msgid "Meses naturales completos"
+msgstr "Mois calendaires complets"
+
+#: taxocommerce-google-bing.php:327
+msgid "Ejecutar informe completo"
+msgstr "Exécuter le rapport complet"
+
+#: taxocommerce-google-bing.php:329
+msgid "Descargar JSON completo"
+msgstr "Télécharger le JSON complet"
+
+#: taxocommerce-google-bing.php:349
+msgid "Último informe:"
+msgstr "Dernier rapport :"
+
+#: taxocommerce-google-bing.php:353
+msgid "Crear informe"
+msgstr "Créer le rapport"
+
+#: taxocommerce-google-bing.php:359
+msgid "Descargar JSON"
+msgstr "Télécharger le JSON"
+
+#: taxocommerce-google-bing.php:375
+msgid "Configuración del análisis guardada."
+msgstr "Paramètres d’Analysis enregistrés."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:201
+msgid "Analysis integra el motor de Analista recuperado. No ejecuta los doce informes al abrir la pestaña: eliges el bloque y se calcula bajo demanda. La disponibilidad de resultados depende de los datos y módulos instalados."
+msgstr "Analysis intègre le moteur Analyst restauré. Les douze rapports ne sont pas exécutés à l’ouverture de l’onglet : choisissez une section pour lancer son calcul à la demande. La disponibilité des résultats dépend des données et des modules installés."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:202
+msgid "Calidad y coherencia de datos reutiliza las últimas mediciones de Resumen. Una fuente ausente no equivale a cero; las variaciones de Search Console se omiten si alguno de los periodos está incompleto. Las acciones listas para ejecutar requieren una instrucción concreta y un destino validado."
+msgstr "Qualité et cohérence des données réutilise les dernières mesures de la synthèse. Une source absente n’équivaut pas à zéro ; les variations de Search Console sont omises si l’une des périodes est incomplète. Les actions prêtes à être exécutées nécessitent une instruction précise et une destination validée."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:203
+msgid "El informe completo reutiliza los resultados ya calculados: el plan de acción y sus indicadores se mantienen coherentes en el JSON, sin recalcular las mismas tareas. Los datos no disponibles se conservan como null, distintos de cero."
+msgstr "Le rapport complet réutilise les résultats déjà calculés : le plan d’action et ses indicateurs restent cohérents dans le JSON, sans recalculer les mêmes tâches. Les données indisponibles restent à null, distinct de zéro."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:204
+msgid "Tendencias diferencia las señales de Google Trends de las aceleraciones de Search Console. Estas últimas requieren dos periodos completos equivalentes y una consulta con impresiones anteriores observadas; una consulta ausente en la muestra no demuestra crecimiento. Se cruza el catálogo solo con las señales seleccionadas."
+msgstr "Tendances distingue les signaux Google Trends des accélérations de Search Console. Ces dernières nécessitent deux périodes complètes équivalentes et une requête dont des impressions antérieures ont été observées ; l’absence d’une requête dans l’échantillon ne prouve pas une croissance. Seuls les signaux sélectionnés sont croisés avec le catalogue."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:205
+msgid "Contenido y Estructura mantienen las oportunidades respaldadas por las mediciones actuales. La ausencia de histórico comparable no demuestra crecimiento, descenso o estabilidad, y no añade puntos de prioridad. Una posición no medida no equivale a una posición entre las primeras veinte."
+msgstr "Contenu et Structure conservent les opportunités étayées par les mesures actuelles. L’absence d’historique comparable ne prouve ni croissance, ni baisse, ni stabilité et n’ajoute aucun point de priorité. Une position non mesurée n’équivaut pas à un classement dans les vingt premières."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:206
+msgid "Contenido exporta mediciones y señales editoriales estructuradas, con fechas y límites de muestra. Las consultas son observaciones de la URL, no instrucciones de trabajo. La ausencia de datos no equivale a cero; el informe no asigna tareas."
+msgstr "Contenu exporte des mesures et des signaux éditoriaux structurés, avec leurs dates et limites d’échantillonnage. Les requêtes sont des observations de l’URL, pas des instructions de travail. L’absence de données n’équivaut pas à zéro ; le rapport n’attribue aucune tâche."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:207
+msgid "Navegación y salidas usa los clics salientes de GA4 con medición mejorada activa. Muestra dominios, página de origen y ruta sin parámetros, y compara periodos completos. No identifica destinos tras cerrar el navegador ni acredita ventas de afiliación."
+msgstr "Navigation et clics sortants utilise les clics sortants de GA4 lorsque la mesure améliorée est active. Le rapport affiche les domaines, la page d’origine et le chemin sans paramètres, et compare des périodes complètes. Il n’identifie pas les destinations après la fermeture du navigateur et ne confirme pas les ventes d’affiliation."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:208
+msgid "Los doce informes disponibles"
+msgstr "Les douze rapports disponibles"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:211
+msgid "Indicadores para la acción"
+msgstr "Indicateurs d’action"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:219
+msgid "Navegación y salidas"
+msgstr "Navigation et clics sortants"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:220
+msgid "Calidad y coherencia de datos"
+msgstr "Qualité et cohérence des données"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:228
+msgid "Indicadores para la acción: comparativa histórica"
+msgstr "Indicateurs d’action : comparaison historique"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:229
+msgid "En Analysis abre Indicadores para la acción, selecciona Semanal o Mensual, genera el informe y descarga su JSON individual. El semanal contiene cuatro semanas completas de lunes a domingo; el mensual, tres meses naturales completos. El último bloque común se limita por las fechas disponibles de Search Console y Analytics."
+msgstr "Dans Analysis, ouvrez Indicateurs d’action, sélectionnez Hebdomadaire ou Mensuel, générez le rapport et téléchargez son JSON individuel. Le rapport hebdomadaire contient quatre semaines complètes du lundi au dimanche ; le mensuel contient trois mois calendaires complets. Le dernier bloc commun est limité par les dates disponibles dans Search Console et Analytics."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:230
+msgid "La tabla muestra los bloques en orden cronológico, con una escala de barras propia para cada indicador. Compara el último bloque con cada uno de los anteriores y con la media simple de los bloques anteriores disponibles (mínimo dos). No muestra variaciones entre todos los pares consecutivos anteriores."
+msgstr "Le tableau présente les blocs dans l’ordre chronologique, avec une échelle de barres propre à chaque indicateur. Il compare le dernier bloc à chacun des précédents et à la moyenne simple des blocs antérieurs disponibles (au moins deux). Il ne présente pas les variations entre toutes les paires de blocs antérieurs consécutifs."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:231
+msgid "Los totales mensuales comparables se normalizan por los días de cada mes; también se muestran sus valores totales. El CTR cambia en puntos porcentuales y una posición media menor es mejor. La media del CTR o posición no es un agregado ponderado. Cero medido y no disponible son distintos."
+msgstr "Les totaux mensuels comparables sont normalisés selon le nombre de jours de chaque mois ; leurs totaux sont également affichés. Les variations du CTR s’expriment en points de pourcentage et une position moyenne plus basse est préférable. La moyenne du CTR ou de la position n’est pas un agrégat pondéré. Zéro mesuré et indisponible sont distincts."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:232
+msgid "Las compras registradas en Analytics no equivalen necesariamente a pedidos pagados de WooCommerce. No atribuyas cambios a una intervención SEO solo por coincidir en fechas."
+msgstr "Les achats enregistrés dans Analytics ne correspondent pas nécessairement à des commandes WooCommerce payées. N’attribuez pas les changements à une intervention SEO uniquement parce que les dates coïncident."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:241
+msgid "Abre ChatGPT Search y pulsa Consultar GA4 para actualizar el informe. Mide referencias de ChatGPT mediante la conexión GA4 vigente: sesiones, usuarios, sesiones con interacción, vistas y páginas de entrada. No es una API de Search Console de OpenAI."
+msgstr "Ouvrez ChatGPT Search et cliquez sur Interroger GA4 pour actualiser le rapport. Il mesure le trafic référent de ChatGPT via la connexion GA4 actuelle : sessions, utilisateurs, sessions avec engagement, vues et pages de destination. Il ne s’agit pas d’une API Search Console d’OpenAI."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:242
+msgid "El informe usa ventanas de 28 días, excluyendo los tres días más recientes. La comparativa histórica muestra hasta cuatro ventanas consecutivas exactas guardadas de la misma conexión. Las ventanas no guardadas permanecen sin datos; no se reconstruyen a partir de ventanas solapadas."
+msgstr "Le rapport utilise des fenêtres de 28 jours, en excluant les trois jours les plus récents. La comparaison historique affiche jusqu’à quatre fenêtres consécutives exactes enregistrées pour la même connexion. Les fenêtres non enregistrées restent sans données ; elles ne sont pas reconstruites à partir de fenêtres qui se chevauchent."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:243
+msgid "Pulsa Descargar JSON cuando exista un informe guardado. La exportación conserva sus fechas y no solicita otra descarga a GA4. Las métricas orgánicas de OpenAI y las ventas atribuidas a ChatGPT no están disponibles en este informe."
+msgstr "Cliquez sur Télécharger le JSON lorsqu’un rapport est enregistré. L’export conserve ses dates et ne demande pas de nouveau téléchargement à GA4. Les métriques organiques d’OpenAI et les ventes attribuées à ChatGPT ne sont pas disponibles dans ce rapport."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:260
+msgid "No. La versión actual presenta los doce informes de Analista dentro de Analysis. Las antiguas pestañas independientes Market y Executive Reports ya no forman parte de la interfaz activa."
+msgstr "Non. La version actuelle présente les douze rapports d’Analyst dans Analysis. Les anciens onglets indépendants Market et Executive Reports ne font plus partie de l’interface active."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:308
+msgid "Contrato de ChatGPT Search"
+msgstr "Contrat de ChatGPT Search"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:309
+msgid "class-taxocommerce-insights-chatgpt-search.php utiliza la conexión GA4, la dimensión sessionSource y los valores chatgpt.com y chat.openai.com. Guarda hasta diez snapshots en tgb_chatgpt_search_snapshots_v1. La acción admin_post_tgb_chatgpt_export exige manage_options y nonce; serializa el snapshot guardado con source, schema, fechas, métricas y páginas acotadas sin parámetros de consulta ni firma de conexión."
+msgstr "class-taxocommerce-insights-chatgpt-search.php utilise la connexion GA4, la dimension sessionSource et les valeurs chatgpt.com et chat.openai.com. Il enregistre jusqu’à dix instantanés dans tgb_chatgpt_search_snapshots_v1. L’action admin_post_tgb_chatgpt_export exige manage_options et un nonce ; elle sérialise l’instantané enregistré avec source, schema, dates, métriques et pages limitées, sans paramètres de requête ni signature de connexion."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:310
+msgid "El histórico usa ventanas exactas de 28 días y solo las observaciones guardadas con la firma de la conexión actual. No añade peticiones externas, escrituras ni credenciales al JSON. Las métricas no recogidas se exportan como null."
+msgstr "L’historique utilise des fenêtres exactes de 28 jours et uniquement les observations enregistrées avec la signature de la connexion actuelle. Il n’ajoute ni requêtes externes, ni écritures, ni identifiants au JSON. Les métriques non collectées sont exportées à null."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:317
+msgid "5. Motor Analysis y doce informes"
+msgstr "5. Moteur Analysis et douze rapports"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:319
+msgid "Navegación y salidas usa el registro de informes de Insights y el controlador autenticado taxocommerce_insights_analysis. Limita la consulta GA4 por host, elimina parámetros y fragmentos antes de guardar rutas, distingue cobertura parcial y reutiliza únicamente evidencia guardada compatible. No incorpora scripts de seguimiento."
+msgstr "Navigation et clics sortants utilise le registre des rapports d’Insights et le contrôleur authentifié taxocommerce_insights_analysis. Il limite la requête GA4 par hôte, supprime les paramètres et fragments avant l’enregistrement des chemins, distingue la couverture partielle et réutilise uniquement les données probantes enregistrées compatibles. Il n’ajoute aucun script de suivi."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:320
+msgid "Contrato de comparativas históricas"
+msgstr "Contrat de comparaison historique"
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:321
+msgid "includes/analysis/analista-indicadores.php prepara los bloques de calendario y class-taxocommerce-insights-period-comparison.php calcula comparaciones de solo lectura a partir de sus métricas. El JSON individual añade historical_comparison (schema 1, oldest_to_newest, periods, metrics), sin eliminar periods ni changes."
+msgstr "includes/analysis/analista-indicadores.php prépare les blocs calendaires et class-taxocommerce-insights-period-comparison.php calcule les comparaisons en lecture seule à partir de leurs métriques. Le JSON individuel ajoute historical_comparison (schema 1, oldest_to_newest, periods, metrics), sans supprimer periods ni changes."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:322
+msgid "Cada indicador conserva value, comparison_value, current_vs_period y previous_mean con cobertura. Solo los totales aditivos mensuales se comparan por día; una base cero conserva la diferencia absoluta sin porcentaje infinito. Los bloques sin observación válida se mantienen como null. No se hacen nuevas consultas SQL o GA4 para calcular la serie."
+msgstr "Chaque indicateur conserve value, comparison_value, current_vs_period et previous_mean avec leur couverture. Seuls les totaux mensuels additifs sont comparés par jour ; une base zéro conserve l’écart absolu sans pourcentage infini. Les blocs sans observation valide restent à null. Aucune nouvelle requête SQL ou GA4 n’est effectuée pour calculer la série."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:323
+msgid "Pruebas: tests/analysis-indicators-smoke.php y tests/chatgpt-search-smoke.php verifican periodos, valores ausentes, cero, normalización mensual y aislamiento de conexión. Contrasta también los JSON semanal, mensual y de ChatGPT con sus tablas en una instalación autorizada."
+msgstr "Tests : tests/analysis-indicators-smoke.php et tests/chatgpt-search-smoke.php vérifient les périodes, les valeurs manquantes, le zéro, la normalisation mensuelle et l’isolation des connexions. Comparez également les JSON hebdomadaire, mensuel et ChatGPT à leurs tableaux dans une installation autorisée."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:325
+msgid "La calidad registra evidencia compacta a partir de las consultas existentes, no solicita datos adicionales. Solo conserva la captura GA4 del periodo actual y reutiliza su caché. La comparación de pedidos pagados usa la consulta acotada existente y la zona horaria informada por GA4. Una compra medida por Analytics no demuestra una venta atribuible a una intervención."
+msgstr "La qualité enregistre des données probantes compactes issues des requêtes existantes, sans demander de données supplémentaires. Elle conserve uniquement la capture GA4 de la période actuelle et réutilise son cache. La comparaison des commandes payées utilise la requête limitée existante et le fuseau horaire indiqué par GA4. Un achat mesuré par Analytics ne prouve pas une vente attribuable à une intervention."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:326
+msgid "Abrir la pestaña construye la interfaz, no ejecuta de golpe los doce diagnósticos. Cada botón solicita el informe elegido. Algunas fuentes internas y compatibilidades pueden faltar: cuando no hay evidencia disponible, el resultado debe indicarlo y no inventar valores."
+msgstr "L’ouverture de l’onglet construit l’interface ; elle ne lance pas les douze diagnostics d’un coup. Chaque bouton demande le rapport choisi. Certaines sources internes et compatibilités peuvent manquer : lorsque les données probantes ne sont pas disponibles, le résultat doit le signaler et ne pas inventer de valeurs."
+
+#: includes/class-taxocommerce-google-bing-user-guide.php:327
+msgid "Los doce bloques son: Indicadores para la acción, Resumen, Search Console, Contenido, Estructura, Catálogo, Tendencias, Competencia, Navegación y salidas, Proveedores, Fuentes y Calidad y coherencia de datos. Los periodos usados por Analista son 28, 60 y 90 días, distintos de los de los informes directos de proveedor."
+msgstr "Les douze sections sont : Indicateurs d’action, Synthèse, Search Console, Contenu, Structure, Catalogue, Tendances, Concurrence, Navigation et clics sortants, Fournisseurs, Sources, et Qualité et cohérence des données. Analyst utilise des périodes de 28, 60 et 90 jours, distinctes de celles des rapports directs des fournisseurs de données."
