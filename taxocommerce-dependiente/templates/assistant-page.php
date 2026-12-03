@@ -10,9 +10,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$tcd_site_name = (string) get_bloginfo( 'name' );
-$tcd_home_url  = home_url( '/' );
-$tcd_shop_url  = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+$taxocommerce_dependiente_site_name = (string) get_bloginfo( 'name' );
+$taxocommerce_dependiente_home_url  = home_url( '/' );
+$taxocommerce_dependiente_shop_url  = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -28,13 +28,13 @@ $tcd_shop_url  = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permal
     <header class="tcd-public-shell__header" role="banner">
         <div class="tcd-public-shell__header-inner">
             <div class="tcd-public-shell__brand">
-                <a class="tcd-public-shell__site" href="<?php echo esc_url( $tcd_home_url ); ?>" rel="home"><?php echo esc_html( $tcd_site_name ); ?></a>
+                <a class="tcd-public-shell__site" href="<?php echo esc_url( $taxocommerce_dependiente_home_url ); ?>" rel="home"><?php echo esc_html( $taxocommerce_dependiente_site_name ); ?></a>
                 <span class="tcd-public-shell__product"><?php esc_html_e( 'Dependiente', 'taxocommerce-dependiente' ); ?></span>
             </div>
             <nav class="tcd-public-shell__nav" aria-label="<?php esc_attr_e( 'Navegación principal', 'taxocommerce-dependiente' ); ?>">
-                <a href="<?php echo esc_url( $tcd_home_url ); ?>"><?php esc_html_e( 'Inicio', 'taxocommerce-dependiente' ); ?></a>
-                <?php if ( $tcd_shop_url && ! is_wp_error( $tcd_shop_url ) ) : ?>
-                    <a href="<?php echo esc_url( $tcd_shop_url ); ?>"><?php esc_html_e( 'Ver tienda', 'taxocommerce-dependiente' ); ?></a>
+                <a href="<?php echo esc_url( $taxocommerce_dependiente_home_url ); ?>"><?php esc_html_e( 'Inicio', 'taxocommerce-dependiente' ); ?></a>
+                <?php if ( $taxocommerce_dependiente_shop_url && ! is_wp_error( $taxocommerce_dependiente_shop_url ) ) : ?>
+                    <a href="<?php echo esc_url( $taxocommerce_dependiente_shop_url ); ?>"><?php esc_html_e( 'Ver tienda', 'taxocommerce-dependiente' ); ?></a>
                 <?php endif; ?>
             </nav>
         </div>
@@ -56,9 +56,9 @@ $tcd_shop_url  = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permal
             /* translators: 1: copyright year, 2: name of the WordPress site. */
             __( '© %1$s %2$s', 'taxocommerce-dependiente' ),
             wp_date( 'Y' ),
-            $tcd_site_name
+            $taxocommerce_dependiente_site_name
         ) ); ?></span>
-        <a href="<?php echo esc_url( $tcd_home_url ); ?>"><?php esc_html_e( 'Volver al inicio', 'taxocommerce-dependiente' ); ?></a>
+        <a href="<?php echo esc_url( $taxocommerce_dependiente_home_url ); ?>"><?php esc_html_e( 'Volver al inicio', 'taxocommerce-dependiente' ); ?></a>
     </footer>
 </div>
 <?php wp_footer(); ?>
