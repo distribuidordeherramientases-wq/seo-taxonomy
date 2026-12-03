@@ -182,6 +182,12 @@ tcs_smoke_expect( $GLOBALS['tcs_mutations'] === 0, 'No test may send mail, modif
 // i18n regression: key administrative controls must be available in all five
 // native WordPress locales, not just in a partial POT.
 $tcs_required_i18n = array(
+    'Simulador de compra',
+    'Zona, métodos y estimación de portes',
+    'Configuración de métodos de pago',
+    'Preparación de la medición del embudo',
+    'Subtotal e impuestos estimados',
+    'No se pudo completar la lectura o el cálculo local. No se ejecutó el checkout.',
     'The check failed but returned no source location.',
     'Recommended action:',
     'Errors to fix',
@@ -255,7 +261,7 @@ foreach ( preg_split( '/\R\s*\R/u', $tcs_pot ) as $tcs_block ) {
     tcs_smoke_expect( ! array_key_exists( $tcs_entry['msgid'], $tcs_pot_keys ), 'Duplicate POT msgid.' );
     $tcs_pot_keys[ $tcs_entry['msgid'] ] = true;
 }
-tcs_smoke_expect( count( $tcs_pot_keys ) >= 744, 'Code Check translations missing from POT.' );
+tcs_smoke_expect( count( $tcs_pot_keys ) >= 780, 'Purchase simulator translations missing from POT.' );
 $tcs_expected_locales = array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' );
 foreach ( $tcs_expected_locales as $tcs_locale ) {
     $tcs_prefix = dirname( __DIR__ ) . '/languages/taxocommerce-system-check-' . $tcs_locale;
@@ -273,7 +279,7 @@ foreach ( $tcs_expected_locales as $tcs_locale ) {
         tcs_smoke_expect( ! array_key_exists( $tcs_entry['msgid'], $tcs_pairs ), 'Duplicate msgid in ' . $tcs_locale );
         $tcs_pairs[ $tcs_entry['msgid'] ] = $tcs_entry['msgstr'];
     }
-    tcs_smoke_expect( count( $tcs_pairs ) >= 744, 'Translation catalog regressed below 743 strings in ' . $tcs_locale );
+    tcs_smoke_expect( count( $tcs_pairs ) >= 780, 'Translation catalog regressed below 779 strings in ' . $tcs_locale );
     tcs_smoke_expect( ! array_diff_key( $tcs_pairs, $tcs_pot_keys ) && ! array_diff_key( $tcs_pot_keys, $tcs_pairs ), 'POT/PO keys differ in ' . $tcs_locale );
     $tcs_header = unpack( 'Vmagic/Vrevision/Vcount/Vorig/Vtrans/Vhashsize/Vhash', substr( $tcs_bytes, 0, 28 ) );
     tcs_smoke_expect( 0x950412de === $tcs_header['magic'] && count( $tcs_pairs ) === $tcs_header['count'], 'Invalid gettext MO header/count for ' . $tcs_locale );

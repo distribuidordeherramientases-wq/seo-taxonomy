@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.53
+Stable tag: 0.2.54
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.54 =
+* Add 36 purchase simulator gettext keys in each of ES, EN, FR, DE and NL (180 translations): shipping estimates, tax and stock checks, payment and funnel measurement limitations, access messages and diagnostics. Preserve the 743 existing keys, rebuild the five MO files and extend the catalog regression. No checkout, order, stock, tax, payment, tracking, diagnostic logic or data changes. Issue #3221.
 
 = 0.2.53 =
 * Add 53 Code Check gettext keys per locale (265 translations in ES, EN, FR, DE and NL), including findings, remedies, severity sections and diagnostic summaries. Preserve all 690 existing entries, rebuild five native MO catalogs and verify POT/PO/MO agreement. No diagnostic logic, settings or data changes. Issue #3212.
