@@ -1426,3 +1426,143 @@ msgstr "Le menu international ou l’affichage mobile ne correspond pas."
 #: includes/class-tct-manual.php:172
 msgid "Autocheck informa de servicios omitidos."
 msgstr "Autocheck signale des services ignorés."
+
+#: includes/class-tct-manual.php:22
+msgid "Documentación de uso y mantenimiento del plugin de enrutamiento y diseño de plantillas WordPress y WooCommerce. Es de solo lectura: abrir esta pestaña no ejecuta chequeos ni altera la web."
+msgstr "Documentation d’utilisation et de maintenance de l’extension de routage et de conception de modèles WordPress et WooCommerce. Elle est en lecture seule : ouvrir cet onglet ne lance aucun contrôle et ne modifie pas le site."
+
+#: includes/class-tct-manual.php:35
+msgid "Destinatarios: administradores y responsables de contenidos. Este manual describe las pantallas que existen en el plugin y diferencia guardar una configuración de aplicarla realmente a la web."
+msgstr "Destinataires : administrateurs et responsables des contenus. Ce manuel décrit les écrans existants de l’extension et distingue l’enregistrement d’une configuration de son application effective au site."
+
+#: includes/class-tct-manual.php:38
+msgid "Accede a Templates desde el menú de TaxoCommerce Core si está disponible; en una instalación independiente utiliza el menú Templates de WordPress. Las pestañas principales son Enrutamiento, Diseñador de plantillas, Autocheck y Manual. Algunas direcciones antiguas abren directamente funciones avanzadas del mismo gestor."
+msgstr "Accédez à Templates depuis le menu TaxoCommerce Core s’il est disponible ; dans une installation indépendante, utilisez le menu Templates de WordPress. Les principaux onglets sont Routage, Concepteur de modèles, Autocheck et Manuel. Certaines anciennes adresses ouvrent directement des fonctions avancées du même gestionnaire."
+
+#: includes/class-tct-manual.php:39
+msgid "Solo los usuarios con capacidad de administración manage_options pueden abrir estas pantallas. Editar archivos PHP requiere permisos adicionales y que WordPress permita la edición de código."
+msgstr "Seuls les utilisateurs disposant de la capacité d’administration manage_options peuvent ouvrir ces écrans. La modification des fichiers PHP nécessite des autorisations supplémentaires et WordPress doit permettre l’édition de code."
+
+#: includes/class-tct-manual.php:42
+msgid "En la parte superior de la administración está Aplicación de políticas. Si está desmarcada, puedes preparar diseños, archivos y asociaciones, pero Templates no sustituye las plantillas públicas. La web conserva el comportamiento de WordPress, WooCommerce, el tema y otros plugins."
+msgstr "Application des politiques se trouve en haut de l’administration. Si la case est décochée, vous pouvez préparer des modèles, fichiers et associations, mais Templates ne remplace pas les modèles publics. Le site conserve le comportement de WordPress, WooCommerce, du thème et des autres extensions."
+
+#: includes/class-tct-manual.php:43
+msgid "Marcar y guardar el interruptor concede autorización expresa para utilizar rutas configuradas; no publica automáticamente los diseños que sigan como borrador. Tras actualizar a la versión con consentimiento obligatorio, las políticas permanecen suspendidas hasta que un administrador las habilite de forma consciente."
+msgstr "Cocher et enregistrer l’interrupteur accorde une autorisation explicite d’utiliser les routes configurées ; les modèles encore en brouillon ne sont pas publiés automatiquement. Après la mise à jour vers la version exigeant un consentement, les politiques restent suspendues jusqu’à ce qu’un administrateur les active délibérément."
+
+#: includes/class-tct-manual.php:44
+msgid "Recomendación: conserva el interruptor desmarcado al instalar, migrar o diagnosticar. Prueba una ruta en STAGING antes de habilitarla en un sitio público."
+msgstr "Recommandation : laissez l’interrupteur décoché lors de l’installation, de la migration ou du diagnostic. Testez une route sur STAGING avant de l’activer sur un site public."
+
+#: includes/class-tct-manual.php:48
+msgid "Abre Enrutamiento. La vista Mis plantillas muestra asociaciones activas; Por configurar muestra tipos principales pendientes; Todas amplía el inventario, incluidos fragmentos internos de WooCommerce."
+msgstr "Ouvrez Routage. Mes modèles affiche les associations actives ; À configurer affiche les principaux types en attente ; Tous élargit l’inventaire, y compris les fragments internes de WooCommerce."
+
+#: includes/class-tct-manual.php:49
+msgid "Utiliza Familia, Buscar y Filtrar para localizar páginas, entradas, productos, categorías, archivos, rutas WooCommerce o roles SEO."
+msgstr "Utilisez Famille, Rechercher et Filtrer pour trouver des pages, articles, produits, catégories, archives, routes WooCommerce ou rôles SEO."
+
+#: includes/class-tct-manual.php:50
+msgid "Revisa la columna Estado y origen. Sin asignar usa WordPress o el tema; configurado con motor desactivado no implica que se esté mostrando en la web."
+msgstr "Consultez la colonne État et origine. Non affecté utilise WordPress ou le thème ; configuré avec le moteur désactivé ne signifie pas que le modèle s’affiche sur le site."
+
+#: includes/class-tct-manual.php:51
+msgid "Selecciona un archivo PHP existente para la petición y pulsa Guardar, o utiliza WordPress / Tema para retirar la asociación. Puedes acceder al Diseñador desde cada ruta."
+msgstr "Sélectionnez un fichier PHP existant pour la requête et cliquez sur Enregistrer, ou utilisez WordPress / Thème pour retirer l’association. Le Concepteur est accessible depuis chaque route."
+
+#: includes/class-tct-manual.php:52
+msgid "Verifica la página real en STAGING: un archivo asociado puede no llegar a ejecutarse debido a reglas más prioritarias o a una ruta especializada."
+msgstr "Vérifiez la page réelle sur STAGING : un fichier associé peut ne pas être exécuté en raison de règles prioritaires ou d’une route spécialisée."
+
+#: includes/class-tct-manual.php:54
+msgid "El catálogo puede detectar tipos de contenido y taxonomías públicos registrados por otros plugins. Las rutas especiales de VEVOR para mercados internacionales conservan su prioridad: la tabla de enrutamiento no garantiza por sí sola que la plantilla seleccionada sea la que se ve en el navegador."
+msgstr "Le catalogue peut détecter les types de contenu et taxonomies publics enregistrés par d’autres extensions. Les routes spécialisées de VEVOR pour les marchés internationaux conservent leur priorité : la table de routage ne garantit pas à elle seule que le modèle sélectionné soit celui affiché dans le navigateur."
+
+#: includes/class-tct-manual.php:58
+msgid "Desde Enrutamiento, utiliza Crear otra plantilla o Editar para abrir una instancia concreta. Cada instancia tiene su propio nombre, rol o petición y conjunto de países."
+msgstr "Depuis Routage, utilisez Créer un autre modèle ou Modifier pour ouvrir une instance particulière. Chaque instance possède son propre nom, rôle ou requête et ensemble de pays."
+
+#: includes/class-tct-manual.php:59
+msgid "Selecciona los mercados ES, US, DE, NL y FR a los que debe aplicarse, y el país cuyos módulos vas a editar."
+msgstr "Sélectionnez les marchés ES, US, DE, NL et FR auxquels le modèle doit s’appliquer, ainsi que le pays dont vous modifierez les modules."
+
+#: includes/class-tct-manual.php:60
+msgid "Configura por separado Ordenador y Móvil. Puedes añadir, quitar, ordenar y desactivar módulos visuales, y especificar títulos opcionales. Guarda antes de cambiar de país para no perder la composición actual."
+msgstr "Configurez Ordinateur et Mobile séparément. Vous pouvez ajouter, retirer, réordonner et désactiver des modules visuels, ainsi que définir des titres facultatifs. Enregistrez avant de changer de pays pour ne pas perdre la composition actuelle."
+
+#: includes/class-tct-manual.php:61
+msgid "Si solo configuras módulos, sin archivo PHP, el resultado es un borrador visual. El compositor aún no sustituye automáticamente el renderizador público."
+msgstr "Si vous configurez uniquement des modules, sans fichier PHP, le résultat est un brouillon visuel. Le compositeur ne remplace pas encore automatiquement le moteur de rendu public."
+
+#: includes/class-tct-manual.php:62
+msgid "Para activar una ruta hace falta un archivo PHP existente, países no solapados con otras plantillas activas del mismo rol y el interruptor general habilitado. Comprueba siempre el resultado en STAGING."
+msgstr "L’activation d’une route nécessite un fichier PHP existant, des pays sans chevauchement avec d’autres modèles actifs du même rôle et l’interrupteur général activé. Vérifiez toujours le résultat sur STAGING."
+
+#: includes/class-tct-manual.php:64
+msgid "El inventario de módulos incluye cabecera, menú del mercado, migas de pan, campañas, bloque principal, ventajas, populares, clústeres, hubs, categorías, productos, artículos, contenido y pie. Los módulos visuales guardados no modifican el PHP por sí mismos."
+msgstr "L’inventaire des modules comprend l’en-tête, le menu du marché, le fil d’Ariane, les campagnes, le bloc principal, les avantages, les éléments populaires, les clusters, les hubs, les catégories, les produits, les articles, le contenu et le pied de page. Les modules visuels enregistrés ne modifient pas le PHP par eux-mêmes."
+
+#: includes/class-tct-manual.php:67
+msgid "En Diseñador de plantillas abre Biblioteca y archivos PHP para consultar archivos integrados y personalizados, descargar copias, duplicar, crear o editar una plantilla clásica. Los archivos que vienen con el plugin son de solo lectura: las modificaciones se guardan como copias nuevas."
+msgstr "Dans Concepteur de modèles, ouvrez Bibliothèque et fichiers PHP pour consulter les fichiers intégrés et personnalisés, télécharger des copies, dupliquer, créer ou modifier un modèle classique. Les fichiers fournis avec l’extension sont en lecture seule : les modifications sont enregistrées sous forme de nouvelles copies."
+
+#: includes/class-tct-manual.php:68
+msgid "Los archivos propios se almacenan en wp-content/taxocommerce-templates-library, separado de la carpeta del plugin, para que una actualización no los sustituya. El editor acepta únicamente nombres PHP válidos y contenido PHP comprobado sintácticamente; el tamaño máximo es 1 MiB. Al reemplazar archivos propios se exige confirmación y se crea una copia de seguridad."
+msgstr "Les fichiers personnalisés sont stockés dans wp-content/taxocommerce-templates-library, séparément du dossier de l’extension, afin qu’une mise à jour ne les remplace pas. L’éditeur accepte uniquement des noms de fichiers PHP valides et du contenu PHP vérifié syntaxiquement ; la taille maximale est de 1 Mio. Le remplacement de fichiers personnalisés nécessite une confirmation et crée une sauvegarde."
+
+#: includes/class-tct-manual.php:69
+msgid "Importante: validar la sintaxis no garantiza que una plantilla funcione. No subas PHP de terceros no fiables. Si la configuración de seguridad de WordPress prohíbe editar código, el editor puede mostrar el contenido sin permitir guardarlo."
+msgstr "Important : la validation syntaxique ne garantit pas le fonctionnement d’un modèle. Ne téléversez pas de PHP tiers non fiable. Si la configuration de sécurité de WordPress interdit l’édition de code, l’éditeur peut afficher le contenu sans autoriser son enregistrement."
+
+#: includes/class-tct-manual.php:72
+msgid "El gestor conserva relaciones de páginas con roles SEO como clúster, hub primario, hub secundario y landing. En las opciones avanzadas de roles, o en el cuadro lateral de edición de páginas, es posible consultar o asignar el rol correspondiente. Las variantes para móvil y ordenador no son roles independientes."
+msgstr "Le gestionnaire conserve les relations entre les pages et les rôles SEO tels que cluster, hub principal, hub secondaire et page de destination. Les options avancées de rôles ou le panneau latéral d’édition des pages permettent de consulter ou d’attribuer le rôle correspondant. Les variantes mobile et ordinateur ne sont pas des rôles distincts."
+
+#: includes/class-tct-manual.php:73
+msgid "Antes de reasignar una página, comprueba si tiene relaciones activas en la jerarquía. El plugin puede impedir cambios que afecten a asociaciones existentes. No elimines ni recrees relaciones a ciegas."
+msgstr "Avant de réattribuer une page, vérifiez si elle possède des relations actives dans la hiérarchie. L’extension peut empêcher les modifications affectant les associations existantes. Ne supprimez ni ne recréez les relations à l’aveugle."
+
+#: includes/class-tct-manual.php:76
+msgid "Las plantillas integradas para clúster, hub primario, hub secundario, categoría y producto muestran enlaces adicionales a contenidos relacionados de la jerarquía existente. No es necesario crear nuevos niveles, duplicar contenidos ni cambiar URLs. Se mantienen las migas de pan."
+msgstr "Les modèles intégrés pour les clusters, hubs principaux, hubs secondaires, catégories et produits affichent des liens supplémentaires vers les contenus associés dans la hiérarchie existante. Il n’est pas nécessaire de créer de nouveaux niveaux, de dupliquer le contenu ou de modifier les URL. Le fil d’Ariane est conservé."
+
+#: includes/class-tct-manual.php:77
+msgid "En una página pública del mercado español, comprueba los enlaces a especializaciones, familias hermanas y categorías relacionadas. Los módulos pueden omitirse si faltan relaciones válidas. Las versiones móvil y escritorio comparten la misma selección."
+msgstr "Sur une page publique destinée au marché espagnol, vérifiez les liens vers les spécialisations, familles sœurs et catégories associées. Des modules peuvent être omis en l’absence de relations valides. Les versions mobile et ordinateur partagent la même sélection."
+
+#: includes/class-tct-manual.php:78
+msgid "Antes de publicar una modificación, comprueba destinos, pertinencia, duplicados, mercado y tiempo de respuesta en una muestra. Estos enlaces ayudan al descubrimiento web; no certifican que un buscador o asistente recomiende el sitio."
+msgstr "Avant de publier une modification, vérifiez sur un échantillon les destinations, la pertinence, les doublons, le marché et le temps de réponse. Ces liens facilitent la découverte web ; ils ne garantissent pas qu’un moteur de recherche ou un assistant recommande le site."
+
+#: includes/class-tct-manual.php:81
+msgid "La auditoría avanzada permite revisar asociaciones antiguas y nuevas, archivos no encontrados, variantes ausentes, roles sin registro y plantillas de correo WooCommerce. Puede exportar un CSV de asociaciones. El informe se refiere a la instalación que estás consultando y no demuestra que STAGING y producción tengan el mismo contenido."
+msgstr "L’audit avancé permet d’examiner les anciennes et nouvelles associations, les fichiers introuvables, les variantes absentes, les rôles non enregistrés et les modèles d’e-mails WooCommerce. Il peut exporter un CSV des associations. Le rapport concerne l’installation consultée et ne prouve pas que STAGING et la production ont le même contenu."
+
+#: includes/class-tct-manual.php:82
+msgid "No utilices una operación de restauración de roles sin revisar el informe y disponer de copia de seguridad. La consulta de auditoría es distinta de las acciones correctivas que puedan aparecer en esa pantalla."
+msgstr "N’utilisez pas une opération de restauration de rôles sans avoir examiné le rapport et disposer d’une sauvegarde. La consultation de l’audit est distincte des actions correctives qui peuvent apparaître sur cet écran."
+
+#: includes/class-tct-manual.php:85
+msgid "Abre Autocheck y pulsa Ejecutar Autocheck cuando quieras revisar componentes, rutas, tablas, políticas y disponibilidad de servicios. El diagnóstico es manual y de solo lectura; no genera diseños, no cambia asociaciones y no activa plantillas. Descarga el JSON para conservar el resultado y los detalles de cada comprobación."
+msgstr "Ouvrez Autocheck et cliquez sur Exécuter Autocheck pour vérifier les composants, routes, tables, politiques et la disponibilité des services. Le diagnostic est manuel et en lecture seule ; il ne génère pas de modèles, ne modifie pas les associations et n’active pas de modèles. Téléchargez le JSON pour conserver le résultat et les détails de chaque contrôle."
+
+#: includes/class-tct-manual.php:86
+msgid "Un resultado correcto de disponibilidad no sustituye la prueba funcional de la página pública ni demuestra que un flujo de compra, un correo o un diseño móvil se haya ejecutado correctamente."
+msgstr "Un résultat de disponibilité correct ne remplace pas le test fonctionnel de la page publique et ne prouve pas qu’un parcours d’achat, un e-mail ou un modèle mobile a fonctionné correctement."
+
+#: includes/class-tct-manual.php:90
+msgid "Guarda una copia de seguridad de los archivos personalizados, las tablas y las opciones del sitio."
+msgstr "Sauvegardez les fichiers personnalisés, les tables et les options du site."
+
+#: includes/class-tct-manual.php:91
+msgid "Mantén las políticas desactivadas mientras revisas rutas, países, plantilla PHP y dependencias."
+msgstr "Maintenez les politiques désactivées pendant la vérification des routes, pays, du modèle PHP et des dépendances."
+
+#: includes/class-tct-manual.php:93
+msgid "Prueba en STAGING la URL afectada en ordenador y móvil, con el idioma y mercado esperados, incluidos errores 404, menús y enlaces."
+msgstr "Testez sur STAGING l’URL concernée sur ordinateur et mobile, avec la langue et le marché attendus, y compris les erreurs 404, les menus et les liens."
+
+#: includes/class-tct-manual.php:94
+msgid "Activa de forma explícita solo rutas probadas y comprueba que WordPress recupera su plantilla original si vuelves a suspender las políticas."
+msgstr "Activez explicitement uniquement les routes testées et vérifiez que WordPress rétablit son modèle d’origine si vous suspendez à nouveau les politiques."
