@@ -4,7 +4,7 @@ Tags: woocommerce, invoices, proforma, quotes, pdf
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.22
+Stable tag: 0.1.23
 License: MIT
 
 WooCommerce invoices, proformas and quotations migrated from TaxoCommerce SEO.
@@ -40,6 +40,9 @@ It does not create a parallel document database and does not include a destructi
 5. Confirm PDF generation and permitted customer downloads in a staging environment before live billing.
 
 == Changelog ==
+
+= 0.1.23 =
+* Add 82 administrative gettext keys per locale (410 translations in ES, EN, FR, DE and NL), covering Code Check, headers, official plugin link and Autocheck. Preserve all 68 existing entries, rebuild five native MO catalogs and add POT/PO/MO regression. No invoice, quotation, tax, PDF, settings or data changes. Issue #3218.
 
 = 0.1.18 =
 * Full IGIC and IPSI rate catalogs with WooCommerce tax classes. Issue #2762.
