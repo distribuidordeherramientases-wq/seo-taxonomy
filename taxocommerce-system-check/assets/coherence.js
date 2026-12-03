@@ -12,6 +12,7 @@
     const pause = root.querySelector('#tcs-coherence-pause');
     const stop = root.querySelector('#tcs-coherence-stop');
     const submit = form.querySelector('[type=submit]');
+    const automatic = root.querySelector('#tcs-coherence-auto');
     const labels = cfg.labels;
     let token = '';
     let report = cfg.report || null;
@@ -80,7 +81,7 @@
         table.className = 'widefat striped';
         const header = element('thead');
         const headings = element('tr');
-        ['market', 'page', 'check', 'state', 'evidence'].forEach(key => headings.appendChild(element('th', label(key))));
+        ['market', 'type', 'page', 'check', 'state', 'evidence'].forEach(key => headings.appendChild(element('th', label(key))));
         header.appendChild(headings);
         table.appendChild(header);
         const body = element('tbody');
@@ -89,7 +90,7 @@
                 const check = row.checks[key];
                 if (Object.prototype.hasOwnProperty.call(counts, check.state)) counts[check.state]++;
                 const tr = element('tr');
-                [row.market, row.path, label(key), label(check.state)].forEach(value => tr.appendChild(element('td', value)));
+                [row.market, label(row.type || 'manual'), row.path, label(key), label(check.state)].forEach(value => tr.appendChild(element('td', value)));
                 const evidence = element('td');
                 const details = element('details');
                 details.appendChild(element('summary', label(check.reason)));
@@ -105,6 +106,35 @@
         table.appendChild(body);
         const summary = Object.keys(counts).map(key => label(key) + ': ' + counts[key]).join(' · ');
         results.appendChild(element('p', summary));
+        if (report.mode === 'automatic' && Array.isArray(report.coverage)) {
+            results.appendChild(element('h3', labels.coverage));
+            results.appendChild(element('p', labels.markets_found + ': ' + report.discovered_markets));
+            const overview = element('table');
+            overview.className = 'widefat striped';
+            const thead = element('thead');
+            const titleRow = element('tr');
+            ['market', 'menu', 'sampled', 'type', 'ok', 'warning', 'error', 'unavailable'].forEach(key => titleRow.appendChild(element('th', label(key))));
+            thead.appendChild(titleRow);
+            overview.appendChild(thead);
+            const tbody = element('tbody');
+            report.coverage.forEach(market => {
+                const totals = {ok: 0, warning: 0, error: 0, unavailable: 0};
+                const unique = (report.results || []).filter(row => row.market === market.market && !row.repeat);
+                unique.forEach(row => {
+                    const states = Object.values(row.checks || {}).map(check => check.state);
+                    const worst = states.includes('error') ? 'error' : states.includes('warning') ? 'warning' :
+                        states.includes('unavailable') || states.length < 3 ? 'unavailable' : 'ok';
+                    totals[worst]++;
+                });
+                const types = Object.entries(market.types || {}).map(([type, count]) => label(type) + ': ' + count).join(' · ');
+                const tr = element('tr');
+                [market.market, market.menu || labels.menu_missing, unique.length + '/' + market.sampled,
+                    types || labels.not_sampled, totals.ok, totals.warning, totals.error, totals.unavailable].forEach(value => tr.appendChild(element('td', String(value))));
+                tbody.appendChild(tr);
+            });
+            overview.appendChild(tbody);
+            results.appendChild(overview);
+        }
         results.appendChild(table);
     }
     async function request(command, extra) {
@@ -131,18 +161,19 @@
     function setActive(value) {
         active = value;
         submit.disabled = value;
+        if (automatic) automatic.disabled = value;
         add.disabled = value;
         pause.disabled = !value;
         stop.disabled = !value;
         Array.from(profiles.children).forEach(fieldset => { fieldset.disabled = value; });
     }
-    async function run() {
+    async function run(auto) {
         setActive(true);
         paused = false;
         stopping = false;
         let retries = 0;
         try {
-            const initial = await request('start', {profiles: JSON.stringify(collect())});
+            const initial = auto ? await request('start_auto') : await request('start', {profiles: JSON.stringify(collect())});
             token = initial.token;
             report = initial.report;
             showReport();
@@ -192,8 +223,9 @@
     add.addEventListener('click', () => addProfile({}));
     pause.addEventListener('click', () => { paused = !paused; });
     stop.addEventListener('click', () => { stopping = true; paused = false; stop.disabled = true; });
+    if (automatic) automatic.addEventListener('click', () => { if (!active) run(true); });
     form.addEventListener('submit', event => {
         event.preventDefault();
-        if (!active && form.reportValidity()) run();
+        if (!active && form.reportValidity()) run(false);
     });
 }());

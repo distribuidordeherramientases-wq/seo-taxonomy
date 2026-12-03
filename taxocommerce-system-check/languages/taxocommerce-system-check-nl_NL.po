@@ -2845,3 +2845,91 @@ msgstr "Samenhang"
 #: includes/class-taxocommerce-system-check-coherence.php
 msgid "Coherence module is unavailable."
 msgstr "De samenhangmodule is niet beschikbaar."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No public sample available."
+msgstr "Geen openbare steekproef beschikbaar."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Content type"
+msgstr "Inhoudstype"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Homepage"
+msgstr "Startpagina"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Post"
+msgstr "Bericht"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Product category"
+msgstr "Productcategorie"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Product"
+msgstr "Product"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sampled"
+msgstr "Bemonsterd"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Sample coverage by market"
+msgstr "Steekproefdekking per markt"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "No identifiable configured menu"
+msgstr "Geen herkenbaar ingesteld menu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Native menu identity and labels"
+msgstr "Identiteit en labels van het native menu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Expected market menu"
+msgstr "Verwacht marktmenu"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Not sampled"
+msgstr "Niet bemonsterd"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Discovered markets"
+msgstr "Gedetecteerde markten"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Configured menu items"
+msgstr "Ingestelde menu-items"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run an automatic sample of published content by configured market. No manual selectors or URLs are required. External products are excluded."
+msgstr "Voer een automatische steekproef uit van gepubliceerde inhoud per ingestelde markt. Geen handmatige selectors of URL’s nodig. Externe producten worden uitgesloten."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Run automatic sample"
+msgstr "Automatische steekproef uitvoeren"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Up to 42 pages across six markets. The report shows the sampled types and gaps, the declared language, the expected menu and actual navigation evidence."
+msgstr "Maximaal 42 pagina’s in zes markten. Het rapport toont bemonsterde typen en hiaten, de opgegeven taal, het verwachte menu en waargenomen navigatie."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Checks compare public anonymous HTML with configured data, not a translation of the full text or visual browser rendering."
+msgstr "De controles vergelijken openbare anonieme HTML met ingestelde gegevens, niet de volledige vertaling of visuele browserweergave."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Advanced manual checks"
+msgstr "Geavanceerde handmatige controles"
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "The automatic sample uses public post types, native menus and optional Core country metadata. It compares rendered native menu item IDs, labels and internal links against saved configuration; flags mixed markets and explicitly foreign target assignments. Missing menu identities are not evaluable. The bounded plan stores menu rules once; the existing safe HTTP probe runs sequentially. No full catalogue scan."
+msgstr "De automatische steekproef gebruikt openbare inhoudstypen, native menu’s en optionele landmetadata van Core. Deze vergelijkt weergegeven menu-item-ID’s, labels en interne links met de opgeslagen configuratie en signaleert gemengde markten en expliciet buitenlandse bestemmingen. Niet-identificeerbare menu’s zijn niet beoordeelbaar. Het begrensde plan bewaart menuregels één keer; de bestaande veilige HTTP-controle verloopt sequentieel. Geen volledige catalogusscan."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Open Coherence and click Run automatic sample. It selects published homepage, pages, posts, product categories and up to two non-external products per discovered market, up to 42 pages and six markets. Review the coverage and result totals; a zero means that type was not sampled. Advanced manual checks remain available."
+msgstr "Open Samenhang en klik op Automatische steekproef uitvoeren. De controle selecteert de startpagina, gepubliceerde pagina’s, berichten, productcategorieën en maximaal twee niet-externe producten per gedetecteerde markt, maximaal 42 pagina’s en zes markten. Bekijk de dekking en resultaten; nul betekent dat dit type niet bemonsterd is. Geavanceerde handmatige controles blijven beschikbaar."
+
+#: includes/class-taxocommerce-system-check-coherence.php
+msgid "Pause, resume or stop after the current request. Review each page and its detected menu, language and cross-market links. Download the JSON. Manual mode retains its 20-page limit. Opening the tab does not start the sample."
+msgstr "Pauzeer, hervat of stop na het huidige verzoek. Bekijk elke pagina, het gedetecteerde menu, de taal en links tussen markten. Download de JSON. De handmatige modus behoudt de limiet van 20 pagina’s. Het tabblad openen start geen steekproef."

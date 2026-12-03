@@ -12,6 +12,10 @@ final class TaxoCommerce_System_Check_Coherence {
     const MAX_BYTES = 1048576;
 
     public static function boot() {
+        $sample_file = __DIR__ . '/class-taxocommerce-system-check-coherence-sample.php';
+        if ( is_readable( $sample_file ) ) {
+            require_once $sample_file;
+        }
         add_action( 'wp_ajax_taxocommerce_system_check_coherence', array( __CLASS__, 'ajax' ) );
         add_action( 'admin_post_taxocommerce_system_check_coherence_json', array( __CLASS__, 'download' ) );
     }
@@ -267,6 +271,10 @@ final class TaxoCommerce_System_Check_Coherence {
         $out = array(
             'language' => self::check( ! $profile['language'] || ! $lang ? 'unavailable' : ( self::language_matches( $profile['language'], $lang ) ? 'ok' : 'error' ), 'declared_language', array( 'expected' => $profile['language'], 'observed' => $lang ) ),
         );
+        if ( ! empty( $profile['auto'] ) ) {
+            $out['language']['evidence']['source'] = $profile['language_source'] ?? '';
+            return array_merge( $out, self::inspect_native_menu( $xp, $url, $profile, $lang ) );
+        }
         $switch = $profile['switch'] ? $xp->query( self::xpath( $profile['switch'] ) ) : array();
         $switch_links = self::links( $xp, $switch, $url, array() );
         $menus = $profile['menu'] ? $xp->query( self::xpath( $profile['menu'] ) ) : array();
@@ -316,10 +324,98 @@ final class TaxoCommerce_System_Check_Coherence {
         return $out;
     }
 
+    /** Match actual native item identifiers, not a guessed CSS selector or a country flag. */
+    private static function inspect_native_menu( $xp, $url, array $profile, $lang ) {
+        $expected = array();
+        foreach ( $profile['expected_menu'] ?? array() as $item ) {
+            $expected[ (int) $item['id'] ] = $item;
+        }
+        $other = $profile['other_menus'] ?? array();
+        $observed = array();
+        $links = array();
+        $containers = $xp->query( '//nav[not(ancestor::footer)] | //*[@role="navigation" and not(ancestor::footer)]' );
+        foreach ( $containers as $nav ) {
+            foreach ( $xp->query( './/a[@href]', $nav ) as $anchor ) {
+                $path = self::link_path( $anchor->getAttribute( 'href' ), $url );
+                if ( $path ) {
+                    $links[ $path ] = true;
+                }
+                // Classic WordPress menu IDs can appear in the li ID or class.
+                for ( $node = $anchor; $node && ! $node->isSameNode( $nav ); $node = $node->parentNode ) {
+                    if ( ! $node instanceof DOMElement ) {
+                        continue;
+                    }
+                    $identity = $node->getAttribute( 'id' ) . ' ' . $node->getAttribute( 'class' );
+                    if ( preg_match( '/(?:^|\s)menu-item-(\d+)(?:\s|$)/', $identity, $match ) ) {
+                        $id = (int) $match[1];
+                        $observed[ $id ] = array(
+                            'path' => $path,
+                            'text' => sanitize_text_field( substr( $anchor->textContent, 0, 180 ) ),
+                        );
+                        break;
+                    }
+                }
+            }
+        }
+        $matched = array_intersect_key( $observed, $expected );
+        $wrong = array_diff_key( array_intersect_key( $observed, $other ), $expected );
+        $missing = array_diff_key( $expected, $observed );
+        $changed = array();
+        $cross_market = array();
+        foreach ( $matched as $id => $item ) {
+            $rule = $expected[ $id ];
+            $target = $rule['target_market'] ?? '';
+            if ( $target && 'Global' !== $profile['market'] && $target !== $profile['market'] ) {
+                $cross_market[] = array( 'id' => $id, 'target_market' => $target, 'observed' => $item );
+            }
+            $text = trim( preg_replace( '/\s+/u', ' ', $rule['text'] ) ?? '' );
+            $seen = trim( preg_replace( '/\s+/u', ' ', $item['text'] ) ?? '' );
+            if ( ( $rule['path'] && rtrim( $rule['path'], '/' ) !== rtrim( $item['path'], '/' ) )
+                || ( $text && $text !== $seen ) ) {
+                $changed[] = array( 'id' => $id, 'expected' => array( 'path' => $rule['path'], 'text' => $rule['text'] ), 'observed' => $item );
+            }
+        }
+        $state = 'unavailable';
+        if ( $expected ) {
+            if ( $wrong && ! $matched ) {
+                $state = 'error';
+            } elseif ( $wrong || $changed || $cross_market || count( $expected ) >= 150 || ( $matched && $missing ) ) {
+                $state = 'warning';
+            } elseif ( $matched ) {
+                $state = 'ok';
+            }
+        }
+        $foreign = array();
+        foreach ( array_keys( $wrong ) as $id ) {
+            $foreign[] = array( 'id' => $id, 'market' => $other[ $id ], 'observed' => $observed[ $id ] );
+        }
+        $paths = array_keys( $links );
+        sort( $paths, SORT_STRING );
+        $ids = array_keys( $observed );
+        sort( $ids, SORT_NUMERIC );
+        return array(
+            'menu' => self::check( $state, 'native_menu_identity', array(
+                'expected_items' => count( $expected ), 'matched_items' => count( $matched ),
+                'foreign_items' => array_slice( $foreign, 0, 30 ), 'foreign_count' => count( $foreign ),
+                'missing_count' => count( $missing ), 'changed_count' => count( $changed ),
+                'cross_market_count' => count( $cross_market ), 'cross_market_items' => array_slice( $cross_market, 0, 20 ),
+                'menu_item_limit_reached' => count( $expected ) >= 150,
+                'changed_items' => array_slice( $changed, 0, 20 ), 'observed_items' => array_slice( $ids, 0, 80 ),
+                'candidate_selectors' => self::candidates( $xp ), 'links' => array_slice( $paths, 0, 40 ),
+            ) ),
+            // The assignment comes from configuration, not the visitor's language.
+            // Country switches have no native menu item identity and are not classified as foreign.
+            'market' => self::check( ! $expected || ! $matched ? ( $wrong && $expected ? 'error' : 'unavailable' ) : ( $wrong || $cross_market ? 'warning' : 'ok' ), 'native_market_menu', array(
+                'expected' => $profile['market'], 'foreign_count' => count( $foreign ), 'cross_market_count' => count( $cross_market ),
+            ) ),
+            'signature' => hash( 'sha256', wp_json_encode( array( $lang, $ids, $paths, $changed ) ) ),
+        );
+    }
+
     private static function probe( array $sample ) {
         $path = self::site_path( $sample['path'] );
         $url = self::site_origin() . $path;
-        $result = array( 'path' => $sample['path'], 'market' => $sample['profile']['market'], 'repeat' => $sample['repeat'], 'observed_at' => gmdate( 'c' ), 'checks' => array() );
+        $result = array( 'path' => $sample['path'], 'market' => $sample['profile']['market'], 'repeat' => $sample['repeat'], 'type' => $sample['type'] ?? 'manual', 'observed_at' => gmdate( 'c' ), 'checks' => array() );
         if ( ! $path || ! self::site_origin() ) {
             $result['checks']['http'] = self::check( 'unavailable', 'invalid_site_url' );
             return $result;
@@ -366,7 +462,8 @@ final class TaxoCommerce_System_Check_Coherence {
     }
 
     private static function public_report( array $run ) {
-        return array( 'schema' => 1, 'source' => 'anonymous_same_site_html', 'site' => home_url( '/' ), 'started_at' => $run['started_at'], 'status' => $run['status'],
+        return array( 'schema' => 1, 'mode' => $run['mode'] ?? 'manual', 'coverage' => $run['coverage'] ?? array(),
+            'discovered_markets' => $run['discovered_markets'] ?? null, 'default_market' => $run['default_market'] ?? null, 'source' => 'anonymous_same_site_html', 'site' => home_url( '/' ), 'started_at' => $run['started_at'], 'status' => $run['status'],
             'total' => count( $run['samples'] ), 'processed' => count( $run['results'] ), 'profiles' => $run['profiles'], 'results' => $run['results'] );
     }
 
@@ -380,9 +477,14 @@ final class TaxoCommerce_System_Check_Coherence {
         }
         check_ajax_referer( 'taxocommerce_system_check_coherence', 'nonce' );
         $command = isset( $_POST['command'] ) && is_string( $_POST['command'] ) ? sanitize_key( wp_unslash( $_POST['command'] ) ) : '';
-        if ( ! in_array( $command, array( 'start', 'stop', 'step' ), true ) ) {
+        if ( ! in_array( $command, array( 'start', 'start_auto', 'stop', 'step' ), true ) ) {
             wp_send_json_error( array( 'message' => __( 'Invalid operation.', 'taxocommerce-system-check' ) ), 400 );
         }
+        // Decode and sanitize all request inputs in this nonce-verified handler.
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON is decoded and every field validated by validate() before use.
+        $json = isset( $_POST['profiles'] ) && is_string( $_POST['profiles'] ) ? wp_unslash( $_POST['profiles'] ) : '';
+        $token = isset( $_POST['token'] ) && is_string( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+        $index = isset( $_POST['index'] ) && is_scalar( $_POST['index'] ) ? absint( wp_unslash( $_POST['index'] ) ) : -1;
         // Serialize every mutation, including start/stop, across administrators.
         // Lock expires only after a conservative window, well beyond HTTP timeout.
         $now = time();
@@ -394,7 +496,7 @@ final class TaxoCommerce_System_Check_Coherence {
             wp_send_json_error( array( 'message' => __( 'Another check is active. Retry later.', 'taxocommerce-system-check' ) ), 429 );
         }
         try {
-            $response = self::command( $command );
+            $response = self::command( $command, $json, $token, $index );
         } finally {
             delete_option( self::LOCK );
         }
@@ -408,11 +510,24 @@ final class TaxoCommerce_System_Check_Coherence {
         return array( 'status' => $status, 'data' => $data );
     }
 
-    private static function command( $command ) {
+    private static function command( $command, $json, $token, $index ) {
         $run = get_transient( self::transient_key() );
+        if ( 'start_auto' === $command ) {
+            if ( ! class_exists( 'TaxoCommerce_System_Check_Coherence_Sample', false ) ) {
+                return self::outcome( 503, array( 'message' => __( 'Coherence module is unavailable.', 'taxocommerce-system-check' ) ) );
+            }
+            $plan = TaxoCommerce_System_Check_Coherence_Sample::build();
+            if ( empty( $plan['samples'] ) ) {
+                return self::outcome( 400, array( 'message' => __( 'No public sample available.', 'taxocommerce-system-check' ) ) );
+            }
+            $run = array( 'token' => wp_generate_uuid4(), 'started_at' => gmdate( 'c' ), 'status' => 'running',
+                'mode' => 'automatic', 'coverage' => $plan['coverage'], 'discovered_markets' => $plan['discovered_markets'],
+                'default_market' => $plan['default_market'], 'rules' => $plan['rules'],
+                'profiles' => array(), 'samples' => $plan['samples'], 'results' => array(), 'next_at' => 0 );
+            self::store( $run );
+            return self::outcome( 200, array( 'token' => $run['token'], 'report' => self::public_report( $run ) ) );
+        }
         if ( 'start' === $command ) {
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON is decoded then each field validated and sanitized before use.
-            $json = isset( $_POST['profiles'] ) && is_string( $_POST['profiles'] ) ? wp_unslash( $_POST['profiles'] ) : '';
             $profiles = strlen( $json ) <= 24000 ? self::validate( json_decode( $json, true, 16 ) ) : null;
             if ( ! $profiles ) {
                 return self::outcome( 400, array( 'message' => __( 'Invalid rules or sample. Check the paths, selectors and limits.', 'taxocommerce-system-check' ) ) );
@@ -422,7 +537,6 @@ final class TaxoCommerce_System_Check_Coherence {
             self::store( $run );
             return self::outcome( 200, array( 'token' => $run['token'], 'report' => self::public_report( $run ) ) );
         }
-        $token = isset( $_POST['token'] ) && is_string( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
         if ( ! is_array( $run ) || ! hash_equals( $run['token'], $token ) || 'running' !== $run['status'] ) {
             return self::outcome( 409, array( 'message' => __( 'No active sample. Start a new check.', 'taxocommerce-system-check' ) ) );
         }
@@ -435,11 +549,14 @@ final class TaxoCommerce_System_Check_Coherence {
         if ( $run['next_at'] > microtime( true ) || $cooldown > microtime( true ) ) {
             return self::outcome( 429, array( 'message' => __( 'Another check is active. Retry later.', 'taxocommerce-system-check' ) ) );
         }
-        $index = isset( $_POST['index'] ) && is_scalar( $_POST['index'] ) ? absint( wp_unslash( $_POST['index'] ) ) : -1;
         if ( $index !== count( $run['results'] ) || ! isset( $run['samples'][ $index ] ) ) {
             return self::outcome( 409, array( 'message' => __( 'Sample changed. Start a new check.', 'taxocommerce-system-check' ) ) );
         }
-        $result = self::probe( $run['samples'][ $index ] );
+        $sample = $run['samples'][ $index ];
+        if ( ! empty( $sample['profile']['auto'] ) ) {
+            $sample['profile'] += $run['rules'][ $sample['profile']['market'] ] ?? array();
+        }
+        $result = self::probe( $sample );
         if ( $result['repeat'] ) {
             $first = $run['results'][0]['signature'] ?? '';
             $last = $result['signature'] ?? '';
@@ -546,6 +663,20 @@ final class TaxoCommerce_System_Check_Coherence {
                 'invalid_html' => __( 'HTML could not be parsed', 'taxocommerce-system-check' ),
                 'dom_missing' => __( 'PHP DOM extension is unavailable', 'taxocommerce-system-check' ),
                 'invalid_site_url' => __( 'Invalid site URL', 'taxocommerce-system-check' ),
+                'type' => __( 'Content type', 'taxocommerce-system-check' ),
+                'home' => __( 'Homepage', 'taxocommerce-system-check' ),
+                'post' => __( 'Post', 'taxocommerce-system-check' ),
+                'product_cat' => __( 'Product category', 'taxocommerce-system-check' ),
+                'product' => __( 'Product', 'taxocommerce-system-check' ),
+                'manual' => __( 'Manual', 'taxocommerce-system-check' ),
+                'sampled' => __( 'Sampled', 'taxocommerce-system-check' ),
+                'coverage' => __( 'Sample coverage by market', 'taxocommerce-system-check' ),
+                'menu_missing' => __( 'No identifiable configured menu', 'taxocommerce-system-check' ),
+                'native_menu_identity' => __( 'Native menu identity and labels', 'taxocommerce-system-check' ),
+                'native_market_menu' => __( 'Expected market menu', 'taxocommerce-system-check' ),
+                'not_sampled' => __( 'Not sampled', 'taxocommerce-system-check' ),
+                'markets_found' => __( 'Discovered markets', 'taxocommerce-system-check' ),
+                'menu_items' => __( 'Configured menu items', 'taxocommerce-system-check' ),
             ),
         ) );
     }
@@ -557,16 +688,24 @@ final class TaxoCommerce_System_Check_Coherence {
         ?>
         <div class="wrap" id="tcs-coherence">
             <h2><?php esc_html_e( 'Market, language and menu coherence', 'taxocommerce-system-check' ); ?></h2>
+            <p><?php esc_html_e( 'Run an automatic sample of published content by configured market. No manual selectors or URLs are required. External products are excluded.', 'taxocommerce-system-check' ); ?></p>
+            <p><button class="button button-primary" type="button" id="tcs-coherence-auto"><?php esc_html_e( 'Run automatic sample', 'taxocommerce-system-check' ); ?></button></p>
+            <p><?php esc_html_e( 'Up to 42 pages across six markets. The report shows the sampled types and gaps, the declared language, the expected menu and actual navigation evidence.', 'taxocommerce-system-check' ); ?></p>
+            <p><?php esc_html_e( 'Checks compare public anonymous HTML with configured data, not a translation of the full text or visual browser rendering.', 'taxocommerce-system-check' ); ?></p>
+            <form id="tcs-coherence-form">
+            <details id="tcs-coherence-advanced"><summary><?php esc_html_e( 'Advanced manual checks', 'taxocommerce-system-check' ); ?></summary>
             <p><?php esc_html_e( 'Define the expected rules for each market and select representative public paths. No market is inferred from language. Opening this tab does not request public pages.', 'taxocommerce-system-check' ); ?></p>
             <p><?php esc_html_e( 'Use site-relative paths starting with /, without query strings. Menu paths match exactly or by descendant; switcher targets match exactly. Selectors accept a tag, #id, .class or tag.class. Missing expectations are not evaluable.', 'taxocommerce-system-check' ); ?></p>
             <p><?php esc_html_e( 'The sample checks server-rendered anonymous HTML, not JavaScript, visual layout or the entire catalogue. A repeated first page after other markets is only a consistency observation, not proof of cache isolation.', 'taxocommerce-system-check' ); ?></p>
             <details><summary><?php esc_html_e( 'Suggested sample paths (not assigned to a market)', 'taxocommerce-system-check' ); ?></summary><pre id="tcs-coherence-suggestions"></pre></details>
-            <form id="tcs-coherence-form">
                 <div id="tcs-coherence-profiles"></div>
                 <p><button type="button" class="button" id="tcs-coherence-add"><?php esc_html_e( 'Add market', 'taxocommerce-system-check' ); ?></button></p>
                 <p><?php esc_html_e( 'Maximum 20 pages, 5 markets, one request at a time, at least one second between requests. Results are saved for one hour per administrator.', 'taxocommerce-system-check' ); ?></p>
                 <p>
-                    <button class="button button-primary" type="submit"><?php esc_html_e( 'Run sample', 'taxocommerce-system-check' ); ?></button>
+                    <button class="button" type="submit"><?php esc_html_e( 'Run sample', 'taxocommerce-system-check' ); ?></button>
+                </p>
+            </details>
+                <p>
                     <button class="button" type="button" id="tcs-coherence-pause" disabled><?php esc_html_e( 'Pause / resume', 'taxocommerce-system-check' ); ?></button>
                     <button class="button" type="button" id="tcs-coherence-stop" disabled><?php esc_html_e( 'Stop', 'taxocommerce-system-check' ); ?></button>
                     <a class="button" href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'action', 'taxocommerce_system_check_coherence_json', admin_url( 'admin-post.php' ) ), 'taxocommerce_system_check_coherence_json' ) ); ?>"><?php esc_html_e( 'Download JSON', 'taxocommerce-system-check' ); ?></a>
