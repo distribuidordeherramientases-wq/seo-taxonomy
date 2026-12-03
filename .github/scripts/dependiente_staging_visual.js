@@ -104,7 +104,14 @@ async function inspect(browser, kind, width, height) {
         const rest = await page.evaluate(async () => {
             try {
                 const r = await fetch('/wp-json/wp/v2/pages?slug=dependiente&_fields=id,slug,template,content,status');
-                const pages = r.ok ? await r.json() : [];
+                // Some STAGING plugins print PHP warnings before the REST JSON.
+                // Keep the response read-only and recover its public JSON array.
+                const raw = await r.text();
+                let pages = [];
+                if (r.ok) {
+                    const start = raw.indexOf('[{');
+                    if (start >= 0) pages = JSON.parse(raw.slice(start));
+                }
                 const first = Array.isArray(pages) ? pages[0] : null;
                 const rendered = first && first.content ? String(first.content.rendered || '') : '';
                 return {
