@@ -193,7 +193,7 @@ $read_catalog = static function ( $path ) {
         tcv_test( ! array_key_exists( $id, $map ), 'unique gettext key' );
         $map[$id] = $decode( $entry[2] );
     }
-    tcv_test( 207 === count( $map ) && 207 === preg_match_all( '/^msgid /m', $content ), '207 catalogue entries including metadata' );
+    tcv_test( 220 === count( $map ) && 220 === preg_match_all( '/^msgid /m', $content ), '220 catalogue entries including metadata' );
     return $map;
 };
 $pot = $read_catalog( $catalog_root . '.pot' );
@@ -203,7 +203,7 @@ foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
     $raw = file_get_contents( $catalog_root . '-' . $locale . '.mo' );
     tcv_test( is_string( $raw ) && strlen( $raw ) >= 28, 'readable MO ' . $locale );
     $hdr = unpack( 'Vmagic/Vrevision/Vcount/Voriginal/Vtranslation', $raw );
-    tcv_test( 0x950412de === $hdr['magic'] && 207 === $hdr['count'], 'valid MO header ' . $locale );
+    tcv_test( 0x950412de === $hdr['magic'] && 220 === $hdr['count'], 'valid MO header ' . $locale );
     $compiled = array();
     for ( $i = 0; $i < $hdr['count']; ++$i ) {
         $id = unpack( 'Vlength/Voffset', $raw, $hdr['original'] + 8 * $i );
@@ -214,7 +214,7 @@ foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
     foreach ( $po as $id => $value ) {
         tcv_test( '' !== $value && ( $compiled[$id] ?? null ) === $value, 'PO/MO parity ' . $locale . ': ' . $id );
     }
-    foreach ( array( 'Code Check', 'Errors to fix', 'Recommended action:', 'Version history and improvements' ) as $label ) {
+    foreach ( array( 'Code Check', 'Errors to fix', 'Recommended action:', 'Version history and improvements', 'Aprobar y aplicar', 'Revisar el vocabulario', 'Conceptos nuevos para normalizar', 'Incorporar al maestro' ) as $label ) {
         tcv_test( ! empty( $po[$label] ), 'administrative label ' . $locale . ': ' . $label );
     }
 }

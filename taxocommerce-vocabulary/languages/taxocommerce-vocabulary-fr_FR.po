@@ -789,3 +789,55 @@ msgstr "Dernière mise à jour"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Historique des versions et améliorations"
+
+#: includes/class-tcv-admin.php
+msgid "El análisis filtrado es puntual y limitado. Para recorrer el catálogo completo utiliza el control por bloques de la sección anterior."
+msgstr "L’analyse filtrée est ponctuelle et limitée. Pour parcourir l’ensemble du catalogue, utilisez le traitement par lots de la section précédente."
+
+#: includes/class-tcv-admin.php
+msgid "Título"
+msgstr "Titre"
+
+#: includes/class-tcv-admin.php
+msgid "Revisión"
+msgstr "Révision"
+
+#: includes/class-tcv-admin.php
+msgid "(Producto sin título o no disponible)"
+msgstr "(Produit sans titre ou indisponible)"
+
+#: includes/class-tcv-admin.php
+msgid "Aprobar y aplicar"
+msgstr "Approuver et appliquer"
+
+#: includes/class-tcv-admin.php
+msgid "Conflicto con etiqueta actual: revisar manualmente"
+msgstr "Conflit avec l’étiquette actuelle : vérifier manuellement"
+
+#: includes/class-tcv-admin.php
+msgid "Revisar el vocabulario"
+msgstr "Vérifier le vocabulaire"
+
+#: includes/class-tcv-admin.php
+msgid "Conceptos nuevos para normalizar"
+msgstr "Nouveaux concepts à normaliser"
+
+#: includes/class-tcv-admin.php
+msgid "Agrupación orientativa de las últimas 500 propuestas. Al aprobar se crea únicamente el término maestro; para clasificar productos se vuelve a analizar el catálogo. Nunca se da de alta automáticamente."
+msgstr "Regroupement indicatif des 500 dernières propositions. L’approbation crée uniquement le terme maître ; pour classer les produits, il faut analyser de nouveau le catalogue. Aucun terme n’est ajouté automatiquement."
+
+#: includes/class-tcv-admin.php
+msgid "Candidato"
+msgstr "Candidat"
+
+#: includes/class-tcv-admin.php
+msgid "Productos"
+msgstr "Produits"
+
+#: includes/class-tcv-admin.php
+msgid "Decisión"
+msgstr "Décision"
+
+#: includes/class-tcv-admin.php
+msgid "Incorporar al maestro"
+msgstr "Ajouter au vocabulaire maître"
