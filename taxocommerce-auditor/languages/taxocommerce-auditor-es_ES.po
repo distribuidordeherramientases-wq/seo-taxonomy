@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Auditor 0.3.18\n"
+"Project-Id-Version: TaxoCommerce Auditor 0.3.28\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2683,3 +2683,443 @@ msgstr "Los cinco niveles establecen techos de 40 a 500 objetos por lote; cada a
 #: includes/class-admin.php includes/class-manual.php
 msgid "La pantalla utiliza wp_ajax_taxocommerce_auditor_watch con manage_options y nonce, procesando un lote por petición AJAX. Workload::effective_batch_size() respeta el máximo elegido y Workload::adjusted_batch_size() ajusta el próximo lote según tiempo completo, memoria y CPU propia medida mediante getrusage() cuando existe. El navegador regula la pausa según duración, latencia, memoria y CPU PHP; no conoce la CPU total del servidor. La consulta usa el mismo tamaño que la condición de finalización y conserva cursor e informes JSONL. El bloqueo taxocommerce_auditor_worker_{scope} impide solapamientos. Los fallos HTTP se reintentan; Cron queda solo como respaldo opcional."
 msgstr "La pantalla utiliza wp_ajax_taxocommerce_auditor_watch con manage_options y nonce, procesando un lote por petición AJAX. Workload::effective_batch_size() respeta el máximo elegido y Workload::adjusted_batch_size() ajusta el próximo lote según tiempo completo, memoria y CPU propia medida mediante getrusage() cuando existe. El navegador regula la pausa según duración, latencia, memoria y CPU PHP; no conoce la CPU total del servidor. La consulta usa el mismo tamaño que la condición de finalización y conserva cursor e informes JSONL. El bloqueo taxocommerce_auditor_worker_{scope} impide solapamientos. Los fallos HTTP se reintentan; Cron queda solo como respaldo opcional."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "The check failed but returned no source location."
+msgstr "La comprobación ha fallado sin indicar ubicación en el código."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect this check and rerun the analysis."
+msgstr "Revisa la comprobación y repite el análisis."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in the checks implemented for this file."
+msgstr "No se han detectado incidencias en este archivo."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Revisa la instalación o actualización del plugin."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin activation must require an explicit user action."
+msgstr "La activación del plugin requiere una acción explícita del usuario."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "La desactivación del plugin requiere una acción explícita del usuario."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Los datos de la solicitud necesitan un nonce verificado."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request handler needs an appropriate user permission check."
+msgstr "El controlador de solicitudes debe comprobar los permisos de usuario."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Los datos de la solicitud necesitan saneamiento y validación contextual."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File upload requires validation and safe handling."
+msgstr "La subida de archivos necesita validación y manejo seguro."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "La ruta temporal del archivo subido necesita validación segura."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "El CSS dinámico necesita validación según su contexto."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output variable needs context-appropriate escaping."
+msgstr "La variable mostrada necesita escape apropiado al contexto."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Un hook personalizado carece del prefijo del plugin."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "El búfer de salida podría no cerrarse en la misma ejecución."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "An early exit may bypass output buffer closure."
+msgstr "Una salida anticipada podría dejar abierto el búfer de salida."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "La consulta SQL dinámica requiere validar identificadores y parámetros."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "SQL construction and prepared statements need review."
+msgstr "Revisa la construcción SQL y las consultas preparadas."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "AJAX handler may be missing nonce verification."
+msgstr "El controlador AJAX podría no verificar el nonce."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Direct-file access protection needs review."
+msgstr "Revisa la protección contra acceso directo a archivos."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax error."
+msgstr "Error de sintaxis PHP."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Revisa que el código señalado cumpla los requisitos de WordPress."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Exige una acción explícita del administrador y sus permisos; si no, utiliza la gestión nativa de plugins."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Verifica el nonce y los permisos en el recorrido real de los datos."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Valida el tipo de entrada, sanea los valores y comprueba las subidas con las API de WordPress."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Revisa los parámetros SQL y utiliza $wpdb->prepare() con valores no fiables."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Revisa el contexto de ejecución y escapa la salida al mostrarla."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Usa un prefijo propio del plugin y preserva la compatibilidad al migrar."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Comprueba que cada ob_start() se cierre también en las rutas de error."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Corrige la sintaxis PHP y repite el chequeo."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Revisa la línea de código e identifica si requiere cambios."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors to fix"
+msgstr "Errores que corregir"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No confirmed errors in the implemented checks."
+msgstr "No se han confirmado errores en las comprobaciones implementadas."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Warnings to review"
+msgstr "Avisos que revisar"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No warnings detected."
+msgstr "No se han detectado avisos."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files without findings"
+msgstr "Archivos sin incidencias"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No fully checked clean files yet."
+msgstr "Todavía no hay archivos completamente comprobados y sin incidencias."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unchecked or incomplete"
+msgstr "Sin comprobar o incompletos"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All inventoried files have been checked."
+msgstr "Se han comprobado todos los archivos inventariados."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inventory"
+msgstr "Inventario"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Line"
+msgstr "Línea"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Not checked."
+msgstr "Sin comprobar."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Recommended action:"
+msgstr "Acción recomendada:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Access denied."
+msgstr "Acceso denegado."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Run Code Check first."
+msgstr "Ejecuta primero el chequeo de código."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unable to create JSON."
+msgstr "No se ha podido crear el JSON."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Autotest sections"
+msgstr "Secciones de autochequeo"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Functionality Check"
+msgstr "Chequeo de funcionalidades"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Code Check"
+msgstr "Chequeo de código"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
+msgstr "Sintaxis PHP, estructura de WordPress e indicadores de seguridad solo de este plugin. No requiere otro comprobador. Los resultados no sustituyen al Plugin Check oficial ni a una auditoría de seguridad."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "CPU usage"
+msgstr "Uso de CPU"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Run Code Check"
+msgstr "Ejecutar chequeo de código"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors detected"
+msgstr "Errores detectados"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review required: warnings found"
+msgstr "Revisión necesaria: se han encontrado avisos"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "Sin incidencias en los chequeos implementados (no equivale a certificación de WordPress.org)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Incomplete: not all files were checked"
+msgstr "Incompleto: no se han comprobado todos los archivos"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files analysed:"
+msgstr "Archivos analizados:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Findings:"
+msgstr "Incidencias:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Distinct rules:"
+msgstr "Reglas diferentes:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security:"
+msgstr "Seguridad:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All rules with findings"
+msgstr "Todas las reglas con incidencias"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Solo indicadores estáticos propios. Aquí no se ha ejecutado Plugin Check oficial, seguridad en vivo ni pruebas con PHP antiguo."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Progress"
+msgstr "Progreso"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Stop"
+msgstr "Detener"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Continue batch"
+msgstr "Continuar bloque"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Resume"
+msgstr "Reanudar"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Detailed results by file (technical view)"
+msgstr "Resultados detallados por archivo (vista técnica)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Download JSON"
+msgstr "Descargar JSON"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File"
+msgstr "Archivo"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security"
+msgstr "Seguridad"
+
+#: includes/admin-branding.php
+msgid "Version"
+msgstr "Versión"
+
+#: includes/admin-branding.php
+msgid "Last updated"
+msgstr "Última actualización"
+
+#: includes/admin-branding.php
+msgid "Version history and improvements"
+msgstr "Historial de versiones y mejoras"
+
+#: includes/class-admin.php
+msgid "Recomendaciones IA"
+msgstr "Recomendaciones IA"
+
+#: includes/class-ai-recommendations.php
+msgid "Identificar el producto con un título preciso y verificable."
+msgstr "Identificar el producto con un título preciso y verificable."
+
+#: includes/class-ai-recommendations.php
+msgid "Redactar un resumen que indique qué es el producto y para qué sirve, usando solo datos confirmados."
+msgstr "Redactar un resumen que indique qué es el producto y para qué sirve, usando solo datos confirmados."
+
+#: includes/class-ai-recommendations.php
+msgid "Documentar aplicaciones, límites, contenido y especificaciones respaldadas por la ficha del fabricante."
+msgstr "Documentar aplicaciones, límites, contenido y especificaciones respaldadas por la ficha del fabricante."
+
+#: includes/class-ai-recommendations.php
+msgid "Asignar una categoría WooCommerce existente que corresponda a la función real del producto."
+msgstr "Asignar una categoría WooCommerce existente que corresponda a la función real del producto."
+
+#: includes/class-ai-recommendations.php
+msgid "Contrastar el atributo y el título con la referencia del fabricante antes de corregir la especificación."
+msgstr "Contrastar el atributo y el título con la referencia del fabricante antes de corregir la especificación."
+
+#: includes/class-ai-recommendations.php
+msgid "Verificar la unidad y el valor técnico frente a la fuente original; no cambiar etiquetas automáticamente."
+msgstr "Verificar la unidad y el valor técnico frente a la fuente original; no cambiar etiquetas automáticamente."
+
+#: includes/class-ai-recommendations.php
+msgid "Comprobar que título y resumen describen el mismo artículo; la diferencia de palabras no prueba un error."
+msgstr "Comprobar que título y resumen describen el mismo artículo; la diferencia de palabras no prueba un error."
+
+#: includes/class-ai-recommendations.php
+msgid "Comprobar si existe una referencia o SKU estable del fabricante y documentarla si está verificada."
+msgstr "Comprobar si existe una referencia o SKU estable del fabricante y documentarla si está verificada."
+
+#: includes/class-ai-recommendations.php
+msgid "Reparar la lectura del producto antes de evaluar su información para asistentes."
+msgstr "Reparar la lectura del producto antes de evaluar su información para asistentes."
+
+#: includes/class-ai-recommendations.php
+msgid "Revisión humana necesaria"
+msgstr "Revisión humana necesaria"
+
+#: includes/class-ai-recommendations.php
+msgid "Recomendaciones para búsquedas con IA"
+msgstr "Recomendaciones para búsquedas con IA"
+
+#: includes/class-ai-recommendations.php
+msgid "Propuestas basadas en hallazgos verificables del último análisis de productos. No son puntuaciones de ChatGPT, Copilot ni Gemini, ni garantizan recomendaciones. Ningún contenido se modifica automáticamente."
+msgstr "Propuestas basadas en hallazgos verificables del último análisis de productos. No son puntuaciones de ChatGPT, Copilot ni Gemini, ni garantizan recomendaciones. Ningún contenido se modifica automáticamente."
+
+#: includes/class-ai-recommendations.php
+msgid "Cobertura: solo hallazgos incluidos en la muestra guardada del informe. Para revisar todo el catálogo, ejecuta la auditoría completa y consulta el JSON completo; esta vista no representa necesariamente todas las incidencias."
+msgstr "Cobertura: solo hallazgos incluidos en la muestra guardada del informe. Para revisar todo el catálogo, ejecuta la auditoría completa y consulta el JSON completo; esta vista no representa necesariamente todas las incidencias."
+
+#: includes/class-ai-recommendations.php
+msgid "No hay recomendaciones sustentadas en los hallazgos conservados. Esto no certifica que los productos estén optimizados para IA."
+msgstr "No hay recomendaciones sustentadas en los hallazgos conservados. Esto no certifica que los productos estén optimizados para IA."
+
+#: includes/class-ai-recommendations.php
+msgid "Producto"
+msgstr "Producto"
+
+#: includes/class-ai-recommendations.php
+msgid "Área"
+msgstr "Área"
+
+#: includes/class-ai-recommendations.php
+msgid "Propuesta"
+msgstr "Propuesta"
+
+#: includes/class-manual.php
+msgid "Recomendaciones IA en Productos"
+msgstr "Recomendaciones IA en Productos"
+
+#: includes/class-manual.php
+msgid "En Productos genera o consulta una auditoría y abre Recomendaciones IA. Revisa las tareas editoriales propuestas para identidad, usos, atributos, clasificación y coherencia. Cada recomendación procede de hallazgos de la muestra guardada y requiere revisión antes de editar el producto. No presupone una recomendación real de un asistente."
+msgstr "En Productos genera o consulta una auditoría y abre Recomendaciones IA. Revisa las tareas editoriales propuestas para identidad, usos, atributos, clasificación y coherencia. Cada recomendación procede de hallazgos de la muestra guardada y requiere revisión antes de editar el producto. No presupone una recomendación real de un asistente."
+
+#: includes/class-manual.php
+msgid "La tabla utiliza una muestra acotada. Un producto sin recomendación no queda certificado como correcto y una recomendación no justifica inventar especificaciones. Conserva el JSON de auditoría para revisar los hallazgos completos."
+msgstr "La tabla utiliza una muestra acotada. Un producto sin recomendación no queda certificado como correcto y una recomendación no justifica inventar especificaciones. Conserva el JSON de auditoría para revisar los hallazgos completos."
+
+#: includes/class-manual.php
+msgid "Contrato de recomendaciones IA"
+msgstr "Contrato de recomendaciones IA"
+
+#: includes/class-manual.php
+msgid "Desde 0.3.26, class-admin.php ofrece auditor_view=ai únicamente en el ámbito products. La vista deriva propuestas de los hallazgos verificables del informe persistido, sin consultar asistentes, alterar el catálogo ni exigir Insights. Respeta la cobertura de la muestra y conserva el contrato de exportación completa de Auditor."
+msgstr "Desde 0.3.26, class-admin.php ofrece auditor_view=ai únicamente en el ámbito products. La vista deriva propuestas de los hallazgos verificables del informe persistido, sin consultar asistentes, alterar el catálogo ni exigir Insights. Respeta la cobertura de la muestra y conserva el contrato de exportación completa de Auditor."
+
+#: includes/class-manual.php
+msgid "Al mantener esta vista, comprueba que las propuestas conservan su evidencia y destino de edición, que no inventan especificaciones y que no disparan una auditoría nueva al abrirla. La validación no demuestra por sí sola el posicionamiento o la visibilidad de un producto en IA."
+msgstr "Al mantener esta vista, comprueba que las propuestas conservan su evidencia y destino de edición, que no inventan especificaciones y que no disparan una auditoría nueva al abrirla. La validación no demuestra por sí sola el posicionamiento o la visibilidad de un producto en IA."
+
+#: includes/class-rules.php
+msgid "Etiqueta técnica \"%1$s\" incompatible con la especificación %2$s %3$s confirmada por título y descripción."
+msgstr "Etiqueta técnica \"%1$s\" incompatible con la especificación %2$s %3$s confirmada por título y descripción."
+
+#: includes/class-rules.php
+msgid "Verificar la etiqueta técnica con la ficha del fabricante; no modificarla automáticamente."
+msgstr "Verificar la etiqueta técnica con la ficha del fabricante; no modificarla automáticamente."
+
+#: includes/class-rules.php
+msgid "No existe relación hub_secondary_to_category en seo_relations."
+msgstr "No existe relación hub_secondary_to_category en seo_relations."
+
+#: includes/class-rules.php
+msgid "Vincular la categoría con un Hub secundario mediante la arquitectura SEO canónica."
+msgstr "Vincular la categoría con un Hub secundario mediante la arquitectura SEO canónica."
+
+#: includes/class-ai-recommendations.php
+msgid "Identidad"
+msgstr "Identidad"
+
+#: includes/class-ai-recommendations.php
+msgid "Usos"
+msgstr "Usos"
+
+#: includes/class-ai-recommendations.php
+msgid "Arquitectura"
+msgstr "Arquitectura"
+
+#: includes/class-ai-recommendations.php
+msgid "Especificaciones"
+msgstr "Especificaciones"
+
+#: includes/class-ai-recommendations.php
+msgid "Coherencia"
+msgstr "Coherencia"
+
+#: includes/class-ai-recommendations.php
+msgid "Técnica"
+msgstr "Técnica"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Advertencia"
+msgstr "Advertencia"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Sin comprobar"
+msgstr "Sin comprobar"
+
+#: includes/official-excerpt.php
+msgid "Official plugin page"
+msgstr "Página oficial del plugin"
