@@ -27,7 +27,7 @@ class WP_Error {
 }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 
-class TCD_Knowledge_Transfer {
+class TaxoCommerce_Dependiente_Knowledge_Transfer {
     public static function rules_table() { return 'wp_tcd_rules'; }
     public static function l9_table() { return 'wp_tcd_l9'; }
 }
@@ -58,27 +58,27 @@ function expect_quality( $condition, $message ) {
     }
 }
 
-$defaults = TCD_Intelligence::default_quality_thresholds();
+$defaults = TaxoCommerce_Dependiente_Intelligence::default_quality_thresholds();
 expect_quality( count( $defaults ) === 10 && $defaults[1] === 94 && $defaults[9] === 88, 'backward-compatible defaults' );
-expect_quality( TCD_Intelligence::quality_thresholds() === $defaults, 'default settings on existing installations' );
+expect_quality( TaxoCommerce_Dependiente_Intelligence::quality_thresholds() === $defaults, 'default settings on existing installations' );
 
 $values = $defaults;
 $values[1] = '0';
 $values[2] = '100';
 $values[9] = '70.5';
-expect_quality( ! is_wp_error( TCD_Intelligence::set_quality_thresholds( $values ) ), 'valid min/max/fractional settings' );
-$saved = TCD_Intelligence::quality_thresholds();
+expect_quality( ! is_wp_error( TaxoCommerce_Dependiente_Intelligence::set_quality_thresholds( $values ) ), 'valid min/max/fractional settings' );
+$saved = TaxoCommerce_Dependiente_Intelligence::quality_thresholds();
 expect_quality( $saved[1] === 0.0 && $saved[2] === 100.0 && $saved[9] === 70.5, 'settings persisted by lesson' );
 
 foreach ( array( '-1', '101', '70.55', 'abc', '1e2' ) as $invalid ) {
     $bad = $values;
     $bad[9] = $invalid;
-    expect_quality( is_wp_error( TCD_Intelligence::set_quality_thresholds( $bad ) ), 'invalid percentage rejected: ' . $invalid );
+    expect_quality( is_wp_error( TaxoCommerce_Dependiente_Intelligence::set_quality_thresholds( $bad ) ), 'invalid percentage rejected: ' . $invalid );
 }
 $bad = $values;
 unset( $bad[10] );
-expect_quality( is_wp_error( TCD_Intelligence::set_quality_thresholds( $bad ) ), 'incomplete request rejected' );
-expect_quality( TCD_Intelligence::quality_thresholds()[9] === 70.5, 'invalid requests never overwrite saved settings' );
+expect_quality( is_wp_error( TaxoCommerce_Dependiente_Intelligence::set_quality_thresholds( $bad ) ), 'incomplete request rejected' );
+expect_quality( TaxoCommerce_Dependiente_Intelligence::quality_thresholds()[9] === 70.5, 'invalid requests never overwrite saved settings' );
 
 $report = array(
     'evaluated'=>180,
@@ -98,7 +98,7 @@ $wpdb->quality_row = array(
     'status'=>'failed', 'report_json'=>json_encode( $report ),
 );
 $before = $wpdb->quality_row;
-$accepted = TCD_Intelligence::accept_failed_quality( 9, 501 );
+$accepted = TaxoCommerce_Dependiente_Intelligence::accept_failed_quality( 9, 501 );
 expect_quality( ! is_wp_error( $accepted ), 'owner accepts a completed exam already meeting the new minimum' );
 expect_quality( $wpdb->quality_row['status'] === 'passed' && $wpdb->quality_row['threshold'] === 0.705, 'new gate persisted' );
 expect_quality( $wpdb->quality_row['pass_top8'] === 131 && $wpdb->quality_row['failed'] === 49, 'actual scores and failures unchanged' );
@@ -107,20 +107,20 @@ expect_quality( $after['failures'] === $report['failures'] && $after['pass_top8'
 expect_quality( $after['owner_acceptance']['accepted_by'] === 42, 'actor is audited' );
 expect_quality( $after['owner_acceptance']['previous_threshold'] === 0.88, 'old threshold is audited' );
 expect_quality( $wpdb->activated === 2, 'learned stage promoted on explicit acceptance' );
-expect_quality( is_wp_error( TCD_Intelligence::accept_failed_quality( 9, 501 ) ), 'previously accepted exam cannot be accepted twice' );
+expect_quality( is_wp_error( TaxoCommerce_Dependiente_Intelligence::accept_failed_quality( 9, 501 ) ), 'previously accepted exam cannot be accepted twice' );
 
 $wpdb->quality_row = $before;
 $strict = $values;
 $strict[9] = '75';
-TCD_Intelligence::set_quality_thresholds( $strict );
+TaxoCommerce_Dependiente_Intelligence::set_quality_thresholds( $strict );
 $updates = $wpdb->updates;
-expect_quality( is_wp_error( TCD_Intelligence::accept_failed_quality( 9, 501 ) ), 'below-threshold exam not accepted' );
+expect_quality( is_wp_error( TaxoCommerce_Dependiente_Intelligence::accept_failed_quality( 9, 501 ) ), 'below-threshold exam not accepted' );
 expect_quality( $wpdb->updates === $updates && $wpdb->quality_row['status'] === 'failed', 'rejected acceptance does not modify results' );
 
 $academy = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcd-academy.php' );
 $admin = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcd-admin.php' );
 expect_quality( strpos( $academy, "elseif('accept_quality'===\$action)" ) !== false, 'accept action wired to training state' );
-expect_quality( strpos( $academy, 'TCD_Intelligence::set_quality_thresholds' ) !== false, 'threshold save action exists' );
+expect_quality( strpos( $academy, 'TaxoCommerce_Dependiente_Intelligence::set_quality_thresholds' ) !== false, 'threshold save action exists' );
 expect_quality( strpos( $academy, "map_deep(wp_unslash(\$_POST['thresholds']),'sanitize_text_field')" ) !== false, 'threshold inputs sanitized before validation' );
 expect_quality( strpos( $admin, 'name="thresholds[' ) !== false, 'lesson-specific settings fields visible' );
 expect_quality( strpos( $admin, 'tcd_action" value="accept_quality' ) !== false, 'manual acceptance button available' );

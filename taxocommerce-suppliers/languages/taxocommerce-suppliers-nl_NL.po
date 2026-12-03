@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.37\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.39\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2530,3 +2530,69 @@ msgstr "Duur"
 
 msgid "Response"
 msgstr "Antwoord"
+
+msgid "A filtered acceptance job is already active."
+msgstr "Er is al een gefilterde acceptatietaak actief."
+
+msgid "Apply at least one filter before accepting all matching products."
+msgstr "Pas minstens één filter toe voordat je alle overeenkomende producten accepteert."
+
+msgid "The filter matches more than 100,000 references. Narrow it before starting; no products have been accepted."
+msgstr "Het filter komt overeen met meer dan 100.000 referenties. Beperk het voordat je begint; er zijn geen producten geaccepteerd."
+
+msgid "The filter results changed. Reload the inventory and confirm again."
+msgstr "De filterresultaten zijn gewijzigd. Laad de voorraad opnieuw en bevestig nogmaals."
+
+msgid "Interrupted reference: review its WooCommerce link before retrying. It will be recorded as an error when you resume."
+msgstr "Onderbroken referentie: controleer de WooCommerce-koppeling voordat je het opnieuw probeert. Bij hervatten wordt deze als fout geregistreerd."
+
+msgid "The acceptance job is unavailable or has changed."
+msgstr "De acceptatietaak is niet beschikbaar of is gewijzigd."
+
+msgid "Paused due to memory pressure."
+msgstr "Gepauzeerd wegens geheugendruk."
+
+msgid "Another administrator owns this acceptance job."
+msgstr "Een andere beheerder is eigenaar van deze acceptatietaak."
+
+msgid "This operation can link and update existing WooCommerce products (including prices and stock). New products are created as drafts. Continue with all filtered references?"
+msgstr "Deze bewerking kan bestaande WooCommerce-producten koppelen en bijwerken (inclusief prijzen en voorraad). Nieuwe producten worden als concepten aangemaakt. Doorgaan met alle gefilterde referenties?"
+
+msgid "Matching references"
+msgstr "Overeenkomende referenties"
+
+msgid "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
+msgstr "Houd dit tabblad open terwijl de batches worden verwerkt. Je kunt pauzeren, het sluiten en later hervatten zonder de producten opnieuw te selecteren."
+
+msgid "Accept all filtered products"
+msgstr "Massale acceptatie: alle gefilterde resultaten"
+
+msgid "Refresh inventory results"
+msgstr "Voorraadresultaten vernieuwen"
+
+msgid "Applied job filters"
+msgstr "Toegepaste taakfilters"
+
+msgid "New drafts"
+msgstr "Nieuwe concepten"
+
+msgid "Existing products linked or updated"
+msgstr "Bestaande producten gekoppeld of bijgewerkt"
+
+msgid "Skipped"
+msgstr "Overgeslagen"
+
+msgid "Recent errors or skipped references (up to 100)"
+msgstr "Recente fouten of overgeslagen referenties (maximaal 100)"
+
+msgid "Accept selected products"
+msgstr "Geselecteerde producten accepteren"
+
+msgid "The supplier reference changed after confirmation; review it before accepting."
+msgstr "De leveranciersreferentie is na bevestiging gewijzigd; controleer deze voordat je hem accepteert."
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
+msgstr "Geselecteerde producten accepteren verwerkt alleen de aangevinkte rijen. Massale acceptatie verwerkt alle resultaten van het toegepaste filter, ongeacht de paginering. Bevestig het aantal en het effect op bestaande producten. De browser verzendt kleine opeenvolgende batches; je kunt pauzeren of na het sluiten van het tabblad hervatten. Stoppen behoudt de voltooide wijzigingen. Een filter mag maximaal 100.000 referenties per taak bevatten; boven die grens wordt geen gedeeltelijke taak gestart."
+
+msgid "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."
+msgstr "De gefilterde acceptatietaak bewaart een vaste momentopname van rij-ID’s en vingerafdrukken in WordPress-opties zonder automatisch laden. Een adviserende vergrendeling voor de site en de acceptatievergrendeling per rij serialiseren de controlepunten; elke rij wordt vóór het schrijven als in uitvoering gemarkeerd. Gewijzigde rijen worden overgeslagen en onderbroken rijen vereisen controle; de normale acceptatiewerkwijze blijft behouden."

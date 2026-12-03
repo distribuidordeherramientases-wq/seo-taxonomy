@@ -30,11 +30,11 @@ function get_term_by( $field, $name, $tax ) { return 'Power tools' === $name ? n
 function get_terms( $args ) { return 'Power tools' === $args['search'] ? array( new WP_Term() ) : array(); }
 function get_posts( $args ) { return 'Shop guide' === ( $args['title'] ?? $args['s'] ?? '' ) ? array( new WP_Post() ) : array(); }
 function get_the_title( $id ) { return 81 === $id ? 'Shop guide' : ''; }
-class TCD_Knowledge_Transfer {
+class TaxoCommerce_Dependiente_Knowledge_Transfer {
     public static function rules_table() { return 'fixture_rules'; }
     public static function l9_table() { return 'fixture_l9'; }
 }
-class TCD_Academy {
+class TaxoCommerce_Dependiente_Academy {
     public static $writes = array();
     public static function upsert_maintenance_item( $lesson, $item ) { self::$writes[] = array( $lesson, $item['source_id'] ); return true; }
 }
@@ -67,35 +67,35 @@ $GLOBALS['wpdb'] = new M12_Eval_DB();
 require dirname( __DIR__ ) . '/includes/class-tcd-sources.php';
 require dirname( __DIR__ ) . '/includes/class-tcd-intelligence.php';
 try {
-    $thresholds = TCD_Intelligence::default_quality_thresholds();
+    $thresholds = TaxoCommerce_Dependiente_Intelligence::default_quality_thresholds();
     $category = array(
         'lesson' => 1, 'source_type' => 'termproduct_cat', 'source_id' => 71, 'title' => 'Power tools',
         'facts' => array( 'taxonomy' => 'product_cat', 'vocabulary' => array( 'tipo' => array( array( 'label' => 'Power tools', 'slug' => 'power-tools' ) ) ) ),
     );
-    $result = TCD_Intelligence::train_continuous_source( array( $category ), 'maintenance:m12:1:1', $thresholds );
+    $result = TaxoCommerce_Dependiente_Intelligence::train_continuous_source( array( $category ), 'maintenance:m12:1:1', $thresholds );
     check_eval( $result['passed'], 'Real category and integrated regressions pass' );
     check_eval( array( 1, 8, 10 ) === array_keys( $result['phases'] ), 'Only applicable phases evaluated' );
     foreach ( $result['phases'] as $phase ) check_eval( 1 === $phase['evaluated'] && 1 === $phase['top1'] && 1 === $phase['top8'], 'Actual category identity and regression' );
-    check_eval( array( array( 1, 71 ) ) === TCD_Academy::$writes, 'Knowledge writes only after all quality phases' );
+    check_eval( array( array( 1, 71 ) ) === TaxoCommerce_Dependiente_Academy::$writes, 'Knowledge writes only after all quality phases' );
     $old_rules = $GLOBALS['wpdb']->rules;
-    $result = TCD_Intelligence::train_continuous_source( array( $category ), 'maintenance:m12:2:1', $thresholds );
+    $result = TaxoCommerce_Dependiente_Intelligence::train_continuous_source( array( $category ), 'maintenance:m12:2:1', $thresholds );
     check_eval( $result['passed'] && $old_rules === $GLOBALS['wpdb']->rules, 'Existing active global rules preserved exactly' );
     $page = array( 'lesson' => 5, 'source_type' => 'page', 'source_id' => 81, 'title' => 'Shop guide', 'facts' => array( 'tags' => array( 'post_tag' => array( 'guide' ) ) ) );
-    $result = TCD_Intelligence::train_continuous_source( array( $page ), 'maintenance:m12:3:1', $thresholds );
+    $result = TaxoCommerce_Dependiente_Intelligence::train_continuous_source( array( $page ), 'maintenance:m12:3:1', $thresholds );
     check_eval( $result['passed'] && array( 5, 8, 10 ) === array_keys( $result['phases'] ), 'Independent editorial content uses real L5/L8/L10' );
-    $writes = TCD_Academy::$writes;
+    $writes = TaxoCommerce_Dependiente_Academy::$writes;
     $activations = $GLOBALS['wpdb']->activations;
     $bad = $page; $bad['title'] = 'No search match';
-    $result = TCD_Intelligence::train_continuous_source( array( $bad ), 'maintenance:m12:4:1', $thresholds );
+    $result = TaxoCommerce_Dependiente_Intelligence::train_continuous_source( array( $bad ), 'maintenance:m12:4:1', $thresholds );
     check_eval( ! $result['passed'] && 0 === $result['phases'][5]['top8'], 'No invented pass for failed retrieval' );
-    check_eval( $writes === TCD_Academy::$writes && $activations === $GLOBALS['wpdb']->activations, 'Failed quality cannot promote or overwrite knowledge' );
+    check_eval( $writes === TaxoCommerce_Dependiente_Academy::$writes && $activations === $GLOBALS['wpdb']->activations, 'Failed quality cannot promote or overwrite knowledge' );
     $bad = $page; $bad['facts'] = array();
-    $result = TCD_Intelligence::train_continuous_source( array( $bad ), 'maintenance:m12:4:2', $thresholds );
+    $result = TaxoCommerce_Dependiente_Intelligence::train_continuous_source( array( $bad ), 'maintenance:m12:4:2', $thresholds );
     check_eval( ! $result['passed'] && 0 === $result['phases'][5]['evaluated'], 'Invalid source not given fictional score' );
     $new = $category; $new['facts']['vocabulary']['tipo'][0] = array( 'label' => 'Drills', 'slug' => 'drills' );
     $GLOBALS['wpdb']->fail_write = true;
     $failed = false;
-    try { TCD_Intelligence::train_continuous_source( array( $new ), 'maintenance:m12:5:1', $thresholds ); } catch ( RuntimeException $error ) { $failed = 'm12_rule_write_error' === $error->getMessage(); }
-    check_eval( $failed && $writes === TCD_Academy::$writes, 'SQL stage failures propagate for transaction rollback' );
+    try { TaxoCommerce_Dependiente_Intelligence::train_continuous_source( array( $new ), 'maintenance:m12:5:1', $thresholds ); } catch ( RuntimeException $error ) { $failed = 'm12_rule_write_error' === $error->getMessage(); }
+    check_eval( $failed && $writes === TaxoCommerce_Dependiente_Academy::$writes, 'SQL stage failures propagate for transaction rollback' );
     echo "PASS: real M12 category/editorial evaluators, integrated L8/L10, shared-rule preservation, quality gates and write error propagation.\n";
 } catch ( Throwable $error ) { fwrite( STDERR, 'FAIL M12 evaluator: ' . $error->getMessage() . PHP_EOL ); exit( 1 ); }

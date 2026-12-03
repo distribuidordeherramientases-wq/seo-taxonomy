@@ -28,14 +28,14 @@ m11_assert( false !== strpos( $build, 'self::evaluate_row( 9, $row, \'\' )' ), '
 m11_assert( false !== strpos( $build, 'self::representative_sample(' ), 'distributed representative sample' );
 m11_assert( false !== strpos( $build, "                180" ), '180 cases instead of first 100' );
 m11_assert( false === strpos( $build, 'LIMIT 100' ), 'no first-100 bias' );
-m11_assert( false !== strpos( $build, 'TCD_Load::batch_size()' ), 'CPU-aware batch size' );
+m11_assert( false !== strpos( $build, 'TaxoCommerce_Dependiente_Load::batch_size()' ), 'CPU-aware batch size' );
 m11_assert( false !== strpos( $build, 'microtime( true ) - $started >= 12' ), 'bounded wall time' );
 m11_assert( false !== strpos( $build, 'self::INTERPRETER_PROGRESS' ), 'progress persists between requests' );
 m11_assert( false !== strpos( $build, "if ( ! \$done ) return \$state;" ), 'partial result is not passed' );
 m11_assert( false !== strpos( $build, "if ( 'ready' !== \$state['status'] )" ), 'failed quality gate not bypassed' );
 m11_assert( false !== strpos( $build, 'delete_option( self::INTERPRETER_PROGRESS )' ), 'progress cleared after full validation' );
 
-$method = new ReflectionMethod( 'TCD_Intelligence', 'representative_sample' );
+$method = new ReflectionMethod( 'TaxoCommerce_Dependiente_Intelligence', 'representative_sample' );
 $method->setAccessible( true );
 $population = array();
 for ( $id = 1; $id <= 13838; $id++ ) $population[] = array( 'id' => $id );

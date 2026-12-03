@@ -25,7 +25,7 @@ $search = file_get_contents($root . '/includes/class-tcd-search.php');
 $academy = file_get_contents($root . '/includes/class-tcd-academy.php');
 $admin = file_get_contents($root . '/includes/class-tcd-admin.php');
 
-original_interpreter_assert(strpos($ported_runtime, 'final class TCD_Original_Interprete') !== false, 'real original runtime class');
+original_interpreter_assert(strpos($ported_runtime, 'final class TaxoCommerce_Dependiente_Original_Interprete') !== false, 'real original runtime class');
 foreach (array('correct_typos','analyze_language','classify_with_linguista',
     'canonical_action_for_concept','safe_learned_lemma','plan_clarification') as $method) {
     original_interpreter_assert(strpos($legacy_runtime, 'function ' . $method) !== false
@@ -51,8 +51,8 @@ original_interpreter_assert(
     file_get_contents($legacy . '/linguista/data/curriculum-v1.php') ===
     file_get_contents($copy . '/data/curriculum-v1.php'), 'same curriculum'
 );
-original_interpreter_assert(strpos($search, 'TCD_Original_Interprete::interpret(') !== false, 'real original interpreter called in public runtime');
-original_interpreter_assert(strpos($academy, 'TCD_Original_Linguista::process_control_start(') !== false, 'original Linguist starts in M11');
+original_interpreter_assert(strpos($search, 'TaxoCommerce_Dependiente_Original_Interprete::interpret(') !== false, 'real original interpreter called in public runtime');
+original_interpreter_assert(strpos($academy, 'TaxoCommerce_Dependiente_Original_Linguista::process_control_start(') !== false, 'original Linguist starts in M11');
 original_interpreter_assert(strpos($admin, 'Intérprete original v1.2.0') !== false && strpos($admin, 'M11 · Intérprete original') !== false && strpos($admin, 'nav-tab-wrapper') !== false, 'single training surface');
 original_interpreter_assert(strpos($ported_course, "'tcd_original_linguista_worker'") !== false, 'durable background worker');
 original_interpreter_assert(strpos($ported_db, "'seo_interprete_lexicon'") !== false, 'retained trained lexicon');

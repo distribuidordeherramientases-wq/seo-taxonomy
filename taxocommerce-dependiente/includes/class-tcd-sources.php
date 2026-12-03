@@ -7,7 +7,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-final class TCD_Sources {
+final class TaxoCommerce_Dependiente_Sources {
     const GROUP_TAXONOMIES = array( 'tc_tipo', 'tc_rol', 'tc_semantic_tag' );
     const FAQ_TYPES = array( 'tc_faq', 'taxocommerce_faq', 'faq' );
 
@@ -260,7 +260,7 @@ final class TCD_Sources {
         $knowledge_id = absint( $knowledge_id );
         if ( ! in_array( $lesson, array( 8, 10 ), true ) || ! $knowledge_id ) return null;
 
-        $table = TCD_Academy::knowledge_table();
+        $table = TaxoCommerce_Dependiente_Academy::knowledge_table();
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Academy source batches read live plugin-owned data with prepared queries; caching would conceal new lesson records.
         $row = $wpdb->get_row( $wpdb->prepare(
             "SELECT id,lesson,source_type,source_id,title,context_json,status
@@ -996,7 +996,7 @@ final class TCD_Sources {
 
     private static function review_source_total( $lesson ) {
         global $wpdb;
-        $table = TCD_Academy::knowledge_table();
+        $table = TaxoCommerce_Dependiente_Academy::knowledge_table();
         // L8 samples L1-L7; L10 samples L1-L9. All lesson numbers are contiguous.
         // Read the grouped counts once instead of issuing seven or nine SQL round trips.
         $max_lesson = 8 === absint( $lesson ) ? 7 : 9;
@@ -1026,7 +1026,7 @@ final class TCD_Sources {
 
     private static function review_batch( $lesson, $cursor, $limit ) {
         global $wpdb;
-        $table = TCD_Academy::knowledge_table();
+        $table = TaxoCommerce_Dependiente_Academy::knowledge_table();
         // L8 reviews L1-L7 and L10 reviews L1-L9. Keep the query structure
         // constant: -1 makes the two unused L8 branches return no rows.
         // The 110-row cap is applied inside each lesson before global pagination.

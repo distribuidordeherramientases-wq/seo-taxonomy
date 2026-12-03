@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-final class TCD_Knowledge_Transfer {
+final class TaxoCommerce_Dependiente_Knowledge_Transfer {
 
 	const SCHEMA_NAME    = 'taxocommerce_dependiente_knowledge';
 	const SCHEMA_VERSION = 1;
@@ -167,7 +167,7 @@ final class TCD_Knowledge_Transfer {
 
 	public static function stats() {
 		global $wpdb;
-		$knowledge = TCD_Academy::knowledge_table();
+		$knowledge = TaxoCommerce_Dependiente_Academy::knowledge_table();
 		$rules     = self::rules_table();
 		$l9        = self::l9_table();
 		$lessons   = self::legacy_lessons_table();
@@ -301,7 +301,7 @@ final class TCD_Knowledge_Transfer {
 		$stats       = self::stats();
 		$report      = self::last_report();
 		$last_import = self::last_import();
-		$learning    = TCD_Academy::state();
+		$learning    = TaxoCommerce_Dependiente_Academy::state();
 		$busy        = 'running' === (string) ( $learning['status'] ?? '' );
 		?>
 		<section id="tcd-portable-knowledge" style="padding:18px;background:#fff;border:1px solid #c3c4c7">
@@ -420,7 +420,7 @@ final class TCD_Knowledge_Transfer {
 
 		$stats      = self::stats();
 		$checkpoint = wp_generate_uuid4();
-		$state      = TCD_Academy::state();
+		$state      = TaxoCommerce_Dependiente_Academy::state();
 
 		update_option(
 			self::LAST_EXPORT,
@@ -459,7 +459,7 @@ final class TCD_Knowledge_Transfer {
 
 		echo '"modern_knowledge":[';
 		self::stream_table(
-			TCD_Academy::knowledge_table(),
+			TaxoCommerce_Dependiente_Academy::knowledge_table(),
 			static function ( $row ) {
 				$context = json_decode( (string) ( $row['context_json'] ?? '' ), true );
 				return array(
@@ -570,7 +570,7 @@ final class TCD_Knowledge_Transfer {
 			self::save_report( array( 'error' => 'Debes confirmar explícitamente la fusión.' ) );
 			self::redirect();
 		}
-		$state = TCD_Academy::state();
+		$state = TaxoCommerce_Dependiente_Academy::state();
 		if ( 'running' === (string) ( $state['status'] ?? '' ) ) {
 			self::save_report( array( 'error' => 'Dependiente está aprendiendo. Detén el proceso antes de importar conocimiento.' ) );
 			self::redirect();
@@ -805,7 +805,7 @@ final class TCD_Knowledge_Transfer {
 
 	private static function merge_modern_knowledge( $rows ) {
 		global $wpdb;
-		$table  = TCD_Academy::knowledge_table();
+		$table  = TaxoCommerce_Dependiente_Academy::knowledge_table();
 		$result = array( 'inserted' => 0, 'identical' => 0, 'conflicts' => 0, 'ignored' => 0 );
 		foreach ( $rows as $row ) {
 			if ( ! is_array( $row ) ) {

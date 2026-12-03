@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.37\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.39\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2531,3 +2531,69 @@ msgstr "Duration"
 
 msgid "Response"
 msgstr "Response"
+
+msgid "A filtered acceptance job is already active."
+msgstr "A filtered acceptance job is already active."
+
+msgid "Apply at least one filter before accepting all matching products."
+msgstr "Apply at least one filter before accepting all matching products."
+
+msgid "The filter matches more than 100,000 references. Narrow it before starting; no products have been accepted."
+msgstr "The filter matches more than 100,000 references. Narrow it before starting; no products have been accepted."
+
+msgid "The filter results changed. Reload the inventory and confirm again."
+msgstr "The filter results changed. Reload the inventory and confirm again."
+
+msgid "Interrupted reference: review its WooCommerce link before retrying. It will be recorded as an error when you resume."
+msgstr "Interrupted reference: review its WooCommerce link before retrying. It will be recorded as an error when you resume."
+
+msgid "The acceptance job is unavailable or has changed."
+msgstr "The acceptance job is unavailable or has changed."
+
+msgid "Paused due to memory pressure."
+msgstr "Paused due to memory pressure."
+
+msgid "Another administrator owns this acceptance job."
+msgstr "Another administrator owns this acceptance job."
+
+msgid "This operation can link and update existing WooCommerce products (including prices and stock). New products are created as drafts. Continue with all filtered references?"
+msgstr "This operation can link and update existing WooCommerce products (including prices and stock). New products are created as drafts. Continue with all filtered references?"
+
+msgid "Matching references"
+msgstr "Matching references"
+
+msgid "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
+msgstr "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
+
+msgid "Accept all filtered products"
+msgstr "Accept all filtered products"
+
+msgid "Refresh inventory results"
+msgstr "Refresh inventory results"
+
+msgid "Applied job filters"
+msgstr "Applied job filters"
+
+msgid "New drafts"
+msgstr "New drafts"
+
+msgid "Existing products linked or updated"
+msgstr "Existing products linked or updated"
+
+msgid "Skipped"
+msgstr "Skipped"
+
+msgid "Recent errors or skipped references (up to 100)"
+msgstr "Recent errors or skipped references (up to 100)"
+
+msgid "Accept selected products"
+msgstr "Accept selected products"
+
+msgid "The supplier reference changed after confirmation; review it before accepting."
+msgstr "The supplier reference changed after confirmation; review it before accepting."
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
+msgstr "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
+
+msgid "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."
+msgstr "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."

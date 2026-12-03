@@ -77,13 +77,13 @@ class TestTCDDatabase {
 }
 $GLOBALS['wpdb'] = new TestTCDDatabase();
 
-class TCD_Load {
+class TaxoCommerce_Dependiente_Load {
     public static function batch_size() { return 4; }
     public static function delay() { return 1; }
     public static function begin() { return microtime( true ); }
     public static function finish( $a, $n ) { return array( 'priority' => 3, 'batch' => 4, 'next_batch' => 4, 'elapsed' => 0.001, 'cpu_percent' => null, 'memory_percent' => null ); }
 }
-class TCD_Sources {
+class TaxoCommerce_Dependiente_Sources {
     public static function syllabus() { return array( 1 => array( 'key' => 'categories' ), 2 => array( 'key' => 'products' ), 3 => array( 'key' => 'vocabulary' ) ); }
     public static function batch( $lesson, $cursor, $limit ) {
         if ( 1 === $lesson ) {
@@ -96,7 +96,7 @@ class TCD_Sources {
         return array( 'items' => array(), 'cursor' => 0, 'more' => false );
     }
 }
-class TCD_Intelligence {
+class TaxoCommerce_Dependiente_Intelligence {
     public static function backfill_next_missing( $lesson ) { return null; }
 }
 function require_test( $passed, $message ) {
@@ -107,54 +107,54 @@ function require_test( $passed, $message ) {
 }
 require_once dirname( __DIR__ ) . '/includes/class-tcd-academy.php';
 $run = 'focazul-empty-run';
-update_option( TCD_Academy::STATE, array(
+update_option( TaxoCommerce_Dependiente_Academy::STATE, array(
     'run_id' => $run, 'lesson' => 1, 'phase' => 'snapshot', 'status' => 'running',
     'snapshot_id' => 0, 'snapshot_cursor' => 0, 'learning_cursor' => 0,
 ) );
-$reflect = new ReflectionMethod( 'TCD_Academy', 'build_snapshot' );
+$reflect = new ReflectionMethod( 'TaxoCommerce_Dependiente_Academy', 'build_snapshot' );
 $reflect->setAccessible( true );
-require_test( ! TCD_Academy::has_published_catalog_products(), 'This fixture must have zero products.' );
-$reflect->invoke( null, TCD_Academy::state() );
-$one = TCD_Academy::state();
+require_test( ! TaxoCommerce_Dependiente_Academy::has_published_catalog_products(), 'This fixture must have zero products.' );
+$reflect->invoke( null, TaxoCommerce_Dependiente_Academy::state() );
+$one = TaxoCommerce_Dependiente_Academy::state();
 require_test( 1 === $one['lesson'] && 'learning' === $one['phase'], 'L1 category snapshot must proceed without products.' );
 require_test( 'ready' === $GLOBALS['wpdb']->snapshots[1]['status'], 'L1 category snapshot must be sealed for learning.' );
 require_test( 1 === $GLOBALS['wpdb']->snapshots[1]['source_count'], 'A category is still a valid L1 source.' );
 
 // Simulate L1 passing quality (the quality engine is covered independently).
-TCD_Academy::save( array( 'lesson' => 2, 'phase' => 'snapshot', 'snapshot_id' => 0, 'snapshot_cursor' => 0 ) );
-$reflect->invoke( null, TCD_Academy::state() );
-$after = TCD_Academy::state();
+TaxoCommerce_Dependiente_Academy::save( array( 'lesson' => 2, 'phase' => 'snapshot', 'snapshot_id' => 0, 'snapshot_cursor' => 0 ) );
+$reflect->invoke( null, TaxoCommerce_Dependiente_Academy::state() );
+$after = TaxoCommerce_Dependiente_Academy::state();
 require_test( 3 === $after['lesson'] && 'running' === $after['status'], 'Zero-product L2 must advance immediately to L3.' );
 require_test( 'skipped_empty' === $GLOBALS['wpdb']->snapshots[2]['status'], 'L2 must be recorded as skipped, not passed.' );
 require_test( 0 === $GLOBALS['wpdb']->snapshots[2]['source_count'], 'Empty L2 must not fabricate sources.' );
 require_test( ! empty( $GLOBALS['wpdb']->snapshots[2]['completed_at'] ), 'Skipped L2 must remain auditable.' );
-require_test( ! empty( $GLOBALS['tcd_scheduled'][ TCD_Academy::CRON_HOOK ] ), 'Next lesson must be queued.' );
+require_test( ! empty( $GLOBALS['tcd_scheduled'][ TaxoCommerce_Dependiente_Academy::CRON_HOOK ] ), 'Next lesson must be queued.' );
 $reflect->invoke( null, $after );
-$after = TCD_Academy::state();
+$after = TaxoCommerce_Dependiente_Academy::state();
 require_test( 4 === $after['lesson'], 'Zero Vocabulary L3 must also advance.' );
 require_test( 'skipped_empty' === $GLOBALS['wpdb']->snapshots[3]['status'], 'L3 must be recorded as skipped.' );
 require_test( 0 === $after['learned'] && 0 === $after['unlearned'], 'No fake learned/unlearned records.' );
-require_test( count( array_filter( TCD_Academy::logs(), static function ( $row ) {
+require_test( count( array_filter( TaxoCommerce_Dependiente_Academy::logs(), static function ( $row ) {
     return 'lesson_skipped_empty' === $row['event'];
 } ) ) === 2, 'Both skipped lessons must have audit events.' );
 
 // When WP-Cron and the legacy supervisor cannot advance, the authorized
 // overview may do a few lock-protected chunks, not an unbounded training job.
-delete_option( TCD_Academy::LAST_TICK );
-delete_option( TCD_Academy::ADMIN_FALLBACK );
-$count = TCD_Academy::admin_fallback_tick();
+delete_option( TaxoCommerce_Dependiente_Academy::LAST_TICK );
+delete_option( TaxoCommerce_Dependiente_Academy::ADMIN_FALLBACK );
+$count = TaxoCommerce_Dependiente_Academy::admin_fallback_tick();
 require_test( $count >= 1 && $count <= 4, 'Admin fallback must be bounded.' );
-require_test( TCD_Academy::state()['lesson'] > 4, 'Admin fallback must advance empty lessons.' );
-require_test( 0 === TCD_Academy::admin_fallback_tick(), 'Fallback must not run again immediately.' );
+require_test( TaxoCommerce_Dependiente_Academy::state()['lesson'] > 4, 'Admin fallback must advance empty lessons.' );
+require_test( 0 === TaxoCommerce_Dependiente_Academy::admin_fallback_tick(), 'Fallback must not run again immediately.' );
 
 // SQL failure is not an empty lesson: it is a real error and must not skip.
-TCD_Academy::save( array( 'lesson' => 8, 'phase' => 'snapshot', 'snapshot_id' => 0, 'snapshot_cursor' => 0, 'status' => 'running' ) );
+TaxoCommerce_Dependiente_Academy::save( array( 'lesson' => 8, 'phase' => 'snapshot', 'snapshot_id' => 0, 'snapshot_cursor' => 0, 'status' => 'running' ) );
 $GLOBALS['wpdb']->fail_next_count = true;
 try {
-    $reflect->invoke( null, TCD_Academy::state() );
+    $reflect->invoke( null, TaxoCommerce_Dependiente_Academy::state() );
     require_test( false, 'SQL errors must not become skipped_empty.' );
 } catch ( RuntimeException $e ) {
     require_test( false !== strpos( $e->getMessage(), 'base de datos' ), 'The SQL error must remain visible.' );
 }
-require_test( 8 === TCD_Academy::state()['lesson'], 'SQL failure must not advance the lesson.' );
+require_test( 8 === TaxoCommerce_Dependiente_Academy::state()['lesson'], 'SQL failure must not advance the lesson.' );
 echo "PASS: L1 without products, L2/L3 skipped with audit, bounded admin fallback, SQL errors preserved.\n";

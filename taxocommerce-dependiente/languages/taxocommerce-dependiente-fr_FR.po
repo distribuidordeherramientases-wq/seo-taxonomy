@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-dependiente 0.3.49\n"
+"Project-Id-Version: taxocommerce-dependiente 0.3.50\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1474,9 +1474,9 @@ msgstr "4. Chaîne d'apprentissage L1–L10"
 
 #: includes/class-tcd-manual.php:316
 msgid ""
-"TCD_Sources obtiene el material de la lección y TCD_Academy construye la "
+"TaxoCommerce_Dependiente_Sources obtiene el material de la lección y TaxoCommerce_Dependiente_Academy construye la "
 "foto fija (snapshot)."
-msgstr "TCD_Sources récupère le matériel de la leçon et TCD_Academy construit l'instantané (snapshot)."
+msgstr "TaxoCommerce_Dependiente_Sources récupère le matériel de la leçon et TaxoCommerce_Dependiente_Academy construit l'instantané (snapshot)."
 
 #: includes/class-tcd-manual.php:317
 msgid ""
@@ -1486,9 +1486,9 @@ msgstr "La source est figée et l'apprentissage utilise uniquement le matériel 
 
 #: includes/class-tcd-manual.php:318
 msgid ""
-"TCD_Intelligence examina una muestra y calcula Top 1, Top 3, Top 8, fallos y"
+"TaxoCommerce_Dependiente_Intelligence examina una muestra y calcula Top 1, Top 3, Top 8, fallos y"
 " el porcentaje de recuperación."
-msgstr "TCD_Intelligence examine un échantillon et calcule Top 1, Top 3, Top 8, les échecs et le taux de récupération."
+msgstr "TaxoCommerce_Dependiente_Intelligence examine un échantillon et calcule Top 1, Top 3, Top 8, les échecs et le taux de récupération."
 
 #: includes/class-tcd-manual.php:319
 msgid ""
@@ -1524,19 +1524,19 @@ msgstr "5. Interprète original M11"
 #: includes/class-tcd-manual.php:333
 msgid ""
 "El port del Intérprete original trabaja sobre un léxico con expresiones, "
-"términos canónicos, contexto, confianza y evidencias. TCD_Original_Linguista"
+"términos canónicos, contexto, confianza y evidencias. TaxoCommerce_Dependiente_Original_Linguista"
 " entrena y valida ese léxico en un curso por fases con estado persistente y "
 "worker independiente."
-msgstr "Le portage de l'Interprète original utilise un lexique d'expressions, de termes canoniques, de contexte, de confiance et de preuves. TCD_Original_Linguista entraîne et valide ce lexique dans un cursus par phases, avec un état persistant et un processus indépendant."
+msgstr "Le portage de l'Interprète original utilise un lexique d'expressions, de termes canoniques, de contexte, de confiance et de preuves. TaxoCommerce_Dependiente_Original_Linguista entraîne et valide ce lexique dans un cursus par phases, avec un état persistant et un processus indépendant."
 
 #: includes/class-tcd-manual.php:334
 msgid ""
-"Contrato de ejecución: TCD_Original_Interprete::interpret() depura y traduce"
+"Contrato de ejecución: TaxoCommerce_Dependiente_Original_Interprete::interpret() depura y traduce"
 " la consulta del comprador a una petición utilizable por Dependiente. No "
 "realiza la búsqueda de productos ni formula preguntas por sí mismo. Es "
-"TCD_Intelligence y TCD_Search quien puntúa productos y decide si pedir "
+"TaxoCommerce_Dependiente_Intelligence y TaxoCommerce_Dependiente_Search quien puntúa productos y decide si pedir "
 "aclaraciones."
-msgstr "Contrat d'exécution : TCD_Original_Interprete::interpret() nettoie et traduit la requête de l'acheteur en demande exploitable par Dependiente. Il ne recherche pas les produits et ne pose pas lui-même de questions. TCD_Intelligence et TCD_Search évaluent les produits et décident s'il faut demander des précisions."
+msgstr "Contrat d'exécution : TaxoCommerce_Dependiente_Original_Interprete::interpret() nettoie et traduit la requête de l'acheteur en demande exploitable par Dependiente. Il ne recherche pas les produits et ne pose pas lui-même de questions. TaxoCommerce_Dependiente_Intelligence et TaxoCommerce_Dependiente_Search évaluent les produits et décident s'il faut demander des précisions."
 
 #: includes/class-tcd-manual.php:335
 msgid ""
@@ -1594,11 +1594,11 @@ msgstr "7. Retours et maintenance M12"
 
 #: includes/class-tcd-manual.php:357
 msgid ""
-"TCD_Feedback registra señales con un hash de sesión y consolida evidencias "
+"TaxoCommerce_Dependiente_Feedback registra señales con un hash de sesión y consolida evidencias "
 "sin promocionar un clic aislado. Los estados de asociación incluyen staged, "
 "validated y active; solo patrones repetidos con suficiente apoyo pueden "
 "influir en el runtime y materializar reglas portables."
-msgstr "TCD_Feedback enregistre les signaux avec un hachage de session et consolide les preuves sans promouvoir un clic isolé. Les états d'association comprennent staged, validated et active ; seuls les motifs répétés suffisamment étayés peuvent influencer l'exécution et produire des règles portables."
+msgstr "TaxoCommerce_Dependiente_Feedback enregistre les signaux avec un hachage de session et consolide les preuves sans promouvoir un clic isolé. Les états d'association comprennent staged, validated et active ; seuls les motifs répétés suffisamment étayés peuvent influencer l'exécution et produire des règles portables."
 
 #: includes/class-tcd-manual.php:358
 msgid "Fuentes incrementales"
@@ -1606,11 +1606,11 @@ msgstr "Sources incrémentielles"
 
 #: includes/class-tcd-manual.php:359
 msgid ""
-"TCD_Maintenance responde a cambios de producto, categoría, posts y páginas y"
+"TaxoCommerce_Dependiente_Maintenance responde a cambios de producto, categoría, posts y páginas y"
 " revisa periódicamente FAQs, Vocabulary, asignaciones semánticas y feedback."
 " El mantenimiento se programa dos veces al día cuando se activa, además de "
 "reaccionar a hooks de contenido."
-msgstr "TCD_Maintenance réagit aux modifications de produits, catégories, articles et pages et vérifie périodiquement FAQs, Vocabulary, les affectations sémantiques et les retours. Lorsqu'elle est activée, la maintenance est planifiée deux fois par jour et réagit aussi aux hooks de contenu."
+msgstr "TaxoCommerce_Dependiente_Maintenance réagit aux modifications de produits, catégories, articles et pages et vérifie périodiquement FAQs, Vocabulary, les affectations sémantiques et les retours. Lorsqu'elle est activée, la maintenance est planifiée deux fois par jour et réagit aussi aux hooks de contenu."
 
 #: includes/class-tcd-manual.php:360
 msgid ""
@@ -1625,12 +1625,12 @@ msgstr "8. Charge CPU, lots et cron"
 
 #: includes/class-tcd-manual.php:365
 msgid ""
-"TCD_Load gestiona prioridades 1–5 y adapta el lote según la duración, "
+"TaxoCommerce_Dependiente_Load gestiona prioridades 1–5 y adapta el lote según la duración, "
 "memoria y CPU consumida por la petición PHP. Esa medida no equivale al "
 "porcentaje total de CPU disponible en el alojamiento. La prioridad 5 eleva "
 "el techo adaptativo hasta 600 elementos por lote, pero no garantiza ese "
 "tamaño en todas las fases."
-msgstr "TCD_Load gère les priorités 1–5 et adapte la taille des lots à la durée, à la mémoire et au CPU consommés par la requête PHP. Cette mesure ne correspond pas au pourcentage du CPU total disponible sur l'hébergement. La priorité 5 relève le plafond adaptatif à 600 éléments par lot, sans garantir cette taille dans toutes les phases."
+msgstr "TaxoCommerce_Dependiente_Load gère les priorités 1–5 et adapte la taille des lots à la durée, à la mémoire et au CPU consommés par la requête PHP. Cette mesure ne correspond pas au pourcentage du CPU total disponible sur l'hébergement. La priorité 5 relève le plafond adaptatif à 600 éléments par lot, sans garantir cette taille dans toutes les phases."
 
 #: includes/class-tcd-manual.php:368
 msgid "Tarea"
@@ -1654,12 +1654,12 @@ msgstr "Maintenance M12"
 
 #: includes/class-tcd-manual.php:376
 msgid ""
-"TCD_Academy conserva un lock de ejecución y un watchdog que reprograma ticks"
+"TaxoCommerce_Dependiente_Academy conserva un lock de ejecución y un watchdog que reprograma ticks"
 " desde administración si detecta inactividad. Cuando está disponible el "
 "supervisor de procesos, puede solicitarle trabajo; sin él utiliza la cola de"
 " WordPress. No presupongas que abrir o cerrar el navegador determina la "
 "ejecución."
-msgstr "TCD_Academy conserve un verrou d'exécution et un watchdog qui reprogramme les ticks depuis l'administration en cas d'inactivité. Si le superviseur est disponible, il peut lui demander du travail ; sinon, il utilise la file WordPress. Ne supposez pas que l'ouverture ou la fermeture du navigateur détermine l'exécution."
+msgstr "TaxoCommerce_Dependiente_Academy conserve un verrou d'exécution et un watchdog qui reprogramme les ticks depuis l'administration en cas d'inactivité. Si le superviseur est disponible, il peut lui demander du travail ; sinon, il utilise la file WordPress. Ne supposez pas que l'ouverture ou la fermeture du navigateur détermine l'exécution."
 
 #: includes/class-tcd-manual.php:377
 msgid ""
@@ -1679,19 +1679,19 @@ msgstr "Connaissances portables et restauration"
 
 #: includes/class-tcd-manual.php:383
 msgid ""
-"TCD_Knowledge_Transfer exporta JSON compatible con el esquema moderno y "
+"TaxoCommerce_Dependiente_Knowledge_Transfer exporta JSON compatible con el esquema moderno y "
 "acepta el formato antiguo seo_dependiente_knowledge v1. Analizar no escribe;"
 " importar fusiona reglas y memoria, conservando el conocimiento local ante "
 "conflictos."
-msgstr "TCD_Knowledge_Transfer exporte du JSON compatible avec le schéma moderne et accepte l'ancien format seo_dependiente_knowledge v1. L'analyse n'écrit pas ; l'importation fusionne les règles et la mémoire en conservant les connaissances locales en cas de conflit."
+msgstr "TaxoCommerce_Dependiente_Knowledge_Transfer exporte du JSON compatible avec le schéma moderne et accepte l'ancien format seo_dependiente_knowledge v1. L'analyse n'écrit pas ; l'importation fusionne les règles et la mémoire en conservant les connaissances locales en cas de conflit."
 
 #: includes/class-tcd-manual.php:384
 msgid ""
-"TCD_Backup exporta NDJSON por streaming y permite analizar un archivo antes "
+"TaxoCommerce_Dependiente_Backup exporta NDJSON por streaming y permite analizar un archivo antes "
 "de restaurarlo. La restauración requiere autorización, confirmación y "
 "aprendizaje detenido y sustituye las tablas y opciones cubiertas por su "
 "manifiesto."
-msgstr "TCD_Backup exporte du NDJSON en flux continu et permet d'analyser un fichier avant restauration. La restauration exige une autorisation, une confirmation et l'arrêt de l'apprentissage ; elle remplace les tables et options du manifeste."
+msgstr "TaxoCommerce_Dependiente_Backup exporte du NDJSON en flux continu et permet d'analyser un fichier avant restauration. La restauration exige une autorisation, une confirmation et l'arrêt de l'apprentissage ; elle remplace les tables et options du manifeste."
 
 #: includes/class-tcd-manual.php:385
 msgid "Límites de cobertura que hay que comprobar"
@@ -1699,13 +1699,13 @@ msgstr "Limites de couverture à vérifier"
 
 #: includes/class-tcd-manual.php:386
 msgid ""
-"El manifiesto TCD_Backup::tables() incluye las nueve tablas tcd_ de "
+"El manifiesto TaxoCommerce_Dependiente_Backup::tables() incluye las nueve tablas tcd_ de "
 "aprendizaje, calidad, reglas y feedback. No incluye los contenidos fuente de"
 " WordPress/WooCommerce. Las tablas seo_interprete_lexicon y "
 "seo_interprete_lexicon_evidence utilizadas por el Intérprete original no "
 "aparecen en ese manifiesto: para una recuperación integral del sitio realiza"
 " también una copia verificada de MySQL y de los archivos necesarios."
-msgstr "Le manifeste TCD_Backup::tables() comprend les neuf tables tcd_ d'apprentissage, de qualité, de règles et de retours. Il exclut les contenus sources de WordPress/WooCommerce. Les tables seo_interprete_lexicon et seo_interprete_lexicon_evidence de l'Interprète original n'y figurent pas : pour une récupération complète, effectuez aussi une sauvegarde vérifiée de MySQL et des fichiers nécessaires."
+msgstr "Le manifeste TaxoCommerce_Dependiente_Backup::tables() comprend les neuf tables tcd_ d'apprentissage, de qualité, de règles et de retours. Il exclut les contenus sources de WordPress/WooCommerce. Les tables seo_interprete_lexicon et seo_interprete_lexicon_evidence de l'Interprète original n'y figurent pas : pour une récupération complète, effectuez aussi une sauvegarde vérifiée de MySQL et des fichiers nécessaires."
 
 #: includes/class-tcd-manual.php:387
 msgid ""
@@ -1751,12 +1751,12 @@ msgstr "Contrôles d'exécution"
 
 #: includes/class-tcd-manual.php:400
 msgid ""
-"TCD_Auto_Test contiene 51 comprobaciones agrupadas en diez bloques, con "
+"TaxoCommerce_Dependiente_Auto_Test contiene 51 comprobaciones agrupadas en diez bloques, con "
 "estados pass, fail, skip y not_run. Los informes se conservan por usuario "
 "durante un día mediante transients. La prueba de escrituras reales (UAT) se "
 "marca como no ejecutada; Auto Test no lanza reentrenamientos ni "
 "restauraciones."
-msgstr "TCD_Auto_Test comprend 51 contrôles en dix blocs, avec les états pass, fail, skip et not_run. Les rapports sont conservés par utilisateur pendant un jour via des transients. Le test d'écriture réelle (UAT) est indiqué comme non exécuté ; Auto Test ne lance ni réentraînement ni restauration."
+msgstr "TaxoCommerce_Dependiente_Auto_Test comprend 51 contrôles en dix blocs, avec les états pass, fail, skip et not_run. Les rapports sont conservés par utilisateur pendant un jour via des transients. Le test d'écriture réelle (UAT) est indiqué comme non exécuté ; Auto Test ne lance ni réentraînement ni restauration."
 
 #: includes/class-tcd-manual.php:401
 msgid "Pruebas del repositorio"
@@ -2309,3 +2309,111 @@ msgstr "M12 manuel utilise ses propres instantanés de leçon 12 et enregistreme
 #: includes/class-tcd-backup.php
 msgid "Stop M12 before restoring a backup or restarting the full course."
 msgstr "Arrêtez M12 avant de restaurer une sauvegarde ou de redémarrer la formation complète."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Check whether the title identifies the source clearly."
+msgstr "Vérifiez que le titre identifie clairement la source."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "No product category was recorded. Verify the correct category."
+msgstr "Aucune catégorie de produit enregistrée. Vérifiez la catégorie correcte."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "No short description was recorded. Check whether a useful summary is needed."
+msgstr "Aucune description courte enregistrée. Vérifiez si un résumé utile est nécessaire."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Check supported applications, compatibility and distinguishing specifications against the original source."
+msgstr "Vérifiez les usages, la compatibilité et les caractéristiques distinctives auprès de la source originale."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Stored attributes have no readable labels. Check attribute names and terms."
+msgstr "Les attributs enregistrés n’ont pas de libellés lisibles. Vérifiez leurs noms et termes."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "The engine did not generate a customer need. Review its query builder."
+msgstr "Le moteur n’a pas généré de besoin client. Examinez le générateur de requêtes."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Check the reference only if a real SKU is applicable."
+msgstr "Vérifiez la référence uniquement si un véritable SKU est pertinent."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Verify and complete the FAQ answer."
+msgstr "Vérifiez et complétez la réponse de la FAQ."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Verify the FAQ owner or context."
+msgstr "Vérifiez la source propriétaire ou le contexte de la FAQ."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Verify the recorded field or relationship; correct it only if the source is inaccurate or insufficient."
+msgstr "Vérifiez le champ ou la relation enregistrée ; ne corrigez que si la source est inexacte ou insuffisante."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "The source changed during this run. Recheck it in the next M12 run; this is not a failed exam."
+msgstr "La source a changé durant cette exécution. Revérifiez-la lors de la prochaine M12 ; ce n’est pas un échec d’examen."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "The expected product was not accepted in the Top 8. Verify whether the query really identifies a unique product or admits equivalent alternatives."
+msgstr "Le produit attendu n’a pas été accepté dans le Top 8. Vérifiez si la requête identifie vraiment un produit unique ou admet des alternatives équivalentes."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "The recorded exam failed. Review the returned results, interpretation and ranking; missing source data has not been proven to be the cause."
+msgstr "L’examen enregistré a échoué. Examinez les résultats, l’interprétation et le classement ; le manque de données source n’est pas établi comme cause."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Source observations require editorial review. The causal link to the failure is not established; verify the stored validation evidence."
+msgstr "Les observations sur la source nécessitent une révision éditoriale. Le lien causal avec l’échec n’est pas établi ; vérifiez les preuves enregistrées."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "The cause is not established from the stored evidence. Investigate the recorded validation or processing reason before changing content."
+msgstr "Les preuves enregistrées ne permettent pas d’établir la cause. Examinez le motif de validation ou de traitement avant de modifier le contenu."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "M12 learning diagnostics"
+msgstr "Diagnostic de l’apprentissage M12"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Read-only evidence from this run. Source observations are review suggestions, not proof of the cause. Reports downloaded during learning contain the results recorded at export time."
+msgstr "Preuves en lecture seule de cette exécution. Les observations sont des suggestions de révision, pas des preuves de la cause. Les rapports téléchargés pendant l’apprentissage contiennent les résultats enregistrés lors de l’export."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Download editor review (CSV)"
+msgstr "Télécharger les observations éditoriales (CSV)"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Download technical incidents (JSON)"
+msgstr "Télécharger les incidents techniques (JSON)"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Unable to read M12 incidents."
+msgstr "Impossible de lire les incidents M12."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "No incidents on this page."
+msgstr "Aucun incident sur cette page."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Diagnosis and evidence"
+msgstr "Diagnostic et preuves"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Recorded rank (0 = not found)"
+msgstr "Position enregistrée (0 = non trouvé)"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "First page"
+msgstr "Première page"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Next page"
+msgstr "Page suivante"
+
+#: includes/class-tcd-manual.php
+msgid "Use M12 learning diagnostics to review individual failures and deferred sources, export source observations for editors (CSV) or exam evidence for technical review (JSON), without restarting training. A failed ranking alone does not justify changing source content."
+msgstr "Utilisez le diagnostic M12 pour examiner les échecs et sources reportées, exporter les observations pour les éditeurs (CSV) ou les preuves d’examen pour la révision technique (JSON), sans redémarrer l’apprentissage. Un échec de classement seul ne justifie pas de modifier le contenu."
+
+#: includes/class-tcd-manual.php
+msgid "M12 diagnostic reports read stored lesson-12 item payloads in bounded keyset pages, reuse the original source checks and distinguish observations from proven causes. Exports are authenticated, scoped to one run and read-only; CSV neutralizes spreadsheet formulas. Running exports may be partial."
+msgstr "Les rapports M12 lisent les éléments enregistrés de la leçon 12 par pages bornées par identifiant, réutilisent les contrôles d’origine et distinguent observations et causes prouvées. Les exports sont authentifiés, limités à une exécution et en lecture seule ; le CSV neutralise les formules. Les exports en cours peuvent être partiels."

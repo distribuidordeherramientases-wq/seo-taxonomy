@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * It updates only changed sources. It never restarts the complete course.
  */
-final class TCD_Maintenance {
+final class TaxoCommerce_Dependiente_Maintenance {
     const CRON_HOOK = 'tcd_dependiente_maintenance';
     const STATE = 'tcd_maintenance_state';
 
@@ -62,9 +62,9 @@ final class TCD_Maintenance {
     private static function ready() {
         // Original Linguist M11 is trained independently from product-ID ranking.
         // Maintenance must not depend on an obsolete search-retrieval exam.
-        $linguist = TCD_Original_Linguista::state();
+        $linguist = TaxoCommerce_Dependiente_Original_Linguista::state();
         if ('completed' === (string) ($linguist['status'] ?? '')) return true;
-        $interpreter = TCD_Intelligence::interpreter_state();
+        $interpreter = TaxoCommerce_Dependiente_Intelligence::interpreter_state();
         return in_array( (string) ( $interpreter['status'] ?? '' ), array( 'ready', 'degraded' ), true );
     }
 
@@ -76,14 +76,14 @@ final class TCD_Maintenance {
         if ( get_transient( $lock_key ) ) return;
         set_transient( $lock_key, 1, 30 );
         foreach ( array( 2, 4, 9 ) as $lesson ) {
-            $item = TCD_Sources::product_item( $lesson, $product_id );
+            $item = TaxoCommerce_Dependiente_Sources::product_item( $lesson, $product_id );
             if ( ! is_array( $item ) ) continue;
-            TCD_Academy::upsert_maintenance_item( $lesson, $item );
+            TaxoCommerce_Dependiente_Academy::upsert_maintenance_item( $lesson, $item );
             if ( 4 === $lesson ) {
-                TCD_Intelligence::refresh_semantic_item( 4, $item, 'product-features-' . $product_id );
+                TaxoCommerce_Dependiente_Intelligence::refresh_semantic_item( 4, $item, 'product-features-' . $product_id );
             }
         }
-        TCD_Intelligence::refresh_product( $product_id );
+        TaxoCommerce_Dependiente_Intelligence::refresh_product( $product_id );
         self::bump( 'products_updated' );
     }
 
@@ -108,8 +108,8 @@ final class TCD_Maintenance {
         $product_id = absint( $product_id );
         if ( ! $product_id ) return;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Maintenance writes and reads plugin-managed learning tables; results must reflect current training state and cannot safely use a read cache.
-        $wpdb->delete( TCD_Knowledge_Transfer::l9_table(), array( 'product_id'=>$product_id ) );
-        $knowledge = TCD_Academy::knowledge_table();
+        $wpdb->delete( TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table(), array( 'product_id'=>$product_id ) );
+        $knowledge = TaxoCommerce_Dependiente_Academy::knowledge_table();
         foreach ( array( 2, 4, 9 ) as $lesson ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Maintenance writes and reads plugin-managed learning tables; results must reflect current training state and cannot safely use a read cache.
             $wpdb->delete( $knowledge, array( 'lesson'=>$lesson, 'source_type'=>'product', 'source_id'=>$product_id ) );
@@ -123,20 +123,20 @@ final class TCD_Maintenance {
         $lock_key = 'tcd_category_refresh_' . $term_id;
         if ( get_transient( $lock_key ) ) return;
         set_transient( $lock_key, 1, 30 );
-        $item = TCD_Sources::category_item( $term_id );
+        $item = TaxoCommerce_Dependiente_Sources::category_item( $term_id );
         if ( ! is_array( $item ) ) return;
-        TCD_Academy::upsert_maintenance_item( 1, $item );
-        TCD_Intelligence::refresh_category( $term_id );
+        TaxoCommerce_Dependiente_Academy::upsert_maintenance_item( 1, $item );
+        TaxoCommerce_Dependiente_Intelligence::refresh_category( $term_id );
         self::bump( 'categories_updated' );
     }
 
     public static function editorial_saved( $post_id, $post = null, $update = false ) {
         if ( ! self::ready() || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) return;
         if ( 'publish' !== get_post_status( $post_id ) ) return;
-        $item = TCD_Sources::content_item( absint( $post_id ) );
+        $item = TaxoCommerce_Dependiente_Sources::content_item( absint( $post_id ) );
         if ( ! is_array( $item ) ) return;
-        TCD_Academy::upsert_maintenance_item( 5, $item );
-        TCD_Intelligence::refresh_semantic_item( 5, $item, 'editorial-' . absint( $post_id ) );
+        TaxoCommerce_Dependiente_Academy::upsert_maintenance_item( 5, $item );
+        TaxoCommerce_Dependiente_Intelligence::refresh_semantic_item( 5, $item, 'editorial-' . absint( $post_id ) );
         self::bump( 'editorial_updated' );
     }
 
@@ -157,7 +157,7 @@ final class TCD_Maintenance {
             self::refresh_recent_faqs( $since_local, $until_local );
             self::refresh_recent_vocabulary( $since_local, $until_local );
             self::refresh_recent_assignments( $since_local, $until_local );
-            $feedback = class_exists( 'TCD_Feedback', false ) ? TCD_Feedback::consolidate( 200 ) : array();
+            $feedback = class_exists( 'TaxoCommerce_Dependiente_Feedback', false ) ? TaxoCommerce_Dependiente_Feedback::consolidate( 200 ) : array();
             $feedback_dirty = absint( get_option( 'tcd_feedback_dirty', 0 ) );
             $state = self::state();
             $state['feedback_checked'] = absint( $feedback['checked'] ?? 0 );
@@ -219,10 +219,10 @@ final class TCD_Maintenance {
             $table, $since, $until
         ) );
         foreach ( $ids as $id ) {
-            $item = TCD_Sources::faq_item( absint( $id ) );
+            $item = TaxoCommerce_Dependiente_Sources::faq_item( absint( $id ) );
             if ( ! is_array( $item ) ) continue;
-            TCD_Academy::upsert_maintenance_item( 6, $item );
-            TCD_Intelligence::refresh_semantic_item( 6, $item, 'faq-' . absint( $id ) );
+            TaxoCommerce_Dependiente_Academy::upsert_maintenance_item( 6, $item );
+            TaxoCommerce_Dependiente_Intelligence::refresh_semantic_item( 6, $item, 'faq-' . absint( $id ) );
             self::bump( 'faqs_updated' );
         }
     }
@@ -243,10 +243,10 @@ final class TCD_Maintenance {
 
         $products = array();
         foreach ( $ids as $id ) {
-            $item = TCD_Sources::vocabulary_item( $id );
+            $item = TaxoCommerce_Dependiente_Sources::vocabulary_item( $id );
             if ( ! is_array( $item ) ) continue;
-            TCD_Academy::upsert_maintenance_item( 3, $item );
-            TCD_Intelligence::refresh_semantic_item( 3, $item, 'vocabulary-' . $id );
+            TaxoCommerce_Dependiente_Academy::upsert_maintenance_item( 3, $item );
+            TaxoCommerce_Dependiente_Intelligence::refresh_semantic_item( 3, $item, 'vocabulary-' . $id );
             self::bump( 'vocabulary_updated' );
 
             if ( self::table_exists( $rel ) && count( $products ) < 120 ) {
@@ -297,20 +297,20 @@ final class TCD_Maintenance {
             } elseif ( in_array( $type, array( 'post','page' ), true ) ) {
                 self::editorial_saved( $id );
             } elseif ( 'faq' === $type ) {
-                $item = TCD_Sources::faq_item( $id );
+                $item = TaxoCommerce_Dependiente_Sources::faq_item( $id );
                 if ( is_array( $item ) ) {
-                    TCD_Academy::upsert_maintenance_item( 6, $item );
-                    TCD_Intelligence::refresh_semantic_item( 6, $item, 'faq-' . $id );
+                    TaxoCommerce_Dependiente_Academy::upsert_maintenance_item( 6, $item );
+                    TaxoCommerce_Dependiente_Intelligence::refresh_semantic_item( 6, $item, 'faq-' . $id );
                     self::bump( 'faqs_updated' );
                 }
             }
         }
 
         foreach ( array_keys( $vocabulary_ids ) as $vocabulary_id ) {
-            $item = TCD_Sources::vocabulary_item( $vocabulary_id );
+            $item = TaxoCommerce_Dependiente_Sources::vocabulary_item( $vocabulary_id );
             if ( ! is_array( $item ) ) continue;
-            TCD_Academy::upsert_maintenance_item( 3, $item );
-            TCD_Intelligence::refresh_semantic_item( 3, $item, 'vocabulary-' . $vocabulary_id );
+            TaxoCommerce_Dependiente_Academy::upsert_maintenance_item( 3, $item );
+            TaxoCommerce_Dependiente_Intelligence::refresh_semantic_item( 3, $item, 'vocabulary-' . $vocabulary_id );
         }
         if ( $vocabulary_ids ) self::bump( 'vocabulary_updated' );
     }

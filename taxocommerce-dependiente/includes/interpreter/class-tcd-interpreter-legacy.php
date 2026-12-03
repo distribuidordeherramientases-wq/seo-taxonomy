@@ -18,7 +18,7 @@ defined('ABSPATH') || exit;
  * La memoria de Linguista se usa como diccionario de traduccion entre el lenguaje
  * del cliente y el idioma semantico que ya conoce Dependiente.
  */
-final class TCD_Original_Interprete {
+final class TaxoCommerce_Dependiente_Original_Interprete {
     const VERSION = '1.2.0';
 
     private static $morphology = null;
@@ -143,11 +143,11 @@ final class TCD_Original_Interprete {
             ? self::clean_query( sanitize_text_field( wp_unslash( (string) $_GET['interpreter_q'] ) ) )
             : '';
         $test = '' !== $query ? self::interpret($query) : array();
-        $stats = class_exists('TCD_Original_Interprete_DB')
-            ? TCD_Original_Interprete_DB::stats()
+        $stats = class_exists('TaxoCommerce_Dependiente_Original_Interprete_DB')
+            ? TaxoCommerce_Dependiente_Original_Interprete_DB::stats()
             : array('ready' => false, 'active' => 0, 'lesson_i1' => 0, 'linked_vocabulary' => 0);
-        $linguista = class_exists('TCD_Original_Linguista')
-            ? TCD_Original_Linguista::process_monitor_payload()
+        $linguista = class_exists('TaxoCommerce_Dependiente_Original_Linguista')
+            ? TaxoCommerce_Dependiente_Original_Linguista::process_monitor_payload()
             : array();
         ?>
         <?php if (!empty($_GET['linguista_notice'])) : ?>
@@ -279,7 +279,7 @@ final class TCD_Original_Interprete {
                         </form>
                     <?php endif; ?>
                     <?php if ('completed' === $ling_status) : ?>
-                        <a class="button button-primary" href="<?php echo esc_url(TCD_Original_Linguista::export_url('course')); ?>">Descargar evolución completa JSON</a>
+                        <a class="button button-primary" href="<?php echo esc_url(TaxoCommerce_Dependiente_Original_Linguista::export_url('course')); ?>">Descargar evolución completa JSON</a>
                         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return confirm('¿Reentrenar Lingüista desde L1? La memoria aprendida no se borra; se vuelve a validar.');">
                             <input type="hidden" name="action" value="tcd_original_linguista_control">
                             <input type="hidden" name="command" value="restart_course">
@@ -304,7 +304,7 @@ final class TCD_Original_Interprete {
                             <td>
                                 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                                     <?php if ('completed' === $row_status) : ?>
-                                        <a class="button button-small" href="<?php echo esc_url(TCD_Original_Linguista::export_url('lesson', (string) ($row['key'] ?? ''))); ?>">Descargar JSON</a>
+                                        <a class="button button-small" href="<?php echo esc_url(TaxoCommerce_Dependiente_Original_Linguista::export_url('lesson', (string) ($row['key'] ?? ''))); ?>">Descargar JSON</a>
                                     <?php endif; ?>
                                     <?php if (!$ling_running && in_array($row_status, array('completed','paused','error','pending'), true)) : ?>
                                         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return confirm('<?php echo 'pending' === $row_status ? '¿Iniciar esta lección conservando todo lo aprendido anteriormente?' : '¿Reentrenar desde esta lección? Los resultados posteriores se invalidarán, pero no se borrará la memoria lingüística ya aprendida.'; ?>');" style="margin:0;">
@@ -337,7 +337,7 @@ final class TCD_Original_Interprete {
             // Preserve already-trained original configuration if present.
             $stored = get_option('seo_dependiente_interprete_grammar', array());
         }
-        if (!is_array($stored) || !$stored) $stored = TCD_Original_Linguista::grammar();
+        if (!is_array($stored) || !$stored) $stored = TaxoCommerce_Dependiente_Original_Linguista::grammar();
         return is_array($stored) ? $stored : array();
     }
 
@@ -369,13 +369,13 @@ final class TCD_Original_Interprete {
             $normalized = self::normalize($collapsed);
         }
 
-        if (!class_exists('TCD_Original_Interprete_DB')) {
+        if (!class_exists('TaxoCommerce_Dependiente_Original_Interprete_DB')) {
             return $normalized;
         }
 
         // Pedimos distancia 2 para poder detectar una transposicion adyacente
         // (itenda -> tienda), pero aplicamos criterios mas estrictos despues.
-        $rows = TCD_Original_Interprete_DB::fuzzy_matching_rows($normalized, 2);
+        $rows = TaxoCommerce_Dependiente_Original_Interprete_DB::fuzzy_matching_rows($normalized, 2);
         if (!$rows) {
             return $normalized;
         }
@@ -432,10 +432,10 @@ final class TCD_Original_Interprete {
     }
 
     private static function known_lexicon_expression($token) {
-        if (!class_exists('TCD_Original_Interprete_DB')) {
+        if (!class_exists('TaxoCommerce_Dependiente_Original_Interprete_DB')) {
             return false;
         }
-        $row = TCD_Original_Interprete_DB::find_target_for_expression($token);
+        $row = TaxoCommerce_Dependiente_Original_Interprete_DB::find_target_for_expression($token);
         return !empty($row);
     }
 
@@ -603,7 +603,7 @@ final class TCD_Original_Interprete {
             'assist_terms'    => array(),
             'matches'         => array(),
         );
-        if (!class_exists('TCD_Original_Interprete_DB')) {
+        if (!class_exists('TaxoCommerce_Dependiente_Original_Interprete_DB')) {
             $out['context'] = array_values(array_filter(explode(' ', self::normalize($filtered_query))));
             return $out;
         }
@@ -611,8 +611,8 @@ final class TCD_Original_Interprete {
         $corrected_query = self::normalize($corrected_query);
         $filtered_query = self::normalize($filtered_query);
         $rows = array_merge(
-            TCD_Original_Interprete_DB::matching_rows($corrected_query),
-            TCD_Original_Interprete_DB::matching_rows($filtered_query)
+            TaxoCommerce_Dependiente_Original_Interprete_DB::matching_rows($corrected_query),
+            TaxoCommerce_Dependiente_Original_Interprete_DB::matching_rows($filtered_query)
         );
         $rows_by_id = array();
         foreach ($rows as $row) {
@@ -773,11 +773,11 @@ final class TCD_Original_Interprete {
      */
     private static function canonical_action_for_concept($concept) {
         $concept = self::normalize($concept);
-        if (!$concept || !class_exists('TCD_Original_Interprete_DB')) {
+        if (!$concept || !class_exists('TaxoCommerce_Dependiente_Original_Interprete_DB')) {
             return '';
         }
         $candidates = array();
-        foreach ((array) TCD_Original_Interprete_DB::action_rows_for_concept($concept) as $row) {
+        foreach ((array) TaxoCommerce_Dependiente_Original_Interprete_DB::action_rows_for_concept($concept) as $row) {
             $relation = sanitize_key((string) ($row['relation_type'] ?? ''));
             if (!in_array($relation, array('verb_to_tool','phrase_to_tool'), true)) {
                 continue;

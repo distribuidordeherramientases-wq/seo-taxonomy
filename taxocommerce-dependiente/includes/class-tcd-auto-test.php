@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-final class TCD_Auto_Test {
+final class TaxoCommerce_Dependiente_Auto_Test {
 	const JSON_ACTION = 'taxocommerce_dependiente_autocheck_json';
 	const ACTION = 'tcd_run_auto_test';
 	const NONCE = 'tcd_auto_test_run';
@@ -153,10 +153,10 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_runtime() {
-		$names = array( 'TCD_Admin', 'TCD_Academy', 'TCD_Sources', 'TCD_Intelligence',
-			'TCD_Search', 'TCD_Feedback', 'TCD_Maintenance', 'TCD_Backup',
-			'TCD_Knowledge_Transfer', 'TCD_Load', 'TCD_Original_Linguista',
-			'TCD_Original_Interprete', 'TCD_Original_Interprete_DB' );
+		$names = array( 'TaxoCommerce_Dependiente_Admin', 'TaxoCommerce_Dependiente_Academy', 'TaxoCommerce_Dependiente_Sources', 'TaxoCommerce_Dependiente_Intelligence',
+			'TaxoCommerce_Dependiente_Search', 'TaxoCommerce_Dependiente_Feedback', 'TaxoCommerce_Dependiente_Maintenance', 'TaxoCommerce_Dependiente_Backup',
+			'TaxoCommerce_Dependiente_Knowledge_Transfer', 'TaxoCommerce_Dependiente_Load', 'TaxoCommerce_Dependiente_Original_Linguista',
+			'TaxoCommerce_Dependiente_Original_Interprete', 'TaxoCommerce_Dependiente_Original_Interprete_DB' );
 		$missing = array();
 		foreach ( $names as $name ) {
 			if ( ! class_exists( $name, false ) ) { $missing[] = $name; }
@@ -173,7 +173,7 @@ final class TCD_Auto_Test {
 			'admin_menu', 'admin_post_tcd_academy_control',
 			'admin_post_tcd_knowledge_export', 'admin_post_tcd_backup_export',
 			'admin_post_tcd_backup_restore', 'admin_post_tcd_learning_log_download',
-			'admin_post_' . self::ACTION, TCD_Academy::CRON_HOOK,
+			'admin_post_' . self::ACTION, TaxoCommerce_Dependiente_Academy::CRON_HOOK,
 		);
 		$missing = array();
 		foreach ( $required as $hook ) {
@@ -218,41 +218,41 @@ final class TCD_Auto_Test {
 
 	private static function check_schema_academy() {
 		return self::schema( array(
-			TCD_Academy::knowledge_table() => array( 'id', 'lesson', 'source_type', 'source_id', 'status', 'context_json' ),
-			TCD_Academy::snapshots_table() => array( 'id', 'run_id', 'lesson', 'source_count', 'learned_count', 'unlearned_count', 'status' ),
-			TCD_Academy::items_table() => array( 'id', 'snapshot_id', 'source_id', 'payload_json', 'status' ),
+			TaxoCommerce_Dependiente_Academy::knowledge_table() => array( 'id', 'lesson', 'source_type', 'source_id', 'status', 'context_json' ),
+			TaxoCommerce_Dependiente_Academy::snapshots_table() => array( 'id', 'run_id', 'lesson', 'source_count', 'learned_count', 'unlearned_count', 'status' ),
+			TaxoCommerce_Dependiente_Academy::items_table() => array( 'id', 'snapshot_id', 'source_id', 'payload_json', 'status' ),
 		) );
 	}
 	private static function check_schema_quality() {
-		return self::schema( array( TCD_Intelligence::quality_table() => array( 'id', 'lesson', 'snapshot_id', 'pass_any_ratio', 'threshold', 'status', 'evaluated' ) ) );
+		return self::schema( array( TaxoCommerce_Dependiente_Intelligence::quality_table() => array( 'id', 'lesson', 'snapshot_id', 'pass_any_ratio', 'threshold', 'status', 'evaluated' ) ) );
 	}
 	private static function check_schema_transfer() {
 		return self::schema( array(
-			TCD_Knowledge_Transfer::rules_table() => array( 'id', 'rule_key', 'active', 'expression', 'rule_type' ),
-			TCD_Knowledge_Transfer::l9_table() => array( 'id', 'lesson_key', 'product_id', 'signal_text', 'active' ),
-			TCD_Knowledge_Transfer::legacy_lessons_table() => array( 'id', 'source_brain_id', 'lesson_key', 'status' ),
+			TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table() => array( 'id', 'rule_key', 'active', 'expression', 'rule_type' ),
+			TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table() => array( 'id', 'lesson_key', 'product_id', 'signal_text', 'active' ),
+			TaxoCommerce_Dependiente_Knowledge_Transfer::legacy_lessons_table() => array( 'id', 'source_brain_id', 'lesson_key', 'status' ),
 		) );
 	}
 	private static function check_schema_feedback() {
 		return self::schema( array(
-			TCD_Feedback::events_table() => array( 'id', 'session_hash', 'query_hash', 'event_type' ),
-			TCD_Feedback::learning_table() => array( 'id', 'target_type', 'query_hash', 'status', 'confidence' ),
+			TaxoCommerce_Dependiente_Feedback::events_table() => array( 'id', 'session_hash', 'query_hash', 'event_type' ),
+			TaxoCommerce_Dependiente_Feedback::learning_table() => array( 'id', 'target_type', 'query_hash', 'status', 'confidence' ),
 		) );
 	}
 	private static function check_schema_lexicon() {
 		return self::schema( array(
-			TCD_Original_Interprete_DB::table() => array( 'id', 'expression', 'active' ),
-			TCD_Original_Interprete_DB::evidence_table() => array( 'id', 'lexicon_id' ),
+			TaxoCommerce_Dependiente_Original_Interprete_DB::table() => array( 'id', 'expression', 'active' ),
+			TaxoCommerce_Dependiente_Original_Interprete_DB::evidence_table() => array( 'id', 'lexicon_id' ),
 		) );
 	}
 
 	private static function check_source( $lesson ) {
-		$syllabus = TCD_Sources::syllabus();
+		$syllabus = TaxoCommerce_Dependiente_Sources::syllabus();
 		if ( ! isset( $syllabus[ $lesson ]['key'], $syllabus[ $lesson ]['name'] ) ) {
 			return self::fail( 'L' . $lesson . ': no existe una definición completa.' );
 		}
 		if ( 6 === $lesson ) {
-			$faq = TCD_Sources::faq_diagnostics();
+			$faq = TaxoCommerce_Dependiente_Sources::faq_diagnostics();
 			if ( ! is_array( $faq ) ) { return self::fail( 'L6: diagnóstico FAQ inválido.' ); }
 			if ( in_array( $faq['status'] ?? '', array( 'schema_error', 'schema_incompatible', 'count_error' ), true ) ) {
 				return self::fail( 'L6: ' . (string) ( $faq['message'] ?? 'Esquema FAQ incorrecto' ) );
@@ -261,14 +261,14 @@ final class TCD_Auto_Test {
 				return self::skip( 'L6: ' . (string) $faq['message'] );
 			}
 		}
-		$total = TCD_Sources::source_total( $lesson );
+		$total = TaxoCommerce_Dependiente_Sources::source_total( $lesson );
 		if ( ! is_numeric( $total ) || (int) $total < 0 ) {
 			return self::fail( 'L' . $lesson . ': recuento de fuentes inválido.' );
 		}
 		if ( 0 === (int) $total ) {
 			return self::skip( 'L' . $lesson . ': todavía no hay material de origen que probar.' );
 		}
-		$batch = TCD_Sources::batch( $lesson, 0, 1 );
+		$batch = TaxoCommerce_Dependiente_Sources::batch( $lesson, 0, 1 );
 		if ( is_wp_error( $batch ) ) {
 			return self::fail( 'L' . $lesson . ': lectura fallida: ' . $batch->get_error_message() );
 		}
@@ -283,7 +283,7 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_learning_state() {
-		$state = TCD_Academy::state();
+		$state = TaxoCommerce_Dependiente_Academy::state();
 		if ( ! is_array( $state ) || ! isset( $state['status'], $state['lesson'], $state['phase'] ) ) {
 			return self::fail( 'Estado de aprendizaje ilegible.' );
 		}
@@ -308,10 +308,10 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_snapshot() {
-		$state = TCD_Academy::state();
+		$state = TaxoCommerce_Dependiente_Academy::state();
 		if ( empty( $state['run_id'] ) ) { return self::skip( 'No hay curso iniciado y, por tanto, no existe foto fija actual.' ); }
 		$lesson = min( 10, max( 1, absint( $state['lesson'] ?? 1 ) ) );
-		$row = TCD_Academy::snapshot_for_lesson( $lesson );
+		$row = TaxoCommerce_Dependiente_Academy::snapshot_for_lesson( $lesson );
 		if ( ! $row ) { return self::skip( 'La foto fija de L' . $lesson . ' aún no ha sido creada.' ); }
 		$total = absint( $row['source_count'] ?? 0 );
 		$done = absint( $row['learned_count'] ?? 0 ) + absint( $row['unlearned_count'] ?? 0 );
@@ -322,7 +322,7 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_progress() {
-		$state = TCD_Academy::state();
+		$state = TaxoCommerce_Dependiente_Academy::state();
 		$cursor = absint( $state['snapshot_cursor'] ?? 0 );
 		$learned = absint( $state['learned'] ?? 0 );
 		$unlearned = absint( $state['unlearned'] ?? 0 );
@@ -333,19 +333,19 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_log() {
-		$size = TCD_Learning_Log::size();
-		if ( ! is_numeric( $size ) || $size < 0 || $size > TCD_Learning_Log::MAX_BYTES ) {
+		$size = TaxoCommerce_Dependiente_Learning_Log::size();
+		if ( ! is_numeric( $size ) || $size < 0 || $size > TaxoCommerce_Dependiente_Learning_Log::MAX_BYTES ) {
 			return self::fail( 'Log supera 1 MiB o no puede medirse: ' . (string) $size );
 		}
 		return self::pass( 'Log de ' . absint( $size ) . ' bytes; lectura de tamaño correcta sin crear ficheros.' );
 	}
 
 	private static function check_load() {
-		$priority = TCD_Load::priority();
+		$priority = TaxoCommerce_Dependiente_Load::priority();
 		if ( $priority < 1 || $priority > 5 ) { return self::fail( 'Prioridad fuera del rango 1–5.' ); }
 		for ( $p = 1; $p <= 5; ++$p ) {
-			if ( TCD_Load::initial_batch( $p ) > TCD_Load::max_batch( $p ) ||
-				TCD_Load::initial_batch( $p ) < 1 || TCD_Load::delay( $p ) < 1 ) {
+			if ( TaxoCommerce_Dependiente_Load::initial_batch( $p ) > TaxoCommerce_Dependiente_Load::max_batch( $p ) ||
+				TaxoCommerce_Dependiente_Load::initial_batch( $p ) < 1 || TaxoCommerce_Dependiente_Load::delay( $p ) < 1 ) {
 				return self::fail( 'Regulación incoherente en velocidad ' . $p );
 			}
 		}
@@ -353,7 +353,7 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_quality( $lesson ) {
-		$row = TCD_Intelligence::quality_for_lesson( $lesson );
+		$row = TaxoCommerce_Dependiente_Intelligence::quality_for_lesson( $lesson );
 		if ( ! $row ) { return self::skip( 'L' . $lesson . ': todavía no se ha realizado el examen.' ); }
 		$total = absint( $row['evaluated'] ?? 0 );
 		$top1 = absint( $row['pass_top1'] ?? 0 );
@@ -382,8 +382,8 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_linguist_curriculum() {
-		$lessons = TCD_Original_Linguista::lessons();
-		$grammar = TCD_Original_Linguista::grammar();
+		$lessons = TaxoCommerce_Dependiente_Original_Linguista::lessons();
+		$grammar = TaxoCommerce_Dependiente_Original_Linguista::grammar();
 		if ( ! is_array( $lessons ) || count( $lessons ) < 8 ||
 			! is_array( $grammar ) || ! $grammar ) {
 			return self::fail( 'Faltan fases o datos gramaticales del Lingüista original.' );
@@ -395,7 +395,7 @@ final class TCD_Auto_Test {
 		// Validate the executable start/resume/worker contract without starting
 		// M11 or changing its live progress.
 		foreach ( array( 'process_control_start', 'process_manager_slice', 'is_pending', 'cron_batch' ) as $method ) {
-			if ( ! is_callable( array( 'TCD_Original_Linguista', $method ) ) ) {
+			if ( ! is_callable( array( 'TaxoCommerce_Dependiente_Original_Linguista', $method ) ) ) {
 				return self::fail( 'M11 sin capacidad de ejecución: ' . $method );
 			}
 		}
@@ -403,8 +403,8 @@ final class TCD_Auto_Test {
 			! has_action( 'tcd_original_linguista_worker' ) ) {
 			return self::fail( 'M11 no registra su control o su trabajador de formación.' );
 		}
-		$state = TCD_Original_Linguista::state();
-		$course = TCD_Original_Linguista::course_progress();
+		$state = TaxoCommerce_Dependiente_Original_Linguista::state();
+		$course = TaxoCommerce_Dependiente_Original_Linguista::course_progress();
 		if ( ! is_array( $state ) || ! isset( $state['status'] ) || ! is_numeric( $course ) ||
 			$course < 0 || $course > 100 ) {
 			return self::fail( 'Estado o progreso de M11 incorrectos.' );
@@ -422,7 +422,7 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_lexicon_read() {
-		$stats = TCD_Original_Interprete_DB::stats();
+		$stats = TaxoCommerce_Dependiente_Original_Interprete_DB::stats();
 		if ( ! is_array( $stats ) || empty( $stats['ready'] ) || empty( $stats['evidence_ready'] ) ) {
 			return self::fail( 'No se pueden leer las tablas de memoria y evidencia del Intérprete.' );
 		}
@@ -433,7 +433,7 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_linguistic_interpret() {
-		$result = TCD_Original_Interprete::interpret( 'necesito un taladro para pared' );
+		$result = TaxoCommerce_Dependiente_Original_Interprete::interpret( 'necesito un taladro para pared' );
 		if ( ! is_array( $result ) || empty( $result['dependiente_query'] ) ||
 			! isset( $result['structured'], $result['language'] ) ||
 			! is_array( $result['structured'] ) || ! is_array( $result['language'] ) ) {
@@ -443,7 +443,7 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_linguist_contract() {
-		$plan = TCD_Original_Interprete::plan_clarification();
+		$plan = TaxoCommerce_Dependiente_Original_Interprete::plan_clarification();
 		if ( ! is_array( $plan ) || ! isset( $plan['should_ask'] ) || $plan['should_ask'] ) {
 			return self::fail( 'El Intérprete intenta interrogar al cliente en vez de traducir su lenguaje.' );
 		}
@@ -451,7 +451,7 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_l9_bridge() {
-		$result = TCD_Original_L9_Interpreter::interpret( 'quiero un taladro de batería' );
+		$result = TaxoCommerce_Dependiente_Original_L9_Interpreter::interpret( 'quiero un taladro de batería' );
 		return is_array( $result ) && isset( $result['groups'], $result['concepts'] ) &&
 			is_array( $result['groups'] ) && is_array( $result['concepts'] )
 			? self::pass( 'Puente L9 devuelve conceptos y grupos estructurados sin entrenar.' )
@@ -489,7 +489,7 @@ final class TCD_Auto_Test {
 		$product_id = absint( $ids[0] );
 		$title = trim( (string) get_the_title( $product_id ) );
 		if ( '' === $title ) { return self::skip( 'El producto de muestra no tiene título.' ); }
-		$hits = TCD_Intelligence::search_products( substr( $title, 0, 150 ), 8 );
+		$hits = TaxoCommerce_Dependiente_Intelligence::search_products( substr( $title, 0, 150 ), 8 );
 		if ( ! is_array( $hits ) ) { return self::fail( 'La búsqueda no devuelve una lista de resultados.' ); }
 		foreach ( $hits as $row ) {
 			if ( ! is_array( $row ) || empty( $row['id'] ) || empty( $row['title'] ) ||
@@ -498,7 +498,7 @@ final class TCD_Auto_Test {
 			}
 		}
 		if ( ! $hits ) {
-			$academy = TCD_Academy::state();
+			$academy = TaxoCommerce_Dependiente_Academy::state();
 			return self::skip( 'La búsqueda respondió correctamente, pero no devolvió candidatos para la muestra #' .
 				$product_id . ' (Academia ' . (string) ( $academy['status'] ?? 'desconocida' ) .
 				'). Es un diagnóstico de cobertura/relevancia, no una prueba concluyente de regresión del motor.' );
@@ -507,17 +507,17 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_feedback_read() {
-		$scores = TCD_Feedback::active_product_scores( 'taladro' );
-		$hints = TCD_Feedback::active_semantic_hints( 'taladro' );
+		$scores = TaxoCommerce_Dependiente_Feedback::active_product_scores( 'taladro' );
+		$hints = TaxoCommerce_Dependiente_Feedback::active_semantic_hints( 'taladro' );
 		return is_array( $scores ) && is_array( $hints )
 			? self::pass( 'Recuperación de señales validadas correcta (' . count( $scores ) . ' productos; ' . count( $hints ) . ' pistas).' )
 			: self::fail( 'Lecturas de feedback no devuelven listas.' );
 	}
 
 	private static function check_feedback_privacy() {
-		$valid = TCD_Feedback::session_hash( 'session-auto-test-123456' );
-		$invalid = TCD_Feedback::session_hash( 'a' );
-		$hash = TCD_Feedback::query_hash( 'taladro' );
+		$valid = TaxoCommerce_Dependiente_Feedback::session_hash( 'session-auto-test-123456' );
+		$invalid = TaxoCommerce_Dependiente_Feedback::session_hash( 'a' );
+		$hash = TaxoCommerce_Dependiente_Feedback::query_hash( 'taladro' );
 		return 64 === strlen( $valid ) && ctype_xdigit( $valid ) && '' === $invalid &&
 			64 === strlen( $hash ) && ctype_xdigit( $hash )
 			? self::pass( 'Hash anónimo y descarte de sesiones insuficientes verificados, sin registrar eventos.' )
@@ -525,7 +525,7 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_maintenance_hooks() {
-		$hooks = array( TCD_Maintenance::CRON_HOOK, 'woocommerce_new_product', 'woocommerce_update_product',
+		$hooks = array( TaxoCommerce_Dependiente_Maintenance::CRON_HOOK, 'woocommerce_new_product', 'woocommerce_update_product',
 			'save_post_product', 'transition_post_status', 'created_product_cat', 'edited_product_cat',
 			'save_post_post', 'save_post_page' );
 		$missing = array();
@@ -537,7 +537,7 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_maintenance_state() {
-		$state = TCD_Maintenance::state();
+		$state = TaxoCommerce_Dependiente_Maintenance::state();
 		if ( ! is_array( $state ) || ! isset( $state['status'], $state['products_updated'] ) ) {
 			return self::fail( 'Estado de M12 inválido.' );
 		}
@@ -554,26 +554,26 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_cron() {
-		if ( ! has_action( TCD_Academy::CRON_HOOK ) ||
-			! has_action( TCD_Maintenance::CRON_HOOK ) ||
+		if ( ! has_action( TaxoCommerce_Dependiente_Academy::CRON_HOOK ) ||
+			! has_action( TaxoCommerce_Dependiente_Maintenance::CRON_HOOK ) ||
 			! has_action( 'tcd_original_linguista_worker' ) ) {
 			return self::fail( 'Falta registrar algún worker de aprendizaje, Lingüista o mantenimiento.' );
 		}
-		$academy = TCD_Academy::state();
-		$state = TCD_Maintenance::state();
-		$scheduled = wp_next_scheduled( TCD_Maintenance::CRON_HOOK );
+		$academy = TaxoCommerce_Dependiente_Academy::state();
+		$state = TaxoCommerce_Dependiente_Maintenance::state();
+		$scheduled = wp_next_scheduled( TaxoCommerce_Dependiente_Maintenance::CRON_HOOK );
 		if ( 'active' === (string) ( $state['status'] ?? '' ) && ! $scheduled ) {
 			return self::fail( 'M12 activo, pero falta planificación WordPress Cron.' );
 		}
-		if ( 'running' === (string) ( $academy['status'] ?? '' ) && ! wp_next_scheduled( TCD_Academy::CRON_HOOK ) ) {
+		if ( 'running' === (string) ( $academy['status'] ?? '' ) && ! wp_next_scheduled( TaxoCommerce_Dependiente_Academy::CRON_HOOK ) ) {
 			return self::skip( 'Academia en marcha sin tick programado ahora: puede depender del supervisor; comprobar avance real.' );
 		}
 		return self::pass( 'Workers registrados; planificación M12 compatible con su estado. No se ejecuta ningún tick.' );
 	}
 
 	private static function check_backup_manifest() {
-		$tables = TCD_Backup::tables();
-		$options = TCD_Backup::options();
+		$tables = TaxoCommerce_Dependiente_Backup::tables();
+		$options = TaxoCommerce_Dependiente_Backup::options();
 		$expected = array( 'learning_knowledge', 'learning_snapshots', 'learning_items',
 			'quality_checks', 'portable_rules', 'l9_memory', 'legacy_lessons',
 			'feedback_events', 'feedback_learning' );
@@ -589,8 +589,8 @@ final class TCD_Auto_Test {
 	}
 
 	private static function check_transfer_manifest() {
-		$fields = TCD_Knowledge_Transfer::field_map();
-		$compat = TCD_Knowledge_Transfer::compatibility_map();
+		$fields = TaxoCommerce_Dependiente_Knowledge_Transfer::field_map();
+		$compat = TaxoCommerce_Dependiente_Knowledge_Transfer::compatibility_map();
 		return is_array( $fields ) && ! empty( $fields ) && is_array( $compat ) && ! empty( $compat )
 			? self::pass( 'Contratos de conocimiento moderno y compatibilidad antigua accesibles.' )
 			: self::fail( 'Mapas de importación/exportación ausentes o inválidos.' );

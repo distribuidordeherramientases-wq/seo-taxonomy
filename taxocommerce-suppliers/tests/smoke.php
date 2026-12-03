@@ -121,4 +121,7 @@ require_once __DIR__ . '/url-sync-smoke.php';
 require_once __DIR__ . '/inventory-export-smoke.php';
 require_once __DIR__ . '/inventory-job-smoke.php';
 require_once __DIR__ . '/stock-job-smoke.php';
+$acceptance_exit = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/filtered-acceptance-smoke.php' ), $acceptance_exit );
+tcsup_assert( 0 === $acceptance_exit, 'filtered acceptance worker regression' );
 echo "OK\n";

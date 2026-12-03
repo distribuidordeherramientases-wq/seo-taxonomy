@@ -328,7 +328,16 @@ final class TCSUP_Products {
 		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
 	}
 
-	public static function accept( $id ) {
+	/** Revision confirmed by a filtered acceptance job; ordinary acceptance is unchanged. */
+	public static function acceptance_fingerprint( $row ) {
+		$parts = array();
+		foreach ( array( 'id', 'proveedor', 'proveedor_id_externo', 'source_row_key', 'pais_origen', 'contexto_comercial', 'estado_seleccion', 'object_id', 'hash_producto', 'actualizado' ) as $field ) {
+			$parts[] = (string) ( $row[ $field ] ?? '' );
+		}
+		return hash( 'sha256', wp_json_encode( $parts ) );
+	}
+
+	public static function accept( $id, $expected = null ) {
 		$row = self::row( $id );
 		if ( ! $row ) {
 			return new WP_Error( 'tcsup_missing_row', __( 'Supplier catalogue row was not found.', 'taxocommerce-suppliers' ) );
@@ -340,7 +349,7 @@ final class TCSUP_Products {
 		}
 
 		try {
-			return self::accept_unlocked( $id );
+			return self::accept_unlocked( $id, $expected );
 		} catch ( Throwable $e ) {
 			return new WP_Error( 'tcsup_accept_failed', __( 'WooCommerce could not save the supplier product. Review the reference before retrying.', 'taxocommerce-suppliers' ) );
 		} finally {
@@ -348,7 +357,7 @@ final class TCSUP_Products {
 		}
 	}
 
-	private static function accept_unlocked( $id ) {
+	private static function accept_unlocked( $id, $expected = null ) {
 		if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Product_Simple' ) ) {
 			return new WP_Error( 'tcsup_woocommerce', __( 'WooCommerce is required to accept supplier products.', 'taxocommerce-suppliers' ) );
 		}
@@ -356,6 +365,10 @@ final class TCSUP_Products {
 		$row = self::row( $id );
 		if ( ! $row ) {
 			return new WP_Error( 'tcsup_missing_row', __( 'Supplier catalogue row was not found.', 'taxocommerce-suppliers' ) );
+		}
+
+		if ( null !== $expected && ( ! is_string( $expected ) || ! hash_equals( self::acceptance_fingerprint( $row ), $expected ) ) ) {
+			return new WP_Error( 'tcsup_accept_changed', __( 'The supplier reference changed after confirmation; review it before accepting.', 'taxocommerce-suppliers' ) );
 		}
 
 		$context = (string) ( $row['contexto_comercial'] ?? '' );
@@ -376,6 +389,9 @@ final class TCSUP_Products {
 			return $product_match;
 		}
 		$product_id = absint( $product_match );
+		if ( null !== $expected && $product_id && ! current_user_can( 'edit_post', $product_id ) ) {
+			return new WP_Error( 'forbidden', __( 'You do not have permission to manage supplier products.', 'taxocommerce-suppliers' ) );
+		}
 		$is_new     = ! $product_id;
 		$product    = $product_id ? wc_get_product( $product_id ) : ( $affiliate ? new WC_Product_External() : new WC_Product_Simple() );
 		if ( ! $product ) {
@@ -731,7 +747,14 @@ final class TCSUP_Products {
 			}
 		}
 
-		self::redirect( 'inventory', array( 'bulk_done' => $done, 'bulk_errors' => $errors ) );
+		$args = array( 'bulk_done' => $done, 'bulk_errors' => $errors );
+		foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) {
+			$name = 'return_' . $key;
+			if ( isset( $_POST[ $name ] ) && is_string( $_POST[ $name ] ) ) {
+				$args[ $key ] = sanitize_text_field( wp_unslash( $_POST[ $name ] ) );
+			}
+		}
+		self::redirect( 'inventory', $args );
 	}
 
 	public static function handle_price_update() {

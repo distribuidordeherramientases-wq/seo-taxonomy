@@ -22,7 +22,7 @@ defined('ABSPATH') || exit;
  *  3) regression_dependiente: repite esas consultas con la memoria ya
  *     consolidada para medir si Intérprete está preparado para Dependiente L10.
  */
-final class TCD_Original_Linguista_Lesson9 {
+final class TaxoCommerce_Dependiente_Original_Linguista_Lesson9 {
     const VERSION = '0.1.0';
     const LESSON_KEY = 'ling_l9_dependiente_bridge';
     const PROMOTE_EVIDENCE = 3;
@@ -197,9 +197,9 @@ final class TCD_Original_Linguista_Lesson9 {
     }
 
     private static function ensure_dependencies() {
-        return class_exists('TCD_Original_Interprete_DB')
-            && class_exists('TCD_Original_L9_Interpreter')
-            && class_exists('TCD_Original_L9_Sources');
+        return class_exists('TaxoCommerce_Dependiente_Original_Interprete_DB')
+            && class_exists('TaxoCommerce_Dependiente_Original_L9_Interpreter')
+            && class_exists('TaxoCommerce_Dependiente_Original_L9_Sources');
     }
 
     private static function batch_size($state) {
@@ -213,8 +213,8 @@ final class TCD_Original_Linguista_Lesson9 {
      */
     private static function review_total() {
         global $wpdb;
-        $table = esc_sql( TCD_Original_Interprete_DB::table() );
-        if (!TCD_Original_Interprete_DB::table_exists()) {
+        $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
+        if (!TaxoCommerce_Dependiente_Original_Interprete_DB::table_exists()) {
             return 0;
         }
 
@@ -235,7 +235,7 @@ final class TCD_Original_Linguista_Lesson9 {
 
     private static function debt_total() {
         try {
-            return absint(TCD_Original_L9_Sources::source_total());
+            return absint(TaxoCommerce_Dependiente_Original_L9_Sources::source_total());
         } catch (Throwable $e) {
             return 0;
         }
@@ -243,7 +243,7 @@ final class TCD_Original_Linguista_Lesson9 {
 
     private static function run_review_batch($state) {
         global $wpdb;
-        $table = esc_sql( TCD_Original_Interprete_DB::table() );
+        $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
         $cursor = absint($state['cursor'] ?? 0);
         $batch = self::batch_size($state);
 
@@ -310,7 +310,7 @@ final class TCD_Original_Linguista_Lesson9 {
                 $query .= ' ' . (string) reset($contexts);
             }
 
-            $interpretation = TCD_Original_L9_Interpreter::interpret($query);
+            $interpretation = TaxoCommerce_Dependiente_Original_L9_Interpreter::interpret($query);
             $matched = false;
             foreach ((array) ($interpretation['lexicon_hits'] ?? array()) as $hit) {
                 if (absint($hit['id'] ?? 0) === $row_id) {
@@ -356,7 +356,7 @@ final class TCD_Original_Linguista_Lesson9 {
     private static function run_dependiente_batch($state, $learning) {
         $cursor = absint($state['cursor'] ?? 0);
         $batch = self::batch_size($state);
-        $items = (array) TCD_Original_L9_Sources::source_batch($cursor, $batch);
+        $items = (array) TaxoCommerce_Dependiente_Original_L9_Sources::source_batch($cursor, $batch);
 
         if (!$items) {
             if ($learning) {
@@ -415,7 +415,7 @@ final class TCD_Original_Linguista_Lesson9 {
                 continue;
             }
 
-            $interpretation = TCD_Original_L9_Interpreter::interpret($question);
+            $interpretation = TaxoCommerce_Dependiente_Original_L9_Interpreter::interpret($question);
             $semantic_ok = self::expected_is_preserved($expected, $interpretation);
             $residual = self::residual_literal_terms($interpretation);
             $problem_noise = self::matching_noise_patterns($question, $residual);
@@ -786,7 +786,7 @@ final class TCD_Original_Linguista_Lesson9 {
             return array('evidence' => false, 'promoted' => false, 'evidence_count' => 0, 'id' => 0);
         }
 
-        $table = esc_sql( TCD_Original_Interprete_DB::table() );
+        $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Linguist L9 reads live evolving lesson evidence and custom records; freshness is required during training.
         $before = $wpdb->get_row($wpdb->prepare(
             "SELECT id,active,evidence_count FROM %i
@@ -797,7 +797,7 @@ final class TCD_Original_Linguista_Lesson9 {
         ), ARRAY_A);
         $was_active = !empty($before['active']);
 
-        $id = TCD_Original_Interprete_DB::upsert_row(array(
+        $id = TaxoCommerce_Dependiente_Original_Interprete_DB::upsert_row(array(
             'expression' => $expression,
             'canonical_term' => $expression,
             'target_search' => $expression,
@@ -816,7 +816,7 @@ final class TCD_Original_Linguista_Lesson9 {
             return array('evidence' => false, 'promoted' => false, 'evidence_count' => 0, 'id' => 0);
         }
 
-        $evidence = TCD_Original_Interprete_DB::add_evidence(
+        $evidence = TaxoCommerce_Dependiente_Original_Interprete_DB::add_evidence(
             $id,
             $allow_promotion ? 'dependiente_noise' : 'dependiente_residual',
             absint($source_id),
@@ -834,7 +834,7 @@ final class TCD_Original_Linguista_Lesson9 {
             ), ARRAY_A);
             $evidence_count = absint($row['evidence_count'] ?? 0);
             if ($evidence_count >= self::PROMOTE_EVIDENCE && !self::has_conflicting_active_meaning($expression, $id)) {
-                TCD_Original_Interprete_DB::update_row($id, array(
+                TaxoCommerce_Dependiente_Original_Interprete_DB::update_row($id, array(
                     'active' => 1,
                     'validated' => 1,
                     'context_required' => 0,
@@ -862,7 +862,7 @@ final class TCD_Original_Linguista_Lesson9 {
 
     private static function has_conflicting_active_meaning($expression, $noise_id) {
         global $wpdb;
-        $table = esc_sql( TCD_Original_Interprete_DB::table() );
+        $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Linguist L9 reads live evolving lesson evidence and custom records; freshness is required during training.
         return absint($wpdb->get_var($wpdb->prepare(
             "SELECT COUNT(*) FROM %i
@@ -903,9 +903,9 @@ final class TCD_Original_Linguista_Lesson9 {
     }
 
     private static function normalize($value) {
-        if (class_exists('TCD_Original_Interprete_DB')) {
-            return TCD_Original_Interprete_DB::normalize((string) $value);
+        if (class_exists('TaxoCommerce_Dependiente_Original_Interprete_DB')) {
+            return TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) $value);
         }
-        return TCD_Original_Interprete_DB::normalize((string) $value);
+        return TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) $value);
     }
 }

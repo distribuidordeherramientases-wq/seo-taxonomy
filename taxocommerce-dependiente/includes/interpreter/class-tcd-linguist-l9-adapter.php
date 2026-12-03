@@ -7,13 +7,13 @@ defined('ABSPATH') || exit;
  * the independent TCD Academy L9 snapshot; it never reads product answers
  * from WooCommerce or inserts a product ID into a linguistic test.
  */
-final class TCD_Original_L9_Sources {
+final class TaxoCommerce_Dependiente_Original_L9_Sources {
     public static function source_total() {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter adapter queries plugin-managed tables for live runtime analysis; caching could reuse stale learning state.
         return absint($wpdb->get_var($wpdb->prepare(
             'SELECT COUNT(*) FROM %i WHERE lesson=%d AND status=%s',
-            TCD_Academy::knowledge_table(), 9, 'learned'
+            TaxoCommerce_Dependiente_Academy::knowledge_table(), 9, 'learned'
         )));
     }
 
@@ -24,14 +24,14 @@ final class TCD_Original_L9_Sources {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter adapter queries plugin-managed tables for live runtime analysis; caching could reuse stale learning state.
         $rows = (array) $wpdb->get_results($wpdb->prepare(
             'SELECT id,source_id,title,context_json FROM %i WHERE lesson=%d AND status=%s ORDER BY id ASC LIMIT %d OFFSET %d',
-            TCD_Academy::knowledge_table(), 9, 'learned', $limit, $offset
+            TaxoCommerce_Dependiente_Academy::knowledge_table(), 9, 'learned', $limit, $offset
         ), ARRAY_A);
         $out = array();
         foreach ($rows as $row) {
             $facts = json_decode((string) ($row['context_json'] ?? ''), true);
             $facts = is_array($facts) ? $facts : array();
             $title = (string) ($row['title'] ?? '');
-            $need = TCD_Sources::customer_need_from_facts($facts, $title);
+            $need = TaxoCommerce_Dependiente_Sources::customer_need_from_facts($facts, $title);
             $expected = array();
             $conditions = array();
             foreach (array('tipo', 'subtipo', 'aplicacion', 'plataforma', 'rol') as $group) {
@@ -70,9 +70,9 @@ final class TCD_Original_L9_Sources {
  * Adapt the original Interpreter's own linguistic output to the ORIGINAL L9
  * regression contract. This adapter does not search for products.
  */
-final class TCD_Original_L9_Interpreter {
+final class TaxoCommerce_Dependiente_Original_L9_Interpreter {
     public static function interpret($query) {
-        $result = TCD_Original_Interprete::interpret($query);
+        $result = TaxoCommerce_Dependiente_Original_Interprete::interpret($query);
         $groups = array();
         $concepts = array();
         $semantic = (array) ($result['structured']['semantic_groups'] ?? array());

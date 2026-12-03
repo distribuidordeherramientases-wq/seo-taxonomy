@@ -26,6 +26,7 @@ class WP_Error {
 class WooCommerce {}
 function __( $text, $domain = '' ) { return $text; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
+function current_user_can( $cap, $id = 0 ) { return empty( $GLOBALS['tcaf_deny_edit'] ); }
 function absint( $value ) { return abs( (int) $value ); }
 function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_-]/', '', strtolower( $value ) ); }
@@ -193,6 +194,23 @@ tcaf_assert( is_wp_error( TCSUP_Products::accept( 3 ) ) && 3 === count( $GLOBALS
 $GLOBALS['tcaf_fail_update'] = false;
 $recovered = TCSUP_Products::accept( 3 );
 tcaf_assert( is_array( $recovered ) && ! $recovered['created'] && 3 === count( $GLOBALS['tcaf_products'] ), 'retry recovers exact draft without duplicate' );
+
+// Filtered jobs recheck the confirmed revision after acquiring the real row lock.
+$GLOBALS['tcaf_rows'][4] = tcaf_row( 4 );
+$GLOBALS['tcaf_rows'][4]['hash_producto'] = 'original';
+$confirmed = TCSUP_Products::acceptance_fingerprint( $GLOBALS['tcaf_rows'][4] );
+$GLOBALS['tcaf_rows'][4]['hash_producto'] = 'changed';
+$before = count( $GLOBALS['tcaf_products'] );
+$changed = TCSUP_Products::accept( 4, $confirmed );
+tcaf_assert( is_wp_error( $changed ) && 'tcsup_accept_changed' === $changed->get_error_code() && $before === count( $GLOBALS['tcaf_products'] ), 'changed filtered row causes no product write' );
+$confirmed = TCSUP_Products::acceptance_fingerprint( $GLOBALS['tcaf_rows'][4] );
+$filtered = TCSUP_Products::accept( 4, $confirmed );
+tcaf_assert( is_array( $filtered ) && $filtered['created'], 'unchanged filtered row uses the real draft creation path' );
+$confirmed = TCSUP_Products::acceptance_fingerprint( $GLOBALS['tcaf_rows'][4] );
+$GLOBALS['tcaf_deny_edit'] = true;
+$denied = TCSUP_Products::accept( 4, $confirmed );
+tcaf_assert( is_wp_error( $denied ) && 'forbidden' === $denied->get_error_code(), 'filtered linked product requires edit permission' );
+unset( $GLOBALS['tcaf_deny_edit'] );
 
 $schema = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-schema.php' );
 $admin = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-admin.php' );

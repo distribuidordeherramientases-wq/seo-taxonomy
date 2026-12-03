@@ -50,7 +50,7 @@ function wp_schedule_single_event( $when, $hook ) {
 function wp_clear_scheduled_hook( $hook ) {
     unset( $GLOBALS['tcd_scheduled'][ $hook ] );
 }
-final class TCD_Original_Interprete_DB {
+final class TaxoCommerce_Dependiente_Original_Interprete_DB {
     public static function table() { return 'local_seo_interprete_lexicon'; }
 }
 class TCD_First_Install_DB {
@@ -73,41 +73,41 @@ function assert_tcd_install( $ok, $message ) {
 require_once dirname( __DIR__ ) . '/includes/class-tcd-academy.php';
 
 // No product => no scheduled background tasks and no new knowledge.
-assert_tcd_install( false === TCD_Academy::start_first_install_catalog(), 'Empty catalogue must stay idle' );
+assert_tcd_install( false === TaxoCommerce_Dependiente_Academy::start_first_install_catalog(), 'Empty catalogue must stay idle' );
 assert_tcd_install( array() === $GLOBALS['tcd_scheduled'], 'Empty catalogue scheduled a job' );
-assert_tcd_install( ! isset( $GLOBALS['tcd_opts'][ TCD_Academy::STATE ] ), 'Empty catalogue modified learning state' );
+assert_tcd_install( ! isset( $GLOBALS['tcd_opts'][ TaxoCommerce_Dependiente_Academy::STATE ] ), 'Empty catalogue modified learning state' );
 
 // One published local product => queue the existing bounded Academy worker.
 $GLOBALS['tcd_products'] = array( 123 );
-assert_tcd_install( true === TCD_Academy::start_first_install_catalog(), 'First local product did not start' );
+assert_tcd_install( true === TaxoCommerce_Dependiente_Academy::start_first_install_catalog(), 'First local product did not start' );
 assert_tcd_install( 1 === $GLOBALS['tcd_product_query']['posts_per_page'], 'Product discovery must be bounded' );
 assert_tcd_install( 'publish' === $GLOBALS['tcd_product_query']['post_status'], 'Must only inspect published products' );
 assert_tcd_install( 'ids' === $GLOBALS['tcd_product_query']['fields'], 'Should not load product content during activation' );
-assert_tcd_install( 'running' === TCD_Academy::state()['status'], 'Learning must be scheduled in running state' );
-assert_tcd_install( 'snapshot' === TCD_Academy::state()['phase'], 'Learning must start with a source snapshot' );
-assert_tcd_install( ! empty( $GLOBALS['tcd_scheduled'][ TCD_Academy::CRON_HOOK ] ), 'Academy cron must be scheduled' );
+assert_tcd_install( 'running' === TaxoCommerce_Dependiente_Academy::state()['status'], 'Learning must be scheduled in running state' );
+assert_tcd_install( 'snapshot' === TaxoCommerce_Dependiente_Academy::state()['phase'], 'Learning must start with a source snapshot' );
+assert_tcd_install( ! empty( $GLOBALS['tcd_scheduled'][ TaxoCommerce_Dependiente_Academy::CRON_HOOK ] ), 'Academy cron must be scheduled' );
 assert_tcd_install( 4 === $GLOBALS['tcd_query_count'], 'Must check all existing knowledge/snapshot/lexicon tables' );
-assert_tcd_install( false === TCD_Academy::start_first_install_catalog(), 'A second start must be idempotent' );
+assert_tcd_install( false === TaxoCommerce_Dependiente_Academy::start_first_install_catalog(), 'A second start must be idempotent' );
 
 // Existing knowledge or historical state must never start or be reset.
-$GLOBALS['tcd_opts'][ TCD_Academy::STATE ] = array( 'status' => 'idle', 'run_id' => '' );
+$GLOBALS['tcd_opts'][ TaxoCommerce_Dependiente_Academy::STATE ] = array( 'status' => 'idle', 'run_id' => '' );
 $GLOBALS['tcd_scheduled'] = array();
 $GLOBALS['tcd_has_knowledge'] = true;
-assert_tcd_install( false === TCD_Academy::start_first_install_catalog(), 'Existing knowledge must prevent auto-start' );
+assert_tcd_install( false === TaxoCommerce_Dependiente_Academy::start_first_install_catalog(), 'Existing knowledge must prevent auto-start' );
 assert_tcd_install( array() === $GLOBALS['tcd_scheduled'], 'Existing knowledge scheduled a task' );
 $GLOBALS['tcd_has_knowledge'] = false;
 $GLOBALS['tcd_sql_error'] = 'Table unreadable';
-assert_tcd_install( false === TCD_Academy::start_first_install_catalog(), 'SQL errors must prevent auto-start' );
+assert_tcd_install( false === TaxoCommerce_Dependiente_Academy::start_first_install_catalog(), 'SQL errors must prevent auto-start' );
 $GLOBALS['tcd_sql_error'] = '';
-$GLOBALS['tcd_opts'][ TCD_Academy::STATE ] = array( 'status' => 'stopped', 'run_id' => 'previous-run' );
-assert_tcd_install( false === TCD_Academy::start_first_install_catalog(), 'Prior stopped run must not restart' );
+$GLOBALS['tcd_opts'][ TaxoCommerce_Dependiente_Academy::STATE ] = array( 'status' => 'stopped', 'run_id' => 'previous-run' );
+assert_tcd_install( false === TaxoCommerce_Dependiente_Academy::start_first_install_catalog(), 'Prior stopped run must not restart' );
 $GLOBALS['tcd_has_product_type'] = false;
-assert_tcd_install( false === TCD_Academy::start_first_install_catalog(), 'Missing WooCommerce product type must remain idle' );
+assert_tcd_install( false === TaxoCommerce_Dependiente_Academy::start_first_install_catalog(), 'Missing WooCommerce product type must remain idle' );
 
 // Only a genuinely new activation can invoke this method.
 $main = file_get_contents( dirname( __DIR__ ) . '/taxocommerce-dependiente.php' );
-assert_tcd_install( false !== strpos( $main, '$first_install = false === get_option( TCD_Academy::STATE, false );' ), 'First-activation guard absent' );
+assert_tcd_install( false !== strpos( $main, '$first_install = false === get_option( TaxoCommerce_Dependiente_Academy::STATE, false );' ), 'First-activation guard absent' );
 assert_tcd_install( false !== strpos( $main, 'if ( $first_install ) {' ), 'Training must be guarded' );
-assert_tcd_install( false !== strpos( $main, 'TCD_Academy::start_first_install_catalog();' ), 'Initial product learning not wired' );
+assert_tcd_install( false !== strpos( $main, 'TaxoCommerce_Dependiente_Academy::start_first_install_catalog();' ), 'Initial product learning not wired' );
 
 echo "PASS: local-first bounded training scheduled only on genuine first activation with products.\n";

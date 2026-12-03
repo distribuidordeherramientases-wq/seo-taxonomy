@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.37\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.39\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -2529,4 +2529,70 @@ msgid "Duration"
 msgstr ""
 
 msgid "Response"
+msgstr ""
+
+msgid "A filtered acceptance job is already active."
+msgstr ""
+
+msgid "Apply at least one filter before accepting all matching products."
+msgstr ""
+
+msgid "The filter matches more than 100,000 references. Narrow it before starting; no products have been accepted."
+msgstr ""
+
+msgid "The filter results changed. Reload the inventory and confirm again."
+msgstr ""
+
+msgid "Interrupted reference: review its WooCommerce link before retrying. It will be recorded as an error when you resume."
+msgstr ""
+
+msgid "The acceptance job is unavailable or has changed."
+msgstr ""
+
+msgid "Paused due to memory pressure."
+msgstr ""
+
+msgid "Another administrator owns this acceptance job."
+msgstr ""
+
+msgid "This operation can link and update existing WooCommerce products (including prices and stock). New products are created as drafts. Continue with all filtered references?"
+msgstr ""
+
+msgid "Matching references"
+msgstr ""
+
+msgid "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
+msgstr ""
+
+msgid "Accept all filtered products"
+msgstr ""
+
+msgid "Refresh inventory results"
+msgstr ""
+
+msgid "Applied job filters"
+msgstr ""
+
+msgid "New drafts"
+msgstr ""
+
+msgid "Existing products linked or updated"
+msgstr ""
+
+msgid "Skipped"
+msgstr ""
+
+msgid "Recent errors or skipped references (up to 100)"
+msgstr ""
+
+msgid "Accept selected products"
+msgstr ""
+
+msgid "The supplier reference changed after confirmation; review it before accepting."
+msgstr ""
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
+msgstr ""
+
+msgid "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."
 msgstr ""
