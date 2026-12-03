@@ -94,6 +94,10 @@ jobs:
               php -l "$slug/tests/basic-native-woocommerce-smoke.php"
               php "$slug/tests/basic-native-woocommerce-smoke.php"
             fi
+            if [ "$slug" = "taxocommerce-dependiente" ]; then
+              php -l "$slug/tests/public-layout-smoke.php"
+              php "$slug/tests/public-layout-smoke.php"
+            fi
             if [ "$slug" = "taxocommerce-ticketing" ]; then
               php "$slug/tests/smoke.php"
             fi
