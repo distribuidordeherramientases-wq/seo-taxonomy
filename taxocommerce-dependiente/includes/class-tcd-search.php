@@ -33,6 +33,7 @@ final class TaxoCommerce_Dependiente_Search {
                     'q'=>array( 'required'=>true, 'sanitize_callback'=>'sanitize_text_field' ),
                     'session'=>array( 'required'=>true, 'sanitize_callback'=>'sanitize_text_field' ),
                     'event'=>array( 'required'=>true, 'sanitize_callback'=>'sanitize_key' ),
+                    'rating'=>array( 'required'=>false, 'sanitize_callback'=>'sanitize_key' ),
                     'product_id'=>array( 'required'=>false, 'sanitize_callback'=>'absint' ),
                     'depth'=>array( 'required'=>false, 'sanitize_callback'=>'absint' ),
                     'confidence'=>array( 'required'=>false, 'sanitize_callback'=>'floatval' ),
@@ -45,6 +46,8 @@ final class TaxoCommerce_Dependiente_Search {
          * permitir comparación A/B con ambos plugins instalados.
          */
         add_action( 'init', array( __CLASS__, 'register_shortcodes' ), 100 );
+        add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_frontend_styles' ) );
+        add_filter( 'body_class', array( __CLASS__, 'assistant_page_classes' ) );
     }
 
     public static function register_shortcodes() {
@@ -53,6 +56,53 @@ final class TaxoCommerce_Dependiente_Search {
         if ( self::modern_alias_enabled() ) {
             add_shortcode( 'taxocommerce_dependiente', array( __CLASS__, 'shortcode' ) );
         }
+    }
+
+    /**
+     * Only style pages that actually use the modern assistant shortcode.
+     * This prevents changing unrelated featured images or theme templates.
+     *
+     * @return bool
+     */
+    private static function assistant_page() {
+        if ( ! is_singular() ) {
+            return false;
+        }
+
+        $post = get_post( get_queried_object_id() );
+        if ( ! $post || ! isset( $post->post_content ) ) {
+            return false;
+        }
+
+        $content = (string) $post->post_content;
+        return has_shortcode( $content, 'taxocommerce_dependiente_moderno' )
+            || ( self::modern_alias_enabled() && has_shortcode( $content, 'taxocommerce_dependiente' ) );
+    }
+
+    /**
+     * Prevent the theme from repeating the featured image above the assistant.
+     *
+     * @param array $classes Current body classes.
+     * @return array
+     */
+    public static function assistant_page_classes( $classes ) {
+        if ( self::assistant_page() ) {
+            $classes[] = 'tcd-assistant-page';
+        }
+        return $classes;
+    }
+
+    /** Enqueue the public layout only when the assistant is present. */
+    public static function enqueue_frontend_styles() {
+        if ( ! self::assistant_page() ) {
+            return;
+        }
+        wp_enqueue_style(
+            'taxocommerce-dependiente-public',
+            plugins_url( 'assets/assistant-public.css', TAXOCOMMERCE_DEPENDIENTE_FILE ),
+            array(),
+            TAXOCOMMERCE_DEPENDIENTE_VERSION
+        );
     }
 
     private static function modern_alias_enabled() {
@@ -180,17 +230,25 @@ final class TaxoCommerce_Dependiente_Search {
 
     public static function feedback( $request ) {
         $event = sanitize_key( (string) $request->get_param( 'event' ) );
-        if ( 'click' !== $event ) {
+        if ( 'rating' === $event ) {
+            $result = TaxoCommerce_Dependiente_Feedback::record_rating(
+                (string) $request->get_param( 'q' ),
+                (string) $request->get_param( 'session' ),
+                (string) $request->get_param( 'rating' ),
+                min( 2, absint( $request->get_param( 'depth' ) ) ),
+                (float) $request->get_param( 'confidence' )
+            );
+        } elseif ( 'click' === $event ) {
+            $result = TaxoCommerce_Dependiente_Feedback::record_click(
+                (string) $request->get_param( 'q' ),
+                (string) $request->get_param( 'session' ),
+                absint( $request->get_param( 'product_id' ) ),
+                min( 2, absint( $request->get_param( 'depth' ) ) ),
+                (float) $request->get_param( 'confidence' )
+            );
+        } else {
             return new WP_Error( 'tcd_feedback_event', 'Evento de feedback no soportado.', array( 'status'=>400 ) );
         }
-
-        $result = TaxoCommerce_Dependiente_Feedback::record_click(
-            (string) $request->get_param( 'q' ),
-            (string) $request->get_param( 'session' ),
-            absint( $request->get_param( 'product_id' ) ),
-            min( 2, absint( $request->get_param( 'depth' ) ) ),
-            (float) $request->get_param( 'confidence' )
-        );
 
         if ( is_wp_error( $result ) ) return $result;
 
@@ -207,20 +265,49 @@ final class TaxoCommerce_Dependiente_Search {
         $input_id = $id . '-input';
         $endpoint = rest_url( 'taxocommerce-dependiente/v1/search' );
         $feedback_endpoint = rest_url( 'taxocommerce-dependiente/v1/feedback' );
+        // Reuse the host page's featured image. No shop-specific media URL.
+        $page_id = is_singular() ? get_queried_object_id() : 0;
+        $portrait = $page_id && has_post_thumbnail( $page_id )
+            ? get_the_post_thumbnail( $page_id, 'medium', array( 'class' => 'tcd-assistant-avatar', 'loading' => 'lazy' ) )
+            : '';
         ob_start(); ?>
+        <div class="tcd-assistant-layout<?php echo $portrait ? ' tcd-assistant-layout--with-image' : ''; ?>">
+            <aside class="tcd-assistant-side" aria-label="Recorrido de la búsqueda">
+                <?php if ( $portrait ) : ?>
+                    <figure class="tcd-assistant-portrait">
+                        <?php echo wp_kses_post( $portrait ); ?>
+                    </figure>
+                <?php endif; ?>
+                <section class="tcd-assistant-querylog">
+                    <h2>Recorrido de la búsqueda</h2>
+                    <div class="tcd-assistant-querylog-content" aria-live="polite">
+                        <p class="tcd-assistant-querylog-empty">Aquí verás cómo se interpreta tu consulta.</p>
+                    </div>
+                </section>
+            </aside>
         <div id="<?php echo esc_attr( $id ); ?>" class="tcd-assistant" data-search="<?php echo esc_url( $endpoint ); ?>" data-feedback="<?php echo esc_url( $feedback_endpoint ); ?>">
             <form class="tcd-assistant-form" action="<?php echo esc_url( $endpoint ); ?>" method="get">
                 <label for="<?php echo esc_attr( $input_id ); ?>"><strong>¿Qué herramienta o información necesitas?</strong></label>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-                    <input id="<?php echo esc_attr( $input_id ); ?>" name="q" required maxlength="180" type="search" style="flex:1;min-width:240px">
+                <div class="tcd-assistant-form-fields">
+                    <input id="<?php echo esc_attr( $input_id ); ?>" name="q" required maxlength="180" type="search">
                     <button type="submit">Preguntar a Dependiente</button>
                 </div>
             </form>
-            <div class="tcd-assistant-status" aria-live="polite" style="margin-top:12px"></div>
-            <div class="tcd-assistant-clarification" style="margin-top:12px"></div>
-            <div class="tcd-assistant-results" style="margin-top:12px"></div>
-            <div class="tcd-assistant-suggestions" style="margin-top:12px"></div>
+            <div class="tcd-assistant-workspace">
+                <section class="tcd-assistant-response" aria-label="Respuesta del Dependiente" hidden>
+                    <h2>Respuesta de Dependiente</h2>
+                    <div class="tcd-assistant-status" aria-live="polite"></div>
+                    <div class="tcd-assistant-clarification"></div>
+                    <div class="tcd-assistant-feedback" aria-live="polite" hidden></div>
+                </section>
+                <section class="tcd-assistant-products" aria-label="Resultados de la búsqueda" hidden>
+                    <h2 class="tcd-assistant-results-heading">Productos que mejor encajan</h2>
+                    <div class="tcd-assistant-results"></div>
+                    <div class="tcd-assistant-suggestions"></div>
+                </section>
+            </div>
             <p class="tcd-assistant-note">Dependiente interpreta la necesidad con conocimiento semántico, memoria L9 y feedback validado de uso real.</p>
+        </div>
         </div>
         <script>
         (function(){
@@ -232,6 +319,11 @@ final class TaxoCommerce_Dependiente_Search {
             var clarification=root.querySelector('.tcd-assistant-clarification');
             var results=root.querySelector('.tcd-assistant-results');
             var suggestions=root.querySelector('.tcd-assistant-suggestions');
+            var responsePanel=root.querySelector('.tcd-assistant-response');
+            var productsPanel=root.querySelector('.tcd-assistant-products');
+            var feedback=root.querySelector('.tcd-assistant-feedback');
+            var layout=root.closest('.tcd-assistant-layout');
+            var queryLog=layout?layout.querySelector('.tcd-assistant-querylog-content'):null;
             var searchEndpoint=root.getAttribute('data-search');
             var feedbackEndpoint=root.getAttribute('data-feedback');
             var storageKey='tcd_feedback_session';
@@ -256,13 +348,84 @@ final class TaxoCommerce_Dependiente_Search {
                 clarification.innerHTML='';
                 results.innerHTML='';
                 suggestions.innerHTML='';
+                feedback.innerHTML='';
+                feedback.hidden=true;
+                productsPanel.hidden=true;
+            }
+
+            function renderLog(data){
+                if(!queryLog)return;
+                var linguistic=data.linguistic_interpreter||{};
+                var interpretation=data.interpretation||{};
+                var decision=data.decision||{};
+                var entries=[
+                    ['Consulta recibida',data.query||currentQuery],
+                    ['Texto interpretado',linguistic.search_query||''],
+                    ['Dependiente recibe',data.effective_query||''],
+                    ['Consulta normalizada',interpretation.normalized||'']
+                ];
+                if(Array.isArray(interpretation.concepts)&&interpretation.concepts.length){
+                    entries.push(['Conceptos detectados',interpretation.concepts.map(function(v){
+                        return typeof v==='string'?v:(v&&typeof v==='object'?(v.label||v.slug||v.name||''):'');
+                    }).filter(Boolean).join(', ')]);
+                }
+                if(Array.isArray(interpretation.actions)&&interpretation.actions.length){
+                    entries.push(['Acciones detectadas',interpretation.actions.map(function(v){
+                        return typeof v==='string'?v:(v&&typeof v==='object'?(v.label||v.slug||v.name||''):'');
+                    }).filter(Boolean).join(', ')]);
+                }
+                if(decision.confidence!==undefined&&decision.confidence!==null){
+                    entries.push(['Confianza informada',String(decision.confidence)]);
+                }
+                entries.push(['Estado',data.clarification&&data.clarification.options&&data.clarification.options.length
+                    ? 'Pendiente de aclaración'
+                    : (data.results&&data.results.length?'Resultados seleccionados':'Respuesta sin productos')]);
+                queryLog.innerHTML='<dl>'+entries.filter(function(pair){return String(pair[1]||'').trim()!=='';})
+                    .map(function(pair){return '<dt>'+esc(pair[0])+'</dt><dd>'+esc(pair[1])+'</dd>';}).join('')+'</dl>';
+            }
+
+            function renderFeedback(){
+                feedback.hidden=false;
+                feedback.innerHTML='<p><strong>¿Te ha servido esta respuesta?</strong></p>'
+                    +'<button type="button" class="tcd-feedback-choice" data-rating="yes">Sí</button>'
+                    +'<button type="button" class="tcd-feedback-choice" data-rating="no">No</button>';
+                feedback.querySelectorAll('.tcd-feedback-choice').forEach(function(button){
+                    button.addEventListener('click',function(){
+                        var rating=button.getAttribute('data-rating');
+                        feedback.querySelectorAll('button').forEach(function(b){b.disabled=true;});
+                        fetch(feedbackEndpoint,{
+                            method:'POST',
+                            credentials:'same-origin',
+                            headers:{'Content-Type':'application/json'},
+                            body:JSON.stringify({
+                                q:currentQuery,
+                                session:session,
+                                event:'rating',
+                                rating:rating,
+                                depth:currentDepth,
+                                confidence:lastConfidence
+                            })
+                        }).then(function(r){
+                            return r.json().then(function(j){if(!r.ok)throw j;return j;});
+                        }).then(function(){
+                            feedback.innerHTML='<p>Gracias. Hemos registrado tu valoración.</p>';
+                        }).catch(function(){
+                            feedback.innerHTML='<p>No se pudo guardar la valoración. Puedes intentarlo de nuevo con otra consulta.</p>';
+                        });
+                    });
+                });
             }
 
             function request(query,depth,hint,other){
                 currentQuery=query;
                 currentDepth=depth||0;
-                status.textContent='Buscando…';
                 clear();
+                responsePanel.hidden=false;
+                status.textContent='Buscando…';
+                if(queryLog){
+                    queryLog.innerHTML='<dl><dt>Consulta recibida</dt><dd>'+esc(query)+'</dd>'
+                        +'<dt>Estado</dt><dd>Interpretando la consulta…</dd></dl>';
+                }
                 var url=new URL(searchEndpoint,window.location.origin);
                 url.searchParams.set('q',query);
                 url.searchParams.set('session',session);
@@ -288,7 +451,12 @@ final class TaxoCommerce_Dependiente_Search {
                 }
                 lastConfidence=data.decision&&data.decision.confidence?Number(data.decision.confidence):0;
                 currentFeedbackQuery=data.feedback_query||currentQuery;
+                responsePanel.hidden=false;
                 status.innerHTML='<strong>'+esc(data.answer||'')+'</strong>';
+                renderLog(data);
+                if(data.answer){
+                    renderFeedback();
+                }
 
                 var c=data.clarification||{};
                 if(c.options&&c.options.length){
@@ -328,6 +496,7 @@ final class TaxoCommerce_Dependiente_Search {
                 }
 
                 var rows=data.results||[];
+                productsPanel.hidden=!rows.length;
                 if(rows.length){
                     var rh='<div class="tcd-result-list">';
                     rows.forEach(function(item){
@@ -360,6 +529,7 @@ final class TaxoCommerce_Dependiente_Search {
 
                 var cats=data.suggestions||[];
                 if(!rows.length&&cats.length){
+                    productsPanel.hidden=false;
                     var sh='<div><strong>Familias relacionadas:</strong></div><ul>';
                     cats.forEach(function(item){sh+='<li>'+esc(item.name||item.label||'')+'</li>';});
                     sh+='</ul>';
