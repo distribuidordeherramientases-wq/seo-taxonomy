@@ -11,19 +11,19 @@ msgstr ""
 #. Plugin Name of the plugin
 #: taxocommerce-import-export.php
 msgid "TaxoCommerce Import-Export - Import & Export for WooCommerce"
-msgstr ""
+msgstr "TaxoCommerce Import-Export - Import und Export für WooCommerce"
 
 #. Description of the plugin
 #: taxocommerce-import-export.php
 msgid ""
 "Importa y exporta productos, categorías, entradas, páginas y Media, con "
 "integración opcional con TaxoCommerce Core."
-msgstr ""
+msgstr "Importieren und exportieren Sie Produkte, Kategorien, Beiträge, Seiten und Medien mit optionaler Integration von TaxoCommerce Core."
 
 #. Author of the plugin
 #: taxocommerce-import-export.php
 msgid "David Perez"
-msgstr ""
+msgstr "David Perez"
 
 #: includes/class-taxocommerce-import-export-auto-test.php:221
 msgid "Sin permisos para ejecutar Auto Test."
@@ -938,7 +938,7 @@ msgstr "Sie haben keine Berechtigung zum Exportieren."
 
 #: includes/class-taxocommerce-import-export-manual.php:24
 msgid "1. Acceso y recomendaciones"
-msgstr ""
+msgstr "1. Zugriff und Empfehlungen"
 
 #: includes/class-taxocommerce-import-export-manual.php:26
 msgid ""
@@ -963,7 +963,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:33
 msgid "2. Exportar CSV"
-msgstr ""
+msgstr "2. CSV exportieren"
 
 #: includes/class-taxocommerce-import-export-manual.php:35
 msgid ""
@@ -987,7 +987,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:42
 msgid "3. Estados y filtros del catálogo"
-msgstr ""
+msgstr "3. Katalogstatus und Filter"
 
 #: includes/class-taxocommerce-import-export-manual.php:44
 msgid ""
@@ -1012,7 +1012,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:51
 msgid "4. Productos completos y reducidos"
-msgstr ""
+msgstr "4. Vollständige und reduzierte Produktexporte"
 
 #: includes/class-taxocommerce-import-export-manual.php:53
 msgid ""
@@ -1037,7 +1037,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:60
 msgid "5. Importación individual"
-msgstr ""
+msgstr "5. Einzelimport"
 
 #: includes/class-taxocommerce-import-export-manual.php:62
 msgid ""
@@ -1062,7 +1062,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:69
 msgid "6. Importación por lotes"
-msgstr ""
+msgstr "6. Stapelimport"
 
 #: includes/class-taxocommerce-import-export-manual.php:71
 msgid ""
@@ -1087,7 +1087,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:78
 msgid "7. Controles, progreso y recuperación"
-msgstr ""
+msgstr "7. Steuerung, Fortschritt und Wiederaufnahme"
 
 #: includes/class-taxocommerce-import-export-manual.php:80
 msgid ""
@@ -1113,7 +1113,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:87
 msgid "8. País de productos y contenidos"
-msgstr ""
+msgstr "8. Land von Produkten und Inhalten"
 
 #: includes/class-taxocommerce-import-export-manual.php:89
 msgid ""
@@ -1137,7 +1137,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:96
 msgid "9. Archivos ZIP de Media"
-msgstr ""
+msgstr "9. Medien-ZIP-Dateien"
 
 #: includes/class-taxocommerce-import-export-manual.php:98
 msgid ""
@@ -1162,7 +1162,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:105
 msgid "10. Auto Test y comprobación del despliegue"
-msgstr ""
+msgstr "10. Auto Test und Bereitstellungsprüfung"
 
 #: includes/class-taxocommerce-import-export-manual.php:107
 msgid ""
@@ -1188,7 +1188,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:114
 msgid "11. Diagnóstico de incidencias"
-msgstr ""
+msgstr "11. Fehlerdiagnose"
 
 #: includes/class-taxocommerce-import-export-manual.php:116
 msgid ""
@@ -1213,7 +1213,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:123
 msgid "12. Arquitectura de PHP"
-msgstr ""
+msgstr "12. PHP-Architektur"
 
 #: includes/class-taxocommerce-import-export-manual.php:125
 msgid ""
@@ -1238,7 +1238,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:132
 msgid "13. Rutas, capacidades y validación"
-msgstr ""
+msgstr "13. Routen, Berechtigungen und Validierung"
 
 #: includes/class-taxocommerce-import-export-manual.php:134
 msgid ""
@@ -1262,7 +1262,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:141
 msgid "14. Estructura de datos y persistencia"
-msgstr ""
+msgstr "14. Datenstruktur und Persistenz"
 
 #: includes/class-taxocommerce-import-export-manual.php:143
 msgid ""
@@ -1287,7 +1287,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:150
 msgid "15. Integraciones y puntos de extensión"
-msgstr ""
+msgstr "15. Integrationen und Erweiterungspunkte"
 
 #: includes/class-taxocommerce-import-export-manual.php:152
 msgid ""
@@ -1313,7 +1313,7 @@ msgstr ""
 
 #: includes/class-taxocommerce-import-export-manual.php:159
 msgid "16. CI, publicación y regresiones"
-msgstr ""
+msgstr "16. CI, Veröffentlichung und Regressionstests"
 
 #: includes/class-taxocommerce-import-export-manual.php:161
 msgid ""
@@ -1455,7 +1455,7 @@ msgstr "Stapelimport"
 
 #: includes/class-taxocommerce-import-export.php:226
 msgid "Auto Test"
-msgstr ""
+msgstr "Auto Test"
 
 #: includes/class-taxocommerce-import-export.php:227
 msgid "Manual"
@@ -1587,3 +1587,291 @@ msgstr "Originaldatei, Titel, ALT-Text, Bildunterschrift, Beschreibung, post_par
 #: includes/class-taxocommerce-import-export.php:385
 msgid "No tienes permisos para gestionar TaxoCommerce Import-Export."
 msgstr "Du hast keine Berechtigung, TaxoCommerce Import-Export zu verwalten."
+
+#: includes/class-taxocommerce-autotest-code.php:513
+msgid "The check failed but returned no source location."
+msgstr "Prüfung fehlgeschlagen, aber ohne Fundstelle im Quelltext."
+
+#: includes/class-taxocommerce-autotest-code.php:514
+msgid "Inspect this check and rerun the analysis."
+msgstr "Prüfung kontrollieren und Analyse wiederholen."
+
+#: includes/class-taxocommerce-autotest-code.php:523
+msgid "No findings in the checks implemented for this file."
+msgstr "Keine Befunde bei den Prüfungen dieser Datei."
+
+#: includes/class-taxocommerce-autotest-code.php:547
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Installation oder Update des Plugins muss geprüft werden."
+
+#: includes/class-taxocommerce-autotest-code.php:548
+msgid "Plugin activation must require an explicit user action."
+msgstr "Plugin-Aktivierung muss eine ausdrückliche Benutzeraktion erfordern."
+
+#: includes/class-taxocommerce-autotest-code.php:549
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "Plugin-Deaktivierung muss eine ausdrückliche Benutzeraktion erfordern."
+
+#: includes/class-taxocommerce-autotest-code.php:550
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Anfragedaten benötigen einen verifizierten Nonce."
+
+#: includes/class-taxocommerce-autotest-code.php:551
+msgid "Request handler needs an appropriate user permission check."
+msgstr "Der Request-Handler muss passende Benutzerrechte prüfen."
+
+#: includes/class-taxocommerce-autotest-code.php:552
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Anfragedaten benötigen kontextgerechte Bereinigung und Validierung."
+
+#: includes/class-taxocommerce-autotest-code.php:553
+msgid "File upload requires validation and safe handling."
+msgstr "Dateiuploads erfordern Validierung und sichere Verarbeitung."
+
+#: includes/class-taxocommerce-autotest-code.php:554
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "Temporärer Uploadpfad benötigt sichere Validierung."
+
+#: includes/class-taxocommerce-autotest-code.php:555
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "Dynamisches CSS benötigt kontextspezifische Validierung."
+
+#: includes/class-taxocommerce-autotest-code.php:556
+msgid "Output variable needs context-appropriate escaping."
+msgstr "Ausgabevariable muss kontextgerecht escaped werden."
+
+#: includes/class-taxocommerce-autotest-code.php:557
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Einem eigenen WordPress-Hook fehlt das Plugin-Präfix."
+
+#: includes/class-taxocommerce-autotest-code.php:558
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "Der Ausgabepuffer wird möglicherweise nicht im selben Ablauf geschlossen."
+
+#: includes/class-taxocommerce-autotest-code.php:559
+msgid "An early exit may bypass output buffer closure."
+msgstr "Ein vorzeitiger Ausstieg könnte den Ausgabepuffer offen lassen."
+
+#: includes/class-taxocommerce-autotest-code.php:560
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "Dynamische SQL-Abfragen erfordern Prüfung von Bezeichnern und Parametern."
+
+#: includes/class-taxocommerce-autotest-code.php:561
+msgid "SQL construction and prepared statements need review."
+msgstr "SQL-Aufbau und vorbereitete Abfragen prüfen."
+
+#: includes/class-taxocommerce-autotest-code.php:562
+msgid "AJAX handler may be missing nonce verification."
+msgstr "Der AJAX-Handler prüft möglicherweise keinen Nonce."
+
+#: includes/class-taxocommerce-autotest-code.php:563
+msgid "Direct-file access protection needs review."
+msgstr "Schutz vor direktem Dateizugriff prüfen."
+
+#: includes/class-taxocommerce-autotest-code.php:564
+msgid "PHP syntax error."
+msgstr "PHP-Syntaxfehler."
+
+#: includes/class-taxocommerce-autotest-code.php:566
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Markierten Code auf WordPress-Konformität prüfen."
+
+#: includes/class-taxocommerce-autotest-code.php:572
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Explizite Administratoraktion und Berechtigungen verlangen; sonst die native Pluginverwaltung verwenden."
+
+#: includes/class-taxocommerce-autotest-code.php:575
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Nonce und Berechtigungen im tatsächlichen Eingabepfad prüfen."
+
+#: includes/class-taxocommerce-autotest-code.php:578
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Eingabetyp validieren, Werte bereinigen und Uploads mit WordPress-APIs prüfen."
+
+#: includes/class-taxocommerce-autotest-code.php:581
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "SQL-Parameter prüfen und $wpdb->prepare() für nicht vertrauenswürdige Werte verwenden."
+
+#: includes/class-taxocommerce-autotest-code.php:584
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Ausführungskontext prüfen und Ausgabe beim Rendern escapen."
+
+#: includes/class-taxocommerce-autotest-code.php:587
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Eindeutiges Plugin-Präfix verwenden und Kompatibilität bei Migration bewahren."
+
+#: includes/class-taxocommerce-autotest-code.php:590
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Sicherstellen, dass jedes ob_start() auch bei Fehlern geschlossen wird."
+
+#: includes/class-taxocommerce-autotest-code.php:593
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "PHP-Syntax korrigieren und Prüfung wiederholen."
+
+#: includes/class-taxocommerce-autotest-code.php:595
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Quellzeile prüfen und entscheiden, ob eine Änderung nötig ist."
+
+#: includes/class-taxocommerce-autotest-code.php:607
+msgid "Errors to fix"
+msgstr "Zu behebende Fehler"
+
+#: includes/class-taxocommerce-autotest-code.php:607
+msgid "No confirmed errors in the implemented checks."
+msgstr "Keine bestätigten Fehler in den implementierten Prüfungen."
+
+#: includes/class-taxocommerce-autotest-code.php:608
+msgid "Warnings to review"
+msgstr "Zu prüfende Warnungen"
+
+#: includes/class-taxocommerce-autotest-code.php:608
+msgid "No warnings detected."
+msgstr "Keine Warnungen erkannt."
+
+#: includes/class-taxocommerce-autotest-code.php:609
+msgid "Files without findings"
+msgstr "Dateien ohne Befunde"
+
+#: includes/class-taxocommerce-autotest-code.php:609
+msgid "No fully checked clean files yet."
+msgstr "Noch keine vollständig geprüften fehlerfreien Dateien."
+
+#: includes/class-taxocommerce-autotest-code.php:610
+msgid "Unchecked or incomplete"
+msgstr "Ungeprüft oder unvollständig"
+
+#: includes/class-taxocommerce-autotest-code.php:610
+msgid "All inventoried files have been checked."
+msgstr "Alle erfassten Dateien wurden geprüft."
+
+#: includes/class-taxocommerce-autotest-code.php:624
+msgid "Inventory"
+msgstr "Bestand"
+
+#: includes/class-taxocommerce-autotest-code.php:626
+msgid "Line"
+msgstr "Zeile"
+
+#: includes/class-taxocommerce-autotest-code.php:631
+msgid "Not checked."
+msgstr "Nicht geprüft."
+
+#: includes/class-taxocommerce-autotest-code.php:633
+msgid "Recommended action:"
+msgstr "Empfohlene Maßnahme:"
+
+#: includes/class-taxocommerce-autotest-code.php:646
+msgid "Access denied."
+msgstr "Zugriff verweigert."
+
+#: includes/class-taxocommerce-autotest-code.php:704
+msgid "Run Code Check first."
+msgstr "Führen Sie zuerst die Codeprüfung aus."
+
+#: includes/class-taxocommerce-autotest-code.php:710
+msgid "Unable to create JSON."
+msgstr "JSON konnte nicht erstellt werden."
+
+#: includes/class-taxocommerce-autotest-code.php:732
+msgid "Autotest sections"
+msgstr "Abschnitte des Selbsttests"
+
+#: includes/class-taxocommerce-autotest-code.php:734
+msgid "Functionality Check"
+msgstr "Funktionsprüfung"
+
+#: includes/class-taxocommerce-autotest-code.php:737
+msgid "Code Check"
+msgstr "Codeprüfung"
+
+#: includes/class-taxocommerce-autotest-code.php:758
+msgid "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
+msgstr "PHP-Syntax, WordPress-Struktur und Sicherheitsindikatoren nur für dieses Plugin. Kein weiteres Prüfwerkzeug erforderlich. Die Ergebnisse ersetzen weder den offiziellen Plugin Check noch ein Sicherheitsaudit."
+
+#: includes/class-taxocommerce-autotest-code.php:762
+msgid "CPU usage"
+msgstr "CPU-Auslastung"
+
+#: includes/class-taxocommerce-autotest-code.php:770
+msgid "Run Code Check"
+msgstr "Codeprüfung ausführen"
+
+#: includes/class-taxocommerce-autotest-code.php:775
+msgid "Errors detected"
+msgstr "Fehler erkannt"
+
+#: includes/class-taxocommerce-autotest-code.php:777
+msgid "Review required: warnings found"
+msgstr "Überprüfung erforderlich: Warnungen gefunden"
+
+#: includes/class-taxocommerce-autotest-code.php:779
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "Keine Befunde in den Prüfungen (keine WordPress.org-Zertifizierung)"
+
+#: includes/class-taxocommerce-autotest-code.php:780
+msgid "Incomplete: not all files were checked"
+msgstr "Unvollständig: Nicht alle Dateien wurden geprüft"
+
+#: includes/class-taxocommerce-autotest-code.php:783
+msgid "Files analysed:"
+msgstr "Analysierte Dateien:"
+
+#: includes/class-taxocommerce-autotest-code.php:785
+msgid "Findings:"
+msgstr "Befunde:"
+
+#: includes/class-taxocommerce-autotest-code.php:786
+msgid "Distinct rules:"
+msgstr "Unterschiedliche Regeln:"
+
+#: includes/class-taxocommerce-autotest-code.php:789
+msgid "Security:"
+msgstr "Sicherheit:"
+
+#: includes/class-taxocommerce-autotest-code.php:791
+msgid "All rules with findings"
+msgstr "Alle Regeln mit Befunden"
+
+#: includes/class-taxocommerce-autotest-code.php:797
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Nur eigene statische Indikatoren. Offizieller Plugin Check, Live-Sicherheit und ältere PHP-Versionen wurden hier nicht getestet."
+
+#: includes/class-taxocommerce-autotest-code.php:798
+msgid "Progress"
+msgstr "Fortschritt"
+
+#: includes/class-taxocommerce-autotest-code.php:802
+msgid "Stop"
+msgstr "Stoppen"
+
+#: includes/class-taxocommerce-autotest-code.php:809
+msgid "Continue batch"
+msgstr "Stapel fortsetzen"
+
+#: includes/class-taxocommerce-autotest-code.php:811
+msgid "Resume"
+msgstr "Fortsetzen"
+
+#: includes/class-taxocommerce-autotest-code.php:815
+msgid "Detailed results by file (technical view)"
+msgstr "Detaillierte Ergebnisse je Datei (technische Ansicht)"
+
+#: includes/class-taxocommerce-autotest-code.php:819
+msgid "Download JSON"
+msgstr "JSON herunterladen"
+
+#: includes/class-taxocommerce-autotest-code.php:821
+msgid "File"
+msgstr "Datei"
+
+#: includes/class-taxocommerce-autotest-code.php:822
+msgid "Security"
+msgstr "Sicherheit"
+
+#: includes/class-taxocommerce-import-export-manual.php:55
+msgid "Categorías de productos y categorías de entradas WordPress disponen de contratos CSV independientes: las categorías incluyen descripción nativa, extracto adicional y parent_slug para reconstruir la jerarquía. Entradas y páginas también disponen de sus propios contratos CSV. Comprueba siempre la cabecera antes de reutilizar un fichero como plantilla de importación."
+msgstr "Produktkategorien und WordPress-Beitragskategorien verfügen über getrennte CSV-Verträge: Kategorien enthalten die native Beschreibung, einen zusätzlichen Auszug und parent_slug zur Wiederherstellung der Hierarchie. Beiträge und Seiten haben ebenfalls eigene CSV-Verträge. Prüfen Sie stets die Kopfzeile, bevor Sie eine Datei als Importvorlage wiederverwenden."
+
+#: includes/class-taxocommerce-import-export-manual.php:62
+msgid "Abre Importación individual, elige el CSV generado por el plugin (incluido wp_category para categorías nativas WordPress) y pulsa Importar CSV. El trabajo se procesa mediante la cola y el limitador de carga."
+msgstr "Öffnen Sie Einzelimport, wählen Sie die vom Plugin erzeugte CSV-Datei (einschließlich wp_category für native WordPress-Kategorien) und klicken Sie auf CSV importieren. Der Auftrag wird über die Warteschlange und die Lastbegrenzung verarbeitet."
