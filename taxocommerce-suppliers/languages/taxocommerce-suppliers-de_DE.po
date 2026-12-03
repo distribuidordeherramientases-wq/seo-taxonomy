@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.37\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.39\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2531,3 +2531,69 @@ msgstr "Dauer"
 
 msgid "Response"
 msgstr "Antwort"
+
+msgid "A filtered acceptance job is already active."
+msgstr "Ein gefilterter Übernahmeauftrag ist bereits aktiv."
+
+msgid "Apply at least one filter before accepting all matching products."
+msgstr "Wende mindestens einen Filter an, bevor du alle passenden Produkte übernimmst."
+
+msgid "The filter matches more than 100,000 references. Narrow it before starting; no products have been accepted."
+msgstr "Der Filter umfasst mehr als 100.000 Referenzen. Grenze ihn vor dem Start ein; es wurden keine Produkte übernommen."
+
+msgid "The filter results changed. Reload the inventory and confirm again."
+msgstr "Die Filterergebnisse haben sich geändert. Lade den Bestand neu und bestätige erneut."
+
+msgid "Interrupted reference: review its WooCommerce link before retrying. It will be recorded as an error when you resume."
+msgstr "Unterbrochene Referenz: Prüfe ihre WooCommerce-Verknüpfung vor einem erneuten Versuch. Beim Fortsetzen wird sie als Fehler erfasst."
+
+msgid "The acceptance job is unavailable or has changed."
+msgstr "Der Übernahmeauftrag ist nicht verfügbar oder wurde geändert."
+
+msgid "Paused due to memory pressure."
+msgstr "Wegen hoher Speicherauslastung pausiert."
+
+msgid "Another administrator owns this acceptance job."
+msgstr "Dieser Übernahmeauftrag gehört einem anderen Administrator."
+
+msgid "This operation can link and update existing WooCommerce products (including prices and stock). New products are created as drafts. Continue with all filtered references?"
+msgstr "Dieser Vorgang kann bestehende WooCommerce-Produkte verknüpfen und aktualisieren (einschließlich Preise und Lagerbestände). Neue Produkte werden als Entwürfe erstellt. Mit allen gefilterten Referenzen fortfahren?"
+
+msgid "Matching references"
+msgstr "Passende Referenzen"
+
+msgid "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
+msgstr "Lass diesen Tab während der Stapelverarbeitung geöffnet. Du kannst pausieren, ihn schließen und später fortsetzen, ohne die Produkte erneut auszuwählen."
+
+msgid "Accept all filtered products"
+msgstr "Massenübernahme: alle gefilterten Ergebnisse"
+
+msgid "Refresh inventory results"
+msgstr "Bestandsergebnisse aktualisieren"
+
+msgid "Applied job filters"
+msgstr "Angewandte Auftragsfilter"
+
+msgid "New drafts"
+msgstr "Neue Entwürfe"
+
+msgid "Existing products linked or updated"
+msgstr "Verknüpfte oder aktualisierte bestehende Produkte"
+
+msgid "Skipped"
+msgstr "Übersprungen"
+
+msgid "Recent errors or skipped references (up to 100)"
+msgstr "Letzte Fehler oder übersprungene Referenzen (bis zu 100)"
+
+msgid "Accept selected products"
+msgstr "Ausgewählte Produkte übernehmen"
+
+msgid "The supplier reference changed after confirmation; review it before accepting."
+msgstr "Die Lieferantenreferenz hat sich nach der Bestätigung geändert; prüfe sie vor der Übernahme."
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
+msgstr "Ausgewählte Produkte übernehmen verarbeitet nur markierte Zeilen. Die Massenübernahme umfasst alle Ergebnisse des angewandten Filters unabhängig von der Seitennummerierung. Bestätige die Anzahl und die Auswirkungen auf bestehende Produkte. Der Browser sendet kleine sequenzielle Stapel; du kannst pausieren oder nach dem Schließen des Tabs fortsetzen. Beim Stoppen bleiben abgeschlossene Änderungen erhalten. Ein Filter darf höchstens 100.000 Referenzen pro Auftrag umfassen; darüber wird kein Teilauftrag gestartet."
+
+msgid "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."
+msgstr "Der gefilterte Übernahmeauftrag speichert eine feste Momentaufnahme der Zeilen-IDs und Prüfsummen in WordPress-Optionen ohne automatisches Laden. Eine beratende Sperre für die Website und die Übernahmesperre je Zeile serialisieren die Kontrollpunkte; jede Zeile wird vor dem Schreiben als in Bearbeitung markiert. Geänderte Zeilen werden übersprungen und unterbrochene Zeilen müssen geprüft werden; der normale Übernahmeablauf bleibt erhalten."

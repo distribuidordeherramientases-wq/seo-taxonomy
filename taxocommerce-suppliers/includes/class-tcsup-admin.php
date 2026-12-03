@@ -35,6 +35,7 @@ final class TCSUP_Admin {
 		TCSUP_URL_Sync::boot();
 		add_action( 'wp_ajax_tcsup_inventory_export', array( __CLASS__, 'inventory_export_batch' ) );
 		TCSUP_Inventory_Export::boot();
+		TCSUP_Inventory_Acceptance::boot();
 	}
 
 	/** Retain the bounded read-only AJAX API; the persistent worker shares its query. */
@@ -130,6 +131,8 @@ final class TCSUP_Admin {
 			return;
 		}
 		if ( 'inventory' === self::active_tab() ) {
+			wp_enqueue_script( 'tcsup-inventory-acceptance', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/inventory-acceptance.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
+			wp_localize_script( 'tcsup-inventory-acceptance', 'tcsupAcceptance', TCSUP_Inventory_Acceptance::labels() );
 			wp_enqueue_script( 'tcsup-inventory-export', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/inventory-export.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
 			wp_localize_script( 'tcsup-inventory-export', 'tcsupInventoryExport', array(
 				'done' => __( 'CSV exported. Rows: ', 'taxocommerce-suppliers' ),
@@ -770,6 +773,13 @@ final class TCSUP_Admin {
 		<section class="tcsup-card">
 			<div class="tcsup-card-head"><div><h2><?php esc_html_e( 'Intermediate supplier inventory', 'taxocommerce-suppliers' ); ?></h2><p><?php esc_html_e( 'CSV rows stay here until they are accepted, sent to review, or discarded.', 'taxocommerce-suppliers' ); ?></p></div></div>
 			<?php self::filter_bar( 'inventory', true ); ?>
+			<?php
+			$applied_filters = array();
+			foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) {
+				$applied_filters[ $key ] = self::request_filter( $key );
+			}
+			TCSUP_Inventory_Acceptance::render( $applied_filters, $result['total'] );
+			?>
 			<div id="tcsup-inventory-export" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_inventory_export' ) ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
 				<?php foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) : ?>
 					<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( self::request_filter( $key ) ); ?>">
@@ -794,10 +804,13 @@ final class TCSUP_Admin {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_bulk_action">
 				<?php wp_nonce_field( 'tcsup_bulk_action' ); ?>
+				<?php foreach ( $applied_filters as $key => $value ) : ?>
+					<input type="hidden" name="return_<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( $value ); ?>">
+				<?php endforeach; ?>
 				<div class="tcsup-bulk">
 					<select name="bulk_supplier_action">
 						<option value=""><?php esc_html_e( 'Bulk action', 'taxocommerce-suppliers' ); ?></option>
-						<option value="accept"><?php esc_html_e( 'Accept / link to WooCommerce', 'taxocommerce-suppliers' ); ?></option>
+						<option value="accept"><?php esc_html_e( 'Accept selected products', 'taxocommerce-suppliers' ); ?></option>
 						<option value="review"><?php esc_html_e( 'Mark for review', 'taxocommerce-suppliers' ); ?></option>
 						<option value="discard"><?php esc_html_e( 'Discard', 'taxocommerce-suppliers' ); ?></option>
 						<option value="pending"><?php esc_html_e( 'Return to pending', 'taxocommerce-suppliers' ); ?></option>

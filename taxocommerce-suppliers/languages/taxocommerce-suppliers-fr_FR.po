@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.37\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.39\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2531,3 +2531,69 @@ msgstr "Durée"
 
 msgid "Response"
 msgstr "Réponse"
+
+msgid "A filtered acceptance job is already active."
+msgstr "Une tâche d’acceptation filtrée est déjà active."
+
+msgid "Apply at least one filter before accepting all matching products."
+msgstr "Appliquez au moins un filtre avant d’accepter tous les produits correspondants."
+
+msgid "The filter matches more than 100,000 references. Narrow it before starting; no products have been accepted."
+msgstr "Le filtre correspond à plus de 100 000 références. Affinez-le avant de démarrer ; aucun produit n’a été accepté."
+
+msgid "The filter results changed. Reload the inventory and confirm again."
+msgstr "Les résultats du filtre ont changé. Rechargez l’inventaire et confirmez à nouveau."
+
+msgid "Interrupted reference: review its WooCommerce link before retrying. It will be recorded as an error when you resume."
+msgstr "Référence interrompue : vérifiez son association WooCommerce avant de réessayer. Elle sera comptée comme une erreur à la reprise."
+
+msgid "The acceptance job is unavailable or has changed."
+msgstr "La tâche d’acceptation est indisponible ou a changé."
+
+msgid "Paused due to memory pressure."
+msgstr "Mis en pause en raison de la pression mémoire."
+
+msgid "Another administrator owns this acceptance job."
+msgstr "Un autre administrateur est propriétaire de cette tâche d’acceptation."
+
+msgid "This operation can link and update existing WooCommerce products (including prices and stock). New products are created as drafts. Continue with all filtered references?"
+msgstr "Cette opération peut associer et mettre à jour des produits WooCommerce existants (y compris les prix et les stocks). Les nouveaux produits sont créés comme brouillons. Continuer avec toutes les références filtrées ?"
+
+msgid "Matching references"
+msgstr "Références correspondantes"
+
+msgid "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
+msgstr "Laissez cet onglet ouvert pendant le traitement des lots. Vous pouvez mettre en pause, fermer l’onglet et reprendre plus tard sans sélectionner à nouveau les produits."
+
+msgid "Accept all filtered products"
+msgstr "Acceptation en masse : tous les résultats filtrés"
+
+msgid "Refresh inventory results"
+msgstr "Actualiser les résultats de l’inventaire"
+
+msgid "Applied job filters"
+msgstr "Filtres appliqués à la tâche"
+
+msgid "New drafts"
+msgstr "Nouveaux brouillons"
+
+msgid "Existing products linked or updated"
+msgstr "Produits existants associés ou mis à jour"
+
+msgid "Skipped"
+msgstr "Ignorées"
+
+msgid "Recent errors or skipped references (up to 100)"
+msgstr "Erreurs ou références ignorées récentes (100 maximum)"
+
+msgid "Accept selected products"
+msgstr "Accepter les produits sélectionnés"
+
+msgid "The supplier reference changed after confirmation; review it before accepting."
+msgstr "La référence fournisseur a changé après la confirmation ; vérifiez-la avant de l’accepter."
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
+msgstr "Accepter les produits sélectionnés ne traite que les lignes cochées. L’acceptation en masse traite tous les résultats du filtre appliqué, quelle que soit la pagination. Confirmez le nombre et l’effet sur les produits existants. Le navigateur envoie de petits lots séquentiels ; vous pouvez mettre en pause ou reprendre après la fermeture de l’onglet. L’arrêt conserve les modifications effectuées. Un filtre ne doit pas dépasser 100 000 références par tâche ; au-delà, aucune tâche partielle n’est démarrée."
+
+msgid "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."
+msgstr "La tâche d’acceptation filtrée conserve un instantané fixe des identifiants et empreintes des lignes dans des options WordPress sans chargement automatique. Un verrou consultatif du site et le verrou d’acceptation de chaque ligne sérialisent les points de contrôle ; chaque ligne est marquée en cours avant une écriture. Les lignes modifiées sont ignorées et celles interrompues nécessitent une vérification ; le flux d’acceptation normal est conservé."
