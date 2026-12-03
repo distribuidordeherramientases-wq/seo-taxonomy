@@ -5,7 +5,7 @@
  * Run: php taxocommerce-dependiente/tests/public-layout-smoke.php
  */
 define( 'ABSPATH', __DIR__ );
-define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.51' );
+define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.54' );
 define( 'TAXOCOMMERCE_DEPENDIENTE_FILE', dirname( __DIR__ ) . '/taxocommerce-dependiente.php' );
 define( 'TAXOCOMMERCE_DEPENDIENTE_PATH', dirname( __DIR__ ) . '/' );
 
@@ -13,14 +13,17 @@ $GLOBALS['tcd_test_thumbnail'] = true;
 $GLOBALS['tcd_test_content'] = '[taxocommerce_dependiente_moderno]';
 $GLOBALS['tcd_test_styles'] = array();
 $GLOBALS['tcd_test_page_template'] = '';
+$GLOBALS['shortcode_tags'] = array();
 
 function is_singular() { return true; }
 function get_queried_object_id() { return 100; }
 function get_post( $id ) { return (object) array( 'ID' => $id, 'post_type' => 'page', 'post_content' => $GLOBALS['tcd_test_content'] ); }
 function get_page_template_slug( $id ) { return $GLOBALS['tcd_test_page_template']; }
-function strip_shortcodes( $content ) { return preg_replace( '/\\[\\/?taxocommerce_dependiente(?:_moderno)?(?:[^\\]]*)\\]/', '', $content ); }
+function strip_shortcodes( $content ) { return preg_replace( '/\\[\\/?taxocommerce_dependiente(?:_moderno|_productos)?(?:[^\\]]*)\\]/', '', $content ); }
+function shortcode_exists( $tag ) { return isset( $GLOBALS['shortcode_tags'][ $tag ] ); }
+function add_shortcode( $tag, $callback ) { $GLOBALS['shortcode_tags'][ $tag ] = $callback; }
 function wp_strip_all_tags( $content ) { return strip_tags( $content ); }
-function has_shortcode( $content, $shortcode ) { return false !== strpos( $content, '[' . $shortcode ); }
+function has_shortcode( $content, $shortcode ) { return 1 === preg_match( '/\\[' . preg_quote( $shortcode, '/' ) . '(?=[\\s\\]\\/])/', $content ); }
 function has_post_thumbnail( $id ) { return $GLOBALS['tcd_test_thumbnail']; }
 function get_the_post_thumbnail( $id, $size, $args ) { return '<img src="portrait.jpg" class="' . $args['class'] . '" alt="Dependiente">'; }
 function wp_kses_post( $markup ) { return $markup; }
@@ -68,6 +71,23 @@ $GLOBALS['tcd_test_content'] = '<!-- wp:shortcode -->[taxocommerce_dependiente_m
 tcd_expect( $standalone === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Gutenberg shortcode block qualifies for standalone shell' );
 $GLOBALS['tcd_test_content'] = '<h2>Editorial content</h2>[taxocommerce_dependiente_moderno]';
 tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Embedding assistant in an article retains its original theme' );
+// A legacy plugin's shortcode must be left alone, even if it is installed.
+$GLOBALS['shortcode_tags']['taxocommerce_dependiente_productos'] = 'legacy_other_plugin';
+TaxoCommerce_Dependiente_Search::register_shortcodes();
+tcd_expect( 'legacy_other_plugin' === $GLOBALS['shortcode_tags']['taxocommerce_dependiente_productos'], 'Another plugin keeps its legacy shortcode handler' );
+$GLOBALS['tcd_test_content'] = '[taxocommerce_dependiente_productos]';
+tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Other plugin legacy page retains its template' );
+
+// An unclaimed historical shortcode can use the modern frontend, no DB change.
+unset( $GLOBALS['shortcode_tags']['taxocommerce_dependiente_productos'] );
+TaxoCommerce_Dependiente_Search::register_shortcodes();
+tcd_expect(
+    array( 'TaxoCommerce_Dependiente_Search', 'shortcode' ) === $GLOBALS['shortcode_tags']['taxocommerce_dependiente_productos'],
+    'Modern plugin registers only an unclaimed legacy shortcode'
+);
+tcd_expect( $standalone === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Historical shortcode now selects the same independent template' );
+tcd_expect( in_array( 'tcd-assistant-standalone', TaxoCommerce_Dependiente_Search::assistant_page_classes( array( 'page' ) ), true ), 'Historical shortcode shares safe body scope' );
+
 $GLOBALS['tcd_test_content'] = '[taxocommerce_dependiente_moderno]';
 $GLOBALS['tcd_test_page_template'] = 'templates/custom-page.php';
 tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Explicit page template is never replaced' );

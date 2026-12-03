@@ -1,0 +1,47 @@
+name: Dependiente - comprobacion visual real en STAGING
+
+on:
+  workflow_run:
+    workflows: ['STAGING + Focazul - actualizacion selectiva']
+    branches: [staging]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-staging:
+    name: Comprobar plantilla Dependiente en Chrome (STAGING)
+    # Live acceptance must run AFTER actual delivery, never against stale PR STAGING.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar navegador de prueba
+        run: |
+          mkdir -p "$RUNNER_TEMP/dependiente-visual"
+          npm --prefix "$RUNNER_TEMP/dependiente-visual" install --no-save --no-audit --no-fund playwright-core@1.58.2
+      - name: Comprobar si existe acceso administrativo de pruebas (sin mostrar secretos)
+        env:
+          TC_STAGING_WP_USER: ${{ secrets.TC_STAGING_WP_USER }}
+          TC_STAGING_WP_PASSWORD: ${{ secrets.TC_STAGING_WP_PASSWORD }}
+        run: |
+          if [ -n "$TC_STAGING_WP_USER" ] && [ -n "$TC_STAGING_WP_PASSWORD" ]; then
+            echo "STAGING_WP_ADMIN=disponible"
+          else
+            echo "STAGING_WP_ADMIN=no_configurado"
+          fi
+      - name: Medir escritorio y movil en STAGING
+        env:
+          NODE_PATH: ${{ runner.temp }}/dependiente-visual/node_modules
+        run: node .github/scripts/dependiente_staging_visual.js
+      - name: Guardar capturas y resultados incluso si falla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependiente-staging-visual-${{ github.run_number }}
+          path: dependiente-staging-visual-results/
+          if-no-files-found: warn
+          retention-days: 10
