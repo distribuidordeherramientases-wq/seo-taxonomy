@@ -344,7 +344,7 @@ function wp_mkdir_p( $dir ) { return is_dir( $dir ) || mkdir( $dir, 0700, true )
 function wp_generate_uuid4() { return bin2hex( random_bytes( 16 ) ); }
 function wp_delete_file( $path ) { if ( is_file( $path ) ) unlink( $path ); }
 function get_option( $key, $default = false ) { return $GLOBALS['tciep_options'][ $key ] ?? $default; }
-function update_option( $key, $value, $autoload = null ) { $GLOBALS['tciep_options'][ $key ] = $value; return true; }
+function update_option( $key, $value, $autoload = null ) { if ( ! empty( $GLOBALS['tciep_reject_option'][ $key ] ) ) return false; $GLOBALS['tciep_options'][ $key ] = $value; return true; }
 function delete_option( $key ) { unset( $GLOBALS['tciep_options'][ $key ] ); return true; }
 function wp_next_scheduled( $hook, $args ) { return $GLOBALS['tciep_events'][ serialize( $args ) ] ?? false; }
 function wp_schedule_single_event( $at, $hook, $args ) { $GLOBALS['tciep_events'][ serialize( $args ) ] = $at; return true; }
@@ -473,6 +473,19 @@ for ( $i = 0; $i < 115; ++$i ) {
 $expected_fields = array_keys( CSV::fields( 'product' ) );
 $e = Batch::create_export( 'product', 1 );
 check_tciep( is_array( $e ) && $expected_fields === $e['export']['fields'], 'Complete compatible export schema fixed by content type' );
+function product_export_html() {
+    ob_start();
+    Admin::blocks( 'export' );
+    return ob_get_clean();
+}
+$active_html = product_export_html();
+check_tciep( 1 === substr_count( $active_html, 'name="product_status"' ) && false !== strpos( $active_html, 'class="tciep-product-export-options" disabled' ), 'Active export retains visible locked product status selector' );
+check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'draft', $e['token'] ) ) && $e === Batch::state( 1, 'export', 'product' ), 'Cannot replace an active export' );
+$e = command_job( $e, 'pause' );
+$paused_html = product_export_html();
+check_tciep( 1 === substr_count( $paused_html, 'name="product_status"' ) && false !== strpos( $paused_html, 'class="tciep-product-export-options" disabled' ), 'Paused export retains visible locked selector' );
+check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'draft', $e['token'] ) ), 'Cannot replace a paused export' );
+$e = command_job( $e, 'resume' );
 // Simulate a job created before the status filter was introduced.
 unset( $e['export']['product_status'] );
 update_option( 'tciep_job_1_export_product', $e, false );
@@ -491,10 +504,18 @@ check_tciep( count( $GLOBALS['products'] ) === count( $csv ) && count( $csv ) ==
 $GLOBALS['denied_caps']['read_private_products'] = true;
 check_tciep( ! Batch::allowed( 'export', 'product' ), 'Private export needs capabilities' );
 check_tciep( is_wp_error( command_job( $e, 'clear' ) ), 'Revoked permission blocks controls' );
+check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'draft', $e['token'] ) ), 'Revoked permission blocks replacement' );
 unset( $GLOBALS['denied_caps'] );
-command_job( $e, 'clear' );
-check_tciep( ! is_file( $path ), 'Archive removes private export' );
-check_tciep( ! isset( $GLOBALS['tciep_events'][ serialize( array( 1, 'export', 'product', $e['token'] ) ) ] ), 'Completed job cron cleared' );
+$done_html = product_export_html();
+check_tciep( 1 === substr_count( $done_html, 'name="product_status"' ) && false === strpos( $done_html, 'class="tciep-product-export-options" disabled' ), 'Completed legacy export shows enabled filter without clearing' );
+check_tciep( false !== strpos( $done_html, 'name="replace_token" value="' . $e['token'] . '"' ) && false !== strpos( $done_html, 'Archivar y generar nuevo CSV' ) && false !== strpos( $done_html, 'Descargar CSV' ), 'Explicit replacement and old download coexist' );
+check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'draft' ) ) && is_file( $path ), 'No implicit archive of completed CSV' );
+check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'trash', $e['token'] ) ) && $e === Batch::state( 1, 'export', 'product' ) && is_file( $path ), 'Invalid replacement filter leaves completed CSV intact' );
+check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'draft', str_repeat( 'f', 32 ) ) ) && is_file( $path ), 'Stale token cannot replace completed CSV' );
+check_tciep( is_wp_error( Batch::create_export( 'page', 1, 'all', $e['token'] ) ) && is_file( $path ), 'Replacement cannot cross content blocks' );
+$GLOBALS['tciep_reject_option']['tciep_job_1_export_product'] = true;
+check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'draft', $e['token'] ) ) && $e === Batch::state( 1, 'export', 'product' ) && is_file( $path ), 'Failed checkpoint leaves previous completed CSV downloadable' );
+unset( $GLOBALS['tciep_reject_option'] );
 
 // Mixed product states with more than one page of drafts; resume the same filter.
 for ( $i = 0; $i < 108; ++$i ) {
@@ -512,8 +533,11 @@ foreach ( array( 'publish', 'private', 'pending', 'trash' ) as $status ) {
 check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'trash' ) ) && is_wp_error( Batch::create_export( 'product', 1, array( 'draft' ) ) ), 'Reject invalid status before job creation' );
 $draft_ids = CSV::export_ids( 'product', 1, 1000, 'draft' );
 check_tciep( count( $draft_ids ) > Batch::EXPORT_PAGE, 'Filtered fixture spans more than one page' );
-$filtered = Batch::create_export( 'product', 1, 'draft' );
-check_tciep( 'draft' === $filtered['export']['product_status'], 'Filter stored in export checkpoint' );
+$filtered = Batch::create_export( 'product', 1, 'draft', $e['token'] );
+check_tciep( is_array( $filtered ) && 'draft' === $filtered['export']['product_status'] && $e['token'] !== $filtered['token'], 'Start next filtered export directly from completed job' );
+check_tciep( ! is_file( $path ) && 'all' === Batch::history( 1, 'export', 'product' )[0]['product_status'], 'Previous CSV archived only after valid replacement, with legacy scope' );
+check_tciep( ! isset( $GLOBALS['tciep_events'][ serialize( array( 1, 'export', 'product', $e['token'] ) ) ] ), 'Old completed job cron cleared' );
+check_tciep( is_wp_error( command_job( $e, 'clear' ) ) && is_wp_error( Batch::create_export( 'product', 1, 'publish', $e['token'] ) ), 'Stale controls and replacement cannot affect newer job' );
 $filtered = command_job( $filtered, 'step' );
 $filtered = command_job( $filtered, 'pause' );
 check_tciep( $filtered['paused'] && 'draft' === $filtered['export']['product_status'], 'Filter retained on pause' );
@@ -524,8 +548,19 @@ check_tciep( 'done' === $filtered['phase'] && 'draft' === $filtered['export']['p
 $filtered_csv = array_map( 'str_getcsv', file( Batch::download_path( $filtered ), FILE_IGNORE_NEW_LINES ) );
 check_tciep( $expected_fields === array_shift( $filtered_csv ), 'Filtered export has identical header' );
 check_tciep( count( $draft_ids ) === count( $filtered_csv ) && array( 'draft' ) === array_values( array_unique( array_column( $filtered_csv, array_search( 'status', $expected_fields, true ) ) ) ), 'Only drafts exported exactly once across all pages' );
-command_job( $filtered, 'clear' );
-echo "Product status export filter and legacy checkpoint: PASS\n";
+$filtered_done_html = product_export_html();
+check_tciep( false !== strpos( $filtered_done_html, 'Estado de la exportación actual: Draft' ) && false === strpos( $filtered_done_html, 'class="tciep-product-export-options" disabled' ), 'Filtered completed export identifies previous scope and permits new one' );
+$published = Batch::create_export( 'product', 3, 'publish', $filtered['token'] );
+$published = run_until( $published, 'exporting' );
+$published_csv = array_map( 'str_getcsv', file( Batch::download_path( $published ), FILE_IGNORE_NEW_LINES ) );
+array_shift( $published_csv );
+check_tciep( count( CSV::export_ids( 'product', 1, 1000, 'publish' ) ) === count( $published_csv ) && array( 'publish' ) === array_values( array_unique( array_column( $published_csv, array_search( 'status', $expected_fields, true ) ) ) ), 'Second direct replacement exports only published products' );
+check_tciep( 'draft' === Batch::history( 1, 'export', 'product' )[0]['product_status'], 'Archived filtered scope preserved' );
+command_job( $published, 'clear' );
+check_tciep( ! Batch::state( 1, 'export', 'product' ), 'Ordinary clear still supported' );
+$js = file_get_contents( dirname( __DIR__ ) . '/assets/admin.js' );
+check_tciep( false !== strpos( $js, "next.disabled = s.phase !== 'done'" ), 'UI enables new selector on completion without reload' );
+echo "Product status export filter: visible idle/active/paused/completed, direct replacement, stale tokens, checkpoint failure and filtered CSV PASS\n";
 
 
 ob_start();
@@ -579,7 +614,7 @@ $language_path = dirname( __DIR__ ) . '/languages/taxocommerce-import-export-pro
 $pot = file_get_contents( $language_path . '.pot' );
 preg_match_all( '/^msgid (".*")$/m', $pot, $pot_matches );
 $required = array_map( static function ( $quoted ) { return json_decode( $quoted, true ); }, $pot_matches[1] );
-check_tciep( 317 === count( $required ) && count( $required ) === count( array_unique( $required ) ), 'Pro gettext template' );
+check_tciep( 320 === count( $required ) && count( $required ) === count( array_unique( $required ) ), 'Pro gettext template' );
 $expected = array(
     'es_ES' => 'Cargar lote y comprobar CSV',
     'en_US' => 'Upload batch and check CSV files',
@@ -599,7 +634,7 @@ foreach ( $expected as $locale => $label ) {
     $mo = file_get_contents( $language_path . '-' . $locale . '.mo' );
     check_tciep( $po && $mo && strlen( $mo ) >= 28, 'Bundled Pro catalogs: ' . $locale );
     $h = unpack( 'Vmagic/Vrevision/Vcount/Vorig/Vtrans', substr( $mo, 0, 20 ) );
-    check_tciep( 0x950412de === $h['magic'] && 317 === $h['count'] && $h['orig'] + 8 * $h['count'] <= strlen( $mo ) && $h['trans'] + 8 * $h['count'] <= strlen( $mo ), 'MO header: ' . $locale );
+    check_tciep( 0x950412de === $h['magic'] && 320 === $h['count'] && $h['orig'] + 8 * $h['count'] <= strlen( $mo ) && $h['trans'] + 8 * $h['count'] <= strlen( $mo ), 'MO header: ' . $locale );
     $translations = array();
     $previous = null;
     for ( $index = 0; $index < $h['count']; ++$index ) {
@@ -623,7 +658,7 @@ foreach ( $expected as $locale => $label ) {
             ++$count;
         }
     }
-    check_tciep( 316 === $count, 'Translated Pro entries: ' . $locale );
+    check_tciep( 319 === $count, 'Translated Pro entries: ' . $locale );
     check_tciep( $label === ( $translations['Cargar lote y comprobar CSV'] ?? '' ) && ! empty( $translations['Manual técnico'] ) && ! empty( $translations['Run Code Check'] ), 'Pro-specific controls and professional tabs: ' . $locale );
     check_tciep( $manual_headings[$locale][0] === ( $translations['Campos y relaciones'] ?? '' ) && $manual_headings[$locale][1] === ( $translations['Velocidad y continuidad'] ?? '' ), 'Translated user manual headings: ' . $locale );
     check_tciep( ! empty( $translations['Arquitectura: TaxoCommerce Import-Export Pro es un plugin autónomo con el motor CSV de Lite incorporado en su propio namespace. WordPress 6.7+, PHP 7.4+ y WooCommerce; no requiere Lite, Core ni el Import-Export original.'] ), 'Translated version-independent technical manual: ' . $locale );
