@@ -107,7 +107,7 @@ $read_catalog = static function ( $path ) {
         assertion( ! array_key_exists( $id, $map ), 'Unique gettext key' );
         $map[$id] = $decode( $entry[2] );
     }
-    assertion( 218 === count( $map ) && 218 === preg_match_all( '/^msgid /m', $content ), '218 catalogue entries including metadata' );
+    assertion( 234 === count( $map ) && 234 === preg_match_all( '/^msgid /m', $content ), '234 catalogue entries including metadata' );
     return $map;
 };
 $pot = $read_catalog( $catalog_root . '.pot' );
@@ -117,7 +117,7 @@ foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
     $raw = file_get_contents( $catalog_root . '-' . $locale . '.mo' );
     assertion( is_string( $raw ) && strlen( $raw ) >= 28, 'Readable MO ' . $locale );
     $hdr = unpack( 'Vmagic/Vrevision/Vcount/Voriginal/Vtranslation', $raw );
-    assertion( 0x950412de === $hdr['magic'] && 218 === $hdr['count'], 'Valid MO header ' . $locale );
+    assertion( 0x950412de === $hdr['magic'] && 234 === $hdr['count'], 'Valid MO header ' . $locale );
     $compiled = array();
     for ( $i = 0; $i < $hdr['count']; ++$i ) {
         $id = unpack( 'Vlength/Voffset', $raw, $hdr['original'] + 8 * $i );
@@ -128,7 +128,7 @@ foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
     foreach ( $po as $id => $value ) {
         assertion( '' !== $value && ( $compiled[$id] ?? null ) === $value, 'PO/MO parity ' . $locale . ': ' . $id );
     }
-    foreach ( array( 'Code Check', 'Errors to fix', 'Recommended action:', 'Version history and improvements' ) as $label ) {
+    foreach ( array( 'Code Check', 'Errors to fix', 'Recommended action:', 'Version history and improvements', 'Control de redirecciones', 'Consolidar cadena', 'Destino verificado', 'Confirma que has revisado el destino final.' ) as $label ) {
         assertion( ! empty( $po[$label] ), 'Administrative label ' . $locale . ': ' . $label );
     }
 }

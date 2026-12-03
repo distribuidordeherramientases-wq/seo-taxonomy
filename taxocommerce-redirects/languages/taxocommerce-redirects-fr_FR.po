@@ -1091,3 +1091,67 @@ msgstr "Dernière mise à jour"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Historique des versions et améliorations"
+
+#: includes/class-admin.php:21
+msgid "TaxoCommerce Redirects Pro"
+msgstr "TaxoCommerce Redirects Pro"
+
+#: includes/class-admin.php:21
+msgid "Redirects Pro"
+msgstr "Redirects Pro"
+
+#: includes/class-admin.php:85
+msgid "TaxoCommerce Redirects vuelve a gestionar las redirecciones."
+msgstr "TaxoCommerce Redirects gère de nouveau les redirections."
+
+#: includes/class-admin.php:86
+msgid "Gestión de redirecciones desactivada; las reglas guardadas se conservan."
+msgstr "Gestion des redirections désactivée ; les règles enregistrées sont conservées."
+
+#: includes/class-admin.php:147
+msgid "Control de redirecciones"
+msgstr "Contrôle des redirections"
+
+#: includes/class-admin.php:153
+msgid "TaxoCommerce gestiona las redirecciones"
+msgstr "TaxoCommerce gère les redirections"
+
+#: includes/class-admin.php:155
+msgid "Desmarcar detiene las redirecciones de TaxoCommerce y cede el control a otro gestor si está instalado. Las reglas guardadas, la importación y los informes se conservan. No activa ni configura automáticamente otro plugin."
+msgstr "Décocher cette case arrête les redirections de TaxoCommerce et cède le contrôle à un autre gestionnaire s’il est installé. Les règles enregistrées, les importations et les rapports sont conservés. Aucun autre plugin n’est activé ni configuré automatiquement."
+
+#: includes/class-admin.php:157
+msgid "Otro plugin reclama actualmente la gestión de redirecciones."
+msgstr "Un autre plugin revendique actuellement la gestion des redirections."
+
+#: includes/class-admin.php:159
+msgid "Motor de redirecciones desactivado; ningún otro gestor se habilita automáticamente."
+msgstr "Moteur de redirection désactivé ; aucun autre gestionnaire n’est activé automatiquement."
+
+#: includes/class-admin.php:161
+msgid "Guardar elección"
+msgstr "Enregistrer le choix"
+
+#: includes/class-admin.php:280
+msgid "Destino verificado"
+msgstr "Destination vérifiée"
+
+#: includes/class-admin.php:283
+msgid "Consolidar cadena"
+msgstr "Consolider la chaîne"
+
+#: includes/class-admin.php:325
+msgid "Autocheck"
+msgstr "Autocheck"
+
+#: includes/class-admin.php:357
+msgid "Confirma que has revisado el destino final."
+msgstr "Confirmez que vous avez vérifié la destination finale."
+
+#: includes/class-admin.php:362
+msgid "La cadena ha cambiado o no puede consolidarse. Revisa de nuevo el destino."
+msgstr "La chaîne a changé ou ne peut pas être consolidée. Vérifiez de nouveau la destination."
+
+#: includes/class-admin.php:366
+msgid "Cadena consolidada sin modificar las demás reglas."
+msgstr "Chaîne consolidée sans modifier les autres règles."
