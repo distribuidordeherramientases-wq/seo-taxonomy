@@ -1,3 +1,8 @@
+## [0.1.1] — 2026-12-03 — Corrección de activación (#3201)
+
+- Corrige un paréntesis sin cerrar en la validación JSON que provocaba un error de análisis PHP e impedía activar Redirects Lite.
+- Sin cambios de almacenamiento, reglas 301/302, configuraciones ni datos.
+
 # CHANGELOG — TaxoCommerce Redirects Lite
 
 ## [0.1.0] — 2026-12-03 — Primera edición Lite y paquete de distribución (#3189, #3196)
