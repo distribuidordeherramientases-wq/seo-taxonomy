@@ -4,7 +4,7 @@ Tags: redirects, redirection, seo, woocommerce, delete
 Requires at least: 6.5
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 0.1.25
+Stable tag: 0.1.27
 License: GPLv2 or later
 
 Manage SEO redirects and assisted content deletion for WordPress and WooCommerce.
@@ -90,6 +90,9 @@ retired and all native relationships have been verified.
   requires separate authenticated wp-admin or WP-CLI access.
 
 == Changelog ==
+
+= 0.1.27 =
+* Add 16 administrative gettext keys per locale (80 entries across ES, EN, FR, DE and NL): redirect-engine control, status messages, chain consolidation, confirmations and Autocheck. Preserve all 217 existing keys, rebuild the five MO files and extend the POT/PO/MO regression. 233 keys per locale, no empty entries. No changes to redirect behavior, rules, permissions or data. Issue #3227.
 
 = 0.1.25 =
 * Completed 73 administrative gettext keys per locale in five languages, including Code Check diagnostics and controls; preserved all prior translations. No redirect, deletion or data changes. Issue #3117.
