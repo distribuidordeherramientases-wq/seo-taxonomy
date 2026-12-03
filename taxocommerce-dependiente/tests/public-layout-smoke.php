@@ -1,0 +1,73 @@
+<?php
+/**
+ * Minimal public layout regression without WordPress or database.
+ *
+ * Run: php taxocommerce-dependiente/tests/public-layout-smoke.php
+ */
+define( 'ABSPATH', __DIR__ );
+define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.51' );
+define( 'TAXOCOMMERCE_DEPENDIENTE_FILE', dirname( __DIR__ ) . '/taxocommerce-dependiente.php' );
+
+$GLOBALS['tcd_test_thumbnail'] = true;
+$GLOBALS['tcd_test_content'] = '[taxocommerce_dependiente_moderno]';
+$GLOBALS['tcd_test_styles'] = array();
+
+function is_singular() { return true; }
+function get_queried_object_id() { return 100; }
+function get_post( $id ) { return (object) array( 'ID' => $id, 'post_content' => $GLOBALS['tcd_test_content'] ); }
+function has_shortcode( $content, $shortcode ) { return false !== strpos( $content, '[' . $shortcode ); }
+function has_post_thumbnail( $id ) { return $GLOBALS['tcd_test_thumbnail']; }
+function get_the_post_thumbnail( $id, $size, $args ) { return '<img src="portrait.jpg" class="' . $args['class'] . '" alt="Dependiente">'; }
+function wp_kses_post( $markup ) { return $markup; }
+function wp_unique_id( $prefix ) { return $prefix . '1'; }
+function rest_url( $path ) { return 'https://example.test/wp-json/' . $path; }
+function esc_attr( $value ) { return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' ); }
+function esc_attr__( $value, $domain ) { return $value; }
+function esc_url( $value ) { return $value; }
+function wp_json_encode( $value ) { return json_encode( $value ); }
+function plugins_url( $path, $plugin ) { return 'https://example.test/wp-content/plugins/taxocommerce-dependiente/' . $path; }
+function wp_enqueue_style( $name, $url, $deps, $version ) { $GLOBALS['tcd_test_styles'][] = array( $name, $url, $version ); }
+function home_url( $path ) { return 'https://example.test' . $path; }
+function wp_parse_url( $url, $part ) { return parse_url( $url, $part ); }
+function wp_get_environment_type() { return 'production'; }
+
+require dirname( __DIR__ ) . '/includes/class-tcd-search.php';
+
+function tcd_expect( $condition, $why ) {
+    if ( ! $condition ) {
+        fwrite( STDERR, 'FAIL: ' . $why . PHP_EOL );
+        exit( 1 );
+    }
+}
+
+$body = TaxoCommerce_Dependiente_Search::assistant_page_classes( array( 'page' ) );
+tcd_expect( in_array( 'tcd-assistant-page', $body, true ), 'Assistant pages are scoped with a body class' );
+TaxoCommerce_Dependiente_Search::enqueue_frontend_styles();
+tcd_expect( 1 === count( $GLOBALS['tcd_test_styles'] ), 'Public CSS is enqueued for shortcode page' );
+tcd_expect( false !== strpos( $GLOBALS['tcd_test_styles'][0][1], 'assistant-public.css' ), 'Expected public stylesheet' );
+
+$html = TaxoCommerce_Dependiente_Search::shortcode();
+tcd_expect( false !== strpos( $html, 'tcd-assistant-layout--with-image' ), 'Portrait layout is rendered for featured image' );
+tcd_expect( 1 === substr_count( $html, 'portrait.jpg' ), 'Featured image appears exactly once inside layout' );
+tcd_expect( false !== strpos( $html, 'tcd-assistant-form-fields' ), 'Prominent search form exists' );
+tcd_expect( false !== strpos( $html, 'tcd-assistant-status' ), 'Answers retained' );
+tcd_expect( false !== strpos( $html, 'tcd-assistant-results' ), 'Results retained' );
+tcd_expect( false !== strpos( $html, 'fetch(url.toString()' ), 'Existing search transport is unchanged' );
+tcd_expect( false !== strpos( $html, 'tcd-product-link' ), 'Product feedback code retained' );
+
+$GLOBALS['tcd_test_thumbnail'] = false;
+$without = TaxoCommerce_Dependiente_Search::shortcode();
+tcd_expect( false === strpos( $without, 'tcd-assistant-portrait' ), 'Pages without a portrait have no empty media column' );
+tcd_expect( false !== strpos( $without, 'class="tcd-assistant-layout"' ), 'Pages without a portrait still have a chat layout' );
+
+$GLOBALS['tcd_test_content'] = 'Ordinary page';
+tcd_expect( array( 'page' ) === TaxoCommerce_Dependiente_Search::assistant_page_classes( array( 'page' ) ), 'Other pages are not restyled' );
+TaxoCommerce_Dependiente_Search::enqueue_frontend_styles();
+tcd_expect( 1 === count( $GLOBALS['tcd_test_styles'] ), 'No styling is enqueued outside assistant page' );
+
+$css = file_get_contents( dirname( __DIR__ ) . '/assets/assistant-public.css' );
+tcd_expect( false !== strpos( $css, '.featured-image.page-header-image' ), 'Original theme hero is hidden only on scoped page' );
+tcd_expect( false !== strpos( $css, 'grid-template-columns:' ), 'Desktop portrait and conversation are side by side' );
+tcd_expect( false !== strpos( $css, '@media (max-width: 620px)' ), 'Small screens use compact portrait and full-width query' );
+
+echo 'Dependiente frontend layout smoke OK.' . PHP_EOL;
