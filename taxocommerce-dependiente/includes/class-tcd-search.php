@@ -45,6 +45,8 @@ final class TaxoCommerce_Dependiente_Search {
          * permitir comparación A/B con ambos plugins instalados.
          */
         add_action( 'init', array( __CLASS__, 'register_shortcodes' ), 100 );
+        add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_frontend_styles' ) );
+        add_filter( 'body_class', array( __CLASS__, 'assistant_page_classes' ) );
     }
 
     public static function register_shortcodes() {
@@ -53,6 +55,53 @@ final class TaxoCommerce_Dependiente_Search {
         if ( self::modern_alias_enabled() ) {
             add_shortcode( 'taxocommerce_dependiente', array( __CLASS__, 'shortcode' ) );
         }
+    }
+
+    /**
+     * Only style pages that actually use the modern assistant shortcode.
+     * This prevents changing unrelated featured images or theme templates.
+     *
+     * @return bool
+     */
+    private static function assistant_page() {
+        if ( ! is_singular() ) {
+            return false;
+        }
+
+        $post = get_post( get_queried_object_id() );
+        if ( ! $post || ! isset( $post->post_content ) ) {
+            return false;
+        }
+
+        $content = (string) $post->post_content;
+        return has_shortcode( $content, 'taxocommerce_dependiente_moderno' )
+            || ( self::modern_alias_enabled() && has_shortcode( $content, 'taxocommerce_dependiente' ) );
+    }
+
+    /**
+     * Prevent the theme from repeating the featured image above the assistant.
+     *
+     * @param array $classes Current body classes.
+     * @return array
+     */
+    public static function assistant_page_classes( $classes ) {
+        if ( self::assistant_page() ) {
+            $classes[] = 'tcd-assistant-page';
+        }
+        return $classes;
+    }
+
+    /** Enqueue the public layout only when the assistant is present. */
+    public static function enqueue_frontend_styles() {
+        if ( ! self::assistant_page() ) {
+            return;
+        }
+        wp_enqueue_style(
+            'taxocommerce-dependiente-public',
+            plugins_url( 'assets/assistant-public.css', TAXOCOMMERCE_DEPENDIENTE_FILE ),
+            array(),
+            TAXOCOMMERCE_DEPENDIENTE_VERSION
+        );
     }
 
     private static function modern_alias_enabled() {
@@ -207,12 +256,23 @@ final class TaxoCommerce_Dependiente_Search {
         $input_id = $id . '-input';
         $endpoint = rest_url( 'taxocommerce-dependiente/v1/search' );
         $feedback_endpoint = rest_url( 'taxocommerce-dependiente/v1/feedback' );
+        // Reuse the host page's featured image. No shop-specific media URL.
+        $page_id = is_singular() ? get_queried_object_id() : 0;
+        $portrait = $page_id && has_post_thumbnail( $page_id )
+            ? get_the_post_thumbnail( $page_id, 'medium', array( 'class' => 'tcd-assistant-avatar', 'loading' => 'lazy' ) )
+            : '';
         ob_start(); ?>
+        <div class="tcd-assistant-layout<?php echo $portrait ? ' tcd-assistant-layout--with-image' : ''; ?>">
+            <?php if ( $portrait ) : ?>
+                <aside class="tcd-assistant-portrait" aria-label="<?php echo esc_attr__( 'Imagen del asistente', 'taxocommerce-dependiente' ); ?>">
+                    <?php echo wp_kses_post( $portrait ); ?>
+                </aside>
+            <?php endif; ?>
         <div id="<?php echo esc_attr( $id ); ?>" class="tcd-assistant" data-search="<?php echo esc_url( $endpoint ); ?>" data-feedback="<?php echo esc_url( $feedback_endpoint ); ?>">
             <form class="tcd-assistant-form" action="<?php echo esc_url( $endpoint ); ?>" method="get">
                 <label for="<?php echo esc_attr( $input_id ); ?>"><strong>¿Qué herramienta o información necesitas?</strong></label>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-                    <input id="<?php echo esc_attr( $input_id ); ?>" name="q" required maxlength="180" type="search" style="flex:1;min-width:240px">
+                <div class="tcd-assistant-form-fields">
+                    <input id="<?php echo esc_attr( $input_id ); ?>" name="q" required maxlength="180" type="search">
                     <button type="submit">Preguntar a Dependiente</button>
                 </div>
             </form>
@@ -221,6 +281,7 @@ final class TaxoCommerce_Dependiente_Search {
             <div class="tcd-assistant-results" style="margin-top:12px"></div>
             <div class="tcd-assistant-suggestions" style="margin-top:12px"></div>
             <p class="tcd-assistant-note">Dependiente interpreta la necesidad con conocimiento semántico, memoria L9 y feedback validado de uso real.</p>
+        </div>
         </div>
         <script>
         (function(){
