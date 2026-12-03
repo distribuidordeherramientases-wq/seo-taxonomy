@@ -1,0 +1,203 @@
+# TaxoCommerce Redirects Lite translations.
+# Distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: TaxoCommerce Redirects Lite 0.1.2\n"
+"Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: taxocommerce-redirects-lite\n"
+
+#: taxocommerce-redirects-lite.php:58
+msgid "No se pudo crear la tabla de Redirects Lite."
+msgstr "Die Redirects-Lite-Tabelle konnte nicht erstellt werden."
+
+#: taxocommerce-redirects-lite.php:77
+msgid "Origen no válido."
+msgstr "Ungültige Quelle."
+
+#: taxocommerce-redirects-lite.php:85
+msgid "El origen debe pertenecer a esta web."
+msgstr "Die Quelle muss zu dieser Website gehören."
+
+#: taxocommerce-redirects-lite.php:91
+msgid "No se permite redirigir esa ruta."
+msgstr "Dieser Pfad darf nicht umgeleitet werden."
+
+#: taxocommerce-redirects-lite.php:99
+msgid "Destino no válido."
+msgstr "Ungültiges Ziel."
+
+#: taxocommerce-redirects-lite.php:107
+msgid "El destino debe pertenecer a esta web."
+msgstr "Das Ziel muss zu dieser Website gehören."
+
+#: taxocommerce-redirects-lite.php:112
+msgid "Destino no admitido."
+msgstr "Ziel nicht zulässig."
+
+#: taxocommerce-redirects-lite.php:170
+msgid "La regla crea una autorredirección o un ciclo."
+msgstr "Die Regel erzeugt eine Selbstweiterleitung oder eine Schleife."
+
+#: taxocommerce-redirects-lite.php:174
+msgid "Solo se admiten 301 y 302."
+msgstr "Nur 301 und 302 werden unterstützt."
+
+#: taxocommerce-redirects-lite.php:178
+msgid "Ya existe una regla para este origen."
+msgstr "Für diese Quelle existiert bereits eine Regel."
+
+#: taxocommerce-redirects-lite.php:181
+msgid "No existe la tabla de Redirects Lite."
+msgstr "Die Redirects-Lite-Tabelle ist nicht vorhanden."
+
+#: taxocommerce-redirects-lite.php:190
+msgid "La regla que intentas editar no existe."
+msgstr "Die Regel, die Sie bearbeiten möchten, existiert nicht."
+
+#: taxocommerce-redirects-lite.php:194
+msgid "No se pudo actualizar."
+msgstr "Die Aktualisierung ist fehlgeschlagen."
+
+#: taxocommerce-redirects-lite.php:199
+msgid "No se pudo crear."
+msgstr "Die Erstellung ist fehlgeschlagen."
+
+#: taxocommerce-redirects-lite.php:236 taxocommerce-redirects-lite.php:339
+msgid "TaxoCommerce Redirects Lite"
+msgstr "TaxoCommerce Redirects Lite"
+
+#: taxocommerce-redirects-lite.php:237
+msgid "Redirects Lite"
+msgstr "Redirects Lite"
+
+#: taxocommerce-redirects-lite.php:248 taxocommerce-redirects-lite.php:313 taxocommerce-redirects-lite.php:330
+msgid "Sin permisos."
+msgstr "Unzureichende Berechtigungen."
+
+#: taxocommerce-redirects-lite.php:252
+msgid "Acción desconocida."
+msgstr "Unbekannte Aktion."
+
+#: taxocommerce-redirects-lite.php:256
+msgid "Motor de redirecciones actualizado."
+msgstr "Weiterleitungsmodul aktualisiert."
+
+#: taxocommerce-redirects-lite.php:263
+msgid "Redirección guardada."
+msgstr "Weiterleitung gespeichert."
+
+#: taxocommerce-redirects-lite.php:269
+msgid "Regla eliminada."
+msgstr "Regel gelöscht."
+
+#: taxocommerce-redirects-lite.php:269
+msgid "No se eliminó la regla."
+msgstr "Die Regel wurde nicht gelöscht."
+
+#: taxocommerce-redirects-lite.php:279
+msgid "No se recibió el archivo."
+msgstr "Es wurde keine Datei empfangen."
+
+#: taxocommerce-redirects-lite.php:287
+msgid "Archivo JSON inválido o demasiado grande."
+msgstr "Ungültige oder zu große JSON-Datei."
+
+#: taxocommerce-redirects-lite.php:296
+msgid "El archivo no contiene reglas válidas."
+msgstr "Die Datei enthält keine gültigen Regeln."
+
+#. translators: 1: Rules created. 2: Rules skipped.
+#, php-format
+#: taxocommerce-redirects-lite.php:307
+msgid "%1$d reglas creadas; %2$d omitidas."
+msgstr "%1$d Regeln erstellt; %2$d übersprungen."
+
+#: taxocommerce-redirects-lite.php:340
+msgid "Redirecciones 301/302. Sin seguimiento de visitas ni estadísticas."
+msgstr "301/302-Weiterleitungen. Keine Besuchserfassung oder Statistiken."
+
+#: taxocommerce-redirects-lite.php:342
+msgid "El motor Lite no atiende solicitudes: está desactivado o Redirects Pro está activo."
+msgstr "Das Lite-Modul verarbeitet keine Anfragen: Es ist deaktiviert oder Redirects Pro ist aktiv."
+
+#: taxocommerce-redirects-lite.php:345
+msgid "No existe la tabla de Lite. Activa de nuevo este plugin."
+msgstr "Die Lite-Tabelle ist nicht vorhanden. Aktivieren Sie dieses Plugin erneut."
+
+#: taxocommerce-redirects-lite.php:355
+msgid "Motor Lite habilitado"
+msgstr "Lite-Modul aktiviert"
+
+#: taxocommerce-redirects-lite.php:356
+msgid "Guardar"
+msgstr "Speichern"
+
+#: taxocommerce-redirects-lite.php:359
+msgid "Editar redirección"
+msgstr "Weiterleitung bearbeiten"
+
+#: taxocommerce-redirects-lite.php:359
+msgid "Nueva redirección"
+msgstr "Neue Weiterleitung"
+
+#: taxocommerce-redirects-lite.php:365 taxocommerce-redirects-lite.php:396
+msgid "Origen"
+msgstr "Quelle"
+
+#: taxocommerce-redirects-lite.php:367 taxocommerce-redirects-lite.php:397
+msgid "Destino"
+msgstr "Ziel"
+
+#: taxocommerce-redirects-lite.php:369 taxocommerce-redirects-lite.php:398
+msgid "Código"
+msgstr "Code"
+
+#: taxocommerce-redirects-lite.php:374
+msgid "Guardar redirección"
+msgstr "Weiterleitung speichern"
+
+#: taxocommerce-redirects-lite.php:376
+msgid "Importar y exportar reglas"
+msgstr "Regeln importieren und exportieren"
+
+#: taxocommerce-redirects-lite.php:380
+msgid "Descargar JSON"
+msgstr "JSON herunterladen"
+
+#: taxocommerce-redirects-lite.php:387
+msgid "Importar reglas sin sobrescribir existentes"
+msgstr "Regeln importieren, ohne bestehende zu überschreiben"
+
+#: taxocommerce-redirects-lite.php:389
+msgid "Reglas"
+msgstr "Regeln"
+
+#: taxocommerce-redirects-lite.php:392
+msgid "Buscar origen o destino"
+msgstr "Quelle oder Ziel suchen"
+
+#: taxocommerce-redirects-lite.php:393
+msgid "Buscar"
+msgstr "Suchen"
+
+#: taxocommerce-redirects-lite.php:399
+msgid "Acciones"
+msgstr "Aktionen"
+
+#: taxocommerce-redirects-lite.php:408
+msgid "Editar"
+msgstr "Bearbeiten"
+
+#: taxocommerce-redirects-lite.php:414
+msgid "Borrar"
+msgstr "Löschen"
+
+#. Description of the plugin
+#: taxocommerce-redirects-lite.php:4
+msgid "Independent WordPress redirect manager with 301/302 rules, import/export and structural validation. No traffic statistics."
+msgstr "Unabhängiger Weiterleitungsmanager für WordPress mit 301/302-Regeln, Import/Export und struktureller Validierung. Keine Verkehrsstatistiken."
