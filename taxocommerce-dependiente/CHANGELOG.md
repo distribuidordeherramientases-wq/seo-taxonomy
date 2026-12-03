@@ -1,3 +1,15 @@
+## [0.3.53] — 2026-12-03 — Recuperar plantilla pública independiente (#3214)
+
+- Recupera una plantilla propia y de ancho completo para las páginas dedicadas al Dependiente. Evita la cabecera desproporcionada, el menú lateral y el pie dentro de la columna provocados por el envoltorio general del tema.
+- Conserva wp_head, wp_body_open, wp_footer, título y contenido original de WordPress, así como las integraciones SEO, consentimiento y analítica que utilicen estos hooks.
+- Una página que contiene el shortcode entre otros contenidos o que ya tiene una plantilla propia mantiene su tema; el plugin no depende de GeneratePress ni de TaxoCommerce Templates y no configura rutas por cliente.
+- Conserva imagen pequeña, registro de consulta a la izquierda, respuesta/feedback y resultados condicionales a la derecha; sin cambios en búsqueda, motor de aprendizaje ni datos.
+- Añade pruebas de selección de plantilla, bloques de shortcode de WordPress, preservación de hooks y aislamiento del resto de páginas. No se despliega a producción.
+
+## [0.3.52] — 2026-12-03 — L9 source-backed question generation (#3208)
+
+- Rebuild L9 exam wording from frozen title and corroborated source facts: retain product identity, complete measurements, explicit constraints and model tokens; select relevant attributes and context instead of concatenating generic classifications. Preserve legacy snapshot signatures and existing grading scope, thresholds, memory and frontend. Mark older L9/L10 reports stale; no automatic restart or re-examination. Add report-derived regression fixtures and independent-catalog tests. Issue #3208.
+
 ## [0.3.51] — 2026-12-03 — Diseño de consulta e imagen lateral (#3204)
 
 - Restaura la distribución anterior del Dependiente: registro de la consulta e interpretación en una columna izquierda, respuesta del Dependiente y valoración explícita («Sí»/«No») en la columna principal, y productos debajo de la respuesta solo cuando existan resultados. La valoración se registra como evidencia de feedback sin modificar automáticamente el aprendizaje.

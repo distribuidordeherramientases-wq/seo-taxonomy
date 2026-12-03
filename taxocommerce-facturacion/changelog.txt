@@ -1,3 +1,6 @@
+= 0.1.23 (2026-12-03) =
+* Add 82 administrative gettext keys per locale (410 translations in ES, EN, FR, DE and NL), covering Code Check, headers, official plugin link and Autocheck. Preserve all 68 existing entries, rebuild five native MO catalogs and add POT/PO/MO regression. No invoice, quotation, tax, PDF, settings or data changes. Issue #3218.
+
 = 0.1.21 (2026-11-20) =
 * Add an immutable rectifying-invoice workflow for same-gross VAT corrections. Separate RECT numbering, original invoice reference, mandatory reason, own PDF, explicit customer email, optional Accounting hook; preserve original sales and receipts. Issue #2860.
 

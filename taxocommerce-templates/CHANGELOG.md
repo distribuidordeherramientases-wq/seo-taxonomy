@@ -1,3 +1,7 @@
+## [0.4.38] — 2026-12-03 — Traducciones de los manuales (#3216)
+
+- 39 cadenas nuevas por idioma (195 traducciones ES/EN/FR/DE/NL): índices, encabezados, etiquetas de tablas, instrucciones breves y síntomas del diagnóstico. Conserva las 289 claves anteriores y sus plurales; recompila los cinco MO y amplía la regresión. Quedan pendientes los párrafos extensos. Sin cambios de rutas, diseños, plantillas públicas ni datos.
+
 ## [0.4.37] — 2026-12-03 — Traducciones administrativas (#3198)
 
 - 88 nuevas cadenas por idioma (440 traducciones en ES/EN/FR/DE/NL): chequeo de código, Autocheck, cabeceras y errores. Se conservan las 201 cadenas anteriores y las formas plurales; se recompilan cinco MO y se amplía la regresión. Sin cambios de rutas, diseños, plantillas públicas ni datos. Manuales extensos pendientes.

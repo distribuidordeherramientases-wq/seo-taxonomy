@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Templates 0.4.37\n"
+"Project-Id-Version: TaxoCommerce Templates 0.4.38\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1270,3 +1270,159 @@ msgstr "Comprobación"
 #: includes/class-tct-autocheck.php
 msgid "Detalle"
 msgstr "Detalle"
+
+#: includes/class-tct-manual.php:17
+msgid "No tienes permisos para consultar el manual."
+msgstr "No tienes permisos para consultar el manual."
+
+#: includes/class-tct-manual.php:21
+msgid "Manual de TaxoCommerce Templates"
+msgstr "Manual de TaxoCommerce Templates"
+
+#: includes/class-tct-manual.php:23
+msgid "Índice de manuales"
+msgstr "Índice de manuales"
+
+#: includes/class-tct-manual.php:25 includes/class-tct-manual.php:34
+msgid "Manual de usuario"
+msgstr "Manual de usuario"
+
+#: includes/class-tct-manual.php:27 includes/class-tct-manual.php:99
+msgid "Manual técnico"
+msgstr "Manual técnico"
+
+#: includes/class-tct-manual.php:29
+msgid "Diagnóstico"
+msgstr "Diagnóstico"
+
+#: includes/class-tct-manual.php:37
+msgid "1. Acceso y navegación"
+msgstr "1. Acceso y navegación"
+
+#: includes/class-tct-manual.php:41
+msgid "2. Aplicación de políticas: interruptor general"
+msgstr "2. Aplicación de políticas: interruptor general"
+
+#: includes/class-tct-manual.php:46
+msgid "3. Enrutamiento: elegir qué plantilla corresponde a cada solicitud"
+msgstr "3. Enrutamiento: elegir qué plantilla corresponde a cada solicitud"
+
+#: includes/class-tct-manual.php:56
+msgid "4. Diseñador de plantillas: instancias, países y dispositivos"
+msgstr "4. Diseñador de plantillas: instancias, países y dispositivos"
+
+#: includes/class-tct-manual.php:66
+msgid "5. Biblioteca y editor de archivos PHP"
+msgstr "5. Biblioteca y editor de archivos PHP"
+
+#: includes/class-tct-manual.php:71
+msgid "6. Roles editoriales y asociaciones existentes"
+msgstr "6. Roles editoriales y asociaciones existentes"
+
+#: includes/class-tct-manual.php:75
+msgid "6.1 Enlazado contextual y descubrimiento"
+msgstr "6.1 Enlazado contextual y descubrimiento"
+
+#: includes/class-tct-manual.php:80
+msgid "7. Auditoría de asociaciones y migración"
+msgstr "7. Auditoría de asociaciones y migración"
+
+#: includes/class-tct-manual.php:84
+msgid "8. Autocheck y JSON"
+msgstr "8. Autocheck y JSON"
+
+#: includes/class-tct-manual.php:88
+msgid "9. Procedimiento recomendado antes de publicar"
+msgstr "9. Procedimiento recomendado antes de publicar"
+
+#: includes/class-tct-manual.php:92
+msgid "Ejecuta Autocheck y revisa la auditoría de asociaciones si procede."
+msgstr "Ejecuta Autocheck y revisa la auditoría de asociaciones si procede."
+
+#: includes/class-tct-manual.php:102
+msgid "10. Componentes y estructura"
+msgstr "10. Componentes y estructura"
+
+#: includes/class-tct-manual.php:105
+msgid "Archivo o clase"
+msgstr "Archivo o clase"
+
+#: includes/class-tct-manual.php:106
+msgid "Responsabilidad"
+msgstr "Responsabilidad"
+
+#: includes/class-tct-manual.php:112
+msgid "Inventario, filtros y formularios de asignación de solicitudes."
+msgstr "Inventario, filtros y formularios de asignación de solicitudes."
+
+#: includes/class-tct-manual.php:114
+msgid "Catálogo de catorce módulos visuales, borradores FRONT y validación de composición."
+msgstr "Catálogo de catorce módulos visuales, borradores FRONT y validación de composición."
+
+#: includes/class-tct-manual.php:116
+msgid "Diagnóstico de relaciones, faltantes, correo y exportación CSV."
+msgstr "Diagnóstico de relaciones, faltantes, correo y exportación CSV."
+
+#: includes/class-tct-manual.php:118
+msgid "Diagnóstico voluntario y documentación de solo lectura."
+msgstr "Diagnóstico voluntario y documentación de solo lectura."
+
+#: includes/class-tct-manual.php:122
+msgid "11. Ciclo de arranque y persistencia"
+msgstr "11. Ciclo de arranque y persistencia"
+
+#: includes/class-tct-manual.php:128
+msgid "12. Hooks y prioridad de resolución"
+msgstr "12. Hooks y prioridad de resolución"
+
+#: includes/class-tct-manual.php:134
+msgid "13. Administración y controles de seguridad"
+msgstr "13. Administración y controles de seguridad"
+
+#: includes/class-tct-manual.php:139
+msgid "14. Administración avanzada y migración"
+msgstr "14. Administración avanzada y migración"
+
+#: includes/class-tct-manual.php:143
+msgid "14.1 Contrato de navegación contextual"
+msgstr "14.1 Contrato de navegación contextual"
+
+#: includes/class-tct-manual.php:148
+msgid "15. Pruebas y procedimiento de mantenimiento"
+msgstr "15. Pruebas y procedimiento de mantenimiento"
+
+#: includes/class-tct-manual.php:160
+msgid "Diagnóstico y resolución de incidencias"
+msgstr "Diagnóstico y resolución de incidencias"
+
+#: includes/class-tct-manual.php:163
+msgid "Síntoma"
+msgstr "Síntoma"
+
+#: includes/class-tct-manual.php:164
+msgid "Comprobación recomendada"
+msgstr "Comprobación recomendada"
+
+#: includes/class-tct-manual.php:167
+msgid "La plantilla guardada no aparece en la web."
+msgstr "La plantilla guardada no aparece en la web."
+
+#: includes/class-tct-manual.php:168
+msgid "No puedo editar o subir archivos PHP."
+msgstr "No puedo editar o subir archivos PHP."
+
+#: includes/class-tct-manual.php:169
+msgid "La asociación señala un archivo inexistente."
+msgstr "La asociación señala un archivo inexistente."
+
+#: includes/class-tct-manual.php:170
+msgid "Dos diseños compiten por el mismo país."
+msgstr "Dos diseños compiten por el mismo país."
+
+#: includes/class-tct-manual.php:171
+msgid "El menú internacional o la vista móvil no coincide."
+msgstr "El menú internacional o la vista móvil no coincide."
+
+#: includes/class-tct-manual.php:172
+msgid "Autocheck informa de servicios omitidos."
+msgstr "Autocheck informa de servicios omitidos."

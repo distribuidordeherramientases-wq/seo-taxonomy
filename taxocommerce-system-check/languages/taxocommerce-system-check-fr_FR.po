@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-system-check\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.53\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2933,3 +2933,215 @@ msgstr "Ouvrez Cohérence et cliquez sur Lancer l’échantillon automatique. Le
 #: includes/class-taxocommerce-system-check-coherence.php
 msgid "Pause, resume or stop after the current request. Review each page and its detected menu, language and cross-market links. Download the JSON. Manual mode retains its 20-page limit. Opening the tab does not start the sample."
 msgstr "Mettez en pause, reprenez ou arrêtez après la requête actuelle. Examinez chaque page, son menu et sa langue détectés ainsi que les liens entre marchés. Téléchargez le JSON. Le mode manuel conserve sa limite de 20 pages. Ouvrir l’onglet ne lance pas l’échantillon."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "The check failed but returned no source location."
+msgstr "Le contrôle a échoué sans indiquer la position du code."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Inspect this check and rerun the analysis."
+msgstr "Vérifiez ce contrôle et relancez l’analyse."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "No findings in the checks implemented for this file."
+msgstr "Aucun constat dans les contrôles de ce fichier."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "L’installation ou mise à jour de l’extension doit être examinée."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Plugin activation must require an explicit user action."
+msgstr "L’activation de l’extension doit résulter d’une action explicite."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "La désactivation de l’extension doit résulter d’une action explicite."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Les données de requête nécessitent un nonce vérifié."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Request handler needs an appropriate user permission check."
+msgstr "Le gestionnaire des requêtes doit vérifier les droits de l’utilisateur."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Les données de requête nécessitent une validation et un nettoyage adaptés."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "File upload requires validation and safe handling."
+msgstr "Le téléversement de fichiers doit être validé et sécurisé."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "Le chemin temporaire du fichier téléversé doit être vérifié."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "Le CSS dynamique nécessite une validation adaptée au contexte."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Output variable needs context-appropriate escaping."
+msgstr "La variable affichée nécessite un échappement adapté au contexte."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Un hook personnalisé n’a pas le préfixe de l’extension."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "Le tampon de sortie pourrait ne pas être fermé dans le même flux."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "An early exit may bypass output buffer closure."
+msgstr "Une sortie anticipée peut empêcher la fermeture du tampon de sortie."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "La requête SQL dynamique doit valider identifiants et paramètres."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "SQL construction and prepared statements need review."
+msgstr "Vérifiez la construction SQL et les requêtes préparées."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "AJAX handler may be missing nonce verification."
+msgstr "Le gestionnaire AJAX pourrait ne pas vérifier le nonce."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Direct-file access protection needs review."
+msgstr "Vérifiez la protection contre l’accès direct aux fichiers."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "PHP syntax error."
+msgstr "Erreur de syntaxe PHP."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Vérifiez la conformité du code signalé aux exigences WordPress."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Exigez une action explicite de l’administrateur et ses droits, sinon utilisez la gestion native des extensions."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Vérifiez le nonce et les autorisations dans le chemin réel de traitement."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Validez le type, nettoyez les valeurs et contrôlez les uploads avec les API WordPress."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Vérifiez les paramètres SQL et utilisez $wpdb->prepare() pour les valeurs non fiables."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Vérifiez le contexte et échappez la sortie au moment de l’affichage."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Utilisez un préfixe unique à l’extension et préservez la compatibilité lors de la migration."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Assurez-vous que chaque ob_start() est fermé, même en cas d’erreur."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Corrigez la syntaxe PHP et relancez le contrôle."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Examinez la ligne et déterminez si un changement est nécessaire."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Errors to fix"
+msgstr "Erreurs à corriger"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "No confirmed errors in the implemented checks."
+msgstr "Aucune erreur confirmée dans les contrôles effectués."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Warnings to review"
+msgstr "Avertissements à examiner"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "No warnings detected."
+msgstr "Aucun avertissement détecté."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Files without findings"
+msgstr "Fichiers sans constat"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "No fully checked clean files yet."
+msgstr "Aucun fichier entièrement vérifié sans problème pour le moment."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Unchecked or incomplete"
+msgstr "Non vérifiés ou incomplets"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "All inventoried files have been checked."
+msgstr "Tous les fichiers recensés ont été vérifiés."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Inventory"
+msgstr "Inventaire"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Line"
+msgstr "Ligne"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Recommended action:"
+msgstr "Action recommandée :"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Errors detected"
+msgstr "Erreurs détectées"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Review required: warnings found"
+msgstr "Révision nécessaire : avertissements trouvés"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "Aucun constat dans les contrôles disponibles (pas une certification WordPress.org)"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Incomplete: not all files were checked"
+msgstr "Incomplet : tous les fichiers n’ont pas été vérifiés"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Files analysed:"
+msgstr "Fichiers analysés :"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Findings:"
+msgstr "Constats :"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Distinct rules:"
+msgstr "Règles distinctes :"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Security:"
+msgstr "Sécurité :"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "All rules with findings"
+msgstr "Toutes les règles avec constats"
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Indicateurs statiques uniquement. Le Plugin Check officiel, la sécurité en direct et les anciennes versions PHP n’ont pas été testés ici."
+
+#: includes/class-taxocommerce-system-check-code-check.php
+msgid "Detailed results by file (technical view)"
+msgstr "Résultats détaillés par fichier (vue technique)"

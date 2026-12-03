@@ -725,7 +725,8 @@ final class TaxoCommerce_Dependiente_Sources {
                         }
                     }
                 }
-                $need = self::customer_need_for_product(
+                // Keep derived v2 metadata stable so M12 signatures do not change with the exam wording.
+                $need = self::snapshot_customer_need_v2(
                     $category_label,
                     (array) $facts['vocabulary'],
                     (array) $facts['features'],
@@ -757,7 +758,7 @@ final class TaxoCommerce_Dependiente_Sources {
      * This method deliberately does not read live product data or write to
      * WordPress; the same snapshot gives the same independent query.
      */
-    public static function customer_need_from_facts( $facts, $title ) {
+    public static function customer_need_from_facts( $facts, $title, $linguistic_legacy = false ) {
         $facts = is_array( $facts ) ? $facts : array();
         $title = (string) $title;
         $category = trim( (string) ( $facts['customer_need_category'] ?? '' ) );
@@ -776,11 +777,17 @@ final class TaxoCommerce_Dependiente_Sources {
             }
         }
         if ( '' === $category ) $category = 'herramientas';
+        // M11 tests the preservation of all archived semantic conditions, not
+        // the retrieval of a product. Keep that independent linguistic exam stable.
+        if ( $linguistic_legacy ) {
+            return self::snapshot_customer_need_v2( $category, (array) ( $facts['vocabulary'] ?? array() ), (array) ( $facts['features'] ?? array() ), $title );
+        }
         return self::customer_need_for_product(
             $category,
             (array) ( $facts['vocabulary'] ?? array() ),
             (array) ( $facts['features'] ?? array() ),
-            $title
+            $title,
+            $facts
         );
     }
 
@@ -801,7 +808,183 @@ final class TaxoCommerce_Dependiente_Sources {
         return $matched;
     }
 
-    public static function customer_need_for_product( $category, $vocabulary, $features, $title ) {
+
+    /**
+     * Build a source-backed question without altering the grading scope or
+     * historical snapshot signatures. This is a lexical formulation, not an
+     * inference of missing technical properties.
+     */
+    public static function customer_need_for_product( $category, $vocabulary, $features, $title, $facts = array() ) {
+        $legacy = self::snapshot_customer_need_v2( $category, $vocabulary, $features, $title );
+        $title = self::need_plain_text( $title );
+        $description = mb_substr( self::need_plain_text( $facts['short_description'] ?? '' ), 0, 1200 );
+        $specs = self::need_measurements( $title );
+        $clauses = preg_split( '/[,;|](?!\d)|\s*\(/u', $title, -1, PREG_SPLIT_NO_EMPTY );
+        $focus = trim( (string) ( $clauses[0] ?? $title ), " \t\n\r\0\x0B,;:()-" );
+
+        // Preserve the actual product phrase instead of replacing it with a
+        // broad or incorrect family. Include a complete first specification
+        // only if it belongs to this clause and fits the bounded phrase.
+        $first_spec = $specs[0] ?? null;
+        if ( $first_spec && $first_spec[1] < strlen( $focus ) ) {
+            $prefix = trim( substr( $title, 0, $first_spec[1] ) );
+            $complete = trim( substr( $title, 0, $first_spec[1] + strlen( $first_spec[0] ) ) );
+            if ( '' !== $prefix ) {
+                $focus = mb_strlen( $complete ) <= 112 ? $complete : $prefix;
+            }
+        }
+        $focus = self::need_bounded_phrase( $focus, 112 );
+        $evidence = $title . ' ' . $description;
+
+        // A corroborated family label can supply missing context, but never
+        // replace an identifiable title or require an optional plugin.
+        $labels = array();
+        foreach ( array( 'subtipo', 'tipo', 'rol' ) as $group ) {
+            foreach ( array_slice( (array) ( $vocabulary[$group] ?? array() ), 0, 8 ) as $row ) {
+                if ( ! is_array( $row ) ) continue;
+                $label = self::need_plain_text( $row['label'] ?? $row['name'] ?? '' );
+                if ( $label && self::need_corroborated( $label, $evidence ) ) $labels[] = $label;
+            }
+        }
+        foreach ( array_merge( array( $category ), array_column( array_filter( (array) ( $facts['categories_detail'] ?? array() ), 'is_array' ), 'name' ) ) as $label ) {
+            $label = self::need_plain_text( $label );
+            if ( $label && 'nuevos-productos' !== sanitize_title( $label ) && self::need_corroborated( $label, $evidence ) ) $labels[] = $label;
+        }
+        if ( '' === $focus ) {
+            $focus = $labels ? self::need_bounded_phrase( $labels[0], 112 ) : self::need_bounded_phrase( $title, 112 );
+        }
+        if ( '' === $focus ) return $legacy;
+
+        $query = 'Busco ' . $focus;
+        $details = array();
+        $previous_end = 0;
+        foreach ( $specs as $spec ) {
+            list( $value, $offset ) = $spec;
+            // Keep the label immediately preceding a measurement where it
+            // supplies the meaning (e.g. maximum aperture vs jaw width).
+            $context = trim( substr( $title, $previous_end, max( 0, $offset - $previous_end ) ), " \t\n\r\0\x0B,;:()-" );
+            $previous_end = $offset + strlen( $value );
+            if ( self::need_contains( $query, $value ) ) continue;
+            $context = (string) preg_replace( '/^(?:y|and|et|und|en|con|with)\s+/iu', '', $context );
+            $words = preg_split( '/\s+/u', $context, -1, PREG_SPLIT_NO_EMPTY );
+            if ( count( $words ) > 6 || ( $context && self::need_corroborated( $context, $query ) ) ) $context = '';
+            $detail = trim( ( $context ? $context . ' ' : '' ) . $value );
+            if ( ! self::need_contains( implode( ' ', $details ), $value ) ) $details[] = $detail;
+            if ( count( $details ) >= 4 ) break;
+        }
+
+        // Preserve explicit negative constraints and complete model tokens.
+        // No ID, SKU or search result is supplied to the question builder.
+        if ( preg_match_all( '/\b(?:sin|without|sans|ohne|zonder)\s+[\p{L}][\p{L}-]*(?:\s+(?:de|of|en)\s+[\p{L}][\p{L}-]*)?/iu', $title, $negative ) ) {
+            foreach ( array_slice( $negative[0], 0, 2 ) as $constraint ) {
+                if ( ! self::need_contains( $query . ' ' . implode( ' ', $details ), $constraint ) ) array_unshift( $details, $constraint );
+            }
+        }
+        if ( preg_match_all( '/(?<![\p{L}\p{N}])[A-Z]{1,6}-?\d{2,}[A-Z0-9]*(?:[-\/][A-Z0-9]+)*(?![\p{L}\p{N}])/u', $title, $models ) ) {
+            foreach ( array_slice( $models[0], 0, 2 ) as $model ) {
+                if ( ! self::need_contains( $query . ' ' . implode( ' ', $details ), $model ) ) array_unshift( $details, $model );
+            }
+        }
+
+        // Attributes are explicit source facts, not guessed uses. Do not
+        // arbitrarily select one value from a variation list.
+        $attributes = array();
+        foreach ( array_slice( (array) ( $features['attribute_labels'] ?? array() ), 0, 24, true ) as $name => $values ) {
+            $name = self::need_plain_text( $name );
+            $values = array_values( array_unique( array_filter( array_map( array( __CLASS__, 'need_plain_text' ), array_filter( (array) $values, 'is_scalar' ) ) ) ) );
+            if ( '' === $name || 1 !== count( $values ) || preg_match( '/\b(?:id|sku|ean|gtin|upc|url|slug)\b/i', $name ) ) continue;
+            $value = $values[0];
+            $candidate = $name . ' ' . $value;
+            if ( mb_strlen( $candidate ) > 60 || self::need_contains( $query . ' ' . implode( ' ', $details ), $value ) ) continue;
+            $priority = ( preg_match( '/\d/u', $value ) ? 2 : 0 ) + ( self::need_corroborated( $value, $evidence ) ? 1 : 0 );
+            $attributes[] = array( 'text' => $candidate, 'priority' => $priority );
+        }
+        usort( $attributes, static function ( $a, $b ) {
+            return ( $b['priority'] <=> $a['priority'] ) ?: strcmp( $a['text'], $b['text'] );
+        } );
+        foreach ( array_slice( $attributes, 0, 2 ) as $attribute ) $details[] = $attribute['text'];
+
+        // At most one corroborated context label, not a chain of taxonomy
+        // labels. Labels whose words are already in the request are redundant.
+        foreach ( array( 'aplicacion', 'plataforma' ) as $group ) {
+            foreach ( array_slice( (array) ( $vocabulary[$group] ?? array() ), 0, 8 ) as $row ) {
+                if ( ! is_array( $row ) ) continue;
+                $label = self::need_plain_text( $row['label'] ?? $row['name'] ?? '' );
+                if ( $label && self::need_corroborated( $label, $evidence ) ) $labels[] = $label;
+            }
+        }
+        foreach ( array_values( array_unique( $labels ) ) as $label ) {
+            if ( ! self::need_corroborated( $label, $query . ' ' . implode( ' ', $details ) ) && mb_strlen( $label ) <= 55 ) {
+                $details[] = $label;
+                break;
+            }
+        }
+        $brands = array_values( array_unique( array_filter( array_map( array( __CLASS__, 'need_plain_text' ), array_column( array_filter( (array) ( $facts['brands_detail'] ?? array() ), 'is_array' ), 'name' ) ) ) ) );
+        if ( 1 === count( $brands ) && ! self::need_contains( $query, $brands[0] ) && mb_strlen( $brands[0] ) <= 30 ) {
+            $details[] = $brands[0];
+        }
+
+        // Respect the public endpoint's maximum length. Append whole
+        // evidence phrases rather than cutting a dimension or unit.
+        foreach ( array_values( array_unique( $details ) ) as $detail ) {
+            $detail = self::need_plain_text( $detail );
+            if ( '' === $detail || self::need_contains( $query, $detail ) ) continue;
+            $next = $query . ', ' . $detail;
+            if ( mb_strlen( $next ) <= 180 ) $query = $next;
+        }
+        return array(
+            'query' => sanitize_text_field( $query ),
+            'scope' => $legacy['scope'],
+            'qualifiers' => array_values( array_unique( array_column( $specs, 0 ) ) ),
+        );
+    }
+
+    private static function need_plain_text( $value ) {
+        if ( ! is_scalar( $value ) ) return '';
+        return trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( html_entity_decode( (string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) );
+    }
+
+    private static function need_bounded_phrase( $value, $limit ) {
+        if ( mb_strlen( $value ) <= $limit ) return $value;
+        $prefix = mb_substr( $value, 0, $limit + 1 );
+        $cut = mb_strrpos( $prefix, ' ' );
+        return trim( false === $cut ? '' : mb_substr( $prefix, 0, $cut ), ' ,;:-' );
+    }
+
+    /** Test for a complete normalized phrase rather than part of a token. */
+    private static function need_contains( $haystack, $needle ) {
+        $needle = sanitize_title( $needle );
+        return '' !== $needle && false !== strpos( '-' . sanitize_title( $haystack ) . '-', '-' . $needle . '-' );
+    }
+
+    /** Conservative lexical corroboration, not an inference of compatibility. */
+    private static function need_corroborated( $label, $evidence ) {
+        $ignore = array( 'de', 'del', 'la', 'el', 'los', 'las', 'y', 'para', 'con', 'a', 'the', 'of', 'for', 'and', 'with', 'der', 'die', 'das', 'les', 'des', 'et', 'van', 'en' );
+        $source = array();
+        foreach ( explode( '-', sanitize_title( $evidence ) ) as $token ) {
+            if ( strlen( $token ) < 3 || in_array( $token, $ignore, true ) ) continue;
+            $source[rtrim( $token, 's' )] = true;
+        }
+        $matched = 0;
+        foreach ( explode( '-', sanitize_title( $label ) ) as $token ) {
+            if ( strlen( $token ) < 3 || in_array( $token, $ignore, true ) ) continue;
+            if ( ! isset( $source[rtrim( $token, 's' )] ) ) return false;
+            ++$matched;
+        }
+        return $matched > 0;
+    }
+
+    /** Complete technical quantities, ranges, and compound units. */
+    private static function need_measurements( $title ) {
+        $number = '\d+(?:[.,]\d+)*(?:\s*\/\s*\d+)?';
+        $units = '(?:W\s*\/\s*mK|W\s*\/\s*\(?m[·* ]?K\)?|mm²|mm2|cm²|m²|kVA|kWh|mAh|Ah|AWG|N[· ]?m|Nm|amp(?:erios?)?|inches|inch|lbs|lb|feet|ft|pieces|piezas?|unidades?|uds?\.?|pines?|pins?|pcs|tiempos?|pilas?|cc|rpm|psi|bar|kW|kg|mm|cm|mL|Hz|HP|W|V|A|L|m|g|t|["″])';
+        $pattern = '~(?<![\p{L}\p{N}])' . $number . '(?:\s*(?:[-–—×x]|\ba\b|\bto\b)\s*' . $number . '){0,2}\s*' . $units . '(?![\p{L}\p{N}²]|\s*/\s*[\p{L}]|[-–—][\p{L}\p{N}])~iu';
+        if ( ! preg_match_all( $pattern, $title, $matches, PREG_OFFSET_CAPTURE ) ) return array();
+        return array_slice( $matches[0], 0, 12 );
+    }
+
+    /** Historical derived fields, retained for source signatures and the existing scope contract. */
+    private static function snapshot_customer_need_v2( $category, $vocabulary, $features, $title ) {
         $labels = array();
         foreach ( array( 'subtipo', 'tipo', 'aplicacion', 'plataforma' ) as $group ) {
             foreach ( array_slice( (array) ( $vocabulary[ $group ] ?? array() ), 0, 1 ) as $row ) {

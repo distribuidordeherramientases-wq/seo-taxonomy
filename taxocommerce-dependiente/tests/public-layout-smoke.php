@@ -7,14 +7,19 @@
 define( 'ABSPATH', __DIR__ );
 define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.51' );
 define( 'TAXOCOMMERCE_DEPENDIENTE_FILE', dirname( __DIR__ ) . '/taxocommerce-dependiente.php' );
+define( 'TAXOCOMMERCE_DEPENDIENTE_PATH', dirname( __DIR__ ) . '/' );
 
 $GLOBALS['tcd_test_thumbnail'] = true;
 $GLOBALS['tcd_test_content'] = '[taxocommerce_dependiente_moderno]';
 $GLOBALS['tcd_test_styles'] = array();
+$GLOBALS['tcd_test_page_template'] = '';
 
 function is_singular() { return true; }
 function get_queried_object_id() { return 100; }
-function get_post( $id ) { return (object) array( 'ID' => $id, 'post_content' => $GLOBALS['tcd_test_content'] ); }
+function get_post( $id ) { return (object) array( 'ID' => $id, 'post_type' => 'page', 'post_content' => $GLOBALS['tcd_test_content'] ); }
+function get_page_template_slug( $id ) { return $GLOBALS['tcd_test_page_template']; }
+function strip_shortcodes( $content ) { return preg_replace( '/\\[\\/?taxocommerce_dependiente(?:_moderno)?(?:[^\\]]*)\\]/', '', $content ); }
+function wp_strip_all_tags( $content ) { return strip_tags( $content ); }
 function has_shortcode( $content, $shortcode ) { return false !== strpos( $content, '[' . $shortcode ); }
 function has_post_thumbnail( $id ) { return $GLOBALS['tcd_test_thumbnail']; }
 function get_the_post_thumbnail( $id, $size, $args ) { return '<img src="portrait.jpg" class="' . $args['class'] . '" alt="Dependiente">'; }
@@ -46,6 +51,28 @@ TaxoCommerce_Dependiente_Search::enqueue_frontend_styles();
 tcd_expect( 1 === count( $GLOBALS['tcd_test_styles'] ), 'Public CSS is enqueued for shortcode page' );
 tcd_expect( false !== strpos( $GLOBALS['tcd_test_styles'][0][1], 'assistant-public.css' ), 'Expected public stylesheet' );
 
+$theme_template = '/theme/page.php';
+$standalone = TaxoCommerce_Dependiente_Search::standalone_template( $theme_template );
+tcd_expect( $standalone !== $theme_template, 'Dedicated shortcode page uses independent Dependiente shell' );
+tcd_expect( is_readable( $standalone ), 'Public shell template exists' );
+tcd_expect( false !== strpos( $standalone, 'templates/assistant-page.php' ), 'Loaded plugin template, not customer theme' );
+tcd_expect( in_array( 'tcd-assistant-standalone', $body, true ), 'Dedicated shortcode page gets standalone class' );
+$template_source = file_get_contents( $standalone );
+foreach ( array( 'wp_head()', 'wp_footer()', 'wp_body_open()', 'the_content()', 'tcd-public-shell__header', 'tcd-public-shell__main', 'tcd-public-shell__footer' ) as $required ) {
+    tcd_expect( false !== strpos( $template_source, $required ), 'Standalone shell preserves ' . $required );
+}
+tcd_expect( false === strpos( $template_source, 'get_header()' ), 'Standalone shell cannot inherit oversized theme header' );
+tcd_expect( false === strpos( $template_source, 'get_footer()' ), 'Standalone shell cannot put theme footer in side column' );
+
+$GLOBALS['tcd_test_content'] = '<!-- wp:shortcode -->[taxocommerce_dependiente_moderno]<!-- /wp:shortcode -->';
+tcd_expect( $standalone === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Gutenberg shortcode block qualifies for standalone shell' );
+$GLOBALS['tcd_test_content'] = '<h2>Editorial content</h2>[taxocommerce_dependiente_moderno]';
+tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Embedding assistant in an article retains its original theme' );
+$GLOBALS['tcd_test_content'] = '[taxocommerce_dependiente_moderno]';
+$GLOBALS['tcd_test_page_template'] = 'templates/custom-page.php';
+tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Explicit page template is never replaced' );
+$GLOBALS['tcd_test_page_template'] = '';
+
 $html = TaxoCommerce_Dependiente_Search::shortcode();
 tcd_expect( false !== strpos( $html, 'tcd-assistant-layout--with-image' ), 'Portrait layout is rendered for featured image' );
 tcd_expect( 1 === substr_count( $html, 'portrait.jpg' ), 'Featured image appears exactly once inside layout' );
@@ -70,12 +97,17 @@ tcd_expect( false === strpos( $without, 'tcd-assistant-portrait' ), 'Pages witho
 tcd_expect( false !== strpos( $without, 'class="tcd-assistant-layout"' ), 'Pages without a portrait still have a chat layout' );
 
 $GLOBALS['tcd_test_content'] = 'Ordinary page';
+tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Other pages retain their theme' );
 tcd_expect( array( 'page' ) === TaxoCommerce_Dependiente_Search::assistant_page_classes( array( 'page' ) ), 'Other pages are not restyled' );
 TaxoCommerce_Dependiente_Search::enqueue_frontend_styles();
 tcd_expect( 1 === count( $GLOBALS['tcd_test_styles'] ), 'No styling is enqueued outside assistant page' );
 
 $css = file_get_contents( dirname( __DIR__ ) . '/assets/assistant-public.css' );
-tcd_expect( false !== strpos( $css, '.featured-image.page-header-image' ), 'Original theme hero is hidden only on scoped page' );
+tcd_expect( false !== strpos( $css, '.featured-image.page-header-image' ), 'Legacy theme hero override exists only for standalone page' );
+tcd_expect( false !== strpos( $css, 'body.tcd-assistant-standalone' ), 'Full-screen styles are limited to dedicated assistant shell' );
+tcd_expect( false !== strpos( $css, '.tcd-public-shell__header' ), 'Compact header is styled' );
+tcd_expect( false !== strpos( $css, '.tcd-public-shell__main' ), 'Full-width main container is styled' );
+tcd_expect( false !== strpos( $css, '.tcd-public-shell__footer' ), 'Footer is outside query columns' );
 tcd_expect( false !== strpos( $css, 'grid-template-columns:' ), 'Classic query sidebar and conversation are side by side' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-querylog' ), 'Left query trace is visibly styled' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-portrait' ), 'Featured portrait is compact within sidebar' );
