@@ -272,11 +272,19 @@ final class TaxoCommerce_Dependiente_Search {
             : '';
         ob_start(); ?>
         <div class="tcd-assistant-layout<?php echo $portrait ? ' tcd-assistant-layout--with-image' : ''; ?>">
-            <?php if ( $portrait ) : ?>
-                <figure class="tcd-assistant-portrait">
-                    <?php echo wp_kses_post( $portrait ); ?>
-                </figure>
-            <?php endif; ?>
+            <aside class="tcd-assistant-side" aria-label="Recorrido de la búsqueda">
+                <?php if ( $portrait ) : ?>
+                    <figure class="tcd-assistant-portrait">
+                        <?php echo wp_kses_post( $portrait ); ?>
+                    </figure>
+                <?php endif; ?>
+                <section class="tcd-assistant-querylog">
+                    <h2>Recorrido de la búsqueda</h2>
+                    <div class="tcd-assistant-querylog-content" aria-live="polite">
+                        <p class="tcd-assistant-querylog-empty">Aquí verás cómo se interpreta tu consulta.</p>
+                    </div>
+                </section>
+            </aside>
         <div id="<?php echo esc_attr( $id ); ?>" class="tcd-assistant" data-search="<?php echo esc_url( $endpoint ); ?>" data-feedback="<?php echo esc_url( $feedback_endpoint ); ?>">
             <form class="tcd-assistant-form" action="<?php echo esc_url( $endpoint ); ?>" method="get">
                 <label for="<?php echo esc_attr( $input_id ); ?>"><strong>¿Qué herramienta o información necesitas?</strong></label>
@@ -285,10 +293,19 @@ final class TaxoCommerce_Dependiente_Search {
                     <button type="submit">Preguntar a Dependiente</button>
                 </div>
             </form>
-            <div class="tcd-assistant-status" aria-live="polite" style="margin-top:12px"></div>
-            <div class="tcd-assistant-clarification" style="margin-top:12px"></div>
-            <div class="tcd-assistant-results" style="margin-top:12px"></div>
-            <div class="tcd-assistant-suggestions" style="margin-top:12px"></div>
+            <div class="tcd-assistant-workspace">
+                <section class="tcd-assistant-response" aria-label="Respuesta del Dependiente" hidden>
+                    <h2>Respuesta de Dependiente</h2>
+                    <div class="tcd-assistant-status" aria-live="polite"></div>
+                    <div class="tcd-assistant-clarification"></div>
+                    <div class="tcd-assistant-feedback" aria-live="polite" hidden></div>
+                </section>
+                <section class="tcd-assistant-products" aria-label="Resultados de la búsqueda" hidden>
+                    <h2 class="tcd-assistant-results-heading">Productos que mejor encajan</h2>
+                    <div class="tcd-assistant-results"></div>
+                    <div class="tcd-assistant-suggestions"></div>
+                </section>
+            </div>
             <p class="tcd-assistant-note">Dependiente interpreta la necesidad con conocimiento semántico, memoria L9 y feedback validado de uso real.</p>
         </div>
         </div>
