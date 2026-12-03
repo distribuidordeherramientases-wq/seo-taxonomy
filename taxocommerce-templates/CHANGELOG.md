@@ -1,3 +1,7 @@
+## [0.4.39] — 2026-12-03 — Traducciones completas del manual (#3239)
+
+- Incorpora las 70 claves restantes de los manuales de usuario, técnico y diagnóstico (350 entradas ES/EN/FR/DE/NL). Conserva las 328 claves anteriores y cuatro plurales, recompila los cinco MO y amplía la regresión POT/PO/MO. 398 claves por idioma, sin entradas vacías. Sin cambios en rutas, diseño, plantillas públicas, configuración ni datos.
+
 ## [0.4.38] — 2026-12-03 — Traducciones de los manuales (#3216)
 
 - 39 cadenas nuevas por idioma (195 traducciones ES/EN/FR/DE/NL): índices, encabezados, etiquetas de tablas, instrucciones breves y síntomas del diagnóstico. Conserva las 289 claves anteriores y sus plurales; recompila los cinco MO y amplía la regresión. Quedan pendientes los párrafos extensos. Sin cambios de rutas, diseños, plantillas públicas ni datos.
