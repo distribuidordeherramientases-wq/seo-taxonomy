@@ -57,6 +57,12 @@ final class TaxoCommerce_Dependiente_Search {
         if ( self::modern_alias_enabled() ) {
             add_shortcode( 'taxocommerce_dependiente', array( __CLASS__, 'shortcode' ) );
         }
+
+        // Compatibility with pages migrated from the former public assistant.
+        // Never replace a handler that belongs to another active plugin.
+        if ( ! shortcode_exists( 'taxocommerce_dependiente_productos' ) ) {
+            add_shortcode( 'taxocommerce_dependiente_productos', array( __CLASS__, 'shortcode' ) );
+        }
     }
 
     /**
@@ -76,8 +82,14 @@ final class TaxoCommerce_Dependiente_Search {
         }
 
         $content = (string) $post->post_content;
+        global $shortcode_tags;
+
+        $compat_handler = isset( $shortcode_tags['taxocommerce_dependiente_productos'] )
+            && $shortcode_tags['taxocommerce_dependiente_productos'] === array( __CLASS__, 'shortcode' );
+
         return has_shortcode( $content, 'taxocommerce_dependiente_moderno' )
-            || ( self::modern_alias_enabled() && has_shortcode( $content, 'taxocommerce_dependiente' ) );
+            || ( self::modern_alias_enabled() && has_shortcode( $content, 'taxocommerce_dependiente' ) )
+            || ( $compat_handler && has_shortcode( $content, 'taxocommerce_dependiente_productos' ) );
     }
 
     /**
