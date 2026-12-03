@@ -1,3 +1,7 @@
+## [0.2.39] — 2026-12-03 — Filtered mass acceptance (#3181)
+
+- Separate acceptance of checked rows from explicit acceptance of all applied-filter matches. Show the total, snapshot confirmed row identities, and process native acceptance in sequential bounded browser batches with durable checkpoints, progress, pause/resume/stop and per-reference errors. Existing acceptance, supplier markets and other inventory operations remain unchanged. Preserve filters after selected actions. Five-language UI and manuals; no automatic production changes. Issue #3181.
+
 ## [0.2.38] — 2026-12-01 — Mercado de afiliación y aceptación externa (#3167)
 
 - Campo comercial independiente del país y de la identidad original del proveedor; filtro Mercado en inventario y exportación. Contexto vacío conserva venta directa.

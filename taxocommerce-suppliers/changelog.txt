@@ -1,3 +1,6 @@
+= 0.2.39 (2026-12-03) =
+* Separate acceptance of checked rows from explicit acceptance of all applied-filter matches. Show the total, snapshot confirmed row identities, and process native acceptance in sequential bounded browser batches with durable checkpoints, progress, pause/resume/stop and per-reference errors. Existing acceptance, supplier markets and other inventory operations remain unchanged. Preserve filters after selected actions. Five-language UI and manuals; no automatic production changes. Issue #3181.
+
 = 0.2.38 (2026-12-01) =
 * Separate affiliate commercial market, inventory filtering and explicit external draft acceptance without direct-sale margins or stock. Preserve supplier identities and existing products. Issue #3167.
 
