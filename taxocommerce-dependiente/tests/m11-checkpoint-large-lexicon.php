@@ -57,26 +57,26 @@ for ( $id = 1; $id <= 33409; ++$id ) {
         'active' => 1,
     );
 }
-$match = TCD_Original_Interprete_DB::matching_rows( 'necesito expresion348' );
+$match = TaxoCommerce_Dependiente_Original_Interprete_DB::matching_rows( 'necesito expresion348' );
 m11_assert( 1 === count( $match ) && 348 === (int) $match[0]['id'], 'Indexed 33,409 expression match' );
-$match = TCD_Original_Interprete_DB::action_rows_for_concept( 'herramienta348' );
+$match = TaxoCommerce_Dependiente_Original_Interprete_DB::action_rows_for_concept( 'herramienta348' );
 m11_assert( 1 === count( $match ) && 348 === (int) $match[0]['id'], 'Indexed action target' );
 m11_assert( 1 === $GLOBALS['wpdb']->reads, 'Single lexicon fetch for both indexes' );
 
-$begin = new ReflectionMethod( 'TCD_Original_Linguista', 'exam_begin_case' );
-$commit = new ReflectionMethod( 'TCD_Original_Linguista', 'exam_commit_case' );
+$begin = new ReflectionMethod( 'TaxoCommerce_Dependiente_Original_Linguista', 'exam_begin_case' );
+$commit = new ReflectionMethod( 'TaxoCommerce_Dependiente_Original_Linguista', 'exam_commit_case' );
 m11_assert( true === $begin->invoke( null, 'active_regression', 348 ), 'First attempt starts' );
-m11_assert( 348 === TCD_Original_Linguista::state()['exam_inflight_id'], 'In-flight ID persisted before processing' );
+m11_assert( 348 === TaxoCommerce_Dependiente_Original_Linguista::state()['exam_inflight_id'], 'In-flight ID persisted before processing' );
 m11_assert( true === $begin->invoke( null, 'active_regression', 348 ), 'Interrupted first attempt retries once' );
 m11_assert( false === $begin->invoke( null, 'active_regression', 348 ), 'Repeated hard interruption quarantined' );
 $commit->invoke( null, 'active_regression', 348, array( 'fail'=>1,'invalid'=>1,'quarantined'=>1 ), 0.05 );
-$state = TCD_Original_Linguista::state();
+$state = TaxoCommerce_Dependiente_Original_Linguista::state();
 m11_assert( 348 === $state['cursor'] && 1 === $state['exam_quarantined'], 'Quarantine advances cursor without passing exam' );
 m11_assert( 1 === $state['lesson_rejected'] && 1 === $state['exam_fail'], 'Quarantined case correctly rejected' );
 m11_assert( 0 === $state['exam_inflight_id'], 'Completed record clears in-flight marker' );
 m11_assert( true === $begin->invoke( null, 'active_regression', 349 ), 'Next lexicon case proceeds normally' );
 $commit->invoke( null, 'active_regression', 349, array( 'pass'=>1,'exact'=>1 ), 0.02 );
-$state = TCD_Original_Linguista::state();
+$state = TaxoCommerce_Dependiente_Original_Linguista::state();
 m11_assert( 349 === $state['cursor'] && 2 === $state['lesson_processed'], 'Per-case cursor and counters persisted' );
 m11_assert( 1 === $state['exam_pass'] && 1 === $state['exam_fail'], 'Regressions remain accurately classified' );
 m11_assert( $academy === get_option( 'tcd_academy_state' ), 'L1-L10 progress untouched' );

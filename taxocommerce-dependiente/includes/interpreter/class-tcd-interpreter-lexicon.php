@@ -11,7 +11,7 @@ defined('ABSPATH') || exit;
  * relación para que Lingüista pueda reentrenar sin inflar evidencias ni borrar
  * aprendizaje válido por defecto.
  */
-final class TCD_Original_Interprete_DB {
+final class TaxoCommerce_Dependiente_Original_Interprete_DB {
     const SCHEMA_VERSION = '0.4.0';
     const SCHEMA_OPTION  = 'seo_dependiente_interprete_schema_version';
 

@@ -1,6 +1,7 @@
 ## [0.3.50] — 2026-12-03 — M12 individual learning diagnostics (#3182)
 
 - Add read-only per-source M12 diagnostics from already stored failed/deferred items, with exact failed exam queries, ranking evidence, thresholds, actionable source observations, and separate editor CSV and technical JSON exports. Paginate in the admin, stream exports with authenticated run scope, protect CSV formulas, and keep source observations distinct from proven causes. Preserve original audit JSON, all checkpoints, learning, thresholds, content, M11 and automatic maintenance. Issue #3182.
+- Use uniquely prefixed internal PHP classes after strict Plugin Check identified the legacy three-letter class prefix. Preserve the two optional compatibility aliases used by System Check and Auditor; no changes to tables, options, cron hooks, source data or learning state.
 
 ## [0.3.49] — 2026-12-01 — Manual M12 continuous training (#3172)
 

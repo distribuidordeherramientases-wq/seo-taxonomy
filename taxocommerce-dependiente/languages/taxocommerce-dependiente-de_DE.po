@@ -1474,9 +1474,9 @@ msgstr "4. Lernpipeline L1–L10"
 
 #: includes/class-tcd-manual.php:316
 msgid ""
-"TCD_Sources obtiene el material de la lección y TCD_Academy construye la "
+"TaxoCommerce_Dependiente_Sources obtiene el material de la lección y TaxoCommerce_Dependiente_Academy construye la "
 "foto fija (snapshot)."
-msgstr "TCD_Sources ruft das Lernmaterial ab und TCD_Academy erstellt den Snapshot."
+msgstr "TaxoCommerce_Dependiente_Sources ruft das Lernmaterial ab und TaxoCommerce_Dependiente_Academy erstellt den Snapshot."
 
 #: includes/class-tcd-manual.php:317
 msgid ""
@@ -1486,9 +1486,9 @@ msgstr "Die Quelle wird versiegelt und ausschließlich das eingefrorene Material
 
 #: includes/class-tcd-manual.php:318
 msgid ""
-"TCD_Intelligence examina una muestra y calcula Top 1, Top 3, Top 8, fallos y"
+"TaxoCommerce_Dependiente_Intelligence examina una muestra y calcula Top 1, Top 3, Top 8, fallos y"
 " el porcentaje de recuperación."
-msgstr "TCD_Intelligence prüft eine Stichprobe und berechnet Top 1, Top 3, Top 8, Fehlversuche und die Trefferquote."
+msgstr "TaxoCommerce_Dependiente_Intelligence prüft eine Stichprobe und berechnet Top 1, Top 3, Top 8, Fehlversuche und die Trefferquote."
 
 #: includes/class-tcd-manual.php:319
 msgid ""
@@ -1524,19 +1524,19 @@ msgstr "5. Ursprünglicher Interpreter M11"
 #: includes/class-tcd-manual.php:333
 msgid ""
 "El port del Intérprete original trabaja sobre un léxico con expresiones, "
-"términos canónicos, contexto, confianza y evidencias. TCD_Original_Linguista"
+"términos canónicos, contexto, confianza y evidencias. TaxoCommerce_Dependiente_Original_Linguista"
 " entrena y valida ese léxico en un curso por fases con estado persistente y "
 "worker independiente."
-msgstr "Die Portierung des ursprünglichen Interpreters arbeitet mit einem Lexikon aus Ausdrücken, kanonischen Begriffen, Kontext, Konfidenz und Nachweisen. TCD_Original_Linguista trainiert und validiert das Lexikon in einem phasenweisen Kurs mit persistentem Zustand und unabhängigem Worker."
+msgstr "Die Portierung des ursprünglichen Interpreters arbeitet mit einem Lexikon aus Ausdrücken, kanonischen Begriffen, Kontext, Konfidenz und Nachweisen. TaxoCommerce_Dependiente_Original_Linguista trainiert und validiert das Lexikon in einem phasenweisen Kurs mit persistentem Zustand und unabhängigem Worker."
 
 #: includes/class-tcd-manual.php:334
 msgid ""
-"Contrato de ejecución: TCD_Original_Interprete::interpret() depura y traduce"
+"Contrato de ejecución: TaxoCommerce_Dependiente_Original_Interprete::interpret() depura y traduce"
 " la consulta del comprador a una petición utilizable por Dependiente. No "
 "realiza la búsqueda de productos ni formula preguntas por sí mismo. Es "
-"TCD_Intelligence y TCD_Search quien puntúa productos y decide si pedir "
+"TaxoCommerce_Dependiente_Intelligence y TaxoCommerce_Dependiente_Search quien puntúa productos y decide si pedir "
 "aclaraciones."
-msgstr "Ausführungsvertrag: TCD_Original_Interprete::interpret() bereinigt und übersetzt die Suchanfrage des Käufers in eine für Dependiente nutzbare Anfrage. Die Methode sucht nicht selbst nach Produkten und stellt keine eigenen Fragen. TCD_Intelligence und TCD_Search bewerten Produkte und entscheiden, ob Rückfragen nötig sind."
+msgstr "Ausführungsvertrag: TaxoCommerce_Dependiente_Original_Interprete::interpret() bereinigt und übersetzt die Suchanfrage des Käufers in eine für Dependiente nutzbare Anfrage. Die Methode sucht nicht selbst nach Produkten und stellt keine eigenen Fragen. TaxoCommerce_Dependiente_Intelligence und TaxoCommerce_Dependiente_Search bewerten Produkte und entscheiden, ob Rückfragen nötig sind."
 
 #: includes/class-tcd-manual.php:335
 msgid ""
@@ -1594,11 +1594,11 @@ msgstr "7. Feedback und Wartung M12"
 
 #: includes/class-tcd-manual.php:357
 msgid ""
-"TCD_Feedback registra señales con un hash de sesión y consolida evidencias "
+"TaxoCommerce_Dependiente_Feedback registra señales con un hash de sesión y consolida evidencias "
 "sin promocionar un clic aislado. Los estados de asociación incluyen staged, "
 "validated y active; solo patrones repetidos con suficiente apoyo pueden "
 "influir en el runtime y materializar reglas portables."
-msgstr "TCD_Feedback erfasst Signale mit einem Sitzungshash und konsolidiert Nachweise, ohne einen einzelnen Klick aufzuwerten. Zu den Zuständen gehören staged, validated und active; nur wiederholte Muster mit ausreichender Evidenz können die Laufzeit beeinflussen und portable Regeln erzeugen."
+msgstr "TaxoCommerce_Dependiente_Feedback erfasst Signale mit einem Sitzungshash und konsolidiert Nachweise, ohne einen einzelnen Klick aufzuwerten. Zu den Zuständen gehören staged, validated und active; nur wiederholte Muster mit ausreichender Evidenz können die Laufzeit beeinflussen und portable Regeln erzeugen."
 
 #: includes/class-tcd-manual.php:358
 msgid "Fuentes incrementales"
@@ -1606,11 +1606,11 @@ msgstr "Inkrementelle Quellen"
 
 #: includes/class-tcd-manual.php:359
 msgid ""
-"TCD_Maintenance responde a cambios de producto, categoría, posts y páginas y"
+"TaxoCommerce_Dependiente_Maintenance responde a cambios de producto, categoría, posts y páginas y"
 " revisa periódicamente FAQs, Vocabulary, asignaciones semánticas y feedback."
 " El mantenimiento se programa dos veces al día cuando se activa, además de "
 "reaccionar a hooks de contenido."
-msgstr "TCD_Maintenance reagiert auf Änderungen an Produkten, Kategorien, Beiträgen und Seiten und überprüft regelmäßig FAQs, Vocabulary, semantische Zuordnungen und Feedback. Bei aktivierter Wartung wird sie zweimal täglich geplant und reagiert zusätzlich auf Inhalts-Hooks."
+msgstr "TaxoCommerce_Dependiente_Maintenance reagiert auf Änderungen an Produkten, Kategorien, Beiträgen und Seiten und überprüft regelmäßig FAQs, Vocabulary, semantische Zuordnungen und Feedback. Bei aktivierter Wartung wird sie zweimal täglich geplant und reagiert zusätzlich auf Inhalts-Hooks."
 
 #: includes/class-tcd-manual.php:360
 msgid ""
@@ -1625,12 +1625,12 @@ msgstr "8. CPU-Auslastung, Stapel und Cron"
 
 #: includes/class-tcd-manual.php:365
 msgid ""
-"TCD_Load gestiona prioridades 1–5 y adapta el lote según la duración, "
+"TaxoCommerce_Dependiente_Load gestiona prioridades 1–5 y adapta el lote según la duración, "
 "memoria y CPU consumida por la petición PHP. Esa medida no equivale al "
 "porcentaje total de CPU disponible en el alojamiento. La prioridad 5 eleva "
 "el techo adaptativo hasta 600 elementos por lote, pero no garantiza ese "
 "tamaño en todas las fases."
-msgstr "TCD_Load verwaltet die Prioritäten 1–5 und passt die Stapelgröße an Dauer, Speicher- und CPU-Verbrauch der PHP-Anfrage an. Dieser Messwert entspricht nicht dem Prozentsatz der gesamten verfügbaren CPU des Hostings. Priorität 5 erhöht die adaptive Obergrenze auf 600 Elemente je Stapel, garantiert diese Größe aber nicht in jeder Phase."
+msgstr "TaxoCommerce_Dependiente_Load verwaltet die Prioritäten 1–5 und passt die Stapelgröße an Dauer, Speicher- und CPU-Verbrauch der PHP-Anfrage an. Dieser Messwert entspricht nicht dem Prozentsatz der gesamten verfügbaren CPU des Hostings. Priorität 5 erhöht die adaptive Obergrenze auf 600 Elemente je Stapel, garantiert diese Größe aber nicht in jeder Phase."
 
 #: includes/class-tcd-manual.php:368
 msgid "Tarea"
@@ -1654,12 +1654,12 @@ msgstr "Wartung M12"
 
 #: includes/class-tcd-manual.php:376
 msgid ""
-"TCD_Academy conserva un lock de ejecución y un watchdog que reprograma ticks"
+"TaxoCommerce_Dependiente_Academy conserva un lock de ejecución y un watchdog que reprograma ticks"
 " desde administración si detecta inactividad. Cuando está disponible el "
 "supervisor de procesos, puede solicitarle trabajo; sin él utiliza la cola de"
 " WordPress. No presupongas que abrir o cerrar el navegador determina la "
 "ejecución."
-msgstr "TCD_Academy verwaltet eine Ausführungssperre und einen Watchdog, der bei Inaktivität Ticks aus dem Verwaltungsbereich neu plant. Ist der Prozess-Supervisor verfügbar, kann er dort Arbeit anfordern; andernfalls verwendet er die WordPress-Warteschlange. Das Öffnen oder Schließen des Browsers bestimmt nicht zwangsläufig die Ausführung."
+msgstr "TaxoCommerce_Dependiente_Academy verwaltet eine Ausführungssperre und einen Watchdog, der bei Inaktivität Ticks aus dem Verwaltungsbereich neu plant. Ist der Prozess-Supervisor verfügbar, kann er dort Arbeit anfordern; andernfalls verwendet er die WordPress-Warteschlange. Das Öffnen oder Schließen des Browsers bestimmt nicht zwangsläufig die Ausführung."
 
 #: includes/class-tcd-manual.php:377
 msgid ""
@@ -1679,19 +1679,19 @@ msgstr "Portables Wissen gegenüber Wiederherstellung"
 
 #: includes/class-tcd-manual.php:383
 msgid ""
-"TCD_Knowledge_Transfer exporta JSON compatible con el esquema moderno y "
+"TaxoCommerce_Dependiente_Knowledge_Transfer exporta JSON compatible con el esquema moderno y "
 "acepta el formato antiguo seo_dependiente_knowledge v1. Analizar no escribe;"
 " importar fusiona reglas y memoria, conservando el conocimiento local ante "
 "conflictos."
-msgstr "TCD_Knowledge_Transfer exportiert JSON entsprechend dem modernen Schema und akzeptiert das alte Format seo_dependiente_knowledge v1. Die Analyse schreibt nicht; der Import führt Regeln und Speicher zusammen und bewahrt bei Konflikten lokales Wissen."
+msgstr "TaxoCommerce_Dependiente_Knowledge_Transfer exportiert JSON entsprechend dem modernen Schema und akzeptiert das alte Format seo_dependiente_knowledge v1. Die Analyse schreibt nicht; der Import führt Regeln und Speicher zusammen und bewahrt bei Konflikten lokales Wissen."
 
 #: includes/class-tcd-manual.php:384
 msgid ""
-"TCD_Backup exporta NDJSON por streaming y permite analizar un archivo antes "
+"TaxoCommerce_Dependiente_Backup exporta NDJSON por streaming y permite analizar un archivo antes "
 "de restaurarlo. La restauración requiere autorización, confirmación y "
 "aprendizaje detenido y sustituye las tablas y opciones cubiertas por su "
 "manifiesto."
-msgstr "TCD_Backup exportiert NDJSON per Streaming und ermöglicht die Dateianalyse vor der Wiederherstellung. Die Wiederherstellung erfordert Autorisierung, Bestätigung und angehaltenes Lernen und ersetzt die im Manifest erfassten Tabellen und Optionen."
+msgstr "TaxoCommerce_Dependiente_Backup exportiert NDJSON per Streaming und ermöglicht die Dateianalyse vor der Wiederherstellung. Die Wiederherstellung erfordert Autorisierung, Bestätigung und angehaltenes Lernen und ersetzt die im Manifest erfassten Tabellen und Optionen."
 
 #: includes/class-tcd-manual.php:385
 msgid "Límites de cobertura que hay que comprobar"
@@ -1699,13 +1699,13 @@ msgstr "Zu prüfende Abdeckungsgrenzen"
 
 #: includes/class-tcd-manual.php:386
 msgid ""
-"El manifiesto TCD_Backup::tables() incluye las nueve tablas tcd_ de "
+"El manifiesto TaxoCommerce_Dependiente_Backup::tables() incluye las nueve tablas tcd_ de "
 "aprendizaje, calidad, reglas y feedback. No incluye los contenidos fuente de"
 " WordPress/WooCommerce. Las tablas seo_interprete_lexicon y "
 "seo_interprete_lexicon_evidence utilizadas por el Intérprete original no "
 "aparecen en ese manifiesto: para una recuperación integral del sitio realiza"
 " también una copia verificada de MySQL y de los archivos necesarios."
-msgstr "Das Manifest TCD_Backup::tables() enthält neun tcd_-Tabellen für Lernen, Qualität, Regeln und Feedback. Quellinhalte von WordPress/WooCommerce sind ausgeschlossen. Die Tabellen seo_interprete_lexicon und seo_interprete_lexicon_evidence des ursprünglichen Interpreters fehlen im Manifest: Erstellen Sie zur vollständigen Wiederherstellung zusätzlich eine überprüfte Sicherung von MySQL und erforderlichen Dateien."
+msgstr "Das Manifest TaxoCommerce_Dependiente_Backup::tables() enthält neun tcd_-Tabellen für Lernen, Qualität, Regeln und Feedback. Quellinhalte von WordPress/WooCommerce sind ausgeschlossen. Die Tabellen seo_interprete_lexicon und seo_interprete_lexicon_evidence des ursprünglichen Interpreters fehlen im Manifest: Erstellen Sie zur vollständigen Wiederherstellung zusätzlich eine überprüfte Sicherung von MySQL und erforderlichen Dateien."
 
 #: includes/class-tcd-manual.php:387
 msgid ""
@@ -1751,12 +1751,12 @@ msgstr "Laufzeitprüfungen"
 
 #: includes/class-tcd-manual.php:400
 msgid ""
-"TCD_Auto_Test contiene 51 comprobaciones agrupadas en diez bloques, con "
+"TaxoCommerce_Dependiente_Auto_Test contiene 51 comprobaciones agrupadas en diez bloques, con "
 "estados pass, fail, skip y not_run. Los informes se conservan por usuario "
 "durante un día mediante transients. La prueba de escrituras reales (UAT) se "
 "marca como no ejecutada; Auto Test no lanza reentrenamientos ni "
 "restauraciones."
-msgstr "TCD_Auto_Test enthält 51 Prüfungen in zehn Blöcken mit den Zuständen pass, fail, skip und not_run. Berichte werden je Benutzer einen Tag lang über Transients gespeichert. Die Prüfung realer Schreibvorgänge (UAT) wird als nicht ausgeführt gekennzeichnet; Auto Test startet weder erneutes Training noch Wiederherstellungen."
+msgstr "TaxoCommerce_Dependiente_Auto_Test enthält 51 Prüfungen in zehn Blöcken mit den Zuständen pass, fail, skip und not_run. Berichte werden je Benutzer einen Tag lang über Transients gespeichert. Die Prüfung realer Schreibvorgänge (UAT) wird als nicht ausgeführt gekennzeichnet; Auto Test startet weder erneutes Training noch Wiederherstellungen."
 
 #: includes/class-tcd-manual.php:401
 msgid "Pruebas del repositorio"

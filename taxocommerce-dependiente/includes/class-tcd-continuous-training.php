@@ -7,7 +7,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-final class TCD_Continuous_Training {
+final class TaxoCommerce_Dependiente_Continuous_Training {
     const HOOK = 'tcd_continuous_training_tick';
     const LESSON = 12;
 
@@ -31,7 +31,7 @@ final class TCD_Continuous_Training {
     }
 
     public static function ready() {
-        $state = TCD_Academy::state();
+        $state = TaxoCommerce_Dependiente_Academy::state();
         return 'completed' === (string) ( $state['status'] ?? '' )
             && 'maintenance' === (string) ( $state['phase'] ?? '' )
             && ! empty( $state['run_id'] );
@@ -74,8 +74,8 @@ final class TCD_Continuous_Training {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify that a failed exam can roll back all plugin-owned writes, including its checkpoint.
         $count = self::checked( $wpdb->get_var( $wpdb->prepare(
             "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND ENGINE='InnoDB' AND TABLE_NAME IN (%s,%s,%s,%s,%s)",
-            TCD_Academy::snapshots_table(), TCD_Academy::items_table(), TCD_Academy::knowledge_table(),
-            TCD_Knowledge_Transfer::rules_table(), TCD_Knowledge_Transfer::l9_table()
+            TaxoCommerce_Dependiente_Academy::snapshots_table(), TaxoCommerce_Dependiente_Academy::items_table(), TaxoCommerce_Dependiente_Academy::knowledge_table(),
+            TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table(), TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table()
         ) ) );
         return 5 === (int) $count;
     }
@@ -102,7 +102,7 @@ final class TCD_Continuous_Training {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Latest independent M12 snapshot; never use the original course's snapshot pointer.
         $row = self::checked( $wpdb->get_row( $wpdb->prepare(
-            'SELECT * FROM %i WHERE lesson=%d ORDER BY id DESC LIMIT 1', TCD_Academy::snapshots_table(), self::LESSON
+            'SELECT * FROM %i WHERE lesson=%d ORDER BY id DESC LIMIT 1', TaxoCommerce_Dependiente_Academy::snapshots_table(), self::LESSON
         ), ARRAY_A ) );
         if ( ! is_array( $row ) ) {
             return array();
@@ -150,7 +150,7 @@ final class TCD_Continuous_Training {
             $data['completed_at'] = $state['completed_at'] = current_time( 'mysql' );
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Persistent M12 checkpoint, not a transient or original-course update.
-        self::checked( $wpdb->update( TCD_Academy::snapshots_table(), $data, array( 'id' => absint( $state['id'] ), 'lesson' => self::LESSON ) ) );
+        self::checked( $wpdb->update( TaxoCommerce_Dependiente_Academy::snapshots_table(), $data, array( 'id' => absint( $state['id'] ), 'lesson' => self::LESSON ) ) );
     }
 
     private static function start() {
@@ -159,7 +159,7 @@ final class TCD_Continuous_Training {
         if ( in_array( (string) ( $state['status'] ?? '' ), array( 'building', 'learning' ), true ) ) {
             return;
         }
-        $course = (string) TCD_Academy::state()['run_id'];
+        $course = (string) TaxoCommerce_Dependiente_Academy::state()['run_id'];
         if ( in_array( (string) ( $state['status'] ?? '' ), array( 'stopped', 'error' ), true ) && $course === $state['progress']['course'] ) {
             $state['progress']['error'] = '';
             $state['progress']['attempts'] = 0;
@@ -172,13 +172,13 @@ final class TCD_Continuous_Training {
             'kind_index' => 0,
             'cursor'     => 0,
             'counts'     => self::counts(),
-            'thresholds' => TCD_Intelligence::quality_thresholds(),
+            'thresholds' => TaxoCommerce_Dependiente_Intelligence::quality_thresholds(),
             'quality'    => array(),
             'attempts'   => 0,
             'error'      => '',
         );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Own M12 snapshot; original L1-L10 and M11 data are untouched.
-        self::checked( $wpdb->insert( TCD_Academy::snapshots_table(), array(
+        self::checked( $wpdb->insert( TaxoCommerce_Dependiente_Academy::snapshots_table(), array(
             'run_id' => wp_generate_uuid4(),
             'lesson' => self::LESSON,
             'status' => 'building',
@@ -230,7 +230,7 @@ final class TCD_Continuous_Training {
             }
         } catch ( Throwable $error ) {
             $notice = 'error';
-            TCD_Academy::log( 'm12_control_error', array( 'code' => $error->getMessage() ) );
+            TaxoCommerce_Dependiente_Academy::log( 'm12_control_error', array( 'code' => $error->getMessage() ) );
         } finally {
             if ( $locked ) self::release();
         }
@@ -284,7 +284,7 @@ final class TCD_Continuous_Training {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Include previous material to detect retirement/deletion, including categories. Never treat a failed M12 item as a learned baseline.
         $ids = self::checked( $wpdb->get_col( $wpdb->prepare(
             "SELECT DISTINCT i.source_id FROM %i i INNER JOIN %i s ON s.id=i.snapshot_id WHERE i.source_id>%d AND ((s.lesson=12 AND s.id<%d AND i.source_type=%s AND i.status IN ('learned','retired')) OR (s.run_id=%s AND s.lesson=%d AND i.source_type=%s)) ORDER BY i.source_id ASC LIMIT %d",
-            TCD_Academy::items_table(), TCD_Academy::snapshots_table(), $cursor, $state['id'], $kind, $state['progress']['course'], $lesson, $type, $limit
+            TaxoCommerce_Dependiente_Academy::items_table(), TaxoCommerce_Dependiente_Academy::snapshots_table(), $cursor, $state['id'], $kind, $state['progress']['course'], $lesson, $type, $limit
         ) ) );
         return array_map( 'absint', (array) $ids );
     }
@@ -299,19 +299,19 @@ final class TCD_Continuous_Training {
         if ( 'product' === $kind ) {
             $items = array();
             foreach ( array( 2, 4, 9 ) as $lesson ) {
-                $item = self::checked( TCD_Sources::product_item( $lesson, $id ) );
+                $item = self::checked( TaxoCommerce_Dependiente_Sources::product_item( $lesson, $id ) );
                 if ( ! is_array( $item ) || absint( $item['source_id'] ?? 0 ) !== $id || 'product' !== ( $item['source_type'] ?? '' ) ) return array();
                 $items[] = $item;
             }
             return $items;
         }
         switch ( $kind ) {
-            case 'product_cat': $item = TCD_Sources::category_item( $id ); break;
+            case 'product_cat': $item = TaxoCommerce_Dependiente_Sources::category_item( $id ); break;
             case 'page':
-            case 'post': $item = TCD_Sources::content_item( $id ); break;
-            case 'faq': $item = TCD_Sources::faq_item( $id ); break;
-            case 'vocabulary': $item = TCD_Sources::vocabulary_item( $id ); break;
-            case 'cross': $item = TCD_Sources::cross_item( $id ); break;
+            case 'post': $item = TaxoCommerce_Dependiente_Sources::content_item( $id ); break;
+            case 'faq': $item = TaxoCommerce_Dependiente_Sources::faq_item( $id ); break;
+            case 'vocabulary': $item = TaxoCommerce_Dependiente_Sources::vocabulary_item( $id ); break;
+            case 'cross': $item = TaxoCommerce_Dependiente_Sources::cross_item( $id ); break;
             default: return array();
         }
         self::checked( $item );
@@ -333,7 +333,7 @@ final class TCD_Continuous_Training {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Last individually successful M12 unit, even if a different unit failed.
         $previous = self::checked( $wpdb->get_row( $wpdb->prepare(
             "SELECT i.signature,i.status FROM %i i INNER JOIN %i s ON s.id=i.snapshot_id WHERE s.lesson=12 AND s.id<%d AND i.source_type=%s AND i.source_id=%d AND i.status IN ('learned','retired') ORDER BY s.id DESC LIMIT 1",
-            TCD_Academy::items_table(), TCD_Academy::snapshots_table(), $state['id'], $kind, $id
+            TaxoCommerce_Dependiente_Academy::items_table(), TaxoCommerce_Dependiente_Academy::snapshots_table(), $state['id'], $kind, $id
         ), ARRAY_A ) );
         if ( is_array( $previous ) ) {
             return $previous;
@@ -349,7 +349,7 @@ final class TCD_Continuous_Training {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read immutable original course material, not automatic maintenance timestamps.
             $value = self::checked( $wpdb->get_var( $wpdb->prepare(
                 'SELECT i.signature FROM %i i INNER JOIN %i s ON s.id=i.snapshot_id WHERE s.run_id=%s AND s.lesson=%d AND i.source_type=%s AND i.source_id=%d LIMIT 1',
-                TCD_Academy::items_table(), TCD_Academy::snapshots_table(), $state['progress']['course'], $item['lesson'], $item['source_type'], $id
+                TaxoCommerce_Dependiente_Academy::items_table(), TaxoCommerce_Dependiente_Academy::snapshots_table(), $state['progress']['course'], $item['lesson'], $item['source_type'], $id
             ) ) );
             if ( null !== $value ) {
                 $known = true;
@@ -405,7 +405,7 @@ final class TCD_Continuous_Training {
                 if ( 'unchanged' !== $change ) {
                     $payload = array( 'change' => $change, 'items' => $items );
                     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Idempotent candidate row and cursor are committed atomically.
-                    self::checked( $wpdb->replace( TCD_Academy::items_table(), array(
+                    self::checked( $wpdb->replace( TaxoCommerce_Dependiente_Academy::items_table(), array(
                         'snapshot_id' => $state['id'], 'lesson' => self::LESSON,
                         'source_type' => $kind, 'source_id' => $id, 'source_key' => $kind . ':' . $id,
                         'signature' => $signature, 'title' => (string) ( $items[0]['title'] ?? '' ),
@@ -447,7 +447,7 @@ final class TCD_Continuous_Training {
         }
         $payload['report'] = $report;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Preserve exact source material and evaluation evidence in its own M12 snapshot.
-        self::checked( $wpdb->update( TCD_Academy::items_table(), array(
+        self::checked( $wpdb->update( TaxoCommerce_Dependiente_Academy::items_table(), array(
             'status' => $status, 'reason' => $reason,
             'payload_json' => wp_json_encode( $payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
             'learned_at' => current_time( 'mysql' ),
@@ -459,11 +459,11 @@ final class TCD_Continuous_Training {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded, durable pending queue; never advance beyond an uncommitted item.
         $rows = self::checked( $wpdb->get_results( $wpdb->prepare(
-            "SELECT * FROM %i WHERE snapshot_id=%d AND status='pending' ORDER BY id ASC LIMIT %d", TCD_Academy::items_table(), $state['id'], $limit
+            "SELECT * FROM %i WHERE snapshot_id=%d AND status='pending' ORDER BY id ASC LIMIT %d", TaxoCommerce_Dependiente_Academy::items_table(), $state['id'], $limit
         ), ARRAY_A ) );
         if ( ! $rows ) {
             self::save( $state, self::sum( $state['progress'], 'failed' ) || self::sum( $state['progress'], 'deferred' ) ? 'quality_failed' : 'completed' );
-            TCD_Academy::log( 'm12_training_finished', array( 'snapshot_id' => $state['id'], 'status' => $state['status'], 'counts' => $state['progress']['counts'] ) );
+            TaxoCommerce_Dependiente_Academy::log( 'm12_training_finished', array( 'snapshot_id' => $state['id'], 'status' => $state['status'], 'counts' => $state['progress']['counts'] ) );
             return 0;
         }
         $done = 0;
@@ -485,12 +485,12 @@ final class TCD_Continuous_Training {
                     $status = 'deferred';
                     $reason = 'source_changed_during_run';
                 } elseif ( ! $live ) {
-                    TCD_Intelligence::retire_continuous_source( $kind, $id );
+                    TaxoCommerce_Dependiente_Intelligence::retire_continuous_source( $kind, $id );
                     $status = 'retired';
                 } elseif ( ! $current ) {
                     $reason = 'source_unreadable';
                 } else {
-                    $report = TCD_Intelligence::train_continuous_source( $payload['items'], 'maintenance:m12:' . $state['id'] . ':' . $row['id'], $state['progress']['thresholds'] );
+                    $report = TaxoCommerce_Dependiente_Intelligence::train_continuous_source( $payload['items'], 'maintenance:m12:' . $state['id'] . ':' . $row['id'], $state['progress']['thresholds'] );
                     $status = ! empty( $report['passed'] ) ? 'learned' : 'failed';
                     $reason = (string) ( $report['reason'] ?? '' );
                 }
@@ -513,14 +513,14 @@ final class TCD_Continuous_Training {
     public static function tick() {
         $locked = false;
         $state = array();
-        $sample = TCD_Load::begin();
+        $sample = TaxoCommerce_Dependiente_Load::begin();
         $done = 0;
         try {
             $locked = self::acquire();
             if ( ! $locked ) return;
             $state = self::state();
             if ( ! in_array( (string) ( $state['status'] ?? '' ), array( 'building', 'learning' ), true ) ) return;
-            if ( ! self::ready() || (string) TCD_Academy::state()['run_id'] !== $state['progress']['course'] || ! self::transactional_tables() ) {
+            if ( ! self::ready() || (string) TaxoCommerce_Dependiente_Academy::state()['run_id'] !== $state['progress']['course'] || ! self::transactional_tables() ) {
                 throw new RuntimeException( 'm12_course_or_database_not_ready' );
             }
             // Watchdog is queued before the work: a killed request retries its
@@ -529,14 +529,14 @@ final class TCD_Continuous_Training {
             ++$state['progress']['attempts'];
             if ( $state['progress']['attempts'] > 3 ) throw new RuntimeException( 'm12_repeated_interruption' );
             self::save( $state, $state['status'] );
-            $limit = max( 1, min( 30, TCD_Load::batch_size() ) );
+            $limit = max( 1, min( 30, TaxoCommerce_Dependiente_Load::batch_size() ) );
             $deadline = microtime( true ) + 5;
             $done = 'building' === $state['status'] ? self::scan( $state, $limit, $deadline ) : self::train( $state, $limit, $deadline );
             $state['progress']['attempts'] = 0;
             self::save( $state, $state['status'] );
-            TCD_Load::finish( $sample, $done );
+            TaxoCommerce_Dependiente_Load::finish( $sample, $done );
             wp_clear_scheduled_hook( self::HOOK );
-            if ( in_array( $state['status'], array( 'building', 'learning' ), true ) ) self::schedule( TCD_Load::delay() );
+            if ( in_array( $state['status'], array( 'building', 'learning' ), true ) ) self::schedule( TaxoCommerce_Dependiente_Load::delay() );
         } catch ( Throwable $error ) {
             if ( $locked && ! empty( $state['id'] ) ) {
                 // Reload committed state after any failed transaction.
@@ -548,7 +548,7 @@ final class TCD_Continuous_Training {
                     // Preserve last committed database checkpoint.
                 }
             }
-            TCD_Academy::log( 'm12_training_error', array( 'code' => $error->getMessage() ) );
+            TaxoCommerce_Dependiente_Academy::log( 'm12_training_error', array( 'code' => $error->getMessage() ) );
             if ( $locked ) wp_clear_scheduled_hook( self::HOOK );
         } finally {
             if ( $locked ) self::release();
@@ -559,7 +559,7 @@ final class TCD_Continuous_Training {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Last completely successful M12 run, independent of automatic cron cursor.
         return (string) self::checked( $wpdb->get_var( $wpdb->prepare(
-            "SELECT completed_at FROM %i WHERE lesson=12 AND status='completed' ORDER BY id DESC LIMIT 1", TCD_Academy::snapshots_table()
+            "SELECT completed_at FROM %i WHERE lesson=12 AND status='completed' ORDER BY id DESC LIMIT 1", TaxoCommerce_Dependiente_Academy::snapshots_table()
         ) ) );
     }
 
@@ -641,7 +641,7 @@ final class TCD_Continuous_Training {
             }
             echo '</tbody></table>';
             echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tcd_continuous_training_json' ), 'tcd_continuous_training_json' ) ) . '">' . esc_html__( 'Download M12 audit (JSON)', 'taxocommerce-dependiente' ) . '</a></p>';
-            TCD_M12_Diagnostics::render( $state );
+            TaxoCommerce_Dependiente_M12_Diagnostics::render( $state );
             if ( in_array( $state['status'], array( 'building', 'learning' ), true ) ) {
                 echo '<script>window.setTimeout(function(){if(document.visibilityState==="visible"&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement.tagName))window.location.reload();},20000);</script>';
             }
@@ -665,7 +665,7 @@ final class TCD_Continuous_Training {
         $first = true;
         do {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Stream the fixed run in bounded chunks.
-            $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE snapshot_id=%d AND id>%d ORDER BY id ASC LIMIT 100', TCD_Academy::items_table(), $state['id'], $cursor ), ARRAY_A );
+            $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE snapshot_id=%d AND id>%d ORDER BY id ASC LIMIT 100', TaxoCommerce_Dependiente_Academy::items_table(), $state['id'], $cursor ), ARRAY_A );
             if ( $wpdb->last_error || ! is_array( $rows ) ) {
                 echo '],"complete":false}';
                 exit;

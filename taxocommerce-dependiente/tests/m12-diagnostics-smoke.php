@@ -34,7 +34,7 @@ $phase = array( 'passed' => false, 'threshold' => 88, 'ratio' => 0, 'evaluated' 
 $payload = array( 'items' => array( $features, $product ), 'report' => array( 'phases' => array( 9 => $phase, 10 => $phase ) ) );
 $row = array( 'id' => 91, 'source_id' => 32, 'source_type' => 'product', 'title' => $product['title'], 'status' => 'failed', 'reason' => 'quality_gate_failed', 'payload_json' => wp_json_encode( $payload ) );
 try {
-    $out = TCD_M12_Diagnostics::describe( $row );
+    $out = TaxoCommerce_Dependiente_M12_Diagnostics::describe( $row );
     check_diagnosis( ! $out['editor_review'] && 'technical_review' === $out['responsibility'], 'A product without optional Vocabulary is not assigned to editors for a ranking miss' );
     check_diagnosis( 2 === count( $out['failed_phases'] ) && 9 === $out['failed_phases'][0]['lesson'], 'Keep failed phases and integrated regression separately' );
     check_diagnosis( $case === $out['failed_phases'][0]['cases'][0], 'Preserve the exact stored query, expected ID, rank and alternatives' );
@@ -48,7 +48,7 @@ try {
     }
     unset( $item );
     $r = $row; $r['payload_json'] = wp_json_encode( $missing );
-    $out = TCD_M12_Diagnostics::describe( $r );
+    $out = TaxoCommerce_Dependiente_M12_Diagnostics::describe( $r );
     check_diagnosis( $out['editor_review'] && 'editor_and_technical_review' === $out['responsibility'], 'Real source gaps are editorial review suggestions, not proven ranking causes' );
     $codes = array_column( $out['observations'], 'code' );
     check_diagnosis( in_array( 'sin_categoria_producto', $codes, true ) && in_array( 'sin_senales_diferenciadoras', $codes, true ), 'Concrete missing fields' );
@@ -56,13 +56,13 @@ try {
     check_diagnosis( ! in_array( 'sin_tipo', $codes, true ) && ! in_array( 'sin_rol', $codes, true ), 'Do not demand optional Vocabulary on a standalone installation' );
 
     $r['status'] = 'deferred'; $r['reason'] = 'source_changed_during_run';
-    $out = TCD_M12_Diagnostics::describe( $r );
+    $out = TaxoCommerce_Dependiente_M12_Diagnostics::describe( $r );
     check_diagnosis( ! $out['editor_review'] && 'deferred' === $out['responsibility'], 'A changed source is not an editorial failure' );
     $r['status'] = 'failed'; $r['payload_json'] = '{bad';
-    $out = TCD_M12_Diagnostics::describe( $r );
+    $out = TaxoCommerce_Dependiente_M12_Diagnostics::describe( $r );
     check_diagnosis( ! $out['editor_review'] && 'technical_review' === $out['responsibility'], 'Missing legacy evidence does not invent a source defect' );
 
-    $csv = TCD_M12_Diagnostics::csv_line( array( '=1+2', ' +cmd', '@SUM(1)', "-5", "a,b", 'a"b', "line\nbreak" ) );
+    $csv = TaxoCommerce_Dependiente_M12_Diagnostics::csv_line( array( '=1+2', ' +cmd', '@SUM(1)', "-5", "a,b", 'a"b', "line\nbreak" ) );
     check_diagnosis( 0 === strpos( $csv, "\"'=1+2\",\"' +cmd\",\"'@SUM(1)\",\"'-5\"," ), 'Neutralize formulas and leading whitespace' );
     check_diagnosis( false !== strpos( $csv, '"a,b","a""b"' ), 'Correct RFC 4180 quoting' );
     check_diagnosis( "\r\n" === substr( $csv, -2 ), 'CSV line ending' );

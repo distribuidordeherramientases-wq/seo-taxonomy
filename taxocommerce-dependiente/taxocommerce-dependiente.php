@@ -45,53 +45,62 @@ require_once TAXOCOMMERCE_DEPENDIENTE_PATH . 'includes/class-tcd-auto-test.php';
 require_once TAXOCOMMERCE_DEPENDIENTE_PATH . 'includes/class-tcd-admin.php';
 require_once TAXOCOMMERCE_DEPENDIENTE_PATH . 'includes/class-tcd-manual.php';
 
+// Transitional aliases for the two existing optional integrations. The
+// assistant itself uses only its uniquely prefixed internal classes.
+if ( ! class_exists( 'TCD_Academy', false ) ) {
+    class_alias( TaxoCommerce_Dependiente_Academy::class, 'TCD_Academy' );
+}
+if ( ! class_exists( 'TCD_Feedback', false ) ) {
+    class_alias( TaxoCommerce_Dependiente_Feedback::class, 'TCD_Feedback' );
+}
+
 add_action( 'plugins_loaded', static function () {
     if ( ! class_exists( 'WooCommerce' ) ) {
         return;
     }
-    TCD_Learning_Log::boot();
-    TCD_Academy::boot();
-    TCD_Knowledge_Transfer::boot();
-    TCD_Feedback::boot();
-    TCD_Intelligence::boot();
-    TCD_Maintenance::boot();
-    TCD_Continuous_Training::boot();
-    TCD_M12_Diagnostics::boot();
-    TCD_Backup::boot();
+    TaxoCommerce_Dependiente_Learning_Log::boot();
+    TaxoCommerce_Dependiente_Academy::boot();
+    TaxoCommerce_Dependiente_Knowledge_Transfer::boot();
+    TaxoCommerce_Dependiente_Feedback::boot();
+    TaxoCommerce_Dependiente_Intelligence::boot();
+    TaxoCommerce_Dependiente_Maintenance::boot();
+    TaxoCommerce_Dependiente_Continuous_Training::boot();
+    TaxoCommerce_Dependiente_M12_Diagnostics::boot();
+    TaxoCommerce_Dependiente_Backup::boot();
     // Plugin updates do not trigger WordPress activation hooks. The lexicon
     // tables must also be available when upgrading an existing installation.
     if (
-        (string) get_option(TCD_Original_Interprete_DB::SCHEMA_OPTION, '') !== TCD_Original_Interprete_DB::SCHEMA_VERSION
-        || !TCD_Original_Interprete_DB::table_exists()
-        || !TCD_Original_Interprete_DB::evidence_table_exists()
+        (string) get_option(TaxoCommerce_Dependiente_Original_Interprete_DB::SCHEMA_OPTION, '') !== TaxoCommerce_Dependiente_Original_Interprete_DB::SCHEMA_VERSION
+        || !TaxoCommerce_Dependiente_Original_Interprete_DB::table_exists()
+        || !TaxoCommerce_Dependiente_Original_Interprete_DB::evidence_table_exists()
     ) {
-        TCD_Original_Interprete_DB::install();
+        TaxoCommerce_Dependiente_Original_Interprete_DB::install();
     }
-    TCD_Original_Linguista::init();
+    TaxoCommerce_Dependiente_Original_Linguista::init();
 
     // One-time recovery from the previous invented 180-ID M11 regression.
     // Do not reset Academy progress, knowledge, snapshots or any linguistic data.
     if (!get_option('tcd_original_interpreter_m11_recovered_0316', false)) {
-        $academy = TCD_Academy::state();
+        $academy = TaxoCommerce_Dependiente_Academy::state();
         if (
             11 === absint($academy['lesson'] ?? 0)
             && 'error' === (string) ($academy['status'] ?? '')
             && (false !== stripos((string) ($academy['last_error'] ?? ''), 'regresi')
                 || false !== stripos((string) ($academy['last_error'] ?? ''), 'Intérprete'))
         ) {
-            TCD_Academy::save(array(
+            TaxoCommerce_Dependiente_Academy::save(array(
                 'status'=>'running',
                 'last_error'=>'',
                 'last_message'=>'Recuperando M11: formación del Intérprete original, sin reiniciar L1–L10.',
             ));
-            wp_schedule_single_event(time()+5, TCD_Academy::CRON_HOOK);
+            wp_schedule_single_event(time()+5, TaxoCommerce_Dependiente_Academy::CRON_HOOK);
         }
         update_option('tcd_original_interpreter_m11_recovered_0316', 1, false);
     }
-    TCD_Search::boot();
-    TCD_Admin::boot();
-    TCD_Manual::boot();
-    TCD_Auto_Test::boot();
+    TaxoCommerce_Dependiente_Search::boot();
+    TaxoCommerce_Dependiente_Admin::boot();
+    TaxoCommerce_Dependiente_Manual::boot();
+    TaxoCommerce_Dependiente_Auto_Test::boot();
 }, 30 );
 
 add_action( 'taxocommerce_core_register_modules', static function ( $core ) {
@@ -108,21 +117,21 @@ add_action( 'taxocommerce_core_register_modules', static function ( $core ) {
 
 register_activation_hook( __FILE__, static function () {
     // A reactivation or an upgrade must not start a new learning run.
-    $first_install = false === get_option( TCD_Academy::STATE, false );
-    TCD_Academy::install();
-    TCD_Knowledge_Transfer::install();
-    TCD_Feedback::install();
-    TCD_Intelligence::install();
-    TCD_Original_Interprete_DB::install();
+    $first_install = false === get_option( TaxoCommerce_Dependiente_Academy::STATE, false );
+    TaxoCommerce_Dependiente_Academy::install();
+    TaxoCommerce_Dependiente_Knowledge_Transfer::install();
+    TaxoCommerce_Dependiente_Feedback::install();
+    TaxoCommerce_Dependiente_Intelligence::install();
+    TaxoCommerce_Dependiente_Original_Interprete_DB::install();
     if ( $first_install ) {
         // Queue bounded learning from this site's own products only.
-        TCD_Academy::start_first_install_catalog();
+        TaxoCommerce_Dependiente_Academy::start_first_install_catalog();
     }
 } );
 register_deactivation_hook( __FILE__, static function () {
-    wp_clear_scheduled_hook( TCD_Academy::CRON_HOOK );
-    TCD_Maintenance::deactivate();
-    wp_clear_scheduled_hook( TCD_Continuous_Training::HOOK );
+    wp_clear_scheduled_hook( TaxoCommerce_Dependiente_Academy::CRON_HOOK );
+    TaxoCommerce_Dependiente_Maintenance::deactivate();
+    wp_clear_scheduled_hook( TaxoCommerce_Dependiente_Continuous_Training::HOOK );
     wp_clear_scheduled_hook('tcd_original_linguista_worker');
 } );
 

@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
  * Uses semantic rules, Vocabulary, L9 memory and validated customer feedback.
  * Customer feedback never becomes active from a single click/answer.
  */
-final class TCD_Search {
+final class TaxoCommerce_Dependiente_Search {
     public static function boot() {
         add_action( 'rest_api_init', static function () {
             register_rest_route( 'taxocommerce-dependiente/v1', '/search', array(
@@ -76,7 +76,7 @@ final class TCD_Search {
         }
 
         $session = trim( sanitize_text_field( (string) $request->get_param( 'session' ) ) );
-        if ( ! TCD_Feedback::session_hash( $session ) ) {
+        if ( ! TaxoCommerce_Dependiente_Feedback::session_hash( $session ) ) {
             $session = wp_generate_uuid4();
         }
 
@@ -99,7 +99,7 @@ final class TCD_Search {
                 'source'=>'customer_clarification',
             );
             $feedback_query = trim( $q . ' ' . $hint_label );
-            TCD_Feedback::record_clarification(
+            TaxoCommerce_Dependiente_Feedback::record_clarification(
                 $q,
                 $session,
                 array( 'group'=>$hint_group, 'slug'=>$hint_slug, 'label'=>$hint_label ),
@@ -109,22 +109,22 @@ final class TCD_Search {
         } elseif ( $other ) {
             $effective_query = trim( $q . ' ' . $other );
             $feedback_query = $effective_query;
-            TCD_Feedback::record_other( $q, $session, $other, $depth );
+            TaxoCommerce_Dependiente_Feedback::record_other( $q, $session, $other, $depth );
         }
 
         // Faithful port of the original Interpreter: it cleans and translates
         // human language. Product retrieval stays with Dependiente.
-        $linguistic = TCD_Original_Interprete::interpret( $effective_query );
+        $linguistic = TaxoCommerce_Dependiente_Original_Interprete::interpret( $effective_query );
         $interpreted_query = trim( (string) ( $linguistic['dependiente_query'] ?? '' ) );
         if ( '' === $interpreted_query ) $interpreted_query = $effective_query;
-        $interpretation = TCD_Intelligence::interpret( $interpreted_query, '', $runtime_hints );
-        $ranked = TCD_Intelligence::search_products( $interpreted_query, 24, '', $runtime_hints );
-        $decision = TCD_Intelligence::decision( $interpreted_query, $interpretation, $ranked );
-        $suggestions = TCD_Intelligence::suggestions_from_products( $ranked, 8 );
+        $interpretation = TaxoCommerce_Dependiente_Intelligence::interpret( $interpreted_query, '', $runtime_hints );
+        $ranked = TaxoCommerce_Dependiente_Intelligence::search_products( $interpreted_query, 24, '', $runtime_hints );
+        $decision = TaxoCommerce_Dependiente_Intelligence::decision( $interpreted_query, $interpretation, $ranked );
+        $suggestions = TaxoCommerce_Dependiente_Intelligence::suggestions_from_products( $ranked, 8 );
 
         $clarification = array();
         if ( ! empty( $decision['needs_choice'] ) && $depth < 2 ) {
-            $choice = TCD_Feedback::clarification_options( $q, $ranked, $interpretation, 5 );
+            $choice = TaxoCommerce_Dependiente_Feedback::clarification_options( $q, $ranked, $interpretation, 5 );
             if ( ! empty( $choice['options'] ) && count( (array) $choice['options'] ) >= 2 ) {
                 $clarification = array(
                     'prompt'=>(string) ( $choice['prompt'] ?? '¿Cuál encaja mejor?' ),
@@ -143,13 +143,13 @@ final class TCD_Search {
         }
 
         $results = ! empty( $decision['show_products'] ) ? array_slice( $ranked, 0, 8 ) : array();
-        $linguist_state = TCD_Original_Linguista::state();
+        $linguist_state = TaxoCommerce_Dependiente_Original_Linguista::state();
         $linguist_status = (string) ($linguist_state['status'] ?? 'stopped');
         $interpreter = array('status'=> 'completed' === $linguist_status
             ? 'ready' : ('error' === $linguist_status ? 'degraded' : 'building'));
-        $state = TCD_Academy::state();
+        $state = TaxoCommerce_Dependiente_Academy::state();
 
-        TCD_Feedback::record_search( $q, $session, $depth, $decision, $results, $clarification );
+        TaxoCommerce_Dependiente_Feedback::record_search( $q, $session, $depth, $decision, $results, $clarification );
 
         return rest_ensure_response( array(
             'session'=>$session,
@@ -184,7 +184,7 @@ final class TCD_Search {
             return new WP_Error( 'tcd_feedback_event', 'Evento de feedback no soportado.', array( 'status'=>400 ) );
         }
 
-        $result = TCD_Feedback::record_click(
+        $result = TaxoCommerce_Dependiente_Feedback::record_click(
             (string) $request->get_param( 'q' ),
             (string) $request->get_param( 'session' ),
             absint( $request->get_param( 'product_id' ) ),

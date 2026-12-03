@@ -100,52 +100,52 @@ $db->rows = array(
     array( 'id'=>12, 'object_type'=>3, 'object_id'=>321, 'question'=>'¿Compatible?', 'answer'=>'Sí, con modelo 321.', 'active'=>1 ),
     array( 'id'=>13, 'object_type'=>2, 'object_id'=>91, 'question'=>'Inactiva', 'answer'=>'No publicar.', 'active'=>0 ),
 );
-$diag = TCD_Sources::faq_diagnostics();
+$diag = TaxoCommerce_Dependiente_Sources::faq_diagnostics();
 faq_expect( 'ready' === $diag['status'] && 3 === $diag['total'] && 2 === $diag['active'], 'Legacy counts' );
 faq_expect( false === $diag['has_product_cat_id'], 'Legacy column optional' );
-faq_expect( 2 === TCD_Sources::source_total( 6 ), 'L6 source count' );
-$batch = TCD_Sources::batch( 6, 0, 1 );
+faq_expect( 2 === TaxoCommerce_Dependiente_Sources::source_total( 6 ), 'L6 source count' );
+$batch = TaxoCommerce_Dependiente_Sources::batch( 6, 0, 1 );
 faq_expect( ! is_wp_error( $batch ) && 1 === count( $batch['items'] ) && ! empty( $batch['more'] ), 'Legacy pagination' );
 faq_expect( 91 === $batch['items'][0]['facts']['owner_id'] && 0 === $batch['items'][0]['facts']['product_cat_id'], 'Legacy owner fallback' );
-$single = TCD_Sources::faq_item( 12 );
+$single = TaxoCommerce_Dependiente_Sources::faq_item( 12 );
 faq_expect( ! empty( $single ) && 'product' === $single['facts']['owner_type'] && 321 === $single['facts']['owner_id'], 'Legacy single FAQ' );
 
 $db->schema = array( 'id', 'object_type', 'object_id', 'question', 'answer', 'active', 'sort_order', 'product_cat_id' );
 $db->rows = array( array( 'id'=>21, 'object_type'=>2, 'object_id'=>91, 'question'=>'¿Dónde?', 'answer'=>'En categoría nueva.', 'active'=>1, 'sort_order'=>2, 'product_cat_id'=>777 ) );
-$diag = TCD_Sources::faq_diagnostics();
-$batch = TCD_Sources::batch( 6, 0, 20 );
+$diag = TaxoCommerce_Dependiente_Sources::faq_diagnostics();
+$batch = TaxoCommerce_Dependiente_Sources::batch( 6, 0, 20 );
 faq_expect( 'ready' === $diag['status'] && true === $diag['has_product_cat_id'], 'Modern schema' );
 faq_expect( 777 === $batch['items'][0]['facts']['owner_id'] && 2 === $batch['items'][0]['facts']['sort_order'], 'Modern owner' );
 
 $db->rows = array();
-$diag = TCD_Sources::faq_diagnostics();
-$batch = TCD_Sources::batch( 6, 0, 20 );
+$diag = TaxoCommerce_Dependiente_Sources::faq_diagnostics();
+$batch = TaxoCommerce_Dependiente_Sources::batch( 6, 0, 20 );
 faq_expect( 'empty_table' === $diag['status'], 'Empty table diagnosis' );
 faq_expect( is_array( $batch ) && empty( $batch['items'] ) && empty( $batch['more'] ), 'An empty FAQ table is a skipped lesson.' );
 
 $db->rows = array( array( 'id'=>22, 'object_type'=>2, 'object_id'=>91, 'question'=>'Inactiva', 'answer'=>'Texto', 'active'=>0 ) );
-$diag = TCD_Sources::faq_diagnostics();
+$diag = TaxoCommerce_Dependiente_Sources::faq_diagnostics();
 faq_expect( 'no_active_rows' === $diag['status'], 'Inactive-only diagnosis' );
-$batch = TCD_Sources::batch( 6, 0, 20 );
+$batch = TaxoCommerce_Dependiente_Sources::batch( 6, 0, 20 );
 faq_expect( is_array( $batch ) && empty( $batch['items'] ), 'FAQs without active sources are skipped, not a PHP error.' );
 
 $db->rows = array( array( 'id'=>23, 'object_type'=>2, 'object_id'=>91, 'question'=>'', 'answer'=>'Texto', 'active'=>1 ) );
-$batch = TCD_Sources::batch( 6, 0, 20 );
+$batch = TaxoCommerce_Dependiente_Sources::batch( 6, 0, 20 );
 faq_expect( is_wp_error( $batch ) && 'tcd_faq_source_unusable' === $batch->get_error_code(), 'Unusable questions diagnosis' );
 
 $db->rows = array( array( 'id'=>24, 'object_type'=>2, 'object_id'=>91, 'question'=>'Válida', 'answer'=>'Texto', 'active'=>1 ) );
 $db->read_error = true;
-$batch = TCD_Sources::batch( 6, 0, 20 );
+$batch = TaxoCommerce_Dependiente_Sources::batch( 6, 0, 20 );
 faq_expect( is_wp_error( $batch ) && 'tcd_faq_source_query' === $batch->get_error_code(), 'SQL error diagnosis' );
 $db->read_error = false;
 
 $db->schema = array( 'id', 'object_type', 'object_id', 'question', 'active' );
-$diag = TCD_Sources::faq_diagnostics();
+$diag = TaxoCommerce_Dependiente_Sources::faq_diagnostics();
 faq_expect( 'schema_incompatible' === $diag['status'] && in_array( 'answer', $diag['missing_columns'], true ), 'Required column diagnosis' );
 
 $db->exists = false;
-$diag = TCD_Sources::faq_diagnostics();
-$batch = TCD_Sources::batch( 6, 0, 20 );
+$diag = TaxoCommerce_Dependiente_Sources::faq_diagnostics();
+$batch = TaxoCommerce_Dependiente_Sources::batch( 6, 0, 20 );
 faq_expect( 'missing_table' === $diag['status'], 'Missing table diagnosis' );
 faq_expect( is_array( $batch ) && empty( $batch['items'] ) && empty( $batch['more'] ), 'Optional FAQ plugin absent is a skipped lesson.' );
 echo "FAQ L6 schema and data regression: OK\n";

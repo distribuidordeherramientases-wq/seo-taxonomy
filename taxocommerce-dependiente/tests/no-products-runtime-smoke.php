@@ -58,39 +58,39 @@ $state = array(
     'phase' => 'snapshot', 'snapshot_id' => 0, 'snapshot_cursor' => 0,
     'learning_cursor' => 0, 'processed' => 0, 'learned' => 0,
 );
-$GLOBALS['tcd_opts'][ TCD_Academy::STATE ] = $state;
-$GLOBALS['tcd_scheduled'][ TCD_Academy::CRON_HOOK ] = time() + 30;
-check_tcd( ! TCD_Academy::has_published_catalog_products(), 'Empty WooCommerce site must be detected.' );
-TCD_Academy::watchdog_running_process();
-$after = TCD_Academy::state();
+$GLOBALS['tcd_opts'][ TaxoCommerce_Dependiente_Academy::STATE ] = $state;
+$GLOBALS['tcd_scheduled'][ TaxoCommerce_Dependiente_Academy::CRON_HOOK ] = time() + 30;
+check_tcd( ! TaxoCommerce_Dependiente_Academy::has_published_catalog_products(), 'Empty WooCommerce site must be detected.' );
+TaxoCommerce_Dependiente_Academy::watchdog_running_process();
+$after = TaxoCommerce_Dependiente_Academy::state();
 check_tcd( 'running' === $after['status'], 'L1 must be allowed to learn categories in an empty product catalogue.' );
 check_tcd( '' === $after['last_error'], 'An empty product catalogue is not a technical error for L1.' );
-check_tcd( wp_next_scheduled( TCD_Academy::CRON_HOOK ), 'L1 should retain its scheduled worker.' );
+check_tcd( wp_next_scheduled( TaxoCommerce_Dependiente_Academy::CRON_HOOK ), 'L1 should retain its scheduled worker.' );
 check_tcd( 'empty-site' === $after['run_id'] && 0 === $after['snapshot_id'], 'Run and snapshots must be preserved.' );
-check_tcd( count( TCD_Academy::logs() ) === 0, 'A shop without products must not record a fake failure.' );
+check_tcd( count( TaxoCommerce_Dependiente_Academy::logs() ) === 0, 'A shop without products must not record a fake failure.' );
 
 // A real published product leaves a new run eligible for the worker.
 $GLOBALS['tcd_products'] = array( 123 );
-delete_option( TCD_Academy::WATCHDOG );
-$GLOBALS['tcd_opts'][ TCD_Academy::STATE ] = $state;
-check_tcd( TCD_Academy::has_published_catalog_products(), 'One published product must be sufficient.' );
+delete_option( TaxoCommerce_Dependiente_Academy::WATCHDOG );
+$GLOBALS['tcd_opts'][ TaxoCommerce_Dependiente_Academy::STATE ] = $state;
+check_tcd( TaxoCommerce_Dependiente_Academy::has_published_catalog_products(), 'One published product must be sufficient.' );
 check_tcd( 1 === $GLOBALS['tcd_product_query']['posts_per_page'], 'Preflight must be bounded to one product.' );
 check_tcd( 'publish' === $GLOBALS['tcd_product_query']['post_status'], 'Drafts must not count.' );
-TCD_Academy::watchdog_running_process();
-check_tcd( 'running' === TCD_Academy::state()['status'], 'A populated site must remain running.' );
-check_tcd( wp_next_scheduled( TCD_Academy::CRON_HOOK ), 'Worker should be scheduled when products exist.' );
+TaxoCommerce_Dependiente_Academy::watchdog_running_process();
+check_tcd( 'running' === TaxoCommerce_Dependiente_Academy::state()['status'], 'A populated site must remain running.' );
+check_tcd( wp_next_scheduled( TaxoCommerce_Dependiente_Academy::CRON_HOOK ), 'Worker should be scheduled when products exist.' );
 
 // An existing frozen snapshot must not be destroyed, even if the catalogue
 // became empty after the snapshot was created.
 $GLOBALS['tcd_products'] = array();
-delete_option( TCD_Academy::WATCHDOG );
-$GLOBALS['tcd_opts'][ TCD_Academy::STATE ] = array_merge(
+delete_option( TaxoCommerce_Dependiente_Academy::WATCHDOG );
+$GLOBALS['tcd_opts'][ TaxoCommerce_Dependiente_Academy::STATE ] = array_merge(
     $state,
     array( 'lesson' => 2, 'snapshot_id' => 18, 'snapshot_cursor' => 27 )
 );
-TCD_Academy::watchdog_running_process();
-check_tcd( 'running' === TCD_Academy::state()['status'], 'A frozen snapshot must not be stopped.' );
-check_tcd( 18 === TCD_Academy::state()['snapshot_id'], 'Frozen snapshot must be preserved.' );
+TaxoCommerce_Dependiente_Academy::watchdog_running_process();
+check_tcd( 'running' === TaxoCommerce_Dependiente_Academy::state()['status'], 'A frozen snapshot must not be stopped.' );
+check_tcd( 18 === TaxoCommerce_Dependiente_Academy::state()['snapshot_id'], 'Frozen snapshot must be preserved.' );
 $source = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcd-academy.php' );
 check_tcd(
     strpos( $source, 'requires_catalog_guard' ) === false,

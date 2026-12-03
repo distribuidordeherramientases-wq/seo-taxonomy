@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
  * weighted product-language memory. It also evaluates each lesson before its
  * staged intelligence is promoted to the public runtime.
  */
-final class TCD_Intelligence {
+final class TaxoCommerce_Dependiente_Intelligence {
     const DB_VERSION = '1.0.0';
     const DB_OPTION = 'tcd_intelligence_db_version';
     const INTERPRETER_STATE = 'tcd_interpreter_state';
@@ -66,8 +66,8 @@ final class TCD_Intelligence {
 
     public static function reset_modern_generated() {
         global $wpdb;
-        $rules = TCD_Knowledge_Transfer::rules_table();
-        $l9 = TCD_Knowledge_Transfer::l9_table();
+        $rules = TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table();
+        $l9 = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
         $quality = self::quality_table();
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
         $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE source=%s', $rules, 'modern_learning' ) );
@@ -108,8 +108,8 @@ final class TCD_Intelligence {
             return $saved;
         }
 
-        $knowledge = TCD_Academy::knowledge_table();
-        $memory = TCD_Knowledge_Transfer::l9_table();
+        $knowledge = TaxoCommerce_Dependiente_Academy::knowledge_table();
+        $memory = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
         $total = absint( $wpdb->get_var(
             $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE lesson=2 AND status='learned'", $knowledge )
@@ -158,7 +158,7 @@ final class TCD_Intelligence {
             return $result;
         }
 
-        $priority = class_exists( 'TCD_Load', false ) ? absint( TCD_Load::priority() ) : 3;
+        $priority = class_exists( 'TaxoCommerce_Dependiente_Load', false ) ? absint( TaxoCommerce_Dependiente_Load::priority() ) : 3;
         $batch_sizes = array( 1=>40, 2=>70, 3=>120, 4=>180, 5=>250 );
         $limit = absint( $batch_sizes[ $priority ] ?? 120 );
 
@@ -249,7 +249,7 @@ final class TCD_Intelligence {
             }
         }
 
-        $table = TCD_Knowledge_Transfer::l9_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
         $written = 0;
         foreach ( $signals as $signal ) {
             $normalized = self::normalize( (string) ( $signal['normalized_signal'] ?? '' ) );
@@ -373,7 +373,7 @@ final class TCD_Intelligence {
 
     private static function stage_rule( $lesson, $item, $rule, $stage, $strict = false ) {
         global $wpdb;
-        $table = TCD_Knowledge_Transfer::rules_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table();
         $source_type = sanitize_key( (string) ( $item['source_type'] ?? 'source' ) );
         $source_id = absint( $item['source_id'] ?? 0 );
         $hash_payload = array(
@@ -436,7 +436,7 @@ final class TCD_Intelligence {
 
     private static function stage_l2_identity( $item, $stage, $strict = false ) {
         global $wpdb;
-        $table = TCD_Knowledge_Transfer::l9_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
         $product_id = absint( $item['source_id'] ?? 0 );
         if ( ! $product_id ) return;
 
@@ -515,7 +515,7 @@ final class TCD_Intelligence {
 
     private static function stage_l9_item( $item, $stage, $strict = false ) {
         global $wpdb;
-        $table = TCD_Knowledge_Transfer::l9_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
         $product_id = absint( $item['source_id'] ?? 0 );
         if ( ! $product_id ) return;
         $signals = self::signals_from_item( $item );
@@ -817,7 +817,7 @@ final class TCD_Intelligence {
     }
 
     private static function quality_batch_size() {
-        $priority = class_exists( 'TCD_Load', false ) ? absint( TCD_Load::priority() ) : 3;
+        $priority = class_exists( 'TaxoCommerce_Dependiente_Load', false ) ? absint( TaxoCommerce_Dependiente_Load::priority() ) : 3;
         $sizes = array( 1=>4, 2=>6, 3=>10, 4=>15, 5=>20 );
         return absint( $sizes[ $priority ] ?? 10 );
     }
@@ -846,7 +846,7 @@ final class TCD_Intelligence {
             || absint( $state['lesson'] ?? 0 ) !== $lesson
             || absint( $state['snapshot_id'] ?? 0 ) !== $snapshot_id
         ) {
-            $table = TCD_Academy::knowledge_table();
+            $table = TaxoCommerce_Dependiente_Academy::knowledge_table();
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
             $all_ids = array_map( 'absint', (array) $wpdb->get_col( $wpdb->prepare(
                 "SELECT id FROM %i WHERE lesson=%d AND status='learned' ORDER BY source_type ASC,source_id ASC",
@@ -909,7 +909,7 @@ final class TCD_Intelligence {
         $batch_evaluated = 0;
 
         if ( $batch_ids ) {
-            $table = TCD_Academy::knowledge_table();
+            $table = TaxoCommerce_Dependiente_Academy::knowledge_table();
             $placeholders = implode( ',', array_fill( 0, count( $batch_ids ), '%d' ) );
             // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The IN list contains only generated %d/%s placeholders and all identifiers/values are bound through $wpdb->prepare().
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
@@ -1027,7 +1027,7 @@ final class TCD_Intelligence {
 
     private static function evaluate_lesson( $lesson, $snapshot_id ) {
         global $wpdb;
-        $table = TCD_Academy::knowledge_table();
+        $table = TaxoCommerce_Dependiente_Academy::knowledge_table();
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
         $all_rows = (array) $wpdb->get_results( $wpdb->prepare(
             "SELECT id,source_type,source_id,title,context_json,status FROM %i WHERE lesson=%d AND status='learned' ORDER BY source_type ASC,source_id ASC",
@@ -1126,7 +1126,7 @@ final class TCD_Intelligence {
             // language was generated by an obsolete algorithm. Rebuild it at
             // evaluation time for *every* sampled row, not only failed rows.
             // This is not training on the test answer: no product ID is used.
-            $need = TCD_Sources::customer_need_from_facts( $facts, $title );
+            $need = TaxoCommerce_Dependiente_Sources::customer_need_from_facts( $facts, $title );
             $query = (string) ( $need['query'] ?? '' );
             $facts['customer_need_scope'] = (string) ( $need['scope'] ?? 'family' );
             $query_origin = 'snapshot_facts';
@@ -1645,7 +1645,7 @@ final class TCD_Intelligence {
         $report = json_decode( (string) ( $quality['report_json'] ?? '' ), true );
         $report = is_array( $report ) ? $report : array();
         if ( ! isset( $report['failures'], $report['failure_origins'] ) ) {
-            $snapshot = TCD_Academy::snapshot_for_lesson( $lesson );
+            $snapshot = TaxoCommerce_Dependiente_Academy::snapshot_for_lesson( $lesson );
             $snapshot_id = absint( $snapshot['id'] ?? $quality['snapshot_id'] ?? 0 );
             if ( $snapshot_id ) $report = self::evaluate_lesson( $lesson, $snapshot_id );
         }
@@ -1727,7 +1727,7 @@ final class TCD_Intelligence {
             'issue_code','field','current_value','reason','recommended_action'
         ), ';', '"', '' );
 
-        $table = TCD_Academy::knowledge_table();
+        $table = TaxoCommerce_Dependiente_Academy::knowledge_table();
         $last = 0;
         do {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
@@ -1817,7 +1817,7 @@ final class TCD_Intelligence {
         // Rebuild the report in memory so the current failed L2 can be audited
         // without repeating the full lesson.
         if ( ! isset( $report['failures'], $report['failure_origins'] ) ) {
-            $snapshot = TCD_Academy::snapshot_for_lesson( $lesson );
+            $snapshot = TaxoCommerce_Dependiente_Academy::snapshot_for_lesson( $lesson );
             $snapshot_id = absint( $snapshot['id'] ?? $quality['snapshot_id'] ?? 0 );
             if ( $snapshot_id ) {
                 $report = self::evaluate_lesson( $lesson, $snapshot_id );
@@ -1847,7 +1847,7 @@ final class TCD_Intelligence {
         $data_audit = array();
         $issue_counts = array();
         $entity_counts = array();
-        $table = TCD_Academy::knowledge_table();
+        $table = TaxoCommerce_Dependiente_Academy::knowledge_table();
         $last = 0;
 
         do {
@@ -1899,7 +1899,7 @@ final class TCD_Intelligence {
             }
         } while ( count( $rows ) === 250 );
 
-        $syllabus = TCD_Sources::syllabus();
+        $syllabus = TaxoCommerce_Dependiente_Sources::syllabus();
         $lesson_meta = (array) ( $syllabus[ $lesson ] ?? array() );
 
         return array(
@@ -1993,8 +1993,8 @@ final class TCD_Intelligence {
         $relearned = 0;
         $reinforced = 0;
         $unavailable = 0;
-        $knowledge = TCD_Academy::knowledge_table();
-        $l9 = TCD_Knowledge_Transfer::l9_table();
+        $knowledge = TaxoCommerce_Dependiente_Academy::knowledge_table();
+        $l9 = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
 
         foreach ( $failures as $failure ) {
             $source_type = sanitize_key( (string) ( $failure['source_type'] ?? '' ) );
@@ -2015,7 +2015,7 @@ final class TCD_Intelligence {
 
             $fresh = self::fresh_source_item( $lesson, $source_type, $source_id );
             if ( is_array( $fresh ) ) {
-                TCD_Academy::upsert_maintenance_item( $lesson, $fresh );
+                TaxoCommerce_Dependiente_Academy::upsert_maintenance_item( $lesson, $fresh );
                 $item = $fresh;
                 $refreshed++;
             } else {
@@ -2067,8 +2067,8 @@ final class TCD_Intelligence {
             }
         }
 
-        if ( class_exists( 'TCD_Learning_Log', false ) ) {
-            TCD_Learning_Log::write( 'INFO', 'quality_retry_prepared', array(
+        if ( class_exists( 'TaxoCommerce_Dependiente_Learning_Log', false ) ) {
+            TaxoCommerce_Dependiente_Learning_Log::write( 'INFO', 'quality_retry_prepared', array(
                 'lesson'=>$lesson,
                 'snapshot_id'=>$snapshot_id,
                 'failures'=>count( $failures ),
@@ -2195,7 +2195,7 @@ final class TCD_Intelligence {
 
     private static function write_quality_product_signal( $source_lesson, $product_id, $signal_type, $signal_text, $normalized, $group, $weight, $stage ) {
         global $wpdb;
-        $table = TCD_Knowledge_Transfer::l9_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
         $normalized = self::normalize( $normalized );
         if ( ! $normalized ) return 0;
 
@@ -2243,7 +2243,7 @@ final class TCD_Intelligence {
         ) ) );
         $now = current_time( 'mysql' );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
-        $ok = $wpdb->replace( TCD_Knowledge_Transfer::rules_table(), array(
+        $ok = $wpdb->replace( TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table(), array(
             'rule_key'=>sanitize_key( 'quality_repair_' . substr( $hash, 0, 40 ) ),
             'rule_type'=>'alias',
             'expression'=>self::shorten( $query, 255 ),
@@ -2294,7 +2294,7 @@ final class TCD_Intelligence {
         ) ) );
         $now = current_time( 'mysql' );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
-        $ok = $wpdb->replace( TCD_Knowledge_Transfer::rules_table(), array(
+        $ok = $wpdb->replace( TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table(), array(
             'rule_key'=>sanitize_key( 'quality_target_' . substr( $hash, 0, 40 ) ),
             'rule_type'=>'quality_target',
             'expression'=>self::shorten( $query, 255 ),
@@ -2337,7 +2337,7 @@ final class TCD_Intelligence {
         $normalized = self::normalize( $query );
         if ( ! $normalized ) return array();
 
-        $table = TCD_Knowledge_Transfer::rules_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table();
         if ( $stage ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
             $rows = (array) $wpdb->get_col(
@@ -2382,25 +2382,25 @@ final class TCD_Intelligence {
         $source_id = absint( $source_id );
 
         if ( in_array( $lesson, array( 2, 4, 9 ), true ) || 'product' === $source_type ) {
-            return TCD_Sources::product_item( $lesson, $source_id );
+            return TaxoCommerce_Dependiente_Sources::product_item( $lesson, $source_id );
         }
         if ( 1 === $lesson || false !== strpos( $source_type, 'product_cat' ) ) {
-            return TCD_Sources::category_item( $source_id );
+            return TaxoCommerce_Dependiente_Sources::category_item( $source_id );
         }
         if ( 3 === $lesson || 'vocabulary' === $source_type ) {
-            return TCD_Sources::vocabulary_item( $source_id );
+            return TaxoCommerce_Dependiente_Sources::vocabulary_item( $source_id );
         }
         if ( 5 === $lesson && in_array( $source_type, array( 'post','page' ), true ) ) {
-            return TCD_Sources::content_item( $source_id );
+            return TaxoCommerce_Dependiente_Sources::content_item( $source_id );
         }
         if ( 6 === $lesson || in_array( $source_type, array( 'faq','seo_faq' ), true ) ) {
-            return TCD_Sources::faq_item( $source_id );
+            return TaxoCommerce_Dependiente_Sources::faq_item( $source_id );
         }
         if ( 7 === $lesson || 'cross' === $source_type ) {
-            return TCD_Sources::cross_item( $source_id );
+            return TaxoCommerce_Dependiente_Sources::cross_item( $source_id );
         }
         if ( in_array( $lesson, array( 8, 10 ), true ) || 'review' === $source_type ) {
-            return TCD_Sources::review_item( $lesson, $source_id );
+            return TaxoCommerce_Dependiente_Sources::review_item( $lesson, $source_id );
         }
         return null;
     }
@@ -2408,10 +2408,10 @@ final class TCD_Intelligence {
     private static function activate_stage( $stage, $strict = false ) {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
-        $result = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET active=1,updated_at=%s WHERE source_brain_id=%s', TCD_Knowledge_Transfer::rules_table(), current_time( 'mysql' ), $stage ) );
+        $result = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET active=1,updated_at=%s WHERE source_brain_id=%s', TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table(), current_time( 'mysql' ), $stage ) );
         if ( $strict && false === $result ) throw new RuntimeException( 'm12_activation_error' );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
-        $result = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET active=1,updated_at=%s WHERE source_brain_id=%s', TCD_Knowledge_Transfer::l9_table(), current_time( 'mysql' ), $stage ) );
+        $result = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET active=1,updated_at=%s WHERE source_brain_id=%s', TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table(), current_time( 'mysql' ), $stage ) );
         if ( $strict && false === $result ) throw new RuntimeException( 'm12_activation_error' );
     }
 
@@ -2458,7 +2458,7 @@ final class TCD_Intelligence {
         }
         $ngrams = array_slice( array_values( array_unique( array_filter( $terms ) ) ), 0, 140 );
         if ( ! $ngrams ) return $result;
-        $table = TCD_Knowledge_Transfer::rules_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table();
         $placeholders = implode( ',', array_fill( 0, count( $ngrams ), '%s' ) );
         if ( $include_stage ) {
             // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The IN list contains only generated %d/%s placeholders and all identifiers/values are bound through $wpdb->prepare().
@@ -2607,7 +2607,7 @@ final class TCD_Intelligence {
     private static function apply_routes( &$result, $include_stage = '' ) {
         global $wpdb;
         if ( empty( $result['groups'] ) ) return;
-        $table = TCD_Knowledge_Transfer::rules_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table();
         if ( $include_stage ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
             $rows = (array) $wpdb->get_results(
@@ -2683,17 +2683,17 @@ final class TCD_Intelligence {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
             $count = absint( $wpdb->get_var( $wpdb->prepare(
                 'SELECT COUNT(*) FROM %i WHERE lesson=%d AND status=%s',
-                TCD_Academy::knowledge_table(), $lesson, 'learned'
+                TaxoCommerce_Dependiente_Academy::knowledge_table(), $lesson, 'learned'
             ) ) );
             if ( ! $count ) continue;
-            $snapshot = TCD_Academy::snapshot_for_lesson( $lesson );
+            $snapshot = TaxoCommerce_Dependiente_Academy::snapshot_for_lesson( $lesson );
             $snapshot_id = absint( $snapshot['id'] ?? 0 );
             $last = 0;
             do {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
                 $rows = (array) $wpdb->get_results( $wpdb->prepare(
                     'SELECT id,source_type,source_id,title,context_json FROM %i WHERE lesson=%d AND status=%s AND id>%d ORDER BY id ASC LIMIT 200',
-                    TCD_Academy::knowledge_table(), $lesson, 'learned', $last
+                    TaxoCommerce_Dependiente_Academy::knowledge_table(), $lesson, 'learned', $last
                 ), ARRAY_A );
                 foreach ( $rows as $row ) {
                     $last = absint( $row['id'] ?? 0 );
@@ -3020,7 +3020,7 @@ final class TCD_Intelligence {
         $terms = array_values( array_unique( array_filter( $terms ) ) );
         if ( ! $terms ) return array();
 
-        $table = TCD_Knowledge_Transfer::l9_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
         $placeholders = implode( ',', array_fill( 0, count( $terms ), '%s' ) );
         $full_normalized = self::shorten( $normalized, 250 );
 
@@ -3109,7 +3109,7 @@ final class TCD_Intelligence {
         $terms = array_slice( array_values( array_unique( array_filter( array_map( array( __CLASS__, 'normalize' ), $terms ) ) ) ), 0, 120 );
         if ( ! $terms ) return array();
 
-        $table = TCD_Knowledge_Transfer::l9_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
         $placeholders = implode( ',', array_fill( 0, count( $terms ), '%s' ) );
         if ( $include_stage ) {
             // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The IN list contains only generated %d/%s placeholders and all identifiers/values are bound through $wpdb->prepare().
@@ -3349,8 +3349,8 @@ final class TCD_Intelligence {
      */
     public static function build_interpreter() {
         global $wpdb;
-        $knowledge = TCD_Academy::knowledge_table();
-        $snapshot = TCD_Academy::snapshot_for_lesson( 9 );
+        $knowledge = TaxoCommerce_Dependiente_Academy::knowledge_table();
+        $snapshot = TaxoCommerce_Dependiente_Academy::snapshot_for_lesson( 9 );
         $snapshot_id = absint( $snapshot['id'] ?? 0 );
         if ( ! $snapshot_id || 'completed' !== (string) ( $snapshot['status'] ?? '' ) ) {
             return new WP_Error( 'tcd_interpreter_l9_unavailable', 'M11 requiere una L9 terminada y validada.' );
@@ -3371,7 +3371,7 @@ final class TCD_Intelligence {
             }
             // Read the sizeable active memory counters once per run; do not
             // repeat six COUNT queries on every short M11 validation batch.
-            $memory_stats = TCD_Knowledge_Transfer::stats();
+            $memory_stats = TaxoCommerce_Dependiente_Knowledge_Transfer::stats();
             $sample = self::representative_sample(
                 array_map( static function ( $id ) { return array( 'id'=>absint( $id ) ); }, $all_ids ),
                 180
@@ -3400,7 +3400,7 @@ final class TCD_Intelligence {
         $total = count( $ids );
         if ( ! $total ) return new WP_Error( 'tcd_interpreter_empty_sample', 'La muestra M11 está vacía.' );
         $cursor = min( $total, absint( $progress['cursor'] ?? 0 ) );
-        $limit = min( 8, max( 1, TCD_Load::batch_size() ) );
+        $limit = min( 8, max( 1, TaxoCommerce_Dependiente_Load::batch_size() ) );
         $batch = array_slice( $ids, $cursor, $limit );
         $batch_processed = 0;
 
@@ -3548,7 +3548,7 @@ final class TCD_Intelligence {
             if ( ! in_array( $lesson, array( 1, 2, 3, 4, 5, 6, 7, 9 ), true ) || isset( $prepared[ $lesson ] ) ) {
                 return array( 'passed' => false, 'reason' => 'invalid_source_lesson', 'phases' => $phases );
             }
-            $reason = TCD_Sources::validate_snapshot( $item );
+            $reason = TaxoCommerce_Dependiente_Sources::validate_snapshot( $item );
             if ( $reason ) {
                 $phases[ $lesson ] = array( 'evaluated' => 0, 'passed' => false, 'reason' => $reason );
                 return array( 'passed' => false, 'reason' => $reason, 'phases' => $phases );
@@ -3583,7 +3583,7 @@ final class TCD_Intelligence {
             if ( empty( $phase['passed'] ) ) return array( 'passed' => false, 'reason' => 'quality_gate_failed', 'phases' => $phases );
         }
         foreach ( $prepared as $lesson => $item ) {
-            if ( ! TCD_Academy::upsert_maintenance_item( $lesson, $item ) ) throw new RuntimeException( 'm12_knowledge_write_error' );
+            if ( ! TaxoCommerce_Dependiente_Academy::upsert_maintenance_item( $lesson, $item ) ) throw new RuntimeException( 'm12_knowledge_write_error' );
         }
         self::activate_stage( $stage, true );
         return array( 'passed' => true, 'phases' => $phases );
@@ -3657,7 +3657,7 @@ final class TCD_Intelligence {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Replace only generated identity and language for the affected product, retaining imported memory, feedback and quality repair signals; caller can roll back.
         $result = $wpdb->query( $wpdb->prepare(
             "DELETE FROM %i WHERE product_id=%d AND lesson_key IN ('v2_l2_identity','v2_l9_product_language') AND (source_brain_id LIKE %s OR source_brain_id LIKE %s)",
-            TCD_Knowledge_Transfer::l9_table(), $id, 'modern:%', 'maintenance:%'
+            TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table(), $id, 'modern:%', 'maintenance:%'
         ) );
         if ( false === $result ) throw new RuntimeException( 'm12_signal_cleanup_error' );
     }
@@ -3665,14 +3665,14 @@ final class TCD_Intelligence {
     public static function retire_continuous_source( $kind, $id ) {
         global $wpdb;
         $id = absint( $id );
-        $kinds = TCD_Continuous_Training::kinds();
+        $kinds = TaxoCommerce_Dependiente_Continuous_Training::kinds();
         if ( ! $id || ! isset( $kinds[ $kind ] ) ) throw new RuntimeException( 'm12_invalid_retirement' );
         list( $lesson, $type ) = $kinds[ $kind ];
         $lessons = 'product' === $kind ? array( 2, 4, 9 ) : array( $lesson );
         if ( 'product' === $kind ) self::remove_continuous_product_signals( $id );
         foreach ( $lessons as $number ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Mark only the withdrawn source; original frozen snapshots, imported knowledge and globally shared rules are preserved.
-            $result = $wpdb->update( TCD_Academy::knowledge_table(), array( 'status' => 'unlearned', 'reason' => 'source_retired' ), array( 'lesson' => $number, 'source_type' => $type, 'source_id' => $id ) );
+            $result = $wpdb->update( TaxoCommerce_Dependiente_Academy::knowledge_table(), array( 'status' => 'unlearned', 'reason' => 'source_retired' ), array( 'lesson' => $number, 'source_type' => $type, 'source_id' => $id ) );
             if ( false === $result ) throw new RuntimeException( 'm12_retirement_write_error' );
         }
     }
@@ -3680,17 +3680,17 @@ final class TCD_Intelligence {
     public static function refresh_product( $product_id ) {
         global $wpdb;
         $product_id = absint( $product_id );
-        if ( ! $product_id || ! method_exists( 'TCD_Sources', 'product_item' ) ) return;
-        $item = TCD_Sources::product_item( 9, $product_id );
+        if ( ! $product_id || ! method_exists( 'TaxoCommerce_Dependiente_Sources', 'product_item' ) ) return;
+        $item = TaxoCommerce_Dependiente_Sources::product_item( 9, $product_id );
         if ( ! is_array( $item ) ) return;
-        $table = TCD_Knowledge_Transfer::l9_table();
+        $table = TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table();
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
         $wpdb->query( $wpdb->prepare(
             "DELETE FROM %i WHERE product_id=%d AND (source_brain_id LIKE %s OR source_brain_id LIKE %s)",
             $table, $product_id, 'modern:%', 'maintenance:%'
         ) );
         $stage = 'maintenance:product:' . $product_id;
-        $identity = TCD_Sources::product_item( 2, $product_id );
+        $identity = TaxoCommerce_Dependiente_Sources::product_item( 2, $product_id );
         if ( is_array( $identity ) ) self::stage_l2_identity( $identity, $stage );
         self::stage_l9_item( $item, $stage );
         self::activate_stage( $stage );
@@ -3698,8 +3698,8 @@ final class TCD_Intelligence {
 
     public static function refresh_category( $term_id ) {
         $term_id = absint( $term_id );
-        if ( ! $term_id || ! method_exists( 'TCD_Sources', 'category_item' ) ) return;
-        $item = TCD_Sources::category_item( $term_id );
+        if ( ! $term_id || ! method_exists( 'TaxoCommerce_Dependiente_Sources', 'category_item' ) ) return;
+        $item = TaxoCommerce_Dependiente_Sources::category_item( $term_id );
         if ( ! is_array( $item ) ) return;
         // Previous names remain useful aliases; the current category adds or
         // refreshes its canonical semantic rules without deleting history.

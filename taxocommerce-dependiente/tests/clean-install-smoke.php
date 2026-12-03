@@ -59,14 +59,14 @@ try {
     tcd_blank_assert( false === strpos( $source, 'seed_i1_subject_action' ), 'Legacy tool seed remains in shipped code' );
     tcd_blank_assert( false === strpos( $source, "'interpreter_seed'" ), 'Commercial seed still present' );
 
-    TCD_Original_Interprete_DB::install();
+    TaxoCommerce_Dependiente_Original_Interprete_DB::install();
     tcd_blank_assert( 2 === count( $GLOBALS['tcd_ddl'] ), 'Installer must reconcile exactly lexicon and evidence schemas' );
     tcd_blank_assert( false !== strpos( $GLOBALS['tcd_ddl'][0], 'CREATE TABLE local_seo_interprete_lexicon (' ), 'Lexicon schema missing' );
     tcd_blank_assert( false !== strpos( $GLOBALS['tcd_ddl'][1], 'CREATE TABLE local_seo_interprete_lexicon_evidence (' ), 'Evidence schema missing' );
     tcd_blank_assert( array() === $GLOBALS['tcd_data_writes'], 'Installer inserted or modified business data' );
     tcd_blank_assert( array() === $GLOBALS['tcd_local_records'], 'Fresh install must start with zero stored knowledge' );
     tcd_blank_assert(
-        TCD_Original_Interprete_DB::SCHEMA_VERSION === ( $GLOBALS['tcd_schema_options'][ TCD_Original_Interprete_DB::SCHEMA_OPTION ] ?? '' ),
+        TaxoCommerce_Dependiente_Original_Interprete_DB::SCHEMA_VERSION === ( $GLOBALS['tcd_schema_options'][ TaxoCommerce_Dependiente_Original_Interprete_DB::SCHEMA_OPTION ] ?? '' ),
         'Schema version must be recorded'
     );
 
@@ -75,7 +75,7 @@ try {
         array( 'expression' => 'consulta original del cliente', 'source' => 'product', 'validated' => 1 ),
     );
     $previous = $GLOBALS['tcd_local_records'];
-    TCD_Original_Interprete_DB::install();
+    TaxoCommerce_Dependiente_Original_Interprete_DB::install();
     tcd_blank_assert( $previous === $GLOBALS['tcd_local_records'], 'Schema reconciliation must preserve customer learning' );
     tcd_blank_assert( array() === $GLOBALS['tcd_data_writes'], 'Reinstall must not seed or alter knowledge' );
 
@@ -84,7 +84,7 @@ try {
     tcd_blank_assert( false !== strpos( $linguist, "post_type='product'" ), 'Local product source missing' );
     tcd_blank_assert( false !== strpos( $linguist, "'product_cat'" ), 'Local category source missing' );
     tcd_blank_assert( false !== strpos( $linguist, "'product_tag'" ), 'Local tag source missing' );
-    tcd_blank_assert( false !== strpos( $linguist, "TCD_Original_Interprete_DB::add_evidence(" ), 'Source evidence missing' );
+    tcd_blank_assert( false !== strpos( $linguist, "TaxoCommerce_Dependiente_Original_Interprete_DB::add_evidence(" ), 'Source evidence missing' );
 
     echo "PASS: isolated clean installation, zero business seeds, safe schema reconciliation, local product learning retained.\n";
 } catch ( Throwable $error ) {

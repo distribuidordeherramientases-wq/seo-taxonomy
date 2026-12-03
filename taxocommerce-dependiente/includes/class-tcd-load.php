@@ -8,7 +8,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-final class TCD_Load {
+final class TaxoCommerce_Dependiente_Load {
     const PRIORITY_OPTION = 'tcd_work_priority';
     const BATCH_OPTION = 'tcd_adaptive_batch';
     const LAST_SAMPLE_OPTION = 'tcd_load_last_sample';

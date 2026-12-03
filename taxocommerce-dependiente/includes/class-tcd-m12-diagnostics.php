@@ -6,9 +6,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-final class TCD_M12_Diagnostics {
-    const ACTION = 'tcd_m12_diagnostics';
-    const DOMAIN = 'taxocommerce-dependiente';
+final class TaxoCommerce_Dependiente_M12_Diagnostics {
+    const ACTION = 'taxocommerce_dependiente_m12_diagnostics';
 
     public static function boot() {
         add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'download' ) );
@@ -20,7 +19,7 @@ final class TCD_M12_Diagnostics {
         foreach ( $items as $item ) {
             if ( ! is_array( $item ) || ! isset( $item['lesson'], $item['source_type'], $item['source_id'], $item['title'], $item['facts'] ) || ! is_array( $item['facts'] ) ) continue;
             $facts = $item['facts'];
-            foreach ( TCD_Intelligence::continuous_source_issues( $item ) as $issue ) {
+            foreach ( TaxoCommerce_Dependiente_Intelligence::continuous_source_issues( $item ) as $issue ) {
                 $code = (string) $issue['code'];
                 // Optional integrations and sector-specific legacy observations are
                 // not grounds for asking an editor to change a WooCommerce source.
@@ -147,7 +146,7 @@ final class TCD_M12_Diagnostics {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only diagnostic of mutable plugin-owned M12 checkpoints; no stale cache.
         $rows = $wpdb->get_results( $wpdb->prepare(
             "SELECT id,source_type,source_id,title,status,reason,payload_json,learned_at FROM %i WHERE snapshot_id=%d AND status IN ('failed','deferred') AND id>%d ORDER BY id ASC LIMIT %d",
-            TCD_Academy::items_table(), $snapshot, $after, $limit
+            TaxoCommerce_Dependiente_Academy::items_table(), $snapshot, $after, $limit
         ), ARRAY_A );
         return $wpdb->last_error || ! is_array( $rows ) ? null : $rows;
     }
@@ -230,7 +229,7 @@ final class TCD_M12_Diagnostics {
         if ( ! in_array( $format, array( 'editors', 'technical' ), true ) ) wp_die( esc_html__( 'Unable to read M12 incidents.', 'taxocommerce-dependiente' ) );
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify the requested ID belongs to an M12 run, including historical runs.
-        $run = $wpdb->get_row( $wpdb->prepare( 'SELECT id,status,created_at FROM %i WHERE lesson=12 AND id=%d LIMIT 1', TCD_Academy::snapshots_table(), $snapshot ), ARRAY_A );
+        $run = $wpdb->get_row( $wpdb->prepare( 'SELECT id,status,created_at FROM %i WHERE lesson=12 AND id=%d LIMIT 1', TaxoCommerce_Dependiente_Academy::snapshots_table(), $snapshot ), ARRAY_A );
         if ( $wpdb->last_error || ! is_array( $run ) ) wp_die( esc_html__( 'Unable to read M12 incidents.', 'taxocommerce-dependiente' ) );
         $csv = 'editors' === $format;
         nocache_headers();

@@ -1,7 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 
-final class TCD_Admin {
+final class TaxoCommerce_Dependiente_Admin {
     public static function boot(){
         add_action('admin_menu',array(__CLASS__,'menu'),30);
     }
@@ -64,14 +64,14 @@ final class TCD_Admin {
     }
 
     private static function render_learning_log(){
-        $state=TCD_Academy::state();
-        $snapshot=TCD_Academy::snapshot_for_lesson(absint($state['lesson']??0));
-        $log=TCD_Learning_Log::read();
-        $size=TCD_Learning_Log::size();
-        $modified=TCD_Learning_Log::modified_at();
-        $lock=absint(get_option(TCD_Academy::LOCK,0));
+        $state=TaxoCommerce_Dependiente_Academy::state();
+        $snapshot=TaxoCommerce_Dependiente_Academy::snapshot_for_lesson(absint($state['lesson']??0));
+        $log=TaxoCommerce_Dependiente_Learning_Log::read();
+        $size=TaxoCommerce_Dependiente_Learning_Log::size();
+        $modified=TaxoCommerce_Dependiente_Learning_Log::modified_at();
+        $lock=absint(get_option(TaxoCommerce_Dependiente_Academy::LOCK,0));
         $lock_age=$lock?max(0,time()-$lock):0;
-        $next=wp_next_scheduled(TCD_Academy::CRON_HOOK);
+        $next=wp_next_scheduled(TaxoCommerce_Dependiente_Academy::CRON_HOOK);
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Parámetro GET de visualización del log; no modifica ningún dato.
         $auto=isset($_GET['auto']) && '1'===sanitize_text_field(wp_unslash((string)$_GET['auto']));
         $warnings=substr_count($log,' WARN ');
@@ -90,7 +90,7 @@ final class TCD_Admin {
         self::log_card('Log',size_format($size).' / 1 MiB','WARN: '.number_format_i18n($warnings).' · ERROR: '.number_format_i18n($errors));
         echo '</div>';
 
-        $sample=TCD_Load::last_sample();
+        $sample=TaxoCommerce_Dependiente_Load::last_sample();
         if($sample){
             echo '<div class="notice notice-info inline">' . '<p>' . '<strong>' . esc_html__( 'Último lote:', 'taxocommerce-dependiente' ) . '</strong>' . ' ';
             echo esc_html(number_format_i18n(absint($sample['items']??0))).' elementos · ';
@@ -104,7 +104,7 @@ final class TCD_Admin {
         }
 
         if ( 6 === absint( $state['lesson'] ?? 0 ) ) {
-            $faq = TCD_Sources::faq_diagnostics();
+            $faq = TaxoCommerce_Dependiente_Sources::faq_diagnostics();
             $ready = 'ready' === (string) ( $faq['status'] ?? '' );
             echo '<div class="notice ' . ( $ready ? 'notice-info' : 'notice-warning' ) . ' inline"><p><strong>Diagnóstico de la fuente L6 · FAQs:</strong> '
                 . esc_html( (string) ( $faq['message'] ?? 'Sin diagnóstico' ) ) . '</p>';
@@ -118,21 +118,21 @@ final class TCD_Admin {
         }
 
         if(11===absint($state['lesson']??0)){
-            $ling=TCD_Original_Linguista::state();
+            $ling=TaxoCommerce_Dependiente_Original_Linguista::state();
             $heartbeat=absint($ling['heartbeat_at']??0);
             $age=$heartbeat?max(0,time()-$heartbeat):0;
             echo '<h2>' . esc_html__( 'Diagnóstico M11 · Intérprete', 'taxocommerce-dependiente' ) . '</h2>';
-            echo '<p><strong>Estado Lingüista:</strong> '.esc_html((string)($ling['status']??'sin estado')).' · <strong>Lección:</strong> '.esc_html((string)($ling['current_lesson']??'—')).' · <strong>Cursor:</strong> '.esc_html((string)absint($ling['cursor']??0)).' · <strong>Progreso:</strong> '.esc_html((string)TCD_Original_Linguista::course_progress()).'%</p>';
+            echo '<p><strong>Estado Lingüista:</strong> '.esc_html((string)($ling['status']??'sin estado')).' · <strong>Lección:</strong> '.esc_html((string)($ling['current_lesson']??'—')).' · <strong>Cursor:</strong> '.esc_html((string)absint($ling['cursor']??0)).' · <strong>Progreso:</strong> '.esc_html((string)TaxoCommerce_Dependiente_Original_Linguista::course_progress()).'%</p>';
             echo '<p><strong>Último latido:</strong> '.esc_html($heartbeat?gmdate('Y-m-d H:i:s',$heartbeat).' UTC (hace '.$age.' s)':'Sin latido').' · <strong>Próximo lote permitido:</strong> '.esc_html(!empty($ling['not_before'])?gmdate('Y-m-d H:i:s',absint($ling['not_before'])).' UTC':'Inmediato').'</p>';
             if('running'===(string)($state['status']??'') && (!$heartbeat || $age>180))echo '<div class="notice notice-warning inline">' . '<p>' . esc_html__( 'Sin actividad del Intérprete desde hace más de 3 minutos. Comprueba la cola de procesos y el último error; no reinicies las lecciones L1–L10.', 'taxocommerce-dependiente' ) . '</p>' . '</div>';
             if(!empty($ling['last_error']))echo '<div class="notice notice-error inline"><p><strong>Error del Intérprete:</strong> '.esc_html((string)$ling['last_error']).'</p></div>';
             echo '<h3>' . esc_html__( 'Log independiente del Intérprete', 'taxocommerce-dependiente' ) . '</h3>';
-            echo '<textarea readonly spellcheck="false" style="width:100%;height:260px;font:12px/1.4 monospace;background:#111;color:#eee">'.esc_textarea(TCD_Learning_Log::interpreter_read()).'</textarea>';
+            echo '<textarea readonly spellcheck="false" style="width:100%;height:260px;font:12px/1.4 monospace;background:#111;color:#eee">'.esc_textarea(TaxoCommerce_Dependiente_Learning_Log::interpreter_read()).'</textarea>';
         }
         echo '<h2>' . esc_html__( 'Eventos recientes del proceso', 'taxocommerce-dependiente' ) . '</h2>';
         echo '<p class="description">' . esc_html__( 'Resumen estructurado de los últimos eventos de Academia. Se mantiene aquí, junto al log bruto, para que toda la trazabilidad técnica de Dependiente esté centralizada en una sola pestaña.', 'taxocommerce-dependiente' ) . '</p>';
         echo '<table class="widefat striped" style="margin-bottom:18px">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Fecha (UTC)', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Evento', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Detalles', 'taxocommerce-dependiente' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
-        $academy_logs=array_reverse(array_slice(TCD_Academy::logs(),-40));
+        $academy_logs=array_reverse(array_slice(TaxoCommerce_Dependiente_Academy::logs(),-40));
         if($academy_logs){
             foreach($academy_logs as $entry){
                 echo '<tr><td>'.esc_html((string)($entry['at']??'')).'</td><td>'.esc_html((string)($entry['event']??'')).'</td><td><code>'.esc_html(wp_json_encode((array)($entry['context']??array()),JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)).'</code></td></tr>';
@@ -149,8 +149,8 @@ final class TCD_Admin {
         echo '<p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
         echo '<a class="button button-primary" href="'.esc_url(self::tab_url('learning-log')).'">Actualizar ahora</a>';
         echo '<a class="button '.esc_attr($auto?'button-primary':'').'" href="'.esc_url($auto?self::tab_url('learning-log'):$auto_url).'">'.esc_html($auto?'Detener autoactualización':'Autoactualizar cada 10 s').'</a>';
-        echo '<a class="button" href="'.esc_url(TCD_Learning_Log::download_url()).'">Descargar TXT</a>';
-        echo '<a class="button" href="'.esc_url(TCD_Learning_Log::clear_url()).'" onclick="return confirm(\'¿Vaciar el log de aprendizaje? El aprendizaje y el conocimiento no se modifican.\')">Vaciar log</a>';
+        echo '<a class="button" href="'.esc_url(TaxoCommerce_Dependiente_Learning_Log::download_url()).'">Descargar TXT</a>';
+        echo '<a class="button" href="'.esc_url(TaxoCommerce_Dependiente_Learning_Log::clear_url()).'" onclick="return confirm(\'¿Vaciar el log de aprendizaje? El aprendizaje y el conocimiento no se modifican.\')">Vaciar log</a>';
         echo '</p>';
 
         echo '<textarea id="tcd-learning-log" readonly spellcheck="false" style="width:100%;height:68vh;min-height:480px;background:#111;color:#e6e6e6;font:12px/1.45 Consolas,Monaco,monospace;white-space:pre;overflow:auto;padding:12px">'.esc_textarea($log).'</textarea>';
@@ -190,7 +190,7 @@ final class TCD_Admin {
             $current_version=defined('TAXOCOMMERCE_DEPENDIENTE_VERSION') ? TAXOCOMMERCE_DEPENDIENTE_VERSION : 'desconocida';
             echo '<p><strong>Versión del motor que realizó el examen:</strong> '.esc_html($evaluated_version);
             echo ' · <strong>Plugin PHP cargado:</strong> '.esc_html($current_version).'.</p>';
-            if(TCD_Intelligence::quality_report_is_stale($lesson,$report)){
+            if(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale($lesson,$report)){
                 echo '<p>' . '<strong>' . esc_html__( 'Auditoría antigua o sin versión verificable:', 'taxocommerce-dependiente' ) . '</strong>' . ' ' . esc_html__( 'este resultado no acredita el ranking actual.', 'taxocommerce-dependiente' );
                 echo ' ' . esc_html__( 'Actualiza el plugin en STAGING si procede y utiliza «Revisar correcciones y reevaluar».', 'taxocommerce-dependiente' );
                 echo ' ' . esc_html__( 'No reinicies las diez lecciones.', 'taxocommerce-dependiente' ) . '</p>';
@@ -223,9 +223,9 @@ final class TCD_Admin {
         }
         echo '</div>';
 
-        echo '<p><a class="button button-primary" href="'.esc_url(TCD_Intelligence::quality_audit_json_url($lesson)).'">JSON · auditoría y corrección</a> ';
-        echo '<a class="button" href="'.esc_url(TCD_Intelligence::quality_csv_url($lesson)).'">CSV · fallos del examen</a> ';
-        echo '<a class="button" href="'.esc_url(TCD_Intelligence::quality_data_csv_url($lesson)).'">CSV · datos a revisar</a></p>';
+        echo '<p><a class="button button-primary" href="'.esc_url(TaxoCommerce_Dependiente_Intelligence::quality_audit_json_url($lesson)).'">JSON · auditoría y corrección</a> ';
+        echo '<a class="button" href="'.esc_url(TaxoCommerce_Dependiente_Intelligence::quality_csv_url($lesson)).'">CSV · fallos del examen</a> ';
+        echo '<a class="button" href="'.esc_url(TaxoCommerce_Dependiente_Intelligence::quality_data_csv_url($lesson)).'">CSV · datos a revisar</a></p>';
         echo '<p class="description">' . esc_html__( 'El JSON separa lo que debes corregir en WordPress, las ambigüedades y los fallos internos de Dependiente, e incluye la deuda de datos detectada en toda la lección. Los CSV son vistas tabulares para revisión o corrección masiva.', 'taxocommerce-dependiente' ) . '</p>';
 
         if($recommendations){
@@ -256,9 +256,9 @@ final class TCD_Admin {
     }
 
     private static function render_interpreter() {
-        $state=TCD_Original_Linguista::state();
-        $stats=TCD_Original_Interprete_DB::stats();
-        $progress=TCD_Original_Linguista::course_progress();
+        $state=TaxoCommerce_Dependiente_Original_Linguista::state();
+        $stats=TaxoCommerce_Dependiente_Original_Interprete_DB::stats();
+        $progress=TaxoCommerce_Dependiente_Original_Linguista::course_progress();
         $status=(string)($state['status']??'stopped');
         echo '<h2>' . esc_html__( 'Intérprete original v1.2.0 · formación lingüística', 'taxocommerce-dependiente' ) . '</h2>';
         echo '<p>' . esc_html__( 'Motor original: gramática, verbos, erratas, variantes, sinónimos, contexto, ambigüedad y evidencia validada. El Intérprete no busca productos ni pregunta: entrega una petición clara al Dependiente.', 'taxocommerce-dependiente' ) . '</p>';
@@ -276,7 +276,7 @@ final class TCD_Admin {
             echo '<input type="hidden" name="command" value="'.esc_attr($cmd).'">';
             echo '<button class="button '.esc_attr('start'===$cmd?'button-primary':'').'" type="submit">'.esc_html($label).'</button></form>';
         }
-        echo '<p><a class="button" href="'.esc_url(TCD_Original_Linguista::export_url('course')).'">Exportar evolución y evidencias JSON</a></p>';
+        echo '<p><a class="button" href="'.esc_url(TaxoCommerce_Dependiente_Original_Linguista::export_url('course')).'">Exportar evolución y evidencias JSON</a></p>';
         echo '<p>' . '<strong>' . 'M11:' . '</strong>' . ' ' . esc_html__( 'forma y comprueba comprensión lingüística; no suspende por no encontrar un ID de producto que el comprador nunca especificó.', 'taxocommerce-dependiente' ) . '</p>';
     }
 
@@ -288,7 +288,7 @@ final class TCD_Admin {
         if(!in_array($tab,array('overview','knowledge','backup','learning-log','auto-test','user-guide'),true))$tab='overview';
         // With no external process supervisor, an authorized view can advance
         // a handful of owner-locked Academy ticks when WP-Cron stalls.
-        if ( 'overview' === $tab ) TCD_Academy::admin_fallback_tick();
+        if ( 'overview' === $tab ) TaxoCommerce_Dependiente_Academy::admin_fallback_tick();
 
         echo '<div class="wrap">' . '<h1>' . esc_html__( 'TaxoCommerce Dependiente', 'taxocommerce-dependiente' ) . '</h1>';
         self::tabs($tab);
@@ -308,22 +308,22 @@ final class TCD_Admin {
         }
 
         if('user-guide'===$tab){
-            TCD_Manual::render();
+            TaxoCommerce_Dependiente_Manual::render();
             echo '</div>';
             return;
         }
         if('auto-test'===$tab){
-            TCD_Auto_Test::render();
+            TaxoCommerce_Dependiente_Auto_Test::render();
             echo '</div>';
             return;
         }
         if('knowledge'===$tab){
-            TCD_Knowledge_Transfer::render_admin_section();
+            TaxoCommerce_Dependiente_Knowledge_Transfer::render_admin_section();
             echo '</div>';
             return;
         }
         if('backup'===$tab){
-            TCD_Backup::render_admin_section();
+            TaxoCommerce_Dependiente_Backup::render_admin_section();
             echo '</div>';
             return;
         }
@@ -333,21 +333,21 @@ final class TCD_Admin {
             return;
         }
 
-        $state=TCD_Academy::state();
-        $syllabus=TCD_Sources::syllabus();
+        $state=TaxoCommerce_Dependiente_Academy::state();
+        $syllabus=TaxoCommerce_Dependiente_Sources::syllabus();
         $counts=array();
-        foreach(TCD_Academy::counts() as $row){
+        foreach(TaxoCommerce_Dependiente_Academy::counts() as $row){
             $counts[absint($row['lesson'])][sanitize_key((string)$row['status'])]=absint($row['total']);
         }
 
         echo '<p>' . esc_html__( 'Dependiente utiliza un único flujo interno:', 'taxocommerce-dependiente' ) . ' ' . '<strong>' . 'L1-L10' . '</strong>' . ' ' . esc_html__( 'para aprender y evaluar el catálogo,', 'taxocommerce-dependiente' ) . ' ' . '<strong>' . 'M11' . '</strong>' . ' ' . esc_html__( 'para construir y validar el Intérprete y', 'taxocommerce-dependiente' ) . ' ' . '<strong>' . 'M12' . '</strong>' . ' ' . esc_html__( 'para mantener el conocimiento actualizado. Cada L1-L10 conserva una', 'taxocommerce-dependiente' ) . ' ' . '<strong>' . esc_html__( 'foto fija auditable', 'taxocommerce-dependiente' ) . '</strong>' . esc_html__( '; toda la formación queda integrada en Dependiente, sin servicios auxiliares separados.', 'taxocommerce-dependiente' ) . '</p>';
 
         echo '<p style="display:flex;gap:8px;flex-wrap:wrap">';
-        echo '<a class="button button-secondary" href="'.esc_url(TCD_Academy::export_url(0)).'">Exportar auditoría L1–L10 · JSON</a>';
+        echo '<a class="button button-secondary" href="'.esc_url(TaxoCommerce_Dependiente_Academy::export_url(0)).'">Exportar auditoría L1–L10 · JSON</a>';
         echo '</p>';
         echo '<p class="description">' . esc_html__( 'Este JSON sirve para auditar el aprendizaje de las diez lecciones. El conocimiento portable y el backup se gestionan únicamente desde sus pestañas específicas para evitar accesos duplicados.', 'taxocommerce-dependiente' ) . '</p>';
 
-        $thresholds=TCD_Intelligence::quality_thresholds();
+        $thresholds=TaxoCommerce_Dependiente_Intelligence::quality_thresholds();
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'" style="background:#fff;border:1px solid #c3c4c7;padding:14px;margin:12px 0 20px">';
         wp_nonce_field('tcd_academy_control');
         echo '<input type="hidden" name="action" value="tcd_academy_control">';
@@ -364,8 +364,8 @@ final class TCD_Admin {
         echo '<p class="description">' . esc_html__( 'Guardar no aprueba automáticamente las lecciones suspendidas ni altera los exámenes. Para continuar una lección ya suspendida, revisa sus fallos y acepta expresamente el resultado cuando alcance el nuevo mínimo.', 'taxocommerce-dependiente' ) . '</p>';
         echo '</form>';
 
-        $priority=TCD_Load::priority();
-        $sample=TCD_Load::last_sample();
+        $priority=TaxoCommerce_Dependiente_Load::priority();
+        $sample=TaxoCommerce_Dependiente_Load::last_sample();
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'" style="padding:14px;background:#fff;border:1px solid #c3c4c7;margin:12px 0 20px">';
         wp_nonce_field('tcd_academy_control');
         echo '<input type="hidden" name="action" value="tcd_academy_control"><input type="hidden" name="tcd_action" value="priority">';
@@ -374,14 +374,14 @@ final class TCD_Admin {
         echo '<span>' . esc_html__( '1 · Suave', 'taxocommerce-dependiente' ) . '</span>';
         echo '<input id="tcd-priority" name="priority" type="range" min="1" max="5" step="1" value="'.esc_attr((string)$priority).'" style="flex:1" aria-describedby="tcd-priority-help tcd-priority-value">';
         echo '<span>' . esc_html__( '5 · Máxima', 'taxocommerce-dependiente' ) . '</span>';
-        echo '<output id="tcd-priority-value" for="tcd-priority"><strong>'.esc_html((string)$priority).' · '.esc_html(TCD_Load::label($priority)).'</strong></output>';
+        echo '<output id="tcd-priority-value" for="tcd-priority"><strong>'.esc_html((string)$priority).' · '.esc_html(TaxoCommerce_Dependiente_Load::label($priority)).'</strong></output>';
         echo '</div>';
         echo '<p id="tcd-priority-help" class="description">' . esc_html__( '1 trabaja suavemente a largo plazo; 3 es el equilibrio recomendado; 5 prioriza terminar cuanto antes. Dependiente ajusta automáticamente el tamaño del lote según el coste real de sus peticiones.', 'taxocommerce-dependiente' ) . '</p>';
         echo '<button type="submit" class="button button-primary">' . esc_html__( 'Guardar prioridad', 'taxocommerce-dependiente' ) . '</button>';
         if($sample){
             $cpu=null!==($sample['cpu_percent']??null) ? number_format_i18n((float)$sample['cpu_percent'],1).' % CPU petición' : 'CPU petición no disponible';
             $memory=isset($sample['memory_peak']) ? size_format(absint($sample['memory_peak'])) : '—';
-            echo '<p class="description" style="margin-top:10px">Último lote: '.esc_html(number_format_i18n(absint($sample['items']??0))).' elementos · '.esc_html($cpu).' · '.esc_html(number_format_i18n((float)($sample['elapsed']??0),2)).' s · pico '.esc_html($memory).' · siguiente lote '.esc_html(number_format_i18n(absint($sample['next_batch']??TCD_Load::batch_size()))).'.</p>';
+            echo '<p class="description" style="margin-top:10px">Último lote: '.esc_html(number_format_i18n(absint($sample['items']??0))).' elementos · '.esc_html($cpu).' · '.esc_html(number_format_i18n((float)($sample['elapsed']??0),2)).' s · pico '.esc_html($memory).' · siguiente lote '.esc_html(number_format_i18n(absint($sample['next_batch']??TaxoCommerce_Dependiente_Load::batch_size()))).'.</p>';
         }
         echo '<script>(function(){var s=document.getElementById("tcd-priority"),o=document.getElementById("tcd-priority-value");if(!s||!o)return;var l={1:"Suave",2:"Baja",3:"Normal",4:"Alta",5:"Máxima"};s.addEventListener("input",function(){o.innerHTML="<strong>"+s.value+" · "+l[s.value]+"</strong>";});})();</script>';
         echo '</form>';
@@ -389,9 +389,9 @@ final class TCD_Admin {
         echo '<div style="background:#fff;border:1px solid #c3c4c7;padding:14px;margin-bottom:16px">';
         echo '<h2 style="margin-top:0">Estado: '.esc_html((string)$state['status']).'</h2>';
         $module=absint($state['lesson']??1);
-        $current_snapshot=TCD_Academy::snapshot_for_lesson($module);
-        $quality_progress=class_exists('TCD_Intelligence',false)
-            ? TCD_Intelligence::quality_progress($module,absint($current_snapshot['id']??0))
+        $current_snapshot=TaxoCommerce_Dependiente_Academy::snapshot_for_lesson($module);
+        $quality_progress=class_exists('TaxoCommerce_Dependiente_Intelligence',false)
+            ? TaxoCommerce_Dependiente_Intelligence::quality_progress($module,absint($current_snapshot['id']??0))
             : array();
         $identity_backfill_done=absint($state['identity_backfill_done']??0);
         $identity_backfill_total=absint($state['identity_backfill_total']??0);
@@ -443,11 +443,11 @@ final class TCD_Admin {
         echo '<h2>' . esc_html__( 'Las diez lecciones', 'taxocommerce-dependiente' ) . '</h2>';
         echo '<table class="widefat striped">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Lección', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Qué aprende', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Foto fija / progreso', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Aprendidos', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'No aprendidos', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Calidad', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Auditoría', 'taxocommerce-dependiente' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
         foreach($syllabus as $no=>$lesson){
-            $snapshot=TCD_Academy::snapshot_for_lesson($no);
+            $snapshot=TaxoCommerce_Dependiente_Academy::snapshot_for_lesson($no);
             $status=$snapshot?(string)$snapshot['status']:'Pendiente';
             $sources=$snapshot?absint($snapshot['source_count']):0;
             $signature=$snapshot?(string)$snapshot['source_signature']:'';
-            $planned=TCD_Sources::source_total($no);
+            $planned=TaxoCommerce_Dependiente_Sources::source_total($no);
             $is_current=$no===absint($state['lesson']);
             $building=$is_current && 'snapshot'===(string)($state['phase']??'');
             $identity_backfill_in_progress=$is_current && $identity_backfill_active;
@@ -491,7 +491,7 @@ final class TCD_Admin {
             echo '</td>';
             echo '<td>'.esc_html(number_format_i18n(absint($counts[$no]['learned']??0))).'</td>';
             echo '<td>'.esc_html(number_format_i18n(absint($counts[$no]['unlearned']??0))).'</td>';
-            $quality=TCD_Intelligence::quality_for_lesson($no);
+            $quality=TaxoCommerce_Dependiente_Intelligence::quality_for_lesson($no);
             echo '<td>';
             if($quality){
                 $quality_report=self::quality_report($quality);
@@ -540,46 +540,46 @@ final class TCD_Admin {
                     echo '<div class="description">' . esc_html__( 'Aceptación manual: conserva la nota y los fallos; activa el aprendizaje y avanza a la siguiente lección.', 'taxocommerce-dependiente' ) . '</div>';
                 }
                 echo '<div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap">';
-                echo '<a class="button button-small" href="'.esc_url(TCD_Intelligence::quality_audit_json_url($no)).'">JSON auditoría</a>';
-                echo '<a class="button button-small" href="'.esc_url(TCD_Intelligence::quality_csv_url($no)).'">CSV examen</a>';
+                echo '<a class="button button-small" href="'.esc_url(TaxoCommerce_Dependiente_Intelligence::quality_audit_json_url($no)).'">JSON auditoría</a>';
+                echo '<a class="button button-small" href="'.esc_url(TaxoCommerce_Dependiente_Intelligence::quality_csv_url($no)).'">CSV examen</a>';
                 echo '</div>';
             }else echo '—';
             echo '</td>';
             echo '<td>';
             if($snapshot){
-                echo '<a class="button button-small" href="'.esc_url(TCD_Academy::export_url($no)).'">JSON aprendizaje</a> ';
-                if($quality)echo '<a class="button button-small" href="'.esc_url(TCD_Intelligence::quality_audit_json_url($no)).'">JSON auditoría</a> ';
-                echo '<a class="button button-small" href="'.esc_url(TCD_Intelligence::quality_data_csv_url($no)).'">CSV datos</a>';
+                echo '<a class="button button-small" href="'.esc_url(TaxoCommerce_Dependiente_Academy::export_url($no)).'">JSON aprendizaje</a> ';
+                if($quality)echo '<a class="button button-small" href="'.esc_url(TaxoCommerce_Dependiente_Intelligence::quality_audit_json_url($no)).'">JSON auditoría</a> ';
+                echo '<a class="button button-small" href="'.esc_url(TaxoCommerce_Dependiente_Intelligence::quality_data_csv_url($no)).'">CSV datos</a>';
             }else echo '—';
             echo '</td></tr>';
         }
         echo '</tbody></table>';
 
-        $current_quality=TCD_Intelligence::quality_for_lesson(absint($state['lesson']??0));
+        $current_quality=TaxoCommerce_Dependiente_Intelligence::quality_for_lesson(absint($state['lesson']??0));
         if($current_quality && 'failed'===(string)($current_quality['status']??'')){
             self::render_quality_diagnosis(absint($state['lesson']??0),$current_quality);
         }
 
-        $interpreter=TCD_Intelligence::interpreter_state();
-        $maintenance=TCD_Maintenance::state();
-        $feedback=class_exists('TCD_Feedback',false)?TCD_Feedback::stats():array();
-        $linguista=TCD_Original_Linguista::state();
-        $lexicon=TCD_Original_Interprete_DB::stats();
+        $interpreter=TaxoCommerce_Dependiente_Intelligence::interpreter_state();
+        $maintenance=TaxoCommerce_Dependiente_Maintenance::state();
+        $feedback=class_exists('TaxoCommerce_Dependiente_Feedback',false)?TaxoCommerce_Dependiente_Feedback::stats():array();
+        $linguista=TaxoCommerce_Dependiente_Original_Linguista::state();
+        $lexicon=TaxoCommerce_Dependiente_Original_Interprete_DB::stats();
         echo '<h2>' . esc_html__( 'M11 · Intérprete original y M12 · Actualización', 'taxocommerce-dependiente' ) . '</h2>';
         echo '<table class="widefat striped">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Módulo', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Estado', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Resultado', 'taxocommerce-dependiente' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
         echo '<tr>' . '<td>' . '<strong>' . esc_html__( 'M11 · Lingüista original v1.2.0', 'taxocommerce-dependiente' ) . '</strong>' . '</td>';
         echo '<td>'.esc_html((string)($linguista['status']??'Pendiente')).'</td><td>';
-        echo esc_html((string)TCD_Original_Linguista::course_progress()).'% curso lingüístico · ';
+        echo esc_html((string)TaxoCommerce_Dependiente_Original_Linguista::course_progress()).'% curso lingüístico · ';
         echo esc_html(number_format_i18n(absint($lexicon['active']??0))).' expresiones activas · ';
         echo esc_html(number_format_i18n(absint($lexicon['evidence']??0))).' evidencias';
         echo '<p class="description">' . esc_html__( 'El examen antiguo de 180 IDs era una prueba de búsqueda, no de interpretación lingüística, y ya no bloquea el curso.', 'taxocommerce-dependiente' ) . '</p>' . '</td>' . '</tr>';
         echo '<tr>' . '<td colspan="3">' . '<details>' . '<summary>' . '<strong>' . esc_html__( 'L11 · Fases de comprensión lingüística y evolución', 'taxocommerce-dependiente' ) . '</strong>' . '</summary>';
         echo '<p>' . esc_html__( 'Formación lingüística dentro de Dependiente. Prioridad de CPU compartida con L1–L10.', 'taxocommerce-dependiente' ) . '</p>';
         echo '<table class="widefat striped">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Fase', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Estado', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Progreso', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Aprendidas', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Rechazadas', 'taxocommerce-dependiente' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
-        foreach(TCD_Original_Linguista::lesson_statuses() as $phase){
+        foreach(TaxoCommerce_Dependiente_Original_Linguista::lesson_statuses() as $phase){
             echo '<tr><td>'.esc_html((string)($phase['title']??$phase['key']??'')).'</td><td>'.esc_html((string)($phase['status']??'')).'</td><td>'.esc_html((string)absint($phase['progress']??0)).'%</td><td>'.esc_html(number_format_i18n(absint($phase['learned']??0))).'</td><td>'.esc_html(number_format_i18n(absint($phase['rejected']??0))).'</td></tr>';
         }
-        echo '</tbody></table><p><a class="button" href="'.esc_url(TCD_Original_Linguista::export_url('course')).'">Exportar evolución lingüística JSON</a></p></details></td></tr>';
+        echo '</tbody></table><p><a class="button" href="'.esc_url(TaxoCommerce_Dependiente_Original_Linguista::export_url('course')).'">Exportar evolución lingüística JSON</a></p></details></td></tr>';
         echo '<tr><td><strong>M12 · Actualización continua</strong></td><td>'.esc_html((string)($maintenance['status']??'Pendiente')).'</td><td>';
         echo 'Productos actualizados: '.esc_html(number_format_i18n(absint($maintenance['products_updated']??0))).' · ';
         echo 'categorías: '.esc_html(number_format_i18n(absint($maintenance['categories_updated']??0))).' · ';
@@ -602,7 +602,7 @@ final class TCD_Admin {
         echo '<div class="description">' . esc_html__( 'Un clic aislado no enseña una regla. Las aclaraciones pesan más, pero también necesitan repetición antes de activarse.', 'taxocommerce-dependiente' ) . '</div>';
         echo '</td></tr></tbody></table>';
 
-        TCD_Continuous_Training::render();
+        TaxoCommerce_Dependiente_Continuous_Training::render();
 
         echo '<h2>' . esc_html__( 'Asistente e integración', 'taxocommerce-dependiente' ) . '</h2>';
         echo '<p>El shortcode canónico del plugin moderno es <code>[taxocommerce_dependiente_moderno]</code>. En STAGING, <code>[taxocommerce_dependiente]</code> también apunta al moderno para facilitar pruebas; en PRO, si el Dependiente antiguo está cargado, ese alias queda reservado al plugin antiguo.</p>';
