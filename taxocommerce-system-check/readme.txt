@@ -66,6 +66,7 @@ No. Its local source checks and reports are separate from the official Plugin Ch
 
 = 0.2.53 =
 * Add 53 Code Check gettext keys per locale (265 translations in ES, EN, FR, DE and NL), including findings, remedies, severity sections and diagnostic summaries. Preserve all 690 existing entries, rebuild five native MO catalogs and verify POT/PO/MO agreement. No diagnostic logic, settings or data changes. Issue #3212.
+* Document the specific bounded taxonomy sample (maximum 12 category roots and 20 IDs per query, no found-row count) at the flagged line for Plugin Check. Preserve its query and exclusion behavior. Refs #3212.
 
 = 0.2.52 =
 * Add one-click automatic coherence sampling by configured market and public content type, native menu evidence, coverage gaps and external product exclusion. Preserve manual mode and fix nonce verification structure (#3176).

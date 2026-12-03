@@ -1,6 +1,7 @@
 ## [0.2.53] — 2026-12-03 — Traducciones del chequeo de código (#3212)
 
 - 53 nuevas cadenas por idioma (265 traducciones ES/EN/FR/DE/NL): hallazgos, recomendaciones, gravedad, secciones y resumen de diagnósticos. Conserva las 690 entradas anteriores, recompila los cinco MO y refuerza la regresión POT/PO/MO. Sin cambios en lógica, configuración ni datos.
+- Documenta en la línea señalada por Plugin Check la consulta taxonómica acotada del muestreo (12 raíces, 20 identificadores, sin recuento de paginación). No cambia la consulta ni sus exclusiones.
 
 ## [0.2.52] — 2026-12-02 — Automatic coherence sample (#3176)
 

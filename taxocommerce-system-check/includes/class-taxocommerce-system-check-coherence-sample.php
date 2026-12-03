@@ -196,6 +196,7 @@ final class TaxoCommerce_System_Check_Coherence_Sample {
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- At most twenty products under selected market categories.
             $tax_query = $args['tax_query'] ?? array();
             $tax_query[] = array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array_slice( $roots, 0, 12 ), 'include_children' => true );
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Explicit, bounded diagnostic sample: at most 12 category roots, 20 IDs and no pagination count; taxonomy filtering is required before sampling.
             $queries[] = array_merge( $args, array( 'tax_query' => $tax_query ) );
         }
         if ( $market === $default ) {
