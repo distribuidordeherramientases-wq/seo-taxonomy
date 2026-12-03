@@ -52,6 +52,15 @@ tcd_expect( 1 === substr_count( $html, 'portrait.jpg' ), 'Featured image appears
 tcd_expect( false !== strpos( $html, 'tcd-assistant-form-fields' ), 'Prominent search form exists' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-status' ), 'Answers retained' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-results' ), 'Results retained' );
+tcd_expect( false !== strpos( $html, 'tcd-assistant-querylog' ), 'Classic left query log is restored' );
+tcd_expect( false !== strpos( $html, 'Recorrido de la búsqueda' ), 'Classic query trace heading is restored' );
+tcd_expect( false !== strpos( $html, 'tcd-assistant-response' ), 'Answer panel retained' );
+tcd_expect( false !== strpos( $html, 'tcd-assistant-feedback' ), 'Explicit yes/no response rating is restored' );
+tcd_expect( false !== strpos( $html, 'renderLog(data)' ), 'Query data is rendered in the left log' );
+tcd_expect( false !== strpos( $html, 'renderFeedback()' ), 'Answer rating is rendered on response' );
+tcd_expect( false !== strpos( $html, "event:'rating'" ), 'Answer rating uses existing feedback endpoint' );
+tcd_expect( false !== strpos( $html, 'tcd-assistant-products' ), 'Optional products panel retained below response' );
+tcd_expect( false !== strpos( $html, 'productsPanel.hidden=!rows.length' ), 'Products are hidden unless returned' );
 tcd_expect( false !== strpos( $html, 'fetch(url.toString()' ), 'Existing search transport is unchanged' );
 tcd_expect( false !== strpos( $html, 'tcd-product-link' ), 'Product feedback code retained' );
 
@@ -67,7 +76,12 @@ tcd_expect( 1 === count( $GLOBALS['tcd_test_styles'] ), 'No styling is enqueued 
 
 $css = file_get_contents( dirname( __DIR__ ) . '/assets/assistant-public.css' );
 tcd_expect( false !== strpos( $css, '.featured-image.page-header-image' ), 'Original theme hero is hidden only on scoped page' );
-tcd_expect( false !== strpos( $css, 'grid-template-columns:' ), 'Desktop portrait and conversation are side by side' );
-tcd_expect( false !== strpos( $css, '@media (max-width: 620px)' ), 'Small screens use compact portrait and full-width query' );
+tcd_expect( false !== strpos( $css, 'grid-template-columns:' ), 'Classic query sidebar and conversation are side by side' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-querylog' ), 'Left query trace is visibly styled' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-portrait' ), 'Featured portrait is compact within sidebar' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-response' ), 'Responses dominate main panel' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-feedback' ), 'Explicit rating appears within response' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-products' ), 'Products appear below response when returned' );
+tcd_expect( false !== strpos( $css, '@media (max-width: 700px)' ), 'Small screens prioritize full-width query/answer and move log below' );
 
 echo 'Dependiente frontend layout smoke OK.' . PHP_EOL;
