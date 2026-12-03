@@ -3,6 +3,7 @@
  * Plugin Name: TaxoCommerce Redirects Lite
  * Description: Independent WordPress redirect manager with 301/302 rules, import/export and structural validation. No traffic statistics.
  * Version: 0.1.0
+ * Release Date: 2026-12-03
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: David Perez
@@ -181,6 +182,13 @@ final class Plugin {
         }
         $fields = array( 'origin_url' => $from, 'target_url' => $to, 'status_code' => $code, 'updated_at' => current_time( 'mysql', true ) );
         if ( $id ) {
+            $found = false;
+            foreach ( self::rows() as $row ) {
+                if ( absint( $row->id ) === $id ) { $found = true; break; }
+            }
+            if ( ! $found ) {
+                return new \WP_Error( 'tcrl_missing', __( 'La regla que intentas editar no existe.', 'taxocommerce-redirects-lite' ) );
+            }
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Update only plugin-owned validated rule.
             $ok = $wpdb->update( self::table(), $fields, array( 'id' => absint( $id ) ), array( '%s', '%s', '%d', '%s' ), array( '%d' ) );
             return false === $ok ? new \WP_Error( 'tcrl_update', __( 'No se pudo actualizar.', 'taxocommerce-redirects-lite' ) ) : $id;
@@ -283,7 +291,7 @@ final class Plugin {
         global $wp_filesystem;
         $raw = $wp_filesystem ? $wp_filesystem->get_contents( (string) $file['tmp_name'] ) : false;
         $json = is_string( $raw ) ? json_decode( $raw, true ) : null;
-        if ( ! is_array( $json ) || empty( $json['redirects'] ) || ! is_array( $json['redirects'] )
+        if ( ! is_array( $json ) || ! isset( $json['redirects'] ) || ! is_array( $json['redirects'] )
             || count( $json['redirects'] ) > self::MAX_ROWS ) {
             return __( 'El archivo no contiene reglas válidas.', 'taxocommerce-redirects-lite' );
         }
@@ -343,7 +351,7 @@ final class Plugin {
                 <?php wp_nonce_field( 'tcrl_manage' ); ?>
                 <input type="hidden" name="action" value="tcrl_manage">
                 <input type="hidden" name="task" value="toggle">
-                <label><input type="checkbox" name="enabled" value="1" <?php checked( 'yes' !== get_option( 'tcrl_redirects_enabled', 'yes' ) ); ?>>
+                <label><input type="checkbox" name="enabled" value="1" <?php checked( 'no' !== get_option( 'tcrl_redirects_enabled', 'yes' ) ); ?>>
                 <?php esc_html_e( 'Motor Lite habilitado', 'taxocommerce-redirects-lite' ); ?></label>
                 <?php submit_button( __( 'Guardar', 'taxocommerce-redirects-lite' ), 'secondary', 'submit', false ); ?>
             </form>
