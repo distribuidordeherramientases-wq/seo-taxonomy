@@ -96,10 +96,30 @@ async function inspect(browser, kind, width, height) {
                 feedback: Boolean(select('.tcd-assistant-feedback')),
                 docWidth: Math.round(document.documentElement.scrollWidth),
                 shellCssVersion: css,
-                bodyClasses: [...document.body.classList].filter(x => x.startsWith('tcd-'))
+                bodyClasses: [...document.body.classList].filter(x => x.startsWith('tcd-')),
+                pageTextExcerpt: document.body.innerText.replace(/\\s+/g, ' ').slice(0, 170)
             };
         });
         Object.assign(data, metrics, { httpCode: response?.status() ?? 0 });
+        const rest = await page.evaluate(async () => {
+            try {
+                const r = await fetch('/wp-json/wp/v2/pages?slug=dependiente&_fields=id,slug,template,content,status');
+                const pages = r.ok ? await r.json() : [];
+                const first = Array.isArray(pages) ? pages[0] : null;
+                const rendered = first && first.content ? String(first.content.rendered || '') : '';
+                return {
+                    httpCode: r.status,
+                    id: first?.id || null,
+                    template: first?.template || '',
+                    renderedExcerpt: rendered.replace(/\\s+/g, ' ').slice(0, 280),
+                    hasModernShortcode: rendered.includes('taxocommerce_dependiente_moderno'),
+                    hasRenderedAssistant: rendered.includes('tcd-assistant')
+                };
+            } catch (e) {
+                return { error: e.message };
+            }
+        });
+        data.stagePageRest = rest;
         const screenshot = path.join(outDir, 'dependiente-staging-' + kind + '.png');
         await page.screenshot({ path: screenshot, fullPage: true, animations: 'disabled', timeout: 20000 });
         data.screenshot = path.basename(screenshot);
