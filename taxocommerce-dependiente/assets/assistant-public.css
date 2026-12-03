@@ -1,0 +1,169 @@
+/**
+ * Public Dependiente layout: content-first, with an optional featured portrait.
+ * Scoped to assistant pages and instances; no effects on other templates.
+ */
+body.tcd-assistant-page .featured-image.page-header-image {
+    display: none !important;
+}
+
+body.tcd-assistant-page #primary.page-corporate {
+    width: 100%;
+    max-width: none;
+}
+
+body.tcd-assistant-page .page-corporate .page-container {
+    width: 100%;
+    max-width: 1180px;
+    box-sizing: border-box;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+body.tcd-assistant-page .page-corporate .page-content-box {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+}
+
+.tcd-assistant-layout {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.tcd-assistant-layout--with-image {
+    display: grid;
+    grid-template-columns: minmax(145px, 210px) minmax(0, 1fr);
+    gap: clamp(18px, 3vw, 36px);
+    align-items: start;
+}
+
+.tcd-assistant-portrait {
+    width: 100%;
+    max-width: 210px;
+    min-width: 0;
+    margin: 0;
+}
+
+.tcd-assistant-portrait img,
+.tcd-assistant-portrait .tcd-assistant-avatar {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 290px;
+    object-fit: contain;
+    object-position: center top;
+    border-radius: 12px;
+}
+
+.tcd-assistant-layout .tcd-assistant {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+}
+
+.tcd-assistant-layout .tcd-assistant-form {
+    margin: 0;
+}
+
+.tcd-assistant-layout .tcd-assistant-form label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 1.15rem;
+    line-height: 1.45;
+}
+
+.tcd-assistant-layout .tcd-assistant-form-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.tcd-assistant-layout .tcd-assistant-form-fields input[type="search"] {
+    flex: 1 1 320px;
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+    min-height: 50px;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    font-size: 1rem;
+}
+
+.tcd-assistant-layout .tcd-assistant-form-fields button {
+    flex: 0 1 auto;
+    min-height: 50px;
+    padding: 11px 20px;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.tcd-assistant-layout .tcd-assistant-status,
+.tcd-assistant-layout .tcd-assistant-clarification,
+.tcd-assistant-layout .tcd-assistant-results,
+.tcd-assistant-layout .tcd-assistant-suggestions {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.tcd-assistant-layout .tcd-assistant-status:not(:empty) {
+    padding: 16px 18px;
+    background: #f3f7fc;
+    border-left: 4px solid #2271b1;
+    border-radius: 6px;
+}
+
+.tcd-assistant-layout .tcd-assistant-clarification:not(:empty),
+.tcd-assistant-layout .tcd-assistant-results:not(:empty),
+.tcd-assistant-layout .tcd-assistant-suggestions:not(:empty) {
+    padding: 12px 0;
+}
+
+.tcd-assistant-layout .tcd-result-list {
+    width: 100%;
+}
+
+.tcd-assistant-layout .tcd-assistant-note {
+    margin-top: 20px;
+    font-size: .9rem;
+}
+
+@media (max-width: 800px) {
+    .tcd-assistant-layout--with-image {
+        grid-template-columns: minmax(100px, 145px) minmax(0, 1fr);
+        gap: 18px;
+    }
+}
+
+@media (max-width: 620px) {
+    .tcd-assistant-layout--with-image {
+        display: block;
+    }
+
+    .tcd-assistant-portrait {
+        width: 108px;
+        max-width: 108px;
+        margin: 0 0 16px;
+    }
+
+    .tcd-assistant-portrait img,
+    .tcd-assistant-portrait .tcd-assistant-avatar {
+        max-height: 142px;
+    }
+
+    .tcd-assistant-layout .tcd-assistant-form-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .tcd-assistant-layout .tcd-assistant-form-fields input[type="search"],
+    .tcd-assistant-layout .tcd-assistant-form-fields button {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+}
