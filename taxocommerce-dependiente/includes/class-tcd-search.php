@@ -366,12 +366,12 @@ final class TaxoCommerce_Dependiente_Search {
                 ];
                 if(Array.isArray(interpretation.concepts)&&interpretation.concepts.length){
                     entries.push(['Conceptos detectados',interpretation.concepts.map(function(v){
-                        return typeof v==='string'?v:(v.label||v.slug||v.name||'');
+                        return typeof v==='string'?v:(v&&typeof v==='object'?(v.label||v.slug||v.name||''):'');
                     }).filter(Boolean).join(', ')]);
                 }
                 if(Array.isArray(interpretation.actions)&&interpretation.actions.length){
                     entries.push(['Acciones detectadas',interpretation.actions.map(function(v){
-                        return typeof v==='string'?v:(v.label||v.slug||v.name||'');
+                        return typeof v==='string'?v:(v&&typeof v==='object'?(v.label||v.slug||v.name||''):'');
                     }).filter(Boolean).join(', ')]);
                 }
                 if(decision.confidence!==undefined&&decision.confidence!==null){
