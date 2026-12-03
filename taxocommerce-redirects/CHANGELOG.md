@@ -1,6 +1,7 @@
 ## [0.1.27] — 2026-12-03 — Traducciones administrativas (#3227)
 
 - Incorpora 16 claves gettext por idioma (80 entradas ES/EN/FR/DE/NL) para el control del motor, avisos, consolidación de cadenas, confirmaciones y Autocheck. Conserva las 217 claves anteriores, recompila los cinco MO y amplía la regresión POT/PO/MO. 233 claves por idioma, sin entradas vacías. Sin cambios en comportamiento, reglas, permisos ni datos.
+- Alinea el nombre del readme con la cabecera Pro existente (Plugin Check).
 
 ## [0.1.25] — 2026-11-30 — Traducciones administrativas del chequeo de código (#3117)
 
