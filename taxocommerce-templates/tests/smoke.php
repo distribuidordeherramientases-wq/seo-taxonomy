@@ -558,6 +558,71 @@ tct_assert( strpos( $entrypoint, "load_textdomain( \$domain, \$catalog );" ) !==
 
 
 
+// Compare every catalog with the template and its compiled binary, including plurals.
+function tct_smoke_po_entries( $path ) {
+    $entries = array();
+    $id = null;
+    $plural = null;
+    $values = array();
+    $part = '';
+    $index = 0;
+    $flush = static function () use ( &$entries, &$id, &$plural, &$values, &$part ) {
+        if ( null !== $id ) {
+            $key = $id . ( null === $plural ? '' : "\0" . $plural );
+            tct_assert( ! array_key_exists( $key, $entries ), 'Duplicate gettext key.' );
+            $entries[ $key ] = implode( "\0", $values );
+        }
+        $id = null;
+        $plural = null;
+        $values = array();
+        $part = '';
+    };
+    foreach ( file( $path, FILE_IGNORE_NEW_LINES ) as $line ) {
+        if ( 0 === strpos( $line, 'msgid ' ) ) {
+            $flush();
+            $id = json_decode( substr( $line, 6 ), true );
+            $part = 'id';
+        } elseif ( 0 === strpos( $line, 'msgid_plural ' ) ) {
+            $plural = json_decode( substr( $line, 13 ), true );
+            $part = 'plural';
+        } elseif ( preg_match( '/^msgstr(?:\[(\d+)\])? (.*)$/', $line, $match ) ) {
+            $index = (int) ( $match[1] ?? 0 );
+            $values[ $index ] = json_decode( $match[2], true );
+            $part = 'value';
+        } elseif ( isset( $line[0] ) && '"' === $line[0] ) {
+            $fragment = json_decode( $line, true );
+            if ( 'id' === $part ) {
+                $id .= $fragment;
+            } elseif ( 'plural' === $part ) {
+                $plural .= $fragment;
+            } elseif ( 'value' === $part ) {
+                $values[ $index ] .= $fragment;
+            }
+        } elseif ( '' === trim( $line ) ) {
+            $flush();
+        }
+    }
+    $flush();
+    ksort( $entries );
+    return $entries;
+}
+$catalog_stem = TCT_DIR . 'languages/taxocommerce-templates';
+$catalog_pot = tct_smoke_po_entries( $catalog_stem . '.pot' );
+tct_assert( count( $catalog_pot ) >= 290, 'Administrative catalog must include the new translations.' );
+foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $catalog_locale ) {
+    $po = tct_smoke_po_entries( $catalog_stem . '-' . $catalog_locale . '.po' );
+    $mo = tct_smoke_mo_entries( $catalog_stem . '-' . $catalog_locale . '.mo' );
+    ksort( $mo );
+    tct_assert( array_keys( $po ) === array_keys( $catalog_pot ), 'POT/PO keys must agree: ' . $catalog_locale );
+    tct_assert( $po === $mo, 'PO/MO values must agree: ' . $catalog_locale );
+    foreach ( $po as $key => $value ) {
+        if ( '' !== $key ) {
+            tct_assert( ! in_array( '', explode( "\0", $value ), true ), 'Every translation and plural must be present.' );
+        }
+    }
+}
+tct_assert( false !== strpos( $entrypoint, 'determine_locale()' ), 'Use WordPress request locale, including administrator profile locale.' );
+
 $sync_src = file_get_contents( TCT_DIR . 'includes/class-tct-category-content-sync.php' );
 tct_assert( strpos( $sync_src, 'check_admin_referer( self::ACTION )' ) !== false,
     'SEO content reconciliation requires nonce' );
