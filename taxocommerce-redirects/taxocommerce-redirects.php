@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Redirects Pro - SEO Redirect Manager
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-redirects/
  * Description: 301/302 redirect management and assisted deletion for WordPress and WooCommerce content, with optional TaxoCommerce Core integration.
- * Version: 0.1.26
+ * Version: 0.1.27
  * Release Date: 2026-12-03
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -31,7 +31,7 @@ require_once __DIR__ . '/includes/class-user-guide.php';
 require_once __DIR__ . '/includes/class-assisted-delete.php';
 
 final class Plugin {
-    const VERSION = '0.1.26';
+    const VERSION = '0.1.27';
     const SLUG = 'taxocommerce-redirects';
     const CONFIRM_SLUG = 'taxocommerce-redirects-confirm';
 
