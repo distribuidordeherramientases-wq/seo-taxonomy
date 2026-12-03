@@ -319,6 +319,11 @@ final class TaxoCommerce_Dependiente_Search {
             var clarification=root.querySelector('.tcd-assistant-clarification');
             var results=root.querySelector('.tcd-assistant-results');
             var suggestions=root.querySelector('.tcd-assistant-suggestions');
+            var responsePanel=root.querySelector('.tcd-assistant-response');
+            var productsPanel=root.querySelector('.tcd-assistant-products');
+            var feedback=root.querySelector('.tcd-assistant-feedback');
+            var layout=root.closest('.tcd-assistant-layout');
+            var queryLog=layout?layout.querySelector('.tcd-assistant-querylog-content'):null;
             var searchEndpoint=root.getAttribute('data-search');
             var feedbackEndpoint=root.getAttribute('data-feedback');
             var storageKey='tcd_feedback_session';
@@ -343,13 +348,84 @@ final class TaxoCommerce_Dependiente_Search {
                 clarification.innerHTML='';
                 results.innerHTML='';
                 suggestions.innerHTML='';
+                feedback.innerHTML='';
+                feedback.hidden=true;
+                productsPanel.hidden=true;
+            }
+
+            function renderLog(data){
+                if(!queryLog)return;
+                var linguistic=data.linguistic_interpreter||{};
+                var interpretation=data.interpretation||{};
+                var decision=data.decision||{};
+                var entries=[
+                    ['Consulta recibida',data.query||currentQuery],
+                    ['Texto interpretado',linguistic.search_query||''],
+                    ['Dependiente recibe',data.effective_query||''],
+                    ['Consulta normalizada',interpretation.normalized||'']
+                ];
+                if(Array.isArray(interpretation.concepts)&&interpretation.concepts.length){
+                    entries.push(['Conceptos detectados',interpretation.concepts.map(function(v){
+                        return typeof v==='string'?v:(v.label||v.slug||v.name||'');
+                    }).filter(Boolean).join(', ')]);
+                }
+                if(Array.isArray(interpretation.actions)&&interpretation.actions.length){
+                    entries.push(['Acciones detectadas',interpretation.actions.map(function(v){
+                        return typeof v==='string'?v:(v.label||v.slug||v.name||'');
+                    }).filter(Boolean).join(', ')]);
+                }
+                if(decision.confidence!==undefined&&decision.confidence!==null){
+                    entries.push(['Confianza informada',String(decision.confidence)]);
+                }
+                entries.push(['Estado',data.clarification&&data.clarification.options&&data.clarification.options.length
+                    ? 'Pendiente de aclaración'
+                    : (data.results&&data.results.length?'Resultados seleccionados':'Respuesta sin productos')]);
+                queryLog.innerHTML='<dl>'+entries.filter(function(pair){return String(pair[1]||'').trim()!=='';})
+                    .map(function(pair){return '<dt>'+esc(pair[0])+'</dt><dd>'+esc(pair[1])+'</dd>';}).join('')+'</dl>';
+            }
+
+            function renderFeedback(){
+                feedback.hidden=false;
+                feedback.innerHTML='<p><strong>¿Te ha servido esta respuesta?</strong></p>'
+                    +'<button type="button" class="tcd-feedback-choice" data-rating="yes">Sí</button>'
+                    +'<button type="button" class="tcd-feedback-choice" data-rating="no">No</button>';
+                feedback.querySelectorAll('.tcd-feedback-choice').forEach(function(button){
+                    button.addEventListener('click',function(){
+                        var rating=button.getAttribute('data-rating');
+                        feedback.querySelectorAll('button').forEach(function(b){b.disabled=true;});
+                        fetch(feedbackEndpoint,{
+                            method:'POST',
+                            credentials:'same-origin',
+                            headers:{'Content-Type':'application/json'},
+                            body:JSON.stringify({
+                                q:currentQuery,
+                                session:session,
+                                event:'rating',
+                                rating:rating,
+                                depth:currentDepth,
+                                confidence:lastConfidence
+                            })
+                        }).then(function(r){
+                            return r.json().then(function(j){if(!r.ok)throw j;return j;});
+                        }).then(function(){
+                            feedback.innerHTML='<p>Gracias. Hemos registrado tu valoración.</p>';
+                        }).catch(function(){
+                            feedback.innerHTML='<p>No se pudo guardar la valoración. Puedes intentarlo de nuevo con otra consulta.</p>';
+                        });
+                    });
+                });
             }
 
             function request(query,depth,hint,other){
                 currentQuery=query;
                 currentDepth=depth||0;
-                status.textContent='Buscando…';
                 clear();
+                responsePanel.hidden=false;
+                status.textContent='Buscando…';
+                if(queryLog){
+                    queryLog.innerHTML='<dl><dt>Consulta recibida</dt><dd>'+esc(query)+'</dd>'
+                        +'<dt>Estado</dt><dd>Interpretando la consulta…</dd></dl>';
+                }
                 var url=new URL(searchEndpoint,window.location.origin);
                 url.searchParams.set('q',query);
                 url.searchParams.set('session',session);
@@ -375,7 +451,12 @@ final class TaxoCommerce_Dependiente_Search {
                 }
                 lastConfidence=data.decision&&data.decision.confidence?Number(data.decision.confidence):0;
                 currentFeedbackQuery=data.feedback_query||currentQuery;
+                responsePanel.hidden=false;
                 status.innerHTML='<strong>'+esc(data.answer||'')+'</strong>';
+                renderLog(data);
+                if(data.answer){
+                    renderFeedback();
+                }
 
                 var c=data.clarification||{};
                 if(c.options&&c.options.length){
@@ -415,6 +496,7 @@ final class TaxoCommerce_Dependiente_Search {
                 }
 
                 var rows=data.results||[];
+                productsPanel.hidden=!rows.length;
                 if(rows.length){
                     var rh='<div class="tcd-result-list">';
                     rows.forEach(function(item){
@@ -447,6 +529,7 @@ final class TaxoCommerce_Dependiente_Search {
 
                 var cats=data.suggestions||[];
                 if(!rows.length&&cats.length){
+                    productsPanel.hidden=false;
                     var sh='<div><strong>Familias relacionadas:</strong></div><ul>';
                     cats.forEach(function(item){sh+='<li>'+esc(item.name||item.label||'')+'</li>';});
                     sh+='</ul>';
