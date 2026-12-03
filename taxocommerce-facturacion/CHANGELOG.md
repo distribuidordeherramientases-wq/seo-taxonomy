@@ -1,3 +1,7 @@
+## [0.1.23] — 2026-12-03 — Traducciones administrativas (#3218)
+
+- 82 nuevas cadenas por idioma (410 traducciones ES/EN/FR/DE/NL): chequeo de código, cabeceras, enlace oficial y Autocheck. Conserva las 68 claves anteriores, recompila los cinco MO y verifica la paridad POT/PO/MO. Sin cambios en facturas, presupuestos, fiscalidad, PDF, configuración ni datos.
+
 ## [0.1.22] — 2026-11-21 — Safe gross-amount rectifying invoices (#2926)
 
 - Extend issued invoice rectification by substitution to corrected net product amounts, with server-calculated VAT and grand total, preserving the existing VAT-only mode.

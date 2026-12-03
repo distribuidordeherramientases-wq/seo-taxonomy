@@ -4,3 +4,4 @@
  * Does not bootstrap WordPress or write invoices, orders or payments.
  */
 require __DIR__ . '/rectification-smoke.php';
+require __DIR__ . '/i18n-catalog-smoke.php';
