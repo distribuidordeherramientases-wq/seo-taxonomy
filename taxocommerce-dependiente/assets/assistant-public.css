@@ -1,6 +1,6 @@
 /**
- * Public Dependiente layout: content-first, with an optional featured portrait.
- * Scoped to assistant pages and instances; no effects on other templates.
+ * Public Dependiente: restore the classic left query log and right response.
+ * Every rule is scoped to the frontend assistant (or its shortcode page).
  */
 body.tcd-assistant-page .featured-image.page-header-image {
     display: none !important;
@@ -13,7 +13,7 @@ body.tcd-assistant-page #primary.page-corporate {
 
 body.tcd-assistant-page .page-corporate .page-container {
     width: 100%;
-    max-width: 1180px;
+    max-width: 1280px;
     box-sizing: border-box;
     margin-right: auto;
     margin-left: auto;
@@ -26,35 +26,78 @@ body.tcd-assistant-page .page-corporate .page-content-box {
 }
 
 .tcd-assistant-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    gap: clamp(18px, 2.5vw, 30px);
+    align-items: start;
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
 }
 
-.tcd-assistant-layout--with-image {
-    display: grid;
-    grid-template-columns: minmax(145px, 210px) minmax(0, 1fr);
-    gap: clamp(18px, 3vw, 36px);
-    align-items: start;
+.tcd-assistant-layout .tcd-assistant-side {
+    position: sticky;
+    top: 20px;
+    min-width: 0;
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 18px;
+    color: #e6edf3;
+    background: #101820;
+    border-radius: 12px;
+    box-sizing: border-box;
 }
 
-.tcd-assistant-portrait {
-    width: 100%;
-    max-width: 210px;
+.tcd-assistant-layout .tcd-assistant-portrait {
+    width: min(100%, 112px);
+    max-width: 112px;
     min-width: 0;
+    margin: 0 auto 16px;
+}
+
+.tcd-assistant-layout .tcd-assistant-portrait img,
+.tcd-assistant-layout .tcd-assistant-portrait .tcd-assistant-avatar {
+    display: block;
+    width: 100%;
+    max-width: 112px;
+    height: auto;
+    max-height: 135px;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 9px;
+}
+
+.tcd-assistant-layout .tcd-assistant-querylog h2 {
+    margin: 0 0 14px;
+    color: #fff;
+    font-size: 1.1rem;
+    line-height: 1.4;
+}
+
+.tcd-assistant-layout .tcd-assistant-querylog-content {
+    overflow-wrap: anywhere;
+    font-size: .82rem;
+    line-height: 1.5;
+}
+
+.tcd-assistant-layout .tcd-assistant-querylog-content p {
+    margin: 0 0 12px;
+}
+
+.tcd-assistant-layout .tcd-assistant-querylog-content dl {
     margin: 0;
 }
 
-.tcd-assistant-portrait img,
-.tcd-assistant-portrait .tcd-assistant-avatar {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    max-height: 290px;
-    object-fit: contain;
-    object-position: center top;
-    border-radius: 12px;
+.tcd-assistant-layout .tcd-assistant-querylog-content dt {
+    margin: 14px 0 4px;
+    font-weight: 700;
+    color: #a4e890;
+}
+
+.tcd-assistant-layout .tcd-assistant-querylog-content dd {
+    margin: 0;
+    color: #e6edf3;
+    white-space: pre-wrap;
 }
 
 .tcd-assistant-layout .tcd-assistant {
@@ -65,13 +108,13 @@ body.tcd-assistant-page .page-corporate .page-content-box {
 }
 
 .tcd-assistant-layout .tcd-assistant-form {
-    margin: 0;
+    margin: 0 0 20px;
 }
 
 .tcd-assistant-layout .tcd-assistant-form label {
     display: block;
     margin-bottom: 10px;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     line-height: 1.45;
 }
 
@@ -87,18 +130,48 @@ body.tcd-assistant-page .page-corporate .page-content-box {
     min-width: 0;
     width: auto;
     max-width: 100%;
-    min-height: 50px;
-    box-sizing: border-box;
+    min-height: 52px;
     padding: 10px 14px;
+    box-sizing: border-box;
     font-size: 1rem;
 }
 
 .tcd-assistant-layout .tcd-assistant-form-fields button {
     flex: 0 1 auto;
-    min-height: 50px;
+    min-height: 52px;
     padding: 11px 20px;
     white-space: normal;
     cursor: pointer;
+}
+
+.tcd-assistant-layout .tcd-assistant-workspace {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+}
+
+.tcd-assistant-layout .tcd-assistant-response,
+.tcd-assistant-layout .tcd-assistant-products {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    background: #fff;
+    border: 1px solid #dfe5eb;
+    border-radius: 12px;
+    padding: clamp(16px, 2.3vw, 24px);
+    box-sizing: border-box;
+    line-height: 1.6;
+}
+
+.tcd-assistant-layout .tcd-assistant-response[hidden],
+.tcd-assistant-layout .tcd-assistant-products[hidden],
+.tcd-assistant-layout .tcd-assistant-feedback[hidden] {
+    display: none !important;
+}
+
+.tcd-assistant-layout .tcd-assistant-response h2,
+.tcd-assistant-layout .tcd-assistant-products h2 {
+    margin: 0 0 12px;
+    font-size: 1.3rem;
 }
 
 .tcd-assistant-layout .tcd-assistant-status,
@@ -111,20 +184,42 @@ body.tcd-assistant-page .page-corporate .page-content-box {
 }
 
 .tcd-assistant-layout .tcd-assistant-status:not(:empty) {
-    padding: 16px 18px;
+    padding: 13px 15px;
     background: #f3f7fc;
     border-left: 4px solid #2271b1;
     border-radius: 6px;
 }
 
 .tcd-assistant-layout .tcd-assistant-clarification:not(:empty),
-.tcd-assistant-layout .tcd-assistant-results:not(:empty),
 .tcd-assistant-layout .tcd-assistant-suggestions:not(:empty) {
-    padding: 12px 0;
+    margin-top: 16px;
 }
 
-.tcd-assistant-layout .tcd-result-list {
-    width: 100%;
+.tcd-assistant-layout .tcd-assistant-feedback:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 14px;
+    background: #f6f8fa;
+    border-radius: 8px;
+}
+
+.tcd-assistant-layout .tcd-assistant-feedback p {
+    flex: 1 1 180px;
+    margin: 0;
+}
+
+.tcd-assistant-layout .tcd-assistant-feedback button {
+    min-height: 38px;
+    padding: 7px 15px;
+    cursor: pointer;
+}
+
+.tcd-assistant-layout .tcd-result {
+    padding: 12px 0;
+    border-bottom: 1px solid #e1e4e8;
 }
 
 .tcd-assistant-layout .tcd-assistant-note {
@@ -132,38 +227,43 @@ body.tcd-assistant-page .page-corporate .page-content-box {
     font-size: .9rem;
 }
 
-@media (max-width: 800px) {
-    .tcd-assistant-layout--with-image {
-        grid-template-columns: minmax(100px, 145px) minmax(0, 1fr);
+@media (max-width: 950px) {
+    .tcd-assistant-layout {
+        grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
         gap: 18px;
     }
 }
 
-@media (max-width: 620px) {
-    .tcd-assistant-layout--with-image {
-        display: block;
-    }
-
-    .tcd-assistant-portrait {
-        width: 108px;
-        max-width: 108px;
-        margin: 0 0 16px;
-    }
-
-    .tcd-assistant-portrait img,
-    .tcd-assistant-portrait .tcd-assistant-avatar {
-        max-height: 142px;
-    }
-
-    .tcd-assistant-layout .tcd-assistant-form-fields {
+@media (max-width: 700px) {
+    .tcd-assistant-layout {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 16px;
+    }
+
+    .tcd-assistant-layout .tcd-assistant {
+        order: 1;
+    }
+
+    .tcd-assistant-layout .tcd-assistant-side {
+        position: static;
+        order: 2;
+        max-height: none;
+        width: 100%;
+    }
+
+    .tcd-assistant-layout .tcd-assistant-portrait {
+        width: 88px;
+        margin: 0 0 12px;
+    }
+
+    .tcd-assistant-layout .tcd-assistant-portrait img {
+        max-height: 112px;
     }
 
     .tcd-assistant-layout .tcd-assistant-form-fields input[type="search"],
     .tcd-assistant-layout .tcd-assistant-form-fields button {
-        flex: 0 0 auto;
+        flex: 1 1 100%;
         width: 100%;
     }
 }
