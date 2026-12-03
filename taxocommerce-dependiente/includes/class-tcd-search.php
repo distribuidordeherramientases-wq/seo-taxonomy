@@ -264,9 +264,9 @@ final class TaxoCommerce_Dependiente_Search {
         ob_start(); ?>
         <div class="tcd-assistant-layout<?php echo $portrait ? ' tcd-assistant-layout--with-image' : ''; ?>">
             <?php if ( $portrait ) : ?>
-                <aside class="tcd-assistant-portrait" aria-label="<?php echo esc_attr__( 'Imagen del asistente', 'taxocommerce-dependiente' ); ?>">
+                <figure class="tcd-assistant-portrait">
                     <?php echo wp_kses_post( $portrait ); ?>
-                </aside>
+                </figure>
             <?php endif; ?>
         <div id="<?php echo esc_attr( $id ); ?>" class="tcd-assistant" data-search="<?php echo esc_url( $endpoint ); ?>" data-feedback="<?php echo esc_url( $feedback_endpoint ); ?>">
             <form class="tcd-assistant-form" action="<?php echo esc_url( $endpoint ); ?>" method="get">
