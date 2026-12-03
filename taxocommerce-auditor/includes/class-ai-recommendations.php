@@ -60,6 +60,15 @@ final class AI_Recommendations {
      */
     public static function render( $report ) {
         $rows = self::from_report( $report );
+        // Localize labels at render time; keep stable area identifiers in the report contract.
+        $areas = array(
+            'identity' => __( 'Identidad', 'taxocommerce-auditor' ),
+            'use_case' => __( 'Usos', 'taxocommerce-auditor' ),
+            'architecture' => __( 'Arquitectura', 'taxocommerce-auditor' ),
+            'specifications' => __( 'Especificaciones', 'taxocommerce-auditor' ),
+            'consistency' => __( 'Coherencia', 'taxocommerce-auditor' ),
+            'technical' => __( 'Técnica', 'taxocommerce-auditor' ),
+        );
         echo '<h3>' . esc_html__( 'Recomendaciones para búsquedas con IA', 'taxocommerce-auditor' ) . '</h3>';
         echo '<p>' . esc_html__( 'Propuestas basadas en hallazgos verificables del último análisis de productos. No son puntuaciones de ChatGPT, Copilot ni Gemini, ni garantizan recomendaciones. Ningún contenido se modifica automáticamente.', 'taxocommerce-auditor' ) . '</p>';
         echo '<p>' . esc_html__( 'Cobertura: solo hallazgos incluidos en la muestra guardada del informe. Para revisar todo el catálogo, ejecuta la auditoría completa y consulta el JSON completo; esta vista no representa necesariamente todas las incidencias.', 'taxocommerce-auditor' ) . '</p>';
@@ -81,7 +90,7 @@ final class AI_Recommendations {
                 echo esc_html( $row['title'] );
             }
             echo '<br><code>#' . esc_html( (string) $row['entity_id'] ) . '</code></td>';
-            echo '<td>' . esc_html( $row['area'] ) . '</td><td>' . esc_html( $row['evidence'] ) . '</td>';
+            echo '<td>' . esc_html( $areas[ $row['area'] ] ?? $row['area'] ) . '</td><td>' . esc_html( $row['evidence'] ) . '</td>';
             echo '<td>' . esc_html( $row['recommendation'] ) . '</td><td>' . esc_html( $row['status'] ) . '</td></tr>';
         }
         echo '</tbody></table></div>';

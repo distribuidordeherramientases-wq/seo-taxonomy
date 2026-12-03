@@ -1,3 +1,7 @@
+## [0.3.28] — 2026-12-03 — Traducciones administrativas (#3188)
+
+- 110 nuevas cadenas gettext por idioma (ES, EN, FR, DE, NL): chequeo de código, recomendaciones IA, manuales y diagnósticos. Las etiquetas visibles de estado y área se traducen sin cambiar sus identificadores técnicos, informes ni auditorías. Regresión de paridad exacta POT/PO/MO y conservación de traducciones previas.
+
 ## [0.3.27] — 2026-11-30 — Manual de recomendaciones IA (#3155)
 
 - Document the product AI-recommendations view introduced in 0.3.26 (#2807) in the integrated user and technical manuals: persisted sample, evidence, edit destination, read-only scope and limitations. Documentation only; no audit rule, data or recommendation changes. Refs #3155.

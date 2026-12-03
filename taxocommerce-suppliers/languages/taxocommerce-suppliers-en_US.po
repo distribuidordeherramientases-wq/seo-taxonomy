@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.39\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.40\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2562,9 +2562,6 @@ msgstr "This operation can link and update existing WooCommerce products (includ
 msgid "Matching references"
 msgstr "Matching references"
 
-msgid "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
-msgstr "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
-
 msgid "Accept all filtered products"
 msgstr "Accept all filtered products"
 
@@ -2592,8 +2589,26 @@ msgstr "Accept selected products"
 msgid "The supplier reference changed after confirmation; review it before accepting."
 msgstr "The supplier reference changed after confirmation; review it before accepting."
 
-msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
-msgstr "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
+msgid "Acceptance scheduler recovery"
+msgstr "Acceptance scheduler recovery"
 
-msgid "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."
-msgstr "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."
+msgid "Acceptance runs on the server through scheduled tasks. You can close this tab; return to check progress or change speed. A working Action Scheduler or WP-Cron runner is required."
+msgstr "Acceptance runs on the server through scheduled tasks. You can close this tab; return to check progress or change speed. A working Action Scheduler or WP-Cron runner is required."
+
+msgid "Last batch"
+msgstr "Last batch"
+
+msgid "Next batch limit"
+msgstr "Next batch limit"
+
+msgid "PHP CPU"
+msgstr "PHP CPU"
+
+msgid "PHP memory"
+msgstr "PHP memory"
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The server continues after closing the tab. Choose a speed from 1 to 5; batch size adapts to measured time, PHP CPU and memory. Pause, resume or stop; completed changes are retained. Up to 100,000 references per job, with no partial start above that limit. Scheduled tasks must be working."
+msgstr "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The server continues after closing the tab. Choose a speed from 1 to 5; batch size adapts to measured time, PHP CPU and memory. Pause, resume or stop; completed changes are retained. Up to 100,000 references per job, with no partial start above that limit. Scheduled tasks must be working."
+
+msgid "The filtered acceptance job keeps its existing snapshot, token, position and counters. Action Scheduler or WP-Cron dispatches a single generation at a time; a watchdog recovers lost dispatches. The worker revalidates the initiating user and uses site-wide and per-row locks. Changed rows are skipped; uncertain writes require review. The load controller measures local PHP CPU time, wall time and memory, not host-wide CPU. Browser requests only control the job or read its progress."
+msgstr "The filtered acceptance job keeps its existing snapshot, token, position and counters. Action Scheduler or WP-Cron dispatches a single generation at a time; a watchdog recovers lost dispatches. The worker revalidates the initiating user and uses site-wide and per-row locks. Changed rows are skipped; uncertain writes require review. The load controller measures local PHP CPU time, wall time and memory, not host-wide CPU. Browser requests only control the job or read its progress."

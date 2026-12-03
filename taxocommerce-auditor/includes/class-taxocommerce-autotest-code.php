@@ -600,6 +600,20 @@ final class TaxoCommerce_Auditor_Autotest_Code {
         echo '<span class="tc-cc-indicator tc-cc-indicator--' . esc_attr( $status ) . '"><span class="tc-cc-dot" aria-hidden="true"></span>' . esc_html( $label ) . '</span>';
     }
 
+    /** Localized UI labels; persisted and exported status codes remain unchanged. */
+    private static function status_label( $status ) {
+        $labels = array(
+            'running' => __( 'En curso', 'taxocommerce-auditor' ),
+            'completed' => __( 'Completado', 'taxocommerce-auditor' ),
+            'paused' => __( 'Pausado', 'taxocommerce-auditor' ),
+            'pass' => __( 'Correcto', 'taxocommerce-auditor' ),
+            'fail' => __( 'Error', 'taxocommerce-auditor' ),
+            'warning' => __( 'Advertencia', 'taxocommerce-auditor' ),
+            'skip' => __( 'Sin comprobar', 'taxocommerce-auditor' ),
+        );
+        return $labels[ $status ] ?? (string) $status;
+    }
+
     /** Render sections in the same order as the segmented JSON. */
     private static function render_classified( $state ) {
         $data = self::classified_findings( $state );
@@ -798,7 +812,7 @@ final class TaxoCommerce_Auditor_Autotest_Code {
             echo '<p>' . esc_html__( 'Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here.', 'taxocommerce-auditor' ) . '</p></div>';
             echo '<p>' . esc_html__( 'Progress', 'taxocommerce-auditor' ) . ': '
                 . esc_html( (string) $state['cursor'] ) . '/' . esc_html( (string) count( $state['files'] ) )
-                . ' · ' . esc_html( $state['status'] ) . '</p>';
+                . ' · ' . esc_html( self::status_label( $state['status'] ) ) . '</p>';
             if ( 'running' === $state['status'] ) {
                 self::button( 'stop', __( 'Stop', 'taxocommerce-auditor' ) );
                 echo '<form id="tc-autotest-code-step" data-delay="'
@@ -825,7 +839,7 @@ final class TaxoCommerce_Auditor_Autotest_Code {
                     echo '<tr><th scope="row">' . esc_html( $file ) . '</th>';
                     foreach ( array( 'php', 'wordpress', 'security' ) as $section ) {
                         $item = $checks[ $section ] ?? array( 'status' => 'skip', 'evidence' => array() );
-                        echo '<td><strong>' . esc_html( $item['status'] ) . '</strong>';
+                        echo '<td><strong>' . esc_html( self::status_label( $item['status'] ) ) . '</strong>';
                         foreach ( $item['evidence'] as $finding ) {
                             $rule = isset( $finding['rule'] ) ? $finding['rule'] : 'unknown';
                             echo '<div><code>' . esc_html( $rule ) . '</code>';

@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.39
+Stable tag: 0.2.40
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -31,7 +31,7 @@ TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalo
 * Intermediate inventory with pending, review, accepted, and discarded decisions, including a direct link to the supplier product when available.
 * Persistent server-side read-only CSV export of filtered supplier inventory, optionally limited to linked rows, with five batch sizes, cancellation, recovery and authenticated download. Runs through WooCommerce Action Scheduler or WP-Cron; requires working scheduled tasks. Private file retained for 48 hours of inactivity, up to 512 MiB.
 * WooCommerce product linking/creation on acceptance.
-* Accept checked rows or all applied-filter matches with confirmed count, resumable browser batches, progress and stop controls. New products use the usual draft workflow; existing products can be linked or updated. Keep the Inventory tab open during processing; no cron required. Up to 100,000 matches per job, with no silent truncation.
+* Accept checked rows or all applied-filter matches with confirmed count, unattended server batches, progress and stop controls. New products use the usual draft workflow; existing products can be linked or updated. Five adaptive load levels; requires a working Action Scheduler or WP-Cron runner, not an open browser. Up to 100,000 matches per job, with no silent truncation.
 * Supplier price correction and optional WooCommerce price updates.
 * Append-only supplier and selling-price snapshots, with a read-only history viewer for each inventory row.
 * External supplier image references stored without downloading to Media.
@@ -55,6 +55,9 @@ Explicitly excluded:
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.40 =
+* Run filtered mass acceptance unattended on the server via WooCommerce Action Scheduler, with WP-Cron fallback and independent recovery watchdog. Migrate an already confirmed running 0.2.39 job using its existing token, selection and position; paused jobs stay paused. Browser only controls and reads progress. Five adjustable workload ceilings, adaptive batch size and backoff from PHP process CPU, elapsed time, memory and errors; display last and next batch. Preserve native acceptance, permissions, per-row checks and uncertain-write safeguards. Issue #3181.
 
 = 0.2.39 =
 * Separate acceptance of checked rows from explicit acceptance of all applied-filter matches. Show the total, snapshot confirmed row identities, and process native acceptance in sequential bounded browser batches with durable checkpoints, progress, pause/resume/stop and per-reference errors. Existing acceptance, supplier markets and other inventory operations remain unchanged. Preserve filters after selected actions. Five-language UI and manuals; no automatic production changes. Issue #3181.

@@ -1,3 +1,6 @@
+= 0.3.28 (2026-12-03) =
+* Add 110 administrative gettext strings in ES, EN, FR, DE and NL, including Code Check findings and remedies, AI recommendations, manuals, and diagnostics. Localize displayed status and area labels while preserving technical identifiers, reports and audit behavior. Verify complete POT/PO/MO key and value parity. Continue using the WordPress administrator locale. Refs #3188.
+
 = 0.3.27 (2026-11-30) =
 * Document the product AI-recommendations view introduced in 0.3.26 (#2807) in the integrated user and technical manuals: persisted sample, evidence, edit destination, read-only scope and limitations. Documentation only; no audit rule, data or recommendation changes. Refs #3155.
 
