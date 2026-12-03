@@ -758,7 +758,7 @@ final class TaxoCommerce_Dependiente_Sources {
      * This method deliberately does not read live product data or write to
      * WordPress; the same snapshot gives the same independent query.
      */
-    public static function customer_need_from_facts( $facts, $title ) {
+    public static function customer_need_from_facts( $facts, $title, $linguistic_legacy = false ) {
         $facts = is_array( $facts ) ? $facts : array();
         $title = (string) $title;
         $category = trim( (string) ( $facts['customer_need_category'] ?? '' ) );
@@ -777,6 +777,11 @@ final class TaxoCommerce_Dependiente_Sources {
             }
         }
         if ( '' === $category ) $category = 'herramientas';
+        // M11 tests the preservation of all archived semantic conditions, not
+        // the retrieval of a product. Keep that independent linguistic exam stable.
+        if ( $linguistic_legacy ) {
+            return self::snapshot_customer_need_v2( $category, (array) ( $facts['vocabulary'] ?? array() ), (array) ( $facts['features'] ?? array() ), $title );
+        }
         return self::customer_need_for_product(
             $category,
             (array) ( $facts['vocabulary'] ?? array() ),

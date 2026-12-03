@@ -31,7 +31,7 @@ final class TaxoCommerce_Dependiente_Original_L9_Sources {
             $facts = json_decode((string) ($row['context_json'] ?? ''), true);
             $facts = is_array($facts) ? $facts : array();
             $title = (string) ($row['title'] ?? '');
-            $need = TaxoCommerce_Dependiente_Sources::customer_need_from_facts($facts, $title);
+            $need = TaxoCommerce_Dependiente_Sources::customer_need_from_facts($facts, $title, true);
             $expected = array();
             $conditions = array();
             foreach (array('tipo', 'subtipo', 'aplicacion', 'plataforma', 'rol') as $group) {

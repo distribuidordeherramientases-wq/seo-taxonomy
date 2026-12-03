@@ -118,6 +118,7 @@ foreach ( $cases as $case ) {
     foreach ( $forbidden as $fragment ) tcd_l9_assert( false === stripos( $need['query'], $fragment ), $id . ' rejects ' . $fragment );
     tcd_l9_assert( mb_strlen( $need['query'] ) <= 180, $id . ' public query length' );
     tcd_l9_assert( $need['scope'] === $legacy['scope'], $id . ' existing grading scope' );
+    tcd_l9_assert( $legacy === TaxoCommerce_Dependiente_Sources::customer_need_from_facts( $facts, $title, true ), $id . ' M11 linguistic questions unchanged' );
     tcd_l9_assert( $need === TaxoCommerce_Dependiente_Sources::customer_need_from_facts( $facts, $title ), $id . ' deterministic frozen evidence' );
     echo $id . ' | ' . $legacy['query'] . ' => ' . $need['query'] . PHP_EOL;
 }
