@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Suppliers
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-suppliers/
  * Description: Supplier catalogue intake, purchasing, product decisions, supplier prices, WooCommerce linking, and external image references.
- * Version: 0.2.39
+ * Version: 0.2.40
  * Release Date: 2026-12-03
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -21,7 +21,7 @@ require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Suppliers_Autotest_Code::boot();
 
-define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.39' );
+define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.40' );
 define( 'TAXOCOMMERCE_SUPPLIERS_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SUPPLIERS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SUPPLIERS_URL', plugin_dir_url( __FILE__ ) );
@@ -57,6 +57,7 @@ function taxocommerce_suppliers_activate() {
 }
 register_activation_hook( __FILE__, 'taxocommerce_suppliers_activate' );
 register_deactivation_hook( __FILE__, array( 'TCSUP_Stock_Job', 'deactivate' ) );
+register_deactivation_hook( __FILE__, array( 'TCSUP_Inventory_Acceptance', 'deactivate' ) );
 
 function taxocommerce_suppliers_boot() {
 	TCSUP_Schema::maybe_install();

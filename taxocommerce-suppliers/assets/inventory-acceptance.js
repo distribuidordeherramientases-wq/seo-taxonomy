@@ -8,18 +8,18 @@
     const progress = panel.querySelector('[data-job-progress]');
     const issueBox = panel.querySelector('[data-job-issues]');
     const bar = progress.querySelector('progress');
+    const speed = document.getElementById('tcsup-acceptance-speed');
     const buttons = {};
     panel.querySelectorAll('[data-command]').forEach(button => { buttons[button.dataset.command] = button; });
     let job = {status: 'idle'};
     let busy = false;
-    let pumping = false;
-    let queued = '';
+    let loaded = false;
     let timer = null;
 
     async function request(operation) {
         const data = new URLSearchParams({
             action: 'tcsup_filtered_acceptance', _ajax_nonce: panel.dataset.nonce,
-            operation, token: job.token || '', position: String(job.position || 0)
+            operation, token: job.token || '', level: speed.value
         });
         if (operation === 'start') {
             panel.querySelectorAll('input[type="hidden"]').forEach(input => data.set(input.name, input.value));
@@ -35,14 +35,15 @@
     function render() {
         const status = job.status;
         const active = status === 'running' || status === 'paused' || status === 'busy';
-        buttons.start.disabled = busy || active || panel.dataset.canStart !== '1';
+        const owned = status === 'running' || status === 'paused';
+        buttons.start.disabled = !loaded || busy || active || panel.dataset.canStart !== '1';
         buttons.refresh.hidden = status !== 'done' && status !== 'cancelled';
-        buttons.pause.hidden = status !== 'running' || !pumping;
-        buttons.resume.hidden = status !== 'paused' && !(status === 'running' && !pumping);
-        buttons.stop.hidden = !(status === 'running' || status === 'paused' || (status === 'busy' && job.can_stop));
-        buttons.pause.disabled = !!queued;
-        buttons.resume.disabled = busy || !!queued;
-        buttons.stop.disabled = !!queued;
+        buttons.pause.hidden = status !== 'running';
+        buttons.resume.hidden = status !== 'paused' && !(status === 'running' && job.delayed);
+        buttons.stop.hidden = !(owned || (status === 'busy' && job.can_stop));
+        buttons.speed.hidden = !owned;
+        ['pause', 'resume', 'stop', 'speed'].forEach(key => { buttons[key].disabled = busy || !loaded; });
+        speed.disabled = busy || status === 'busy';
         progress.hidden = !job.total;
         if (job.total) {
             bar.max = job.total;
@@ -61,69 +62,58 @@
                 li.textContent = '#' + issue.id + ' — ' + issue.message;
                 list.appendChild(li);
             });
+            const load = job.load || {};
+            const metrics = panel.querySelector('[data-job-load]');
+            metrics.hidden = !job.level;
+            const values = {
+                level: job.level || 3,
+                last: load.rows === undefined ? '—' : load.rows + '/' + load.size + ' · ' + load.seconds + ' s',
+                next: load.next,
+                cpu: load.cpu == null ? '—' : load.cpu + '%',
+                memory: load.memory == null ? '—' : load.memory + '%'
+            };
+            metrics.querySelectorAll('[data-load]').forEach(el => { el.textContent = String(values[el.dataset.load] ?? '—'); });
+            panel.querySelector('[data-job-time]').hidden = !job.updated;
+            panel.querySelector('[data-job-updated]').textContent = job.updated ? new Date(job.updated * 1000).toLocaleString() : '';
         }
-        message.textContent = (labels[status] || '') + (job.message ? ' — ' + job.message : '');
-    }
-
-    function schedule() {
-        clearTimeout(timer);
-        if (queued) {
-            const command = queued;
-            queued = '';
-            run(command);
-        } else if (pumping && job.status === 'running') {
-            timer = setTimeout(() => run('step'), 750);
-        } else {
-            pumping = false;
-            render();
-        }
+        message.textContent = (labels[status] || '') + (job.message ? ' — ' + job.message : '') + (job.delayed ? ' — ' + labels.delayed : '');
     }
 
     async function run(operation) {
-        if (busy) {
-            if (operation === 'pause' || operation === 'stop') queued = operation;
-            return;
-        }
+        if (busy) return;
         clearTimeout(timer);
         busy = true;
         render();
+        let errorMessage = '';
         try {
+            const previousToken = job.token;
             job = await request(operation);
-            if (operation === 'start' || operation === 'resume') pumping = job.status === 'running';
-            if (job.status !== 'running') pumping = false;
+            if (!loaded || previousToken !== job.token || operation === 'speed') {
+                if (job.level) speed.value = String(job.level);
+            }
+            loaded = true;
         } catch (error) {
-            pumping = false;
-            queued = '';
-            busy = false;
-            render();
-            message.textContent = error.message || labels.error;
-            // Do not automatically replay a write after losing its response.
-            return false;
+            errorMessage = error.message || labels.error;
         }
         busy = false;
         render();
-        schedule();
-        return true;
+        if (errorMessage) message.textContent = errorMessage;
+        // Polling is read-only. Closing or throttling the tab never stops the server worker.
+        if (errorMessage || job.status === 'running' || job.status === 'busy') {
+            timer = setTimeout(() => run('status'), 4000);
+        }
     }
 
     buttons.start.addEventListener('click', () => {
         if (window.confirm(panel.dataset.total + ' — ' + labels.confirm)) run('start');
     });
-    buttons.pause.addEventListener('click', () => {
-        pumping = false;
-        if (busy) { queued = 'pause'; render(); } else run('pause');
+    buttons.pause.addEventListener('click', () => run('pause'));
+    buttons.resume.addEventListener('click', () => {
+        if (job.inflight && job.status === 'paused' && !window.confirm('#' + job.inflight + ' — ' + labels.resume_confirm)) return;
+        run('resume');
     });
-    buttons.resume.addEventListener('click', async () => {
-        if (job.inflight && !window.confirm('#' + job.inflight + ' — ' + labels.resume_confirm)) return;
-        if (job.status === 'running') {
-            // Recover from navigation or a failed response without replaying a stale position.
-            if (await run('status') && job.status === 'running') { pumping = true; render(); schedule(); }
-        } else run('resume');
-    });
-    buttons.stop.addEventListener('click', () => {
-        pumping = false;
-        if (busy) { queued = 'stop'; render(); } else run('stop');
-    });
+    buttons.stop.addEventListener('click', () => run('stop'));
+    buttons.speed.addEventListener('click', () => run('speed'));
     buttons.refresh.addEventListener('click', () => window.location.reload());
     run('status');
 }());
