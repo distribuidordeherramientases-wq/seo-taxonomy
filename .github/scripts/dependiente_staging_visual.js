@@ -127,6 +127,24 @@ async function inspect(browser, kind, width, height) {
             }
         });
         data.stagePageRest = rest;
+        const stagingPlugin = await page.evaluate(async () => {
+            try {
+                const r = await fetch('/wp-json/');
+                const body = await r.text();
+                const start = body.indexOf('{');
+                if (start < 0) return { httpCode: r.status, error: 'WordPress REST index unavailable' };
+                const payload = JSON.parse(body.slice(start));
+                const namespaces = Array.isArray(payload.namespaces) ? payload.namespaces : [];
+                return {
+                    httpCode: r.status,
+                    modernRestActive: namespaces.includes('taxocommerce-dependiente/v1'),
+                    exposedNamespaceCount: namespaces.length
+                };
+            } catch (e) {
+                return { error: e.message };
+            }
+        });
+        data.stagePlugin = stagingPlugin;
         const screenshot = path.join(outDir, 'dependiente-staging-' + kind + '.png');
         await page.screenshot({ path: screenshot, fullPage: true, animations: 'disabled', timeout: 20000 });
         data.screenshot = path.basename(screenshot);
