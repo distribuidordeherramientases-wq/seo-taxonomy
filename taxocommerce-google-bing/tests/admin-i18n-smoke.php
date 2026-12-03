@@ -13,6 +13,16 @@ if ( 'cli' !== PHP_SAPI ) {
 $root = dirname( __DIR__ ) . '/languages/taxocommerce-google-bing-';
 $expected = array(
     'es_ES' => array(
+        'Etiquetas de cabecera' => 'Etiquetas de cabecera',
+        'Indicadores para la acción' => 'Indicadores para la acción',
+        'Navegación y salidas' => 'Navegación y salidas',
+        'Calidad y coherencia de datos' => 'Calidad y coherencia de datos',
+        'Descargar JSON completo' => 'Descargar JSON completo',
+        'Comparar con Ojeador PRO' => 'Comparar con Ojeador PRO',
+        'No. La versión actual presenta los once informes de Analista dentro de Analysis. Las antiguas pestañas independientes Market y Executive Reports ya no forman parte de la interfaz activa.' => 'No. La versión actual presenta los once informes de Analista dentro de Analysis. Las antiguas pestañas independientes Market y Executive Reports ya no forman parte de la interfaz activa.',
+        'Activa la' => 'Activa la',
+        'Pulsa' => 'Pulsa',
+        'Insights' => 'Insights',
         'La clave se esta leyendo desde SEO_BING_WEBMASTER_API_KEY y no se guarda en Analista.' => 'La clave se está leyendo desde SEO_BING_WEBMASTER_API_KEY y no se guarda en Analista.',
         'No se detectan nuevas regresiones entre las pruebas comparables. Las comprobaciones omitidas y las APIs externas requieren revisión manual.' => 'No se detectan nuevas regresiones entre las pruebas comparables. Las comprobaciones omitidas y las API externas requieren revisión manual.',
         'Este clúster no tiene hubs primarios españoles publicados y relacionados.' => 'Este clúster no tiene hubs primarios españoles publicados y relacionados.',
@@ -25,6 +35,16 @@ $expected = array(
         'Aplicar fechas (sin actualizar)' => 'Aplicar fechas (sin actualizar)',
     ),
     'en_US' => array(
+        'Etiquetas de cabecera' => 'Head tags',
+        'Indicadores para la acción' => 'Action indicators',
+        'Navegación y salidas' => 'Navigation and outbound clicks',
+        'Calidad y coherencia de datos' => 'Data quality and consistency',
+        'Descargar JSON completo' => 'Download full JSON',
+        'Comparar con Ojeador PRO' => 'Compare with Scout PRO',
+        'No. La versión actual presenta los once informes de Analista dentro de Analysis. Las antiguas pestañas independientes Market y Executive Reports ya no forman parte de la interfaz activa.' => 'No. The current version presents all eleven Analyst reports within Analysis. The former standalone Market and Executive Reports tabs are no longer part of the active interface.',
+        'Activa la' => 'Enable the',
+        'Pulsa' => 'Click',
+        'Insights' => 'Insights',
         'La clave se esta leyendo desde SEO_BING_WEBMASTER_API_KEY y no se guarda en Analista.' => 'The key is being read from SEO_BING_WEBMASTER_API_KEY and is not stored in Analyst.',
         'No se detectan nuevas regresiones entre las pruebas comparables. Las comprobaciones omitidas y las APIs externas requieren revisión manual.' => 'No new regressions were detected among comparable tests. Skipped checks and external APIs require manual review.',
         'Este clúster no tiene hubs primarios españoles publicados y relacionados.' => 'This cluster has no published, associated Spanish primary hubs.',
@@ -37,6 +57,16 @@ $expected = array(
         'Aplicar fechas (sin actualizar)' => 'Apply dates (without refreshing)',
     ),
     'fr_FR' => array(
+        'Etiquetas de cabecera' => 'Balises d’en-tête',
+        'Indicadores para la acción' => 'Indicateurs d’action',
+        'Navegación y salidas' => 'Navigation et clics sortants',
+        'Calidad y coherencia de datos' => 'Qualité et cohérence des données',
+        'Descargar JSON completo' => 'Télécharger le JSON complet',
+        'Comparar con Ojeador PRO' => 'Comparer avec Scout PRO',
+        'No. La versión actual presenta los once informes de Analista dentro de Analysis. Las antiguas pestañas independientes Market y Executive Reports ya no forman parte de la interfaz activa.' => 'Non. La version actuelle présente les onze rapports d’Analyst dans Analysis. Les anciens onglets indépendants Market et Executive Reports ne font plus partie de l’interface active.',
+        'Activa la' => 'Activez l’API suivante :',
+        'Pulsa' => 'Cliquez sur',
+        'Insights' => 'Insights',
         'La clave se esta leyendo desde SEO_BING_WEBMASTER_API_KEY y no se guarda en Analista.' => 'La clé est lue depuis SEO_BING_WEBMASTER_API_KEY et n’est pas enregistrée dans Analyst.',
         'No se detectan nuevas regresiones entre las pruebas comparables. Las comprobaciones omitidas y las APIs externas requieren revisión manual.' => 'Aucune nouvelle régression n’a été détectée parmi les tests comparables. Les vérifications ignorées et les API externes nécessitent un examen manuel.',
         'Este clúster no tiene hubs primarios españoles publicados y relacionados.' => 'Ce cluster ne comporte aucun hub principal espagnol publié et associé.',
@@ -49,6 +79,16 @@ $expected = array(
         'Aplicar fechas (sin actualizar)' => 'Appliquer les dates (sans actualiser)',
     ),
     'de_DE' => array(
+        'Etiquetas de cabecera' => 'Head-Tags',
+        'Indicadores para la acción' => 'Handlungsindikatoren',
+        'Navegación y salidas' => 'Navigation und ausgehende Klicks',
+        'Calidad y coherencia de datos' => 'Datenqualität und -konsistenz',
+        'Descargar JSON completo' => 'Vollständige JSON-Datei herunterladen',
+        'Comparar con Ojeador PRO' => 'Mit Scout PRO vergleichen',
+        'No. La versión actual presenta los once informes de Analista dentro de Analysis. Las antiguas pestañas independientes Market y Executive Reports ya no forman parte de la interfaz activa.' => 'Nein. Die aktuelle Version zeigt alle elf Analyst-Berichte in Analysis. Die früheren eigenständigen Registerkarten Market und Executive Reports gehören nicht mehr zur aktiven Oberfläche.',
+        'Activa la' => 'Aktivieren Sie die',
+        'Pulsa' => 'Klicken Sie auf',
+        'Insights' => 'Insights',
         'La clave se esta leyendo desde SEO_BING_WEBMASTER_API_KEY y no se guarda en Analista.' => 'Der Schlüssel wird aus SEO_BING_WEBMASTER_API_KEY gelesen und nicht in Analyst gespeichert.',
         'No se detectan nuevas regresiones entre las pruebas comparables. Las comprobaciones omitidas y las APIs externas requieren revisión manual.' => 'Bei vergleichbaren Tests wurden keine neuen Regressionen festgestellt. Übersprungene Prüfungen und externe APIs müssen manuell überprüft werden.',
         'Este clúster no tiene hubs primarios españoles publicados y relacionados.' => 'Dieser Cluster enthält keine veröffentlichten, zugeordneten spanischen primären Hubs.',
@@ -61,6 +101,16 @@ $expected = array(
         'Aplicar fechas (sin actualizar)' => 'Zeitraum anwenden (ohne Aktualisierung)',
     ),
     'nl_NL' => array(
+        'Etiquetas de cabecera' => 'Head-tags',
+        'Indicadores para la acción' => 'Actie-indicatoren',
+        'Navegación y salidas' => 'Navigatie en uitgaande klikken',
+        'Calidad y coherencia de datos' => 'Gegevenskwaliteit en -consistentie',
+        'Descargar JSON completo' => 'Volledige JSON downloaden',
+        'Comparar con Ojeador PRO' => 'Vergelijken met Scout PRO',
+        'No. La versión actual presenta los once informes de Analista dentro de Analysis. Las antiguas pestañas independientes Market y Executive Reports ya no forman parte de la interfaz activa.' => 'Nee. De huidige versie toont alle elf Analyst-rapporten in Analysis. De voormalige afzonderlijke tabbladen Market en Executive Reports maken geen deel meer uit van de actieve interface.',
+        'Activa la' => 'Activeer de',
+        'Pulsa' => 'Klik op',
+        'Insights' => 'Insights',
         'La clave se esta leyendo desde SEO_BING_WEBMASTER_API_KEY y no se guarda en Analista.' => 'De sleutel wordt gelezen uit SEO_BING_WEBMASTER_API_KEY en wordt niet opgeslagen in Analyst.',
         'No se detectan nuevas regresiones entre las pruebas comparables. Las comprobaciones omitidas y las APIs externas requieren revisión manual.' => 'Er zijn geen nieuwe regressies vastgesteld bij vergelijkbare tests. Overgeslagen controles en externe API’s vereisen een handmatige beoordeling.',
         'Este clúster no tiene hubs primarios españoles publicados y relacionados.' => 'Dit cluster heeft geen gepubliceerde, gekoppelde Spaanse primaire hubs.',
@@ -109,6 +159,10 @@ foreach ( $expected as $locale => $strings ) {
     $binary = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- CLI regression only.
     if ( false === $binary ) {
         throw new RuntimeException( 'Missing MO catalog for ' . $locale );
+    }
+    $catalog_header = unpack( 'Vmagic/Vrevision/Vcount', substr( $binary, 0, 12 ) );
+    if ( 896 !== $catalog_header['count'] ) {
+        throw new RuntimeException( 'Incomplete Insights catalog: ' . $locale );
     }
     $actual = tc_insights_admin_i18n_read( $binary, $strings );
     foreach ( $strings as $source => $translation ) {
