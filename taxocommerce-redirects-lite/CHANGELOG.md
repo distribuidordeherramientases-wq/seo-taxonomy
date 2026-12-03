@@ -1,0 +1,12 @@
+# CHANGELOG — TaxoCommerce Redirects Lite
+
+## [0.1.0] — 2026-12-03 — Primera edición Lite y paquete de distribución (#3189, #3196)
+
+- Edición gratuita e independiente del gestor de redirecciones 301/302.
+- Creación, modificación y eliminación de reglas; comprobaciones de origen y destino, duplicados, cadenas y ciclos.
+- Importación y exportación JSON de reglas, sin datos de actividad.
+- Menú principal propio de WordPress «Redirects Lite», fuera de los menús de TaxoCommerce Core.
+- Tabla de reglas y opciones independientes de Redirects Pro, sin migrar ni alterar los datos existentes.
+- Lite no registra hits, últimas visitas ni estadísticas de tráfico.
+- Completa los metadatos de WordPress.org, `readme.txt` y el historial de la edición; evita el bloqueo del selector de paquetes de despliegue.
+- Pendiente de validación funcional en WordPress y Plugin Check oficial antes de publicación.
