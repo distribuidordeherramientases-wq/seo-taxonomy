@@ -23,7 +23,7 @@ function strip_shortcodes( $content ) { return preg_replace( '/\\[\\/?taxocommer
 function shortcode_exists( $tag ) { return isset( $GLOBALS['shortcode_tags'][ $tag ] ); }
 function add_shortcode( $tag, $callback ) { $GLOBALS['shortcode_tags'][ $tag ] = $callback; }
 function wp_strip_all_tags( $content ) { return strip_tags( $content ); }
-function has_shortcode( $content, $shortcode ) { return false !== strpos( $content, '[' . $shortcode ); }
+function has_shortcode( $content, $shortcode ) { return 1 === preg_match( '/\\[' . preg_quote( $shortcode, '/' ) . '(?=[\\s\\]\\/])/', $content ); }
 function has_post_thumbnail( $id ) { return $GLOBALS['tcd_test_thumbnail']; }
 function get_the_post_thumbnail( $id, $size, $args ) { return '<img src="portrait.jpg" class="' . $args['class'] . '" alt="Dependiente">'; }
 function wp_kses_post( $markup ) { return $markup; }
