@@ -1,3 +1,7 @@
+## [0.1.24] — 2026-12-03 — Traducciones de facturas rectificativas (#3229)
+
+- Incorpora tres claves gettext por idioma (15 entradas ES/EN/FR/DE/NL): Autocheck y avisos de emisión y envío de factura rectificativa. Conserva las 150 claves anteriores y regenera los cinco MO. 153 claves por idioma, sin entradas vacías. Sin cambios de lógica ni datos.
+
 ## [0.1.23] — 2026-12-03 — Traducciones administrativas (#3218)
 
 - 82 nuevas cadenas por idioma (410 traducciones ES/EN/FR/DE/NL): chequeo de código, cabeceras, enlace oficial y Autocheck. Conserva las 68 claves anteriores, recompila los cinco MO y verifica la paridad POT/PO/MO. Sin cambios en facturas, presupuestos, fiscalidad, PDF, configuración ni datos.
