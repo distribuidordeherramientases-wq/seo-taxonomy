@@ -40,7 +40,9 @@ function assertMetrics(data, kind) {
     if (data.main) need(data.main.w >= data.viewport * .78, 'Contenido excesivamente estrecho: ' + data.main.w + ' px');
     if (data.input) {
         need(data.input.w >= (kind === 'desktop' ? 350 : 250), 'Campo de consulta demasiado estrecho: ' + data.input.w + ' px');
-        need(data.input.y < (kind === 'desktop' ? 320 : 390), 'Consulta demasiado abajo: ' + data.input.y + ' px');
+        // Measure the UI itself: STAGING can prepend PHP debug notices from unrelated plugins.
+        const relativeY = data.input.y - (data.header?.y || 0);
+        need(relativeY < (kind === 'desktop' ? 320 : 290), 'Consulta demasiado abajo dentro del asistente: ' + relativeY + ' px');
     }
     if (data.portrait) need(data.portrait.w <= 145, 'La imagen vuelve a ocupar demasiado espacio');
     if (kind === 'desktop' && data.log && data.assistant) {
@@ -53,22 +55,24 @@ function assertMetrics(data, kind) {
     return errors;
 }
 
-function rect(el) {
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return {
-        x: Math.round(r.x), y: Math.round(r.y),
-        right: Math.round(r.right), w: Math.round(r.width),
-        h: Math.round(r.height)
-    };
-}
-
 async function inspect(browser, kind, width, height) {
-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({
+        viewport: { width, height },
+        deviceScaleFactor: 1,
+        extraHTTPHeaders: { 'cache-control': 'no-cache', pragma: 'no-cache' }
+    });
     const data = { kind, viewport: width, url, errors: [] };
     try {
-        const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 35000 });
+        // Force a fresh view of the deployed code, not cached pre-deployment HTML.
+        const attemptUrl = new URL(url);
+        attemptUrl.searchParams.set('tcd_visual_qa', String(process.env.GITHUB_RUN_ID || '0') + '-' + kind);
+        let response = await page.goto(attemptUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 35000 });
         await page.waitForTimeout(1000);
+        if (!await page.locator('.tcd-public-shell').count()) {
+            attemptUrl.searchParams.set('retry', '1');
+            response = await page.goto(attemptUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 35000 });
+            await page.waitForTimeout(1000);
+        }
         const metrics = await page.evaluate(() => {
             const select = (s) => document.querySelector(s);
             const box = (el) => {
