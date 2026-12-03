@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TaxoCommerce Redirects Lite
  * Description: Independent WordPress redirect manager with 301/302 rules, import/export and structural validation. No traffic statistics.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Release Date: 2026-12-03
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  * Own table, option, hooks and admin routes permit safe parallel installation.
  */
 final class Plugin {
-    const VERSION = '0.1.0';
+    const VERSION = '0.1.1';
     const SLUG = 'taxocommerce-redirects-lite';
     const TABLE_SUFFIX = 'taxocommerce_redirects_lite';
     const MAX_ROWS = 50000;
@@ -283,7 +283,7 @@ final class Plugin {
         if ( UPLOAD_ERR_OK !== (int) ( $file['error'] ?? UPLOAD_ERR_NO_FILE )
             || (int) ( $file['size'] ?? 0 ) > self::MAX_UPLOAD
             || ! is_uploaded_file( (string) ( $file['tmp_name'] ?? '' ) )
-            || 'json' !== strtolower( (string) pathinfo( sanitize_file_name( $file['name'] ?? '' ), PATHINFO_EXTENSION ) ) {
+            || 'json' !== strtolower( (string) pathinfo( sanitize_file_name( $file['name'] ?? '' ), PATHINFO_EXTENSION ) ) ) {
             return __( 'Archivo JSON inválido o demasiado grande.', 'taxocommerce-redirects-lite' );
         }
         require_once ABSPATH . 'wp-admin/includes/file.php';

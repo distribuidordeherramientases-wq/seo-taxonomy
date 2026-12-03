@@ -4,7 +4,7 @@ Tags: redirect, redirection, seo, 301, 302
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,6 +59,9 @@ Yes. It reads rules in the redirects array of the compatible JSON format. It val
 Both plugins are technically separate. When the Pro engine is enabled and its redirect table is ready, Lite does not process live redirects. Keep the two rule sets consistent when changing editions.
 
 == Changelog ==
+
+= 0.1.1 =
+* Fix PHP parsing error that prevented plugin activation when validating JSON upload. Issue #3201.
 
 = 0.1.0 =
 * Initial independent Redirects Lite package: 301/302 rule manager, import/export, safe rule validation and top-level WordPress menu without usage analytics. Includes WordPress.org metadata and release documentation. Issues #3189 and #3196.
