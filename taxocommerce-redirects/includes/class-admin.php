@@ -25,7 +25,7 @@ final class Admin {
     }
 
     public static function assets( $hook ) {
-        if ( false === strpos( (string) $hook, Plugin::SLUG ) ) {
+        if ( false === strpos( (string) $hook, Plugin::SLUG ) || false !== strpos( (string) $hook, 'taxocommerce-redirects-lite' ) ) {
             return;
         }
         wp_enqueue_style(
