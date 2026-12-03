@@ -283,7 +283,7 @@ final class Plugin {
         if ( UPLOAD_ERR_OK !== (int) ( $file['error'] ?? UPLOAD_ERR_NO_FILE )
             || (int) ( $file['size'] ?? 0 ) > self::MAX_UPLOAD
             || ! is_uploaded_file( (string) ( $file['tmp_name'] ?? '' ) )
-            || 'json' !== strtolower( (string) pathinfo( sanitize_file_name( $file['name'] ?? '' ), PATHINFO_EXTENSION ) ) {
+            || 'json' !== strtolower( (string) pathinfo( sanitize_file_name( $file['name'] ?? '' ), PATHINFO_EXTENSION ) ) ) {
             return __( 'Archivo JSON inválido o demasiado grande.', 'taxocommerce-redirects-lite' );
         }
         require_once ABSPATH . 'wp-admin/includes/file.php';
