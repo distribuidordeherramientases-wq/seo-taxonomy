@@ -1,6 +1,7 @@
 ## [0.3.51] — 2026-12-03 — Diseño de consulta e imagen lateral (#3204)
 
-- Muestra la imagen destacada de la página en una columna lateral compacta y prioriza el espacio del formulario, las respuestas, las aclaraciones y los resultados.
+- Restaura la distribución anterior del Dependiente: registro de la consulta e interpretación en una columna izquierda, respuesta del Dependiente y valoración explícita («Sí»/«No») en la columna principal, y productos debajo de la respuesta solo cuando existan resultados. La valoración se registra como evidencia de feedback sin modificar automáticamente el aprendizaje.
+- Muestra la imagen destacada de la página en tamaño pequeño dentro de la columna izquierda y prioriza el espacio del formulario, las respuestas, las aclaraciones y los resultados.
 - Evita duplicar la imagen gigante que GeneratePress sitúa por encima de la página. Los estilos se aplican exclusivamente a páginas con el shortcode moderno y se adaptan a móviles; sin URLs de imágenes ni IDs de página específicos.
 - Añade comprobaciones de regresión del HTML, encolado de CSS, página sin imagen y aislamiento de otras páginas.
 - Sin cambios en REST, lógica de búsqueda, L1–L12, datos ni feedback; no se modifica producción.
