@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.39\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.40\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2562,9 +2562,6 @@ msgstr "Esta operación puede vincular y actualizar productos WooCommerce existe
 msgid "Matching references"
 msgstr "Referencias coincidentes"
 
-msgid "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
-msgstr "Mantén esta pestaña abierta mientras se procesan los bloques. Puedes pausar, cerrarla y reanudar más adelante sin seleccionar de nuevo los productos."
-
 msgid "Accept all filtered products"
 msgstr "Aceptación masiva: todos los resultados filtrados"
 
@@ -2592,8 +2589,26 @@ msgstr "Aceptar productos seleccionados"
 msgid "The supplier reference changed after confirmation; review it before accepting."
 msgstr "La referencia del proveedor ha cambiado después de la confirmación; revísala antes de aceptarla."
 
-msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
-msgstr "Aceptar productos seleccionados actúa solo sobre las filas marcadas. La aceptación masiva incluye todos los resultados del filtro aplicado, independientemente de la paginación. Confirma la cantidad y el efecto sobre los productos existentes. El navegador envía pequeños bloques secuenciales; puedes pausar o reanudar tras cerrar la pestaña. Detener conserva los cambios completados. El filtro no puede superar 100.000 referencias por proceso; si excede el límite no se inicia una aceptación parcial."
+msgid "Acceptance scheduler recovery"
+msgstr "Recuperación del planificador de aceptación"
 
-msgid "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."
-msgstr "El proceso de aceptación masiva guarda una selección fija de IDs y huellas de las filas en opciones de WordPress sin carga automática. Un bloqueo consultivo del sitio y el bloqueo de aceptación de cada fila serializan los puntos de control; cada fila se marca como en curso antes de escribir. Las filas modificadas se omiten y las interrumpidas requieren revisión. Se conserva el flujo de aceptación habitual."
+msgid "Acceptance runs on the server through scheduled tasks. You can close this tab; return to check progress or change speed. A working Action Scheduler or WP-Cron runner is required."
+msgstr "La aceptación se ejecuta en el servidor mediante tareas programadas. Puedes cerrar esta pestaña y volver para consultar el progreso o cambiar la velocidad. Se requiere que funcione Action Scheduler o WP-Cron."
+
+msgid "Last batch"
+msgstr "Último lote"
+
+msgid "Next batch limit"
+msgstr "Límite del siguiente lote"
+
+msgid "PHP CPU"
+msgstr "CPU PHP"
+
+msgid "PHP memory"
+msgstr "Memoria PHP"
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The server continues after closing the tab. Choose a speed from 1 to 5; batch size adapts to measured time, PHP CPU and memory. Pause, resume or stop; completed changes are retained. Up to 100,000 references per job, with no partial start above that limit. Scheduled tasks must be working."
+msgstr "Aceptar productos seleccionados actúa solo sobre las filas marcadas. La aceptación masiva incluye todos los resultados del filtro aplicado, independientemente de la paginación. Confirma la cantidad y el efecto sobre los productos existentes. El servidor continúa tras cerrar la pestaña. Selecciona una velocidad de 1 a 5: el tamaño del lote se adapta al tiempo, CPU PHP y memoria medidos. Puedes pausar, reanudar o detener; se conservan los cambios completados. Hasta 100.000 referencias por proceso, sin inicio parcial si se supera el límite. Las tareas programadas deben funcionar."
+
+msgid "The filtered acceptance job keeps its existing snapshot, token, position and counters. Action Scheduler or WP-Cron dispatches a single generation at a time; a watchdog recovers lost dispatches. The worker revalidates the initiating user and uses site-wide and per-row locks. Changed rows are skipped; uncertain writes require review. The load controller measures local PHP CPU time, wall time and memory, not host-wide CPU. Browser requests only control the job or read its progress."
+msgstr "El proceso de aceptación masiva conserva su selección fija, token, posición y contadores. Action Scheduler o WP-Cron despacha una sola generación cada vez; un vigilante recupera los despachos perdidos. El trabajador revalida al usuario iniciador y utiliza bloqueos de sitio y de fila. Las filas modificadas se omiten; las escrituras inciertas requieren revisión. El regulador mide tiempo de CPU PHP local, tiempo real y memoria, no la CPU de todo el servidor. Las peticiones del navegador solo controlan el proceso o consultan su progreso."

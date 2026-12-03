@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.39\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.40\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2562,9 +2562,6 @@ msgstr "Dieser Vorgang kann bestehende WooCommerce-Produkte verknüpfen und aktu
 msgid "Matching references"
 msgstr "Passende Referenzen"
 
-msgid "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
-msgstr "Lass diesen Tab während der Stapelverarbeitung geöffnet. Du kannst pausieren, ihn schließen und später fortsetzen, ohne die Produkte erneut auszuwählen."
-
 msgid "Accept all filtered products"
 msgstr "Massenübernahme: alle gefilterten Ergebnisse"
 
@@ -2592,8 +2589,26 @@ msgstr "Ausgewählte Produkte übernehmen"
 msgid "The supplier reference changed after confirmation; review it before accepting."
 msgstr "Die Lieferantenreferenz hat sich nach der Bestätigung geändert; prüfe sie vor der Übernahme."
 
-msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
-msgstr "Ausgewählte Produkte übernehmen verarbeitet nur markierte Zeilen. Die Massenübernahme umfasst alle Ergebnisse des angewandten Filters unabhängig von der Seitennummerierung. Bestätige die Anzahl und die Auswirkungen auf bestehende Produkte. Der Browser sendet kleine sequenzielle Stapel; du kannst pausieren oder nach dem Schließen des Tabs fortsetzen. Beim Stoppen bleiben abgeschlossene Änderungen erhalten. Ein Filter darf höchstens 100.000 Referenzen pro Auftrag umfassen; darüber wird kein Teilauftrag gestartet."
+msgid "Acceptance scheduler recovery"
+msgstr "Wiederherstellung des Übernahmeplaners"
 
-msgid "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."
-msgstr "Der gefilterte Übernahmeauftrag speichert eine feste Momentaufnahme der Zeilen-IDs und Prüfsummen in WordPress-Optionen ohne automatisches Laden. Eine beratende Sperre für die Website und die Übernahmesperre je Zeile serialisieren die Kontrollpunkte; jede Zeile wird vor dem Schreiben als in Bearbeitung markiert. Geänderte Zeilen werden übersprungen und unterbrochene Zeilen müssen geprüft werden; der normale Übernahmeablauf bleibt erhalten."
+msgid "Acceptance runs on the server through scheduled tasks. You can close this tab; return to check progress or change speed. A working Action Scheduler or WP-Cron runner is required."
+msgstr "Die Übernahme läuft serverseitig über geplante Aufgaben. Du kannst diesen Tab schließen und später den Fortschritt prüfen oder die Geschwindigkeit ändern. Action Scheduler oder WP-Cron muss funktionieren."
+
+msgid "Last batch"
+msgstr "Letzter Stapel"
+
+msgid "Next batch limit"
+msgstr "Grenze des nächsten Stapels"
+
+msgid "PHP CPU"
+msgstr "PHP-CPU"
+
+msgid "PHP memory"
+msgstr "PHP-Speicher"
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The server continues after closing the tab. Choose a speed from 1 to 5; batch size adapts to measured time, PHP CPU and memory. Pause, resume or stop; completed changes are retained. Up to 100,000 references per job, with no partial start above that limit. Scheduled tasks must be working."
+msgstr "Ausgewählte Produkte übernehmen verarbeitet nur markierte Zeilen. Die Massenübernahme umfasst alle Ergebnisse des angewandten Filters unabhängig von der Seitennummerierung. Bestätige die Anzahl und die Auswirkungen auf bestehende Produkte. Der Server arbeitet nach dem Schließen des Tabs weiter. Wähle eine Geschwindigkeit von 1 bis 5: Die Stapelgröße passt sich an gemessene Zeit, PHP-CPU und Speicher an. Du kannst pausieren, fortsetzen oder stoppen; abgeschlossene Änderungen bleiben erhalten. Bis zu 100.000 Referenzen pro Auftrag, kein Teilstart oberhalb der Grenze. Geplante Aufgaben müssen funktionieren."
+
+msgid "The filtered acceptance job keeps its existing snapshot, token, position and counters. Action Scheduler or WP-Cron dispatches a single generation at a time; a watchdog recovers lost dispatches. The worker revalidates the initiating user and uses site-wide and per-row locks. Changed rows are skipped; uncertain writes require review. The load controller measures local PHP CPU time, wall time and memory, not host-wide CPU. Browser requests only control the job or read its progress."
+msgstr "Der gefilterte Übernahmeauftrag behält seine Momentaufnahme, sein Token, seine Position und seine Zähler. Action Scheduler oder WP-Cron startet jeweils eine Generation; ein Überwachungsmechanismus stellt verlorene Starts wieder her. Der Worker prüft den initiierenden Benutzer erneut und verwendet Website- und Zeilensperren. Geänderte Zeilen werden übersprungen; unsichere Schreibvorgänge erfordern eine Prüfung. Die Lastregelung misst lokale PHP-CPU-Zeit, reale Zeit und Speicher, nicht die CPU-Auslastung des gesamten Servers. Browseranfragen steuern nur den Auftrag oder lesen seinen Fortschritt."

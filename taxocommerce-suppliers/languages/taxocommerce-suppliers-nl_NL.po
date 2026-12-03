@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.39\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.40\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2561,9 +2561,6 @@ msgstr "Deze bewerking kan bestaande WooCommerce-producten koppelen en bijwerken
 msgid "Matching references"
 msgstr "Overeenkomende referenties"
 
-msgid "Keep this tab open while batches run. You can pause, close it and resume later without selecting the products again."
-msgstr "Houd dit tabblad open terwijl de batches worden verwerkt. Je kunt pauzeren, het sluiten en later hervatten zonder de producten opnieuw te selecteren."
-
 msgid "Accept all filtered products"
 msgstr "Massale acceptatie: alle gefilterde resultaten"
 
@@ -2591,8 +2588,26 @@ msgstr "Geselecteerde producten accepteren"
 msgid "The supplier reference changed after confirmation; review it before accepting."
 msgstr "De leveranciersreferentie is na bevestiging gewijzigd; controleer deze voordat je hem accepteert."
 
-msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The browser sends small sequential batches; pause or resume after closing the tab. Stop retains completed changes. A filter may not exceed 100,000 references per job; no partial job is started above that limit."
-msgstr "Geselecteerde producten accepteren verwerkt alleen de aangevinkte rijen. Massale acceptatie verwerkt alle resultaten van het toegepaste filter, ongeacht de paginering. Bevestig het aantal en het effect op bestaande producten. De browser verzendt kleine opeenvolgende batches; je kunt pauzeren of na het sluiten van het tabblad hervatten. Stoppen behoudt de voltooide wijzigingen. Een filter mag maximaal 100.000 referenties per taak bevatten; boven die grens wordt geen gedeeltelijke taak gestart."
+msgid "Acceptance scheduler recovery"
+msgstr "Herstel van de acceptatieplanner"
 
-msgid "The filtered acceptance job stores a fixed snapshot of row IDs and fingerprints in non-autoloaded WordPress options. A site-wide advisory lock and per-row acceptance lock serialize checkpoints; each row is marked in flight before a write. Changed rows are skipped and interrupted rows require review; the normal acceptance path is retained."
-msgstr "De gefilterde acceptatietaak bewaart een vaste momentopname van rij-ID’s en vingerafdrukken in WordPress-opties zonder automatisch laden. Een adviserende vergrendeling voor de site en de acceptatievergrendeling per rij serialiseren de controlepunten; elke rij wordt vóór het schrijven als in uitvoering gemarkeerd. Gewijzigde rijen worden overgeslagen en onderbroken rijen vereisen controle; de normale acceptatiewerkwijze blijft behouden."
+msgid "Acceptance runs on the server through scheduled tasks. You can close this tab; return to check progress or change speed. A working Action Scheduler or WP-Cron runner is required."
+msgstr "Acceptatie wordt op de server uitgevoerd via geplande taken. Je kunt dit tabblad sluiten en later de voortgang bekijken of de snelheid wijzigen. Action Scheduler of WP-Cron moet werken."
+
+msgid "Last batch"
+msgstr "Laatste batch"
+
+msgid "Next batch limit"
+msgstr "Limiet volgende batch"
+
+msgid "PHP CPU"
+msgstr "PHP-CPU"
+
+msgid "PHP memory"
+msgstr "PHP-geheugen"
+
+msgid "Accept selected products uses only the checked rows. Accept all filtered products uses every result of the applied filter, regardless of pagination. Confirm the number and the effect on existing products. The server continues after closing the tab. Choose a speed from 1 to 5; batch size adapts to measured time, PHP CPU and memory. Pause, resume or stop; completed changes are retained. Up to 100,000 references per job, with no partial start above that limit. Scheduled tasks must be working."
+msgstr "Geselecteerde producten accepteren verwerkt alleen aangevinkte rijen. Massale acceptatie verwerkt alle resultaten van het toegepaste filter, ongeacht de paginering. Bevestig het aantal en het effect op bestaande producten. De server gaat door na het sluiten van het tabblad. Kies een snelheid van 1 tot 5: de batchgrootte past zich aan gemeten tijd, PHP-CPU en geheugen aan. Pauzeer, hervat of stop; voltooide wijzigingen blijven behouden. Maximaal 100.000 referenties per taak, zonder gedeeltelijke start boven de limiet. Geplande taken moeten werken."
+
+msgid "The filtered acceptance job keeps its existing snapshot, token, position and counters. Action Scheduler or WP-Cron dispatches a single generation at a time; a watchdog recovers lost dispatches. The worker revalidates the initiating user and uses site-wide and per-row locks. Changed rows are skipped; uncertain writes require review. The load controller measures local PHP CPU time, wall time and memory, not host-wide CPU. Browser requests only control the job or read its progress."
+msgstr "De gefilterde acceptatietaak behoudt de momentopname, het token, de positie en de tellers. Action Scheduler of WP-Cron start telkens één generatie; een bewakingsmechanisme herstelt verloren starts. De worker controleert de initiërende gebruiker opnieuw en gebruikt site- en rijvergrendelingen. Gewijzigde rijen worden overgeslagen; onzekere schrijfbewerkingen vereisen controle. De regelaar meet lokale PHP-CPU-tijd, verstreken tijd en geheugen, niet de CPU van de gehele server. Browseraanvragen besturen alleen de taak of lezen de voortgang."
