@@ -1,3 +1,10 @@
+## [0.3.51] — 2026-12-03 — Diseño de consulta e imagen lateral (#3204)
+
+- Muestra la imagen destacada de la página en una columna lateral compacta y prioriza el espacio del formulario, las respuestas, las aclaraciones y los resultados.
+- Evita duplicar la imagen gigante que GeneratePress sitúa por encima de la página. Los estilos se aplican exclusivamente a páginas con el shortcode moderno y se adaptan a móviles; sin URLs de imágenes ni IDs de página específicos.
+- Añade comprobaciones de regresión del HTML, encolado de CSS, página sin imagen y aislamiento de otras páginas.
+- Sin cambios en REST, lógica de búsqueda, L1–L12, datos ni feedback; no se modifica producción.
+
 ## [0.3.50] — 2026-12-03 — M12 individual learning diagnostics (#3182)
 
 - Add read-only per-source M12 diagnostics from already stored failed/deferred items, with exact failed exam queries, ranking evidence, thresholds, actionable source observations, and separate editor CSV and technical JSON exports. Paginate in the admin, stream exports with authenticated run scope, protect CSV formulas, and keep source observations distinct from proven causes. Preserve original audit JSON, all checkpoints, learning, thresholds, content, M11 and automatic maintenance. Issue #3182.
