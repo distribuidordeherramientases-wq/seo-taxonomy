@@ -1,15 +1,10 @@
 name: Dependiente - comprobacion visual real en STAGING
 
 on:
-  pull_request:
-    paths:
-      - '.github/scripts/dependiente_staging_visual.js'
-      - '.github/workflows/dependiente-staging-visual-check.yml'
-  push:
+  workflow_run:
+    workflows: ['STAGING + Focazul - actualizacion selectiva']
     branches: [staging]
-    paths:
-      - '.github/scripts/dependiente_staging_visual.js'
-      - '.github/workflows/dependiente-staging-visual-check.yml'
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -18,6 +13,8 @@ permissions:
 jobs:
   visual-staging:
     name: Comprobar plantilla Dependiente en Chrome (STAGING)
+    # Live acceptance must run AFTER actual delivery, never against stale PR STAGING.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
