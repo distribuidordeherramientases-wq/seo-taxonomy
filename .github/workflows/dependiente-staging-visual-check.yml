@@ -26,6 +26,16 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/dependiente-visual"
           npm --prefix "$RUNNER_TEMP/dependiente-visual" install --no-save --no-audit --no-fund playwright-core@1.58.2
+      - name: Comprobar si existe acceso administrativo de pruebas (sin mostrar secretos)
+        env:
+          TC_STAGING_WP_USER: ${{ secrets.TC_STAGING_WP_USER }}
+          TC_STAGING_WP_PASSWORD: ${{ secrets.TC_STAGING_WP_PASSWORD }}
+        run: |
+          if [ -n "$TC_STAGING_WP_USER" ] && [ -n "$TC_STAGING_WP_PASSWORD" ]; then
+            echo "STAGING_WP_ADMIN=disponible"
+          else
+            echo "STAGING_WP_ADMIN=no_configurado"
+          fi
       - name: Medir escritorio y movil en STAGING
         env:
           NODE_PATH: ${{ runner.temp }}/dependiente-visual/node_modules
