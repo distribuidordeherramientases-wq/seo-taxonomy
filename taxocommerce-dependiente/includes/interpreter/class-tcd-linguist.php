@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
  * servicios externos durante una búsqueda de cliente: el aprendizaje se deja
  * preparado en la memoria local del Intérprete.
  */
-final class TCD_Original_Linguista {
+final class TaxoCommerce_Dependiente_Original_Linguista {
     const VERSION = '0.6.0';
     const STATE_OPTION = 'tcd_original_linguista_state';
     const GRAMMAR_OPTION = 'tcd_original_interprete_grammar';
@@ -201,10 +201,10 @@ final class TCD_Original_Linguista {
      * los resultados de esa lección y de las posteriores.
      */
     public static function process_control_start_from($lesson_key = '', $fresh_course = false) {
-        if (!class_exists('TCD_Original_Interprete_DB')) {
+        if (!class_exists('TaxoCommerce_Dependiente_Original_Interprete_DB')) {
             return new WP_Error('linguista_db_missing', 'La memoria del Intérprete no está disponible.');
         }
-        TCD_Original_Interprete_DB::install();
+        TaxoCommerce_Dependiente_Original_Interprete_DB::install();
 
         $lessons = self::lessons();
         if (!$lessons) {
@@ -348,14 +348,14 @@ final class TCD_Original_Linguista {
         self::nudge_supervisor(0);
         // If Academy M11 was marked error while the user paused/stopped
         // Linguist, resume Academy's progress watcher too; never reset L1-L10.
-        if (class_exists('TCD_Academy', false)) {
-            $academy = TCD_Academy::state();
+        if (class_exists('TaxoCommerce_Dependiente_Academy', false)) {
+            $academy = TaxoCommerce_Dependiente_Academy::state();
             if (11 === absint($academy['lesson'] ?? 0)
                 && 'error' === (string) ($academy['status'] ?? '')) {
-                TCD_Academy::save(array('status'=>'running','last_error'=>'',
+                TaxoCommerce_Dependiente_Academy::save(array('status'=>'running','last_error'=>'',
                     'last_message'=>'M11 · Lingüista reanudado; manteniendo el aprendizaje anterior.'));
-                if (!wp_next_scheduled(TCD_Academy::CRON_HOOK)) {
-                    wp_schedule_single_event(time()+5, TCD_Academy::CRON_HOOK);
+                if (!wp_next_scheduled(TaxoCommerce_Dependiente_Academy::CRON_HOOK)) {
+                    wp_schedule_single_event(time()+5, TaxoCommerce_Dependiente_Academy::CRON_HOOK);
                 }
             }
         }
@@ -363,7 +363,7 @@ final class TCD_Original_Linguista {
     }
 
     private static function memory_stats_snapshot() {
-        $stats = class_exists('TCD_Original_Interprete_DB') ? TCD_Original_Interprete_DB::stats() : array();
+        $stats = class_exists('TaxoCommerce_Dependiente_Original_Interprete_DB') ? TaxoCommerce_Dependiente_Original_Interprete_DB::stats() : array();
         return array(
             'ready' => !empty($stats['ready']),
             'evidence_ready' => !empty($stats['evidence_ready']),
@@ -647,8 +647,8 @@ final class TCD_Original_Linguista {
     }
 
     private static function nudge_supervisor($delay = 0) {
-        if (class_exists('TCD_Academy')) {
-            $academy = TCD_Academy::state();
+        if (class_exists('TaxoCommerce_Dependiente_Academy')) {
+            $academy = TaxoCommerce_Dependiente_Academy::state();
             if (11 === absint($academy['lesson'] ?? 0) && 'running' === (string)($academy['status'] ?? '')) {
                 return;
             }
@@ -664,8 +664,8 @@ final class TCD_Original_Linguista {
 
     public static function cron_batch() {
         // Academy owns the L11 worker; avoid two concurrent schedulers.
-        if (class_exists('TCD_Academy')) {
-            $academy = TCD_Academy::state();
+        if (class_exists('TaxoCommerce_Dependiente_Academy')) {
+            $academy = TaxoCommerce_Dependiente_Academy::state();
             if (11 === absint($academy['lesson'] ?? 0) && 'running' === (string)($academy['status'] ?? '')) {
                 return;
             }
@@ -749,7 +749,7 @@ final class TCD_Original_Linguista {
         $lessons = self::lessons();
         $index = absint($state['lesson_index'] ?? 0);
         $lesson = isset($lessons[$index]) ? $lessons[$index] : array();
-        $stats = class_exists('TCD_Original_Interprete_DB') ? TCD_Original_Interprete_DB::stats() : array();
+        $stats = class_exists('TaxoCommerce_Dependiente_Original_Interprete_DB') ? TaxoCommerce_Dependiente_Original_Interprete_DB::stats() : array();
         return array(
             'version' => self::VERSION,
             'running' => self::is_pending(),
@@ -772,7 +772,7 @@ final class TCD_Original_Linguista {
             return false;
         }
 
-        if (class_exists('TCD_Learning_Log', false)) TCD_Learning_Log::write('INFO','linguist_window_started',array('source'=>$source,'lesson'=>(string)($state['current_lesson']??''),'cursor'=>absint($state['cursor']??0),'status'=>(string)($state['status']??'')));
+        if (class_exists('TaxoCommerce_Dependiente_Learning_Log', false)) TaxoCommerce_Dependiente_Learning_Log::write('INFO','linguist_window_started',array('source'=>$source,'lesson'=>(string)($state['current_lesson']??''),'cursor'=>absint($state['cursor']??0),'status'=>(string)($state['status']??'')));
         $max_runtime = max(5, min(50, absint($max_runtime)));
         $started = microtime(true);
         $did_work = false;
@@ -833,7 +833,7 @@ final class TCD_Original_Linguista {
                 break;
             }
         } catch (Throwable $e) {
-            if (class_exists('TCD_Learning_Log', false)) TCD_Learning_Log::write('ERROR','linguist_exception',array('message'=>$e->getMessage(),'file'=>wp_basename($e->getFile()),'line'=>$e->getLine(),'lesson'=>(string)($state['current_lesson']??'')));
+            if (class_exists('TaxoCommerce_Dependiente_Learning_Log', false)) TaxoCommerce_Dependiente_Learning_Log::write('ERROR','linguist_exception',array('message'=>$e->getMessage(),'file'=>wp_basename($e->getFile()),'line'=>$e->getLine(),'lesson'=>(string)($state['current_lesson']??'')));
             self::save_state(array(
                 'status' => 'error',
                 'enabled' => 0,
@@ -853,7 +853,7 @@ final class TCD_Original_Linguista {
         }
 
         $state = self::state();
-        if (class_exists('TCD_Learning_Log', false)) TCD_Learning_Log::write('INFO','linguist_window_finished',array('lesson'=>(string)($state['current_lesson']??''),'cursor'=>absint($state['cursor']??0),'status'=>(string)($state['status']??''),'processed'=>$processed_window,'learned'=>$learned_window,'rejected'=>$rejected_window));
+        if (class_exists('TaxoCommerce_Dependiente_Learning_Log', false)) TaxoCommerce_Dependiente_Learning_Log::write('INFO','linguist_window_finished',array('lesson'=>(string)($state['current_lesson']??''),'cursor'=>absint($state['cursor']??0),'status'=>(string)($state['status']??''),'processed'=>$processed_window,'learned'=>$learned_window,'rejected'=>$rejected_window));
         if (self::is_pending()) {
             $delay = max(1, absint($state['next_delay'] ?? 1));
             self::save_state(array('not_before' => time() + $delay));
@@ -879,13 +879,13 @@ final class TCD_Original_Linguista {
     }
 
     private static function lesson9_ready() {
-        if (!class_exists('TCD_Original_Linguista_Lesson9')) {
+        if (!class_exists('TaxoCommerce_Dependiente_Original_Linguista_Lesson9')) {
             $file = __DIR__ . '/lessons/class-dependiente-linguista-lesson9.php';
             if (is_readable($file)) {
                 require_once $file;
             }
         }
-        return class_exists('TCD_Original_Linguista_Lesson9');
+        return class_exists('TaxoCommerce_Dependiente_Original_Linguista_Lesson9');
     }
 
     private static function run_current_lesson_batch($state) {
@@ -909,7 +909,7 @@ final class TCD_Original_Linguista {
                 return self::lesson_exam($state);
             case 'ling_l9_dependiente_bridge':
                 if (self::lesson9_ready()) {
-                    return TCD_Original_Linguista_Lesson9::run_batch($state);
+                    return TaxoCommerce_Dependiente_Original_Linguista_Lesson9::run_batch($state);
                 }
                 return array('done' => true, 'processed' => 0, 'learned' => 0, 'rejected' => 1, 'message' => 'No se ha podido cargar L9 de Lingüista.');
         }
@@ -948,7 +948,7 @@ final class TCD_Original_Linguista {
                 if ('' === $label) {
                     continue;
                 }
-                $id = TCD_Original_Interprete_DB::upsert_row(array(
+                $id = TaxoCommerce_Dependiente_Original_Interprete_DB::upsert_row(array(
                     'expression' => $label,
                     'canonical_term' => $label,
                     'target_search' => $label,
@@ -963,12 +963,12 @@ final class TCD_Original_Linguista {
                     'active' => 1,
                 ));
                 if ($id) {
-                    TCD_Original_Interprete_DB::add_evidence($id, 'vocabulary', absint($row['id']), hash('sha256', wp_json_encode($row)), 'ling_l1_catalog_language', 1.0);
+                    TaxoCommerce_Dependiente_Original_Interprete_DB::add_evidence($id, 'vocabulary', absint($row['id']), hash('sha256', wp_json_encode($row)), 'ling_l1_catalog_language', 1.0);
                     $learned++;
                 }
                 $slug_expression = trim(str_replace(array('-', '_'), ' ', $slug));
-                if ($slug_expression && TCD_Original_Interprete_DB::normalize($slug_expression) !== TCD_Original_Interprete_DB::normalize($label)) {
-                    $alias_id = TCD_Original_Interprete_DB::upsert_row(array(
+                if ($slug_expression && TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($slug_expression) !== TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($label)) {
+                    $alias_id = TaxoCommerce_Dependiente_Original_Interprete_DB::upsert_row(array(
                         'expression' => $slug_expression,
                         'canonical_term' => $label,
                         'target_search' => $label,
@@ -983,7 +983,7 @@ final class TCD_Original_Linguista {
                         'active' => 1,
                     ));
                     if ($alias_id) {
-                        TCD_Original_Interprete_DB::add_evidence($alias_id, 'vocabulary_slug', absint($row['id']), hash('sha256', $slug), 'ling_l1_catalog_language', 0.99);
+                        TaxoCommerce_Dependiente_Original_Interprete_DB::add_evidence($alias_id, 'vocabulary_slug', absint($row['id']), hash('sha256', $slug), 'ling_l1_catalog_language', 0.99);
                         $learned++;
                     }
                 }
@@ -1008,7 +1008,7 @@ final class TCD_Original_Linguista {
                 if ('' === $name) {
                     continue;
                 }
-                $id = TCD_Original_Interprete_DB::upsert_row(array(
+                $id = TaxoCommerce_Dependiente_Original_Interprete_DB::upsert_row(array(
                     'expression' => $name,
                     'canonical_term' => $name,
                     'target_search' => $name,
@@ -1022,7 +1022,7 @@ final class TCD_Original_Linguista {
                     'active' => 1,
                 ));
                 if ($id) {
-                    TCD_Original_Interprete_DB::add_evidence($id, 'product_cat', absint($row['id']), hash('sha256', wp_json_encode($row)), 'ling_l1_catalog_language', 1.0);
+                    TaxoCommerce_Dependiente_Original_Interprete_DB::add_evidence($id, 'product_cat', absint($row['id']), hash('sha256', wp_json_encode($row)), 'ling_l1_catalog_language', 1.0);
                     $learned++;
                 }
             }
@@ -1046,7 +1046,7 @@ final class TCD_Original_Linguista {
                 if ('' === $name) {
                     continue;
                 }
-                $id = TCD_Original_Interprete_DB::upsert_row(array(
+                $id = TaxoCommerce_Dependiente_Original_Interprete_DB::upsert_row(array(
                     'expression' => $name,
                     'canonical_term' => $name,
                     'target_search' => $name,
@@ -1060,7 +1060,7 @@ final class TCD_Original_Linguista {
                     'active' => 1,
                 ));
                 if ($id) {
-                    TCD_Original_Interprete_DB::add_evidence($id, 'product_tag', absint($row['id']), hash('sha256', wp_json_encode($row)), 'ling_l1_catalog_language', 0.98);
+                    TaxoCommerce_Dependiente_Original_Interprete_DB::add_evidence($id, 'product_tag', absint($row['id']), hash('sha256', wp_json_encode($row)), 'ling_l1_catalog_language', 0.98);
                     $learned++;
                 }
             }
@@ -1089,7 +1089,7 @@ final class TCD_Original_Linguista {
         $ids = array_values(array_map('absint', wp_list_pluck($rows, 'ID')));
         $targets = self::product_targets($ids);
         $grammar = self::grammar();
-        $stop_verbs = array_map(array('TCD_Original_Interprete_DB', 'normalize'), (array) ($grammar['stop_verbs'] ?? array()));
+        $stop_verbs = array_map(array('TaxoCommerce_Dependiente_Original_Interprete_DB', 'normalize'), (array) ($grammar['stop_verbs'] ?? array()));
         $learned = 0;
         $rejected = 0;
 
@@ -1109,7 +1109,7 @@ final class TCD_Original_Linguista {
             }
             $verbs = self::extract_infinitive_verbs($text, $stop_verbs);
             foreach ($verbs as $verb) {
-                $lexicon_id = TCD_Original_Interprete_DB::upsert_row(array(
+                $lexicon_id = TaxoCommerce_Dependiente_Original_Interprete_DB::upsert_row(array(
                     'expression' => $verb,
                     'canonical_term' => $target,
                     'target_search' => $target,
@@ -1126,7 +1126,7 @@ final class TCD_Original_Linguista {
                     'active' => 0,
                 ));
                 if ($lexicon_id) {
-                    TCD_Original_Interprete_DB::add_evidence(
+                    TaxoCommerce_Dependiente_Original_Interprete_DB::add_evidence(
                         $lexicon_id,
                         'product',
                         $product_id,
@@ -1166,9 +1166,9 @@ final class TCD_Original_Linguista {
             $learned = 0;
             $rejected = 0;
             foreach ($slice as $index => $pair) {
-                $target_row = TCD_Original_Interprete_DB::find_target_for_expression($pair['canonical']);
+                $target_row = TaxoCommerce_Dependiente_Original_Interprete_DB::find_target_for_expression($pair['canonical']);
                 if (!$target_row) {
-                    $target_row = TCD_Original_Interprete_DB::find_target_for_expression($pair['expression']);
+                    $target_row = TaxoCommerce_Dependiente_Original_Interprete_DB::find_target_for_expression($pair['expression']);
                 }
                 if (!$target_row) {
                     $rejected++;
@@ -1176,7 +1176,7 @@ final class TCD_Original_Linguista {
                 }
                 $target = (string) ($target_row['target_search'] ?? $pair['canonical']);
                 $canonical = (string) ($target_row['canonical_term'] ?? $target);
-                $lexicon_id = TCD_Original_Interprete_DB::upsert_row(array(
+                $lexicon_id = TaxoCommerce_Dependiente_Original_Interprete_DB::upsert_row(array(
                     'expression' => $pair['expression'],
                     'canonical_term' => $canonical,
                     'target_search' => $target,
@@ -1191,7 +1191,7 @@ final class TCD_Original_Linguista {
                     'active' => 0,
                 ));
                 if ($lexicon_id) {
-                    TCD_Original_Interprete_DB::add_evidence($lexicon_id, 'search_synonym', $cursor + $index + 1, hash('sha256', wp_json_encode($pair)), 'ling_l3_synonyms', 0.95);
+                    TaxoCommerce_Dependiente_Original_Interprete_DB::add_evidence($lexicon_id, 'search_synonym', $cursor + $index + 1, hash('sha256', wp_json_encode($pair)), 'ling_l3_synonyms', 0.95);
                     $learned++;
                 }
             }
@@ -1219,7 +1219,7 @@ final class TCD_Original_Linguista {
             }
             $canonical = array_shift($aliases);
             foreach ($aliases as $alias) {
-                $lexicon_id = TCD_Original_Interprete_DB::upsert_row(array(
+                $lexicon_id = TaxoCommerce_Dependiente_Original_Interprete_DB::upsert_row(array(
                     'expression' => $alias,
                     'canonical_term' => $canonical,
                     'target_search' => $canonical,
@@ -1234,7 +1234,7 @@ final class TCD_Original_Linguista {
                     'active' => 0,
                 ));
                 if ($lexicon_id) {
-                    TCD_Original_Interprete_DB::add_evidence($lexicon_id, 'vocabulary_alias', absint($row['id']), hash('sha256', (string) $row['label']), 'ling_l3_synonyms', 0.88);
+                    TaxoCommerce_Dependiente_Original_Interprete_DB::add_evidence($lexicon_id, 'vocabulary_alias', absint($row['id']), hash('sha256', (string) $row['label']), 'ling_l3_synonyms', 0.88);
                     $learned++;
                 }
             }
@@ -1248,7 +1248,7 @@ final class TCD_Original_Linguista {
         global $wpdb;
         $batch = min(80, self::batch_size($state));
         $cursor = absint($state['cursor'] ?? 0);
-        $table = esc_sql( TCD_Original_Interprete_DB::table() );
+        $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Linguist reads live plugin-managed vocabulary and learning state; read caching needs invalidation on every training write.
         $rows = (array) $wpdb->get_results($wpdb->prepare(
             "SELECT * FROM %i WHERE id>%d AND lesson_key IN ('ling_l2_actions','ling_l3_synonyms') ORDER BY id ASC LIMIT %d",
@@ -1265,8 +1265,8 @@ final class TCD_Original_Linguista {
             $contexts = self::contexts_for_lexicon($id);
             $existing = json_decode((string) ($row['context_terms'] ?? ''), true);
             $contexts = array_values(array_unique(array_merge(is_array($existing) ? $existing : array(), $contexts)));
-            $ambiguous = TCD_Original_Interprete_DB::canonical_count_for_expression((string) ($row['normalized_expression'] ?? '')) > 1;
-            if (TCD_Original_Interprete_DB::update_row($id, array(
+            $ambiguous = TaxoCommerce_Dependiente_Original_Interprete_DB::canonical_count_for_expression((string) ($row['normalized_expression'] ?? '')) > 1;
+            if (TaxoCommerce_Dependiente_Original_Interprete_DB::update_row($id, array(
                 'context_terms' => $contexts,
                 'context_required' => $ambiguous ? 1 : !empty($row['context_required']),
             ))) {
@@ -1282,7 +1282,7 @@ final class TCD_Original_Linguista {
         global $wpdb;
         $batch = min(100, self::batch_size($state));
         $cursor = absint($state['cursor'] ?? 0);
-        $table = esc_sql( TCD_Original_Interprete_DB::table() );
+        $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Linguist reads live plugin-managed vocabulary and learning state; read caching needs invalidation on every training write.
         $rows = (array) $wpdb->get_results($wpdb->prepare(
             "SELECT * FROM %i WHERE id>%d AND lesson_key IN ('ling_l2_actions','ling_l3_synonyms') ORDER BY id ASC LIMIT %d",
@@ -1290,7 +1290,7 @@ final class TCD_Original_Linguista {
             $batch
         ), ARRAY_A);
         if (!$rows) {
-            TCD_Original_Interprete_DB::resolve_vocabulary_ids();
+            TaxoCommerce_Dependiente_Original_Interprete_DB::resolve_vocabulary_ids();
             return array('done' => true, 'processed' => 0, 'learned' => 0, 'rejected' => 0, 'message' => 'Candidatos validados; solo quedan activas las relaciones con evidencia suficiente.');
         }
 
@@ -1304,14 +1304,14 @@ final class TCD_Original_Linguista {
             if ('linguista_explicit_synonym' !== $source && 'synonym' === $relation) {
                 $threshold = 2;
             }
-            $ambiguous = TCD_Original_Interprete_DB::canonical_count_for_expression((string) ($row['normalized_expression'] ?? '')) > 1;
+            $ambiguous = TaxoCommerce_Dependiente_Original_Interprete_DB::canonical_count_for_expression((string) ($row['normalized_expression'] ?? '')) > 1;
             $contexts = json_decode((string) ($row['context_terms'] ?? ''), true);
             $has_context = is_array($contexts) && !empty($contexts);
             $eligible = $evidence >= $threshold && (!$ambiguous || $has_context);
 
             if ($eligible) {
                 $confidence = min(0.98, max((float) ($row['confidence'] ?? 0.7), 0.72 + (min(10, $evidence) * 0.025)));
-                TCD_Original_Interprete_DB::update_row(absint($row['id']), array(
+                TaxoCommerce_Dependiente_Original_Interprete_DB::update_row(absint($row['id']), array(
                     'active' => 1,
                     'validated' => 1,
                     'context_required' => $ambiguous ? 1 : !empty($row['context_required']),
@@ -1361,7 +1361,7 @@ final class TCD_Original_Linguista {
             $base_lemmas = array();
             $base_ambiguous = array();
             foreach ((array) ($grammar['stop_verbs'] ?? array()) as $stop_lemma) {
-                $stop_lemma = TCD_Original_Interprete_DB::normalize($stop_lemma);
+                $stop_lemma = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($stop_lemma);
                 if (!preg_match('/(?:ar|er|ir)$/', $stop_lemma)) {
                     continue;
                 }
@@ -1379,8 +1379,8 @@ final class TCD_Original_Linguista {
                 }
             }
             foreach ((array) ($grammar['irregular_forms'] ?? array()) as $surface => $lemma) {
-                $surface = TCD_Original_Interprete_DB::normalize($surface);
-                $lemma = TCD_Original_Interprete_DB::normalize($lemma);
+                $surface = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($surface);
+                $lemma = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($lemma);
                 if ('' === $surface || '' === $lemma || !isset($base_lemmas[$lemma]) || isset($base_ambiguous[$surface])) {
                     continue;
                 }
@@ -1413,7 +1413,7 @@ final class TCD_Original_Linguista {
         }
 
         if ('morphology' === $phase) {
-            $table = esc_sql( TCD_Original_Interprete_DB::table() );
+            $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
             if (!self::table_exists($table)) {
                 return array('done' => true, 'processed' => 0, 'learned' => 0, 'rejected' => 0, 'message' => 'Gramática instalada; no hay léxico para compilar morfología.');
             }
@@ -1444,7 +1444,7 @@ final class TCD_Original_Linguista {
             $rejected = 0;
 
             foreach ($rows as $row) {
-                $lemma = TCD_Original_Interprete_DB::normalize((string) ($row['normalized_expression'] ?? ''));
+                $lemma = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($row['normalized_expression'] ?? ''));
                 if (!preg_match('/(?:ar|er|ir)$/', $lemma)) {
                     $rejected++;
                     continue;
@@ -1490,8 +1490,8 @@ final class TCD_Original_Linguista {
         $learned = 0;
         $rejected = 0;
         foreach ((array) ($grammar['irregular_forms'] ?? array()) as $surface => $lemma) {
-            $surface = TCD_Original_Interprete_DB::normalize($surface);
-            $lemma = TCD_Original_Interprete_DB::normalize($lemma);
+            $surface = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($surface);
+            $lemma = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($lemma);
             if ('' === $surface || '' === $lemma || !isset($lemmas[$lemma]) || isset($ambiguous[$surface])) {
                 continue;
             }
@@ -1573,8 +1573,8 @@ final class TCD_Original_Linguista {
         if ($attempt <= 2) {
             return true;
         }
-        if (class_exists('TCD_Learning_Log', false)) {
-            TCD_Learning_Log::write('ERROR', 'linguist_exam_quarantined', array(
+        if (class_exists('TaxoCommerce_Dependiente_Learning_Log', false)) {
+            TaxoCommerce_Dependiente_Learning_Log::write('ERROR', 'linguist_exam_quarantined', array(
                 'phase' => $phase, 'record_id' => $id,
                 'attempts' => $attempt, 'reason' => 'interrupted_before_checkpoint',
             ));
@@ -1619,8 +1619,8 @@ final class TCD_Original_Linguista {
             $changes[$key] = absint($state[$key] ?? 0) + absint($delta[$field] ?? 0);
         }
         self::save_state($changes);
-        if (($duration >= 2.0 || !empty($delta['quarantined'])) && class_exists('TCD_Learning_Log', false)) {
-            TCD_Learning_Log::write('WARN', 'linguist_exam_case_slow', array(
+        if (($duration >= 2.0 || !empty($delta['quarantined'])) && class_exists('TaxoCommerce_Dependiente_Learning_Log', false)) {
+            TaxoCommerce_Dependiente_Learning_Log::write('WARN', 'linguist_exam_case_slow', array(
                 'phase' => $phase, 'record_id' => $id,
                 'seconds' => round($duration, 3),
                 'quarantined' => !empty($delta['quarantined']),
@@ -1635,7 +1635,7 @@ final class TCD_Original_Linguista {
         $soft_deadline = microtime(true) + 5.0;
         $cursor = absint($state['cursor'] ?? 0);
         $phase = sanitize_key((string) ($state['lesson_phase'] ?? '')) ?: 'active_regression';
-        $table = esc_sql( TCD_Original_Interprete_DB::table() );
+        $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
 
         if ('active_regression' === $phase) {
             $max_id = absint($state['exam_active_max_id'] ?? 0);
@@ -1700,12 +1700,12 @@ final class TCD_Original_Linguista {
                     $delta['quarantined'] = 1;
                 } else {
                     $case = self::l8_build_case($row);
-                    if (!$case || !class_exists('TCD_Original_Interprete')) {
+                    if (!$case || !class_exists('TaxoCommerce_Dependiente_Original_Interprete')) {
                         $delta['fail'] = 1;
                         $delta['invalid'] = 1;
                     } else {
                         try {
-                            $interpretation = TCD_Original_Interprete::interpret((string) $case['question']);
+                            $interpretation = TaxoCommerce_Dependiente_Original_Interprete::interpret((string) $case['question']);
                             $evaluation = self::l8_evaluate_case($row, $case, $interpretation);
                             if ('exact' === $evaluation || 'semantic' === $evaluation) {
                                 $delta['pass'] = 1;
@@ -1714,7 +1714,7 @@ final class TCD_Original_Linguista {
                                 $auto_id = self::l8_learn_safe_variant($row, $case);
                                 if ($auto_id) {
                                     $delta['learned'] = 1;
-                                    $interpretation = TCD_Original_Interprete::interpret((string) $case['question']);
+                                    $interpretation = TaxoCommerce_Dependiente_Original_Interprete::interpret((string) $case['question']);
                                     $evaluation = self::l8_evaluate_case($row, $case, $interpretation);
                                     if ('exact' === $evaluation || 'semantic' === $evaluation) {
                                         $delta['pass'] = 1;
@@ -1728,8 +1728,8 @@ final class TCD_Original_Linguista {
                             }
                         } catch (Throwable $e) {
                             $delta['fail'] = 1;
-                            if (class_exists('TCD_Learning_Log', false)) {
-                                TCD_Learning_Log::write('ERROR', 'linguist_exam_case_exception', array(
+                            if (class_exists('TaxoCommerce_Dependiente_Learning_Log', false)) {
+                                TaxoCommerce_Dependiente_Learning_Log::write('ERROR', 'linguist_exam_case_exception', array(
                                     'phase' => 'active_regression', 'record_id' => $row_id,
                                     'error' => sanitize_text_field($e->getMessage()),
                                 ));
@@ -1829,8 +1829,8 @@ final class TCD_Original_Linguista {
                 $delta['invalid'] = 1;
                 $delta['quarantined'] = 1;
             } else {
-                $expression = TCD_Original_Interprete_DB::normalize((string) ($row['normalized_expression'] ?? $row['expression'] ?? ''));
-                $target = TCD_Original_Interprete_DB::normalize((string) ($row['target_search'] ?? ''));
+                $expression = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($row['normalized_expression'] ?? $row['expression'] ?? ''));
+                $target = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($row['target_search'] ?? ''));
                 $contexts = json_decode((string) ($row['context_terms'] ?? ''), true);
                 $contexts = is_array($contexts) ? array_values(array_filter($contexts)) : array();
                 if ('' === $expression || '' === $target) {
@@ -1838,13 +1838,13 @@ final class TCD_Original_Linguista {
                     $delta['fail'] = 1;
                 } else {
                     try {
-                        $canonical_count = TCD_Original_Interprete_DB::canonical_count_for_expression($expression);
+                        $canonical_count = TaxoCommerce_Dependiente_Original_Interprete_DB::canonical_count_for_expression($expression);
                         $needs_context = $canonical_count > 1;
                         if ($needs_context && !$contexts) {
                             $delta['ambiguous'] = 1;
                         } else {
                             $confidence = self::l8_candidate_confidence($row);
-                            TCD_Original_Interprete_DB::update_row($row_id, array(
+                            TaxoCommerce_Dependiente_Original_Interprete_DB::update_row($row_id, array(
                                 'active' => 1,
                                 'validated' => 1,
                                 'context_required' => $needs_context ? 1 : !empty($row['context_required']),
@@ -1855,19 +1855,19 @@ final class TCD_Original_Linguista {
                             $delta['learned'] = 1;
                             $case = self::l8_build_case($row, false);
                             try {
-                                $interpretation = TCD_Original_Interprete::interpret((string) ($case['question'] ?? $expression));
+                                $interpretation = TaxoCommerce_Dependiente_Original_Interprete::interpret((string) ($case['question'] ?? $expression));
                                 $evaluation = self::l8_evaluate_case($row, $case, $interpretation);
                                 if ('exact' === $evaluation || 'semantic' === $evaluation) {
                                     $delta['pass'] = 1;
                                     $delta[$evaluation] = 1;
                                 } else {
-                                    TCD_Original_Interprete_DB::update_row($row_id, array(
+                                    TaxoCommerce_Dependiente_Original_Interprete_DB::update_row($row_id, array(
                                         'confidence' => min($confidence, 0.68),
                                     ));
                                     $delta['fail'] = 1;
                                 }
                             } catch (Throwable $e) {
-                                TCD_Original_Interprete_DB::update_row($row_id, array(
+                                TaxoCommerce_Dependiente_Original_Interprete_DB::update_row($row_id, array(
                                     'confidence' => min($confidence, 0.68),
                                 ));
                                 $delta['fail'] = 1;
@@ -1875,8 +1875,8 @@ final class TCD_Original_Linguista {
                         }
                     } catch (Throwable $e) {
                         $delta['fail'] = 1;
-                        if (class_exists('TCD_Learning_Log', false)) {
-                            TCD_Learning_Log::write('ERROR', 'linguist_exam_case_exception', array(
+                        if (class_exists('TaxoCommerce_Dependiente_Learning_Log', false)) {
+                            TaxoCommerce_Dependiente_Learning_Log::write('ERROR', 'linguist_exam_case_exception', array(
                                 'phase' => 'candidate_learning', 'record_id' => $row_id,
                                 'error' => sanitize_text_field($e->getMessage()),
                             ));
@@ -1915,13 +1915,13 @@ final class TCD_Original_Linguista {
     }
 
     private static function l8_build_case($row, $mutate = true) {
-        $expression = TCD_Original_Interprete_DB::normalize((string) ($row['normalized_expression'] ?? $row['expression'] ?? ''));
+        $expression = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($row['normalized_expression'] ?? $row['expression'] ?? ''));
         if ('' === $expression) {
             return array();
         }
         $relation = sanitize_key((string) ($row['relation_type'] ?? ''));
         $contexts = json_decode((string) ($row['context_terms'] ?? ''), true);
-        $contexts = is_array($contexts) ? array_values(array_filter(array_map(array('TCD_Original_Interprete_DB', 'normalize'), $contexts))) : array();
+        $contexts = is_array($contexts) ? array_values(array_filter(array_map(array('TaxoCommerce_Dependiente_Original_Interprete_DB', 'normalize'), $contexts))) : array();
         $context = '';
         foreach ($contexts as $candidate) {
             if ($candidate && false === strpos(' ' . $expression . ' ', ' ' . $candidate . ' ')) {
@@ -1976,12 +1976,12 @@ final class TCD_Original_Linguista {
     }
 
     private static function l8_evaluate_case($row, $case, $interpretation) {
-        $search = TCD_Original_Interprete_DB::normalize((string) ($interpretation['search_query'] ?? ''));
-        $dependiente = TCD_Original_Interprete_DB::normalize((string) ($interpretation['dependiente_query'] ?? $search));
-        $expected_expression = TCD_Original_Interprete_DB::normalize((string) ($case['expected_expression'] ?? $row['expression'] ?? ''));
-        $canonical = TCD_Original_Interprete_DB::normalize((string) ($row['canonical_term'] ?? ''));
-        $target = TCD_Original_Interprete_DB::normalize((string) ($row['target_search'] ?? ''));
-        $context = TCD_Original_Interprete_DB::normalize((string) ($case['context'] ?? ''));
+        $search = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($interpretation['search_query'] ?? ''));
+        $dependiente = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($interpretation['dependiente_query'] ?? $search));
+        $expected_expression = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($case['expected_expression'] ?? $row['expression'] ?? ''));
+        $canonical = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($row['canonical_term'] ?? ''));
+        $target = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($row['target_search'] ?? ''));
+        $context = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($case['context'] ?? ''));
 
         $context_ok = true;
         if ($context) {
@@ -2016,8 +2016,8 @@ final class TCD_Original_Linguista {
             if ($vocabulary_id && $vocabulary_id === absint($match['vocabulary_id'] ?? 0)) {
                 return 'semantic';
             }
-            $match_canonical = TCD_Original_Interprete_DB::normalize((string) ($match['canonical'] ?? ''));
-            $match_target = TCD_Original_Interprete_DB::normalize((string) ($match['target'] ?? ''));
+            $match_canonical = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($match['canonical'] ?? ''));
+            $match_target = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($match['target'] ?? ''));
             if (($canonical && $canonical === $match_canonical) || ($target && $target === $match_target)) {
                 return 'semantic';
             }
@@ -2030,8 +2030,8 @@ final class TCD_Original_Linguista {
         if (!in_array($kind, array('typo_transpose','typo_omit','typo_duplicate','morphology'), true)) {
             return 0;
         }
-        $surface = TCD_Original_Interprete_DB::normalize((string) ($case['surface'] ?? ''));
-        $expected = TCD_Original_Interprete_DB::normalize((string) ($case['expected_expression'] ?? ''));
+        $surface = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($case['surface'] ?? ''));
+        $expected = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($case['expected_expression'] ?? ''));
         if (!$surface || !$expected || $surface === $expected) {
             return 0;
         }
@@ -2045,12 +2045,12 @@ final class TCD_Original_Linguista {
         // Una errata generada no puede secuestrar una palabra que ya exista
         // activamente con otro significado. En ese caso se considera una
         // colision semantica y no se aprende automaticamente.
-        $known = TCD_Original_Interprete_DB::find_target_for_expression($surface);
+        $known = TaxoCommerce_Dependiente_Original_Interprete_DB::find_target_for_expression($surface);
         if ($known) {
-            $known_canonical = TCD_Original_Interprete_DB::normalize((string) ($known['canonical_term'] ?? ''));
-            $known_target = TCD_Original_Interprete_DB::normalize((string) ($known['target_search'] ?? ''));
-            $expected_canonical = TCD_Original_Interprete_DB::normalize($canonical);
-            $expected_target = TCD_Original_Interprete_DB::normalize($target);
+            $known_canonical = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($known['canonical_term'] ?? ''));
+            $known_target = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($known['target_search'] ?? ''));
+            $expected_canonical = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($canonical);
+            $expected_target = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($target);
             if (($known_canonical && $known_canonical !== $expected_canonical) || ($known_target && $known_target !== $expected_target)) {
                 return 0;
             }
@@ -2058,7 +2058,7 @@ final class TCD_Original_Linguista {
         $contexts = json_decode((string) ($row['context_terms'] ?? ''), true);
         $contexts = is_array($contexts) ? $contexts : array();
         $confidence = 'morphology' === $kind ? 0.90 : 0.94;
-        $id = TCD_Original_Interprete_DB::upsert_row(array(
+        $id = TaxoCommerce_Dependiente_Original_Interprete_DB::upsert_row(array(
             'expression' => $surface,
             'canonical_term' => $canonical,
             'target_search' => $target,
@@ -2075,7 +2075,7 @@ final class TCD_Original_Linguista {
             'active' => 1,
         ));
         if ($id) {
-            TCD_Original_Interprete_DB::add_evidence(
+            TaxoCommerce_Dependiente_Original_Interprete_DB::add_evidence(
                 $id,
                 'linguista_l8_generated',
                 absint($row['id'] ?? 0),
@@ -2102,7 +2102,7 @@ final class TCD_Original_Linguista {
     }
 
     private static function l8_typo_variant($expression, $mode) {
-        $tokens = array_values(array_filter(explode(' ', TCD_Original_Interprete_DB::normalize($expression))));
+        $tokens = array_values(array_filter(explode(' ', TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($expression))));
         $best = -1;
         $best_len = 0;
         foreach ($tokens as $index => $token) {
@@ -2113,7 +2113,7 @@ final class TCD_Original_Linguista {
             }
         }
         if ($best < 0) {
-            return TCD_Original_Interprete_DB::normalize($expression);
+            return TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($expression);
         }
         $word = $tokens[$best];
         $len = strlen($word);
@@ -2135,7 +2135,7 @@ final class TCD_Original_Linguista {
 
     private static function l8_morphology_variant($expression) {
         static $by_lemma = null;
-        $expression = TCD_Original_Interprete_DB::normalize($expression);
+        $expression = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($expression);
         if (false !== strpos($expression, ' ')) {
             return '';
         }
@@ -2144,8 +2144,8 @@ final class TCD_Original_Linguista {
             $compiled = get_option(self::MORPHOLOGY_OPTION, array());
             $forms = is_array($compiled) && is_array($compiled['forms'] ?? null) ? $compiled['forms'] : array();
             foreach ($forms as $surface => $lemma) {
-                $surface = TCD_Original_Interprete_DB::normalize($surface);
-                $lemma = TCD_Original_Interprete_DB::normalize($lemma);
+                $surface = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($surface);
+                $lemma = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($lemma);
                 if ($surface && $lemma && $surface !== $lemma && !isset($by_lemma[$lemma])) {
                     $by_lemma[$lemma] = $surface;
                 }
@@ -2155,8 +2155,8 @@ final class TCD_Original_Linguista {
     }
 
     private static function l8_contains_phrase($haystack, $needle) {
-        $haystack = TCD_Original_Interprete_DB::normalize($haystack);
-        $needle = TCD_Original_Interprete_DB::normalize($needle);
+        $haystack = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($haystack);
+        $needle = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($needle);
         return '' !== $needle && false !== strpos(' ' . $haystack . ' ', ' ' . $needle . ' ');
     }
 
@@ -2285,12 +2285,12 @@ final class TCD_Original_Linguista {
             return count(self::existing_synonym_pairs()) + (self::table_exists($vocabulary) ? absint($wpdb->get_var($wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE active=1", $vocabulary ))) : 0);
         }
         if (in_array($key, array('ling_l4_context','ling_l5_ambiguity'), true)) {
-            $table = esc_sql( TCD_Original_Interprete_DB::table() );
+            $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Linguist reads live plugin-managed vocabulary and learning state; read caching needs invalidation on every training write.
             return self::table_exists($table) ? absint($wpdb->get_var($wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE lesson_key IN ('ling_l2_actions','ling_l3_synonyms')", $table ))) : 0;
         }
         if ('ling_l6_natural_language' === $key) {
-            $table = esc_sql( TCD_Original_Interprete_DB::table() );
+            $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
             $verbs = self::table_exists($table)
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Linguist reads live plugin-managed vocabulary and learning state; read caching needs invalidation on every training write.
                 ? absint($wpdb->get_var($wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE active=1 AND relation_type='verb_to_tool'", $table )))
@@ -2301,7 +2301,7 @@ final class TCD_Original_Linguista {
             return 1;
         }
         if ('ling_l8_exam' === $key) {
-            $table = esc_sql( TCD_Original_Interprete_DB::table() );
+            $table = esc_sql( TaxoCommerce_Dependiente_Original_Interprete_DB::table() );
             if (!self::table_exists($table)) {
                 return 0;
             }
@@ -2312,7 +2312,7 @@ final class TCD_Original_Linguista {
             return $active + $candidates;
         }
         if ('ling_l9_dependiente_bridge' === $key) {
-            return self::lesson9_ready() ? TCD_Original_Linguista_Lesson9::total() : 0;
+            return self::lesson9_ready() ? TaxoCommerce_Dependiente_Original_Linguista_Lesson9::total() : 0;
         }
         return 0;
     }
@@ -2396,7 +2396,7 @@ final class TCD_Original_Linguista {
         foreach ($out as $product_id => $data) {
             $contexts = array();
             foreach ((array) ($data['contexts'] ?? array()) as $context) {
-                $normalized = TCD_Original_Interprete_DB::normalize($context);
+                $normalized = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($context);
                 if ($normalized) {
                     $contexts[] = $normalized;
                     foreach (explode(' ', $normalized) as $token) {
@@ -2433,7 +2433,7 @@ final class TCD_Original_Linguista {
      * escrita con o sin tilde termina en la misma clave.
      */
     private static function regular_verb_forms($lemma) {
-        $lemma = TCD_Original_Interprete_DB::normalize($lemma);
+        $lemma = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($lemma);
         if (!preg_match('/^(.*)(ar|er|ir)$/', $lemma, $m)) {
             return array();
         }
@@ -2475,7 +2475,7 @@ final class TCD_Original_Linguista {
         foreach (array('e','as','a','emos','eis','an','ia','ias','iamos','iais','ian') as $suffix) {
             $forms[] = $lemma . $suffix;
         }
-        return array_values(array_unique(array_filter(array_map(array('TCD_Original_Interprete_DB', 'normalize'), $forms))));
+        return array_values(array_unique(array_filter(array_map(array('TaxoCommerce_Dependiente_Original_Interprete_DB', 'normalize'), $forms))));
     }
 
     private static function existing_synonym_pairs() {
@@ -2498,7 +2498,7 @@ final class TCD_Original_Linguista {
             }
             $alts = array_values(array_unique(array_filter(array_map('trim', explode(',', $right)))));
             foreach ($alts as $alt) {
-                if ('' !== $alt && TCD_Original_Interprete_DB::normalize($alt) !== TCD_Original_Interprete_DB::normalize($left)) {
+                if ('' !== $alt && TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($alt) !== TaxoCommerce_Dependiente_Original_Interprete_DB::normalize($left)) {
                     $pairs[] = array('canonical' => $left, 'expression' => $alt);
                 }
             }
@@ -2527,7 +2527,7 @@ final class TCD_Original_Linguista {
 
     private static function contexts_for_lexicon($lexicon_id) {
         global $wpdb;
-        $product_ids = TCD_Original_Interprete_DB::evidence_product_ids($lexicon_id, 180);
+        $product_ids = TaxoCommerce_Dependiente_Original_Interprete_DB::evidence_product_ids($lexicon_id, 180);
         if (!$product_ids) {
             return array();
         }
@@ -2548,7 +2548,7 @@ final class TCD_Original_Linguista {
             );
             // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
             foreach ($rows as $row) {
-                $label = TCD_Original_Interprete_DB::normalize((string) ($row['label'] ?? ''));
+                $label = TaxoCommerce_Dependiente_Original_Interprete_DB::normalize((string) ($row['label'] ?? ''));
                 if ($label) {
                     $contexts[] = $label;
                     foreach (explode(' ', $label) as $token) {
@@ -2597,8 +2597,8 @@ final class TCD_Original_Linguista {
         // M11 previously left large linguistic batches running for minutes,
         // outliving the request. Keep the same course and cursor, but process
         // small resumable windows under the Academy supervisor.
-        if (class_exists('TCD_Academy', false)) {
-            $academy = TCD_Academy::state();
+        if (class_exists('TaxoCommerce_Dependiente_Academy', false)) {
+            $academy = TaxoCommerce_Dependiente_Academy::state();
             if (11 === absint($academy['lesson'] ?? 0) && 'running' === (string)($academy['status'] ?? '')) {
                 return min($batch, 10);
             }

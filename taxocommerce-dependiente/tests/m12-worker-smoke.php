@@ -14,7 +14,7 @@ function wp_schedule_single_event( $time, $hook, $args = array(), $error = false
 function wp_clear_scheduled_hook( $hook ) { $GLOBALS['scheduled'] = false; }
 function is_wp_error( $v ) { return false; }
 function check_m12( $v, $message ) { if ( ! $v ) throw new RuntimeException( $message ); }
-class TCD_Academy {
+class TaxoCommerce_Dependiente_Academy {
     public static $course = array( 'run_id' => 'original', 'status' => 'completed', 'phase' => 'maintenance' );
     public static function state() { return self::$course; }
     public static function snapshots_table() { return 'fixture_snapshots'; }
@@ -22,17 +22,17 @@ class TCD_Academy {
     public static function knowledge_table() { return 'fixture_knowledge'; }
     public static function log( $event, $context = array() ) {}
 }
-class TCD_Knowledge_Transfer {
+class TaxoCommerce_Dependiente_Knowledge_Transfer {
     public static function rules_table() { return 'fixture_rules'; }
     public static function l9_table() { return 'fixture_l9'; }
 }
-class TCD_Load {
+class TaxoCommerce_Dependiente_Load {
     public static function begin() { return array(); }
     public static function finish( $sample, $count ) { check_m12( $count <= 30, 'Bounded batch' ); }
     public static function batch_size() { return 600; }
     public static function delay() { return 1; }
 }
-class TCD_Sources {
+class TaxoCommerce_Dependiente_Sources {
     public static $live = array(
         'product_cat' => array( 10 => 1, 11 => 1 ), 'product' => array(),
         'page' => array( 20 => 1, 22 => 1 ), 'post' => array( 21 => 1, 23 => 1 ),
@@ -53,7 +53,7 @@ class TCD_Sources {
     public static function vocabulary_item( $id ) { return self::item( 'vocabulary', 3, $id ); }
     public static function cross_item( $id ) { return self::item( 'cross', 7, $id ); }
 }
-class TCD_Intelligence {
+class TaxoCommerce_Dependiente_Intelligence {
     public static $failed = array( 'product:305' => true );
     public static $calls = array();
     public static function quality_thresholds() { return array_fill( 1, 10, 90 ); }
@@ -186,7 +186,7 @@ class M12_Fixture_DB {
             elseif ( false !== strpos( $q, 'semantic_group IN' ) ) $kind = 'vocabulary';
             elseif ( false !== strpos( $q, 'active=1 AND id>' ) ) $kind = 'faq';
             else throw new RuntimeException( 'Unexpected list: ' . $q );
-            $ids = array_keys( TCD_Sources::$live[$kind] );
+            $ids = array_keys( TaxoCommerce_Dependiente_Sources::$live[$kind] );
             $cursor = $a[count( $a ) - 2]; $limit = end( $a );
         }
         $ids = array_values( array_unique( array_filter( $ids, static function ( $id ) use ( $cursor ) { return $id > $cursor; } ) ) );
@@ -206,83 +206,83 @@ require dirname( __DIR__ ) . '/includes/class-tcd-continuous-training.php';
 $GLOBALS['wpdb'] = new M12_Fixture_DB();
 $db = $GLOBALS['wpdb'];
 function m12_start() {
-    $method = new ReflectionMethod( 'TCD_Continuous_Training', 'start' );
+    $method = new ReflectionMethod( 'TaxoCommerce_Dependiente_Continuous_Training', 'start' );
     $method->setAccessible( true );
     $method->invoke( null );
 }
-function m12_tick() { $GLOBALS['scheduled'] = false; TCD_Continuous_Training::tick(); }
+function m12_tick() { $GLOBALS['scheduled'] = false; TaxoCommerce_Dependiente_Continuous_Training::tick(); }
 function m12_finish() {
-    for ( $i = 0; $i < 3000 && TCD_Continuous_Training::busy(); ++$i ) m12_tick();
-    check_m12( ! TCD_Continuous_Training::busy(), 'Worker terminates within bounded fixture ticks' );
-    return TCD_Continuous_Training::state();
+    for ( $i = 0; $i < 3000 && TaxoCommerce_Dependiente_Continuous_Training::busy(); ++$i ) m12_tick();
+    check_m12( ! TaxoCommerce_Dependiente_Continuous_Training::busy(), 'Worker terminates within bounded fixture ticks' );
+    return TaxoCommerce_Dependiente_Continuous_Training::state();
 }
 function m12_seed( $kind, $lesson, $id ) {
     global $db;
     $s = 0;
     foreach ( $db->snapshots as $row ) if ( 'original' === $row['run_id'] && $lesson === $row['lesson'] ) $s = $row['id'];
     if ( ! $s ) { $db->insert( 'fixture_snapshots', array( 'run_id' => 'original', 'lesson' => $lesson, 'status' => 'completed' ) ); $s = $db->next_snapshot; }
-    $item = TCD_Sources::item( $kind, $lesson, $id );
+    $item = TaxoCommerce_Dependiente_Sources::item( $kind, $lesson, $id );
     $db->replace( 'fixture_items', array( 'snapshot_id' => $s, 'lesson' => $lesson, 'source_type' => $item['source_type'], 'source_id' => $id, 'signature' => $item['signature'], 'status' => 'learned' ) );
 }
 try {
-    TCD_Sources::$live['product'] = array_fill_keys( range( 1, 620 ), 1 );
-    TCD_Sources::$live['faq'] = array_fill_keys( range( 1, 321 ), 1 );
+    TaxoCommerce_Dependiente_Sources::$live['product'] = array_fill_keys( range( 1, 620 ), 1 );
+    TaxoCommerce_Dependiente_Sources::$live['faq'] = array_fill_keys( range( 1, 321 ), 1 );
     foreach ( array( 1, 2, 3 ) as $id ) foreach ( array( 2, 4, 9 ) as $lesson ) m12_seed( 'product', $lesson, $id );
     m12_seed( 'product_cat', 1, 10 ); m12_seed( 'page', 5, 20 ); m12_seed( 'post', 5, 21 );
     m12_seed( 'vocabulary', 3, 31 ); m12_seed( 'cross', 7, 31 ); m12_seed( 'faq', 6, 1 );
     $original_snapshots = $db->snapshots; $original_items = $db->items;
     $db->knowledge = array( 'product:2' => 1, 'product:305' => 99 );
-    TCD_Sources::$live['product'][1] = 2;
-    unset( TCD_Sources::$live['product'][2] );
-    TCD_Sources::$live['product_cat'][10] = 2;
-    TCD_Sources::$live['page'][20] = 2;
-    TCD_Sources::$live['post'][21] = 2;
-    TCD_Sources::$live['vocabulary'][31] = 2;
-    TCD_Sources::$live['cross'][31] = 2;
-    TCD_Sources::$live['faq'][1] = 2;
+    TaxoCommerce_Dependiente_Sources::$live['product'][1] = 2;
+    unset( TaxoCommerce_Dependiente_Sources::$live['product'][2] );
+    TaxoCommerce_Dependiente_Sources::$live['product_cat'][10] = 2;
+    TaxoCommerce_Dependiente_Sources::$live['page'][20] = 2;
+    TaxoCommerce_Dependiente_Sources::$live['post'][21] = 2;
+    TaxoCommerce_Dependiente_Sources::$live['vocabulary'][31] = 2;
+    TaxoCommerce_Dependiente_Sources::$live['cross'][31] = 2;
+    TaxoCommerce_Dependiente_Sources::$live['faq'][1] = 2;
 
-    check_m12( TCD_Continuous_Training::ready(), 'Completed initial course enables M12' );
+    check_m12( TaxoCommerce_Dependiente_Continuous_Training::ready(), 'Completed initial course enables M12' );
     m12_start();
-    $first = TCD_Continuous_Training::state();
+    $first = TaxoCommerce_Dependiente_Continuous_Training::state();
     $run_id = $first['id'];
     $db->force_lock_busy = true; m12_tick(); $db->force_lock_busy = false;
-    check_m12( TCD_Continuous_Training::state()['progress']['cursor'] === 0, 'Concurrent worker excluded' );
+    check_m12( TaxoCommerce_Dependiente_Continuous_Training::state()['progress']['cursor'] === 0, 'Concurrent worker excluded' );
     for ( $i = 0; $i < 10; ++$i ) m12_tick();
-    $before = TCD_Continuous_Training::state()['progress'];
-    TCD_Continuous_Training::stop(); m12_tick();
-    check_m12( 'stopped' === TCD_Continuous_Training::state()['status'], 'Stop persists and scheduled tick cannot advance' );
-    check_m12( $before === TCD_Continuous_Training::state()['progress'], 'Stop preserves exact checkpoint' );
+    $before = TaxoCommerce_Dependiente_Continuous_Training::state()['progress'];
+    TaxoCommerce_Dependiente_Continuous_Training::stop(); m12_tick();
+    check_m12( 'stopped' === TaxoCommerce_Dependiente_Continuous_Training::state()['status'], 'Stop persists and scheduled tick cannot advance' );
+    check_m12( $before === TaxoCommerce_Dependiente_Continuous_Training::state()['progress'], 'Stop preserves exact checkpoint' );
     m12_start();
-    check_m12( $run_id === TCD_Continuous_Training::state()['id'], 'Resume same run' );
-    for ( $i = 0; $i < 3000 && 'building' === TCD_Continuous_Training::state()['status']; ++$i ) m12_tick();
-    $sealed = TCD_Continuous_Training::state();
+    check_m12( $run_id === TaxoCommerce_Dependiente_Continuous_Training::state()['id'], 'Resume same run' );
+    for ( $i = 0; $i < 3000 && 'building' === TaxoCommerce_Dependiente_Continuous_Training::state()['status']; ++$i ) m12_tick();
+    $sealed = TaxoCommerce_Dependiente_Continuous_Training::state();
     check_m12( 'learning' === $sealed['status'], 'Scan seals queue' );
     check_m12( 617 === $sealed['progress']['counts']['product']['new'] && 1 === $sealed['progress']['counts']['product']['modified'] && 1 === $sealed['progress']['counts']['product']['retired'] && 1 === $sealed['progress']['counts']['product']['unchanged'], 'All 620 original/live product IDs classified; no 300 limit loss' );
     check_m12( 320 === $sealed['progress']['counts']['faq']['new'], 'All FAQ rows scanned beyond 300' );
     check_m12( 1 === $sealed['progress']['counts']['page']['modified'] && 1 === $sealed['progress']['counts']['post']['modified'], 'Independent page and post changes' );
     check_m12( 1 === $sealed['progress']['counts']['product_cat']['modified'], 'Category modification without post date' );
-    TCD_Sources::$live['product'][306] = 2; // Change after scan is deferred, not incorrectly certified.
+    TaxoCommerce_Dependiente_Sources::$live['product'][306] = 2; // Change after scan is deferred, not incorrectly certified.
     $db->fail_record_id = 307; // A DB failure after simulated learning must roll back both.
     $state = m12_finish();
     check_m12( 'error' === $state['status'] && ! isset( $db->knowledge['product:307'] ), 'Failed checkpoint rolls back learning' );
     m12_start();
-    check_m12( $run_id === TCD_Continuous_Training::state()['id'], 'Resume failed checkpoint' );
+    check_m12( $run_id === TaxoCommerce_Dependiente_Continuous_Training::state()['id'], 'Resume failed checkpoint' );
     $state = m12_finish();
     check_m12( 'quality_failed' === $state['status'], 'Failed/deferred units visible' );
     check_m12( 1 === $state['progress']['counts']['product']['failed'] && 1 === $state['progress']['counts']['product']['deferred'], 'Separate failure and concurrent-change evidence' );
     check_m12( 99 === $db->knowledge['product:305'] && ! isset( $db->knowledge['product:306'] ), 'Failed/deferred source keeps prior valid memory' );
     check_m12( ! isset( $db->knowledge['product:2'] ) && 2 === $db->knowledge['product:1'], 'Retirement and changed product applied' );
-    check_m12( ! in_array( 'product:3', TCD_Intelligence::$calls, true ), 'Unchanged product never trained' );
-    TCD_Intelligence::$failed = array();
-    $calls = count( TCD_Intelligence::$calls );
+    check_m12( ! in_array( 'product:3', TaxoCommerce_Dependiente_Intelligence::$calls, true ), 'Unchanged product never trained' );
+    TaxoCommerce_Dependiente_Intelligence::$failed = array();
+    $calls = count( TaxoCommerce_Dependiente_Intelligence::$calls );
     m12_start(); $state = m12_finish();
     check_m12( 'completed' === $state['status'] && 2 === $state['source_count'], 'Next run retries only two outstanding products' );
-    check_m12( count( TCD_Intelligence::$calls ) === $calls + 2 && 2 === $db->knowledge['product:306'], 'Retry learns current version' );
-    $calls = count( TCD_Intelligence::$calls );
+    check_m12( count( TaxoCommerce_Dependiente_Intelligence::$calls ) === $calls + 2 && 2 === $db->knowledge['product:306'], 'Retry learns current version' );
+    $calls = count( TaxoCommerce_Dependiente_Intelligence::$calls );
     m12_start(); $state = m12_finish();
-    check_m12( 'completed' === $state['status'] && 0 === $state['source_count'] && $calls === count( TCD_Intelligence::$calls ), 'Zero changes means zero retraining' );
+    check_m12( 'completed' === $state['status'] && 0 === $state['source_count'] && $calls === count( TaxoCommerce_Dependiente_Intelligence::$calls ), 'Zero changes means zero retraining' );
     foreach ( $original_snapshots as $id => $snapshot ) check_m12( $snapshot === $db->snapshots[$id] && $original_items[$id] === $db->items[$id], 'Original course snapshots and material unchanged' );
-    check_m12( 'original' === TCD_Academy::state()['run_id'] && 'completed' === TCD_Academy::state()['status'], 'Original course state unchanged' );
+    check_m12( 'original' === TaxoCommerce_Dependiente_Academy::state()['run_id'] && 'completed' === TaxoCommerce_Dependiente_Academy::state()['status'], 'Original course state unchanged' );
     echo "PASS: M12 worker with 620 product IDs, 321 FAQ IDs, independent categories/pages/posts, stop/resume, concurrency, rollback, retirement, retry and zero-change run.\n";
 } catch ( Throwable $error ) {
     fwrite( STDERR, 'FAIL M12: ' . $error->getMessage() . PHP_EOL ); exit( 1 );

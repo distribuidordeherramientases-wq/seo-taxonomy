@@ -50,7 +50,7 @@ $archived = array(
     ) ),
 );
 $title = 'Kit para Engarzar Tuberías Eléctricas, 2 Baterías de 18 V 2,0 Ah';
-$need = TCD_Sources::customer_need_from_facts( $archived, $title );
+$need = TaxoCommerce_Dependiente_Sources::customer_need_from_facts( $archived, $title );
 tcd_l9_assert( 0 === strpos( $need['query'], 'Busco ' ), 'legacy query replaced' );
 tcd_l9_assert( false === stripos( $need['query'], 'Nuevos productos' ), 'temporary bucket ignored' );
 tcd_l9_assert( false !== stripos( $need['query'], 'Prensadoras de tuberías' ), 'relevant family preferred to generic kit' );
@@ -59,7 +59,7 @@ tcd_l9_assert( 'product' === $need['scope'], 'specific needs require exact produ
 
 // A family request must never require a random product ID; red colour alone
 // is not a model, dimension, capacity or product-unique discriminator.
-$family = TCD_Sources::customer_need_from_facts( array(
+$family = TaxoCommerce_Dependiente_Sources::customer_need_from_facts( array(
     'customer_need'=>'Necesito zapatos genéricos para equipamiento',
     'categories_detail'=>array( array( 'name'=>'Calzado de seguridad', 'taxonomy'=>'product_cat' ) ),
     'vocabulary'=>array( 'tipo'=>array( array( 'label'=>'Calzado de seguridad' ) ) ),
@@ -68,14 +68,14 @@ $family = TCD_Sources::customer_need_from_facts( array(
 tcd_l9_assert( 'family' === $family['scope'], 'colour-only is family-level' );
 tcd_l9_assert( 0 === strpos( $family['query'], 'Busco ' ), 'family language rebuilt' );
 
-$size = TCD_Sources::customer_need_from_facts( array(
+$size = TaxoCommerce_Dependiente_Sources::customer_need_from_facts( array(
     'vocabulary'=>array( 'tipo'=>array( array( 'label'=>'Cubiertas solares para piscinas' ) ) ),
     'features'=>array(),
 ), 'Cubierta solar piscina 5,49 m de diámetro' );
 tcd_l9_assert( 'product' === $size['scope'], 'dimension makes a specific request' );
 tcd_l9_assert( false !== stripos( $size['query'], '5,49 m' ), 'dimension extracted without memorising title' );
 
-$no_product = TCD_Sources::customer_need_from_facts( array(
+$no_product = TaxoCommerce_Dependiente_Sources::customer_need_from_facts( array(
     'customer_need'=>'Necesito Herramienta genérica',
     'vocabulary'=>array( 'tipo'=>array( array( 'label'=>'Candados' ) ) ),
     'features'=>array(),

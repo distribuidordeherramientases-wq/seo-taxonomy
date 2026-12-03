@@ -10,7 +10,7 @@ function absint( $value ) { return max( 0, (int) $value ); }
 require_once dirname( __DIR__ ) . '/includes/class-tcd-admin.php';
 
 function assert_lesson_percent( $expected, $status, $done, $total ) {
-    $actual = TCD_Admin::lesson_progress_percent( $status, $done, $total );
+    $actual = TaxoCommerce_Dependiente_Admin::lesson_progress_percent( $status, $done, $total );
     if ( $expected !== $actual ) {
         fwrite( STDERR, 'FAIL ' . $status . ' ' . $done . '/' . $total . ': expected ' . $expected . ', got ' . $actual . PHP_EOL );
         exit( 1 );

@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-final class TCD_Backup {
+final class TaxoCommerce_Dependiente_Backup {
     const SCHEMA_NAME = 'taxocommerce_dependiente_backup';
     const SCHEMA_VERSION = 1;
     const LAST_REPORT = 'tcd_backup_last_report';
@@ -30,47 +30,47 @@ final class TCD_Backup {
     public static function tables() {
         return array(
             'learning_knowledge' => array(
-                'table' => TCD_Academy::knowledge_table(),
+                'table' => TaxoCommerce_Dependiente_Academy::knowledge_table(),
                 'label' => 'Conocimiento moderno L1-L10',
                 'description' => 'Resultados aprendidos por lección, estado y contexto auditable.',
             ),
             'learning_snapshots' => array(
-                'table' => TCD_Academy::snapshots_table(),
+                'table' => TaxoCommerce_Dependiente_Academy::snapshots_table(),
                 'label' => 'Fotos fijas de lecciones',
                 'description' => 'Snapshots sellados que definen exactamente qué estudió cada lección.',
             ),
             'learning_items' => array(
-                'table' => TCD_Academy::items_table(),
+                'table' => TaxoCommerce_Dependiente_Academy::items_table(),
                 'label' => 'Material exacto estudiado',
                 'description' => 'Elementos incluidos en cada snapshot y su estado de aprendizaje.',
             ),
             'quality_checks' => array(
-                'table' => TCD_Intelligence::quality_table(),
+                'table' => TaxoCommerce_Dependiente_Intelligence::quality_table(),
                 'label' => 'Quality gates y auditoría',
                 'description' => 'Resultados Top1/Top3/Top8, umbrales, fallos y diagnóstico por lección.',
             ),
             'portable_rules' => array(
-                'table' => TCD_Knowledge_Transfer::rules_table(),
+                'table' => TaxoCommerce_Dependiente_Knowledge_Transfer::rules_table(),
                 'label' => 'Reglas semánticas',
                 'description' => 'Reglas portables activas, importadas y generadas por el aprendizaje moderno.',
             ),
             'l9_memory' => array(
-                'table' => TCD_Knowledge_Transfer::l9_table(),
+                'table' => TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table(),
                 'label' => 'Memoria L9',
                 'description' => 'Señales lingüísticas ponderadas que relacionan necesidades con productos.',
             ),
             'legacy_lessons' => array(
-                'table' => TCD_Knowledge_Transfer::legacy_lessons_table(),
+                'table' => TaxoCommerce_Dependiente_Knowledge_Transfer::legacy_lessons_table(),
                 'label' => 'Histórico antiguo',
                 'description' => 'Evidencia conservada de lecciones completadas en el Dependiente anterior.',
             ),
             'feedback_events' => array(
-                'table' => TCD_Feedback::events_table(),
+                'table' => TaxoCommerce_Dependiente_Feedback::events_table(),
                 'label' => 'Feedback anónimo bruto',
                 'description' => 'Búsquedas, clics y aclaraciones retenidos por Dependiente. Incluye texto de consulta y hashes de sesión, nunca IP, nombre ni correo.',
             ),
             'feedback_learning' => array(
-                'table' => TCD_Feedback::learning_table(),
+                'table' => TaxoCommerce_Dependiente_Feedback::learning_table(),
                 'label' => 'Feedback consolidado',
                 'description' => 'Evidencia agregada staged/validated/active que alimenta M11/M12.',
             ),
@@ -79,23 +79,23 @@ final class TCD_Backup {
 
     public static function options() {
         return array(
-            TCD_Academy::STATE => array(
+            TaxoCommerce_Dependiente_Academy::STATE => array(
                 'label' => 'Estado del aprendizaje',
                 'description' => 'Run, lección, fase, cursores y progreso L1-L10.',
             ),
-            TCD_Intelligence::INTERPRETER_STATE => array(
+            TaxoCommerce_Dependiente_Intelligence::INTERPRETER_STATE => array(
                 'label' => 'Estado del Intérprete M11',
                 'description' => 'Estado y métricas de la validación del Intérprete.',
             ),
-            TCD_Maintenance::STATE => array(
+            TaxoCommerce_Dependiente_Maintenance::STATE => array(
                 'label' => 'Estado de mantenimiento M12',
                 'description' => 'Cursores y contadores de actualización incremental.',
             ),
-            TCD_Load::PRIORITY_OPTION => array(
+            TaxoCommerce_Dependiente_Load::PRIORITY_OPTION => array(
                 'label' => 'Prioridad de trabajo',
                 'description' => 'Prioridad 1-5 elegida por el administrador.',
             ),
-            TCD_Knowledge_Transfer::BRAIN_OPTION => array(
+            TaxoCommerce_Dependiente_Knowledge_Transfer::BRAIN_OPTION => array(
                 'label' => 'Brain ID',
                 'description' => 'Identidad persistente del cerebro de Dependiente.',
             ),
@@ -134,7 +134,7 @@ final class TCD_Backup {
     public static function render_admin_section() {
         $counts = self::current_counts();
         $report = self::last_report();
-        $state = TCD_Academy::state();
+        $state = TaxoCommerce_Dependiente_Academy::state();
         $busy = 'running' === (string) ( $state['status'] ?? '' );
         ?>
         <section id="tcd-backup" style="padding:18px;background:#fff;border:1px solid #c3c4c7">
@@ -286,7 +286,7 @@ final class TCD_Backup {
                 'site_url' => site_url( '/' ),
                 'dependiente_version' => TAXOCOMMERCE_DEPENDIENTE_VERSION,
                 'wordpress_version' => get_bloginfo( 'version' ),
-                'brain_id' => (string) get_option( TCD_Knowledge_Transfer::BRAIN_OPTION, '' ),
+                'brain_id' => (string) get_option( TaxoCommerce_Dependiente_Knowledge_Transfer::BRAIN_OPTION, '' ),
             ),
             'tables' => array(),
             'options' => array(),
@@ -387,7 +387,7 @@ final class TCD_Backup {
             self::redirect();
         }
 
-        $state = TCD_Academy::state();
+        $state = TaxoCommerce_Dependiente_Academy::state();
         if ( 'running' === (string) ( $state['status'] ?? '' ) ) {
             self::save_report( array( 'error' => 'Dependiente está aprendiendo. Detén el proceso antes de restaurar.' ) );
             self::redirect();
@@ -410,19 +410,19 @@ final class TCD_Backup {
 
         $m12_locked = false;
         try {
-            $m12_locked = ! class_exists( 'TCD_Continuous_Training', false ) || TCD_Continuous_Training::acquire();
-            if ( ! $m12_locked || ( class_exists( 'TCD_Continuous_Training', false ) && TCD_Continuous_Training::busy() ) ) {
+            $m12_locked = ! class_exists( 'TaxoCommerce_Dependiente_Continuous_Training', false ) || TaxoCommerce_Dependiente_Continuous_Training::acquire();
+            if ( ! $m12_locked || ( class_exists( 'TaxoCommerce_Dependiente_Continuous_Training', false ) && TaxoCommerce_Dependiente_Continuous_Training::busy() ) ) {
                 $result = new WP_Error( 'tcd_m12_busy', __( 'Stop M12 before restoring a backup or restarting the full course.', 'taxocommerce-dependiente' ) );
             } else {
                 $result = self::restore_file( $path );
-                if ( ! is_wp_error( $result ) && class_exists( 'TCD_Continuous_Training', false ) ) {
-                    TCD_Continuous_Training::stop();
+                if ( ! is_wp_error( $result ) && class_exists( 'TaxoCommerce_Dependiente_Continuous_Training', false ) ) {
+                    TaxoCommerce_Dependiente_Continuous_Training::stop();
                 }
             }
         } catch ( Throwable $error ) {
             $result = new WP_Error( 'tcd_m12_restore_guard', $error->getMessage() );
         } finally {
-            if ( $m12_locked && class_exists( 'TCD_Continuous_Training', false ) ) TCD_Continuous_Training::release();
+            if ( $m12_locked && class_exists( 'TaxoCommerce_Dependiente_Continuous_Training', false ) ) TaxoCommerce_Dependiente_Continuous_Training::release();
         }
         if ( is_wp_error( $result ) ) {
             $report['error'] = $result->get_error_message();
@@ -513,24 +513,24 @@ final class TCD_Backup {
         fclose( $handle );
 
         // Runtime guards and schedules are deliberately local to the destination.
-        delete_option( TCD_Academy::LOCK );
+        delete_option( TaxoCommerce_Dependiente_Academy::LOCK );
         delete_option( 'tcd_learning_stop' );
         delete_option( 'tcd_feedback_dirty' );
-        wp_clear_scheduled_hook( TCD_Academy::CRON_HOOK );
-        wp_clear_scheduled_hook( TCD_Maintenance::CRON_HOOK );
+        wp_clear_scheduled_hook( TaxoCommerce_Dependiente_Academy::CRON_HOOK );
+        wp_clear_scheduled_hook( TaxoCommerce_Dependiente_Maintenance::CRON_HOOK );
 
-        $restored_state = TCD_Academy::state();
+        $restored_state = TaxoCommerce_Dependiente_Academy::state();
         if ( 'running' === (string) ( $restored_state['status'] ?? '' ) ) {
-            TCD_Academy::save( array(
+            TaxoCommerce_Dependiente_Academy::save( array(
                 'status' => 'stopped',
                 'last_message' => 'Backup restaurado. El aprendizaje estaba en ejecución en el origen y se ha dejado detenido por seguridad; puedes reanudarlo manualmente.',
             ) );
             $warnings[] = 'El backup se creó con el aprendizaje en ejecución; se ha restaurado detenido para evitar arrancar trabajo automáticamente.';
         }
 
-        $maintenance = TCD_Maintenance::state();
+        $maintenance = TaxoCommerce_Dependiente_Maintenance::state();
         if ( 'active' === (string) ( $maintenance['status'] ?? '' ) ) {
-            TCD_Maintenance::activate();
+            TaxoCommerce_Dependiente_Maintenance::activate();
         }
 
         // Recalculate consolidated feedback on the next M12 pass.
@@ -719,10 +719,10 @@ final class TCD_Backup {
     }
 
     private static function ensure_schema() {
-        TCD_Academy::install();
-        TCD_Knowledge_Transfer::install();
-        TCD_Feedback::install();
-        TCD_Intelligence::install();
+        TaxoCommerce_Dependiente_Academy::install();
+        TaxoCommerce_Dependiente_Knowledge_Transfer::install();
+        TaxoCommerce_Dependiente_Feedback::install();
+        TaxoCommerce_Dependiente_Intelligence::install();
     }
 
     private static function current_counts() {
