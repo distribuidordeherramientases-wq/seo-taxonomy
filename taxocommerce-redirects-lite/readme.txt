@@ -4,7 +4,7 @@ Tags: redirect, redirection, seo, 301, 302
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Redirects Lite provides a standalone way to create and manage URL redirects on y
 * Import existing redirect rules and export them as JSON; the export format is compatible with the rules array from Redirects Pro.
 * Store rules in an independent WordPress database table.
 * No visit counters, hit timestamps, traffic statistics, analytics services or tracking requests.
-* Lite is not registered as a submenu of TaxoCommerce Core; the interface follows WordPress's administrator locale.
+* Lite is not registered as a submenu of TaxoCommerce Core; the interface follows WordPress's administrator locale. Bundled catalogues cover Spanish, English, French, German and Dutch; official WordPress language packs take precedence.
 
 = Redirect safety and data =
 
@@ -59,6 +59,9 @@ Yes. It reads rules in the redirects array of the compatible JSON format. It val
 Both plugins are technically separate. When the Pro engine is enabled and its redirect table is ready, Lite does not process live redirects. Keep the two rule sets consistent when changing editions.
 
 == Changelog ==
+
+= 0.1.2 =
+* Bundle 47 gettext keys (235 translations) in ES, EN, FR, DE and NL, including administrative controls, validation notices, JSON import results and the plugin description. Load the WordPress request locale at init, prefer official language packs, and support regional fallback. Add offline gettext and locale regression. No redirect, rule, database or settings changes. Issue #3209.
 
 = 0.1.1 =
 * Fix PHP parsing error that prevented plugin activation when validating JSON upload. Issue #3201.

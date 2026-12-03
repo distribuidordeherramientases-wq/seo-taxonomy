@@ -1,3 +1,6 @@
+= 0.1.2 (2026-12-03) =
+* Bundle 47 gettext keys (235 translations) in ES, EN, FR, DE and NL, including administrative controls, validation notices, JSON import results and the plugin description. Load the WordPress request locale at init, prefer official language packs, and support regional fallback. Add offline gettext and locale regression. No redirect, rule, database or settings changes. Issue #3209.
+
 = 0.1.1 (2026-12-03) =
 * Fixed PHP parse error that prevented Redirects Lite activation. Issue #3201.
 

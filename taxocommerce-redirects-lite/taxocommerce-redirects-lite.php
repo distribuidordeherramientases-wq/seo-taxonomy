@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TaxoCommerce Redirects Lite
  * Description: Independent WordPress redirect manager with 301/302 rules, import/export and structural validation. No traffic statistics.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Release Date: 2026-12-03
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -10,6 +10,7 @@
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: taxocommerce-redirects-lite
+ * Domain Path: /languages
  */
 
 namespace TaxoCommerce\Redirects_Lite;
@@ -21,11 +22,51 @@ defined( 'ABSPATH' ) || exit;
  * Own table, option, hooks and admin routes permit safe parallel installation.
  */
 final class Plugin {
-    const VERSION = '0.1.1';
+    const VERSION = '0.1.2';
     const SLUG = 'taxocommerce-redirects-lite';
     const TABLE_SUFFIX = 'taxocommerce_redirects_lite';
     const MAX_ROWS = 50000;
     const MAX_UPLOAD = 26214400;
+
+    /**
+     * Load bundled gettext catalogs for the current WordPress request.
+     * Official language packs take precedence over bundled fallback catalogs.
+     *
+     * @return void
+     */
+    public static function load_translations() {
+        $domain = 'taxocommerce-redirects-lite';
+        if ( is_textdomain_loaded( $domain ) ) {
+            return;
+        }
+        $locale = sanitize_file_name( determine_locale() );
+        if ( '' === $locale ) {
+            return;
+        }
+        $official = WP_LANG_DIR . '/plugins/' . $domain . '-' . $locale;
+        if ( is_readable( $official . '.mo' ) || is_readable( $official . '.l10n.php' ) ) {
+            return;
+        }
+        $base = __DIR__ . '/languages/' . $domain . '-';
+        $catalog = $base . $locale . '.mo';
+        if ( ! is_readable( $catalog ) ) {
+            $language = strtolower( explode( '_', $locale, 2 )[0] );
+            $locales = array(
+                'es' => 'es_ES',
+                'en' => 'en_US',
+                'fr' => 'fr_FR',
+                'de' => 'de_DE',
+                'nl' => 'nl_NL',
+            );
+            if ( ! isset( $locales[ $language ] ) ) {
+                return;
+            }
+            $catalog = $base . $locales[ $language ] . '.mo';
+        }
+        if ( is_readable( $catalog ) ) {
+            load_textdomain( $domain, $catalog, $locale );
+        }
+    }
 
     public static function table() {
         global $wpdb;
@@ -55,6 +96,7 @@ final class Plugin {
         ) {$wpdb->get_charset_collate()};";
         dbDelta( $sql );
         if ( ! self::table_exists() ) {
+            self::load_translations();
             wp_die( esc_html__( 'No se pudo crear la tabla de Redirects Lite.', 'taxocommerce-redirects-lite' ) );
         }
     }
@@ -430,4 +472,5 @@ final class Plugin {
 }
 
 register_activation_hook( __FILE__, array( __NAMESPACE__ . '\\Plugin', 'activate' ) );
+add_action( 'init', array( __NAMESPACE__ . '\\Plugin', 'load_translations' ), 1 );
 add_action( 'plugins_loaded', array( __NAMESPACE__ . '\\Plugin', 'boot' ), 30 );

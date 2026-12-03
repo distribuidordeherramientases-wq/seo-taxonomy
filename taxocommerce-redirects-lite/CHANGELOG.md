@@ -1,3 +1,9 @@
+## [0.1.2] — 2026-12-03 — Internacionalización (#3209)
+
+- 47 cadenas gettext por idioma (235 traducciones ES/EN/FR/DE/NL): botones, validación, avisos, importación JSON y descripción del plugin.
+- Carga nativa por idioma del administrador, prioridad de paquetes oficiales y respaldo de variantes regionales. Regresión de POT/PO/MO y selección de locale.
+- Sin cambios en el motor, reglas, tablas ni datos. Solo edición Lite.
+
 ## [0.1.1] — 2026-12-03 — Corrección de activación (#3201)
 
 - Corrige un paréntesis sin cerrar en la validación JSON que provocaba un error de análisis PHP e impedía activar Redirects Lite.
