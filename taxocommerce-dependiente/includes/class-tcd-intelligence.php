@@ -17,7 +17,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
     const QUALITY_PROGRESS = 'tcd_quality_eval_progress';
     const QUALITY_THRESHOLDS_OPTION = 'tcd_quality_thresholds';
     const QUALITY_PROGRESS_VERSION = 5;
-    const QUALITY_EVALUATOR_REVISION = 'l9-snapshot-facts-v2';
+    const QUALITY_EVALUATOR_REVISION = 'l9-snapshot-facts-v3';
     const L2_IDENTITY_BACKFILL = 'tcd_l2_identity_backfill';
     const MAX_SIGNALS_PER_PRODUCT = 32;
 
