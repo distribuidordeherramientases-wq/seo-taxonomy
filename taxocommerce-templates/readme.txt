@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.37
+Stable tag: 0.4.38
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,9 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.38 =
+* Add 39 manual index, headings, table labels, short instructions and troubleshooting symptoms in each of ES, EN, FR, DE and NL (195 translations). Preserve all 289 existing keys and plural forms; rebuild native MO catalogs and extend the five-locale regression. Longer manual paragraphs remain pending. No routing, design, data or public template changes. Issue #3216.
 
 = 0.4.37 =
 * Add 88 administrative gettext strings in each of ES, EN, FR, DE and NL (440 translations), including code-check findings, Autocheck, headings and error messages. Preserve existing translations and plural forms, rebuild all five MO catalogs, and extend offline catalog regression. No routing, templates, public content or data changes. Refs #3198.

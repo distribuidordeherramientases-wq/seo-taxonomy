@@ -608,7 +608,10 @@ function tct_smoke_po_entries( $path ) {
 }
 $catalog_stem = TCT_DIR . 'languages/taxocommerce-templates';
 $catalog_pot = tct_smoke_po_entries( $catalog_stem . '.pot' );
-tct_assert( count( $catalog_pot ) >= 290, 'Administrative catalog must include the new translations.' );
+tct_assert( count( $catalog_pot ) >= 329, 'Administrative catalog must include the manual navigation and diagnostics translations.' );
+foreach ( array( 'Manual de usuario', 'Manual técnico', 'Índice de manuales', 'Diagnóstico y resolución de incidencias', 'Comprobación recomendada', 'La plantilla guardada no aparece en la web.' ) as $manual_key ) {
+    tct_assert( array_key_exists( $manual_key, $catalog_pot ), 'Missing manual gettext key: ' . $manual_key );
+}
 foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $catalog_locale ) {
     $po = tct_smoke_po_entries( $catalog_stem . '-' . $catalog_locale . '.po' );
     $mo = tct_smoke_mo_entries( $catalog_stem . '-' . $catalog_locale . '.mo' );

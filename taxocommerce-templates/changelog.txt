@@ -1,3 +1,6 @@
+= 0.4.38 (2026-12-03) =
+* Add 39 manual index, headings, table labels, short instructions and troubleshooting symptoms in each of ES, EN, FR, DE and NL (195 translations). Preserve all 289 existing keys and plural forms; rebuild native MO catalogs and extend the five-locale regression. Longer manual paragraphs remain pending. No routing, design, data or public template changes. Issue #3216.
+
 = 0.4.37 (2026-12-03) =
 * Add 88 administrative gettext strings in each of ES, EN, FR, DE and NL (440 translations), including code-check findings, Autocheck, headings and error messages. Preserve existing translations and plural forms, rebuild all five MO catalogs, and extend offline catalog regression. No routing, templates, public content or data changes. Refs #3198.
 
