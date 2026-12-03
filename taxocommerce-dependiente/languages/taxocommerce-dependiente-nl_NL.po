@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-dependiente 0.3.49\n"
+"Project-Id-Version: taxocommerce-dependiente 0.3.50\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2309,3 +2309,111 @@ msgstr "Handmatige M12 gebruikt eigen snapshots van les 12 en itemrecords die in
 #: includes/class-tcd-backup.php
 msgid "Stop M12 before restoring a backup or restarting the full course."
 msgstr "Stop M12 voordat je een back-up herstelt of de volledige cursus opnieuw start."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Check whether the title identifies the source clearly."
+msgstr "Controleer of de titel de bron duidelijk identificeert."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "No product category was recorded. Verify the correct category."
+msgstr "Geen productcategorie vastgelegd. Controleer de juiste categorie."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "No short description was recorded. Check whether a useful summary is needed."
+msgstr "Geen korte beschrijving vastgelegd. Controleer of een nuttige samenvatting nodig is."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Check supported applications, compatibility and distinguishing specifications against the original source."
+msgstr "Controleer toepassingen, compatibiliteit en onderscheidende specificaties bij de oorspronkelijke bron."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Stored attributes have no readable labels. Check attribute names and terms."
+msgstr "Opgeslagen attributen hebben geen leesbare labels. Controleer namen en termen."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "The engine did not generate a customer need. Review its query builder."
+msgstr "De engine heeft geen klantbehoefte gegenereerd. Controleer de querygenerator."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Check the reference only if a real SKU is applicable."
+msgstr "Controleer de referentie alleen als een echte SKU van toepassing is."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Verify and complete the FAQ answer."
+msgstr "Controleer en vul het FAQ-antwoord aan."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Verify the FAQ owner or context."
+msgstr "Controleer het gekoppelde object of de context van de FAQ."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Verify the recorded field or relationship; correct it only if the source is inaccurate or insufficient."
+msgstr "Controleer het vastgelegde veld of de relatie; corrigeer alleen als de bron onjuist of onvoldoende is."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "The source changed during this run. Recheck it in the next M12 run; this is not a failed exam."
+msgstr "De bron is tijdens deze uitvoering gewijzigd. Controleer opnieuw bij de volgende M12; dit is geen mislukt examen."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "The expected product was not accepted in the Top 8. Verify whether the query really identifies a unique product or admits equivalent alternatives."
+msgstr "Het verwachte product is niet geaccepteerd in de Top 8. Controleer of de zoekvraag één uniek product identificeert of gelijkwaardige alternatieven toestaat."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "The recorded exam failed. Review the returned results, interpretation and ranking; missing source data has not been proven to be the cause."
+msgstr "Het vastgelegde examen is mislukt. Controleer resultaten, interpretatie en rangschikking; ontbrekende brongegevens zijn niet als oorzaak bewezen."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Source observations require editorial review. The causal link to the failure is not established; verify the stored validation evidence."
+msgstr "Bronobservaties vereisen redactionele controle. Het oorzakelijk verband is niet vastgesteld; controleer het opgeslagen validatiebewijs."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "The cause is not established from the stored evidence. Investigate the recorded validation or processing reason before changing content."
+msgstr "De opgeslagen gegevens tonen de oorzaak niet aan. Onderzoek de validatie- of verwerkingsreden voordat inhoud wordt aangepast."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "M12 learning diagnostics"
+msgstr "M12-leerdiagnose"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Read-only evidence from this run. Source observations are review suggestions, not proof of the cause. Reports downloaded during learning contain the results recorded at export time."
+msgstr "Alleen-lezen bewijs van deze uitvoering. Bronobservaties zijn controlesuggesties, geen bewijs van de oorzaak. Tijdens het leren gedownloade rapporten bevatten de bij export vastgelegde resultaten."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Download editor review (CSV)"
+msgstr "Redactionele controle downloaden (CSV)"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Download technical incidents (JSON)"
+msgstr "Technische incidenten downloaden (JSON)"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Unable to read M12 incidents."
+msgstr "M12-incidenten konden niet worden gelezen."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "No incidents on this page."
+msgstr "Geen incidenten op deze pagina."
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Diagnosis and evidence"
+msgstr "Diagnose en bewijs"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Recorded rank (0 = not found)"
+msgstr "Vastgelegde rang (0 = niet gevonden)"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "First page"
+msgstr "Eerste pagina"
+
+#: includes/class-tcd-m12-diagnostics.php
+msgid "Next page"
+msgstr "Volgende pagina"
+
+#: includes/class-tcd-manual.php
+msgid "Use M12 learning diagnostics to review individual failures and deferred sources, export source observations for editors (CSV) or exam evidence for technical review (JSON), without restarting training. A failed ranking alone does not justify changing source content."
+msgstr "Gebruik de M12-leerdiagnose om individuele fouten en uitgestelde bronnen te bekijken, bronobservaties voor redacteuren (CSV) of examenbewijs voor technische controle (JSON) te exporteren zonder de training opnieuw te starten. Een rangschikkingsfout alleen rechtvaardigt geen inhoudswijziging."
+
+#: includes/class-tcd-manual.php
+msgid "M12 diagnostic reports read stored lesson-12 item payloads in bounded keyset pages, reuse the original source checks and distinguish observations from proven causes. Exports are authenticated, scoped to one run and read-only; CSV neutralizes spreadsheet formulas. Running exports may be partial."
+msgstr "M12-diagnoserapporten lezen opgeslagen les-12-items in begrensde ID-pagina’s, hergebruiken oorspronkelijke broncontroles en onderscheiden observaties van bewezen oorzaken. Exports zijn geauthenticeerd, beperkt tot één uitvoering en alleen-lezen; CSV neutraliseert spreadsheetformules. Exports tijdens uitvoering kunnen gedeeltelijk zijn."

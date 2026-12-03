@@ -101,7 +101,7 @@ function tcd_i18n_parse_mo( $path ) {
 }
 
 $pot = tcd_i18n_parse_po( $root . '/languages/taxocommerce-dependiente.pot' );
-if ( 491 !== count( $pot ) ) {
+if ( 518 !== count( $pot ) ) {
 	tcd_i18n_fail( 'Unexpected POT size: ' . count( $pot ) );
 }
 $required_check_ids = array(
@@ -118,6 +118,9 @@ $required_check_ids = array(
     'Start / resume continuous training M12',
     'Stop M12 training',
     'Download M12 audit (JSON)',
+    'M12 learning diagnostics',
+    'Download editor review (CSV)',
+    'Download technical incidents (JSON)',
     'Completed with pending corrections',
 );
 foreach ( $required_check_ids as $id ) {

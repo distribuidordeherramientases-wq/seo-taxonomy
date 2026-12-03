@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Assistant
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-dependiente/
  * Description: Intelligent WooCommerce assistant with auditable L1-L10 lessons, semantic interpretation, L9 memory, and continuous updates.
- * Version: 0.3.49
- * Release Date: 2026-12-01
+ * Version: 0.3.50
+ * Release Date: 2026-12-03
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -19,7 +19,7 @@ require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Dependiente_Autotest_Code::boot();
 
-define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.49' );
+define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.50' );
 define( 'TAXOCOMMERCE_DEPENDIENTE_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_DEPENDIENTE_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -32,6 +32,7 @@ require_once TAXOCOMMERCE_DEPENDIENTE_PATH . 'includes/class-tcd-feedback.php';
 require_once TAXOCOMMERCE_DEPENDIENTE_PATH . 'includes/class-tcd-intelligence.php';
 require_once TAXOCOMMERCE_DEPENDIENTE_PATH . 'includes/class-tcd-maintenance.php';
 require_once TAXOCOMMERCE_DEPENDIENTE_PATH . 'includes/class-tcd-continuous-training.php';
+require_once TAXOCOMMERCE_DEPENDIENTE_PATH . 'includes/class-tcd-m12-diagnostics.php';
 require_once TAXOCOMMERCE_DEPENDIENTE_PATH . 'includes/class-tcd-backup.php';
 require_once TAXOCOMMERCE_DEPENDIENTE_PATH . 'includes/class-tcd-search.php';
 /* Original Interpreter 1.2.0 and Linguist original curriculum. */
@@ -55,6 +56,7 @@ add_action( 'plugins_loaded', static function () {
     TCD_Intelligence::boot();
     TCD_Maintenance::boot();
     TCD_Continuous_Training::boot();
+    TCD_M12_Diagnostics::boot();
     TCD_Backup::boot();
     // Plugin updates do not trigger WordPress activation hooks. The lexicon
     // tables must also be available when upgrading an existing installation.

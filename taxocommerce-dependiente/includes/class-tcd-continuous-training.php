@@ -641,6 +641,7 @@ final class TCD_Continuous_Training {
             }
             echo '</tbody></table>';
             echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tcd_continuous_training_json' ), 'tcd_continuous_training_json' ) ) . '">' . esc_html__( 'Download M12 audit (JSON)', 'taxocommerce-dependiente' ) . '</a></p>';
+            TCD_M12_Diagnostics::render( $state );
             if ( in_array( $state['status'], array( 'building', 'learning' ), true ) ) {
                 echo '<script>window.setTimeout(function(){if(document.visibilityState==="visible"&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement.tagName))window.location.reload();},20000);</script>';
             }

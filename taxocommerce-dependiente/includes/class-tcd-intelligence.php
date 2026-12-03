@@ -3611,6 +3611,11 @@ final class TCD_Intelligence {
         );
     }
 
+    /** Inspect frozen source facts with the original Academy diagnostic rules; no live search or writes. */
+    public static function continuous_source_issues( $item ) {
+        return self::data_issues_for_row( absint( $item['lesson'] ), self::continuous_row( $item ) );
+    }
+
     private static function continuous_review( $item ) {
         return self::continuous_row( array(
             'source_type' => 'review',
