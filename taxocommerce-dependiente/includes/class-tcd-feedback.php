@@ -158,6 +158,38 @@ final class TaxoCommerce_Dependiente_Feedback {
         ) );
     }
 
+    /**
+     * Record an explicit answer rating for a recently shown response.
+     * Ratings are evidence for editorial review, not automatic learning.
+     *
+     * @param string $query User's query.
+     * @param string $session_id Anonymous browser session.
+     * @param string $rating Either yes or no.
+     * @param int    $depth Clarification depth.
+     * @param float  $confidence Response confidence.
+     * @return array|WP_Error
+     */
+    public static function record_rating( $query, $session_id, $rating, $depth = 0, $confidence = 0 ) {
+        $rating = sanitize_key( (string) $rating );
+        if ( ! in_array( $rating, array( 'yes', 'no' ), true ) ) {
+            return new WP_Error( 'tcd_rating_invalid', 'La valoración no es válida.', array( 'status' => 400 ) );
+        }
+        // Only accept ratings for a response issued in this session in the last 30 minutes.
+        $context = self::search_context( $query, $session_id, min( 2, absint( $depth ) ) );
+        if ( empty( $context['created_at'] ) ) {
+            return new WP_Error( 'tcd_rating_context', 'No se encontró la respuesta de esta sesión.', array( 'status' => 400 ) );
+        }
+
+        return self::record_event( array(
+            'query'      => $query,
+            'session_id' => $session_id,
+            'event_type' => 'rating_' . $rating,
+            'depth'      => $depth,
+            'confidence' => $confidence,
+            'context'    => array( 'helpful' => 'yes' === $rating ),
+        ) );
+    }
+
     public static function record_clarification( $query, $session_id, $option, $depth = 1, $confidence = 0 ) {
         $option = is_array( $option ) ? $option : array();
         $group = sanitize_key( (string) ( $option['group'] ?? '' ) );
@@ -285,7 +317,7 @@ final class TaxoCommerce_Dependiente_Feedback {
         }
 
         $event_type = sanitize_key( (string) $args['event_type'] );
-        if ( ! in_array( $event_type, array( 'search','click','clarification','clarification_other' ), true ) ) {
+        if ( ! in_array( $event_type, array( 'search','click','clarification','clarification_other','rating_yes','rating_no' ), true ) ) {
             return new WP_Error( 'tcd_feedback_event', 'El tipo de feedback no es válido.' );
         }
 
