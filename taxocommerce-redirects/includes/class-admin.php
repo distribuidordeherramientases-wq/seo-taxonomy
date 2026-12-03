@@ -18,10 +18,10 @@ final class Admin {
 
     public static function menu() {
         if ( function_exists( 'taxocommerce_core' ) ) {
-            add_submenu_page( 'taxocommerce-core', __( 'TaxoCommerce Redirects', 'taxocommerce-redirects' ), __( 'Redirects', 'taxocommerce-redirects' ), 'manage_options', Plugin::SLUG, array( __CLASS__, 'render' ) );
+            add_submenu_page( 'taxocommerce-core', __( 'TaxoCommerce Redirects Pro', 'taxocommerce-redirects' ), __( 'Redirects Pro', 'taxocommerce-redirects' ), 'manage_options', Plugin::SLUG, array( __CLASS__, 'render' ) );
             return;
         }
-        add_menu_page( __( 'TaxoCommerce Redirects', 'taxocommerce-redirects' ), __( 'Redirects', 'taxocommerce-redirects' ), 'manage_options', Plugin::SLUG, array( __CLASS__, 'render' ), 'dashicons-randomize', 62 );
+        add_menu_page( __( 'TaxoCommerce Redirects Pro', 'taxocommerce-redirects' ), __( 'Redirects Pro', 'taxocommerce-redirects' ), 'manage_options', Plugin::SLUG, array( __CLASS__, 'render' ), 'dashicons-randomize', 62 );
     }
 
     public static function assets( $hook ) {
@@ -93,7 +93,7 @@ final class Admin {
         $tab = isset( $_GET['tc_rd_tab'] ) && is_string( $_GET['tc_rd_tab'] ) ? sanitize_key( wp_unslash( $_GET['tc_rd_tab'] ) ) : 'redirects';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         if ( 'auto-test' === $tab || 'user-guide' === $tab ) {
-            echo '<div class="wrap tc-rd">' . '<h1>' . esc_html__( 'TaxoCommerce Redirects', 'taxocommerce-redirects' ) . '</h1>';
+            echo '<div class="wrap tc-rd">' . '<h1>' . esc_html__( 'TaxoCommerce Redirects Pro', 'taxocommerce-redirects' ) . '</h1>';
             self::tabs( $tab );
             if ( 'auto-test' === $tab ) {
                 Auto_Test::render();
@@ -139,7 +139,7 @@ final class Admin {
         ?>
         <div class="wrap tc-rd">
             <h1>Gestor de Redirecciones SEO</h1>
-            <p>TaxoCommerce Redirects · gestor independiente de WordPress y WooCommerce.
+            <p>TaxoCommerce Redirects Pro · gestor independiente de WordPress y WooCommerce.
                 <strong>Reglas compartidas con TaxoCommerce SEO antiguo</strong>, sin migrar ni duplicar tablas.</p>
             <?php self::tabs( 'redirects' ); ?>
             <?php self::notice(); ?>
