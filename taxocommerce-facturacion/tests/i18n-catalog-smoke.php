@@ -71,8 +71,8 @@ function tcf_i18n_mo( $path ) {
 }
 $tcf_stem = dirname( __DIR__ ) . '/languages/taxocommerce-facturacion';
 $tcf_pot = tcf_i18n_po( $tcf_stem . '.pot' );
-tcf_i18n_assert( count( $tcf_pot ) >= 151, 'Administrative catalog regressed.' );
-foreach ( array( 'The check failed but returned no source location.', 'Recommended action:', 'Version', 'Last updated', 'Official plugin page', 'Autocheck de Billing', 'Sin permisos para descargar el Autocheck.' ) as $tcf_key ) {
+tcf_i18n_assert( count( $tcf_pot ) >= 154, 'Administrative catalog regressed.' );
+foreach ( array( 'The check failed but returned no source location.', 'Recommended action:', 'Version', 'Last updated', 'Official plugin page', 'Autocheck de Billing', 'Sin permisos para descargar el Autocheck.', 'Autocheck', 'Rectifying invoice issued. The original remains unchanged.', 'Rectifying invoice sent to customer.' ) as $tcf_key ) {
     tcf_i18n_assert( array_key_exists( $tcf_key, $tcf_pot ), 'Missing administrative gettext key: ' . $tcf_key );
 }
 foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $tcf_locale ) {

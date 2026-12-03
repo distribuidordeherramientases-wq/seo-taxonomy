@@ -1,3 +1,6 @@
+= 0.1.24 (2026-12-03) =
+* Complete three administrative gettext keys per locale (15 entries in ES, EN, FR, DE and NL): Autocheck and rectifying-invoice issue and delivery notices. Preserve 150 existing keys, rebuild the five MO files and extend the catalog regression. 153 keys per locale with no empty entries. No invoice behavior or data changes. Issue #3229.
+
 = 0.1.23 (2026-12-03) =
 * Add 82 administrative gettext keys per locale (410 translations in ES, EN, FR, DE and NL), covering Code Check, headers, official plugin link and Autocheck. Preserve all 68 existing entries, rebuild five native MO catalogs and add POT/PO/MO regression. No invoice, quotation, tax, PDF, settings or data changes. Issue #3218.
 
