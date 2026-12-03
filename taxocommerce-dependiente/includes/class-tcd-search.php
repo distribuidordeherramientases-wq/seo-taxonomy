@@ -48,6 +48,7 @@ final class TaxoCommerce_Dependiente_Search {
         add_action( 'init', array( __CLASS__, 'register_shortcodes' ), 100 );
         add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_frontend_styles' ) );
         add_filter( 'body_class', array( __CLASS__, 'assistant_page_classes' ) );
+        add_filter( 'template_include', array( __CLASS__, 'standalone_template' ), 999 );
     }
 
     public static function register_shortcodes() {
@@ -80,6 +81,50 @@ final class TaxoCommerce_Dependiente_Search {
     }
 
     /**
+     * Only dedicated shortcode pages use the full-width public page shell.
+     * An assistant shortcode embedded within editorial content retains
+     * the site's existing theme and template.
+     *
+     * @return bool
+     */
+    private static function standalone_page() {
+        if ( ! is_singular( 'page' ) || ! self::assistant_page() ) {
+            return false;
+        }
+
+        $post = get_post( get_queried_object_id() );
+        if ( ! $post || 'page' !== (string) ( $post->post_type ?? '' ) ) {
+            return false;
+        }
+
+        $selected_template = (string) get_page_template_slug( $post->ID );
+        if ( '' !== $selected_template && 'default' !== $selected_template ) {
+            return false;
+        }
+
+        // Gutenberg shortcode block comments must not count as editorial text.
+        $clean = preg_replace( '/<!--.*?-->/s', '', (string) $post->post_content );
+        $clean = trim( wp_strip_all_tags( strip_shortcodes( (string) $clean ) ) );
+        return '' === $clean;
+    }
+
+    /**
+     * Replace the theme only for a dedicated Dependiente page.
+     * WordPress head, body and footer hooks remain in the replacement.
+     *
+     * @param string $template Current theme or plugin template path.
+     * @return string
+     */
+    public static function standalone_template( $template ) {
+        if ( ! self::standalone_page() ) {
+            return $template;
+        }
+
+        $public_template = TAXOCOMMERCE_DEPENDIENTE_PATH . 'templates/assistant-page.php';
+        return is_readable( $public_template ) ? $public_template : $template;
+    }
+
+    /**
      * Prevent the theme from repeating the featured image above the assistant.
      *
      * @param array $classes Current body classes.
@@ -88,6 +133,9 @@ final class TaxoCommerce_Dependiente_Search {
     public static function assistant_page_classes( $classes ) {
         if ( self::assistant_page() ) {
             $classes[] = 'tcd-assistant-page';
+            if ( self::standalone_page() ) {
+                $classes[] = 'tcd-assistant-standalone';
+            }
         }
         return $classes;
     }

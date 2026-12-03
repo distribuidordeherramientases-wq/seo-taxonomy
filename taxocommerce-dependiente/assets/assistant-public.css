@@ -1,17 +1,174 @@
 /**
+ * Dedicated Dependiente page: standalone, theme-independent public shell.
+ * WordPress head/footer hooks are preserved by templates/assistant-page.php.
+ * The layout intentionally does not rely on GeneratePress, a sidebar or a
+ * particular theme's full-width template configuration.
+ */
+body.tcd-assistant-standalone {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    min-height: 100vh;
+    background: #f4f6f9;
+    color: #17212b;
+}
+
+body.tcd-assistant-standalone .tcd-public-shell,
+body.tcd-assistant-standalone .tcd-public-shell * {
+    box-sizing: border-box;
+}
+
+body.tcd-assistant-standalone .tcd-public-shell {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    font-family: inherit;
+    line-height: 1.5;
+}
+
+.tcd-public-shell__skip {
+    position: absolute;
+    top: -200px;
+    left: 16px;
+    z-index: 9999;
+    padding: 8px 14px;
+    background: #fff;
+    color: #17212b;
+}
+
+.tcd-public-shell__skip:focus {
+    top: 8px;
+}
+
+body.tcd-assistant-standalone .tcd-public-shell__header {
+    width: 100%;
+    padding: 0 24px;
+    background: #fff;
+    border-bottom: 1px solid #dfe5eb;
+}
+
+body.tcd-assistant-standalone .tcd-public-shell__header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1380px;
+    min-height: 64px;
+    margin: 0 auto;
+    gap: 16px;
+}
+
+.tcd-public-shell__brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+}
+
+.tcd-public-shell__site {
+    display: block;
+    max-width: min(45vw, 360px);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 650;
+    font-size: 15px;
+}
+
+.tcd-public-shell__product {
+    font-size: 13px;
+    color: #526170;
+    white-space: nowrap;
+}
+
+.tcd-public-shell__nav {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+}
+
+body.tcd-assistant-standalone .tcd-public-shell__main {
+    display: block;
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1380px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: clamp(16px, 3vw, 36px) 24px 48px;
+}
+
+body.tcd-assistant-standalone .tcd-public-shell__heading {
+    width: 100%;
+    margin: 0 0 20px;
+}
+
+body.tcd-assistant-standalone .tcd-public-shell__heading h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    line-height: 1.25;
+    color: #17212b;
+}
+
+body.tcd-assistant-standalone .tcd-public-shell__content {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+}
+
+body.tcd-assistant-standalone .tcd-public-shell__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 54px;
+    margin-top: auto;
+    padding: 14px max(24px, calc((100% - 1332px) / 2));
+    background: #fff;
+    border-top: 1px solid #dfe5eb;
+    color: #526170;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    body.tcd-assistant-standalone .tcd-public-shell__header,
+    body.tcd-assistant-standalone .tcd-public-shell__main {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .tcd-public-shell__product {
+        display: none;
+    }
+
+    .tcd-public-shell__site {
+        max-width: 55vw;
+    }
+
+    body.tcd-assistant-standalone .tcd-public-shell__footer {
+        flex-wrap: wrap;
+        padding: 16px;
+    }
+}
+
+/**
  * Public Dependiente: restore the classic left query log and right response.
  * Every rule is scoped to the frontend assistant (or its shortcode page).
  */
-body.tcd-assistant-page .featured-image.page-header-image {
+body.tcd-assistant-standalone .featured-image.page-header-image {
     display: none !important;
 }
 
-body.tcd-assistant-page #primary.page-corporate {
+body.tcd-assistant-standalone #primary.page-corporate {
     width: 100%;
     max-width: none;
 }
 
-body.tcd-assistant-page .page-corporate .page-container {
+body.tcd-assistant-standalone .page-corporate .page-container {
     width: 100%;
     max-width: 1280px;
     box-sizing: border-box;
@@ -19,7 +176,7 @@ body.tcd-assistant-page .page-corporate .page-container {
     margin-left: auto;
 }
 
-body.tcd-assistant-page .page-corporate .page-content-box {
+body.tcd-assistant-standalone .page-corporate .page-content-box {
     width: 100%;
     max-width: none;
     box-sizing: border-box;
