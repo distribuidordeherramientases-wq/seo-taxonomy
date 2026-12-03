@@ -29,11 +29,12 @@ function assertMetrics(data, kind) {
     need(data.httpCode === 200, 'La URL de STAGING no responde HTTP 200');
     need(data.host === 'staging.distribuidordeherramientas.es', 'Redirección inesperada fuera de STAGING');
     need(data.path === '/dependiente/', 'No se ha abierto la página /dependiente/');
+    need(data.stagePlugin?.modernRestActive === true, 'La API del Dependiente moderno no está activa en STAGING');
     need(data.standalone, 'Falta la plantilla exclusiva del Dependiente (tcd-assistant-standalone)');
     need(data.shell && data.header && data.main && data.footer, 'Falta la cabecera, el contenido o el pie de la plantilla propia');
     need(data.assistant && data.log && data.input && data.response && data.products, 'No se conserva todo el panel de consulta/respuesta/feedback/resultados');
     need(data.themeHeaderCount === 0, 'Se está mostrando la cabecera gigante de GeneratePress');
-    need(data.shellCssVersion === '0.3.53', 'CSS de Dependiente distinto de 0.3.53: ' + data.shellCssVersion);
+    need(data.shellCssVersion === '0.3.54', 'CSS de Dependiente distinto de 0.3.54: ' + data.shellCssVersion);
 
     if (data.header) need(data.header.h < 140, 'La cabecera ocupa demasiado alto: ' + data.header.h + ' px');
     if (data.main) need(data.main.w >= data.viewport * .78, 'Contenido excesivamente estrecho: ' + data.main.w + ' px');
