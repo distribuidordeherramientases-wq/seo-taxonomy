@@ -24,12 +24,12 @@ msgstr "External connections, provider data downloads, and the restored legacy A
 #. Author of the plugin
 #: taxocommerce-google-bing.php
 msgid "David Perez"
-msgstr ""
+msgstr "David Perez"
 
 #: includes/analysis/analista-bing.php:379
 #: includes/class-taxocommerce-google-bing-bing-service.php:379
 msgid "Bing Webmaster"
-msgstr ""
+msgstr "Bing Webmaster"
 
 #: includes/analysis/analista-bing.php:379
 #: includes/class-taxocommerce-google-bing-bing-service.php:379
@@ -1126,7 +1126,7 @@ msgid ""
 "Google OAuth will be migrated in the next phase. Service account, Search "
 "Console, GA4, Merchant, and Bing settings are already managed by "
 "Connections."
-msgstr ""
+msgstr "Google OAuth will be migrated in the next phase. Service account, Search Console, GA4, Merchant, and Bing settings are already managed by Connections."
 
 #: includes/class-taxocommerce-connections-guide.php:27
 msgid ""
@@ -1336,7 +1336,7 @@ msgstr "Shared credential for Google APIs. The test queries access metadata only
 
 #: includes/class-taxocommerce-google-bing-connections.php:239
 msgid "Google Merchant Center"
-msgstr ""
+msgstr "Google Merchant Center"
 
 #: includes/class-taxocommerce-google-bing-connections.php:239
 msgid ""
@@ -1346,7 +1346,7 @@ msgstr "Merchant account identification. No benchmarks, products or sales are qu
 
 #: includes/class-taxocommerce-google-bing-connections.php:252
 msgid "Google Cloud Run"
-msgstr ""
+msgstr "Google Cloud Run"
 
 #: includes/class-taxocommerce-google-bing-connections.php:252
 msgid ""
@@ -1357,7 +1357,7 @@ msgstr "Credentials and Job reference. The plugin does not execute the Job from 
 #: includes/class-taxocommerce-google-bing-connections.php:273
 #: includes/class-taxocommerce-google-bing-reports.php:507
 msgid "Microsoft Bing Webmaster"
-msgstr ""
+msgstr "Microsoft Bing Webmaster"
 
 #: includes/class-taxocommerce-google-bing-connections.php:273
 msgid ""
@@ -1377,7 +1377,7 @@ msgstr "Credentials are managed here; Market displays their status and performs 
 
 #: includes/class-taxocommerce-google-bing-connections.php:297
 msgid "YouTube Data API v3:"
-msgstr ""
+msgstr "YouTube Data API v3:"
 
 #: includes/class-taxocommerce-google-bing-connections.php:297
 msgid ""
@@ -1387,7 +1387,7 @@ msgstr "A Google API, but it requires its own key enabled in Google Cloud. The G
 
 #: includes/class-taxocommerce-google-bing-connections.php:298
 msgid "SerpApi:"
-msgstr ""
+msgstr "SerpApi:"
 
 #: includes/class-taxocommerce-google-bing-connections.php:298
 msgid ""
@@ -1451,14 +1451,14 @@ msgstr "Restart reading from the first page"
 
 #: includes/class-taxocommerce-google-bing-merchant.php:334
 msgid "Comparar con Ojeador PRO"
-msgstr ""
+msgstr "Compare with Scout PRO"
 
 #: includes/class-taxocommerce-google-bing-merchant.php:335
 msgid ""
 "Exportación reducida de los productos estrella de PRO: no contiene las "
 "27.075 ofertas individuales. También se pueden usar datos locales si no se "
 "importa."
-msgstr ""
+msgstr "Reduced export of PRO featured products: it does not contain the 27,075 individual offers. Local data can also be used if no import is performed."
 
 #: includes/class-taxocommerce-google-bing-merchant.php:342
 msgid ""
@@ -1743,13 +1743,13 @@ msgstr "Trends for clusters and primary hubs"
 msgid ""
 "Los gráficos se solicitan automáticamente al abrir esta pestaña. Cada "
 "gráfico compara los nombres actuales de la"
-msgstr ""
+msgstr "Charts are requested automatically when this tab opens. Each chart compares the current names in the"
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:203
 msgid ""
 "jerarquía española, sin consultar hubs secundarios ni categorías. La carga "
 "es secuencial y puedes detenerla."
-msgstr ""
+msgstr "Spanish hierarchy, without querying secondary hubs or categories. Loading is sequential and can be stopped."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:204
 msgid "Google Trends expresa interés relativo (0–100), no volumen absoluto."
@@ -1801,12 +1801,12 @@ msgstr "Trend radar · SEO hierarchy (Spain)"
 msgid ""
 "Informe automático de clústeres y hubs primarios españoles. Debajo "
 "encontrarás la exploración opcional"
-msgstr ""
+msgstr "Automatic report on Spanish clusters and primary hubs. Below you will find the optional exploration"
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:276
 msgid ""
 "de hubs secundarios y categorías, sin consultas automáticas de esos niveles."
-msgstr ""
+msgstr "of secondary hubs and categories, without automatic queries at those levels."
 
 #: includes/class-taxocommerce-google-bing-trends-hierarchy.php:277
 msgid "Límite de la fuente:"
@@ -1985,7 +1985,7 @@ msgstr "Source:"
 msgid ""
 ". Embedded charts show relative interest indexes (0–100), not absolute "
 "volumes or store visits. Google may limit embedding for some charts. The"
-msgstr ""
+msgstr ". Embedded charts show relative interest indexes (0–100), not absolute volumes or store visits. Google may limit embedding for some charts. The"
 
 #: includes/class-taxocommerce-google-bing-trends.php:236
 msgid "official API for downloadable series"
@@ -2363,7 +2363,7 @@ msgid ""
 "No. La versión actual presenta los once informes de Analista dentro de "
 "Analysis. Las antiguas pestañas independientes Market y Executive Reports ya"
 " no forman parte de la interfaz activa."
-msgstr ""
+msgstr "No. The current version presents all eleven Analyst reports within Analysis. The former standalone Market and Executive Reports tabs are no longer part of the active interface."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:240
 msgid "1. Alcance y requisitos"
@@ -2388,7 +2388,7 @@ msgid ""
 "Google Analytics, Bing, Google Trends y esta documentación. Market, Analyst "
 "y Executive Reports independientes fueron retirados de la navegación en la "
 "línea 1.1.4."
-msgstr ""
+msgstr "Active administration interface: Connections, Analysis, Google Search, Google Analytics, Bing, Google Trends and this documentation. The standalone Market, Analyst and Executive Reports sections were removed from navigation in the 1.1.4 release series."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:246
 msgid "2. Arquitectura y ciclo de arranque"
@@ -2453,7 +2453,7 @@ msgstr "Spanish market comparisons based on SEO clusters and hubs."
 msgid ""
 "Motor de Analista 3.9.0 recuperado, incluyendo los once informes y el "
 "controlador AJAX."
-msgstr ""
+msgstr "Restored Analyst 3.9.0 engine, including all eleven reports and the AJAX controller."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:262
 msgid "Compatibilidad y conexión de Amazon, Pinterest y servicios heredados."
@@ -2560,7 +2560,7 @@ msgid ""
 "informes parciales definidos en seo_analista_lazy_reports(). Las peticiones "
 "de cálculo se atienden por wp_ajax_seo_analista_partial_report con nonce y "
 "permisos de administración."
-msgstr ""
+msgstr "includes/analysis/analista-bootstrap.php loads the restored Analyst 3.9.0 engine. The Analysis view uses seo_analista_render_report() and the partial reports defined in seo_analista_lazy_reports(). Calculation requests are handled by wp_ajax_seo_analista_partial_report with nonce verification and administrative permissions."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:288
 msgid "Ejecución bajo demanda"
@@ -2600,7 +2600,7 @@ msgid ""
 "jerárquica toma clústeres y hubs primarios españoles del árbol SEO y "
 "solicita visualizaciones por el navegador, con controles de ritmo 1–5, pausa"
 " y detención."
-msgstr ""
+msgstr "The tab includes embedded Google Trends charts. Hierarchical comparison takes Spanish clusters and primary hubs from the SEO tree and requests visualizations through the browser, with speed settings 1–5, pause and stop controls."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:296
 msgid ""
@@ -2608,7 +2608,7 @@ msgid ""
 " cinco años, con región ES. Los hubs secundarios y categorías se mantienen "
 "como exploración manual. No se deben tratar los índices relativos 0–100 como"
 " volumen absoluto."
-msgstr ""
+msgstr "Manual search accepts up to five terms and periods from seven days to five years, with region ES. Secondary hubs and categories remain available for manual exploration. Relative indexes of 0–100 must not be interpreted as absolute volume."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:297
 msgid ""
@@ -2616,7 +2616,7 @@ msgid ""
 "no es la fuente de los gráficos Explore actuales. La API oficial de Trends "
 "no se utiliza aquí como API pública de series numéricas; su acceso está "
 "restringido."
-msgstr ""
+msgstr "Legacy Trending Now RSS support remains for compatibility, but it is not the source of the current Explore charts. The official Trends API is not used here as a public numerical time-series API; access to it is restricted."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:300
 msgid "7. Opciones y compatibilidad de datos"
@@ -2742,13 +2742,13 @@ msgid ""
 "PHP, funcionamiento local de informes, compatibilidad de Connections, Search"
 " Console, Google Trends y el estado de las conexiones. También comprueba "
 "JavaScript de Trends y genera el ZIP del plugin."
-msgstr ""
+msgstr "The .github/workflows/taxocommerce-google-bing.yml workflow validates PHP syntax, local report behavior, compatibility with Connections, Search Console, Google Trends and connection status. It also checks Trends JavaScript and generates the plugin ZIP."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:335
 msgid ""
 "Trabaja en una rama y actualiza la versión del archivo principal y el Stable"
 " tag del readme.txt."
-msgstr ""
+msgstr "Work on a branch and update the version in the main file and the Stable tag in readme.txt."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:336
 msgid ""
@@ -2760,20 +2760,20 @@ msgstr "Run offline tests to ensure that opening documentation screens or saved 
 msgid ""
 "Crea una pull request a staging, revisa los resultados y fusiona únicamente "
 "cuando las comprobaciones estén correctas."
-msgstr ""
+msgstr "Create a pull request to staging, review the results and merge only when the checks pass."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:338
 msgid ""
 "En staging se usa un workflow con FTPS para desplegar la carpeta "
 "taxocommerce-google-bing. Verifica el resultado real en WordPress; un merge "
 "no demuestra por sí mismo que el FTP haya terminado."
-msgstr ""
+msgstr "In staging, an FTPS workflow deploys the taxocommerce-google-bing directory. Verify the actual result in WordPress; a merge alone does not demonstrate that the FTP transfer has finished."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:339
 msgid ""
 "Para producción utiliza el procedimiento independiente autorizado, con copia"
 " recuperable y comprobación de conexiones y credenciales."
-msgstr ""
+msgstr "For production, use the authorized independent procedure, with a recoverable backup and verification of connections and credentials."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php:349
 msgid "11. Diagnóstico y mantenimiento"
@@ -3113,7 +3113,7 @@ msgstr "What to do"
 
 #: includes/google/seo-google-growth-guidance.php:58
 msgid "Trends"
-msgstr ""
+msgstr "Trends"
 
 #: includes/class-taxocommerce-google-bing-user-guide.php
 #: includes/google/seo-google-growth-guidance.php:58
@@ -3172,7 +3172,7 @@ msgstr "You do not have permission to repair the tables."
 
 #: includes/google/seo-google-info.php:2026
 msgid "Google Intelligence"
-msgstr ""
+msgstr "Google Intelligence"
 
 #: includes/google/seo-google-info.php:2028
 msgid ""
@@ -3245,11 +3245,11 @@ msgstr "Open Google Cloud Console and create or select a project."
 
 #: includes/google/seo-google-info.php:2295
 msgid "Activa la"
-msgstr ""
+msgstr "Enable the"
 
 #: includes/google/seo-google-info.php:2295
 msgid "Google Search Console API"
-msgstr ""
+msgstr "Google Search Console API"
 
 #: includes/google/seo-google-info.php:2296
 msgid "Configura Google Auth Platform y la pantalla de consentimiento OAuth."
@@ -3257,7 +3257,7 @@ msgstr "Configure Google Auth Platform and the OAuth consent screen."
 
 #: includes/google/seo-google-info.php:2297
 msgid "Crea credenciales OAuth 2.0 de tipo"
-msgstr ""
+msgstr "Create OAuth 2.0 credentials of type"
 
 #: includes/google/seo-google-info.php:2297
 msgid "Aplicación web"
@@ -3271,7 +3271,7 @@ msgstr "Authorized redirect URIs"
 msgid ""
 ", añade exactamente la dirección mostrada en este formulario. No la pongas "
 "solo en “Orígenes autorizados de JavaScript”."
-msgstr ""
+msgstr ", add the exact address shown in this form. Do not enter it only under “Authorized JavaScript origins”."
 
 #: includes/google/seo-google-info.php:2299
 msgid "Copia aquí el Client ID y el Client Secret y guarda."
@@ -3279,7 +3279,7 @@ msgstr "Copy the Client ID and Client Secret here and save."
 
 #: includes/google/seo-google-info.php:2300
 msgid "Si la aplicación está en modo Pruebas, añade tu cuenta en"
-msgstr ""
+msgstr "If the application is in Testing mode, add your account under"
 
 #: includes/google/seo-google-info.php:2300
 msgid "Usuarios de prueba"
@@ -3287,11 +3287,11 @@ msgstr "Test users"
 
 #: includes/google/seo-google-info.php:2300
 msgid "; si está en producción, completa los requisitos que Google solicite."
-msgstr ""
+msgstr "; if it is in production, complete the requirements requested by Google."
 
 #: includes/google/seo-google-info.php:2301
 msgid "Pulsa"
-msgstr ""
+msgstr "Click"
 
 #: includes/google/seo-google-info.php:2301
 msgid "Conectar con Google"
@@ -3299,7 +3299,7 @@ msgstr "Connect to Google"
 
 #: includes/google/seo-google-info.php:2301
 msgid "y acepta el permiso de lectura."
-msgstr ""
+msgstr "and accept the read permission."
 
 #: includes/google/seo-google-info.php:2302
 msgid ""
@@ -3522,7 +3522,7 @@ msgstr "No queries match the filters."
 
 #: includes/google/seo-google-info.php:3366
 msgid "URLs"
-msgstr ""
+msgstr "URLs"
 
 #: includes/google/seo-google-info.php:3377
 msgid "Ver URLs relacionadas"
@@ -3539,7 +3539,7 @@ msgstr "No pages match the filters."
 #: includes/google/seo-google-info.php:3399
 #: includes/google/seo-google-info.php:4550
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
 #: includes/google/seo-google-info.php:3407
 msgid "Ver consultas"
@@ -3874,7 +3874,7 @@ msgid ""
 "La exploración pública automática es la vía principal. Si Google limita "
 "temporalmente las consultas desde el servidor, puedes seguir importando un "
 "CSV de"
-msgstr ""
+msgstr "Automatic public exploration is the main method. If Google temporarily limits server-side queries, you can still import a CSV from"
 
 #: includes/google/seo-google-trends.php:2672
 #: includes/google/seo-google-trends.php:2676
@@ -3923,14 +3923,14 @@ msgstr "Indicator"
 
 #: taxocommerce-google-bing.php:102 taxocommerce-google-bing.php:112
 msgid "Insights"
-msgstr ""
+msgstr "Insights"
 
 #: taxocommerce-google-bing.php:219
 msgid ""
 "Analysis requiere el motor de informes del antiguo TaxoCommerce SEO, que no "
 "está cargado. Las conexiones de Insights siguen funcionando; todavía no hay "
 "un motor independiente que reproduzca estos once informes."
-msgstr ""
+msgstr "Analysis requires the report engine from the former TaxoCommerce SEO plugin, which is not loaded. Insights connections continue to work; there is not yet a standalone engine that reproduces these eleven reports."
 
 #: includes/class-taxocommerce-google-bing-user-guide.php
 #: taxocommerce-google-bing.php:255
