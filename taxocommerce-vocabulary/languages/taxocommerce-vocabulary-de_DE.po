@@ -789,3 +789,55 @@ msgstr "Zuletzt aktualisiert"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Versionsverlauf und Verbesserungen"
+
+#: includes/class-tcv-admin.php
+msgid "El análisis filtrado es puntual y limitado. Para recorrer el catálogo completo utiliza el control por bloques de la sección anterior."
+msgstr "Die gefilterte Analyse ist einmalig und begrenzt. Verwenden Sie für den gesamten Katalog die stapelweise Verarbeitung im vorherigen Abschnitt."
+
+#: includes/class-tcv-admin.php
+msgid "Título"
+msgstr "Titel"
+
+#: includes/class-tcv-admin.php
+msgid "Revisión"
+msgstr "Prüfung"
+
+#: includes/class-tcv-admin.php
+msgid "(Producto sin título o no disponible)"
+msgstr "(Produkt ohne Titel oder nicht verfügbar)"
+
+#: includes/class-tcv-admin.php
+msgid "Aprobar y aplicar"
+msgstr "Genehmigen und anwenden"
+
+#: includes/class-tcv-admin.php
+msgid "Conflicto con etiqueta actual: revisar manualmente"
+msgstr "Konflikt mit dem aktuellen Schlagwort: manuell prüfen"
+
+#: includes/class-tcv-admin.php
+msgid "Revisar el vocabulario"
+msgstr "Vokabular prüfen"
+
+#: includes/class-tcv-admin.php
+msgid "Conceptos nuevos para normalizar"
+msgstr "Neue zu normalisierende Begriffe"
+
+#: includes/class-tcv-admin.php
+msgid "Agrupación orientativa de las últimas 500 propuestas. Al aprobar se crea únicamente el término maestro; para clasificar productos se vuelve a analizar el catálogo. Nunca se da de alta automáticamente."
+msgstr "Unverbindliche Gruppierung der letzten 500 Vorschläge. Bei der Genehmigung wird nur der Stammbegriff erstellt; zur Produktklassifizierung muss der Katalog erneut analysiert werden. Begriffe werden niemals automatisch angelegt."
+
+#: includes/class-tcv-admin.php
+msgid "Candidato"
+msgstr "Kandidat"
+
+#: includes/class-tcv-admin.php
+msgid "Productos"
+msgstr "Produkte"
+
+#: includes/class-tcv-admin.php
+msgid "Decisión"
+msgstr "Entscheidung"
+
+#: includes/class-tcv-admin.php
+msgid "Incorporar al maestro"
+msgstr "Zum Stammvokabular hinzufügen"
