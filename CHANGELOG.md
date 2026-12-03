@@ -1,3 +1,11 @@
+## 2026-12-03 - Entrega manual aislada de Dependiente (#3234)
+
+- Añadido `taxocommerce-dependiente` a los plugins admitidos por la reconciliación selectiva de STAGING, sin ampliar el modo automático `auto` (que sigue limitado a Core/Tasks) ni permitir `full_sync` en la selección manual.
+- Corregido el flujo `STAGING a PRODUCCION` para transmitir el `target_plugin` del proceso con aprobación explícita al selector de archivos de PRO. Se mantiene la modalidad antigua `--all-changed` únicamente cuando no hay objetivo indicado.
+- El selector conserva los filtros de archivos instalables, exige fichero principal y `readme.txt`, y falla ante rutas/identificadores no admitidos.
+- Nuevas pruebas de ejecución del selector `--all-changed --target-plugin taxocommerce-dependiente`: solo incluye archivos de Dependiente aunque existan cambios de otros plugins.
+- No se ejecutó despliegue en producción. La publicación del asistente 0.3.54 queda a decisión expresa del usuario mediante `PRO - SOLO MANUAL Y CON AUTORIZACION`.
+
 ## 2026-11-20 - STAGING/Focazul automatic only; production by explicit manual approval (#2868)
 
 - Removed the automatic `push` trigger from the three-stage STAGING / Plugin Check / PRO workflow; it remains available only upon explicit manual PRO approval.
