@@ -33,6 +33,7 @@ final class TaxoCommerce_Dependiente_Search {
                     'q'=>array( 'required'=>true, 'sanitize_callback'=>'sanitize_text_field' ),
                     'session'=>array( 'required'=>true, 'sanitize_callback'=>'sanitize_text_field' ),
                     'event'=>array( 'required'=>true, 'sanitize_callback'=>'sanitize_key' ),
+                    'rating'=>array( 'required'=>false, 'sanitize_callback'=>'sanitize_key' ),
                     'product_id'=>array( 'required'=>false, 'sanitize_callback'=>'absint' ),
                     'depth'=>array( 'required'=>false, 'sanitize_callback'=>'absint' ),
                     'confidence'=>array( 'required'=>false, 'sanitize_callback'=>'floatval' ),
@@ -229,17 +230,25 @@ final class TaxoCommerce_Dependiente_Search {
 
     public static function feedback( $request ) {
         $event = sanitize_key( (string) $request->get_param( 'event' ) );
-        if ( 'click' !== $event ) {
+        if ( 'rating' === $event ) {
+            $result = TaxoCommerce_Dependiente_Feedback::record_rating(
+                (string) $request->get_param( 'q' ),
+                (string) $request->get_param( 'session' ),
+                (string) $request->get_param( 'rating' ),
+                min( 2, absint( $request->get_param( 'depth' ) ) ),
+                (float) $request->get_param( 'confidence' )
+            );
+        } elseif ( 'click' === $event ) {
+            $result = TaxoCommerce_Dependiente_Feedback::record_click(
+                (string) $request->get_param( 'q' ),
+                (string) $request->get_param( 'session' ),
+                absint( $request->get_param( 'product_id' ) ),
+                min( 2, absint( $request->get_param( 'depth' ) ) ),
+                (float) $request->get_param( 'confidence' )
+            );
+        } else {
             return new WP_Error( 'tcd_feedback_event', 'Evento de feedback no soportado.', array( 'status'=>400 ) );
         }
-
-        $result = TaxoCommerce_Dependiente_Feedback::record_click(
-            (string) $request->get_param( 'q' ),
-            (string) $request->get_param( 'session' ),
-            absint( $request->get_param( 'product_id' ) ),
-            min( 2, absint( $request->get_param( 'depth' ) ) ),
-            (float) $request->get_param( 'confidence' )
-        );
 
         if ( is_wp_error( $result ) ) return $result;
 
