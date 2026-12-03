@@ -32,7 +32,7 @@ Lite and Pro have independent rule tables and separate administration pages. Ins
 
 If both editions are installed and Redirects Pro is enabled with a ready database table, Lite does not serve redirects. The administrator must decide which edition to use. Do not remove the old plugin or delete its data until you have verified your rules and tested redirects.
 
-= Installation =
+== Installation ==
 
 1. Upload the taxocommerce-redirects-lite plugin folder through the WordPress plugin installer.
 2. Activate TaxoCommerce Redirects Lite.
@@ -62,6 +62,7 @@ Both plugins are technically separate. When the Pro engine is enabled and its re
 
 = 0.1.2 =
 * Bundle 47 gettext keys (235 translations) in ES, EN, FR, DE and NL, including administrative controls, validation notices, JSON import results and the plugin description. Load the WordPress request locale at init, prefer official language packs, and support regional fallback. Add offline gettext and locale regression. No redirect, rule, database or settings changes. Issue #3209.
+* Validate administrator capability and nonce at the import upload boundary; document why rule writes do not use a cache. Standardize the Installation heading. Addresses the five Plugin Check warnings and readme observation without changing redirect rules or storage. Issue #3209.
 
 = 0.1.1 =
 * Fix PHP parsing error that prevented plugin activation when validating JSON upload. Issue #3201.

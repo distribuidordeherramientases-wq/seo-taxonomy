@@ -231,7 +231,7 @@ final class Plugin {
             if ( ! $found ) {
                 return new \WP_Error( 'tcrl_missing', __( 'La regla que intentas editar no existe.', 'taxocommerce-redirects-lite' ) );
             }
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Update only plugin-owned validated rule.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Write a validated plugin-owned rule; reads use current canonical rules without a cache.
             $ok = $wpdb->update( self::table(), $fields, array( 'id' => absint( $id ) ), array( '%s', '%s', '%d', '%s' ), array( '%d' ) );
             return false === $ok ? new \WP_Error( 'tcrl_update', __( 'No se pudo actualizar.', 'taxocommerce-redirects-lite' ) ) : $id;
         }
@@ -306,7 +306,7 @@ final class Plugin {
         } elseif ( 'delete' === $task ) {
             global $wpdb;
             $id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Deleting explicitly selected plugin-owned rule.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Delete an explicitly selected plugin-owned rule; reads use current canonical rules without a cache.
             $deleted = $id && self::table_exists() ? $wpdb->delete( self::table(), array( 'id' => $id ), array( '%d' ) ) : false;
             $message = $deleted ? __( 'Regla eliminada.', 'taxocommerce-redirects-lite' ) : __( 'No se eliminó la regla.', 'taxocommerce-redirects-lite' );
         } elseif ( 'import' === $task ) {
@@ -317,6 +317,11 @@ final class Plugin {
     }
 
     public static function import() {
+        // Validate this request at the upload boundary, including direct callers.
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Sin permisos.', 'taxocommerce-redirects-lite' ) );
+        }
+        check_admin_referer( 'tcrl_manage' );
         if ( empty( $_FILES['redirects_json'] ) || ! is_array( $_FILES['redirects_json'] ) ) {
             return __( 'No se recibió el archivo.', 'taxocommerce-redirects-lite' );
         }

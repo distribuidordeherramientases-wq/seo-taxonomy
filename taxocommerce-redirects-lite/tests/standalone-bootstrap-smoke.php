@@ -164,4 +164,45 @@ try {
         rmdir( $fixture );
     }
 }
+// The upload method is independently protected, before reading any uploaded file.
+$GLOBALS['tcrl_can_manage'] = false;
+$GLOBALS['tcrl_nonce_valid'] = false;
+$GLOBALS['tcrl_nonce_checks'] = 0;
+function current_user_can( $capability ) {
+    return 'manage_options' === $capability && $GLOBALS['tcrl_can_manage'];
+}
+function esc_html__( $message, $domain ) {
+    return $message;
+}
+function __( $message, $domain ) {
+    return $message;
+}
+function wp_die( $message ) {
+    throw new RuntimeException( $message );
+}
+function check_admin_referer( $action ) {
+    ++$GLOBALS['tcrl_nonce_checks'];
+    if ( 'tcrl_manage' !== $action || ! $GLOBALS['tcrl_nonce_valid'] ) {
+        throw new RuntimeException( 'Invalid nonce' );
+    }
+}
+$_FILES = array();
+try {
+    $plugin::import();
+    throw new LogicException( 'Unauthorized import was accepted.' );
+} catch ( RuntimeException $error ) {
+    tcrl_assert( 'Sin permisos.' === $error->getMessage(), 'Reject unauthorized imports.' );
+}
+tcrl_assert( 0 === $GLOBALS['tcrl_nonce_checks'], 'Reject unauthorized users before nonce verification.' );
+$GLOBALS['tcrl_can_manage'] = true;
+try {
+    $plugin::import();
+    throw new LogicException( 'Import without a valid nonce was accepted.' );
+} catch ( RuntimeException $error ) {
+    tcrl_assert( 'Invalid nonce' === $error->getMessage(), 'Reject import requests without a valid nonce.' );
+}
+$GLOBALS['tcrl_nonce_valid'] = true;
+tcrl_assert( 'No se recibió el archivo.' === $plugin::import(), 'Valid administrator request preserves missing-file response.' );
+tcrl_assert( 2 === $GLOBALS['tcrl_nonce_checks'], 'Both administrator requests verify the nonce.' );
+
 echo "OK: Redirects Lite native gettext and administrator locale regression\n";
