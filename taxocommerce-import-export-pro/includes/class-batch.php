@@ -200,13 +200,20 @@ final class Batch {
 		self::clean( $state );
 	}
 
-	private static function initial( $kind, $type, $speed ) {
+	private static function initial( $kind, $type, $speed, $replace_token = '' ) {
 		$owner = get_current_user_id();
 		if ( ! self::allowed( $kind, $type ) || $owner < 1 ) {
 			return self::error( 'forbidden', __( 'Acceso no autorizado.', 'taxocommerce-import-export-pro' ) );
 		}
 		$old = self::state( $owner, $kind, $type );
-		if ( $old ) {
+		if ( '' !== $replace_token ) {
+			if ( 'export' !== $kind || 'product' !== $type || ! $old || ! self::valid_token( $replace_token ) || ! hash_equals( $old['token'], $replace_token ) ) {
+				return self::error( 'stale', __( 'El trabajo ha cambiado. Recarga la página.', 'taxocommerce-import-export-pro' ) );
+			}
+			if ( 'done' !== $old['phase'] ) {
+				return self::error( 'active_job', __( 'Archiva y limpia el trabajo anterior de este bloque.', 'taxocommerce-import-export-pro' ) );
+			}
+		} elseif ( $old ) {
 			return self::error( 'active_job', __( 'Archiva y limpia el trabajo anterior de este bloque.', 'taxocommerce-import-export-pro' ) );
 		}
 		$token = str_replace( '-', '', wp_generate_uuid4() );
@@ -331,14 +338,15 @@ final class Batch {
 		} );
 	}
 
-	public static function create_export( $type, $speed, $product_status = 'all' ) {
+	public static function create_export( $type, $speed, $product_status = 'all', $replace_token = '' ) {
 		$product_status = 'product' === $type ? $product_status : 'all';
 		$statuses = CSV::product_export_statuses( $product_status );
 		if ( is_wp_error( $statuses ) ) {
 			return $statuses;
 		}
-		return self::locked( static function () use ( $type, $speed, $product_status ) {
-			$state = self::initial( 'export', $type, $speed );
+		return self::locked( static function () use ( $type, $speed, $product_status, $replace_token ) {
+			$old = '' !== $replace_token ? self::state( get_current_user_id(), 'export', $type ) : false;
+			$state = self::initial( 'export', $type, $speed, $replace_token );
 			if ( is_wp_error( $state ) ) {
 				return $state;
 			}
@@ -360,7 +368,19 @@ final class Batch {
 				return self::error( 'export', __( 'No se pudo escribir la cabecera.', 'taxocommerce-import-export-pro' ) );
 			}
 			$state['export'] = array( 'fields' => $fields, 'product_status' => $product_status, 'page' => 1, 'ids' => array(), 'index' => 0, 'offset' => $offset, 'rows' => 0 );
-			return self::activate( $state );
+			// Publish the new valid checkpoint before removing the explicitly replaced CSV.
+			// Validation and initialization failures leave the previous result downloadable.
+			try {
+				$state = self::save( $state );
+			} catch ( \Throwable $exception ) {
+				self::clean( $state );
+				throw $exception;
+			}
+			if ( $old ) {
+				self::archive( $old );
+			}
+			self::schedule( $state );
+			return $state;
 		} );
 	}
 
@@ -667,6 +687,7 @@ final class Batch {
 			'token' => $state['token'], 'kind' => $state['kind'], 'type' => $state['type'], 'phase' => $state['phase'],
 			'paused' => $state['paused'], 'active' => self::active( $state ), 'speed' => $state['speed'], 'sample' => $state['sample'],
 			'files' => $files, 'notices' => array_slice( $state['notices'], -10 ), 'rows' => (int) ( $state['export']['rows'] ?? 0 ),
+			'product_status' => $state['export']['product_status'] ?? 'all',
 			'started' => $state['started'], 'updated' => $state['updated'] ?? $state['started'],
 		);
 	}

@@ -1,3 +1,7 @@
+## [0.1.6] — 2026-12-03 — Product export filter remains visible (#3178)
+
+- Keep the WooCommerce product status selector visible even when a previous export job exists. While active or paused, lock the selector and keep the original filter immutable. Once finished, enable direct creation of a new filtered CSV, with explicit archive of the previous result; preserve the old download until the replacement checkpoint is valid. Validate ownership, token, permissions and allowed status; preserve the selected scope in history. Existing import jobs, other export types, Lite and native CSV fields are unchanged. Issue #3178.
+
 ## [0.1.5] — 2026-12-02 — Product export status filter (#3178)
 
 - Restore the product publication-status filter (all existing supported states, published, drafts, pending and private). Preserve all other export and import blocks, fields, permissions and native APIs. Persist the filter across resumable batches and keep pre-existing jobs compatible. Include translated labels and manual instructions, with regression tests. Issue #3178.
