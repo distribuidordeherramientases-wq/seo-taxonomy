@@ -1,3 +1,6 @@
+= 0.3.53 (2026-12-03) =
+* Restore a dedicated full-width public Dependiente shell. Compact WordPress-aware site header/footer, untouched wp_head/wp_footer integrations and original page content. Pages with an embedded assistant or a selected custom template keep their existing theme. Prevents the oversized theme hero, narrowed assistant and misplaced footer. Issue #3214. No learning/data changes.
+
 = 0.3.52 (2026-12-03) =
 * Rebuild L9 exam wording from frozen title and corroborated source facts: retain product identity, complete measurements, explicit constraints and model tokens; select relevant attributes and context instead of concatenating generic classifications. Preserve legacy snapshot signatures and existing grading scope, thresholds, memory and frontend. Mark older L9/L10 reports stale; no automatic restart or re-examination. Add report-derived regression fixtures and independent-catalog tests. Issue #3208.
 
