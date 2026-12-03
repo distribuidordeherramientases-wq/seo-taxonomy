@@ -68,7 +68,7 @@ A new installation creates the Assistant's learning/lexicon/evidence schemas emp
 == Changelog ==
 
 = 0.3.51 =
-* Improved public Dependiente layout: show the page featured image as a compact side portrait beside a wider query and answers area. Hide the duplicate GeneratePress featured-image header on shortcode pages only; responsive mobile layout and no search or learning changes. Issue #3204.
+* Restore classic public Dependiente layout: left query/interpretation log and compact portrait, right answer and explicit yes/no feedback, optional product results below the response. Hide duplicate featured-image header only on shortcode pages; mobile-friendly. No changes to the learning engine. Issue #3204.
 
 = 0.3.50 =
 * Add read-only per-source M12 diagnostics from already stored failed/deferred items, with exact failed exam queries, ranking evidence, thresholds, actionable source observations, and separate editor CSV and technical JSON exports. Paginate in the admin, stream exports with authenticated run scope, protect CSV formulas, and keep source observations distinct from proven causes. Preserve original audit JSON, all checkpoints, learning, thresholds, content, M11 and automatic maintenance. Issue #3182.
