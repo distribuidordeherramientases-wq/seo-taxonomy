@@ -1,3 +1,6 @@
+= 0.3.54 (2026-12-03) =
+* Restore modern frontend to pages using the historical [taxocommerce_dependiente_productos] shortcode when no active plugin already owns it. Reuse 0.3.53 independent page template without changing stored content or learning logic. Verified isolation/ownership with shortcode layout regression. Issue #3214.
+
 = 0.3.53 (2026-12-03) =
 * Restore a dedicated full-width public Dependiente shell. Compact WordPress-aware site header/footer, untouched wp_head/wp_footer integrations and original page content. Pages with an embedded assistant or a selected custom template keep their existing theme. Prevents the oversized theme hero, narrowed assistant and misplaced footer. Issue #3214. No learning/data changes.
 
