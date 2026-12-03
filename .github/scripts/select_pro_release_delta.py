@@ -170,8 +170,9 @@ def main() -> int:
     ))
     # Ensure baseline exists in checkout history, not merely a string from logs.
     git("cat-file", "-e", base + "^{commit}")
-    result = selected_delta(base, head, installed, allowed,
-                            "" if args.all_changed else args.target_plugin)
+    # Manual full-family releases keep the historical behaviour when empty.
+    # An explicit target always narrows the delta, even with --all-changed.
+    result = selected_delta(base, head, installed, allowed, args.target_plugin)
     Path(args.output).write_text(json.dumps(result, sort_keys=True), encoding="utf-8")
     print(f"Release PRO desde {base} hasta {head}. "
           f"Plugins modificados: {len(result)}; "

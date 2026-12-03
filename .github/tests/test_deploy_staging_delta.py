@@ -633,6 +633,51 @@ class DeltaTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-tasks", full=True)
 
+    def test_scoped_dependiente_selects_only_assistant_for_gated_release(self):
+        import json
+        import os
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output"
+            with mock.patch.dict(os.environ, {
+                "GITHUB_REPOSITORY": "shop/test",
+                "GITHUB_TOKEN": "fake",
+                "GITHUB_OUTPUT": str(output),
+                "TAXOCOMMERCE_FULL_SYNC": "0",
+                "TAXOCOMMERCE_TARGET_PLUGIN": "taxocommerce-dependiente",
+            }):
+                with mock.patch.object(module, "git", return_value=b"a" * 40):
+                    with mock.patch.object(module, "last_successful_base", return_value="a" * 40):
+                        with mock.patch.object(module, "changed_files", return_value={
+                            "taxocommerce-templates": ["taxocommerce-templates.php"],
+                            "taxocommerce-redirects-lite": ["taxocommerce-redirects-lite.php"],
+                        }):
+                            module.plan()
+            data = dict(line.split("=", 1) for line in output.read_text().splitlines())
+            self.assertEqual(json.loads(data["slugs"]), ["taxocommerce-dependiente"])
+            self.assertEqual(data["count"], "1")
+            self.assertEqual(data["sync"], "false")
+            self.assertEqual(data["core"], "false")
+
+        files = [
+            "taxocommerce-dependiente.php",
+            "includes/class-tcd-search.php",
+            "templates/assistant-page.php",
+            "assets/assistant-public.css",
+        ]
+        with mock.patch.dict(os.environ, {"TAXOCOMMERCE_TARGET_PLUGIN": "taxocommerce-dependiente"}):
+            with mock.patch.object(module, "plugin_source_files", return_value=files) as source:
+                with mock.patch.object(module, "changed_files", side_effect=AssertionError("Git baseline cannot omit required files")):
+                    self.assertEqual(
+                        module.selected_deploy_files("a" * 40, "a" * 40, "taxocommerce-dependiente"),
+                        files,
+                    )
+            source.assert_called_once_with("taxocommerce-dependiente")
+            with self.assertRaises(ValueError):
+                module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-templates")
+            with self.assertRaises(ValueError):
+                module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-dependiente", full=True)
+
     def test_scoped_core_delivery_isolated_even_when_git_baseline_equals_head(self):
         import json
         import os

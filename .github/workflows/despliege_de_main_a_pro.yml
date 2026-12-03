@@ -49,9 +49,10 @@ jobs:
       - name: Seleccionar archivos nuevos y modificados desde el ultimo PRO verificado
         env:
           GH_TOKEN: ${{ github.token }}
+          TARGET_PLUGIN: ${{ inputs.target_plugin || '' }}
         run: |
           set -euo pipefail
-          python3 .github/scripts/select_pro_release_delta.py --all-changed --output pro-delta.json
+          python3 .github/scripts/select_pro_release_delta.py --all-changed --output pro-delta.json --target-plugin "$TARGET_PLUGIN"
 
       - name: Subir solo el delta Git por FTPS (sin comparar archivos remotos)
         env:
