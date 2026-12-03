@@ -1,3 +1,7 @@
+## [0.4.37] — 2026-12-03 — Traducciones administrativas (#3198)
+
+- 88 nuevas cadenas por idioma (440 traducciones en ES/EN/FR/DE/NL): chequeo de código, Autocheck, cabeceras y errores. Se conservan las 201 cadenas anteriores y las formas plurales; se recompilan cinco MO y se amplía la regresión. Sin cambios de rutas, diseños, plantillas públicas ni datos. Manuales extensos pendientes.
+
 ## [0.4.36] — 2026-11-30 — Manual and traceability (#3151)
 
 - Document the contextual discovery modules introduced in 0.4.35 in the integrated user and technical manuals, including market scope, limits, maintenance and verification. Complete historic entries for 0.4.34 and 0.4.35 and link PR #3109 / issue #3151. Documentation only; no routing, catalog or template changes.
