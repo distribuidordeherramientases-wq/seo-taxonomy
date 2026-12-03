@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.53\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.54\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3145,3 +3145,147 @@ msgstr "Indicateurs statiques uniquement. Le Plugin Check officiel, la sécurit�
 #: includes/class-taxocommerce-system-check-code-check.php
 msgid "Detailed results by file (technical view)"
 msgstr "Résultats détaillés par fichier (vue technique)"
+
+#: taxocommerce-system-check.php:227
+msgid "Simulador de compra"
+msgstr "Simulateur d’achat"
+
+#: taxocommerce-system-check.php:378
+msgid "El módulo de diagnóstico de compra no está disponible."
+msgstr "Le module de diagnostic des achats n’est pas disponible."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:21
+msgid "Las consultas HTTP están bloqueadas durante el ensayo local."
+msgstr "Les requêtes HTTP sont bloquées pendant le test local."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:158 includes/class-taxocommerce-system-check-checkout-rehearsal.php:346 includes/class-taxocommerce-system-check-checkout-rehearsal.php:352
+msgid "Zona, métodos y estimación de portes"
+msgstr "Zone, modes et estimation des frais de livraison"
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:160
+msgid "Producto virtual: no requiere envío. No se ha calculado una tarifa de transportista."
+msgstr "Produit virtuel : aucune livraison nécessaire. Aucun tarif de transporteur n’a été calculé."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:165
+msgid "No se dispone del almacén nativo de zonas de envío."
+msgstr "Le magasin de données natif des zones de livraison n’est pas disponible."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:170
+msgid "No se puede consultar la configuración de zonas mediante la API disponible."
+msgstr "La configuration des zones ne peut pas être consultée via l’API disponible."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:176
+msgid "No se pudieron leer los métodos habilitados de la zona."
+msgstr "Impossible de lire les modes activés pour la zone."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:226
+msgid "La zona del destino no tiene métodos de envío habilitados."
+msgstr "Aucun mode de livraison n’est activé dans la zone de destination."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:227
+msgid "Zona y métodos leídos de WooCommerce. Solo se estiman costes nativos fijos inequívocos; las fórmulas, condiciones y transportistas externos requieren checkout real."
+msgstr "Zone et modes récupérés depuis WooCommerce. Seuls les coûts fixes natifs sans ambiguïté sont estimés ; les formules, conditions et transporteurs externes nécessitent un passage en caisse réel."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:251
+msgid "Configuración de métodos de pago"
+msgstr "Configuration des moyens de paiement"
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:252
+msgid "Indicadores de activación y títulos guardados. No verifica disponibilidad para el cliente, credenciales, autorización ni cobro."
+msgstr "Indicateurs d’activation et intitulés enregistrés. Ne vérifie ni la disponibilité pour le client, ni les identifiants, ni l’autorisation, ni l’encaissement."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:253
+msgid "No se han encontrado métodos habilitados en el inventario parcial. Esto no demuestra que no haya pasarelas disponibles."
+msgstr "Aucun moyen activé n’a été trouvé dans l’inventaire partiel. Cela ne prouve pas qu’aucune passerelle de paiement n’est disponible."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:259
+msgid "Preparación de la medición del embudo"
+msgstr "Préparation de la mesure de l’entonnoir de conversion"
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:261
+msgid "No se dispone de un adaptador de medición compatible. No se presupone que Analytics esté configurado."
+msgstr "Aucun adaptateur de mesure compatible n’est disponible. La configuration d’Analytics n’est pas présumée."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:267
+msgid "Insights declara preparada la configuración del seguimiento. No acredita que el navegador genere eventos ni que Google los reciba."
+msgstr "Insights indique que la configuration du suivi est prête. Cela ne prouve pas que le navigateur génère des événements ni que Google les reçoit."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:268
+msgid "El seguimiento de comercio electrónico de Insights está desactivado. No se ha verificado si otro proveedor realiza la medición."
+msgstr "Le suivi du commerce électronique d’Insights est désactivé. La mesure par un autre fournisseur n’a pas été vérifiée."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:269
+msgid "No hay una etiqueta GA4 activa asociada al seguimiento."
+msgstr "Aucune balise GA4 active n’est associée au suivi."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:270
+msgid "Insights detecta seguimiento antiguo activo; existe riesgo de duplicidad."
+msgstr "Insights détecte un ancien suivi actif ; il existe un risque de doublons."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:271
+msgid "El adaptador de medición no detecta WooCommerce."
+msgstr "L’adaptateur de mesure ne détecte pas WooCommerce."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:272
+msgid "El adaptador no permite acreditar la configuración actual."
+msgstr "L’adaptateur ne permet pas de confirmer la configuration actuelle."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:293 includes/class-taxocommerce-system-check-checkout-rehearsal.php:368
+msgid "Ensayo local"
+msgstr "Test local"
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:293
+msgid "WooCommerce o las API de países no están disponibles."
+msgstr "WooCommerce ou les API de pays ne sont pas disponibles."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:318
+msgid "Destino de prueba"
+msgstr "Destination de test"
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:319
+msgid "Producto virtual: solo se comprueban los requisitos geográficos de facturación. No se valida una dirección postal real."
+msgstr "Produit virtuel : seules les exigences géographiques de facturation sont vérifiées. Aucune adresse postale réelle n’est validée."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:320
+msgid "Se comprueban los campos geográficos de facturación y envío. No se valida una dirección postal real."
+msgstr "Les champs géographiques de facturation et de livraison sont vérifiés. Aucune adresse postale réelle n’est validée."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:326 includes/class-taxocommerce-system-check-checkout-rehearsal.php:334
+msgid "Cantidad y stock"
+msgstr "Quantité et stock"
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:326
+msgid "Selecciona un producto simple publicado. No se presupone una variación."
+msgstr "Sélectionnez un produit simple publié. Aucune variation n’est présumée."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:335
+msgid "Cantidad contrastada con el stock y las restricciones almacenadas. No reserva unidades ni comprueba reservas concurrentes o filtros de compra."
+msgstr "Quantité comparée au stock et aux restrictions enregistrées. Aucune unité n’est réservée ; les réservations simultanées et les filtres d’achat ne sont pas vérifiés."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:341 includes/class-taxocommerce-system-check-checkout-rehearsal.php:351
+msgid "Subtotal e impuestos estimados"
+msgstr "Sous-total et taxes estimés"
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:342
+msgid "Estimación de una línea con el precio almacenado y las reglas fiscales nativas. Sin cupones, descuentos dinámicos, recargos ni exenciones de cliente. Cero tasas coincidentes requiere revisión, no implica error fiscal."
+msgstr "Estimation d’une ligne à partir du prix enregistré et des règles fiscales natives. Sans coupons, remises dynamiques, majorations ni exonérations du client. L’absence de taux correspondant nécessite une vérification et n’implique pas d’erreur fiscale."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:346
+msgid "El destino no está habilitado para envío."
+msgstr "La destination n’est pas activée pour la livraison."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:351
+msgid "Completa un destino ficticio válido para calcular importes."
+msgstr "Renseignez une destination fictive valide pour calculer les montants."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:353
+msgid "Producto virtual: no requiere envío."
+msgstr "Produit virtuel : aucune livraison nécessaire."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:353
+msgid "Completa el destino antes de comprobar la zona y los métodos de envío."
+msgstr "Renseignez la destination avant de vérifier la zone et les modes de livraison."
+
+#: includes/class-taxocommerce-system-check-checkout-rehearsal.php:368
+msgid "No se pudo completar la lectura o el cálculo local. No se ejecutó el checkout."
+msgstr "La lecture des données ou le calcul local n’a pas pu être terminé. Aucun passage en caisse n’a été exécuté."

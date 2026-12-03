@@ -1,3 +1,6 @@
+= 0.2.54 (2026-12-03) =
+* Add 36 purchase simulator gettext keys in each of ES, EN, FR, DE and NL (180 translations): shipping estimates, tax and stock checks, payment and funnel measurement limitations, access messages and diagnostics. Preserve the 743 existing keys, rebuild the five MO files and extend the catalog regression. No checkout, order, stock, tax, payment, tracking, diagnostic logic or data changes. Issue #3221.
+
 = 0.2.53 (2026-12-03) =
 * Add 53 Code Check gettext keys per locale (265 translations in ES, EN, FR, DE and NL), including findings, remedies, severity sections and diagnostic summaries. Preserve all 690 existing entries, rebuild five native MO catalogs and verify POT/PO/MO agreement. No diagnostic logic, settings or data changes. Issue #3212.
 * Document the specific bounded taxonomy sample (maximum 12 category roots and 20 IDs per query, no found-row count) at the flagged line for Plugin Check. Preserve its query and exclusion behavior. Refs #3212.

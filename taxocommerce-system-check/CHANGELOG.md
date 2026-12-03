@@ -1,3 +1,7 @@
+## [0.2.54] — 2026-12-03 — Traducciones del simulador de compra (#3221)
+
+- 36 cadenas nuevas por idioma (180 traducciones ES/EN/FR/DE/NL): estimación de portes, stock e impuestos, métodos de pago, medición del embudo, mensajes de acceso y diagnóstico. Conserva las 743 claves anteriores, recompila los cinco MO y amplía la regresión POT/PO/MO. No altera checkout, pedidos, stock, impuestos, pagos, medición, lógica ni datos.
+
 ## [0.2.53] — 2026-12-03 — Traducciones del chequeo de código (#3212)
 
 - 53 nuevas cadenas por idioma (265 traducciones ES/EN/FR/DE/NL): hallazgos, recomendaciones, gravedad, secciones y resumen de diagnósticos. Conserva las 690 entradas anteriores, recompila los cinco MO y refuerza la regresión POT/PO/MO. Sin cambios en lógica, configuración ni datos.
