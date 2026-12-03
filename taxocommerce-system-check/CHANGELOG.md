@@ -1,3 +1,7 @@
+## [0.2.53] — 2026-12-03 — Traducciones del chequeo de código (#3212)
+
+- 53 nuevas cadenas por idioma (265 traducciones ES/EN/FR/DE/NL): hallazgos, recomendaciones, gravedad, secciones y resumen de diagnósticos. Conserva las 690 entradas anteriores, recompila los cinco MO y refuerza la regresión POT/PO/MO. Sin cambios en lógica, configuración ni datos.
+
 ## [0.2.52] — 2026-12-02 — Automatic coherence sample (#3176)
 
 - Make automatic sampling the default: discover configured markets, select public content by type, exclude external products and nonstandard affiliate routing codes when the optional Core metadata is available. Compare anonymous HTML with configured locale and native menu item IDs, labels and links; flag cross-market targets, report coverage gaps and per-market outcomes. Retain manual rules and the existing bounded HTTP controls. Store common menu rules once. Read and validate AJAX fields in the nonce-verified entrypoint. Add standalone and multi-market regression fixtures.

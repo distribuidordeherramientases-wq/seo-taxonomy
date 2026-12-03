@@ -1,3 +1,6 @@
+= 0.2.53 (2026-12-03) =
+* Add 53 Code Check gettext keys per locale (265 translations in ES, EN, FR, DE and NL), including findings, remedies, severity sections and diagnostic summaries. Preserve all 690 existing entries, rebuild five native MO catalogs and verify POT/PO/MO agreement. No diagnostic logic, settings or data changes. Issue #3212.
+
 = 0.2.52 (2026-12-02) =
 * One-click automatic market/menu/language sample with coverage by type, native menu comparison, external product exclusion, preserved advanced mode and nonce-verified input handling. Issue #3176.
 
