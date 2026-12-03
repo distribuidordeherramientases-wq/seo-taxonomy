@@ -1,3 +1,9 @@
+## [0.3.54] — 2026-12-03 — Compatibilidad de plantilla en páginas heredadas (#3214)
+
+- Permite que las páginas dedicadas con el shortcode anterior `taxocommerce_dependiente_productos` utilicen el Dependiente moderno y su plantilla aislada **solo si ningún otro plugin registra ese shortcode**; nunca reemplaza los handlers de otras instalaciones.
+- Corrige el caso real de STAGING, donde el plugin moderno responde en REST pero la página aún conserva el shortcode antiguo sin intérprete. No modifica la base de datos ni los contenidos de WordPress.
+- Añade pruebas de coexistencia y de selección de plantilla para contenido antiguo y moderno. Sin cambios en búsqueda, lecciones L1–L12, feedback ni datos de producción.
+
 ## [0.3.53] — 2026-12-03 — Recuperar plantilla pública independiente (#3214)
 
 - Recupera una plantilla propia y de ancho completo para las páginas dedicadas al Dependiente. Evita la cabecera desproporcionada, el menú lateral y el pie dentro de la columna provocados por el envoltorio general del tema.
