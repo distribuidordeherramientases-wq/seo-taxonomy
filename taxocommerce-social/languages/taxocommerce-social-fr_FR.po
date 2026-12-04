@@ -48,7 +48,7 @@ msgstr "Le calendrier constitue le seul agenda de ce module. Les publications y 
 
 #: includes/admin.php:109
 msgid "Agenda social"
-msgstr "Agenda social"
+msgstr "Calendrier des réseaux sociaux"
 
 #: includes/admin.php:109
 msgid ""
@@ -120,7 +120,7 @@ msgstr "Vous n'avez pas l'autorisation d'exécuter l'Auto Test."
 
 #: includes/class-auto-test.php:264
 msgid "Auto Test de TaxoCommerce Social"
-msgstr "Auto Test de TaxoCommerce Social"
+msgstr "Autotest de TaxoCommerce Social"
 
 #: includes/class-auto-test.php:265
 msgid ""

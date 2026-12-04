@@ -20,7 +20,7 @@ msgid "Add received invoice / expense"
 msgstr "Eingangsrechnung / Ausgabe erfassen"
 
 msgid "All records live in a dedicated WordPress-prefix table, with unique source/source_id keys. Imports use WooCommerce WC_Order APIs and never change orders. No TaxoCommerce sibling is required. Validated entries are immutable; corrections need a new adjustment record in a later version."
-msgstr "All records live in a dedicated WordPress-prefix table, with unique source/source_id keys. Imports use WooCommerce WC_Order APIs and never change orders. No TaxoCommerce sibling is required. Validated entries are immutable; corrections need a new adjustment record in a later version."
+msgstr "Alle Datensätze werden in einer eigenen Tabelle mit WordPress-Präfix und eindeutigen Schlüsseln source/source_id gespeichert. Importe nutzen die WooCommerce-APIs für WC_Order und ändern niemals Bestellungen. Kein anderes TaxoCommerce-Plugin ist erforderlich. Validierte Buchungen sind unveränderlich; Korrekturen erfordern in einer späteren Version einen neuen Korrekturdatensatz."
 
 msgid "Assets"
 msgstr "Anlagevermögen"

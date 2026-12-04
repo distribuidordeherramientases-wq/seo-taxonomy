@@ -662,7 +662,7 @@ msgstr "Vous n’avez pas l’autorisation d’exécuter Autocheck."
 
 #: includes/class-taxocommerce-billing-autotest.php:145
 msgid "Autocheck de Billing"
-msgstr "Autocheck de Billing"
+msgstr "Vérification automatique de Billing"
 
 #: includes/class-taxocommerce-billing-autotest.php:155
 msgid "Pulsa el botón para realizar las comprobaciones. El último resultado se conserva una hora para descargar el JSON."

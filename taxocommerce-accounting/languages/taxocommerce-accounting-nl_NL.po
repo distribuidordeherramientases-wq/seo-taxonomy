@@ -20,7 +20,7 @@ msgid "Add received invoice / expense"
 msgstr "Factuur / uitgave toevoegen"
 
 msgid "All records live in a dedicated WordPress-prefix table, with unique source/source_id keys. Imports use WooCommerce WC_Order APIs and never change orders. No TaxoCommerce sibling is required. Validated entries are immutable; corrections need a new adjustment record in a later version."
-msgstr "All records live in a dedicated WordPress-prefix table, with unique source/source_id keys. Imports use WooCommerce WC_Order APIs and never change orders. No TaxoCommerce sibling is required. Validated entries are immutable; corrections need a new adjustment record in a later version."
+msgstr "Alle boekingen worden opgeslagen in een eigen tabel met het WordPress-voorvoegsel en unieke source/source_id-sleutels. Imports gebruiken de WooCommerce-API's voor WC_Order en wijzigen nooit bestellingen. Geen andere TaxoCommerce-plugin is vereist. Gevalideerde boekingen zijn onveranderlijk; correcties vereisen in een latere versie een nieuwe correctieboeking."
 
 msgid "Assets"
 msgstr "Vaste activa"
