@@ -567,7 +567,7 @@ msgstr "Rubriques FAQ"
 
 #: includes/class-taxocommerce-faqs.php:558
 msgid "Auto Test"
-msgstr "Auto Test"
+msgstr "Autotest"
 
 #: includes/class-taxocommerce-faqs.php:558
 msgid "Manual"

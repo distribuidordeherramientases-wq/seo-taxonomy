@@ -451,7 +451,7 @@ msgstr "Je hebt geen toestemming om Auto Test te openen."
 
 #: includes/class-tcd-auto-test.php:626 includes/class-tcd-manual.php:236
 msgid "Auto Test"
-msgstr "Auto Test"
+msgstr "Zelftest"
 
 #: includes/class-tcd-auto-test.php:627
 msgid ""

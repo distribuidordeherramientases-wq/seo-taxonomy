@@ -1455,7 +1455,7 @@ msgstr "Stapelimport"
 
 #: includes/class-taxocommerce-import-export.php:226
 msgid "Auto Test"
-msgstr "Auto Test"
+msgstr "Selbsttest"
 
 #: includes/class-taxocommerce-import-export.php:227
 msgid "Manual"

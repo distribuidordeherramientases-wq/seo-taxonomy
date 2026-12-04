@@ -451,7 +451,7 @@ msgstr "Sie sind nicht berechtigt, Auto Test zu öffnen."
 
 #: includes/class-tcd-auto-test.php:626 includes/class-tcd-manual.php:236
 msgid "Auto Test"
-msgstr "Auto Test"
+msgstr "Selbsttest"
 
 #: includes/class-tcd-auto-test.php:627
 msgid ""
