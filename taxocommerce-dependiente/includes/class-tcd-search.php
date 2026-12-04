@@ -253,6 +253,53 @@ final class TaxoCommerce_Dependiente_Search {
         }
 
         $results = ! empty( $decision['show_products'] ) ? array_slice( $ranked, 0, 8 ) : array();
+        // Keep semantic ranking untouched. Add only storefront details from the
+        // canonical WooCommerce product for display in product cards.
+        foreach ( $results as &$result ) {
+            $product_id = absint( $result['id'] ?? 0 );
+            $product = function_exists( 'wc_get_product' ) ? wc_get_product( $product_id ) : false;
+            if ( ! $product ) {
+                continue;
+            }
+            $image_id = absint( $product->get_image_id() );
+            $image = $image_id ? wp_get_attachment_image_url( $image_id, 'woocommerce_thumbnail' ) : '';
+            $result['image'] = is_string( $image ) ? esc_url_raw( $image ) : '';
+            $result['price_html'] = wp_kses_post( $product->get_price_html() );
+            $result['excerpt'] = wp_trim_words( wp_strip_all_tags( $product->get_short_description() ), 22 );
+            $result['stock_status'] = (string) $product->get_stock_status();
+            $result['stock_label'] = $product->is_in_stock()
+                ? __( 'Disponible', 'taxocommerce-dependiente' )
+                : __( 'Sin existencias', 'taxocommerce-dependiente' );
+            $result['categories'] = array();
+            $terms = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'all' ) );
+            if ( ! is_wp_error( $terms ) ) {
+                foreach ( array_slice( (array) $terms, 0, 3 ) as $term ) {
+                    if ( ! $term instanceof WP_Term ) {
+                        continue;
+                    }
+                    $term_url = get_term_link( $term );
+                    if ( is_wp_error( $term_url ) ) {
+                        continue;
+                    }
+                    $result['categories'][] = array(
+                        'name' => (string) $term->name,
+                        'url' => esc_url_raw( $term_url ),
+                    );
+                }
+            }
+        }
+        unset( $result );
+
+        // Category references are navigation, not a second clarification step
+        // when there is already strong enough evidence to show products.
+        foreach ( $suggestions as &$suggestion ) {
+            $term_id = absint( $suggestion['id'] ?? 0 );
+            $term_url = $term_id ? get_term_link( $term_id, 'product_cat' ) : '';
+            $suggestion['url'] = ! is_wp_error( $term_url ) && is_string( $term_url )
+                ? esc_url_raw( $term_url )
+                : '';
+        }
+        unset( $suggestion );
         $linguist_state = TaxoCommerce_Dependiente_Original_Linguista::state();
         $linguist_status = (string) ($linguist_state['status'] ?? 'stopped');
         $interpreter = array('status'=> 'completed' === $linguist_status
@@ -358,12 +405,12 @@ final class TaxoCommerce_Dependiente_Search {
                     <h2>Respuesta de Dependiente</h2>
                     <div class="tcd-assistant-status" aria-live="polite"></div>
                     <div class="tcd-assistant-clarification"></div>
-                    <div class="tcd-assistant-feedback" aria-live="polite" hidden></div>
                 </section>
                 <section class="tcd-assistant-products" aria-label="Resultados de la búsqueda" hidden>
                     <h2 class="tcd-assistant-results-heading">Productos que mejor encajan</h2>
                     <div class="tcd-assistant-results"></div>
                     <div class="tcd-assistant-suggestions"></div>
+                    <div class="tcd-assistant-feedback" aria-live="polite" hidden></div>
                 </section>
             </div>
             <p class="tcd-assistant-note">Dependiente interpreta la necesidad con conocimiento semántico, memoria L9 y feedback validado de uso real.</p>
@@ -511,20 +558,21 @@ final class TaxoCommerce_Dependiente_Search {
                 }
                 lastConfidence=data.decision&&data.decision.confidence?Number(data.decision.confidence):0;
                 currentFeedbackQuery=data.feedback_query||currentQuery;
-                responsePanel.hidden=false;
+                var matched=Array.isArray(data.results)&&data.results.length>0;
+                responsePanel.hidden=matched;
                 status.innerHTML='<strong>'+esc(data.answer||'')+'</strong>';
                 renderLog(data);
-                if(data.answer){
+                if(matched){
                     renderFeedback();
                 }
 
                 var c=data.clarification||{};
                 if(c.options&&c.options.length){
-                    var html='<div><strong>'+esc(c.prompt||'¿Cuál encaja mejor?')+'</strong></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';
+                    var html='<div class="tcd-choice-heading"><strong>'+esc(c.prompt||'¿Cuál encaja mejor?')+'</strong></div><div class="tcd-choice-grid">';
                     c.options.forEach(function(option,index){
-                        html+='<button type="button" class="button tcd-clarify" data-index="'+index+'">'+esc(option.label||option.name||'Opción')+'</button>';
+                        html+='<button type="button" class="tcd-choice-card tcd-clarify" data-index="'+index+'">'+esc(option.label||option.name||'Opción')+'</button>';
                     });
-                    if(c.allow_other)html+='<button type="button" class="button tcd-other">Otro</button>';
+                    if(c.allow_other)html+='<button type="button" class="tcd-choice-card tcd-other">Otra opción</button>';
                     html+='</div><div class="tcd-other-box" style="display:none;margin-top:8px"></div>';
                     clarification.innerHTML=html;
 
@@ -558,12 +606,29 @@ final class TaxoCommerce_Dependiente_Search {
                 var rows=data.results||[];
                 productsPanel.hidden=!rows.length;
                 if(rows.length){
-                    var rh='<div class="tcd-result-list">';
-                    rows.forEach(function(item){
-                        rh+='<div class="tcd-result" style="padding:10px 0;border-bottom:1px solid #ddd"><a class="tcd-product-link" data-product="'+Number(item.id||0)+'" href="'+esc(item.url||'#')+'"><strong>'+esc(item.title||'Producto')+'</strong></a></div>';
-                    });
-                    rh+='</div>';
-                    results.innerHTML=rh;
+                    results.innerHTML='<div class="tcd-store-grid">'+rows.map(function(item){
+                        var productId=Number(item.id||0);
+                        var url=esc(item.url||'#');
+                        var title=esc(item.title||'Producto');
+                        var picture=item.image
+                            ? '<img src="'+esc(item.image)+'" alt="'+title+'" loading="lazy" decoding="async">'
+                            : '<span class="tcd-store-placeholder">Producto</span>';
+                        var cats=(item.categories||[]).map(function(cat){
+                            return '<a href="'+esc(cat.url||'#')+'">'+esc(cat.name||'')+'</a>';
+                        }).join(' · ');
+                        return '<article class="tcd-store-card">'
+                            +'<a class="tcd-store-image tcd-product-link" data-product="'+productId+'" href="'+url+'">'+picture+'</a>'
+                            +'<div class="tcd-store-body">'
+                            +(cats?'<div class="tcd-store-category">'+cats+'</div>':'')
+                            +'<h3><a class="tcd-product-link" data-product="'+productId+'" href="'+url+'">'+title+'</a></h3>'
+                            +(item.excerpt?'<p class="tcd-store-excerpt">'+esc(item.excerpt)+'</p>':'')
+                            +'<div class="tcd-store-footer">'
+                            +'<span class="tcd-store-price">'+(item.price_html||'')+'</span>'
+                            +'<span class="tcd-store-stock">'+esc(item.stock_label||'')+'</span>'
+                            +'</div>'
+                            +'<a class="tcd-store-cta tcd-product-link" data-product="'+productId+'" href="'+url+'">Ver producto</a>'
+                            +'</div></article>';
+                    }).join('')+'</div>';
                     results.querySelectorAll('.tcd-product-link').forEach(function(link){
                         link.addEventListener('click',function(){
                             var payload={
@@ -585,15 +650,16 @@ final class TaxoCommerce_Dependiente_Search {
                             }catch(e){}
                         });
                     });
-                }
-
-                var cats=data.suggestions||[];
-                if(!rows.length&&cats.length){
-                    productsPanel.hidden=false;
-                    var sh='<div><strong>Familias relacionadas:</strong></div><ul>';
-                    cats.forEach(function(item){sh+='<li>'+esc(item.name||item.label||'')+'</li>';});
-                    sh+='</ul>';
-                    suggestions.innerHTML=sh;
+                    var cats=data.suggestions||[];
+                    suggestions.innerHTML=cats.length
+                        ? '<div class="tcd-store-related"><strong>Categorías relacionadas</strong><div>'
+                            +cats.filter(function(cat){return cat.url;}).slice(0,5).map(function(cat){
+                                return '<a href="'+esc(cat.url)+'">'+esc(cat.name||cat.label||'Categoría')+'</a>';
+                            }).join('')+'</div></div>'
+                        : '';
+                } else {
+                    results.innerHTML='';
+                    suggestions.innerHTML='';
                 }
             }
 

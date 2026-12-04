@@ -1,3 +1,12 @@
+## [0.3.55] — 2026-12-04 — Recuperar tarjetas comerciales y aclaraciones (#3242)
+
+- Recuperada la presentación comercial de las plantillas antiguas del Dependiente (`includes/dependiente/assets/js/seo-dependiente.js` y variante v3) dentro del frontend genérico moderno.
+- Consultas con evidencia suficiente muestran fichas de WooCommerce con imagen, título, precio, disponibilidad, enlace al producto y categorías relacionadas debajo. Sin imágenes/precios se muestran alternativas seguras.
+- Solo las consultas ambiguas muestran preguntas de aclaración en tarjetas seleccionables, a partir de las opciones semánticas existentes; se mantienen profundidad máxima y validaciones del feedback.
+- La valoración Sí/No se presenta después de los productos y no sustituye los resultados. Se mantiene la trazabilidad de búsqueda en la columna izquierda.
+- Sin cambios en rankings, L1–L12, tablas, consultas de aprendizaje ni SEO de la tienda; sin dependencia del plugin histórico ni de Templates/Core.
+- Añadidas pruebas de regresión de presentación y contratos. Pendiente validar visualmente en STAGING.
+
 ## [0.3.54] — 2026-12-03 — Compatibilidad de plantilla en páginas heredadas (#3214)
 
 - Permite que las páginas dedicadas con el shortcode anterior `taxocommerce_dependiente_productos` utilicen el Dependiente moderno y su plantilla aislada **solo si ningún otro plugin registra ese shortcode**; nunca reemplaza los handlers de otras instalaciones.

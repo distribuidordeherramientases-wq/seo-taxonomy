@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.54
+Stable tag: 0.3.55
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,8 @@ TaxoCommerce Assistant builds searchable product knowledge from the site's WooCo
 * M11: semantic interpretation and relevance evaluation; uncertain matches can ask for clarification.
 * M12: automatic incremental maintenance and a manual continuous-training control. Re-examine changed products, product categories, pages, posts and available semantic sources with independent progress and audit records.
 * Search shortcode: [taxocommerce_dependiente_moderno].
+* Storefront cards include image, WooCommerce pricing, availability, direct product links and category references; ambiguous queries ask category-backed questions before products are recommended.
+* The customer query trace remains visible and the optional feedback rating appears after recommended cards.
 * Independent administration of learning progress, quality reports, knowledge transfers and local backups.
 * Built-in User Guide with user and technical manuals, with no learning or settings writes.
 * Uses its own tables for snapshots, learning, semantic rules and feedback.

@@ -1,3 +1,8 @@
+= 0.3.55 (2026-12-04) =
+* Restore storefront cards with image, native WooCommerce pricing/availability, related product categories and explicit product links.
+* Show semantic clarification options as choice cards when the query is ambiguous; retain existing feedback transport and query trace.
+* Place optional answer rating after recommended products. No learning/ranking/database changes. Issue #3242.
+
 = 0.3.54 (2026-12-03) =
 * Restore modern frontend to pages using the historical [taxocommerce_dependiente_productos] shortcode when no active plugin already owns it. Reuse 0.3.53 independent page template without changing stored content or learning logic. Verified isolation/ownership with shortcode layout regression. Issue #3214.
 
