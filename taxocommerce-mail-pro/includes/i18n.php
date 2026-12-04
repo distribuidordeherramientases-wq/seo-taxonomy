@@ -41,3 +41,54 @@ function tcmailpro_load_textdomain() {
         load_textdomain( $domain, $catalog, $locale );
     }
 }
+
+
+/**
+ * Do not trigger WordPress just-in-time translations before init.
+ *
+ * Core may query extension metadata at plugins_loaded, when this text domain
+ * has not yet been loaded. The translated label is resolved for later readers.
+ *
+ * @param string $message Original module description.
+ * @return string
+ */
+function tcmailpro_translate_after_init( $message ) {
+    return did_action( 'init' )
+        ? __( $message, 'taxocommerce-mail-pro' )
+        : $message;
+}
+
+/**
+ * Register the optional Core module only after WordPress has initialised.
+ *
+ * Core emits its module-registration hook during plugins_loaded. Deferring the
+ * actual registration avoids JIT translation notices in public REST responses,
+ * while preserving translated descriptions in the admin module catalog.
+ *
+ * @param object $core Optional TaxoCommerce Core instance.
+ * @return void
+ */
+function tcmailpro_register_core_module( $core ) {
+    if ( ! is_object( $core ) || ! method_exists( $core, 'register_module' ) ) {
+        return;
+    }
+
+    $register = static function () use ( $core ) {
+        $core->register_module(
+            'mail_pro',
+            array(
+                'name'        => 'TaxoCommerce Mail Pro',
+                'version'     => TCMAILPRO_VERSION,
+                'status'      => 'active',
+                'description' => __( 'Private hosting email client.', 'taxocommerce-mail-pro' ),
+                'admin_url'   => admin_url( 'admin.php?page=taxocommerce-mail-pro' ),
+            )
+        );
+    };
+
+    if ( did_action( 'init' ) ) {
+        $register();
+    } else {
+        add_action( 'init', $register, 5 );
+    }
+}
