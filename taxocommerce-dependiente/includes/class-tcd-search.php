@@ -783,6 +783,7 @@ final class TaxoCommerce_Dependiente_Search {
                 if(categoryPanel){categoryPanel.hidden=true;categoryPanel.innerHTML='';}
                 if(linksPanel){linksPanel.hidden=true;linksPanel.innerHTML='';}
                 if(sectionsPanel){sectionsPanel.hidden=true;sectionsPanel.innerHTML='';}
+                if(affiliatePanel){affiliatePanel.hidden=true;affiliatePanel.innerHTML='';}
             }
 
             function renderLog(data){
