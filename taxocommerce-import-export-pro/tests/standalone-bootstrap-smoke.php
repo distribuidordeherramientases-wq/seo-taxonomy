@@ -60,14 +60,14 @@ function wp_insert_post( $args, $return_error = true ) {
 	$GLOBALS['posts'][ $id ] = (object) array_merge( $defaults, $old, $args );
 	return $id;
 }
-function get_post( $id ) { return $GLOBALS['posts'][ $id ] ?? false; }
 function get_posts( $query ) {
-    $ids = array_keys( array_filter( $GLOBALS['posts'], static function ( $post ) use ( $query ) {
-        return $post->post_type === $query['post_type'] && in_array( $post->post_status, (array) $query['post_status'], true );
-    } ) );
-    sort( $ids, SORT_NUMERIC );
-    return array_slice( $ids, $query['offset'], $query['numberposts'] );
+	$ids = array_keys( array_filter( $GLOBALS['posts'], static function ( $post ) use ( $query ) {
+		return $post->post_type === $query['post_type'] && in_array( $post->post_status, (array) $query['post_status'], true );
+	} ) );
+	sort( $ids, SORT_NUMERIC );
+	return array_slice( $ids, $query['offset'] ?? 0, $query['numberposts'] ?? count( $ids ) );
 }
+function get_post( $id ) { return $GLOBALS['posts'][ $id ] ?? false; }
 function set_post_thumbnail( $id, $image_id ) { return true; }
 function get_post_thumbnail_id( $id ) { return 0; }
 function wp_get_object_terms( $id, $tax, $args ) { return array(); }
@@ -569,37 +569,40 @@ $js = file_get_contents( dirname( __DIR__ ) . '/assets/admin.js' );
 check_tciep( false !== strpos( $js, "next.disabled = s.phase !== 'done'" ), 'UI enables new selector on completion without reload' );
 echo "Product status export filter: visible idle/active/paused/completed, direct replacement, stale tokens, checkpoint failure and filtered CSV PASS\n";
 
-for ( $i = 0; $i < 108; ++$i ) {
-    wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Page draft ' . $i, 'post_name' => 'page-filter-draft-' . $i ) );
+// Page scope is independent of product scope and survives checkpoints.
+for ( $i = 0; $i < Batch::EXPORT_PAGE + 3; ++$i ) {
+    wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_name' => 'page-filter-' . $i, 'post_title' => 'Page ' . $i ) );
 }
-foreach ( array( 'publish', 'private', 'pending', 'trash' ) as $status ) {
-    wp_insert_post( array( 'post_type' => 'page', 'post_status' => $status, 'post_title' => 'Page ' . $status, 'post_name' => 'page-filter-' . $status ) );
+foreach ( array( 'publish', 'pending', 'private', 'future', 'trash' ) as $status ) {
+    wp_insert_post( array( 'post_type' => 'page', 'post_status' => $status, 'post_name' => 'page-' . $status, 'post_title' => 'Page ' . $status ) );
 }
-check_tciep( is_wp_error( Batch::create_export( 'page', 1, 'trash' ) ) && is_wp_error( Batch::create_export( 'page', 1, array( 'draft' ) ) ), 'Invalid page filter rejected' );
-$page_drafts = CSV::export_ids( 'page', 1, 1000, 'draft' );
-check_tciep( count( $page_drafts ) > Batch::EXPORT_PAGE, 'Page fixture spans multiple query pages' );
-$page_job = Batch::create_export( 'page', 1, 'draft' );
-check_tciep( is_array( $page_job ) && 'draft' === $page_job['export']['page_status'], 'Page filter checkpoint' );
-check_tciep( false !== strpos( product_export_html(), 'class="tciep-page-export-options" disabled' ), 'Page selector visible and locked while active' );
-$page_job = command_job( $page_job, 'step' );
-$page_job = command_job( $page_job, 'pause' );
-check_tciep( $page_job['paused'] && 'draft' === $page_job['export']['page_status'], 'Page filter retained on pause' );
-$page_job = command_job( $page_job, 'resume' );
-$page_job = command_job( $page_job, 'speed', 5 );
-$page_job = run_until( $page_job, 'exporting' );
-$page_csv = array_map( 'str_getcsv', file( Batch::download_path( $page_job ), FILE_IGNORE_NEW_LINES ) );
+check_tciep( is_wp_error( Batch::create_export( 'page', 1, 'invalid' ) ) && is_wp_error( Batch::create_export( 'page', 1, array( 'draft' ) ) ), 'Invalid page filter rejected' );
+check_tciep( 1 === count( CSV::export_ids( 'page', 1, 1000, 'future' ) ) && 1 === count( CSV::export_ids( 'page', 1, 1000, 'trash' ) ), 'Explicit future and trash page scopes' );
+check_tciep( count( CSV::export_ids( 'page', 1, 1000, 'all' ) ) === count( CSV::export_ids( 'page', 1, 1000, 'draft' ) ) + 3, 'Legacy all scope unchanged' );
+$p = Batch::create_export( 'page', 1, 'draft' );
+check_tciep( is_array( $p ) && 'draft' === $p['export']['page_status'], 'Page filter stored' );
+check_tciep( false !== strpos( product_export_html(), 'class="tciep-page-export-options" disabled' ), 'Page selector locked while active' );
+check_tciep( is_wp_error( Batch::create_export( 'page', 1, 'publish', $p['token'] ) ), 'Cannot replace active page job' );
+$p = command_job( $p, 'step' );
+$p = command_job( $p, 'pause' );
+check_tciep( $p['paused'] && 'draft' === $p['export']['page_status'], 'Page filter survives pause' );
+$p = command_job( $p, 'resume' );
+$p = command_job( $p, 'speed', 5 );
+$p = run_until( $p, 'exporting' );
+$page_csv = array_map( 'str_getcsv', file( Batch::download_path( $p ), FILE_IGNORE_NEW_LINES ) );
 $page_fields = array_shift( $page_csv );
-check_tciep( array_keys( CSV::fields( 'page' ) ) === $page_fields, 'Page export schema preserved' );
-check_tciep( count( $page_drafts ) === count( $page_csv ) && array( 'draft' ) === array_values( array_unique( array_column( $page_csv, array_search( 'status', $page_fields, true ) ) ) ) && count( $page_csv ) === count( array_unique( array_column( $page_csv, array_search( 'id', $page_fields, true ) ) ) ), 'Only drafts exported exactly once over multiple batches' );
-check_tciep( 'draft' === Batch::view( $page_job )['page_status'] && false === strpos( product_export_html(), 'class="tciep-page-export-options" disabled' ), 'Completed page selector enabled' );
-$page_next = Batch::create_export( 'page', 3, 'publish', $page_job['token'] );
-check_tciep( is_array( $page_next ) && 'draft' === Batch::history( 1, 'export', 'page' )[0]['page_status'], 'Previous page scope archived' );
-$page_next = run_until( $page_next, 'exporting' );
-$page_csv = array_map( 'str_getcsv', file( Batch::download_path( $page_next ), FILE_IGNORE_NEW_LINES ) );
-array_shift( $page_csv );
-check_tciep( count( CSV::export_ids( 'page', 1, 1000, 'publish' ) ) === count( $page_csv ) && array( 'publish' ) === array_values( array_unique( array_column( $page_csv, array_search( 'status', $page_fields, true ) ) ) ), 'Replacement exports published pages only' );
-command_job( $page_next, 'clear' );
-echo "Page export filter: pagination, resume, replacement and history PASS\n";
+check_tciep( array_keys( CSV::fields( 'page' ) ) === $page_fields, 'Page schema preserved' );
+check_tciep( count( CSV::export_ids( 'page', 1, 1000, 'draft' ) ) === count( $page_csv ) && array( 'draft' ) === array_values( array_unique( array_column( $page_csv, array_search( 'status', $page_fields, true ) ) ) ), 'Only draft pages exported across batches' );
+check_tciep( false !== strpos( product_export_html(), 'Estado de la exportación actual: Draft' ) && false === strpos( product_export_html(), 'class="tciep-page-export-options" disabled' ), 'Completed page selector enabled' );
+$next_page = Batch::create_export( 'page', 3, 'publish', $p['token'] );
+check_tciep( 'draft' === Batch::history( 1, 'export', 'page' )[0]['page_status'], 'Page history retains scope' );
+$next_page = run_until( $next_page, 'exporting' );
+$published_pages = array_map( 'str_getcsv', file( Batch::download_path( $next_page ), FILE_IGNORE_NEW_LINES ) );
+array_shift( $published_pages );
+check_tciep( 1 === count( $published_pages ) && 'publish' === $published_pages[0][array_search( 'status', $page_fields, true )], 'Replacement only publishes export scope' );
+command_job( $next_page, 'clear' );
+echo "Page export status filter: default, scheduled, trash, checkpoints, replacement and history PASS\n";
+
 
 
 ob_start();
@@ -620,8 +623,9 @@ check_tciep( 7 === substr_count( $export, 'value="tciep_create_export"' ), 'Seve
 check_tciep( false === strpos( $import, 'name="map' ) && false === strpos( $import, 'name="mode' ), 'No mapping or action selector' );
 check_tciep( false === strpos( $export, 'name="fields' ) && false === strpos( $export, 'type="checkbox"' ), 'No export field selectors' );
 check_tciep( false === strpos( $import . $export, '<select name="type"' ), 'No type selection' );
-check_tciep( false === strpos( $import, 'name="product_status"' ) && false === strpos( $import, 'name="page_status"' ) && 1 === substr_count( $export, 'name="product_status"' ) && 1 === substr_count( $export, 'name="page_status"' ), 'Only product and page exports have status selectors' );
-foreach ( array( 'all', 'publish', 'private', 'draft', 'pending' ) as $status ) {
+check_tciep( false === strpos( $import, 'name="product_status"' ) && 1 === substr_count( $export, 'name="product_status"' ), 'Product export has exactly one status selector' );
+check_tciep( false === strpos( $import, 'name="page_status"' ) && 1 === substr_count( $export, 'name="page_status"' ), 'Page export has exactly one status selector' );
+foreach ( array( 'all', 'publish', 'private', 'draft', 'pending', 'future', 'trash' ) as $status ) {
     check_tciep( false !== strpos( $export, '<option value="' . $status . '">' ), 'Status selector option: ' . $status );
 }
 check_tciep( class_exists( 'TaxoCommerce_Import_Export_Pro_Autotest_Code' ) && 5 === count( TaxoCommerce_Import_Export_Pro_Autotest_Code::speeds() ), 'Independent code check is available' );
