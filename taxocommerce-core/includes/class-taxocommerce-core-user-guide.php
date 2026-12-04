@@ -82,6 +82,7 @@ final class TaxoCommerce_Core_User_Guide {
 						<h3><?php esc_html_e( 'Cómo editar un contenido', 'taxocommerce-core' ); ?></h3>
 						<ol>
 							<li><?php esc_html_e( 'Selecciona Productos, Categorías de producto, Posts o Páginas.', 'taxocommerce-core' ); ?></li>
+							<li><?php echo esc_html( __( 'Categorías de entradas', 'taxocommerce-core' ) . ' · ' . translate( 'Bulk Edit', 'default' ) . ' · ' . translate( 'Number of items per page:', 'default' ) . ' 25 / 50 / 100 · ' . __( 'Seleccionar todo', 'taxocommerce-core' ) . ' · ' . __( 'Acción', 'taxocommerce-core' ) . ' · ' . __( 'Guardar cambios', 'taxocommerce-core' ) ); ?></li>
 							<li><?php esc_html_e( 'Localiza el elemento y abre su editor.', 'taxocommerce-core' ); ?></li>
 							<li><?php esc_html_e( 'Revisa el texto, el estado y el país del contenido; guarda únicamente los cambios deseados.', 'taxocommerce-core' ); ?></li>
 						</ol>
