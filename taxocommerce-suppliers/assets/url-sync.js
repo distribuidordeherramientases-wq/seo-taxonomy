@@ -55,7 +55,7 @@
     });
 })();
 
-/* Explicit, single-reference external search. No commercial data writes. */
+/* Explicit, bounded multi-source checks. No inventory writes. */
 (() => {
     'use strict';
     const actions = document.getElementById('tcsup-indexed-actions');
@@ -63,34 +63,50 @@
     const id = document.getElementById('tcsup-indexed-id');
     const market = document.getElementById('tcsup-indexed-market');
     const result = document.getElementById('tcsup-indexed-result');
-    const buttons = Array.from(actions.querySelectorAll('button[data-engine]'));
+    const enabled = Array.from(actions.querySelectorAll('button[data-engine]')).filter(button => !button.disabled);
     let busy = false;
-    buttons.forEach(button => button.addEventListener('click', async () => {
+    async function check(button, reference, region) {
+        try {
+            const response = await fetch(window.ajaxurl, {
+                method: 'POST', credentials: 'same-origin',
+                body: new URLSearchParams({action: 'tcsup_indexed_stock', _ajax_nonce: actions.dataset.nonce, inventory_id: reference, engine: button.dataset.engine, market: region})
+            });
+            const payload = await response.json();
+            const data = payload.data || {};
+            if (!payload.success) return {status: 'error', text: button.textContent + ': ' + (data.message || actions.dataset.error)};
+            const attempts = (data.attempts || []).map(attempt => attempt.source + ' | HTTP ' + attempt.http + ' | ' + actions.dataset.results + ': ' + (attempt.results ?? '—') + ' | ' + actions.dataset.matches + ': ' + (attempt.matches ?? '—') + ' | ' + (attempt.search_date || '—'));
+            return {status: data.status, message: data.message, text: [button.textContent + ' | #' + reference + ' | ' + region, data.message, 'HTTP ' + data.http, actions.dataset.results + ': ' + data.results + ' | ' + actions.dataset.matches + ': ' + data.matches, ...attempts, ...(data.evidence || []), data.checked].filter(Boolean).join('\n')};
+        } catch (error) {
+            return {status: 'error', text: button.textContent + ': ' + actions.dataset.error};
+        }
+    }
+    enabled.forEach(button => button.addEventListener('click', async () => {
         if (busy) return;
+        const direct = document.getElementById('tcsup-sync-id');
+        if (!id.value && direct?.value) id.value = direct.value;
         if (!id.checkValidity() || !market.checkValidity() || Number(id.value) < 1) {
             result.textContent = actions.dataset.invalid;
             return;
         }
+        const reference = id.value;
+        const region = market.value;
+        const selected = button.dataset.engine === 'all' ? enabled.filter(item => item.dataset.engine !== 'all') : [button];
         busy = true;
-        buttons.forEach(item => { item.disabled = true; });
-        result.textContent = actions.dataset.busy;
+        enabled.forEach(item => { item.disabled = true; });
+        const observations = [];
         try {
-            const response = await fetch(window.ajaxurl, {
-                method: 'POST', credentials: 'same-origin',
-                body: new URLSearchParams({action: 'tcsup_indexed_stock', _ajax_nonce: actions.dataset.nonce, inventory_id: id.value, engine: button.dataset.engine, market: market.value})
-            });
-            const payload = await response.json();
-            const data = payload.data || {};
-            if (!payload.success) {
-                result.textContent = data.message || actions.dataset.error;
-                return;
+            for (const source of selected) {
+                result.textContent = observations.map(item => item.text).concat([source.textContent + ': ' + actions.dataset.busy]).join('\n\n');
+                observations.push(await check(source, reference, region));
             }
-            result.textContent = [button.textContent + ' | #' + id.value + ' | ' + market.value, data.message, 'HTTP ' + data.http, data.checked, data.search_date || '', ...(data.evidence || [])].filter(Boolean).join('\n');
-        } catch (error) {
-            result.textContent = actions.dataset.error;
+            const available = observations.find(item => item.status === 'available');
+            const unavailable = observations.find(item => item.status === 'unavailable');
+            const conflict = observations.some(item => item.status === 'ambiguous') || (available && unavailable);
+            const summary = conflict ? actions.dataset.conflict : (available?.message || unavailable?.message || actions.dataset.unknown);
+            result.textContent = [summary, ...observations.map(item => item.text)].join('\n\n');
         } finally {
             busy = false;
-            buttons.forEach(item => { item.disabled = false; });
+            enabled.forEach(item => { item.disabled = false; });
         }
     }));
 })();
