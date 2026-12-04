@@ -207,7 +207,7 @@ final class Batch {
 		}
 		$old = self::state( $owner, $kind, $type );
 		if ( '' !== $replace_token ) {
-			if ( 'export' !== $kind || 'product' !== $type || ! $old || ! self::valid_token( $replace_token ) || ! hash_equals( $old['token'], $replace_token ) ) {
+			if ( 'export' !== $kind || ! in_array( $type, array( 'product', 'page' ), true ) || ! $old || ! self::valid_token( $replace_token ) || ! hash_equals( $old['token'], $replace_token ) ) {
 				return self::error( 'stale', __( 'El trabajo ha cambiado. Recarga la página.', 'taxocommerce-import-export-pro' ) );
 			}
 			if ( 'done' !== $old['phase'] ) {
@@ -339,8 +339,8 @@ final class Batch {
 	}
 
 	public static function create_export( $type, $speed, $product_status = 'all', $replace_token = '' ) {
-		$product_status = 'product' === $type ? $product_status : 'all';
-		$statuses = CSV::product_export_statuses( $product_status );
+		$product_status = in_array( $type, array( 'product', 'page' ), true ) ? $product_status : 'all';
+		$statuses = CSV::publication_export_statuses( $product_status );
 		if ( is_wp_error( $statuses ) ) {
 			return $statuses;
 		}
@@ -367,7 +367,7 @@ final class Batch {
 				self::clean( $state );
 				return self::error( 'export', __( 'No se pudo escribir la cabecera.', 'taxocommerce-import-export-pro' ) );
 			}
-			$state['export'] = array( 'fields' => $fields, 'product_status' => $product_status, 'page' => 1, 'ids' => array(), 'index' => 0, 'offset' => $offset, 'rows' => 0 );
+			$state['export'] = array( 'fields' => $fields, 'product_status' => 'product' === $type ? $product_status : 'all', 'page_status' => 'page' === $type ? $product_status : 'all', 'page' => 1, 'ids' => array(), 'index' => 0, 'offset' => $offset, 'rows' => 0 );
 			// Publish the new valid checkpoint before removing the explicitly replaced CSV.
 			// Validation and initialization failures leave the previous result downloadable.
 			try {
@@ -481,9 +481,10 @@ final class Batch {
 	private static function export_chunk( &$state, $window ) {
 		$out =& $state['export'];
 		// Legacy jobs did not store a status; keep their original export scope.
-		$product_status = $out['product_status'] ?? 'all';
-		if ( 'product' === $state['type'] && is_wp_error( CSV::product_export_statuses( $product_status ) ) ) {
-			throw new \RuntimeException( 'Invalid product export status.' );
+		$filtered_type = in_array( $state['type'], array( 'product', 'page' ), true );
+		$status = $filtered_type ? ( $out[ $state['type'] . '_status' ] ?? 'all' ) : 'all';
+		if ( $filtered_type && is_wp_error( CSV::publication_export_statuses( $status ) ) ) {
+			throw new \RuntimeException( 'Invalid publication export status.' );
 		}
 		$dir = self::directory( $state['token'] );
 		if ( ! $dir ) {
@@ -502,7 +503,7 @@ final class Batch {
 			}
 			while ( Load::can_continue( $window, $rows ) ) {
 				if ( ! $out['ids'] ) {
-					$ids = CSV::export_ids( $state['type'], $out['page'], self::EXPORT_PAGE, $product_status );
+					$ids = CSV::export_ids( $state['type'], $out['page'], self::EXPORT_PAGE, $status );
 					if ( is_wp_error( $ids ) || ! is_array( $ids ) ) {
 						throw new \RuntimeException( 'Export query failed.' );
 					}
@@ -518,7 +519,7 @@ final class Batch {
 					throw new \RuntimeException( 'Record access denied.' );
 				}
 				// Cached page IDs may have changed status while a job was paused.
-				if ( 'product' !== $state['type'] || 'all' === $product_status || get_post_status( $id ) === $product_status ) {
+				if ( ! $filtered_type || 'all' === $status || get_post_status( $id ) === $status ) {
 					$row = array();
 					foreach ( $out['fields'] as $field ) {
 						$row[] = CSV::csv_safe( CSV::export_value( $state['type'], $id, $field ) );
@@ -688,6 +689,7 @@ final class Batch {
 			'paused' => $state['paused'], 'active' => self::active( $state ), 'speed' => $state['speed'], 'sample' => $state['sample'],
 			'files' => $files, 'notices' => array_slice( $state['notices'], -10 ), 'rows' => (int) ( $state['export']['rows'] ?? 0 ),
 			'product_status' => $state['export']['product_status'] ?? 'all',
+			'page_status' => $state['export']['page_status'] ?? 'all',
 			'started' => $state['started'], 'updated' => $state['updated'] ?? $state['started'],
 		);
 	}
