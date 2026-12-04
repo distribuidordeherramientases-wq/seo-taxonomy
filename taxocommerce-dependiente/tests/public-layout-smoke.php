@@ -121,7 +121,7 @@ tcd_expect( false !== strpos( $html, 'renderFeedback()' ), 'Historical feedback 
 tcd_expect( strpos( $html, 'class="tcd-assistant-results"' ) < strpos( $html, 'class="tcd-assistant-feedback"' ), 'Rating controls are below product cards' );
 $search_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcd-search.php' );
 tcd_expect( false !== strpos( $search_source, "get_price_html()" ), 'Product data uses WooCommerce canonical pricing' );
-tcd_expect( false !== strpos( $search_source, "get_term_link( $term" ), 'Product categories use native WordPress links' );
+tcd_expect( false !== strpos( $search_source, 'get_term_link( $term' ), 'Product categories use native WordPress links' );
 
 
 $GLOBALS['tcd_test_thumbnail'] = false;
