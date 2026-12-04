@@ -3860,3 +3860,31 @@ msgstr "Geen toestemming om de zelfcontrole uit te voeren."
 #: includes/class-taxocommerce-core.php
 msgid "Private task agenda, calendar, categories and indicators."
 msgstr "Privé-taakagenda, kalender, categorieën en indicatoren."
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Edición masiva"
+msgstr "Bulk bewerken"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Elementos por página"
+msgstr "Items per pagina"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Recargar"
+msgstr "Opnieuw laden"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Detener"
+msgstr "Stoppen"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Añadir"
+msgstr "Toevoegen"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Precio normal"
+msgstr "Normale prijs"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Precio de oferta"
+msgstr "Aanbiedingsprijs"
