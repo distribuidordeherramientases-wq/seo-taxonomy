@@ -1,3 +1,9 @@
+## 2026-12-04 - Promoción manual acotada de Dependiente a PRO (#3276)
+
+- Aclarados los campos de ejecución manual de `staging_check_subida_a_pro.yml` para seleccionar `taxocommerce-dependiente` y aprobar expresamente producción.
+- Añadida validación del identificador y existencia del plugin seleccionado y resumen auditable de los parámetros y revisión; sin cambios en los gates STAGING / Plugin Check / PRO.
+- El workflow no se ejecuta automáticamente ni despliega producción con este cambio.
+
 ## 2026-12-03 - Entrega manual aislada de Dependiente (#3234)
 
 - Añadido `taxocommerce-dependiente` a los plugins admitidos por la reconciliación selectiva de STAGING, sin ampliar el modo automático `auto` (que sigue limitado a Core/Tasks) ni permitir `full_sync` en la selección manual.
