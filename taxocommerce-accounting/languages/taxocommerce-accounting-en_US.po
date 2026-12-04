@@ -85,7 +85,7 @@ msgid "Failure of draft/review checks means fiscal data needs validation, not th
 msgstr "Failure of draft/review checks means fiscal data needs validation, not that the plugin runtime has failed."
 
 msgid "Fecha de ejecución:"
-msgstr "Fecha de ejecución:"
+msgstr "Execution date:"
 
 msgid "Financial year:"
 msgstr "Financial year:"

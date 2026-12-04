@@ -733,7 +733,7 @@ msgstr "Manual"
 msgid ""
 "User Manual and Technical Manual for TaxoCommerce Logistics, available "
 "within this plugin."
-msgstr "User Manual and Technical Manual for TaxoCommerce Logistics, available within this plugin."
+msgstr "Manual de usuario y manual técnico de TaxoCommerce Logistics, disponibles dentro de este plugin."
 
 #: includes/class-user-guide.php:313
 msgid "Tipo de manual"

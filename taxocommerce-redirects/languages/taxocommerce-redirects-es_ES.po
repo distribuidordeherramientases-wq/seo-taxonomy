@@ -23,7 +23,7 @@ msgstr "https://www.distribuidordeherramientas.es/"
 msgid ""
 "301/302 redirect management and assisted deletion for WordPress and "
 "WooCommerce content, with optional TaxoCommerce Core integration."
-msgstr "301/302 redirect management and assisted deletion for WordPress and WooCommerce content, with optional TaxoCommerce Core integration."
+msgstr "Gestión de redirecciones 301/302 y eliminación asistida de contenido de WordPress y WooCommerce, con integración opcional de TaxoCommerce Core."
 
 #. Author of the plugin
 #: taxocommerce-redirects.php

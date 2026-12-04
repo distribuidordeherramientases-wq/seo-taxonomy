@@ -19,7 +19,7 @@ msgstr "TaxoCommerce System Check"
 msgid ""
 "Independent WordPress, server and plugin diagnostics with local checks, "
 "reports and optional administrator notifications."
-msgstr "Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications."
+msgstr "Diagnóstico independiente de WordPress, del servidor y de los plugins, con comprobaciones locales, informes y notificaciones opcionales al administrador."
 
 #. Author of the plugin
 #: taxocommerce-system-check.php

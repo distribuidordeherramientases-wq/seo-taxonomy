@@ -1455,7 +1455,7 @@ msgstr "Batchimport"
 
 #: includes/class-taxocommerce-import-export.php:226
 msgid "Auto Test"
-msgstr "Auto Test"
+msgstr "Zelftest"
 
 #: includes/class-taxocommerce-import-export.php:227
 msgid "Manual"
