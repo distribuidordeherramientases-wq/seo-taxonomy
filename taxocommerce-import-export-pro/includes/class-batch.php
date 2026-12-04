@@ -340,7 +340,7 @@ final class Batch {
 
 	public static function create_export( $type, $speed, $product_status = 'all', $replace_token = '' ) {
 		$product_status = in_array( $type, array( 'product', 'page' ), true ) ? $product_status : 'all';
-		$statuses = CSV::publication_export_statuses( $product_status );
+		$statuses = 'page' === $type ? CSV::page_export_statuses( $product_status ) : CSV::product_export_statuses( $product_status );
 		if ( is_wp_error( $statuses ) ) {
 			return $statuses;
 		}
@@ -481,10 +481,11 @@ final class Batch {
 	private static function export_chunk( &$state, $window ) {
 		$out =& $state['export'];
 		// Legacy jobs did not store a status; keep their original export scope.
-		$filtered_type = in_array( $state['type'], array( 'product', 'page' ), true );
-		$status = $filtered_type ? ( $out[ $state['type'] . '_status' ] ?? 'all' ) : 'all';
-		if ( $filtered_type && is_wp_error( CSV::publication_export_statuses( $status ) ) ) {
-			throw new \RuntimeException( 'Invalid publication export status.' );
+		$type = $state['type'];
+		$export_status = $out[ $type . '_status' ] ?? 'all';
+		$statuses = 'page' === $type ? CSV::page_export_statuses( $export_status ) : CSV::product_export_statuses( $export_status );
+		if ( is_wp_error( $statuses ) ) {
+			throw new \RuntimeException( 'Invalid export status.' );
 		}
 		$dir = self::directory( $state['token'] );
 		if ( ! $dir ) {
@@ -503,7 +504,7 @@ final class Batch {
 			}
 			while ( Load::can_continue( $window, $rows ) ) {
 				if ( ! $out['ids'] ) {
-					$ids = CSV::export_ids( $state['type'], $out['page'], self::EXPORT_PAGE, $status );
+					$ids = CSV::export_ids( $state['type'], $out['page'], self::EXPORT_PAGE, $export_status );
 					if ( is_wp_error( $ids ) || ! is_array( $ids ) ) {
 						throw new \RuntimeException( 'Export query failed.' );
 					}
@@ -519,7 +520,7 @@ final class Batch {
 					throw new \RuntimeException( 'Record access denied.' );
 				}
 				// Cached page IDs may have changed status while a job was paused.
-				if ( ! $filtered_type || 'all' === $status || get_post_status( $id ) === $status ) {
+				if ( ! in_array( $type, array( 'product', 'page' ), true ) || 'all' === $export_status || get_post_status( $id ) === $export_status ) {
 					$row = array();
 					foreach ( $out['fields'] as $field ) {
 						$row[] = CSV::csv_safe( CSV::export_value( $state['type'], $id, $field ) );
@@ -688,8 +689,7 @@ final class Batch {
 			'token' => $state['token'], 'kind' => $state['kind'], 'type' => $state['type'], 'phase' => $state['phase'],
 			'paused' => $state['paused'], 'active' => self::active( $state ), 'speed' => $state['speed'], 'sample' => $state['sample'],
 			'files' => $files, 'notices' => array_slice( $state['notices'], -10 ), 'rows' => (int) ( $state['export']['rows'] ?? 0 ),
-			'product_status' => $state['export']['product_status'] ?? 'all',
-			'page_status' => $state['export']['page_status'] ?? 'all',
+			'product_status' => $state['export']['product_status'] ?? 'all', 'page_status' => $state['export']['page_status'] ?? 'all',
 			'started' => $state['started'], 'updated' => $state['updated'] ?? $state['started'],
 		);
 	}
