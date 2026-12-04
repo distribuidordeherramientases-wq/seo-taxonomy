@@ -13,7 +13,40 @@ defined( 'ABSPATH' ) || exit;
 $taxocommerce_dependiente_site_name = (string) get_bloginfo( 'name' );
 $taxocommerce_dependiente_home_url  = home_url( '/' );
 $taxocommerce_dependiente_shop_url  = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+/*
+ * Templates owns the storefront header. Reuse it when that independently
+ * installed plugin has enabled public rendering; otherwise retain the
+ * standalone WordPress/WooCommerce header below.
+ */
+$taxocommerce_dependiente_shared_header = false;
+if (
+    defined( 'TCT_DIR' )
+    && class_exists( 'TaxoCommerce_Templates', false )
+    && method_exists( 'TaxoCommerce_Templates', 'policies_enabled' )
+    && TaxoCommerce_Templates::policies_enabled()
+) {
+    $taxocommerce_dependiente_helpers = TCT_DIR . 'templates/template-helpers.php';
+    $taxocommerce_dependiente_header  = TCT_DIR . 'templates/header.php';
+    if ( is_readable( $taxocommerce_dependiente_helpers ) && is_readable( $taxocommerce_dependiente_header ) ) {
+        require_once $taxocommerce_dependiente_helpers;
+        $taxocommerce_dependiente_shared_header = function_exists( 'dht_template_render_header' );
+    }
+}
 ?>
+<?php if ( $taxocommerce_dependiente_shared_header ) : ?>
+    <?php
+    // Suppress Templates' campaign/value bars and breadcrumbs for this focused
+    // assistant page, while retaining the genuine shared header and menu.
+    $taxocommerce_dependiente_previous_compact = $GLOBALS['dht_compact_dependiente_header'] ?? null;
+    $GLOBALS['dht_compact_dependiente_header'] = true;
+    dht_template_render_header();
+    if ( null === $taxocommerce_dependiente_previous_compact ) {
+        unset( $GLOBALS['dht_compact_dependiente_header'] );
+    } else {
+        $GLOBALS['dht_compact_dependiente_header'] = $taxocommerce_dependiente_previous_compact;
+    }
+    ?>
+<?php else : ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -39,7 +72,11 @@ $taxocommerce_dependiente_shop_url  = function_exists( 'wc_get_page_permalink' )
             </nav>
         </div>
     </header>
+<?php endif; ?>
 
+<?php if ( $taxocommerce_dependiente_shared_header ) : ?>
+<div class="tcd-public-shell">
+<?php endif; ?>
     <main id="tcd-main" class="tcd-public-shell__main">
         <?php while ( have_posts() ) : the_post(); ?>
             <header class="tcd-public-shell__heading">
