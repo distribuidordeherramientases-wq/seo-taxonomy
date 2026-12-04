@@ -77,6 +77,7 @@ function sanitize_text_field( $value ) {
 function __( $value, $domain ) {
     return $value;
 }
+function esc_html__( $value, $domain ) { return $value; }
 function apply_filters( $name, $sections, $category, $results, $query ) {
     if ( 'taxocommerce_dependiente_related_sections' !== $name || 10 !== $category->term_id || ! $results ) {
         throw new RuntimeException( 'Invalid independent provider integration context.' );
