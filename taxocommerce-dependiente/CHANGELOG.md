@@ -1,3 +1,11 @@
+## [0.3.61] — 2026-12-04 — Tarjetas ilustradas y presentación de afiliados (#3272)
+
+- El bloque de categoría principal elimina el título redundante y conserva el enlace y su descripción.
+- Las categorías relacionadas muestran la imagen de su miniatura WooCommerce y los artículos/páginas muestran su imagen destacada, en tarjetas tipo revista y con alternativa visual si no hay imagen.
+- La selección genérica de VEVOR se presenta con el título «Otros productos de VEVOR» sin atribuir productos aleatorios a una categoría concreta.
+- Amazon conserva el bloque comercial original cuando existe Partner Tag. Si falta, se evita publicar enlaces de afiliación incorrectos y los administradores reciben un aviso de configuración.
+- Sin cambios en Templates, Suppliers, entrenamiento o servicios de búsqueda.
+
 ## [0.3.60] — 2026-12-04 — Scroll sin columna lateral en resultados extendidos (#3265)
 
 - El recorrido de la búsqueda deja de ser fijo al desplazarse: se mantiene junto a la respuesta y resultados, sin solapar los contenidos posteriores.
