@@ -1,0 +1,119 @@
+<?php
+/**
+ * Independent read-only navigation regression for the public Dependiente.
+ *
+ * Run: php taxocommerce-dependiente/tests/storefront-navigation-smoke.php
+ *
+ * @package TaxoCommerceDependiente
+ */
+if ( 'cli' !== PHP_SAPI ) {
+    exit( 1 );
+}
+define( 'ABSPATH', __DIR__ . '/' );
+
+class WP_Term {
+    public $term_id;
+    public $name;
+    public $description;
+    public function __construct( $id, $name, $description = '' ) {
+        $this->term_id = $id;
+        $this->name = $name;
+        $this->description = $description;
+    }
+}
+class WP_Post {
+    public $ID;
+    public function __construct( $id ) {
+        $this->ID = $id;
+    }
+}
+function absint( $value ) { return abs( (int) $value ); }
+function is_wp_error( $value ) { return false; }
+function wp_strip_all_tags( $value ) { return strip_tags( $value ); }
+function wp_trim_words( $value, $limit ) {
+    return implode( ' ', array_slice( explode( ' ', $value ), 0, $limit ) );
+}
+function get_term( $id, $taxonomy ) {
+    $terms = array(
+        5 => new WP_Term( 5, 'Herramientas' ),
+        10 => new WP_Term( 10, 'Taladros', '<p>Herramientas para perforar</p>' ),
+        11 => new WP_Term( 11, 'Taladros de banco' ),
+        12 => new WP_Term( 12, 'Taladros magnéticos' ),
+    );
+    return 'product_cat' === $taxonomy ? ( $terms[$id] ?? false ) : false;
+}
+function get_term_link( $term ) {
+    return 'https://example.test/categoria/' . $term->term_id . '/';
+}
+function get_ancestors( $id, $taxonomy, $type ) {
+    return 10 === $id && 'product_cat' === $taxonomy ? array( 5 ) : array();
+}
+function get_terms( $args ) {
+    return 10 === (int) $args['parent'] ? array( get_term( 11, 'product_cat' ) ) : array();
+}
+function get_posts( $args ) {
+    if ( 'publish' !== $args['post_status'] || 8 !== $args['posts_per_page'] ) {
+        throw new RuntimeException( 'Editorial results must be strictly bounded and published.' );
+    }
+    return array( new WP_Post( 21 ), new WP_Post( 22 ) );
+}
+function get_the_title( $id ) {
+    return 21 === $id ? 'Guía de Taladros' : 'Contenido sin relación';
+}
+function get_permalink( $id ) {
+    return 'https://example.test/articulo/' . $id . '/';
+}
+function esc_url_raw( $url, $protocols = array() ) {
+    return preg_match( '#^https?://#i', $url ) ? $url : '';
+}
+function sanitize_text_field( $value ) {
+    return trim( strip_tags( (string) $value ) );
+}
+function __( $value, $domain ) {
+    return $value;
+}
+function apply_filters( $name, $sections, $category, $results, $query ) {
+    if ( 'taxocommerce_dependiente_related_sections' !== $name || 10 !== $category->term_id || ! $results ) {
+        throw new RuntimeException( 'Invalid independent provider integration context.' );
+    }
+    return array(
+        array(
+            'title' => 'Productos VEVOR',
+            'items' => array(
+                array( 'name' => 'Taladro de banco VEVOR', 'url' => 'https://vevor.example.test/p/1' ),
+            ),
+        ),
+        array(
+            'title' => 'Productos Amazon',
+            'items' => array(
+                array( 'name' => 'Enlace no seguro', 'url' => 'javascript:alert(1)' ),
+            ),
+        ),
+    );
+}
+function nav_expect( $value, $message ) {
+    if ( ! $value ) {
+        fwrite( STDERR, 'FAIL: ' . $message . PHP_EOL );
+        exit( 1 );
+    }
+}
+
+require_once dirname( __DIR__ ) . '/includes/class-tcd-search.php';
+$method = new ReflectionMethod( 'TaxoCommerce_Dependiente_Search', 'storefront_navigation' );
+$empty = $method->invoke( null, array(), array(), 'taladro' );
+nav_expect( array() === $empty['category'] && array() === $empty['links'] && array() === $empty['sections'], 'No fictitious navigation without confirmed products.' );
+
+$results = array( array( 'id' => 101, 'title' => 'Taladro' ) );
+$categories = array( array( 'id' => 10 ), array( 'id' => 12 ) );
+$navigation = $method->invoke( null, $results, $categories, 'quiero un taladro' );
+nav_expect( 'Taladros' === $navigation['category']['name'], 'Uses actual linked WooCommerce category.' );
+nav_expect( 'Herramientas para perforar' === $navigation['category']['description'], 'Uses the real sanitised category description.' );
+nav_expect( 3 === count( $navigation['links'] ), 'Links only real ancestors, children and ranked categories.' );
+nav_expect( 'Herramientas' === $navigation['links'][0]['name'], 'Native category parent is present.' );
+nav_expect( 2 === count( $navigation['sections'] ), 'Related editorial content and valid configured providers only.' );
+nav_expect( 'Artículos y páginas relacionados' === $navigation['sections'][0]['title'], 'Editorial links are separated from supplier links.' );
+nav_expect( 1 === count( $navigation['sections'][0]['items'] ), 'Rejects editorial pages without an exact category phrase.' );
+nav_expect( 'Productos VEVOR' === $navigation['sections'][1]['title'], 'Provider integration can render genuine configured products.' );
+nav_expect( false === strpos( serialize( $navigation ), 'javascript:' ), 'Unsafe provider links are rejected.' );
+nav_expect( false === strpos( serialize( $navigation ), 'Productos Amazon' ), 'A provider without valid links is not rendered.' );
+echo 'Dependiente native taxonomy, editorial and optional provider navigation OK.' . PHP_EOL;
