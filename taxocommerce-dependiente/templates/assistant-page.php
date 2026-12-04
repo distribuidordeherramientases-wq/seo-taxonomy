@@ -90,6 +90,7 @@ if (
         <?php endwhile; ?>
     </main>
 
+<?php if ( ! $taxocommerce_dependiente_shared_header ) : ?>
     <footer class="tcd-public-shell__footer" role="contentinfo">
         <span><?php echo esc_html( sprintf(
             /* translators: 1: copyright year, 2: name of the WordPress site. */
@@ -99,7 +100,15 @@ if (
         ) ); ?></span>
         <a href="<?php echo esc_url( $taxocommerce_dependiente_home_url ); ?>"><?php esc_html_e( 'Volver al inicio', 'taxocommerce-dependiente' ); ?></a>
     </footer>
+<?php endif; ?>
 </div>
-<?php wp_footer(); ?>
+<?php if ( $taxocommerce_dependiente_shared_header && function_exists( 'dht_template_render_footer' ) ) : ?>
+    <?php
+    // The shared footer closes body/html and invokes wp_footer() itself.
+    dht_template_render_footer();
+    ?>
+<?php else : ?>
+    <?php wp_footer(); ?>
 </body>
 </html>
+<?php endif; ?>
