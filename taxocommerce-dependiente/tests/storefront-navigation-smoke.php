@@ -15,6 +15,7 @@ class WP_Term {
     public $term_id;
     public $name;
     public $description;
+    public $taxonomy = 'product_cat';
     public function __construct( $id, $name, $description = '' ) {
         $this->term_id = $id;
         $this->name = $name;
@@ -116,4 +117,27 @@ nav_expect( 1 === count( $navigation['sections'][0]['items'] ), 'Rejects editori
 nav_expect( 'Productos VEVOR' === $navigation['sections'][1]['title'], 'Provider integration can render genuine configured products.' );
 nav_expect( false === strpos( serialize( $navigation ), 'javascript:' ), 'Unsafe provider links are rejected.' );
 nav_expect( false === strpos( serialize( $navigation ), 'Productos Amazon' ), 'A provider without valid links is not rendered.' );
+// Exercise the real optional Templates contract with tiny independent fixtures.
+$affiliate_method = new ReflectionMethod( 'TaxoCommerce_Dependiente_Search', 'storefront_affiliate_blocks' );
+$empty_affiliates = $affiliate_method->invoke( null, array(), $categories );
+nav_expect( '' === $empty_affiliates['vevor'] && '' === $empty_affiliates['amazon'], 'No affiliate calls without confirmed products.' );
+$test_dir = sys_get_temp_dir() . '/tcd-affiliate-' . uniqid( '', true );
+mkdir( $test_dir . '/templates', 0700, true );
+define( 'TCT_DIR', $test_dir . '/' );
+class TaxoCommerce_Templates {
+    public static function policies_enabled() { return true; }
+}
+class TCT_DB {}
+file_put_contents( $test_dir . '/templates/template-vevor-affiliate.php', '<?php echo "<section class=\\"dht-vevor-products\\">" . esc_html( $dht_vevor_category_term->name ) . "</section>";' );
+file_put_contents( $test_dir . '/templates/template-amazon-category.php', '<?php function dht_amazon_partner_tag() { return "test-tag"; } function dht_render_amazon_category_block( $term, $args ) { echo "<section class=\\"dht-amazon-section\\">" . esc_html( $term->name ) . "</section>"; }' );
+function esc_html( $str ) { return htmlspecialchars( $str, ENT_QUOTES, 'UTF-8' ); }
+$affiliate = $affiliate_method->invoke( null, $results, $categories );
+nav_expect( false !== strpos( $affiliate['vevor'], 'dht-vevor-products' ), 'Renders existing VEVOR template for matched category.' );
+nav_expect( false !== strpos( $affiliate['amazon'], 'dht-amazon-section' ), 'Renders existing Amazon template for matched category.' );
+nav_expect( false !== strpos( $affiliate['vevor'], 'Taladros' ), 'VEVOR block uses the real matched category.' );
+nav_expect( false !== strpos( $affiliate['amazon'], 'Taladros' ), 'Amazon block uses the real matched category.' );
+unlink( $test_dir . '/templates/template-vevor-affiliate.php' );
+unlink( $test_dir . '/templates/template-amazon-category.php' );
+rmdir( $test_dir . '/templates' );
+rmdir( $test_dir );
 echo 'Dependiente native taxonomy, editorial and optional provider navigation OK.' . PHP_EOL;
