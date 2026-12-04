@@ -43,6 +43,10 @@ function get_term( $id, $taxonomy ) {
     );
     return 'product_cat' === $taxonomy ? ( $terms[$id] ?? false ) : false;
 }
+function get_term_meta( $id, $key, $single ) { return 11 === $id && 'thumbnail_id' === $key ? 311 : 0; }
+function wp_get_attachment_image_url( $id, $size ) { return 'https://example.test/media/' . $id . '.jpg'; }
+function get_post_thumbnail_id( $id ) { return 21 === $id ? 221 : 0; }
+function current_user_can( $cap ) { return false; }
 function get_term_link( $term ) {
     return 'https://example.test/categoria/' . $term->term_id . '/';
 }
@@ -108,12 +112,15 @@ $results = array( array( 'id' => 101, 'title' => 'Taladro' ) );
 $categories = array( array( 'id' => 10 ), array( 'id' => 12 ) );
 $navigation = $method->invoke( null, $results, $categories, 'quiero un taladro' );
 nav_expect( 'Taladros' === $navigation['category']['name'], 'Uses actual linked WooCommerce category.' );
+nav_expect( '' === $navigation['category']['image'], 'No invented image when matched category has no thumbnail.' );
 nav_expect( 'Herramientas para perforar' === $navigation['category']['description'], 'Uses the real sanitised category description.' );
 nav_expect( 3 === count( $navigation['links'] ), 'Links only real ancestors, children and ranked categories.' );
 nav_expect( 'Herramientas' === $navigation['links'][0]['name'], 'Native category parent is present.' );
+nav_expect( 'https://example.test/media/311.jpg' === $navigation['links'][1]['image'], 'Existing WooCommerce taxonomy thumbnail is exposed.' );
 nav_expect( 2 === count( $navigation['sections'] ), 'Related editorial content and valid configured providers only.' );
 nav_expect( 'Artículos y páginas relacionados' === $navigation['sections'][0]['title'], 'Editorial links are separated from supplier links.' );
 nav_expect( 1 === count( $navigation['sections'][0]['items'] ), 'Rejects editorial pages without an exact category phrase.' );
+nav_expect( 'https://example.test/media/221.jpg' === $navigation['sections'][0]['items'][0]['image'], 'Editorial featured image is exposed.' );
 nav_expect( 'Productos VEVOR' === $navigation['sections'][1]['title'], 'Provider integration can render genuine configured products.' );
 nav_expect( false === strpos( serialize( $navigation ), 'javascript:' ), 'Unsafe provider links are rejected.' );
 nav_expect( false === strpos( serialize( $navigation ), 'Productos Amazon' ), 'A provider without valid links is not rendered.' );
@@ -128,13 +135,14 @@ class TaxoCommerce_Templates {
     public static function policies_enabled() { return true; }
 }
 class TCT_DB {}
-file_put_contents( $test_dir . '/templates/template-vevor-affiliate.php', '<?php echo "<section class=\"dht-vevor-products\">" . esc_html( $dht_vevor_category_term->name ) . "</section>";' );
+file_put_contents( $test_dir . '/templates/template-vevor-affiliate.php', '<?php echo \'<section class="dht-vevor-products"><h2 id="dht-vevor-products-title">Productos destacados en VEVOR</h2></section>\';' );
 file_put_contents( $test_dir . '/templates/template-amazon-category.php', '<?php function dht_amazon_partner_tag() { return "test-tag"; } function dht_render_amazon_category_block( $term, $args ) { echo "<section class=\"dht-amazon-section\">" . esc_html( $term->name ) . "</section>"; }' );
 function esc_html( $str ) { return htmlspecialchars( $str, ENT_QUOTES, 'UTF-8' ); }
 $affiliate = $affiliate_method->invoke( null, $results, $categories );
 nav_expect( false !== strpos( $affiliate['vevor'], 'dht-vevor-products' ), 'Renders existing VEVOR template for matched category.' );
 nav_expect( false !== strpos( $affiliate['amazon'], 'dht-amazon-section' ), 'Renders existing Amazon template for matched category.' );
-nav_expect( false !== strpos( $affiliate['vevor'], 'Taladros' ), 'VEVOR block uses the real matched category.' );
+nav_expect( false !== strpos( $affiliate['vevor'], 'Otros productos de VEVOR' ), 'VEVOR showcase has a neutral heading.' );
+nav_expect( false === strpos( $affiliate['vevor'], 'Taladros' ), 'VEVOR showcase does not claim matching category.' );
 nav_expect( false !== strpos( $affiliate['amazon'], 'Taladros' ), 'Amazon block uses the real matched category.' );
 unlink( $test_dir . '/templates/template-vevor-affiliate.php' );
 unlink( $test_dir . '/templates/template-amazon-category.php' );
