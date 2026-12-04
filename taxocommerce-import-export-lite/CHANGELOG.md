@@ -1,3 +1,7 @@
+## [0.1.12] — 2026-12-04 — Page export status (#3257)
+
+- Add the page publication-status selector (all supported states, published, drafts, pending and private). Preserve the selected state across all query pages, the CSV schema, the product filter and all other blocks. Issue #3257.
+
 # TaxoCommerce Import-Export Lite
 
 ## [0.1.11] — 2026-12-02 — Product export status filter (#3178)
