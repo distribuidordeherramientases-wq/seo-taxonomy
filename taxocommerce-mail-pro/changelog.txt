@@ -1,3 +1,8 @@
+= 0.1.5 (2026-12-04) =
+* Prevent early Mail Pro gettext loading during Core module registration to avoid contaminating public REST JSON responses.
+* Preserve localized Core module descriptions by deferring registration to init, with timing and output regressions. Issue #3245.
+* No changes to mail accounts, IMAP/SMTP operations or message data.
+
 = 0.1.4 (2026-12-01) =
 * Correct the scope of the IMAP socket-write WPCS annotation and document fixed internal diagnostic exceptions. Add regression coverage proving remote error text cannot become a diagnostic identifier. No changes to transport, classification, localization or stored data. Issue #3159.
 
