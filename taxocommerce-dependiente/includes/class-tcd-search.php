@@ -462,31 +462,38 @@ final class TaxoCommerce_Dependiente_Search {
 
         $vevor_template = TCT_DIR . 'templates/template-vevor-affiliate.php';
         if ( class_exists( 'TCT_DB', false ) && is_readable( $vevor_template ) ) {
-            // The included Templates asset expects this existing context variable.
-            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Optional shared template interface.
-            $dht_vevor_category_term = $category;
+            // Render the pre-existing general VEVOR showcase. It must not
+            // claim that unrelated supplier products belong to this category.
             ob_start();
             include $vevor_template;
-            $blocks['vevor'] = (string) ob_get_clean();
+            $blocks['vevor'] = str_replace(
+                '<h2 id="dht-vevor-products-title">Productos destacados en VEVOR</h2>',
+                '<h2 id="dht-vevor-products-title">' . esc_html__( 'Otros productos de VEVOR', 'taxocommerce-dependiente' ) . '</h2>',
+                (string) ob_get_clean()
+            );
         }
 
         $amazon_template = TCT_DIR . 'templates/template-amazon-category.php';
         if ( is_readable( $amazon_template ) ) {
             require_once $amazon_template;
-            if (
-                function_exists( 'dht_render_amazon_category_block' )
-                && function_exists( 'dht_amazon_partner_tag' )
-                && '' !== dht_amazon_partner_tag()
-            ) {
-                ob_start();
-                dht_render_amazon_category_block(
-                    $category,
-                    array(
-                        'limit' => 8,
-                        'title' => __( 'Más productos en Amazon', 'taxocommerce-dependiente' ),
-                    )
-                );
-                $blocks['amazon'] = (string) ob_get_clean();
+            if ( function_exists( 'dht_render_amazon_category_block' ) ) {
+                if ( function_exists( 'dht_amazon_partner_tag' ) && '' !== dht_amazon_partner_tag() ) {
+                    ob_start();
+                    dht_render_amazon_category_block(
+                        $category,
+                        array(
+                            'limit' => 8,
+                            'title' => __( 'Más productos en Amazon', 'taxocommerce-dependiente' ),
+                        )
+                    );
+                    $blocks['amazon'] = (string) ob_get_clean();
+                } elseif ( current_user_can( 'manage_options' ) ) {
+                    // Show a configuration diagnostic to administrators only.
+                    // Never create untagged Amazon affiliate links for visitors.
+                    $blocks['amazon'] = '<p class="tcd-affiliate-admin-note">' .
+                        esc_html__( 'Amazon no se muestra porque falta configurar el Partner Tag en la integración de Amazon.', 'taxocommerce-dependiente' ) .
+                        '</p>';
+                }
             }
         }
         return $blocks;
