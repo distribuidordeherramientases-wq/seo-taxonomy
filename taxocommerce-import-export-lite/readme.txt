@@ -5,7 +5,7 @@ Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.11
+Stable tag: 0.1.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Independent native WordPress and WooCommerce CSV import/export with automatic he
 TaxoCommerce Import-Export Lite imports and exports CSV files for pages, posts, WordPress categories and tags, WooCommerce products, product categories and product tags using only standard WordPress/WooCommerce APIs. This plugin is separate from the previous TaxoCommerce Import-Export and has no shared state or configuration.
 
 = Features =
-* Filter product CSV exports by publication status; other content blocks remain unchanged.
+* Filter page and product CSV exports by publication status (published, drafts, pending, private or all four); other content blocks remain unchanged.
 * Upload one CSV in its dedicated content block; headers are recognized automatically on the server.
 * Automatic create-or-update by SKU or slug, safe draft creation.
 * Download CSV directly from each content block; optional field selection remains available.
@@ -52,6 +52,9 @@ The default mode creates a draft product; it does not fail with Product not foun
 Yes. Include the headers virtual, downloadable, download_1_name and download_1_url (optionally a second download) to WooCommerce product fields. The URL must be a valid HTTP(S) address.
 
 == Changelog ==
+
+= 0.1.12 =
+* Add the page publication-status selector (all supported states, published, drafts, pending and private). Preserve the selected state across all query pages, the CSV schema, the product filter and all other blocks. Issue #3257.
 
 = 0.1.11 =
 * Restore the product publication-status filter (all existing supported states, published, drafts, pending and private). Preserve all other export and import blocks, fields, permissions and native APIs. Include translated labels and manual instructions, with regression tests. Issue #3178.

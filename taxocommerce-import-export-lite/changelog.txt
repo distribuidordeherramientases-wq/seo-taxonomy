@@ -1,3 +1,6 @@
+= 0.1.12 (2026-12-04) =
+* Add the page publication-status selector (all supported states, published, drafts, pending and private). Preserve the selected state across all query pages, the CSV schema, the product filter and all other blocks. Issue #3257.
+
 = 0.1.11 (2026-12-02) =
 * Restore the product publication-status filter (all existing supported states, published, drafts, pending and private). Preserve all other export and import blocks, fields, permissions and native APIs. Include translated labels and manual instructions, with regression tests. Issue #3178.
 

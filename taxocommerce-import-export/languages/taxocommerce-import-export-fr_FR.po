@@ -1455,7 +1455,7 @@ msgstr "Importation par lots"
 
 #: includes/class-taxocommerce-import-export.php:226
 msgid "Auto Test"
-msgstr "Auto Test"
+msgstr "Autotest"
 
 #: includes/class-taxocommerce-import-export.php:227
 msgid "Manual"

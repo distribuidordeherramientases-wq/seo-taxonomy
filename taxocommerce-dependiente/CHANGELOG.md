@@ -1,3 +1,24 @@
+## [0.3.60] — 2026-12-04 — Scroll sin columna lateral en resultados extendidos (#3265)
+
+- El recorrido de la búsqueda deja de ser fijo al desplazarse: se mantiene junto a la respuesta y resultados, sin solapar los contenidos posteriores.
+- Las categorías relacionadas, los enlaces internos y los assets VEVOR/Amazon conservan su distribución a todo el ancho, con separación visual respecto a la zona de resultados.
+- No se modifica la lógica de búsqueda, aprendizaje, feedback o afiliación; se mantiene el diseño adaptable en móviles.
+
+## [0.3.59] — 2026-12-04 — Footer comercial y bloques de afiliados tras resultados (#3262)
+
+- Las páginas dedicadas reutilizan el footer completo de TaxoCommerce Templates cuando está activo, sin duplicar cierre HTML ni `wp_footer()`. Sin Templates se conserva el footer propio y autónomo.
+- Tras resultados confirmados se muestran, si hay categoría válida y datos reales, los assets existentes de VEVOR y Amazon de Templates en su diseño original. No se inventan productos ni enlaces.
+- Los bloques comerciales desaparecen al iniciar otra consulta o al solicitar aclaraciones, y no sustituyen categorías ni resultados de WooCommerce.
+- No se modifica la lógica de selección, la configuración comercial, las APIs de afiliación ni los plugins Templates o Suppliers.
+- Pruebas de contratos visuales, renderizado opcional y regresiones actualizadas.
+
+## [0.3.58] — 2026-12-04 — Cabecera comercial compartida y autónoma (#3260)
+
+- En páginas dedicadas, Dependiente reutiliza de forma opcional la cabecera de TaxoCommerce Templates, con el mismo logotipo, buscador, navegación GeneratePress y accesos que la portada.
+- Se emplea el modo compacto ya previsto en Templates, sin duplicar barras promocionales, campañas ni migas de pan dentro del Dependiente.
+- Se preserva la cabecera autónoma del plugin si Templates no está instalado o no tiene habilitada la publicación; no se modifican las plantillas ni el aprendizaje de otros módulos.
+- Una única estructura HTML, `wp_head()`, `wp_footer()` y menú por respuesta; regresión estructural incluida.
+
 ## [0.3.57] — 2026-12-04 — Imágenes de proveedores en resultados (#3252)
 
 - Las fichas de resultados del Dependiente conservan la prioridad de las imágenes destacadas de WooCommerce.

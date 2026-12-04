@@ -61,6 +61,14 @@ tcd_expect( is_readable( $standalone ), 'Public shell template exists' );
 tcd_expect( false !== strpos( $standalone, 'templates/assistant-page.php' ), 'Loaded plugin template, not customer theme' );
 tcd_expect( in_array( 'tcd-assistant-standalone', $body, true ), 'Dedicated shortcode page gets standalone class' );
 $template_source = file_get_contents( $standalone );
+tcd_expect( false !== strpos( $template_source, 'dht_template_render_footer()' ), 'Shared Templates footer is rendered only with shared header' );
+tcd_expect( false !== strpos( $template_source, 'if ( ! $taxocommerce_dependiente_shared_header )' ), 'Independent fallback footer remains' );
+tcd_expect( false !== strpos( $template_source, 'The shared footer closes body/html and invokes wp_footer() itself' ), 'Footer hooks are not duplicated on shared pages' );
+tcd_expect( false !== strpos( $template_source, "TaxoCommerce_Templates::policies_enabled()" ), 'Templates header is only used when enabled' );
+tcd_expect( false !== strpos( $template_source, "dht_template_render_header()" ), 'Dedicated assistant can use the storefront shared header' );
+tcd_expect( false !== strpos( $template_source, "dht_compact_dependiente_header" ), 'Shared header keeps the existing compact assistant mode' );
+tcd_expect( false !== strpos( $template_source, "<?php else : ?>\n<!doctype html>" ), 'Standalone fallback remains when Templates is absent' );
+
 foreach ( array( 'wp_head()', 'wp_footer()', 'wp_body_open()', 'the_content()', 'tcd-public-shell__header', 'tcd-public-shell__main', 'tcd-public-shell__footer' ) as $required ) {
     tcd_expect( false !== strpos( $template_source, $required ), 'Standalone shell preserves ' . $required );
 }
@@ -110,6 +118,9 @@ tcd_expect( strpos( $html, 'class="tcd-assistant-products"' ) < strpos( $html, '
 tcd_expect( false !== strpos( $html, 'tcd-discovery-category' ), 'Current related product category has a dedicated section' );
 tcd_expect( false !== strpos( $html, 'tcd-discovery-links' ), 'Native product-category hierarchy has a dedicated section' );
 tcd_expect( false !== strpos( $html, 'tcd-discovery-sections' ), 'Optional related editorial and supplier sections are supported' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-affiliates' ), 'Reusable VEVOR and Amazon assets have a full-width results container' );
+tcd_expect( false !== strpos( $html, 'data.affiliate_blocks||{}' ), 'Affiliate HTML is bound to the current confirmed search response' );
+tcd_expect( false !== strpos( $html, "if(affiliatePanel){affiliatePanel.hidden=true;affiliatePanel.innerHTML='';}" ), 'New searches clear stale affiliate blocks' );
 tcd_expect( false !== strpos( $html, 'var navigation=data.navigation||{}' ), 'Frontend uses only returned navigation evidence' );
 tcd_expect( false !== strpos( $html, "var form=layout?layout.querySelector('.tcd-assistant-form'):null;" ), 'Moved form remains connected to existing search endpoint' );
 
@@ -156,6 +167,9 @@ tcd_expect( false !== strpos( $css, '.tcd-public-shell__main' ), 'Full-width mai
 tcd_expect( false !== strpos( $css, '.tcd-public-shell__footer' ), 'Footer is outside query columns' );
 tcd_expect( false !== strpos( $css, 'grid-template-columns:' ), 'Classic query sidebar and conversation are side by side' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-querylog' ), 'Left query trace is visibly styled' );
+tcd_expect( false !== strpos( $css, ".tcd-assistant-side {\n    position: static;" ), 'Query trace no longer sticks over the full-width discovery' );
+tcd_expect( false !== strpos( $css, 'grid-row: 3;' ), 'Full-width discovery begins after results row' );
+tcd_expect( false !== strpos( $css, 'border-top: 1px solid #dfe5eb;' ), 'Full-width discovery is visibly separated from results' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-portrait' ), 'Configured featured portrait is compact within top search row' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-response' ), 'Responses dominate main panel' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-feedback' ), 'Explicit rating appears within response' );

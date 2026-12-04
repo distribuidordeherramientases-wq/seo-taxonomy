@@ -620,9 +620,25 @@ final class CSV {
 		return in_array( $status, $allowed, true ) ? array( $status ) : new \WP_Error( 'status_invalid', __( 'Estado de publicación no válido.', 'taxocommerce-import-export-pro' ) );
 	}
 
+	/** Preserve legacy unfiltered scope; scheduled and trashed pages are explicit read-only filters. */
+	public static function page_export_statuses( $status = 'all' ) {
+		if ( in_array( $status, array( 'future', 'trash' ), true ) ) {
+			return array( $status );
+		}
+		return self::product_export_statuses( $status );
+	}
+
 	public static function product_export_status_labels() {
+		return self::export_status_labels( 'product' );
+	}
+
+	public static function export_status_labels( $type ) {
 		$labels = array( 'all' => __( 'Todos los estados', 'taxocommerce-import-export-pro' ) );
-		foreach ( self::product_export_statuses() as $status ) {
+		$statuses = self::product_export_statuses();
+		if ( 'page' === $type ) {
+			$statuses = array_merge( $statuses, array( 'future', 'trash' ) );
+		}
+		foreach ( $statuses as $status ) {
 			$object = get_post_status_object( $status );
 			if ( $object ) {
 				$labels[ $status ] = $object->label;
@@ -644,6 +660,10 @@ final class CSV {
 			$terms = get_terms( array( 'taxonomy' => $type, 'hide_empty' => false, 'fields' => 'ids', 'number' => $per_page, 'offset' => ( $page - 1 ) * $per_page, 'orderby' => 'term_id', 'order' => 'ASC' ) );
 			return $terms;
 		}
-		return get_posts( array( 'post_type' => $type, 'post_status' => array( 'publish', 'private', 'draft', 'pending' ), 'numberposts' => $per_page, 'offset' => ( $page - 1 ) * $per_page, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids' ) );
+		$statuses = 'page' === $type ? self::page_export_statuses( $product_status ) : self::product_export_statuses();
+		if ( is_wp_error( $statuses ) ) {
+			return $statuses;
+		}
+		return get_posts( array( 'post_type' => $type, 'post_status' => $statuses, 'numberposts' => $per_page, 'offset' => ( $page - 1 ) * $per_page, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids' ) );
 	}
 }

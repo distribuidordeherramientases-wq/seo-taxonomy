@@ -18,7 +18,7 @@ msgstr "TaxoCommerce Distribution - Feeds & Sitemaps for WooCommerce"
 msgid ""
 "Publishes commercial feeds and professional XML sitemaps through independent"
 " bounded processes."
-msgstr "Publishes commercial feeds and professional XML sitemaps through independent bounded processes."
+msgstr "Publica feeds comerciales y mapas del sitio XML profesionales mediante procesos independientes y acotados."
 
 #. Author of the plugin
 #: taxocommerce-distribution.php

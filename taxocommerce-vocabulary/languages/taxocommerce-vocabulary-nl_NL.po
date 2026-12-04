@@ -469,7 +469,7 @@ msgid "1.8 Control de integridad"
 msgstr "1.8 Integriteitscontrole"
 
 msgid "1.9 Auto Test"
-msgstr "1.9 Auto Test"
+msgstr "1.9 Zelftest"
 
 msgid "1.10 Secuencia recomendada"
 msgstr "1.10 Aanbevolen stappen"
