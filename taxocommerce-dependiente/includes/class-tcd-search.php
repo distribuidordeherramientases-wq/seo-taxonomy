@@ -51,6 +51,72 @@ final class TaxoCommerce_Dependiente_Search {
         add_filter( 'template_include', array( __CLASS__, 'standalone_template' ), 999 );
     }
 
+    /**
+     * Resolve a storefront image without importing supplier media.
+     *
+     * The optional supplier registry can be absent on independent WooCommerce
+     * installations. Only a product-linked, active HTTP(S) image is eligible.
+     *
+     * @param WC_Product $product WooCommerce product.
+     * @return string Image URL or empty string.
+     */
+    private static function product_image_url( $product ) {
+        $attachment_id = absint( $product->get_image_id() );
+        $local_url = $attachment_id ? wp_get_attachment_image_url( $attachment_id, 'woocommerce_thumbnail' ) : '';
+        if ( is_string( $local_url ) && wp_http_validate_url( $local_url ) ) {
+            return esc_url_raw( $local_url, array( 'http', 'https' ) );
+        }
+
+        global $wpdb;
+        static $schema = null;
+        if ( null === $schema ) {
+            $schema = array();
+            $table = $wpdb->prefix . 'seo_supplier_images';
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional external inventory schema, checked once per request.
+            $found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+            if ( $found === $table ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Detect historical and current registry columns safely.
+                $columns = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ), 0 );
+                $keys = array_values( array_intersect( array( 'product_id', 'object_id' ), $columns ) );
+                if ( $keys && ! array_diff( array( 'image_url', 'status' ), $columns ) ) {
+                    $schema = array(
+                        'table'   => $table,
+                        'keys'    => $keys,
+                        'primary' => in_array( 'is_primary', $columns, true ),
+                        'position'=> in_array( 'position', $columns, true ),
+                        'http'    => in_array( 'http_status', $columns, true ),
+                    );
+                }
+            }
+        }
+        if ( ! $schema ) {
+            return '';
+        }
+
+        $order = $schema['primary'] ? 'is_primary DESC, ' : '';
+        $order .= $schema['position'] ? 'position ASC, ' : '';
+        $order .= 'image_url ASC';
+        $product_id = absint( $product->get_id() );
+        foreach ( $schema['keys'] as $key ) {
+            // Column names and ORDER BY tokens above come exclusively from a fixed allowlist.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Bounded live read; optional registry may change without plugin activation.
+            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY {$order} LIMIT 8", $schema['table'], $key, $product_id, 'active', '' ), ARRAY_A );
+            if ( ! is_array( $rows ) || $wpdb->last_error ) {
+                continue;
+            }
+            foreach ( $rows as $row ) {
+                if ( $schema['http'] && in_array( absint( $row['http_status'] ?? 0 ), array( 404, 410 ), true ) && ! empty( $row['last_checked'] ) ) {
+                    continue;
+                }
+                $url = trim( (string) ( $row['image_url'] ?? '' ) );
+                if ( wp_http_validate_url( $url ) ) {
+                    return esc_url_raw( $url, array( 'http', 'https' ) );
+                }
+            }
+        }
+        return '';
+    }
+
     public static function register_shortcodes() {
         add_shortcode( 'taxocommerce_dependiente_moderno', array( __CLASS__, 'shortcode' ) );
 
@@ -261,9 +327,7 @@ final class TaxoCommerce_Dependiente_Search {
             if ( ! $product ) {
                 continue;
             }
-            $image_id = absint( $product->get_image_id() );
-            $image = $image_id ? wp_get_attachment_image_url( $image_id, 'woocommerce_thumbnail' ) : '';
-            $result['image'] = is_string( $image ) ? esc_url_raw( $image ) : '';
+            $result['image'] = self::product_image_url( $product );
             $result['price_html'] = wp_kses_post( $product->get_price_html() );
             $result['excerpt'] = wp_trim_words( wp_strip_all_tags( $product->get_short_description() ), 22 );
             $result['stock_status'] = (string) $product->get_stock_status();
