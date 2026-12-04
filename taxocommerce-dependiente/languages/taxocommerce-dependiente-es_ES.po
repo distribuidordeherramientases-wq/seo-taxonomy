@@ -2417,3 +2417,31 @@ msgstr "Utiliza el diagnóstico del aprendizaje M12 para revisar fallos individu
 #: includes/class-tcd-manual.php
 msgid "M12 diagnostic reports read stored lesson-12 item payloads in bounded keyset pages, reuse the original source checks and distinguish observations from proven causes. Exports are authenticated, scoped to one run and read-only; CSV neutralizes spreadsheet formulas. Running exports may be partial."
 msgstr "Los informes de diagnóstico M12 leen los elementos almacenados de la lección 12 mediante páginas acotadas por ID, reutilizan las comprobaciones originales y distinguen observaciones de causas probadas. Las exportaciones están autenticadas, limitadas a una ejecución y son de solo lectura; el CSV neutraliza fórmulas. Las exportaciones durante la ejecución pueden ser parciales."
+
+#: includes/class-tcd-continuous-training.php
+msgid "Source groups completed"
+msgstr "Grupos de fuentes revisados"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Changes detected"
+msgstr "Cambios detectados"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Last saved progress"
+msgstr "Último progreso guardado"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Next scheduled execution"
+msgstr "Próxima ejecución programada"
+
+#: includes/class-tcd-continuous-training.php
+msgid "No scheduled execution recorded"
+msgstr "No consta ninguna ejecución programada"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Scheduled execution overdue"
+msgstr "Ejecución programada vencida"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Detailed diagnostics are refreshed when the page is reloaded."
+msgstr "Los diagnósticos detallados se actualizan al recargar la página."

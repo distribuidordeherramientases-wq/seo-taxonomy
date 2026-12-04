@@ -101,7 +101,7 @@ function tcd_i18n_parse_mo( $path ) {
 }
 
 $pot = tcd_i18n_parse_po( $root . '/languages/taxocommerce-dependiente.pot' );
-if ( 518 !== count( $pot ) ) {
+if ( 525 !== count( $pot ) ) {
 	tcd_i18n_fail( 'Unexpected POT size: ' . count( $pot ) );
 }
 $required_check_ids = array(
@@ -122,6 +122,9 @@ $required_check_ids = array(
     'Download editor review (CSV)',
     'Download technical incidents (JSON)',
     'Completed with pending corrections',
+    'Source groups completed', 'Changes detected', 'Last saved progress',
+    'Next scheduled execution', 'No scheduled execution recorded',
+    'Scheduled execution overdue', 'Detailed diagnostics are refreshed when the page is reloaded.',
 );
 foreach ( $required_check_ids as $id ) {
     if ( ! array_key_exists( $id, $pot ) ) {

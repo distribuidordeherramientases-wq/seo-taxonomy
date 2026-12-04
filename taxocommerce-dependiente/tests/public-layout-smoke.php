@@ -118,6 +118,10 @@ tcd_expect( strpos( $html, 'class="tcd-assistant-products"' ) < strpos( $html, '
 tcd_expect( false !== strpos( $html, 'tcd-discovery-category' ), 'Current related product category has a dedicated section' );
 tcd_expect( false !== strpos( $html, 'tcd-discovery-links' ), 'Native product-category hierarchy has a dedicated section' );
 tcd_expect( false !== strpos( $html, 'tcd-discovery-sections' ), 'Optional related editorial and supplier sections are supported' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-category-image' ), 'Related category uses its saved thumbnail.' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-link-card' ), 'Taxonomy links use illustrated cards.' );
+tcd_expect( false === strpos( $html, '<h2>Categoría relacionada</h2>' ), 'Redundant related category heading is removed.' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-card-placeholder' ), 'Editorial cards have accessible fallback when there is no image.' );
 tcd_expect( false !== strpos( $html, 'tcd-discovery-affiliates' ), 'Reusable VEVOR and Amazon assets have a full-width results container' );
 tcd_expect( false !== strpos( $html, 'data.affiliate_blocks||{}' ), 'Affiliate HTML is bound to the current confirmed search response' );
 tcd_expect( false !== strpos( $html, "if(affiliatePanel){affiliatePanel.hidden=true;affiliatePanel.innerHTML='';}" ), 'New searches clear stale affiliate blocks' );

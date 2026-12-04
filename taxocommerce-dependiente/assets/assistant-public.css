@@ -737,3 +737,71 @@ body.tcd-assistant-standalone .page-corporate .page-content-box {
         order: 4;
     }
 }
+
+
+/* Editorial and taxonomy discovery cards with their WordPress media. */
+.tcd-assistant-layout .tcd-discovery-category-main {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(16px, 2vw, 26px);
+}
+.tcd-assistant-layout .tcd-discovery-category-main > div {
+    flex: 1;
+    min-width: 0;
+}
+.tcd-assistant-layout .tcd-discovery-category-image {
+    width: clamp(100px, 18vw, 210px);
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    border-radius: 9px;
+    background: #f8fafc;
+}
+.tcd-assistant-layout .tcd-discovery-link-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 16px;
+}
+.tcd-assistant-layout .tcd-discovery-link-card,
+.tcd-assistant-layout .tcd-discovery-extra-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+    min-width: 0;
+    border: 1px solid #dfe5eb;
+    border-radius: 10px;
+    background: #fff;
+    text-decoration: none;
+    overflow: hidden;
+}
+.tcd-assistant-layout .tcd-discovery-link-card img,
+.tcd-assistant-layout .tcd-discovery-extra-card img,
+.tcd-assistant-layout .tcd-discovery-card-placeholder {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    border-radius: 7px;
+    background: #f1f5f9;
+}
+.tcd-assistant-layout .tcd-discovery-link-card span:last-child,
+.tcd-assistant-layout .tcd-discovery-extra-card span:last-child {
+    font-weight: 600;
+    line-height: 1.4;
+}
+.tcd-assistant-layout .tcd-affiliate-admin-note {
+    padding: 14px 18px;
+    border: 1px solid #dfe5eb;
+    border-radius: 9px;
+    background: #fff;
+}
+@media (max-width: 700px) {
+    .tcd-assistant-layout .tcd-discovery-category-main {
+        flex-direction: column;
+    }
+    .tcd-assistant-layout .tcd-discovery-category-image {
+        width: min(100%, 280px);
+    }
+}
