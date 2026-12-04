@@ -126,7 +126,7 @@ tcd_expect( false !== strpos( $html, 'tcd-product-link' ), 'Product feedback cod
 tcd_expect( false !== strpos( $html, 'tcd-store-grid' ), 'Storefront cards restore legacy commercial product layout' );
 tcd_expect( false !== strpos( $html, 'tcd-store-image' ), 'Product cards support image or missing-image placeholder' );
 tcd_expect( false !== strpos( $html, 'tcd-store-price' ), 'Product cards render WooCommerce price when available' );
-tcd_expect( false !== strpos( $html, 'tcd-store-related' ), 'Categories are linked below the product results' );
+tcd_expect( false !== strpos( $html, 'class="tcd-discovery-category"' ), 'Category and descriptive links are full width after product results' );
 tcd_expect( false !== strpos( $html, 'tcd-choice-card' ), 'Ambiguous queries retain selectable clarification cards' );
 tcd_expect( false !== strpos( $html, 'responsePanel.hidden=matched' ), 'Confident product results take priority over generic response text' );
 tcd_expect( false !== strpos( $html, 'if(matched){' ), 'Rating appears only after confirmed product results' );
@@ -156,7 +156,7 @@ tcd_expect( false !== strpos( $css, '.tcd-public-shell__main' ), 'Full-width mai
 tcd_expect( false !== strpos( $css, '.tcd-public-shell__footer' ), 'Footer is outside query columns' );
 tcd_expect( false !== strpos( $css, 'grid-template-columns:' ), 'Classic query sidebar and conversation are side by side' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-querylog' ), 'Left query trace is visibly styled' );
-tcd_expect( false !== strpos( $css, '.tcd-assistant-portrait' ), 'Featured portrait is compact within sidebar' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-portrait' ), 'Configured featured portrait is compact within top search row' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-response' ), 'Responses dominate main panel' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-feedback' ), 'Explicit rating appears within response' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-products' ), 'Products appear below response when returned' );
