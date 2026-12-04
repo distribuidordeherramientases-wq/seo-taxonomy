@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.41
+Stable tag: 0.2.42
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -25,7 +25,7 @@ TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalo
 * CSV supplier imports and explicit manual product-source registration.
 * User-initiated URL observations using public structured product data, without automatic commercial updates.
 * Opt-in persistent supplier availability checks for accepted inventory, with five speed ceilings, pause/resume, provider backoff and optional repetition 24 hours after a completed cycle. Uses WordPress HTTP API to request existing supplier URLs with an identifiable user agent, Action Scheduler or WP-Cron. Only exact structured availability evidence updates the intermediate inventory; ambiguous results preserve the prior values. The persistent worker uses no additional external service or AI.
-* Optional indexed availability pilot (Google or Bing via SerpApi), one reference per explicit administrator action, read-only provisional evidence. No automatic external search and no prices.
+* Optional multi-source indexed availability (Google, Bing and Google Shopping via SerpApi; Google via ScraperAPI), one reference per explicit administrator action, read-only provisional evidence. No automatic external search and no prices.
 * Reusable CSV mapping templates.
 * Generic canonical CSV import format and price-only update format; no provider templates preinstalled.
 * Compatibility with existing regional CSV feed parsing without preloading third-party supplier presets.
@@ -50,7 +50,7 @@ Explicitly excluded:
 
 == External services ==
 
-The optional indexed availability pilot sends the public supplier URL host/path and search market to SerpApi (https://serpapi.com/), using an administrator-configured API key. Query strings, customer data and inventory IDs are not sent. Each explicit request may consume API quota. No external requests occur unless the administrator presses a search button. SerpApi's terms: https://serpapi.com/terms ; privacy: https://serpapi.com/privacy . Search evidence is provisional, not verified stock; results are not persisted by the plugin. Configure TCSUP_SERPAPI_KEY in wp-config.php or reuse the optional site connection (SEO_OJEADOR_SERPAPI_KEY or existing seo_ojeador_shopping_settings). A separate TaxoCommerce module is not required.
+Optional indexed availability queries send the public product title, URL host/path and search market to SerpApi (https://serpapi.com/) and/or ScraperAPI (https://www.scraperapi.com/). Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php, or reuse the optional site connection (SEO_OJEADOR_SERPAPI_KEY, SEO_OJEADOR_SCRAPERAPI_KEY or existing seo_ojeador_shopping_settings). A separate plugin is not required. No customer data, inventory IDs or supplier URL query strings are transmitted. Google Shopping uses at most two API requests, each other source one, all configured sources at most five; API credits may be consumed. No automatic requests. Terms and privacy: https://serpapi.com/terms ; https://serpapi.com/privacy ; https://www.scraperapi.com/terms-of-service/ ; https://www.scraperapi.com/privacy-policy/. Search creation dates are not stock observation dates. Results are provisional and not persisted; no stock or price updates.
 
 == Installation ==
 
@@ -60,6 +60,9 @@ The optional indexed availability pilot sends the public supplier URL host/path 
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.42 =
+* Expand indexed availability to public reference/title searches, Google Shopping seller details and optional independent ScraperAPI Google Search. One explicit combined check or individual source; bounded requests, per-source HTTP/results/exact matches and timestamps. Ignore only known attribution query parameters, retain variants and market. Never infer stock from missing offers, delivery or other sellers; conflicting signals remain provisional. No price extraction, inventory writes or background paid queries. Issue #3241.
 
 = 0.2.41 =
 * Optional single-reference indexed availability pilot in Synchronization via SerpApi Google/Bing. Explicit action may consume quota. Exact URL matching, isolated availability markers, conflicting/unknown results and separate search timestamp; no stock crawl date inferred. No prices, catalogue or WooCommerce writes, no automatic fallback or scheduled external requests. Existing direct synchronization unchanged. Issue #3241.
