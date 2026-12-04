@@ -2096,3 +2096,31 @@ msgstr ""
 #: includes/class-tcd-manual.php
 msgid "M12 diagnostic reports read stored lesson-12 item payloads in bounded keyset pages, reuse the original source checks and distinguish observations from proven causes. Exports are authenticated, scoped to one run and read-only; CSV neutralizes spreadsheet formulas. Running exports may be partial."
 msgstr ""
+
+#: includes/class-tcd-continuous-training.php
+msgid "Source groups completed"
+msgstr ""
+
+#: includes/class-tcd-continuous-training.php
+msgid "Changes detected"
+msgstr ""
+
+#: includes/class-tcd-continuous-training.php
+msgid "Last saved progress"
+msgstr ""
+
+#: includes/class-tcd-continuous-training.php
+msgid "Next scheduled execution"
+msgstr ""
+
+#: includes/class-tcd-continuous-training.php
+msgid "No scheduled execution recorded"
+msgstr ""
+
+#: includes/class-tcd-continuous-training.php
+msgid "Scheduled execution overdue"
+msgstr ""
+
+#: includes/class-tcd-continuous-training.php
+msgid "Detailed diagnostics are refreshed when the page is reloaded."
+msgstr ""

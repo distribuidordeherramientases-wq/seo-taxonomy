@@ -1,3 +1,6 @@
+= 0.3.62 (2026-12-04) =
+* Show live M12 progress from committed checkpoints. During detection show scanned records and completed source groups; during learning show exact resolved/total, successful, failed, deferred and pending units. Display last committed progress and scheduled execution (including overdue or missing schedule); refresh only the progress and quality tables through a read-only authenticated AJAX request while visible, with backoff on errors. Existing learning, scheduling, priority, data and diagnostics stay unchanged. Issue #3274.
+
 = 0.3.56 (2026-12-04) =
 * Layout: featured-image portrait and search above left query trace and right storefront product cards, followed by full-width category navigation and related content.
 * Native WooCommerce category description, parent/child terms and real published editorial links; optional verified hub, FAQ and supplier products via independent WordPress filter, hidden when absent.

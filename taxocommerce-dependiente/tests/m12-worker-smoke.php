@@ -245,6 +245,8 @@ try {
     m12_start();
     $first = TaxoCommerce_Dependiente_Continuous_Training::state();
     $run_id = $first['id'];
+    $summary = TaxoCommerce_Dependiente_Continuous_Training::progress_summary( $first );
+    check_m12( $summary['active'] && $summary['scanning'] && null === $summary['percent'] && 0 === $summary['scanned'] && 7 === $summary['groups_total'] && 'product_cat' === $summary['kind'], 'Scan shows real source progress without fake percentage' );
     $db->force_lock_busy = true; m12_tick(); $db->force_lock_busy = false;
     check_m12( TaxoCommerce_Dependiente_Continuous_Training::state()['progress']['cursor'] === 0, 'Concurrent worker excluded' );
     for ( $i = 0; $i < 10; ++$i ) m12_tick();
@@ -257,6 +259,8 @@ try {
     for ( $i = 0; $i < 3000 && 'building' === TaxoCommerce_Dependiente_Continuous_Training::state()['status']; ++$i ) m12_tick();
     $sealed = TaxoCommerce_Dependiente_Continuous_Training::state();
     check_m12( 'learning' === $sealed['status'], 'Scan seals queue' );
+    $summary = TaxoCommerce_Dependiente_Continuous_Training::progress_summary( $sealed );
+    check_m12( ! $summary['scanning'] && 7 === $summary['groups_done'] && $summary['detected'] === $sealed['source_count'] && $summary['pending'] === $summary['detected'] && 0.0 === $summary['percent'] && ! empty( $summary['last_progress_at'] ), 'Sealed queue has exact denominator and persisted progress timestamp' );
     check_m12( 617 === $sealed['progress']['counts']['product']['new'] && 1 === $sealed['progress']['counts']['product']['modified'] && 1 === $sealed['progress']['counts']['product']['retired'] && 1 === $sealed['progress']['counts']['product']['unchanged'], 'All 620 original/live product IDs classified; no 300 limit loss' );
     check_m12( 320 === $sealed['progress']['counts']['faq']['new'], 'All FAQ rows scanned beyond 300' );
     check_m12( 1 === $sealed['progress']['counts']['page']['modified'] && 1 === $sealed['progress']['counts']['post']['modified'], 'Independent page and post changes' );
@@ -269,6 +273,8 @@ try {
     check_m12( $run_id === TaxoCommerce_Dependiente_Continuous_Training::state()['id'], 'Resume failed checkpoint' );
     $state = m12_finish();
     check_m12( 'quality_failed' === $state['status'], 'Failed/deferred units visible' );
+    $summary = TaxoCommerce_Dependiente_Continuous_Training::progress_summary( $state );
+    check_m12( ! $summary['active'] && 100.0 === $summary['percent'] && 0 === $summary['pending'] && 1 === $summary['failed'] && 1 === $summary['deferred'] && $summary['processed'] === $summary['detected'] - 2, 'Finished progress is distinct from successful learning' );
     check_m12( 1 === $state['progress']['counts']['product']['failed'] && 1 === $state['progress']['counts']['product']['deferred'], 'Separate failure and concurrent-change evidence' );
     check_m12( 99 === $db->knowledge['product:305'] && ! isset( $db->knowledge['product:306'] ), 'Failed/deferred source keeps prior valid memory' );
     check_m12( ! isset( $db->knowledge['product:2'] ) && 2 === $db->knowledge['product:1'], 'Retirement and changed product applied' );
@@ -281,6 +287,8 @@ try {
     $calls = count( TaxoCommerce_Dependiente_Intelligence::$calls );
     m12_start(); $state = m12_finish();
     check_m12( 'completed' === $state['status'] && 0 === $state['source_count'] && $calls === count( TaxoCommerce_Dependiente_Intelligence::$calls ), 'Zero changes means zero retraining' );
+    $summary = TaxoCommerce_Dependiente_Continuous_Training::progress_summary( $state );
+    check_m12( 100.0 === $summary['percent'] && 0 === $summary['resolved'] && 0 === $summary['pending'], 'Zero-change completed run has no pending work' );
     foreach ( $original_snapshots as $id => $snapshot ) check_m12( $snapshot === $db->snapshots[$id] && $original_items[$id] === $db->items[$id], 'Original course snapshots and material unchanged' );
     check_m12( 'original' === TaxoCommerce_Dependiente_Academy::state()['run_id'] && 'completed' === TaxoCommerce_Dependiente_Academy::state()['status'], 'Original course state unchanged' );
     echo "PASS: M12 worker with 620 product IDs, 321 FAQ IDs, independent categories/pages/posts, stop/resume, concurrency, rollback, retirement, retry and zero-change run.\n";
