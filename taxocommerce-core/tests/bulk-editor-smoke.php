@@ -99,8 +99,8 @@ function bulk( $type, $id, $field, $value ) { return TaxoCommerce_Core_Bulk_Edit
 foreach ( array( 1 => 'page', 2 => 'post', 3 => 'product', 4 => 'page' ) as $id => $type ) {
     $GLOBALS['posts'][ $id ] = (object) array( 'ID' => $id, 'post_type' => $type, 'post_status' => 4 === $id ? 'trash' : 'draft', 'post_title' => 'Original', 'post_name' => 'keep-' . $id, 'post_content' => '<p>Original body</p>', 'post_excerpt' => 'Original excerpt' );
 }
-foreach ( array( 'product_cat' => array( 11 => 0, 12 => 11, 13 => 0 ), 'product_tag' => array( 21 => 0, 22 => 0 ), 'category' => array( 31 => 0, 32 => 31, 33 => 0 ), 'post_tag' => array( 41 => 0, 42 => 0 ) ) as $tax => $terms ) {
-    foreach ( $terms as $id => $parent ) $GLOBALS['terms'][ $tax ][ $id ] = (object) array( 'term_id' => $id, 'taxonomy' => $tax, 'name' => 'Keep ' . $id, 'slug' => 'term-' . $id, 'parent' => $parent, 'description' => 'Original' );
+foreach ( array( 'product_cat' => array( 11 => 0, 12 => 11, 13 => 0 ), 'product_tag' => array( 21 => 0, 22 => 0 ), 'category' => array( 31 => 0, 32 => 31, 33 => 0 ), 'post_tag' => array( 41 => 0, 42 => 0 ) ) as $tax => $fixture_terms ) {
+    foreach ( $fixture_terms as $id => $parent ) $GLOBALS['terms'][ $tax ][ $id ] = (object) array( 'term_id' => $id, 'taxonomy' => $tax, 'name' => 'Keep ' . $id, 'slug' => 'term-' . $id, 'parent' => $parent, 'description' => 'Original' );
 }
 $GLOBALS['product'] = new TCC_Bulk_Product();
 $GLOBALS['assign'] = array( 2 => array( 'category' => array( 31 ), 'post_tag' => array( 41 ) ), 3 => array( 'product_cat' => array( 11 ), 'product_tag' => array( 21 ) ) );
