@@ -379,12 +379,21 @@ final class TaxoCommerce_Dependiente_Search {
             : '';
         ob_start(); ?>
         <div class="tcd-assistant-layout<?php echo $portrait ? ' tcd-assistant-layout--with-image' : ''; ?>">
-            <aside class="tcd-assistant-side" aria-label="Recorrido de la búsqueda">
+            <div class="tcd-assistant-intro">
                 <?php if ( $portrait ) : ?>
                     <figure class="tcd-assistant-portrait">
                         <?php echo wp_kses_post( $portrait ); ?>
                     </figure>
                 <?php endif; ?>
+                <form class="tcd-assistant-form" action="<?php echo esc_url( $endpoint ); ?>" method="get">
+                    <label for="<?php echo esc_attr( $input_id ); ?>"><strong>¿Qué herramienta o información necesitas?</strong></label>
+                    <div class="tcd-assistant-form-fields">
+                        <input id="<?php echo esc_attr( $input_id ); ?>" name="q" required maxlength="180" type="search">
+                        <button type="submit">Preguntar a Dependiente</button>
+                    </div>
+                </form>
+            </div>
+            <aside class="tcd-assistant-side" aria-label="Recorrido de la búsqueda">
                 <section class="tcd-assistant-querylog">
                     <h2>Recorrido de la búsqueda</h2>
                     <div class="tcd-assistant-querylog-content" aria-live="polite">
@@ -392,45 +401,46 @@ final class TaxoCommerce_Dependiente_Search {
                     </div>
                 </section>
             </aside>
-        <div id="<?php echo esc_attr( $id ); ?>" class="tcd-assistant" data-search="<?php echo esc_url( $endpoint ); ?>" data-feedback="<?php echo esc_url( $feedback_endpoint ); ?>">
-            <form class="tcd-assistant-form" action="<?php echo esc_url( $endpoint ); ?>" method="get">
-                <label for="<?php echo esc_attr( $input_id ); ?>"><strong>¿Qué herramienta o información necesitas?</strong></label>
-                <div class="tcd-assistant-form-fields">
-                    <input id="<?php echo esc_attr( $input_id ); ?>" name="q" required maxlength="180" type="search">
-                    <button type="submit">Preguntar a Dependiente</button>
+            <div id="<?php echo esc_attr( $id ); ?>" class="tcd-assistant" data-search="<?php echo esc_url( $endpoint ); ?>" data-feedback="<?php echo esc_url( $feedback_endpoint ); ?>">
+                <div class="tcd-assistant-workspace">
+                    <section class="tcd-assistant-response" aria-label="Respuesta del Dependiente" hidden>
+                        <h2>Respuesta de Dependiente</h2>
+                        <div class="tcd-assistant-status" aria-live="polite"></div>
+                        <div class="tcd-assistant-clarification"></div>
+                    </section>
+                    <section class="tcd-assistant-products" aria-label="Resultados de la búsqueda" hidden>
+                        <h2 class="tcd-assistant-results-heading">Productos que mejor encajan</h2>
+                        <div class="tcd-assistant-results"></div>
+                        <div class="tcd-assistant-feedback" aria-live="polite" hidden></div>
+                    </section>
                 </div>
-            </form>
-            <div class="tcd-assistant-workspace">
-                <section class="tcd-assistant-response" aria-label="Respuesta del Dependiente" hidden>
-                    <h2>Respuesta de Dependiente</h2>
-                    <div class="tcd-assistant-status" aria-live="polite"></div>
-                    <div class="tcd-assistant-clarification"></div>
-                </section>
-                <section class="tcd-assistant-products" aria-label="Resultados de la búsqueda" hidden>
-                    <h2 class="tcd-assistant-results-heading">Productos que mejor encajan</h2>
-                    <div class="tcd-assistant-results"></div>
-                    <div class="tcd-assistant-suggestions"></div>
-                    <div class="tcd-assistant-feedback" aria-live="polite" hidden></div>
-                </section>
+            </div>
+            <div class="tcd-assistant-discovery" hidden>
+                <section class="tcd-discovery-category" aria-label="Información de la categoría" hidden></section>
+                <nav class="tcd-discovery-links" aria-label="Enlaces relacionados" hidden></nav>
+                <div class="tcd-discovery-sections" hidden></div>
             </div>
             <p class="tcd-assistant-note">Dependiente interpreta la necesidad con conocimiento semántico, memoria L9 y feedback validado de uso real.</p>
-        </div>
         </div>
         <script>
         (function(){
             var root=document.getElementById(<?php echo wp_json_encode( $id ); ?>);
             if(!root)return;
-            var form=root.querySelector('.tcd-assistant-form');
+            var layout=root.closest('.tcd-assistant-layout');
+            var form=layout?layout.querySelector('.tcd-assistant-form'):null;
+            if(!form)return;
             var input=form.querySelector('input[name="q"]');
             var status=root.querySelector('.tcd-assistant-status');
             var clarification=root.querySelector('.tcd-assistant-clarification');
             var results=root.querySelector('.tcd-assistant-results');
-            var suggestions=root.querySelector('.tcd-assistant-suggestions');
             var responsePanel=root.querySelector('.tcd-assistant-response');
             var productsPanel=root.querySelector('.tcd-assistant-products');
             var feedback=root.querySelector('.tcd-assistant-feedback');
-            var layout=root.closest('.tcd-assistant-layout');
             var queryLog=layout?layout.querySelector('.tcd-assistant-querylog-content'):null;
+            var discovery=layout?layout.querySelector('.tcd-assistant-discovery'):null;
+            var categoryPanel=layout?layout.querySelector('.tcd-discovery-category'):null;
+            var linksPanel=layout?layout.querySelector('.tcd-discovery-links'):null;
+            var sectionsPanel=layout?layout.querySelector('.tcd-discovery-sections'):null;
             var searchEndpoint=root.getAttribute('data-search');
             var feedbackEndpoint=root.getAttribute('data-feedback');
             var storageKey='tcd_feedback_session';
@@ -454,10 +464,13 @@ final class TaxoCommerce_Dependiente_Search {
             function clear(){
                 clarification.innerHTML='';
                 results.innerHTML='';
-                suggestions.innerHTML='';
                 feedback.innerHTML='';
                 feedback.hidden=true;
                 productsPanel.hidden=true;
+                if(discovery)discovery.hidden=true;
+                if(categoryPanel){categoryPanel.hidden=true;categoryPanel.innerHTML='';}
+                if(linksPanel){linksPanel.hidden=true;linksPanel.innerHTML='';}
+                if(sectionsPanel){sectionsPanel.hidden=true;sectionsPanel.innerHTML='';}
             }
 
             function renderLog(data){
@@ -650,16 +663,47 @@ final class TaxoCommerce_Dependiente_Search {
                             }catch(e){}
                         });
                     });
-                    var cats=data.suggestions||[];
-                    suggestions.innerHTML=cats.length
-                        ? '<div class="tcd-store-related"><strong>Categorías relacionadas</strong><div>'
-                            +cats.filter(function(cat){return cat.url;}).slice(0,5).map(function(cat){
-                                return '<a href="'+esc(cat.url)+'">'+esc(cat.name||cat.label||'Categoría')+'</a>';
-                            }).join('')+'</div></div>'
-                        : '';
                 } else {
                     results.innerHTML='';
-                    suggestions.innerHTML='';
+
+                }
+
+                if(rows.length && discovery){
+                    var navigation=data.navigation||{};
+                    var category=navigation.category||null;
+                    var links=Array.isArray(navigation.links)?navigation.links:[];
+                    var sections=Array.isArray(navigation.sections)?navigation.sections:[];
+                    if(category&&category.name&&category.url){
+                        categoryPanel.innerHTML='<h2>Categoría relacionada</h2>'
+                            +'<h3><a href="'+esc(category.url)+'">'+esc(category.name)+'</a></h3>'
+                            +(category.description?'<p>'+esc(category.description)+'</p>':'')
+                            +'<a class="tcd-discovery-action" href="'+esc(category.url)+'">Explorar esta categoría</a>';
+                        categoryPanel.hidden=false;
+                    }
+                    if(links.length){
+                        linksPanel.innerHTML='<h2>Explorar categorías relacionadas</h2><ul>'
+                            +links.slice(0,12).map(function(item){
+                                return '<li><a href="'+esc(item.url||'#')+'">'+esc(item.name||'Categoría')+'</a></li>';
+                            }).join('')+'</ul>';
+                        linksPanel.hidden=false;
+                    }
+                    if(sections.length){
+                        sectionsPanel.innerHTML=sections.slice(0,8).map(function(section){
+                            var items=Array.isArray(section.items)?section.items:[];
+                            if(!items.length||!section.title)return '';
+                            return '<section class="tcd-discovery-extra"><h2>'+esc(section.title)+'</h2>'
+                                +(section.description?'<p>'+esc(section.description)+'</p>':'')
+                                +'<div class="tcd-discovery-extra-grid">'
+                                +items.slice(0,6).map(function(item){
+                                    return '<a class="tcd-discovery-extra-card" href="'+esc(item.url||'#')+'">'
+                                        +(item.image?'<img loading="lazy" decoding="async" src="'+esc(item.image)+'" alt="">':'')
+                                        +'<span>'+esc(item.name||'Ver contenido')+'</span></a>';
+                                }).join('')
+                                +'</div></section>';
+                        }).join('');
+                        sectionsPanel.hidden=!sectionsPanel.innerHTML;
+                    }
+                    discovery.hidden=categoryPanel.hidden&&linksPanel.hidden&&sectionsPanel.hidden;
                 }
             }
 
