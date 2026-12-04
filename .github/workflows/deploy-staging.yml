@@ -106,6 +106,7 @@ jobs:
             fi
             if [ "$slug" = "taxocommerce-mail-pro" ]; then
               php "$slug/tests/smoke.php"
+              php "$slug/tests/early-i18n-smoke.php"
             fi
             if [ "$slug" = "taxocommerce-google-bing" ]; then
               php "$slug/tests/ecommerce-smoke.php"
