@@ -4148,3 +4148,31 @@ msgstr "No permission to run autocheck."
 #: includes/class-taxocommerce-core.php
 msgid "Private task agenda, calendar, categories and indicators."
 msgstr "Private task agenda, calendar, categories and indicators."
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Edición masiva"
+msgstr "Bulk edit"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Elementos por página"
+msgstr "Items per page"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Recargar"
+msgstr "Reload"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Detener"
+msgstr "Stop"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Añadir"
+msgstr "Add"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Precio normal"
+msgstr "Regular price"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Precio de oferta"
+msgstr "Sale price"

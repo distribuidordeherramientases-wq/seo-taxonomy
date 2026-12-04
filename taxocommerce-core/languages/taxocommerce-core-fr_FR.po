@@ -3862,3 +3862,31 @@ msgstr "Vous n'êtes pas autorisé à exécuter l'autocontrôle."
 #: includes/class-taxocommerce-core.php
 msgid "Private task agenda, calendar, categories and indicators."
 msgstr "Agenda privée des tâches, calendrier, catégories et indicateurs."
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Edición masiva"
+msgstr "Modification groupée"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Elementos por página"
+msgstr "Éléments par page"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Recargar"
+msgstr "Recharger"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Detener"
+msgstr "Arrêter"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Añadir"
+msgstr "Ajouter"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Precio normal"
+msgstr "Prix normal"
+
+#: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
+msgid "Precio de oferta"
+msgstr "Prix promotionnel"

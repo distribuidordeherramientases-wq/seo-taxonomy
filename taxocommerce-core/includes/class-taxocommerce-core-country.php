@@ -214,14 +214,17 @@ final class TaxoCommerce_Core_Country {
 		return true;
 	}
 
-	public static function set_term( $id, $country ) {
+	public static function set_term( $id, $country, $taxonomy = 'product_cat' ) {
 		$id = absint( $id );
 		$raw = strtoupper( trim( (string) $country ) );
 		if ( '' !== $raw && ! self::valid( $raw ) ) {
 			return new WP_Error( 'tc_country_invalid', __( 'País no válido.', 'taxocommerce-core' ) );
 		}
 		$country = self::normalize( $raw );
-		$taxonomy = get_taxonomy( 'product_cat' );
+		if ( ! in_array( $taxonomy, array( 'product_cat', 'category' ), true ) ) {
+			return new WP_Error( 'tc_country_invalid', __( 'País no válido.', 'taxocommerce-core' ) );
+		}
+		$taxonomy = get_taxonomy( $taxonomy );
 		if ( ! $taxonomy || ! current_user_can( $taxonomy->cap->edit_terms ) ) {
 			return new WP_Error( 'tc_country_permission', __( 'No se puede actualizar el país de esta categoría.', 'taxocommerce-core' ) );
 		}

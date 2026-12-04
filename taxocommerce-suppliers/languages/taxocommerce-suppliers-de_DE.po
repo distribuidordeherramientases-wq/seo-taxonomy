@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.41\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.42\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2651,3 +2651,15 @@ msgstr "Suchmarkt (Sprache-Land)"
 
 msgid "In Synchronization, enter one inventory ID and a search market, then choose Google or Bing. Each explicit click can consume SerpApi quota. Configure TCSUP_SERPAPI_KEY in wp-config.php or reuse the existing optional site connection. Results are provisional and never modify inventory. No prices are retrieved by this pilot."
 msgstr "Geben Sie in der Synchronisierung eine Inventar-ID und einen Suchmarkt ein und wählen Sie Google oder Bing. Jeder ausdrückliche Klick kann SerpApi-Kontingent verbrauchen. Konfigurieren Sie TCSUP_SERPAPI_KEY in wp-config.php oder verwenden Sie die optionale vorhandene Website-Verbindung. Ergebnisse sind vorläufig und ändern niemals das Inventar. Dieser Pilot ruft keine Preise ab."
+
+msgid "Search service is not configured."
+msgstr "Der Suchdienst ist nicht konfiguriert."
+
+msgid "All configured sources"
+msgstr "Alle konfigurierten Quellen"
+
+msgid "Searches may consume API credits. Google Shopping uses up to two requests; each other source uses one. Only the public product title, URL path and market are sent. No inventory changes."
+msgstr "Suchanfragen können API-Guthaben verbrauchen. Google Shopping nutzt bis zu zwei Anfragen, jede andere Quelle eine. Nur öffentlicher Produkttitel, URL-Pfad und Markt werden gesendet. Keine Bestandsänderungen."
+
+msgid "In Synchronization, enter one inventory ID and a search market, then choose a source or All configured sources. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Geben Sie unter Synchronisierung eine Bestands-ID und einen Suchmarkt ein und wählen Sie eine Quelle oder Alle konfigurierten Quellen. SerpApi unterstützt Google, Bing und Google Shopping; ScraperAPI liefert unabhängige Google-Ergebnisse. Konfigurieren Sie TCSUP_SERPAPI_KEY und/oder TCSUP_SCRAPERAPI_KEY in wp-config.php oder verwenden Sie die optionale Website-Verbindung. Ergebnisse sind vorläufig und ändern den Bestand nie. Es werden keine Preise abgerufen."
