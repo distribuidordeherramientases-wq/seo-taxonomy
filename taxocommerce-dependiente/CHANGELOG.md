@@ -1,3 +1,9 @@
+## [0.3.60] — 2026-12-04 — Scroll sin columna lateral en resultados extendidos (#3265)
+
+- El recorrido de la búsqueda deja de ser fijo al desplazarse: se mantiene junto a la respuesta y resultados, sin solapar los contenidos posteriores.
+- Las categorías relacionadas, los enlaces internos y los assets VEVOR/Amazon conservan su distribución a todo el ancho, con separación visual respecto a la zona de resultados.
+- No se modifica la lógica de búsqueda, aprendizaje, feedback o afiliación; se mantiene el diseño adaptable en móviles.
+
 ## [0.3.59] — 2026-12-04 — Footer comercial y bloques de afiliados tras resultados (#3262)
 
 - Las páginas dedicadas reutilizan el footer completo de TaxoCommerce Templates cuando está activo, sin duplicar cierre HTML ni `wp_footer()`. Sin Templates se conserva el footer propio y autónomo.
