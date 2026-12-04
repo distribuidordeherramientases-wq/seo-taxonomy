@@ -1,3 +1,7 @@
+## [0.4.88] — 2026-12-04 — Safe bulk content editing (#3268)
+
+- Add explicit multi-selection and single-field bulk editing in the unified content manager for products, product categories, pages, posts and a new native post-category view. Choose 25, 50 or 100 visible records; select individuals or all displayed editable records. Use native WP/Woo CRUD, per-object capabilities, nonce, status and field validation, bounded sequential requests, explicit confirmation, stop and per-record feedback. Preserve unrelated fields, IDs, slugs, SKU and links; no permanent deletion. Products/posts add or remove existing categories/tags without replacing unrelated assignments. Keep individual editing and optional extensions independent. Issue #3268.
+
 ## [0.4.87] — 2026-11-26 — Standalone Mail Lite (#2975)
 
 - Exclude the historical Mail Lite slug `taxocommerce-mail` from registered, installed and local ZIP family discovery, without renaming the plugin or removing its package. Mail Pro and other extensions remain discoverable.
