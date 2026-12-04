@@ -41,6 +41,7 @@ final class TaxoCommerce_Core_Content_Manager {
 	public function register_hooks() {
 		add_action( 'admin_post_taxocommerce_core_save_content', array( $this, 'save_content' ) );
         TaxoCommerce_Core_Editor_UI::register_hooks();
+        TaxoCommerce_Core_Bulk_Editor::register_hooks();
         TaxoCommerce_Core_Architecture_Report::register_hooks();
         TaxoCommerce_Core_Content_Inventory::register_hooks();
 	}
@@ -66,7 +67,7 @@ final class TaxoCommerce_Core_Content_Manager {
             echo '</div>';
             return;
         }
-        if ( ! in_array( $content_type, array( 'anomalies', 'architecture', 'summary' ), true ) && 'edit' === $action && $item_id ) {
+        if ( ! in_array( $content_type, array( 'anomalies', 'architecture', 'summary', 'wp_categories' ), true ) && 'edit' === $action && $item_id ) {
             echo '<div class="wrap tc-content-editor-wrap">';
             $this->render_editor( $content_type, $item_id );
             echo '</div>';
@@ -191,7 +192,7 @@ final class TaxoCommerce_Core_Content_Manager {
 	 */
 	private function request_content_type() {
 		$type = isset( $_GET['tc_type'] ) ? sanitize_key( wp_unslash( $_GET['tc_type'] ) ) : 'summary'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filter.
-		return in_array( $type, array( 'summary', 'products', 'categories', 'posts', 'pages', 'faqs', 'anomalies', 'architecture' ), true ) ? $type : 'summary';
+		return in_array( $type, array( 'summary', 'products', 'categories', 'posts', 'pages', 'wp_categories', 'faqs', 'anomalies', 'architecture' ), true ) ? $type : 'summary';
 	}
 
 	/**
@@ -207,6 +208,7 @@ final class TaxoCommerce_Core_Content_Manager {
 			'categories' => __( 'Categorías de producto', 'taxocommerce-core' ),
 			'posts'      => __( 'Posts', 'taxocommerce-core' ),
 			'pages'      => __( 'Páginas', 'taxocommerce-core' ),
+            'wp_categories' => __( 'Categorías de entradas', 'taxocommerce-core' ),
             'faqs'       => class_exists( 'TaxoCommerce_FAQs' ) ? __( 'FAQs', 'taxocommerce-core' ) : '',
             'anomalies'  => __( 'Anomalías', 'taxocommerce-core' ),
 		);
@@ -230,11 +232,12 @@ final class TaxoCommerce_Core_Content_Manager {
 	 * @return void
 	 */
 	private function render_kpis( $content_type ) {
-		if ( 'categories' === $content_type ) {
-			$total     = wp_count_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
+		if ( in_array( $content_type, array( 'categories', 'wp_categories' ), true ) ) {
+			$taxonomy = TaxoCommerce_Core_Bulk_Editor::taxonomy( $content_type );
+			$total     = wp_count_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => false ) );
 			$non_empty = get_terms(
 				array(
-					'taxonomy'   => 'product_cat',
+					'taxonomy'   => $taxonomy,
 					'hide_empty' => true,
 					'fields'     => 'ids',
 				)
@@ -242,7 +245,7 @@ final class TaxoCommerce_Core_Content_Manager {
 
 			$cards = array(
 				__( 'Categorías', 'taxocommerce-core' )    => is_wp_error( $total ) ? 0 : absint( $total ),
-				__( 'Con productos', 'taxocommerce-core' ) => is_wp_error( $non_empty ) ? 0 : count( $non_empty ),
+				( 'categories' === $content_type ? __( 'Con productos', 'taxocommerce-core' ) : translate( 'Posts', 'default' ) ) => is_wp_error( $non_empty ) ? 0 : count( $non_empty ),
 			);
 		} else {
 			$counts = wp_count_posts( $this->post_type_for_content( $content_type ) );
@@ -295,7 +298,7 @@ final class TaxoCommerce_Core_Content_Manager {
                 <input id="tc-content-search" type="search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php echo esc_attr__( 'Título o descripción…', 'taxocommerce-core' ); ?>">
             </div>
 
-            <?php if ( 'categories' !== $content_type ) : ?>
+            <?php if ( ! in_array( $content_type, array( 'categories', 'wp_categories' ), true ) ) : ?>
                 <div class="tc-content-filter-field">
                     <label for="tc-content-status"><?php echo esc_html__( 'Estado', 'taxocommerce-core' ); ?></label>
                     <select id="tc-content-status" name="tc_status">
@@ -331,6 +334,16 @@ final class TaxoCommerce_Core_Content_Manager {
                 </div>
             <?php endif; ?>
 
+            <?php if ( in_array( $content_type, array( 'products', 'categories', 'pages', 'posts', 'wp_categories' ), true ) ) : ?>
+                <div class="tc-content-filter-field">
+                    <label for="tc-bulk-per-page"><?php echo esc_html( translate( 'Number of items per page:', 'default' ) ); ?></label>
+                    <select id="tc-bulk-per-page" name="tc_per_page">
+                        <?php foreach ( array( 25, 50, 100 ) as $size ) : ?>
+                            <option value="<?php echo esc_attr( (string) $size ); ?>" <?php selected( $this->per_page(), $size ); ?>><?php echo esc_html( (string) $size ); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            <?php endif; ?>
             <div class="tc-content-filter-actions">
                 <button class="button button-primary"><?php echo esc_html__( 'Aplicar filtros', 'taxocommerce-core' ); ?></button>
                 <a class="button" href="<?php echo esc_url( add_query_arg( array( 'page' => self::PAGE_SLUG, 'tc_type' => $content_type ), admin_url( 'admin.php' ) ) ); ?>"><?php echo esc_html__( 'Limpiar', 'taxocommerce-core' ); ?></a>
@@ -345,8 +358,8 @@ final class TaxoCommerce_Core_Content_Manager {
 	 * @return void
 	 */
 	private function render_list( $content_type ) {
-		if ( 'categories' === $content_type ) {
-			$this->render_category_list();
+		if ( in_array( $content_type, array( 'categories', 'wp_categories' ), true ) ) {
+			$this->render_category_list( $content_type );
 			return;
 		}
 		$this->render_post_list( $content_type );
@@ -358,6 +371,12 @@ final class TaxoCommerce_Core_Content_Manager {
 	 * @param string $content_type Type.
 	 * @return void
 	 */
+	private function per_page() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination size.
+		$size = isset( $_GET['tc_per_page'] ) && is_scalar( $_GET['tc_per_page'] ) ? absint( $_GET['tc_per_page'] ) : self::PER_PAGE;
+		return in_array( $size, array( 25, 50, 100 ), true ) ? $size : self::PER_PAGE;
+	}
+
 	private function render_post_list( $content_type ) {
 		$post_type = $this->post_type_for_content( $content_type );
 		$paged     = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
@@ -369,7 +388,7 @@ final class TaxoCommerce_Core_Content_Manager {
 		$args             = array(
 			'post_type'      => $post_type,
 			'post_status'    => $status && isset( $allowed_statuses[ $status ] ) ? $status : array_keys( $allowed_statuses ),
-			'posts_per_page' => self::PER_PAGE,
+			'posts_per_page' => $this->per_page(),
 			'paged'          => $paged,
 			's'              => $search,
 			'orderby'        => 'modified',
@@ -387,10 +406,12 @@ final class TaxoCommerce_Core_Content_Manager {
 		}
 
 		$query = new WP_Query( $args );
+		TaxoCommerce_Core_Bulk_Editor::open( $content_type, $allowed_statuses );
 		?>
 		<div class="tc-overview-table-scroll"><table class="widefat striped tc-overview-table">
 			<thead>
 				<tr>
+					<?php TaxoCommerce_Core_Bulk_Editor::header(); ?>
 					<th><?php echo esc_html__( 'Título', 'taxocommerce-core' ); ?></th>
 					<th><?php echo esc_html__( 'Estado', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'País', 'taxocommerce-core' ); ?></th>
 					<th><?php echo esc_html__( 'Categorías', 'taxocommerce-core' ); ?></th>
@@ -406,7 +427,7 @@ final class TaxoCommerce_Core_Content_Manager {
 			</thead>
 			<tbody>
 			<?php if ( empty( $query->posts ) ) : ?>
-				<tr><td colspan="10"><?php echo esc_html__( 'No se ha encontrado contenido.', 'taxocommerce-core' ); ?></td></tr>
+				<tr><td colspan="11"><?php echo esc_html__( 'No se ha encontrado contenido.', 'taxocommerce-core' ); ?></td></tr>
 			<?php else : ?>
 				<?php foreach ( $query->posts as $post ) : ?>
 					<?php
@@ -418,6 +439,7 @@ final class TaxoCommerce_Core_Content_Manager {
 					$native     = get_edit_post_link( $post->ID, '' );
 					?>
 					<tr>
+						<?php TaxoCommerce_Core_Bulk_Editor::cell( $content_type, $post->ID ); ?>
 						<td><strong><?php echo esc_html( get_the_title( $post ) ); ?></strong><br><small>#<?php echo esc_html( (string) $post->ID ); ?></small></td>
 						<td><?php echo esc_html( $status_obj ? $status_obj->label : $post->post_status ); ?></td><td><?php echo esc_html( TaxoCommerce_Core_Country::label( TaxoCommerce_Core_Country::post( $post->ID ) ) ); ?></td>
 						<td><?php echo esc_html( $term_names ? implode( ', ', array_slice( $term_names, 0, 4 ) ) : '—' ); ?></td>
@@ -436,7 +458,7 @@ final class TaxoCommerce_Core_Content_Manager {
 				<?php endforeach; ?>
 			<?php endif; ?>
 			</tbody>
-		</table></div>
+		</table></div></form>
 		<?php
 		$this->render_pagination( absint( $query->max_num_pages ), $paged, $content_type );
 		wp_reset_postdata();
@@ -447,14 +469,16 @@ final class TaxoCommerce_Core_Content_Manager {
 	 *
 	 * @return void
 	 */
-	private function render_category_list() {
+	private function render_category_list( $content_type ) {
+		$taxonomy = TaxoCommerce_Core_Bulk_Editor::taxonomy( $content_type );
+		$is_product = 'categories' === $content_type;
 		$paged  = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
 		$search = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filter.
-		$offset = ( $paged - 1 ) * self::PER_PAGE;
+		$offset = ( $paged - 1 ) * $this->per_page();
 		$args   = array(
-			'taxonomy'   => 'product_cat',
+			'taxonomy'   => $taxonomy,
 			'hide_empty' => false,
-			'number'     => self::PER_PAGE,
+			'number'     => $this->per_page(),
 			'offset'     => $offset,
 			'orderby'    => 'name',
 			'order'      => 'ASC',
@@ -466,39 +490,41 @@ final class TaxoCommerce_Core_Content_Manager {
 		$terms = get_terms( $args );
 		$count = wp_count_terms(
 			array(
-				'taxonomy'   => 'product_cat',
+				'taxonomy'   => $taxonomy,
 				'hide_empty' => false,
 				'search'     => $search,
 			)
 		);
-		$total_pages = is_wp_error( $count ) ? 1 : max( 1, (int) ceil( absint( $count ) / self::PER_PAGE ) );
+		$total_pages = is_wp_error( $count ) ? 1 : max( 1, (int) ceil( absint( $count ) / $this->per_page() ) );
+		TaxoCommerce_Core_Bulk_Editor::open( $content_type, array() );
 		?>
 		<div class="tc-overview-table-scroll"><table class="widefat striped tc-overview-table">
-			<thead><tr><th><?php echo esc_html__( 'Categoría', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Superior', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'País', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Productos', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Descripción', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Imagen', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'KPI', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Acciones', 'taxocommerce-core' ); ?></th></tr></thead>
+			<thead><tr><?php TaxoCommerce_Core_Bulk_Editor::header(); ?><th><?php echo esc_html__( 'Categoría', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Superior', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'País', 'taxocommerce-core' ); ?></th><th><?php echo esc_html( $is_product ? __( 'Productos', 'taxocommerce-core' ) : translate( 'Posts', 'default' ) ); ?></th><th><?php echo esc_html__( 'Descripción', 'taxocommerce-core' ); ?></th><?php if ( $is_product ) : ?><th><?php echo esc_html__( 'Imagen', 'taxocommerce-core' ); ?></th><?php endif; ?><th><?php echo esc_html__( 'KPI', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Acciones', 'taxocommerce-core' ); ?></th></tr></thead>
 			<tbody>
 			<?php if ( is_wp_error( $terms ) || empty( $terms ) ) : ?>
-				<tr><td colspan="7"><?php echo esc_html__( 'No se han encontrado categorías.', 'taxocommerce-core' ); ?></td></tr>
+				<tr><td colspan="9"><?php echo esc_html__( 'No se han encontrado categorías.', 'taxocommerce-core' ); ?></td></tr>
 			<?php else : ?>
 				<?php foreach ( $terms as $term ) : ?>
 					<?php
-					$parent = $term->parent ? get_term( $term->parent, 'product_cat' ) : null;
-					$native = get_edit_term_link( $term->term_id, 'product_cat', 'product' );
+					$parent = $term->parent ? get_term( $term->parent, $taxonomy ) : null;
+					$native = get_edit_term_link( $term->term_id, $taxonomy, $is_product ? 'product' : 'post' );
 					?>
 					<tr>
+						<?php TaxoCommerce_Core_Bulk_Editor::cell( $content_type, $term->term_id ); ?>
 						<td><strong><?php echo esc_html( $term->name ); ?></strong><br><small><?php echo esc_html( $term->slug ); ?> · #<?php echo esc_html( (string) $term->term_id ); ?></small></td>
-						<td><?php echo $parent && ! is_wp_error( $parent ) ? esc_html( $parent->name ) : '—'; ?></td><td><?php echo esc_html( TaxoCommerce_Core_Country::label( TaxoCommerce_Core_Country::term( $term->term_id ) ) ); ?></td>
+						<td><?php echo $parent && ! is_wp_error( $parent ) ? esc_html( $parent->name ) : '—'; ?></td><td><?php echo esc_html( TaxoCommerce_Core_Country::label( $is_product ? TaxoCommerce_Core_Country::term( $term->term_id ) : get_term_meta( $term->term_id, TaxoCommerce_Core_Country::META, true ) ) ); ?></td>
 						<td><?php echo esc_html( (string) $term->count ); ?></td>
 						<td><?php echo $term->description ? esc_html__( 'Sí', 'taxocommerce-core' ) : esc_html__( 'No', 'taxocommerce-core' ); ?></td>
-						<td><?php echo absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) ) ? esc_html__( 'Sí', 'taxocommerce-core' ) : esc_html__( 'No', 'taxocommerce-core' ); ?></td>
-						<td><strong><?php echo esc_html( (string) $this->content_score( 'categories', $term->term_id ) ); ?>%</strong></td>
-						<td><a href="<?php echo esc_url( $this->core_edit_url( 'categories', $term->term_id ) ); ?>"><?php echo esc_html__( 'Editar aquí', 'taxocommerce-core' ); ?></a><?php if ( $native ) : ?> · <a href="<?php echo esc_url( $native ); ?>"><?php echo esc_html__( 'Editor nativo', 'taxocommerce-core' ); ?></a><?php endif; ?></td>
+						<?php if ( $is_product ) : ?><td><?php echo absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) ) ? esc_html__( 'Sí', 'taxocommerce-core' ) : esc_html__( 'No', 'taxocommerce-core' ); ?></td><?php endif; ?>
+						<td><strong><?php echo esc_html( (string) $this->content_score( $content_type, $term->term_id ) ); ?>%</strong></td>
+						<td><?php if ( $is_product ) : ?><a href="<?php echo esc_url( $this->core_edit_url( 'categories', $term->term_id ) ); ?>"><?php echo esc_html__( 'Editar aquí', 'taxocommerce-core' ); ?></a><?php endif; ?><?php if ( $native ) : ?><?php echo $is_product ? ' · ' : ''; ?><a href="<?php echo esc_url( $native ); ?>"><?php echo esc_html__( 'Editor nativo', 'taxocommerce-core' ); ?></a><?php endif; ?></td>
 					</tr>
 				<?php endforeach; ?>
 			<?php endif; ?>
 			</tbody>
-		</table></div>
+		</table></div></form>
 		<?php
-		$this->render_pagination( $total_pages, $paged, 'categories' );
+		$this->render_pagination( $total_pages, $paged, $content_type );
 	}
 
 	/**
@@ -850,15 +876,17 @@ final class TaxoCommerce_Core_Content_Manager {
 	private function content_score( $content_type, $item_id ) {
 		$checks = array();
 
-		if ( 'categories' === $content_type ) {
-			$term = get_term( $item_id, 'product_cat' );
+		if ( in_array( $content_type, array( 'categories', 'wp_categories' ), true ) ) {
+			$term = get_term( $item_id, TaxoCommerce_Core_Bulk_Editor::taxonomy( $content_type ) );
 			if ( $term && ! is_wp_error( $term ) ) {
 				$checks = array(
 					'' !== trim( $term->name ),
 					'' !== trim( wp_strip_all_tags( $term->description ) ),
-					absint( get_term_meta( $item_id, 'thumbnail_id', true ) ) > 0,
 					$term->count > 0,
 				);
+				if ( 'categories' === $content_type ) {
+					$checks[] = absint( get_term_meta( $item_id, 'thumbnail_id', true ) ) > 0;
+				}
 			}
 		} else {
 			$post = get_post( $item_id );
@@ -981,7 +1009,7 @@ final class TaxoCommerce_Core_Content_Manager {
 			'tc_type' => $content_type,
 		);
 
-		foreach ( array( 's', 'tc_status', 'tc_category' ) as $key ) {
+		foreach ( array( 's', 'tc_status', 'tc_category', 'tc_per_page' ) as $key ) {
 			if ( isset( $_GET[ $key ] ) && '' !== $_GET[ $key ] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation.
 				$args[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation.
 			}
