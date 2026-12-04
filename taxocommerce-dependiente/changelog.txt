@@ -1,3 +1,8 @@
+= 0.3.56 (2026-12-04) =
+* Layout: featured-image portrait and search above left query trace and right storefront product cards, followed by full-width category navigation and related content.
+* Native WooCommerce category description, parent/child terms and real published editorial links; optional verified hub, FAQ and supplier products via independent WordPress filter, hidden when absent.
+* No changes to learning, ranking, feedback storage or supplier plugin. Issue #3248.
+
 = 0.3.55 (2026-12-04) =
 * Restore storefront cards with image, native WooCommerce pricing/availability, related product categories and explicit product links.
 * Show semantic clarification options as choice cards when the query is ambiguous; retain existing feedback transport and query trace.
