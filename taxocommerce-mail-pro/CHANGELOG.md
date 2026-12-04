@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.5 — 2026-12-04 (#3245)
+- Guard the two translated metadata descriptions before init to prevent PHP notices contaminating REST JSON. Module registration timing and mail functionality remain unchanged.
+
 ## 0.1.4 — 2026-12-01 (#3159)
 - Correct the scope of the IMAP socket-write WPCS annotation and document fixed internal diagnostic exceptions. Add regression coverage proving remote error text cannot become a diagnostic identifier. No changes to transport, classification, localization or stored data. Issue #3159.
 
