@@ -492,6 +492,18 @@ final class TaxoCommerce_Dependiente_Search {
         return $blocks;
     }
 
+    /**
+     * Featured category thumbnail defined by WooCommerce.
+     *
+     * @param WP_Term $term Product category.
+     * @return string Valid image URL or empty string.
+     */
+    private static function storefront_category_image( $term ) {
+        $attachment_id = absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) );
+        $url = $attachment_id ? wp_get_attachment_image_url( $attachment_id, 'woocommerce_thumbnail' ) : '';
+        return is_string( $url ) ? esc_url_raw( $url, array( 'http', 'https' ) ) : '';
+    }
+
     private static function storefront_navigation( $results, $suggestions, $query ) {
         $navigation = array( 'category' => array(), 'links' => array(), 'sections' => array() );
         if ( ! $results ) {
@@ -514,6 +526,7 @@ final class TaxoCommerce_Dependiente_Search {
                 'name'        => (string) $term->name,
                 'url'         => esc_url_raw( $url ),
                 'description' => wp_trim_words( wp_strip_all_tags( (string) $term->description ), 65 ),
+                'image'       => self::storefront_category_image( $term ),
             );
             break;
         }
@@ -532,8 +545,9 @@ final class TaxoCommerce_Dependiente_Search {
             }
             $seen[ $term->term_id ] = true;
             $navigation['links'][] = array(
-                'name' => (string) $term->name,
-                'url'  => esc_url_raw( $url ),
+                'name'  => (string) $term->name,
+                'url'   => esc_url_raw( $url ),
+                'image' => self::storefront_category_image( $term ),
             );
         };
 
@@ -584,7 +598,13 @@ final class TaxoCommerce_Dependiente_Search {
             if ( ! $url ) {
                 continue;
             }
-            $editorial[] = array( 'name' => $title, 'url' => esc_url_raw( $url ) );
+            $image_id = absint( get_post_thumbnail_id( $post->ID ) );
+            $image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'medium' ) : '';
+            $editorial[] = array(
+                'name'  => $title,
+                'url'   => esc_url_raw( $url ),
+                'image' => is_string( $image_url ) ? esc_url_raw( $image_url, array( 'http', 'https' ) ) : '',
+            );
             if ( count( $editorial ) >= 5 ) {
                 break;
             }
@@ -999,17 +1019,20 @@ final class TaxoCommerce_Dependiente_Search {
                             && !(amazonMarkup && label==='productos amazon');
                     });
                     if(category&&category.name&&category.url){
-                        categoryPanel.innerHTML='<h2>Categoría relacionada</h2>'
-                            +'<h3><a href="'+esc(category.url)+'">'+esc(category.name)+'</a></h3>'
+                        categoryPanel.innerHTML='<div class="tcd-discovery-category-main">'
+                            +(category.image?'<img loading="lazy" decoding="async" class="tcd-discovery-category-image" src="'+esc(category.image)+'" alt="'+esc(category.name)+'">':'')
+                            +'<div><h2><a href="'+esc(category.url)+'">'+esc(category.name)+'</a></h2>'
                             +(category.description?'<p>'+esc(category.description)+'</p>':'')
-                            +'<a class="tcd-discovery-action" href="'+esc(category.url)+'">Explorar esta categoría</a>';
+                            +'<a class="tcd-discovery-action" href="'+esc(category.url)+'">Explorar esta categoría</a></div></div>';
                         categoryPanel.hidden=false;
                     }
                     if(links.length){
-                        linksPanel.innerHTML='<h2>Explorar categorías relacionadas</h2><ul>'
+                        linksPanel.innerHTML='<h2>Explorar categorías relacionadas</h2><div class="tcd-discovery-link-grid">'
                             +links.slice(0,12).map(function(item){
-                                return '<li><a href="'+esc(item.url||'#')+'">'+esc(item.name||'Categoría')+'</a></li>';
-                            }).join('')+'</ul>';
+                                return '<a class="tcd-discovery-link-card" href="'+esc(item.url||'#')+'">'
+                                    +(item.image?'<img loading="lazy" decoding="async" src="'+esc(item.image)+'" alt="'+esc(item.name||'Categoría')+'">':'<span class="tcd-discovery-card-placeholder" aria-hidden="true"></span>')
+                                    +'<span>'+esc(item.name||'Categoría')+'</span></a>';
+                            }).join('')+'</div>';
                         linksPanel.hidden=false;
                     }
                     if(sections.length){
@@ -1021,7 +1044,7 @@ final class TaxoCommerce_Dependiente_Search {
                                 +'<div class="tcd-discovery-extra-grid">'
                                 +items.slice(0,6).map(function(item){
                                     return '<a class="tcd-discovery-extra-card" href="'+esc(item.url||'#')+'">'
-                                        +(item.image?'<img loading="lazy" decoding="async" src="'+esc(item.image)+'" alt="">':'')
+                                        +(item.image?'<img loading="lazy" decoding="async" src="'+esc(item.image)+'" alt="'+esc(item.name||'Contenido relacionado')+'">':'<span class="tcd-discovery-card-placeholder" aria-hidden="true"></span>')
                                         +'<span>'+esc(item.name||'Ver contenido')+'</span></a>';
                                 }).join('')
                                 +'</div></section>';
