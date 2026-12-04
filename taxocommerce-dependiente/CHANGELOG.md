@@ -1,3 +1,10 @@
+## [0.3.58] — 2026-12-04 — Cabecera comercial compartida y autónoma (#3260)
+
+- En páginas dedicadas, Dependiente reutiliza de forma opcional la cabecera de TaxoCommerce Templates, con el mismo logotipo, buscador, navegación GeneratePress y accesos que la portada.
+- Se emplea el modo compacto ya previsto en Templates, sin duplicar barras promocionales, campañas ni migas de pan dentro del Dependiente.
+- Se preserva la cabecera autónoma del plugin si Templates no está instalado o no tiene habilitada la publicación; no se modifican las plantillas ni el aprendizaje de otros módulos.
+- Una única estructura HTML, `wp_head()`, `wp_footer()` y menú por respuesta; regresión estructural incluida.
+
 ## [0.3.57] — 2026-12-04 — Imágenes de proveedores en resultados (#3252)
 
 - Las fichas de resultados del Dependiente conservan la prioridad de las imágenes destacadas de WooCommerce.
