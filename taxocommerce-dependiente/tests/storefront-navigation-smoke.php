@@ -128,8 +128,8 @@ class TaxoCommerce_Templates {
     public static function policies_enabled() { return true; }
 }
 class TCT_DB {}
-file_put_contents( $test_dir . '/templates/template-vevor-affiliate.php', '<?php echo "<section class=\\"dht-vevor-products\\">" . esc_html( $dht_vevor_category_term->name ) . "</section>";' );
-file_put_contents( $test_dir . '/templates/template-amazon-category.php', '<?php function dht_amazon_partner_tag() { return "test-tag"; } function dht_render_amazon_category_block( $term, $args ) { echo "<section class=\\"dht-amazon-section\\">" . esc_html( $term->name ) . "</section>"; }' );
+file_put_contents( $test_dir . '/templates/template-vevor-affiliate.php', '<?php echo "<section class=\"dht-vevor-products\">" . esc_html( $dht_vevor_category_term->name ) . "</section>";' );
+file_put_contents( $test_dir . '/templates/template-amazon-category.php', '<?php function dht_amazon_partner_tag() { return "test-tag"; } function dht_render_amazon_category_block( $term, $args ) { echo "<section class=\"dht-amazon-section\">" . esc_html( $term->name ) . "</section>"; }' );
 function esc_html( $str ) { return htmlspecialchars( $str, ENT_QUOTES, 'UTF-8' ); }
 $affiliate = $affiliate_method->invoke( null, $results, $categories );
 nav_expect( false !== strpos( $affiliate['vevor'], 'dht-vevor-products' ), 'Renders existing VEVOR template for matched category.' );
