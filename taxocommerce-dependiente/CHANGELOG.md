@@ -1,3 +1,11 @@
+## [0.3.59] — 2026-12-04 — Footer comercial y bloques de afiliados tras resultados (#3262)
+
+- Las páginas dedicadas reutilizan el footer completo de TaxoCommerce Templates cuando está activo, sin duplicar cierre HTML ni `wp_footer()`. Sin Templates se conserva el footer propio y autónomo.
+- Tras resultados confirmados se muestran, si hay categoría válida y datos reales, los assets existentes de VEVOR y Amazon de Templates en su diseño original. No se inventan productos ni enlaces.
+- Los bloques comerciales desaparecen al iniciar otra consulta o al solicitar aclaraciones, y no sustituyen categorías ni resultados de WooCommerce.
+- No se modifica la lógica de selección, la configuración comercial, las APIs de afiliación ni los plugins Templates o Suppliers.
+- Pruebas de contratos visuales, renderizado opcional y regresiones actualizadas.
+
 ## [0.3.58] — 2026-12-04 — Cabecera comercial compartida y autónoma (#3260)
 
 - En páginas dedicadas, Dependiente reutiliza de forma opcional la cabecera de TaxoCommerce Templates, con el mismo logotipo, buscador, navegación GeneratePress y accesos que la portada.
