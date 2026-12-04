@@ -112,7 +112,7 @@ final class TaxoCommerce_Core_Bulk_Editor {
 		}
 		$type = isset( $_POST['type'] ) && is_string( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
 		$field = isset( $_POST['field'] ) && is_string( $_POST['field'] ) ? sanitize_key( wp_unslash( $_POST['field'] ) ) : '';
-		$id = isset( $_POST['id'] ) && is_scalar( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0;
+		$id = isset( $_POST['id'] ) && is_string( $_POST['id'] ) && ctype_digit( wp_unslash( $_POST['id'] ) ) ? absint( $_POST['id'] ) : 0;
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- apply() validates and sanitizes according to the allowlisted field, preserving HTML for descriptions.
 		$value = isset( $_POST['value'] ) && is_string( $_POST['value'] ) ? wp_unslash( $_POST['value'] ) : null;
 		try {
@@ -210,7 +210,7 @@ final class TaxoCommerce_Core_Bulk_Editor {
 				if ( ! $product->is_type( 'simple' ) && ! $product->is_type( 'external' ) ) {
 					return self::error();
 				}
-				if ( ! preg_match( '/^[0-9]+(?:[.,][0-9]+)?$/D', $value ) ) {
+				if ( strlen( $value ) > 24 || ! preg_match( '/^[0-9]+(?:[.,][0-9]+)?$/D', $value ) ) {
 					return self::error();
 				}
 				$price = wc_format_decimal( str_replace( ',', '.', $value ) );
@@ -258,7 +258,7 @@ final class TaxoCommerce_Core_Bulk_Editor {
 			return $ids;
 		}
 		$ids = array_map( 'intval', $ids );
-		if ( $remove && ! in_array( $term_id, $ids, true ) || ! $remove && in_array( $term_id, $ids, true ) ) {
+		if ( ( $remove && ! in_array( $term_id, $ids, true ) ) || ( ! $remove && in_array( $term_id, $ids, true ) ) ) {
 			return true;
 		}
 		// Removing the final category silently reassigns the default in WP/Woo.
@@ -297,7 +297,7 @@ final class TaxoCommerce_Core_Bulk_Editor {
 		foreach ( TaxoCommerce_Core_Country::countries() as $code => $name ) {
 			echo '<option value="' . esc_attr( $code ) . '" label="' . esc_attr( $name ) . '"></option>';
 		}
-		echo '</datalist><p class="description">' . esc_html__( 'Define el mercado de este contenido. No cambia la URL, el idioma ni sus relaciones SEO.', 'taxocommerce-core' ) . '</p></div>';
+		echo '</datalist> <label><input type="checkbox" data-tc-bulk-global> ' . esc_html__( 'Global (sin país)', 'taxocommerce-core' ) . '</label><p class="description">' . esc_html__( 'Define el mercado de este contenido. No cambia la URL, el idioma ni sus relaciones SEO.', 'taxocommerce-core' ) . '</p></div>';
 		foreach ( array( 'description', 'excerpt' ) as $field ) {
 			if ( isset( $operations[ $field ] ) ) {
 				echo '<div data-tc-bulk-value="' . esc_attr( $field ) . '" hidden><label for="tc-bulk-' . esc_attr( $field ) . '">' . esc_html( $operations[ $field ] ) . '</label><br><textarea id="tc-bulk-' . esc_attr( $field ) . '" data-tc-value rows="4" class="large-text"></textarea></div>';
@@ -306,7 +306,7 @@ final class TaxoCommerce_Core_Bulk_Editor {
 		if ( isset( $operations['parent'] ) ) {
 			echo '<div data-tc-bulk-value="parent" hidden><label><input type="checkbox" data-tc-bulk-root> ' . esc_html__( 'Sin asignar', 'taxocommerce-core' ) . '</label>';
 			TaxoCommerce_Core_Vocabulary::render_picker( 'tc_bulk_parent', 'taxonomy', self::taxonomy( $type ), array(), __( 'Buscar categoría…', 'taxocommerce-core' ), true );
-			echo '<p class="description">' . esc_html__( 'La categoría superior define la posición en la jerarquía WooCommerce.', 'taxocommerce-core' ) . '</p></div>';
+			echo '<p class="description">' . esc_html( 'categories' === $type ? __( 'La categoría superior define la posición en la jerarquía WooCommerce.', 'taxocommerce-core' ) : translate( 'Parent Category', 'default' ) ) . '</p></div>';
 		}
 		foreach ( array( 'category', 'tag' ) as $kind ) {
 			if ( isset( $operations[ $kind . '_add' ] ) ) {
