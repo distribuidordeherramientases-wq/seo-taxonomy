@@ -245,7 +245,7 @@ final class TaxoCommerce_Core_Content_Manager {
 
 			$cards = array(
 				__( 'Categorías', 'taxocommerce-core' )    => is_wp_error( $total ) ? 0 : absint( $total ),
-				( 'categories' === $content_type ? __( 'Con productos', 'taxocommerce-core' ) : translate( 'Posts', 'default' ) ) => is_wp_error( $non_empty ) ? 0 : count( $non_empty ),
+				( 'categories' === $content_type ? __( 'Con productos', 'taxocommerce-core' ) : __( 'Posts', 'taxocommerce-core' ) ) => is_wp_error( $non_empty ) ? 0 : count( $non_empty ),
 			);
 		} else {
 			$counts = wp_count_posts( $this->post_type_for_content( $content_type ) );
@@ -336,7 +336,7 @@ final class TaxoCommerce_Core_Content_Manager {
 
             <?php if ( in_array( $content_type, array( 'products', 'categories', 'pages', 'posts', 'wp_categories' ), true ) ) : ?>
                 <div class="tc-content-filter-field">
-                    <label for="tc-bulk-per-page"><?php echo esc_html( translate( 'Number of items per page:', 'default' ) ); ?></label>
+                    <label for="tc-bulk-per-page"><?php echo esc_html( __( 'Elementos por página', 'taxocommerce-core' ) ); ?></label>
                     <select id="tc-bulk-per-page" name="tc_per_page">
                         <?php foreach ( array( 25, 50, 100 ) as $size ) : ?>
                             <option value="<?php echo esc_attr( (string) $size ); ?>" <?php selected( $this->per_page(), $size ); ?>><?php echo esc_html( (string) $size ); ?></option>
@@ -499,7 +499,7 @@ final class TaxoCommerce_Core_Content_Manager {
 		TaxoCommerce_Core_Bulk_Editor::open( $content_type, array() );
 		?>
 		<div class="tc-overview-table-scroll"><table class="widefat striped tc-overview-table">
-			<thead><tr><?php TaxoCommerce_Core_Bulk_Editor::header(); ?><th><?php echo esc_html__( 'Categoría', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Superior', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'País', 'taxocommerce-core' ); ?></th><th><?php echo esc_html( $is_product ? __( 'Productos', 'taxocommerce-core' ) : translate( 'Posts', 'default' ) ); ?></th><th><?php echo esc_html__( 'Descripción', 'taxocommerce-core' ); ?></th><?php if ( $is_product ) : ?><th><?php echo esc_html__( 'Imagen', 'taxocommerce-core' ); ?></th><?php endif; ?><th><?php echo esc_html__( 'KPI', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Acciones', 'taxocommerce-core' ); ?></th></tr></thead>
+			<thead><tr><?php TaxoCommerce_Core_Bulk_Editor::header(); ?><th><?php echo esc_html__( 'Categoría', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Superior', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'País', 'taxocommerce-core' ); ?></th><th><?php echo esc_html( $is_product ? __( 'Productos', 'taxocommerce-core' ) : __( 'Posts', 'taxocommerce-core' ) ); ?></th><th><?php echo esc_html__( 'Descripción', 'taxocommerce-core' ); ?></th><?php if ( $is_product ) : ?><th><?php echo esc_html__( 'Imagen', 'taxocommerce-core' ); ?></th><?php endif; ?><th><?php echo esc_html__( 'KPI', 'taxocommerce-core' ); ?></th><th><?php echo esc_html__( 'Acciones', 'taxocommerce-core' ); ?></th></tr></thead>
 			<tbody>
 			<?php if ( is_wp_error( $terms ) || empty( $terms ) ) : ?>
 				<tr><td colspan="9"><?php echo esc_html__( 'No se han encontrado categorías.', 'taxocommerce-core' ); ?></td></tr>
