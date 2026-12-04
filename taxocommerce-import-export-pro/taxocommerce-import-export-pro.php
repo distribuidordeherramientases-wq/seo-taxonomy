@@ -26,7 +26,7 @@ const SLUG = 'taxocommerce-import-export-pro';
 // Distinct admin route also avoids prefix matching by older Import-Export releases.
 const ADMIN_SLUG = 'taxocommerce-ie-pro';
 const DOMAIN = 'taxocommerce-import-export-pro';
-const RELEASE_DATE = '2026-12-03';
+const RELEASE_DATE = '2026-12-04';
 
 require_once __DIR__ . '/includes/class-header.php';
 require_once __DIR__ . '/includes/class-native-fields.php';
