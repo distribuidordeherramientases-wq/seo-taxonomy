@@ -4,7 +4,7 @@ Tags: woocommerce, catalog, content, management, seo
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.87
+Stable tag: 0.4.88
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ TaxoCommerce Core provides a modular foundation for WordPress and WooCommerce ca
 
 = Key Features =
 
-* Editorial management for products, product categories, posts and pages using native WordPress editing.
+* Editorial management and safe bulk editing of products, product categories, posts, pages and native WordPress categories. Select up to 100 visible editable records and apply one field at a time; no automatic deletion or unrestricted mass changes.
 * Cached read-only inventory dashboard for products, posts, pages, categories, media, statuses and optional FAQs.
 * SEO architecture based on clusters, primary hubs, secondary hubs, product categories and products.
 * Native WordPress navigation menu generation with optional manual entries and safe regeneration. SEO menu countries come only from explicitly assigned page countries; Global denotes no country, with no preset menu countries.
@@ -65,6 +65,9 @@ No. Editors and guidance preserve manual author control.
 Yes. Administrators may explicitly upload a verified module ZIP through Core's extension panel. Native WordPress installation APIs install the package after temporary validation.
 
 == Changelog ==
+
+= 0.4.88 =
+* Add explicit multi-selection and single-field bulk editing in the unified content manager for products, product categories, pages, posts and a new native post-category view. Choose 25, 50 or 100 visible records; select individuals or all displayed editable records. Use native WP/Woo CRUD, per-object capabilities, nonce, status and field validation, bounded sequential requests, explicit confirmation, stop and per-record feedback. Preserve unrelated fields, IDs, slugs, SKU and links; no permanent deletion. Products/posts add or remove existing categories/tags without replacing unrelated assignments. Keep individual editing and optional extensions independent. Issue #3268.
 
 = 0.4.87 =
 * Exclude standalone Lite editions including historical Mail Lite from Core extension discovery; keep Mail Pro and other modules.
