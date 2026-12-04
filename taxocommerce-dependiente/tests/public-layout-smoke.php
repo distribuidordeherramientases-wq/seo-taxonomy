@@ -167,7 +167,7 @@ tcd_expect( false !== strpos( $css, '.tcd-public-shell__main' ), 'Full-width mai
 tcd_expect( false !== strpos( $css, '.tcd-public-shell__footer' ), 'Footer is outside query columns' );
 tcd_expect( false !== strpos( $css, 'grid-template-columns:' ), 'Classic query sidebar and conversation are side by side' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-querylog' ), 'Left query trace is visibly styled' );
-tcd_expect( false !== strpos( $css, ".tcd-assistant-side {\\n    position: static;" ), 'Query trace no longer sticks over the full-width discovery' );
+tcd_expect( false !== strpos( $css, ".tcd-assistant-side {\n    position: static;" ), 'Query trace no longer sticks over the full-width discovery' );
 tcd_expect( false !== strpos( $css, 'grid-row: 3;' ), 'Full-width discovery begins after results row' );
 tcd_expect( false !== strpos( $css, 'border-top: 1px solid #dfe5eb;' ), 'Full-width discovery is visibly separated from results' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-portrait' ), 'Configured featured portrait is compact within top search row' );
