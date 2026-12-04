@@ -38,11 +38,13 @@ if (
     // Suppress Templates' campaign/value bars and breadcrumbs for this focused
     // assistant page, while retaining the genuine shared header and menu.
     $taxocommerce_dependiente_previous_compact = $GLOBALS['dht_compact_dependiente_header'] ?? null;
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Existing optional Templates public integration flag.
     $GLOBALS['dht_compact_dependiente_header'] = true;
     dht_template_render_header();
     if ( null === $taxocommerce_dependiente_previous_compact ) {
         unset( $GLOBALS['dht_compact_dependiente_header'] );
     } else {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Restore existing Templates public integration flag.
         $GLOBALS['dht_compact_dependiente_header'] = $taxocommerce_dependiente_previous_compact;
     }
     ?>
