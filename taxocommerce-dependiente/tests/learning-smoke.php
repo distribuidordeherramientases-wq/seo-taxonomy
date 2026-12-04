@@ -66,6 +66,10 @@ $checks=array(
     strpos($intelligence,'stage_l9_item')!==false,
     // L9 must distinguish family needs from SKU-specific needs and keep both ranks.
     strpos($sources,'customer_need_for_product')!==false,
+    strpos($search,"self::product_image_url( \$product )")!==false,
+    strpos($search,"'seo_supplier_images'")!==false,
+    strpos($search,"'active'")!==false,
+    strpos($search,"'is_primary'")!==false,
     strpos($sources,'customer_need_from_facts')!==false,
     strpos($sources,'need_label_overlap')!==false,
     strpos($intelligence,'TaxoCommerce_Dependiente_Sources::customer_need_from_facts( $facts, $title )')!==false,
