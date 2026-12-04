@@ -1607,7 +1607,7 @@ msgstr "Nicht geprüft"
 
 #: includes/class-taxocommerce-system-check-code-check.php
 msgid "Code Check · System Check"
-msgstr "Code Check · System Check"
+msgstr "Codeprüfung · System Check"
 
 #: includes/class-taxocommerce-system-check-code-check.php
 msgid "Only this plugin is inspected. Three independent checks: PHP syntax, WordPress conventions and security patterns. No other checker plugin is required."

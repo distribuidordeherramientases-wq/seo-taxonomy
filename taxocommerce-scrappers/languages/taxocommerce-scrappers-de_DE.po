@@ -1105,7 +1105,7 @@ msgstr "Externe Rechercheebene. Ojeador und Ingeniero nutzen die bewährten bish
 
 #: taxocommerce-scrappers.php:139
 msgid "Connections"
-msgstr "Connections"
+msgstr "Verbindungen"
 
 #: taxocommerce-scrappers.php:142
 msgid "Autotest"

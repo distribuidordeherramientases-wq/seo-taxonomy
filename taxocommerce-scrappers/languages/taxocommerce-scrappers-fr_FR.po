@@ -33,7 +33,7 @@ msgstr "Vous n’avez pas l’autorisation d’exécuter l’autotest."
 
 #: includes/class-taxocommerce-scrappers-auto-test.php:141
 msgid "Autotest de Scrappers"
-msgstr "Autotest de Scrappers"
+msgstr "Autotest de TaxoCommerce Scrappers"
 
 #: includes/class-taxocommerce-scrappers-auto-test.php:142
 msgid ""
@@ -1105,7 +1105,7 @@ msgstr "Module de recherche externe. Ojeador et Ingeniero réutilisent les moteu
 
 #: taxocommerce-scrappers.php:139
 msgid "Connections"
-msgstr "Connections"
+msgstr "Connexions"
 
 #: taxocommerce-scrappers.php:142
 msgid "Autotest"
@@ -1409,7 +1409,7 @@ msgstr "Historique des versions et améliorations"
 
 #: includes/class-taxocommerce-scrappers-auto-test.php
 msgid "Autocheck de Scrappers"
-msgstr "Autocheck de Scrappers"
+msgstr "Vérification automatique de Scrappers"
 
 #: includes/class-taxocommerce-scrappers-auto-test.php
 msgid "Descargar resultados (JSON)"
