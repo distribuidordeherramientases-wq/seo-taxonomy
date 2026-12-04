@@ -1,3 +1,10 @@
+## [0.3.57] — 2026-12-04 — Imágenes de proveedores en resultados (#3252)
+
+- Las fichas de resultados del Dependiente conservan la prioridad de las imágenes destacadas de WooCommerce.
+- Cuando no hay imagen local válida, se consulta opcionalmente el registro de imágenes de proveedor asociadas al mismo producto, priorizando la imagen principal y descartando registros inactivos o URL no válidas.
+- Sin descargas a Medios, sin cambiar Suppliers, sin dependencia obligatoria de otros módulos y con marcador de posición si no existe ninguna imagen.
+- Prueba de regresión de resolución de imágenes añadida.
+
 ## [0.3.56] — 2026-12-04 — Plantilla comercial completa y navegación contextual (#3248)
 
 - Recuperada la distribución solicitada: cabecera y menú del sitio, imagen destacada del Dependiente junto al buscador en fila superior, registro lateral a la izquierda y resultados a la derecha.
