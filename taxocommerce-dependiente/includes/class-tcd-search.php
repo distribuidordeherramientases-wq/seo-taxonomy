@@ -93,14 +93,21 @@ final class TaxoCommerce_Dependiente_Search {
             return '';
         }
 
-        $order = $schema['primary'] ? 'is_primary DESC, ' : '';
-        $order .= $schema['position'] ? 'position ASC, ' : '';
-        $order .= 'image_url ASC';
         $product_id = absint( $product->get_id() );
         foreach ( $schema['keys'] as $key ) {
-            // Column names and ORDER BY tokens above come exclusively from a fixed allowlist.
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Bounded live read; optional registry may change without plugin activation.
-            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY {$order} LIMIT 8", $schema['table'], $key, $product_id, 'active', '' ), ARRAY_A );
+            if ( $schema['primary'] && $schema['position'] ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional, bounded supplier image registry read.
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY is_primary DESC, position ASC, image_url ASC LIMIT 8', $schema['table'], $key, $product_id, 'active', '' ), ARRAY_A );
+            } elseif ( $schema['primary'] ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional, bounded supplier image registry read.
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY is_primary DESC, image_url ASC LIMIT 8', $schema['table'], $key, $product_id, 'active', '' ), ARRAY_A );
+            } elseif ( $schema['position'] ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional, bounded supplier image registry read.
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY position ASC, image_url ASC LIMIT 8', $schema['table'], $key, $product_id, 'active', '' ), ARRAY_A );
+            } else {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional, bounded supplier image registry read.
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY image_url ASC LIMIT 8', $schema['table'], $key, $product_id, 'active', '' ), ARRAY_A );
+            }
             if ( ! is_array( $rows ) || $wpdb->last_error ) {
                 continue;
             }
