@@ -59,6 +59,13 @@ function wp_insert_post( $args, $return_error = true ) {
 	return $id;
 }
 function get_post( $id ) { return $GLOBALS['posts'][ $id ] ?? false; }
+function get_posts( $query ) {
+    $ids = array_keys( array_filter( $GLOBALS['posts'], static function ( $post ) use ( $query ) {
+        return $post->post_type === $query['post_type'] && in_array( $post->post_status, (array) $query['post_status'], true );
+    } ) );
+    sort( $ids, SORT_NUMERIC );
+    return array_slice( $ids, $query['offset'], $query['numberposts'] );
+}
 function set_post_thumbnail( $id, $image_id ) { return true; }
 function get_post_thumbnail_id( $id ) { return 0; }
 function wp_get_object_terms( $id, $tax, $args ) { return array(); }
@@ -422,7 +429,7 @@ ob_start();
 $export_html = ob_get_clean();
 check_tciel( 7 === substr_count( $import_html, 'name="csv_file"' ), 'One import form per supported type' );
 check_tciel( 7 === substr_count( $export_html, 'value="tciel_export"' ), 'One export form per supported type' );
-check_tciel( false === strpos( $import_html, '<select' ) && 1 === substr_count( $export_html, '<select' ) && 1 === substr_count( $export_html, 'name="product_status"' ), 'Only product export has a status selector' );
+check_tciel( false === strpos( $import_html, '<select' ) && 2 === substr_count( $export_html, '<select' ) && 1 === substr_count( $export_html, 'name="product_status"' ) && 1 === substr_count( $export_html, 'name="page_status"' ), 'Only product and page exports have status selectors' );
 foreach ( array( 'all', 'publish', 'private', 'draft', 'pending' ) as $status ) {
 	check_tciel( false !== strpos( $export_html, '<option value="' . $status . '">' ), 'Status selector option: ' . $status );
 }
@@ -442,6 +449,21 @@ foreach ( array( 'publish', 'private', 'pending' ) as $status ) {
 }
 check_tciel( is_wp_error( CSV::export_ids( 'product', 1, 200, 'trash' ) ) && is_wp_error( CSV::export_ids( 'product', 1, 200, array( 'draft' ) ) ), 'Invalid status cannot broaden export' );
 $GLOBALS['products'] = $fixture_products;
+$fixture_posts = $GLOBALS['posts'];
+$GLOBALS['posts'] = array();
+foreach ( array( 'draft', 'draft', 'publish', 'private', 'pending', 'trash' ) as $i => $status ) {
+    wp_insert_post( array( 'post_type' => 'page', 'post_status' => $status, 'post_title' => 'Page ' . $i, 'post_name' => 'page-filter-' . $i ) );
+}
+wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Post draft', 'post_name' => 'not-a-page' ) );
+$page_drafts = CSV::export_ids( 'page', 1, 200, 'draft' );
+check_tciel( 2 === count( $page_drafts ) && array( $page_drafts[0] ) === CSV::export_ids( 'page', 1, 1, 'draft' ) && array( $page_drafts[1] ) === CSV::export_ids( 'page', 2, 1, 'draft' ) && array() === CSV::export_ids( 'page', 3, 1, 'draft' ), 'Page draft filter paginates correctly' );
+check_tciel( 5 === count( CSV::export_ids( 'page', 1 ) ), 'Default page scope unchanged, trash and posts excluded' );
+foreach ( array( 'publish', 'private', 'pending' ) as $status ) {
+    $ids = CSV::export_ids( 'page', 1, 200, $status );
+    check_tciel( 1 === count( $ids ) && $status === get_post_status( $ids[0] ), 'Exact page state filter: ' . $status );
+}
+check_tciel( is_wp_error( CSV::export_ids( 'page', 1, 200, 'trash' ) ) && is_wp_error( CSV::export_ids( 'page', 1, 200, array( 'draft' ) ) ), 'Invalid page filter rejected' );
+$GLOBALS['posts'] = $fixture_posts;
 echo "Product status export filter: PASS\n";
 foreach ( CSV::types() as $kind => $title ) {
 	check_tciel( false !== strpos( $import_html, 'id="tciel-import-' . $kind . '"' ), 'Fixed import block for ' . $kind );
