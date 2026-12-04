@@ -372,6 +372,7 @@ final class TaxoCommerce_Dependiente_Search {
         }
         unset( $suggestion );
         $navigation = self::storefront_navigation( $results, $suggestions, $q );
+        $affiliate_blocks = self::storefront_affiliate_blocks( $results, $suggestions );
         $linguist_state = TaxoCommerce_Dependiente_Original_Linguista::state();
         $linguist_status = (string) ($linguist_state['status'] ?? 'stopped');
         $interpreter = array('status'=> 'completed' === $linguist_status
@@ -395,6 +396,7 @@ final class TaxoCommerce_Dependiente_Search {
             'results'=>$results,
             'suggestions'=>$suggestions,
             'navigation'=>$navigation,
+            'affiliate_blocks'=>$affiliate_blocks,
             'clarification'=>$clarification,
             'decision'=>$decision,
             'interpretation'=>array(
@@ -421,6 +423,75 @@ final class TaxoCommerce_Dependiente_Search {
      * @param string $query       Customer's request.
      * @return array
      */
+    /**
+     * Render existing optional Templates affiliate assets for a confirmed
+     * category, without copying supplier queries or affiliate configuration.
+     * Empty blocks remain hidden on sites without Templates or inventory.
+     *
+     * @param array $results Confirmed WooCommerce matches.
+     * @param array $suggestions Confirmed category suggestions.
+     * @return array{vevor:string,amazon:string} Existing Templates markup.
+     */
+    private static function storefront_affiliate_blocks( $results, $suggestions ) {
+        $blocks = array( 'vevor' => '', 'amazon' => '' );
+        if (
+            ! $results
+            || ! defined( 'TCT_DIR' )
+            || ! class_exists( 'TaxoCommerce_Templates', false )
+            || ! TaxoCommerce_Templates::policies_enabled()
+        ) {
+            return $blocks;
+        }
+
+        $category = false;
+        foreach ( (array) $suggestions as $suggestion ) {
+            $term_id = absint( $suggestion['id'] ?? 0 );
+            $term = $term_id ? get_term( $term_id, 'product_cat' ) : false;
+            if ( ! $term instanceof WP_Term || 'product_cat' !== $term->taxonomy ) {
+                continue;
+            }
+            $url = get_term_link( $term );
+            if ( ! is_wp_error( $url ) && $url ) {
+                $category = $term;
+                break;
+            }
+        }
+        if ( ! $category ) {
+            return $blocks;
+        }
+
+        $vevor_template = TCT_DIR . 'templates/template-vevor-affiliate.php';
+        if ( class_exists( 'TCT_DB', false ) && is_readable( $vevor_template ) ) {
+            // The included Templates asset expects this existing context variable.
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Optional shared template interface.
+            $dht_vevor_category_term = $category;
+            ob_start();
+            include $vevor_template;
+            $blocks['vevor'] = (string) ob_get_clean();
+        }
+
+        $amazon_template = TCT_DIR . 'templates/template-amazon-category.php';
+        if ( is_readable( $amazon_template ) ) {
+            require_once $amazon_template;
+            if (
+                function_exists( 'dht_render_amazon_category_block' )
+                && function_exists( 'dht_amazon_partner_tag' )
+                && '' !== dht_amazon_partner_tag()
+            ) {
+                ob_start();
+                dht_render_amazon_category_block(
+                    $category,
+                    array(
+                        'limit' => 8,
+                        'title' => __( 'Más productos en Amazon', 'taxocommerce-dependiente' ),
+                    )
+                );
+                $blocks['amazon'] = (string) ob_get_clean();
+            }
+        }
+        return $blocks;
+    }
+
     private static function storefront_navigation( $results, $suggestions, $query ) {
         $navigation = array( 'category' => array(), 'links' => array(), 'sections' => array() );
         if ( ! $results ) {
@@ -658,6 +729,7 @@ final class TaxoCommerce_Dependiente_Search {
                 <section class="tcd-discovery-category" aria-label="Información de la categoría" hidden></section>
                 <nav class="tcd-discovery-links" aria-label="Enlaces relacionados" hidden></nav>
                 <div class="tcd-discovery-sections" hidden></div>
+                <div class="tcd-discovery-affiliates" hidden></div>
             </div>
             <p class="tcd-assistant-note">Dependiente interpreta la necesidad con conocimiento semántico, memoria L9 y feedback validado de uso real.</p>
         </div>
@@ -680,6 +752,7 @@ final class TaxoCommerce_Dependiente_Search {
             var categoryPanel=layout?layout.querySelector('.tcd-discovery-category'):null;
             var linksPanel=layout?layout.querySelector('.tcd-discovery-links'):null;
             var sectionsPanel=layout?layout.querySelector('.tcd-discovery-sections'):null;
+            var affiliatePanel=layout?layout.querySelector('.tcd-discovery-affiliates'):null;
             var searchEndpoint=root.getAttribute('data-search');
             var feedbackEndpoint=root.getAttribute('data-feedback');
             var storageKey='tcd_feedback_session';
@@ -710,6 +783,7 @@ final class TaxoCommerce_Dependiente_Search {
                 if(categoryPanel){categoryPanel.hidden=true;categoryPanel.innerHTML='';}
                 if(linksPanel){linksPanel.hidden=true;linksPanel.innerHTML='';}
                 if(sectionsPanel){sectionsPanel.hidden=true;sectionsPanel.innerHTML='';}
+                if(affiliatePanel){affiliatePanel.hidden=true;affiliatePanel.innerHTML='';}
             }
 
             function renderLog(data){
@@ -912,6 +986,18 @@ final class TaxoCommerce_Dependiente_Search {
                     var category=navigation.category||null;
                     var links=Array.isArray(navigation.links)?navigation.links:[];
                     var sections=Array.isArray(navigation.sections)?navigation.sections:[];
+                    var affiliate=data.affiliate_blocks||{};
+                    var vevorMarkup=typeof affiliate.vevor==='string'?affiliate.vevor:'';
+                    var amazonMarkup=typeof affiliate.amazon==='string'?affiliate.amazon:'';
+                    if(affiliatePanel){
+                        affiliatePanel.innerHTML=vevorMarkup+amazonMarkup;
+                        affiliatePanel.hidden=!affiliatePanel.innerHTML.trim();
+                    }
+                    sections=sections.filter(function(section){
+                        var label=String(section.title||'').trim().toLowerCase();
+                        return !(vevorMarkup && label==='productos vevor')
+                            && !(amazonMarkup && label==='productos amazon');
+                    });
                     if(category&&category.name&&category.url){
                         categoryPanel.innerHTML='<h2>Categoría relacionada</h2>'
                             +'<h3><a href="'+esc(category.url)+'">'+esc(category.name)+'</a></h3>'
@@ -942,7 +1028,7 @@ final class TaxoCommerce_Dependiente_Search {
                         }).join('');
                         sectionsPanel.hidden=!sectionsPanel.innerHTML;
                     }
-                    discovery.hidden=categoryPanel.hidden&&linksPanel.hidden&&sectionsPanel.hidden;
+                    discovery.hidden=categoryPanel.hidden&&linksPanel.hidden&&sectionsPanel.hidden&&(!affiliatePanel||affiliatePanel.hidden);
                 }
             }
 
