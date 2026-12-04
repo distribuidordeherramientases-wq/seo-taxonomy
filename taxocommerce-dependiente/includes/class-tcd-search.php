@@ -300,6 +300,7 @@ final class TaxoCommerce_Dependiente_Search {
                 : '';
         }
         unset( $suggestion );
+        $navigation = self::storefront_navigation( $results, $suggestions, $q );
         $linguist_state = TaxoCommerce_Dependiente_Original_Linguista::state();
         $linguist_status = (string) ($linguist_state['status'] ?? 'stopped');
         $interpreter = array('status'=> 'completed' === $linguist_status
@@ -322,6 +323,7 @@ final class TaxoCommerce_Dependiente_Search {
             'answer'=>(string) ( $decision['message'] ?? '' ),
             'results'=>$results,
             'suggestions'=>$suggestions,
+            'navigation'=>$navigation,
             'clarification'=>$clarification,
             'decision'=>$decision,
             'interpretation'=>array(
@@ -333,6 +335,172 @@ final class TaxoCommerce_Dependiente_Search {
             'knowledge_ready'=>'completed' === (string) ( $state['status'] ?? '' ),
             'interpreter_status'=>(string) ( $interpreter['status'] ?? 'building' ),
         ) );
+    }
+
+    /**
+     * Read-only navigation for a confirmed product recommendation.
+     *
+     * Uses native WordPress taxonomy relations and published editorial content.
+     * Other plugins can contribute factual hub, FAQ or supplier links via the
+     * `taxocommerce_dependiente_related_sections` filter. No custom-table or
+     * customer-specific dependency is required.
+     *
+     * @param array  $results     Confirmed product results.
+     * @param array  $suggestions Ranked WooCommerce categories.
+     * @param string $query       Customer's request.
+     * @return array
+     */
+    private static function storefront_navigation( $results, $suggestions, $query ) {
+        $navigation = array( 'category' => array(), 'links' => array(), 'sections' => array() );
+        if ( ! $results ) {
+            return $navigation;
+        }
+
+        $category = false;
+        foreach ( (array) $suggestions as $suggestion ) {
+            $id = absint( $suggestion['id'] ?? 0 );
+            $term = $id ? get_term( $id, 'product_cat' ) : false;
+            if ( ! $term instanceof WP_Term ) {
+                continue;
+            }
+            $url = get_term_link( $term );
+            if ( is_wp_error( $url ) || ! $url ) {
+                continue;
+            }
+            $category = $term;
+            $navigation['category'] = array(
+                'name'        => (string) $term->name,
+                'url'         => esc_url_raw( $url ),
+                'description' => wp_trim_words( wp_strip_all_tags( (string) $term->description ), 65 ),
+            );
+            break;
+        }
+        if ( ! $category ) {
+            return $navigation;
+        }
+
+        $seen = array( absint( $category->term_id ) => true );
+        $add_category = static function ( $term ) use ( &$navigation, &$seen ) {
+            if ( ! $term instanceof WP_Term || isset( $seen[ $term->term_id ] ) ) {
+                return;
+            }
+            $url = get_term_link( $term );
+            if ( is_wp_error( $url ) || ! $url ) {
+                return;
+            }
+            $seen[ $term->term_id ] = true;
+            $navigation['links'][] = array(
+                'name' => (string) $term->name,
+                'url'  => esc_url_raw( $url ),
+            );
+        };
+
+        // Actual WordPress ancestors and children, not guesses about SEO hubs.
+        $ancestors = array_reverse( (array) get_ancestors( $category->term_id, 'product_cat', 'taxonomy' ) );
+        foreach ( array_slice( $ancestors, 0, 4 ) as $term_id ) {
+            $add_category( get_term( absint( $term_id ), 'product_cat' ) );
+        }
+        $children = get_terms( array(
+            'taxonomy'   => 'product_cat',
+            'parent'     => absint( $category->term_id ),
+            'hide_empty' => true,
+            'number'     => 6,
+        ) );
+        if ( ! is_wp_error( $children ) ) {
+            foreach ( (array) $children as $term ) {
+                $add_category( $term );
+            }
+        }
+        foreach ( array_slice( (array) $suggestions, 0, 8 ) as $suggestion ) {
+            $id = absint( $suggestion['id'] ?? 0 );
+            if ( $id ) {
+                $add_category( get_term( $id, 'product_cat' ) );
+            }
+        }
+        $navigation['links'] = array_slice( $navigation['links'], 0, 12 );
+
+        // Editorial items require an actual title match to this category;
+        // never imply an SEO cluster/hub relationship merely from a keyword.
+        $related_posts = get_posts( array(
+            'post_type'           => array( 'post', 'page' ),
+            'post_status'         => 'publish',
+            's'                   => (string) $category->name,
+            'posts_per_page'      => 8,
+            'no_found_rows'       => true,
+            'suppress_filters'    => false,
+        ) );
+        $editorial = array();
+        foreach ( (array) $related_posts as $post ) {
+            if ( ! $post instanceof WP_Post ) {
+                continue;
+            }
+            $title = (string) get_the_title( $post->ID );
+            if ( '' === $title || false === mb_stripos( $title, (string) $category->name ) ) {
+                continue;
+            }
+            $url = get_permalink( $post->ID );
+            if ( ! $url ) {
+                continue;
+            }
+            $editorial[] = array( 'name' => $title, 'url' => esc_url_raw( $url ) );
+            if ( count( $editorial ) >= 5 ) {
+                break;
+            }
+        }
+        if ( $editorial ) {
+            $navigation['sections'][] = array(
+                'title' => __( 'Artículos y páginas relacionados', 'taxocommerce-dependiente' ),
+                'items' => $editorial,
+            );
+        }
+
+        /**
+         * Additional real relationships (cluster, hubs, FAQs, provider products).
+         *
+         * Each section: title, optional description, items containing name and
+         * a valid URL (optionally image). No providers or external URLs are
+         * fabricated here; installed integrations may supply their own.
+         */
+        $extra = apply_filters(
+            'taxocommerce_dependiente_related_sections',
+            array(),
+            $category,
+            $results,
+            $query
+        );
+        foreach ( array_slice( is_array( $extra ) ? $extra : array(), 0, 8 ) as $section ) {
+            if ( ! is_array( $section ) ) {
+                continue;
+            }
+            $title = sanitize_text_field( (string) ( $section['title'] ?? '' ) );
+            if ( '' === $title ) {
+                continue;
+            }
+            $items = array();
+            foreach ( array_slice( (array) ( $section['items'] ?? array() ), 0, 6 ) as $item ) {
+                if ( ! is_array( $item ) ) {
+                    continue;
+                }
+                $name = sanitize_text_field( (string) ( $item['name'] ?? '' ) );
+                $url = esc_url_raw( (string) ( $item['url'] ?? '' ), array( 'http', 'https' ) );
+                if ( '' === $name || '' === $url ) {
+                    continue;
+                }
+                $items[] = array(
+                    'name'  => $name,
+                    'url'   => $url,
+                    'image' => esc_url_raw( (string) ( $item['image'] ?? '' ), array( 'http', 'https' ) ),
+                );
+            }
+            if ( $items ) {
+                $navigation['sections'][] = array(
+                    'title'       => $title,
+                    'description' => sanitize_text_field( (string) ( $section['description'] ?? '' ) ),
+                    'items'       => $items,
+                );
+            }
+        }
+        return $navigation;
     }
 
     public static function feedback( $request ) {
