@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.41\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.42\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2650,3 +2650,15 @@ msgstr "Zoekmarkt (taal-land)"
 
 msgid "In Synchronization, enter one inventory ID and a search market, then choose Google or Bing. Each explicit click can consume SerpApi quota. Configure TCSUP_SERPAPI_KEY in wp-config.php or reuse the existing optional site connection. Results are provisional and never modify inventory. No prices are retrieved by this pilot."
 msgstr "Voer in Synchronisatie een voorraad-ID en zoekmarkt in en kies Google of Bing. Elke expliciete klik kan SerpApi-quotum verbruiken. Configureer TCSUP_SERPAPI_KEY in wp-config.php of hergebruik de optionele bestaande siteverbinding. Resultaten zijn voorlopig en wijzigen nooit de voorraad. Deze pilot haalt geen prijzen op."
+
+msgid "Search service is not configured."
+msgstr "De zoekdienst is niet geconfigureerd."
+
+msgid "All configured sources"
+msgstr "Alle geconfigureerde bronnen"
+
+msgid "Searches may consume API credits. Google Shopping uses up to two requests; each other source uses one. Only the public product title, URL path and market are sent. No inventory changes."
+msgstr "Zoekopdrachten kunnen API-tegoed verbruiken. Google Shopping gebruikt maximaal twee verzoeken; elke andere bron gebruikt er één. Alleen de openbare producttitel, het URL-pad en de markt worden verzonden. Geen voorraadwijzigingen."
+
+msgid "In Synchronization, enter one inventory ID and a search market, then choose a source or All configured sources. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Voer bij Synchronisatie een voorraad-ID en zoekmarkt in en kies een bron of Alle geconfigureerde bronnen. SerpApi ondersteunt Google, Bing en Google Shopping; ScraperAPI biedt onafhankelijke Google-resultaten. Configureer TCSUP_SERPAPI_KEY en/of TCSUP_SCRAPERAPI_KEY in wp-config.php of hergebruik de optionele siteverbinding. Resultaten zijn voorlopig en wijzigen nooit de voorraad. Er worden geen prijzen opgehaald."
