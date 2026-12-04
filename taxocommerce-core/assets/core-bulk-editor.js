@@ -38,6 +38,8 @@
             if (!panel) return null;
             const root = panel.querySelector('[data-tc-bulk-root]');
             if (root && root.checked) return { value: '0', label: root.parentElement.textContent.trim() };
+            const global = panel.querySelector('[data-tc-bulk-global]');
+            if (global && global.checked) return { value: '', label: global.parentElement.textContent.trim(), allowEmpty: true };
             const input = panel.querySelector('[data-tc-value]');
             if (!input) return null;
             let label = input.value;
@@ -80,7 +82,7 @@
             if (running || started) return;
             const rows = selected();
             const choice = currentValue();
-            if (!rows.length || !choice || (!choice.value && field.value !== 'country')) {
+            if (!rows.length || !choice || (!choice.value && !choice.allowEmpty)) {
                 progress.textContent = tcCoreBulk.invalid;
                 return;
             }
