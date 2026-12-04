@@ -139,7 +139,7 @@ final class Admin {
 		echo '</select> ';
 	}
 
-	/** Keep the publication filter visible even when a previous job is retained. */
+	/** The status filter remains available even when a previous job is retained. */
 	private static function status_export_form( $type, $state ) {
 		$has_job = (bool) $state;
 		$can_create = ! $has_job || 'done' === $state['phase'];
@@ -149,8 +149,9 @@ final class Admin {
 			echo '<input type="hidden" name="replace_token" value="' . esc_attr( $state['token'] ) . '">';
 		}
 		echo '<fieldset class="tciep-' . esc_attr( $type ) . '-export-options"' . ( $can_create ? '' : ' disabled' ) . '>';
-		echo '<label for="tciep-' . esc_attr( $type ) . '-export-status">' . esc_html__( 'Estado', 'taxocommerce-import-export-pro' ) . '</label> <select id="tciep-' . esc_attr( $type ) . '-export-status" name="' . esc_attr( $type . '_status' ) . '">';
-		foreach ( CSV::publication_export_status_labels() as $value => $label ) {
+		$status_id = 'tciep-' . $type . '-export-status';
+		echo '<label for="' . esc_attr( $status_id ) . '">' . esc_html__( 'Estado', 'taxocommerce-import-export-pro' ) . '</label> <select id="' . esc_attr( $status_id ) . '" name="' . esc_attr( $type . '_status' ) . '">';
+		foreach ( CSV::export_status_labels( $type ) as $value => $label ) {
 			echo '<option value="' . esc_attr( $value ) . '">' . esc_html( $label ) . '</option>';
 		}
 		echo '</select> ';
@@ -189,7 +190,7 @@ final class Admin {
 				echo '</form>';
 			} elseif ( $state ) {
 				if ( $is_status_export ) {
-					$labels = CSV::publication_export_status_labels();
+					$labels = CSV::export_status_labels( $type );
 					$status = $state['export'][ $type . '_status' ] ?? 'all';
 					echo '<p>' . esc_html__( 'Estado de la exportación actual', 'taxocommerce-import-export-pro' ) . ': ' . esc_html( $labels[ $status ] ?? $status ) . '</p>';
 				}
@@ -216,7 +217,7 @@ final class Admin {
 				foreach ( $history as $entry ) {
 					echo '<li>' . esc_html( (string) $entry['updated'] . ' · ' . ( self::labels()[ $entry['phase'] ] ?? $entry['phase'] ) ) . ' · ' . esc_html( (string) $entry['rows'] ) . ' ' . esc_html__( 'filas exportadas', 'taxocommerce-import-export-pro' );
 					if ( $is_status_export ) {
-						$labels = CSV::publication_export_status_labels();
+						$labels = CSV::export_status_labels( $type );
 						$status = $entry[ $type . '_status' ] ?? 'all';
 						echo ' · ' . esc_html( $labels[ $status ] ?? $status );
 					}
@@ -265,11 +266,12 @@ final class Admin {
 		}
 		check_admin_referer( 'tciep_create_export_' . $type );
 		$speed = isset( $_POST['speed'] ) && is_scalar( $_POST['speed'] ) ? absint( wp_unslash( $_POST['speed'] ) ) : 3;
-		$product_status = 'all';
-		if ( 'product' === $type && isset( $_POST['product_status'] ) ) {
-			$product_status = is_string( $_POST['product_status'] ) ? sanitize_key( wp_unslash( $_POST['product_status'] ) ) : '';
-		} elseif ( 'page' === $type && isset( $_POST['page_status'] ) ) {
-			$product_status = is_string( $_POST['page_status'] ) ? sanitize_key( wp_unslash( $_POST['page_status'] ) ) : '';
+		$export_status = 'all';
+		if ( in_array( $type, array( 'product', 'page' ), true ) ) {
+			$status_key = $type . '_status';
+			if ( isset( $_POST[ $status_key ] ) ) {
+				$export_status = is_string( $_POST[ $status_key ] ) ? sanitize_key( wp_unslash( $_POST[ $status_key ] ) ) : '';
+			}
 		}
 		$replace_token = '';
 		if ( isset( $_POST['replace_token'] ) ) {
@@ -278,7 +280,7 @@ final class Admin {
 				wp_die( esc_html__( 'El trabajo ha cambiado. Recarga la página.', 'taxocommerce-import-export-pro' ), '', array( 'back_link' => true ) );
 			}
 		}
-		self::redirect( 'export', $type, Batch::create_export( $type, $speed, $product_status, $replace_token ) );
+		self::redirect( 'export', $type, Batch::create_export( $type, $speed, $export_status, $replace_token ) );
 	}
 
 	public static function command() {
