@@ -61,6 +61,11 @@ tcd_expect( is_readable( $standalone ), 'Public shell template exists' );
 tcd_expect( false !== strpos( $standalone, 'templates/assistant-page.php' ), 'Loaded plugin template, not customer theme' );
 tcd_expect( in_array( 'tcd-assistant-standalone', $body, true ), 'Dedicated shortcode page gets standalone class' );
 $template_source = file_get_contents( $standalone );
+tcd_expect( false !== strpos( $template_source, "TaxoCommerce_Templates::policies_enabled()" ), 'Templates header is only used when enabled' );
+tcd_expect( false !== strpos( $template_source, "dht_template_render_header()" ), 'Dedicated assistant can use the storefront shared header' );
+tcd_expect( false !== strpos( $template_source, "dht_compact_dependiente_header" ), 'Shared header keeps the existing compact assistant mode' );
+tcd_expect( false !== strpos( $template_source, "<?php else : ?>\n<!doctype html>" ), 'Standalone fallback remains when Templates is absent' );
+
 foreach ( array( 'wp_head()', 'wp_footer()', 'wp_body_open()', 'the_content()', 'tcd-public-shell__header', 'tcd-public-shell__main', 'tcd-public-shell__footer' ) as $required ) {
     tcd_expect( false !== strpos( $template_source, $required ), 'Standalone shell preserves ' . $required );
 }
