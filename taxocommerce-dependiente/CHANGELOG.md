@@ -1,3 +1,7 @@
+## [0.3.62] — 2026-12-04 — Progreso visible de M12 (#3274)
+
+- Show live M12 progress from committed checkpoints. During detection show scanned records and completed source groups; during learning show exact resolved/total, successful, failed, deferred and pending units. Display last committed progress and scheduled execution (including overdue or missing schedule); refresh only the progress and quality tables through a read-only authenticated AJAX request while visible, with backoff on errors. Existing learning, scheduling, priority, data and diagnostics stay unchanged. Issue #3274.
+
 ## [0.3.61] — 2026-12-04 — Tarjetas ilustradas y presentación de afiliados (#3272)
 
 - El bloque de categoría principal elimina el título redundante y conserva el enlace y su descripción.

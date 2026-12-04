@@ -15,6 +15,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         add_action( self::HOOK, array( __CLASS__, 'tick' ) );
         add_action( 'admin_post_tcd_continuous_training', array( __CLASS__, 'control' ) );
         add_action( 'admin_post_tcd_continuous_training_json', array( __CLASS__, 'download' ) );
+        add_action( 'wp_ajax_tcd_m12_progress', array( __CLASS__, 'ajax_progress' ) );
     }
 
     /** Source types, in dependency order, and their original lesson. */
@@ -176,6 +177,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             'quality'    => array(),
             'attempts'   => 0,
             'error'      => '',
+            'last_progress_at' => current_time( 'mysql' ),
         );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Own M12 snapshot; original L1-L10 and M11 data are untouched.
         self::checked( $wpdb->insert( TaxoCommerce_Dependiente_Academy::snapshots_table(), array(
@@ -373,6 +375,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         $index = absint( $state['progress']['kind_index'] );
         if ( ! isset( $kinds[ $index ] ) ) {
             $state['progress']['phase'] = 'train';
+            $state['progress']['last_progress_at'] = current_time( 'mysql' );
             self::save( $state, 'learning' );
             return 0;
         }
@@ -384,6 +387,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         if ( ! $ids ) {
             ++$state['progress']['kind_index'];
             $state['progress']['cursor'] = 0;
+            $state['progress']['last_progress_at'] = current_time( 'mysql' );
             self::save( $state, 'building' );
             return 0;
         }
@@ -399,6 +403,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             ++$next['progress']['counts'][ $kind ]['scanned'];
             ++$next['progress']['counts'][ $kind ][ $change ];
             $next['progress']['cursor'] = $id;
+            $next['progress']['last_progress_at'] = current_time( 'mysql' );
             $next['progress']['attempts'] = 0;
             self::begin();
             try {
@@ -435,6 +440,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         $kind = $row['source_type'];
         $field = in_array( $status, array( 'learned', 'retired' ), true ) ? 'processed' : ( 'deferred' === $status ? 'deferred' : 'failed' );
         ++$state['progress']['counts'][ $kind ][ $field ];
+        $state['progress']['last_progress_at'] = current_time( 'mysql' );
         $state['progress']['attempts'] = 0;
         foreach ( (array) ( $report['phases'] ?? array() ) as $lesson => $phase ) {
             if ( ! isset( $state['progress']['quality'][ $lesson ] ) ) {
@@ -462,6 +468,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             "SELECT * FROM %i WHERE snapshot_id=%d AND status='pending' ORDER BY id ASC LIMIT %d", TaxoCommerce_Dependiente_Academy::items_table(), $state['id'], $limit
         ), ARRAY_A ) );
         if ( ! $rows ) {
+            $state['progress']['last_progress_at'] = current_time( 'mysql' );
             self::save( $state, self::sum( $state['progress'], 'failed' ) || self::sum( $state['progress'], 'deferred' ) ? 'quality_failed' : 'completed' );
             TaxoCommerce_Dependiente_Academy::log( 'm12_training_finished', array( 'snapshot_id' => $state['id'], 'status' => $state['status'], 'counts' => $state['progress']['counts'] ) );
             return 0;
@@ -594,59 +601,162 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         } else {
             echo '<p>' . esc_html( $notices['not_ready'] ) . '</p>';
         }
+        $active = in_array( (string) ( $state['status'] ?? '' ), array( 'building', 'learning' ), true );
+        echo '<div id="tcd-m12-progress" data-active="' . esc_attr( $active ? '1' : '0' ) . '" data-url="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'tcd_m12_progress' ) ) . '" data-error="' . esc_attr__( 'M12 could not read its checkpoint.', 'taxocommerce-dependiente' ) . '">';
+        echo '<p data-m12-poll-error role="status" hidden></p><div data-m12-progress-body>';
+        self::render_progress( $state );
+        echo '</div></div>';
+        if ( $active ) {
+            wp_enqueue_script( 'taxocommerce-dependiente-m12-progress', plugins_url( 'assets/m12-progress.js', TAXOCOMMERCE_DEPENDIENTE_FILE ), array(), TAXOCOMMERCE_DEPENDIENTE_VERSION, true );
+        }
         if ( $state ) {
-            $status_labels = array(
-                'building' => __( 'Detecting changes', 'taxocommerce-dependiente' ),
-                'learning' => __( 'Learning and evaluating', 'taxocommerce-dependiente' ),
-                'stopped' => __( 'Stopped', 'taxocommerce-dependiente' ),
-                'error' => __( 'Error', 'taxocommerce-dependiente' ),
-                'completed' => __( 'Completed', 'taxocommerce-dependiente' ),
-                'quality_failed' => __( 'Completed with pending corrections', 'taxocommerce-dependiente' ),
-            );
-            echo '<p><strong>' . esc_html__( 'Status:', 'taxocommerce-dependiente' ) . '</strong> ' . esc_html( $status_labels[ $state['status'] ] ?? $state['status'] ) . ' · ' . esc_html( (string) $state['created_at'] ) . '</p>';
-            if ( ! empty( $state['progress']['error'] ) ) echo '<p><code>' . esc_html( $state['progress']['error'] ) . '</code></p>';
-            $labels = array(
-                'product_cat' => __( 'Product categories', 'taxocommerce-dependiente' ),
-                'product' => __( 'Products', 'taxocommerce-dependiente' ),
-                'page' => __( 'Pages', 'taxocommerce-dependiente' ),
-                'post' => __( 'Posts', 'taxocommerce-dependiente' ),
-                'faq' => 'FAQs', 'vocabulary' => 'Vocabulary', 'cross' => 'L7',
-            );
-            $columns = array(
-                'scanned' => __( 'Scanned', 'taxocommerce-dependiente' ),
-                'new' => __( 'New', 'taxocommerce-dependiente' ),
-                'modified' => __( 'Modified', 'taxocommerce-dependiente' ),
-                'unchanged' => __( 'Unchanged', 'taxocommerce-dependiente' ),
-                'retired' => __( 'Retired', 'taxocommerce-dependiente' ),
-                'processed' => __( 'Processed', 'taxocommerce-dependiente' ),
-                'failed' => __( 'Failed', 'taxocommerce-dependiente' ),
-                'deferred' => __( 'Deferred', 'taxocommerce-dependiente' ),
-            );
-            echo '<div style="overflow-x:auto"><table class="widefat striped"><thead><tr><th>' . esc_html__( 'Source', 'taxocommerce-dependiente' ) . '</th>';
-            foreach ( $columns as $label ) echo '<th>' . esc_html( $label ) . '</th>';
-            echo '</tr></thead><tbody>';
-            foreach ( $state['progress']['counts'] as $kind => $counts ) {
-                echo '<tr><th scope="row">' . esc_html( $labels[ $kind ] ?? $kind ) . '</th>';
-                foreach ( array_keys( $columns ) as $key ) echo '<td>' . esc_html( number_format_i18n( absint( $counts[ $key ] ?? 0 ) ) ) . '</td>';
-                echo '</tr>';
-            }
-            echo '</tbody></table></div>';
-            echo '<p>' . esc_html__( 'Pending:', 'taxocommerce-dependiente' ) . ' ' . esc_html( number_format_i18n( max( 0, $state['source_count'] - $state['learned_count'] - $state['unlearned_count'] ) ) ) . '</p>';
-            echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Lesson', 'taxocommerce-dependiente' ) . '</th><th>Top 1</th><th>Top 3</th><th>Top 8</th><th>' . esc_html__( 'Evaluated', 'taxocommerce-dependiente' ) . '</th><th>' . esc_html__( 'Failed units', 'taxocommerce-dependiente' ) . '</th></tr></thead><tbody>';
-            for ( $lesson = 1; $lesson <= 10; ++$lesson ) {
-                $phase = $state['progress']['quality'][ $lesson ] ?? array();
-                echo '<tr><th scope="row">L' . esc_html( (string) $lesson ) . '</th>';
-                foreach ( array( 'top1', 'top3', 'top8', 'evaluated', 'failed_units' ) as $key ) echo '<td>' . esc_html( isset( $phase[ $key ] ) ? number_format_i18n( $phase[ $key ] ) : '—' ) . '</td>';
-                echo '</tr>';
-            }
-            echo '</tbody></table>';
             echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tcd_continuous_training_json' ), 'tcd_continuous_training_json' ) ) . '">' . esc_html__( 'Download M12 audit (JSON)', 'taxocommerce-dependiente' ) . '</a></p>';
             TaxoCommerce_Dependiente_M12_Diagnostics::render( $state );
-            if ( in_array( $state['status'], array( 'building', 'learning' ), true ) ) {
-                echo '<script>window.setTimeout(function(){if(document.visibilityState==="visible"&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement.tagName))window.location.reload();},20000);</script>';
-            }
+            echo '<p class="description">' . esc_html__( 'Detailed diagnostics are refreshed when the page is reloaded.', 'taxocommerce-dependiente' ) . '</p>';
         }
         echo '</div>';
+    }
+
+    /** Read exclusively from the persisted M12 checkpoint, not the live catalogue. */
+    public static function progress_summary( $state ) {
+        $progress = $state['progress'];
+        $kinds = array_keys( self::kinds() );
+        $groups = count( $kinds );
+        $scanning = 'scan' === $progress['phase'];
+        $index = min( $groups, absint( $progress['kind_index'] ) );
+        $detected = self::sum( $progress, 'new' ) + self::sum( $progress, 'modified' ) + self::sum( $progress, 'retired' );
+        $processed = self::sum( $progress, 'processed' );
+        $failed = self::sum( $progress, 'failed' );
+        $deferred = self::sum( $progress, 'deferred' );
+        $resolved = min( $detected, $processed + $failed + $deferred );
+        $terminal = in_array( $state['status'], array( 'completed', 'quality_failed' ), true );
+        return array(
+            'active' => in_array( $state['status'], array( 'building', 'learning' ), true ),
+            'scanning' => $scanning,
+            'groups_total' => $groups,
+            'groups_done' => $scanning ? $index : $groups,
+            'kind' => $scanning ? ( $kinds[ $index ] ?? '' ) : '',
+            'scanned' => self::sum( $progress, 'scanned' ),
+            'detected' => $detected,
+            'processed' => $processed,
+            'failed' => $failed,
+            'deferred' => $deferred,
+            'resolved' => $resolved,
+            'pending' => max( 0, $detected - $resolved ),
+            'percent' => $scanning ? null : ( $detected ? round( 100 * $resolved / $detected, 1 ) : ( $terminal ? 100.0 : 0.0 ) ),
+            'last_progress_at' => (string) ( $progress['last_progress_at'] ?? '' ),
+        );
+    }
+
+    /** Read-only authenticated status; never advances, starts or schedules training. */
+    public static function ajax_progress() {
+        self::assert_admin();
+        check_ajax_referer( 'tcd_m12_progress', 'nonce' );
+        try {
+            $state = self::state();
+            ob_start();
+            try {
+                self::render_progress( $state );
+            } finally {
+                $html = ob_get_clean();
+            }
+            wp_send_json_success( array(
+                'html' => $html,
+                'active' => in_array( (string) ( $state['status'] ?? '' ), array( 'building', 'learning' ), true ),
+            ) );
+        } catch ( Throwable $error ) {
+            wp_send_json_error( array( 'message' => __( 'M12 could not read its checkpoint.', 'taxocommerce-dependiente' ) ), 500 );
+        }
+    }
+
+    private static function render_progress( $state ) {
+        if ( ! $state ) {
+            echo '<p>' . esc_html__( 'No M12 training yet.', 'taxocommerce-dependiente' ) . '</p>';
+            return;
+        }
+        $status_labels = array(
+            'building' => __( 'Detecting changes', 'taxocommerce-dependiente' ),
+            'learning' => __( 'Learning and evaluating', 'taxocommerce-dependiente' ),
+            'stopped' => __( 'Stopped', 'taxocommerce-dependiente' ),
+            'error' => __( 'Error', 'taxocommerce-dependiente' ),
+            'completed' => __( 'Completed', 'taxocommerce-dependiente' ),
+            'quality_failed' => __( 'Completed with pending corrections', 'taxocommerce-dependiente' ),
+        );
+        echo '<p><strong>' . esc_html__( 'Status:', 'taxocommerce-dependiente' ) . '</strong> ' . esc_html( $status_labels[ $state['status'] ] ?? $state['status'] ) . ' · ' . esc_html( (string) $state['created_at'] ) . '</p>';
+        if ( ! empty( $state['progress']['error'] ) ) echo '<p><code>' . esc_html( $state['progress']['error'] ) . '</code></p>';
+        $labels = array(
+            'product_cat' => __( 'Product categories', 'taxocommerce-dependiente' ),
+            'product' => __( 'Products', 'taxocommerce-dependiente' ),
+            'page' => __( 'Pages', 'taxocommerce-dependiente' ),
+            'post' => __( 'Posts', 'taxocommerce-dependiente' ),
+            'faq' => 'FAQs', 'vocabulary' => 'Vocabulary', 'cross' => 'L7',
+        );
+        $summary = self::progress_summary( $state );
+        echo '<div style="background:#f6f7f7;padding:12px;margin:12px 0">';
+        echo '<h4 style="margin-top:0">' . esc_html__( 'Progress', 'taxocommerce-dependiente' ) . '</h4>';
+        if ( $summary['scanning'] ) {
+            echo '<p><strong>' . esc_html__( 'Source groups completed', 'taxocommerce-dependiente' ) . ':</strong> ' . esc_html( number_format_i18n( $summary['groups_done'] ) . ' / ' . number_format_i18n( $summary['groups_total'] ) ) . '</p>';
+            echo '<progress aria-label="' . esc_attr__( 'Source groups completed', 'taxocommerce-dependiente' ) . '" style="width:100%;height:18px" max="' . esc_attr( (string) $summary['groups_total'] ) . '" value="' . esc_attr( (string) $summary['groups_done'] ) . '"></progress>';
+            if ( $summary['kind'] ) {
+                echo '<p><strong>' . esc_html__( 'Source', 'taxocommerce-dependiente' ) . ':</strong> ' . esc_html( $labels[ $summary['kind'] ] ?? $summary['kind'] ) . '</p>';
+            }
+        } else {
+            echo '<p><strong>' . esc_html__( 'Progress', 'taxocommerce-dependiente' ) . ':</strong> ' . esc_html( number_format_i18n( $summary['resolved'] ) . ' / ' . number_format_i18n( $summary['detected'] ) . ' · ' . number_format_i18n( $summary['percent'], 1 ) . '%' ) . '</p>';
+            echo '<progress aria-label="' . esc_attr__( 'Progress', 'taxocommerce-dependiente' ) . '" style="width:100%;height:18px" max="100" value="' . esc_attr( (string) $summary['percent'] ) . '"></progress>';
+        }
+        $totals = array(
+            __( 'Scanned', 'taxocommerce-dependiente' ) => $summary['scanned'],
+            __( 'Changes detected', 'taxocommerce-dependiente' ) => $summary['detected'],
+            __( 'Processed', 'taxocommerce-dependiente' ) => $summary['processed'],
+            __( 'Failed', 'taxocommerce-dependiente' ) => $summary['failed'],
+            __( 'Deferred', 'taxocommerce-dependiente' ) => $summary['deferred'],
+            __( 'Pending:', 'taxocommerce-dependiente' ) => $summary['pending'],
+        );
+        echo '<div style="display:flex;flex-wrap:wrap;gap:12px;margin:12px 0">';
+        foreach ( $totals as $label => $value ) {
+            echo '<span><strong>' . esc_html( $label ) . '</strong> ' . esc_html( number_format_i18n( $value ) ) . '</span>';
+        }
+        echo '</div><p><strong>' . esc_html__( 'Last saved progress', 'taxocommerce-dependiente' ) . ':</strong> ' . esc_html( $summary['last_progress_at'] ?: '—' ) . '</p>';
+        if ( $summary['active'] ) {
+            $next = wp_next_scheduled( self::HOOK );
+            echo '<p><strong>' . esc_html__( 'Next scheduled execution', 'taxocommerce-dependiente' ) . ':</strong> ';
+            if ( false === $next ) {
+                echo esc_html__( 'No scheduled execution recorded', 'taxocommerce-dependiente' );
+            } else {
+                echo esc_html( wp_date( 'Y-m-d H:i:s', $next ) );
+                if ( $next < time() - 120 ) echo ' · ' . esc_html__( 'Scheduled execution overdue', 'taxocommerce-dependiente' );
+            }
+            echo '</p>';
+        }
+        echo '</div>';
+
+        $columns = array(
+            'scanned' => __( 'Scanned', 'taxocommerce-dependiente' ),
+            'new' => __( 'New', 'taxocommerce-dependiente' ),
+            'modified' => __( 'Modified', 'taxocommerce-dependiente' ),
+            'unchanged' => __( 'Unchanged', 'taxocommerce-dependiente' ),
+            'retired' => __( 'Retired', 'taxocommerce-dependiente' ),
+            'processed' => __( 'Processed', 'taxocommerce-dependiente' ),
+            'failed' => __( 'Failed', 'taxocommerce-dependiente' ),
+            'deferred' => __( 'Deferred', 'taxocommerce-dependiente' ),
+        );
+        echo '<div style="overflow-x:auto"><table class="widefat striped"><thead><tr><th>' . esc_html__( 'Source', 'taxocommerce-dependiente' ) . '</th>';
+        foreach ( $columns as $label ) echo '<th>' . esc_html( $label ) . '</th>';
+        echo '</tr></thead><tbody>';
+        foreach ( $state['progress']['counts'] as $kind => $counts ) {
+            echo '<tr><th scope="row">' . esc_html( $labels[ $kind ] ?? $kind ) . '</th>';
+            foreach ( array_keys( $columns ) as $key ) echo '<td>' . esc_html( number_format_i18n( absint( $counts[ $key ] ?? 0 ) ) ) . '</td>';
+            echo '</tr>';
+        }
+        echo '</tbody></table></div>';
+        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Lesson', 'taxocommerce-dependiente' ) . '</th><th>Top 1</th><th>Top 3</th><th>Top 8</th><th>' . esc_html__( 'Evaluated', 'taxocommerce-dependiente' ) . '</th><th>' . esc_html__( 'Failed units', 'taxocommerce-dependiente' ) . '</th></tr></thead><tbody>';
+        for ( $lesson = 1; $lesson <= 10; ++$lesson ) {
+            $phase = $state['progress']['quality'][ $lesson ] ?? array();
+            echo '<tr><th scope="row">L' . esc_html( (string) $lesson ) . '</th>';
+            foreach ( array( 'top1', 'top3', 'top8', 'evaluated', 'failed_units' ) as $key ) echo '<td>' . esc_html( isset( $phase[ $key ] ) ? number_format_i18n( $phase[ $key ] ) : '—' ) . '</td>';
+            echo '</tr>';
+        }
+        echo '</tbody></table>';
     }
 
     public static function download() {

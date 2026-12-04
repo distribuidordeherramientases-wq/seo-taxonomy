@@ -2417,3 +2417,31 @@ msgstr "Gebruik de M12-leerdiagnose om individuele fouten en uitgestelde bronnen
 #: includes/class-tcd-manual.php
 msgid "M12 diagnostic reports read stored lesson-12 item payloads in bounded keyset pages, reuse the original source checks and distinguish observations from proven causes. Exports are authenticated, scoped to one run and read-only; CSV neutralizes spreadsheet formulas. Running exports may be partial."
 msgstr "M12-diagnoserapporten lezen opgeslagen les-12-items in begrensde ID-pagina’s, hergebruiken oorspronkelijke broncontroles en onderscheiden observaties van bewezen oorzaken. Exports zijn geauthenticeerd, beperkt tot één uitvoering en alleen-lezen; CSV neutraliseert spreadsheetformules. Exports tijdens uitvoering kunnen gedeeltelijk zijn."
+
+#: includes/class-tcd-continuous-training.php
+msgid "Source groups completed"
+msgstr "Afgeronde brongroepen"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Changes detected"
+msgstr "Gedetecteerde wijzigingen"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Last saved progress"
+msgstr "Laatst opgeslagen voortgang"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Next scheduled execution"
+msgstr "Volgende geplande uitvoering"
+
+#: includes/class-tcd-continuous-training.php
+msgid "No scheduled execution recorded"
+msgstr "Geen geplande uitvoering geregistreerd"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Scheduled execution overdue"
+msgstr "Geplande uitvoering te laat"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Detailed diagnostics are refreshed when the page is reloaded."
+msgstr "De gedetailleerde diagnostiek wordt bijgewerkt wanneer de pagina opnieuw wordt geladen."

@@ -2417,3 +2417,31 @@ msgstr "Use M12 learning diagnostics to review individual failures and deferred 
 #: includes/class-tcd-manual.php
 msgid "M12 diagnostic reports read stored lesson-12 item payloads in bounded keyset pages, reuse the original source checks and distinguish observations from proven causes. Exports are authenticated, scoped to one run and read-only; CSV neutralizes spreadsheet formulas. Running exports may be partial."
 msgstr "M12 diagnostic reports read stored lesson-12 item payloads in bounded keyset pages, reuse the original source checks and distinguish observations from proven causes. Exports are authenticated, scoped to one run and read-only; CSV neutralizes spreadsheet formulas. Running exports may be partial."
+
+#: includes/class-tcd-continuous-training.php
+msgid "Source groups completed"
+msgstr "Source groups completed"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Changes detected"
+msgstr "Changes detected"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Last saved progress"
+msgstr "Last saved progress"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Next scheduled execution"
+msgstr "Next scheduled execution"
+
+#: includes/class-tcd-continuous-training.php
+msgid "No scheduled execution recorded"
+msgstr "No scheduled execution recorded"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Scheduled execution overdue"
+msgstr "Scheduled execution overdue"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Detailed diagnostics are refreshed when the page is reloaded."
+msgstr "Detailed diagnostics are refreshed when the page is reloaded."

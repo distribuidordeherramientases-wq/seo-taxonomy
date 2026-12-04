@@ -2417,3 +2417,31 @@ msgstr "Utilisez le diagnostic M12 pour examiner les échecs et sources reporté
 #: includes/class-tcd-manual.php
 msgid "M12 diagnostic reports read stored lesson-12 item payloads in bounded keyset pages, reuse the original source checks and distinguish observations from proven causes. Exports are authenticated, scoped to one run and read-only; CSV neutralizes spreadsheet formulas. Running exports may be partial."
 msgstr "Les rapports M12 lisent les éléments enregistrés de la leçon 12 par pages bornées par identifiant, réutilisent les contrôles d’origine et distinguent observations et causes prouvées. Les exports sont authentifiés, limités à une exécution et en lecture seule ; le CSV neutralise les formules. Les exports en cours peuvent être partiels."
+
+#: includes/class-tcd-continuous-training.php
+msgid "Source groups completed"
+msgstr "Groupes de sources examinés"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Changes detected"
+msgstr "Modifications détectées"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Last saved progress"
+msgstr "Dernière progression enregistrée"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Next scheduled execution"
+msgstr "Prochaine exécution planifiée"
+
+#: includes/class-tcd-continuous-training.php
+msgid "No scheduled execution recorded"
+msgstr "Aucune exécution planifiée enregistrée"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Scheduled execution overdue"
+msgstr "Exécution planifiée en retard"
+
+#: includes/class-tcd-continuous-training.php
+msgid "Detailed diagnostics are refreshed when the page is reloaded."
+msgstr "Les diagnostics détaillés sont actualisés lors du rechargement de la page."
