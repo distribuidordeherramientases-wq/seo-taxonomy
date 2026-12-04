@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5 — 2026-12-04 (#3245)
+- Prevent pre-init gettext calls when Core registers Mail Pro or reads its optional extension description. Defer translated module registration until `init`, preserving registration, locale-aware descriptions, accounts and mailbox functionality.
+- Fix a real cross-plugin regression on STAGING: an early `taxocommerce-mail-pro` WordPress translation notice was prepended as HTML to Dependiente REST responses, causing `Unexpected token '<'` in the browser. Add an isolated regression confirming no early translation/output and correct late module metadata.
+- No changes to IMAP/SMTP, credentials, saved accounts, REST routes or Dependiente source code. Deploy only to authorized test installations; no production deployment.
+
 ## 0.1.4 — 2026-12-01 (#3159)
 - Correct the scope of the IMAP socket-write WPCS annotation and document fixed internal diagnostic exceptions. Add regression coverage proving remote error text cannot become a diagnostic identifier. No changes to transport, classification, localization or stored data. Issue #3159.
 
