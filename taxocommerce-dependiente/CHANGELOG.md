@@ -1,3 +1,11 @@
+## [0.3.56] — 2026-12-04 — Plantilla comercial completa y navegación contextual (#3248)
+
+- Recuperada la distribución solicitada: cabecera y menú del sitio, imagen destacada del Dependiente junto al buscador en fila superior, registro lateral a la izquierda y resultados a la derecha.
+- Tras las respuestas aparecen, a todo el ancho, la categoría relacionada con nombre, descripción y enlace reales, categorías padre/hijas y enlaces a contenidos editoriales publicados que mencionen expresamente esa categoría.
+- Bloques de jerarquía, FAQs o proveedores (por ejemplo, VEVOR y Amazon) opcionales mediante filtro estándar de WordPress `taxocommerce_dependiente_related_sections`, con URLs verificadas y ocultación cuando faltan datos. Nunca se inventan categorías, productos, precios o enlaces afiliados.
+- Se preservan las fichas de productos, las aclaraciones cuando hay ambigüedad, el feedback tras los productos, el transporte REST existente y el diseño adaptable.
+- No se cambia el aprendizaje L1–L12, su clasificación, las tablas, las configuraciones ni otros plugins. Prueba de diseño y de relaciones nativas / filtros de proveedores incorporadas al despliegue.
+
 ## [0.3.55] — 2026-12-04 — Recuperar tarjetas comerciales y aclaraciones (#3242)
 
 - Recuperada la presentación comercial de las plantillas antiguas del Dependiente (`includes/dependiente/assets/js/seo-dependiente.js` y variante v3) dentro del frontend genérico moderno.

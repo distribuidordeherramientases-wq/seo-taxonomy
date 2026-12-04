@@ -100,6 +100,19 @@ tcd_expect( false !== strpos( $html, 'tcd-assistant-form-fields' ), 'Prominent s
 tcd_expect( false !== strpos( $html, 'tcd-assistant-status' ), 'Answers retained' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-results' ), 'Results retained' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-querylog' ), 'Classic left query log is restored' );
+
+tcd_expect( false !== strpos( $html, 'tcd-assistant-intro' ), 'Portrait and search share the top row' );
+tcd_expect( strpos( $html, 'class="tcd-assistant-intro"' ) < strpos( $html, 'class="tcd-assistant-side"' ), 'The search header precedes the left trace' );
+tcd_expect( strpos( $html, 'class="tcd-assistant-portrait"' ) < strpos( $html, 'class="tcd-assistant-form"' ), 'Portrait precedes the search input' );
+tcd_expect( strpos( $html, 'class="tcd-assistant-side"' ) < strpos( $html, 'class="tcd-assistant"' ), 'Search trace is left of answers in source order' );
+tcd_expect( false !== strpos( $html, 'class="tcd-assistant-discovery" hidden' ), 'Full-width navigation hidden before a confirmed search' );
+tcd_expect( strpos( $html, 'class="tcd-assistant-products"' ) < strpos( $html, 'class="tcd-assistant-discovery"' ), 'Category and extra navigation follow storefront results' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-category' ), 'Current related product category has a dedicated section' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-links' ), 'Native product-category hierarchy has a dedicated section' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-sections' ), 'Optional related editorial and supplier sections are supported' );
+tcd_expect( false !== strpos( $html, 'var navigation=data.navigation||{}' ), 'Frontend uses only returned navigation evidence' );
+tcd_expect( false !== strpos( $html, "var form=layout?layout.querySelector('.tcd-assistant-form'):null;" ), 'Moved form remains connected to existing search endpoint' );
+
 tcd_expect( false !== strpos( $html, 'Recorrido de la búsqueda' ), 'Classic query trace heading is restored' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-response' ), 'Answer panel retained' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-feedback' ), 'Explicit yes/no response rating is restored' );
@@ -113,7 +126,7 @@ tcd_expect( false !== strpos( $html, 'tcd-product-link' ), 'Product feedback cod
 tcd_expect( false !== strpos( $html, 'tcd-store-grid' ), 'Storefront cards restore legacy commercial product layout' );
 tcd_expect( false !== strpos( $html, 'tcd-store-image' ), 'Product cards support image or missing-image placeholder' );
 tcd_expect( false !== strpos( $html, 'tcd-store-price' ), 'Product cards render WooCommerce price when available' );
-tcd_expect( false !== strpos( $html, 'tcd-store-related' ), 'Categories are linked below the product results' );
+tcd_expect( false !== strpos( $html, 'class="tcd-discovery-category"' ), 'Category and descriptive links are full width after product results' );
 tcd_expect( false !== strpos( $html, 'tcd-choice-card' ), 'Ambiguous queries retain selectable clarification cards' );
 tcd_expect( false !== strpos( $html, 'responsePanel.hidden=matched' ), 'Confident product results take priority over generic response text' );
 tcd_expect( false !== strpos( $html, 'if(matched){' ), 'Rating appears only after confirmed product results' );
@@ -143,11 +156,15 @@ tcd_expect( false !== strpos( $css, '.tcd-public-shell__main' ), 'Full-width mai
 tcd_expect( false !== strpos( $css, '.tcd-public-shell__footer' ), 'Footer is outside query columns' );
 tcd_expect( false !== strpos( $css, 'grid-template-columns:' ), 'Classic query sidebar and conversation are side by side' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-querylog' ), 'Left query trace is visibly styled' );
-tcd_expect( false !== strpos( $css, '.tcd-assistant-portrait' ), 'Featured portrait is compact within sidebar' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-portrait' ), 'Configured featured portrait is compact within top search row' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-response' ), 'Responses dominate main panel' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-feedback' ), 'Explicit rating appears within response' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-products' ), 'Products appear below response when returned' );
 tcd_expect( false !== strpos( $css, '.tcd-store-grid' ), 'Storefront grid CSS is scoped to the assistant' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-intro' ), 'Top portrait/search row is styled' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-discovery[hidden]' ), 'Related sections are genuinely hidden before results' );
+tcd_expect( false !== strpos( $css, '.tcd-discovery-extra-card' ), 'Related content cards are styled for all widths' );
+
 tcd_expect( false !== strpos( $css, '.tcd-choice-grid' ), 'Clarification choices are presented as cards' );
 
 tcd_expect( false !== strpos( $css, '@media (max-width: 700px)' ), 'Small screens prioritize full-width query/answer and move log below' );
