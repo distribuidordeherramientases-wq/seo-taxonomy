@@ -112,9 +112,9 @@ final class Admin {
 		foreach ( CSV::types() as $type => $title ) {
 			echo '<section class="tciel-panel"><h2>' . esc_html( $title ) . '</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tciel_export"><input type="hidden" name="type" value="' . esc_attr( $type ) . '">';
 			wp_nonce_field( 'tciel_export_' . $type );
-			if ( 'product' === $type ) {
-				echo '<label for="tciel-product-export-status">' . esc_html__( 'Estado', 'taxocommerce-import-export-lite' ) . '</label> <select id="tciel-product-export-status" name="product_status">';
-				foreach ( CSV::product_export_status_labels() as $value => $label ) {
+			if ( in_array( $type, array( 'product', 'page' ), true ) ) {
+				echo '<label for="tciel-' . esc_attr( $type ) . '-export-status">' . esc_html__( 'Estado', 'taxocommerce-import-export-lite' ) . '</label> <select id="tciel-' . esc_attr( $type ) . '-export-status" name="' . esc_attr( $type . '_status' ) . '">';
+				foreach ( CSV::publication_export_status_labels() as $value => $label ) {
 					echo '<option value="' . esc_attr( $value ) . '">' . esc_html( $label ) . '</option>';
 				}
 				echo '</select> ';
@@ -387,11 +387,14 @@ final class Admin {
 		if ( ! isset( CSV::types()[ $type ] ) ) wp_die( esc_html__( 'Tipo de datos incorrecto.', 'taxocommerce-import-export-lite' ) );
 		check_admin_referer( 'tciel_export_' . $type );
 		$product_status = 'all';
+		$filtered_type = in_array( $type, array( 'product', 'page' ), true );
 		if ( 'product' === $type && isset( $_POST['product_status'] ) ) {
 			$product_status = is_string( $_POST['product_status'] ) ? sanitize_key( wp_unslash( $_POST['product_status'] ) ) : '';
-			if ( is_wp_error( CSV::product_export_statuses( $product_status ) ) ) {
-				wp_die( esc_html__( 'Estado de publicación no válido.', 'taxocommerce-import-export-lite' ) );
-			}
+		} elseif ( 'page' === $type && isset( $_POST['page_status'] ) ) {
+			$product_status = is_string( $_POST['page_status'] ) ? sanitize_key( wp_unslash( $_POST['page_status'] ) ) : '';
+		}
+		if ( $filtered_type && is_wp_error( CSV::publication_export_statuses( $product_status ) ) ) {
+			wp_die( esc_html__( 'Estado de publicación no válido.', 'taxocommerce-import-export-lite' ) );
 		}
 		$selected = isset( $_POST['fields'][ $type ] ) && is_array( $_POST['fields'][ $type ] ) ? wp_unslash( $_POST['fields'][ $type ] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Every value filtered with allowlist below.
 		$allowed = CSV::fields( $type );
@@ -405,7 +408,7 @@ final class Admin {
 		for ( $page = 1; $page <= 1000; ++$page ) {
 			$ids = CSV::export_ids( $type, $page, 200, $product_status );
 			foreach ( $ids as $id ) {
-				if ( 'product' === $type && 'all' !== $product_status && get_post_status( $id ) !== $product_status ) {
+				if ( $filtered_type && 'all' !== $product_status && get_post_status( $id ) !== $product_status ) {
 					continue;
 				}
 				$row = array();
