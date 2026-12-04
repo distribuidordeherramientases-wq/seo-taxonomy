@@ -49,13 +49,14 @@ function tcmailpro_load_textdomain() {
  * Core may query extension metadata at plugins_loaded, when this text domain
  * has not yet been loaded. The translated label is resolved for later readers.
  *
- * @param string $message Original module description.
  * @return string
  */
-function tcmailpro_translate_after_init( $message ) {
-    return did_action( 'init' )
-        ? __( $message, 'taxocommerce-mail-pro' )
-        : $message;
+function tcmailpro_family_extension_description() {
+    // WordPress Plugin Check requires literal gettext strings, not variables.
+    if ( ! did_action( 'init' ) ) {
+        return 'Manage several hosting email accounts inside WordPress through secure IMAP and SMTP.';
+    }
+    return __( 'Manage several hosting email accounts inside WordPress through secure IMAP and SMTP.', 'taxocommerce-mail-pro' );
 }
 
 /**
