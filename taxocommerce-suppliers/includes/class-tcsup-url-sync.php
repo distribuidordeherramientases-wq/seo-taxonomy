@@ -308,6 +308,7 @@ final class TCSUP_URL_Sync {
 			<?php endforeach; ?>
 			</tbody></table>
 		</section>
+		<?php TCSUP_Indexed_Stock::render(); ?>
 		<section class="tcsup-card">
 			<h2><?php esc_html_e( 'Vincular producto manual', 'taxocommerce-suppliers' ); ?></h2>
 			<?php if ( $status ) : ?><p role="status"><?php echo esc_html( $status ); ?></p><?php endif; ?>

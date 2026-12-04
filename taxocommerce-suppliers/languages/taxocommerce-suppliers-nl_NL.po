@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.40\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.41\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2611,3 +2611,42 @@ msgstr "Geselecteerde producten accepteren verwerkt alleen aangevinkte rijen. Ma
 
 msgid "The filtered acceptance job keeps its existing snapshot, token, position and counters. Action Scheduler or WP-Cron dispatches a single generation at a time; a watchdog recovers lost dispatches. The worker revalidates the initiating user and uses site-wide and per-row locks. Changed rows are skipped; uncertain writes require review. The load controller measures local PHP CPU time, wall time and memory, not host-wide CPU. Browser requests only control the job or read its progress."
 msgstr "De gefilterde acceptatietaak behoudt de momentopname, het token, de positie en de tellers. Action Scheduler of WP-Cron start telkens één generatie; een bewakingsmechanisme herstelt verloren starts. De worker controleert de initiërende gebruiker opnieuw en gebruikt site- en rijvergrendelingen. Gewijzigde rijen worden overgeslagen; onzekere schrijfbewerkingen vereisen controle. De regelaar meet lokale PHP-CPU-tijd, verstreken tijd en geheugen, niet de CPU van de gehele server. Browseraanvragen besturen alleen de taak of lezen de voortgang."
+
+msgid "Enter a valid inventory ID and search market."
+msgstr "Voer een geldige voorraad-ID en zoekmarkt in."
+
+msgid "SerpApi is not configured."
+msgstr "SerpApi is niet geconfigureerd."
+
+msgid "Reference not found or market does not match."
+msgstr "Referentie niet gevonden of markt komt niet overeen."
+
+msgid "Invalid supplier URL."
+msgstr "Ongeldige leveranciers-URL."
+
+msgid "Indexed availability: available"
+msgstr "Geïndexeerde beschikbaarheid: beschikbaar"
+
+msgid "Indexed availability: unavailable"
+msgstr "Geïndexeerde beschikbaarheid: niet beschikbaar"
+
+msgid "Conflicting indexed availability"
+msgstr "Tegenstrijdige geïndexeerde beschikbaarheid"
+
+msgid "No exact product URL found."
+msgstr "Geen exacte product-URL gevonden."
+
+msgid "Check indexed availability"
+msgstr "Geïndexeerde beschikbaarheid controleren"
+
+msgid "One SerpApi search per click; quota may be consumed. Sends the public product URL path and search market only. No inventory changes."
+msgstr "Eén SerpApi-zoekopdracht per klik; dit kan quotum verbruiken. Alleen het openbare product-URL-pad en de zoekmarkt worden verzonden. Geen voorraadwijzigingen."
+
+msgid "Search results are provisional. The actual stock observation date is unknown."
+msgstr "Zoekresultaten zijn voorlopig. De werkelijke datum van de voorraadwaarneming is onbekend."
+
+msgid "Search market (language-country)"
+msgstr "Zoekmarkt (taal-land)"
+
+msgid "In Synchronization, enter one inventory ID and a search market, then choose Google or Bing. Each explicit click can consume SerpApi quota. Configure TCSUP_SERPAPI_KEY in wp-config.php or reuse the existing optional site connection. Results are provisional and never modify inventory. No prices are retrieved by this pilot."
+msgstr "Voer in Synchronisatie een voorraad-ID en zoekmarkt in en kies Google of Bing. Elke expliciete klik kan SerpApi-quotum verbruiken. Configureer TCSUP_SERPAPI_KEY in wp-config.php of hergebruik de optionele bestaande siteverbinding. Resultaten zijn voorlopig en wijzigen nooit de voorraad. Deze pilot haalt geen prijzen op."
