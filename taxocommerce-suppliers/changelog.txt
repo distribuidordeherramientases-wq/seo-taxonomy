@@ -1,3 +1,6 @@
+= 0.2.41 (2026-12-04) =
+* Optional single-reference indexed availability pilot in Synchronization via SerpApi Google/Bing. Explicit action may consume quota. Exact URL matching, isolated availability markers, conflicting/unknown results and separate search timestamp; no stock crawl date inferred. No prices, catalogue or WooCommerce writes, no automatic fallback or scheduled external requests. Existing direct synchronization unchanged. Issue #3241.
+
 = 0.2.40 (2026-12-03) =
 * Run filtered mass acceptance unattended on the server via WooCommerce Action Scheduler, with WP-Cron fallback and independent recovery watchdog. Migrate an already confirmed running 0.2.39 job using its existing token, selection and position; paused jobs stay paused. Browser only controls and reads progress. Five adjustable workload ceilings, adaptive batch size and backoff from PHP process CPU, elapsed time, memory and errors; display last and next batch. Preserve native acceptance, permissions, per-row checks and uncertain-write safeguards. Issue #3181.
 

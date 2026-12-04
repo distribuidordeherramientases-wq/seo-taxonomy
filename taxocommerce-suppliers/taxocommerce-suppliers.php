@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Suppliers
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-suppliers/
  * Description: Supplier catalogue intake, purchasing, product decisions, supplier prices, WooCommerce linking, and external image references.
- * Version: 0.2.40
- * Release Date: 2026-12-03
+ * Version: 0.2.41
+ * Release Date: 2026-12-04
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -21,7 +21,7 @@ require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Suppliers_Autotest_Code::boot();
 
-define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.40' );
+define( 'TAXOCOMMERCE_SUPPLIERS_VERSION', '0.2.41' );
 define( 'TAXOCOMMERCE_SUPPLIERS_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SUPPLIERS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SUPPLIERS_URL', plugin_dir_url( __FILE__ ) );
@@ -38,6 +38,7 @@ require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-adapter.ph
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-store.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-job.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-admin.php';
+require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-indexed-stock.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-inventory-export.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-inventory-acceptance.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-admin.php';
@@ -64,6 +65,7 @@ function taxocommerce_suppliers_boot() {
 	TCSUP_Admin::boot();
 	TCSUP_Stock_Job::boot();
 	TCSUP_Stock_Admin::boot();
+	TCSUP_Indexed_Stock::boot();
 }
 add_action( 'plugins_loaded', 'taxocommerce_suppliers_boot', 30 );
 add_action( 'woocommerce_after_product_object_save', array( 'TCSUP_Price_History', 'on_product_save' ), 20, 1 );

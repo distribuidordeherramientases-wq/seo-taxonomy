@@ -54,3 +54,43 @@
         }
     });
 })();
+
+/* Explicit, single-reference external search. No commercial data writes. */
+(() => {
+    'use strict';
+    const actions = document.getElementById('tcsup-indexed-actions');
+    if (!actions) return;
+    const id = document.getElementById('tcsup-indexed-id');
+    const market = document.getElementById('tcsup-indexed-market');
+    const result = document.getElementById('tcsup-indexed-result');
+    const buttons = Array.from(actions.querySelectorAll('button[data-engine]'));
+    let busy = false;
+    buttons.forEach(button => button.addEventListener('click', async () => {
+        if (busy) return;
+        if (!id.checkValidity() || !market.checkValidity() || Number(id.value) < 1) {
+            result.textContent = actions.dataset.invalid;
+            return;
+        }
+        busy = true;
+        buttons.forEach(item => { item.disabled = true; });
+        result.textContent = actions.dataset.busy;
+        try {
+            const response = await fetch(window.ajaxurl, {
+                method: 'POST', credentials: 'same-origin',
+                body: new URLSearchParams({action: 'tcsup_indexed_stock', _ajax_nonce: actions.dataset.nonce, inventory_id: id.value, engine: button.dataset.engine, market: market.value})
+            });
+            const payload = await response.json();
+            const data = payload.data || {};
+            if (!payload.success) {
+                result.textContent = data.message || actions.dataset.error;
+                return;
+            }
+            result.textContent = [button.textContent + ' | #' + id.value + ' | ' + market.value, data.message, 'HTTP ' + data.http, data.checked, data.search_date || '', ...(data.evidence || [])].filter(Boolean).join('\n');
+        } catch (error) {
+            result.textContent = actions.dataset.error;
+        } finally {
+            busy = false;
+            buttons.forEach(item => { item.disabled = false; });
+        }
+    }));
+})();

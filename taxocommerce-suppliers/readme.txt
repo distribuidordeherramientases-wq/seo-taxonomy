@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.40
+Stable tag: 0.2.41
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -24,7 +24,8 @@ TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalo
 * Bulk CSV import/export of private supplier contact profiles for imported and manually created suppliers, including providers with zero products, with CPU-batched processing and error reporting. Unknown CSV supplier names are not created automatically; deleting a private profile never removes catalogue products.
 * CSV supplier imports and explicit manual product-source registration.
 * User-initiated URL observations using public structured product data, without automatic commercial updates.
-* Opt-in persistent supplier availability checks for accepted inventory, with five speed ceilings, pause/resume, provider backoff and optional repetition 24 hours after a completed cycle. Uses WordPress HTTP API to request existing supplier URLs with an identifiable user agent, Action Scheduler or WP-Cron. Only exact structured availability evidence updates the intermediate inventory; ambiguous results preserve the prior values. No additional external service or AI is used.
+* Opt-in persistent supplier availability checks for accepted inventory, with five speed ceilings, pause/resume, provider backoff and optional repetition 24 hours after a completed cycle. Uses WordPress HTTP API to request existing supplier URLs with an identifiable user agent, Action Scheduler or WP-Cron. Only exact structured availability evidence updates the intermediate inventory; ambiguous results preserve the prior values. The persistent worker uses no additional external service or AI.
+* Optional indexed availability pilot (Google or Bing via SerpApi), one reference per explicit administrator action, read-only provisional evidence. No automatic external search and no prices.
 * Reusable CSV mapping templates.
 * Generic canonical CSV import format and price-only update format; no provider templates preinstalled.
 * Compatibility with existing regional CSV feed parsing without preloading third-party supplier presets.
@@ -47,6 +48,10 @@ Explicitly excluded:
 * Cloud Run jobs.
 * Automatic application of supplier prices or availability to WooCommerce products.
 
+== External services ==
+
+The optional indexed availability pilot sends the public supplier URL host/path and search market to SerpApi (https://serpapi.com/), using an administrator-configured API key. Query strings, customer data and inventory IDs are not sent. Each explicit request may consume API quota. No external requests occur unless the administrator presses a search button. SerpApi's terms: https://serpapi.com/terms ; privacy: https://serpapi.com/privacy . Search evidence is provisional, not verified stock; results are not persisted by the plugin. Configure TCSUP_SERPAPI_KEY in wp-config.php or reuse the optional site connection (SEO_OJEADOR_SERPAPI_KEY or existing seo_ojeador_shopping_settings). A separate TaxoCommerce module is not required.
+
 == Installation ==
 
 1. Install and activate WooCommerce.
@@ -55,6 +60,9 @@ Explicitly excluded:
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.41 =
+* Optional single-reference indexed availability pilot in Synchronization via SerpApi Google/Bing. Explicit action may consume quota. Exact URL matching, isolated availability markers, conflicting/unknown results and separate search timestamp; no stock crawl date inferred. No prices, catalogue or WooCommerce writes, no automatic fallback or scheduled external requests. Existing direct synchronization unchanged. Issue #3241.
 
 = 0.2.40 =
 * Run filtered mass acceptance unattended on the server via WooCommerce Action Scheduler, with WP-Cron fallback and independent recovery watchdog. Migrate an already confirmed running 0.2.39 job using its existing token, selection and position; paused jobs stay paused. Browser only controls and reads progress. Five adjustable workload ceilings, adaptive batch size and backoff from PHP process CPU, elapsed time, memory and errors; display last and next batch. Preserve native acceptance, permissions, per-row checks and uncertain-write safeguards. Issue #3181.
