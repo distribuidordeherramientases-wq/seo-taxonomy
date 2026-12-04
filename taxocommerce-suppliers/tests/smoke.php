@@ -124,4 +124,7 @@ require_once __DIR__ . '/stock-job-smoke.php';
 $acceptance_exit = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/filtered-acceptance-smoke.php' ), $acceptance_exit );
 tcsup_assert( 0 === $acceptance_exit, 'filtered acceptance worker regression' );
+$indexed_exit = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/indexed-stock-smoke.php' ), $indexed_exit );
+tcsup_assert( 0 === $indexed_exit, 'indexed availability regression' );
 echo "OK\n";

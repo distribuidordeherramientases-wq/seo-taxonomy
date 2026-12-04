@@ -11,19 +11,19 @@ msgstr ""
 #. Plugin Name of the plugin
 #: taxocommerce-import-export.php
 msgid "TaxoCommerce Import-Export - Import & Export for WooCommerce"
-msgstr ""
+msgstr "TaxoCommerce Import-Export - Import & Export for WooCommerce"
 
 #. Description of the plugin
 #: taxocommerce-import-export.php
 msgid ""
 "Importa y exporta productos, categorías, entradas, páginas y Media, con "
 "integración opcional con TaxoCommerce Core."
-msgstr ""
+msgstr "Import and export products, categories, posts, pages and media, with optional TaxoCommerce Core integration."
 
 #. Author of the plugin
 #: taxocommerce-import-export.php
 msgid "David Perez"
-msgstr ""
+msgstr "David Perez"
 
 #: includes/class-taxocommerce-import-export-auto-test.php:221
 msgid "Sin permisos para ejecutar Auto Test."
@@ -938,170 +938,170 @@ msgstr "You do not have permission to export."
 
 #: includes/class-taxocommerce-import-export-manual.php:24
 msgid "1. Acceso y recomendaciones"
-msgstr ""
+msgstr "1. Access and recommendations"
 
 #: includes/class-taxocommerce-import-export-manual.php:26
 msgid ""
 "Abre TaxoCommerce Import-Export, directamente o desde TaxoCommerce Core si "
 "está activo. Las pestañas son Exportación, Importación individual, "
 "Importación por lotes, Auto Test y Manual."
-msgstr ""
+msgstr "Open TaxoCommerce Import-Export directly or from TaxoCommerce Core if it is active. The tabs are Export, Individual import, Batch import, Auto Test and Manual."
 
 #: includes/class-taxocommerce-import-export-manual.php:27
 msgid ""
 "Para utilizar el módulo necesitas la capacidad configurada en "
 "taxocommerce_import_export_capability (por defecto manage_woocommerce), o "
 "manage_options."
-msgstr ""
+msgstr "To use the module, you need the capability configured in taxocommerce_import_export_capability (manage_woocommerce by default), or manage_options."
 
 #: includes/class-taxocommerce-import-export-manual.php:28
 msgid ""
 "Antes de importar, guarda una copia de seguridad de base de datos y uploads;"
 " realiza una prueba con una muestra pequeña en staging. Leer este manual no "
 "cambia ningún dato."
-msgstr ""
+msgstr "Before importing, back up the database and uploads, and test a small sample in staging. Reading this manual does not change any data."
 
 #: includes/class-taxocommerce-import-export-manual.php:33
 msgid "2. Exportar CSV"
-msgstr ""
+msgstr "2. Export CSV"
 
 #: includes/class-taxocommerce-import-export-manual.php:35
 msgid ""
 "En Exportación selecciona el tipo de dato, configura los filtros y elige "
 "velocidad de 1 (suave) a 5 (máxima); 3 es el valor recomendado. Pulsa Crear "
 "CSV por bloques."
-msgstr ""
+msgstr "In Export, select the data type, configure filters and choose a speed from 1 (gentle) to 5 (maximum); 3 is recommended. Click Create CSV in blocks."
 
 #: includes/class-taxocommerce-import-export-manual.php:36
 msgid ""
 "El proceso escribe el CSV en bloques y muestra su progreso. Puedes "
 "reintentar un bloque, cancelar el trabajo o descargar el CSV terminado. El "
 "estado se conserva para recuperarlo tras recargar la pantalla."
-msgstr ""
+msgstr "The process writes the CSV in blocks and displays its progress. You can retry a block, cancel the job or download the completed CSV. The state is retained so it can be recovered after reloading the screen."
 
 #: includes/class-taxocommerce-import-export-manual.php:37
 msgid ""
 "No confundas un trabajo parcial con un archivo finalizado. Los archivos CSV "
 "no incorporan las imágenes binarias de la biblioteca de Media."
-msgstr ""
+msgstr "Do not confuse a partial job with a completed file. CSV files do not include binary images from the media library."
 
 #: includes/class-taxocommerce-import-export-manual.php:42
 msgid "3. Estados y filtros del catálogo"
-msgstr ""
+msgstr "3. Catalog statuses and filters"
 
 #: includes/class-taxocommerce-import-export-manual.php:44
 msgid ""
 "Puedes filtrar por estados: publicado, borrador, pendiente de revisión, "
 "privado, programado y papelera. Si no eliges estados, se incluyen los "
 "admitidos para el tipo seleccionado."
-msgstr ""
+msgstr "You can filter by status: published, draft, pending review, private, scheduled and trash. If no statuses are selected, the supported statuses for the selected type are included."
 
 #: includes/class-taxocommerce-import-export-manual.php:45
 msgid ""
 "En productos puedes combinar Cluster, Hub primario, Hub secundario y "
 "categorías WooCommerce. Los filtros se cruzan; si eliges una rama y "
 "categorías concretas se exporta la intersección."
-msgstr ""
+msgstr "For products, you can combine Cluster, Primary hub, Secondary hub and WooCommerce categories. Filters intersect; selecting a branch and specific categories exports their intersection."
 
 #: includes/class-taxocommerce-import-export-manual.php:46
 msgid ""
 "Los filtros de jerarquía requieren que los datos correspondientes estén "
 "disponibles. Sin TaxoCommerce Core se mantienen los filtros por categorías y"
 " estados."
-msgstr ""
+msgstr "Hierarchy filters require the corresponding data to be available. Without TaxoCommerce Core, category and status filters remain available."
 
 #: includes/class-taxocommerce-import-export-manual.php:51
 msgid "4. Productos completos y reducidos"
-msgstr ""
+msgstr "4. Full and reduced product exports"
 
 #: includes/class-taxocommerce-import-export-manual.php:53
 msgid ""
 "La exportación completa incluye los campos comerciales y editoriales del "
 "producto (identidad, tipo, SKU, precios, inventario, contenido, categorías, "
 "atributos y datos de proveedor disponibles)."
-msgstr ""
+msgstr "The full export includes commercial and editorial product fields (identity, type, SKU, prices, inventory, content, categories, attributes and available supplier data)."
 
 #: includes/class-taxocommerce-import-export-manual.php:54
 msgid ""
 "La exportación reducida transporta identificación, estructura, categorías, "
 "etiquetas, marca, atributos y datos semánticos. Excluye textos largos, "
 "precios, stock e imágenes; no sustituye una copia de seguridad completa."
-msgstr ""
+msgstr "The reduced export carries identification, structure, categories, tags, brand, attributes and semantic data. It excludes long texts, prices, stock and images; it is not a substitute for a full backup."
 
 #: includes/class-taxocommerce-import-export-manual.php:55
 msgid ""
 "Categorías, entradas y páginas disponen de sus propios contratos CSV. "
 "Comprueba siempre la cabecera antes de reutilizar un fichero como plantilla "
 "de importación."
-msgstr ""
+msgstr "Categories, posts and pages have their own CSV contracts. Always check the header before reusing a file as an import template."
 
 #: includes/class-taxocommerce-import-export-manual.php:60
 msgid "5. Importación individual"
-msgstr ""
+msgstr "5. Individual import"
 
 #: includes/class-taxocommerce-import-export-manual.php:62
 msgid ""
 "Abre Importación individual, elige el CSV generado por el plugin y pulsa "
 "Importar CSV. El trabajo se procesa mediante la cola y el limitador de "
 "carga."
-msgstr ""
+msgstr "Open Individual import, choose the CSV generated by the plugin and click Import CSV. The job is processed by the queue and load limiter."
 
 #: includes/class-taxocommerce-import-export-manual.php:63
 msgid ""
 "El monitor muestra el fichero, filas procesadas, errores y mensajes. Las "
 "importaciones parciales de corrección solo aplican los campos presentes; "
 "valida el ID o SKU y las columnas antes de enviar un fichero masivo."
-msgstr ""
+msgstr "The monitor displays the file, processed rows, errors and messages. Partial correction imports apply only the fields present; validate the ID or SKU and columns before submitting a bulk file."
 
 #: includes/class-taxocommerce-import-export-manual.php:64
 msgid ""
 "Ante un error, consulta el detalle de las filas fallidas antes de repetir el"
 " fichero. No reimportes a ciegas un archivo que ya haya procesado parte de "
 "sus filas."
-msgstr ""
+msgstr "If an error occurs, examine failed-row details before retrying the file. Do not blindly reimport a file that has already processed some of its rows."
 
 #: includes/class-taxocommerce-import-export-manual.php:69
 msgid "6. Importación por lotes"
-msgstr ""
+msgstr "6. Batch import"
 
 #: includes/class-taxocommerce-import-export-manual.php:71
 msgid ""
 "Selecciona hasta 20 CSV por envío. Guardar sin iniciar (pausado) los deja "
 "pendientes; Añadir e iniciar activa la cola. El orden natural del nombre "
 "determina la secuencia: 001_..., 002_..., etc."
-msgstr ""
+msgstr "Select up to 20 CSV files per submission. Save without starting (paused) leaves them pending; Add and start activates the queue. Natural filename order determines the sequence: 001_..., 002_..., etc."
 
 #: includes/class-taxocommerce-import-export-manual.php:72
 msgid ""
 "El gestor separa Pendientes, En proceso, Importados y Fallidos. Puedes "
 "eliminar un CSV aún pendiente; no se permite borrar el archivo activo "
 "mediante ese control."
-msgstr ""
+msgstr "The manager separates Pending, Processing, Imported and Failed. You can delete a CSV that is still pending; the active file cannot be deleted with that control."
 
 #: includes/class-taxocommerce-import-export-manual.php:73
 msgid ""
 "Los archivos se almacenan en una cola privada bajo uploads/taxocommerce-"
 "import-export/queue. No edites ni muevas los archivos manualmente durante la"
 " ejecución."
-msgstr ""
+msgstr "Files are stored in a private queue under uploads/taxocommerce-import-export/queue. Do not edit or move files manually during execution."
 
 #: includes/class-taxocommerce-import-export-manual.php:78
 msgid "7. Controles, progreso y recuperación"
-msgstr ""
+msgstr "7. Controls, progress and recovery"
 
 #: includes/class-taxocommerce-import-export-manual.php:80
 msgid ""
 "Guardar velocidad ajusta los futuros bloques entre 1 y 5; el regulador "
 "adapta la carga a tiempo y memoria. El progreso representa bytes leídos del "
 "CSV actual, no productos nuevos."
-msgstr ""
+msgstr "Save speed adjusts future blocks from 1 to 5; the regulator adapts the load to time and memory. Progress represents bytes read from the current CSV, not new products."
 
 #: includes/class-taxocommerce-import-export-manual.php:81
 msgid ""
 "Iniciar / continuar reanuda la cola; Pausar después del archivo actual "
 "respeta el trabajo en curso; Detener importación actual conserva el offset; "
 "Procesar siguiente bloque solicita otra unidad de trabajo."
-msgstr ""
+msgstr "Start / continue resumes the queue; Pause after current file respects the running job; Stop current import retains the offset; Process next block requests another unit of work."
 
 #: includes/class-taxocommerce-import-export-manual.php:82
 msgid ""
@@ -1109,60 +1109,60 @@ msgid ""
 "Scheduler (si existe) y un watchdog como respaldo. Si no avanza, revisa el "
 "último mensaje, los permisos del servidor y las peticiones internas de "
 "WordPress."
-msgstr ""
+msgstr "Continuation can use browser requests, WP-Cron, Action Scheduler (if available) and a watchdog as a fallback. If it does not progress, check the last message, server permissions and internal WordPress requests."
 
 #: includes/class-taxocommerce-import-export-manual.php:87
 msgid "8. País de productos y contenidos"
-msgstr ""
+msgstr "8. Product and content country"
 
 #: includes/class-taxocommerce-import-export-manual.php:89
 msgid ""
 "La columna country_code (también reconocida como pais_origen) permite "
 "exportar e importar el país de productos, categorías, entradas y páginas. "
 "Los códigos admitidos son ES, US, FR, DE y NL."
-msgstr ""
+msgstr "The country_code column (also recognized as pais_origen) allows exporting and importing the country of products, categories, posts and pages. Supported codes are ES, US, FR, DE and NL."
 
 #: includes/class-taxocommerce-import-export-manual.php:90
 msgid ""
 "Un CSV que no incluye el campo conserva el país existente. Un valor vacío en"
 " una importación completa puede borrar la asociación; en correcciones "
 "parciales de producto se ignora el país vacío."
-msgstr ""
+msgstr "A CSV that omits the field preserves the existing country. An empty value in a full import can remove the association; partial product corrections ignore an empty country."
 
 #: includes/class-taxocommerce-import-export-manual.php:91
 msgid ""
 "No se asigna España por defecto. Revisa país, producto y jerarquía de "
 "categorías en una muestra antes de importar catálogos internacionales."
-msgstr ""
+msgstr "Spain is not assigned by default. Review country, product and category hierarchy on a sample before importing international catalogs."
 
 #: includes/class-taxocommerce-import-export-manual.php:96
 msgid "9. Archivos ZIP de Media"
-msgstr ""
+msgstr "9. Media ZIP files"
 
 #: includes/class-taxocommerce-import-export-manual.php:98
 msgid ""
 "En Exportación utiliza Descargar ZIP de Media. El paquete contiene "
 "manifest.json, media.csv y los archivos originales en files/<ID anterior>/. "
 "Este ZIP es independiente de los CSV por bloques."
-msgstr ""
+msgstr "In Export, use Download Media ZIP. The package contains manifest.json, media.csv and the original files in files/<previous ID>/. This ZIP is independent of block-based CSV files."
 
 #: includes/class-taxocommerce-import-export-manual.php:99
 msgid ""
 "En Importación individual utiliza Importar ZIP de Media. Se crean adjuntos "
 "reales, se regeneran miniaturas y se intenta restaurar imágenes destacadas, "
 "galerías y relaciones con categorías."
-msgstr ""
+msgstr "In Individual import, use Import Media ZIP. Actual attachments are created, thumbnails are regenerated and restoration of featured images, galleries and category relationships is attempted."
 
 #: includes/class-taxocommerce-import-export-manual.php:100
 msgid ""
 "Realiza copia de seguridad y comprueba que los productos y categorías de "
 "destino existan. La restauración de Media no descarga imágenes externas de "
 "proveedores ni garantiza relaciones con elementos inexistentes."
-msgstr ""
+msgstr "Make a backup and verify that the destination products and categories exist. Media restoration does not download external supplier images or guarantee relationships with nonexistent items."
 
 #: includes/class-taxocommerce-import-export-manual.php:105
 msgid "10. Auto Test y comprobación del despliegue"
-msgstr ""
+msgstr "10. Auto Test and deployment verification"
 
 #: includes/class-taxocommerce-import-export-manual.php:107
 msgid ""
@@ -1170,124 +1170,124 @@ msgid ""
 "Permite ejecutar verificaciones de componentes, cabeceras, países, colas, "
 "exportación, Media, seguridad y regulador sin importar datos de prueba al "
 "catálogo."
-msgstr ""
+msgstr "The tab is called Auto Test, as in the rest of TaxoCommerce. It runs checks of components, headers, countries, queues, export, media, security and load regulation without importing test data into the catalog."
 
 #: includes/class-taxocommerce-import-export-manual.php:108
 msgid ""
 "Guarda la línea base Antes de un despliegue, ejecuta Después en el mismo "
 "sitio y compara el informe por identificador de comprobación. Puedes "
 "exportar los resultados JSON saneados."
-msgstr ""
+msgstr "Save the Before baseline before deployment, run After on the same site, and compare the report by check identifier. Sanitized JSON results can be exported."
 
 #: includes/class-taxocommerce-import-export-manual.php:109
 msgid ""
 "Las operaciones reales de importar CSV, descargar CSV, restaurar Media o "
 "continuar una cola sin navegador requieren pruebas manuales: Auto Test no "
 "sustituye esas comprobaciones."
-msgstr ""
+msgstr "Actual operations such as importing CSV, downloading CSV, restoring media or continuing a queue without a browser require manual tests: Auto Test does not replace those checks."
 
 #: includes/class-taxocommerce-import-export-manual.php:114
 msgid "11. Diagnóstico de incidencias"
-msgstr ""
+msgstr "11. Troubleshooting"
 
 #: includes/class-taxocommerce-import-export-manual.php:116
 msgid ""
 "Si el CSV falla, revisa cabecera, delimitador, tipo de registro, "
 "codificación y columna de identidad. Examina el detalle por fila antes de "
 "repetir o corregir el archivo."
-msgstr ""
+msgstr "If the CSV fails, check the header, delimiter, record type, encoding and identity column. Examine row-level details before retrying or correcting the file."
 
 #: includes/class-taxocommerce-import-export-manual.php:117
 msgid ""
 "Si la cola no avanza, comprueba heartbeat, WP-Cron, límite de memoria y "
 "directorios de uploads. Reanuda mediante los controles previstos; no "
 "manipules manualmente el offset."
-msgstr ""
+msgstr "If the queue does not progress, check heartbeat, WP-Cron, memory limits and uploads directories. Resume using the provided controls; do not manipulate the offset manually."
 
 #: includes/class-taxocommerce-import-export-manual.php:118
 msgid ""
 "Si Media falla, comprueba ZipArchive, límites de subida, estructura del ZIP,"
 " originales presentes y objetos de destino. Conserva el ZIP original para "
 "poder reproducir el problema."
-msgstr ""
+msgstr "If media fails, check ZipArchive, upload limits, ZIP structure, original files and destination objects. Keep the original ZIP so the issue can be reproduced."
 
 #: includes/class-taxocommerce-import-export-manual.php:123
 msgid "12. Arquitectura de PHP"
-msgstr ""
+msgstr "12. PHP architecture"
 
 #: includes/class-taxocommerce-import-export-manual.php:125
 msgid ""
 "La entrada es taxocommerce-import-export.php; TaxoCommerce_Import_Export "
 "coordina menú y servicios. Las clases CSV, Exporter, Batch, Media, IE_Load y"
 " Auto_Test implementan sus respectivas responsabilidades."
-msgstr ""
+msgstr "The entry point is taxocommerce-import-export.php; TaxoCommerce_Import_Export coordinates menus and services. The CSV, Exporter, Batch, Media, IE_Load and Auto_Test classes implement their respective responsibilities."
 
 #: includes/class-taxocommerce-import-export-manual.php:126
 msgid ""
 "El plugin puede integrarse con TaxoCommerce Core, pero conserva el menú "
 "propio cuando Core no está disponible. WooCommerce es una dependencia "
 "declarada para las funciones de catálogo."
-msgstr ""
+msgstr "The plugin can integrate with TaxoCommerce Core but retains its own menu when Core is unavailable. WooCommerce is a declared dependency for catalog functions."
 
 #: includes/class-taxocommerce-import-export-manual.php:127
 msgid ""
 "Manual es una clase aislada de solo lectura. No registra acciones de "
 "escritura, no instala tablas, no cambia el regulador y no realiza consultas "
 "para mostrar su contenido."
-msgstr ""
+msgstr "Manual is an isolated, read-only class. It registers no write actions, installs no tables, does not change the regulator and performs no queries to display its content."
 
 #: includes/class-taxocommerce-import-export-manual.php:132
 msgid "13. Rutas, capacidades y validación"
-msgstr ""
+msgstr "13. Routes, capabilities and validation"
 
 #: includes/class-taxocommerce-import-export-manual.php:134
 msgid ""
 "Las rutas admin-post de CSV son taxocommerce_import_export_export e import; "
 "Media utiliza taxocommerce_import_export_media_export y media_import. "
 "Exporter y Batch registran callbacks AJAX y acciones de control."
-msgstr ""
+msgstr "The CSV admin-post routes are taxocommerce_import_export_export and import; media uses taxocommerce_import_export_media_export and media_import. Exporter and Batch register AJAX callbacks and control actions."
 
 #: includes/class-taxocommerce-import-export-manual.php:135
 msgid ""
 "Los controladores deben comprobar la capacidad configurada y verificar "
 "nonces antes de procesar datos. Los estados y categorías se normalizan con "
 "listas permitidas; las descargas de exportación requieren autorización."
-msgstr ""
+msgstr "Controllers must check the configured capability and verify nonces before processing data. Statuses and categories are normalized using allowlists; export downloads require authorization."
 
 #: includes/class-taxocommerce-import-export-manual.php:136
 msgid ""
 "La pestaña Manual usa el mismo control de acceso que el resto de pantallas. "
 "No añade AJAX, formularios, endpoints ni operaciones destructivas."
-msgstr ""
+msgstr "The Manual tab uses the same access control as the other screens. It adds no AJAX, forms, endpoints or destructive operations."
 
 #: includes/class-taxocommerce-import-export-manual.php:141
 msgid "14. Estructura de datos y persistencia"
-msgstr ""
+msgstr "14. Data structure and persistence"
 
 #: includes/class-taxocommerce-import-export-manual.php:143
 msgid ""
 "CSV normaliza cabeceras, infiere tipos compatibles y aplica cada fila; "
 "country_code se almacena en metadatos _seo_pais_origen. Las categorías usan "
 "term meta y los contenidos usan post meta."
-msgstr ""
+msgstr "CSV normalizes headers, infers compatible types and applies each row; country_code is stored in _seo_pais_origen metadata. Categories use term meta and content uses post meta."
 
 #: includes/class-taxocommerce-import-export-manual.php:144
 msgid ""
 "Batch conserva estado, locks y cursores, con cuatro carpetas pending, "
 "processing, imported y failed en uploads/taxocommerce-import-export/queue. "
 "Sus mecanismos de bloqueo protegen del borrado de archivos en proceso."
-msgstr ""
+msgstr "Batch retains state, locks and cursors, with four folders pending, processing, imported and failed in uploads/taxocommerce-import-export/queue. Its locking mechanisms protect files being processed from deletion."
 
 #: includes/class-taxocommerce-import-export-manual.php:145
 msgid ""
 "Exporter genera CSV incrementales y conserva un estado temporal asociado al "
 "usuario. Media utiliza manifest.json, media.csv y originales en ZIP, "
 "reconstruyendo adjuntos y relaciones tras la importación."
-msgstr ""
+msgstr "Exporter generates incremental CSV files and retains temporary state associated with the user. Media uses manifest.json, media.csv and originals in a ZIP, reconstructing attachments and relationships after import."
 
 #: includes/class-taxocommerce-import-export-manual.php:150
 msgid "15. Integraciones y puntos de extensión"
-msgstr ""
+msgstr "15. Integrations and extension points"
 
 #: includes/class-taxocommerce-import-export-manual.php:152
 msgid ""
@@ -1295,46 +1295,46 @@ msgid ""
 "taxocommerce_import_export_batch_importers permite registrar "
 "miniimportadores CSV de otros módulos; verifica el contrato y las entradas "
 "del manejador antes de extenderlo."
-msgstr ""
+msgstr "The taxocommerce_import_export_capability filter regulates the capability to use the module. taxocommerce_import_export_batch_importers allows registration of CSV mini-importers from other modules; verify the contract and handler inputs before extending it."
 
 #: includes/class-taxocommerce-import-export-manual.php:153
 msgid ""
 "La exportación de atributos y Vocabulary canónico es opcional y solo se "
 "incorpora si están disponibles sus tablas y clases. No hagas depender las "
 "importaciones básicas de módulos adicionales."
-msgstr ""
+msgstr "Exporting attributes and canonical Vocabulary is optional and is included only when their tables and classes are available. Do not make basic imports depend on additional modules."
 
 #: includes/class-taxocommerce-import-export-manual.php:154
 msgid ""
 "Mantén separadas las cargas de Media, CSV y la cola. Cambios en cabeceras, "
 "metadatos, países o estado persistente requieren pruebas de compatibilidad "
 "hacia atrás."
-msgstr ""
+msgstr "Keep media uploads, CSV and the queue separate. Changes to headers, metadata, countries or persistent state require backward-compatibility tests."
 
 #: includes/class-taxocommerce-import-export-manual.php:159
 msgid "16. CI, publicación y regresiones"
-msgstr ""
+msgstr "16. CI, release and regression tests"
 
 #: includes/class-taxocommerce-import-export-manual.php:161
 msgid ""
 "Antes de publicar, ejecuta PHP lint, pruebas smoke de Auto Test, colas, CSV,"
 " países, guardado sin cambios, regulador y navegador. Genera el ZIP sin "
 "tests, ficheros ocultos, backups ni material de desarrollo."
-msgstr ""
+msgstr "Before publishing, run PHP lint and smoke tests for Auto Test, queues, CSV, countries, no-change saving, load regulation and the browser. Generate the ZIP without tests, hidden files, backups or development material."
 
 #: includes/class-taxocommerce-import-export-manual.php:162
 msgid ""
 "WordPress Plugin Check debe ejecutarse contra el ZIP distribuible sin "
 "ignorar errores ni advertencias. En staging compara Auto Test Antes y "
 "Después y realiza pruebas reales de importación, exportación y Media."
-msgstr ""
+msgstr "WordPress Plugin Check must be run against the distributable ZIP without ignoring errors or warnings. In staging, compare Auto Test Before and After and perform real import, export and media tests."
 
 #: includes/class-taxocommerce-import-export-manual.php:163
 msgid ""
 "No declares un despliegue completo sin comprobar resultados en WordPress. "
 "Los scripts de tests siguen en GitHub, pero no se instalan dentro del plugin"
 " distribuido."
-msgstr ""
+msgstr "Do not declare deployment complete without checking results in WordPress. Test scripts remain in GitHub but are not installed inside the distributed plugin."
 
 #: includes/class-taxocommerce-import-export-manual.php:177
 msgid "No tienes permisos para consultar el manual."
@@ -1353,11 +1353,11 @@ msgstr "Integrated user and technical manuals. Viewing them does not start proce
 
 #: includes/class-taxocommerce-import-export-manual.php:185
 msgid "Manual de usuario"
-msgstr ""
+msgstr "User manual"
 
 #: includes/class-taxocommerce-import-export-manual.php:185
 msgid "Manual técnico"
-msgstr ""
+msgstr "Technical manual"
 
 #: includes/class-taxocommerce-import-export-media.php:27
 #: includes/class-taxocommerce-import-export-media.php:165
@@ -1455,7 +1455,7 @@ msgstr "Batch import"
 
 #: includes/class-taxocommerce-import-export.php:226
 msgid "Auto Test"
-msgstr ""
+msgstr "Auto Test"
 
 #: includes/class-taxocommerce-import-export.php:227
 msgid "Manual"
@@ -1553,7 +1553,7 @@ msgstr "What is transferred"
 
 #: includes/class-taxocommerce-import-export.php:349
 msgid "Contenido"
-msgstr ""
+msgstr "Content"
 
 #: includes/class-taxocommerce-import-export.php:351
 msgid "Productos"
@@ -1587,3 +1587,291 @@ msgstr "Original file, title, ALT text, caption, description, post_parent, featu
 #: includes/class-taxocommerce-import-export.php:385
 msgid "No tienes permisos para gestionar TaxoCommerce Import-Export."
 msgstr "You do not have permission to manage TaxoCommerce Import-Export."
+
+#: includes/class-taxocommerce-autotest-code.php:513
+msgid "The check failed but returned no source location."
+msgstr "The check failed but returned no source location."
+
+#: includes/class-taxocommerce-autotest-code.php:514
+msgid "Inspect this check and rerun the analysis."
+msgstr "Inspect this check and rerun the analysis."
+
+#: includes/class-taxocommerce-autotest-code.php:523
+msgid "No findings in the checks implemented for this file."
+msgstr "No findings in the checks implemented for this file."
+
+#: includes/class-taxocommerce-autotest-code.php:547
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Plugin installation or upgrade operation needs review."
+
+#: includes/class-taxocommerce-autotest-code.php:548
+msgid "Plugin activation must require an explicit user action."
+msgstr "Plugin activation must require an explicit user action."
+
+#: includes/class-taxocommerce-autotest-code.php:549
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "Plugin deactivation must require an explicit user action."
+
+#: includes/class-taxocommerce-autotest-code.php:550
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Request input needs a verified nonce in its execution path."
+
+#: includes/class-taxocommerce-autotest-code.php:551
+msgid "Request handler needs an appropriate user permission check."
+msgstr "Request handler needs an appropriate user permission check."
+
+#: includes/class-taxocommerce-autotest-code.php:552
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Request input needs contextual sanitization and validation."
+
+#: includes/class-taxocommerce-autotest-code.php:553
+msgid "File upload requires validation and safe handling."
+msgstr "File upload requires validation and safe handling."
+
+#: includes/class-taxocommerce-autotest-code.php:554
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "Uploaded temporary file path needs secure validation."
+
+#: includes/class-taxocommerce-autotest-code.php:555
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "Dynamic CSS needs context-specific validation."
+
+#: includes/class-taxocommerce-autotest-code.php:556
+msgid "Output variable needs context-appropriate escaping."
+msgstr "Output variable needs context-appropriate escaping."
+
+#: includes/class-taxocommerce-autotest-code.php:557
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Custom WordPress hook is missing the plugin-specific prefix."
+
+#: includes/class-taxocommerce-autotest-code.php:558
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "Output buffer may not be closed in the same execution flow."
+
+#: includes/class-taxocommerce-autotest-code.php:559
+msgid "An early exit may bypass output buffer closure."
+msgstr "An early exit may bypass output buffer closure."
+
+#: includes/class-taxocommerce-autotest-code.php:560
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "Dynamic SQL query requires validation of identifiers and parameters."
+
+#: includes/class-taxocommerce-autotest-code.php:561
+msgid "SQL construction and prepared statements need review."
+msgstr "SQL construction and prepared statements need review."
+
+#: includes/class-taxocommerce-autotest-code.php:562
+msgid "AJAX handler may be missing nonce verification."
+msgstr "AJAX handler may be missing nonce verification."
+
+#: includes/class-taxocommerce-autotest-code.php:563
+msgid "Direct-file access protection needs review."
+msgstr "Direct-file access protection needs review."
+
+#: includes/class-taxocommerce-autotest-code.php:564
+msgid "PHP syntax error."
+msgstr "PHP syntax error."
+
+#: includes/class-taxocommerce-autotest-code.php:566
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Review the flagged code for compliance with WordPress requirements."
+
+#: includes/class-taxocommerce-autotest-code.php:572
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+
+#: includes/class-taxocommerce-autotest-code.php:575
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Verify the nonce and capability along the actual input-handling path."
+
+#: includes/class-taxocommerce-autotest-code.php:578
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Validate the input type, sanitize values and check uploads with WordPress APIs."
+
+#: includes/class-taxocommerce-autotest-code.php:581
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+
+#: includes/class-taxocommerce-autotest-code.php:584
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Inspect the execution context and escape output at the point of rendering."
+
+#: includes/class-taxocommerce-autotest-code.php:587
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+
+#: includes/class-taxocommerce-autotest-code.php:590
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Ensure every ob_start() closes in the same logical flow, including error paths."
+
+#: includes/class-taxocommerce-autotest-code.php:593
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Correct the PHP syntax and rerun the check."
+
+#: includes/class-taxocommerce-autotest-code.php:595
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Inspect the source line and validate whether this warning requires a code change."
+
+#: includes/class-taxocommerce-autotest-code.php:607
+msgid "Errors to fix"
+msgstr "Errors to fix"
+
+#: includes/class-taxocommerce-autotest-code.php:607
+msgid "No confirmed errors in the implemented checks."
+msgstr "No confirmed errors in the implemented checks."
+
+#: includes/class-taxocommerce-autotest-code.php:608
+msgid "Warnings to review"
+msgstr "Warnings to review"
+
+#: includes/class-taxocommerce-autotest-code.php:608
+msgid "No warnings detected."
+msgstr "No warnings detected."
+
+#: includes/class-taxocommerce-autotest-code.php:609
+msgid "Files without findings"
+msgstr "Files without findings"
+
+#: includes/class-taxocommerce-autotest-code.php:609
+msgid "No fully checked clean files yet."
+msgstr "No fully checked clean files yet."
+
+#: includes/class-taxocommerce-autotest-code.php:610
+msgid "Unchecked or incomplete"
+msgstr "Unchecked or incomplete"
+
+#: includes/class-taxocommerce-autotest-code.php:610
+msgid "All inventoried files have been checked."
+msgstr "All inventoried files have been checked."
+
+#: includes/class-taxocommerce-autotest-code.php:624
+msgid "Inventory"
+msgstr "Inventory"
+
+#: includes/class-taxocommerce-autotest-code.php:626
+msgid "Line"
+msgstr "Line"
+
+#: includes/class-taxocommerce-autotest-code.php:631
+msgid "Not checked."
+msgstr "Not checked."
+
+#: includes/class-taxocommerce-autotest-code.php:633
+msgid "Recommended action:"
+msgstr "Recommended action:"
+
+#: includes/class-taxocommerce-autotest-code.php:646
+msgid "Access denied."
+msgstr "Access denied."
+
+#: includes/class-taxocommerce-autotest-code.php:704
+msgid "Run Code Check first."
+msgstr "Run Code Check first."
+
+#: includes/class-taxocommerce-autotest-code.php:710
+msgid "Unable to create JSON."
+msgstr "Unable to create JSON."
+
+#: includes/class-taxocommerce-autotest-code.php:732
+msgid "Autotest sections"
+msgstr "Autotest sections"
+
+#: includes/class-taxocommerce-autotest-code.php:734
+msgid "Functionality Check"
+msgstr "Functionality Check"
+
+#: includes/class-taxocommerce-autotest-code.php:737
+msgid "Code Check"
+msgstr "Code Check"
+
+#: includes/class-taxocommerce-autotest-code.php:758
+msgid "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
+msgstr "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
+
+#: includes/class-taxocommerce-autotest-code.php:762
+msgid "CPU usage"
+msgstr "CPU usage"
+
+#: includes/class-taxocommerce-autotest-code.php:770
+msgid "Run Code Check"
+msgstr "Run Code Check"
+
+#: includes/class-taxocommerce-autotest-code.php:775
+msgid "Errors detected"
+msgstr "Errors detected"
+
+#: includes/class-taxocommerce-autotest-code.php:777
+msgid "Review required: warnings found"
+msgstr "Review required: warnings found"
+
+#: includes/class-taxocommerce-autotest-code.php:779
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "No findings in implemented checks (not a WordPress.org certification)"
+
+#: includes/class-taxocommerce-autotest-code.php:780
+msgid "Incomplete: not all files were checked"
+msgstr "Incomplete: not all files were checked"
+
+#: includes/class-taxocommerce-autotest-code.php:783
+msgid "Files analysed:"
+msgstr "Files analysed:"
+
+#: includes/class-taxocommerce-autotest-code.php:785
+msgid "Findings:"
+msgstr "Findings:"
+
+#: includes/class-taxocommerce-autotest-code.php:786
+msgid "Distinct rules:"
+msgstr "Distinct rules:"
+
+#: includes/class-taxocommerce-autotest-code.php:789
+msgid "Security:"
+msgstr "Security:"
+
+#: includes/class-taxocommerce-autotest-code.php:791
+msgid "All rules with findings"
+msgstr "All rules with findings"
+
+#: includes/class-taxocommerce-autotest-code.php:797
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+
+#: includes/class-taxocommerce-autotest-code.php:798
+msgid "Progress"
+msgstr "Progress"
+
+#: includes/class-taxocommerce-autotest-code.php:802
+msgid "Stop"
+msgstr "Stop"
+
+#: includes/class-taxocommerce-autotest-code.php:809
+msgid "Continue batch"
+msgstr "Continue batch"
+
+#: includes/class-taxocommerce-autotest-code.php:811
+msgid "Resume"
+msgstr "Resume"
+
+#: includes/class-taxocommerce-autotest-code.php:815
+msgid "Detailed results by file (technical view)"
+msgstr "Detailed results by file (technical view)"
+
+#: includes/class-taxocommerce-autotest-code.php:819
+msgid "Download JSON"
+msgstr "Download JSON"
+
+#: includes/class-taxocommerce-autotest-code.php:821
+msgid "File"
+msgstr "File"
+
+#: includes/class-taxocommerce-autotest-code.php:822
+msgid "Security"
+msgstr "Security"
+
+#: includes/class-taxocommerce-import-export-manual.php:55
+msgid "Categorías de productos y categorías de entradas WordPress disponen de contratos CSV independientes: las categorías incluyen descripción nativa, extracto adicional y parent_slug para reconstruir la jerarquía. Entradas y páginas también disponen de sus propios contratos CSV. Comprueba siempre la cabecera antes de reutilizar un fichero como plantilla de importación."
+msgstr "Product categories and WordPress post categories have separate CSV contracts: categories include the native description, an additional excerpt and parent_slug to reconstruct the hierarchy. Posts and pages also have their own CSV contracts. Always check the header before reusing a file as an import template."
+
+#: includes/class-taxocommerce-import-export-manual.php:62
+msgid "Abre Importación individual, elige el CSV generado por el plugin (incluido wp_category para categorías nativas WordPress) y pulsa Importar CSV. El trabajo se procesa mediante la cola y el limitador de carga."
+msgstr "Open Individual import, choose the CSV generated by the plugin (including wp_category for native WordPress categories), and click Import CSV. The job is processed by the queue and load limiter."

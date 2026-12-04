@@ -662,7 +662,7 @@ msgstr "Vous n’avez pas l’autorisation d’exécuter Autocheck."
 
 #: includes/class-taxocommerce-billing-autotest.php:145
 msgid "Autocheck de Billing"
-msgstr "Autocheck de Billing"
+msgstr "Vérification automatique de Billing"
 
 #: includes/class-taxocommerce-billing-autotest.php:155
 msgid "Pulsa el botón para realizar las comprobaciones. El último resultado se conserva una hora para descargar el JSON."
@@ -687,3 +687,15 @@ msgstr "Exécutez Autocheck avant de télécharger le JSON."
 #: includes/class-taxocommerce-billing-autotest.php:227
 msgid "No se pudo generar el informe JSON."
 msgstr "Le rapport JSON n'a pas pu être généré."
+
+#: includes/class-seo-facturas-admin.php
+msgid "Autocheck"
+msgstr "Autocheck"
+
+#: includes/class-seo-facturas-admin.php
+msgid "Rectifying invoice issued. The original remains unchanged."
+msgstr "Facture rectificative émise. La facture d’origine reste inchangée."
+
+#: includes/class-seo-facturas-admin.php
+msgid "Rectifying invoice sent to customer."
+msgstr "Facture rectificative envoyée au client."

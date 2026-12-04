@@ -687,3 +687,15 @@ msgstr "Voer Autocheck uit voordat u het JSON-bestand downloadt."
 #: includes/class-taxocommerce-billing-autotest.php:227
 msgid "No se pudo generar el informe JSON."
 msgstr "Het JSON-rapport kan niet worden gegenereerd."
+
+#: includes/class-seo-facturas-admin.php
+msgid "Autocheck"
+msgstr "Autocheck"
+
+#: includes/class-seo-facturas-admin.php
+msgid "Rectifying invoice issued. The original remains unchanged."
+msgstr "Correctiefactuur uitgegeven. De oorspronkelijke factuur blijft ongewijzigd."
+
+#: includes/class-seo-facturas-admin.php
+msgid "Rectifying invoice sent to customer."
+msgstr "Correctiefactuur naar de klant verzonden."

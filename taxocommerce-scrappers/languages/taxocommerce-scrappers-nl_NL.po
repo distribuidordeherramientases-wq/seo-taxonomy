@@ -1105,7 +1105,7 @@ msgstr "Module voor extern onderzoek. Ojeador en Ingeniero hergebruiken de bepro
 
 #: taxocommerce-scrappers.php:139
 msgid "Connections"
-msgstr "Connections"
+msgstr "Verbindingen"
 
 #: taxocommerce-scrappers.php:142
 msgid "Autotest"

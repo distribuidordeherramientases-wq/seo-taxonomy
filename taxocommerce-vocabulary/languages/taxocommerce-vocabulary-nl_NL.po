@@ -469,7 +469,7 @@ msgid "1.8 Control de integridad"
 msgstr "1.8 Integriteitscontrole"
 
 msgid "1.9 Auto Test"
-msgstr "1.9 Auto Test"
+msgstr "1.9 Zelftest"
 
 msgid "1.10 Secuencia recomendada"
 msgstr "1.10 Aanbevolen stappen"
@@ -789,3 +789,55 @@ msgstr "Laatst bijgewerkt"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Versiegeschiedenis en verbeteringen"
+
+#: includes/class-tcv-admin.php
+msgid "El análisis filtrado es puntual y limitado. Para recorrer el catálogo completo utiliza el control por bloques de la sección anterior."
+msgstr "De gefilterde analyse is eenmalig en beperkt. Gebruik de batchverwerking in de vorige sectie om de volledige catalogus te doorlopen."
+
+#: includes/class-tcv-admin.php
+msgid "Título"
+msgstr "Titel"
+
+#: includes/class-tcv-admin.php
+msgid "Revisión"
+msgstr "Beoordeling"
+
+#: includes/class-tcv-admin.php
+msgid "(Producto sin título o no disponible)"
+msgstr "(Product zonder titel of niet beschikbaar)"
+
+#: includes/class-tcv-admin.php
+msgid "Aprobar y aplicar"
+msgstr "Goedkeuren en toepassen"
+
+#: includes/class-tcv-admin.php
+msgid "Conflicto con etiqueta actual: revisar manualmente"
+msgstr "Conflict met huidige tag: handmatig beoordelen"
+
+#: includes/class-tcv-admin.php
+msgid "Revisar el vocabulario"
+msgstr "Woordenschat beoordelen"
+
+#: includes/class-tcv-admin.php
+msgid "Conceptos nuevos para normalizar"
+msgstr "Nieuwe concepten om te normaliseren"
+
+#: includes/class-tcv-admin.php
+msgid "Agrupación orientativa de las últimas 500 propuestas. Al aprobar se crea únicamente el término maestro; para clasificar productos se vuelve a analizar el catálogo. Nunca se da de alta automáticamente."
+msgstr "Indicatieve groepering van de laatste 500 voorstellen. Bij goedkeuring wordt uitsluitend de hoofdterm aangemaakt; om producten te classificeren moet de catalogus opnieuw worden geanalyseerd. Termen worden nooit automatisch toegevoegd."
+
+#: includes/class-tcv-admin.php
+msgid "Candidato"
+msgstr "Kandidaat"
+
+#: includes/class-tcv-admin.php
+msgid "Productos"
+msgstr "Producten"
+
+#: includes/class-tcv-admin.php
+msgid "Decisión"
+msgstr "Beslissing"
+
+#: includes/class-tcv-admin.php
+msgid "Incorporar al maestro"
+msgstr "Toevoegen aan de hoofdwoordenschat"

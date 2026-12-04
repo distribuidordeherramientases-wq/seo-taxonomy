@@ -1,5 +1,9 @@
 # TaxoCommerce System Check
 
+## Traducciones del simulador de compra (0.2.54)
+
+36 cadenas adicionales del simulador de compra en castellano, inglés, francés, alemán y neerlandés. Se conservan las limitaciones explícitas del ensayo local y no se modifica el cálculo ni el checkout real.
+
 ## Traducciones administrativas (0.2.53)
 
 53 nuevas cadenas del chequeo de código en cinco idiomas (castellano, inglés, francés, alemán y neerlandés). Los catálogos locales se cargan según el idioma de la petición de WordPress, incluido el perfil del administrador. Sin cambios de diagnóstico ni configuración.

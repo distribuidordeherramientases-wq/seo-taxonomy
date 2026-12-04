@@ -273,7 +273,7 @@ msgstr "Toegang tot Auto Test geweigerd."
 #: includes/class-taxocommerce-images-auto-test.php:326
 #: includes/class-taxocommerce-images.php:258
 msgid "Auto Test"
-msgstr "Auto Test"
+msgstr "Zelftest"
 
 #: includes/class-taxocommerce-images-auto-test.php:327
 msgid ""

@@ -1,3 +1,6 @@
+= 0.1.5 (2026-12-04) =
+* Guard early translation of module descriptions without changing registration. Issue #3245.
+
 = 0.1.4 (2026-12-01) =
 * Correct the scope of the IMAP socket-write WPCS annotation and document fixed internal diagnostic exceptions. Add regression coverage proving remote error text cannot become a diagnostic identifier. No changes to transport, classification, localization or stored data. Issue #3159.
 

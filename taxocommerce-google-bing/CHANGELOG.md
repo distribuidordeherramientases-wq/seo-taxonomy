@@ -1,3 +1,11 @@
+## [1.1.108] — 2026-12-03 — Completar catálogos y manuales (#3053)
+
+- Completa las 212 entradas PO vacías e incorpora 54 claves administrativas y de manual por idioma (270 entradas adicionales). Total: 482 entradas resueltas; 895 claves por idioma ES/EN/FR/DE/NL, sin entradas vacías. Conserva los valores anteriores, recompila los cinco MO y amplía la regresión. Sin cambios en lógica, conexiones, configuración ni datos. La revisión de otros archivos PHP y JavaScript se mantiene pendiente.
+
+## [1.1.107] — 2026-12-03 — Traducciones administrativas (#3053)
+
+- 21 cadenas previamente vacías por idioma (105 traducciones ES/EN/FR/DE/NL): diagnósticos, conexiones, competencia, tendencias e instrucciones de informes. Conserva los valores anteriores, recompila los cinco MO y amplía la regresión administrativa. Quedan 44/42/42/42/42 entradas vacías de 841 claves por idioma; las cadenas ausentes del POT se revisarán por separado. Sin cambios en informes, conexiones, configuración ni datos.
+
 ## [1.1.106] — 2026-12-01 — Navigation and outbound clicks (#3158)
 
 - Add an on-demand GA4 report with host-scoped outbound domains, source and destination paths, previous-period comparison, internal referrals and page interaction. Preserve unavailable/partial states; reuse saved evidence only without new consolidation queries.

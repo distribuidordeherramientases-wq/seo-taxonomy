@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.106
+Stable tag: 1.1.108
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,12 @@ Only previously saved local information may be available. Live Google/Bing metri
 It is the continued plugin under the historical slug taxocommerce-google-bing, renamed to Insights and focused on unified connections and provider data downloads.
 
 == Changelog ==
+
+= 1.1.108 =
+* Complete all 212 previously empty PO entries, add 54 administrative and manual gettext keys per locale (270 additional entries), and rebuild all five MO files. 895 keys per locale (ES, EN, FR, DE, NL), no empty entries. Preserve all prior translated values, extend catalog regression, and keep report logic, connections and data unchanged. Issue #3053.
+
+= 1.1.107 =
+* Complete 21 existing administrative gettext keys per locale (105 translations in ES, EN, FR, DE and NL): diagnostics, connection notices, competition, trends and report instructions. Preserve previously translated values, rebuild native MO files and extend the administrator i18n regression. Of 841 catalog keys per locale, 44/42/42/42/42 entries remain untranslated. No report, connection, settings or data changes. Issue #3053.
 
 = 1.1.106 =
 * Add on-demand GA4 navigation and outbound click reporting, with previous-period comparison and explicit data limits (#3158).

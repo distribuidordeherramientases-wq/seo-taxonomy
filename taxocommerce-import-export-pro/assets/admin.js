@@ -72,6 +72,12 @@
         box.querySelector('[name="speed"]').disabled = !s.active || !!job.pending || !!job.request;
         var download = box.querySelector('.tciep-download');
         if (download) download.hidden = s.phase !== 'done';
+        // Do not change the in-progress export's scope. Enable a new filtered
+        // export as soon as the preceding one has finished.
+        if (s.kind === 'export' && (s.type === 'product' || s.type === 'page')) {
+            var next = box.closest('.tciep-panel').querySelector('.tciep-' + s.type + '-export-options');
+            if (next) next.disabled = s.phase !== 'done' || !!job.pending || !!job.request || !!job.localStop;
+        }
     }
 
     function schedule(ms) {

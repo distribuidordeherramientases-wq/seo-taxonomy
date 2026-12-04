@@ -228,10 +228,11 @@ def plan():
     if os.environ.get("TAXOCOMMERCE_REMOTE_VERIFY", "0") == "1" and not target and not sync:
         drift = remote_plugin_entrypoint_drift()
     if target:
-        # Scoped pushes are limited to the two reviewed plugins. The uploader
-        # compares SHA-256 and writes only changed files on authorized sites.
-        if target not in ("taxocommerce-tasks", "taxocommerce-core", "auto") or sync:
-            raise ValueError("Targeted push deployment permits only Core or Tasks")
+        # Explicit scoped releases support Core, Tasks, and Dependiente.
+        # The automatic "auto" mode still only selects Core/Tasks. FTP
+        # checks remote installation and uploads only changed SHA-256 files.
+        if target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "auto") or sync:
+            raise ValueError("Targeted deployment permits only Core, Tasks or Dependiente")
         slugs = scoped_push_plugins() if target == "auto" else [target]
     elif sync:
         slugs = sorted(
@@ -432,7 +433,7 @@ def reconcile_core():
 
 
 def selected_deploy_files(base, head, slug, full=False):
-    """Select Core or Tasks for a verified scoped dual-site reconciliation.
+    """Select an explicitly approved plugin for verified scoped delivery.
 
     The normal gated family workflow remains incremental. Scoped deployments
     compare every tracked installable file against its remote SHA-256 because
@@ -443,8 +444,8 @@ def selected_deploy_files(base, head, slug, full=False):
         if target == "auto":
             if slug not in ("taxocommerce-tasks", "taxocommerce-core") or full:
                 raise ValueError("Scoped reconciliation is restricted to Core or Tasks")
-        elif target not in ("taxocommerce-tasks", "taxocommerce-core") or slug != target or full:
-            raise ValueError("Targeted reconciliation is restricted to Core or Tasks")
+        elif target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente") or slug != target or full:
+            raise ValueError("Targeted reconciliation is restricted to Core, Tasks or Dependiente")
         return plugin_source_files(slug)
     if full:
         return plugin_source_files(slug)

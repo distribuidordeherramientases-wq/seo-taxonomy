@@ -5,7 +5,7 @@
  * Run: php taxocommerce-dependiente/tests/public-layout-smoke.php
  */
 define( 'ABSPATH', __DIR__ );
-define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.51' );
+define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.54' );
 define( 'TAXOCOMMERCE_DEPENDIENTE_FILE', dirname( __DIR__ ) . '/taxocommerce-dependiente.php' );
 define( 'TAXOCOMMERCE_DEPENDIENTE_PATH', dirname( __DIR__ ) . '/' );
 
@@ -13,14 +13,17 @@ $GLOBALS['tcd_test_thumbnail'] = true;
 $GLOBALS['tcd_test_content'] = '[taxocommerce_dependiente_moderno]';
 $GLOBALS['tcd_test_styles'] = array();
 $GLOBALS['tcd_test_page_template'] = '';
+$GLOBALS['shortcode_tags'] = array();
 
 function is_singular() { return true; }
 function get_queried_object_id() { return 100; }
 function get_post( $id ) { return (object) array( 'ID' => $id, 'post_type' => 'page', 'post_content' => $GLOBALS['tcd_test_content'] ); }
 function get_page_template_slug( $id ) { return $GLOBALS['tcd_test_page_template']; }
-function strip_shortcodes( $content ) { return preg_replace( '/\\[\\/?taxocommerce_dependiente(?:_moderno)?(?:[^\\]]*)\\]/', '', $content ); }
+function strip_shortcodes( $content ) { return preg_replace( '/\\[\\/?taxocommerce_dependiente(?:_moderno|_productos)?(?:[^\\]]*)\\]/', '', $content ); }
+function shortcode_exists( $tag ) { return isset( $GLOBALS['shortcode_tags'][ $tag ] ); }
+function add_shortcode( $tag, $callback ) { $GLOBALS['shortcode_tags'][ $tag ] = $callback; }
 function wp_strip_all_tags( $content ) { return strip_tags( $content ); }
-function has_shortcode( $content, $shortcode ) { return false !== strpos( $content, '[' . $shortcode ); }
+function has_shortcode( $content, $shortcode ) { return 1 === preg_match( '/\\[' . preg_quote( $shortcode, '/' ) . '(?=[\\s\\]\\/])/', $content ); }
 function has_post_thumbnail( $id ) { return $GLOBALS['tcd_test_thumbnail']; }
 function get_the_post_thumbnail( $id, $size, $args ) { return '<img src="portrait.jpg" class="' . $args['class'] . '" alt="Dependiente">'; }
 function wp_kses_post( $markup ) { return $markup; }
@@ -58,6 +61,14 @@ tcd_expect( is_readable( $standalone ), 'Public shell template exists' );
 tcd_expect( false !== strpos( $standalone, 'templates/assistant-page.php' ), 'Loaded plugin template, not customer theme' );
 tcd_expect( in_array( 'tcd-assistant-standalone', $body, true ), 'Dedicated shortcode page gets standalone class' );
 $template_source = file_get_contents( $standalone );
+tcd_expect( false !== strpos( $template_source, 'dht_template_render_footer()' ), 'Shared Templates footer is rendered only with shared header' );
+tcd_expect( false !== strpos( $template_source, 'if ( ! $taxocommerce_dependiente_shared_header )' ), 'Independent fallback footer remains' );
+tcd_expect( false !== strpos( $template_source, 'The shared footer closes body/html and invokes wp_footer() itself' ), 'Footer hooks are not duplicated on shared pages' );
+tcd_expect( false !== strpos( $template_source, "TaxoCommerce_Templates::policies_enabled()" ), 'Templates header is only used when enabled' );
+tcd_expect( false !== strpos( $template_source, "dht_template_render_header()" ), 'Dedicated assistant can use the storefront shared header' );
+tcd_expect( false !== strpos( $template_source, "dht_compact_dependiente_header" ), 'Shared header keeps the existing compact assistant mode' );
+tcd_expect( false !== strpos( $template_source, "<?php else : ?>\n<!doctype html>" ), 'Standalone fallback remains when Templates is absent' );
+
 foreach ( array( 'wp_head()', 'wp_footer()', 'wp_body_open()', 'the_content()', 'tcd-public-shell__header', 'tcd-public-shell__main', 'tcd-public-shell__footer' ) as $required ) {
     tcd_expect( false !== strpos( $template_source, $required ), 'Standalone shell preserves ' . $required );
 }
@@ -68,6 +79,23 @@ $GLOBALS['tcd_test_content'] = '<!-- wp:shortcode -->[taxocommerce_dependiente_m
 tcd_expect( $standalone === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Gutenberg shortcode block qualifies for standalone shell' );
 $GLOBALS['tcd_test_content'] = '<h2>Editorial content</h2>[taxocommerce_dependiente_moderno]';
 tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Embedding assistant in an article retains its original theme' );
+// A legacy plugin's shortcode must be left alone, even if it is installed.
+$GLOBALS['shortcode_tags']['taxocommerce_dependiente_productos'] = 'legacy_other_plugin';
+TaxoCommerce_Dependiente_Search::register_shortcodes();
+tcd_expect( 'legacy_other_plugin' === $GLOBALS['shortcode_tags']['taxocommerce_dependiente_productos'], 'Another plugin keeps its legacy shortcode handler' );
+$GLOBALS['tcd_test_content'] = '[taxocommerce_dependiente_productos]';
+tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Other plugin legacy page retains its template' );
+
+// An unclaimed historical shortcode can use the modern frontend, no DB change.
+unset( $GLOBALS['shortcode_tags']['taxocommerce_dependiente_productos'] );
+TaxoCommerce_Dependiente_Search::register_shortcodes();
+tcd_expect(
+    array( 'TaxoCommerce_Dependiente_Search', 'shortcode' ) === $GLOBALS['shortcode_tags']['taxocommerce_dependiente_productos'],
+    'Modern plugin registers only an unclaimed legacy shortcode'
+);
+tcd_expect( $standalone === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Historical shortcode now selects the same independent template' );
+tcd_expect( in_array( 'tcd-assistant-standalone', TaxoCommerce_Dependiente_Search::assistant_page_classes( array( 'page' ) ), true ), 'Historical shortcode shares safe body scope' );
+
 $GLOBALS['tcd_test_content'] = '[taxocommerce_dependiente_moderno]';
 $GLOBALS['tcd_test_page_template'] = 'templates/custom-page.php';
 tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Explicit page template is never replaced' );
@@ -80,6 +108,22 @@ tcd_expect( false !== strpos( $html, 'tcd-assistant-form-fields' ), 'Prominent s
 tcd_expect( false !== strpos( $html, 'tcd-assistant-status' ), 'Answers retained' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-results' ), 'Results retained' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-querylog' ), 'Classic left query log is restored' );
+
+tcd_expect( false !== strpos( $html, 'tcd-assistant-intro' ), 'Portrait and search share the top row' );
+tcd_expect( strpos( $html, 'class="tcd-assistant-intro"' ) < strpos( $html, 'class="tcd-assistant-side"' ), 'The search header precedes the left trace' );
+tcd_expect( strpos( $html, 'class="tcd-assistant-portrait"' ) < strpos( $html, 'class="tcd-assistant-form"' ), 'Portrait precedes the search input' );
+tcd_expect( strpos( $html, 'class="tcd-assistant-side"' ) < strpos( $html, 'class="tcd-assistant"' ), 'Search trace is left of answers in source order' );
+tcd_expect( false !== strpos( $html, 'class="tcd-assistant-discovery" hidden' ), 'Full-width navigation hidden before a confirmed search' );
+tcd_expect( strpos( $html, 'class="tcd-assistant-products"' ) < strpos( $html, 'class="tcd-assistant-discovery"' ), 'Category and extra navigation follow storefront results' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-category' ), 'Current related product category has a dedicated section' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-links' ), 'Native product-category hierarchy has a dedicated section' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-sections' ), 'Optional related editorial and supplier sections are supported' );
+tcd_expect( false !== strpos( $html, 'tcd-discovery-affiliates' ), 'Reusable VEVOR and Amazon assets have a full-width results container' );
+tcd_expect( false !== strpos( $html, 'data.affiliate_blocks||{}' ), 'Affiliate HTML is bound to the current confirmed search response' );
+tcd_expect( false !== strpos( $html, "if(affiliatePanel){affiliatePanel.hidden=true;affiliatePanel.innerHTML='';}" ), 'New searches clear stale affiliate blocks' );
+tcd_expect( false !== strpos( $html, 'var navigation=data.navigation||{}' ), 'Frontend uses only returned navigation evidence' );
+tcd_expect( false !== strpos( $html, "var form=layout?layout.querySelector('.tcd-assistant-form'):null;" ), 'Moved form remains connected to existing search endpoint' );
+
 tcd_expect( false !== strpos( $html, 'Recorrido de la búsqueda' ), 'Classic query trace heading is restored' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-response' ), 'Answer panel retained' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-feedback' ), 'Explicit yes/no response rating is restored' );
@@ -90,6 +134,19 @@ tcd_expect( false !== strpos( $html, 'tcd-assistant-products' ), 'Optional produ
 tcd_expect( false !== strpos( $html, 'productsPanel.hidden=!rows.length' ), 'Products are hidden unless returned' );
 tcd_expect( false !== strpos( $html, 'fetch(url.toString()' ), 'Existing search transport is unchanged' );
 tcd_expect( false !== strpos( $html, 'tcd-product-link' ), 'Product feedback code retained' );
+tcd_expect( false !== strpos( $html, 'tcd-store-grid' ), 'Storefront cards restore legacy commercial product layout' );
+tcd_expect( false !== strpos( $html, 'tcd-store-image' ), 'Product cards support image or missing-image placeholder' );
+tcd_expect( false !== strpos( $html, 'tcd-store-price' ), 'Product cards render WooCommerce price when available' );
+tcd_expect( false !== strpos( $html, 'class="tcd-discovery-category"' ), 'Category and descriptive links are full width after product results' );
+tcd_expect( false !== strpos( $html, 'tcd-choice-card' ), 'Ambiguous queries retain selectable clarification cards' );
+tcd_expect( false !== strpos( $html, 'responsePanel.hidden=matched' ), 'Confident product results take priority over generic response text' );
+tcd_expect( false !== strpos( $html, 'if(matched){' ), 'Rating appears only after confirmed product results' );
+tcd_expect( false !== strpos( $html, 'renderFeedback()' ), 'Historical feedback endpoint is retained' );
+tcd_expect( strpos( $html, 'class="tcd-assistant-results"' ) < strpos( $html, 'class="tcd-assistant-feedback"' ), 'Rating controls are below product cards' );
+$search_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcd-search.php' );
+tcd_expect( false !== strpos( $search_source, "get_price_html()" ), 'Product data uses WooCommerce canonical pricing' );
+tcd_expect( false !== strpos( $search_source, 'get_term_link( $term' ), 'Product categories use native WordPress links' );
+
 
 $GLOBALS['tcd_test_thumbnail'] = false;
 $without = TaxoCommerce_Dependiente_Search::shortcode();
@@ -110,10 +167,17 @@ tcd_expect( false !== strpos( $css, '.tcd-public-shell__main' ), 'Full-width mai
 tcd_expect( false !== strpos( $css, '.tcd-public-shell__footer' ), 'Footer is outside query columns' );
 tcd_expect( false !== strpos( $css, 'grid-template-columns:' ), 'Classic query sidebar and conversation are side by side' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-querylog' ), 'Left query trace is visibly styled' );
-tcd_expect( false !== strpos( $css, '.tcd-assistant-portrait' ), 'Featured portrait is compact within sidebar' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-portrait' ), 'Configured featured portrait is compact within top search row' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-response' ), 'Responses dominate main panel' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-feedback' ), 'Explicit rating appears within response' );
 tcd_expect( false !== strpos( $css, '.tcd-assistant-products' ), 'Products appear below response when returned' );
+tcd_expect( false !== strpos( $css, '.tcd-store-grid' ), 'Storefront grid CSS is scoped to the assistant' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-intro' ), 'Top portrait/search row is styled' );
+tcd_expect( false !== strpos( $css, '.tcd-assistant-discovery[hidden]' ), 'Related sections are genuinely hidden before results' );
+tcd_expect( false !== strpos( $css, '.tcd-discovery-extra-card' ), 'Related content cards are styled for all widths' );
+
+tcd_expect( false !== strpos( $css, '.tcd-choice-grid' ), 'Clarification choices are presented as cards' );
+
 tcd_expect( false !== strpos( $css, '@media (max-width: 700px)' ), 'Small screens prioritize full-width query/answer and move log below' );
 
 echo 'Dependiente frontend layout smoke OK.' . PHP_EOL;

@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.53
+Stable tag: 0.3.59
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,10 @@ TaxoCommerce Assistant builds searchable product knowledge from the site's WooCo
 * M11: semantic interpretation and relevance evaluation; uncertain matches can ask for clarification.
 * M12: automatic incremental maintenance and a manual continuous-training control. Re-examine changed products, product categories, pages, posts and available semantic sources with independent progress and audit records.
 * Search shortcode: [taxocommerce_dependiente_moderno].
+* Storefront cards include image, WooCommerce pricing, availability, direct product links and category references; ambiguous queries ask category-backed questions before products are recommended.
+* The public layout places the store's configured Dependiente featured image beside search, query trace and storefront results beneath, and actual product category information plus related navigation at full width below results.
+* Editorial links require matching published article titles; optional cluster/hub, FAQ, VEVOR or Amazon sections must be supplied by an installed integration through the taxocommerce_dependiente_related_sections filter with actual validated URLs. Missing sources produce no empty or invented cards.
+* The customer query trace remains visible and the optional feedback rating appears after recommended cards.
 * Independent administration of learning progress, quality reports, knowledge transfers and local backups.
 * Built-in User Guide with user and technical manuals, with no learning or settings writes.
 * Uses its own tables for snapshots, learning, semantic rules and feedback.
@@ -66,6 +70,9 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.54 =
+* Recover dedicated Dependiente pages using the older taxocommerce_dependiente_productos shortcode when no other plugin handles it. They display the same independent full-width template, with query log and feedback, without changing page data. Existing shortcode handlers keep priority. Issue #3214.
 
 = 0.3.53 =
 * Recover a dedicated Dependiente page shell: minimal header and footer, full-width consultation, preserved left query log and right feedback/results, wp_head/wp_footer. Other shortcode embeds preserve their theme. Issue #3214.

@@ -1,3 +1,48 @@
+## [0.3.59] — 2026-12-04 — Footer comercial y bloques de afiliados tras resultados (#3262)
+
+- Las páginas dedicadas reutilizan el footer completo de TaxoCommerce Templates cuando está activo, sin duplicar cierre HTML ni `wp_footer()`. Sin Templates se conserva el footer propio y autónomo.
+- Tras resultados confirmados se muestran, si hay categoría válida y datos reales, los assets existentes de VEVOR y Amazon de Templates en su diseño original. No se inventan productos ni enlaces.
+- Los bloques comerciales desaparecen al iniciar otra consulta o al solicitar aclaraciones, y no sustituyen categorías ni resultados de WooCommerce.
+- No se modifica la lógica de selección, la configuración comercial, las APIs de afiliación ni los plugins Templates o Suppliers.
+- Pruebas de contratos visuales, renderizado opcional y regresiones actualizadas.
+
+## [0.3.58] — 2026-12-04 — Cabecera comercial compartida y autónoma (#3260)
+
+- En páginas dedicadas, Dependiente reutiliza de forma opcional la cabecera de TaxoCommerce Templates, con el mismo logotipo, buscador, navegación GeneratePress y accesos que la portada.
+- Se emplea el modo compacto ya previsto en Templates, sin duplicar barras promocionales, campañas ni migas de pan dentro del Dependiente.
+- Se preserva la cabecera autónoma del plugin si Templates no está instalado o no tiene habilitada la publicación; no se modifican las plantillas ni el aprendizaje de otros módulos.
+- Una única estructura HTML, `wp_head()`, `wp_footer()` y menú por respuesta; regresión estructural incluida.
+
+## [0.3.57] — 2026-12-04 — Imágenes de proveedores en resultados (#3252)
+
+- Las fichas de resultados del Dependiente conservan la prioridad de las imágenes destacadas de WooCommerce.
+- Cuando no hay imagen local válida, se consulta opcionalmente el registro de imágenes de proveedor asociadas al mismo producto, priorizando la imagen principal y descartando registros inactivos o URL no válidas.
+- Sin descargas a Medios, sin cambiar Suppliers, sin dependencia obligatoria de otros módulos y con marcador de posición si no existe ninguna imagen.
+- Prueba de regresión de resolución de imágenes añadida.
+
+## [0.3.56] — 2026-12-04 — Plantilla comercial completa y navegación contextual (#3248)
+
+- Recuperada la distribución solicitada: cabecera y menú del sitio, imagen destacada del Dependiente junto al buscador en fila superior, registro lateral a la izquierda y resultados a la derecha.
+- Tras las respuestas aparecen, a todo el ancho, la categoría relacionada con nombre, descripción y enlace reales, categorías padre/hijas y enlaces a contenidos editoriales publicados que mencionen expresamente esa categoría.
+- Bloques de jerarquía, FAQs o proveedores (por ejemplo, VEVOR y Amazon) opcionales mediante filtro estándar de WordPress `taxocommerce_dependiente_related_sections`, con URLs verificadas y ocultación cuando faltan datos. Nunca se inventan categorías, productos, precios o enlaces afiliados.
+- Se preservan las fichas de productos, las aclaraciones cuando hay ambigüedad, el feedback tras los productos, el transporte REST existente y el diseño adaptable.
+- No se cambia el aprendizaje L1–L12, su clasificación, las tablas, las configuraciones ni otros plugins. Prueba de diseño y de relaciones nativas / filtros de proveedores incorporadas al despliegue.
+
+## [0.3.55] — 2026-12-04 — Recuperar tarjetas comerciales y aclaraciones (#3242)
+
+- Recuperada la presentación comercial de las plantillas antiguas del Dependiente (`includes/dependiente/assets/js/seo-dependiente.js` y variante v3) dentro del frontend genérico moderno.
+- Consultas con evidencia suficiente muestran fichas de WooCommerce con imagen, título, precio, disponibilidad, enlace al producto y categorías relacionadas debajo. Sin imágenes/precios se muestran alternativas seguras.
+- Solo las consultas ambiguas muestran preguntas de aclaración en tarjetas seleccionables, a partir de las opciones semánticas existentes; se mantienen profundidad máxima y validaciones del feedback.
+- La valoración Sí/No se presenta después de los productos y no sustituye los resultados. Se mantiene la trazabilidad de búsqueda en la columna izquierda.
+- Sin cambios en rankings, L1–L12, tablas, consultas de aprendizaje ni SEO de la tienda; sin dependencia del plugin histórico ni de Templates/Core.
+- Añadidas pruebas de regresión de presentación y contratos. Pendiente validar visualmente en STAGING.
+
+## [0.3.54] — 2026-12-03 — Compatibilidad de plantilla en páginas heredadas (#3214)
+
+- Permite que las páginas dedicadas con el shortcode anterior `taxocommerce_dependiente_productos` utilicen el Dependiente moderno y su plantilla aislada **solo si ningún otro plugin registra ese shortcode**; nunca reemplaza los handlers de otras instalaciones.
+- Corrige el caso real de STAGING, donde el plugin moderno responde en REST pero la página aún conserva el shortcode antiguo sin intérprete. No modifica la base de datos ni los contenidos de WordPress.
+- Añade pruebas de coexistencia y de selección de plantilla para contenido antiguo y moderno. Sin cambios en búsqueda, lecciones L1–L12, feedback ni datos de producción.
+
 ## [0.3.53] — 2026-12-03 — Recuperar plantilla pública independiente (#3214)
 
 - Recupera una plantilla propia y de ancho completo para las páginas dedicadas al Dependiente. Evita la cabecera desproporcionada, el menú lateral y el pie dentro de la columna provocados por el envoltorio general del tema.

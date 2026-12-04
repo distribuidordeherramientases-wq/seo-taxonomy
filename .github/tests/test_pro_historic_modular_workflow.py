@@ -38,6 +38,91 @@ class ProDirectFTPWorkflowTests(unittest.TestCase):
         self.assertIn('ACTUAL_SHA="$(git rev-parse HEAD)"', yaml)
         self.assertIn('if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then', yaml)
 
+    def test_gated_pro_selection_passes_exact_plugin_scope(self):
+        workflow = MAIN.read_text(encoding="utf-8")
+        selector = SELECTOR.read_text(encoding="utf-8")
+        self.assertIn("TARGET_PLUGIN: ${{ inputs.target_plugin || '' }}", workflow)
+        self.assertIn('--all-changed --output pro-delta.json --target-plugin "$TARGET_PLUGIN"', workflow)
+        self.assertIn("selected_delta(base, head, installed, allowed, args.target_plugin)", selector)
+
+    def test_all_changed_selector_releases_dependiente_only_when_targeted(self):
+        import importlib.util
+        import json
+        import os
+        import sys
+        import tempfile
+        from unittest import mock
+
+        spec = importlib.util.spec_from_file_location("select_pro_release_delta", SELECTOR)
+        selector = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(selector)
+
+        changes = [
+            "taxocommerce-dependiente/taxocommerce-dependiente.php",
+            "taxocommerce-dependiente/includes/class-tcd-search.php",
+            "taxocommerce-dependiente/templates/assistant-page.php",
+            "taxocommerce-templates/templates/template-corp_page.php",
+            "taxocommerce-redirects-lite/taxocommerce-redirects-lite.php",
+        ]
+
+        def fake_git(*args):
+            if args[:2] == ("rev-parse", "HEAD"):
+                return b"b" * 40
+            if args[0] == "merge-base" or args[0] == "cat-file":
+                return b""
+            if "--diff-filter=D" in args:
+                return b""
+            if "--diff-filter=ACMT" in args:
+                return ("\0".join(changes) + "\0").encode()
+            raise AssertionError("Unexpected git call: " + repr(args))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for slug in ("taxocommerce-dependiente", "taxocommerce-templates", "taxocommerce-redirects-lite"):
+                folder = root / slug
+                folder.mkdir()
+                (folder / (slug + ".php")).write_text("<?php", encoding="utf-8")
+                (folder / "readme.txt").write_text("Plugin test", encoding="utf-8")
+            (root / "taxocommerce-dependiente/includes").mkdir()
+            (root / "taxocommerce-dependiente/includes/class-tcd-search.php").write_text("<?php", encoding="utf-8")
+            (root / "taxocommerce-dependiente/templates").mkdir()
+            (root / "taxocommerce-dependiente/templates/assistant-page.php").write_text("<?php", encoding="utf-8")
+            (root / "taxocommerce-templates/templates").mkdir()
+            (root / "taxocommerce-templates/templates/template-corp_page.php").write_text("<?php", encoding="utf-8")
+            base = "a" * 40
+            head = "b" * 40
+            with mock.patch.object(selector, "git", side_effect=fake_git):
+                targeted = selector.selected_delta(
+                    base, head, None, None, "taxocommerce-dependiente", root=root
+                )
+                self.assertEqual(list(targeted), ["taxocommerce-dependiente"])
+                self.assertEqual(len(targeted["taxocommerce-dependiente"]), 3)
+                full = selector.selected_delta(base, head, None, None, root=root)
+                self.assertEqual(
+                    set(full),
+                    {"taxocommerce-dependiente", "taxocommerce-templates", "taxocommerce-redirects-lite"},
+                )
+                with mock.patch.object(selector, "last_successful_source", return_value=base):
+                    with mock.patch.dict(os.environ, {
+                        "GITHUB_REPOSITORY": "shop/test",
+                        "GH_TOKEN": "test",
+                    }):
+                        previous = Path.cwd()
+                        try:
+                            os.chdir(root)
+                            with mock.patch.object(sys, "argv", [
+                                "select_pro_release_delta.py",
+                                "--all-changed",
+                                "--target-plugin", "taxocommerce-dependiente",
+                                "--output", str(root / "pro-delta.json"),
+                            ]):
+                                self.assertEqual(selector.main(), 0)
+                        finally:
+                            os.chdir(previous)
+            selected = json.loads((root / "pro-delta.json").read_text(encoding="utf-8"))
+            self.assertEqual(selected, targeted)
+            self.assertEqual(list(selected), ["taxocommerce-dependiente"])
+
     def test_copy_only_changed_files_and_refuse_wrong_ftp_location(self):
         copier = COPIER.read_text(encoding="utf-8")
         selector = SELECTOR.read_text(encoding="utf-8")

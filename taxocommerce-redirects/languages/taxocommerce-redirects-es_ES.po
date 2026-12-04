@@ -23,7 +23,7 @@ msgstr "https://www.distribuidordeherramientas.es/"
 msgid ""
 "301/302 redirect management and assisted deletion for WordPress and "
 "WooCommerce content, with optional TaxoCommerce Core integration."
-msgstr "301/302 redirect management and assisted deletion for WordPress and WooCommerce content, with optional TaxoCommerce Core integration."
+msgstr "Gestión de redirecciones 301/302 y eliminación asistida de contenido de WordPress y WooCommerce, con integración opcional de TaxoCommerce Core."
 
 #. Author of the plugin
 #: taxocommerce-redirects.php
@@ -1091,3 +1091,67 @@ msgstr "Última actualización"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Historial de versiones y mejoras"
+
+#: includes/class-admin.php:21
+msgid "TaxoCommerce Redirects Pro"
+msgstr "TaxoCommerce Redirects Pro"
+
+#: includes/class-admin.php:21
+msgid "Redirects Pro"
+msgstr "Redirects Pro"
+
+#: includes/class-admin.php:85
+msgid "TaxoCommerce Redirects vuelve a gestionar las redirecciones."
+msgstr "TaxoCommerce Redirects vuelve a gestionar las redirecciones."
+
+#: includes/class-admin.php:86
+msgid "Gestión de redirecciones desactivada; las reglas guardadas se conservan."
+msgstr "Gestión de redirecciones desactivada; las reglas guardadas se conservan."
+
+#: includes/class-admin.php:147
+msgid "Control de redirecciones"
+msgstr "Control de redirecciones"
+
+#: includes/class-admin.php:153
+msgid "TaxoCommerce gestiona las redirecciones"
+msgstr "TaxoCommerce gestiona las redirecciones"
+
+#: includes/class-admin.php:155
+msgid "Desmarcar detiene las redirecciones de TaxoCommerce y cede el control a otro gestor si está instalado. Las reglas guardadas, la importación y los informes se conservan. No activa ni configura automáticamente otro plugin."
+msgstr "Desmarcar detiene las redirecciones de TaxoCommerce y cede el control a otro gestor si está instalado. Las reglas guardadas, la importación y los informes se conservan. No activa ni configura automáticamente otro plugin."
+
+#: includes/class-admin.php:157
+msgid "Otro plugin reclama actualmente la gestión de redirecciones."
+msgstr "Otro plugin reclama actualmente la gestión de redirecciones."
+
+#: includes/class-admin.php:159
+msgid "Motor de redirecciones desactivado; ningún otro gestor se habilita automáticamente."
+msgstr "Motor de redirecciones desactivado; ningún otro gestor se habilita automáticamente."
+
+#: includes/class-admin.php:161
+msgid "Guardar elección"
+msgstr "Guardar elección"
+
+#: includes/class-admin.php:280
+msgid "Destino verificado"
+msgstr "Destino verificado"
+
+#: includes/class-admin.php:283
+msgid "Consolidar cadena"
+msgstr "Consolidar cadena"
+
+#: includes/class-admin.php:325
+msgid "Autocheck"
+msgstr "Autocheck"
+
+#: includes/class-admin.php:357
+msgid "Confirma que has revisado el destino final."
+msgstr "Confirma que has revisado el destino final."
+
+#: includes/class-admin.php:362
+msgid "La cadena ha cambiado o no puede consolidarse. Revisa de nuevo el destino."
+msgstr "La cadena ha cambiado o no puede consolidarse. Revisa de nuevo el destino."
+
+#: includes/class-admin.php:366
+msgid "Cadena consolidada sin modificar las demás reglas."
+msgstr "Cadena consolidada sin modificar las demás reglas."

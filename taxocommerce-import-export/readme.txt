@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.4.39
+Stable tag: 0.4.40
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,9 @@ The package transports original image files plus title, ALT, caption, descriptio
 3. Open the plugin administration, select a supported CSV import or export, and review the job settings before starting it.
 
 == Changelog ==
+
+= 0.4.40 =
+* Complete all 344 previously empty PO entries, add 72 administrative and manual gettext keys per locale (360 entries), and rebuild all five MO files. 704 entries completed; 397 keys per locale (ES, EN, FR, DE, NL), no empty entries. Preserve all prior translations and both plural keys, extend the catalog regression, and keep imports, exports, queues and data unchanged. Issue #3237.
 
 = 0.4.39 =
 * Restrict the full plugin header to its own screen; no duplicate branding on Lite.

@@ -1,3 +1,6 @@
+= 0.3.26 (2026-12-03) =
+* Complete 13 administrative gettext keys per locale (65 entries in ES, EN, FR, DE and NL): review and normalization of proposed terms, approval controls and explanatory messages. Preserve 206 existing keys, rebuild the five MO files and extend the catalog regression. 219 keys per locale with no empty entries. No classifier, assignment or data changes. Issue #3230.
+
 = 0.3.25 (2026-11-29) =
 * Completed 73 administrative gettext keys per locale (365 entries) for Code Check and header. Preserved 133 previous keys, rebuilt five MO catalogues and strengthened POT/PO/MO regression. No classifier, vocabulary or assignments changed. Issue #3108.
 

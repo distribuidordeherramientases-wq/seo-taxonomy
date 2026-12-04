@@ -1,3 +1,7 @@
+## [0.3.26] — 2026-12-03 — Traducciones de revisión del vocabulario (#3230)
+
+- Incorpora 13 claves gettext por idioma (65 entradas ES/EN/FR/DE/NL): revisión y normalización de propuestas, aprobación y mensajes explicativos. Conserva las 206 claves anteriores y regenera los cinco MO. 219 claves por idioma, sin entradas vacías. Sin cambios del clasificador, asignaciones ni datos.
+
 ## [0.3.25] — 2026-11-29 — Traducciones administrativas del chequeo de código (#3108)
 
 - Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 133 anteriores; 206 claves de interfaz por idioma.

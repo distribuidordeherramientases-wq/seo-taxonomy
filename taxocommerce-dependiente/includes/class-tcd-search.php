@@ -51,11 +51,90 @@ final class TaxoCommerce_Dependiente_Search {
         add_filter( 'template_include', array( __CLASS__, 'standalone_template' ), 999 );
     }
 
+    /**
+     * Resolve a storefront image without importing supplier media.
+     *
+     * The optional supplier registry can be absent on independent WooCommerce
+     * installations. Only a product-linked, active HTTP(S) image is eligible.
+     *
+     * @param WC_Product $product WooCommerce product.
+     * @return string Image URL or empty string.
+     */
+    private static function product_image_url( $product ) {
+        $attachment_id = absint( $product->get_image_id() );
+        $local_url = $attachment_id ? wp_get_attachment_image_url( $attachment_id, 'woocommerce_thumbnail' ) : '';
+        if ( is_string( $local_url ) && wp_http_validate_url( $local_url ) ) {
+            return esc_url_raw( $local_url, array( 'http', 'https' ) );
+        }
+
+        global $wpdb;
+        static $schema = null;
+        if ( null === $schema ) {
+            $schema = array();
+            $table = $wpdb->prefix . 'seo_supplier_images';
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional external inventory schema, checked once per request.
+            $found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+            if ( $found === $table ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Detect historical and current registry columns safely.
+                $columns = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ), 0 );
+                $keys = array_values( array_intersect( array( 'product_id', 'object_id' ), $columns ) );
+                if ( $keys && ! array_diff( array( 'image_url', 'status' ), $columns ) ) {
+                    $schema = array(
+                        'table'   => $table,
+                        'keys'    => $keys,
+                        'primary' => in_array( 'is_primary', $columns, true ),
+                        'position'=> in_array( 'position', $columns, true ),
+                        'http'    => in_array( 'http_status', $columns, true ),
+                    );
+                }
+            }
+        }
+        if ( ! $schema ) {
+            return '';
+        }
+
+        $product_id = absint( $product->get_id() );
+        foreach ( $schema['keys'] as $key ) {
+            if ( $schema['primary'] && $schema['position'] ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional, bounded supplier image registry read.
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY is_primary DESC, position ASC, image_url ASC LIMIT 8', $schema['table'], $key, $product_id, 'active', '' ), ARRAY_A );
+            } elseif ( $schema['primary'] ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional, bounded supplier image registry read.
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY is_primary DESC, image_url ASC LIMIT 8', $schema['table'], $key, $product_id, 'active', '' ), ARRAY_A );
+            } elseif ( $schema['position'] ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional, bounded supplier image registry read.
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY position ASC, image_url ASC LIMIT 8', $schema['table'], $key, $product_id, 'active', '' ), ARRAY_A );
+            } else {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional, bounded supplier image registry read.
+                $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url <> %s ORDER BY image_url ASC LIMIT 8', $schema['table'], $key, $product_id, 'active', '' ), ARRAY_A );
+            }
+            if ( ! is_array( $rows ) || $wpdb->last_error ) {
+                continue;
+            }
+            foreach ( $rows as $row ) {
+                if ( $schema['http'] && in_array( absint( $row['http_status'] ?? 0 ), array( 404, 410 ), true ) && ! empty( $row['last_checked'] ) ) {
+                    continue;
+                }
+                $url = trim( (string) ( $row['image_url'] ?? '' ) );
+                if ( wp_http_validate_url( $url ) ) {
+                    return esc_url_raw( $url, array( 'http', 'https' ) );
+                }
+            }
+        }
+        return '';
+    }
+
     public static function register_shortcodes() {
         add_shortcode( 'taxocommerce_dependiente_moderno', array( __CLASS__, 'shortcode' ) );
 
         if ( self::modern_alias_enabled() ) {
             add_shortcode( 'taxocommerce_dependiente', array( __CLASS__, 'shortcode' ) );
+        }
+
+        // Compatibility with pages migrated from the former public assistant.
+        // Never replace a handler that belongs to another active plugin.
+        if ( ! shortcode_exists( 'taxocommerce_dependiente_productos' ) ) {
+            add_shortcode( 'taxocommerce_dependiente_productos', array( __CLASS__, 'shortcode' ) );
         }
     }
 
@@ -76,8 +155,14 @@ final class TaxoCommerce_Dependiente_Search {
         }
 
         $content = (string) $post->post_content;
+        global $shortcode_tags;
+
+        $compat_handler = isset( $shortcode_tags['taxocommerce_dependiente_productos'] )
+            && $shortcode_tags['taxocommerce_dependiente_productos'] === array( __CLASS__, 'shortcode' );
+
         return has_shortcode( $content, 'taxocommerce_dependiente_moderno' )
-            || ( self::modern_alias_enabled() && has_shortcode( $content, 'taxocommerce_dependiente' ) );
+            || ( self::modern_alias_enabled() && has_shortcode( $content, 'taxocommerce_dependiente' ) )
+            || ( $compat_handler && has_shortcode( $content, 'taxocommerce_dependiente_productos' ) );
     }
 
     /**
@@ -241,6 +326,53 @@ final class TaxoCommerce_Dependiente_Search {
         }
 
         $results = ! empty( $decision['show_products'] ) ? array_slice( $ranked, 0, 8 ) : array();
+        // Keep semantic ranking untouched. Add only storefront details from the
+        // canonical WooCommerce product for display in product cards.
+        foreach ( $results as &$result ) {
+            $product_id = absint( $result['id'] ?? 0 );
+            $product = function_exists( 'wc_get_product' ) ? wc_get_product( $product_id ) : false;
+            if ( ! $product ) {
+                continue;
+            }
+            $result['image'] = self::product_image_url( $product );
+            $result['price_html'] = wp_kses_post( $product->get_price_html() );
+            $result['excerpt'] = wp_trim_words( wp_strip_all_tags( $product->get_short_description() ), 22 );
+            $result['stock_status'] = (string) $product->get_stock_status();
+            $result['stock_label'] = $product->is_in_stock()
+                ? __( 'Disponible', 'taxocommerce-dependiente' )
+                : __( 'Sin existencias', 'taxocommerce-dependiente' );
+            $result['categories'] = array();
+            $terms = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'all' ) );
+            if ( ! is_wp_error( $terms ) ) {
+                foreach ( array_slice( (array) $terms, 0, 3 ) as $term ) {
+                    if ( ! $term instanceof WP_Term ) {
+                        continue;
+                    }
+                    $term_url = get_term_link( $term );
+                    if ( is_wp_error( $term_url ) ) {
+                        continue;
+                    }
+                    $result['categories'][] = array(
+                        'name' => (string) $term->name,
+                        'url' => esc_url_raw( $term_url ),
+                    );
+                }
+            }
+        }
+        unset( $result );
+
+        // Category references are navigation, not a second clarification step
+        // when there is already strong enough evidence to show products.
+        foreach ( $suggestions as &$suggestion ) {
+            $term_id = absint( $suggestion['id'] ?? 0 );
+            $term_url = $term_id ? get_term_link( $term_id, 'product_cat' ) : '';
+            $suggestion['url'] = ! is_wp_error( $term_url ) && is_string( $term_url )
+                ? esc_url_raw( $term_url )
+                : '';
+        }
+        unset( $suggestion );
+        $navigation = self::storefront_navigation( $results, $suggestions, $q );
+        $affiliate_blocks = self::storefront_affiliate_blocks( $results, $suggestions );
         $linguist_state = TaxoCommerce_Dependiente_Original_Linguista::state();
         $linguist_status = (string) ($linguist_state['status'] ?? 'stopped');
         $interpreter = array('status'=> 'completed' === $linguist_status
@@ -263,6 +395,8 @@ final class TaxoCommerce_Dependiente_Search {
             'answer'=>(string) ( $decision['message'] ?? '' ),
             'results'=>$results,
             'suggestions'=>$suggestions,
+            'navigation'=>$navigation,
+            'affiliate_blocks'=>$affiliate_blocks,
             'clarification'=>$clarification,
             'decision'=>$decision,
             'interpretation'=>array(
@@ -274,6 +408,241 @@ final class TaxoCommerce_Dependiente_Search {
             'knowledge_ready'=>'completed' === (string) ( $state['status'] ?? '' ),
             'interpreter_status'=>(string) ( $interpreter['status'] ?? 'building' ),
         ) );
+    }
+
+    /**
+     * Read-only navigation for a confirmed product recommendation.
+     *
+     * Uses native WordPress taxonomy relations and published editorial content.
+     * Other plugins can contribute factual hub, FAQ or supplier links via the
+     * `taxocommerce_dependiente_related_sections` filter. No custom-table or
+     * customer-specific dependency is required.
+     *
+     * @param array  $results     Confirmed product results.
+     * @param array  $suggestions Ranked WooCommerce categories.
+     * @param string $query       Customer's request.
+     * @return array
+     */
+    /**
+     * Render existing optional Templates affiliate assets for a confirmed
+     * category, without copying supplier queries or affiliate configuration.
+     * Empty blocks remain hidden on sites without Templates or inventory.
+     *
+     * @param array $results Confirmed WooCommerce matches.
+     * @param array $suggestions Confirmed category suggestions.
+     * @return array{vevor:string,amazon:string} Existing Templates markup.
+     */
+    private static function storefront_affiliate_blocks( $results, $suggestions ) {
+        $blocks = array( 'vevor' => '', 'amazon' => '' );
+        if (
+            ! $results
+            || ! defined( 'TCT_DIR' )
+            || ! class_exists( 'TaxoCommerce_Templates', false )
+            || ! TaxoCommerce_Templates::policies_enabled()
+        ) {
+            return $blocks;
+        }
+
+        $category = false;
+        foreach ( (array) $suggestions as $suggestion ) {
+            $term_id = absint( $suggestion['id'] ?? 0 );
+            $term = $term_id ? get_term( $term_id, 'product_cat' ) : false;
+            if ( ! $term instanceof WP_Term || 'product_cat' !== $term->taxonomy ) {
+                continue;
+            }
+            $url = get_term_link( $term );
+            if ( ! is_wp_error( $url ) && $url ) {
+                $category = $term;
+                break;
+            }
+        }
+        if ( ! $category ) {
+            return $blocks;
+        }
+
+        $vevor_template = TCT_DIR . 'templates/template-vevor-affiliate.php';
+        if ( class_exists( 'TCT_DB', false ) && is_readable( $vevor_template ) ) {
+            // The included Templates asset expects this existing context variable.
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Optional shared template interface.
+            $dht_vevor_category_term = $category;
+            ob_start();
+            include $vevor_template;
+            $blocks['vevor'] = (string) ob_get_clean();
+        }
+
+        $amazon_template = TCT_DIR . 'templates/template-amazon-category.php';
+        if ( is_readable( $amazon_template ) ) {
+            require_once $amazon_template;
+            if (
+                function_exists( 'dht_render_amazon_category_block' )
+                && function_exists( 'dht_amazon_partner_tag' )
+                && '' !== dht_amazon_partner_tag()
+            ) {
+                ob_start();
+                dht_render_amazon_category_block(
+                    $category,
+                    array(
+                        'limit' => 8,
+                        'title' => __( 'Más productos en Amazon', 'taxocommerce-dependiente' ),
+                    )
+                );
+                $blocks['amazon'] = (string) ob_get_clean();
+            }
+        }
+        return $blocks;
+    }
+
+    private static function storefront_navigation( $results, $suggestions, $query ) {
+        $navigation = array( 'category' => array(), 'links' => array(), 'sections' => array() );
+        if ( ! $results ) {
+            return $navigation;
+        }
+
+        $category = false;
+        foreach ( (array) $suggestions as $suggestion ) {
+            $id = absint( $suggestion['id'] ?? 0 );
+            $term = $id ? get_term( $id, 'product_cat' ) : false;
+            if ( ! $term instanceof WP_Term ) {
+                continue;
+            }
+            $url = get_term_link( $term );
+            if ( is_wp_error( $url ) || ! $url ) {
+                continue;
+            }
+            $category = $term;
+            $navigation['category'] = array(
+                'name'        => (string) $term->name,
+                'url'         => esc_url_raw( $url ),
+                'description' => wp_trim_words( wp_strip_all_tags( (string) $term->description ), 65 ),
+            );
+            break;
+        }
+        if ( ! $category ) {
+            return $navigation;
+        }
+
+        $seen = array( absint( $category->term_id ) => true );
+        $add_category = static function ( $term ) use ( &$navigation, &$seen ) {
+            if ( ! $term instanceof WP_Term || isset( $seen[ $term->term_id ] ) ) {
+                return;
+            }
+            $url = get_term_link( $term );
+            if ( is_wp_error( $url ) || ! $url ) {
+                return;
+            }
+            $seen[ $term->term_id ] = true;
+            $navigation['links'][] = array(
+                'name' => (string) $term->name,
+                'url'  => esc_url_raw( $url ),
+            );
+        };
+
+        // Actual WordPress ancestors and children, not guesses about SEO hubs.
+        $ancestors = array_reverse( (array) get_ancestors( $category->term_id, 'product_cat', 'taxonomy' ) );
+        foreach ( array_slice( $ancestors, 0, 4 ) as $term_id ) {
+            $add_category( get_term( absint( $term_id ), 'product_cat' ) );
+        }
+        $children = get_terms( array(
+            'taxonomy'   => 'product_cat',
+            'parent'     => absint( $category->term_id ),
+            'hide_empty' => true,
+            'number'     => 6,
+        ) );
+        if ( ! is_wp_error( $children ) ) {
+            foreach ( (array) $children as $term ) {
+                $add_category( $term );
+            }
+        }
+        foreach ( array_slice( (array) $suggestions, 0, 8 ) as $suggestion ) {
+            $id = absint( $suggestion['id'] ?? 0 );
+            if ( $id ) {
+                $add_category( get_term( $id, 'product_cat' ) );
+            }
+        }
+        $navigation['links'] = array_slice( $navigation['links'], 0, 12 );
+
+        // Editorial items require an actual title match to this category;
+        // never imply an SEO cluster/hub relationship merely from a keyword.
+        $related_posts = get_posts( array(
+            'post_type'           => array( 'post', 'page' ),
+            'post_status'         => 'publish',
+            's'                   => (string) $category->name,
+            'posts_per_page'      => 8,
+            'no_found_rows'       => true,
+            'suppress_filters'    => false,
+        ) );
+        $editorial = array();
+        foreach ( (array) $related_posts as $post ) {
+            if ( ! $post instanceof WP_Post ) {
+                continue;
+            }
+            $title = (string) get_the_title( $post->ID );
+            if ( '' === $title || false === mb_stripos( $title, (string) $category->name ) ) {
+                continue;
+            }
+            $url = get_permalink( $post->ID );
+            if ( ! $url ) {
+                continue;
+            }
+            $editorial[] = array( 'name' => $title, 'url' => esc_url_raw( $url ) );
+            if ( count( $editorial ) >= 5 ) {
+                break;
+            }
+        }
+        if ( $editorial ) {
+            $navigation['sections'][] = array(
+                'title' => __( 'Artículos y páginas relacionados', 'taxocommerce-dependiente' ),
+                'items' => $editorial,
+            );
+        }
+
+        /**
+         * Additional real relationships (cluster, hubs, FAQs, provider products).
+         *
+         * Each section: title, optional description, items containing name and
+         * a valid URL (optionally image). No providers or external URLs are
+         * fabricated here; installed integrations may supply their own.
+         */
+        $extra = apply_filters(
+            'taxocommerce_dependiente_related_sections',
+            array(),
+            $category,
+            $results,
+            $query
+        );
+        foreach ( array_slice( is_array( $extra ) ? $extra : array(), 0, 8 ) as $section ) {
+            if ( ! is_array( $section ) ) {
+                continue;
+            }
+            $title = sanitize_text_field( (string) ( $section['title'] ?? '' ) );
+            if ( '' === $title ) {
+                continue;
+            }
+            $items = array();
+            foreach ( array_slice( (array) ( $section['items'] ?? array() ), 0, 6 ) as $item ) {
+                if ( ! is_array( $item ) ) {
+                    continue;
+                }
+                $name = sanitize_text_field( (string) ( $item['name'] ?? '' ) );
+                $url = esc_url_raw( (string) ( $item['url'] ?? '' ), array( 'http', 'https' ) );
+                if ( '' === $name || '' === $url ) {
+                    continue;
+                }
+                $items[] = array(
+                    'name'  => $name,
+                    'url'   => $url,
+                    'image' => esc_url_raw( (string) ( $item['image'] ?? '' ), array( 'http', 'https' ) ),
+                );
+            }
+            if ( $items ) {
+                $navigation['sections'][] = array(
+                    'title'       => $title,
+                    'description' => sanitize_text_field( (string) ( $section['description'] ?? '' ) ),
+                    'items'       => $items,
+                );
+            }
+        }
+        return $navigation;
     }
 
     public static function feedback( $request ) {
@@ -320,12 +689,21 @@ final class TaxoCommerce_Dependiente_Search {
             : '';
         ob_start(); ?>
         <div class="tcd-assistant-layout<?php echo $portrait ? ' tcd-assistant-layout--with-image' : ''; ?>">
-            <aside class="tcd-assistant-side" aria-label="Recorrido de la búsqueda">
+            <div class="tcd-assistant-intro">
                 <?php if ( $portrait ) : ?>
                     <figure class="tcd-assistant-portrait">
                         <?php echo wp_kses_post( $portrait ); ?>
                     </figure>
                 <?php endif; ?>
+                <form class="tcd-assistant-form" action="<?php echo esc_url( $endpoint ); ?>" method="get">
+                    <label for="<?php echo esc_attr( $input_id ); ?>"><strong>¿Qué herramienta o información necesitas?</strong></label>
+                    <div class="tcd-assistant-form-fields">
+                        <input id="<?php echo esc_attr( $input_id ); ?>" name="q" required maxlength="180" type="search">
+                        <button type="submit">Preguntar a Dependiente</button>
+                    </div>
+                </form>
+            </div>
+            <aside class="tcd-assistant-side" aria-label="Recorrido de la búsqueda">
                 <section class="tcd-assistant-querylog">
                     <h2>Recorrido de la búsqueda</h2>
                     <div class="tcd-assistant-querylog-content" aria-live="polite">
@@ -333,45 +711,48 @@ final class TaxoCommerce_Dependiente_Search {
                     </div>
                 </section>
             </aside>
-        <div id="<?php echo esc_attr( $id ); ?>" class="tcd-assistant" data-search="<?php echo esc_url( $endpoint ); ?>" data-feedback="<?php echo esc_url( $feedback_endpoint ); ?>">
-            <form class="tcd-assistant-form" action="<?php echo esc_url( $endpoint ); ?>" method="get">
-                <label for="<?php echo esc_attr( $input_id ); ?>"><strong>¿Qué herramienta o información necesitas?</strong></label>
-                <div class="tcd-assistant-form-fields">
-                    <input id="<?php echo esc_attr( $input_id ); ?>" name="q" required maxlength="180" type="search">
-                    <button type="submit">Preguntar a Dependiente</button>
+            <div id="<?php echo esc_attr( $id ); ?>" class="tcd-assistant" data-search="<?php echo esc_url( $endpoint ); ?>" data-feedback="<?php echo esc_url( $feedback_endpoint ); ?>">
+                <div class="tcd-assistant-workspace">
+                    <section class="tcd-assistant-response" aria-label="Respuesta del Dependiente" hidden>
+                        <h2>Respuesta de Dependiente</h2>
+                        <div class="tcd-assistant-status" aria-live="polite"></div>
+                        <div class="tcd-assistant-clarification"></div>
+                    </section>
+                    <section class="tcd-assistant-products" aria-label="Resultados de la búsqueda" hidden>
+                        <h2 class="tcd-assistant-results-heading">Productos que mejor encajan</h2>
+                        <div class="tcd-assistant-results"></div>
+                        <div class="tcd-assistant-feedback" aria-live="polite" hidden></div>
+                    </section>
                 </div>
-            </form>
-            <div class="tcd-assistant-workspace">
-                <section class="tcd-assistant-response" aria-label="Respuesta del Dependiente" hidden>
-                    <h2>Respuesta de Dependiente</h2>
-                    <div class="tcd-assistant-status" aria-live="polite"></div>
-                    <div class="tcd-assistant-clarification"></div>
-                    <div class="tcd-assistant-feedback" aria-live="polite" hidden></div>
-                </section>
-                <section class="tcd-assistant-products" aria-label="Resultados de la búsqueda" hidden>
-                    <h2 class="tcd-assistant-results-heading">Productos que mejor encajan</h2>
-                    <div class="tcd-assistant-results"></div>
-                    <div class="tcd-assistant-suggestions"></div>
-                </section>
+            </div>
+            <div class="tcd-assistant-discovery" hidden>
+                <section class="tcd-discovery-category" aria-label="Información de la categoría" hidden></section>
+                <nav class="tcd-discovery-links" aria-label="Enlaces relacionados" hidden></nav>
+                <div class="tcd-discovery-sections" hidden></div>
+                <div class="tcd-discovery-affiliates" hidden></div>
             </div>
             <p class="tcd-assistant-note">Dependiente interpreta la necesidad con conocimiento semántico, memoria L9 y feedback validado de uso real.</p>
-        </div>
         </div>
         <script>
         (function(){
             var root=document.getElementById(<?php echo wp_json_encode( $id ); ?>);
             if(!root)return;
-            var form=root.querySelector('.tcd-assistant-form');
+            var layout=root.closest('.tcd-assistant-layout');
+            var form=layout?layout.querySelector('.tcd-assistant-form'):null;
+            if(!form)return;
             var input=form.querySelector('input[name="q"]');
             var status=root.querySelector('.tcd-assistant-status');
             var clarification=root.querySelector('.tcd-assistant-clarification');
             var results=root.querySelector('.tcd-assistant-results');
-            var suggestions=root.querySelector('.tcd-assistant-suggestions');
             var responsePanel=root.querySelector('.tcd-assistant-response');
             var productsPanel=root.querySelector('.tcd-assistant-products');
             var feedback=root.querySelector('.tcd-assistant-feedback');
-            var layout=root.closest('.tcd-assistant-layout');
             var queryLog=layout?layout.querySelector('.tcd-assistant-querylog-content'):null;
+            var discovery=layout?layout.querySelector('.tcd-assistant-discovery'):null;
+            var categoryPanel=layout?layout.querySelector('.tcd-discovery-category'):null;
+            var linksPanel=layout?layout.querySelector('.tcd-discovery-links'):null;
+            var sectionsPanel=layout?layout.querySelector('.tcd-discovery-sections'):null;
+            var affiliatePanel=layout?layout.querySelector('.tcd-discovery-affiliates'):null;
             var searchEndpoint=root.getAttribute('data-search');
             var feedbackEndpoint=root.getAttribute('data-feedback');
             var storageKey='tcd_feedback_session';
@@ -395,10 +776,14 @@ final class TaxoCommerce_Dependiente_Search {
             function clear(){
                 clarification.innerHTML='';
                 results.innerHTML='';
-                suggestions.innerHTML='';
                 feedback.innerHTML='';
                 feedback.hidden=true;
                 productsPanel.hidden=true;
+                if(discovery)discovery.hidden=true;
+                if(categoryPanel){categoryPanel.hidden=true;categoryPanel.innerHTML='';}
+                if(linksPanel){linksPanel.hidden=true;linksPanel.innerHTML='';}
+                if(sectionsPanel){sectionsPanel.hidden=true;sectionsPanel.innerHTML='';}
+                if(affiliatePanel){affiliatePanel.hidden=true;affiliatePanel.innerHTML='';}
             }
 
             function renderLog(data){
@@ -499,20 +884,21 @@ final class TaxoCommerce_Dependiente_Search {
                 }
                 lastConfidence=data.decision&&data.decision.confidence?Number(data.decision.confidence):0;
                 currentFeedbackQuery=data.feedback_query||currentQuery;
-                responsePanel.hidden=false;
+                var matched=Array.isArray(data.results)&&data.results.length>0;
+                responsePanel.hidden=matched;
                 status.innerHTML='<strong>'+esc(data.answer||'')+'</strong>';
                 renderLog(data);
-                if(data.answer){
+                if(matched){
                     renderFeedback();
                 }
 
                 var c=data.clarification||{};
                 if(c.options&&c.options.length){
-                    var html='<div><strong>'+esc(c.prompt||'¿Cuál encaja mejor?')+'</strong></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';
+                    var html='<div class="tcd-choice-heading"><strong>'+esc(c.prompt||'¿Cuál encaja mejor?')+'</strong></div><div class="tcd-choice-grid">';
                     c.options.forEach(function(option,index){
-                        html+='<button type="button" class="button tcd-clarify" data-index="'+index+'">'+esc(option.label||option.name||'Opción')+'</button>';
+                        html+='<button type="button" class="tcd-choice-card tcd-clarify" data-index="'+index+'">'+esc(option.label||option.name||'Opción')+'</button>';
                     });
-                    if(c.allow_other)html+='<button type="button" class="button tcd-other">Otro</button>';
+                    if(c.allow_other)html+='<button type="button" class="tcd-choice-card tcd-other">Otra opción</button>';
                     html+='</div><div class="tcd-other-box" style="display:none;margin-top:8px"></div>';
                     clarification.innerHTML=html;
 
@@ -546,12 +932,29 @@ final class TaxoCommerce_Dependiente_Search {
                 var rows=data.results||[];
                 productsPanel.hidden=!rows.length;
                 if(rows.length){
-                    var rh='<div class="tcd-result-list">';
-                    rows.forEach(function(item){
-                        rh+='<div class="tcd-result" style="padding:10px 0;border-bottom:1px solid #ddd"><a class="tcd-product-link" data-product="'+Number(item.id||0)+'" href="'+esc(item.url||'#')+'"><strong>'+esc(item.title||'Producto')+'</strong></a></div>';
-                    });
-                    rh+='</div>';
-                    results.innerHTML=rh;
+                    results.innerHTML='<div class="tcd-store-grid">'+rows.map(function(item){
+                        var productId=Number(item.id||0);
+                        var url=esc(item.url||'#');
+                        var title=esc(item.title||'Producto');
+                        var picture=item.image
+                            ? '<img src="'+esc(item.image)+'" alt="'+title+'" loading="lazy" decoding="async">'
+                            : '<span class="tcd-store-placeholder">Producto</span>';
+                        var cats=(item.categories||[]).map(function(cat){
+                            return '<a href="'+esc(cat.url||'#')+'">'+esc(cat.name||'')+'</a>';
+                        }).join(' · ');
+                        return '<article class="tcd-store-card">'
+                            +'<a class="tcd-store-image tcd-product-link" data-product="'+productId+'" href="'+url+'">'+picture+'</a>'
+                            +'<div class="tcd-store-body">'
+                            +(cats?'<div class="tcd-store-category">'+cats+'</div>':'')
+                            +'<h3><a class="tcd-product-link" data-product="'+productId+'" href="'+url+'">'+title+'</a></h3>'
+                            +(item.excerpt?'<p class="tcd-store-excerpt">'+esc(item.excerpt)+'</p>':'')
+                            +'<div class="tcd-store-footer">'
+                            +'<span class="tcd-store-price">'+(item.price_html||'')+'</span>'
+                            +'<span class="tcd-store-stock">'+esc(item.stock_label||'')+'</span>'
+                            +'</div>'
+                            +'<a class="tcd-store-cta tcd-product-link" data-product="'+productId+'" href="'+url+'">Ver producto</a>'
+                            +'</div></article>';
+                    }).join('')+'</div>';
                     results.querySelectorAll('.tcd-product-link').forEach(function(link){
                         link.addEventListener('click',function(){
                             var payload={
@@ -573,15 +976,59 @@ final class TaxoCommerce_Dependiente_Search {
                             }catch(e){}
                         });
                     });
+                } else {
+                    results.innerHTML='';
+
                 }
 
-                var cats=data.suggestions||[];
-                if(!rows.length&&cats.length){
-                    productsPanel.hidden=false;
-                    var sh='<div><strong>Familias relacionadas:</strong></div><ul>';
-                    cats.forEach(function(item){sh+='<li>'+esc(item.name||item.label||'')+'</li>';});
-                    sh+='</ul>';
-                    suggestions.innerHTML=sh;
+                if(rows.length && discovery){
+                    var navigation=data.navigation||{};
+                    var category=navigation.category||null;
+                    var links=Array.isArray(navigation.links)?navigation.links:[];
+                    var sections=Array.isArray(navigation.sections)?navigation.sections:[];
+                    var affiliate=data.affiliate_blocks||{};
+                    var vevorMarkup=typeof affiliate.vevor==='string'?affiliate.vevor:'';
+                    var amazonMarkup=typeof affiliate.amazon==='string'?affiliate.amazon:'';
+                    if(affiliatePanel){
+                        affiliatePanel.innerHTML=vevorMarkup+amazonMarkup;
+                        affiliatePanel.hidden=!affiliatePanel.innerHTML.trim();
+                    }
+                    sections=sections.filter(function(section){
+                        var label=String(section.title||'').trim().toLowerCase();
+                        return !(vevorMarkup && label==='productos vevor')
+                            && !(amazonMarkup && label==='productos amazon');
+                    });
+                    if(category&&category.name&&category.url){
+                        categoryPanel.innerHTML='<h2>Categoría relacionada</h2>'
+                            +'<h3><a href="'+esc(category.url)+'">'+esc(category.name)+'</a></h3>'
+                            +(category.description?'<p>'+esc(category.description)+'</p>':'')
+                            +'<a class="tcd-discovery-action" href="'+esc(category.url)+'">Explorar esta categoría</a>';
+                        categoryPanel.hidden=false;
+                    }
+                    if(links.length){
+                        linksPanel.innerHTML='<h2>Explorar categorías relacionadas</h2><ul>'
+                            +links.slice(0,12).map(function(item){
+                                return '<li><a href="'+esc(item.url||'#')+'">'+esc(item.name||'Categoría')+'</a></li>';
+                            }).join('')+'</ul>';
+                        linksPanel.hidden=false;
+                    }
+                    if(sections.length){
+                        sectionsPanel.innerHTML=sections.slice(0,8).map(function(section){
+                            var items=Array.isArray(section.items)?section.items:[];
+                            if(!items.length||!section.title)return '';
+                            return '<section class="tcd-discovery-extra"><h2>'+esc(section.title)+'</h2>'
+                                +(section.description?'<p>'+esc(section.description)+'</p>':'')
+                                +'<div class="tcd-discovery-extra-grid">'
+                                +items.slice(0,6).map(function(item){
+                                    return '<a class="tcd-discovery-extra-card" href="'+esc(item.url||'#')+'">'
+                                        +(item.image?'<img loading="lazy" decoding="async" src="'+esc(item.image)+'" alt="">':'')
+                                        +'<span>'+esc(item.name||'Ver contenido')+'</span></a>';
+                                }).join('')
+                                +'</div></section>';
+                        }).join('');
+                        sectionsPanel.hidden=!sectionsPanel.innerHTML;
+                    }
+                    discovery.hidden=categoryPanel.hidden&&linksPanel.hidden&&sectionsPanel.hidden&&(!affiliatePanel||affiliatePanel.hidden);
                 }
             }
 
