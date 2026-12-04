@@ -16,7 +16,7 @@ Independent CSV batch import and export for WordPress and WooCommerce.
 TaxoCommerce Import-Export Pro includes its own native CSV engine derived from Lite. Lite, Core and the original Import-Export plugin are not required. Each direction has separate blocks for pages, products, WordPress categories, posts, product categories, post tags and product tags.
 
 = Features =
-* Filter page and product CSV exports by publication status (published, drafts, pending, private or all four). The selector stays visible during and after a job; once completed, download the result and directly archive and generate another filtered CSV. Other content blocks remain unchanged.
+* Filter product and page CSV exports by publication status. For pages, scheduled and trashed records can also be exported explicitly; the default scope remains published, draft, pending and private. The selector stays visible during and after a job; once completed, download the result and directly archive and generate another filtered CSV. Other content blocks remain unchanged.
 * One or multiple CSVs per fixed content block; explicit batch upload and selected-file summary, up to 20 per submission in natural filename order.
 * Automatic field recognition within the chosen fixed content type, create/update by native identity, read-only preflight of the entire queue and explicit write confirmation.
 * Public scalar custom fields, compatible WooCommerce attributes, virtual/downloadable products, optional existing taxonomy and image relationships.
@@ -53,7 +53,7 @@ No. It performs bounded local static checks and reports findings. Official Plugi
 == Changelog ==
 
 = 0.1.7 =
-* Add the page publication-status selector (all supported states, published, drafts, pending and private). Preserve the selected state across batches, pause/resume and history. Allow replacement of a completed page export using its token, retaining the existing CSV schema and product filter. Import and other export blocks are unchanged. Issue #3257.
+* Add a publication-status filter to page CSV exports, including explicit scheduled and trash filters. Preserve the existing default scope, the product filter, permissions and native CSV schema. Keep the chosen page filter through resumed batches and history; allow direct replacement only after completion. Issue #3256.
 
 = 0.1.6 =
 * Keep the WooCommerce product status selector visible even when a previous export job exists. While active or paused, lock the selector and keep the original filter immutable. Once finished, enable direct creation of a new filtered CSV, with explicit archive of the previous result; preserve the old download until the replacement checkpoint is valid. Validate ownership, token, permissions and allowed status; preserve the selected scope in history. Existing import jobs, other export types, Lite and native CSV fields are unchanged. Issue #3178.
