@@ -1,6 +1,6 @@
-## [0.1.7] — 2026-12-04 — Page export status (#3257)
+## [0.1.7] — 2026-12-04 — Page export status filter (#3256)
 
-- Add the page publication-status selector (all supported states, published, drafts, pending and private). Preserve the selected state across batches, pause/resume and history. Allow replacement of a completed page export using its token, retaining the existing CSV schema and product filter. Import and other export blocks are unchanged. Issue #3257.
+- Add a publication-status filter to page CSV exports, including explicit scheduled and trash filters. Preserve the existing default scope, the product filter, permissions and native CSV schema. Keep the chosen page filter through resumed batches and history; allow direct replacement only after completion. Issue #3256.
 
 ## [0.1.6] — 2026-12-03 — Product export filter remains visible (#3178)
 
