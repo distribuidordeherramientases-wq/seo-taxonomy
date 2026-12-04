@@ -34,9 +34,9 @@ final class TaxoCommerce_Core_Bulk_Editor {
 				'invalid' => __( 'Solicitud de contenido no válida.', 'taxocommerce-core' ),
 				'saved' => __( 'Correctas', 'taxocommerce-core' ),
 				'pending' => __( 'Hay cambios pendientes de guardar.', 'taxocommerce-core' ),
-				// Reuse native WordPress translations for its standard editing controls.
-				'reload' => translate( 'Reload', 'default' ),
-				'stop' => translate( 'Cancel', 'default' ),
+				// All interface strings use the Core text domain.
+				'reload' => __( 'Recargar', 'taxocommerce-core' ),
+				'stop' => __( 'Detener', 'taxocommerce-core' ),
 			)
 		);
 	}
@@ -72,15 +72,15 @@ final class TaxoCommerce_Core_Bulk_Editor {
 			$tag = get_taxonomy( 'products' === $type ? 'product_tag' : 'post_tag' );
 			foreach ( array( 'category' => $cat, 'tag' => $tag ) as $key => $object ) {
 				if ( $object && current_user_can( $object->cap->assign_terms ) ) {
-					$fields[ $key . '_add' ] = $object->labels->name . ' — ' . translate( 'Add', 'default' );
+					$fields[ $key . '_add' ] = $object->labels->name . ' — ' . __( 'Añadir', 'taxocommerce-core' );
 					$fields[ $key . '_remove' ] = $object->labels->name . ' — ' . __( 'Quitar', 'taxocommerce-core' );
 				}
 			}
 		}
 		if ( 'products' === $type && function_exists( 'wc_get_product' ) ) {
 			$fields['stock'] = __( 'Stock', 'taxocommerce-core' );
-			$fields['regular_price'] = translate( 'Regular price', 'woocommerce' );
-			$fields['sale_price'] = translate( 'Sale price', 'woocommerce' );
+			$fields['regular_price'] = __( 'Precio normal', 'taxocommerce-core' );
+			$fields['sale_price'] = __( 'Precio de oferta', 'taxocommerce-core' );
 		}
 		return $fields;
 	}
@@ -112,7 +112,8 @@ final class TaxoCommerce_Core_Bulk_Editor {
 		}
 		$type = isset( $_POST['type'] ) && is_string( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
 		$field = isset( $_POST['field'] ) && is_string( $_POST['field'] ) ? sanitize_key( wp_unslash( $_POST['field'] ) ) : '';
-		$id = isset( $_POST['id'] ) && is_string( $_POST['id'] ) && ctype_digit( wp_unslash( $_POST['id'] ) ) ? absint( $_POST['id'] ) : 0;
+		$raw_id = isset( $_POST['id'] ) && is_string( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
+		$id = ctype_digit( $raw_id ) ? absint( $raw_id ) : 0;
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- apply() validates and sanitizes according to the allowlisted field, preserving HTML for descriptions.
 		$value = isset( $_POST['value'] ) && is_string( $_POST['value'] ) ? wp_unslash( $_POST['value'] ) : null;
 		try {
@@ -284,7 +285,7 @@ final class TaxoCommerce_Core_Bulk_Editor {
 
 	public static function open( $type, $statuses ) {
 		$operations = self::operations( $type );
-		echo '<form method="post" data-tc-bulk="' . esc_attr( $type ) . '"><fieldset data-tc-bulk-controls><legend><strong>' . esc_html( translate( 'Bulk Edit', 'default' ) ) . '</strong></legend>';
+		echo '<form method="post" data-tc-bulk="' . esc_attr( $type ) . '"><fieldset data-tc-bulk-controls><legend><strong>' . esc_html( __( 'Edición masiva', 'taxocommerce-core' ) ) . '</strong></legend>';
 		echo '<label for="tc-bulk-field">' . esc_html__( 'Acción', 'taxocommerce-core' ) . '</label> <select id="tc-bulk-field" data-tc-bulk-field>';
 		foreach ( $operations as $field => $label ) {
 			echo '<option value="' . esc_attr( $field ) . '">' . esc_html( $label ) . '</option>';
@@ -306,7 +307,7 @@ final class TaxoCommerce_Core_Bulk_Editor {
 		if ( isset( $operations['parent'] ) ) {
 			echo '<div data-tc-bulk-value="parent" hidden><label><input type="checkbox" data-tc-bulk-root> ' . esc_html__( 'Sin asignar', 'taxocommerce-core' ) . '</label>';
 			TaxoCommerce_Core_Vocabulary::render_picker( 'tc_bulk_parent', 'taxonomy', self::taxonomy( $type ), array(), __( 'Buscar categoría…', 'taxocommerce-core' ), true );
-			echo '<p class="description">' . esc_html( 'categories' === $type ? __( 'La categoría superior define la posición en la jerarquía WooCommerce.', 'taxocommerce-core' ) : translate( 'Parent Category', 'default' ) ) . '</p></div>';
+			echo '<p class="description">' . esc_html( 'categories' === $type ? __( 'La categoría superior define la posición en la jerarquía WooCommerce.', 'taxocommerce-core' ) : __( 'Superior', 'taxocommerce-core' ) ) . '</p></div>';
 		}
 		foreach ( array( 'category', 'tag' ) as $kind ) {
 			if ( isset( $operations[ $kind . '_add' ] ) ) {
@@ -322,7 +323,7 @@ final class TaxoCommerce_Core_Bulk_Editor {
 				echo '<div data-tc-bulk-value="' . esc_attr( $field ) . '" hidden><label for="tc-bulk-' . esc_attr( $field ) . '">' . esc_html( $operations[ $field ] ) . '</label> <input id="tc-bulk-' . esc_attr( $field ) . '" data-tc-value type="text" inputmode="decimal"></div>';
 			}
 		}
-		echo '<p><button type="submit" class="button button-primary" data-tc-bulk-apply disabled>' . esc_html__( 'Guardar cambios', 'taxocommerce-core' ) . ' (<span data-tc-bulk-count>0</span>)</button> <button type="button" class="button" data-tc-bulk-stop hidden>' . esc_html( translate( 'Cancel', 'default' ) ) . '</button> <button type="button" class="button" data-tc-bulk-reload hidden>' . esc_html( translate( 'Reload', 'default' ) ) . '</button></p></fieldset>';
+		echo '<p><button type="submit" class="button button-primary" data-tc-bulk-apply disabled>' . esc_html__( 'Guardar cambios', 'taxocommerce-core' ) . ' (<span data-tc-bulk-count>0</span>)</button> <button type="button" class="button" data-tc-bulk-stop hidden>' . esc_html( __( 'Detener', 'taxocommerce-core' ) ) . '</button> <button type="button" class="button" data-tc-bulk-reload hidden>' . esc_html( __( 'Recargar', 'taxocommerce-core' ) ) . '</button></p></fieldset>';
 		echo '<p role="status" aria-live="polite" data-tc-bulk-progress></p><ul data-tc-bulk-errors></ul>';
 	}
 
