@@ -32,7 +32,7 @@ class WordPressOrgSVNWorkflowTests(unittest.TestCase):
         self.assertEqual(self.yaml.count("taxocommerce-core|taxocommerce-tasks-lite) ;;"), 3)
         self.assertIn('if [ "$PLUGIN" = taxocommerce-core ]; then', self.yaml)
         core_block = self.yaml.split('if [ "$PLUGIN" = taxocommerce-core ]; then', 1)[1].split("\n          fi", 1)[0]
-        for command in ("slug-compatibility-smoke.php", "test_package_core_wordpress_org.py", "package_core_wordpress_org.py"):
+        for command in ("slug-compatibility-smoke.php", "test_package_core_wordpress_org.py", ".github/scripts/package_core_wordpress_org.py"):
             self.assertIn(command, core_block)
             self.assertEqual(self.yaml.count(command), 1)
         self.assertIn('test -s "$PLUGIN/CHANGELOG.md"', self.yaml)
