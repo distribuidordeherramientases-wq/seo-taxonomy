@@ -7,7 +7,7 @@
 defined( 'ABSPATH' ) || exit;
 
 final class TCCUST_DB {
-	const VERSION = '1.1.0';
+	const VERSION = '1.2.0';
 
 	public static function customers_table() {
 		global $wpdb;
@@ -17,6 +17,11 @@ final class TCCUST_DB {
 	public static function links_table() {
 		global $wpdb;
 		return $wpdb->prefix . 'taxocommerce_customer_orders';
+	}
+
+	public static function requests_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'taxocommerce_customer_product_requests';
 	}
 
 	public static function install() {
@@ -64,8 +69,30 @@ final class TCCUST_DB {
 			KEY customer_id (customer_id),
 			KEY purchased_at (purchased_at)
 		) {$charset};";
+		$requests = self::requests_table();
+		$sql_requests = "CREATE TABLE {$requests} (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			customer_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			product_id BIGINT UNSIGNED NOT NULL,
+			email_key VARCHAR(190) NOT NULL,
+			contact_name VARCHAR(150) NOT NULL DEFAULT '',
+			privacy_text TEXT NOT NULL,
+			privacy_url VARCHAR(1000) NOT NULL DEFAULT '',
+			purpose_text TEXT NOT NULL,
+			marketing_text TEXT NOT NULL,
+			requested_at DATETIME NOT NULL,
+			confirmed_at DATETIME NULL,
+			expires_at DATETIME NULL,
+			token_hash CHAR(64) NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY email_product (email_key,product_id),
+			UNIQUE KEY token_hash (token_hash),
+			KEY customer_id (customer_id),
+			KEY expires_at (expires_at)
+		) {$charset};";
 		dbDelta( $sql_customers );
 		dbDelta( $sql_links );
+		dbDelta( $sql_requests );
 		// Grant granular CRM capabilities to standard privileged roles only.
 		// Other roles may be delegated individual permissions by an administrator.
 		foreach ( array( 'administrator', 'shop_manager' ) as $role_name ) {
@@ -92,7 +119,7 @@ final class TCCUST_DB {
 			return;
 		}
 		global $wpdb;
-		foreach ( array( self::customers_table(), self::links_table() ) as $table ) {
+		foreach ( array( self::customers_table(), self::links_table(), self::requests_table() ) as $table ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify private tables after restores.
 			$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 			if ( $exists !== $table ) {
@@ -141,6 +168,9 @@ final class TCCUST_DB {
 	 */
 	public static function redact( $customer ) {
 		if ( ! is_array( $customer ) || empty( $customer['id'] ) ) {
+			return 0;
+		}
+		if ( ! self::remove_product_requests( $customer ) ) {
 			return 0;
 		}
 		$fields = array(
@@ -212,8 +242,28 @@ final class TCCUST_DB {
 		return false !== $wpdb->insert( self::customers_table(), $fields ) ? absint( $wpdb->insert_id ) : 0;
 	}
 
+	/** Remove linked interests and outstanding confirmation requests before erasing a contact. */
+	public static function remove_product_requests( $customer ) {
+		global $wpdb;
+		if ( ! is_array( $customer ) || empty( $customer['id'] ) ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Explicit CRM erasure.
+		$removed = $wpdb->delete( self::requests_table(), array( 'customer_id' => absint( $customer['id'] ) ), array( '%d' ) );
+		if ( false === $removed ) {
+			return false;
+		}
+		$email = self::email_key( $customer['email'] ?? '' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Pending requests have not been linked to a CRM record yet.
+		return null === $email || false !== $wpdb->delete( self::requests_table(), array( 'email_key' => $email, 'customer_id' => 0 ), array( '%s', '%d' ) );
+	}
+
 	public static function delete( $id ) {
 		global $wpdb;
+		$customer = self::find( $id );
+		if ( ! $customer || ! self::remove_product_requests( $customer ) ) {
+			return false;
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Explicit admin-only deletion of private CRM record, never WooCommerce orders.
 		return $wpdb->delete( self::customers_table(), array( 'id' => absint( $id ) ) );
 	}

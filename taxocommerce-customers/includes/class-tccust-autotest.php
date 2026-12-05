@@ -39,6 +39,7 @@ final class TCCUST_Autotest {
 		foreach ( array(
 			'customers_table' => TCCUST_DB::customers_table(),
 			'order_links_table' => TCCUST_DB::links_table(),
+			'product_requests_table' => TCCUST_DB::requests_table(),
 		) as $name => $table ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live read-only schema health test.
 			$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
