@@ -3352,3 +3352,24 @@ msgstr ""
 #: includes/class-taxocommerce-core.php
 msgid "Private task agenda, calendar, categories and indicators."
 msgstr ""
+
+msgid "Edición masiva"
+msgstr ""
+
+msgid "Elementos por página"
+msgstr ""
+
+msgid "Recargar"
+msgstr ""
+
+msgid "Detener"
+msgstr ""
+
+msgid "Añadir"
+msgstr ""
+
+msgid "Precio normal"
+msgstr ""
+
+msgid "Precio de oferta"
+msgstr ""

@@ -4148,3 +4148,24 @@ msgstr "No permission to run autocheck."
 #: includes/class-taxocommerce-core.php
 msgid "Private task agenda, calendar, categories and indicators."
 msgstr "Private task agenda, calendar, categories and indicators."
+
+msgid "Edición masiva"
+msgstr "Bulk edit"
+
+msgid "Elementos por página"
+msgstr "Items per page"
+
+msgid "Recargar"
+msgstr "Reload"
+
+msgid "Detener"
+msgstr "Stop"
+
+msgid "Añadir"
+msgstr "Add"
+
+msgid "Precio normal"
+msgstr "Regular price"
+
+msgid "Precio de oferta"
+msgstr "Sale price"

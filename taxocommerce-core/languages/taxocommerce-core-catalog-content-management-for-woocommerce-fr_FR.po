@@ -3862,3 +3862,24 @@ msgstr "Vous n'êtes pas autorisé à exécuter l'autocontrôle."
 #: includes/class-taxocommerce-core.php
 msgid "Private task agenda, calendar, categories and indicators."
 msgstr "Agenda privée des tâches, calendrier, catégories et indicateurs."
+
+msgid "Edición masiva"
+msgstr "Modification groupée"
+
+msgid "Elementos por página"
+msgstr "Éléments par page"
+
+msgid "Recargar"
+msgstr "Recharger"
+
+msgid "Detener"
+msgstr "Arrêter"
+
+msgid "Añadir"
+msgstr "Ajouter"
+
+msgid "Precio normal"
+msgstr "Prix normal"
+
+msgid "Precio de oferta"
+msgstr "Prix promotionnel"
