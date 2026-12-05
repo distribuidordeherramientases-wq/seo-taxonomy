@@ -283,7 +283,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
     public static function watchdog() {
         if ( wp_doing_cron() || wp_doing_ajax() ) return;
         $next = wp_next_scheduled( self::HOOK );
-        if ( $next && $next >= time() - 15 ) return;
+        if ( $next && $next >= time() - 15 && $next <= time() + 120 ) return;
         if ( get_transient( self::WATCHDOG ) ) return;
         set_transient( self::WATCHDOG, 1, 30 );
         $locked = false;
@@ -641,9 +641,13 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             // Give the optional active supervisor the first opportunity to
             // dispatch the due batch; a stalled supervisor cannot block us.
             if ( $browser && function_exists( 'seo_process_supervisor_settings' ) ) {
-                $settings = seo_process_supervisor_settings();
-                $due = absint( $state['progress']['next_batch_at'] ?? 0 );
-                if ( ! empty( $settings['enabled'] ) && $due && time() < $due + 8 ) return false;
+                try {
+                    $settings = seo_process_supervisor_settings();
+                    $due = absint( $state['progress']['next_batch_at'] ?? 0 );
+                    if ( ! empty( $settings['enabled'] ) && $due && time() < $due + 8 ) return false;
+                } catch ( Throwable $error ) {
+                    // The optional supervisor cannot prevent independent execution.
+                }
             }
             if ( ! self::ready() || (string) TaxoCommerce_Dependiente_Academy::state()['run_id'] !== $state['progress']['course'] || ! self::transactional_tables() ) {
                 throw new RuntimeException( 'm12_course_or_database_not_ready' );
@@ -809,6 +813,8 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
                 'html' => $html,
                 'active' => self::active( $state ) && ( ! $snapshot || $snapshot === absint( $state['id'] ) ),
                 'retry_after' => max( 2, min( 15, self::remaining_delay( $state ) ) ),
+                // Rotate only after a successfully authenticated batch request.
+                'step_nonce' => $snapshot ? wp_create_nonce( 'tcd_m12_step' ) : '',
             ) );
         } catch ( Throwable $error ) {
             wp_send_json_error( array( 'message' => __( 'M12 could not read its checkpoint.', 'taxocommerce-dependiente' ) ), 500 );

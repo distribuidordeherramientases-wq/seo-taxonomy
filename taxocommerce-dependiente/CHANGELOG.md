@@ -1,6 +1,6 @@
 ## [0.3.63] — 2026-12-05 — Continuidad de los lotes M12 (#3281)
 
-- Integrate M12 with the optional process supervisor used by Academy and a native authenticated browser batch driver. All cron, supervisor and browser requests use the same connection-owned lock, snapshot identity, persisted next-eligible time, regulated batch and transaction checkpoint. Recover missing/overdue cron on ordinary visits; a failed cron schedule no longer prevents an eligible batch. The browser requests one batch at a time until completion, stop or error, with backoff; background operation still needs WordPress requests, cron or a supervisor. No change to learning content, thresholds, previous snapshots or L1–L10. Issue #3281.
+- Integrate M12 with the optional process supervisor used by Academy and a native authenticated browser batch driver. All cron, supervisor and browser requests use the same connection-owned lock, snapshot identity, persisted next-eligible time, regulated batch and transaction checkpoint. Recover missing/overdue cron on ordinary visits; a failed cron schedule no longer prevents an eligible batch. The browser requests one batch at a time until completion, stop or error, with backoff; background operation still needs WordPress requests, cron or a supervisor. The browser renews its batch nonce after authenticated replies, allowing long sessions to continue; an expired login still requires authentication. No change to learning content, thresholds, previous snapshots or L1–L10. Issue #3281.
 
 ## [0.3.62] — 2026-12-04 — Progreso visible de M12 (#3274)
 

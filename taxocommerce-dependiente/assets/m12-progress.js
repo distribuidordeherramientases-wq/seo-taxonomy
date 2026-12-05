@@ -32,6 +32,7 @@
             error.hidden = true;
             active = result.data.active;
             root.dataset.active = active ? '1' : '0';
+            if (typeof result.data.step_nonce === 'string' && result.data.step_nonce) root.dataset.stepNonce = result.data.step_nonce;
             delay = Math.max(1000, Math.min(15000, (Number(result.data.retry_after) || 5) * 1000));
         } catch (failure) {
             error.textContent = root.dataset.error;

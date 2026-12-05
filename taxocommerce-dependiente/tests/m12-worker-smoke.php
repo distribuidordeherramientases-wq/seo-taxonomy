@@ -315,6 +315,10 @@ try {
     $GLOBALS['scheduled'] = false;
     TaxoCommerce_Dependiente_Continuous_Training::watchdog();
     check_m12( wp_next_scheduled( 'tcd_continuous_training_tick' ) > time() && ! empty( $GLOBALS['nudges'] ), 'Watchdog repairs missing schedule and nudges supervisor' );
+    $GLOBALS['scheduled'] = time() + 3600;
+    $GLOBALS['transients'] = array();
+    TaxoCommerce_Dependiente_Continuous_Training::watchdog();
+    check_m12( wp_next_scheduled( 'tcd_continuous_training_tick' ) < time() + 120, 'Watchdog also repairs implausibly distant schedules' );
     for ( $i = 0; $i < 10; ++$i ) m12_tick();
     $before = TaxoCommerce_Dependiente_Continuous_Training::state()['progress'];
     TaxoCommerce_Dependiente_Continuous_Training::stop(); m12_tick();
