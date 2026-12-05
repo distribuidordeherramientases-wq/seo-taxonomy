@@ -1,3 +1,7 @@
+## [0.2.43] — 2026-12-05 — Shared synchronization filters (#3241)
+
+- Use the existing Synchronization filters for indexed availability searches. Place source controls above the direct HTTP log, resolve at most five matching references locally before any paid search, derive each reference's market from its origin country, preserve explicit source selection and throttle, and display per-reference results. Direct link checks remain available independently. No price or inventory changes. Issue #3241.
+
 ## [0.2.42] — 2026-12-04 — Multi-source availability (#3241)
 
 - Expand indexed availability to public reference/title searches, Google Shopping seller details and optional independent ScraperAPI Google Search. One explicit combined check or individual source; bounded requests, per-source HTTP/results/exact matches and timestamps. Ignore only known attribution query parameters, retain variants and market. Never infer stock from missing offers, delivery or other sellers; conflicting signals remain provisional. No price extraction, inventory writes or background paid queries. Issue #3241.
