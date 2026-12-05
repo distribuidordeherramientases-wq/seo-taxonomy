@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.42\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.43\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2669,3 +2669,9 @@ msgstr "Affiliate-Märkte verwenden einen separaten Geschäftskontext wie ES-AF.
 
 msgid "The commercial context is stored separately from the supplier country. Empty context preserves the direct-sale workflow. CSV imports do not assign affiliate contexts. The legacy image registry is not rewritten during affiliate acceptance; source images remain in inventory for review."
 msgstr "Der Geschäftskontext wird getrennt vom Lieferantenland gespeichert. Ein leerer Kontext behält den Direktverkaufsablauf bei. CSV-Importe weisen keine Affiliate-Kontexte zu. Das bisherige Bildregister wird bei der Annahme von Affiliate-Produkten nicht überschrieben; die Quellbilder verbleiben zur Prüfung im Bestand."
+
+msgid "Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting."
+msgstr "Indexierte Suchen verwenden die obigen Filter. Bis zu fünf Referenzen pro Durchlauf und bis zu fünf API-Anfragen pro Referenz. Grenzen Sie die Filter vor dem Start ein."
+
+msgid "In Synchronization, use the supplier, SKU, inventory ID or other filters, then choose a source or All configured sources above the direct HTTP log. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Verwenden Sie unter Synchronisierung die Filter für Lieferant, SKU, Bestands-ID oder andere Kriterien und wählen Sie dann eine Quelle oder Alle konfigurierten Quellen oberhalb des direkten HTTP-Protokolls. Das Herkunftsland jeder Referenz bestimmt den Suchmarkt. SerpApi unterstützt Google, Bing und Google Shopping; ScraperAPI liefert unabhängige Google-Ergebnisse. Konfigurieren Sie TCSUP_SERPAPI_KEY und/oder TCSUP_SCRAPERAPI_KEY in wp-config.php oder verwenden Sie die optionale Website-Verbindung. Ergebnisse sind vorläufig und ändern niemals den Bestand. Es werden keine Preise abgerufen."
