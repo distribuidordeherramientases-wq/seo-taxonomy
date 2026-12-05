@@ -1155,3 +1155,39 @@ msgstr "La chaîne a changé ou ne peut pas être consolidée. Vérifiez de nouv
 #: includes/class-admin.php:366
 msgid "Cadena consolidada sin modificar las demás reglas."
 msgstr "Chaîne consolidée sans modifier les autres règles."
+
+msgid "Sin permiso para ejecutar Autocheck."
+msgstr "Vous n’avez pas l’autorisation d’exécuter Autocheck."
+
+msgid "Sin permiso para abrir Autocheck."
+msgstr "Vous n’avez pas l’autorisation d’ouvrir Autocheck."
+
+msgid "Autocheck de TaxoCommerce Redirects"
+msgstr "Autocheck de TaxoCommerce Redirects"
+
+msgid "Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin modificar redirecciones, visitas ni contenidos."
+msgstr "Diagnostic manuel et non destructif : vérifie les fonctionnalités et la configuration sans modifier les redirections, les visites ni les contenus."
+
+msgid "Ejecutar Autocheck"
+msgstr "Exécuter Autocheck"
+
+msgid "Descargar resultados (JSON)"
+msgstr "Télécharger les résultats (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Date d’exécution :"
+
+msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
+msgstr "Autocheck n’a pas encore été exécuté sur ce site."
+
+msgid "Correctos"
+msgstr "Réussis"
+
+msgid "Errores"
+msgstr "Erreurs"
+
+msgid "Omitidos / externos"
+msgstr "Ignorés / externes"
+
+msgid "No ejecutadas"
+msgstr "Non exécutés"

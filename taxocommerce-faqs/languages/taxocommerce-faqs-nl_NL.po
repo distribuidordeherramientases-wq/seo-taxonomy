@@ -972,3 +972,15 @@ msgstr "Laatst bijgewerkt"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Versiegeschiedenis en verbeteringen"
+
+msgid "Sin permisos para ejecutar Autocheck."
+msgstr "U hebt geen toestemming om Autocheck uit te voeren."
+
+msgid "Sin permisos para descargar Autocheck."
+msgstr "U hebt geen toestemming om Autocheck te downloaden."
+
+msgid "Sin permisos para consultar Autocheck."
+msgstr "U hebt geen toestemming om Autocheck te bekijken."
+
+msgid "Fecha de ejecución:"
+msgstr "Uitvoeringsdatum:"

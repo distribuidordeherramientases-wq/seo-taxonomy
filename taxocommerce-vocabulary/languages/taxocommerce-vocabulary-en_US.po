@@ -841,3 +841,33 @@ msgstr "Decision"
 #: includes/class-tcv-admin.php
 msgid "Incorporar al maestro"
 msgstr "Add to master vocabulary"
+
+msgid "No tienes permisos para ejecutar Autocheck."
+msgstr "You do not have permission to run Autocheck."
+
+msgid "Sin permisos para descargar el autocheck."
+msgstr "You do not have permission to download Autocheck."
+
+msgid "Ejecuta el autocheck antes de descargar el JSON."
+msgstr "Run Autocheck before downloading the JSON file."
+
+msgid "No se pudo generar el informe JSON."
+msgstr "The JSON report could not be generated."
+
+msgid "No tienes permisos para Autocheck."
+msgstr "You do not have permission to access Autocheck."
+
+msgid "Autocheck de Vocabulary"
+msgstr "Vocabulary Autocheck"
+
+msgid "No hay un informe previo. Ejecuta Autocheck."
+msgstr "No previous report is available. Run Autocheck."
+
+msgid "Descargar resultados (JSON)"
+msgstr "Download results (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Execution date:"
+
+msgid "Las tablas vacías no son errores técnicos. Autocheck no garantiza la calidad del catálogo ni prueba importaciones/restauraciones reales."
+msgstr "Empty tables are not technical errors. Autocheck does not guarantee catalog quality or test actual imports or restores."

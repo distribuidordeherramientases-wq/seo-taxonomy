@@ -1155,3 +1155,39 @@ msgstr "Die Kette hat sich geändert oder kann nicht konsolidiert werden. Überp
 #: includes/class-admin.php:366
 msgid "Cadena consolidada sin modificar las demás reglas."
 msgstr "Kette konsolidiert, ohne die übrigen Regeln zu ändern."
+
+msgid "Sin permiso para ejecutar Autocheck."
+msgstr "Keine Berechtigung zum Ausführen von Autocheck."
+
+msgid "Sin permiso para abrir Autocheck."
+msgstr "Keine Berechtigung zum Öffnen von Autocheck."
+
+msgid "Autocheck de TaxoCommerce Redirects"
+msgstr "Autocheck von TaxoCommerce Redirects"
+
+msgid "Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin modificar redirecciones, visitas ni contenidos."
+msgstr "Manuelle, nicht destruktive Diagnose: prüft Funktionen und Konfiguration, ohne Weiterleitungen, Besuche oder Inhalte zu ändern."
+
+msgid "Ejecutar Autocheck"
+msgstr "Autocheck ausführen"
+
+msgid "Descargar resultados (JSON)"
+msgstr "Ergebnisse herunterladen (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Ausführungsdatum:"
+
+msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
+msgstr "Autocheck wurde auf dieser Website noch nicht ausgeführt."
+
+msgid "Correctos"
+msgstr "Bestanden"
+
+msgid "Errores"
+msgstr "Fehler"
+
+msgid "Omitidos / externos"
+msgstr "Übersprungen / extern"
+
+msgid "No ejecutadas"
+msgstr "Nicht ausgeführt"

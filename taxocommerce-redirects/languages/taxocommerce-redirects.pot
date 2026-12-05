@@ -952,3 +952,39 @@ msgstr ""
 #: includes/class-admin.php:366
 msgid "Cadena consolidada sin modificar las demás reglas."
 msgstr ""
+
+msgid "Sin permiso para ejecutar Autocheck."
+msgstr ""
+
+msgid "Sin permiso para abrir Autocheck."
+msgstr ""
+
+msgid "Autocheck de TaxoCommerce Redirects"
+msgstr ""
+
+msgid "Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin modificar redirecciones, visitas ni contenidos."
+msgstr ""
+
+msgid "Ejecutar Autocheck"
+msgstr ""
+
+msgid "Descargar resultados (JSON)"
+msgstr ""
+
+msgid "Fecha de ejecución:"
+msgstr ""
+
+msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
+msgstr ""
+
+msgid "Correctos"
+msgstr ""
+
+msgid "Errores"
+msgstr ""
+
+msgid "Omitidos / externos"
+msgstr ""
+
+msgid "No ejecutadas"
+msgstr ""
