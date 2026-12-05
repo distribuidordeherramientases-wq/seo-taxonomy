@@ -2453,3 +2453,52 @@ msgstr "Tant que ce panneau est ouvert, il demande le prochain lot admissible. E
 #: includes/class-tcd-continuous-training.php
 msgid "Next eligible batch"
 msgstr "Prochain lot admissible"
+
+#: includes/class-tcd-search.php:342
+msgid "Disponible"
+msgstr "Disponible"
+
+#: includes/class-tcd-search.php:343
+msgid "Sin existencias"
+msgstr "En rupture de stock"
+
+#: includes/class-tcd-search.php:471
+msgid "Otros productos de VEVOR"
+msgstr "Autres produits VEVOR"
+
+#: includes/class-tcd-search.php:488
+msgid "Más opciones relacionadas en Amazon"
+msgstr "Plus d’options similaires sur Amazon"
+
+#: includes/class-tcd-search.php:618
+msgid "Artículos y páginas relacionados"
+msgstr "Articles et pages associés"
+
+#: templates/assistant-page.php:61
+msgid "Saltar al contenido"
+msgstr "Aller au contenu"
+
+#: templates/assistant-page.php:67
+msgid "Dependiente"
+msgstr "Assistant commercial"
+
+#: templates/assistant-page.php:69
+msgid "Navegación principal"
+msgstr "Navigation principale"
+
+#: templates/assistant-page.php:70
+msgid "Inicio"
+msgstr "Accueil"
+
+#: templates/assistant-page.php:72
+msgid "Ver tienda"
+msgstr "Voir la boutique"
+
+#: templates/assistant-page.php:97
+#, php-format
+msgid "© %1$s %2$s"
+msgstr "© %1$s %2$s"
+
+#: templates/assistant-page.php:101
+msgid "Volver al inicio"
+msgstr "Retour à l’accueil"

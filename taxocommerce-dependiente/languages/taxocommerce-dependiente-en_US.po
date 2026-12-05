@@ -2453,3 +2453,52 @@ msgstr "While this panel is open, it requests the next eligible batch. Backgroun
 #: includes/class-tcd-continuous-training.php
 msgid "Next eligible batch"
 msgstr "Next eligible batch"
+
+#: includes/class-tcd-search.php:342
+msgid "Disponible"
+msgstr "Available"
+
+#: includes/class-tcd-search.php:343
+msgid "Sin existencias"
+msgstr "Out of stock"
+
+#: includes/class-tcd-search.php:471
+msgid "Otros productos de VEVOR"
+msgstr "Other VEVOR products"
+
+#: includes/class-tcd-search.php:488
+msgid "Más opciones relacionadas en Amazon"
+msgstr "More related options on Amazon"
+
+#: includes/class-tcd-search.php:618
+msgid "Artículos y páginas relacionados"
+msgstr "Related posts and pages"
+
+#: templates/assistant-page.php:61
+msgid "Saltar al contenido"
+msgstr "Skip to content"
+
+#: templates/assistant-page.php:67
+msgid "Dependiente"
+msgstr "Sales Assistant"
+
+#: templates/assistant-page.php:69
+msgid "Navegación principal"
+msgstr "Main navigation"
+
+#: templates/assistant-page.php:70
+msgid "Inicio"
+msgstr "Home"
+
+#: templates/assistant-page.php:72
+msgid "Ver tienda"
+msgstr "View shop"
+
+#: templates/assistant-page.php:97
+#, php-format
+msgid "© %1$s %2$s"
+msgstr "© %1$s %2$s"
+
+#: templates/assistant-page.php:101
+msgid "Volver al inicio"
+msgstr "Back to home"
