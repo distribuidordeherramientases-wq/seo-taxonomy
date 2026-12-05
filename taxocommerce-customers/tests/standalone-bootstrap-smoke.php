@@ -17,6 +17,12 @@ function plugin_dir_path( $file ) { return dirname( $file ) . '/'; }
 function plugin_dir_url( $file ) { return 'https://example.test/wp-content/plugins/' . basename( dirname( $file ) ) . '/'; }
 function plugin_basename( $file ) { return basename( dirname( $file ) ) . '/' . basename( $file ); }
 function register_activation_hook( $file, $callback ) {}
+function register_deactivation_hook( $file, $callback ) {}
+function get_option( $key, $default = false ) { return $GLOBALS['tccust_test_options'][$key] ?? $default; }
+function get_post_type( $id ) { return 100 === $id || 101 === $id ? 'product' : 'post'; }
+function post_password_required( $id ) { return false; }
+function wc_get_product( $id ) { return 100 === $id || 101 === $id ? new TCCUST_FakeProduct( $id ) : false; }
+class TCCUST_FakeProduct { private $id; public function __construct( $id ) { $this->id = $id; } public function get_status() { return 'publish'; } public function is_in_stock() { return 100 === $this->id; } }
 function add_action( $name, $callback, $priority = 10, $args = 1 ) {}
 function add_filter( $name, $callback ) {}
 function __( $value, $domain = '' ) { return $value; }
@@ -37,6 +43,7 @@ class TCCUST_FakeDB {
 	public $insert_id = 0;
 	public $rows = array();
 	public $links = array();
+	public $requests = array();
 	private $counter = 0;
 	public function prepare( $sql, ...$args ) { return array( $sql, $args ); }
 	public function get_row( $query, $output = null ) {
@@ -59,11 +66,26 @@ class TCCUST_FakeDB {
 	}
 	public function update( $table, $fields, $where, $formats = null, $where_format = null ) {
 		$id = (int) $where['id'];
+		if ( false !== strpos( $table, 'product_requests' ) ) {
+			if ( ! isset( $this->requests[ $id ] ) ) { return 0; }
+			foreach ( $where as $key => $value ) { if ( $this->requests[ $id ][ $key ] !== $value ) { return 0; } }
+			$this->requests[ $id ] = array_merge( $this->requests[ $id ], $fields );
+			return 1;
+		}
 		if ( ! isset( $this->rows[ $id ] ) ) { return false; }
 		$this->rows[ $id ] = array_merge( $this->rows[ $id ], $fields );
 		return 1;
 	}
-	public function delete( $table, $where ) {
+	public function delete( $table, $where, $formats = null ) {
+		if ( false !== strpos( $table, 'product_requests' ) ) {
+			$count = 0;
+			foreach ( $this->requests as $id => $row ) {
+				$matched = true;
+				foreach ( $where as $key => $value ) { if ( ( $row[$key] ?? null ) !== $value ) { $matched = false; break; } }
+				if ( $matched ) { unset( $this->requests[$id] ); ++$count; }
+			}
+			return $count;
+		}
 		if ( isset( $where['order_id'] ) ) { unset( $this->links[ (int) $where['order_id'] ] ); return 1; }
 		unset( $this->rows[ (int) $where['id'] ] );
 		return 1;
@@ -73,6 +95,14 @@ class TCCUST_FakeDB {
 		return 1;
 	}
 	public function get_var( $sql ) { return null; }
+	public function get_results( $query, $output = null ) {
+		$args = $query[1];
+		return array_values( array_filter( $this->requests, static function ( $row ) use ( $args ) { return $row['email_key'] === $args[1]; } ) );
+	}
+	public function query( $query ) {
+		$args = $query[1];
+		return $this->delete( $args[0], array( 'email_key' => $args[1] ) );
+	}
 }
 
 class TCCUST_FakeDate {
@@ -175,4 +205,41 @@ tccust_test_check( false !== strpos( file_get_contents( $base . '/assets/admin.j
 tccust_test_check( false !== strpos( file_get_contents( $base . '/includes/class-tccust-sync.php' ), "'paginate' => true" ), 'HPOS API paginated backfill' );
 tccust_test_check( is_file( $base . '/CHANGELOG.md' ) && is_file( $base . '/readme.txt' ), 'Standalone plugin packaging includes documentation' );
 
-echo "TaxoCommerce Customers standalone, identity, purchase and CSV contracts passed\n";
+// Public product-interest form: disabled by default, verified CRM identity,
+ // exact per-product record, no marketing by default and privacy erasure.
+tccust_test_check( class_exists( 'TCCUST_Product_Form' ), 'Product form loads standalone' );
+tccust_test_check( ! TCCUST_Product_Form::active_filter( false, 100 ), 'New form disabled by default' );
+tccust_test_check( '' === TCCUST_Product_Form::settings()['placement'] && '' === TCCUST_Product_Form::settings()['stock_marker'], 'No store-specific default selector' );
+$placement = file_get_contents( dirname( __DIR__ ) . '/assets/product-placement.js' );
+tccust_test_check( false !== strpos( $placement, 'target.before(form)' ) && false !== strpos( $placement, "closest('form')" ), 'Optional placement stays outside purchase form' );
+$GLOBALS['tccust_test_options'] = array( 'tccust_product_form' => array( 'enabled' => true, 'privacy' => 'Privacy test', 'scope' => 'outofstock' ) );
+tccust_test_check( ! TCCUST_Product_Form::active_filter( false, 100 ), 'Out-of-stock only hides available item' );
+tccust_test_check( TCCUST_Product_Form::active_filter( false, 101 ), 'Out-of-stock item shows form' );
+tccust_test_check( TCCUST_Product_Form::active_filter( false, 100, true ), 'Optional template supplier stock hint works' );
+$GLOBALS['tccust_test_options']['tccust_product_form']['scope'] = 'all';
+tccust_test_check( TCCUST_Product_Form::active_filter( false, 100 ), 'All products mode' );
+tccust_test_check( ! TCCUST_Product_Form::active_filter( false, 999 ), 'Invalid product not accepted' );
+$GLOBALS['tccust_test_options']['tccust_product_form']['privacy'] = '';
+tccust_test_check( ! TCCUST_Product_Form::active_filter( false, 100 ), 'No capture without privacy notice' );
+tccust_test_check( 0 === TCCUST_Product_Form::register_contact( 'buyer@example.com', 'Should not restore' ), 'Erased buyer cannot be repopulated by product form' );
+$hash = hash( 'sha256', 'fixture-token' );
+$pending = array( 'id' => 1, 'customer_id' => 0, 'product_id' => 100, 'email_key' => 'lead@example.test', 'contact_name' => 'Lead', 'privacy_text' => 'Privacy version 1', 'privacy_url' => 'https://example.test/privacy', 'purpose_text' => 'Product updates only', 'marketing_text' => '', 'requested_at' => '2026-12-05 10:00:00', 'confirmed_at' => null, 'token_hash' => $hash, 'expires_at' => gmdate( 'Y-m-d H:i:s', time() + 3600 ) );
+$wpdb->requests[1] = $pending;
+tccust_test_check( ! TCCUST_Product_Form::confirm_record( $pending, str_repeat( 'a', 64 ) ), 'Wrong token cannot create a lead' );
+tccust_test_check( 1 === count( $wpdb->rows ), 'Pending request is not yet a CRM contact' );
+$expired = array_merge( $pending, array( 'expires_at' => '2000-01-01 00:00:00' ) );
+tccust_test_check( ! TCCUST_Product_Form::confirm_record( $expired, $hash ), 'Expired token cannot create a lead' );
+tccust_test_check( TCCUST_Product_Form::confirm_record( $pending, $hash ), 'Verified request creates a CRM contact' );
+$lead_id = $wpdb->requests[1]['customer_id'];
+tccust_test_check( 2 === count( $wpdb->rows ) && 'manual' === $wpdb->rows[$lead_id]['source'] && null === $wpdb->rows[$lead_id]['woo_user_id'], 'New lead is private, not a user account' );
+tccust_test_check( null === $wpdb->requests[1]['token_hash'] && '' === $wpdb->requests[1]['contact_name'] && '' === $wpdb->requests[1]['marketing_text'], 'Token consumed, duplicate name removed, no assumed consent' );
+tccust_test_check( ! TCCUST_Product_Form::confirm_record( $pending, $hash ), 'Token cannot confirm twice' );
+tccust_test_check( $lead_id === TCCUST_Product_Form::register_contact( 'LEAD@example.test', 'Another name' ) && 'Lead' === $wpdb->rows[$lead_id]['nombre'], 'Existing CRM contact reused without overwriting fields' );
+$export = TCCUST_Product_Form::exporter( 'lead@example.test' );
+tccust_test_check( count( $export['data'] ) === 1 && false === strpos( json_encode( $export ), 'token_hash' ), 'Privacy export includes requests without secret tokens' );
+$wpdb->requests[2] = array_merge( $pending, array( 'id' => 2, 'product_id' => 101 ) );
+tccust_test_check( false !== TCCUST_DB::delete( $lead_id ) && empty( $wpdb->requests ) && ! isset( $wpdb->rows[$lead_id] ), 'CRM deletion removes confirmed and pending requests' );
+$wpdb->requests[3] = array_merge( $pending, array( 'id' => 3 ) );
+$erase = TCCUST_Product_Form::eraser( 'lead@example.test' );
+tccust_test_check( $erase['items_removed'] && empty( $wpdb->requests ), 'WordPress erasure removes pending data even before CRM registration' );
+echo "TaxoCommerce Customers standalone, identity, purchase, product form, privacy and CSV contracts passed\n";

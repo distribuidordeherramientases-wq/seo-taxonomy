@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Customers 0.1.1\n"
+"Project-Id-Version: TaxoCommerce Customers 0.1.3\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -705,3 +705,117 @@ msgstr "Cannot query CRM records."
 
 msgid "Cannot read private export file."
 msgstr "Cannot read private export file."
+
+msgid "Receive updates about this product"
+msgstr "Receive updates about this product"
+
+msgid "Request information"
+msgstr "Request information"
+
+msgid "I request information about this product and have read the privacy notice."
+msgstr "I request information about this product and have read the privacy notice."
+
+msgid "If your request can be registered, check your email to confirm it."
+msgstr "If your request can be registered, check your email to confirm it."
+
+msgid "Your product request has been registered."
+msgstr "Your product request has been registered."
+
+msgid "Unable to register the request. Please try again later."
+msgstr "Unable to register the request. Please try again later."
+
+msgid "Website"
+msgstr "Website"
+
+msgid "Privacy policy"
+msgstr "Privacy policy"
+
+msgid "Confirm your request about %1$s:\n%2$s\nThis link expires in 24 hours. If you did not request this, ignore this email."
+msgstr "Confirm your request about %1$s:\n%2$s\nThis link expires in 24 hours. If you did not request this, ignore this email."
+
+msgid "Confirm your product request"
+msgstr "Confirm your product request"
+
+msgid "Invalid or expired confirmation link."
+msgstr "Invalid or expired confirmation link."
+
+msgid "Product request deleted."
+msgstr "Product request deleted."
+
+msgid "Unable to save. Check the form fields and privacy notice."
+msgstr "Unable to save. Check the form fields and privacy notice."
+
+msgid "Product form"
+msgstr "Product form"
+
+msgid "Verified email requests create or reuse private CRM contacts. Marketing consent is optional and separate. No marketing or restock messages are sent automatically."
+msgstr "Verified email requests create or reuse private CRM contacts. Marketing consent is optional and separate. No marketing or restock messages are sent automatically."
+
+msgid "Enable product form"
+msgstr "Enable product form"
+
+msgid "Show form on"
+msgstr "Show form on"
+
+msgid "All products"
+msgstr "All products"
+
+msgid "Out-of-stock products only"
+msgstr "Out-of-stock products only"
+
+msgid "Form title"
+msgstr "Form title"
+
+msgid "Button text"
+msgstr "Button text"
+
+msgid "Privacy notice"
+msgstr "Privacy notice"
+
+msgid "Optional marketing consent text (leave blank to hide)"
+msgstr "Optional marketing consent text (leave blank to hide)"
+
+msgid "Product requests"
+msgstr "Product requests"
+
+msgid "Deleting a request removes its consent. Deleting a CRM contact also removes its linked requests. WooCommerce orders remain unchanged."
+msgstr "Deleting a request removes its consent. Deleting a CRM contact also removes its linked requests. WooCommerce orders remain unchanged."
+
+msgid "Product"
+msgstr "Product"
+
+msgid "Requested at (UTC)"
+msgstr "Requested at (UTC)"
+
+msgid "Confirmed at (UTC)"
+msgstr "Confirmed at (UTC)"
+
+msgid "Consent details"
+msgstr "Consent details"
+
+msgid "Pending confirmation"
+msgstr "Pending confirmation"
+
+msgid "Delete request"
+msgstr "Delete request"
+
+msgid "Unable to erase the CRM record. Please retry."
+msgstr "Unable to erase the CRM record. Please retry."
+
+msgid "Enable the product form only after configuring the privacy notice. Select all products or only out-of-stock products. The visitor confirms the email address before a CRM contact is created or reused. Delete requests in Product form or use the existing CRM and WordPress privacy tools."
+msgstr "Enable the product form only after configuring the privacy notice. Select all products or only out-of-stock products. The visitor confirms the email address before a CRM contact is created or reused. Delete requests in Product form or use the existing CRM and WordPress privacy tools."
+
+msgid "Product requests store a separate per-product consent snapshot and a one-time hashed confirmation token. Unconfirmed data expires after 24 hours and is purged by a bounded scheduled task. No user account, stock, price or WooCommerce order is modified."
+msgstr "Product requests store a separate per-product consent snapshot and a one-time hashed confirmation token. Unconfirmed data expires after 24 hours and is purged by a bounded scheduled task. No user account, stock, price or WooCommerce order is modified."
+
+msgid "Custom placement CSS selector (optional)"
+msgstr "Custom placement CSS selector (optional)"
+
+msgid "Custom out-of-stock marker CSS selector (optional)"
+msgstr "Custom out-of-stock marker CSS selector (optional)"
+
+msgid "Leave placement empty for classic WooCommerce themes. For custom templates, enter a CSS selector for the element immediately after the purchase options. The form is inserted before that element using JavaScript; if the element is missing, the form stays hidden."
+msgstr "Leave placement empty for classic WooCommerce themes. For custom templates, enter a CSS selector for the element immediately after the purchase options. The form is inserted before that element using JavaScript; if the element is missing, the form stays hidden."
+
+msgid "The optional stock marker is used only in out-of-stock mode with custom placement."
+msgstr "The optional stock marker is used only in out-of-stock mode with custom placement."

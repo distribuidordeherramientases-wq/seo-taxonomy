@@ -79,7 +79,7 @@ final class TCCUST_Privacy {
 		$id = absint( $customer['id'] );
 		if ( 'manual' === $customer['source'] && ! TCCUST_DB::has_orders( $id ) ) {
 			$deleted = TCCUST_DB::delete( $id );
-			return array( 'items_removed' => false !== $deleted, 'items_retained' => false, 'messages' => array(), 'done' => true );
+			return array( 'items_removed' => false !== $deleted, 'items_retained' => false === $deleted, 'messages' => false === $deleted ? array( __( 'Unable to erase the CRM record. Please retry.', 'taxocommerce-customers' ) ) : array(), 'done' => true );
 		}
 		// Orders and tax records remain under WooCommerce's own retention policy.
 		// The CRM has no independent basis to keep duplicate billing details.
@@ -92,6 +92,9 @@ final class TCCUST_Privacy {
 			);
 		}
 		$changed = TCCUST_DB::redact( $customer );
+		if ( ! $changed ) {
+			return array( 'items_removed' => false, 'items_retained' => true, 'messages' => array( __( 'Unable to erase the CRM record. Please retry.', 'taxocommerce-customers' ) ), 'done' => true );
+		}
 		return array(
 			'items_removed' => (bool) $changed,
 			'items_retained' => true,
