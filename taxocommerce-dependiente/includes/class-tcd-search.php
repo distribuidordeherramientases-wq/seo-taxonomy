@@ -484,6 +484,7 @@ final class TaxoCommerce_Dependiente_Search {
                         array(
                             'limit' => 8,
                             'title' => __( 'Más productos en Amazon', 'taxocommerce-dependiente' ),
+                            'affiliate_only' => true,
                         )
                     );
                     $blocks['amazon'] = (string) ob_get_clean();

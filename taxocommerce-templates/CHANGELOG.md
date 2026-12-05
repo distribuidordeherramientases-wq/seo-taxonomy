@@ -1,3 +1,9 @@
+## [0.4.40] — 2026-12-05 — Restaurar Amazon Afiliados en Templates y Dependiente (#3286)
+
+- Prioriza el Partner Tag de la conexión moderna de Amazon antes de funciones/opciones heredadas, manteniendo compatibilidad con tiendas no migradas.
+- El nuevo parámetro opcional `affiliate_only` renderiza búsquedas afiliadas por categoría sin llamadas OAuth ni permiso Creators API.
+- Regresión CLI: precedencia del Partner Tag moderno, enlace etiquetado, falta de identificador y generación de tarjetas de búsqueda con la API no disponible. Sin cambios en el catálogo, credenciales, Suppliers ni maquetación.
+
 ## [0.4.39] — 2026-12-03 — Traducciones completas del manual (#3239)
 
 - Incorpora las 70 claves restantes de los manuales de usuario, técnico y diagnóstico (350 entradas ES/EN/FR/DE/NL). Conserva las 328 claves anteriores y cuatro plurales, recompila los cinco MO y amplía la regresión POT/PO/MO. 398 claves por idioma, sin entradas vacías. Sin cambios en rutas, diseño, plantillas públicas, configuración ni datos.
