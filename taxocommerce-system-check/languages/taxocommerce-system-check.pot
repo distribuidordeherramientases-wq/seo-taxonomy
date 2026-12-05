@@ -3106,3 +3106,294 @@ msgstr ""
 #: includes/class-taxocommerce-system-check-checkout-rehearsal.php:368
 msgid "No se pudo completar la lectura o el cálculo local. No se ejecutó el checkout."
 msgstr ""
+
+msgid "Diagnóstico no invasivo de compra"
+msgstr ""
+
+msgid "Motor de ensayo local de cesta"
+msgstr ""
+
+msgid "El motor de ensayo local no está cargado."
+msgstr ""
+
+msgid "Motor local y protección HTTP disponibles. No se han consultado productos, tarifas o pagos durante Autocheck."
+msgstr ""
+
+msgid "El módulo de diagnóstico de compra no está cargado."
+msgstr ""
+
+msgid "Motor local y acciones registrados. No se ha realizado ninguna compra ni verificado el embudo real."
+msgstr ""
+
+msgid "Simulador de compra: arquitectura"
+msgstr ""
+
+msgid "El diagnóstico y el ensayo local consultan las APIs de productos, países, impuestos y zonas de WooCommerce. No crean sesiones, carritos, pedidos, pagos ni eventos. La protección HTTP de WordPress se limita a la petición del ensayo; no es un aislamiento de todas las extensiones."
+msgstr ""
+
+msgid "Ejecución y exportación con manage_options y nonce; el único almacenamiento propio son dos informes temporales independientes por sitio y administrador. WooCommerce es opcional. No se consultan proveedores externos."
+msgstr ""
+
+msgid "Monitor externo: arquitectura y cobertura"
+msgstr ""
+
+msgid "Desde 0.2.49, el productor externo opcional registra observaciones HTTP y tiempos de respuesta. El endpoint firmado seo-system/v1/external-monitor recibe muestras autenticadas; conserva los registros anteriores y almacena el histórico nuevo en opciones UTC diarias acotadas sin autoload. La ingestión es idempotente."
+msgstr ""
+
+msgid "Carga y recuperación"
+msgstr ""
+
+msgid "El productor usa sondas secuenciales, límites, pausas ante fallos y reenvío acotado de muestras pendientes conservadas fuera del alojamiento. La vista de disponibilidad solo lee resultados guardados. No activa el monitor ni genera secretos al abrirla."
+msgstr ""
+
+msgid "Interpretación y seguridad"
+msgstr ""
+
+msgid "No publiques secretos HMAC ni detalles sensibles de las muestras. La disponibilidad observada, latencia y cobertura de 24 horas, 7 y 30 días describen las sondas registradas, no todos los visitantes ni todos los rastreadores. Contrasta errores HTTP con registros y pruebas reales antes de atribuirlos a saturación."
+msgstr ""
+
+msgid "Validación"
+msgstr ""
+
+msgid "tests/external-monitor-smoke.php comprueba el contrato firmado y la vista de solo lectura con datos sintéticos. Verifica por separado la configuración autorizada, recepción real, huecos, avisos y recuperación en cada instalación."
+msgstr ""
+
+msgid "Simulador de compra: diagnóstico inicial"
+msgstr ""
+
+msgid "En System Check > Simulador de compra, introduce el ID de un producto publicado o selecciona uno de los productos recientes. Ejecuta el diagnóstico o indica cantidad y destino ficticio mediante los países y provincias de WooCommerce y pulsa Ensayar cesta local."
+msgstr ""
+
+msgid "Resultados"
+msgstr ""
+
+msgid "Correcto acredita un requisito local; Revisar indica un requisito ausente o ambiguo; No ejecutado indica un paso aún no probado; No aplicable distingue requisitos que no afectan al producto; No configurado identifica una integración explícitamente desactivada. Los dos resultados conservan su propio JSON durante una hora."
+msgstr ""
+
+msgid "Importes estimados"
+msgstr ""
+
+msgid "El ensayo utiliza el precio almacenado, stock, impuestos nativos y costes de envío fijos sin condiciones. Los descuentos dinámicos, transportistas externos, tarifas condicionadas y disponibilidad real de pasarelas no se prueban."
+msgstr ""
+
+msgid "Sin impacto comercial"
+msgstr ""
+
+msgid "El motor no realiza cobros ni emite eventos de Analytics. Los eventos reales permanecen no ejecutados; la prueba integral requiere un entorno independiente con pasarelas y medición aisladas."
+msgstr ""
+
+msgid "Interpretar la disponibilidad y el rastreo"
+msgstr ""
+
+msgid "En Sistema, consulta Disponibilidad y rendimiento y elige una ventana de 24 horas, 7 o 30 días. Revisa cobertura, antigüedad, códigos HTTP, tiempos e incidencias observadas. Si no existen muestras suficientes, no interpretes un hueco como disponibilidad o caída demostrada."
+msgstr ""
+
+msgid "Buscadores e IA"
+msgstr ""
+
+msgid "Una sonda HTTP correcta no confirma acceso de Googlebot, Bingbot u OAI-SearchBot. Contrasta robots.txt, respuestas reales y registros disponibles para las URL públicas. No modifiques reglas de rastreo ni lances auditorías masivas solo por una muestra aislada."
+msgstr ""
+
+msgid "No hay una página pública y publicada configurada."
+msgstr ""
+
+msgid "Página publicada con bloque o shortcode nativo. No se ha abierto en un navegador."
+msgstr ""
+
+msgid "Página publicada sin contenido nativo detectable; revisa si utiliza una plantilla personalizada."
+msgstr ""
+
+msgid "Producto seleccionado"
+msgstr ""
+
+msgid "Introduce el ID de un producto para comprobar su configuración."
+msgstr ""
+
+msgid "El ID no corresponde a un producto público y publicado."
+msgstr ""
+
+msgid "No se pudo leer el producto con la API local."
+msgstr ""
+
+msgid "Producto simple con precio y stock configurados. No se ha añadido al carrito."
+msgstr ""
+
+msgid "Revisar tipo, precio, stock o envío. Un producto variable necesita seleccionar una variación en la prueba real."
+msgstr ""
+
+msgid "No se pudo completar la lectura local del producto."
+msgstr ""
+
+msgid "Datos logísticos del producto"
+msgstr ""
+
+msgid "Producto virtual: peso, dimensiones y clase de envío no son necesarios."
+msgstr ""
+
+msgid "Hay magnitudes no válidas en la ficha. Revisa los valores almacenados."
+msgstr ""
+
+msgid "Faltan magnitudes positivas. Solo son obligatorias si las exige el método de envío; no se acredita un error de compra."
+msgstr ""
+
+msgid "Peso y dimensiones informados; no se ha verificado que un transportista acepte el paquete."
+msgstr ""
+
+msgid "Archivos descargables"
+msgstr ""
+
+msgid "Hay archivos asociados. No se han abierto ni verificado permisos de descarga."
+msgstr ""
+
+msgid "No se acreditan archivos registrados; comprueba si la entrega se realiza mediante otro sistema."
+msgstr ""
+
+msgid "API local de productos y páginas disponible."
+msgstr ""
+
+msgid "WooCommerce no está disponible."
+msgstr ""
+
+msgid "Página de carrito"
+msgstr ""
+
+msgid "Página de finalizar compra"
+msgstr ""
+
+msgid "Asignación de páginas"
+msgstr ""
+
+msgid "Se comprueba que las páginas nativas están asignadas por separado."
+msgstr ""
+
+msgid "HTTPS configurado"
+msgstr ""
+
+msgid "Se comprueba la URL base, no el certificado ni la conexión real."
+msgstr ""
+
+msgid "Moneda configurada"
+msgstr ""
+
+msgid "Se lee la moneda; no se calculan importes ni impuestos."
+msgstr ""
+
+msgid "Política de acceso al checkout"
+msgstr ""
+
+msgid "Configuración observada. No se ha autenticado ni creado una cuenta."
+msgstr ""
+
+msgid "Mercados y envío configurados"
+msgstr ""
+
+msgid "Se leen los ajustes de la instalación; no se calculan zonas ni portes."
+msgstr ""
+
+msgid "Visitar tienda y medir session_start"
+msgstr ""
+
+msgid "Abrir ficha y medir view_item"
+msgstr ""
+
+msgid "Añadir al carrito y medir add_to_cart"
+msgstr ""
+
+msgid "Iniciar compra y medir begin_checkout"
+msgstr ""
+
+msgid "Calcular portes y medir add_shipping_info"
+msgstr ""
+
+msgid "Seleccionar pago y medir add_payment_info"
+msgstr ""
+
+msgid "Finalizar pedido y medir purchase"
+msgstr ""
+
+msgid "Aislamiento de estadísticas de prueba"
+msgstr ""
+
+msgid "No aplicable al producto virtual seleccionado. No se ha ejecutado ningún evento."
+msgstr ""
+
+msgid "No ejecutado: requiere una prueba integral aislada. No se ha creado ninguna sesión, pedido ni evento comercial."
+msgstr ""
+
+msgid "El motor de ensayo local no está disponible."
+msgstr ""
+
+msgid "No hay diagnóstico guardado. Ejecuta primero la comprobación."
+msgstr ""
+
+msgid "Diagnóstico de configuración y ensayo local de cesta. No se inicia un checkout real ni se emiten eventos analíticos. Los importes son estimaciones, no precios finales de compra."
+msgstr ""
+
+msgid "ID de producto (opcional)"
+msgstr ""
+
+msgid "Productos simples recientes (opcional)"
+msgstr ""
+
+msgid "Usar el ID introducido"
+msgstr ""
+
+msgid "Selector no disponible; introduce un ID de producto."
+msgstr ""
+
+msgid "Ejecutar diagnóstico"
+msgstr ""
+
+msgid "Ensayo local de cesta"
+msgstr ""
+
+msgid "Selecciona un producto simple e indica cantidad y un destino ficticio (sin nombre, correo ni dirección personal). No se crea un carrito real."
+msgstr ""
+
+msgid "Cantidad (1 a 10)"
+msgstr ""
+
+msgid "País"
+msgstr ""
+
+msgid "Seleccionar país"
+msgstr ""
+
+msgid "Provincia o estado"
+msgstr ""
+
+msgid "Seleccionar provincia o estado"
+msgstr ""
+
+msgid "Código postal ficticio"
+msgstr ""
+
+msgid "Localidad de prueba"
+msgstr ""
+
+msgid "Ensayar cesta local"
+msgstr ""
+
+msgid "Resultado del ensayo local de cesta"
+msgstr ""
+
+msgid "Resultado del diagnóstico de configuración"
+msgstr ""
+
+msgid "Revisar"
+msgstr ""
+
+msgid "No ejecutado"
+msgstr ""
+
+msgid "No aplicable"
+msgstr ""
+
+msgid "No configurado"
+msgstr ""
+
+msgid "Resultado y evidencia"
+msgstr ""
+
+msgid "Descargar diagnóstico JSON"
+msgstr ""
