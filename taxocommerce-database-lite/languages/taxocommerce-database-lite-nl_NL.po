@@ -19,7 +19,7 @@ msgid "Action"
 msgstr "Actie"
 
 msgid "Action Scheduler completed or canceled logs older than 30 days"
-msgstr "Action Scheduler: voltooide of geannuleerde logs ouder dan 30 dagen"
+msgstr "Action Scheduler: logboeken ouder dan 30 dagen van voltooide of geannuleerde acties"
 
 msgid "Action Scheduler orphan claims older than 24 hours"
 msgstr "Action Scheduler: verweesde claims ouder dan 24 uur"
@@ -91,7 +91,7 @@ msgid "Download SQL"
 msgstr "SQL downloaden"
 
 msgid "Download SQL structure and data for the five WordPress content and taxonomy tables, individually or together. No usage quota. The actual site prefix is used."
-msgstr "Download SQL-structuur en gegevens van de vijf inhouds- en taxonomietabellen, afzonderlijk of samen. Geen gebruiksquota. Het werkelijke siteprefix wordt gebruikt."
+msgstr "Download de SQL-structuur en gegevens van de vijf WordPress-tabellen voor inhoud en taxonomieën, afzonderlijk of samen. Geen gebruiksquota. Het werkelijke siteprefix wordt gebruikt."
 
 msgid "Each confirmed request processes up to 100 candidates. Repeat as needed until the count is zero. There is no total usage limit and no automatic cleanup."
 msgstr "Elk bevestigd verzoek verwerkt maximaal 100 kandidaten. Herhaal indien nodig tot de teller nul is. Geen totaallimiet of automatische opschoning."
@@ -121,7 +121,7 @@ msgid "Found"
 msgstr "Gevonden"
 
 msgid "Full database export, SEO integrity checks and table explorer"
-msgstr "Volledige export, SEO-integriteitscontroles en tabelverkenner"
+msgstr "Volledige database-export, SEO-integriteitscontroles en tabelverkenner"
 
 msgid "Functionality check"
 msgstr "Functiecontrole"
@@ -229,7 +229,7 @@ msgid "The export could not be prepared. Check the database connection and table
 msgstr "De export kon niet worden voorbereid. Controleer de databaseverbinding en tabellen."
 
 msgid "The other seven indicators are informational. Optional WooCommerce and Action Scheduler tables are not required. A network administrator is required for global user metadata on multisite."
-msgstr "De overige zeven indicatoren zijn informatief. WooCommerce- en Action Scheduler-tabellen zijn optioneel. Globale gebruikersmetadata in multisite vereisen een netwerkbeheerder."
+msgstr "De overige zeven indicatoren zijn informatief. WooCommerce- en Action Scheduler-tabellen zijn optioneel. Voor globale gebruikersmetadata in multisite is een netwerkbeheerder vereist."
 
 msgid "Trashed comments"
 msgstr "Reacties in de prullenbak"
