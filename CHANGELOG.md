@@ -1,3 +1,9 @@
+## 2026-12-05 - Publicación manual SVN de Tasks Lite (#3279)
+
+- Ampliado el publicador existente a Core y Tasks Lite, aprobados por WordPress.org; mantiene confirmación manual, rama staging, Plugin Check estricto y etiquetas SVN inmutables.
+- Aisladas las pruebas y preparación específicas de Core; validación del changelog y revisión staging antes de publicar cualquiera de los dos plugins.
+- Actualizadas las pruebas del contrato de publicación. Sin cambios en los plugins ni publicación SVN o despliegue PRO.
+
 ## 2026-12-04 - Promoción manual acotada de Dependiente a PRO (#3276)
 
 - Aclarados los campos de ejecución manual de `staging_check_subida_a_pro.yml` para seleccionar `taxocommerce-dependiente` y aprobar expresamente producción.

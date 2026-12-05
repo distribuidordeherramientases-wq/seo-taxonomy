@@ -14,13 +14,29 @@ defined('ABSPATH') || exit;
 
 if (!function_exists('dht_amazon_settings')) {
     function dht_amazon_settings() {
-        if (function_exists('seo_supplier_recipe_amazon_settings')) {
-            $settings = seo_supplier_recipe_amazon_settings();
-            return is_array($settings) ? $settings : array();
+        // Prefer the canonical Connections option over legacy recipe helpers.
+        $current = get_option('taxocommerce_connections_amazon', false);
+        if (is_array($current) && '' !== trim((string)($current['partner_tag'] ?? ''))) {
+            return $current;
         }
 
-        $saved = get_option('seo_amazon_creators_recipe_settings', array());
-        return is_array($saved) ? $saved : array();
+        // Connections is optional; use its effective settings when available.
+        if (class_exists('TaxoCommerce_Connections_Amazon', false)) {
+            $settings = TaxoCommerce_Connections_Amazon::settings();
+            if (is_array($settings) && '' !== trim((string)($settings['partner_tag'] ?? ''))) {
+                return $settings;
+            }
+        }
+
+        if (function_exists('seo_supplier_recipe_amazon_settings')) {
+            $settings = seo_supplier_recipe_amazon_settings();
+            if (is_array($settings) && '' !== trim((string)($settings['partner_tag'] ?? ''))) {
+                return $settings;
+            }
+        }
+
+        $legacy = get_option('seo_amazon_creators_recipe_settings', array());
+        return is_array($legacy) ? $legacy : array();
     }
 }
 
@@ -446,6 +462,7 @@ if (!function_exists('dht_render_amazon_category_block')) {
         $args = wp_parse_args($args, array(
             'limit' => 8,
             'title' => 'Productos que te pueden interesar',
+            'affiliate_only' => false,
         ));
 
         $intents = dht_amazon_enriched_intents($term->name, dht_amazon_category_intents($term), 6);
@@ -454,11 +471,15 @@ if (!function_exists('dht_render_amazon_category_block')) {
         }
 
         $primary_query = (string)($intents[0]['query'] ?? $term->name);
-        $result = dht_amazon_safe_results($primary_query, $args['limit'], array(
-            'type'      => 'category',
-            'object_id' => (int)$term->term_id,
-        ));
-        $products = (array)($result['products'] ?? array());
+        // Explicit basic Associates mode does not request Creators OAuth.
+        $products = array();
+        if (empty($args['affiliate_only'])) {
+            $result = dht_amazon_safe_results($primary_query, $args['limit'], array(
+                'type'      => 'category',
+                'object_id' => (int)$term->term_id,
+            ));
+            $products = (array)($result['products'] ?? array());
+        }
 
         dht_amazon_styles();
         ?>

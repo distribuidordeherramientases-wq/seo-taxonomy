@@ -1,3 +1,13 @@
+## [0.3.64] — 2026-12-05 — Amazon Afiliados sin OAuth (#3286)
+
+- Dependiente utiliza la plantilla Amazon compartida en modo de enlaces de búsqueda por categoría, sin invocar Creators API ni depender de sus credenciales o del error HTTP 401.
+- Mantiene la integración básica por Partner Tag y las secciones de resultados, navegación y VEVOR. Complementa Templates 0.4.40, que prioriza la configuración actual del identificador de afiliación.
+- Prueba de regresión para activar el modo básico. Conserva íntegra la formación continua M12 0.3.63 y sus traducciones.
+
+## [0.3.63] — 2026-12-05 — Continuidad de los lotes M12 (#3281)
+
+- Integrate M12 with the optional process supervisor used by Academy and a native authenticated browser batch driver. All cron, supervisor and browser requests use the same connection-owned lock, snapshot identity, persisted next-eligible time, regulated batch and transaction checkpoint. Recover missing/overdue cron on ordinary visits; a failed cron schedule no longer prevents an eligible batch. The browser requests one batch at a time until completion, stop or error, with backoff; background operation still needs WordPress requests, cron or a supervisor. The browser renews its batch nonce after authenticated replies, allowing long sessions to continue; an expired login still requires authentication. No change to learning content, thresholds, previous snapshots or L1–L10. Issue #3281.
+
 ## [0.3.62] — 2026-12-04 — Progreso visible de M12 (#3274)
 
 - Show live M12 progress from committed checkpoints. During detection show scanned records and completed source groups; during learning show exact resolved/total, successful, failed, deferred and pending units. Display last committed progress and scheduled execution (including overdue or missing schedule); refresh only the progress and quality tables through a read-only authenticated AJAX request while visible, with backoff on errors. Existing learning, scheduling, priority, data and diagnostics stay unchanged. Issue #3274.

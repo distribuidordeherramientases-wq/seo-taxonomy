@@ -2445,3 +2445,11 @@ msgstr "Geplante Ausführung überfällig"
 #: includes/class-tcd-continuous-training.php
 msgid "Detailed diagnostics are refreshed when the page is reloaded."
 msgstr "Die detaillierten Diagnosen werden beim Neuladen der Seite aktualisiert."
+
+#: includes/class-tcd-continuous-training.php includes/class-tcd-manual.php
+msgid "While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron or the optional process supervisor."
+msgstr "Solange dieses Fenster geöffnet ist, fordert es den nächsten fälligen Stapel an. Im Hintergrund werden WP-Cron oder der optionale Prozess-Supervisor verwendet."
+
+#: includes/class-tcd-continuous-training.php
+msgid "Next eligible batch"
+msgstr "Nächster fälliger Stapel"

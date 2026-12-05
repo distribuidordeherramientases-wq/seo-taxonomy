@@ -10,6 +10,7 @@ on:
         type: choice
         options:
           - taxocommerce-core
+          - taxocommerce-tasks-lite
         default: taxocommerce-core
       confirm_publication:
         description: 'Confirmo que deseo publicar esta version en WordPress.org (SVN)'
@@ -46,7 +47,7 @@ jobs:
             exit 1
           }
           case "$PLUGIN" in
-            taxocommerce-core) ;;
+            taxocommerce-core|taxocommerce-tasks-lite) ;;
             *)
               echo '::error::Este plugin aun no esta autorizado para WordPress.org.'
               exit 1
@@ -105,19 +106,22 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest discover -s .github/tests -p test_wporg_svn_publish_workflow.py -v
-          test "$PLUGIN" = taxocommerce-core
+          case "$PLUGIN" in taxocommerce-core|taxocommerce-tasks-lite) ;; *) exit 1 ;; esac
           test -f "$PLUGIN/$PLUGIN.php"
           test -f "$PLUGIN/readme.txt"
+          test -s "$PLUGIN/CHANGELOG.md"
           mkdir -p "build/$PLUGIN"
           rsync -a --exclude='tests/' --exclude='.*' --exclude='node_modules/' \
             --exclude='uploads/' --exclude='*.bak' --exclude='*.log' \
             --exclude='*.pyc' --exclude='*.pot' --include='/CHANGELOG.md' \
             --exclude='*.md' "$PLUGIN/" "build/$PLUGIN/"
-          find "build/$PLUGIN/languages" -maxdepth 1 -type f \
-            -name 'taxocommerce-core-catalog-content-management-for-woocommerce-*' -delete
-          php "$PLUGIN/tests/slug-compatibility-smoke.php"
-          python3 -m unittest discover -s .github/tests -p test_package_core_wordpress_org.py -v
-          python3 .github/scripts/package_core_wordpress_org.py "build/$PLUGIN"
+          if [ "$PLUGIN" = taxocommerce-core ]; then
+            find "build/$PLUGIN/languages" -maxdepth 1 -type f \
+              -name 'taxocommerce-core-catalog-content-management-for-woocommerce-*' -delete
+            php "$PLUGIN/tests/slug-compatibility-smoke.php"
+            python3 -m unittest discover -s .github/tests -p test_package_core_wordpress_org.py -v
+            python3 .github/scripts/package_core_wordpress_org.py "build/$PLUGIN"
+          fi
           python3 .github/scripts/taxocommerce_family_readme_check.py "$PLUGIN" "build/$PLUGIN"
           find "build/$PLUGIN" -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l > /dev/null
           python3 - "$PLUGIN" <<'PY' >> "$GITHUB_ENV"
@@ -149,8 +153,9 @@ jobs:
             echo '::error::Faltan SVN_USERNAME o SVN_PASSWORD en los secretos del repositorio.'
             exit 1
           }
-          test "$PLUGIN" = taxocommerce-core
+          case "$PLUGIN" in taxocommerce-core|taxocommerce-tasks-lite) ;; *) exit 1 ;; esac
           test "$GITHUB_REF" = refs/heads/staging
+          test "$(git ls-remote origin refs/heads/staging | cut -f1)" = "$GITHUB_SHA"
 
           SVN_URL="https://plugins.svn.wordpress.org/$PLUGIN"
           SVN_WORK="$(mktemp -d)"
