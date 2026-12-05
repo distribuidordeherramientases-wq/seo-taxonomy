@@ -2445,3 +2445,11 @@ msgstr "Exécution planifiée en retard"
 #: includes/class-tcd-continuous-training.php
 msgid "Detailed diagnostics are refreshed when the page is reloaded."
 msgstr "Les diagnostics détaillés sont actualisés lors du rechargement de la page."
+
+#: includes/class-tcd-continuous-training.php includes/class-tcd-manual.php
+msgid "While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron or the optional process supervisor."
+msgstr "Tant que ce panneau est ouvert, il demande le prochain lot admissible. En arrière-plan, WP-Cron ou le superviseur de processus facultatif prend le relais."
+
+#: includes/class-tcd-continuous-training.php
+msgid "Next eligible batch"
+msgstr "Prochain lot admissible"

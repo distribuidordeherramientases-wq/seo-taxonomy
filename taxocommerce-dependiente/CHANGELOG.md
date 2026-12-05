@@ -1,3 +1,7 @@
+## [0.3.63] — 2026-12-05 — Continuidad de los lotes M12 (#3281)
+
+- Integrate M12 with the optional process supervisor used by Academy and a native authenticated browser batch driver. All cron, supervisor and browser requests use the same connection-owned lock, snapshot identity, persisted next-eligible time, regulated batch and transaction checkpoint. Recover missing/overdue cron on ordinary visits; a failed cron schedule no longer prevents an eligible batch. The browser requests one batch at a time until completion, stop or error, with backoff; background operation still needs WordPress requests, cron or a supervisor. No change to learning content, thresholds, previous snapshots or L1–L10. Issue #3281.
+
 ## [0.3.62] — 2026-12-04 — Progreso visible de M12 (#3274)
 
 - Show live M12 progress from committed checkpoints. During detection show scanned records and completed source groups; during learning show exact resolved/total, successful, failed, deferred and pending units. Display last committed progress and scheduled execution (including overdue or missing schedule); refresh only the progress and quality tables through a read-only authenticated AJAX request while visible, with backoff on errors. Existing learning, scheduling, priority, data and diagnostics stay unchanged. Issue #3274.

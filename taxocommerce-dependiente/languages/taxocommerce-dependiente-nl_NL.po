@@ -2445,3 +2445,11 @@ msgstr "Geplande uitvoering te laat"
 #: includes/class-tcd-continuous-training.php
 msgid "Detailed diagnostics are refreshed when the page is reloaded."
 msgstr "De gedetailleerde diagnostiek wordt bijgewerkt wanneer de pagina opnieuw wordt geladen."
+
+#: includes/class-tcd-continuous-training.php includes/class-tcd-manual.php
+msgid "While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron or the optional process supervisor."
+msgstr "Zolang dit paneel open is, vraagt het de volgende beschikbare batch aan. Op de achtergrond wordt WP-Cron of de optionele procesbeheerder gebruikt."
+
+#: includes/class-tcd-continuous-training.php
+msgid "Next eligible batch"
+msgstr "Volgende beschikbare batch"
