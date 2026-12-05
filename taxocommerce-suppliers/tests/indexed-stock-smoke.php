@@ -77,4 +77,10 @@ indexed_assert( 0 === strpos( $GLOBALS['indexed_requests'][0][0], 'https://api.s
 $GLOBALS['indexed_fixture'] = array( 'search_metadata' => array( 'status' => 'Success' ), 'shopping_results' => array() );
 $result = TCSUP_Indexed_Stock::search( $url, 'google_shopping', 'es-ES', 'fixture-secret', '12 V pump' );
 indexed_assert( 'no_match' === $result['status'] && 0 === $result['results'], 'no offer is not an out-of-stock assertion' );
+indexed_assert( 'es-ES' === TCSUP_Indexed_Stock::market_for_row( 'ES', 'es-ES' ), 'Spanish product remains Spanish' );
+indexed_assert( 'fr-FR' === TCSUP_Indexed_Stock::market_for_row( 'FR', 'es-ES' ), 'same SKU in France uses French market' );
+indexed_assert( 'en-GB' === TCSUP_Indexed_Stock::market_for_row( 'GB', 'es-ES' ), 'British market' );
+indexed_assert( 'nl-NL' === TCSUP_Indexed_Stock::market_for_row( '', 'nl-NL' ), 'explicit market for row without country' );
+indexed_assert( '' === TCSUP_Indexed_Stock::market_for_row( 'ES-AF', 'es-ES' ), 'invalid origin not confused with commercial context' );
+indexed_assert( '' === TCSUP_Indexed_Stock::market_for_row( 'ES', 'invalid' ), 'invalid market not guessed' );
 echo "Suppliers indexed stock smoke passed\n";
