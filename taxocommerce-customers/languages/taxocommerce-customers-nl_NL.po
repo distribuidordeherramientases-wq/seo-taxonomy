@@ -807,3 +807,15 @@ msgstr "Schakel het productformulier pas in nadat de privacyverklaring is ingest
 
 msgid "Product requests store a separate per-product consent snapshot and a one-time hashed confirmation token. Unconfirmed data expires after 24 hours and is purged by a bounded scheduled task. No user account, stock, price or WooCommerce order is modified."
 msgstr "Productaanvragen bewaren een afzonderlijke toestemmingskopie per product en een gehasht eenmalig bevestigingstoken. Onbevestigde gegevens verlopen na 24 uur en worden door een begrensde geplande taak verwijderd. Gebruikersaccounts, voorraad, prijzen en WooCommerce-bestellingen worden niet gewijzigd."
+
+msgid "Custom placement CSS selector (optional)"
+msgstr "CSS-selector voor aangepaste plaatsing (optioneel)"
+
+msgid "Custom out-of-stock marker CSS selector (optional)"
+msgstr "CSS-selector voor de niet-op-voorraadindicator (optioneel)"
+
+msgid "Leave placement empty for classic WooCommerce themes. For custom templates, enter a CSS selector for the element immediately after the purchase options. The form is inserted before that element using JavaScript; if the element is missing, the form stays hidden."
+msgstr "Laat de plaatsing leeg voor klassieke WooCommerce-thema’s. Geef voor aangepaste sjablonen de CSS-selector op van het element direct na de aankoopopties. Het formulier wordt met JavaScript vóór dat element geplaatst; als het element ontbreekt, blijft het verborgen."
+
+msgid "The optional stock marker is used only in out-of-stock mode with custom placement."
+msgstr "De optionele voorraadindicator wordt alleen gebruikt in de modus niet op voorraad met aangepaste plaatsing."

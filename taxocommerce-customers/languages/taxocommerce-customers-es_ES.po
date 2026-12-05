@@ -807,3 +807,15 @@ msgstr "Activa el formulario solo después de configurar el aviso de privacidad.
 
 msgid "Product requests store a separate per-product consent snapshot and a one-time hashed confirmation token. Unconfirmed data expires after 24 hours and is purged by a bounded scheduled task. No user account, stock, price or WooCommerce order is modified."
 msgstr "Las solicitudes guardan una copia independiente del consentimiento por producto y un token de confirmación de un solo uso almacenado como hash. Los datos no confirmados caducan a las 24 horas y se eliminan mediante una tarea programada por lotes limitados. No se modifica ninguna cuenta, existencia, precio ni pedido de WooCommerce."
+
+msgid "Custom placement CSS selector (optional)"
+msgstr "Selector CSS de colocación personalizada (opcional)"
+
+msgid "Custom out-of-stock marker CSS selector (optional)"
+msgstr "Selector CSS del indicador de producto agotado (opcional)"
+
+msgid "Leave placement empty for classic WooCommerce themes. For custom templates, enter a CSS selector for the element immediately after the purchase options. The form is inserted before that element using JavaScript; if the element is missing, the form stays hidden."
+msgstr "Deja la colocación vacía en los temas clásicos de WooCommerce. En plantillas personalizadas, introduce el selector CSS del elemento situado justo después de las opciones de compra. El formulario se inserta antes de ese elemento mediante JavaScript; si no existe, permanece oculto."
+
+msgid "The optional stock marker is used only in out-of-stock mode with custom placement."
+msgstr "El indicador de existencias opcional se utiliza únicamente en el modo de productos agotados con colocación personalizada."

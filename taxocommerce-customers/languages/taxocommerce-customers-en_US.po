@@ -807,3 +807,15 @@ msgstr "Enable the product form only after configuring the privacy notice. Selec
 
 msgid "Product requests store a separate per-product consent snapshot and a one-time hashed confirmation token. Unconfirmed data expires after 24 hours and is purged by a bounded scheduled task. No user account, stock, price or WooCommerce order is modified."
 msgstr "Product requests store a separate per-product consent snapshot and a one-time hashed confirmation token. Unconfirmed data expires after 24 hours and is purged by a bounded scheduled task. No user account, stock, price or WooCommerce order is modified."
+
+msgid "Custom placement CSS selector (optional)"
+msgstr "Custom placement CSS selector (optional)"
+
+msgid "Custom out-of-stock marker CSS selector (optional)"
+msgstr "Custom out-of-stock marker CSS selector (optional)"
+
+msgid "Leave placement empty for classic WooCommerce themes. For custom templates, enter a CSS selector for the element immediately after the purchase options. The form is inserted before that element using JavaScript; if the element is missing, the form stays hidden."
+msgstr "Leave placement empty for classic WooCommerce themes. For custom templates, enter a CSS selector for the element immediately after the purchase options. The form is inserted before that element using JavaScript; if the element is missing, the form stays hidden."
+
+msgid "The optional stock marker is used only in out-of-stock mode with custom placement."
+msgstr "The optional stock marker is used only in out-of-stock mode with custom placement."

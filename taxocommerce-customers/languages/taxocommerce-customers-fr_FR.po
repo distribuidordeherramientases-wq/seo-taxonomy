@@ -807,3 +807,15 @@ msgstr "N’activez le formulaire qu’après avoir configuré l’avis de confi
 
 msgid "Product requests store a separate per-product consent snapshot and a one-time hashed confirmation token. Unconfirmed data expires after 24 hours and is purged by a bounded scheduled task. No user account, stock, price or WooCommerce order is modified."
 msgstr "Les demandes conservent une copie du consentement par produit et un jeton de confirmation à usage unique haché. Les données non confirmées expirent après 24 heures et sont supprimées par une tâche planifiée limitée. Aucun compte, stock, prix ou commande WooCommerce n’est modifié."
+
+msgid "Custom placement CSS selector (optional)"
+msgstr "Sélecteur CSS de placement personnalisé (facultatif)"
+
+msgid "Custom out-of-stock marker CSS selector (optional)"
+msgstr "Sélecteur CSS de l’indicateur de rupture de stock (facultatif)"
+
+msgid "Leave placement empty for classic WooCommerce themes. For custom templates, enter a CSS selector for the element immediately after the purchase options. The form is inserted before that element using JavaScript; if the element is missing, the form stays hidden."
+msgstr "Laissez le placement vide pour les thèmes WooCommerce classiques. Pour les modèles personnalisés, saisissez le sélecteur CSS de l’élément situé juste après les options d’achat. Le formulaire est inséré avant cet élément avec JavaScript ; si l’élément manque, il reste masqué."
+
+msgid "The optional stock marker is used only in out-of-stock mode with custom placement."
+msgstr "L’indicateur de stock facultatif est utilisé uniquement en mode rupture de stock avec placement personnalisé."
