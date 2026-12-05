@@ -19,7 +19,7 @@ msgid "Action"
 msgstr "Action"
 
 msgid "Action Scheduler completed or canceled logs older than 30 days"
-msgstr "Action Scheduler completed or canceled logs older than 30 days"
+msgstr "Action Scheduler: logs older than 30 days for completed or canceled actions"
 
 msgid "Action Scheduler orphan claims older than 24 hours"
 msgstr "Action Scheduler orphan claims older than 24 hours"
