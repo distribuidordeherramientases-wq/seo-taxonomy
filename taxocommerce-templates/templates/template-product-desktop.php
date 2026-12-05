@@ -1009,7 +1009,12 @@ $schema_product_graph = array(
           </div>
 
           <?php if ($supplier_out_of_stock) : ?>
-            <?php dht_render_stock_alert_form($product_id); ?>
+            <?php if (apply_filters('taxocommerce_product_interest_form_active', false, $product_id, true)) : ?>
+              <p class="stock out-of-stock dh-supplier-out-of-stock">Fuera de stock</p>
+              <details class="dh-stock-alert-other-contact"><summary>Otras opciones de contacto (teléfono / WhatsApp)</summary><?php dht_render_stock_alert_form($product_id); ?></details>
+            <?php else : ?>
+              <?php dht_render_stock_alert_form($product_id); ?>
+            <?php endif; ?>
           <?php else : ?>
             <div class="dh-purchase-actions">
               <div class="dh-cart">
@@ -1036,6 +1041,8 @@ $schema_product_graph = array(
               <?php endif; ?>
             </div>
           <?php endif; ?>
+
+          <?php do_action('taxocommerce_product_after_purchase', $product_id, $supplier_out_of_stock); ?>
 
           <div class="dh-product-trust" aria-label="Condiciones de compra">
             <a href="<?php echo esc_url(dht_template_shipping_policy_url()); ?>"><span aria-hidden="true">🚚</span><strong>Envío 2–3 días</strong></a>

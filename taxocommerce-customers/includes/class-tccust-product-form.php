@@ -42,8 +42,8 @@ final class TCCUST_Product_Form {
 		return __( 'I request information about this product and have read the privacy notice.', 'taxocommerce-customers' );
 	}
 
-	private static function version( $settings ) {
-		return hash( 'sha256', wp_json_encode( array( $settings, self::purpose(), get_privacy_policy_url() ) ) );
+	private static function version( $settings, $purpose ) {
+		return hash( 'sha256', wp_json_encode( array( $settings, $purpose, get_privacy_policy_url() ) ) );
 	}
 
 	private static function product( $id ) {
@@ -51,7 +51,7 @@ final class TCCUST_Product_Form {
 			return false;
 		}
 		$product = wc_get_product( $id );
-		return $product && 'publish' === $product->get_status() && ! post_password_required( $id ) ? $product : false;
+		return $product && 'product' === get_post_type( $id ) && 'publish' === $product->get_status() && ! post_password_required( $id ) ? $product : false;
 	}
 
 	public static function active_filter( $active, $id, $supplier_out = false ) {
@@ -89,10 +89,11 @@ final class TCCUST_Product_Form {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="tccust_product_request" />
 				<input type="hidden" name="product_id" value="<?php echo esc_attr( $id ); ?>" />
-				<?php wp_nonce_field( 'tccust_product_request_' . $id . '_' . self::version( $settings ) ); ?>
+				<input type="hidden" name="purpose" value="<?php echo esc_attr( self::purpose() ); ?>" />
+				<?php wp_nonce_field( 'tccust_product_request_' . $id . '_' . self::version( $settings, self::purpose() ) ); ?>
 				<p><label><?php esc_html_e( 'First name', 'taxocommerce-customers' ); ?> <input name="contact_name" type="text" maxlength="150" autocomplete="given-name" /></label></p>
 				<p><label><?php esc_html_e( 'Email', 'taxocommerce-customers' ); ?> <input name="email" type="email" maxlength="190" autocomplete="email" required /></label></p>
-				<p hidden aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></p>
+				<p hidden aria-hidden="true"><label><?php esc_html_e( 'Website', 'taxocommerce-customers' ); ?> <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></p>
 				<p><?php echo esc_html( $settings['privacy'] ); ?> <?php if ( get_privacy_policy_url() ) : ?><a href="<?php echo esc_url( get_privacy_policy_url() ); ?>"><?php esc_html_e( 'Privacy policy', 'taxocommerce-customers' ); ?></a><?php endif; ?></p>
 				<p><label><input type="checkbox" name="accept" value="1" required /> <?php echo esc_html( self::purpose() ); ?></label></p>
 				<?php if ( '' !== trim( $settings['marketing'] ) ) : ?><p><label><input type="checkbox" name="marketing" value="1" /> <?php echo esc_html( $settings['marketing'] ); ?></label></p><?php endif; ?>
@@ -135,10 +136,11 @@ final class TCCUST_Product_Form {
 	public static function submit() {
 		$id = absint( self::post( 'product_id' ) );
 		$settings = self::settings();
-		check_admin_referer( 'tccust_product_request_' . $id . '_' . self::version( $settings ) );
+		$purpose = self::post( 'purpose' );
+		check_admin_referer( 'tccust_product_request_' . $id . '_' . self::version( $settings, $purpose ) );
 		$email = TCCUST_DB::email_key( self::post( 'email' ) );
 		$name = self::post( 'contact_name' );
-		if ( ! $settings['enabled'] || '' === trim( $settings['privacy'] ) || ! self::product( $id ) || '1' !== self::post( 'accept' ) || null === $email || strlen( $email ) > 190 || strlen( $name ) > 150 ) {
+		if ( ! $settings['enabled'] || '' === trim( $settings['privacy'] ) || ! self::product( $id ) || '' === $purpose || strlen( $purpose ) > 1000 || '1' !== self::post( 'accept' ) || null === $email || strlen( $email ) > 190 || strlen( $name ) > 150 ) {
 			self::go( $id, 'failed' );
 		}
 		if ( '' !== self::post( 'website' ) || ! self::allow_request( $email ) || TCCUST_DB::find_erased_email( $email ) ) {
@@ -162,7 +164,7 @@ final class TCCUST_Product_Form {
 			'contact_name' => $name,
 			'privacy_text' => $settings['privacy'],
 			'privacy_url'  => get_privacy_policy_url(),
-			'purpose_text' => self::purpose(),
+			'purpose_text' => $purpose,
 			'marketing_text' => '1' === self::post( 'marketing' ) ? $settings['marketing'] : '',
 			'requested_at' => $now,
 			'expires_at'   => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
@@ -219,13 +221,22 @@ final class TCCUST_Product_Form {
 			<?php
 			exit;
 		}
+		self::go( (int) $row['product_id'], self::confirm_record( $row, $hash ) ? 'confirmed' : 'failed' );
+	}
+
+	/** Consume a verified pending request; never rewrite an existing CRM identity. */
+	public static function confirm_record( $row, $hash ) {
+		if ( ! is_array( $row ) || empty( $row['id'] ) || ! empty( $row['customer_id'] ) || empty( $row['token_hash'] ) || ! hash_equals( $row['token_hash'], $hash ) || empty( $row['expires_at'] ) || $row['expires_at'] < gmdate( 'Y-m-d H:i:s' ) ) {
+			return false;
+		}
 		$customer_id = self::register_contact( $row['email_key'], $row['contact_name'] );
 		if ( ! $customer_id ) {
-			self::go( (int) $row['product_id'], 'failed' );
+			return false;
 		}
+		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Consume one token; do not overwrite a concurrent confirmation.
 		$changed = $wpdb->update( TCCUST_DB::requests_table(), array( 'customer_id' => $customer_id, 'contact_name' => '', 'confirmed_at' => gmdate( 'Y-m-d H:i:s' ), 'token_hash' => null, 'expires_at' => null ), array( 'id' => (int) $row['id'], 'customer_id' => 0, 'token_hash' => $hash ) );
-		self::go( (int) $row['product_id'], 1 === $changed ? 'confirmed' : 'failed' );
+		return 1 === $changed;
 	}
 
 	/** Verified emails reuse a private CRM identity without changing its existing fields or order links. */
