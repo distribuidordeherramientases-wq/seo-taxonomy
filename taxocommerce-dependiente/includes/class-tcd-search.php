@@ -477,24 +477,20 @@ final class TaxoCommerce_Dependiente_Search {
         if ( is_readable( $amazon_template ) ) {
             require_once $amazon_template;
             if ( function_exists( 'dht_render_amazon_category_block' ) ) {
-                if ( function_exists( 'dht_amazon_partner_tag' ) && '' !== dht_amazon_partner_tag() ) {
-                    ob_start();
-                    dht_render_amazon_category_block(
-                        $category,
-                        array(
-                            'limit' => 8,
-                            'title' => __( 'Más productos en Amazon', 'taxocommerce-dependiente' ),
-                            'affiliate_only' => true,
-                        )
-                    );
-                    $blocks['amazon'] = (string) ob_get_clean();
-                } elseif ( current_user_can( 'manage_options' ) ) {
-                    // Show a configuration diagnostic to administrators only.
-                    // Never create untagged Amazon affiliate links for visitors.
-                    $blocks['amazon'] = '<p class="tcd-affiliate-admin-note">' .
-                        esc_html__( 'Amazon no se muestra porque falta configurar el Partner Tag en la integración de Amazon.', 'taxocommerce-dependiente' ) .
-                        '</p>';
-                }
+                // Use the same category renderer as Templates. Its own affiliate
+                // link builder enforces the Partner Tag; do not suppress the
+                // entire block with a second, potentially stale configuration check.
+                ob_start();
+                dht_render_amazon_category_block(
+                    $category,
+                    array(
+                        'limit'          => 8,
+                        'title'          => __( 'Más opciones relacionadas en Amazon', 'taxocommerce-dependiente' ),
+                        'mode'           => 'dynamic',
+                        'affiliate_only' => true,
+                    )
+                );
+                $blocks['amazon'] = (string) ob_get_clean();
             }
         }
         return $blocks;

@@ -1,3 +1,9 @@
+## [0.3.65] — 2026-12-05 — Amazon en Dependiente como en categoría WooCommerce (#3295)
+
+- Dependiente invoca directamente `dht_render_amazon_category_block()` con la categoría confirmada, el modo `dynamic` de Templates y `affiliate_only` para evitar OAuth de Creators API.
+- Eliminada una segunda comprobación previa del Partner Tag que podía ocultar íntegramente el bloque; el renderizador compartido mantiene su control de enlaces etiquetados.
+- Sin cambios en selección de resultados, VEVOR, configuración de Afiliados, categorías, M12 ni componentes externos. Añadida prueba del renderizado aunque el helper heredado devuelva un tag vacío.
+
 ## [0.3.64] — 2026-12-05 — Amazon Afiliados sin OAuth (#3286)
 
 - Dependiente utiliza la plantilla Amazon compartida en modo de enlaces de búsqueda por categoría, sin invocar Creators API ni depender de sus credenciales o del error HTTP 401.
