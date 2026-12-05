@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Customers 0.1.1\n"
+"Project-Id-Version: TaxoCommerce Customers 0.1.3\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -705,3 +705,105 @@ msgstr "Impossible de consulter les fiches CRM."
 
 msgid "Cannot read private export file."
 msgstr "Impossible de lire le fichier d’exportation privé."
+
+msgid "Receive updates about this product"
+msgstr "Recevoir des nouvelles de ce produit"
+
+msgid "Request information"
+msgstr "Demander des informations"
+
+msgid "I request information about this product and have read the privacy notice."
+msgstr "Je demande des informations sur ce produit et j’ai lu l’avis de confidentialité."
+
+msgid "If your request can be registered, check your email to confirm it."
+msgstr "Si votre demande peut être enregistrée, consultez vos e-mails pour la confirmer."
+
+msgid "Your product request has been registered."
+msgstr "Votre demande concernant le produit a été enregistrée."
+
+msgid "Unable to register the request. Please try again later."
+msgstr "Impossible d’enregistrer la demande. Réessayez plus tard."
+
+msgid "Website"
+msgstr "Site web"
+
+msgid "Privacy policy"
+msgstr "Politique de confidentialité"
+
+msgid "Confirm your request about %1$s:\n%2$s\nThis link expires in 24 hours. If you did not request this, ignore this email."
+msgstr "Confirmez votre demande concernant %1$s :\n%2$s\nCe lien expire dans 24 heures. Si vous n’avez pas fait cette demande, ignorez cet e-mail."
+
+msgid "Confirm your product request"
+msgstr "Confirmez votre demande de produit"
+
+msgid "Invalid or expired confirmation link."
+msgstr "Lien de confirmation invalide ou expiré."
+
+msgid "Product request deleted."
+msgstr "Demande de produit supprimée."
+
+msgid "Unable to save. Check the form fields and privacy notice."
+msgstr "Impossible d’enregistrer. Vérifiez les champs et l’avis de confidentialité."
+
+msgid "Product form"
+msgstr "Formulaire de produit"
+
+msgid "Verified email requests create or reuse private CRM contacts. Marketing consent is optional and separate. No marketing or restock messages are sent automatically."
+msgstr "Les demandes avec adresse e-mail vérifiée créent ou réutilisent des contacts privés du CRM. Le consentement marketing est facultatif et distinct. Aucun message commercial ou de réapprovisionnement n’est envoyé automatiquement."
+
+msgid "Enable product form"
+msgstr "Activer le formulaire de produit"
+
+msgid "Show form on"
+msgstr "Afficher le formulaire sur"
+
+msgid "All products"
+msgstr "Tous les produits"
+
+msgid "Out-of-stock products only"
+msgstr "Produits en rupture de stock uniquement"
+
+msgid "Form title"
+msgstr "Titre du formulaire"
+
+msgid "Button text"
+msgstr "Texte du bouton"
+
+msgid "Privacy notice"
+msgstr "Avis de confidentialité"
+
+msgid "Optional marketing consent text (leave blank to hide)"
+msgstr "Texte du consentement marketing facultatif (laisser vide pour le masquer)"
+
+msgid "Product requests"
+msgstr "Demandes de produits"
+
+msgid "Deleting a request removes its consent. Deleting a CRM contact also removes its linked requests. WooCommerce orders remain unchanged."
+msgstr "La suppression d’une demande efface son consentement. La suppression d’un contact CRM efface également ses demandes associées. Les commandes WooCommerce restent inchangées."
+
+msgid "Product"
+msgstr "Produit"
+
+msgid "Requested at (UTC)"
+msgstr "Date de demande (UTC)"
+
+msgid "Confirmed at (UTC)"
+msgstr "Date de confirmation (UTC)"
+
+msgid "Consent details"
+msgstr "Détails du consentement"
+
+msgid "Pending confirmation"
+msgstr "En attente de confirmation"
+
+msgid "Delete request"
+msgstr "Supprimer la demande"
+
+msgid "Unable to erase the CRM record. Please retry."
+msgstr "Impossible d’effacer la fiche CRM. Réessayez."
+
+msgid "Enable the product form only after configuring the privacy notice. Select all products or only out-of-stock products. The visitor confirms the email address before a CRM contact is created or reused. Delete requests in Product form or use the existing CRM and WordPress privacy tools."
+msgstr "N’activez le formulaire qu’après avoir configuré l’avis de confidentialité. Sélectionnez tous les produits ou uniquement ceux en rupture de stock. Le visiteur confirme son adresse e-mail avant la création ou la réutilisation d’un contact CRM. Supprimez les demandes dans Formulaire de produit ou utilisez les outils de confidentialité du CRM et de WordPress."
+
+msgid "Product requests store a separate per-product consent snapshot and a one-time hashed confirmation token. Unconfirmed data expires after 24 hours and is purged by a bounded scheduled task. No user account, stock, price or WooCommerce order is modified."
+msgstr "Les demandes conservent une copie du consentement par produit et un jeton de confirmation à usage unique haché. Les données non confirmées expirent après 24 heures et sont supprimées par une tâche planifiée limitée. Aucun compte, stock, prix ou commande WooCommerce n’est modifié."
