@@ -3289,3 +3289,294 @@ msgstr "Vul de bestemming in voordat u de zone en verzendmethoden controleert."
 #: includes/class-taxocommerce-system-check-checkout-rehearsal.php:368
 msgid "No se pudo completar la lectura o el cálculo local. No se ejecutó el checkout."
 msgstr "Het lokaal ophalen van gegevens of de berekening kon niet worden voltooid. De checkout is niet uitgevoerd."
+
+msgid "Diagnóstico no invasivo de compra"
+msgstr "Niet-invasieve aankoopdiagnose"
+
+msgid "Motor de ensayo local de cesta"
+msgstr "Engine voor de lokale winkelwagentest"
+
+msgid "El motor de ensayo local no está cargado."
+msgstr "De engine voor de lokale test is niet geladen."
+
+msgid "Motor local y protección HTTP disponibles. No se han consultado productos, tarifas o pagos durante Autocheck."
+msgstr "De lokale engine en HTTP-bescherming zijn beschikbaar. Tijdens Autocheck zijn geen producten, tarieven of betalingen opgevraagd."
+
+msgid "El módulo de diagnóstico de compra no está cargado."
+msgstr "De module voor aankoopdiagnose is niet geladen."
+
+msgid "Motor local y acciones registrados. No se ha realizado ninguna compra ni verificado el embudo real."
+msgstr "De lokale engine en acties zijn geregistreerd. Er is geen aankoop uitgevoerd en de werkelijke conversietrechter is niet geverifieerd."
+
+msgid "Simulador de compra: arquitectura"
+msgstr "Aankoopsimulator: architectuur"
+
+msgid "El diagnóstico y el ensayo local consultan las APIs de productos, países, impuestos y zonas de WooCommerce. No crean sesiones, carritos, pedidos, pagos ni eventos. La protección HTTP de WordPress se limita a la petición del ensayo; no es un aislamiento de todas las extensiones."
+msgstr "De diagnose en lokale test gebruiken de WooCommerce-API's voor producten, landen, belastingen en zones. Ze maken geen sessies, winkelwagens, bestellingen, betalingen of gebeurtenissen aan. De HTTP-bescherming van WordPress is beperkt tot het testverzoek; alle extensies worden hiermee niet geïsoleerd."
+
+msgid "Ejecución y exportación con manage_options y nonce; el único almacenamiento propio son dos informes temporales independientes por sitio y administrador. WooCommerce es opcional. No se consultan proveedores externos."
+msgstr "Uitvoering en export vereisen manage_options en een nonce; de enige eigen opslag bestaat uit twee onafhankelijke tijdelijke rapporten per site en beheerder. WooCommerce is optioneel. Externe leveranciers worden niet geraadpleegd."
+
+msgid "Monitor externo: arquitectura y cobertura"
+msgstr "Externe monitor: architectuur en dekking"
+
+msgid "Desde 0.2.49, el productor externo opcional registra observaciones HTTP y tiempos de respuesta. El endpoint firmado seo-system/v1/external-monitor recibe muestras autenticadas; conserva los registros anteriores y almacena el histórico nuevo en opciones UTC diarias acotadas sin autoload. La ingestión es idempotente."
+msgstr "Sinds 0.2.49 registreert de optionele externe producent HTTP-waarnemingen en responstijden. Het ondertekende endpoint seo-system/v1/external-monitor ontvangt geauthenticeerde metingen, behoudt eerdere records en slaat nieuwe historische gegevens op in begrensde dagelijkse UTC-opties zonder autoload. De verwerking is idempotent."
+
+msgid "Carga y recuperación"
+msgstr "Belasting en herstel"
+
+msgid "El productor usa sondas secuenciales, límites, pausas ante fallos y reenvío acotado de muestras pendientes conservadas fuera del alojamiento. La vista de disponibilidad solo lee resultados guardados. No activa el monitor ni genera secretos al abrirla."
+msgstr "De producent gebruikt opeenvolgende controles, limieten, pauzes bij fouten en begrensde herverzending van wachtende metingen die buiten de hostingomgeving worden bewaard. De beschikbaarheidsweergave leest alleen opgeslagen resultaten. Het openen ervan activeert de monitor niet en genereert geen geheimen."
+
+msgid "Interpretación y seguridad"
+msgstr "Interpretatie en beveiliging"
+
+msgid "No publiques secretos HMAC ni detalles sensibles de las muestras. La disponibilidad observada, latencia y cobertura de 24 horas, 7 y 30 días describen las sondas registradas, no todos los visitantes ni todos los rastreadores. Contrasta errores HTTP con registros y pruebas reales antes de atribuirlos a saturación."
+msgstr "Publiceer geen HMAC-geheimen of gevoelige details van de metingen. Waargenomen beschikbaarheid, latentie en dekking over 24 uur, 7 en 30 dagen beschrijven de geregistreerde controles, niet alle bezoekers of crawlers. Vergelijk HTTP-fouten met logboeken en werkelijke tests voordat u ze aan overbelasting toeschrijft."
+
+msgid "Validación"
+msgstr "Validatie"
+
+msgid "tests/external-monitor-smoke.php comprueba el contrato firmado y la vista de solo lectura con datos sintéticos. Verifica por separado la configuración autorizada, recepción real, huecos, avisos y recuperación en cada instalación."
+msgstr "tests/external-monitor-smoke.php controleert het ondertekende contract en de alleen-lezenweergave met synthetische gegevens. Controleer de geautoriseerde configuratie, daadwerkelijke ontvangst, hiaten, waarschuwingen en herstel afzonderlijk per installatie."
+
+msgid "Simulador de compra: diagnóstico inicial"
+msgstr "Aankoopsimulator: eerste diagnose"
+
+msgid "En System Check > Simulador de compra, introduce el ID de un producto publicado o selecciona uno de los productos recientes. Ejecuta el diagnóstico o indica cantidad y destino ficticio mediante los países y provincias de WooCommerce y pulsa Ensayar cesta local."
+msgstr "Voer onder System Check > Aankoopsimulator de ID van een gepubliceerd product in of selecteer een recent product. Voer de diagnose uit, of geef een hoeveelheid en fictieve bestemming op via de landen en provincies van WooCommerce en klik op Winkelwagen lokaal testen."
+
+msgid "Resultados"
+msgstr "Resultaten"
+
+msgid "Correcto acredita un requisito local; Revisar indica un requisito ausente o ambiguo; No ejecutado indica un paso aún no probado; No aplicable distingue requisitos que no afectan al producto; No configurado identifica una integración explícitamente desactivada. Los dos resultados conservan su propio JSON durante una hora."
+msgstr "Geslaagd bevestigt een lokale vereiste; Controleren wijst op een ontbrekende of onduidelijke vereiste; Niet uitgevoerd geeft een nog niet geteste stap aan; Niet van toepassing onderscheidt vereisten die het product niet betreffen; Niet geconfigureerd geeft een expliciet uitgeschakelde integratie aan. Beide resultaten bewaren hun eigen JSON gedurende één uur."
+
+msgid "Importes estimados"
+msgstr "Geschatte bedragen"
+
+msgid "El ensayo utiliza el precio almacenado, stock, impuestos nativos y costes de envío fijos sin condiciones. Los descuentos dinámicos, transportistas externos, tarifas condicionadas y disponibilidad real de pasarelas no se prueban."
+msgstr "De test gebruikt de opgeslagen prijs, voorraad, standaardbelastingen en onvoorwaardelijke vaste verzendkosten. Dynamische kortingen, externe vervoerders, voorwaardelijke tarieven en de werkelijke beschikbaarheid van betaalmethoden worden niet getest."
+
+msgid "Sin impacto comercial"
+msgstr "Geen commerciële impact"
+
+msgid "El motor no realiza cobros ni emite eventos de Analytics. Los eventos reales permanecen no ejecutados; la prueba integral requiere un entorno independiente con pasarelas y medición aisladas."
+msgstr "De engine brengt geen betalingen in rekening en verzendt geen Analytics-gebeurtenissen. Werkelijke gebeurtenissen blijven niet uitgevoerd; een end-to-endtest vereist een onafhankelijke omgeving met geïsoleerde betaalmethoden en metingen."
+
+msgid "Interpretar la disponibilidad y el rastreo"
+msgstr "Beschikbaarheid en crawling interpreteren"
+
+msgid "En Sistema, consulta Disponibilidad y rendimiento y elige una ventana de 24 horas, 7 o 30 días. Revisa cobertura, antigüedad, códigos HTTP, tiempos e incidencias observadas. Si no existen muestras suficientes, no interpretes un hueco como disponibilidad o caída demostrada."
+msgstr "Open in Systeem de weergave Beschikbaarheid en prestaties en kies een periode van 24 uur, 7 of 30 dagen. Controleer de dekking, ouderdom, HTTP-codes, tijden en waargenomen incidenten. Interpreteer bij onvoldoende metingen een hiaat niet als bewezen beschikbaarheid of uitval."
+
+msgid "Buscadores e IA"
+msgstr "Zoekmachines en AI"
+
+msgid "Una sonda HTTP correcta no confirma acceso de Googlebot, Bingbot u OAI-SearchBot. Contrasta robots.txt, respuestas reales y registros disponibles para las URL públicas. No modifiques reglas de rastreo ni lances auditorías masivas solo por una muestra aislada."
+msgstr "Een geslaagde HTTP-controle bevestigt geen toegang voor Googlebot, Bingbot of OAI-SearchBot. Vergelijk robots.txt, werkelijke antwoorden en beschikbare logboeken voor openbare URL's. Wijzig geen crawlregels en start geen bulkaudits op basis van één afzonderlijke meting."
+
+msgid "No hay una página pública y publicada configurada."
+msgstr "Er is geen openbare, gepubliceerde pagina ingesteld."
+
+msgid "Página publicada con bloque o shortcode nativo. No se ha abierto en un navegador."
+msgstr "Gepubliceerde pagina met een standaardblok of shortcode. De pagina is niet in een browser geopend."
+
+msgid "Página publicada sin contenido nativo detectable; revisa si utiliza una plantilla personalizada."
+msgstr "Gepubliceerde pagina zonder herkenbare standaardinhoud; controleer of een aangepast sjabloon wordt gebruikt."
+
+msgid "Producto seleccionado"
+msgstr "Geselecteerd product"
+
+msgid "Introduce el ID de un producto para comprobar su configuración."
+msgstr "Voer een product-ID in om de configuratie te controleren."
+
+msgid "El ID no corresponde a un producto público y publicado."
+msgstr "De ID hoort niet bij een openbaar, gepubliceerd product."
+
+msgid "No se pudo leer el producto con la API local."
+msgstr "Het product kon niet via de lokale API worden gelezen."
+
+msgid "Producto simple con precio y stock configurados. No se ha añadido al carrito."
+msgstr "Eenvoudig product met ingestelde prijs en voorraad. Het is niet aan de winkelwagen toegevoegd."
+
+msgid "Revisar tipo, precio, stock o envío. Un producto variable necesita seleccionar una variación en la prueba real."
+msgstr "Controleer type, prijs, voorraad of verzending. Bij een variabel product moet tijdens de werkelijke test een variatie worden geselecteerd."
+
+msgid "No se pudo completar la lectura local del producto."
+msgstr "Het lokaal lezen van het product kon niet worden voltooid."
+
+msgid "Datos logísticos del producto"
+msgstr "Logistieke productgegevens"
+
+msgid "Producto virtual: peso, dimensiones y clase de envío no son necesarios."
+msgstr "Virtueel product: gewicht, afmetingen en verzendklasse zijn niet vereist."
+
+msgid "Hay magnitudes no válidas en la ficha. Revisa los valores almacenados."
+msgstr "De productfiche bevat ongeldige maten. Controleer de opgeslagen waarden."
+
+msgid "Faltan magnitudes positivas. Solo son obligatorias si las exige el método de envío; no se acredita un error de compra."
+msgstr "Positieve maten ontbreken. Ze zijn alleen verplicht als de verzendmethode ze vereist; dit bewijst geen aankoopfout."
+
+msgid "Peso y dimensiones informados; no se ha verificado que un transportista acepte el paquete."
+msgstr "Gewicht en afmetingen zijn opgegeven; niet geverifieerd is of een vervoerder het pakket accepteert."
+
+msgid "Archivos descargables"
+msgstr "Downloadbare bestanden"
+
+msgid "Hay archivos asociados. No se han abierto ni verificado permisos de descarga."
+msgstr "Er zijn gekoppelde bestanden. Ze zijn niet geopend en downloadrechten zijn niet geverifieerd."
+
+msgid "No se acreditan archivos registrados; comprueba si la entrega se realiza mediante otro sistema."
+msgstr "Er zijn geen geregistreerde bestanden bevestigd; controleer of levering via een ander systeem gebeurt."
+
+msgid "API local de productos y páginas disponible."
+msgstr "Lokale API voor producten en pagina's beschikbaar."
+
+msgid "WooCommerce no está disponible."
+msgstr "WooCommerce is niet beschikbaar."
+
+msgid "Página de carrito"
+msgstr "Winkelwagenpagina"
+
+msgid "Página de finalizar compra"
+msgstr "Afrekenpagina"
+
+msgid "Asignación de páginas"
+msgstr "Paginatoewijzing"
+
+msgid "Se comprueba que las páginas nativas están asignadas por separado."
+msgstr "Controleert of de standaardpagina's afzonderlijk zijn toegewezen."
+
+msgid "HTTPS configurado"
+msgstr "HTTPS geconfigureerd"
+
+msgid "Se comprueba la URL base, no el certificado ni la conexión real."
+msgstr "Controleert de basis-URL, niet het certificaat of de daadwerkelijke verbinding."
+
+msgid "Moneda configurada"
+msgstr "Ingestelde valuta"
+
+msgid "Se lee la moneda; no se calculan importes ni impuestos."
+msgstr "Leest de valuta; bedragen en belastingen worden niet berekend."
+
+msgid "Política de acceso al checkout"
+msgstr "Toegangsbeleid voor afrekenen"
+
+msgid "Configuración observada. No se ha autenticado ni creado una cuenta."
+msgstr "Configuratie waargenomen. Er is geen account geauthenticeerd of aangemaakt."
+
+msgid "Mercados y envío configurados"
+msgstr "Ingestelde markten en verzending"
+
+msgid "Se leen los ajustes de la instalación; no se calculan zonas ni portes."
+msgstr "Leest de installatie-instellingen; zones en verzendkosten worden niet berekend."
+
+msgid "Visitar tienda y medir session_start"
+msgstr "Winkel bezoeken en session_start meten"
+
+msgid "Abrir ficha y medir view_item"
+msgstr "Productpagina openen en view_item meten"
+
+msgid "Añadir al carrito y medir add_to_cart"
+msgstr "Toevoegen aan winkelwagen en add_to_cart meten"
+
+msgid "Iniciar compra y medir begin_checkout"
+msgstr "Beginnen met afrekenen en begin_checkout meten"
+
+msgid "Calcular portes y medir add_shipping_info"
+msgstr "Verzendkosten berekenen en add_shipping_info meten"
+
+msgid "Seleccionar pago y medir add_payment_info"
+msgstr "Betaalmethode selecteren en add_payment_info meten"
+
+msgid "Finalizar pedido y medir purchase"
+msgstr "Bestelling voltooien en purchase meten"
+
+msgid "Aislamiento de estadísticas de prueba"
+msgstr "Isolatie van teststatistieken"
+
+msgid "No aplicable al producto virtual seleccionado. No se ha ejecutado ningún evento."
+msgstr "Niet van toepassing op het geselecteerde virtuele product. Er is geen gebeurtenis uitgevoerd."
+
+msgid "No ejecutado: requiere una prueba integral aislada. No se ha creado ninguna sesión, pedido ni evento comercial."
+msgstr "Niet uitgevoerd: vereist een geïsoleerde end-to-endtest. Er is geen sessie, bestelling of commerciële gebeurtenis aangemaakt."
+
+msgid "El motor de ensayo local no está disponible."
+msgstr "De engine voor de lokale test is niet beschikbaar."
+
+msgid "No hay diagnóstico guardado. Ejecuta primero la comprobación."
+msgstr "Geen opgeslagen diagnose. Voer eerst de controle uit."
+
+msgid "Diagnóstico de configuración y ensayo local de cesta. No se inicia un checkout real ni se emiten eventos analíticos. Los importes son estimaciones, no precios finales de compra."
+msgstr "Configuratiediagnose en lokale winkelwagentest. Er wordt geen echte afrekenprocedure gestart en er worden geen Analytics-gebeurtenissen verzonden. Bedragen zijn schattingen, geen definitieve aankoopprijzen."
+
+msgid "ID de producto (opcional)"
+msgstr "Product-ID (optioneel)"
+
+msgid "Productos simples recientes (opcional)"
+msgstr "Recente eenvoudige producten (optioneel)"
+
+msgid "Usar el ID introducido"
+msgstr "Ingevoerde ID gebruiken"
+
+msgid "Selector no disponible; introduce un ID de producto."
+msgstr "Keuzelijst niet beschikbaar; voer een product-ID in."
+
+msgid "Ejecutar diagnóstico"
+msgstr "Diagnose uitvoeren"
+
+msgid "Ensayo local de cesta"
+msgstr "Lokale winkelwagentest"
+
+msgid "Selecciona un producto simple e indica cantidad y un destino ficticio (sin nombre, correo ni dirección personal). No se crea un carrito real."
+msgstr "Selecteer een eenvoudig product en geef de hoeveelheid en een fictieve bestemming op (zonder naam, e-mail of persoonlijk adres). Er wordt geen echte winkelwagen aangemaakt."
+
+msgid "Cantidad (1 a 10)"
+msgstr "Hoeveelheid (1 tot 10)"
+
+msgid "País"
+msgstr "Land"
+
+msgid "Seleccionar país"
+msgstr "Land selecteren"
+
+msgid "Provincia o estado"
+msgstr "Provincie of staat"
+
+msgid "Seleccionar provincia o estado"
+msgstr "Provincie of staat selecteren"
+
+msgid "Código postal ficticio"
+msgstr "Fictieve postcode"
+
+msgid "Localidad de prueba"
+msgstr "Testplaats"
+
+msgid "Ensayar cesta local"
+msgstr "Winkelwagen lokaal testen"
+
+msgid "Resultado del ensayo local de cesta"
+msgstr "Resultaat van de lokale winkelwagentest"
+
+msgid "Resultado del diagnóstico de configuración"
+msgstr "Resultaat van de configuratiediagnose"
+
+msgid "Revisar"
+msgstr "Controleren"
+
+msgid "No ejecutado"
+msgstr "Niet uitgevoerd"
+
+msgid "No aplicable"
+msgstr "Niet van toepassing"
+
+msgid "No configurado"
+msgstr "Niet geconfigureerd"
+
+msgid "Resultado y evidencia"
+msgstr "Resultaat en bewijs"
+
+msgid "Descargar diagnóstico JSON"
+msgstr "Diagnose als JSON downloaden"
