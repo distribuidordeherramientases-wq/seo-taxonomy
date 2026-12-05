@@ -131,7 +131,7 @@ msgid "Manual"
 msgstr "Manuel"
 
 msgid "Model 303 — preliminary working figures"
-msgstr "Model 303 — preliminary working figures"
+msgstr "Formulaire 303 — chiffres de travail préliminaires"
 
 msgid "Month"
 msgstr "Mois"
@@ -149,7 +149,7 @@ msgid "Notes / document reference"
 msgstr "Notes / justificatif"
 
 msgid "Other tax forms (390, 347, 349, 200) require their own eligibility rules and are not generated in this first version."
-msgstr "Other tax forms (390, 347, 349, 200) require their own eligibility rules and are not generated in this first version."
+msgstr "Les autres formulaires fiscaux (390, 347, 349, 200) nécessitent des règles d’éligibilité propres et ne sont pas générés dans cette première version."
 
 msgid "Output VAT"
 msgstr "TVA collectée"
@@ -212,7 +212,7 @@ msgid "TaxoCommerce Accounting"
 msgstr "Comptabilité TaxoCommerce"
 
 msgid "The simplified amounts above are NOT an official Model 303, and do not include reverse charge, imports, exemptions, regional VAT regimes, carryovers or corrections. Do not submit them to the tax authority without professional review."
-msgstr "The simplified amounts above are NOT an official Model 303, and do not include reverse charge, imports, exemptions, regional VAT regimes, carryovers or corrections. Do not submit them to the tax authority without professional review."
+msgstr "Les montants simplifiés ci-dessus ne constituent PAS un formulaire 303 officiel et ne tiennent pas compte de l’autoliquidation, des importations, des exonérations, des régimes régionaux de TVA, des reports ni des corrections. Ne les transmettez pas à l’administration fiscale sans vérification par un professionnel."
 
 msgid "Total"
 msgstr "Total"

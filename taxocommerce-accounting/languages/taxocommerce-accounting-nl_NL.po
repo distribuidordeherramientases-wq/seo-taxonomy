@@ -131,7 +131,7 @@ msgid "Manual"
 msgstr "Handleiding"
 
 msgid "Model 303 — preliminary working figures"
-msgstr "Model 303 — preliminary working figures"
+msgstr "Formulier 303 — voorlopige berekeningen"
 
 msgid "Month"
 msgstr "Maand"
@@ -149,7 +149,7 @@ msgid "Notes / document reference"
 msgstr "Opmerkingen / bewijsstuk"
 
 msgid "Other tax forms (390, 347, 349, 200) require their own eligibility rules and are not generated in this first version."
-msgstr "Other tax forms (390, 347, 349, 200) require their own eligibility rules and are not generated in this first version."
+msgstr "Voor andere belastingformulieren (390, 347, 349, 200) gelden afzonderlijke voorwaarden; deze worden in deze eerste versie niet gegenereerd."
 
 msgid "Output VAT"
 msgstr "Verschuldigde btw"
@@ -212,7 +212,7 @@ msgid "TaxoCommerce Accounting"
 msgstr "TaxoCommerce Boekhouding"
 
 msgid "The simplified amounts above are NOT an official Model 303, and do not include reverse charge, imports, exemptions, regional VAT regimes, carryovers or corrections. Do not submit them to the tax authority without professional review."
-msgstr "The simplified amounts above are NOT an official Model 303, and do not include reverse charge, imports, exemptions, regional VAT regimes, carryovers or corrections. Do not submit them to the tax authority without professional review."
+msgstr "De bovenstaande vereenvoudigde bedragen vormen GEEN officieel formulier 303 en houden geen rekening met de verleggingsregeling, invoer, vrijstellingen, regionale btw-regelingen, overgedragen saldi of correcties. Dien ze niet in bij de belastingdienst zonder beoordeling door een deskundige."
 
 msgid "Total"
 msgstr "Totaal"
