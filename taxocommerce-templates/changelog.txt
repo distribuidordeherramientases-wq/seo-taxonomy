@@ -1,3 +1,6 @@
+= 0.4.41 (2026-12-05) =
+* Expose an optional product-interest form hook immediately after the purchase options in all four existing product templates. Preserve the legacy stock alert when Customers is inactive or its form is disabled, and keep the phone/WhatsApp route accessible when the new form is enabled. No required plugin dependency, changes to purchase actions, stock, price or layouts outside the purchase area. Issue #3304.
+
 = 0.4.39 (2026-12-03) =
 * Complete all 70 remaining gettext keys from the user and technical manuals (350 entries across ES, EN, FR, DE and NL). Preserve all 328 existing keys and four plural keys, rebuild the five MO files and extend the catalog regression. 398 keys per locale with no empty entries. No routing, design, public template, configuration or data changes. Issue #3239.
 

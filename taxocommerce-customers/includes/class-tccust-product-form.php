@@ -260,7 +260,7 @@ final class TCCUST_Product_Form {
 
 	public static function schedule_cleanup() {
 		if ( ! wp_next_scheduled( self::CLEANUP ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CLEANUP );
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'hourly', self::CLEANUP );
 		}
 	}
 
@@ -292,8 +292,9 @@ final class TCCUST_Product_Form {
 			wp_safe_redirect( add_query_arg( 'form_notice', 'failed', self::admin_url() ) );
 			exit;
 		}
-		update_option( self::OPTION, array( 'enabled' => $enabled, 'scope' => 'outofstock' === self::post( 'scope' ) ? 'outofstock' : 'all', 'title' => $title, 'button' => $button, 'privacy' => $privacy, 'marketing' => $marketing ), false );
-		wp_safe_redirect( add_query_arg( 'form_notice', 'saved', self::admin_url() ) );
+		$new = array( 'enabled' => $enabled, 'scope' => 'outofstock' === self::post( 'scope' ) ? 'outofstock' : 'all', 'title' => $title, 'button' => $button, 'privacy' => $privacy, 'marketing' => $marketing );
+		update_option( self::OPTION, $new, false );
+		wp_safe_redirect( add_query_arg( 'form_notice', get_option( self::OPTION ) === $new ? 'saved' : 'failed', self::admin_url() ) );
 		exit;
 	}
 
