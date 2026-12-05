@@ -209,6 +209,9 @@ tccust_test_check( is_file( $base . '/CHANGELOG.md' ) && is_file( $base . '/read
  // exact per-product record, no marketing by default and privacy erasure.
 tccust_test_check( class_exists( 'TCCUST_Product_Form' ), 'Product form loads standalone' );
 tccust_test_check( ! TCCUST_Product_Form::active_filter( false, 100 ), 'New form disabled by default' );
+tccust_test_check( '' === TCCUST_Product_Form::settings()['placement'] && '' === TCCUST_Product_Form::settings()['stock_marker'], 'No store-specific default selector' );
+$placement = file_get_contents( dirname( __DIR__ ) . '/assets/product-placement.js' );
+tccust_test_check( false !== strpos( $placement, 'target.before(form)' ) && false !== strpos( $placement, "closest('form')" ), 'Optional placement stays outside purchase form' );
 $GLOBALS['tccust_test_options'] = array( 'tccust_product_form' => array( 'enabled' => true, 'privacy' => 'Privacy test', 'scope' => 'outofstock' ) );
 tccust_test_check( ! TCCUST_Product_Form::active_filter( false, 100 ), 'Out-of-stock only hides available item' );
 tccust_test_check( TCCUST_Product_Form::active_filter( false, 101 ), 'Out-of-stock item shows form' );

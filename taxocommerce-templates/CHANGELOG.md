@@ -1,7 +1,3 @@
-## [0.4.41] — 2026-12-05 — Formulario opcional de interés (#3304)
-
-- Expose an optional product-interest form hook immediately after the purchase options in all four existing product templates. Preserve the legacy stock alert when Customers is inactive or its form is disabled, and keep the phone/WhatsApp route accessible when the new form is enabled. No required plugin dependency, changes to purchase actions, stock, price or layouts outside the purchase area. Issue #3304.
-
 ## [0.4.40] — 2026-12-05 — Restaurar Amazon Afiliados en Templates y Dependiente (#3286)
 
 - Prioriza el Partner Tag de la conexión moderna de Amazon antes de funciones/opciones heredadas, manteniendo compatibilidad con tiendas no migradas.

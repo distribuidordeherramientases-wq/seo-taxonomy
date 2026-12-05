@@ -12,6 +12,8 @@ final class TCCUST_Product_Form {
 
 	public static function boot() {
 		add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'native_form' ), 35 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_placement' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'footer_form' ), 5 );
 		add_action( 'taxocommerce_product_after_purchase', array( __CLASS__, 'render' ), 10, 2 );
 		add_filter( 'taxocommerce_product_interest_form_active', array( __CLASS__, 'active_filter' ), 10, 3 );
 		foreach ( array( 'admin_post_', 'admin_post_nopriv_' ) as $prefix ) {
@@ -35,7 +37,9 @@ final class TCCUST_Product_Form {
 			'button'    => __( 'Request information', 'taxocommerce-customers' ),
 			'privacy'   => '',
 			'marketing' => '',
-		), is_array( $saved ) ? array_intersect_key( $saved, array_flip( array( 'enabled', 'scope', 'title', 'button', 'privacy', 'marketing' ) ) ) : array() );
+			'placement' => '',
+			'stock_marker' => '',
+		), is_array( $saved ) ? array_intersect_key( $saved, array_flip( array( 'enabled', 'scope', 'title', 'button', 'privacy', 'marketing', 'placement', 'stock_marker' ) ) ) : array() );
 	}
 
 	private static function purpose() {
@@ -67,14 +71,39 @@ final class TCCUST_Product_Form {
 		self::render( get_queried_object_id() );
 	}
 
-	public static function render( $id, $supplier_out = false ) {
+	/** Optional configurable placement for themes without a classic summary hook. */
+	public static function enqueue_placement() {
+		$settings = self::settings();
+		if ( $settings['enabled'] && '' !== $settings['placement'] && function_exists( 'is_product' ) && is_product() ) {
+			wp_enqueue_script( 'tccust-product-placement', TCCUST_URL . 'assets/product-placement.js', array(), TCCUST_VERSION, true );
+		}
+	}
+
+	public static function footer_form() {
+		$settings = self::settings();
+		if ( '' === $settings['placement'] || ! function_exists( 'is_product' ) || ! is_product() ) {
+			return;
+		}
+		$id = get_queried_object_id();
+		$product = self::product( $id );
+		if ( ! $product ) {
+			return;
+		}
+		$needs_marker = 'outofstock' === $settings['scope'] && $product->is_in_stock();
+		if ( $needs_marker && '' === $settings['stock_marker'] ) {
+			return;
+		}
+		self::render( $id, $needs_marker, true, $needs_marker );
+	}
+
+	public static function render( $id, $supplier_out = false, $hidden = false, $needs_marker = false ) {
 		static $rendered = array();
 		$id = absint( $id );
-		if ( isset( $rendered[ $id ] ) || ! self::active_filter( false, $id, $supplier_out ) ) {
+		$settings = self::settings();
+		if ( ( ! $hidden && '' !== $settings['placement'] ) || isset( $rendered[ $id ] ) || ! self::active_filter( false, $id, $supplier_out ) ) {
 			return;
 		}
 		$rendered[ $id ] = true;
-		$settings = self::settings();
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only generic confirmation feedback.
 		$notice = isset( $_GET['tccust_request'] ) && is_string( $_GET['tccust_request'] ) ? sanitize_key( wp_unslash( $_GET['tccust_request'] ) ) : '';
 		$messages = array(
@@ -83,7 +112,7 @@ final class TCCUST_Product_Form {
 			'failed'    => __( 'Unable to register the request. Please try again later.', 'taxocommerce-customers' ),
 		);
 		?>
-		<section class="tccust-product-form" id="tccust-product-form" aria-label="<?php echo esc_attr( $settings['title'] ); ?>">
+		<section class="tccust-product-form" id="tccust-product-form" aria-label="<?php echo esc_attr( $settings['title'] ); ?>" <?php if ( $hidden ) : ?>hidden data-placement="<?php echo esc_attr( $settings['placement'] ); ?>" data-stock-marker="<?php echo esc_attr( $needs_marker ? $settings['stock_marker'] : '' ); ?>"<?php endif; ?>>
 			<h3><?php echo esc_html( $settings['title'] ); ?></h3>
 			<?php if ( isset( $messages[ $notice ] ) ) : ?><p role="status"><?php echo esc_html( $messages[ $notice ] ); ?></p><?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -288,11 +317,13 @@ final class TCCUST_Product_Form {
 		$title = self::post( 'title' );
 		$button = self::post( 'button' );
 		$enabled = '1' === self::post( 'enabled' );
-		if ( strlen( $privacy ) > 8000 || strlen( $marketing ) > 4000 || strlen( $title ) > 150 || strlen( $button ) > 100 || '' === $title || '' === $button || ( $enabled && '' === $privacy ) ) {
+		$placement = self::post( 'placement' );
+		$stock_marker = self::post( 'stock_marker' );
+		if ( strlen( $placement ) > 250 || strlen( $stock_marker ) > 250 || strlen( $privacy ) > 8000 || strlen( $marketing ) > 4000 || strlen( $title ) > 150 || strlen( $button ) > 100 || '' === $title || '' === $button || ( $enabled && '' === $privacy ) ) {
 			wp_safe_redirect( add_query_arg( 'form_notice', 'failed', self::admin_url() ) );
 			exit;
 		}
-		$new = array( 'enabled' => $enabled, 'scope' => 'outofstock' === self::post( 'scope' ) ? 'outofstock' : 'all', 'title' => $title, 'button' => $button, 'privacy' => $privacy, 'marketing' => $marketing );
+		$new = array( 'enabled' => $enabled, 'scope' => 'outofstock' === self::post( 'scope' ) ? 'outofstock' : 'all', 'title' => $title, 'button' => $button, 'privacy' => $privacy, 'marketing' => $marketing, 'placement' => $placement, 'stock_marker' => $stock_marker );
 		update_option( self::OPTION, $new, false );
 		wp_safe_redirect( add_query_arg( 'form_notice', get_option( self::OPTION ) === $new ? 'saved' : 'failed', self::admin_url() ) );
 		exit;
@@ -331,6 +362,10 @@ final class TCCUST_Product_Form {
 					<?php wp_nonce_field( 'tccust_form_settings' ); ?>
 					<p><label><input type="checkbox" name="enabled" value="1" <?php checked( $settings['enabled'] ); ?> /> <?php esc_html_e( 'Enable product form', 'taxocommerce-customers' ); ?></label></p>
 					<p><label><?php esc_html_e( 'Show form on', 'taxocommerce-customers' ); ?> <select name="scope"><option value="all" <?php selected( $settings['scope'], 'all' ); ?>><?php esc_html_e( 'All products', 'taxocommerce-customers' ); ?></option><option value="outofstock" <?php selected( $settings['scope'], 'outofstock' ); ?>><?php esc_html_e( 'Out-of-stock products only', 'taxocommerce-customers' ); ?></option></select></label></p>
+					<p><label><?php esc_html_e( 'Custom placement CSS selector (optional)', 'taxocommerce-customers' ); ?> <input name="placement" type="text" class="regular-text" maxlength="250" value="<?php echo esc_attr( $settings['placement'] ); ?>" /></label></p>
+					<p class="description"><?php esc_html_e( 'Leave placement empty for classic WooCommerce themes. For custom templates, enter a CSS selector for the element immediately after the purchase options. The form is inserted before that element using JavaScript; if the element is missing, the form stays hidden.', 'taxocommerce-customers' ); ?></p>
+					<p><label><?php esc_html_e( 'Custom out-of-stock marker CSS selector (optional)', 'taxocommerce-customers' ); ?> <input name="stock_marker" type="text" class="regular-text" maxlength="250" value="<?php echo esc_attr( $settings['stock_marker'] ); ?>" /></label></p>
+					<p class="description"><?php esc_html_e( 'The optional stock marker is used only in out-of-stock mode with custom placement.', 'taxocommerce-customers' ); ?></p>
 					<p><label><?php esc_html_e( 'Form title', 'taxocommerce-customers' ); ?> <input name="title" type="text" class="regular-text" maxlength="150" required value="<?php echo esc_attr( $settings['title'] ); ?>" /></label></p>
 					<p><label><?php esc_html_e( 'Button text', 'taxocommerce-customers' ); ?> <input name="button" type="text" class="regular-text" maxlength="100" required value="<?php echo esc_attr( $settings['button'] ); ?>" /></label></p>
 					<p><label><?php esc_html_e( 'Privacy notice', 'taxocommerce-customers' ); ?><textarea name="privacy" class="large-text" rows="5" maxlength="2000"><?php echo esc_textarea( $settings['privacy'] ); ?></textarea></label></p>
