@@ -23,13 +23,19 @@ class WordPressOrgSVNWorkflowTests(unittest.TestCase):
         self.assertIn("default: false", self.yaml)
         self.assertIn("refs/heads/staging", self.yaml)
 
-    def test_core_is_only_approved_plugin(self):
+    def test_only_approved_plugins(self):
         options = re.search(
             r"(?m)^        options:\s*\n((?:          - .+\n)+)", self.yaml
         )
         self.assertIsNotNone(options)
-        self.assertEqual(options.group(1).strip(), "- taxocommerce-core")
-        self.assertIn("test \"$PLUGIN\" = taxocommerce-core", self.yaml)
+        self.assertEqual(options.group(1).split(), ["-", "taxocommerce-core", "-", "taxocommerce-tasks-lite"])
+        self.assertEqual(self.yaml.count("taxocommerce-core|taxocommerce-tasks-lite) ;;"), 3)
+        self.assertIn('if [ "$PLUGIN" = taxocommerce-core ]; then', self.yaml)
+        core_block = self.yaml.split('if [ "$PLUGIN" = taxocommerce-core ]; then', 1)[1].split("\n          fi", 1)[0]
+        for command in ("slug-compatibility-smoke.php", "test_package_core_wordpress_org.py", ".github/scripts/package_core_wordpress_org.py"):
+            self.assertIn(command, core_block)
+            self.assertEqual(self.yaml.count(command), 1)
+        self.assertIn('test -s "$PLUGIN/CHANGELOG.md"', self.yaml)
 
     def test_release_is_gated(self):
         self.assertIn("needs: [authorize, official-plugin-check]", self.yaml)
