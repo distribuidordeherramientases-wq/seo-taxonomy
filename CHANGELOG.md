@@ -1,3 +1,8 @@
+## 2026-12-05 - Despliegue manual selectivo de Dependiente en STAGING (#3286)
+
+- La interfaz manual de `deploy-staging.yml` expone `target_plugin` ya soportado por el workflow reutilizable, para publicar solo archivos de `taxocommerce-dependiente` en STAGING y Focazul.
+- No se cambia la lista automática de Core/Tasks, no se activa `full_sync` ni existe despliegue a PRO.
+
 ## 2026-12-05 - Publicación manual SVN de Tasks Lite (#3279)
 
 - Ampliado el publicador existente a Core y Tasks Lite, aprobados por WordPress.org; mantiene confirmación manual, rama staging, Plugin Check estricto y etiquetas SVN inmutables.
