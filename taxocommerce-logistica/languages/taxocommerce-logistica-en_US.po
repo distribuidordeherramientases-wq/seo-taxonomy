@@ -1563,3 +1563,42 @@ msgstr "Last updated"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Version history and improvements"
+
+msgid "Sin permisos para Autocheck."
+msgstr "You do not have permission to access Autocheck."
+
+msgid "Sin permisos para descargar Autocheck."
+msgstr "You do not have permission to download Autocheck."
+
+msgid "No hay un informe de Autocheck disponible."
+msgstr "No Autocheck report is available."
+
+msgid "Sin permisos para consultar Autocheck."
+msgstr "You do not have permission to view Autocheck."
+
+msgid "Autocheck de TaxoCommerce Logistics"
+msgstr "TaxoCommerce Logistics Autocheck"
+
+msgid "Diagnóstico no destructivo de tarifas, reglas, pesos, destinos y seguridad. No realiza envíos, modifica pedidos, recalcula carritos ni importa configuraciones."
+msgstr "Non-destructive diagnostics of rates, rules, weights, destinations and security. It does not ship items, modify orders, recalculate carts or import settings."
+
+msgid "Ejecutar Autocheck"
+msgstr "Run Autocheck"
+
+msgid "Descargar resultados (JSON)"
+msgstr "Download results (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Execution date:"
+
+msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
+msgstr "Autocheck has not been run on this site yet."
+
+msgid "Correctos"
+msgstr "Passed"
+
+msgid "Omitidos / externos"
+msgstr "Skipped / external"
+
+msgid "No ejecutados"
+msgstr "Not run"

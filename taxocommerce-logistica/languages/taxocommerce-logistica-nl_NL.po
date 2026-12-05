@@ -1563,3 +1563,42 @@ msgstr "Laatst bijgewerkt"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Versiegeschiedenis en verbeteringen"
+
+msgid "Sin permisos para Autocheck."
+msgstr "U hebt geen toestemming voor Autocheck."
+
+msgid "Sin permisos para descargar Autocheck."
+msgstr "U hebt geen toestemming om Autocheck te downloaden."
+
+msgid "No hay un informe de Autocheck disponible."
+msgstr "Er is geen Autocheck-rapport beschikbaar."
+
+msgid "Sin permisos para consultar Autocheck."
+msgstr "U hebt geen toestemming om Autocheck te bekijken."
+
+msgid "Autocheck de TaxoCommerce Logistics"
+msgstr "Autocheck van TaxoCommerce Logistics"
+
+msgid "Diagnóstico no destructivo de tarifas, reglas, pesos, destinos y seguridad. No realiza envíos, modifica pedidos, recalcula carritos ni importa configuraciones."
+msgstr "Niet-destructieve diagnose van tarieven, regels, gewichten, bestemmingen en beveiliging. Er worden geen zendingen uitgevoerd, bestellingen gewijzigd, winkelwagens herberekend of instellingen geïmporteerd."
+
+msgid "Ejecutar Autocheck"
+msgstr "Autocheck uitvoeren"
+
+msgid "Descargar resultados (JSON)"
+msgstr "Resultaten downloaden (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Uitvoeringsdatum:"
+
+msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
+msgstr "Autocheck is nog niet uitgevoerd op deze site."
+
+msgid "Correctos"
+msgstr "Geslaagd"
+
+msgid "Omitidos / externos"
+msgstr "Overgeslagen / extern"
+
+msgid "No ejecutados"
+msgstr "Niet uitgevoerd"

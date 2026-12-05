@@ -4298,3 +4298,36 @@ msgstr "Opening the tab builds the interface; it does not run all twelve diagnos
 #: includes/class-taxocommerce-google-bing-user-guide.php:327
 msgid "Los doce bloques son: Indicadores para la acción, Resumen, Search Console, Contenido, Estructura, Catálogo, Tendencias, Competencia, Navegación y salidas, Proveedores, Fuentes y Calidad y coherencia de datos. Los periodos usados por Analista son 28, 60 y 90 días, distintos de los de los informes directos de proveedor."
 msgstr "The twelve sections are: Action indicators, Summary, Search Console, Content, Structure, Catalog, Trends, Competition, Navigation and outbound clicks, Suppliers, Sources, and Data quality and consistency. Analyst uses periods of 28, 60 and 90 days, distinct from the periods of direct provider reports."
+
+msgid "No tienes permisos para ejecutar Autocheck."
+msgstr "You do not have permission to run Autocheck."
+
+msgid "No tienes permiso para abrir Autocheck."
+msgstr "You do not have permission to open Autocheck."
+
+msgid "Autocheck de TaxoCommerce Insights"
+msgstr "TaxoCommerce Insights Autocheck"
+
+msgid "Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin importar ni exportar archivos, generar informes ni modificar conexiones."
+msgstr "Manual, non-destructive diagnostics: checks features and configuration without importing or exporting files, generating reports or modifying connections."
+
+msgid "Ejecutar Autocheck"
+msgstr "Run Autocheck"
+
+msgid "Descargar resultados (JSON)"
+msgstr "Download results (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Execution date:"
+
+msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
+msgstr "Autocheck has not been run on this site yet."
+
+msgid "Correctos"
+msgstr "Passed"
+
+msgid "Omitidos / externos"
+msgstr "Skipped / external"
+
+msgid "No ejecutadas"
+msgstr "Not run"

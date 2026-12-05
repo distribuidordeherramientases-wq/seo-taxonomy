@@ -841,3 +841,33 @@ msgstr "Beslissing"
 #: includes/class-tcv-admin.php
 msgid "Incorporar al maestro"
 msgstr "Toevoegen aan de hoofdwoordenschat"
+
+msgid "No tienes permisos para ejecutar Autocheck."
+msgstr "U hebt geen toestemming om Autocheck uit te voeren."
+
+msgid "Sin permisos para descargar el autocheck."
+msgstr "U hebt geen toestemming om Autocheck te downloaden."
+
+msgid "Ejecuta el autocheck antes de descargar el JSON."
+msgstr "Voer Autocheck uit voordat u het JSON-bestand downloadt."
+
+msgid "No se pudo generar el informe JSON."
+msgstr "Het JSON-rapport kon niet worden gegenereerd."
+
+msgid "No tienes permisos para Autocheck."
+msgstr "U hebt geen toestemming voor Autocheck."
+
+msgid "Autocheck de Vocabulary"
+msgstr "Autocheck van Vocabulary"
+
+msgid "No hay un informe previo. Ejecuta Autocheck."
+msgstr "Er is geen eerder rapport beschikbaar. Voer Autocheck uit."
+
+msgid "Descargar resultados (JSON)"
+msgstr "Resultaten downloaden (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Uitvoeringsdatum:"
+
+msgid "Las tablas vacías no son errores técnicos. Autocheck no garantiza la calidad del catálogo ni prueba importaciones/restauraciones reales."
+msgstr "Lege tabellen zijn geen technische fouten. Autocheck garandeert de cataloguskwaliteit niet en test geen daadwerkelijke imports of herstelbewerkingen."

@@ -1155,3 +1155,39 @@ msgstr "De keten is gewijzigd of kan niet worden geconsolideerd. Controleer de b
 #: includes/class-admin.php:366
 msgid "Cadena consolidada sin modificar las demás reglas."
 msgstr "Keten geconsolideerd zonder de overige regels te wijzigen."
+
+msgid "Sin permiso para ejecutar Autocheck."
+msgstr "U hebt geen toestemming om Autocheck uit te voeren."
+
+msgid "Sin permiso para abrir Autocheck."
+msgstr "U hebt geen toestemming om Autocheck te openen."
+
+msgid "Autocheck de TaxoCommerce Redirects"
+msgstr "Autocheck van TaxoCommerce Redirects"
+
+msgid "Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin modificar redirecciones, visitas ni contenidos."
+msgstr "Handmatige, niet-destructieve diagnose: controleert functies en configuratie zonder omleidingen, bezoeken of inhoud te wijzigen."
+
+msgid "Ejecutar Autocheck"
+msgstr "Autocheck uitvoeren"
+
+msgid "Descargar resultados (JSON)"
+msgstr "Resultaten downloaden (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Uitvoeringsdatum:"
+
+msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
+msgstr "Autocheck is nog niet uitgevoerd op deze site."
+
+msgid "Correctos"
+msgstr "Geslaagd"
+
+msgid "Errores"
+msgstr "Fouten"
+
+msgid "Omitidos / externos"
+msgstr "Overgeslagen / extern"
+
+msgid "No ejecutadas"
+msgstr "Niet uitgevoerd"

@@ -1387,3 +1387,30 @@ msgstr ""
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr ""
+
+msgid "Sin permisos para ejecutar Autocheck."
+msgstr ""
+
+msgid "Sin permisos para descargar el autocheck."
+msgstr ""
+
+msgid "Ejecuta el autocheck antes de descargar el JSON."
+msgstr ""
+
+msgid "No se pudo generar el informe JSON."
+msgstr ""
+
+msgid "Acceso denegado a Autocheck."
+msgstr ""
+
+msgid "Autocheck"
+msgstr ""
+
+msgid "Ejecutar Autocheck"
+msgstr ""
+
+msgid "Descargar resultados (JSON)"
+msgstr ""
+
+msgid "Fecha de ejecución:"
+msgstr ""

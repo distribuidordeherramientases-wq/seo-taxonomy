@@ -1155,3 +1155,39 @@ msgstr "La cadena ha cambiado o no puede consolidarse. Revisa de nuevo el destin
 #: includes/class-admin.php:366
 msgid "Cadena consolidada sin modificar las demás reglas."
 msgstr "Cadena consolidada sin modificar las demás reglas."
+
+msgid "Sin permiso para ejecutar Autocheck."
+msgstr "Sin permiso para ejecutar Autocheck."
+
+msgid "Sin permiso para abrir Autocheck."
+msgstr "Sin permiso para abrir Autocheck."
+
+msgid "Autocheck de TaxoCommerce Redirects"
+msgstr "Autocheck de TaxoCommerce Redirects"
+
+msgid "Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin modificar redirecciones, visitas ni contenidos."
+msgstr "Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin modificar redirecciones, visitas ni contenidos."
+
+msgid "Ejecutar Autocheck"
+msgstr "Ejecutar Autocheck"
+
+msgid "Descargar resultados (JSON)"
+msgstr "Descargar resultados (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Fecha de ejecución:"
+
+msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
+msgstr "Todavía no se ha ejecutado el Autocheck en este sitio."
+
+msgid "Correctos"
+msgstr "Correctos"
+
+msgid "Errores"
+msgstr "Errores"
+
+msgid "Omitidos / externos"
+msgstr "Omitidos / externos"
+
+msgid "No ejecutadas"
+msgstr "No ejecutadas"
