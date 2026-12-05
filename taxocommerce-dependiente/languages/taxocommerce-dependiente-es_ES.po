@@ -2445,3 +2445,11 @@ msgstr "Ejecución programada vencida"
 #: includes/class-tcd-continuous-training.php
 msgid "Detailed diagnostics are refreshed when the page is reloaded."
 msgstr "Los diagnósticos detallados se actualizan al recargar la página."
+
+#: includes/class-tcd-continuous-training.php includes/class-tcd-manual.php
+msgid "While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron or the optional process supervisor."
+msgstr "Mientras este panel permanezca abierto, solicita el siguiente lote cuando corresponda. En segundo plano se utiliza WP-Cron o el supervisor de procesos opcional."
+
+#: includes/class-tcd-continuous-training.php
+msgid "Next eligible batch"
+msgstr "Siguiente lote disponible"

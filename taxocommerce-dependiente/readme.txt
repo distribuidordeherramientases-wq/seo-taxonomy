@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.62
+Stable tag: 0.3.63
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,6 +70,9 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.63 =
+* Integrate M12 with the optional process supervisor used by Academy and a native authenticated browser batch driver. All cron, supervisor and browser requests use the same connection-owned lock, snapshot identity, persisted next-eligible time, regulated batch and transaction checkpoint. Recover missing/overdue cron on ordinary visits; a failed cron schedule no longer prevents an eligible batch. The browser requests one batch at a time until completion, stop or error, with backoff; background operation still needs WordPress requests, cron or a supervisor. The browser renews its batch nonce after authenticated replies, allowing long sessions to continue; an expired login still requires authentication. No change to learning content, thresholds, previous snapshots or L1–L10. Issue #3281.
 
 = 0.3.62 =
 * Show live M12 progress from committed checkpoints. During detection show scanned records and completed source groups; during learning show exact resolved/total, successful, failed, deferred and pending units. Display last committed progress and scheduled execution (including overdue or missing schedule); refresh only the progress and quality tables through a read-only authenticated AJAX request while visible, with backoff on errors. Existing learning, scheduling, priority, data and diagnostics stay unchanged. Issue #3274.

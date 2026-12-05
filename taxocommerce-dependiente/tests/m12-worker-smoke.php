@@ -10,8 +10,17 @@ function current_time( $type ) { return '2026-12-01 20:00:00'; }
 function wp_generate_uuid4() { static $i = 0; return sprintf( '00000000-0000-4000-8000-%012d', ++$i ); }
 function sanitize_text_field( $v ) { return (string) $v; }
 function wp_next_scheduled( $hook ) { return $GLOBALS['scheduled'] ?? false; }
-function wp_schedule_single_event( $time, $hook, $args = array(), $error = false ) { $GLOBALS['scheduled'] = $time; return true; }
-function wp_clear_scheduled_hook( $hook ) { $GLOBALS['scheduled'] = false; }
+function wp_schedule_single_event( $time, $hook, $args = array(), $error = false ) {
+    if ( ! empty( $GLOBALS['cron_unavailable'] ) ) return false;
+    $GLOBALS['scheduled'] = $time; return true;
+}
+function wp_clear_scheduled_hook( $hook, $args = array(), $error = false ) { $GLOBALS['scheduled'] = false; return 1; }
+function wp_doing_cron() { return false; }
+function wp_doing_ajax() { return false; }
+function get_transient( $key ) { return $GLOBALS['transients'][$key] ?? false; }
+function set_transient( $key, $value, $ttl ) { $GLOBALS['transients'][$key] = $value; return true; }
+function seo_process_supervisor_settings() { return array( 'enabled' => ! empty( $GLOBALS['supervisor_enabled'] ) ); }
+function seo_process_supervisor_nudge( $delay, $source ) { $GLOBALS['nudges'][] = array( $delay, $source ); }
 function is_wp_error( $v ) { return false; }
 function check_m12( $v, $message ) { if ( ! $v ) throw new RuntimeException( $message ); }
 class TaxoCommerce_Dependiente_Academy {
@@ -30,7 +39,7 @@ class TaxoCommerce_Dependiente_Load {
     public static function begin() { return array(); }
     public static function finish( $sample, $count ) { check_m12( $count <= 30, 'Bounded batch' ); }
     public static function batch_size() { return 600; }
-    public static function delay() { return 1; }
+    public static function delay() { return 8; }
 }
 class TaxoCommerce_Dependiente_Sources {
     public static $live = array(
@@ -210,9 +219,33 @@ function m12_start() {
     $method->setAccessible( true );
     $method->invoke( null );
 }
-function m12_tick() { $GLOBALS['scheduled'] = false; TaxoCommerce_Dependiente_Continuous_Training::tick(); }
-function m12_finish() {
-    for ( $i = 0; $i < 3000 && TaxoCommerce_Dependiente_Continuous_Training::busy(); ++$i ) m12_tick();
+function m12_make_due( $at = 0 ) {
+    // Simulate elapsed scheduler time without sleeping in the fixture.
+    global $db;
+    $state = TaxoCommerce_Dependiente_Continuous_Training::state();
+    if ( ! in_array( $state['status'] ?? '', array( 'building', 'learning' ), true ) ) return;
+    $state['progress']['next_batch_at'] = $at;
+    $db->snapshots[$state['id']]['syllabus_json'] = wp_json_encode( $state['progress'] );
+}
+function m12_browser_step( $snapshot ) {
+    $method = new ReflectionMethod( 'TaxoCommerce_Dependiente_Continuous_Training', 'run_batch' );
+    $method->setAccessible( true );
+    return $method->invoke( null, $snapshot, 5, true );
+}
+function m12_tick() {
+    m12_make_due();
+    $GLOBALS['scheduled'] = false;
+    return TaxoCommerce_Dependiente_Continuous_Training::tick();
+}
+function m12_finish( $browser = false ) {
+    for ( $i = 0; $i < 3000 && TaxoCommerce_Dependiente_Continuous_Training::busy(); ++$i ) {
+        if ( $browser ) {
+            m12_make_due();
+            m12_browser_step( TaxoCommerce_Dependiente_Continuous_Training::state()['id'] );
+        } else {
+            m12_tick();
+        }
+    }
     check_m12( ! TaxoCommerce_Dependiente_Continuous_Training::busy(), 'Worker terminates within bounded fixture ticks' );
     return TaxoCommerce_Dependiente_Continuous_Training::state();
 }
@@ -249,11 +282,52 @@ try {
     check_m12( $summary['active'] && $summary['scanning'] && null === $summary['percent'] && 0 === $summary['scanned'] && 7 === $summary['groups_total'] && 'product_cat' === $summary['kind'], 'Scan shows real source progress without fake percentage' );
     $db->force_lock_busy = true; m12_tick(); $db->force_lock_busy = false;
     check_m12( TaxoCommerce_Dependiente_Continuous_Training::state()['progress']['cursor'] === 0, 'Concurrent worker excluded' );
+
+    // A real orphaned snapshot has no cron event and may predate next_batch_at.
+    $legacy = TaxoCommerce_Dependiente_Continuous_Training::state();
+    unset( $legacy['progress']['next_batch_at'] );
+    $db->snapshots[$run_id]['syllabus_json'] = wp_json_encode( $legacy['progress'] );
+    $GLOBALS['scheduled'] = false;
+    $GLOBALS['cron_unavailable'] = true;
+    check_m12( m12_browser_step( $run_id ), 'Browser advances a legacy active snapshot even when cron scheduling fails' );
+    $after_browser = TaxoCommerce_Dependiente_Continuous_Training::state();
+    check_m12( $run_id === $after_browser['id'] && TaxoCommerce_Dependiente_Continuous_Training::progress_summary( $after_browser )['scanned'] > 0 && ! wp_next_scheduled( 'tcd_continuous_training_tick' ), 'Cron-free batch preserved the checkpoint and advanced' );
+    check_m12( $after_browser['progress']['next_batch_at'] >= time() + 6, 'The same durable regulator delay applies to browser batches' );
+    check_m12( ! m12_browser_step( $run_id ) && ! TaxoCommerce_Dependiente_Continuous_Training::tick(), 'Duplicate early requests cannot bypass cooldown' );
+    check_m12( array() === TaxoCommerce_Dependiente_Continuous_Training::filter_manager_targets( array(), array(), 'fixture' ), 'Supervisor skips noneligible work' );
+    check_m12( $after_browser['progress'] === TaxoCommerce_Dependiente_Continuous_Training::state()['progress'], 'Early requests leave progress unchanged' );
+    m12_make_due();
+    check_m12( ! m12_browser_step( $run_id + 1 ), 'Stale browser cannot advance another snapshot' );
+    $db->force_lock_busy = true;
+    check_m12( ! m12_browser_step( $run_id ), 'Browser cannot overlap a worker' );
+    $db->force_lock_busy = false;
+    check_m12( TaxoCommerce_Dependiente_Continuous_Training::filter_pending_work( false ), 'Active M12 declares pending supervisor work' );
+    $GLOBALS['supervisor_enabled'] = true;
+    m12_make_due( time() );
+    check_m12( ! m12_browser_step( $run_id ), 'Browser first gives the enabled supervisor a chance' );
+    $targets = TaxoCommerce_Dependiente_Continuous_Training::filter_manager_targets( array(), array(), 'fixture' );
+    check_m12( 1 === count( $targets ) && 'dependiente_m12' === $targets[0]['type'] && $run_id === $targets[0]['data']['snapshot_id'], 'Supervisor target uses the existing callback contract' );
+    check_m12( call_user_func( $targets[0]['callback'], 5, 'fixture', $targets[0] ), 'Supervisor processes the same queue' );
+    m12_make_due( time() - 10 );
+    check_m12( m12_browser_step( $run_id ), 'A stalled optional supervisor cannot prevent browser fallback' );
+    $GLOBALS['supervisor_enabled'] = false;
+    $GLOBALS['cron_unavailable'] = false;
+    $GLOBALS['scheduled'] = false;
+    TaxoCommerce_Dependiente_Continuous_Training::watchdog();
+    check_m12( wp_next_scheduled( 'tcd_continuous_training_tick' ) > time() && ! empty( $GLOBALS['nudges'] ), 'Watchdog repairs missing schedule and nudges supervisor' );
+    $GLOBALS['scheduled'] = time() + 3600;
+    $GLOBALS['transients'] = array();
+    TaxoCommerce_Dependiente_Continuous_Training::watchdog();
+    check_m12( wp_next_scheduled( 'tcd_continuous_training_tick' ) < time() + 120, 'Watchdog also repairs implausibly distant schedules' );
     for ( $i = 0; $i < 10; ++$i ) m12_tick();
     $before = TaxoCommerce_Dependiente_Continuous_Training::state()['progress'];
     TaxoCommerce_Dependiente_Continuous_Training::stop(); m12_tick();
     check_m12( 'stopped' === TaxoCommerce_Dependiente_Continuous_Training::state()['status'], 'Stop persists and scheduled tick cannot advance' );
     check_m12( $before === TaxoCommerce_Dependiente_Continuous_Training::state()['progress'], 'Stop preserves exact checkpoint' );
+    check_m12( ! m12_browser_step( $run_id ) && ! TaxoCommerce_Dependiente_Continuous_Training::filter_pending_work( false ), 'All drivers honor stop' );
+    $GLOBALS['transients'] = array();
+    TaxoCommerce_Dependiente_Continuous_Training::watchdog();
+    check_m12( ! wp_next_scheduled( 'tcd_continuous_training_tick' ), 'Watchdog never restarts stopped M12' );
     m12_start();
     check_m12( $run_id === TaxoCommerce_Dependiente_Continuous_Training::state()['id'], 'Resume same run' );
     for ( $i = 0; $i < 3000 && 'building' === TaxoCommerce_Dependiente_Continuous_Training::state()['status']; ++$i ) m12_tick();
@@ -267,11 +341,15 @@ try {
     check_m12( 1 === $sealed['progress']['counts']['product_cat']['modified'], 'Category modification without post date' );
     TaxoCommerce_Dependiente_Sources::$live['product'][306] = 2; // Change after scan is deferred, not incorrectly certified.
     $db->fail_record_id = 307; // A DB failure after simulated learning must roll back both.
-    $state = m12_finish();
+    $GLOBALS['cron_unavailable'] = true;
+    $GLOBALS['scheduled'] = false;
+    $state = m12_finish( true );
     check_m12( 'error' === $state['status'] && ! isset( $db->knowledge['product:307'] ), 'Failed checkpoint rolls back learning' );
     m12_start();
     check_m12( $run_id === TaxoCommerce_Dependiente_Continuous_Training::state()['id'], 'Resume failed checkpoint' );
-    $state = m12_finish();
+    $state = m12_finish( true );
+    check_m12( ! wp_next_scheduled( 'tcd_continuous_training_tick' ) && ! m12_browser_step( $run_id ), 'Cron-free run finishes and browser stops on terminal state' );
+    $GLOBALS['cron_unavailable'] = false;
     check_m12( 'quality_failed' === $state['status'], 'Failed/deferred units visible' );
     $summary = TaxoCommerce_Dependiente_Continuous_Training::progress_summary( $state );
     check_m12( ! $summary['active'] && 100.0 === $summary['percent'] && 0 === $summary['pending'] && 1 === $summary['failed'] && 1 === $summary['deferred'] && $summary['processed'] === $summary['detected'] - 2, 'Finished progress is distinct from successful learning' );
@@ -291,7 +369,7 @@ try {
     check_m12( 100.0 === $summary['percent'] && 0 === $summary['resolved'] && 0 === $summary['pending'], 'Zero-change completed run has no pending work' );
     foreach ( $original_snapshots as $id => $snapshot ) check_m12( $snapshot === $db->snapshots[$id] && $original_items[$id] === $db->items[$id], 'Original course snapshots and material unchanged' );
     check_m12( 'original' === TaxoCommerce_Dependiente_Academy::state()['run_id'] && 'completed' === TaxoCommerce_Dependiente_Academy::state()['status'], 'Original course state unchanged' );
-    echo "PASS: M12 worker with 620 product IDs, 321 FAQ IDs, independent categories/pages/posts, stop/resume, concurrency, rollback, retirement, retry and zero-change run.\n";
+    echo "PASS: M12 worker with 620 product IDs, 321 FAQ IDs, independent categories/pages/posts, stop/resume, concurrency, rollback, retirement, retry and zero-change run; cron-free browser continuity, shared cooldown, stale snapshot, supervisor callbacks and watchdog recovery.\n";
 } catch ( Throwable $error ) {
     fwrite( STDERR, 'FAIL M12: ' . $error->getMessage() . PHP_EOL ); exit( 1 );
 }

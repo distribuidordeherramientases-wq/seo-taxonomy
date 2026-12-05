@@ -101,7 +101,7 @@ function tcd_i18n_parse_mo( $path ) {
 }
 
 $pot = tcd_i18n_parse_po( $root . '/languages/taxocommerce-dependiente.pot' );
-if ( 525 !== count( $pot ) ) {
+if ( 527 !== count( $pot ) ) {
 	tcd_i18n_fail( 'Unexpected POT size: ' . count( $pot ) );
 }
 $required_check_ids = array(
@@ -123,6 +123,7 @@ $required_check_ids = array(
     'Download technical incidents (JSON)',
     'Completed with pending corrections',
     'Source groups completed', 'Changes detected', 'Last saved progress',
+    'Next eligible batch', 'While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron or the optional process supervisor.',
     'Next scheduled execution', 'No scheduled execution recorded',
     'Scheduled execution overdue', 'Detailed diagnostics are refreshed when the page is reloaded.',
 );
