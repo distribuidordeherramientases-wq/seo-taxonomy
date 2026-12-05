@@ -3860,3 +3860,24 @@ msgstr "Geen toestemming om de zelfcontrole uit te voeren."
 #: includes/class-taxocommerce-core.php
 msgid "Private task agenda, calendar, categories and indicators."
 msgstr "Privé-taakagenda, kalender, categorieën en indicatoren."
+
+msgid "Edición masiva"
+msgstr "Bulk bewerken"
+
+msgid "Elementos por página"
+msgstr "Items per pagina"
+
+msgid "Recargar"
+msgstr "Opnieuw laden"
+
+msgid "Detener"
+msgstr "Stoppen"
+
+msgid "Añadir"
+msgstr "Toevoegen"
+
+msgid "Precio normal"
+msgstr "Normale prijs"
+
+msgid "Precio de oferta"
+msgstr "Aanbiedingsprijs"

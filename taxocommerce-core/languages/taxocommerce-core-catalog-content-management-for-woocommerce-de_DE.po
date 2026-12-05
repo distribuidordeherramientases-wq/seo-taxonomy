@@ -3861,3 +3861,24 @@ msgstr "Keine Berechtigung, den Selbsttest auszuführen."
 #: includes/class-taxocommerce-core.php
 msgid "Private task agenda, calendar, categories and indicators."
 msgstr "Private Aufgabenagenda, Kalender, Kategorien und Kennzahlen."
+
+msgid "Edición masiva"
+msgstr "Mehrfachbearbeitung"
+
+msgid "Elementos por página"
+msgstr "Elemente pro Seite"
+
+msgid "Recargar"
+msgstr "Neu laden"
+
+msgid "Detener"
+msgstr "Stoppen"
+
+msgid "Añadir"
+msgstr "Hinzufügen"
+
+msgid "Precio normal"
+msgstr "Regulärer Preis"
+
+msgid "Precio de oferta"
+msgstr "Angebotspreis"
