@@ -141,6 +141,11 @@ tcd_expect( false !== strpos( $html, 'tcd-product-link' ), 'Product feedback cod
 tcd_expect( false !== strpos( $html, 'tcd-store-grid' ), 'Storefront cards restore legacy commercial product layout' );
 tcd_expect( false !== strpos( $html, 'tcd-store-image' ), 'Product cards support image or missing-image placeholder' );
 tcd_expect( false !== strpos( $html, 'tcd-store-price' ), 'Product cards render WooCommerce price when available' );
+tcd_expect( false !== strpos( $html, 'data-dht-compare-product' ), 'REST recommendation cards support the same compare button as Templates' );
+tcd_expect( false !== strpos( $html, 'data-dht-compare-max="4"' ), 'Shared comparator limits assistant selections to four products' );
+tcd_expect( false !== strpos( $html, 'window.dhtInitCategoryCompare()' ), 'REST result render activates the shared Templates comparator' );
+tcd_expect( false !== strpos( $html, 'results.innerHTML=\'\';' ), 'Clearing a subsequent query removes the prior comparator and selections' );
+tcd_expect( false !== strpos( $html, 'Array.isArray(data.compare_data)' ), 'Absent Templates data gracefully disables comparison' );
 tcd_expect( false !== strpos( $html, 'class="tcd-discovery-category"' ), 'Category and descriptive links are full width after product results' );
 tcd_expect( false !== strpos( $html, 'tcd-choice-card' ), 'Ambiguous queries retain selectable clarification cards' );
 tcd_expect( false !== strpos( $html, 'responsePanel.hidden=matched' ), 'Confident product results take priority over generic response text' );
