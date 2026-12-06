@@ -217,15 +217,21 @@ final class Admin {
         echo '<p class="description">' . esc_html__( 'El nivel establece la carga máxima. Auditor adapta los lotes según duración, CPU del proceso PHP y memoria disponible. No mide el porcentaje global de CPU del servidor. Cambiarlo no reinicia el progreso.', 'taxocommerce-auditor' ) . '</p>';
         echo '</form>';
 
-        // Do not offer a second start while a scope is already active or
-        // paused: it would reject a valid existing cursor with HTTP 409.
+        // Optional provider-owned product improvement card; no dependency.
+        $has_improvement = 'products' === $scope && has_action( 'taxocommerce_auditor_render_product_improvement' );
+        // Do not offer a second audit start while a scope is already active.
         if ( ! in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
-            echo '<div class="taxocommerce-auditor-run-modes">';
+            echo '<div class="taxocommerce-auditor-run-modes' . ( $has_improvement ? ' has-product-improvement' : '' ) . '">';
             echo '<div class="taxocommerce-auditor-full">' . '<p>' . '<strong>' . esc_html__( 'Auditoría completa', 'taxocommerce-auditor' ) . '</strong>' . ' ' . esc_html__( '· recorre todo el bloque publicado por lotes y genera un JSON sin truncar la cola.', 'taxocommerce-auditor' ) . '</p>';
             self::action_form( $scope, 'start_full', $report ? __( 'Repetir auditoría completa', 'taxocommerce-auditor' ) : __( 'Auditar todo', 'taxocommerce-auditor' ), true );
             echo '</div>';
+            if ( $has_improvement ) {
+                do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, false, Workload::speed( $scope ) );
+            }
             self::filter_form( $scope, $report ? __( 'Repetir filtro', 'taxocommerce-auditor' ) : __( 'Auditar filtro', 'taxocommerce-auditor' ) );
             echo '</div>';
+        } elseif ( $has_improvement ) {
+            do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, true, Workload::speed( $scope ) );
         }
 
         if ( in_array( $status, array( 'queued', 'running' ), true ) ) {
@@ -399,7 +405,6 @@ final class Admin {
             self::render_quality( $report );
         } elseif ( 'plan' === $view ) {
             self::render_plan( $report );
-            do_action( 'taxocommerce_auditor_render_local_plan', $scope, $report );
         } elseif ( 'findings' === $view ) {
             self::render_findings( $report );
         } elseif ( 'balance' === $view ) {

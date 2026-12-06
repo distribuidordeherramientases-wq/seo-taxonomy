@@ -1,3 +1,11 @@
+## [0.3.29] — 2026-12-06 — Limpieza de controles duplicados (#3340)
+
+- Remove superseded Auditor plan renderer; keep the single dashboard launcher, standalone Vocabulary and JSON action logs.
+
+## [0.3.28] — 2026-12-06 — Mejora de productos desde cabecera (#3338)
+
+- Selector independiente de ámbito completo o filtrado, acción y velocidad, progreso, pausa/reanudación y JSON; aplicación segura opt-in. No requiere informe previo ni IA.
+
 ## [0.3.27] — 2026-12-06 — Enriquecimiento local (#3330)
 
 - Diagnóstico de enriquecimiento antes de ejecutar: propuestas concretas por producto, acciones por hallazgo, pendientes de evidencia y registro JSON correlacionado. Sin llamadas a IA.

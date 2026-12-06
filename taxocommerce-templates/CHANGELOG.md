@@ -1,3 +1,12 @@
+## [0.4.43] — 2026-12-06 — Editor de cabeceras por bloques en pestaña independiente (#3336)
+
+- Nueva pestaña administrativa «Cabecera», independiente del compositor FRONT y del editor PHP existente.
+- Editor de borradores por mercado y dispositivo con 1–4 columnas ajustables, bloques de logotipo, título, descripción, menú, buscador, imagen, enlace, botón, carrito, cuenta y espaciador.
+- Se incorporan seis paletas coordinadas, inspector por bloque, selección de imágenes con la biblioteca de medios, ordenación y vista previa sin ejecución de HTML de usuarios.
+- Configuración aislada en `tct_header_drafts_v1`, con capacidades de administrador, nonce, validación de esquema, saneamiento y `autoload=false`.
+- **No se modifica el frontend ni se activan automáticamente las cabeceras guardadas.** La publicación requerirá una etapa separada de renderizado y regresión visual.
+- Prueba de esquema en `tests/header-editor-smoke.php`. Issue #3336.
+
 ## [0.4.42] — 2026-12-06 — Facetas laterales compartidas para búsqueda y Dependiente (#3333)
 
 - Se añaden filtros accesibles y adaptables en la búsqueda de productos por marca, etiquetas, atributos y rango de precios.

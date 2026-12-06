@@ -146,6 +146,112 @@ final class TCV_Extractor {
     }
 
     /**
+     * A native WooCommerce field is eligible only when its own name is an
+     * exact match for the canonical field and it has one non-variation value.
+     * Text mentioning an accessory, material or battery is NOT such evidence.
+     */
+    public static function native_field( $names, $context ) {
+        $names = array_map( array( __CLASS__, 'normalize' ), $names );
+        $matches = array();
+        foreach ( (array) ( $context['native_pairs'] ?? array() ) as $pair ) {
+            if ( ! in_array( self::normalize( $pair['name'] ?? '' ), $names, true ) ) {
+                continue;
+            }
+            if ( empty( $pair['single'] ) || 1 !== count( $pair['values'] ?? array() ) ) {
+                return array( 'reason' => 'multiple_or_variable_native_values' );
+            }
+            $value = trim( (string) $pair['values'][0] );
+            if ( '' === $value ) {
+                return array( 'reason' => 'empty_native_value' );
+            }
+            $matches[] = array( 'name' => (string) $pair['name'], 'value' => $value );
+        }
+        if ( ! $matches ) {
+            return array( 'reason' => 'no_exact_native_field' );
+        }
+        if ( 1 !== count( array_unique( array_column( $matches, 'value' ) ) ) ) {
+            return array( 'reason' => 'conflicting_native_values', 'fields' => $matches );
+        }
+        return array( 'value' => $matches[0]['value'], 'fields' => $matches );
+    }
+
+    /** Evidence of identity, not merely the occurrence of a word in text. */
+    public static function identity_support( $label, $group, $context ) {
+        $needle = self::normalize( $label );
+        if ( '' === $needle ) {
+            return '';
+        }
+        $field = self::native_field( array( $group ), $context );
+        if ( isset( $field['value'] ) && self::normalize( $field['value'] ) === $needle ) {
+            return 'exact_named_native_field';
+        }
+        if ( ! in_array( $group, array( 'tipo', 'subtipo' ), true ) ) {
+            return '';
+        }
+        $title = self::normalize( $context['raw']['title'] ?? '' );
+        foreach ( (array) ( $context['brand_names'] ?? array() ) as $brand ) {
+            $brand = self::normalize( $brand );
+            if ( '' !== $brand && 0 === strpos( $title, $brand . ' ' ) ) {
+                $title = trim( substr( $title, strlen( $brand ) ) );
+                break;
+            }
+        }
+        // "Soporte para taladro" is not a taladro. Negated/compatibility
+        // text elsewhere in a title cannot establish the primary identity.
+        return $title === $needle || 0 === strpos( $title, $needle . ' ' ) ? 'exact_title_identity_prefix' : '';
+    }
+
+    /**
+     * Strict initial automatic attribute policy. Only copy a single explicit
+     * native field to the existing canonical master; no unit conversion, range
+     * interpretation, fuzzy label or free-text inference is authorized.
+     */
+    public static function native_attribute( $attribute, $terms, $context ) {
+        $field = self::native_field( array( $attribute['nombre'], str_replace( array( '_', '-' ), ' ', $attribute['slug'] ) ), $context );
+        if ( ! isset( $field['value'] ) ) {
+            return array( 'reason' => $field['reason'], 'fields' => $field['fields'] ?? array() );
+        }
+        $raw = $field['value'];
+        $candidate = array(
+            'attribute_id' => absint( $attribute['id'] ), 'attribute' => (string) $attribute['nombre'],
+            'confidence' => 0.99, 'source' => 'native_named_attribute',
+            'auto_evidence' => array( 'policy' => 'native_exact_single_v1', 'fields' => $field['fields'] ),
+        );
+        if ( 'termino' === $attribute['tipo'] ) {
+            $matches = array_values( array_filter( (array) $terms, static function ( $term ) use ( $raw ) {
+                return self::normalize( $term['label'] ) === self::normalize( $raw );
+            } ) );
+            if ( 1 !== count( $matches ) ) {
+                return array( 'reason' => 'no_unique_canonical_value', 'fields' => $field['fields'] );
+            }
+            $candidate['term_id'] = absint( $matches[0]['id'] );
+            $candidate['value'] = (string) $matches[0]['label'];
+        } elseif ( 'numero' === $attribute['tipo'] ) {
+            $base = trim( (string) ( $attribute['unidad_base'] ?? '' ) );
+            // DECIMAL(20,6): at most 14 integer and six fractional digits.
+            if ( '' === $base || ! preg_match( '/^([0-9]{1,14}(?:[.,][0-9]{1,6})?)\s*' . preg_quote( $base, '/' ) . '$/uD', $raw, $m ) ) {
+                return array( 'reason' => 'native_value_not_exact_base_unit', 'fields' => $field['fields'] );
+            }
+            $candidate['value'] = str_replace( ',', '.', $m[1] );
+            $candidate['unit'] = $base;
+        } else {
+            return array( 'reason' => 'unsupported_automatic_attribute_type', 'fields' => $field['fields'] );
+        }
+        return array( 'candidate' => $candidate );
+    }
+
+    /** Any disagreement with the independent local extraction blocks writing. */
+    public static function same_attribute_value( $a, $b ) {
+        if ( isset( $a['term_id'] ) || isset( $b['term_id'] ) ) {
+            return ! empty( $a['term_id'] ) && absint( $a['term_id'] ) === absint( $b['term_id'] ?? 0 );
+        }
+        return isset( $a['value'], $b['value'], $a['unit'], $b['unit'] ) &&
+            is_numeric( $a['value'] ) && is_numeric( $b['value'] ) &&
+            abs( (float) $a['value'] - (float) $b['value'] ) < 0.0000001 &&
+            trim( (string) $a['unit'] ) === trim( (string) $b['unit'] );
+    }
+
+    /**
      * Controlled technical attributes: existing active terms and aliases only.
      * Keeps the matched source as auditable evidence.
      */
