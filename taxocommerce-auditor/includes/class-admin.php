@@ -219,9 +219,8 @@ final class Admin {
 
         // Optional provider-owned product improvement card; no dependency.
         $has_improvement = 'products' === $scope && has_action( 'taxocommerce_auditor_render_product_improvement' );
-        $audit_busy = in_array( $status, array( 'queued', 'running', 'paused' ), true );
         // Do not offer a second audit start while a scope is already active.
-        if ( ! $audit_busy ) {
+        if ( ! in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
             echo '<div class="taxocommerce-auditor-run-modes' . ( $has_improvement ? ' has-product-improvement' : '' ) . '">';
             echo '<div class="taxocommerce-auditor-full">' . '<p>' . '<strong>' . esc_html__( 'Auditoría completa', 'taxocommerce-auditor' ) . '</strong>' . ' ' . esc_html__( '· recorre todo el bloque publicado por lotes y genera un JSON sin truncar la cola.', 'taxocommerce-auditor' ) . '</p>';
             self::action_form( $scope, 'start_full', $report ? __( 'Repetir auditoría completa', 'taxocommerce-auditor' ) : __( 'Auditar todo', 'taxocommerce-auditor' ), true );
