@@ -185,6 +185,74 @@ final class TCSUP_Catalog_Automation {
 		return true;
 	}
 
+	/** Only explicitly selected price basis, same currency and a verified single offer. */
+	public static function price_changes( $row, $result, $basis ) {
+		$none = array( 'status' => 'unverified', 'changes' => array() );
+		$price = $result['preview']['price'] ?? '';
+		$currency = $result['preview']['currency'] ?? '';
+		if ( ! in_array( $basis, array( 'gross', 'net' ), true ) || 200 !== (int) ( $result['meta']['http_status'] ?? 0 ) || ! TCSUP_Stock_Adapter::confirmed( $result ) || empty( $result['meta']['price_verified'] )
+			|| ! is_string( $price ) || ! preg_match( '/^[0-9]{1,10}(?:\.[0-9]{1,6})?$/D', $price ) || (float) $price <= 0
+			|| ! preg_match( '/^[A-Z]{3}$/D', $currency ) || $currency !== ( $row['moneda'] ?? '' )
+			|| ( isset( $result['meta']['tax_included'] ) && ( 'gross' === $basis ) !== $result['meta']['tax_included'] ) ) {
+			return $none;
+		}
+		$primary = 'gross' === $basis ? 'precio_con_iva' : 'precio_sin_iva';
+		$other = 'gross' === $basis ? 'precio_sin_iva' : 'precio_con_iva';
+		$values = array( $primary => number_format( (float) $price, 6, '.', '' ) );
+		$tax = $row['iva_porcentaje'] ?? null;
+		if ( null !== $tax && '' !== $tax && is_numeric( $tax ) && (float) $tax >= 0 && (float) $tax <= 100 ) {
+			$factor = 1 + (float) $tax / 100;
+			$values[ $other ] = number_format( 'gross' === $basis ? (float) $price / $factor : (float) $price * $factor, 6, '.', '' );
+		} elseif ( null !== ( $row[ $other ] ?? null ) && '' !== $row[ $other ] ) {
+			// Never leave a previously known companion price inconsistent.
+			return array( 'status' => 'unknown_tax', 'changes' => array() );
+		}
+		$changes = array_filter( $values, static function ( $value, $key ) use ( $row ) {
+			return null === ( $row[ $key ] ?? null ) || abs( (float) $row[ $key ] - (float) $value ) >= 0.0000005;
+		}, ARRAY_FILTER_USE_BOTH );
+		return array( 'status' => $changes ? 'updated' : 'unchanged', 'changes' => $changes );
+	}
+
+	public static function known_url( $supplier, $url ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Use the current supplier inventory, including rejected and pending rows.
+		$id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE proveedor=%s AND (url_origen=%s OR url_canonica=%s) LIMIT 1', TCSUP_Schema::catalog_table(), $supplier, $url, $url ) );
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( 'inventory_query' );
+		}
+		return (bool) $id;
+	}
+
+	/** Never publish, relink, overwrite or resurrect an existing supplier reference. */
+	public static function insert_pending( $plan, $candidate, $result ) {
+		global $wpdb;
+		if ( ! TCSUP_Stock_Job::owns_lock() || ! TCSUP_Stock_Adapter::confirmed( $result ) || 200 !== (int) $result['meta']['http_status'] || ! user_can( (int) $plan['owner'], TCSUP_Admin::capability() ) ) {
+			return 'unverified';
+		}
+		$currency = $result['preview']['currency'] ?? '';
+		if ( ! preg_match( '/^[A-Z]{3}$/D', $currency ) ) {
+			return 'unverified';
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Check all supplier states and markets before a pending-only insertion.
+		$known = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE proveedor=%s AND (sku=%s OR proveedor_id_externo=%s OR (%s<>%s AND mpn=%s) OR url_origen=%s OR url_canonica=%s) LIMIT 1', TCSUP_Schema::catalog_table(), $plan['supplier'], $candidate['sku'], $candidate['proveedor_id_externo'], $candidate['mpn'], '', $candidate['mpn'], $candidate['url_origen'], $candidate['url_canonica'] ) );
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( 'inventory_query' );
+		}
+		if ( $known ) {
+			return 'existing';
+		}
+		$now = gmdate( 'Y-m-d H:i:s' );
+		$data = array_merge( $candidate, array( 'proveedor' => $plan['supplier'], 'pais_origen' => $plan['country'] ?: substr( $plan['market'], 3 ), 'moneda' => $currency, 'estado_seleccion' => 'pendiente', 'estado_sincronizacion' => 'nuevo', 'modo_imagenes' => 'external', 'primera_importacion' => $now, 'ultima_importacion' => $now, 'creado' => $now, 'actualizado' => $now ) );
+		$stock = TCSUP_Stock_Store::changes( array( 'stock_failure_count' => 0, 'stock_last_known_quantity' => null, 'stock_cantidad' => null ), $result );
+		$data = array_merge( $data, $stock, self::price_changes( $data, $result, $plan['price_basis'] )['changes'] );
+		$data['hash_producto'] = hash( 'sha256', wp_json_encode( $candidate ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- New pending supplier row; existing records are never overwritten.
+		if ( false === $wpdb->insert( TCSUP_Schema::catalog_table(), $data ) ) {
+			return 'insert_error';
+		}
+		return 'inserted_pending';
+	}
+
 	private static function guard( $nonce ) {
 		if ( ! current_user_can( TCSUP_Admin::capability() ) ) {
 			wp_die( esc_html__( 'You do not have permission to manage TaxoCommerce Suppliers.', 'taxocommerce-suppliers' ) );
@@ -224,7 +292,7 @@ final class TCSUP_Catalog_Automation {
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="tcsup_catalog_plan">
 			<?php wp_nonce_field( 'tcsup_catalog_plan' ); ?>
-			<p><label><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?> <input name="supplier" required maxlength="190" value="<?php echo esc_attr( $plan['supplier'] ); ?>" <?php readonly( '' !== $plan['supplier'] ); ?>></label></p>
+			<p><label><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?> <input name="supplier" required maxlength="190" value="<?php echo esc_attr( $plan['supplier'] ); ?>" <?php if ( '' !== $plan['supplier'] ) : ?>readonly<?php endif; ?>></label></p>
 			<p><label><?php esc_html_e( 'Supplier domain', 'taxocommerce-suppliers' ); ?> <input name="host" placeholder="example.com" value="<?php echo esc_attr( $plan['host'] ); ?>"></label>
 				<label><?php esc_html_e( 'Market country', 'taxocommerce-suppliers' ); ?> <input name="country" maxlength="2" value="<?php echo esc_attr( $plan['country'] ); ?>"></label></p>
 			<p><label><?php esc_html_e( 'Schedule time (site timezone)', 'taxocommerce-suppliers' ); ?> <input name="hour" type="time" required value="<?php echo esc_attr( $plan['hour'] ); ?>"></label>
