@@ -4,7 +4,7 @@ Tags: ai, openai, integration, automation, administration
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,7 +33,7 @@ If an administrator explicitly tests the connection or an authorized future inte
 == Installation ==
 
 1. Install and activate TaxoCommerce AI using WordPress.
-2. Open TaxoCommerce AI > API connection.
+2. Open TaxoCommerce Core > TaxoCommerce AI > API connection when Core is active, or TaxoCommerce AI > API connection when installed independently.
 3. Set TCAI_OPENAI_API_KEY in the server's wp-config.php, outside GitHub. Configure your model and its current rates, positive budget and output limit.
 4. Explicitly test the connection. This is a paid API operation if free credits are unavailable.
 5. Review Integrations, Usage and costs, and Checks. Authorization alone never makes requests.
@@ -53,6 +53,9 @@ No.
 No. Use an OpenAI API project key and check the API billing and credit balance separately.
 
 == Changelog ==
+
+= 0.1.1 =
+* Integrate the AI menu with the TaxoCommerce family when Core is active; preserve independent administration otherwise.
 
 = 0.1.0 =
 * Initial optional AI infrastructure, explicit connection test, integration authorization, accounting, manuals and local checks.
