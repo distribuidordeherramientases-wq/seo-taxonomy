@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class TCV_Local_Enrichment {
     const LAST = 'tcv_local_enrichment_last_job';
+    const HISTORY = 'tcv_local_enrichment_recent_jobs';
     const DICTIONARY_VERSION = 'es-tools-1';
     private static $audit_concepts = array();
     private static $audit_relations = array();
@@ -17,6 +18,7 @@ final class TCV_Local_Enrichment {
         add_filter( 'taxocommerce_auditor_product_vocabulary_count', array( __CLASS__, 'audit_count' ), 10, 2 );
         add_filter( 'taxocommerce_auditor_product_semantic_findings', array( __CLASS__, 'audit_findings' ), 10, 3 );
         add_action( 'taxocommerce_auditor_render_local_plan', array( __CLASS__, 'render_auditor' ), 10, 2 );
+        add_action( 'taxocommerce_auditor_render_plan_action', array( __CLASS__, 'render_plan_action' ), 10, 2 );
         add_action( 'admin_post_tcv_enrichment_export', array( __CLASS__, 'export' ) );
         add_filter( 'taxocommerce_vocabulary_linguistic_relations', array( __CLASS__, 'read_relations' ), 10, 2 );
     }
@@ -132,12 +134,55 @@ final class TCV_Local_Enrichment {
         if ( null === $concepts ) {
             return $findings;
         }
-        $missing = array_intersect( self::missing_groups( $concepts ), array( 'tipo', 'rol', 'aplicacion' ) );
-        if ( $missing ) {
-            $findings[] = self::finding( 'product_semantic_groups_missing', 'low', $id, $title, implode( ', ', $missing ),
-                __( 'Revisar grupos ausentes con el clasificador local de Vocabulary.', 'taxocommerce-vocabulary' ) );
+        // Auditor never creates classifier proposals or modifies the master.
+        // Re-run the same local analysis with fresh data on an explicit action.
+        try {
+            $preview = TCV_Classifier::analyze_product( $id, array( 'labels', 'attributes' ), true, false );
+        } catch ( Throwable $exception ) {
+            $preview = new WP_Error( 'tcv_local_diagnosis_error', __( 'No se pudo completar el diagnóstico local.', 'taxocommerce-vocabulary' ) );
         }
-        $missing_relations = array();
+        if ( is_wp_error( $preview ) ) {
+            $findings[] = self::finding( 'product_local_diagnosis_unavailable', 'info', $id, $title, $preview->get_error_code(),
+                __( 'No se pudo completar el diagnóstico local.', 'taxocommerce-vocabulary' ), 'source_unavailable' );
+        } else {
+            if ( ! empty( $preview['labels'] ) ) {
+                $proposals = array();
+                foreach ( $preview['labels'] as $candidate ) {
+                    $proposals[] = array( 'group' => $candidate['group'], 'term' => $candidate['label'], 'vocabulary_id' => absint( $candidate['vocabulary_id'] ?? 0 ),
+                        'confidence' => (float) $candidate['confidence'], 'state' => $candidate['state'], 'evidence' => $candidate['evidence'] ?? array() );
+                }
+                $findings[] = self::finding( 'product_local_classification', 'low', $id, $title,
+                    self::describe_labels( $proposals ), __( 'Completar grupos semánticos con las propuestas de Vocabulary.', 'taxocommerce-vocabulary' ),
+                    'local_available', 'classification', $proposals );
+            }
+            $missing = array_intersect( self::missing_groups( $concepts ), array( 'tipo', 'rol', 'aplicacion' ) );
+            $unresolved = array_values( array_diff( $missing, array_column( $preview['labels'], 'group' ) ) );
+            if ( $unresolved ) {
+                $findings[] = self::finding( 'product_semantic_groups_missing', 'low', $id, $title, implode( ', ', $unresolved ),
+                    __( 'Faltan grupos sin una propuesta local respaldada. Revisar la fuente o solicitar ayuda externa.', 'taxocommerce-vocabulary' ), 'needs_evidence' );
+            }
+            if ( ! empty( $preview['conflicts'] ) ) {
+                $conflicts = array();
+                foreach ( $preview['conflicts'] as $candidate ) {
+                    $conflicts[] = array( 'group' => $candidate['group'], 'term' => $candidate['label'], 'confidence' => $candidate['confidence'],
+                        'state' => 'review', 'evidence' => $candidate['evidence'] ?? array() );
+                }
+                $findings[] = self::finding( 'product_local_classification_conflict', 'low', $id, $title, self::describe_labels( $conflicts ),
+                    __( 'Contrastar las etiquetas existentes; no se sustituyen automáticamente.', 'taxocommerce-vocabulary' ), 'manual_review', '', $conflicts );
+            }
+            if ( ! empty( $preview['attributes'] ) ) {
+                $names = array();
+                foreach ( $preview['attributes'] as $candidate ) {
+                    $names[] = $candidate['attribute'] . ': ' . $candidate['value'] . ( empty( $candidate['unit'] ) ? '' : ' ' . $candidate['unit'] ) . ' [' . $candidate['source'] . ']';
+                }
+                $findings[] = self::finding( 'product_local_attributes', 'low', $id, $title, implode( '; ', $names ),
+                    __( 'Extraer los atributos identificados y preparar propuestas para aprobar.', 'taxocommerce-vocabulary' ),
+                    'local_available', 'attributes', $preview['attributes'] );
+            }
+        }
+
+        $proposals = array();
+        $descriptions = array();
         $unknown = array();
         $unavailable = array();
         foreach ( $concepts as $concept ) {
@@ -154,31 +199,85 @@ final class TCV_Local_Enrichment {
                 $unavailable[] = $concept['label'];
                 continue;
             }
-            $candidates = self::dictionary( $group, $concept['label'] );
-            $absent = self::missing_relations( $stored, $candidates );
+            $absent = self::missing_relations( $stored, self::dictionary( $group, $concept['label'] ) );
             if ( $absent ) {
-                $missing_relations[] = $concept['label'] . ': ' . implode( ', ', array_column( $absent, 'term' ) );
+                $terms = array();
+                foreach ( $absent as $candidate ) {
+                    $candidate['concept_id'] = $concept_id;
+                    $candidate['concept'] = $concept['label'];
+                    $candidate['group'] = $group;
+                    $proposals[] = $candidate;
+                    $terms[] = self::relation_kind_label( $candidate['kind'] ) . ': ' . $candidate['term'];
+                }
+                $descriptions[] = strtoupper( $group ) . ' ' . $concept['label'] . ' → ' . implode( ', ', $terms );
             } elseif ( ! in_array( 'verb', array_column( $stored, 'kind' ), true ) ) {
                 $unknown[] = $concept['label'];
             }
         }
-        if ( $missing_relations ) {
-            $findings[] = self::finding( 'product_linguistic_relations_missing', 'low', $id, $title, implode( '; ', $missing_relations ),
-                __( 'Incorporar relaciones respaldadas por el diccionario local desde el plan priorizado.', 'taxocommerce-vocabulary' ) );
+        if ( $proposals ) {
+            $findings[] = self::finding( 'product_linguistic_relations_missing', 'low', $id, $title, implode( '; ', $descriptions ),
+                __( 'Incorporar relaciones respaldadas por el diccionario local desde el plan priorizado.', 'taxocommerce-vocabulary' ),
+                'local_available', 'relations', $proposals );
         }
         if ( $unknown ) {
             $findings[] = self::finding( 'product_linguistic_coverage_unknown', 'info', $id, $title, implode( '; ', $unknown ),
-                __( 'Cobertura desconocida: revisar la pertinencia y buscar evidencia adicional antes de consultar IA.', 'taxocommerce-vocabulary' ) );
+                __( 'Cobertura desconocida: revisar la pertinencia y buscar evidencia adicional antes de consultar IA.', 'taxocommerce-vocabulary' ), 'needs_evidence' );
         }
         if ( $unavailable ) {
             $findings[] = self::finding( 'product_linguistic_source_unavailable', 'info', $id, $title, implode( '; ', $unavailable ),
-                __( 'No se pudo consultar el maestro de relaciones lingüísticas.', 'taxocommerce-vocabulary' ) );
+                __( 'No se pudo consultar el maestro de relaciones lingüísticas.', 'taxocommerce-vocabulary' ), 'source_unavailable' );
+        }
+        $units = self::normalize_attributes( $id, false );
+        if ( 'source_unavailable' === $units['status'] ) {
+            $findings[] = self::finding( 'product_local_units_unavailable', 'info', $id, $title, 'canonical_attributes',
+                __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary' ), 'source_unavailable' );
+        } elseif ( ! empty( $units['proposals'] ) ) {
+            $safe = array();
+            $manual = array();
+            foreach ( $units['proposals'] as $candidate ) {
+                if ( 'pending_approval' === $candidate['status'] ) {
+                    $safe[] = $candidate;
+                } else {
+                    $manual[] = $candidate;
+                }
+            }
+            if ( $safe ) {
+                $findings[] = self::finding( 'product_local_unit_normalization', 'low', $id, $title, self::describe_units( $safe ),
+                    __( 'Normalizar el formato de las unidades sin modificar el valor numérico.', 'taxocommerce-vocabulary' ), 'local_available', 'normalization', $safe );
+            }
+            if ( $manual ) {
+                $findings[] = self::finding( 'product_local_unit_review', 'info', $id, $title, self::describe_units( $manual ),
+                    __( 'Verificar unidades y magnitudes antes de convertir valores.', 'taxocommerce-vocabulary' ), 'manual_review', '', $manual );
+            }
         }
         return $findings;
     }
 
-    private static function finding( $code, $severity, $id, $title, $evidence, $recommendation ) {
-        return array( 'code' => $code, 'severity' => $severity, 'entity_type' => 'product', 'entity_id' => absint( $id ), 'title' => $title, 'evidence' => $evidence, 'recommendation' => $recommendation );
+    private static function relation_kind_label( $kind ) {
+        $labels = array( 'verb' => __( 'Verbo', 'taxocommerce-vocabulary' ), 'related_noun' => __( 'Sustantivo relacionado', 'taxocommerce-vocabulary' ), 'synonym' => __( 'Sinónimo', 'taxocommerce-vocabulary' ) );
+        return $labels[ $kind ] ?? $kind;
+    }
+
+    private static function describe_labels( $proposals ) {
+        $out = array();
+        foreach ( $proposals as $candidate ) {
+            $out[] = strtoupper( $candidate['group'] ) . ': ' . $candidate['term'] . ' (' . round( 100 * $candidate['confidence'], 1 ) . '%)';
+        }
+        return implode( '; ', $out );
+    }
+
+    private static function describe_units( $proposals ) {
+        $out = array();
+        foreach ( $proposals as $candidate ) {
+            $out[] = $candidate['nombre'] . ': [' . $candidate['unidad'] . '] → [' . $candidate['proposed_unit'] . ']';
+        }
+        return implode( '; ', $out );
+    }
+
+    private static function finding( $code, $severity, $id, $title, $evidence, $recommendation, $state, $action = '', $proposals = array() ) {
+        return array( 'code' => $code, 'severity' => $severity, 'entity_type' => 'product', 'entity_id' => absint( $id ),
+            'title' => $title, 'evidence' => $evidence, 'recommendation' => $recommendation,
+            'local_enrichment' => array( 'provider' => 'vocabulary', 'state' => $state, 'action' => $action, 'proposals' => $proposals, 'tokens' => 0 ) );
     }
 
     public static function missing_relations( $stored, $candidates ) {
@@ -326,7 +425,7 @@ final class TCV_Local_Enrichment {
         $apply = 'safe' === ( $job['mode'] ?? 'review' );
         $eligible = 'publish' === get_post_status( $id ) && 'product' === get_post_type( $id );
         $before = $eligible ? self::concepts( $id ) : array();
-        $row = array( 'product_id' => $id, 'title' => get_the_title( $id ), 'actions' => $actions, 'before' => $before, 'status' => 'processing', 'results' => array(), 'applied' => 0, 'proposed' => 0, 'pending' => 0, 'failures' => 0 );
+        $row = array( 'product_id' => $id, 'title' => get_the_title( $id ), 'actions' => $actions, 'audit_task_id' => $job['audit_task_id'] ?? '', 'before' => $before, 'status' => 'processing', 'results' => array(), 'applied' => 0, 'proposed' => 0, 'pending' => 0, 'failures' => 0 );
         $intent = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
         $started = false === $intent ? false : $wpdb->query( $wpdb->prepare(
             'INSERT IGNORE INTO %i (run_id,product_id,payload) VALUES (%s,%d,%s)', $table, $run, $id, $intent
@@ -487,7 +586,59 @@ final class TCV_Local_Enrichment {
     public static function save_job( $job ) {
         if ( ! empty( $job['local_actions'] ) ) {
             update_option( self::LAST, $job, false );
+            $history = (array) get_option( self::HISTORY, array() );
+            unset( $history[ $job['id'] ] );
+            $history = array( $job['id'] => $job ) + $history;
+            update_option( self::HISTORY, array_slice( $history, 0, 20, true ), false );
         }
+    }
+
+    /**
+     * A plan row is executable only when the local provider supplied evidence.
+     * The POST recomputes live evidence and never trusts proposed data values.
+     */
+    public static function render_plan_action( $row, $report ) {
+        if ( ! current_user_can( 'manage_options' ) || 'product' !== ( $row['entity_type'] ?? '' ) ) {
+            return;
+        }
+        $local = $row['local_enrichment'] ?? array();
+        if ( 'vocabulary' !== ( $local['provider'] ?? '' ) ) {
+            return;
+        }
+        $state = $local['state'] ?? '';
+        if ( 'needs_evidence' === $state ) {
+            echo '<p><small>' . esc_html__( 'Pendiente de evidencia adicional; no se ha consultado IA.', 'taxocommerce-vocabulary' ) . '</small></p>';
+            return;
+        }
+        if ( 'local_available' !== $state ) {
+            return;
+        }
+        $action = $local['action'] ?? '';
+        $labels = array(
+            'classification' => __( 'Completar etiquetas seguras', 'taxocommerce-vocabulary' ),
+            'attributes' => __( 'Preparar atributos para aprobar', 'taxocommerce-vocabulary' ),
+            'relations' => __( 'Incorporar verbos, sustantivos y sinónimos', 'taxocommerce-vocabulary' ),
+            'normalization' => __( 'Aplicar normalización segura', 'taxocommerce-vocabulary' ),
+        );
+        $id = absint( $row['entity_id'] ?? 0 );
+        if ( ! $id || ! isset( $labels[ $action ] ) || empty( $local['proposals'] ) ) {
+            return;
+        }
+        $job = TCV_Classifier_Batch::status();
+        $busy = in_array( $job['status'] ?? '', array( 'running', 'paused' ), true );
+        // Each form has one product ID, one allowed action and an explicit
+        // administrator click. Attributes always remain review-only.
+        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+        wp_nonce_field( 'tcv_classifier_job', '_wpnonce', false );
+        $fields = array( 'action' => 'tcv_classifier_job', 'operation' => 'start_local', 'return_to' => 'auditor',
+            'local_scope' => 'filtered', 'local_search' => $id, 'local_rows' => 1,
+            'local_action' => $action, 'local_task_id' => (string) ( $row['task_id'] ?? '' ),
+            'cpu_level' => $job['level'] ?? 2, 'apply_safe' => 'attributes' === $action ? '0' : '1' );
+        foreach ( $fields as $key => $value ) {
+            echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $value ) . '">';
+        }
+        echo '<p><button class="button button-small" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html( $labels[ $action ] ) . '</button></p></form>';
+        echo '<small>' . esc_html__( 'Solo este producto; se comprueba de nuevo la evidencia local. Las relaciones se guardan por concepto.', 'taxocommerce-vocabulary' ) . '</small>';
     }
 
     public static function render_auditor( $scope, $report ) {
@@ -541,7 +692,17 @@ final class TCV_Local_Enrichment {
         echo '</form>';
         if ( ! empty( $last['id'] ) ) {
             echo '<p><strong>' . esc_html__( 'Última ejecución local', 'taxocommerce-vocabulary' ) . '</strong> <code>' . esc_html( (string) ( $last['status'] ?? '' ) ) . '</code> · ' . esc_html( (string) ( $last['processed'] ?? 0 ) . '/' . (string) ( $last['total'] ?? 0 ) ) . ' · ' . esc_html__( 'Propuestas', 'taxocommerce-vocabulary' ) . ': ' . esc_html( (string) ( $last['proposed'] ?? 0 ) ) . ' · ' . esc_html__( 'Aplicadas', 'taxocommerce-vocabulary' ) . ': ' . esc_html( (string) ( $last['applied'] ?? 0 ) ) . ' · ' . esc_html__( 'Pendientes', 'taxocommerce-vocabulary' ) . ': ' . esc_html( (string) ( $last['pending'] ?? 0 ) ) . ' · ' . esc_html__( 'Errores', 'taxocommerce-vocabulary' ) . ': ' . esc_html( (string) ( $last['failures'] ?? 0 ) ) . '</p>';
+            echo '<p>' . esc_html__( 'El informe de Auditor es una instantánea. Repite el análisis después de aplicar cambios.', 'taxocommerce-vocabulary' ) . '</p>';
             echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tcv_enrichment_export' ), 'tcv_enrichment_export' ) ) . '">' . esc_html__( 'Descargar registro JSON de acciones', 'taxocommerce-vocabulary' ) . '</a> <a href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-vocabulary&tab=classifier' ) ) . '">' . esc_html__( 'Revisar propuestas de Vocabulary', 'taxocommerce-vocabulary' ) . '</a></p>';
+            $history = (array) get_option( self::HISTORY, array() );
+            if ( count( $history ) > 1 ) {
+                echo '<details><summary>' . esc_html__( 'Historial de acciones locales', 'taxocommerce-vocabulary' ) . '</summary><ul>';
+                foreach ( $history as $previous ) {
+                    $url = wp_nonce_url( add_query_arg( 'run', $previous['id'], admin_url( 'admin-post.php?action=tcv_enrichment_export' ) ), 'tcv_enrichment_export' );
+                    echo '<li><a href="' . esc_url( $url ) . '">' . esc_html( (string) ( $previous['started_at'] ?? '' ) . ' · ' . implode( ', ', (array) ( $previous['local_actions'] ?? array() ) ) . ' · ' . (string) ( $previous['status'] ?? '' ) . ' · ' . (string) ( $previous['filters']['search'] ?? '' ) ) . ' · JSON</a></li>';
+                }
+                echo '</ul></details>';
+            }
         }
         echo '</div>';
     }
@@ -552,6 +713,12 @@ final class TCV_Local_Enrichment {
         }
         check_admin_referer( 'tcv_enrichment_export' );
         $job = get_option( self::LAST, array() );
+        // Read-only, authenticated JSON selection.
+        $run = isset( $_GET['run'] ) && is_string( $_GET['run'] ) ? sanitize_text_field( wp_unslash( $_GET['run'] ) ) : '';
+        if ( '' !== $run ) {
+            $history = (array) get_option( self::HISTORY, array() );
+            $job = $history[ $run ] ?? array();
+        }
         if ( empty( $job['id'] ) ) {
             wp_die( esc_html__( 'No hay registro de enriquecimiento.', 'taxocommerce-vocabulary' ) );
         }

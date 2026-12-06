@@ -135,6 +135,10 @@ final class TCV_Classifier_Batch {
                     'rows' => isset( $_POST['local_rows'] ) && is_scalar( $_POST['local_rows'] ) ? min( 250, max( 1, absint( wp_unslash( $_POST['local_rows'] ) ) ) ) : 10,
                 );
                 $job['local_actions'] = $actions;
+                $task_id = isset( $_POST['local_task_id'] ) && is_string( $_POST['local_task_id'] ) ? sanitize_key( wp_unslash( $_POST['local_task_id'] ) ) : '';
+                if ( preg_match( '/^tc-aud-[a-f0-9]{20}$/D', $task_id ) && 'filtered' === $scope && ctype_digit( $filters['search'] ) && 1 === $filters['rows'] && 1 === count( $actions ) ) {
+                    $job['audit_task_id'] = $task_id;
+                }
                 $job['filters'] = $filters;
                 $job['pending'] = 0;
                 if ( 'filtered' === $scope ) {

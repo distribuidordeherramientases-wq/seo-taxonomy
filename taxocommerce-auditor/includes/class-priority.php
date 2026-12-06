@@ -80,13 +80,42 @@ final class Priority {
             $status = 'REVIEW_REQUIRED';
         }
 
+        // Optional local enrichment is a recommendation, not an authorization.
+        // An unavailable or insufficient source must never be shown as clean.
+        $local = $finding['local_enrichment'] ?? array();
+        if ( 'vocabulary' === ( $local['provider'] ?? '' ) && 'product' === $type && ! $needs_source && ! in_array( $code, $critical_integrity, true ) ) {
+            $local_state = $local['state'] ?? '';
+            if ( 'local_available' === $local_state && ! empty( $local['proposals'] ) && in_array( $local['action'] ?? '', array( 'classification', 'attributes', 'relations', 'normalization' ), true ) ) {
+                $priority = 'P2';
+                $action_class = 'ENRIQUECIMIENTO_LOCAL';
+                $status = 'LOCAL_ACTION_AVAILABLE';
+            } elseif ( 'needs_evidence' === $local_state ) {
+                $priority = 'P2';
+                $action_class = 'ESPERAR_ENRIQUECIMIENTO';
+                $status = 'NEEDS_ADDITIONAL_EVIDENCE';
+            } elseif ( 'source_unavailable' === $local_state ) {
+                $priority = 'P4';
+                $action_class = 'REVISAR';
+                $status = 'SOURCE_UNAVAILABLE';
+            } elseif ( 'manual_review' === $local_state ) {
+                $priority = 'P4';
+                $action_class = 'REVISAR';
+                $status = 'REVIEW_REQUIRED';
+            }
+        }
+        if ( 'product_vocabulary_unavailable' === $code ) {
+            $status = 'SOURCE_UNAVAILABLE';
+            $action_class = 'REVISAR';
+            $priority = 'P4';
+        }
+
         // High scores sort only within priority. They do not authorize edits.
         $finding['task_id'] = 'tc-aud-' . substr( hash( 'sha256', $code . '|' . $type . '|' . $id ), 0, 20 );
         $finding['priority'] = $priority;
         $finding['priority_score'] = self::BASE[ $priority ] + self::SEVERITY_WEIGHT[ $severity ];
         $finding['action_class'] = $action_class;
         $finding['status'] = $status;
-        $finding['ready_now'] = in_array( $status, array( 'REVIEW_REQUIRED', 'READY_FOR_EDITOR' ), true );
+        $finding['ready_now'] = in_array( $status, array( 'REVIEW_REQUIRED', 'READY_FOR_EDITOR', 'LOCAL_ACTION_AVAILABLE' ), true );
         $finding['requires_source_check'] = $needs_source;
         $finding['depends_on'] = $needs_source ? array( 'verificar_ficha_fabricante_o_proveedor' ) : array();
 
