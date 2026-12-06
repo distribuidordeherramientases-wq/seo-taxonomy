@@ -16,7 +16,15 @@ function absint( $v ) { return abs( (int) $v ); }
 function sanitize_key( $v ) { return strtolower( preg_replace( '/[^a-z0-9_-]/i', '', (string) $v ) ); }
 function sanitize_title( $v ) { return strtolower( str_replace( ' ', '-', (string) $v ) ); }
 function is_wp_error( $v ) { return false; }
-function apply_filters( $name, $value ) { return 'taxocommerce_auditor_enable_deep_product_signals' === $name ? ! empty( $GLOBALS['tc_deep_product_signals'] ) : $value; }
+function apply_filters( $name, $value, ...$args ) {
+    if ( 'taxocommerce_auditor_enable_deep_product_signals' === $name ) {
+        return ! empty( $GLOBALS['tc_deep_product_signals'] );
+    }
+    foreach ( $GLOBALS['tca_filters'][ $name ] ?? array() as $callback ) {
+        $value = call_user_func( $callback, $value, ...$args );
+    }
+    return $value;
+}
 function taxonomy_exists( $name ) { return in_array( $name, array( 'tc_semantic_tag', 'tc_tipo', 'product_cat', 'product_tag' ), true ); }
 function get_post_meta( $id, $key, $single = true ) {
     if ( '_taxocommerce_core_seo_role' === $key ) {

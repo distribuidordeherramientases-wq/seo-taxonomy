@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: taxocommerce-ai 0.1.0\nLanguage: de_DE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: taxocommerce-ai 0.1.2\nLanguage: de_DE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "AI response failed local validation."
 msgstr "KI-Antwort hat die lokale Validierung nicht bestanden."
@@ -477,3 +477,108 @@ msgstr "Versionsverlauf und Verbesserungen"
 
 msgid "Warnings to review"
 msgstr "Zu prüfende Warnungen"
+
+msgid "Recomendaciones IA en Productos"
+msgstr "KI-Empfehlungen unter Produkte"
+
+msgid "Autoriza Auditor en Integraciones para habilitar Recomendaciones IA en el informe de Productos (Auditor 0.3.29 o posterior). La vista funciona sin clave API, solo con hallazgos locales; no envía peticiones ni modifica contenidos."
+msgstr "Autorisiere Auditor unter Integrationen, um KI-Empfehlungen im Produktbericht zu aktivieren (Auditor 0.3.29 oder neuer). Die Ansicht funktioniert ohne API-Schlüssel ausschließlich mit lokalen Befunden; sie sendet keine Anfragen und ändert keine Inhalte."
+
+msgid "En Productos genera o consulta una auditoría y abre Recomendaciones IA. Revisa las tareas editoriales propuestas para identidad, usos, atributos, clasificación y coherencia. Cada recomendación procede de hallazgos de la muestra guardada y requiere revisión antes de editar el producto. No presupone una recomendación real de un asistente."
+msgstr "Unter Produkte eine Prüfung ausführen oder ansehen und KI-Empfehlungen öffnen. Die vorgeschlagenen redaktionellen Aufgaben zu Identität, Verwendungszwecken, Attributen, Klassifizierung und Konsistenz prüfen. Jede Empfehlung beruht auf Befunden der gespeicherten Stichprobe und muss vor einer Produktbearbeitung geprüft werden. Sie setzt keine tatsächliche Empfehlung eines Assistenten voraus."
+
+msgid "La tabla utiliza una muestra acotada. Un producto sin recomendación no queda certificado como correcto y una recomendación no justifica inventar especificaciones. Conserva el JSON de auditoría para revisar los hallazgos completos."
+msgstr "Die Tabelle verwendet eine begrenzte Stichprobe. Ein Produkt ohne Empfehlung gilt nicht als nachweislich fehlerfrei, und eine Empfehlung rechtfertigt keine erfundenen Spezifikationen. Die JSON-Datei der Prüfung aufbewahren, um alle Befunde zu prüfen."
+
+msgid "TaxoCommerce AI incorpora la vista de Auditor mediante los hooks taxocommerce_auditor_report_views y taxocommerce_auditor_render_report_view. El registro y el renderizado verifican la autorización. Las capacidades locales se anuncian mediante taxocommerce_ai_capability_labels, sin registrar operaciones de API."
+msgstr "TaxoCommerce AI ergänzt die Auditor-Ansicht über die Hooks taxocommerce_auditor_report_views und taxocommerce_auditor_render_report_view. Bei der Registrierung und Darstellung wird die Autorisierung geprüft. Lokale Funktionen werden über taxocommerce_ai_capability_labels angezeigt, ohne API-Operationen zu registrieren."
+
+msgid "Al mantener esta vista, comprueba que las propuestas conservan su evidencia y destino de edición, que no inventan especificaciones y que no disparan una auditoría nueva al abrirla. La validación no demuestra por sí sola el posicionamiento o la visibilidad de un producto en IA."
+msgstr "Bei der Wartung dieser Ansicht prüfen, dass die Vorschläge ihre Belege und Bearbeitungsziele behalten, keine Spezifikationen erfinden und beim Öffnen keine neue Prüfung auslösen. Die Validierung allein weist weder die Platzierung noch die Sichtbarkeit eines Produkts in KI nach."
+
+msgid "Recomendaciones IA (reglas locales, sin coste de API)"
+msgstr "KI-Empfehlungen (lokale Regeln, keine API-Kosten)"
+
+msgid "Recomendaciones IA (requiere Auditor 0.3.29 o posterior)"
+msgstr "KI-Empfehlungen (erfordert Auditor 0.3.29 oder neuer)"
+
+msgid "Recomendaciones IA"
+msgstr "KI-Empfehlungen"
+
+msgid "Identificar el producto con un título preciso y verificable."
+msgstr "Das Produkt mit einem präzisen, überprüfbaren Titel kennzeichnen."
+
+msgid "Redactar un resumen que indique qué es el producto y para qué sirve, usando solo datos confirmados."
+msgstr "Eine Kurzbeschreibung verfassen, die anhand bestätigter Angaben erklärt, was das Produkt ist und wozu es dient."
+
+msgid "Documentar aplicaciones, límites, contenido y especificaciones respaldadas por la ficha del fabricante."
+msgstr "Anwendungen, Grenzen, Lieferumfang und Spezifikationen dokumentieren, die durch das Herstellerdatenblatt belegt sind."
+
+msgid "Asignar una categoría WooCommerce existente que corresponda a la función real del producto."
+msgstr "Eine vorhandene WooCommerce-Kategorie zuweisen, die der tatsächlichen Funktion des Produkts entspricht."
+
+msgid "Contrastar el atributo y el título con la referencia del fabricante antes de corregir la especificación."
+msgstr "Attribut und Titel vor der Korrektur der Spezifikation mit der Herstellerreferenz abgleichen."
+
+msgid "Verificar la unidad y el valor técnico frente a la fuente original; no cambiar etiquetas automáticamente."
+msgstr "Einheit und technischen Wert anhand der Originalquelle überprüfen; Schlagwörter nicht automatisch ändern."
+
+msgid "Comprobar que título y resumen describen el mismo artículo; la diferencia de palabras no prueba un error."
+msgstr "Prüfen, ob Titel und Kurzbeschreibung denselben Artikel beschreiben; unterschiedliche Formulierungen belegen keinen Fehler."
+
+msgid "Comprobar si existe una referencia o SKU estable del fabricante y documentarla si está verificada."
+msgstr "Prüfen, ob eine stabile Herstellerreferenz oder SKU vorliegt, und diese bei Bestätigung dokumentieren."
+
+msgid "Reparar la lectura del producto antes de evaluar su información para asistentes."
+msgstr "Das Auslesen des Produkts korrigieren, bevor seine Informationen für Assistenten bewertet werden."
+
+msgid "Revisión humana necesaria"
+msgstr "Menschliche Prüfung erforderlich"
+
+msgid "Identidad"
+msgstr "Identität"
+
+msgid "Usos"
+msgstr "Verwendungszwecke"
+
+msgid "Arquitectura"
+msgstr "Architektur"
+
+msgid "Especificaciones"
+msgstr "Spezifikationen"
+
+msgid "Coherencia"
+msgstr "Konsistenz"
+
+msgid "Técnica"
+msgstr "Technik"
+
+msgid "Recomendaciones para búsquedas con IA"
+msgstr "Empfehlungen für KI-gestützte Suchen"
+
+msgid "Propuestas basadas en hallazgos verificables del último análisis de productos. No son puntuaciones de ChatGPT, Copilot ni Gemini, ni garantizan recomendaciones. Ningún contenido se modifica automáticamente."
+msgstr "Vorschläge auf Grundlage überprüfbarer Befunde der letzten Produktprüfung. Sie sind keine Bewertungen von ChatGPT, Copilot oder Gemini und garantieren keine Empfehlungen. Inhalte werden nicht automatisch geändert."
+
+msgid "Cobertura: solo hallazgos incluidos en la muestra guardada del informe. Para revisar todo el catálogo, ejecuta la auditoría completa y consulta el JSON completo; esta vista no representa necesariamente todas las incidencias."
+msgstr "Abdeckung: nur Befunde aus der gespeicherten Stichprobe des Berichts. Um den gesamten Katalog zu prüfen, führen Sie die vollständige Prüfung aus und konsultieren Sie die vollständige JSON-Datei; diese Ansicht enthält nicht unbedingt alle Probleme."
+
+msgid "No hay recomendaciones sustentadas en los hallazgos conservados. Esto no certifica que los productos estén optimizados para IA."
+msgstr "Aus den gespeicherten Befunden ergeben sich keine belegten Empfehlungen. Dies bestätigt nicht, dass die Produkte für KI optimiert sind."
+
+msgid "Prioridad"
+msgstr "Priorität"
+
+msgid "Producto"
+msgstr "Produkt"
+
+msgid "Área"
+msgstr "Bereich"
+
+msgid "Evidencia"
+msgstr "Beweise"
+
+msgid "Propuesta"
+msgstr "Vorschlag"
+
+msgid "Estado"
+msgstr "Status"
