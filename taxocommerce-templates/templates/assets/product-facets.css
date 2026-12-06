@@ -1,0 +1,36 @@
+.dht-product-facet-layout {
+    display: grid;
+    grid-template-columns: minmax(210px, 250px) minmax(0, 1fr);
+    gap: clamp(16px, 2vw, 28px);
+    align-items: start;
+}
+.dht-product-facet-products { min-width: 0; }
+.dht-product-facet-sidebar {
+    min-width: 0;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #dfe5eb;
+    border-radius: 12px;
+}
+.dht-product-facet-sidebar:empty { display: none; }
+.dht-product-facet-sidebar h2 { font-size: 1.2rem; margin: 0 0 8px; }
+.dht-facet-scope-note { font-size: .82rem; color: #64748b; margin: 0 0 16px; }
+.dht-facet-fields { display: grid; gap: 14px; }
+.dht-facet-field { display: grid; gap: 5px; font-size: .93rem; font-weight: 600; }
+.dht-facet-field select, .dht-facet-price-range input {
+    width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+    border-radius: 6px; border: 1px solid #cbd5e1; background: #fff;
+    padding: 8px; font: inherit;
+}
+.dht-facet-price-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dht-facet-price-range label { min-width: 0; display: grid; gap: 4px; font-size: .85rem; }
+.dht-facet-fields fieldset { border: 0; margin: 0; padding: 0; }
+.dht-facet-fields legend { font-weight: 600; margin-bottom: 6px; }
+.dht-facet-count { margin: 14px 0 8px; font-size: .85rem; }
+.dht-facet-reset { cursor: pointer; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; background: #f8fafc; width: 100%; }
+.dht-facet-empty { margin: 12px 0 0; }
+[data-dht-facet-product][hidden], .dht-facet-empty[hidden] { display: none !important; }
+@media (max-width: 850px) {
+    .dht-product-facet-layout { grid-template-columns: minmax(0, 1fr); }
+    .dht-product-facet-sidebar { width: auto; }
+}
