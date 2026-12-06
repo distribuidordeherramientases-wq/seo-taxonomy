@@ -1,3 +1,9 @@
+## [0.4.41] — 2026-12-06 — Inicialización del comparador compartido tras resultados REST (#3319)
+
+- Se expone `window.dhtInitCategoryCompare()` para permitir que otros consumidores inicialicen el comparador existente después de insertar resultados dinámicos.
+- Se conserva sin cambios el comportamiento de comparación en categorías y buscador tradicional, la selección y la tabla de atributos canónicos.
+- No hay dependencia de Dependiente ni alteración de plantillas comerciales o datos del catálogo.
+
 ## [0.4.40] — 2026-12-05 — Restaurar Amazon Afiliados en Templates y Dependiente (#3286)
 
 - Prioriza el Partner Tag de la conexión moderna de Amazon antes de funciones/opciones heredadas, manteniendo compatibilidad con tiendas no migradas.
