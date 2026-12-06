@@ -30,7 +30,12 @@ function esc_html( $value ) { return htmlspecialchars( $value, ENT_QUOTES, 'UTF-
 function esc_attr( $value ) { return esc_html( $value ); }
 function esc_url( $value ) { return esc_html( $value ); }
 function esc_html__( $s, $domain = '' ) { return esc_html( $s ); }
-function wp_nonce_field( $action, $name, $referer ) { echo '<input name="_wpnonce" value="test">'; }
+function wp_nonce_field( $action, $name = '_wpnonce', $referer = true ) { echo '<input name="_wpnonce" value="test">'; }
+function selected( $a, $b, $echo = true ) { return (string) $a === (string) $b ? ' selected="selected"' : ''; }
+function get_terms( $args ) { return array( 57423 => 'Taladros percutores', 999 => 'Otra categoría' ); }
+function esc_attr__( $s, $domain = '' ) { return esc_attr( $s ); }
+function wp_nonce_url( $url, $action ) { return $url; }
+function add_query_arg( $key, $value, $url ) { return $url . '&' . $key . '=' . $value; }
 function disabled( $a, $b, $echo = true ) { return $a === $b ? 'disabled' : ''; }
 class WP_Error {
     private $code;
@@ -201,4 +206,19 @@ tcv_local_assert( false === strpos( $html, '<button' ) && false !== strpos( $htm
 TCV_Local_Enrichment::save_job( array( 'id'=>'first','local_actions'=>array('relations') ) );
 TCV_Local_Enrichment::save_job( array( 'id'=>'second','local_actions'=>array('attributes') ) );
 tcv_local_assert( isset( $GLOBALS['tcv_options'][TCV_Local_Enrichment::HISTORY]['first'], $GLOBALS['tcv_options'][TCV_Local_Enrichment::HISTORY]['second'] ), 'successive actions retain accessible log history' );
+$full_scope = TCV_Local_Enrichment::scope_filters( 'full', '138763', 57423, 10 );
+tcv_local_assert( array( 'mode'=>'full','search'=>'','category_id'=>0,'rows'=>0 ) === $full_scope, 'full scope ignores previous product and category filter' );
+$selection = TCV_Local_Enrichment::scope_filters( 'filtered', '138763', 57423, 10 );
+tcv_local_assert( array( 'mode'=>'filtered','search'=>'138763','category_id'=>57423,'rows'=>10 ) === $selection, 'filtered scope retains explicit selection' );
+tcv_local_assert( 250 === TCV_Local_Enrichment::scope_filters( 'filtered', '', 0, 9999 )['rows'], 'filtered sample limit' );
+ob_start();
+TCV_Local_Enrichment::render_dashboard( array(), array(), false, 3 );
+$html = ob_get_clean();
+tcv_local_assert( false !== strpos( $html, 'Mejorar productos' ) && false !== strpos( $html, 'name="local_scope"' ) && false !== strpos( $html, 'value="full"' ) && false !== strpos( $html, 'name="return_to" value="auditor_dashboard"' ), 'dashboard launcher works without previous report' );
+tcv_local_assert( false !== strpos( $html, 'name="apply_safe" value="1">' ) && false !== strpos( $html, 'name="local_action"' ) && false !== strpos( $html, 'name="cpu_level"' ), 'explicit application opt-in, action and speed selectors' );
+ob_start();
+TCV_Local_Enrichment::render_dashboard( array( 'filters'=>$selection ), array(), true, 3 );
+$html = ob_get_clean();
+tcv_local_assert( false !== strpos( $html, 'name="local_search" type="text" value="138763"' ) && false !== strpos( $html, 'value="57423" selected="selected"' ), 'previous selection is editable' );
+tcv_local_assert( false !== strpos( $html, 'name="operation" value="start_local" disabled' ), 'new start disabled while audit is active' );
 echo "Vocabulary local enrichment: PASS\n";

@@ -1,3 +1,7 @@
+## [0.3.31] — 2026-12-06 — Mejora de productos desde cabecera (#3338)
+
+- Acceso opcional a Mejorar productos en cabecera, entre auditoría completa y filtrada, sin duplicar la lógica de Vocabulary ni perder las acciones individuales.
+
 ## [0.3.30] — 2026-12-06 — Diagnóstico y acciones locales (#3330)
 
 - Diagnóstico de enriquecimiento antes de ejecutar: propuestas concretas por producto, acciones por hallazgo, pendientes de evidencia y registro JSON correlacionado. Sin llamadas a IA.
