@@ -102,6 +102,7 @@ tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_temp
 $GLOBALS['tcd_test_page_template'] = '';
 
 $html = TaxoCommerce_Dependiente_Search::shortcode();
+tcd_expect( false === strpos( $html, 'tcd-assistant-note' ), 'Internal L9 explanatory note is not exposed to customers' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-layout--with-image' ), 'Portrait layout is rendered for featured image' );
 tcd_expect( 1 === substr_count( $html, 'portrait.jpg' ), 'Featured image appears exactly once inside layout' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-form-fields' ), 'Prominent search form exists' );
