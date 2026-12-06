@@ -7,6 +7,7 @@ $GLOBALS['opts'] = array();
 $GLOBALS['calls'] = 0;
 $GLOBALS['response'] = array();
 $GLOBALS['admin'] = true;
+$GLOBALS['ai_allowed'] = true;
 function __( $s, $d = '' ) { return $s; }
 function wp_parse_args( $a, $b ) { return array_merge( $b, $a ); }
 function get_option( $k, $d = false ) { return $GLOBALS['opts'][$k] ?? $d; }
@@ -17,6 +18,7 @@ function wp_json_encode( $v, $flags = 0 ) { return json_encode($v,$flags); }
 function wp_salt( $s ) { return 'test-salt'; }
 function sanitize_text_field( $s ) { return $s; }
 function current_user_can( $s ) { return $GLOBALS['admin']; }
+function wp_supports_ai() { return $GLOBALS['ai_allowed']; }
 function get_plugins() { return array('taxocommerce-ai/taxocommerce-ai.php'=>array('Name'=>'AI','Version'=>'0.1.0'),'taxocommerce-core/taxocommerce-core.php'=>array('Name'=>'Core','Version'=>'1'),'taxocommerce-faqs/taxocommerce-faqs.php'=>array('Name'=>'FAQs','Version'=>'1'),'other/other.php'=>array('Name'=>'Other','Version'=>'1')); }
 function is_plugin_active( $s ) { return 'taxocommerce-faqs/taxocommerce-faqs.php' !== $s; }
 class WP_Error { private $code; function __construct($c,$m){$this->code=$c;} function get_error_code(){return $this->code;} }
@@ -42,6 +44,9 @@ expect(!TCAI_Engine::enabled('taxocommerce-faqs/taxocommerce-faqs.php'),'inactiv
 $GLOBALS['admin']=false;
 expect(is_wp_error(TCAI_Engine::execute($owner,'test','test'))&&$GLOBALS['calls']===0,'non-admin blocked');
 $GLOBALS['admin']=true;
+$GLOBALS['ai_allowed']=false;
+expect(is_wp_error(TCAI_Engine::test_connection())&&$GLOBALS['calls']===0,'native AI opt-out blocks all requests');
+$GLOBALS['ai_allowed']=true;
 $GLOBALS['response']=array('code'=>200,'data'=>array('status'=>'completed','id'=>'resp_test','model'=>'test-model','usage'=>array('input_tokens'=>10,'output_tokens'=>2),'output'=>array(array('type'=>'message','role'=>'assistant','content'=>array(array('type'=>'output_text','text'=>'{"status":"ok"}'))))));
 expect(TCAI_Engine::execute($owner,'test','test')===array('status'=>'ok'),'valid structured response');
 $m=TCAI_Engine::metrics(TCAI_Engine::ledger(),TCAI_Engine::month(),$owner);

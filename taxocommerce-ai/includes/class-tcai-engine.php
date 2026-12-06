@@ -12,6 +12,7 @@ final class TCAI_Engine {
     const ENABLED = 'tcai_enabled';
     const LEDGER = 'tcai_ledger';
     const LOCK = 'tcai_request_lock';
+    // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Intentional OpenAI Responses transport for WP 6.7+ compatibility and exact provider usage/response contracts; respects the WordPress AI opt-out. See readme.
     const ENDPOINT = 'https://api.openai.com/v1/responses';
     private static $operations = array();
 
@@ -185,6 +186,10 @@ final class TCAI_Engine {
     }
 
     private static function send( $owner, $operation, $contract, $input ) {
+        // Honor the site's native AI opt-out before reserving or sending anything.
+        if ( ( defined( 'WP_AI_SUPPORT' ) && ! WP_AI_SUPPORT ) || ( function_exists( 'wp_supports_ai' ) && ! wp_supports_ai() ) ) {
+            return new WP_Error( 'tcai_disabled', __( 'Integration or operation is not authorized.', 'taxocommerce-ai' ) );
+        }
         $settings = self::settings();
         $key = self::key();
         if ( '' === $key || ! preg_match( '/^[A-Za-z0-9._:-]{1,100}$/D', (string) $settings['model'] ) ||

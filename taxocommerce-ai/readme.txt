@@ -26,6 +26,8 @@ Costs are estimates, not actual OpenAI invoices or subscription credit balances.
 
 == External services ==
 
+This initial release deliberately uses a single direct OpenAI Responses API adapter rather than assuming the WordPress 7.0 AI Client and a separately installed provider connector are available. It supports WordPress 6.7+, exact provider response and token-usage contracts, and the configured single-provider accounting. On WordPress versions offering wp_supports_ai(), the native site-wide AI opt-out is respected; the WP_AI_SUPPORT false constant also blocks requests. The Plugin Check AIProvider recommendation is documented with a narrowly scoped inline exception on the fixed endpoint, not a global disabled check. A native Connector adapter can be evaluated separately before wider release.
+
 If an administrator explicitly tests the connection or an authorized future integration requests AI, the plugin sends a request to https://api.openai.com/v1/responses. The model, instructions and input are sent with the administrator's API credential, and store=false. The initial edition sends only a fixed test message. The API can incur charges. OpenAI terms: https://openai.com/policies/ ; privacy: https://openai.com/policies/privacy-policy/ ; pricing: https://openai.com/api/pricing/. No API key, prompt or generated text is persisted in the technical history. This plugin does not obtain the OpenAI credit balance.
 
 == Installation ==
