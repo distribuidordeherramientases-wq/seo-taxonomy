@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.43\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.44\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2674,3 +2674,18 @@ msgstr "Geïndexeerde zoekopdrachten gebruiken de bovenstaande filters. Maximaal
 
 msgid "In Synchronization, use the supplier, SKU, inventory ID or other filters, then choose a source or All configured sources above the direct HTTP log. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
 msgstr "Gebruik bij Synchronisatie de filters voor leverancier, SKU, voorraad-ID of andere criteria en kies vervolgens een bron of Alle geconfigureerde bronnen boven het directe HTTP-logboek. Het land van elke referentie bepaalt de zoekmarkt. SerpApi ondersteunt Google, Bing en Google Shopping; ScraperAPI levert onafhankelijke Google-resultaten. Configureer TCSUP_SERPAPI_KEY en/of TCSUP_SCRAPERAPI_KEY in wp-config.php of hergebruik de optionele siteverbinding. Resultaten zijn voorlopig en wijzigen nooit de voorraad. Er worden geen prijzen opgehaald."
+
+msgid "Update WooCommerce stock for the selected supplier"
+msgstr "WooCommerce-voorraad van de geselecteerde leverancier bijwerken"
+
+msgid "Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes."
+msgstr "Alleen HTTP 200 met een geverifieerd product en expliciete beschikbaarheid kan de gekoppelde WooCommerce-voorraad wijzigen. Bij fouten blijft de voorraad behouden. Gepubliceerde eenvoudige producten met alleen statusbeheer worden ondersteund; producten met voorraadhoeveelheden, ongeverifieerde koppelingen en onzekere alternatieve leveranciers worden zonder wijzigingen gelogd."
+
+msgid "WooCommerce stock result"
+msgstr "WooCommerce-voorraadresultaat"
+
+msgid "Select a supplier before enabling WooCommerce stock updates."
+msgstr "Selecteer een leverancier voordat je WooCommerce-voorraadupdates inschakelt."
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."
+msgstr "Werkt de geaccepteerde leveranciersvoorraad alleen bij wanneer de exacte referentie is geverifieerd. WooCommerce-voorraad is optioneel. Prijzen worden nooit bijgewerkt."
