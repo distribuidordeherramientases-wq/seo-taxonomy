@@ -487,7 +487,7 @@ final class TCV_Local_Enrichment {
         if ( $combined ) {
             $row['workflow'] = 'audit_improve';
         }
-        $intent = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
+        $intent = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION );
         $started = false === $intent ? false : $wpdb->query( $wpdb->prepare(
             'INSERT IGNORE INTO %i (run_id,product_id,payload) VALUES (%s,%d,%s)', $table, $run, $id, $intent
         ) );
@@ -526,7 +526,7 @@ final class TCV_Local_Enrichment {
                     );
                     // Preserve the actual initial findings before the first
                     // write, including for interrupted PHP requests.
-                    $initial_log = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
+                    $initial_log = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION );
                     if ( false === $initial_log || false === $wpdb->update( $table, array( 'payload' => $initial_log ),
                             array( 'run_id' => $run, 'product_id' => $id ), array( '%s' ), array( '%s', '%d' ) ) ) {
                         return new WP_Error( 'tcv_local_log_error', __( 'No se pudo guardar el diagnóstico inicial; no se ejecutaron acciones.', 'taxocommerce-vocabulary' ) );
@@ -682,10 +682,12 @@ final class TCV_Local_Enrichment {
             }
         }
         $row['elapsed_seconds'] = round( microtime( true ) - $started_at, 4 );
-        $encoded = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
+        $encoded = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION );
         $saved = false === $encoded ? false : $wpdb->update( $table, array( 'payload' => $encoded ),
             array( 'run_id' => $run, 'product_id' => $id ), array( '%s' ), array( '%s', '%d' ) );
-        return false === $saved ? new WP_Error( 'tcv_local_log_error', __( 'No se pudo cerrar el registro. Revisar antes de reanudar.', 'taxocommerce-vocabulary' ) ) : $row;
+        // Return the same canonical representation that a resumed worker
+        // reads from the durable log, including numeric types.
+        return false === $saved ? new WP_Error( 'tcv_local_log_error', __( 'No se pudo cerrar el registro. Revisar antes de reanudar.', 'taxocommerce-vocabulary' ) ) : json_decode( $encoded, true );
     }
 
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -962,7 +964,7 @@ final class TCV_Local_Enrichment {
                     $decoded = array( 'status' => 'invalid_log_payload', 'log_id' => absint( $row['id'] ) );
                     $complete = false;
                 }
-                echo ( $first ? '' : ',' ) . wp_json_encode( $decoded, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
+                echo ( $first ? '' : ',' ) . wp_json_encode( $decoded, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION );
                 $first = false;
                 ++$exported;
                 $cursor = absint( $row['id'] );

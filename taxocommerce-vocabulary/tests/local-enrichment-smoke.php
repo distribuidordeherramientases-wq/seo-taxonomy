@@ -190,7 +190,8 @@ tcv_local_assert( isset( $wpdb->logs['review:138763'] ) && ! $wpdb->relation_wri
 $safe = array( 'id'=>'safe','local_actions'=>array('relations'),'mode'=>'safe' );
 $result = TCV_Local_Enrichment::process( 138763, $safe );
 tcv_local_assert( count( $dict ) === $result['applied'] && count( $dict ) === $wpdb->relation_writes, 'opt-in applies explicit dictionary relations' );
-tcv_local_assert( $result === TCV_Local_Enrichment::process( 138763, $safe ), 'replayed product returns the existing log without repeating writes' );
+$writes_after_first = $wpdb->relation_writes;
+tcv_local_assert( $result === TCV_Local_Enrichment::process( 138763, $safe ) && $writes_after_first === $wpdb->relation_writes, 'replayed product returns the existing log without repeating writes' );
 $safe['id'] = 'another-run';
 $result = TCV_Local_Enrichment::process( 138763, $safe );
 tcv_local_assert( 0 === $result['applied'] && 0 === $result['proposed'], 'second run does not duplicate canonical relationships' );
@@ -242,7 +243,8 @@ $result = TCV_Local_Enrichment::process( 138763, $combined );
 tcv_local_assert( count( $dict ) === $result['applied'] && 'checked' === $result['audit']['verification'] &&
     1 === $result['audit']['findings_before'] && 0 === $result['audit']['findings_after'] &&
     138763 === $result['audit']['before']['findings'][0]['entity_id'], 'combined audit applies and verifies on the same ID' );
-tcv_local_assert( $result === TCV_Local_Enrichment::process( 138763, $combined ), 'combined retry preserves initial and final evidence' );
+$writes_after_combined = $wpdb->relation_writes;
+tcv_local_assert( $result === TCV_Local_Enrichment::process( 138763, $combined ) && $writes_after_combined === $wpdb->relation_writes, 'combined retry preserves initial and final evidence without repeating writes' );
 $combined['id'] = 'combined-unchanged';
 $result = TCV_Local_Enrichment::process( 138763, $combined );
 tcv_local_assert( 0 === $result['applied'] && 'not_modified' === $result['audit']['verification'] && null === $result['audit']['after'], 'unchanged product avoids redundant second audit' );
