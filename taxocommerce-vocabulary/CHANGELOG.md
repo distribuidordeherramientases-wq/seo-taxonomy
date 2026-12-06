@@ -1,3 +1,7 @@
+## [0.3.30] — 2026-12-06 — Auditoría y mejora en un recorrido (#3355)
+
+- Auditoría inicial, aplicación segura y verificación posterior en el mismo recorrido. Control de CPU existente, alcance completo o filtrado y JSON por ID; bloqueo de escrituras ante evidencia insuficiente grave. Actualización de versión y regresiones de la política local estricta integrada previamente.
+
 ## [0.3.29] — 2026-12-06 — Limpieza de controles duplicados (#3340)
 
 - Remove superseded Auditor plan renderer; keep the single dashboard launcher, standalone Vocabulary and JSON action logs.

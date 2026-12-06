@@ -4,7 +4,7 @@ Tags: woocommerce, taxonomy, attributes, classification, csv
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.29
+Stable tag: 0.3.30
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,9 @@ TaxoCommerce Vocabulary helps site administrators maintain canonical labels, tec
 4. Simulate JSON imports, review unresolved objects and then approve intentional changes.
 
 == Changelog ==
+
+= 0.3.30 =
+* Combine product audit, conservative local improvements and post-change verification in the existing worker. Full or filtered scope, five speeds, durable before/after JSON; block writes on serious findings or unavailable evidence. Also version the previously integrated strict automatic-evidence policy and update its regression assertions.
 
 = 0.3.29 =
 * Remove superseded Auditor plan renderer; keep the single dashboard launcher, standalone Vocabulary and JSON action logs.

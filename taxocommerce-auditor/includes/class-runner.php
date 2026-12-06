@@ -213,8 +213,19 @@ final class Runner {
         return '';
     }
 
+    /** Coordinate the optional product enrichment worker, not other scopes. */
+    public static function product_audit_busy( $busy = false ) {
+        $state = self::state( 'products' );
+        $worker = absint( get_option( 'taxocommerce_auditor_worker_products', 0 ) );
+        return $busy || in_array( $state['status'] ?? '', array( 'queued', 'running', 'paused' ), true ) ||
+            ( $worker > 0 && $worker >= time() - 180 ) || (bool) get_transient( 'taxocommerce_auditor_lock_products' );
+    }
+
     public static function start( $scope, $filters = array() ) {
         if ( ! self::valid_scope( $scope ) ) {
+            return false;
+        }
+        if ( 'products' === $scope && apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) ) {
             return false;
         }
         // Never reset a queued/running audit or discard its cursor/JSONL.
@@ -315,7 +326,7 @@ final class Runner {
     }
 
     public static function resume( $scope ) {
-        if ( ! self::valid_scope( $scope ) ) {
+        if ( ! self::valid_scope( $scope ) || ( 'products' === $scope && apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) ) ) {
             return;
         }
         $state = self::state( $scope );

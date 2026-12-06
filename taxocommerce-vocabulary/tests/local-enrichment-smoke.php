@@ -19,7 +19,10 @@ function get_post( $id ) { return (object) array( 'ID'=>$id, 'post_type'=>'produ
 function wp_get_post_terms( $id, $tax, $args = array() ) { return array(); }
 function taxonomy_exists( $tax ) { return false; }
 function get_post_meta( $id, $key, $single = true ) { return ''; }
-function apply_filters( $name, $value, ...$args ) { return $value; }
+function has_filter( $name ) { return 'taxocommerce_auditor_inspect_product_for_enrichment' === $name && isset( $GLOBALS['tcv_test_inspection'] ); }
+function apply_filters( $name, $value, ...$args ) {
+    return has_filter( $name ) ? call_user_func( $GLOBALS['tcv_test_inspection'], $args[0] ) : $value;
+}
 function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); }
 function current_time( $type, $gmt = false ) { return '2026-12-06 12:00:00'; }
 function current_user_can( $cap ) { return true; }
@@ -169,7 +172,7 @@ tcv_local_assert( false !== strpos( $html, 'name="local_search" value="138763"' 
 ob_start();
 TCV_Local_Enrichment::render_plan_action( $by_code['product_local_attributes'], array() );
 $html = ob_get_clean();
-tcv_local_assert( false !== strpos( $html, 'name="local_action" value="attributes"' ) && false !== strpos( $html, 'name="apply_safe" value="0"' ), 'attributes button prepares proposals without writing attributes' );
+tcv_local_assert( false !== strpos( $html, 'name="local_action" value="attributes"' ) && false !== strpos( $html, 'name="apply_safe" value="1"' ), 'attributes button uses the conservative automatic policy' );
 $preview = TCV_Classifier::analyze_product( 138763, array( 'labels', 'attributes' ), true, false );
 tcv_local_assert( ! is_wp_error( $preview ) && 0 === $wpdb->proposal_writes, 'classifier preview has no persistence' );
 $prepared = TCV_Classifier::analyze_product( 138763, array( 'labels', 'attributes' ), true, true );
@@ -215,7 +218,7 @@ ob_start();
 TCV_Local_Enrichment::render_dashboard( array(), array(), false, 3 );
 $html = ob_get_clean();
 tcv_local_assert( false !== strpos( $html, 'Mejorar productos' ) && false !== strpos( $html, 'name="local_scope"' ) && false !== strpos( $html, 'value="full"' ) && false !== strpos( $html, 'name="return_to" value="auditor_dashboard"' ), 'dashboard launcher works without previous report' );
-tcv_local_assert( false !== strpos( $html, 'name="apply_safe" value="1">' ) && false !== strpos( $html, 'name="local_action"' ) && false !== strpos( $html, 'name="cpu_level"' ), 'explicit application opt-in, action and speed selectors' );
+tcv_local_assert( false !== strpos( $html, 'name="apply_safe" value="1" checked="checked">' ) && false !== strpos( $html, 'name="local_action"' ) && false !== strpos( $html, 'name="cpu_level"' ), 'explicit application opt-in, action and speed selectors' );
 ob_start();
 TCV_Local_Enrichment::render_dashboard( array( 'filters'=>$selection ), array(), true, 3 );
 $html = ob_get_clean();
@@ -226,4 +229,37 @@ ob_start();
 TCV_Local_Enrichment::render();
 $html = ob_get_clean();
 tcv_local_assert( false !== strpos( $html, 'name="return_to" value="vocabulary"' ) && false !== strpos( $html, 'name="operation" value="start_local"' ), 'standalone Vocabulary launcher remains available' );
+// Optional combined service: the same product is inspected before and after
+// the real canonical relation writer. No separate catalogue selection.
+$wpdb->concepts = array( $drill );
+unset( $wpdb->relations[12] );
+$GLOBALS['tcv_test_inspection'] = static function ( $id ) use ( $wpdb ) {
+    $missing = TCV_Local_Enrichment::missing_relations( array_values( $wpdb->relations[12] ?? array() ), TCV_Local_Enrichment::dictionary( 'tipo', 'Taladro' ) );
+    return array( 'provider'=>'auditor', 'quality'=>array('score'=>92), 'findings'=>$missing ? array( array('code'=>'product_linguistic_relations_missing','severity'=>'low','entity_id'=>$id) ) : array() );
+};
+$combined = array( 'id'=>'combined', 'local_actions'=>array('relations'), 'mode'=>'safe', 'workflow'=>'audit_improve' );
+$result = TCV_Local_Enrichment::process( 138763, $combined );
+tcv_local_assert( count( $dict ) === $result['applied'] && 'checked' === $result['audit']['verification'] &&
+    1 === $result['audit']['findings_before'] && 0 === $result['audit']['findings_after'] &&
+    138763 === $result['audit']['before']['findings'][0]['entity_id'], 'combined audit applies and verifies on the same ID' );
+tcv_local_assert( $result === TCV_Local_Enrichment::process( 138763, $combined ), 'combined retry preserves initial and final evidence' );
+$combined['id'] = 'combined-unchanged';
+$result = TCV_Local_Enrichment::process( 138763, $combined );
+tcv_local_assert( 0 === $result['applied'] && 'not_modified' === $result['audit']['verification'] && null === $result['audit']['after'], 'unchanged product avoids redundant second audit' );
+unset( $wpdb->relations[12] );
+$writes = $wpdb->relation_writes;
+$GLOBALS['tcv_test_inspection'] = static function ( $id ) {
+    return array( 'provider'=>'auditor','quality'=>array('score'=>40),'findings'=>array(array('severity'=>'high','code'=>'product_title_excerpt_drift','entity_id'=>$id)) );
+};
+$combined['id'] = 'combined-blocked';
+$result = TCV_Local_Enrichment::process( 138763, $combined );
+tcv_local_assert( 0 === $result['applied'] && $writes === $wpdb->relation_writes && 'serious_audit_finding' === $result['audit']['block_reason'], 'serious identity finding blocks every write' );
+ob_start();
+TCV_Local_Enrichment::render_dashboard( array(), array(), false, 3 );
+$html = ob_get_clean();
+tcv_local_assert( false !== strpos( $html, 'Auditar y mejorar productos' ) && false !== strpos( $html, 'name="local_workflow" value="audit_improve"' ), 'same launcher selects combined mode when Auditor offers the service' );
+unset( $GLOBALS['tcv_test_inspection'] );
+$combined['id'] = 'combined-provider-missing';
+$result = TCV_Local_Enrichment::process( 138763, $combined );
+tcv_local_assert( 0 === $result['applied'] && 'auditor_inspection_unavailable' === $result['audit']['block_reason'] && $writes === $wpdb->relation_writes, 'missing Auditor never silently writes' );
 echo "Vocabulary local enrichment: PASS\n";

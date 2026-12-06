@@ -4,7 +4,7 @@ Tags: woocommerce, audit, seo, content, quality
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.32
+Stable tag: 0.3.33
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,9 @@ No. Core and other TaxoCommerce modules provide optional integrations.
 No. It reads already-saved local evidence; no third-party requests are started.
 
 == Changelog ==
+
+= 0.3.33 =
+* Expose optional read-only per-product inspection for the single audit/improvement traversal; prevent concurrent product audits. Independent catalogue audits retain global checks.
 
 = 0.3.32 =
 * Remove redundant bulk enrichment controls from the prioritized plan; retain individual actions, audit history and authorized AI report extensions.
