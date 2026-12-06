@@ -118,7 +118,8 @@ final class TCSUP_Stock_Job {
 	}
 
 	private static function initialise( $state ) {
-		$state['queue'] = TCSUP_Stock_Store::provider_queue( $state['supplier'], $state['country'], $state['id'] );
+		$state['scope'] = $state['scope'] ?? array();
+		$state['queue'] = TCSUP_Stock_Store::provider_queue( $state['supplier'], $state['country'], $state['id'], $state['scope'], ! empty( $state['read_only'] ) );
 		$state['total'] = array_sum( array_column( $state['queue'], 'total' ) );
 		$state['processed'] = 0;
 		$state['counts'] = array();
@@ -150,7 +151,7 @@ final class TCSUP_Stock_Job {
 					}
 					$state = self::initialise( array(
 						'token' => wp_generate_uuid4(), 'step' => 1, 'supplier' => $filters['supplier'], 'country' => $filters['country'], 'id' => $filters['id'],
-						'level' => $filters['level'], 'repeat' => $filters['repeat'], 'woo' => ! empty( $filters['woo'] ), 'owner' => get_current_user_id(), 'due' => time() + 1,
+						'level' => $filters['level'], 'repeat' => empty( $filters['read_only'] ) && $filters['repeat'], 'woo' => empty( $filters['read_only'] ) && ! empty( $filters['woo'] ), 'read_only' => ! empty( $filters['read_only'] ), 'scope' => $filters['scope'] ?? array(), 'owner' => get_current_user_id(), 'due' => time() + 1,
 						'hosts' => array_filter( $state['hosts'] ?? array(), static function ( $until ) { return $until > time(); } ),
 						'recent' => array_slice( $state['recent'] ?? array(), -100 ),
 					) );
@@ -239,7 +240,11 @@ final class TCSUP_Stock_Job {
 		return false !== $date ? max( $now, $date ) : $now;
 	}
 
-	private static function observe( $row ) {
+	/** Shared direct transport, invoked only under the worker's installation lock. */
+	public static function observe( $row ) {
+		if ( ! self::owns_lock() ) {
+			throw new RuntimeException( 'lost_lock' );
+		}
 		$started = gmdate( 'Y-m-d H:i:s' );
 		$url = trim( (string) ( $row['url_origen'] ?: $row['url_canonica'] ) );
 		$result = TCSUP_Stock_Adapter::result( 'error', 0, 'invalid_url' );
@@ -266,6 +271,7 @@ final class TCSUP_Stock_Job {
 					if ( TCSUP_Stock_Adapter::confirmed( $result ) && TCSUP_Stock_Store::shared_identity( $row, $result ) ) {
 						$result['availability']['status'] = 'ambiguous';
 						$result['meta']['error_code'] = 'shared_identity';
+						$result['preview']['identity'] = 'unverified';
 					}
 				} else {
 					$result = TCSUP_Stock_Adapter::result( 'error', $code, 200 === $code ? 'response_limit' : ( 202 === $code ? 'http_202' : 'http_error' ) );
@@ -321,7 +327,7 @@ final class TCSUP_Stock_Job {
 				return;
 			}
 			$provider = $state['queue'][ $index ];
-			$row = TCSUP_Stock_Store::next_row( $provider, $state['country'], $state['id'] );
+			$row = TCSUP_Stock_Store::next_row( $provider, $state['country'], $state['id'], $state['scope'] ?? array(), ! empty( $state['read_only'] ) );
 			if ( ! $row ) {
 				$state['queue'][ $index ]['done'] = true;
 				self::next( $state, 1 );
@@ -359,10 +365,11 @@ final class TCSUP_Stock_Job {
 		if ( ! self::owns_lock() ) {
 			throw new RuntimeException( 'lost_lock' );
 		}
-		$applied = TCSUP_Stock_Store::apply( $row, $result, $marker );
+		$read_only = ! empty( $state['read_only'] );
+		$applied = $read_only || TCSUP_Stock_Store::apply( $row, $result, $marker );
 		$status = $applied ? $result['availability']['status'] : 'conflict';
 		$woo = 'not_requested';
-		if ( ! empty( $state['woo'] ) ) {
+		if ( ! $read_only && ! empty( $state['woo'] ) ) {
 			$woo = $applied ? TCSUP_Stock_Woo::sync( $row, $result, $marker, (int) $state['owner'] ) : 'conflict';
 			if ( $applied && ! TCSUP_Stock_Store::record_woo_result( $row, $result, $marker, $woo ) ) {
 				$woo = 'conflict';
@@ -402,6 +409,9 @@ final class TCSUP_Stock_Job {
 			'retry_after' => (int) $pending['retry'],
 			'deferred_until' => $blocked ? (int) $state['queue'][ $index ]['until'] : 0,
 			'response' => $pending['diagnostic'] ?? array(),
+			'mode' => $read_only ? 'preview' : ( ! empty( $state['woo'] ) ? 'woo' : 'inventory' ),
+			'product' => (string) ( $row['nombre'] ?? $row['sku'] ),
+			'preview' => $result['preview'] ?? array(),
 		);
 		// Checkpoint replay commits the same event at most once. Do not retain response bodies, headers or URLs.
 		$recent = $state['recent'] ?? array();
