@@ -151,6 +151,7 @@ final class TCSUP_Stock_Admin {
 			'latest_observations' => $page['rows'],
 			'next_after' => $page['next_after'],
 			'recent_events' => self::recent_events( TCSUP_Stock_Job::state(), $filters ),
+			'completed_cycles' => array_slice( TCSUP_Stock_Job::state()['cycles'] ?? array(), -30 ),
 		) );
 	}
 
@@ -271,7 +272,7 @@ final class TCSUP_Stock_Admin {
 			<form id="tcsup-sync-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_url_sync' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_stock_job" />
 				<?php wp_nonce_field( 'tcsup_stock_job' ); ?>
-				<?php TCSUP_URL_Sync::render_filters( $active || $paused ? $state : array() ); ?>
+				<?php TCSUP_URL_Sync::render_filters( $state ); ?>
 				<?php if ( ! $active && ! $paused ) : ?>
 					<p><label for="tcsup-stock-level"><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?></label>
 						<select id="tcsup-stock-level" name="level">
@@ -285,6 +286,7 @@ final class TCSUP_Stock_Admin {
 						<p class="description"><?php esc_html_e( 'Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes.', 'taxocommerce-suppliers' ); ?></p>
 					<?php endif; ?>
 					<p><label><input type="checkbox" name="repeat" value="1" /> <?php esc_html_e( 'Repeat 24 hours after each completed cycle', 'taxocommerce-suppliers' ); ?></label></p>
+					<p class="description"><?php esc_html_e( 'Repetition and WooCommerce updates apply only to availability updates, never to read-only checks.', 'taxocommerce-suppliers' ); ?></p>
 					<button type="submit" class="button" data-sync-start name="operation" value="preview"><?php esc_html_e( 'Comprobar enlaces', 'taxocommerce-suppliers' ); ?></button>
 					<button type="submit" class="button button-primary" data-sync-start name="operation" value="start"><?php esc_html_e( 'Update supplier availability', 'taxocommerce-suppliers' ); ?></button>
 				<?php elseif ( $active ) : ?>
@@ -299,6 +301,16 @@ final class TCSUP_Stock_Admin {
 			</form>
 			<p class="description"><?php esc_html_e( 'Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability.', 'taxocommerce-suppliers' ); ?></p>
 			<?php TCSUP_Indexed_Stock::render(); ?>
+			<?php if ( ! empty( $state['cycles'] ) ) : ?>
+				<details class="tcsup-card">
+					<summary><?php esc_html_e( 'Completed scan cycles (last 30)', 'taxocommerce-suppliers' ); ?></summary>
+					<table class="widefat striped"><thead><tr><th><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Market', 'taxocommerce-suppliers' ); ?></th><th>ID</th><th><?php esc_html_e( 'Sync', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Date', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Rows', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'WooCommerce stock result', 'taxocommerce-suppliers' ); ?></th></tr></thead><tbody>
+					<?php foreach ( array_reverse( $state['cycles'] ) as $cycle ) : ?>
+						<tr><td><?php echo esc_html( $cycle['supplier'] ?: __( 'All suppliers', 'taxocommerce-suppliers' ) ); ?></td><td><?php echo esc_html( $cycle['country'] ); ?></td><td><?php echo esc_html( (string) $cycle['id'] ); ?></td><td><?php echo esc_html( 'preview' === $cycle['mode'] ? __( 'Comprobar enlaces', 'taxocommerce-suppliers' ) : ( 'woo' === $cycle['mode'] ? __( 'Update WooCommerce stock for the selected supplier', 'taxocommerce-suppliers' ) : __( 'Update supplier availability', 'taxocommerce-suppliers' ) ) ); ?></td><td><?php echo esc_html( wp_date( 'Y-m-d H:i:s', $cycle['started'] ) . ' — ' . wp_date( 'Y-m-d H:i:s', $cycle['finished'] ) ); ?></td><td><?php echo esc_html( $cycle['processed'] . ' / ' . $cycle['total'] ); ?><?php foreach ( $cycle['counts'] as $key => $count ) : ?><br><?php echo esc_html( self::label( $key ) . ': ' . $count ); ?><?php endforeach; ?></td><td><?php foreach ( $cycle['woo_counts'] as $key => $count ) : ?><code><?php echo esc_html( $key . ': ' . $count ); ?></code><br><?php endforeach; ?></td></tr>
+					<?php endforeach; ?>
+					</tbody></table>
+				</details>
+			<?php endif; ?>
 		</section>
 		<?php
 		self::render_diagnostics( $state );

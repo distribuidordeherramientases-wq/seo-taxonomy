@@ -119,6 +119,10 @@ final class TCSUP_Stock_Job {
 
 	private static function initialise( $state ) {
 		$state['scope'] = $state['scope'] ?? array();
+		if ( isset( $state['scope']['cluster'] ) ) {
+			$scope = $state['scope'];
+			$state['scope'] = TCSUP_URL_Sync::scope( $scope['object_id'], $scope['sku'], $scope['cluster'], $scope['primary'], $scope['secondary'], $scope['category'] );
+		}
 		$state['queue'] = TCSUP_Stock_Store::provider_queue( $state['supplier'], $state['country'], $state['id'], $state['scope'], ! empty( $state['read_only'] ) );
 		$state['total'] = array_sum( array_column( $state['queue'], 'total' ) );
 		$state['processed'] = 0;
@@ -140,7 +144,7 @@ final class TCSUP_Stock_Job {
 			return self::locked( static function () use ( $operation, $filters ) {
 				$state = self::state();
 				if ( 'start' === $operation ) {
-					if ( ! empty( $filters['woo'] ) && ( '' === $filters['supplier'] || ! user_can( get_current_user_id(), 'manage_woocommerce' ) ) ) {
+					if ( empty( $filters['read_only'] ) && ! empty( $filters['woo'] ) && ( '' === $filters['supplier'] || ! user_can( get_current_user_id(), 'manage_woocommerce' ) ) ) {
 						return new WP_Error( 'invalid_operation' );
 					}
 					if ( self::active( $state ) || 'paused' === ( $state['status'] ?? '' ) ) {
@@ -154,6 +158,7 @@ final class TCSUP_Stock_Job {
 						'level' => $filters['level'], 'repeat' => empty( $filters['read_only'] ) && $filters['repeat'], 'woo' => empty( $filters['read_only'] ) && ! empty( $filters['woo'] ), 'read_only' => ! empty( $filters['read_only'] ), 'scope' => $filters['scope'] ?? array(), 'owner' => get_current_user_id(), 'due' => time() + 1,
 						'hosts' => array_filter( $state['hosts'] ?? array(), static function ( $until ) { return $until > time(); } ),
 						'recent' => array_slice( $state['recent'] ?? array(), -100 ),
+						'cycles' => array_slice( $state['cycles'] ?? array(), -30 ),
 					) );
 				} elseif ( 'pause' === $operation && self::active( $state ) ) {
 					$state['paused_from'] = $state['status'];
@@ -322,6 +327,15 @@ final class TCSUP_Stock_Job {
 				} else {
 					$state['status'] = $state['repeat'] ? 'waiting' : 'completed';
 					$state['finished'] = $now;
+					$cycles = $state['cycles'] ?? array();
+					$cycles[] = array(
+						'supplier' => $state['supplier'], 'country' => $state['country'], 'id' => $state['id'], 'scope' => $state['scope'] ?? array(),
+						'mode' => ! empty( $state['read_only'] ) ? 'preview' : ( ! empty( $state['woo'] ) ? 'woo' : 'inventory' ),
+						'started' => (int) $state['started'], 'finished' => $now, 'total' => (int) $state['total'], 'processed' => (int) $state['processed'],
+						'counts' => $state['counts'], 'woo_counts' => $state['woo_counts'] ?? array(),
+						'next_cycle' => ! empty( $state['repeat'] ) ? $now + DAY_IN_SECONDS : 0,
+					);
+					$state['cycles'] = array_slice( $cycles, -30 );
 					self::next( $state, DAY_IN_SECONDS );
 				}
 				return;

@@ -3,6 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', dirname( __DIR__ ) . '/' );
 }
 require_once dirname( __DIR__ ) . '/includes/class-tcsup-url-sync.php';
+require_once dirname( __DIR__ ) . '/includes/class-tcsup-stock-adapter.php';
 function tcsup_url_assert( $condition, $message ) {
 	if ( ! $condition ) {
 		fwrite( STDERR, "FAIL URL sync: $message\n" );
@@ -20,7 +21,8 @@ tcsup_url_assert( '' === $empty['stock'] && '' === $empty['price'], 'blocked or 
 $multiple = '<script type="application/ld+json">[{"@type":"Product","sku":"ABC-1","offers":{"price":1}},{"@type":"Product","sku":"ABC-1","offers":{"price":2}}]</script>';
 tcsup_url_assert( 'unverified' === TCSUP_URL_Sync::observation( $multiple, $row )['identity'], 'ambiguous identity' );
 $source = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-url-sync.php' );
-tcsup_url_assert( false !== strpos( $source, 'wp_safe_remote_get' ) && false !== strpos( $source, 'check_ajax_referer' ), 'safe transport and nonce' );
+$job = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-stock-job.php' );
+tcsup_url_assert( false === strpos( $source, 'wp_safe_remote_get' ) && false === strpos( $source, 'json_decode(' ) && false !== strpos( $source, 'TCSUP_Stock_Job::observe( $row )' ) && false !== strpos( $job, 'wp_safe_remote_get' ) && false !== strpos( $source, 'check_ajax_referer' ), 'single direct transport, parser and nonce' );
 tcsup_url_assert( false === strpos( $source, 'set_regular_price(' ) && false === strpos( $source, 'set_stock_status(' ) && false === strpos( $source, 'set_name(' ), 'observation does not modify WooCommerce commerce or SEO' );
 echo "Supplier URL observation smoke passed\n";
 
@@ -37,7 +39,9 @@ tcsup_url_assert( array(5) === TCSUP_URL_Sync::category_ids(array(),0,0,0,5), 's
 tcsup_url_assert( null === TCSUP_URL_Sync::category_ids(array(),0,0,0,0), 'unfiltered inventory');
 
 $js = file_get_contents( dirname( __DIR__ ) . '/assets/url-sync.js' );
-tcsup_url_assert( strpos( $source, 'if ( $resolve ) {' ) < strpos( $source, 'wp_safe_remote_get( $url,' ), 'local resolution precedes network call' );
-tcsup_url_assert( strpos( $source, 'TCSUP_Indexed_Stock::render();' ) < strpos( $source, 'id="tcsup-sync-results"' ), 'indexed controls visible before old direct log' );
+tcsup_url_assert( strpos( $source, 'if ( $resolve ) {' ) < strpos( $source, 'TCSUP_Stock_Job::observe( $row )' ), 'local resolution precedes network call' );
+$stock_admin = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-stock-admin.php' );
+tcsup_url_assert( 1 === substr_count( $stock_admin, 'TCSUP_URL_Sync::render_filters(' ) && strpos( $stock_admin, 'TCSUP_URL_Sync::render_filters(' ) < strpos( $stock_admin, 'TCSUP_Indexed_Stock::render();' ), 'single shared filters before all source controls' );
+tcsup_url_assert( false !== strpos( $stock_admin, 'value="preview"' ) && false !== strpos( $stock_admin, 'value="start"' ) && false === strpos( $js, 'while (!stopped) {' ), 'persistent read-only and update modes replace the browser scan' );
 tcsup_url_assert( false !== strpos( $js, "mode:'resolve'" ) && false !== strpos( $js, "rows.length > 5" ), 'same filters and bounded reference count' );
 tcsup_url_assert( false !== strpos( $js, "sku:value('sku')" ) && false !== strpos( $js, 'row.market' ), 'SKU and per-row market carried to search' );
