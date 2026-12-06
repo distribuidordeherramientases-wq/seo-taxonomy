@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.54
+Stable tag: 0.2.55
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ TaxoCommerce System Check helps administrators investigate their WordPress insta
 * Inspect WordPress, PHP, hosting and server configuration from the administration area.
 * Review WP-Cron and Action Scheduler application jobs, their available diagnostics and eligible cancellation controls; active PHP requests cannot be forcibly terminated.
 * Run System Check's own functionality and code checks, review findings and export JSON reports.
+* Review storage use and explicitly delete only listed, known disposable JSON/JSONL and rotated diagnostic logs older than 30 days. The bounded analysis distinguishes protected files; multisite remains read-only. No automatic file cleanup.
 * Run optional, bounded HTTP URL audits only when explicitly started by an administrator.
 * Run a one-click sample of anonymous public navigation against configured language and native menus; optional market metadata enriches the sample. Advanced administrator-defined rules remain available. No other TaxoCommerce plugin is required.
 * When other TaxoCommerce plugins are active and registered by TaxoCommerce Core, run their available individual checks or use "Check all plugins" to process them sequentially, with progress and individual logs.
@@ -63,6 +64,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.55 =
+* Add explicit, bounded storage inventory and reviewed cleanup of unreferenced Auditor JSONL reports, completed import JSON diagnostics and rotated WordPress logs older than 30 days. Protect active reports, original CSVs, feeds, learning data, current logs and unknown files. Administrator-only POST, nonces, expiring per-user/site manifest, path and identity revalidation, multisite read-only, real deletion results and independent fixture tests. No automatic cleanup. Issue #3346.
 
 = 0.2.54 =
 * Add 36 purchase simulator gettext keys in each of ES, EN, FR, DE and NL (180 translations): shipping estimates, tax and stock checks, payment and funnel measurement limitations, access messages and diagnostics. Preserve the 743 existing keys, rebuild the five MO files and extend the catalog regression. No checkout, order, stock, tax, payment, tracking, diagnostic logic or data changes. Issue #3221.

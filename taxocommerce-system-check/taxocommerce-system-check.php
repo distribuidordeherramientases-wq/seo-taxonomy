@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.54
- * Release Date: 2026-12-03
+ * Version: 0.2.55
+ * Release Date: 2026-12-06
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: David Perez
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.54' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.55' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -112,6 +112,11 @@ function taxocommerce_system_check_boot() {
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-code-check.php';
     TaxoCommerce_System_Check_Code_Check::boot();
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-user-guide.php';
+    $storage_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-storage.php';
+    if ( is_readable( $storage_file ) ) {
+        require_once $storage_file;
+        TaxoCommerce_System_Check_Storage::boot();
+    }
     $checkout_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-checkout.php';
     if ( is_readable( $checkout_file ) ) {
         require_once $checkout_file;
@@ -219,12 +224,12 @@ function taxocommerce_system_check_active_tab() {
     if ( 'code-check' === $tab ) {
         return 'auto-test';
     }
-    return in_array( $tab, array( 'system', 'plugin', 'http', 'processes', 'checkout', 'coherence', 'auto-test', 'manual' ), true ) ? $tab : 'system';
+    return in_array( $tab, array( 'system', 'plugin', 'http', 'processes', 'checkout', 'coherence', 'storage', 'auto-test', 'manual' ), true ) ? $tab : 'system';
 }
 
 function taxocommerce_system_check_render_tabs( $active ) {
     echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'System Check tabs', 'taxocommerce-system-check' ) . '">';
-    foreach ( array( 'system' => __( 'System', 'taxocommerce-system-check' ), 'plugin' => __( 'Plugin Validation', 'taxocommerce-system-check' ), 'http' => 'HTTP', 'processes' => __( 'Procesos', 'taxocommerce-system-check' ), 'checkout' => __( 'Simulador de compra', 'taxocommerce-system-check' ), 'coherence' => __( 'Coherence', 'taxocommerce-system-check' ), 'auto-test' => __( 'Autocheck', 'taxocommerce-system-check' ), 'manual' => __( 'Manual', 'taxocommerce-system-check' ) ) as $tab => $label ) {
+    foreach ( array( 'system' => __( 'System', 'taxocommerce-system-check' ), 'plugin' => __( 'Plugin Validation', 'taxocommerce-system-check' ), 'http' => 'HTTP', 'processes' => __( 'Procesos', 'taxocommerce-system-check' ), 'checkout' => __( 'Simulador de compra', 'taxocommerce-system-check' ), 'coherence' => __( 'Coherence', 'taxocommerce-system-check' ), 'storage' => __( 'Almacenamiento', 'taxocommerce-system-check' ), 'auto-test' => __( 'Autocheck', 'taxocommerce-system-check' ), 'manual' => __( 'Manual', 'taxocommerce-system-check' ) ) as $tab => $label ) {
         echo '<a class="nav-tab' . ( $active === $tab ? ' nav-tab-active' : '' ) . '" href="'
             . esc_url( taxocommerce_system_check_tab_url( $tab ) ) . '">'
             . esc_html( $label ) . '</a>';
@@ -382,6 +387,12 @@ function taxocommerce_system_check_home() {
             TaxoCommerce_System_Check_Coherence::render();
         } else {
             echo '<div class="notice notice-warning"><p>' . esc_html__( 'Coherence module is unavailable.', 'taxocommerce-system-check' ) . '</p></div>';
+        }
+    } elseif ( 'storage' === $tab ) {
+        if ( class_exists( 'TaxoCommerce_System_Check_Storage', false ) ) {
+            TaxoCommerce_System_Check_Storage::render();
+        } else {
+            echo '<div class="notice notice-warning"><p>' . esc_html__( 'Unavailable', 'taxocommerce-system-check' ) . '</p></div>';
         }
     } elseif ( 'auto-test' === $tab ) {
         TaxoCommerce_System_Check_Auto_Test::render();

@@ -87,6 +87,8 @@ require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-url
 require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-auto-test.php';
 require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-user-guide.php';
 
+require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-storage.php';
+TaxoCommerce_System_Check_Storage::boot();
 TaxoCommerce_System_Check_URL_Audit::register_hooks();
 add_action( 'admin_menu', 'taxocommerce_system_check_register_menu' );
 add_action( 'admin_post_taxocommerce_system_check_modules_json', 'taxocommerce_system_check_modules_json' );

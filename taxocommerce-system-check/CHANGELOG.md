@@ -1,3 +1,7 @@
+## [0.2.55] — 2026-12-06 — Limpieza de almacenamiento (#3346)
+
+- Add explicit, bounded storage inventory and reviewed cleanup of unreferenced Auditor JSONL reports, completed import JSON diagnostics and rotated WordPress logs older than 30 days. Protect active reports, original CSVs, feeds, learning data, current logs and unknown files. Administrator-only POST, nonces, expiring per-user/site manifest, path and identity revalidation, multisite read-only, real deletion results and independent fixture tests. No automatic cleanup.
+
 ## [0.2.54] — 2026-12-03 — Traducciones del simulador de compra (#3221)
 
 - 36 cadenas nuevas por idioma (180 traducciones ES/EN/FR/DE/NL): estimación de portes, stock e impuestos, métodos de pago, medición del embudo, mensajes de acceso y diagnóstico. Conserva las 743 claves anteriores, recompila los cinco MO y amplía la regresión POT/PO/MO. No altera checkout, pedidos, stock, impuestos, pagos, medición, lógica ni datos.
