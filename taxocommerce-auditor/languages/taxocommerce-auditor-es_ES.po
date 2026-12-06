@@ -1844,9 +1844,7 @@ msgstr "Qué revisa"
 msgid ""
 "Read-only WordPress and WooCommerce content quality audits with detailed "
 "KPIs and full JSON exports."
-msgstr ""
-"Read-only WordPress and WooCommerce content quality audits with detailed "
-"KPIs and full JSON exports."
+msgstr "Auditorías de solo lectura de la calidad del contenido de WordPress y WooCommerce, con indicadores detallados y exportaciones completas en JSON."
 
 #: includes/class-admin.php:174
 msgid "Reanudar"
