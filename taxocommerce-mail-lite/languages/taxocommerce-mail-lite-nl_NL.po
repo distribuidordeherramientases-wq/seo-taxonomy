@@ -109,8 +109,8 @@ msgstr "Postvak bijwerken"
 msgid "Add and select a mailbox first."
 msgstr "Voeg eerst een postvak toe en selecteer het."
 
-msgid "Showing the latest 12 messages without changing their read status. Emails remain on your provider server."
-msgstr "De laatste 12 berichten worden getoond zonder de leesstatus te wijzigen. Ze blijven op de server van de provider."
+msgid "Read inbox messages without changing their read status. Emails remain on your provider server."
+msgstr "Lees berichten in het postvak IN zonder hun leesstatus te wijzigen. Ze blijven op de server van je provider."
 
 msgid "Back to inbox"
 msgstr "Terug naar Postvak IN"
@@ -271,8 +271,8 @@ msgstr "Open WePanel > E-mail > E-mailclients (of equivalent). Kopieer SSL-serve
 msgid "Read mail"
 msgstr "E-mails lezen"
 
-msgid "Select Mail > Inbox, choose a configured account and open a message. The plugin reads up to 12 recent messages from INBOX without marking them read. Messages remain on the mail server."
-msgstr "Kies E-mail > Postvak IN, account en bericht. De plugin leest maximaal 12 recente INBOX-berichten zonder ze als gelezen te markeren. Ze blijven op de server."
+msgid "Select Mail > Inbox, choose a configured account and open a message. The plugin provides access to all INBOX messages without marking them read. Messages remain on the mail server."
+msgstr "Kies E-mail > Postvak IN, selecteer een ingesteld account en open een bericht. De plugin biedt toegang tot alle ontvangen berichten zonder ze als gelezen te markeren. Ze blijven op de mailserver."
 
 msgid "Send and reply"
 msgstr "Verzenden en beantwoorden"
@@ -322,9 +322,6 @@ msgstr "Het Pro-tabblad is alleen informatief. Lite bevat geen geblokkeerde beta
 msgid "Lite and Pro editions"
 msgstr "Lite- en Pro-edities"
 
-msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply; it does not provide folders, a Sent view or message deletion. Pro is a future separate add-on, not required to use Lite."
-msgstr "Mail Lite is de gratis zelfstandige editie. Je kunt meerdere accounts instellen, de 12 nieuwste berichten lezen, berichten opstellen en beantwoorden; mappen, een Verzonden-weergave en verwijderen ontbreken. Pro wordt een aparte optionele uitbreiding."
-
 msgid "Hosting provider settings"
 msgstr "Instellingen van de hostingprovider"
 
@@ -354,9 +351,6 @@ msgstr "Maximaal 20 mailboxen, veilig lezen, verzenden en beantwoorden"
 
 msgid "Inbox navigation"
 msgstr "Navigatie in het Postvak IN"
-
-msgid "12 newest messages"
-msgstr "12 nieuwste berichten"
 
 msgid "20 messages per page"
 msgstr "20 berichten per pagina"
@@ -397,8 +391,8 @@ msgstr "Lite blijft gratis en volledig functioneel. Aankoop of upgrade is niet n
 msgid "Explore Mail Pro documentation"
 msgstr "Bekijk de documentatie van Mail Pro"
 
-msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
-msgstr "Mail Lite is de gratis zelfstandige editie. U kunt meerdere accounts instellen, de 12 nieuwste ontvangen berichten lezen, schrijven en antwoorden. Mail Pro is een afzonderlijke optionele plugin met geavanceerde mailfuncties; Lite heeft deze niet nodig."
+msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read all inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
+msgstr "Mail Lite is de gratis zelfstandige editie. Je kunt meerdere accounts instellen, alle ontvangen berichten lezen, berichten opstellen en beantwoorden. Mail Pro is een afzonderlijke optionele plugin met geavanceerde mailfuncties; Lite heeft deze niet nodig."
 
 #: includes/class-tcmail-autocheck.php
 msgid "Encrypted credentials"
@@ -465,3 +459,4 @@ msgstr "Deactiveer de vorige Mail Lite-installatie voordat je deze versie active
 #: taxocommerce-mail-lite.php
 msgid "Free, independent Lite mail client for hosting accounts with secure IMAP inbox reading, replies and authenticated SMTP."
 msgstr "Gratis, zelfstandige Lite-mailclient voor hostingaccounts, met beveiligde IMAP-postvakweergave, antwoorden en geauthenticeerde SMTP."
+

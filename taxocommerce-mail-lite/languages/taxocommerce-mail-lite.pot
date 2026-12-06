@@ -113,7 +113,7 @@ msgstr ""
 msgid "Add and select a mailbox first."
 msgstr ""
 
-msgid "Showing the latest 12 messages without changing their read status. Emails remain on your provider server."
+msgid "Read inbox messages without changing their read status. Emails remain on your provider server."
 msgstr ""
 
 msgid "Back to inbox"
@@ -275,7 +275,7 @@ msgstr ""
 msgid "Read mail"
 msgstr ""
 
-msgid "Select Mail > Inbox, choose a configured account and open a message. The plugin reads up to 12 recent messages from INBOX without marking them read. Messages remain on the mail server."
+msgid "Select Mail > Inbox, choose a configured account and open a message. The plugin provides access to all INBOX messages without marking them read. Messages remain on the mail server."
 msgstr ""
 
 msgid "Send and reply"
@@ -320,9 +320,6 @@ msgstr ""
 msgid "Lite and Pro editions"
 msgstr ""
 
-msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply; it does not provide folders, a Sent view or message deletion. Pro is a future separate add-on, not required to use Lite."
-msgstr ""
-
 msgid "Hosting provider settings"
 msgstr ""
 
@@ -351,9 +348,6 @@ msgid "Up to 20 mailboxes, secure reading, sending and replies"
 msgstr ""
 
 msgid "Inbox navigation"
-msgstr ""
-
-msgid "12 newest messages"
 msgstr ""
 
 msgid "20 messages per page"
@@ -395,7 +389,7 @@ msgstr ""
 msgid "Explore Mail Pro documentation"
 msgstr ""
 
-msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
+msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read all inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
 msgstr ""
 
 #: includes/class-tcmail-autocheck.php
@@ -463,3 +457,4 @@ msgstr ""
 #: taxocommerce-mail-lite.php
 msgid "Free, independent Lite mail client for hosting accounts with secure IMAP inbox reading, replies and authenticated SMTP."
 msgstr ""
+

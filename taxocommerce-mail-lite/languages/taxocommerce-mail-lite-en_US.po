@@ -109,8 +109,8 @@ msgstr "Update mailbox"
 msgid "Add and select a mailbox first."
 msgstr "Add and select a mailbox first."
 
-msgid "Showing the latest 12 messages without changing their read status. Emails remain on your provider server."
-msgstr "Showing the latest 12 messages without changing their read status. Emails remain on your provider server."
+msgid "Read inbox messages without changing their read status. Emails remain on your provider server."
+msgstr "Read inbox messages without changing their read status. Emails remain on your provider server."
 
 msgid "Back to inbox"
 msgstr "Back to inbox"
@@ -271,8 +271,8 @@ msgstr "Open WePanel > Email > Mail clients (or the equivalent configuration sec
 msgid "Read mail"
 msgstr "Read mail"
 
-msgid "Select Mail > Inbox, choose a configured account and open a message. The plugin reads up to 12 recent messages from INBOX without marking them read. Messages remain on the mail server."
-msgstr "Select Mail > Inbox, choose a configured account and open a message. The plugin reads up to 12 recent messages from INBOX without marking them read. Messages remain on the mail server."
+msgid "Select Mail > Inbox, choose a configured account and open a message. The plugin provides access to all INBOX messages without marking them read. Messages remain on the mail server."
+msgstr "Select Mail > Inbox, choose a configured account and open a message. The plugin provides access to all INBOX messages without marking them read. Messages remain on the mail server."
 
 msgid "Send and reply"
 msgstr "Send and reply"
@@ -322,9 +322,6 @@ msgstr "The Pro page is informational only. Lite includes no premium feature gat
 msgid "Lite and Pro editions"
 msgstr "Lite and Pro editions"
 
-msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply; it does not provide folders, a Sent view or message deletion. Pro is a future separate add-on, not required to use Lite."
-msgstr "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply; it does not provide folders, a Sent view or message deletion. Pro is a future separate add-on, not required to use Lite."
-
 msgid "Hosting provider settings"
 msgstr "Hosting provider settings"
 
@@ -354,9 +351,6 @@ msgstr "Up to 20 mailboxes, secure reading, sending and replies"
 
 msgid "Inbox navigation"
 msgstr "Inbox navigation"
-
-msgid "12 newest messages"
-msgstr "12 newest messages"
 
 msgid "20 messages per page"
 msgstr "20 messages per page"
@@ -397,8 +391,8 @@ msgstr "Lite remains free and fully functional. No purchase or upgrade is requir
 msgid "Explore Mail Pro documentation"
 msgstr "Explore Mail Pro documentation"
 
-msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
-msgstr "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
+msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read all inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
+msgstr "Mail Lite is the free standalone edition. It can configure multiple accounts, read all inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
 
 #: includes/class-tcmail-autocheck.php
 msgid "Encrypted credentials"
@@ -465,3 +459,4 @@ msgstr "Deactivate the previous Mail Lite installation before activating this ve
 #: taxocommerce-mail-lite.php
 msgid "Free, independent Lite mail client for hosting accounts with secure IMAP inbox reading, replies and authenticated SMTP."
 msgstr "Free, independent Lite mail client for hosting accounts with secure IMAP inbox reading, replies and authenticated SMTP."
+

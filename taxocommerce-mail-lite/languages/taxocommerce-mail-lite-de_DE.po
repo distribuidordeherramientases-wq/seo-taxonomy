@@ -109,8 +109,8 @@ msgstr "Postfach aktualisieren"
 msgid "Add and select a mailbox first."
 msgstr "Fügen Sie zuerst ein Postfach hinzu und wählen Sie es aus."
 
-msgid "Showing the latest 12 messages without changing their read status. Emails remain on your provider server."
-msgstr "Die letzten 12 Nachrichten werden angezeigt, ohne den Lesestatus zu ändern. Sie bleiben beim Anbieter gespeichert."
+msgid "Read inbox messages without changing their read status. Emails remain on your provider server."
+msgstr "Lesen Sie Nachrichten im Posteingang, ohne ihren Lesestatus zu ändern. Sie bleiben auf dem Server Ihres Anbieters."
 
 msgid "Back to inbox"
 msgstr "Zurück zum Posteingang"
@@ -271,8 +271,8 @@ msgstr "In WePanel E-Mail > E-Mail-Clients (oder ähnlich) öffnen. SSL-Server u
 msgid "Read mail"
 msgstr "E-Mails lesen"
 
-msgid "Select Mail > Inbox, choose a configured account and open a message. The plugin reads up to 12 recent messages from INBOX without marking them read. Messages remain on the mail server."
-msgstr "Unter E-Mail > Posteingang Konto und Nachricht wählen. Das Plugin liest bis zu 12 aktuelle INBOX-Nachrichten, ohne sie als gelesen zu markieren. Sie bleiben auf dem Server."
+msgid "Select Mail > Inbox, choose a configured account and open a message. The plugin provides access to all INBOX messages without marking them read. Messages remain on the mail server."
+msgstr "Wählen Sie unter E-Mail > Posteingang ein eingerichtetes Konto und öffnen Sie eine Nachricht. Das Plugin ermöglicht den Zugriff auf alle Nachrichten im Posteingang, ohne sie als gelesen zu markieren. Sie bleiben auf dem Mailserver."
 
 msgid "Send and reply"
 msgstr "Senden und Antworten"
@@ -322,9 +322,6 @@ msgstr "Die Pro-Seite dient nur zur Information. Lite enthält keine gesperrten 
 msgid "Lite and Pro editions"
 msgstr "Lite- und Pro-Editionen"
 
-msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply; it does not provide folders, a Sent view or message deletion. Pro is a future separate add-on, not required to use Lite."
-msgstr "Mail Lite ist die kostenlose, eigenständige Edition. Sie kann mehrere Konten einrichten, die 12 neuesten Nachrichten im Posteingang lesen sowie Nachrichten verfassen und beantworten; Ordner, ein Gesendet-Ordner und das Löschen fehlen. Pro ist ein künftiges separates, optionales Zusatzmodul."
-
 msgid "Hosting provider settings"
 msgstr "Mailserver-Einstellungen des Hosters"
 
@@ -354,9 +351,6 @@ msgstr "Bis zu 20 Postfächer, sicheres Lesen, Senden und Antworten"
 
 msgid "Inbox navigation"
 msgstr "Navigation im Posteingang"
-
-msgid "12 newest messages"
-msgstr "12 neueste Nachrichten"
 
 msgid "20 messages per page"
 msgstr "20 Nachrichten pro Seite"
@@ -397,8 +391,8 @@ msgstr "Lite bleibt kostenlos und voll funktionsfähig. Ein Kauf oder Upgrade is
 msgid "Explore Mail Pro documentation"
 msgstr "Mail-Pro-Dokumentation ansehen"
 
-msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read the 12 newest inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
-msgstr "Mail Lite ist die kostenlose eigenständige Edition. Sie ermöglicht mehrere Konten, das Lesen der 12 neuesten Nachrichten sowie das Verfassen und Beantworten. Mail Pro ist ein separates optionales Plugin mit erweiterten Mailfunktionen; Lite benötigt es nicht."
+msgid "Mail Lite is the free standalone edition. It can configure multiple accounts, read all inbox messages, compose and reply. Mail Pro is a separate optional plugin with advanced mailbox tools; Lite does not require it."
+msgstr "Mail Lite ist die kostenlose eigenständige Edition. Sie ermöglicht die Einrichtung mehrerer Konten, das Lesen aller Nachrichten im Posteingang sowie das Verfassen und Beantworten. Mail Pro ist ein separates optionales Plugin mit erweiterten Mailfunktionen; Lite benötigt es nicht."
 
 #: includes/class-tcmail-autocheck.php
 msgid "Encrypted credentials"
@@ -465,3 +459,4 @@ msgstr "Deaktiviere die vorherige Mail-Lite-Installation, bevor du diese Version
 #: taxocommerce-mail-lite.php
 msgid "Free, independent Lite mail client for hosting accounts with secure IMAP inbox reading, replies and authenticated SMTP."
 msgstr "Kostenloser, eigenständiger Lite-Mailclient für Hosting-Konten mit sicherem IMAP-Posteingang, Antworten und authentifiziertem SMTP."
+
