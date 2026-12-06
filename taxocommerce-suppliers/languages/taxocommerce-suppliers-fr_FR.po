@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.45\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.46\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2708,3 +2708,81 @@ msgstr "Cycles d’analyse terminés (30 derniers)"
 
 msgid "In Synchronization, use the common filters, then expand Check indexed availability and choose a source or All configured sources. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
 msgstr "Dans Synchronisation, utilisez les filtres communs, puis développez Vérifier la disponibilité indexée et choisissez une source ou Toutes les sources configurées. Le pays de chaque référence détermine son marché de recherche. SerpApi prend en charge Google, Bing et Google Shopping ; ScraperAPI fournit des résultats Google indépendants. Configurez TCSUP_SERPAPI_KEY et/ou TCSUP_SCRAPERAPI_KEY dans wp-config.php ou réutilisez la connexion facultative du site. Les résultats sont provisoires et ne modifient jamais l’inventaire. Aucun prix n’est récupéré."
+
+msgid "Supplier domain"
+msgstr "Domaine du fournisseur"
+
+msgid "Schedule time (site timezone)"
+msgstr "Horaire (fuseau horaire du site)"
+
+msgid "Interval (days)"
+msgstr "Intervalle (jours)"
+
+msgid "Discovery source"
+msgstr "Source de découverte"
+
+msgid "Direct HTTP only (existing inventory)"
+msgstr "HTTP direct uniquement (inventaire existant)"
+
+msgid "Optional search keywords"
+msgstr "Mots-clés de recherche facultatifs"
+
+msgid "Supplier price basis"
+msgstr "Base du prix fournisseur"
+
+msgid "Do not update prices"
+msgstr "Ne pas actualiser les prix"
+
+msgid "Enable schedule"
+msgstr "Activer la programmation"
+
+msgid "Run now"
+msgstr "Exécuter maintenant"
+
+msgid "2. Automatic supplier updates"
+msgstr "2. Mises à jour automatiques des fournisseurs"
+
+msgid "One worker for all suppliers. Existing inventory uses direct HTTP; optional Google and Bing discovery uses up to one paid search per source and verifies up to 20 candidate URLs. New products are pending, never published. Selling prices are never changed."
+msgstr "Un seul processus pour tous les fournisseurs. L’inventaire existant utilise des requêtes HTTP directes ; la découverte facultative via Google et Bing utilise au maximum une recherche payante par source et vérifie jusqu’à 20 URL candidates. Les nouveaux produits restent en attente et ne sont jamais publiés automatiquement. Les prix de vente ne sont jamais modifiés."
+
+msgid "Schedules use the WordPress timezone and queue behind running or paused jobs. A legacy repeating job must be stopped before the queue can advance."
+msgstr "Les programmations utilisent le fuseau horaire WordPress et attendent la fin des tâches en cours ou en pause. Une ancienne tâche récurrente doit être arrêtée pour permettre à la file d’attente d’avancer."
+
+msgid "Price updates require a verified offer, matching currency and known tax basis; otherwise existing prices are preserved."
+msgstr "Les mises à jour de prix exigent une offre vérifiée, une devise identique et une base fiscale connue ; sinon les prix existants sont conservés."
+
+msgid "Indexed searches are a limited discovery pilot, not a complete catalogue. Configure a public supplier domain and use only public search keywords. A SerpApi key is required; no search runs unless explicitly selected."
+msgstr "Les recherches indexées constituent un pilote limité de découverte et non un catalogue complet. Configurez un domaine public du fournisseur et utilisez uniquement des mots-clés publics. Une clé SerpApi est requise ; aucune recherche n’est lancée sans sélection explicite."
+
+msgid "Configuration saved."
+msgstr "Configuration enregistrée."
+
+msgid "Queued"
+msgstr "En attente"
+
+msgid "Enabled"
+msgstr "Activé"
+
+msgid "Disabled"
+msgstr "Désactivé"
+
+msgid "Supplier price results"
+msgstr "Résultats des prix fournisseur"
+
+msgid "Discovery results"
+msgstr "Résultats de la découverte"
+
+msgid "Add supplier schedule"
+msgstr "Ajouter une programmation fournisseur"
+
+msgid "A supplier update is using the inventory. Pause it or retry the CSV import; the analyzed file is preserved."
+msgstr "Une mise à jour fournisseur utilise l’inventaire. Mettez-la en pause ou réessayez l’importation CSV ; le fichier analysé est conservé."
+
+msgid "Import supplier CSV files manually using the selected template."
+msgstr "Importez manuellement des fichiers CSV fournisseurs à l’aide du modèle sélectionné."
+
+msgid "Haz una copia de seguridad de las tablas de proveedores y de la base de datos antes de una importación importante. Importar un CSV <strong>no publica productos de inmediato</strong>, pero aceptar una fila sí puede crear un producto o modificar otro ya vinculado. Trabaja primero con pocas referencias y comprueba país, proveedor, SKU, precios e IVA."
+msgstr "Sauvegardez les tables des fournisseurs et la base de données avant une importation importante. Importer un CSV <strong>ne publie pas immédiatement les produits</strong>, mais accepter une ligne peut créer un produit ou modifier un produit déjà lié. Commencez par quelques références et vérifiez le pays, le fournisseur, le SKU, les prix et la TVA."
+
+msgid "WooCommerce es obligatorio para aceptación de productos y consultas de compras; TaxoCommerce Core es opcional para agrupar el menú. El módulo no gestiona pesos y transportes (Logistics) ni publica automáticamente productos. No modificar el plugin monolítico ni asumir que sus clases antiguas siguen disponibles."
+msgstr "WooCommerce est obligatoire pour accepter des produits et consulter les achats ; TaxoCommerce Core est facultatif pour regrouper le menu. Le module ne gère ni les poids et transports (Logistics), ni la publication automatique des produits. Ne modifiez pas le plugin monolithique et ne supposez pas que ses anciennes classes restent disponibles."
