@@ -89,6 +89,8 @@ require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-use
 
 require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-storage.php';
 TaxoCommerce_System_Check_Storage::boot();
+require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-log-rotation.php';
+TaxoCommerce_System_Check_Log_Rotation::boot();
 TaxoCommerce_System_Check_URL_Audit::register_hooks();
 add_action( 'admin_menu', 'taxocommerce_system_check_register_menu' );
 add_action( 'admin_post_taxocommerce_system_check_modules_json', 'taxocommerce_system_check_modules_json' );
@@ -186,6 +188,9 @@ tcs_smoke_expect( $GLOBALS['tcs_mutations'] === 0, 'No test may send mail, modif
 $tcs_required_i18n = array(
     'Storage cleanup',
     'Analyze storage',
+    'Debug log rotation',
+    'Enable automatic log rotation',
+    'Check and rotate now',
     'Delete listed files',
     'I confirm permanent deletion of the listed files only.',
     'Simulador de compra',

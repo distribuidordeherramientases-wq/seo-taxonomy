@@ -1,3 +1,7 @@
+## [0.2.56] — 2026-12-06 — Rotación de logs (#3360)
+
+- Optional WordPress debug-log rotation in Storage, disabled by default. Configurable 5–50 MiB threshold, 0–10 retained copies, hourly WP-Cron or explicit manual check. Private same-device archives, no copying/truncation, exact file containment and reference checks, serialized operations and verified archive removal. No changes to PHP/WordPress debug settings, third-party logs or JSON cleanup; multisite read-only. Report rotated and removed bytes separately. Disable schedule on deactivation. Refs #3360.
+
 ## [0.2.55] — 2026-12-06 — Limpieza de almacenamiento (#3346)
 
 - Add explicit, bounded storage inventory and reviewed cleanup of unreferenced Auditor JSONL reports, completed import JSON diagnostics and rotated WordPress logs older than 30 days. Protect active reports, original CSVs, feeds, learning data, current logs and unknown files. Administrator-only POST, nonces, expiring per-user/site manifest, path and identity revalidation, multisite read-only, real deletion results and independent fixture tests. No automatic cleanup.

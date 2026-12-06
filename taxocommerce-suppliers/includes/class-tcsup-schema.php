@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Stable TCSUP_ public class names are an existing namespace/API contract; renaming would break extensions.
 final class TCSUP_Schema {
 
-	const DB_VERSION = '1.4.1';
+	const DB_VERSION = '1.4.2';
 
 	public static function catalog_table() {
 		global $wpdb;
@@ -166,6 +166,8 @@ final class TCSUP_Schema {
 			telefono VARCHAR(60) NOT NULL DEFAULT '',
 			email VARCHAR(190) NOT NULL DEFAULT '',
 			web VARCHAR(255) NOT NULL DEFAULT '',
+			scan_url VARCHAR(255) NOT NULL DEFAULT '',
+			scan_source VARCHAR(12) NOT NULL DEFAULT '',
 			contacto_nombre VARCHAR(190) NOT NULL DEFAULT '',
 			contacto_cargo VARCHAR(100) NOT NULL DEFAULT '',
 			contacto_telefono VARCHAR(60) NOT NULL DEFAULT '',
@@ -192,6 +194,13 @@ final class TCSUP_Schema {
 		foreach ( array( 'contexto_comercial', 'stock_woo_result' ) as $required ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify the actual migration.
 			$column = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $catalog, $wpdb->esc_like( $required ) ) );
+			if ( $required !== $column ) {
+				return;
+			}
+		}
+		foreach ( array( 'scan_url', 'scan_source' ) as $required ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify additive profile migration before recording its version.
+			$column = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $profiles, $wpdb->esc_like( $required ) ) );
 			if ( $required !== $column ) {
 				return;
 			}

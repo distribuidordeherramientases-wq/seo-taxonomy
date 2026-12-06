@@ -20,7 +20,7 @@ final class TCSUP_Profiles_Transfer {
 		'proveedor', 'nombre_comercial', 'razon_social', 'nif', 'telefono',
 		'email', 'web', 'contacto_nombre', 'contacto_cargo',
 		'contacto_telefono', 'contacto_email', 'direccion', 'codigo_postal',
-		'localidad', 'provincia', 'pais', 'plazo_entrega', 'observaciones',
+		'localidad', 'provincia', 'pais', 'plazo_entrega', 'observaciones', 'scan_url', 'scan_source',
 	);
 	const MAX_LENGTHS = array(
 		'nombre_comercial' => 190, 'razon_social' => 190, 'nif' => 40,
@@ -29,7 +29,7 @@ final class TCSUP_Profiles_Transfer {
 		'contacto_telefono' => 60, 'contacto_email' => 190,
 		'direccion' => 255, 'codigo_postal' => 20, 'localidad' => 120,
 		'provincia' => 120, 'pais' => 120, 'plazo_entrega' => 120,
-		'observaciones' => 10000,
+		'observaciones' => 10000, 'scan_url' => 255, 'scan_source' => 12,
 	);
 
 	public static function boot() {
@@ -94,7 +94,7 @@ final class TCSUP_Profiles_Transfer {
 				"SELECT s.proveedor,p.nombre_comercial,p.razon_social,p.nif,p.telefono,
 				 p.email,p.web,p.contacto_nombre,p.contacto_cargo,p.contacto_telefono,
 				 p.contacto_email,p.direccion,p.codigo_postal,p.localidad,
-				 p.provincia,p.pais,p.plazo_entrega,p.observaciones
+				 p.provincia,p.pais,p.plazo_entrega,p.observaciones,p.scan_url,p.scan_source
 				 FROM (
 					SELECT proveedor FROM %i WHERE proveedor<>%s
 					UNION SELECT proveedor FROM %i WHERE proveedor<>%s
@@ -194,8 +194,8 @@ final class TCSUP_Profiles_Transfer {
 	}
 
 	private static function valid_headers( $headers ) {
-		return count( $headers ) === count( self::CSV_FIELDS )
-			&& ! array_diff( self::CSV_FIELDS, $headers )
+		$required = array_diff( self::CSV_FIELDS, array( 'scan_url', 'scan_source' ) );
+		return ! array_diff( $required, $headers )
 			&& ! array_diff( $headers, self::CSV_FIELDS )
 			&& count( $headers ) === count( array_unique( $headers ) );
 	}
@@ -308,8 +308,21 @@ final class TCSUP_Profiles_Transfer {
 		$payload = array();
 		$nonempty = false;
 		foreach ( self::MAX_LENGTHS as $field => $max ) {
+			if ( in_array( $field, array( 'scan_url', 'scan_source' ), true ) && ! array_key_exists( $field, $data ) ) {
+				continue; // Preserve preferences when importing a legacy contacts CSV.
+			}
 			$raw = self::ungard_cell( $data[ $field ] ?? '' );
-			if ( 'observaciones' === $field ) {
+			if ( 'scan_url' === $field ) {
+				$value = TCSUP_Profiles::scan_url( $raw );
+				if ( '' !== trim( $raw ) && '' === $value ) {
+					return 'invalid';
+				}
+			} elseif ( 'scan_source' === $field ) {
+				$value = trim( $raw );
+				if ( ! TCSUP_Profiles::valid_scan_source( $value ) ) {
+					return 'invalid';
+				}
+			} elseif ( 'observaciones' === $field ) {
 				$value = sanitize_textarea_field( $raw );
 			} elseif ( in_array( $field, array( 'email', 'contacto_email' ), true ) ) {
 				$value = sanitize_email( $raw );
@@ -348,8 +361,8 @@ final class TCSUP_Profiles_Transfer {
 			return false !== $wpdb->insert( TCSUP_Schema::profiles_table(), $payload ) ? 'inserted' : 'invalid';
 		}
 		$same = true;
-		foreach ( self::MAX_LENGTHS as $field => $max ) {
-			if ( (string) ( $existing[ $field ] ?? '' ) !== $payload[ $field ] ) {
+		foreach ( $payload as $field => $value ) {
+			if ( (string) ( $existing[ $field ] ?? '' ) !== $value ) {
 				$same = false;
 				break;
 			}

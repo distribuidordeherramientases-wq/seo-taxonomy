@@ -44,11 +44,21 @@ final class TCSUP_Catalog_Automation {
 
 	public static function normalize( $input, $owner ) {
 		$supplier = trim( $input['supplier'] ?? '' );
-		$host = strtolower( trim( $input['host'] ?? '' ) );
+		$raw_host = trim( $input['host'] ?? '' );
+		$host = TCSUP_Profiles::scan_host( $raw_host );
+		if ( '' !== $raw_host && '' === $host ) {
+			return new WP_Error( 'invalid_scan_url' );
+		}
 		$hour = $input['hour'] ?? '';
 		$country = strtoupper( $input['country'] ?? '' );
 		$market = $input['market'] ?? '';
-		$search = $input['search'] ?? 'none';
+		$search = $input['search'] ?? '';
+		if ( '' !== $supplier && ( '' === $host || '' === $search ) ) {
+			$preferences = TCSUP_Profiles::scan_preferences( $supplier );
+			$host = '' === $host ? $preferences['host'] : $host;
+			$search = '' === $search ? $preferences['source'] : $search;
+		}
+		$search = '' === $search ? 'none' : $search;
 		$basis = $input['price_basis'] ?? 'none';
 		$level = (int) ( $input['level'] ?? 0 );
 		$days = (int) ( $input['days'] ?? 0 );
@@ -58,11 +68,15 @@ final class TCSUP_Catalog_Automation {
 			|| ( '' !== $country && ! preg_match( '/^[A-Z]{2}$/D', $country ) )
 			|| ! preg_match( '/^[a-z]{2}-[A-Z]{2}$/D', $market ) || $level < 1 || $level > 5 || $days < 1 || $days > 7
 			|| ! in_array( $search, array( 'none', 'google', 'bing', 'both' ), true ) || ! in_array( $basis, array( 'none', 'gross', 'net' ), true )
-			|| strlen( $keywords ) > 120 || ( '' !== $host && ! preg_match( '/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/D', $host ) )
-			|| ( ( 'none' !== $search || 'none' !== $basis ) && ( '' === $host || ! wp_http_validate_url( 'https://' . $host . '/' ) ) )
-			|| ( 'none' !== $search && ! TCSUP_Indexed_Stock::catalog_configured() )
+			|| strlen( $keywords ) > 120
 			|| ! user_can( $owner, TCSUP_Admin::capability() ) || ( $woo && ! user_can( $owner, 'manage_woocommerce' ) ) ) {
 			return new WP_Error( 'invalid_operation' );
+		}
+		if ( ( 'none' !== $search || 'none' !== $basis ) && ( '' === $host || ! wp_http_validate_url( 'https://' . $host . '/' ) ) ) {
+			return new WP_Error( 'invalid_scan_url' );
+		}
+		if ( 'none' !== $search && ! TCSUP_Indexed_Stock::catalog_configured() ) {
+			return new WP_Error( 'serpapi_missing' );
 		}
 		return array( 'id' => hash( 'sha256', strtolower( $supplier ) ), 'supplier' => $supplier, 'host' => $host, 'country' => $country, 'market' => $market, 'hour' => $hour, 'days' => $days, 'level' => $level, 'search' => $search, 'keywords' => $keywords, 'price_basis' => $basis, 'woo' => $woo, 'enabled' => '1' === ( $input['enabled'] ?? '' ), 'owner' => (int) $owner );
 	}
@@ -298,20 +312,22 @@ final class TCSUP_Catalog_Automation {
 	}
 
 	private static function form( $plan ) {
+		$is_new = empty( $plan['supplier'] );
 		$locale = str_replace( '_', '-', determine_locale() );
-		$defaults = array( 'supplier' => '', 'host' => '', 'country' => '', 'market' => preg_match( '/^[a-z]{2}-[A-Z]{2}$/D', $locale ) ? $locale : 'en-US', 'hour' => '04:00', 'days' => 1, 'level' => 3, 'search' => 'none', 'keywords' => '', 'price_basis' => 'none', 'woo' => false, 'enabled' => false );
+		$defaults = array( 'supplier' => '', 'host' => '', 'country' => '', 'market' => preg_match( '/^[a-z]{2}-[A-Z]{2}$/D', $locale ) ? $locale : 'en-US', 'hour' => '04:00', 'days' => 1, 'level' => 3, 'search' => '', 'keywords' => '', 'price_basis' => 'none', 'woo' => false, 'enabled' => false );
 		$plan = array_merge( $defaults, $plan );
 		?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<form class="tcsup-catalog-plan" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="tcsup_catalog_plan">
 			<?php wp_nonce_field( 'tcsup_catalog_plan' ); ?>
-			<p><label><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?> <input name="supplier" required maxlength="190" value="<?php echo esc_attr( $plan['supplier'] ); ?>" <?php if ( '' !== $plan['supplier'] ) : ?>readonly<?php endif; ?>></label></p>
-			<p><label><?php esc_html_e( 'Supplier domain', 'taxocommerce-suppliers' ); ?> <input name="host" maxlength="253" placeholder="example.com" value="<?php echo esc_attr( $plan['host'] ); ?>"></label>
+			<p><label><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?> <input name="supplier" required maxlength="190" value="<?php echo esc_attr( $plan['supplier'] ); ?>" <?php if ( $is_new ) : ?>list="tcsup-scan-suppliers" autocomplete="off"<?php else : ?>readonly<?php endif; ?>></label></p>
+			<p><label><?php esc_html_e( 'Supplier domain', 'taxocommerce-suppliers' ); ?> <input name="host" maxlength="2048" placeholder="https://example.com/" value="<?php echo esc_attr( $plan['host'] ); ?>"></label>
 				<label><?php esc_html_e( 'Market country', 'taxocommerce-suppliers' ); ?> <input name="country" maxlength="2" value="<?php echo esc_attr( $plan['country'] ); ?>"></label></p>
 			<p><label><?php esc_html_e( 'Schedule time (site timezone)', 'taxocommerce-suppliers' ); ?> <input name="hour" type="time" required value="<?php echo esc_attr( $plan['hour'] ); ?>"></label>
 				<label><?php esc_html_e( 'Interval (days)', 'taxocommerce-suppliers' ); ?> <input name="days" type="number" min="1" max="7" required value="<?php echo esc_attr( (string) $plan['days'] ); ?>"></label>
 				<label><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?> <select name="level"><?php foreach ( range( 1, 5 ) as $level ) : ?><option value="<?php echo esc_attr( (string) $level ); ?>" <?php selected( $plan['level'], $level ); ?>><?php echo esc_html( (string) $level ); ?></option><?php endforeach; ?></select></label></p>
 			<p><label><?php esc_html_e( 'Discovery source', 'taxocommerce-suppliers' ); ?> <select name="search">
+				<option value="" <?php selected( $plan['search'], '' ); ?>><?php esc_html_e( 'Use supplier preferences', 'taxocommerce-suppliers' ); ?></option>
 				<option value="none" <?php selected( $plan['search'], 'none' ); ?>><?php esc_html_e( 'Direct HTTP only (existing inventory)', 'taxocommerce-suppliers' ); ?></option>
 				<option value="google" <?php selected( $plan['search'], 'google' ); ?>>Google</option>
 				<option value="bing" <?php selected( $plan['search'], 'bing' ); ?>>Bing</option>
@@ -319,6 +335,7 @@ final class TCSUP_Catalog_Automation {
 			</select></label>
 			<label><?php esc_html_e( 'Search market (language-country)', 'taxocommerce-suppliers' ); ?> <input name="market" maxlength="5" required value="<?php echo esc_attr( $plan['market'] ); ?>"></label>
 			<label><?php esc_html_e( 'Optional search keywords', 'taxocommerce-suppliers' ); ?> <input name="keywords" maxlength="120" value="<?php echo esc_attr( $plan['keywords'] ); ?>"></label></p>
+			<p><button type="button" class="button tcsup-apply-scan-preferences" hidden><?php esc_html_e( 'Use supplier preferences', 'taxocommerce-suppliers' ); ?></button></p>
 			<p><label><?php esc_html_e( 'Supplier price basis', 'taxocommerce-suppliers' ); ?> <select name="price_basis">
 				<option value="none" <?php selected( $plan['price_basis'], 'none' ); ?>><?php esc_html_e( 'Do not update prices', 'taxocommerce-suppliers' ); ?></option>
 				<option value="gross" <?php selected( $plan['price_basis'], 'gross' ); ?>><?php esc_html_e( 'Price incl. tax', 'taxocommerce-suppliers' ); ?></option>
@@ -332,12 +349,28 @@ final class TCSUP_Catalog_Automation {
 		<?php
 	}
 
+	private static function notice( $code ) {
+		$messages = array(
+			'ok' => __( 'Configuration saved.', 'taxocommerce-suppliers' ),
+			'invalid_scan_url' => __( 'Invalid supplier URL.', 'taxocommerce-suppliers' ),
+			'serpapi_missing' => __( 'SerpApi is not configured.', 'taxocommerce-suppliers' ),
+			'invalid_operation' => __( 'Invalid availability job request.', 'taxocommerce-suppliers' ),
+		);
+		return $messages[ $code ] ?? $code;
+	}
+
 	public static function render() {
 		$plans = self::plans();
 		$state = TCSUP_Stock_Job::state();
 		?>
 		<section class="tcsup-card">
 			<h2><?php esc_html_e( '2. Automatic supplier updates', 'taxocommerce-suppliers' ); ?></h2>
+			<datalist id="tcsup-scan-suppliers">
+				<?php foreach ( TCSUP_Profiles::scan_directory() as $supplier ) : ?>
+					<option value="<?php echo esc_attr( $supplier['proveedor'] ); ?>" data-scan-host="<?php echo esc_attr( TCSUP_Profiles::scan_host( $supplier['scan_url'] ?? '' ) ); ?>" data-scan-source="<?php echo esc_attr( $supplier['scan_source'] ?? '' ); ?>"></option>
+				<?php endforeach; ?>
+			</datalist>
+			<p class="description"><a href="<?php echo esc_url( admin_url( 'admin.php?page=taxocommerce-suppliers&tab=providers' ) ); ?>"><?php esc_html_e( 'Supplier management', 'taxocommerce-suppliers' ); ?></a> · <?php esc_html_e( 'Enter a public domain or full HTTP(S) URL. Only the domain is used for discovery; existing products use their own URLs. These preferences prefill new schedules without changing saved schedules or active scans.', 'taxocommerce-suppliers' ); ?></p>
 			<p><?php esc_html_e( 'One worker for all suppliers. Existing inventory uses direct HTTP; optional Google and Bing discovery uses up to one paid search per source and verifies up to 20 candidate URLs. New products are pending, never published. Selling prices are never changed.', 'taxocommerce-suppliers' ); ?></p>
 			<p><?php esc_html_e( 'Schedules use the WordPress timezone and queue behind running or paused jobs. A legacy repeating job must be stopped before the queue can advance.', 'taxocommerce-suppliers' ); ?></p>
 			<p><?php esc_html_e( 'Price updates require a verified offer, matching currency and known tax basis; otherwise existing prices are preserved.', 'taxocommerce-suppliers' ); ?></p>
@@ -347,7 +380,7 @@ final class TCSUP_Catalog_Automation {
 			$notice = isset( $_GET['catalog_notice'] ) && is_string( $_GET['catalog_notice'] ) ? sanitize_key( wp_unslash( $_GET['catalog_notice'] ) ) : '';
 			if ( $notice ) :
 				?>
-				<p><strong><?php echo esc_html( 'ok' === $notice ? __( 'Configuration saved.', 'taxocommerce-suppliers' ) : $notice ); ?></strong></p>
+				<p><strong><?php echo esc_html( self::notice( $notice ) ); ?></strong></p>
 			<?php endif; ?>
 			<?php foreach ( $plans as $plan ) : ?>
 				<details class="tcsup-card" open>

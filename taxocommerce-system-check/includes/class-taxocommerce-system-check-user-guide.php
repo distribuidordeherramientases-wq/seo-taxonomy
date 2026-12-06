@@ -16,6 +16,7 @@ final class TaxoCommerce_System_Check_User_Guide {
                     'title' => __( 'Storage cleanup', 'taxocommerce-system-check' ),
                     'body' => __( 'Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed.', 'taxocommerce-system-check' ),
                     'parts' => array(
+                        array( __( 'Debug log rotation', 'taxocommerce-system-check' ), __( 'Log rotation is off by default. In Storage enable it, choose 5, 10, 25 or 50 MiB and 0, 1, 3, 5 or 10 archives. Save settings, then check manually or hourly via WP-Cron. Only the known site debug log is moved; shared logs and multisite are excluded. Private same-device temporary storage must be available. Zero archives deletes historical content; retained copies still use space. Deactivation disables rotation.', 'taxocommerce-system-check' ) ),
                         array( __( 'Security and storage', 'taxocommerce-system-check' ), __( 'A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only.', 'taxocommerce-system-check' ) ),
                     ),
                 ),
@@ -124,7 +125,8 @@ final class TaxoCommerce_System_Check_User_Guide {
                 'title' => __( 'Storage cleanup', 'taxocommerce-system-check' ),
                 'body' => __( 'Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed.', 'taxocommerce-system-check' ),
                 'parts' => array(
-                    array( __( 'Security and storage', 'taxocommerce-system-check' ), __( 'A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only.', 'taxocommerce-system-check' ) ),
+                    array( __( 'Debug log rotation', 'taxocommerce-system-check' ), __( 'Log rotation is off by default. In Storage enable it, choose 5, 10, 25 or 50 MiB and 0, 1, 3, 5 or 10 archives. Save settings, then check manually or hourly via WP-Cron. Only the known site debug log is moved; shared logs and multisite are excluded. Private same-device temporary storage must be available. Zero archives deletes historical content; retained copies still use space. Deactivation disables rotation.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Security and storage', 'taxocommerce-system-check' ), __( 'A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only.', 'taxocommerce-system-check' ) ),
                 ),
             ),
             'coherence' => array(
