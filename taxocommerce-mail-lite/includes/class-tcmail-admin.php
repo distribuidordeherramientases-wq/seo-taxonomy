@@ -202,15 +202,19 @@ final class TCMAIL_Admin {
         }
         self::account_selector( 'inbox', $account['id'] );
         echo '<h2>' . esc_html__( 'Inbox', 'taxocommerce-mail-lite' ) . ' — ' . esc_html( $account['email'] ) . '</h2>';
-        echo '<p>' . esc_html__( 'Showing the latest 12 messages without changing their read status. Emails remain on your provider server.', 'taxocommerce-mail-lite' ) . '</p>';
+        echo '<p>' . esc_html__( 'Read inbox messages without changing their read status. Emails remain on your provider server.', 'taxocommerce-mail-lite' ) . '</p>';
         $imap = new TCMAIL_IMAP();
         try {
             $imap->connect( $account );
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only message UID, no mutations.
             $uid = isset( $_GET['uid'] ) ? absint( $_GET['uid'] ) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
+            $page = isset( $_GET['mail_page'] ) && is_string( $_GET['mail_page'] ) ? max( 1, absint( wp_unslash( $_GET['mail_page'] ) ) ) : 1;
+            $pages = $imap->inbox_page_count();
+            $page = min( $page, $pages );
             if ( $uid ) {
                 $message = $imap->message( $uid );
-                echo '<p><a href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'] ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Back to inbox', 'taxocommerce-mail-lite' ) . '</a></p>';
+                echo '<p><a href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'], 'mail_page' => $page ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Back to inbox', 'taxocommerce-mail-lite' ) . '</a></p>';
                 echo '<h3>' . esc_html( $message['subject'] ) . '</h3>';
                 echo '<p><strong>' . esc_html__( 'From', 'taxocommerce-mail-lite' ) . ':</strong> ' . esc_html( $message['from'] ) . ' · ' . esc_html( $message['date'] ) . '</p>';
                 echo '<div style="max-width:900px;white-space:pre-wrap;word-wrap:break-word;background:white;padding:18px;border:1px solid #ccc">' . esc_html( $message['body'] ) . '</div>';
@@ -219,16 +223,27 @@ final class TCMAIL_Admin {
                     echo '<p><a class="button button-primary" href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'compose', 'account' => $account['id'], 'to' => $reply, 're' => $message['subject'] ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Reply', 'taxocommerce-mail-lite' ) . '</a></p>';
                 }
             } else {
-                $messages = $imap->inbox();
+                $messages = $imap->inbox( $page );
                 echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'From', 'taxocommerce-mail-lite' ) . '</th><th>' . esc_html__( 'Subject', 'taxocommerce-mail-lite' ) . '</th><th>' . esc_html__( 'Date', 'taxocommerce-mail-lite' ) . '</th></tr></thead><tbody>';
                 foreach ( $messages as $row ) {
-                    $link = add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'], 'uid' => $row['uid'] ), admin_url( 'admin.php' ) );
+                    $link = add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'], 'uid' => $row['uid'], 'mail_page' => $page ), admin_url( 'admin.php' ) );
                     echo '<tr><td>' . esc_html( $row['from'] ) . '</td><td><a href="' . esc_url( $link ) . '">' . esc_html( $row['subject'] ) . '</a></td><td>' . esc_html( $row['date'] ) . '</td></tr>';
                 }
                 if ( ! $messages ) {
                     echo '<tr><td colspan="3">' . esc_html__( 'No messages found.', 'taxocommerce-mail-lite' ) . '</td></tr>';
                 }
                 echo '</tbody></table>';
+                if ( $pages > 1 ) {
+                    $base = add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'], 'mail_page' => 999999999 ), admin_url( 'admin.php' ) );
+                    $links = paginate_links( array(
+                        'base' => str_replace( '999999999', '%#%', $base ),
+                        'format' => '',
+                        'current' => $page,
+                        'total' => $pages,
+                        'type' => 'list',
+                    ) );
+                    echo '<div class="tablenav-pages">' . wp_kses_post( $links ?? '' ) . '</div>';
+                }
             }
         } catch ( RuntimeException $error ) {
             echo '<div class="notice notice-error"><p>' . esc_html__( 'Unable to read this inbox. Check the server, credentials and TLS certificate using Test IMAP. Message details are not stored.', 'taxocommerce-mail-lite' ) . '</p></div>';
@@ -284,7 +299,7 @@ final class TCMAIL_Admin {
         $not_included = __( 'Not included', 'taxocommerce-mail-lite' );
         $rows = array(
             array( __( 'Up to 20 mailboxes, secure reading, sending and replies', 'taxocommerce-mail-lite' ), $included, $included ),
-            array( __( 'Inbox navigation', 'taxocommerce-mail-lite' ), __( '12 newest messages', 'taxocommerce-mail-lite' ), __( '20 messages per page', 'taxocommerce-mail-lite' ) ),
+            array( __( 'Inbox navigation', 'taxocommerce-mail-lite' ), __( '20 messages per page', 'taxocommerce-mail-lite' ), __( '20 messages per page', 'taxocommerce-mail-lite' ) ),
             array( __( 'Sent messages and server-side folders', 'taxocommerce-mail-lite' ), $not_included, $included ),
             array( __( 'Search messages on the mail server', 'taxocommerce-mail-lite' ), $not_included, $included ),
             array( __( 'Create and rename personal folders', 'taxocommerce-mail-lite' ), $not_included, $included ),
