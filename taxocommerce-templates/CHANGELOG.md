@@ -1,3 +1,10 @@
+## [0.4.44] — 2026-12-06 — Movimiento entre columnas y logotipos en cabecera (#3336)
+
+- Se permite arrastrar bloques entre columnas o cambiar de columna desde el inspector, conservando el orden, la configuración y los bloques existentes.
+- Se corrige la selección de imágenes con la biblioteca de medios y se recupera la vista previa de logotipos e imágenes mediante sus identificadores de adjunto tras guardar y recargar.
+- La imagen predeterminada del logotipo toma la identidad visual de WordPress si está definida. Los controles no modifican el frontend público; continúan siendo borradores.
+- Sin cambios en los motores de búsqueda, en el pie ni en PRODUCCIÓN.
+
 ## [0.4.43] — 2026-12-06 — Editor de cabeceras por bloques en pestaña independiente (#3336)
 
 - Nueva pestaña administrativa «Cabecera», independiente del compositor FRONT y del editor PHP existente.
