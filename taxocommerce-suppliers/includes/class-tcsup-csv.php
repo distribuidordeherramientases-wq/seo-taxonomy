@@ -693,10 +693,19 @@ final class TCSUP_CSV {
 	public static function handle_import() {
 		self::guard();
 		check_admin_referer( 'tcsup_import_csv' );
+		// Serialize manual catalogue writes with pending-only automatic discovery.
+		$result = TCSUP_Stock_Job::locked( static function () {
+			return self::process_import();
+		} );
+		self::redirect( is_wp_error( $result ) ? array( 'tc_error' => 'catalog_busy' ) : $result );
+	}
+
+	private static function process_import() {
+		check_admin_referer( 'tcsup_import_csv' );
 
 		$state = self::state();
 		if ( empty( $state['path'] ) || ! is_readable( $state['path'] ) ) {
-			self::redirect( array( 'tc_error' => 'state' ) );
+			return array( 'tc_error' => 'state' );
 		}
 
 		$templates   = self::import_templates();
@@ -711,12 +720,12 @@ final class TCSUP_CSV {
 		}
 		$provider = trim( $provider );
 		if ( '' === $provider ) {
-			self::redirect( array( 'tc_error' => 'provider' ) );
+			return array( 'tc_error' => 'provider' );
 		}
 
 		$opened = self::open_csv( $state['path'], (string) ( $state['delimiter'] ?? '' ) );
 		if ( is_wp_error( $opened ) ) {
-			self::redirect( array( 'tc_error' => 'read' ) );
+			return array( 'tc_error' => 'read' );
 		}
 		list( $handle, $delimiter ) = $opened;
 		$header = $handle->fgetcsv();
@@ -735,7 +744,7 @@ final class TCSUP_CSV {
 			$missing_headers = array_values( array_diff( $required_headers, $header ) );
 			if ( $missing_headers ) {
 				
-				self::redirect( array( 'tc_error' => 'vevor_headers' ) );
+				return array( 'tc_error' => 'vevor_headers' );
 			}
 		}
 
@@ -749,13 +758,13 @@ final class TCSUP_CSV {
 				$vevor_country_ok = ! $is_vevor_provider || isset( $mapping['pais_origen'] );
 				if ( ! $has_identity || ! $has_price || ! $vevor_country_ok ) {
 					
-					self::redirect( array( 'tc_error' => 'price_mapping' ) );
+					return array( 'tc_error' => 'price_mapping' );
 				}
 			} else {
 				foreach ( self::fields() as $field => $definition ) {
 					if ( ! empty( $definition['required'] ) && ! isset( $mapping[ $field ] ) ) {
 						
-						self::redirect( array( 'tc_error' => 'required_mapping' ) );
+						return array( 'tc_error' => 'required_mapping' );
 					}
 				}
 			}
@@ -1052,22 +1061,15 @@ final class TCSUP_CSV {
 		
 		self::clear_state();
 
-		wp_safe_redirect(
-			add_query_arg(
-				array(
-					'page'       => 'taxocommerce-suppliers',
-					'tab'        => 'price_update' === $mode ? 'prices' : 'inventory',
-					'imported'   => $inserted + $updated + $unchanged,
-					'new'        => $inserted,
-					'updated'    => $updated,
-					'unchanged'  => $unchanged,
-					'errors'     => $errors,
-					'processed'  => $processed,
-				),
-				admin_url( 'admin.php' )
-			)
+		return array(
+			'tab'        => 'price_update' === $mode ? 'prices' : 'inventory',
+			'imported'   => $inserted + $updated + $unchanged,
+			'new'        => $inserted,
+			'updated'    => $updated,
+			'unchanged'  => $unchanged,
+			'errors'     => $errors,
+			'processed'  => $processed,
 		);
-		exit;
 	}
 
 	public static function handle_save_template() {

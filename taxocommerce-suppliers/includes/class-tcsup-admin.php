@@ -297,6 +297,7 @@ final class TCSUP_Admin {
 		}
 		if ( isset( $_GET['tc_error'] ) ) {
 			$codes = array(
+				'catalog_busy'     => __( 'A supplier update is using the inventory. Pause it or retry the CSV import; the analyzed file is preserved.', 'taxocommerce-suppliers' ),
 				'upload'           => __( 'The CSV upload failed.', 'taxocommerce-suppliers' ),
 				'csv_only'         => __( 'Only CSV files are accepted. XLS/XLSX and web scraping are intentionally excluded.', 'taxocommerce-suppliers' ),
 				'too_large'        => __( 'The CSV exceeds the WordPress upload limit.', 'taxocommerce-suppliers' ),
