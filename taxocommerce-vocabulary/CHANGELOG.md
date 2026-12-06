@@ -1,3 +1,7 @@
+## [0.3.28] — 2026-12-06 — Mejora de productos desde cabecera (#3338)
+
+- Selector independiente de ámbito completo o filtrado, acción y velocidad, progreso, pausa/reanudación y JSON; aplicación segura opt-in. No requiere informe previo ni IA.
+
 ## [0.3.27] — 2026-12-06 — Enriquecimiento local (#3330)
 
 - Diagnóstico de enriquecimiento antes de ejecutar: propuestas concretas por producto, acciones por hallazgo, pendientes de evidencia y registro JSON correlacionado. Sin llamadas a IA.

@@ -128,11 +128,11 @@ final class TCV_Classifier_Batch {
                     wp_die( esc_html__( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary' ) );
                 }
                 $scope = isset( $_POST['local_scope'] ) && is_string( $_POST['local_scope'] ) && 'full' === sanitize_key( wp_unslash( $_POST['local_scope'] ) ) ? 'full' : 'filtered';
-                $filters = array(
-                    'mode' => $scope,
-                    'search' => isset( $_POST['local_search'] ) && is_string( $_POST['local_search'] ) ? sanitize_text_field( wp_unslash( $_POST['local_search'] ) ) : '',
-                    'category_id' => isset( $_POST['local_category'] ) && is_scalar( $_POST['local_category'] ) ? absint( wp_unslash( $_POST['local_category'] ) ) : 0,
-                    'rows' => isset( $_POST['local_rows'] ) && is_scalar( $_POST['local_rows'] ) ? min( 250, max( 1, absint( wp_unslash( $_POST['local_rows'] ) ) ) ) : 10,
+                $filters = TCV_Local_Enrichment::scope_filters(
+                    $scope,
+                    isset( $_POST['local_search'] ) && is_string( $_POST['local_search'] ) ? sanitize_text_field( wp_unslash( $_POST['local_search'] ) ) : '',
+                    isset( $_POST['local_category'] ) && is_scalar( $_POST['local_category'] ) ? absint( wp_unslash( $_POST['local_category'] ) ) : 0,
+                    isset( $_POST['local_rows'] ) && is_scalar( $_POST['local_rows'] ) ? absint( wp_unslash( $_POST['local_rows'] ) ) : 10
                 );
                 $job['local_actions'] = $actions;
                 $task_id = isset( $_POST['local_task_id'] ) && is_string( $_POST['local_task_id'] ) ? sanitize_key( wp_unslash( $_POST['local_task_id'] ) ) : '';
@@ -201,10 +201,16 @@ final class TCV_Classifier_Batch {
         }
 
         $return_to = isset( $_POST['return_to'] ) && is_string( $_POST['return_to'] ) ? sanitize_key( wp_unslash( $_POST['return_to'] ) ) : '';
-        $destination = 'auditor' === $return_to && current_user_can( 'manage_options' )
-            ? array( 'page' => 'taxocommerce-auditor', 'auditor_scope' => 'products', 'auditor_view' => 'plan' )
-            : array( 'page' => 'taxocommerce-vocabulary', 'tab' => 'classifier', 'tcv_status' => 'success', 'tcv_message' => rawurlencode( $notice ) );
-        wp_safe_redirect( add_query_arg( $destination, admin_url( 'admin.php' ) ) );
+        $dashboard = 'auditor_dashboard' === $return_to && current_user_can( 'manage_options' );
+        if ( ( 'auditor' === $return_to && current_user_can( 'manage_options' ) ) || $dashboard ) {
+            $destination = array( 'page' => 'taxocommerce-auditor', 'auditor_scope' => 'products' );
+            if ( ! $dashboard ) {
+                $destination['auditor_view'] = 'plan';
+            }
+        } else {
+            $destination = array( 'page' => 'taxocommerce-vocabulary', 'tab' => 'classifier', 'tcv_status' => 'success', 'tcv_message' => rawurlencode( $notice ) );
+        }
+        wp_safe_redirect( add_query_arg( $destination, admin_url( 'admin.php' ) ) . ( $dashboard ? '#tcv-local-dashboard' : '' ) );
         exit;
     }
 
