@@ -1,3 +1,6 @@
+= 0.3.66 (2026-12-06) =
+* Reuse the optional Templates canonical product comparison on REST recommendations. Select 2 to 4 products; clear on subsequent searches; no changes to learning, ranking, or provider links. Issue #3319.
+
 = 0.3.65 (2026-12-05) =
 * Reuse the shared WooCommerce category Amazon renderer directly in Dependiente with confirmed category, dynamic mode, and basic affiliate-only links; remove the redundant Partner Tag gate that could hide the whole section. Link safety remains in Templates. Issue #3295.
 
