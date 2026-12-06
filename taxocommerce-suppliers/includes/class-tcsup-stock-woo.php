@@ -99,7 +99,7 @@ final class TCSUP_Stock_Woo {
 			return 'unverified';
 		}
 		$sources = TCSUP_Products::sources_for_product( $id );
-		if ( $wpdb->last_error || ! $sources ) {
+		if ( $wpdb->last_error || ! $sources || ! in_array( (int) $current['id'], array_map( 'intval', array_column( $sources, 'id' ) ), true ) ) {
 			return 'conflict';
 		}
 		if ( 'outofstock' === $target && ! self::other_sources_clear( $current, $sources ) ) {
@@ -114,13 +114,19 @@ final class TCSUP_Stock_Woo {
 			return 'managed_stock';
 		}
 		// A save must not overwrite stock-mode options through WooCommerce validation.
-		if ( null !== $product->get_stock_quantity( 'edit' ) || 'no' !== $product->get_backorders( 'edit' ) || ! in_array( $product->get_low_stock_amount( 'edit' ), array( '', null ), true ) ) {
+		if ( ! in_array( $product->get_stock_quantity( 'edit' ), array( null, '' ), true ) || 'no' !== $product->get_backorders( 'edit' ) || ! in_array( $product->get_low_stock_amount( 'edit' ), array( '', null ), true ) ) {
 			return 'managed_stock';
 		}
 		// Recheck before saving in case an import or administrator changed the link.
 		$latest = TCSUP_Products::row( (int) $row['id'] );
 		if ( $wpdb->last_error || ! self::same_observation( $row, $latest, $result, $marker ) || $id !== TCSUP_Source_Safety::product_for_row( $latest ) ) {
 			return 'conflict';
+		}
+		if ( 'outofstock' === $target ) {
+			$latest_sources = TCSUP_Products::sources_for_product( $id );
+			if ( $wpdb->last_error || ! self::other_sources_clear( $latest, $latest_sources ) ) {
+				return 'other_source';
+			}
 		}
 		try {
 			$product->set_stock_status( $target );
