@@ -108,12 +108,13 @@ final class TCCUST_Admin {
 		$id = isset( $_GET['customer_id'] ) ? absint( $_GET['customer_id'] ) : 0;
 		$notice = isset( $_GET['tccust_notice'] ) && is_string( $_GET['tccust_notice'] ) ? sanitize_key( wp_unslash( $_GET['tccust_notice'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended.
-		if ( ! in_array( $tab, array( 'directory', 'transfer', 'manual', 'autotest' ), true ) ) {
+		if ( ! in_array( $tab, array( 'directory', 'product_form', 'transfer', 'manual', 'autotest' ), true ) ) {
 			$tab = 'directory';
 		}
 		echo '<div class="wrap tccust-wrap">';
 		$tabs = array(
 			'directory' => __( 'Customer directory', 'taxocommerce-customers' ),
+			'product_form' => __( 'Product form', 'taxocommerce-customers' ),
 			'transfer' => __( 'Import / Export', 'taxocommerce-customers' ),
 			'manual' => __( 'Manuals', 'taxocommerce-customers' ),
 			'autotest' => __( 'Autocheck', 'taxocommerce-customers' ),
@@ -135,6 +136,9 @@ final class TCCUST_Admin {
 			echo '<div class="notice ' . ( in_array( $notice, array( 'failed', 'duplicate', 'invalid' ), true ) ? 'notice-error' : 'notice-success' ) . ' inline"><p>' . esc_html( $messages[ $notice ] ) . '</p></div>';
 		}
 		switch ( $tab ) {
+			case 'product_form':
+				TCCUST_Product_Form::admin();
+				break;
 			case 'transfer':
 				TCCUST_CSV::render();
 				break;
@@ -406,6 +410,9 @@ final class TCCUST_Admin {
 		}
 		if ( TCCUST_DB::has_orders( $id ) || 'manual' !== $customer['source'] ) {
 			// Keep WooCommerce buyer identity and purchase references.
+			if ( ! TCCUST_DB::remove_product_requests( $customer ) ) {
+				self::redirect( 'failed', $id );
+			}
 			$clear = array( 'whatsapp' => '', 'canal_preferido' => '', 'etiquetas' => '', 'observaciones' => '' );
 			$result = TCCUST_DB::save( $clear, $customer );
 			self::redirect( $result ? 'cleared' : 'failed', $id );
