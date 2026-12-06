@@ -160,49 +160,49 @@ final class TCSUP_Stock_Job {
 	}
 
 	private static function command_locked( $operation, $filters, $owner ) {
-				$state = self::state();
-				if ( 'start' === $operation ) {
-					if ( empty( $filters['read_only'] ) && ! empty( $filters['woo'] ) && ( '' === $filters['supplier'] || ! user_can( $owner, 'manage_woocommerce' ) ) ) {
-						return new WP_Error( 'invalid_operation' );
-					}
-					if ( self::active( $state ) || 'paused' === ( $state['status'] ?? '' ) ) {
-						return new WP_Error( 'busy' );
-					}
-					if ( ! self::ensure_watchdog() ) {
-						return new WP_Error( 'scheduler' );
-					}
-					$state = self::initialise( array(
-						'token' => wp_generate_uuid4(), 'step' => 1, 'supplier' => $filters['supplier'], 'country' => $filters['country'], 'id' => $filters['id'],
-						'level' => $filters['level'], 'repeat' => empty( $filters['read_only'] ) && $filters['repeat'], 'woo' => empty( $filters['read_only'] ) && ! empty( $filters['woo'] ), 'read_only' => ! empty( $filters['read_only'] ), 'scope' => $filters['scope'] ?? array(), 'owner' => (int) $owner, 'due' => time() + 1,
-						'catalog_plan' => $filters['catalog_plan'] ?? array(),
-						'hosts' => array_filter( $state['hosts'] ?? array(), static function ( $until ) { return $until > time(); } ),
-						'recent' => array_slice( $state['recent'] ?? array(), -100 ),
-						'cycles' => array_slice( $state['cycles'] ?? array(), -30 ),
-					) );
-				} elseif ( 'pause' === $operation && self::active( $state ) ) {
-					$state['paused_from'] = $state['status'];
-					$state['status'] = 'paused';
-				} elseif ( 'resume' === $operation && 'paused' === ( $state['status'] ?? '' ) ) {
-					if ( ! self::ensure_watchdog() ) {
-						return new WP_Error( 'scheduler' );
-					}
-					$state['status'] = $state['paused_from'] ?? 'running';
-					$state['owner'] = get_current_user_id();
-					$state['due'] = max( time() + 1, (int) $state['due'] );
-					$state['error'] = '';
-				} elseif ( 'stop' === $operation && ( self::active( $state ) || 'paused' === ( $state['status'] ?? '' ) ) ) {
-					$state['status'] = 'stopped';
-					$state['repeat'] = false;
-					$state['pending'] = null;
-				} else {
-					return new WP_Error( 'invalid_operation' );
-				}
-				// Do not change the in-flight marker on pause/resume. Old callbacks are harmless.
-				$state = self::save( $state );
-				if ( self::active( $state ) ) {
-					self::schedule( $state );
-				}
-				return $state;
+		$state = self::state();
+		if ( 'start' === $operation ) {
+			if ( empty( $filters['read_only'] ) && ! empty( $filters['woo'] ) && ( '' === $filters['supplier'] || ! user_can( $owner, 'manage_woocommerce' ) ) ) {
+				return new WP_Error( 'invalid_operation' );
+			}
+			if ( self::active( $state ) || 'paused' === ( $state['status'] ?? '' ) ) {
+				return new WP_Error( 'busy' );
+			}
+			if ( ! self::ensure_watchdog() ) {
+				return new WP_Error( 'scheduler' );
+			}
+			$state = self::initialise( array(
+				'token' => wp_generate_uuid4(), 'step' => 1, 'supplier' => $filters['supplier'], 'country' => $filters['country'], 'id' => $filters['id'],
+				'level' => $filters['level'], 'repeat' => empty( $filters['read_only'] ) && $filters['repeat'], 'woo' => empty( $filters['read_only'] ) && ! empty( $filters['woo'] ), 'read_only' => ! empty( $filters['read_only'] ), 'scope' => $filters['scope'] ?? array(), 'owner' => (int) $owner, 'due' => time() + 1,
+				'catalog_plan' => $filters['catalog_plan'] ?? array(),
+				'hosts' => array_filter( $state['hosts'] ?? array(), static function ( $until ) { return $until > time(); } ),
+				'recent' => array_slice( $state['recent'] ?? array(), -100 ),
+				'cycles' => array_slice( $state['cycles'] ?? array(), -30 ),
+			) );
+		} elseif ( 'pause' === $operation && self::active( $state ) ) {
+			$state['paused_from'] = $state['status'];
+			$state['status'] = 'paused';
+		} elseif ( 'resume' === $operation && 'paused' === ( $state['status'] ?? '' ) ) {
+			if ( ! self::ensure_watchdog() ) {
+				return new WP_Error( 'scheduler' );
+			}
+			$state['status'] = $state['paused_from'] ?? 'running';
+			$state['owner'] = get_current_user_id();
+			$state['due'] = max( time() + 1, (int) $state['due'] );
+			$state['error'] = '';
+		} elseif ( 'stop' === $operation && ( self::active( $state ) || 'paused' === ( $state['status'] ?? '' ) ) ) {
+			$state['status'] = 'stopped';
+			$state['repeat'] = false;
+			$state['pending'] = null;
+		} else {
+			return new WP_Error( 'invalid_operation' );
+		}
+		// Do not change the in-flight marker on pause/resume. Old callbacks are harmless.
+		$state = self::save( $state );
+		if ( self::active( $state ) ) {
+			self::schedule( $state );
+		}
+		return $state;
 	}
 
 	public static function watchdog() {
@@ -413,7 +413,8 @@ final class TCSUP_Stock_Job {
 			$state['discovery'] = $discovery;
 			$state = self::save( $state );
 			$source = TCSUP_Indexed_Stock::catalog_discover( $plan['host'], $engine, $plan['market'], $plan['keywords'] );
-			$discovery['urls'] = array_slice( array_values( array_unique( array_merge( $discovery['urls'], $source['urls'] ) ) ), 0, 20 );
+			$selected_urls = array_slice( $source['urls'], 0, 'both' === $plan['search'] ? 10 : 20 );
+			$discovery['urls'] = array_slice( array_values( array_unique( array_merge( $discovery['urls'], $selected_urls ) ) ), 0, 20 );
 			$discovery['sources'][ $engine ] = array( 'status' => $source['status'], 'http' => $source['http'], 'search_date' => $source['search_date'], 'candidates' => count( $source['urls'] ) );
 			$state['discovery'] = $discovery;
 			self::next( $state, 1 );
