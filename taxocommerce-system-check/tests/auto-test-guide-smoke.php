@@ -184,6 +184,10 @@ tcs_smoke_expect( $GLOBALS['tcs_mutations'] === 0, 'No test may send mail, modif
 // i18n regression: key administrative controls must be available in all five
 // native WordPress locales, not just in a partial POT.
 $tcs_required_i18n = array(
+    'Storage cleanup',
+    'Analyze storage',
+    'Delete listed files',
+    'I confirm permanent deletion of the listed files only.',
     'Simulador de compra',
     'Zona, métodos y estimación de portes',
     'Configuración de métodos de pago',

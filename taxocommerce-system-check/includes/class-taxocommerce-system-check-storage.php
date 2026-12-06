@@ -110,12 +110,14 @@ final class TaxoCommerce_System_Check_Storage {
     private static function auditor_references() {
         $protected = array();
         $busy = array();
+        $ambiguous = false;
         foreach ( array( 'products', 'categories', 'posts', 'pages', 'faqs' ) as $scope ) {
             $state = get_option( 'taxocommerce_auditor_state_' . $scope, array() );
             $report = get_option( 'taxocommerce_auditor_report_' . $scope, array() );
             $history = get_option( 'taxocommerce_auditor_history_' . $scope, array() );
             if ( ! is_array( $state ) || ! is_array( $report ) || ! is_array( $history ) ) {
                 // Unexpected storage schema: do not infer that a file is orphaned.
+                $ambiguous = true;
                 $busy[ $scope ] = true;
                 continue;
             }
@@ -126,6 +128,7 @@ final class TaxoCommerce_System_Check_Storage {
             }
             foreach ( array_merge( array( $state, $report ), $history ) as $row ) {
                 if ( ! is_array( $row ) ) {
+                    $ambiguous = true;
                     $busy[ $scope ] = true;
                     continue;
                 }
@@ -136,7 +139,7 @@ final class TaxoCommerce_System_Check_Storage {
                 }
             }
         }
-        return array( 'protected' => $protected, 'busy' => $busy );
+        return array( 'protected' => $protected, 'busy' => $busy, 'ambiguous' => $ambiguous );
     }
 
     private static function active_log( $path ) {
@@ -166,7 +169,7 @@ final class TaxoCommerce_System_Check_Storage {
             return 'recent';
         }
         if ( 'uploads' === $root && preg_match( '~^taxocommerce-auditor/(products|categories|posts|pages|faqs)-[0-9]{8}-[0-9]{6}-[a-zA-Z0-9]{8}\.jsonl$~D', $relative, $matches ) ) {
-            if ( ! empty( $references['busy'][ $matches[1] ] ) || ! empty( $references['protected'][ basename( $relative ) ] ) ) {
+            if ( ! empty( $references['ambiguous'] ) || ! empty( $references['busy'][ $matches[1] ] ) || ! empty( $references['protected'][ basename( $relative ) ] ) ) {
                 return 'protected';
             }
             return 'orphan_audit';
@@ -320,8 +323,10 @@ final class TaxoCommerce_System_Check_Storage {
         $roots = self::roots();
         $result = array( 'created' => time(), 'deleted' => 0, 'skipped' => 0, 'errors' => 0, 'bytes' => 0, 'rows' => array() );
         $deadline = microtime( true ) + 4.0;
-        $same_roots = isset( $report['roots'] ) && hash_equals( $report['roots'], hash( 'sha256', wp_json_encode( $roots ) ) );
+        $same_roots = isset( $report['roots'] ) && is_string( $report['roots'] ) && hash_equals( $report['roots'], hash( 'sha256', wp_json_encode( $roots ) ) );
         $fresh = ! empty( $report['created'] ) && $report['created'] >= time() - self::TTL;
+        // Read a fresh reference snapshot in the cleanup request, not the scan's cached plan.
+        $references = self::auditor_references();
         foreach ( array_slice( (array) ( $report['candidates'] ?? array() ), 0, self::MAX_CANDIDATES ) as $row ) {
             $root = $row['root'];
             $relative = $row['relative'];
@@ -329,16 +334,23 @@ final class TaxoCommerce_System_Check_Storage {
                 ? self::path( $roots[ $root ], $relative ) : false;
             $stat = $path ? self::signature( $path ) : false;
             $status = 'skipped';
-            if ( $stat && $stat === $row['stat'] && self::eligible( self::reason( $root, $relative, $path, $stat, self::auditor_references(), time() ) ) ) {
-                // WordPress checks containment again. Never remove directories.
-                if ( wp_delete_file_from_directory( $path, $roots[ $root ] ) ) {
-                    clearstatcache( true, $path );
-                    if ( ! file_exists( $path ) && ! is_link( $path ) ) {
-                        $status = 'deleted';
-                        $result['bytes'] += $stat['bytes'];
-                    } else {
-                        $status = 'errors';
-                    }
+            if ( $stat && $stat === $row['stat'] && self::eligible( self::reason( $root, $relative, $path, $stat, $references, time() ) ) ) {
+                // Respect any wp_delete_file veto, but never let a filter redirect
+                // this operation to an unreviewed path. WordPress checks containment.
+                $exact_file = static function ( $target ) use ( $path ) {
+                    return is_string( $target ) && $target === $path ? $target : false;
+                };
+                add_filter( 'wp_delete_file', $exact_file, PHP_INT_MAX );
+                try {
+                    // WordPress < 6.7 does not return a deletion result reliably.
+                    wp_delete_file_from_directory( $path, $roots[ $root ] );
+                } finally {
+                    remove_filter( 'wp_delete_file', $exact_file, PHP_INT_MAX );
+                }
+                clearstatcache( true, $path );
+                if ( ! file_exists( $path ) && ! is_link( $path ) ) {
+                    $status = 'deleted';
+                    $result['bytes'] += $stat['bytes'];
                 } else {
                     $status = 'errors';
                 }
@@ -366,7 +378,7 @@ final class TaxoCommerce_System_Check_Storage {
         $confirmed = isset( $_POST['tcs_storage_confirm'] ) && is_string( $_POST['tcs_storage_confirm'] ) ? sanitize_text_field( wp_unslash( $_POST['tcs_storage_confirm'] ) ) : '';
         $id = isset( $_POST['tcs_storage_manifest'] ) && is_string( $_POST['tcs_storage_manifest'] ) ? sanitize_text_field( wp_unslash( $_POST['tcs_storage_manifest'] ) ) : '';
         $report = get_transient( self::key() );
-        if ( is_multisite() || '1' !== $confirmed || ! is_array( $report ) || empty( $report['id'] ) || ! hash_equals( $report['id'], $id ) ||
+        if ( is_multisite() || '1' !== $confirmed || ! is_array( $report ) || empty( $report['id'] ) || ! is_string( $report['id'] ) || ! hash_equals( $report['id'], $id ) ||
             empty( $report['created'] ) || $report['created'] < time() - self::TTL || empty( $report['candidates'] ) ) {
             wp_die( esc_html__( 'Review a current storage analysis and confirm deletion first.', 'taxocommerce-system-check' ), '', array( 'response' => 400 ) );
         }

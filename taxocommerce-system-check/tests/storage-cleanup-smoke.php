@@ -28,9 +28,14 @@ function wp_json_encode( $value ) { return json_encode( $value ); }
 function check_admin_referer( $action ) { if ( empty( $GLOBALS['tcs_nonce'] ) ) { throw new RuntimeException( 'Invalid nonce' ); } }
 function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
 function wp_unslash( $value ) { return $value; }
+function add_filter( $hook, $callback, $priority ) { $GLOBALS['tcs_delete_filter'] = $callback; }
+function remove_filter( $hook, $callback, $priority ) { unset( $GLOBALS['tcs_delete_filter'] ); }
 function wp_delete_file_from_directory( $file, $root ) {
     if ( 0 !== strpos( realpath( $file ), realpath( $root ) . '/' ) ) { throw new RuntimeException( 'Outside fixture root' ); }
-    return unlink( $file );
+    $target = $GLOBALS['tcs_redirect_delete'] ?? $file;
+    if ( isset( $GLOBALS['tcs_delete_filter'] ) ) { $target = $GLOBALS['tcs_delete_filter']( $target ); }
+    if ( $target ) { unlink( $target ); }
+    // Simulate older supported WordPress: no useful return value.
 }
 function storage_expect( $condition, $message ) {
     if ( ! $condition ) { throw new RuntimeException( 'FAIL: ' . $message ); }
@@ -103,6 +108,15 @@ try {
     $expired = TaxoCommerce_System_Check_Storage::scan();
     $expired['created'] = time() - 1801;
     storage_expect( 0 === $apply->invoke( null, $expired )['deleted'] && file_exists( $another ), 'Expired plan cannot delete files' );
+    $veto = TaxoCommerce_System_Check_Storage::scan();
+    $GLOBALS['tcs_redirect_delete'] = $active;
+    $veto_result = $apply->invoke( null, $veto );
+    storage_expect( 0 === $veto_result['deleted'] && $veto_result['errors'] > 0 && file_exists( $active ) && file_exists( $another ), 'Native delete filter cannot redirect cleanup to an unreviewed file' );
+    unset( $GLOBALS['tcs_redirect_delete'] );
+    $GLOBALS['tcs_options']['taxocommerce_auditor_history_faqs'] = 'malformed';
+    $unknown_contract = fixture_file( 'uploads/taxocommerce-auditor/posts-20261001-000000-eeeeeeee.jsonl' );
+    storage_expect( ! in_array( 'taxocommerce-auditor/' . basename( $unknown_contract ), array_column( TaxoCommerce_System_Check_Storage::scan()['candidates'], 'relative' ), true ), 'Unknown Auditor state schema fails closed' );
+    unset( $GLOBALS['tcs_options']['taxocommerce_auditor_history_faqs'] );
     $GLOBALS['tcs_multisite'] = true;
     storage_expect( empty( TaxoCommerce_System_Check_Storage::scan()['candidates'] ), 'Multisite inventory cannot propose shared-file deletion' );
     $GLOBALS['tcs_multisite'] = false;
