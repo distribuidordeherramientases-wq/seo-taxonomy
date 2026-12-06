@@ -35,7 +35,7 @@ TaxoCommerce Vocabulary helps site administrators maintain canonical labels, tec
 == Changelog ==
 
 = 0.3.28 =
-* Product improvement launcher in Auditor: full published catalogue or bounded selection, local action selector, five speeds, opt-in safe application and JSON log. No previous audit or AI requests required.
+* Product improvement launcher in Auditor: full published catalogue or bounded selection, local action selector, five speeds, opt-in safe application and JSON log. No previous audit or AI requests required. The former bulk panel in Auditor's prioritized plan is removed; individual actions and standalone Vocabulary remain available.
 
 = 0.3.27 =
 * Local enrichment actions from Vocabulary and optionally Auditor: existing classifier, canonical linguistic relations, controlled unit review, bounded catalogue/filtered batches and complete per-product JSON log. No external API or token usage; safe application opt-in only.

@@ -59,7 +59,7 @@ No. It reads already-saved local evidence; no third-party requests are started.
 == Changelog ==
 
 = 0.3.31 =
-* Optional product improvement launcher between the full and filtered audits. Uses Vocabulary's existing batch engine; Auditor remains read-only and runs without Vocabulary.
+* Optional product improvement launcher between the full and filtered audits. Uses Vocabulary's existing batch engine; Auditor remains read-only and runs without Vocabulary. Removes the redundant bulk panel from the prioritized plan; keeps individual actions and authorized report extensions.
 
 = 0.3.30 =
 * Optional read-only semantic diagnostics and local enrichment controls contributed by Vocabulary in the prioritized plan, even when the report has zero findings. No dependency or AI requests.

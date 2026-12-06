@@ -1,6 +1,6 @@
 ## [0.3.31] — 2026-12-06 — Mejora de productos desde cabecera (#3338)
 
-- Acceso opcional a Mejorar productos en cabecera, entre auditoría completa y filtrada, sin duplicar la lógica de Vocabulary ni perder las acciones individuales.
+- Acceso opcional a Mejorar productos en cabecera, entre auditoría completa y filtrada, sin duplicar la lógica de Vocabulary ni perder las acciones individuales. Se elimina el antiguo panel de ejecución masiva del Plan priorizado; se conservan las extensiones autorizadas de informes para IA.
 
 ## [0.3.30] — 2026-12-06 — Diagnóstico y acciones locales (#3330)
 

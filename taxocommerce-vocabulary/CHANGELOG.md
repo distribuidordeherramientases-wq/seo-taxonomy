@@ -1,6 +1,6 @@
 ## [0.3.28] — 2026-12-06 — Mejora de productos desde cabecera (#3338)
 
-- Selector independiente de ámbito completo o filtrado, acción y velocidad, progreso, pausa/reanudación y JSON; aplicación segura opt-in. No requiere informe previo ni IA.
+- Selector independiente de ámbito completo o filtrado, acción y velocidad, progreso, pausa/reanudación y JSON; aplicación segura opt-in. No requiere informe previo ni IA. Se retiran el renderizador y la rama de interfaz del antiguo panel masivo de Auditor; Vocabulary independiente conserva sus funciones.
 
 ## [0.3.27] — 2026-12-06 — Enriquecimiento local (#3330)
 
