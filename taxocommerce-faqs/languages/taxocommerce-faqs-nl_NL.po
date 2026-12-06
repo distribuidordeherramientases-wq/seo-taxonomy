@@ -984,3 +984,11 @@ msgstr "U hebt geen toestemming om Autocheck te bekijken."
 
 msgid "Fecha de ejecución:"
 msgstr "Uitvoeringsdatum:"
+
+#: includes/class-taxocommerce-faqs.php:558
+msgid "Autocheck"
+msgstr "Zelfcontrole"
+
+#: includes/official-excerpt.php:20
+msgid "Official plugin page"
+msgstr "Officiële pluginpagina"
