@@ -69,3 +69,7 @@ if ( 0 !== $coherence_status ) exit( $coherence_status );
 $storage_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/storage-cleanup-smoke.php' ), $storage_status );
 if ( 0 !== $storage_status ) exit( $storage_status );
+
+$rotation_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/log-rotation-smoke.php' ), $rotation_status );
+if ( 0 !== $rotation_status ) exit( $rotation_status );

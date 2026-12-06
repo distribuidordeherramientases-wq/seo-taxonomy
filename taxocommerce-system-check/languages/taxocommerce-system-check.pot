@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.55\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.56\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taxocommerce-system-check\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3492,4 +3492,64 @@ msgid "A per-user, per-site manifest expires after 30 minutes. The POST requires
 msgstr ""
 
 msgid "Almacenamiento"
+msgstr ""
+
+msgid "Invalid rotation settings."
+msgstr ""
+
+msgid "Log rotation is locked by another request."
+msgstr ""
+
+msgid "Settings saved"
+msgstr ""
+
+msgid "Rotation disabled"
+msgstr ""
+
+msgid "Log rotated"
+msgstr ""
+
+msgid "Log below the size threshold"
+msgstr ""
+
+msgid "No current log file"
+msgstr ""
+
+msgid "Rotation blocked: log or private same-filesystem storage could not be verified."
+msgstr ""
+
+msgid "Automatic check not scheduled; manual check available."
+msgstr ""
+
+msgid "Debug log rotation"
+msgstr ""
+
+msgid "Rotate only the identified WordPress debug log. Check hourly and move an oversized log into private same-filesystem storage. PHP starts a new log on its next write. No change to debug settings. Retained copies still occupy disk space; zero copies discards the old log. The host may clear temporary storage."
+msgstr ""
+
+msgid "Enable automatic log rotation"
+msgstr ""
+
+msgid "Maximum log size"
+msgstr ""
+
+msgid "Historical copies to keep"
+msgstr ""
+
+msgid "Save rotation settings"
+msgstr ""
+
+msgid "Check and rotate now"
+msgstr ""
+
+msgid "Rotated: %1$s · Archive space recovered: %2$s · Errors: %3$d"
+msgstr ""
+
+msgid "Log rotation hooks available; no logs rotated by Autocheck."
+msgstr ""
+
+msgid "Log rotation hooks unavailable."
+msgstr ""
+
+msgid "Log rotation is off by default. In Storage enable it, choose 5, 10, 25 or 50 MiB and 0, 1, 3, 5 or 10 archives. Save settings, then check manually or hourly via WP-Cron. Only the known site debug log is moved; shared logs and multisite are excluded. Private same-device temporary storage must be available. Zero archives deletes historical content; retained copies still use space. Deactivation disables rotation."
 msgstr ""

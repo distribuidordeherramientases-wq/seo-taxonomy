@@ -32,6 +32,7 @@ final class TaxoCommerce_System_Check_Auto_Test {
             'checkout_preflight' => array( 'diagnostics', __( 'Diagnóstico no invasivo de compra', 'taxocommerce-system-check' ) ),
             'checkout_rehearsal' => array( 'diagnostics', __( 'Motor de ensayo local de cesta', 'taxocommerce-system-check' ) ),
             'storage_cleanup' => array( 'diagnostics', __( 'Storage cleanup', 'taxocommerce-system-check' ) ),
+            'log_rotation' => array( 'diagnostics', __( 'Debug log rotation', 'taxocommerce-system-check' ) ),
             'server_engine'  => array( 'diagnostics', 'Motor de diagnóstico del servidor' ),
             'server_snapshot'=> array( 'diagnostics', __( 'Último diagnóstico del servidor', 'taxocommerce-system-check' ) ),
             'external_monitor' => array( 'diagnostics', __( 'Disponibilidad externa', 'taxocommerce-system-check' ) ),
@@ -123,6 +124,12 @@ final class TaxoCommerce_System_Check_Auto_Test {
                     sprintf( __( '%1$d comprobaciones PHP válidas; %2$d avisos del entorno (consultables en Sistema > PHP).', 'taxocommerce-system-check' ), count( $rows ), $warnings ),
                     array( 'checks' => count( $rows ), 'environment_warnings' => $warnings )
                 );
+            case 'log_rotation':
+                return class_exists( 'TaxoCommerce_System_Check_Log_Rotation', false )
+                    && has_action( 'admin_post_' . TaxoCommerce_System_Check_Log_Rotation::ACTION, array( 'TaxoCommerce_System_Check_Log_Rotation', 'handle' ) )
+                    && has_action( TaxoCommerce_System_Check_Log_Rotation::HOOK, array( 'TaxoCommerce_System_Check_Log_Rotation', 'run' ) )
+                    ? self::result( 'pass', __( 'Log rotation hooks available; no logs rotated by Autocheck.', 'taxocommerce-system-check' ) )
+                    : self::result( 'fail', __( 'Log rotation hooks unavailable.', 'taxocommerce-system-check' ) );
             case 'storage_cleanup':
                 return class_exists( 'TaxoCommerce_System_Check_Storage', false )
                     && has_action( 'admin_post_' . TaxoCommerce_System_Check_Storage::SCAN_ACTION, array( 'TaxoCommerce_System_Check_Storage', 'handle_scan' ) )
