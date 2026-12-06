@@ -361,7 +361,7 @@ final class TCV_Classifier {
         return $candidates;
     }
 
-    public static function analyze_product( $product_id, $sections = array( 'labels', 'attributes' ) ) {
+    public static function analyze_product( $product_id, $sections = array( 'labels', 'attributes' ), $diagnostics = false ) {
         $product_id = absint( $product_id );
         $ctx = self::product_context( $product_id );
         if ( is_wp_error( $ctx ) ) {
@@ -384,15 +384,27 @@ final class TCV_Classifier {
                 if ( $candidates && ! in_array( absint( $candidates[0]['id'] ), $current[ $group ], true )
                     && (float) $candidates[0]['score'] >= 0.94
                     && ( (float) $candidates[0]['score'] - (float) ( $candidates[1]['score'] ?? 0 ) ) >= 0.20 ) {
-                    self::persist_proposal( $product_id, $group, array(
+                    $conflict = array(
                         'group' => $group, 'vocabulary_id' => absint( $candidates[0]['id'] ),
                         'label' => $candidates[0]['label'], 'confidence' => (float) $candidates[0]['score'],
                         'state' => 'review', 'evidence' => array( 'reason' => 'conflicts_with_existing_value', 'matches' => $candidates ),
-                    ) );
+                    );
+                    self::persist_proposal( $product_id, $group, $conflict );
+                    if ( $diagnostics ) {
+                        $result['conflicts'][] = $conflict;
+                    }
                 }
                 continue;
             }
             if ( ! $candidates || (float) $candidates[0]['score'] < 0.52 ) {
+                if ( $diagnostics && 'aplicacion' === $group && class_exists( 'TCV_Local_Enrichment' ) ) {
+                    $functional = TCV_Local_Enrichment::application_proposal( $product_id, $ctx );
+                    if ( $functional ) {
+                        $result['labels'][] = $functional;
+                        self::persist_proposal( $product_id, $group, $functional );
+                        continue;
+                    }
+                }
                 // Legacy discovery is review-only. It does not insert terms
                 // into WooCommerce or the canonical vocabulary.
                 $new_term = TCV_Extractor::discover( $group, $ctx, $candidates );

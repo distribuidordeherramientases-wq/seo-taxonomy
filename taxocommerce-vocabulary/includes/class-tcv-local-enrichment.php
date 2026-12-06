@@ -250,6 +250,58 @@ final class TCV_Local_Enrichment {
         return array( 'status' => $out ? 'proposals' : 'no_normalization_found', 'proposals' => $out );
     }
 
+    /**
+     * Canonical type -> application is a typed functional relation, not a
+     * lexical synonym. Only a single matching active master is proposed.
+     */
+    public static function application_proposal( $product_id, $context ) {
+        global $wpdb;
+        $concepts = self::concepts( $product_id );
+        if ( null === $concepts ) {
+            return null;
+        }
+        $types = array_values( array_filter( $concepts, static function ( $row ) {
+            return 'tipo' === $row['semantic_group'];
+        } ) );
+        if ( 1 !== count( $types ) || in_array( 'aplicacion', array_column( $concepts, 'semantic_group' ), true ) ) {
+            return null;
+        }
+        $type = $types[0];
+        $evidence = TCV_Extractor::score( $type['label'], $context );
+        if ( $evidence['score'] < 0.65 ) {
+            return null;
+        }
+        $names = array();
+        foreach ( self::dictionary( 'tipo', $type['label'] ) as $candidate ) {
+            if ( 'related_noun' === $candidate['kind'] ) {
+                $names[] = TCV_Extractor::normalize( $candidate['term'] );
+            }
+        }
+        if ( ! $names ) {
+            return null;
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the live, indexed canonical application master; no new term is created.
+        $applications = $wpdb->get_results( $wpdb->prepare(
+            'SELECT id,label FROM %i WHERE semantic_group=%s AND active=1 ORDER BY id',
+            TCV_Schema::tables()['vocabulary'], 'aplicacion'
+        ), ARRAY_A );
+        if ( ! is_array( $applications ) || ! empty( $wpdb->last_error ) ) {
+            return null;
+        }
+        $matches = array_values( array_filter( $applications, static function ( $row ) use ( $names ) {
+            return in_array( TCV_Extractor::normalize( $row['label'] ), $names, true );
+        } ) );
+        if ( 1 !== count( $matches ) ) {
+            return null;
+        }
+        $strong = $evidence['score'] >= 0.85;
+        return array(
+            'group' => 'aplicacion', 'vocabulary_id' => absint( $matches[0]['id'] ), 'label' => $matches[0]['label'],
+            'confidence' => $strong ? 0.92 : 0.80, 'state' => $strong ? 'safe' : 'review',
+            'evidence' => array( 'source' => self::DICTIONARY_VERSION, 'relation' => 'type_to_application', 'type' => $type, 'identity' => $evidence ),
+        );
+    }
+
     public static function actions( $selected ) {
         $allowed = array( 'classification', 'attributes', 'relations', 'normalization' );
         return 'all' === $selected ? $allowed : array_values( array_intersect( $allowed, array( $selected ) ) );
@@ -263,7 +315,8 @@ final class TCV_Local_Enrichment {
         $run = (string) $job['id'];
         $actions = (array) $job['local_actions'];
         $apply = 'safe' === ( $job['mode'] ?? 'review' );
-        $before = self::concepts( $id );
+        $eligible = 'publish' === get_post_status( $id ) && 'product' === get_post_type( $id );
+        $before = $eligible ? self::concepts( $id ) : array();
         $row = array( 'product_id' => $id, 'title' => get_the_title( $id ), 'actions' => $actions, 'before' => $before, 'status' => 'processing', 'results' => array(), 'applied' => 0, 'proposed' => 0, 'pending' => 0, 'failures' => 0 );
         $started = $wpdb->query( $wpdb->prepare(
             'INSERT IGNORE INTO %i (run_id,product_id,payload) VALUES (%s,%d,%s)', $table, $run, $id, wp_json_encode( $row )
@@ -283,6 +336,9 @@ final class TCV_Local_Enrichment {
             $row['status'] = 'interrupted_review';
             $row['after'] = self::concepts( $id );
             $row['failures'] = 1;
+        } elseif ( ! $eligible ) {
+            $row['status'] = 'excluded';
+            $row['reason'] = 'product_no_longer_published';
         } else {
             try {
                 if ( null === $before ) {
@@ -296,12 +352,13 @@ final class TCV_Local_Enrichment {
                     $sections[] = 'attributes';
                 }
                 if ( $sections ) {
-                    $analysis = TCV_Classifier::analyze_product( $id, $sections );
+                    $analysis = TCV_Classifier::analyze_product( $id, $sections, true );
                     if ( is_wp_error( $analysis ) ) {
                         throw new RuntimeException( $analysis->get_error_code() );
                     }
                     $row['results']['classifier'] = $analysis;
-                    $row['proposed'] += count( $analysis['labels'] ) + count( $analysis['attributes'] );
+                    $row['proposed'] += count( $analysis['labels'] ) + count( $analysis['attributes'] ) + count( $analysis['conflicts'] ?? array() );
+                    $row['pending'] += count( $analysis['conflicts'] ?? array() );
                     if ( $apply && in_array( 'labels', $sections, true ) ) {
                         $row['applied'] += TCV_Classifier::apply_safe_labels( $id, $analysis['labels'] );
                     }
@@ -312,8 +369,20 @@ final class TCV_Local_Enrichment {
                 }
                 $row['after'] = $after;
                 $row['missing_groups'] = self::missing_groups( $after );
+                if ( isset( $row['results']['classifier'] ) ) {
+                    $assigned_ids = array_map( 'absint', array_column( $after, 'id' ) );
+                    foreach ( $row['results']['classifier']['labels'] as &$proposal ) {
+                        $target = absint( $proposal['vocabulary_id'] ?? 0 );
+                        $proposal['execution_status'] = $target && in_array( $target, $assigned_ids, true ) ? 'assigned' : 'pending_approval';
+                    }
+                    unset( $proposal );
+                    foreach ( $row['results']['classifier']['attributes'] as &$proposal ) {
+                        $proposal['execution_status'] = 'pending_approval';
+                    }
+                    unset( $proposal );
+                }
                 if ( in_array( 'classification', $actions, true ) ) {
-                    $row['results']['classification_status'] = $row['missing_groups'] ? 'coverage_incomplete' : 'groups_present';
+                    $row['results']['classification_status'] = ! empty( $analysis['conflicts'] ) ? 'manual_verification' : ( $row['missing_groups'] ? 'coverage_incomplete' : 'groups_present' );
                     $row['pending'] += count( $row['missing_groups'] );
                 }
                 if ( in_array( 'attributes', $actions, true ) ) {
@@ -364,6 +433,7 @@ final class TCV_Local_Enrichment {
             } catch ( Throwable $exception ) {
                 $row['status'] = 'error';
                 $row['reason'] = 'local_processing_failed';
+                $row['error_code'] = $exception instanceof RuntimeException ? sanitize_key( $exception->getMessage() ) : 'unexpected_exception';
                 ++$row['failures'];
             }
         }
@@ -393,7 +463,9 @@ final class TCV_Local_Enrichment {
             $args['tax_query'] = array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array( absint( $filters['category_id'] ) ) ) );
         }
         $query = new WP_Query( $args );
-        return array_map( 'absint', (array) $query->posts );
+        $ids = array_values( array_unique( array_map( 'absint', (array) $query->posts ) ) );
+        sort( $ids, SORT_NUMERIC );
+        return $ids;
     }
 
     public static function save_job( $job ) {
@@ -415,6 +487,10 @@ final class TCV_Local_Enrichment {
         $job = TCV_Classifier_Batch::status();
         $last = get_option( self::LAST, array() );
         $mode = 'full' === ( $filters['mode'] ?? '' ) ? 'full' : 'filtered';
+        if ( $from_auditor && ! isset( $filters['mode'] ) ) {
+            echo '<p>' . esc_html__( 'Repite la auditoría para establecer el ámbito de las acciones locales.', 'taxocommerce-vocabulary' ) . '</p>';
+            return;
+        }
         $search = (string) ( $filters['search'] ?? '' );
         $category = absint( $filters['category_id'] ?? 0 );
         $rows = min( 250, max( 1, absint( $filters['rows'] ?? 10 ) ) );

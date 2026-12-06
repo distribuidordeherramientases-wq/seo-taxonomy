@@ -126,7 +126,7 @@ final class TCV_Auto_Test {
         }
         return $missing
             ? self::fail( 'Tablas ausentes: ' . implode( ', ', $missing ) . '. No se crean tablas desde Autocheck.' )
-            : self::pass( 'Las nueve tablas canónicas están disponibles.' );
+            : self::pass( 'Las tablas canónicas están disponibles.' );
     }
 
     private static function test_columns() {
@@ -141,6 +141,8 @@ final class TCV_Auto_Test {
             'product_att'=>array( 'product_id', 'atributo_id' ),
             'proposals'=>array( 'product_id', 'state', 'semantic_group' ),
             'cat_proposals'=>array( 'term_id', 'state', 'semantic_group' ),
+            'linguistic'=>array( 'vocabulary_id', 'kind', 'term', 'normalized', 'active' ),
+            'enrichment_log'=>array( 'run_id', 'product_id', 'payload' ),
         );
         foreach ( TCV_Schema::tables() as $key => $name ) {
             if ( ! self::exists( $name ) ) return self::skip( 'Falta la tabla ' . $name . '; corrige primero el esquema.' );
@@ -149,7 +151,7 @@ final class TCV_Auto_Test {
             $absent = array_diff( $required[ $key ], (array) $columns );
             if ( $absent ) return self::fail( $name . ': faltan ' . implode( ', ', $absent ) . '.' );
         }
-        return self::pass( 'Columnas esenciales verificadas en las nueve tablas.' );
+        return self::pass( 'Columnas esenciales verificadas en las tablas del esquema.' );
     }
 
     private static function sample( $key, $column ) {

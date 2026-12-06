@@ -93,7 +93,7 @@ TaxoCommerce Vocabulary helps site administrators maintain canonical labels, tec
 
 
 = 0.3.4 =
-* Add Auto Test tab: runtime, hooks, WooCommerce, MySQL, all nine canonical tables, bounded reads, classifier, portable interface and manual; destructive operations explicitly skipped.
+* Add Auto Test tab: runtime, hooks, WooCommerce, MySQL, canonical schema tables, bounded reads, classifier, portable interface and manual; destructive operations explicitly skipped.
 * Keep two per-user self-test reports for 30 days with version, results and regression comparison.
 * Add in-plugin user and technical manuals, preserving the five existing tabs and CSV/JSON behaviour.
 * Add PHP 7.4/8.4 regression test and ensure development tests are excluded from release ZIP.
