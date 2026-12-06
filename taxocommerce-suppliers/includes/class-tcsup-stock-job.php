@@ -360,6 +360,7 @@ final class TCSUP_Stock_Job {
 						'catalog_plan' => $state['catalog_plan']['id'] ?? '', 'token' => $state['token'],
 						'price_counts' => $state['price_counts'] ?? array(), 'discovery' => $state['discovery']['counts'] ?? array(),
 						'discovery_sources' => $state['discovery']['sources'] ?? array(),
+						'discovery_events' => $state['discovery']['events'] ?? array(),
 						'next_cycle' => ! empty( $state['repeat'] ) ? $now + DAY_IN_SECONDS : 0,
 					);
 					$state['cycles'] = array_slice( $cycles, -30 );
@@ -458,6 +459,7 @@ final class TCSUP_Stock_Job {
 		--$discovery['counts']['reserved'];
 		$discovery['counts'][ $outcome ] = (int) ( $discovery['counts'][ $outcome ] ?? 0 ) + 1;
 		$discovery['last'] = array( 'url' => $url, 'outcome' => $outcome, 'checked' => gmdate( 'c' ) );
+		$discovery['events'][] = $discovery['last'];
 		$state['discovery'] = $discovery;
 		self::next( $state, self::limits( $state['effective'] )[1] );
 	}
@@ -475,7 +477,7 @@ final class TCSUP_Stock_Job {
 		$prices = array();
 		$price_outcome = 'not_requested';
 		if ( ! $read_only && ! empty( $state['catalog_plan']['price_basis'] ) && 'none' !== $state['catalog_plan']['price_basis'] ) {
-			$pricing = TCSUP_Catalog_Automation::price_changes( $row, $result, $state['catalog_plan']['price_basis'] );
+			$pricing = TCSUP_Catalog_Automation::price_host_matches( $row, $state['catalog_plan']['host'] ) ? TCSUP_Catalog_Automation::price_changes( $row, $result, $state['catalog_plan']['price_basis'] ) : array( 'status' => 'unverified_host', 'changes' => array() );
 			$prices = $pricing['changes'];
 			$price_outcome = $pricing['status'];
 			if ( $prices && ! TCSUP_Price_History::capture( (int) $row['id'], 'baseline' ) ) {
