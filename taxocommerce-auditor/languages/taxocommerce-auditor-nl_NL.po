@@ -93,8 +93,7 @@ msgstr ""
 
 #: includes/class-manual.php:63
 msgid ". La última comprobación se marca No ejecutado intencionadamente."
-msgstr ""
-". De laatste controle wordt gemarkeerd als Niet opzettelijk uitgevoerd."
+msgstr ". De laatste controle wordt bewust gemarkeerd als Niet uitgevoerd."
 
 #: includes/class-manual.php:36
 msgid ""
@@ -439,9 +438,7 @@ msgstr "Gemiddelde kwaliteit / 100"
 
 #: includes/class-editorial-specialist.php:426
 msgid "Candidatas a revisar para posible fusión; no aplicar automáticamente."
-msgstr ""
-"Kandidaten ter beoordeling van een mogelijke fusie; niet automatisch van "
-"toepassing."
+msgstr "Kandidaten voor een mogelijke samenvoeging beoordelen; niet automatisch toepassen."
 
 #: includes/class-runner.php:570 includes/class-runner.php:579
 msgid "Canibalización"
@@ -449,9 +446,7 @@ msgstr "Kannibalisatie"
 
 #: includes/class-runner.php:536
 msgid "Casos que no deben corregirse sin contrastar fabricante/proveedor."
-msgstr ""
-"Gevallen die niet mogen worden gecorrigeerd zonder de fabrikant/leverancier "
-"te vergelijken."
+msgstr "Gevallen die pas na controle van de informatie van de fabrikant of leverancier mogen worden gecorrigeerd."
 
 #: includes/class-admin.php:100
 msgid "Categoría"
@@ -578,8 +573,7 @@ msgstr ""
 
 #: includes/class-rules.php:347
 msgid "Comprobar si existe otro identificador estable en el proveedor."
-msgstr ""
-"Controleer of er een andere stabiele identificatie bestaat op de provider."
+msgstr "Controleren of de leverancier een andere stabiele identificatiecode heeft."
 
 #: includes/class-rules.php:338
 msgid "Comprobar si la etiqueta describe realmente el producto."
@@ -1069,9 +1063,7 @@ msgstr "gefilterd"
 
 #: includes/class-auto-test.php:154
 msgid "Filtros acotados y modo completo distinguidos sin ejecutar auditorías."
-msgstr ""
-"Gelimiteerde filters en volledige modus onderscheiden zonder audits uit te "
-"voeren."
+msgstr "Er wordt onderscheid gemaakt tussen filters met een beperkte reikwijdte en de volledige modus, zonder audits uit te voeren."
 
 #: includes/class-auto-test.php:38
 msgid "Filtros y límites disponibles"
@@ -1697,8 +1689,7 @@ msgstr "plug-in"
 
 #: includes/class-rules.php:506
 msgid "Poca coincidencia entre palabras específicas del título y texto."
-msgstr ""
-"Slechte overeenstemming tussen specifieke woorden in de titel en de tekst."
+msgstr "Weinig overeenkomsten tussen specifieke woorden in de titel en de tekst."
 
 #: includes/class-auto-test.php:36
 msgid "Ponderaciones y bandas de puntuación"
@@ -2063,9 +2054,7 @@ msgstr "Controleer of de naaktslak nog steeds de categorie vertegenwoordigt."
 
 #: includes/class-rules.php:376
 msgid "Revisar si está reservada, debe poblarse o retirarse con redirección."
-msgstr ""
-"Controleer of het gereserveerd is, moet worden ingevuld of verwijderd met "
-"omleiding."
+msgstr "Controleren of de pagina gereserveerd is, inhoud nodig heeft of met een omleiding moet worden verwijderd."
 
 #: includes/class-rules.php:381
 msgid ""

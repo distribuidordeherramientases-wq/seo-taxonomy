@@ -2453,3 +2453,52 @@ msgstr "Zolang dit paneel open is, vraagt het de volgende beschikbare batch aan.
 #: includes/class-tcd-continuous-training.php
 msgid "Next eligible batch"
 msgstr "Volgende beschikbare batch"
+
+#: includes/class-tcd-search.php:342
+msgid "Disponible"
+msgstr "Beschikbaar"
+
+#: includes/class-tcd-search.php:343
+msgid "Sin existencias"
+msgstr "Niet op voorraad"
+
+#: includes/class-tcd-search.php:471
+msgid "Otros productos de VEVOR"
+msgstr "Andere VEVOR-producten"
+
+#: includes/class-tcd-search.php:488
+msgid "Más opciones relacionadas en Amazon"
+msgstr "Meer vergelijkbare opties op Amazon"
+
+#: includes/class-tcd-search.php:618
+msgid "Artículos y páginas relacionados"
+msgstr "Gerelateerde berichten en pagina's"
+
+#: templates/assistant-page.php:61
+msgid "Saltar al contenido"
+msgstr "Naar de inhoud springen"
+
+#: templates/assistant-page.php:67
+msgid "Dependiente"
+msgstr "Verkoopassistent"
+
+#: templates/assistant-page.php:69
+msgid "Navegación principal"
+msgstr "Hoofdnavigatie"
+
+#: templates/assistant-page.php:70
+msgid "Inicio"
+msgstr "Home"
+
+#: templates/assistant-page.php:72
+msgid "Ver tienda"
+msgstr "Winkel bekijken"
+
+#: templates/assistant-page.php:97
+#, php-format
+msgid "© %1$s %2$s"
+msgstr "© %1$s %2$s"
+
+#: templates/assistant-page.php:101
+msgid "Volver al inicio"
+msgstr "Terug naar de startpagina"

@@ -168,11 +168,22 @@ final class TCSUP_URL_Sync {
 		}
 	}
 
-	/** One request per AJAX invocation; no redirects, cookies or credentials. */
+	/** One direct request per invocation, or resolve an indexed-search reference locally. */
 	public static function check() {
 		check_ajax_referer( 'tcsup_url_sync' );
 		if ( ! self::permitted() ) {
 			wp_send_json_error( array(), 403 );
+		}
+		$resolve = isset( $_POST['mode'] ) && is_string( $_POST['mode'] ) && 'resolve' === sanitize_key( wp_unslash( $_POST['mode'] ) );
+		$market = '';
+		if ( $resolve ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( array( 'message' => __( 'You do not have permission to manage TaxoCommerce Suppliers.', 'taxocommerce-suppliers' ) ), 403 );
+			}
+			$market = isset( $_POST['market'] ) && is_string( $_POST['market'] ) ? sanitize_text_field( wp_unslash( $_POST['market'] ) ) : '';
+			if ( ! preg_match( '/^[a-z]{2}-[A-Z]{2}$/D', $market ) ) {
+				wp_send_json_error( array( 'message' => __( 'Enter a valid inventory ID and search market.', 'taxocommerce-suppliers' ) ), 400 );
+			}
 		}
 		$id = isset( $_POST['row_id'] ) ? absint( $_POST['row_id'] ) : 0;
 		$cursor = isset( $_POST['cursor'] ) ? absint( $_POST['cursor'] ) : 0;
@@ -196,6 +207,15 @@ final class TCSUP_URL_Sync {
 		), ARRAY_A );
 		if ( ! $row ) {
 			wp_send_json_success( array( 'done' => true ) );
+		}
+		// The same inventory filters are used for both methods. No supplier/API request in resolve mode.
+		if ( $resolve ) {
+			wp_send_json_success( array(
+				'id'       => absint( $row['id'] ),
+				'provider' => (string) $row['proveedor'],
+				'name'     => (string) $row['nombre'],
+				'market'   => TCSUP_Indexed_Stock::market_for_row( (string) ( $row['pais_origen'] ?? '' ), $market ),
+			) );
 		}
 		$url = trim( (string) ( $row['url_origen'] ?? '' ) );
 		if ( '' === $url ) {
@@ -299,7 +319,8 @@ final class TCSUP_URL_Sync {
 			?>
 			<p><label for="tcsup-sync-category"><?php esc_html_e( 'Category', 'taxocommerce-suppliers' ); ?></label>
 			<?php wp_dropdown_categories( array( 'taxonomy' => 'product_cat', 'id' => 'tcsup-sync-category', 'name' => 'tcsup-sync-category', 'show_option_all' => __( 'All', 'taxocommerce-suppliers' ), 'hide_empty' => false, 'hierarchical' => true ) ); ?></p>
-			<button type="button" class="button button-primary" id="tcsup-sync-start" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_url_sync' ) ); ?>"><?php esc_html_e( 'Comprobar enlaces', 'taxocommerce-suppliers' ); ?></button>
+			<?php TCSUP_Indexed_Stock::render(); ?>
+			<button type="button" class="button" id="tcsup-sync-start" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_url_sync' ) ); ?>"><?php esc_html_e( 'Comprobar enlaces', 'taxocommerce-suppliers' ); ?></button>
 			<button type="button" class="button" id="tcsup-sync-stop"><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
 			<p id="tcsup-sync-progress" role="status"></p>
 			<table class="widefat striped"><thead><tr><th>ID</th><th><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Product', 'taxocommerce-suppliers' ); ?></th><th>HTTP</th><th><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Price', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Stock', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Date', 'taxocommerce-suppliers' ); ?></th></tr></thead><tbody id="tcsup-sync-results">
@@ -308,7 +329,6 @@ final class TCSUP_URL_Sync {
 			<?php endforeach; ?>
 			</tbody></table>
 		</section>
-		<?php TCSUP_Indexed_Stock::render(); ?>
 		<section class="tcsup-card">
 			<h2><?php esc_html_e( 'Vincular producto manual', 'taxocommerce-suppliers' ); ?></h2>
 			<?php if ( $status ) : ?><p role="status"><?php echo esc_html( $status ); ?></p><?php endif; ?>

@@ -68,7 +68,7 @@ function tcsup_stock_row( $id, $supplier, $sku, $url ) {
 		'url_origen' => $url, 'url_canonica' => null, 'object_id' => 100 + $id, 'estado_seleccion' => 'aceptado',
 		'hash_producto' => 'csv', 'actualizado' => '2026-11-29 12:00:00', 'ultima_importacion' => '2026-11-29 12:00:00',
 		'stock_estado' => 'instock', 'stock_cantidad' => '12.0000', 'stock_texto' => '', 'stock_confirmed_status' => '', 'stock_observation_status' => '',
-		'stock_observation_http' => 0, 'stock_observation_error' => '', 'stock_failure_count' => 0, 'stock_job_marker' => '',
+		'stock_observation_http' => 0, 'stock_observation_error' => '', 'stock_failure_count' => 0, 'stock_job_marker' => '', 'stock_woo_result' => '', 'contexto_comercial' => '',
 	) );
 }
 $adapter = new TCSUP_Stock_Adapter();
@@ -80,6 +80,9 @@ $changes = TCSUP_Stock_Store::changes( $row, $unavailable );
 tcsup_assert( 'outofstock' === $changes['stock_estado'] && null === $changes['stock_cantidad'] && '12.0000' === $changes['stock_last_known_quantity'] && ! isset( $changes['stock_quantity_confirmed_at'] ), 'out of stock cannot retain old numeric quantity as current' );
 $unknown = $adapter->observe( '<html>Access denied</html>', $row );
 tcsup_assert( 'unknown' === $unknown['availability']['status'] && ! array_key_exists( 'stock_estado', TCSUP_Stock_Store::changes( $row, $unknown ) ), 'unknown preserves stock' );
+$not_ok = $unavailable;
+$not_ok['meta']['http_status'] = 202;
+tcsup_assert( ! array_key_exists( 'stock_estado', TCSUP_Stock_Store::changes( $row, $not_ok ) ), 'even forged availability on HTTP 202 preserves intermediate stock' );
 $group = array( '@type' => 'ProductGroup', 'sku' => 'SKU-1', 'hasVariant' => array( tcsup_stock_product( 'SKU-2', 'InStock' ), tcsup_stock_product( 'SKU-3', 'OutOfStock' ) ) );
 tcsup_assert( 'ambiguous' === $adapter->observe( tcsup_stock_html( $group ), $row )['availability']['status'], 'parent SKU cannot confirm a child' );
 $variant = $row; $variant['sku'] = 'SKU-3';
@@ -107,6 +110,10 @@ final class TCSUP_Stock_Test_DB {
 		if ( false !== strpos( $sql, 'IS_USED_LOCK' ) ) { return $this->locked ? '1' : '0'; }
 		if ( false !== strpos( $sql, 'RELEASE_LOCK' ) ) { $this->locked = false; return '1'; }
 		if ( false !== strpos( $sql, 'SELECT stock_job_marker' ) ) { return $this->rows[ $this->args[1] ]['stock_job_marker'] ?? null; }
+		if ( false !== strpos( $sql, 'SELECT stock_woo_result' ) ) {
+			$row = $this->rows[ $this->args[1] ] ?? array();
+			return ( $row['stock_job_marker'] ?? '' ) === $this->args[2] && ( $row['stock_checked_at'] ?? '' ) === $this->args[3] ? $row['stock_woo_result'] : null;
+		}
 		if ( false !== strpos( $sql, 'SELECT id FROM' ) ) {
 			list( $table, $supplier, $country, $id, $field, $value ) = $this->args;
 			foreach ( $this->rows as $item ) {
@@ -117,6 +124,10 @@ final class TCSUP_Stock_Test_DB {
 		throw new RuntimeException( 'Unexpected SQL: ' . $sql );
 	}
 	public function get_results( $sql, $format ) {
+		if ( false !== strpos( $sql, 'WHERE object_id=%d AND estado_seleccion IN' ) ) {
+			$id = $this->args[1];
+			return array_values( array_filter( $this->rows, static function ( $row ) use ( $id ) { return (int) $row['object_id'] === (int) $id && in_array( $row['estado_seleccion'], array( 'aceptado', 'publicado', 'actualizar' ), true ); } ) );
+		}
 		if ( false !== strpos( $sql, 'stock_checked_at IS NOT NULL' ) ) {
 			list( $table, $after, $supplier, , $status, , $http, , $id, , $since, , $limit ) = $this->args;
 			tcsup_assert( 'fixture_seo_proveedores_productos' === $table && 101 === $limit, 'diagnostics only read bounded supplier observations' );
@@ -142,6 +153,9 @@ final class TCSUP_Stock_Test_DB {
 		ksort( $group ); return array_values( $group );
 	}
 	public function get_row( $sql, $format ) {
+		if ( false !== strpos( $sql, 'SELECT * FROM %i WHERE id=%d LIMIT 1' ) ) {
+			return $this->rows[ $this->args[1] ] ?? null;
+		}
 		tcsup_assert( false !== strpos( $sql, 'SELECT id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,url_origen,url_canonica,object_id,estado_seleccion,hash_producto,actualizado,ultima_importacion,stock_estado,stock_cantidad,stock_texto,stock_checked_at,stock_availability_confirmed_at,stock_quantity_confirmed_at,stock_last_known_quantity,stock_confirmed_status,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_job_marker FROM %i' ), 'literal bounded projection with prepared table identifier' );
 		list( $table, $supplier, $accepted, $cursor, $boundary, $country, , $id ) = $this->args;
 		foreach ( $this->rows as $item ) {
@@ -156,7 +170,9 @@ final class TCSUP_Stock_Test_DB {
 		foreach ( $where as $key => $value ) {
 			if ( $this->rows[ $id ][ $key ] !== $value ) { return 0; }
 		}
-		$this->rows[ $id ] = array_merge( $this->rows[ $id ], $data );
+		$changed = array_merge( $this->rows[ $id ], $data );
+		if ( $changed === $this->rows[ $id ] ) { return 0; }
+		$this->rows[ $id ] = $changed;
 		++$this->writes;
 		if ( $this->interrupt ) { $this->interrupt = false; throw new RuntimeException( 'simulated interruption after committed write' ); }
 		return 1;

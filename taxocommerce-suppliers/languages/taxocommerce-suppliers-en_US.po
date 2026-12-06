@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.42\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.44\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1952,13 +1952,13 @@ msgid "Solo modifica la tabla de fichas, nunca productos del inventario ni pedid
 msgstr "Only changes the supplier profile table, never inventory products or WooCommerce orders."
 
 msgid "La lista se crea automáticamente con los nombres distintos de proveedor que figuran en el inventario intermedio. Al importar el primer producto de un proveedor nuevo, su ficha aparecerá sin datos y podrás completarla. No se dan de alta proveedores ajenos al catálogo."
-msgstr "La lista se crea automáticamente con los nombres distintos de proveedor que figuran en el inventario intermedio. Al importar el primer producto de un proveedor nuevo, su ficha aparecerá sin datos y podrás completarla. No se dan de alta proveedores ajenos al catálogo."
+msgstr "The list is generated automatically from the unique supplier names in the intermediate inventory. When the first product from a new supplier is imported, its record will appear with no contact details, ready for you to complete. Suppliers outside the catalogue are not registered."
 
 msgid "Pulsa Crear ficha o Editar para registrar razón social, NIF, contactos comerciales, teléfonos, correos, dirección, plazo habitual de entrega y observaciones internas. Son datos privados de administración y no se publican en WooCommerce."
 msgstr "Click Create profile or Edit to record the legal business name, tax ID, sales contacts, phone numbers, email addresses, address, usual delivery lead time and internal notes. This information is private to the administration area and is not published in WooCommerce."
 
 msgid "Eliminar ficha borra únicamente los datos de contacto. Si el proveedor continúa en el inventario, seguirá visible y se podrá volver a rellenar. Eliminar la ficha no borra ni modifica importaciones, productos, precios o pedidos."
-msgstr "Eliminar ficha borra únicamente los datos de contacto. Si el proveedor continúa en el inventario, seguirá visible y se podrá volver a rellenar. Eliminar la ficha no borra ni modifica importaciones, productos, precios o pedidos."
+msgstr "Deleting a record removes only the contact details. If the supplier remains in the inventory, it will still be visible and its details can be entered again. Deleting the record does not delete or modify imports, products, prices or orders."
 
 msgid "Exporting supplier records..."
 msgstr "Exporting supplier records..."
@@ -2027,7 +2027,7 @@ msgid "Supplier import is already running."
 msgstr "Supplier import is already running."
 
 msgid "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. El archivo incluye también proveedores sin ficha. Rellena las columnas conservando los nombres de proveedor y vuelve a importarlo. Se validan las identidades existentes; los nombres desconocidos se omiten. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y permite detenerse sin revertir los bloques ya completados."
-msgstr "Para editar muchas fichas, descarga el CSV desde Gestión de proveedores. El archivo incluye también proveedores sin ficha. Rellena las columnas conservando los nombres de proveedor y vuelve a importarlo. Se validan las identidades existentes; los nombres desconocidos se omiten. Los campos vacíos sobrescriben los valores anteriores. La importación se procesa por bloques y permite detenerse sin revertir los bloques ya completados."
+msgstr "To edit multiple records, download the CSV from Supplier management. The file also includes suppliers without a record. Complete the columns without changing the supplier names, then import the file again. Existing supplier identities are validated; unknown names are skipped. Empty fields overwrite previous values. The import is processed in batches and can be stopped without rolling back completed batches."
 
 msgid "Supplier contact record deleted. Catalogue products were not changed."
 msgstr "Supplier contact record deleted. Catalogue products were not changed."
@@ -2669,3 +2669,24 @@ msgstr "Affiliate markets use a separate commercial context such as ES-AF. Filte
 
 msgid "The commercial context is stored separately from the supplier country. Empty context preserves the direct-sale workflow. CSV imports do not assign affiliate contexts. The legacy image registry is not rewritten during affiliate acceptance; source images remain in inventory for review."
 msgstr "The commercial context is stored separately from the supplier country. Empty context preserves the direct-sale workflow. CSV imports do not assign affiliate contexts. The legacy image registry is not rewritten during affiliate acceptance; source images remain in inventory for review."
+
+msgid "Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting."
+msgstr "Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting."
+
+msgid "In Synchronization, use the supplier, SKU, inventory ID or other filters, then choose a source or All configured sources above the direct HTTP log. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "In Synchronization, use the supplier, SKU, inventory ID or other filters, then choose a source or All configured sources above the direct HTTP log. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+
+msgid "Update WooCommerce stock for the selected supplier"
+msgstr "Update WooCommerce stock for the selected supplier"
+
+msgid "Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes."
+msgstr "Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes."
+
+msgid "WooCommerce stock result"
+msgstr "WooCommerce stock result"
+
+msgid "Select a supplier before enabling WooCommerce stock updates."
+msgstr "Select a supplier before enabling WooCommerce stock updates."
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."
+msgstr "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."

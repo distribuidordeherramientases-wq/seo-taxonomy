@@ -10,7 +10,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "A handler is missing."
-msgstr "Falta una ruta de ejecución."
+msgstr "Falta un controlador de solicitudes registrado."
 
 msgid "A message can be inserted and read."
 msgstr "Se puede insertar y leer un mensaje."
@@ -40,7 +40,7 @@ msgid "Checks notification email syntax only; does not send mail."
 msgstr "Solo comprueba la sintaxis de la dirección de notificaciones; no envía correo."
 
 msgid "Checks storage, replies, status changes and registered handlers using temporary records. No customer data or outgoing email is used."
-msgstr "Comprueba el almacenamiento, las respuestas, los cambios de estado y las rutas registradas mediante registros temporales. No utiliza datos de clientes ni envía correos."
+msgstr "Comprueba el almacenamiento, las respuestas, los cambios de estado y los controladores de solicitudes registrados mediante registros temporales. No utiliza datos de clientes ni envía correos."
 
 msgid "Closed"
 msgstr "Cerrado"
@@ -149,7 +149,7 @@ msgid "Reply saved, but email notification could not be confirmed."
 msgstr "Respuesta guardada, pero no se ha podido confirmar la notificación por correo."
 
 msgid "Reply saved, but the ticket timestamp could not be updated."
-msgstr "Respuesta guardada, pero no se ha podido actualizar la fecha del ticket."
+msgstr "Respuesta guardada, pero no se han podido actualizar la fecha y hora del ticket."
 
 msgid "Request saved, but email notification could not be confirmed. Please contact the site administrator."
 msgstr "Solicitud guardada, pero no se ha podido confirmar el envío de la notificación por correo. Contacta con el administrador del sitio."
@@ -164,7 +164,7 @@ msgid "Run functionality check"
 msgstr "Ejecutar chequeo de funcionalidades"
 
 msgid "Run the functionality check after installation. It uses temporary synthetic records, removes them and sends no email. Download the JSON report if you need support."
-msgstr "Ejecuta el chequeo funcional tras la instalación. Utiliza registros sintéticos temporales, los elimina y no envía correo. Descarga el informe JSON si necesitas soporte."
+msgstr "Ejecuta el chequeo funcional tras la instalación. Utiliza registros temporales de prueba, los elimina y no envía correo. Descarga el informe JSON si necesitas soporte."
 
 msgid "Run the functionality check first."
 msgstr "Ejecuta primero el chequeo funcional."
@@ -191,7 +191,7 @@ msgid "Support"
 msgstr "Soporte"
 
 msgid "Synthetic ticket is excluded from public and staff views."
-msgstr "El ticket sintético está excluido de las vistas públicas y de administración."
+msgstr "El ticket de prueba está excluido de las vistas públicas y del personal."
 
 msgid "Table available"
 msgstr "Tabla disponible"
@@ -226,7 +226,7 @@ msgid "Ticket access denied."
 msgstr "Acceso al ticket denegado."
 
 msgid "Ticket form and handlers are registered."
-msgstr "El formulario y las rutas de tickets están registrados."
+msgstr "El formulario de tickets y sus controladores de solicitudes están registrados."
 
 msgid "Ticket inbox"
 msgstr "Bandeja de tickets"

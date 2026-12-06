@@ -35,3 +35,9 @@ tcsup_url_assert( array(5) === TCSUP_URL_Sync::category_ids($edges,1,0,0,5), 'ca
 tcsup_url_assert( array() === TCSUP_URL_Sync::category_ids($edges,1,0,0,9), 'incompatible category never broadens');
 tcsup_url_assert( array(5) === TCSUP_URL_Sync::category_ids(array(),0,0,0,5), 'standalone native category');
 tcsup_url_assert( null === TCSUP_URL_Sync::category_ids(array(),0,0,0,0), 'unfiltered inventory');
+
+$js = file_get_contents( dirname( __DIR__ ) . '/assets/url-sync.js' );
+tcsup_url_assert( strpos( $source, 'if ( $resolve ) {' ) < strpos( $source, 'wp_safe_remote_get( $url,' ), 'local resolution precedes network call' );
+tcsup_url_assert( strpos( $source, 'TCSUP_Indexed_Stock::render();' ) < strpos( $source, 'id="tcsup-sync-results"' ), 'indexed controls visible before old direct log' );
+tcsup_url_assert( false !== strpos( $js, "mode:'resolve'" ) && false !== strpos( $js, "rows.length > 5" ), 'same filters and bounded reference count' );
+tcsup_url_assert( false !== strpos( $js, "sku:value('sku')" ) && false !== strpos( $js, 'row.market' ), 'SKU and per-row market carried to search' );

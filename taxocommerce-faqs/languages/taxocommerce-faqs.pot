@@ -804,3 +804,23 @@ msgstr ""
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr ""
+
+msgid "Sin permisos para ejecutar Autocheck."
+msgstr ""
+
+msgid "Sin permisos para descargar Autocheck."
+msgstr ""
+
+msgid "Sin permisos para consultar Autocheck."
+msgstr ""
+
+msgid "Fecha de ejecución:"
+msgstr ""
+
+#: includes/class-taxocommerce-faqs.php:558
+msgid "Autocheck"
+msgstr ""
+
+#: includes/official-excerpt.php:20
+msgid "Official plugin page"
+msgstr ""

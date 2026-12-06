@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Customers
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-customers
  * Description: Private customer directory and CRM for WooCommerce buyers, guests and manually added contacts, with batch CSV import/export.
- * Version: 0.1.2
- * Release Date: 2026-11-16
+ * Version: 0.1.3
+ * Release Date: 2026-12-05
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Author: David Perez
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCCUST_VERSION', '0.1.2' );
+define( 'TCCUST_VERSION', '0.1.3' );
 define( 'TCCUST_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TCCUST_URL', plugin_dir_url( __FILE__ ) );
 
@@ -27,10 +27,12 @@ require_once TCCUST_DIR . 'includes/class-tccust-csv-export.php';
 require_once TCCUST_DIR . 'includes/class-tccust-manual.php';
 require_once TCCUST_DIR . 'includes/class-tccust-autotest.php';
 require_once TCCUST_DIR . 'includes/class-tccust-privacy.php';
+require_once TCCUST_DIR . 'includes/class-tccust-product-form.php';
 require_once TCCUST_DIR . 'includes/admin-branding.php';
 require_once TCCUST_DIR . 'includes/class-taxocommerce-autotest-code.php';
 
 register_activation_hook( __FILE__, array( 'TCCUST_DB', 'install' ) );
+register_deactivation_hook( __FILE__, array( 'TCCUST_Product_Form', 'deactivate' ) );
 
 // Upgrade existing stores once, before menu capability checks; no per-request
 // table scan or dependency on a TaxoCommerce Core activation hook.
@@ -89,6 +91,7 @@ add_action( 'plugins_loaded', static function () {
 	TCCUST_CSV::boot();
 	TCCUST_CSV_Export::boot();
 	TCCUST_Privacy::boot();
+	TCCUST_Product_Form::boot();
 	TCCUST_Autotest::boot();
 	TaxoCommerce_Customers_Autotest_Code::boot();
 } );

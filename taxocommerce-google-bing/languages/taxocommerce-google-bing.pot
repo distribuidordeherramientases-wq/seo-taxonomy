@@ -3738,3 +3738,36 @@ msgstr ""
 #: includes/class-taxocommerce-google-bing-user-guide.php:327
 msgid "Los doce bloques son: Indicadores para la acción, Resumen, Search Console, Contenido, Estructura, Catálogo, Tendencias, Competencia, Navegación y salidas, Proveedores, Fuentes y Calidad y coherencia de datos. Los periodos usados por Analista son 28, 60 y 90 días, distintos de los de los informes directos de proveedor."
 msgstr ""
+
+msgid "No tienes permisos para ejecutar Autocheck."
+msgstr ""
+
+msgid "No tienes permiso para abrir Autocheck."
+msgstr ""
+
+msgid "Autocheck de TaxoCommerce Insights"
+msgstr ""
+
+msgid "Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin importar ni exportar archivos, generar informes ni modificar conexiones."
+msgstr ""
+
+msgid "Ejecutar Autocheck"
+msgstr ""
+
+msgid "Descargar resultados (JSON)"
+msgstr ""
+
+msgid "Fecha de ejecución:"
+msgstr ""
+
+msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
+msgstr ""
+
+msgid "Correctos"
+msgstr ""
+
+msgid "Omitidos / externos"
+msgstr ""
+
+msgid "No ejecutadas"
+msgstr ""

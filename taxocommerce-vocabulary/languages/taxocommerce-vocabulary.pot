@@ -908,3 +908,33 @@ msgstr ""
 #: includes/class-tcv-admin.php
 msgid "Incorporar al maestro"
 msgstr ""
+
+msgid "No tienes permisos para ejecutar Autocheck."
+msgstr ""
+
+msgid "Sin permisos para descargar el autocheck."
+msgstr ""
+
+msgid "Ejecuta el autocheck antes de descargar el JSON."
+msgstr ""
+
+msgid "No se pudo generar el informe JSON."
+msgstr ""
+
+msgid "No tienes permisos para Autocheck."
+msgstr ""
+
+msgid "Autocheck de Vocabulary"
+msgstr ""
+
+msgid "No hay un informe previo. Ejecuta Autocheck."
+msgstr ""
+
+msgid "Descargar resultados (JSON)"
+msgstr ""
+
+msgid "Fecha de ejecución:"
+msgstr ""
+
+msgid "Las tablas vacías no son errores técnicos. Autocheck no garantiza la calidad del catálogo ni prueba importaciones/restauraciones reales."
+msgstr ""

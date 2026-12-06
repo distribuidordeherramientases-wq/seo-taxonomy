@@ -119,7 +119,7 @@ msgid "Not included"
 msgstr "Nicht enthalten"
 
 msgid "Notifications use WordPress mail and the site administrator email. A successful mail call does not confirm delivery. Test with a mailbox you control."
-msgstr "Benachrichtigungen nutzen WordPress-Mail und die Administratoradresse. Ein erfolgreicher Mail-Aufruf bestätigt keine Zustellung. Testen Sie mit einem eigenen Postfach."
+msgstr "Benachrichtigungen nutzen die E-Mail-Funktion von WordPress und die E-Mail-Adresse der Website-Administration. Ein erfolgreicher Aufruf der Versandfunktion bestätigt nicht die Zustellung. Testen Sie den Versand mit einem Postfach, auf das Sie Zugriff haben."
 
 msgid "Official plugin page"
 msgstr "Offizielle Pluginseite"
@@ -128,7 +128,7 @@ msgid "Open"
 msgstr "Offen"
 
 msgid "Open Tickets Lite in the main WordPress menu. Select a ticket, read the conversation, reply or change its status. Customers receive a private link by email to follow and reply to their request."
-msgstr "Öffnen Sie Tickets Lite im WordPress-Hauptmenü. Wählen Sie ein Ticket, lesen Sie die Unterhaltung, antworten Sie oder ändern Sie den Status. Kunden erhalten per E-Mail einen privaten Link zur Anfrage und Antwort."
+msgstr "Öffnen Sie Tickets Lite im WordPress-Hauptmenü. Wählen Sie ein Ticket, lesen Sie den Gesprächsverlauf, antworten Sie oder ändern Sie den Status. Kunden erhalten per E-Mail einen privaten Link, über den sie ihre Anfrage verfolgen und beantworten können."
 
 msgid "Optional integration into the TaxoCommerce Core menu"
 msgstr "Optionale Integration in das TaxoCommerce-Core-Menü"
@@ -164,7 +164,7 @@ msgid "Run functionality check"
 msgstr "Funktionsprüfung ausführen"
 
 msgid "Run the functionality check after installation. It uses temporary synthetic records, removes them and sends no email. Download the JSON report if you need support."
-msgstr "Führen Sie nach der Installation die Funktionsprüfung aus. Sie verwendet temporäre synthetische Daten, entfernt sie und sendet keine E-Mail. Laden Sie bei Supportbedarf den JSON-Bericht herunter."
+msgstr "Führen Sie nach der Installation die Funktionsprüfung aus. Sie verwendet temporäre Testdatensätze, entfernt diese und sendet keine E-Mail. Laden Sie bei Supportbedarf den JSON-Bericht herunter."
 
 msgid "Run the functionality check first."
 msgstr "Führen Sie zuerst die Funktionsprüfung aus."
@@ -191,7 +191,7 @@ msgid "Support"
 msgstr "Support"
 
 msgid "Synthetic ticket is excluded from public and staff views."
-msgstr "Das synthetische Ticket ist von öffentlichen und administrativen Ansichten ausgeschlossen."
+msgstr "Das Testticket wird weder in öffentlichen Ansichten noch in Ansichten für Mitarbeitende angezeigt."
 
 msgid "Table available"
 msgstr "Tabelle verfügbar"

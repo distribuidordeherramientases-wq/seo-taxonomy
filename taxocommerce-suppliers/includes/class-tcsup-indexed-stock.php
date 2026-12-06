@@ -321,8 +321,25 @@ final class TCSUP_Indexed_Stock {
 		wp_send_json_success( $result );
 	}
 
+	/** Use the row's country, never another market's offer for a matching SKU. */
+	public static function market_for_row( $country, $market ) {
+		if ( ! preg_match( '/^[a-z]{2}-[A-Z]{2}$/D', $market ) ) {
+			return '';
+		}
+		$country = strtoupper( trim( $country ) );
+		if ( '' === $country || $country === substr( $market, 3 ) ) {
+			return $market;
+		}
+		if ( ! preg_match( '/^[A-Z]{2}$/D', $country ) ) {
+			return '';
+		}
+		$languages = array( 'ES' => 'es', 'FR' => 'fr', 'DE' => 'de', 'NL' => 'nl', 'US' => 'en', 'GB' => 'en', 'IE' => 'en', 'IT' => 'it', 'PT' => 'pt', 'AT' => 'de', 'PL' => 'pl' );
+		return ( $languages[ $country ] ?? substr( $market, 0, 2 ) ) . '-' . $country;
+	}
+
 	public static function render() {
 		if ( ! current_user_can( 'manage_options' ) ) {
+			echo '<p>' . esc_html__( 'You do not have permission to manage TaxoCommerce Suppliers.', 'taxocommerce-suppliers' ) . ' (Google / Bing)</p>';
 			return;
 		}
 		$market = str_replace( '_', '-', get_locale() );
@@ -330,16 +347,16 @@ final class TCSUP_Indexed_Stock {
 		$serp = '' !== self::key();
 		$scraper = '' !== self::key( 'scraper_google' );
 		?>
-		<section class="tcsup-card">
-			<h2><?php esc_html_e( 'Check indexed availability', 'taxocommerce-suppliers' ); ?></h2>
+		<div class="tcsup-card">
+			<h3><?php esc_html_e( 'Check indexed availability', 'taxocommerce-suppliers' ); ?></h3>
+			<p><?php esc_html_e( 'Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting.', 'taxocommerce-suppliers' ); ?></p>
 			<p><?php esc_html_e( 'Searches may consume API credits. Google Shopping uses up to two requests; each other source uses one. Only the public product title, URL path and market are sent. No inventory changes.', 'taxocommerce-suppliers' ); ?></p>
 			<p><?php esc_html_e( 'Search results are provisional. The actual stock observation date is unknown.', 'taxocommerce-suppliers' ); ?></p>
 			<?php if ( ! $serp && ! $scraper ) : ?>
 				<p><?php esc_html_e( 'Search service is not configured.', 'taxocommerce-suppliers' ); ?></p>
 			<?php endif; ?>
-			<p><label for="tcsup-indexed-id"><?php esc_html_e( 'ID de inventario (opcional)', 'taxocommerce-suppliers' ); ?> *</label> <input id="tcsup-indexed-id" type="number" min="1" required /></p>
 			<p><label for="tcsup-indexed-market"><?php esc_html_e( 'Search market (language-country)', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-indexed-market" type="text" maxlength="5" pattern="[a-z]{2}-[A-Z]{2}" value="<?php echo esc_attr( $market ); ?>" required /></p>
-			<div id="tcsup-indexed-actions" data-results="<?php echo esc_attr__( 'Rows', 'taxocommerce-suppliers' ); ?>" data-matches="<?php echo esc_attr__( 'Matching references', 'taxocommerce-suppliers' ); ?>" data-conflict="<?php echo esc_attr__( 'Conflicting indexed availability', 'taxocommerce-suppliers' ); ?>" data-unknown="<?php echo esc_attr__( 'Not verified', 'taxocommerce-suppliers' ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_indexed_stock' ) ); ?>" data-error="<?php echo esc_attr__( 'Server request failed.', 'taxocommerce-suppliers' ); ?>" data-invalid="<?php echo esc_attr__( 'Enter a valid inventory ID and search market.', 'taxocommerce-suppliers' ); ?>" data-busy="<?php echo esc_attr__( 'Running', 'taxocommerce-suppliers' ); ?>">
+			<div id="tcsup-indexed-actions" data-limit="<?php echo esc_attr__( 'Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting.', 'taxocommerce-suppliers' ); ?>" data-empty="<?php echo esc_attr__( 'No supplier rows match the current filters.', 'taxocommerce-suppliers' ); ?>" data-results="<?php echo esc_attr__( 'Rows', 'taxocommerce-suppliers' ); ?>" data-matches="<?php echo esc_attr__( 'Matching references', 'taxocommerce-suppliers' ); ?>" data-conflict="<?php echo esc_attr__( 'Conflicting indexed availability', 'taxocommerce-suppliers' ); ?>" data-unknown="<?php echo esc_attr__( 'Not verified', 'taxocommerce-suppliers' ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_indexed_stock' ) ); ?>" data-error="<?php echo esc_attr__( 'Server request failed.', 'taxocommerce-suppliers' ); ?>" data-invalid="<?php echo esc_attr__( 'Enter a valid inventory ID and search market.', 'taxocommerce-suppliers' ); ?>" data-busy="<?php echo esc_attr__( 'Running', 'taxocommerce-suppliers' ); ?>">
 				<button type="button" class="button button-primary" data-engine="all" <?php disabled( ! $serp && ! $scraper ); ?>><?php esc_html_e( 'All configured sources', 'taxocommerce-suppliers' ); ?></button>
 				<button type="button" class="button" data-engine="google" <?php disabled( ! $serp ); ?>>Google</button>
 				<button type="button" class="button" data-engine="bing" <?php disabled( ! $serp ); ?>>Bing</button>
@@ -347,7 +364,7 @@ final class TCSUP_Indexed_Stock {
 				<button type="button" class="button" data-engine="scraper_google" <?php disabled( ! $scraper ); ?>>ScraperAPI (Google)</button>
 			</div>
 			<pre id="tcsup-indexed-result" role="status" aria-live="polite"></pre>
-		</section>
+		</div>
 		<?php
 	}
 }

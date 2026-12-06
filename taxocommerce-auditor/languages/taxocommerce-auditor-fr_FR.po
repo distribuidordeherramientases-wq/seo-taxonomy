@@ -94,8 +94,7 @@ msgstr ""
 
 #: includes/class-manual.php:63
 msgid ". La última comprobación se marca No ejecutado intencionadamente."
-msgstr ""
-". La dernière vérification est marquée Non exécuté intentionnellement."
+msgstr ". La dernière vérification est volontairement marquée comme Non exécuté."
 
 #: includes/class-manual.php:36
 msgid ""
@@ -439,9 +438,7 @@ msgstr "Qualité moyenne / 100"
 
 #: includes/class-editorial-specialist.php:426
 msgid "Candidatas a revisar para posible fusión; no aplicar automáticamente."
-msgstr ""
-"Candidats à examiner pour une éventuelle fusion ; ne s’appliquent pas "
-"automatiquement."
+msgstr "Éléments à examiner en vue d’une éventuelle fusion ; ne pas appliquer automatiquement."
 
 #: includes/class-runner.php:570 includes/class-runner.php:579
 msgid "Canibalización"
@@ -449,9 +446,7 @@ msgstr "Cannibalisation"
 
 #: includes/class-runner.php:536
 msgid "Casos que no deben corregirse sin contrastar fabricante/proveedor."
-msgstr ""
-"Des cas qui ne doivent pas être corrigés sans comparer "
-"fabricant/fournisseur."
+msgstr "Cas à ne pas corriger sans vérifier les informations auprès du fabricant ou du fournisseur."
 
 #: includes/class-admin.php:100
 msgid "Categoría"
@@ -580,7 +575,7 @@ msgstr ""
 
 #: includes/class-rules.php:347
 msgid "Comprobar si existe otro identificador estable en el proveedor."
-msgstr "Vérifiez si un autre identifiant stable existe sur le fournisseur."
+msgstr "Vérifier si le fournisseur dispose d’un autre identifiant stable."
 
 #: includes/class-rules.php:338
 msgid "Comprobar si la etiqueta describe realmente el producto."
@@ -1069,7 +1064,7 @@ msgstr "filtré"
 
 #: includes/class-auto-test.php:154
 msgid "Filtros acotados y modo completo distinguidos sin ejecutar auditorías."
-msgstr "Filtres limités et mode complet distingués sans exécuter d'audits."
+msgstr "Les filtres à portée limitée et le mode complet sont distingués sans lancer d’audits."
 
 #: includes/class-auto-test.php:38
 msgid "Filtros y límites disponibles"
@@ -1695,7 +1690,7 @@ msgstr "plugin"
 
 #: includes/class-rules.php:506
 msgid "Poca coincidencia entre palabras específicas del título y texto."
-msgstr "Mauvaise coïncidence entre des mots spécifiques du titre et du texte."
+msgstr "Faible correspondance entre les termes spécifiques du titre et ceux du texte."
 
 #: includes/class-auto-test.php:36
 msgid "Ponderaciones y bandas de puntuación"
@@ -2063,9 +2058,7 @@ msgstr "Vérifiez si le slug représente toujours la catégorie."
 
 #: includes/class-rules.php:376
 msgid "Revisar si está reservada, debe poblarse o retirarse con redirección."
-msgstr ""
-"Vérifiez s'il est réservé, s'il doit être renseigné ou supprimé avec la "
-"redirection."
+msgstr "Vérifier si elle est réservée, si elle doit être alimentée en contenu ou retirée avec une redirection."
 
 #: includes/class-rules.php:381
 msgid ""

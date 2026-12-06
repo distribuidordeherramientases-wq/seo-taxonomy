@@ -2453,3 +2453,52 @@ msgstr "Mientras este panel permanezca abierto, solicita el siguiente lote cuand
 #: includes/class-tcd-continuous-training.php
 msgid "Next eligible batch"
 msgstr "Siguiente lote disponible"
+
+#: includes/class-tcd-search.php:342
+msgid "Disponible"
+msgstr "Disponible"
+
+#: includes/class-tcd-search.php:343
+msgid "Sin existencias"
+msgstr "Sin existencias"
+
+#: includes/class-tcd-search.php:471
+msgid "Otros productos de VEVOR"
+msgstr "Otros productos de VEVOR"
+
+#: includes/class-tcd-search.php:488
+msgid "Más opciones relacionadas en Amazon"
+msgstr "Más opciones relacionadas en Amazon"
+
+#: includes/class-tcd-search.php:618
+msgid "Artículos y páginas relacionados"
+msgstr "Artículos y páginas relacionados"
+
+#: templates/assistant-page.php:61
+msgid "Saltar al contenido"
+msgstr "Saltar al contenido"
+
+#: templates/assistant-page.php:67
+msgid "Dependiente"
+msgstr "Dependiente"
+
+#: templates/assistant-page.php:69
+msgid "Navegación principal"
+msgstr "Navegación principal"
+
+#: templates/assistant-page.php:70
+msgid "Inicio"
+msgstr "Inicio"
+
+#: templates/assistant-page.php:72
+msgid "Ver tienda"
+msgstr "Ver tienda"
+
+#: templates/assistant-page.php:97
+#, php-format
+msgid "© %1$s %2$s"
+msgstr "© %1$s %2$s"
+
+#: templates/assistant-page.php:101
+msgid "Volver al inicio"
+msgstr "Volver al inicio"

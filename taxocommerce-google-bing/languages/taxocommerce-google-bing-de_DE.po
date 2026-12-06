@@ -4298,3 +4298,36 @@ msgstr "Beim Öffnen der Registerkarte wird die Oberfläche aufgebaut; es werden
 #: includes/class-taxocommerce-google-bing-user-guide.php:327
 msgid "Los doce bloques son: Indicadores para la acción, Resumen, Search Console, Contenido, Estructura, Catálogo, Tendencias, Competencia, Navegación y salidas, Proveedores, Fuentes y Calidad y coherencia de datos. Los periodos usados por Analista son 28, 60 y 90 días, distintos de los de los informes directos de proveedor."
 msgstr "Die zwölf Bereiche sind: Handlungsindikatoren, Zusammenfassung, Search Console, Inhalte, Struktur, Katalog, Trends, Wettbewerb, Navigation und ausgehende Klicks, Lieferanten, Quellen sowie Datenqualität und -konsistenz. Analyst verwendet Zeiträume von 28, 60 und 90 Tagen, die sich von den Zeiträumen der direkten Anbieterberichte unterscheiden."
+
+msgid "No tienes permisos para ejecutar Autocheck."
+msgstr "Keine Berechtigung zum Ausführen von Autocheck."
+
+msgid "No tienes permiso para abrir Autocheck."
+msgstr "Keine Berechtigung zum Öffnen von Autocheck."
+
+msgid "Autocheck de TaxoCommerce Insights"
+msgstr "Autocheck von TaxoCommerce Insights"
+
+msgid "Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin importar ni exportar archivos, generar informes ni modificar conexiones."
+msgstr "Manuelle, nicht destruktive Diagnose: prüft Funktionen und Konfiguration, ohne Dateien zu importieren oder zu exportieren, Berichte zu erstellen oder Verbindungen zu ändern."
+
+msgid "Ejecutar Autocheck"
+msgstr "Autocheck ausführen"
+
+msgid "Descargar resultados (JSON)"
+msgstr "Ergebnisse herunterladen (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Ausführungsdatum:"
+
+msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
+msgstr "Autocheck wurde auf dieser Website noch nicht ausgeführt."
+
+msgid "Correctos"
+msgstr "Bestanden"
+
+msgid "Omitidos / externos"
+msgstr "Übersprungen / extern"
+
+msgid "No ejecutadas"
+msgstr "Nicht ausgeführt"

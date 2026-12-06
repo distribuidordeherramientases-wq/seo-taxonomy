@@ -50,6 +50,9 @@ final class TCCUST_Manual {
 						__( 'These records are private to store managers and administrators. Personal notes are not shown on the public site and are not sent to marketing services.', 'taxocommerce-customers' ),
 						__( 'Only record customer contact preferences you are permitted to retain. A contact method is not proof of marketing consent.', 'taxocommerce-customers' ),
 						__( 'WooCommerce remains responsible for account details, orders and fiscal retention. The WordPress personal-data tools include CRM export and erasure support.', 'taxocommerce-customers' ),
+						__( 'Leave placement empty for classic WooCommerce themes. For custom templates, enter a CSS selector for the element immediately after the purchase options. The form is inserted before that element using JavaScript; if the element is missing, the form stays hidden.', 'taxocommerce-customers' ),
+						__( 'The optional stock marker is used only in out-of-stock mode with custom placement.', 'taxocommerce-customers' ),
+						__( 'Enable the product form only after configuring the privacy notice. Select all products or only out-of-stock products. The visitor confirms the email address before a CRM contact is created or reused. Delete requests in Product form or use the existing CRM and WordPress privacy tools.', 'taxocommerce-customers' ),
 					),
 				),
 			);
@@ -68,6 +71,7 @@ final class TCCUST_Manual {
 					__( 'The customers table contains an optional unique WooCommerce user ID and an optional normalized unique email; contacts without email can still be entered manually using a phone number.', 'taxocommerce-customers' ),
 					__( 'Manual contacts and guest purchases with the same exact email can merge. Records with different registered user IDs never merge automatically.', 'taxocommerce-customers' ),
 					__( 'A second table maps each WooCommerce paid order ID to one CRM record, preventing duplicated purchase counts on repeated hooks.', 'taxocommerce-customers' ),
+					__( 'Product requests store a separate per-product consent snapshot and a one-time hashed confirmation token. Unconfirmed data expires after 24 hours and is purged by a bounded scheduled task. No user account, stock, price or WooCommerce order is modified.', 'taxocommerce-customers' ),
 				),
 			),
 			array(

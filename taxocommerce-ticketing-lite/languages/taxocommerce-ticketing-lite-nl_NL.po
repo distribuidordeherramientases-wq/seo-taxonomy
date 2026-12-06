@@ -40,7 +40,7 @@ msgid "Checks notification email syntax only; does not send mail."
 msgstr "Controleert alleen de syntaxis van het meldingsadres; er wordt geen e-mail verstuurd."
 
 msgid "Checks storage, replies, status changes and registered handlers using temporary records. No customer data or outgoing email is used."
-msgstr "Controleert opslag, antwoorden, statuswijzigingen en handlers met tijdelijke records. Geen klantgegevens of uitgaande e-mail."
+msgstr "Controleert opslag, antwoorden, statuswijzigingen en geregistreerde handlers met tijdelijke records. Er worden geen klantgegevens gebruikt en er wordt geen e-mail verzonden."
 
 msgid "Closed"
 msgstr "Gesloten"
@@ -107,7 +107,7 @@ msgstr "E-mailbezorging is niet getest. Er is geen e-mail verzonden."
 
 #, php-format
 msgid "New activity on ticket #%d"
-msgstr "Nieuwe activiteit bij ticket #%d"
+msgstr "Nieuwe activiteit in ticket #%d"
 
 msgid "Next"
 msgstr "Volgende"
@@ -164,7 +164,7 @@ msgid "Run functionality check"
 msgstr "Functiecontrole uitvoeren"
 
 msgid "Run the functionality check after installation. It uses temporary synthetic records, removes them and sends no email. Download the JSON report if you need support."
-msgstr "Voer na installatie de functiecontrole uit. Deze gebruikt tijdelijke synthetische records, verwijdert ze en verzendt geen e-mail. Download het JSON-rapport voor ondersteuning."
+msgstr "Voer na installatie de functiecontrole uit. Deze gebruikt tijdelijke testrecords, verwijdert ze en verzendt geen e-mail. Download het JSON-rapport als je ondersteuning nodig hebt."
 
 msgid "Run the functionality check first."
 msgstr "Voer eerst de functiecontrole uit."
@@ -191,7 +191,7 @@ msgid "Support"
 msgstr "Ondersteuning"
 
 msgid "Synthetic ticket is excluded from public and staff views."
-msgstr "Het synthetische ticket is uitgesloten van openbare en beheerdersweergaven."
+msgstr "Het testticket wordt niet weergegeven in openbare weergaven of in weergaven voor medewerkers."
 
 msgid "Table available"
 msgstr "Tabel beschikbaar"
@@ -253,7 +253,7 @@ msgid "Unable to read tickets."
 msgstr "Tickets konden niet worden gelezen."
 
 msgid "Unable to save your request. Check the fields."
-msgstr "Uw verzoek kon niet worden opgeslagen. Controleer de velden."
+msgstr "Je verzoek kon niet worden opgeslagen. Controleer de velden."
 
 msgid "Unable to update the ticket."
 msgstr "Het ticket kon niet worden bijgewerkt."
@@ -281,10 +281,10 @@ msgstr "Wacht op klant"
 
 #, php-format
 msgid "We received your request.\n\nTrack and reply securely here:\n%s\n\nDo not share this private link."
-msgstr "We hebben uw verzoek ontvangen.\n\nVolg het en antwoord veilig via:\n%s\n\nDeel deze privélink niet."
+msgstr "We hebben je verzoek ontvangen.\n\nVolg je verzoek en reageer veilig via:\n%s\n\nDeel deze privélink niet."
 
 msgid "Your details will only be used to manage this request. Do not include passwords or payment card information."
-msgstr "Uw gegevens worden alleen gebruikt om dit verzoek te behandelen. Vermeld geen wachtwoorden of betaalkaartgegevens."
+msgstr "Je gegevens worden alleen gebruikt om dit verzoek te behandelen. Vermeld geen wachtwoorden of betaalkaartgegevens."
 
 msgid "Your name"
 msgstr "Je naam"

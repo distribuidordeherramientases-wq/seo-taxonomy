@@ -19,7 +19,7 @@ msgid "Action"
 msgstr "Action"
 
 msgid "Action Scheduler completed or canceled logs older than 30 days"
-msgstr "Action Scheduler : journaux terminés ou annulés de plus de 30 jours"
+msgstr "Action Scheduler : journaux de plus de 30 jours des actions terminées ou annulées"
 
 msgid "Action Scheduler orphan claims older than 24 hours"
 msgstr "Action Scheduler : réservations orphelines de plus de 24 heures"
@@ -91,7 +91,7 @@ msgid "Download SQL"
 msgstr "Télécharger le SQL"
 
 msgid "Download SQL structure and data for the five WordPress content and taxonomy tables, individually or together. No usage quota. The actual site prefix is used."
-msgstr "Téléchargez la structure et les données SQL des cinq tables de contenu et de taxonomie, séparément ou ensemble. Sans quota. Le préfixe réel du site est utilisé."
+msgstr "Téléchargez la structure et les données SQL des cinq tables de contenu et de taxonomie de WordPress, séparément ou ensemble. Sans quota. Le préfixe réel du site est utilisé."
 
 msgid "Each confirmed request processes up to 100 candidates. Repeat as needed until the count is zero. There is no total usage limit and no automatic cleanup."
 msgstr "Chaque demande confirmée traite jusqu’à 100 candidats. Répétez si nécessaire jusqu’à zéro. Aucun quota total ni nettoyage automatique."
@@ -121,7 +121,7 @@ msgid "Found"
 msgstr "Trouvés"
 
 msgid "Full database export, SEO integrity checks and table explorer"
-msgstr "Export complet, contrôles d’intégrité SEO et explorateur de tables"
+msgstr "Export complet de la base de données, contrôles d’intégrité SEO et explorateur de tables"
 
 msgid "Functionality check"
 msgstr "Contrôle fonctionnel"
@@ -130,7 +130,7 @@ msgid "Included"
 msgstr "Inclus"
 
 msgid "Install and activate Database Lite from the WordPress plugin screen. Open Database Lite in the main menu. No other plugin or WooCommerce is required."
-msgstr "Installez et activez Database Lite depuis l’écran des extensions WordPress. Ouvrez Database Lite dans le menu principal. Aucune autre extension ni WooCommerce n’est nécessaire."
+msgstr "Installez et activez Database Lite depuis l’écran des extensions WordPress. Ouvrez « Base de données Lite » dans le menu principal. Aucune autre extension ni WooCommerce n’est nécessaire."
 
 msgid "Invalid cleanup or missing confirmation."
 msgstr "Nettoyage invalide ou confirmation manquante."

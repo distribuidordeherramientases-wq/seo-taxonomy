@@ -2132,3 +2132,52 @@ msgstr ""
 #: includes/class-tcd-continuous-training.php
 msgid "Next eligible batch"
 msgstr ""
+
+#: includes/class-tcd-search.php:342
+msgid "Disponible"
+msgstr ""
+
+#: includes/class-tcd-search.php:343
+msgid "Sin existencias"
+msgstr ""
+
+#: includes/class-tcd-search.php:471
+msgid "Otros productos de VEVOR"
+msgstr ""
+
+#: includes/class-tcd-search.php:488
+msgid "Más opciones relacionadas en Amazon"
+msgstr ""
+
+#: includes/class-tcd-search.php:618
+msgid "Artículos y páginas relacionados"
+msgstr ""
+
+#: templates/assistant-page.php:61
+msgid "Saltar al contenido"
+msgstr ""
+
+#: templates/assistant-page.php:67
+msgid "Dependiente"
+msgstr ""
+
+#: templates/assistant-page.php:69
+msgid "Navegación principal"
+msgstr ""
+
+#: templates/assistant-page.php:70
+msgid "Inicio"
+msgstr ""
+
+#: templates/assistant-page.php:72
+msgid "Ver tienda"
+msgstr ""
+
+#: templates/assistant-page.php:97
+#, php-format
+msgid "© %1$s %2$s"
+msgstr ""
+
+#: templates/assistant-page.php:101
+msgid "Volver al inicio"
+msgstr ""

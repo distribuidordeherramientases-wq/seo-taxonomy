@@ -729,12 +729,12 @@ msgstr "Product unavailable"
 #: templates/template-product-us-desktop.php:26
 #: templates/template-product-us-mobile.php:26
 msgid "Product information could not be loaded."
-msgstr "Product information could not be loaded."
+msgstr "No se ha podido cargar la información del producto."
 
 #: templates/template-product-us-desktop.php:1226
 #: templates/template-product-us-mobile.php:1226
 msgid "No related products are available."
-msgstr "No related products are available."
+msgstr "No hay productos relacionados disponibles."
 
 #. translators: %s: número localizado de productos encontrados.
 #: templates/template-search.php:43

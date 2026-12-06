@@ -972,3 +972,23 @@ msgstr "Última actualización"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Historial de versiones y mejoras"
+
+msgid "Sin permisos para ejecutar Autocheck."
+msgstr "Sin permisos para ejecutar Autocheck."
+
+msgid "Sin permisos para descargar Autocheck."
+msgstr "Sin permisos para descargar Autocheck."
+
+msgid "Sin permisos para consultar Autocheck."
+msgstr "Sin permisos para consultar Autocheck."
+
+msgid "Fecha de ejecución:"
+msgstr "Fecha de ejecución:"
+
+#: includes/class-taxocommerce-faqs.php:558
+msgid "Autocheck"
+msgstr "Autochequeo"
+
+#: includes/official-excerpt.php:20
+msgid "Official plugin page"
+msgstr "Ver ficha oficial"

@@ -20,6 +20,11 @@ on:
         required: false
         type: boolean
         default: false
+      target_plugin:
+        description: 'Despliegue manual selectivo: taxocommerce-dependiente (sin PRO)'
+        required: false
+        type: string
+        default: ''
   # A merge deploys ONLY to STAGING and Focazul. No PRO job is reachable here.
   push:
     branches: [staging]

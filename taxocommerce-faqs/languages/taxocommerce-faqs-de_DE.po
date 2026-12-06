@@ -972,3 +972,23 @@ msgstr "Zuletzt aktualisiert"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Versionsverlauf und Verbesserungen"
+
+msgid "Sin permisos para ejecutar Autocheck."
+msgstr "Keine Berechtigung zum Ausführen von Autocheck."
+
+msgid "Sin permisos para descargar Autocheck."
+msgstr "Keine Berechtigung zum Herunterladen von Autocheck."
+
+msgid "Sin permisos para consultar Autocheck."
+msgstr "Keine Berechtigung zum Anzeigen von Autocheck."
+
+msgid "Fecha de ejecución:"
+msgstr "Ausführungsdatum:"
+
+#: includes/class-taxocommerce-faqs.php:558
+msgid "Autocheck"
+msgstr "Selbstprüfung"
+
+#: includes/official-excerpt.php:20
+msgid "Official plugin page"
+msgstr "Offizielle Pluginseite"

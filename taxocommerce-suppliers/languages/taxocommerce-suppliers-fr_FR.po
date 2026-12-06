@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.42\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.44\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2669,3 +2669,24 @@ msgstr "Les marchés d’affiliation utilisent un contexte commercial distinct, 
 
 msgid "The commercial context is stored separately from the supplier country. Empty context preserves the direct-sale workflow. CSV imports do not assign affiliate contexts. The legacy image registry is not rewritten during affiliate acceptance; source images remain in inventory for review."
 msgstr "Le contexte commercial est enregistré séparément du pays du fournisseur. Un contexte vide conserve le processus de vente directe. Les importations CSV n’attribuent pas de contextes d’affiliation. L’ancien registre des images n’est pas réécrit lors de l’acceptation des produits d’affiliation ; les images sources restent dans l’inventaire pour vérification."
+
+msgid "Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting."
+msgstr "Les recherches indexées utilisent les filtres ci-dessus. Jusqu’à cinq références par exécution et jusqu’à cinq requêtes API par référence. Affinez les filtres avant de commencer."
+
+msgid "In Synchronization, use the supplier, SKU, inventory ID or other filters, then choose a source or All configured sources above the direct HTTP log. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Dans Synchronisation, utilisez les filtres fournisseur, SKU, ID d’inventaire ou autres, puis choisissez une source ou Toutes les sources configurées au-dessus du journal HTTP direct. Le pays de chaque référence détermine son marché de recherche. SerpApi prend en charge Google, Bing et Google Shopping ; ScraperAPI fournit des résultats Google indépendants. Configurez TCSUP_SERPAPI_KEY et/ou TCSUP_SCRAPERAPI_KEY dans wp-config.php ou réutilisez la connexion facultative du site. Les résultats sont provisoires et ne modifient jamais l’inventaire. Aucun prix n’est récupéré."
+
+msgid "Update WooCommerce stock for the selected supplier"
+msgstr "Mettre à jour le stock WooCommerce du fournisseur sélectionné"
+
+msgid "Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes."
+msgstr "Seul un HTTP 200 avec produit vérifié et disponibilité explicite peut modifier le stock WooCommerce lié. Les erreurs préservent le stock. Les produits simples publiés avec gestion par statut sont pris en charge ; les produits gérés par quantité, les liens non vérifiés et les fournisseurs alternatifs incertains sont enregistrés sans modification."
+
+msgid "WooCommerce stock result"
+msgstr "Résultat du stock WooCommerce"
+
+msgid "Select a supplier before enabling WooCommerce stock updates."
+msgstr "Sélectionnez un fournisseur avant d’activer la mise à jour du stock WooCommerce."
+
+msgid "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."
+msgstr "Met à jour le stock fournisseur accepté uniquement lorsque la référence exacte est vérifiée. Le stock WooCommerce est facultatif. Les prix ne sont jamais modifiés."

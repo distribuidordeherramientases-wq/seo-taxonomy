@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Customers 0.1.1\n"
+"Project-Id-Version: TaxoCommerce Customers 0.1.3\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -705,3 +705,117 @@ msgstr "No se pueden consultar las fichas del CRM."
 
 msgid "Cannot read private export file."
 msgstr "No se puede leer el archivo privado de exportación."
+
+msgid "Receive updates about this product"
+msgstr "Recibir novedades sobre este producto"
+
+msgid "Request information"
+msgstr "Solicitar información"
+
+msgid "I request information about this product and have read the privacy notice."
+msgstr "Solicito información sobre este producto y he leído el aviso de privacidad."
+
+msgid "If your request can be registered, check your email to confirm it."
+msgstr "Si podemos registrar tu solicitud, revisa tu correo para confirmarla."
+
+msgid "Your product request has been registered."
+msgstr "Se ha registrado tu solicitud sobre el producto."
+
+msgid "Unable to register the request. Please try again later."
+msgstr "No se ha podido registrar la solicitud. Inténtalo más tarde."
+
+msgid "Website"
+msgstr "Web"
+
+msgid "Privacy policy"
+msgstr "Política de privacidad"
+
+msgid "Confirm your request about %1$s:\n%2$s\nThis link expires in 24 hours. If you did not request this, ignore this email."
+msgstr "Confirma tu solicitud sobre %1$s:\n%2$s\nEste enlace caduca en 24 horas. Si no has solicitado información, ignora este correo."
+
+msgid "Confirm your product request"
+msgstr "Confirma tu solicitud de producto"
+
+msgid "Invalid or expired confirmation link."
+msgstr "Enlace de confirmación no válido o caducado."
+
+msgid "Product request deleted."
+msgstr "Solicitud de producto eliminada."
+
+msgid "Unable to save. Check the form fields and privacy notice."
+msgstr "No se ha podido guardar. Comprueba los campos y el aviso de privacidad."
+
+msgid "Product form"
+msgstr "Formulario de producto"
+
+msgid "Verified email requests create or reuse private CRM contacts. Marketing consent is optional and separate. No marketing or restock messages are sent automatically."
+msgstr "Las solicitudes con correo verificado crean o reutilizan contactos privados del CRM. El consentimiento comercial es opcional e independiente. No se envían automáticamente comunicaciones comerciales ni avisos de reposición."
+
+msgid "Enable product form"
+msgstr "Activar formulario de producto"
+
+msgid "Show form on"
+msgstr "Mostrar formulario en"
+
+msgid "All products"
+msgstr "Todos los productos"
+
+msgid "Out-of-stock products only"
+msgstr "Solo productos agotados"
+
+msgid "Form title"
+msgstr "Título del formulario"
+
+msgid "Button text"
+msgstr "Texto del botón"
+
+msgid "Privacy notice"
+msgstr "Aviso de privacidad"
+
+msgid "Optional marketing consent text (leave blank to hide)"
+msgstr "Texto del consentimiento comercial opcional (déjalo vacío para ocultarlo)"
+
+msgid "Product requests"
+msgstr "Solicitudes de productos"
+
+msgid "Deleting a request removes its consent. Deleting a CRM contact also removes its linked requests. WooCommerce orders remain unchanged."
+msgstr "Eliminar una solicitud elimina su consentimiento. Eliminar un contacto del CRM también elimina sus solicitudes vinculadas. Los pedidos de WooCommerce no se modifican."
+
+msgid "Product"
+msgstr "Producto"
+
+msgid "Requested at (UTC)"
+msgstr "Fecha de solicitud (UTC)"
+
+msgid "Confirmed at (UTC)"
+msgstr "Fecha de confirmación (UTC)"
+
+msgid "Consent details"
+msgstr "Detalles del consentimiento"
+
+msgid "Pending confirmation"
+msgstr "Pendiente de confirmación"
+
+msgid "Delete request"
+msgstr "Eliminar solicitud"
+
+msgid "Unable to erase the CRM record. Please retry."
+msgstr "No se ha podido borrar el registro del CRM. Inténtalo de nuevo."
+
+msgid "Enable the product form only after configuring the privacy notice. Select all products or only out-of-stock products. The visitor confirms the email address before a CRM contact is created or reused. Delete requests in Product form or use the existing CRM and WordPress privacy tools."
+msgstr "Activa el formulario solo después de configurar el aviso de privacidad. Selecciona todos los productos o solo los agotados. El visitante confirma su correo antes de crear o reutilizar un contacto del CRM. Elimina las solicitudes desde Formulario de producto o utiliza las herramientas de privacidad del CRM y WordPress."
+
+msgid "Product requests store a separate per-product consent snapshot and a one-time hashed confirmation token. Unconfirmed data expires after 24 hours and is purged by a bounded scheduled task. No user account, stock, price or WooCommerce order is modified."
+msgstr "Las solicitudes guardan una copia independiente del consentimiento por producto y un token de confirmación de un solo uso almacenado como hash. Los datos no confirmados caducan a las 24 horas y se eliminan mediante una tarea programada por lotes limitados. No se modifica ninguna cuenta, existencia, precio ni pedido de WooCommerce."
+
+msgid "Custom placement CSS selector (optional)"
+msgstr "Selector CSS de colocación personalizada (opcional)"
+
+msgid "Custom out-of-stock marker CSS selector (optional)"
+msgstr "Selector CSS del indicador de producto agotado (opcional)"
+
+msgid "Leave placement empty for classic WooCommerce themes. For custom templates, enter a CSS selector for the element immediately after the purchase options. The form is inserted before that element using JavaScript; if the element is missing, the form stays hidden."
+msgstr "Deja la colocación vacía en los temas clásicos de WooCommerce. En plantillas personalizadas, introduce el selector CSS del elemento situado justo después de las opciones de compra. El formulario se inserta antes de ese elemento mediante JavaScript; si no existe, permanece oculto."
+
+msgid "The optional stock marker is used only in out-of-stock mode with custom placement."
+msgstr "El indicador de existencias opcional se utiliza únicamente en el modo de productos agotados con colocación personalizada."

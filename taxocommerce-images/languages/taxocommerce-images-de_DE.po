@@ -1458,3 +1458,30 @@ msgstr "Zuletzt aktualisiert"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Versionsverlauf und Verbesserungen"
+
+msgid "Sin permisos para ejecutar Autocheck."
+msgstr "Keine Berechtigung zum Ausführen von Autocheck."
+
+msgid "Sin permisos para descargar el autocheck."
+msgstr "Keine Berechtigung zum Herunterladen von Autocheck."
+
+msgid "Ejecuta el autocheck antes de descargar el JSON."
+msgstr "Führen Sie Autocheck aus, bevor Sie die JSON-Datei herunterladen."
+
+msgid "No se pudo generar el informe JSON."
+msgstr "Der JSON-Bericht konnte nicht erstellt werden."
+
+msgid "Acceso denegado a Autocheck."
+msgstr "Zugriff auf Autocheck verweigert."
+
+msgid "Autocheck"
+msgstr "Autocheck"
+
+msgid "Ejecutar Autocheck"
+msgstr "Autocheck ausführen"
+
+msgid "Descargar resultados (JSON)"
+msgstr "Ergebnisse herunterladen (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Ausführungsdatum:"
