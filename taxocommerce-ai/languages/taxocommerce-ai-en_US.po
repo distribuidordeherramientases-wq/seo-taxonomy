@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: taxocommerce-ai 0.1.0\nLanguage: en_US\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: taxocommerce-ai 0.1.2\nLanguage: en_US\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "AI response failed local validation."
 msgstr "AI response failed local validation."
@@ -477,3 +477,108 @@ msgstr "Version history and improvements"
 
 msgid "Warnings to review"
 msgstr "Warnings to review"
+
+msgid "Recomendaciones IA en Productos"
+msgstr "AI recommendations in Products"
+
+msgid "Autoriza Auditor en Integraciones para habilitar Recomendaciones IA en el informe de Productos (Auditor 0.3.29 o posterior). La vista funciona sin clave API, solo con hallazgos locales; no envía peticiones ni modifica contenidos."
+msgstr "Authorize Auditor in Integrations to enable AI Recommendations in the Products report (Auditor 0.3.29 or later). The view works without an API key, using only local findings; it sends no requests and changes no content."
+
+msgid "En Productos genera o consulta una auditoría y abre Recomendaciones IA. Revisa las tareas editoriales propuestas para identidad, usos, atributos, clasificación y coherencia. Cada recomendación procede de hallazgos de la muestra guardada y requiere revisión antes de editar el producto. No presupone una recomendación real de un asistente."
+msgstr "In Products, run or view an audit and open AI recommendations. Review the suggested editorial tasks for identity, uses, attributes, classification and consistency. Each recommendation comes from findings in the saved sample and requires review before editing the product. It does not imply an actual recommendation from an assistant."
+
+msgid "La tabla utiliza una muestra acotada. Un producto sin recomendación no queda certificado como correcto y una recomendación no justifica inventar especificaciones. Conserva el JSON de auditoría para revisar los hallazgos completos."
+msgstr "The table uses a bounded sample. A product without a recommendation is not certified as correct, and a recommendation does not justify inventing specifications. Keep the audit JSON to review all findings."
+
+msgid "TaxoCommerce AI incorpora la vista de Auditor mediante los hooks taxocommerce_auditor_report_views y taxocommerce_auditor_render_report_view. El registro y el renderizado verifican la autorización. Las capacidades locales se anuncian mediante taxocommerce_ai_capability_labels, sin registrar operaciones de API."
+msgstr "TaxoCommerce AI adds the Auditor view using the taxocommerce_auditor_report_views and taxocommerce_auditor_render_report_view hooks. Registration and rendering check authorization. Local capabilities are advertised via taxocommerce_ai_capability_labels without registering API operations."
+
+msgid "Al mantener esta vista, comprueba que las propuestas conservan su evidencia y destino de edición, que no inventan especificaciones y que no disparan una auditoría nueva al abrirla. La validación no demuestra por sí sola el posicionamiento o la visibilidad de un producto en IA."
+msgstr "When maintaining this view, check that suggestions retain their evidence and edit destination, do not invent specifications and do not trigger a new audit when opened. Validation alone does not demonstrate a product's ranking or visibility in AI."
+
+msgid "Recomendaciones IA (reglas locales, sin coste de API)"
+msgstr "AI recommendations (local rules, no API cost)"
+
+msgid "Recomendaciones IA (requiere Auditor 0.3.29 o posterior)"
+msgstr "AI recommendations (requires Auditor 0.3.29 or later)"
+
+msgid "Recomendaciones IA"
+msgstr "AI recommendations"
+
+msgid "Identificar el producto con un título preciso y verificable."
+msgstr "Identify the product with an accurate, verifiable title."
+
+msgid "Redactar un resumen que indique qué es el producto y para qué sirve, usando solo datos confirmados."
+msgstr "Write a summary explaining what the product is and what it is used for, using only confirmed facts."
+
+msgid "Documentar aplicaciones, límites, contenido y especificaciones respaldadas por la ficha del fabricante."
+msgstr "Document applications, limitations, contents and specifications supported by the manufacturer's product sheet."
+
+msgid "Asignar una categoría WooCommerce existente que corresponda a la función real del producto."
+msgstr "Assign an existing WooCommerce category corresponding to the product's actual function."
+
+msgid "Contrastar el atributo y el título con la referencia del fabricante antes de corregir la especificación."
+msgstr "Compare the attribute and title with the manufacturer's reference before correcting the specification."
+
+msgid "Verificar la unidad y el valor técnico frente a la fuente original; no cambiar etiquetas automáticamente."
+msgstr "Verify the unit and technical value against the original source; do not change tags automatically."
+
+msgid "Comprobar que título y resumen describen el mismo artículo; la diferencia de palabras no prueba un error."
+msgstr "Check that the title and summary describe the same item; different wording does not prove an error."
+
+msgid "Comprobar si existe una referencia o SKU estable del fabricante y documentarla si está verificada."
+msgstr "Check whether a stable manufacturer reference or SKU exists and document it if verified."
+
+msgid "Reparar la lectura del producto antes de evaluar su información para asistentes."
+msgstr "Fix product retrieval before evaluating its information for assistants."
+
+msgid "Revisión humana necesaria"
+msgstr "Human review required"
+
+msgid "Identidad"
+msgstr "Identity"
+
+msgid "Usos"
+msgstr "Uses"
+
+msgid "Arquitectura"
+msgstr "Architecture"
+
+msgid "Especificaciones"
+msgstr "Specifications"
+
+msgid "Coherencia"
+msgstr "Consistency"
+
+msgid "Técnica"
+msgstr "Technical"
+
+msgid "Recomendaciones para búsquedas con IA"
+msgstr "Recommendations for AI-assisted searches"
+
+msgid "Propuestas basadas en hallazgos verificables del último análisis de productos. No son puntuaciones de ChatGPT, Copilot ni Gemini, ni garantizan recomendaciones. Ningún contenido se modifica automáticamente."
+msgstr "Suggestions based on verifiable findings from the latest product audit. They are not scores from ChatGPT, Copilot or Gemini and do not guarantee recommendations. No content is changed automatically."
+
+msgid "Cobertura: solo hallazgos incluidos en la muestra guardada del informe. Para revisar todo el catálogo, ejecuta la auditoría completa y consulta el JSON completo; esta vista no representa necesariamente todas las incidencias."
+msgstr "Coverage: only findings included in the report's saved sample. To review the entire catalogue, run the full audit and consult the complete JSON; this view does not necessarily represent every issue."
+
+msgid "No hay recomendaciones sustentadas en los hallazgos conservados. Esto no certifica que los productos estén optimizados para IA."
+msgstr "There are no recommendations supported by the retained findings. This does not certify that the products are optimized for AI."
+
+msgid "Prioridad"
+msgstr "Priority"
+
+msgid "Producto"
+msgstr "Product"
+
+msgid "Área"
+msgstr "Area"
+
+msgid "Evidencia"
+msgstr "Evidence"
+
+msgid "Propuesta"
+msgstr "Suggestion"
+
+msgid "Estado"
+msgstr "Status"

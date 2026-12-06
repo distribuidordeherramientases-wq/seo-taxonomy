@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: taxocommerce-ai 0.1.0\nLanguage: nl_NL\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: taxocommerce-ai 0.1.2\nLanguage: nl_NL\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "AI response failed local validation."
 msgstr "AI-antwoord heeft de lokale validatie niet doorstaan."
@@ -477,3 +477,108 @@ msgstr "Versiegeschiedenis en verbeteringen"
 
 msgid "Warnings to review"
 msgstr "Te beoordelen waarschuwingen"
+
+msgid "Recomendaciones IA en Productos"
+msgstr "AI-aanbevelingen onder Producten"
+
+msgid "Autoriza Auditor en Integraciones para habilitar Recomendaciones IA en el informe de Productos (Auditor 0.3.29 o posterior). La vista funciona sin clave API, solo con hallazgos locales; no envía peticiones ni modifica contenidos."
+msgstr "Autoriseer Auditor bij Integraties om AI-aanbevelingen in het productrapport in te schakelen (Auditor 0.3.29 of hoger). De weergave werkt zonder API-sleutel, uitsluitend met lokale bevindingen; er worden geen verzoeken verzonden of inhoud gewijzigd."
+
+msgid "En Productos genera o consulta una auditoría y abre Recomendaciones IA. Revisa las tareas editoriales propuestas para identidad, usos, atributos, clasificación y coherencia. Cada recomendación procede de hallazgos de la muestra guardada y requiere revisión antes de editar el producto. No presupone una recomendación real de un asistente."
+msgstr "Voer onder Producten een audit uit of bekijk deze en open AI-aanbevelingen. Beoordeel de voorgestelde redactionele taken voor identiteit, toepassingen, attributen, classificatie en samenhang. Elke aanbeveling komt voort uit bevindingen in de opgeslagen steekproef en moet vóór productbewerking worden beoordeeld. Dit impliceert geen daadwerkelijke aanbeveling van een assistent."
+
+msgid "La tabla utiliza una muestra acotada. Un producto sin recomendación no queda certificado como correcto y una recomendación no justifica inventar especificaciones. Conserva el JSON de auditoría para revisar los hallazgos completos."
+msgstr "De tabel gebruikt een beperkte steekproef. Een product zonder aanbeveling is niet als correct gecertificeerd en een aanbeveling rechtvaardigt niet het verzinnen van specificaties. Bewaar het JSON-bestand van de audit om alle bevindingen te beoordelen."
+
+msgid "TaxoCommerce AI incorpora la vista de Auditor mediante los hooks taxocommerce_auditor_report_views y taxocommerce_auditor_render_report_view. El registro y el renderizado verifican la autorización. Las capacidades locales se anuncian mediante taxocommerce_ai_capability_labels, sin registrar operaciones de API."
+msgstr "TaxoCommerce AI voegt de Auditor-weergave toe via de hooks taxocommerce_auditor_report_views en taxocommerce_auditor_render_report_view. Registratie en weergave controleren de autorisatie. Lokale mogelijkheden worden gemeld via taxocommerce_ai_capability_labels, zonder API-bewerkingen te registreren."
+
+msgid "Al mantener esta vista, comprueba que las propuestas conservan su evidencia y destino de edición, que no inventan especificaciones y que no disparan una auditoría nueva al abrirla. La validación no demuestra por sí sola el posicionamiento o la visibilidad de un producto en IA."
+msgstr "Controleer bij onderhoud van deze weergave dat voorstellen hun bewijs en bewerkingsbestemming behouden, geen specificaties verzinnen en bij opening geen nieuwe audit starten. Validatie alleen bewijst niet de positie of zichtbaarheid van een product in AI."
+
+msgid "Recomendaciones IA (reglas locales, sin coste de API)"
+msgstr "AI-aanbevelingen (lokale regels, geen API-kosten)"
+
+msgid "Recomendaciones IA (requiere Auditor 0.3.29 o posterior)"
+msgstr "AI-aanbevelingen (vereist Auditor 0.3.29 of hoger)"
+
+msgid "Recomendaciones IA"
+msgstr "AI-aanbevelingen"
+
+msgid "Identificar el producto con un título preciso y verificable."
+msgstr "Identificeer het product met een nauwkeurige, verifieerbare titel."
+
+msgid "Redactar un resumen que indique qué es el producto y para qué sirve, usando solo datos confirmados."
+msgstr "Schrijf een samenvatting die uitlegt wat het product is en waarvoor het dient, uitsluitend op basis van bevestigde gegevens."
+
+msgid "Documentar aplicaciones, límites, contenido y especificaciones respaldadas por la ficha del fabricante."
+msgstr "Documenteer toepassingen, beperkingen, inhoud en specificaties die door het gegevensblad van de fabrikant worden onderbouwd."
+
+msgid "Asignar una categoría WooCommerce existente que corresponda a la función real del producto."
+msgstr "Wijs een bestaande WooCommerce-categorie toe die overeenkomt met de werkelijke functie van het product."
+
+msgid "Contrastar el atributo y el título con la referencia del fabricante antes de corregir la especificación."
+msgstr "Vergelijk het attribuut en de titel met de referentie van de fabrikant voordat de specificatie wordt gecorrigeerd."
+
+msgid "Verificar la unidad y el valor técnico frente a la fuente original; no cambiar etiquetas automáticamente."
+msgstr "Controleer de eenheid en technische waarde aan de hand van de oorspronkelijke bron; wijzig tags niet automatisch."
+
+msgid "Comprobar que título y resumen describen el mismo artículo; la diferencia de palabras no prueba un error."
+msgstr "Controleer of titel en samenvatting hetzelfde artikel beschrijven; afwijkende bewoording bewijst geen fout."
+
+msgid "Comprobar si existe una referencia o SKU estable del fabricante y documentarla si está verificada."
+msgstr "Controleer of er een stabiele fabrikantsreferentie of SKU bestaat en documenteer deze indien geverifieerd."
+
+msgid "Reparar la lectura del producto antes de evaluar su información para asistentes."
+msgstr "Herstel het uitlezen van het product voordat de informatie voor assistenten wordt beoordeeld."
+
+msgid "Revisión humana necesaria"
+msgstr "Menselijke beoordeling vereist"
+
+msgid "Identidad"
+msgstr "Identiteit"
+
+msgid "Usos"
+msgstr "Toepassingen"
+
+msgid "Arquitectura"
+msgstr "Architectuur"
+
+msgid "Especificaciones"
+msgstr "Specificaties"
+
+msgid "Coherencia"
+msgstr "Samenhang"
+
+msgid "Técnica"
+msgstr "Techniek"
+
+msgid "Recomendaciones para búsquedas con IA"
+msgstr "Aanbevelingen voor AI-ondersteunde zoekopdrachten"
+
+msgid "Propuestas basadas en hallazgos verificables del último análisis de productos. No son puntuaciones de ChatGPT, Copilot ni Gemini, ni garantizan recomendaciones. Ningún contenido se modifica automáticamente."
+msgstr "Voorstellen op basis van verifieerbare bevindingen uit de laatste productaudit. Het zijn geen scores van ChatGPT, Copilot of Gemini en ze garanderen geen aanbevelingen. Inhoud wordt niet automatisch gewijzigd."
+
+msgid "Cobertura: solo hallazgos incluidos en la muestra guardada del informe. Para revisar todo el catálogo, ejecuta la auditoría completa y consulta el JSON completo; esta vista no representa necesariamente todas las incidencias."
+msgstr "Dekking: alleen bevindingen in de opgeslagen steekproef van het rapport. Voer de volledige audit uit en raadpleeg het volledige JSON-bestand om de hele catalogus te beoordelen; deze weergave bevat niet noodzakelijk alle problemen."
+
+msgid "No hay recomendaciones sustentadas en los hallazgos conservados. Esto no certifica que los productos estén optimizados para IA."
+msgstr "Er zijn geen aanbevelingen die door de bewaarde bevindingen worden onderbouwd. Dit bevestigt niet dat de producten voor AI zijn geoptimaliseerd."
+
+msgid "Prioridad"
+msgstr "Prioriteit"
+
+msgid "Producto"
+msgstr "Product"
+
+msgid "Área"
+msgstr "Gebied"
+
+msgid "Evidencia"
+msgstr "Bewijs"
+
+msgid "Propuesta"
+msgstr "Voorstel"
+
+msgid "Estado"
+msgstr "Status"
