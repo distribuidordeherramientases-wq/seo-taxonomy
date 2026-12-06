@@ -1,0 +1,500 @@
+<?php
+/**
+ * Local, evidence-based enrichment. Vocabulary owns all writes; Auditor is
+ * an optional read-only consumer of the same diagnostics and administrative UI.
+ *
+ * @package TaxoCommerceVocabulary
+ */
+defined( 'ABSPATH' ) || exit;
+
+final class TCV_Local_Enrichment {
+    const LAST = 'tcv_local_enrichment_last_job';
+    const DICTIONARY_VERSION = 'es-tools-1';
+
+    public static function boot() {
+        add_filter( 'taxocommerce_auditor_product_vocabulary_count', array( __CLASS__, 'audit_count' ), 10, 2 );
+        add_filter( 'taxocommerce_auditor_product_semantic_findings', array( __CLASS__, 'audit_findings' ), 10, 3 );
+        add_action( 'taxocommerce_auditor_render_local_plan', array( __CLASS__, 'render_auditor' ), 10, 2 );
+        add_action( 'admin_post_tcv_enrichment_export', array( __CLASS__, 'export' ) );
+        add_filter( 'taxocommerce_vocabulary_linguistic_relations', array( __CLASS__, 'read_relations' ), 10, 2 );
+    }
+
+    /**
+     * Explicit, reviewed-in-code Spanish dictionary. Exact concept matching
+     * only. Related actions and nouns are NOT interchangeable synonyms.
+     * Unknown labels deliberately remain unresolved.
+     */
+    public static function dictionary( $group, $label ) {
+        $key = TCV_Extractor::normalize( str_replace( '-', ' ', (string) $label ) );
+        $types = array(
+            array( array( 'taladro', 'taladros', 'taladro percutor', 'taladros percutores', 'taladro electrico', 'taladradora' ), array( 'taladrar', 'perforar', 'agujerear' ), array( 'perforación', 'taladrado' ), array() ),
+            array( array( 'lijadora', 'lijadoras', 'lijadora de banda', 'lijadora orbital', 'lijadora excentrica' ), array( 'lijar' ), array( 'lijado' ), array() ),
+            array( array( 'pulidora', 'pulidoras', 'pulidora orbital' ), array( 'pulir' ), array( 'pulido' ), array() ),
+            array( array( 'soldador', 'soldadores', 'soldadora', 'soldadoras', 'estacion de soldadura' ), array( 'soldar' ), array( 'soldadura' ), array() ),
+            array( array( 'atornillador', 'atornilladores', 'destornillador', 'destornilladores' ), array( 'atornillar', 'desatornillar' ), array( 'atornillado' ), array() ),
+            array( array( 'fresadora', 'fresadoras' ), array( 'fresar' ), array( 'fresado' ), array() ),
+            array( array( 'sierra', 'sierras', 'sierra circular', 'sierra de calar' ), array( 'serrar', 'cortar' ), array( 'serrado', 'corte' ), array() ),
+            array( array( 'polipasto', 'polipastos', 'polipasto electrico', 'polipasto manual' ), array( 'elevar', 'levantar' ), array( 'elevación', 'izado' ), array() ),
+            array( array( 'multimetro', 'multimetros' ), array( 'medir', 'comprobar' ), array( 'medición eléctrica' ), array( 'polímetro' ) ),
+            array( array( 'hidrolimpiadora', 'hidrolimpiadoras' ), array( 'limpiar', 'lavar' ), array( 'limpieza a presión' ), array() ),
+            array( array( 'compresor', 'compresores', 'compresor de aire' ), array( 'comprimir' ), array( 'compresión de aire' ), array() ),
+            array( array( 'remachadora', 'remachadoras' ), array( 'remachar' ), array( 'remachado' ), array() ),
+            array( array( 'cabrestante', 'cabrestantes', 'cabrestante manual', 'cabrestante electrico' ), array( 'arrastrar', 'remolcar' ), array( 'arrastre', 'tracción' ), array() ),
+        );
+        $applications = array(
+            array( array( 'perforacion', 'taladrado' ), array( 'perforar', 'taladrar', 'agujerear' ), array( 'perforación', 'taladrado' ), array() ),
+            array( array( 'perforacion y fijacion' ), array( 'perforar', 'taladrar', 'fijar' ), array( 'perforación', 'fijación' ), array() ),
+            array( array( 'lijado' ), array( 'lijar' ), array(), array() ),
+            array( array( 'pulido' ), array( 'pulir' ), array(), array() ),
+            array( array( 'soldadura' ), array( 'soldar' ), array(), array() ),
+            array( array( 'atornillado' ), array( 'atornillar' ), array(), array() ),
+            array( array( 'fresado' ), array( 'fresar' ), array(), array() ),
+            array( array( 'corte', 'serrado' ), array( 'cortar' ), array(), array() ),
+            array( array( 'elevacion', 'izado' ), array( 'elevar', 'levantar', 'izar' ), array(), array() ),
+            array( array( 'medicion', 'medicion electrica' ), array( 'medir' ), array(), array() ),
+            array( array( 'limpieza', 'limpieza a presion' ), array( 'limpiar' ), array(), array() ),
+            array( array( 'compresion de aire' ), array( 'comprimir' ), array(), array() ),
+            array( array( 'remachado' ), array( 'remachar' ), array(), array() ),
+        );
+        $rows = 'aplicacion' === $group ? $applications : ( in_array( $group, array( 'tipo', 'subtipo' ), true ) ? $types : array() );
+        $result = array();
+        foreach ( $rows as $row ) {
+            if ( ! in_array( $key, $row[0], true ) ) {
+                continue;
+            }
+            foreach ( array( 'verb' => $row[1], 'related_noun' => $row[2], 'synonym' => $row[3] ) as $kind => $values ) {
+                foreach ( $values as $value ) {
+                    if ( $key !== TCV_Extractor::normalize( $value ) ) {
+                        $result[] = array( 'kind' => $kind, 'term' => $value, 'source' => self::DICTIONARY_VERSION );
+                    }
+                }
+            }
+            break;
+        }
+        // A broad type synonym is never applied to a more specific subtype.
+        if ( 'tipo' === $group && in_array( $key, array( 'taladro', 'taladros' ), true ) ) {
+            $result[] = array( 'kind' => 'synonym', 'term' => 'taladradora', 'source' => self::DICTIONARY_VERSION );
+        }
+        return $result;
+    }
+
+    // Shared canonical tables must be read live. Each query is bounded by an
+    // object, concept or indexed run; updates are explicit administrator work.
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+    public static function concepts( $product_id ) {
+        global $wpdb;
+        $t = TCV_Schema::tables();
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            "SELECT DISTINCT v.id,v.semantic_group,v.label,v.slug FROM %i ov JOIN %i v ON v.id=ov.vocabulary_id WHERE ov.object_type=%s AND ov.object_id=%d AND ov.status=1 AND v.active=1 ORDER BY v.id",
+            $t['objects'], $t['vocabulary'], 'product', absint( $product_id )
+        ), ARRAY_A );
+        return ! empty( $wpdb->last_error ) || ! is_array( $rows ) ? null : $rows;
+    }
+
+    private static function relations( $concept_id ) {
+        global $wpdb;
+        $t = TCV_Schema::tables();
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            'SELECT kind,term,normalized,source FROM %i WHERE vocabulary_id=%d AND active=1 ORDER BY kind,normalized',
+            $t['linguistic'], absint( $concept_id )
+        ), ARRAY_A );
+        return ! empty( $wpdb->last_error ) || ! is_array( $rows ) ? null : $rows;
+    }
+
+    /** Optional public read contract for future linguistic training. */
+    public static function read_relations( $fallback, $concept_id ) {
+        $rows = self::relations( $concept_id );
+        return null === $rows ? $fallback : $rows;
+    }
+
+    private static function missing_groups( $concepts ) {
+        $present = array_column( $concepts, 'semantic_group' );
+        return array_values( array_diff( TCV_Classifier::GROUPS, $present ) );
+    }
+
+    public static function audit_count( $fallback, $id ) {
+        $concepts = self::concepts( $id );
+        return null === $concepts ? null : count( $concepts );
+    }
+
+    /**
+     * Distinguish missing local knowledge from a proven product defect.
+     * No proposals or assignments are written while Auditor runs.
+     */
+    public static function audit_findings( $findings, $id, $title ) {
+        $concepts = self::concepts( $id );
+        if ( null === $concepts ) {
+            return $findings;
+        }
+        $missing = array_intersect( self::missing_groups( $concepts ), array( 'tipo', 'rol', 'aplicacion' ) );
+        if ( $missing ) {
+            $findings[] = self::finding( 'product_semantic_groups_missing', 'low', $id, $title, implode( ', ', $missing ),
+                __( 'Revisar grupos ausentes con el clasificador local de Vocabulary.', 'taxocommerce-vocabulary' ) );
+        }
+        $missing_relations = array();
+        $unknown = array();
+        $unavailable = array();
+        foreach ( $concepts as $concept ) {
+            $group = $concept['semantic_group'];
+            if ( ! in_array( $group, array( 'tipo', 'aplicacion', 'subtipo' ), true ) ) {
+                continue;
+            }
+            $stored = self::relations( $concept['id'] );
+            if ( null === $stored ) {
+                $unavailable[] = $concept['label'];
+                continue;
+            }
+            $candidates = self::dictionary( $group, $concept['label'] );
+            $absent = self::missing_relations( $stored, $candidates );
+            if ( $absent ) {
+                $missing_relations[] = $concept['label'] . ': ' . implode( ', ', array_column( $absent, 'term' ) );
+            } elseif ( ! in_array( 'verb', array_column( $stored, 'kind' ), true ) ) {
+                $unknown[] = $concept['label'];
+            }
+        }
+        if ( $missing_relations ) {
+            $findings[] = self::finding( 'product_linguistic_relations_missing', 'low', $id, $title, implode( '; ', $missing_relations ),
+                __( 'Incorporar relaciones respaldadas por el diccionario local desde el plan priorizado.', 'taxocommerce-vocabulary' ) );
+        }
+        if ( $unknown ) {
+            $findings[] = self::finding( 'product_linguistic_coverage_unknown', 'info', $id, $title, implode( '; ', $unknown ),
+                __( 'Cobertura desconocida: revisar la pertinencia y buscar evidencia adicional antes de consultar IA.', 'taxocommerce-vocabulary' ) );
+        }
+        if ( $unavailable ) {
+            $findings[] = self::finding( 'product_linguistic_source_unavailable', 'info', $id, $title, implode( '; ', $unavailable ),
+                __( 'No se pudo consultar el maestro de relaciones lingüísticas.', 'taxocommerce-vocabulary' ) );
+        }
+        return $findings;
+    }
+
+    private static function finding( $code, $severity, $id, $title, $evidence, $recommendation ) {
+        return array( 'code' => $code, 'severity' => $severity, 'entity_type' => 'product', 'entity_id' => absint( $id ), 'title' => $title, 'evidence' => $evidence, 'recommendation' => $recommendation );
+    }
+
+    public static function missing_relations( $stored, $candidates ) {
+        $keys = array();
+        foreach ( (array) $stored as $row ) {
+            $keys[ $row['kind'] . '|' . TCV_Extractor::normalize( $row['term'] ) ] = true;
+        }
+        return array_values( array_filter( $candidates, static function ( $row ) use ( $keys ) {
+            return ! isset( $keys[ $row['kind'] . '|' . TCV_Extractor::normalize( $row['term'] ) ] );
+        } ) );
+    }
+
+    private static function enrich_relations( $concepts, $apply ) {
+        global $wpdb;
+        $table = TCV_Schema::tables()['linguistic'];
+        $out = array();
+        foreach ( $concepts as $concept ) {
+            $group = $concept['semantic_group'];
+            if ( ! in_array( $group, array( 'tipo', 'aplicacion', 'subtipo' ), true ) ) {
+                continue;
+            }
+            $stored = self::relations( $concept['id'] );
+            $row = array( 'concept' => $concept, 'existing' => $stored, 'proposals' => array() );
+            if ( null === $stored ) {
+                $row['status'] = 'source_unavailable';
+                $out[] = $row;
+                continue;
+            }
+            $known = self::dictionary( $group, $concept['label'] );
+            $missing = self::missing_relations( $stored, $known );
+            foreach ( $missing as $candidate ) {
+                $candidate['status'] = 'pending_approval';
+                if ( $apply ) {
+                    // INSERT IGNORE preserves pre-existing (including disabled)
+                    // decisions. No generic morphological guesses are written.
+                    $written = $wpdb->query( $wpdb->prepare(
+                        'INSERT IGNORE INTO %i (vocabulary_id,kind,term,normalized,source,active) VALUES (%d,%s,%s,%s,%s,1)',
+                        $table, absint( $concept['id'] ), $candidate['kind'], $candidate['term'], TCV_Extractor::normalize( $candidate['term'] ), $candidate['source']
+                    ) );
+                    $candidate['status'] = false === $written ? 'error' : ( $written > 0 ? 'applied' : 'existing_or_disabled' );
+                }
+                $row['proposals'][] = $candidate;
+            }
+            $row['status'] = $missing ? 'proposals' : ( in_array( 'verb', array_column( $stored, 'kind' ), true ) ? 'known' : 'unresolved_local' );
+            $out[] = $row;
+        }
+        return $out;
+    }
+
+    /** Only unambiguous whitespace normalization, with an explicit opt-in. */
+    private static function normalize_attributes( $product_id, $apply ) {
+        global $wpdb;
+        $t = TCV_Schema::tables();
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            'SELECT p.id,p.atributo_id,p.unidad,p.valor_numero,a.nombre,a.unidad_base FROM %i p JOIN %i a ON a.id=p.atributo_id WHERE p.product_id=%d AND a.activo=1 ORDER BY p.id',
+            $t['product_att'], $t['attributes'], absint( $product_id )
+        ), ARRAY_A );
+        if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+            return array( 'status' => 'source_unavailable', 'proposals' => array() );
+        }
+        $out = array();
+        foreach ( $rows as $row ) {
+            $old = (string) $row['unidad'];
+            $base = (string) $row['unidad_base'];
+            if ( null === $row['valor_numero'] || '' === $base || $old === $base ) {
+                continue;
+            }
+            $safe = trim( $old ) === $base;
+            $row['proposed_unit'] = $base;
+            $row['status'] = $safe ? 'pending_approval' : 'manual_verification';
+            if ( $apply && $safe ) {
+                $updated = $wpdb->update( $t['product_att'], array( 'unidad' => $base ),
+                    array( 'id' => absint( $row['id'] ), 'product_id' => absint( $product_id ), 'unidad' => $old ), array( '%s' ), array( '%d', '%d', '%s' ) );
+                $row['status'] = false === $updated ? 'error' : ( $updated ? 'applied' : 'changed_since_read' );
+            }
+            $out[] = $row;
+        }
+        return array( 'status' => $out ? 'proposals' : 'no_normalization_found', 'proposals' => $out );
+    }
+
+    public static function actions( $selected ) {
+        $allowed = array( 'classification', 'attributes', 'relations', 'normalization' );
+        return 'all' === $selected ? $allowed : array_values( array_intersect( $allowed, array( $selected ) ) );
+    }
+
+    /** Each product has a durable intent before any optional data writes. */
+    public static function process( $id, $job ) {
+        global $wpdb;
+        $table = TCV_Schema::tables()['enrichment_log'];
+        $id = absint( $id );
+        $run = (string) $job['id'];
+        $actions = (array) $job['local_actions'];
+        $apply = 'safe' === ( $job['mode'] ?? 'review' );
+        $before = self::concepts( $id );
+        $row = array( 'product_id' => $id, 'title' => get_the_title( $id ), 'actions' => $actions, 'before' => $before, 'status' => 'processing', 'results' => array(), 'applied' => 0, 'proposed' => 0, 'pending' => 0, 'failures' => 0 );
+        $started = $wpdb->query( $wpdb->prepare(
+            'INSERT IGNORE INTO %i (run_id,product_id,payload) VALUES (%s,%d,%s)', $table, $run, $id, wp_json_encode( $row )
+        ) );
+        if ( false === $started ) {
+            return new WP_Error( 'tcv_local_log_error', __( 'No se pudo guardar el registro; no se ejecutaron acciones.', 'taxocommerce-vocabulary' ) );
+        }
+        if ( 0 === $started ) {
+            $prior = $wpdb->get_var( $wpdb->prepare( 'SELECT payload FROM %i WHERE run_id=%s AND product_id=%d', $table, $run, $id ) );
+            $prior = json_decode( (string) $prior, true );
+            if ( is_array( $prior ) && 'processing' !== ( $prior['status'] ?? '' ) ) {
+                return $prior;
+            }
+            // An interrupted write is never silently repeated. Preserve the
+            // original intent and flag manual verification on the next step.
+            $row = is_array( $prior ) ? $prior : $row;
+            $row['status'] = 'interrupted_review';
+            $row['after'] = self::concepts( $id );
+            $row['failures'] = 1;
+        } else {
+            try {
+                if ( null === $before ) {
+                    throw new RuntimeException( 'canonical_source_unavailable' );
+                }
+                $sections = array();
+                if ( in_array( 'classification', $actions, true ) ) {
+                    $sections[] = 'labels';
+                }
+                if ( in_array( 'attributes', $actions, true ) ) {
+                    $sections[] = 'attributes';
+                }
+                if ( $sections ) {
+                    $analysis = TCV_Classifier::analyze_product( $id, $sections );
+                    if ( is_wp_error( $analysis ) ) {
+                        throw new RuntimeException( $analysis->get_error_code() );
+                    }
+                    $row['results']['classifier'] = $analysis;
+                    $row['proposed'] += count( $analysis['labels'] ) + count( $analysis['attributes'] );
+                    if ( $apply && in_array( 'labels', $sections, true ) ) {
+                        $row['applied'] += TCV_Classifier::apply_safe_labels( $id, $analysis['labels'] );
+                    }
+                }
+                $after = self::concepts( $id );
+                if ( null === $after ) {
+                    throw new RuntimeException( 'canonical_source_unavailable_after' );
+                }
+                $row['after'] = $after;
+                $row['missing_groups'] = self::missing_groups( $after );
+                if ( in_array( 'classification', $actions, true ) ) {
+                    $row['results']['classification_status'] = $row['missing_groups'] ? 'coverage_incomplete' : 'groups_present';
+                    $row['pending'] += count( $row['missing_groups'] );
+                }
+                if ( in_array( 'attributes', $actions, true ) ) {
+                    $row['results']['attributes_status'] = empty( $analysis['attributes'] ) ? 'no_new_value_with_local_evidence' : 'pending_approval';
+                    $row['pending'] += count( $analysis['attributes'] );
+                }
+                if ( in_array( 'relations', $actions, true ) ) {
+                    $row['results']['relations'] = self::enrich_relations( $after, $apply );
+                    if ( ! $row['results']['relations'] ) {
+                        ++$row['pending'];
+                        $row['results']['relations_status'] = 'no_assigned_concept';
+                    }
+                    foreach ( $row['results']['relations'] as $entry ) {
+                        if ( in_array( $entry['status'], array( 'unresolved_local', 'source_unavailable' ), true ) ) {
+                            ++$row['pending'];
+                        }
+                        foreach ( $entry['proposals'] as $proposal ) {
+                            ++$row['proposed'];
+                            if ( 'applied' === $proposal['status'] ) {
+                                ++$row['applied'];
+                            } else {
+                                ++$row['pending'];
+                            }
+                            if ( 'error' === $proposal['status'] ) {
+                                ++$row['failures'];
+                            }
+                        }
+                    }
+                }
+                if ( in_array( 'normalization', $actions, true ) ) {
+                    $row['results']['normalization'] = self::normalize_attributes( $id, $apply );
+                    if ( 'source_unavailable' === $row['results']['normalization']['status'] ) {
+                        ++$row['pending'];
+                    }
+                    foreach ( $row['results']['normalization']['proposals'] as $proposal ) {
+                        ++$row['proposed'];
+                        if ( 'applied' === $proposal['status'] ) {
+                            ++$row['applied'];
+                        } else {
+                            ++$row['pending'];
+                        }
+                        if ( 'error' === $proposal['status'] ) {
+                            ++$row['failures'];
+                        }
+                    }
+                }
+                $row['status'] = $row['failures'] ? 'partial_error' : ( $row['pending'] ? 'pending' : 'processed' );
+            } catch ( Throwable $exception ) {
+                $row['status'] = 'error';
+                $row['reason'] = 'local_processing_failed';
+                ++$row['failures'];
+            }
+        }
+        $encoded = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
+        $saved = false === $encoded ? false : $wpdb->update( $table, array( 'payload' => $encoded ),
+            array( 'run_id' => $run, 'product_id' => $id ), array( '%s' ), array( '%s', '%d' ) );
+        return false === $saved ? new WP_Error( 'tcv_local_log_error', __( 'No se pudo cerrar el registro. Revisar antes de reanudar.', 'taxocommerce-vocabulary' ) ) : $row;
+    }
+
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+    /** Same explicit search and category scope as the completed Auditor run. */
+    public static function filtered_ids( $filters ) {
+        $search = (string) ( $filters['search'] ?? '' );
+        $args = array( 'post_type' => 'product', 'post_status' => 'publish', 'fields' => 'ids',
+            'posts_per_page' => min( 250, max( 1, absint( $filters['rows'] ?? 10 ) ) ),
+            'orderby' => 'ID', 'order' => 'ASC', 'no_found_rows' => true );
+        if ( '' !== $search ) {
+            if ( ctype_digit( $search ) ) {
+                $args['p'] = absint( $search );
+            } else {
+                $args['s'] = $search;
+            }
+        }
+        if ( ! empty( $filters['category_id'] ) ) {
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Explicit bounded product category filter.
+            $args['tax_query'] = array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array( absint( $filters['category_id'] ) ) ) );
+        }
+        $query = new WP_Query( $args );
+        return array_map( 'absint', (array) $query->posts );
+    }
+
+    public static function save_job( $job ) {
+        if ( ! empty( $job['local_actions'] ) ) {
+            update_option( self::LAST, $job, false );
+        }
+    }
+
+    public static function render_auditor( $scope, $report ) {
+        if ( 'products' === $scope && current_user_can( 'manage_options' ) ) {
+            self::render( (array) ( $report['filters'] ?? array() ), true );
+        }
+    }
+
+    public static function render( $filters = array(), $from_auditor = false ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        $job = TCV_Classifier_Batch::status();
+        $last = get_option( self::LAST, array() );
+        $mode = 'full' === ( $filters['mode'] ?? '' ) ? 'full' : 'filtered';
+        $search = (string) ( $filters['search'] ?? '' );
+        $category = absint( $filters['category_id'] ?? 0 );
+        $rows = min( 250, max( 1, absint( $filters['rows'] ?? 10 ) ) );
+        echo '<div class="tcv-panel"><h3>' . esc_html__( 'Enriquecimiento local', 'taxocommerce-vocabulary' ) . '</h3>';
+        echo '<p>' . esc_html__( 'Acciones sin IA: clasificar, extraer atributos y ampliar relaciones canónicas. Sin evidencia suficiente, queda pendiente; no se inventan valores.', 'taxocommerce-vocabulary' ) . '</p>';
+        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+        wp_nonce_field( 'tcv_classifier_job' );
+        echo '<input type="hidden" name="action" value="tcv_classifier_job"><input type="hidden" name="return_to" value="' . esc_attr( $from_auditor ? 'auditor' : 'vocabulary' ) . '">';
+        if ( $from_auditor ) {
+            echo '<p>' . esc_html__( 'Ámbito del último informe:', 'taxocommerce-vocabulary' ) . ' <code>' . esc_html( $mode . ' · ' . $search . ' · cat #' . $category . ' · max ' . $rows ) . '</code></p>';
+            echo '<input type="hidden" name="local_scope" value="' . esc_attr( $mode ) . '"><input type="hidden" name="local_search" value="' . esc_attr( $search ) . '"><input type="hidden" name="local_category" value="' . esc_attr( $category ) . '"><input type="hidden" name="local_rows" value="' . esc_attr( $rows ) . '">';
+        } else {
+            echo '<label>' . esc_html__( 'Producto o ID', 'taxocommerce-vocabulary' ) . ' <input name="local_search" type="text"></label> ';
+            echo '<label>' . esc_html__( 'Máximo', 'taxocommerce-vocabulary' ) . ' <input name="local_rows" type="number" min="1" max="250" value="10"></label> ';
+            echo '<label><input name="local_scope" type="checkbox" value="full"> ' . esc_html__( 'Catálogo completo', 'taxocommerce-vocabulary' ) . '</label> ';
+        }
+        echo '<p><label>' . esc_html__( 'Acción', 'taxocommerce-vocabulary' ) . ' <select name="local_action">';
+        foreach ( array( 'all' => __( 'Todas las acciones locales', 'taxocommerce-vocabulary' ), 'classification' => __( 'Completar clasificación semántica', 'taxocommerce-vocabulary' ), 'attributes' => __( 'Completar atributos técnicos', 'taxocommerce-vocabulary' ), 'relations' => __( 'Enriquecer relaciones sustantivo-verbo y sinónimos', 'taxocommerce-vocabulary' ), 'normalization' => __( 'Revisar normalización de unidades', 'taxocommerce-vocabulary' ) ) as $key => $label ) {
+            echo '<option value="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</option>';
+        }
+        echo '</select></label> <label>' . esc_html__( 'Velocidad', 'taxocommerce-vocabulary' ) . ' <select name="cpu_level">';
+        for ( $i = 1; $i <= 5; ++$i ) {
+            echo '<option value="' . esc_attr( $i ) . '" ' . selected( $job['level'] ?? 2, $i, false ) . '>' . esc_html( $i ) . '</option>';
+        }
+        echo '</select></label></p><p><label><input type="checkbox" name="apply_safe" value="1"> ' . esc_html__( 'Aplicar relaciones del diccionario y etiquetas seguras; los nuevos atributos requieren aprobación.', 'taxocommerce-vocabulary' ) . '</label></p>';
+        echo '<button class="button button-primary" name="operation" value="start_local" ' . disabled( in_array( $job['status'] ?? '', array( 'running', 'paused' ), true ), true, false ) . '>' . esc_html__( 'Ejecutar enriquecimiento local', 'taxocommerce-vocabulary' ) . '</button>';
+        if ( ! empty( $job['local_actions'] ) ) {
+            foreach ( array( 'step' => __( 'Procesar siguiente bloque', 'taxocommerce-vocabulary' ), 'pause' => __( 'Pausar', 'taxocommerce-vocabulary' ), 'resume' => __( 'Reanudar', 'taxocommerce-vocabulary' ), 'speed' => __( 'Guardar velocidad', 'taxocommerce-vocabulary' ), 'cancel' => __( 'Cancelar', 'taxocommerce-vocabulary' ) ) as $key => $label ) {
+                echo ' <button class="button" name="operation" value="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</button>';
+            }
+        }
+        echo '</form>';
+        if ( ! empty( $last['id'] ) ) {
+            echo '<p><strong>' . esc_html__( 'Última ejecución local', 'taxocommerce-vocabulary' ) . '</strong> <code>' . esc_html( (string) ( $last['status'] ?? '' ) ) . '</code> · ' . esc_html( (string) ( $last['processed'] ?? 0 ) . '/' . (string) ( $last['total'] ?? 0 ) ) . ' · ' . esc_html__( 'Propuestas', 'taxocommerce-vocabulary' ) . ': ' . esc_html( (string) ( $last['proposed'] ?? 0 ) ) . ' · ' . esc_html__( 'Aplicadas', 'taxocommerce-vocabulary' ) . ': ' . esc_html( (string) ( $last['applied'] ?? 0 ) ) . ' · ' . esc_html__( 'Pendientes', 'taxocommerce-vocabulary' ) . ': ' . esc_html( (string) ( $last['pending'] ?? 0 ) ) . ' · ' . esc_html__( 'Errores', 'taxocommerce-vocabulary' ) . ': ' . esc_html( (string) ( $last['failures'] ?? 0 ) ) . '</p>';
+            echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tcv_enrichment_export' ), 'tcv_enrichment_export' ) ) . '">' . esc_html__( 'Descargar registro JSON de acciones', 'taxocommerce-vocabulary' ) . '</a> <a href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-vocabulary&tab=classifier' ) ) . '">' . esc_html__( 'Revisar propuestas de Vocabulary', 'taxocommerce-vocabulary' ) . '</a></p>';
+        }
+        echo '</div>';
+    }
+
+    public static function export() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary' ) );
+        }
+        check_admin_referer( 'tcv_enrichment_export' );
+        $job = get_option( self::LAST, array() );
+        if ( empty( $job['id'] ) ) {
+            wp_die( esc_html__( 'No hay registro de enriquecimiento.', 'taxocommerce-vocabulary' ) );
+        }
+        global $wpdb;
+        $table = TCV_Schema::tables()['enrichment_log'];
+        nocache_headers();
+        header( 'Content-Type: application/json; charset=utf-8' );
+        header( 'X-Content-Type-Options: nosniff' );
+        header( 'Content-Disposition: attachment; filename="taxocommerce-enrichment-' . gmdate( 'Ymd-His' ) . '.json"' );
+        // JSON is a machine-readable download; WordPress encodes every value.
+        // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo '{"schema":"tcv-local-enrichment-v1","tokens":0,"job":' . wp_json_encode( $job, JSON_INVALID_UTF8_SUBSTITUTE ) . ',"actions":[';
+        $cursor = 0;
+        $first = true;
+        $complete = true;
+        do {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Stream indexed run in bounded pages without retaining all payloads in memory.
+            $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id,payload FROM %i WHERE run_id=%s AND id>%d ORDER BY id LIMIT 100', $table, $job['id'], $cursor ), ARRAY_A );
+            if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+                $complete = false;
+                break;
+            }
+            foreach ( $rows as $row ) {
+                $decoded = json_decode( (string) $row['payload'], true );
+                if ( ! is_array( $decoded ) ) {
+                    $decoded = array( 'status' => 'invalid_log_payload', 'log_id' => absint( $row['id'] ) );
+                    $complete = false;
+                }
+                echo ( $first ? '' : ',' ) . wp_json_encode( $decoded, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
+                $first = false;
+                $cursor = absint( $row['id'] );
+            }
+        } while ( count( $rows ) === 100 );
+        echo '],"export_complete":' . ( $complete ? 'true' : 'false' ) . '}';
+        // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
+        exit;
+    }
+}
