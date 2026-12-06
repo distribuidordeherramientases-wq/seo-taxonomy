@@ -12,6 +12,13 @@ final class TaxoCommerce_System_Check_User_Guide {
     public static function sections( $technical = false ) {
         if ( $technical ) {
             return array(
+                'storage_cleanup' => array(
+                    'title' => __( 'Storage cleanup', 'taxocommerce-system-check' ),
+                    'body' => __( 'Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Security and storage', 'taxocommerce-system-check' ), __( 'A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
                 'coherence' => array(
                     'title' => __( 'Coherence: technical contract', 'taxocommerce-system-check' ),
                     'body' => __( 'The automatic sample uses public post types, native menus and optional Core country metadata. It compares rendered native menu item IDs, labels and internal links against saved configuration; flags mixed markets and explicitly foreign target assignments. Missing menu identities are not evaluable. The bounded plan stores menu rules once; the existing safe HTTP probe runs sequentially. No full catalogue scan.', 'taxocommerce-system-check' ),
@@ -113,6 +120,13 @@ final class TaxoCommerce_System_Check_User_Guide {
             );
         }
         return array(
+            'storage_cleanup' => array(
+                'title' => __( 'Storage cleanup', 'taxocommerce-system-check' ),
+                'body' => __( 'Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed.', 'taxocommerce-system-check' ),
+                'parts' => array(
+                    array( __( 'Security and storage', 'taxocommerce-system-check' ), __( 'A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only.', 'taxocommerce-system-check' ) ),
+                ),
+            ),
             'coherence' => array(
                 'title' => __( 'Coherence: market, language and menu', 'taxocommerce-system-check' ),
                 'body' => __( 'Open Coherence and click Run automatic sample. It selects published homepage, pages, posts, product categories and up to two non-external products per discovered market, up to 42 pages and six markets. Review the coverage and result totals; a zero means that type was not sampled. Advanced manual checks remain available.', 'taxocommerce-system-check' ),

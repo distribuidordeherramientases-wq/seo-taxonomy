@@ -87,6 +87,8 @@ require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-url
 require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-auto-test.php';
 require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-user-guide.php';
 
+require_once dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-storage.php';
+TaxoCommerce_System_Check_Storage::boot();
 TaxoCommerce_System_Check_URL_Audit::register_hooks();
 add_action( 'admin_menu', 'taxocommerce_system_check_register_menu' );
 add_action( 'admin_post_taxocommerce_system_check_modules_json', 'taxocommerce_system_check_modules_json' );
@@ -182,6 +184,10 @@ tcs_smoke_expect( $GLOBALS['tcs_mutations'] === 0, 'No test may send mail, modif
 // i18n regression: key administrative controls must be available in all five
 // native WordPress locales, not just in a partial POT.
 $tcs_required_i18n = array(
+    'Storage cleanup',
+    'Analyze storage',
+    'Delete listed files',
+    'I confirm permanent deletion of the listed files only.',
     'Simulador de compra',
     'Zona, métodos y estimación de portes',
     'Configuración de métodos de pago',

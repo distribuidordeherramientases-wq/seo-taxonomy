@@ -3045,6 +3045,9 @@ function seo_server_status_render_directory_sizes_section() {
 
     echo '<div class="seo-status-card">';
     echo '<h2>' . esc_html__( 'Uso de espacio por directorios', 'taxocommerce-system-check' ) . '</h2>';
+    if ( class_exists( 'TaxoCommerce_System_Check_Storage', false ) ) {
+        echo '<p><a class="button button-secondary" href="' . esc_url( taxocommerce_system_check_tab_url( 'storage' ) ) . '">' . esc_html__( 'Storage cleanup', 'taxocommerce-system-check' ) . '</a></p>';
+    }
     echo '<p>' . esc_html__( 'Lectura aproximada con límite de archivos para no bloquear hostings compartidos.', 'taxocommerce-system-check' ) . '</p>';
     echo '<table class="seo-status-table">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Directorio', 'taxocommerce-system-check' ) . '</th>' . '<th>' . esc_html__( 'Tamaño', 'taxocommerce-system-check' ) . '</th>' . '<th>' . esc_html__( 'Archivos revisados', 'taxocommerce-system-check' ) . '</th>' . '<th>' . esc_html__( 'Estado', 'taxocommerce-system-check' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
 

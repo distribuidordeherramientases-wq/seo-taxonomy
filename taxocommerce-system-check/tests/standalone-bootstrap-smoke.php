@@ -65,3 +65,7 @@ if ( 0 !== $rehearsal_status ) exit( $rehearsal_status );
 $coherence_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/coherence-auto-smoke.php' ), $coherence_status );
 if ( 0 !== $coherence_status ) exit( $coherence_status );
+
+$storage_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/storage-cleanup-smoke.php' ), $storage_status );
+if ( 0 !== $storage_status ) exit( $storage_status );

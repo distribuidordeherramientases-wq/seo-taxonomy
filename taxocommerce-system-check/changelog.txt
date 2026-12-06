@@ -1,3 +1,6 @@
+= 0.2.55 (2026-12-06) =
+* Add explicit, bounded storage inventory and reviewed cleanup of unreferenced Auditor JSONL reports, completed import JSON diagnostics and rotated WordPress logs older than 30 days. Protect active reports, original CSVs, feeds, learning data, current logs and unknown files. Administrator-only POST, nonces, expiring per-user/site manifest, path and identity revalidation, multisite read-only, real deletion results and independent fixture tests. No automatic cleanup. Issue #3346.
+
 = 0.2.54 (2026-12-03) =
 * Add 36 purchase simulator gettext keys in each of ES, EN, FR, DE and NL (180 translations): shipping estimates, tax and stock checks, payment and funnel measurement limitations, access messages and diagnostics. Preserve the 743 existing keys, rebuild the five MO files and extend the catalog regression. No checkout, order, stock, tax, payment, tracking, diagnostic logic or data changes. Issue #3221.
 

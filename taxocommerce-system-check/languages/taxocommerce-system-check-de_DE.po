@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.54\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.55\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3580,3 +3580,99 @@ msgstr "Ergebnis und Nachweis"
 
 msgid "Descargar diagnóstico JSON"
 msgstr "Diagnose als JSON herunterladen"
+
+msgid "Review a current storage analysis and confirm deletion first."
+msgstr "Prüfe eine aktuelle Speicheranalyse und bestätige zuerst die Löschung."
+
+msgid "Storage cleanup is already locked. Check that no cleanup request is running before clearing its lock."
+msgstr "Die Speicherbereinigung ist gesperrt. Prüfe, dass keine Bereinigungsanfrage läuft, bevor du die Sperre aufhebst."
+
+msgid "Unreferenced Auditor report"
+msgstr "Nicht referenzierter Auditor-Bericht"
+
+msgid "Historical import diagnostic log"
+msgstr "Historisches Importdiagnoseprotokoll"
+
+msgid "Rotated WordPress log"
+msgstr "Rotiertes WordPress-Protokoll"
+
+msgid "Modified within 30 days"
+msgstr "In den letzten 30 Tagen geändert"
+
+msgid "Protected or unknown purpose"
+msgstr "Geschützt oder unbekannter Zweck"
+
+msgid "Deleted"
+msgstr "Gelöscht"
+
+msgid "Skipped: changed or protected"
+msgstr "Übersprungen: geändert oder geschützt"
+
+msgid "Deletion failed"
+msgstr "Löschen fehlgeschlagen"
+
+msgid "Storage cleanup"
+msgstr "Speicherbereinigung"
+
+msgid "Inspect JSON, JSONL, CSV and logs in TaxoCommerce upload directories, WooCommerce logs and the top level of wp-content. Only known disposable files older than 30 days are eligible. Active reports, original CSVs, feeds, learning data, current logs and unknown files are protected."
+msgstr "Prüfe JSON, JSONL, CSV und Protokolle in den TaxoCommerce-Upload-Verzeichnissen, WooCommerce-Protokollen und der obersten Ebene von wp-content. Nur eindeutig entbehrliche Dateien, die älter als 30 Tage sind, können gelöscht werden. Aktive Berichte, Original-CSV-Dateien, Feeds, Lerndaten, aktuelle Protokolle und unbekannte Dateien sind geschützt."
+
+msgid "Multisite: storage analysis is read-only to protect shared files."
+msgstr "Multisite: Die Speicheranalyse ist zum Schutz gemeinsam genutzter Dateien schreibgeschützt."
+
+msgid "Analyze storage"
+msgstr "Speicher analysieren"
+
+msgid "Cleanup results"
+msgstr "Bereinigungsergebnisse"
+
+msgid "Deleted: %1$d · Skipped: %2$d · Errors: %3$d · File space recovered: %4$s"
+msgstr "Gelöscht: %1$d · Übersprungen: %2$d · Fehler: %3$d · Freigegebener Dateispeicher: %4$s"
+
+msgid "Results"
+msgstr "Ergebnisse"
+
+msgid "No current analysis. Run the check to review files; opening this page never scans or deletes them."
+msgstr "Keine aktuelle Analyse. Führe die Prüfung aus, um Dateien zu prüfen; beim Öffnen dieser Seite werden sie weder analysiert noch gelöscht."
+
+msgid "Files reviewed: %1$d (%2$s) · Listed for deletion: %3$d (%4$s)"
+msgstr "Geprüfte Dateien: %1$d (%2$s) · Zum Löschen aufgelistet: %3$d (%4$s)"
+
+msgid "Protected files: %1$d (%2$s)"
+msgstr "Geschützte Dateien: %1$d (%2$s)"
+
+msgid "Partial coverage: the analysis is bounded by time, depth, entry and candidate limits. Only listed files can be deleted; repeat the analysis after cleanup."
+msgstr "Teilabdeckung: Die Analyse ist durch Zeit, Tiefe, Einträge und Kandidaten begrenzt. Nur aufgelistete Dateien können gelöscht werden; wiederhole die Analyse nach der Bereinigung."
+
+msgid "Recoverable in this list"
+msgstr "In dieser Liste freigebbar"
+
+msgid "Files proposed for deletion"
+msgstr "Zum Löschen vorgeschlagene Dateien"
+
+msgid "No eligible files were found in the reviewed locations."
+msgstr "In den geprüften Speicherorten wurden keine löschbaren Dateien gefunden."
+
+msgid "I confirm permanent deletion of the listed files only."
+msgstr "Ich bestätige die endgültige Löschung ausschließlich der aufgelisteten Dateien."
+
+msgid "Delete listed files"
+msgstr "Aufgelistete Dateien löschen"
+
+msgid "Protected file sample"
+msgstr "Beispiele geschützter Dateien"
+
+msgid "Storage analysis and protected cleanup routes available; no files scanned or deleted by Autocheck."
+msgstr "Routen für Speicheranalyse und geschützte Bereinigung verfügbar; Autocheck analysiert oder löscht keine Dateien."
+
+msgid "Storage cleanup routes unavailable."
+msgstr "Routen für Speicherbereinigung nicht verfügbar."
+
+msgid "Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed."
+msgstr "Öffne Speicher, führe Speicher analysieren aus und prüfe die genaue Vorschlagsliste. Bestätige die endgültige Löschung erst nach Prüfung der Ergebnisse. Aktive Berichte, Original-CSV-Dateien, Feeds, Lerndaten und unbekannte Dateien werden nicht entfernt."
+
+msgid "A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only."
+msgstr "Das Manifest pro Benutzer und Website läuft nach 30 Minuten ab. Die POST-Anfrage erfordert manage_options und eine Nonce; reale Pfade, Metadaten, Alter und aktuelle Referenzen werden erneut geprüft. Nur die geprüfte Liste wird gelöscht. Die Grenzen sind 30 Tage, 6000 Einträge, 150 Kandidaten und vier Sekunden pro Anfrage. Multisite ist schreibgeschützt."
+
+msgid "Almacenamiento"
+msgstr "Speicher"
