@@ -39,6 +39,7 @@ require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-store.php'
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-woo.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-job.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-stock-admin.php';
+require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-catalog-automation.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-indexed-stock.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-inventory-export.php';
 require_once TAXOCOMMERCE_SUPPLIERS_DIR . 'includes/class-tcsup-inventory-acceptance.php';
@@ -59,12 +60,14 @@ function taxocommerce_suppliers_activate() {
 }
 register_activation_hook( __FILE__, 'taxocommerce_suppliers_activate' );
 register_deactivation_hook( __FILE__, array( 'TCSUP_Stock_Job', 'deactivate' ) );
+register_deactivation_hook( __FILE__, array( 'TCSUP_Catalog_Automation', 'deactivate' ) );
 register_deactivation_hook( __FILE__, array( 'TCSUP_Inventory_Acceptance', 'deactivate' ) );
 
 function taxocommerce_suppliers_boot() {
 	TCSUP_Schema::maybe_install();
 	TCSUP_Admin::boot();
 	TCSUP_Stock_Job::boot();
+	TCSUP_Catalog_Automation::boot();
 	TCSUP_Stock_Admin::boot();
 	TCSUP_Indexed_Stock::boot();
 }

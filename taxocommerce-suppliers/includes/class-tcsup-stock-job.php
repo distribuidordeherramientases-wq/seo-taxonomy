@@ -128,6 +128,8 @@ final class TCSUP_Stock_Job {
 		$state['processed'] = 0;
 		$state['counts'] = array();
 		$state['woo_counts'] = array();
+		$state['price_counts'] = array();
+		$state['discovery'] = array();
 		$state['position'] = 0;
 		$state['batch_items'] = 0;
 		$state['batch_seconds'] = 0.0;
@@ -142,9 +144,25 @@ final class TCSUP_Stock_Job {
 	public static function command( $operation, $filters = array() ) {
 		try {
 			return self::locked( static function () use ( $operation, $filters ) {
+				return self::command_locked( $operation, $filters, get_current_user_id() );
+			} );
+		} catch ( Throwable $exception ) {
+			return new WP_Error( 'stock_job_error' );
+		}
+	}
+
+	/** The catalogue dispatcher already holds the installation worker lock. */
+	public static function start_scheduled( $filters, $owner ) {
+		if ( ! self::owns_lock() || ! user_can( $owner, TCSUP_Admin::capability() ) ) {
+			return new WP_Error( 'permission' );
+		}
+		return self::command_locked( 'start', $filters, $owner );
+	}
+
+	private static function command_locked( $operation, $filters, $owner ) {
 				$state = self::state();
 				if ( 'start' === $operation ) {
-					if ( empty( $filters['read_only'] ) && ! empty( $filters['woo'] ) && ( '' === $filters['supplier'] || ! user_can( get_current_user_id(), 'manage_woocommerce' ) ) ) {
+					if ( empty( $filters['read_only'] ) && ! empty( $filters['woo'] ) && ( '' === $filters['supplier'] || ! user_can( $owner, 'manage_woocommerce' ) ) ) {
 						return new WP_Error( 'invalid_operation' );
 					}
 					if ( self::active( $state ) || 'paused' === ( $state['status'] ?? '' ) ) {
@@ -155,7 +173,8 @@ final class TCSUP_Stock_Job {
 					}
 					$state = self::initialise( array(
 						'token' => wp_generate_uuid4(), 'step' => 1, 'supplier' => $filters['supplier'], 'country' => $filters['country'], 'id' => $filters['id'],
-						'level' => $filters['level'], 'repeat' => empty( $filters['read_only'] ) && $filters['repeat'], 'woo' => empty( $filters['read_only'] ) && ! empty( $filters['woo'] ), 'read_only' => ! empty( $filters['read_only'] ), 'scope' => $filters['scope'] ?? array(), 'owner' => get_current_user_id(), 'due' => time() + 1,
+						'level' => $filters['level'], 'repeat' => empty( $filters['read_only'] ) && $filters['repeat'], 'woo' => empty( $filters['read_only'] ) && ! empty( $filters['woo'] ), 'read_only' => ! empty( $filters['read_only'] ), 'scope' => $filters['scope'] ?? array(), 'owner' => (int) $owner, 'due' => time() + 1,
+						'catalog_plan' => $filters['catalog_plan'] ?? array(),
 						'hosts' => array_filter( $state['hosts'] ?? array(), static function ( $until ) { return $until > time(); } ),
 						'recent' => array_slice( $state['recent'] ?? array(), -100 ),
 						'cycles' => array_slice( $state['cycles'] ?? array(), -30 ),
@@ -184,10 +203,6 @@ final class TCSUP_Stock_Job {
 					self::schedule( $state );
 				}
 				return $state;
-			} );
-		} catch ( Throwable $exception ) {
-			return new WP_Error( 'stock_job_error' );
-		}
 	}
 
 	public static function watchdog() {
@@ -333,6 +348,9 @@ final class TCSUP_Stock_Job {
 						'mode' => ! empty( $state['read_only'] ) ? 'preview' : ( ! empty( $state['woo'] ) ? 'woo' : 'inventory' ),
 						'started' => (int) $state['started'], 'finished' => $now, 'total' => (int) $state['total'], 'processed' => (int) $state['processed'],
 						'counts' => $state['counts'], 'woo_counts' => $state['woo_counts'] ?? array(),
+						'catalog_plan' => $state['catalog_plan']['id'] ?? '', 'token' => $state['token'],
+						'price_counts' => $state['price_counts'] ?? array(), 'discovery' => $state['discovery']['counts'] ?? array(),
+						'discovery_sources' => $state['discovery']['sources'] ?? array(),
 						'next_cycle' => ! empty( $state['repeat'] ) ? $now + DAY_IN_SECONDS : 0,
 					);
 					$state['cycles'] = array_slice( $cycles, -30 );
