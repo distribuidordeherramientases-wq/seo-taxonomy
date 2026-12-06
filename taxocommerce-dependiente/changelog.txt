@@ -1,3 +1,9 @@
+= 0.3.68 (2026-12-06) =
+* Add responsive lateral filters for displayed recommendations using real WooCommerce prices, brands, tags and attributes through optional shared Templates assets; no semantic ranking changes. Issue #3333.
+
+= 0.3.67 (2026-12-06) =
+* Remove the internal L9/semantic/feedback note from the public Dependiente frontend without changing any backend capability. Issue #3331.
+
 = 0.3.66 (2026-12-06) =
 * Reuse the optional Templates canonical product comparison on REST recommendations. Select 2 to 4 products; clear on subsequent searches; no changes to learning, ranking, or provider links. Issue #3319.
 

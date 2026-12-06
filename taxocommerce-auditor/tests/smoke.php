@@ -284,6 +284,10 @@ verify( empty( array_intersect( array( 'faq_invalid_owner_type', 'faq_orphan_own
 
 $must_check = Priority::decorate( array( 'code' => 'product_attribute_title_conflict', 'severity' => 'high', 'entity_type' => 'product', 'entity_id' => 4 ) );
 verify( $must_check['priority'] === 'P1' && $must_check['requires_source_check'] && ! $must_check['ready_now'], 'P1 requires evidence and review' );
+$local = Priority::decorate( array( 'code'=>'product_linguistic_relations_missing', 'severity'=>'low', 'entity_type'=>'product', 'entity_id'=>4, 'local_enrichment'=>array( 'provider'=>'vocabulary','state'=>'local_available','action'=>'relations','proposals'=>array( array( 'kind'=>'verb','term'=>'taladrar' ) ) ) ) );
+verify( 'LOCAL_ACTION_AVAILABLE' === $local['status'] && $local['ready_now'] && 'ENRIQUECIMIENTO_LOCAL' === $local['action_class'], 'Local proposal is actionable without authorizing edits' );
+$unknown = Priority::decorate( array( 'code'=>'product_linguistic_coverage_unknown','severity'=>'info','entity_type'=>'product','entity_id'=>4,'local_enrichment'=>array( 'provider'=>'vocabulary','state'=>'needs_evidence' ) ) );
+verify( 'NEEDS_ADDITIONAL_EVIDENCE' === $unknown['status'] && ! $unknown['ready_now'], 'Unknown vocabulary remains pending evidence' );
 $enrich = Priority::decorate( array( 'code' => 'product_missing_excerpt', 'severity' => 'medium', 'entity_type' => 'product', 'entity_id' => 4 ) );
 verify( $enrich['priority'] === 'P2', 'P2 enrichment' );
 

@@ -91,6 +91,7 @@ class TCV_Test_DB {
             if ( preg_match( '/SHOW COLUMNS FROM ([a-z0-9_]+)/i', $sql, $part ) && $part[1] === $this->missing_column ) return array( 'id' );
             return array( 'id', 'semantic_group', 'slug', 'label', 'active', 'object_id', 'object_type',
                 'vocabulary_id', 'status', 'type_vocabulary_id', 'role_vocabulary_id',
+                'kind', 'term', 'normalized', 'run_id', 'payload',
                 'nombre', 'activo', 'atributo_id', 'alias', 'product_id', 'state', 'term_id' );
         }
         if ( 0 === strpos( $sql, 'SELECT ' ) ) return array();

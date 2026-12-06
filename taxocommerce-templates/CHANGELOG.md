@@ -1,3 +1,10 @@
+## [0.4.42] — 2026-12-06 — Facetas laterales compartidas para búsqueda y Dependiente (#3333)
+
+- Se añaden filtros accesibles y adaptables en la búsqueda de productos por marca, etiquetas, atributos y rango de precios.
+- El componente compartido obtiene datos mediante APIs nativas de WooCommerce, no almacena estado ni altera consultas, inventario o precios.
+- Los filtros afectan a los productos cargados en la página, indicado expresamente al comprador; no se presentan como filtros globales de todos los resultados paginados.
+- Dependiente puede reutilizar la interfaz sin dependencia obligatoria entre módulos. Se mantiene la comparación existente.
+
 ## [0.4.41] — 2026-12-06 — Inicialización del comparador compartido tras resultados REST (#3319)
 
 - Se expone `window.dhtInitCategoryCompare()` para permitir que otros consumidores inicialicen el comparador existente después de insertar resultados dinámicos.

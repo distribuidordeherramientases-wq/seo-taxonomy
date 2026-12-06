@@ -383,6 +383,16 @@ final class TaxoCommerce_Dependiente_Search {
             }
         }
 
+        $filter_data = array();
+        if ( function_exists( 'dht_shared_product_facet_data' ) ) {
+            foreach ( $results as $item ) {
+                $candidate = function_exists( 'wc_get_product' ) ? wc_get_product( absint( $item['id'] ?? 0 ) ) : false;
+                if ( $candidate instanceof WC_Product ) {
+                    $filter_data[] = dht_shared_product_facet_data( $candidate );
+                }
+            }
+        }
+
         // Category references are navigation, not a second clarification step
         // when there is already strong enough evidence to show products.
         foreach ( $suggestions as &$suggestion ) {
@@ -417,6 +427,7 @@ final class TaxoCommerce_Dependiente_Search {
             'answer'=>(string) ( $decision['message'] ?? '' ),
             'results'=>$results,
             'compare_data'=>count( $compare_data ) >= 2 ? $compare_data : array(),
+            'filter_data'=>$filter_data,
             'suggestions'=>$suggestions,
             'navigation'=>$navigation,
             'affiliate_blocks'=>$affiliate_blocks,
@@ -747,6 +758,9 @@ final class TaxoCommerce_Dependiente_Search {
         ob_start();
         if ( $compare_assets ) {
             dht_shared_render_category_compare_assets();
+            if ( function_exists( 'dht_shared_enqueue_product_facets' ) ) {
+                dht_shared_enqueue_product_facets();
+            }
         }
         ?>
         <div class="tcd-assistant-layout<?php echo $portrait ? ' tcd-assistant-layout--with-image' : ''; ?>">
@@ -781,7 +795,13 @@ final class TaxoCommerce_Dependiente_Search {
                     </section>
                     <section class="tcd-assistant-products" aria-label="Resultados de la búsqueda" hidden>
                         <h2 class="tcd-assistant-results-heading">Productos que mejor encajan</h2>
-                        <div class="tcd-assistant-results"></div>
+                        <div class="dht-product-facet-layout tcd-product-facet-layout" data-dht-facets data-dht-facet-data-id="<?php echo esc_attr( $id . '-facets' ); ?>">
+                            <aside class="dht-product-facet-sidebar" data-dht-facet-sidebar aria-label="Filtros de resultados"></aside>
+                            <div class="dht-product-facet-products">
+                                <div class="tcd-assistant-results"></div>
+                            </div>
+                            <script type="application/json" id="<?php echo esc_attr( $id . '-facets' ); ?>">[]</script>
+                        </div>
                         <div class="tcd-assistant-feedback" aria-live="polite" hidden></div>
                     </section>
                 </div>
@@ -792,7 +812,6 @@ final class TaxoCommerce_Dependiente_Search {
                 <div class="tcd-discovery-sections" hidden></div>
                 <div class="tcd-discovery-affiliates" hidden></div>
             </div>
-            <p class="tcd-assistant-note">Dependiente interpreta la necesidad con conocimiento semántico, memoria L9 y feedback validado de uso real.</p>
         </div>
         <script>
         (function(){
@@ -805,6 +824,9 @@ final class TaxoCommerce_Dependiente_Search {
             var status=root.querySelector('.tcd-assistant-status');
             var clarification=root.querySelector('.tcd-assistant-clarification');
             var results=root.querySelector('.tcd-assistant-results');
+            var facetRoot=root.querySelector('[data-dht-facets]');
+            var facetSidebar=root.querySelector('[data-dht-facet-sidebar]');
+            var facetDataNode=document.getElementById(<?php echo wp_json_encode( $id . '-facets' ); ?>);
             var responsePanel=root.querySelector('.tcd-assistant-response');
             var productsPanel=root.querySelector('.tcd-assistant-products');
             var feedback=root.querySelector('.tcd-assistant-feedback');
@@ -837,6 +859,9 @@ final class TaxoCommerce_Dependiente_Search {
             function clear(){
                 clarification.innerHTML='';
                 results.innerHTML='';
+                if(facetRoot)facetRoot.removeAttribute('data-dht-facets-ready');
+                if(facetSidebar)facetSidebar.innerHTML='';
+                if(facetDataNode)facetDataNode.textContent='[]';
                 feedback.innerHTML='';
                 feedback.hidden=true;
                 productsPanel.hidden=true;
@@ -1009,7 +1034,7 @@ final class TaxoCommerce_Dependiente_Search {
                         var cats=(item.categories||[]).map(function(cat){
                             return '<a href="'+esc(cat.url||'#')+'">'+esc(cat.name||'')+'</a>';
                         }).join(' · ');
-                        return '<article class="tcd-store-card">'
+                        return '<article class="tcd-store-card" data-dht-facet-product="'+productId+'">'
                             +'<a class="tcd-store-image tcd-product-link" data-product="'+productId+'" href="'+url+'">'+picture+'</a>'
                             +'<div class="tcd-store-body">'
                             +(cats?'<div class="tcd-store-category">'+cats+'</div>':'')
@@ -1035,6 +1060,12 @@ final class TaxoCommerce_Dependiente_Search {
                         var compareDataNode=results.querySelector('[id="'+compareDataId+'"]');
                         if(compareDataNode)compareDataNode.textContent=JSON.stringify(compareItems);
                         window.dhtInitCategoryCompare();
+                    }
+                    if(facetDataNode&&facetRoot&&typeof window.dhtInitProductFacets==='function'){
+                        facetRoot.removeAttribute('data-dht-facets-ready');
+                        if(facetSidebar)facetSidebar.innerHTML='';
+                        facetDataNode.textContent=JSON.stringify(Array.isArray(data.filter_data)?data.filter_data:[]);
+                        window.dhtInitProductFacets();
                     }
                     results.querySelectorAll('.tcd-product-link').forEach(function(link){
                         link.addEventListener('click',function(){
