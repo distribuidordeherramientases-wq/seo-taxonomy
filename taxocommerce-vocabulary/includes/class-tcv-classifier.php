@@ -702,9 +702,9 @@ final class TCV_Classifier {
             if ( ! isset( $evidence['value'] ) || ! is_numeric( $evidence['value'] ) ) {
                 return new WP_Error( 'tcv_numeric_invalid', __( 'El valor numérico no es válido.', 'taxocommerce-vocabulary' ) );
             }
-            $data['valor_numero'] = (float) $evidence['value'];
+            $data['valor_numero'] = $automatic ? (string) $evidence['value'] : (float) $evidence['value'];
             $data['unidad'] = mb_substr( sanitize_text_field( $evidence['unit'] ?? '' ), 0, 30, 'UTF-8' );
-            $formats[] = '%f';
+            $formats[] = $automatic ? '%s' : '%f';
             $formats[] = '%s';
         } else {
             return new WP_Error( 'tcv_attribute_unsupported', __( 'Este tipo de atributo requiere revisión manual.', 'taxocommerce-vocabulary' ) );
