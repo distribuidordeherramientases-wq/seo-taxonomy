@@ -747,6 +747,105 @@ if (!function_exists('dht_shared_product_compare_data')) {
     }
 }
 
+/**
+ * Lightweight, read-only faceting data for products already present on screen.
+ * No global query changes, external services or TaxoCommerce dependencies.
+ */
+if (!function_exists('dht_shared_product_facet_data')) {
+    function dht_shared_product_facet_data($candidate)
+    {
+        if (!is_a($candidate, 'WC_Product')) {
+            return array();
+        }
+        $id = (int) $candidate->get_id();
+        $price = $candidate->get_price();
+        $facets = array(
+            'id'         => $id,
+            'price'      => is_numeric($price) ? (float) $price : null,
+            'brand'      => '',
+            'tags'       => array(),
+            'attributes' => array(),
+        );
+
+        // WooCommerce native product_brand and common attribute conventions.
+        foreach (array('product_brand', 'pwb-brand') as $taxonomy) {
+            if (!taxonomy_exists($taxonomy)) {
+                continue;
+            }
+            $terms = get_the_terms($id, $taxonomy);
+            if (is_array($terms) && $terms) {
+                $facets['brand'] = (string) reset($terms)->name;
+                break;
+            }
+        }
+        if ('' === $facets['brand']) {
+            foreach (array('pa_marca', 'pa_brand', 'marca') as $key) {
+                $brand = trim((string) $candidate->get_attribute($key));
+                if ('' !== $brand) {
+                    $facets['brand'] = $brand;
+                    break;
+                }
+            }
+        }
+
+        $tags = get_the_terms($id, 'product_tag');
+        if (is_array($tags)) {
+            foreach (array_slice($tags, 0, 12) as $tag) {
+                $facets['tags'][] = (string) $tag->name;
+            }
+        }
+
+        foreach ((array) $candidate->get_attributes() as $attribute) {
+            if (!is_a($attribute, 'WC_Product_Attribute')) {
+                continue;
+            }
+            $key = (string) $attribute->get_name();
+            if (in_array($key, array('pa_marca', 'pa_brand', 'marca'), true)) {
+                continue;
+            }
+            $label = function_exists('wc_attribute_label') ? wc_attribute_label($key) : $key;
+            $values = trim((string) $candidate->get_attribute($key));
+            if ('' === $values || '' === $label) {
+                continue;
+            }
+            $facets['attributes'][(string) $label] = array_slice(
+                array_values(array_filter(array_map('trim', explode(',', $values)))),
+                0,
+                8
+            );
+            if (count($facets['attributes']) >= 12) {
+                break;
+            }
+        }
+        return $facets;
+    }
+}
+
+if (!function_exists('dht_shared_enqueue_product_facets')) {
+    function dht_shared_enqueue_product_facets()
+    {
+        if (!defined('TCT_URL') || !defined('TCT_VERSION')) {
+            return;
+        }
+        wp_enqueue_style(
+            'dht-product-facets',
+            TCT_URL . 'templates/assets/product-facets.css',
+            array(),
+            TCT_VERSION
+        );
+        wp_enqueue_script(
+            'dht-product-facets',
+            TCT_URL . 'templates/assets/product-facets.js',
+            array(),
+            TCT_VERSION,
+            true
+        );
+        if (did_action('wp_head')) {
+            wp_print_styles('dht-product-facets');
+        }
+    }
+}
+
 if (!function_exists('dht_shared_render_category_compare_assets')) {
     function dht_shared_render_category_compare_assets()
     {

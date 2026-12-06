@@ -70,6 +70,12 @@ if (function_exists('dht_template_render_header')) {
 
                     wp_reset_postdata();
 
+                    $filter_data = array();
+                    foreach ($search_products as $candidate) {
+                        $filter_data[] = dht_shared_product_facet_data($candidate);
+                    }
+                    dht_shared_enqueue_product_facets();
+
                     $compare_data = array();
                     if (function_exists('dht_shared_product_compare_data')) {
                         foreach ($search_products as $candidate) {
@@ -85,6 +91,9 @@ if (function_exists('dht_template_render_header')) {
                     $compare_data_id = $compare_id . '-data';
                     ?>
 
+                    <div class="dht-product-facet-layout dht-search-facet-layout" data-dht-facets data-dht-facet-data-id="<?php echo esc_attr($compare_id . '-facets'); ?>">
+                        <aside class="dht-product-facet-sidebar" data-dht-facet-sidebar aria-label="Filtros de resultados"></aside>
+                        <div class="dht-product-facet-products">
                     <?php if ($compare_enabled) : ?>
                         <div class="dht-search-compare-scope dht-category-compare-scope"
                              data-dht-category-compare
@@ -117,7 +126,7 @@ if (function_exists('dht_template_render_header')) {
                             );
                             ?>
 
-                            <li class="product dh-product-card dht-search-product-card">
+                            <li class="product dh-product-card dht-search-product-card" data-dht-facet-product="<?php echo esc_attr((string) $product_id); ?>">
                                 <a href="<?php echo esc_url($permalink); ?>" class="dh-product-link dht-search-product-link">
                                     <?php if ($card_product->is_on_sale()) : ?>
                                         <span class="onsale"><?php echo esc_html__('Oferta', 'taxocommerce-templates'); ?></span>
@@ -211,6 +220,11 @@ if (function_exists('dht_template_render_header')) {
                         ));
                         ?>
                     </nav>
+                        </div>
+                        <script type="application/json" id="<?php echo esc_attr($compare_id . '-facets'); ?>"><?php
+                            echo wp_json_encode($filter_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+                        ?></script>
+                    </div>
 
                 <?php else : ?>
                     <div class="dht-empty-state">
