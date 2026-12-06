@@ -1,3 +1,10 @@
+## [0.3.66] — 2026-12-06 — Comparativa de productos en Dependiente (#3319)
+
+- Las tarjetas recomendadas permiten comparar entre 2 y 4 productos utilizando el mismo componente de comparativas de TaxoCommerce Templates y datos canónicos WooCommerce; no se duplican tablas, atributos ni lógica de selección.
+- Las recomendaciones cargadas mediante REST inicializan el comparador compartido al actualizarse el DOM; se elimina automáticamente la selección anterior en consultas sucesivas.
+- Integración opcional: sin Templates, con el componente no disponible o menos de dos productos comparables, las tarjetas conservan el funcionamiento original.
+- No se modifica ranking semántico, lecciones L1–L10, M11/M12, feedback, bloques VEVOR/Amazon o disposición general.
+
 ## [0.3.65] — 2026-12-05 — Amazon en Dependiente como en categoría WooCommerce (#3295)
 
 - Dependiente invoca directamente `dht_render_amazon_category_block()` con la categoría confirmada, el modo `dynamic` de Templates y `affiliate_only` para evitar OAuth de Creators API.
