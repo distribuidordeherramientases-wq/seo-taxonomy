@@ -127,4 +127,7 @@ tcsup_assert( 0 === $acceptance_exit, 'filtered acceptance worker regression' );
 $indexed_exit = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/indexed-stock-smoke.php' ), $indexed_exit );
 tcsup_assert( 0 === $indexed_exit, 'indexed availability regression' );
+$woo_stock_exit = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/stock-woo-smoke.php' ), $woo_stock_exit );
+tcsup_assert( 0 === $woo_stock_exit, 'verified WooCommerce availability regression' );
 echo "OK\n";

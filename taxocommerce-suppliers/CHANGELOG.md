@@ -1,3 +1,7 @@
+## [0.2.44] — 2026-12-06 — Verified WooCommerce stock synchronization (#3310)
+
+- Add explicit optional WooCommerce availability propagation to the persistent worker for any selected supplier. Require HTTP 200, exact matched availability, current committed observation, explicit product identity and permissions. Preserve stock on HTTP errors or ambiguity, skip uncertain alternative sources, unsupported and quantity-managed products; update only the stock status of published simple status-only products using WooCommerce CRUD. Persist latest outcome per reference and cycle counters; old jobs remain inventory-only. No price, quantity, content or publication changes. Issue #3310.
+
 ## [0.2.43] — 2026-12-05 — Shared synchronization filters (#3241)
 
 - Use the existing Synchronization filters for indexed availability searches. Place source controls above the direct HTTP log, resolve at most five matching references locally before any paid search, derive each reference's market from its origin country, preserve explicit source selection and throttle, and display per-reference results. Direct link checks remain available independently. No price or inventory changes. Issue #3241.
