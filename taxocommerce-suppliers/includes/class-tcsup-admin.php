@@ -130,6 +130,9 @@ final class TCSUP_Admin {
 		if ( false === strpos( (string) $hook, self::PAGE ) ) {
 			return;
 		}
+		if ( 'import' === self::active_tab() ) {
+			wp_enqueue_script( 'tcsup-catalog-preferences', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/catalog-preferences.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
+		}
 		if ( 'inventory' === self::active_tab() ) {
 			wp_enqueue_script( 'tcsup-inventory-acceptance', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/inventory-acceptance.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
 			wp_localize_script( 'tcsup-inventory-acceptance', 'tcsupAcceptance', TCSUP_Inventory_Acceptance::labels() );

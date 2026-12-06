@@ -54,6 +54,49 @@ final class TCSUP_Profiles {
 		return is_string( $result ) ? $result : '';
 	}
 
+	/** Normalize a public domain or HTTP(S) URL to the host used by indexed discovery. */
+	public static function scan_host( $value ) {
+		$value = trim( (string) $value );
+		if ( '' === $value || strlen( $value ) > 2048 || preg_match( '/[\s\\\\]/', $value ) ) {
+			return '';
+		}
+		$url = preg_match( '#^https?://#i', $value ) ? $value : 'https://' . $value;
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) || isset( $parts['port'] ) ) {
+			return '';
+		}
+		$host = strtolower( $parts['host'] );
+		if ( 0 === strpos( $host, 'www.' ) ) {
+			$host = substr( $host, 4 );
+		}
+		return strlen( $host ) <= 253 && preg_match( '/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/D', $host ) ? $host : '';
+	}
+
+	public static function scan_url( $value ) {
+		$host = self::scan_host( $value );
+		return '' === $host ? '' : 'https://' . $host . '/';
+	}
+
+	public static function valid_scan_source( $source ) {
+		return in_array( $source, array( '', 'none', 'google', 'bing', 'both' ), true );
+	}
+
+	public static function scan_preferences( $supplier ) {
+		$profile = self::profile( $supplier );
+		return array( 'host' => self::scan_host( $profile['scan_url'] ?? '' ), 'source' => self::valid_scan_source( $profile['scan_source'] ?? '' ) ? ( $profile['scan_source'] ?? '' ) : '' );
+	}
+
+	/** Expose only supplier names and scan settings to the administrator's picker. */
+	public static function scan_directory() {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live distinct supplier directory, no product or contact payload.
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			'SELECT s.proveedor,p.scan_url,p.scan_source FROM (SELECT proveedor FROM %i WHERE proveedor<>%s UNION SELECT proveedor FROM %i WHERE proveedor<>%s) s LEFT JOIN %i p ON p.proveedor=s.proveedor ORDER BY s.proveedor',
+			TCSUP_Schema::catalog_table(), '', TCSUP_Schema::profiles_table(), '', TCSUP_Schema::profiles_table()
+		), ARRAY_A );
+		return is_array( $rows ) ? $rows : array();
+	}
+
 	private static function profile( $supplier ) {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the up-to-date private contact record.
@@ -160,6 +203,8 @@ final class TCSUP_Profiles {
 			'telefono'          => array( __( 'Company phone', 'taxocommerce-suppliers' ), 'tel', 60 ),
 			'email'             => array( __( 'Company email', 'taxocommerce-suppliers' ), 'email', 190 ),
 			'web'               => array( __( 'Website', 'taxocommerce-suppliers' ), 'url', 255 ),
+			'scan_url'          => array( __( 'Scan URL', 'taxocommerce-suppliers' ), 'text', 2048 ),
+			'scan_source'       => array( __( 'Preferred scanning method', 'taxocommerce-suppliers' ), 'select', 12 ),
 			'contacto_nombre'   => array( __( 'Sales contact', 'taxocommerce-suppliers' ), 'text', 190 ),
 			'contacto_cargo'    => array( __( 'Contact role', 'taxocommerce-suppliers' ), 'text', 100 ),
 			'contacto_telefono' => array( __( 'Sales contact phone', 'taxocommerce-suppliers' ), 'tel', 60 ),
@@ -182,8 +227,18 @@ final class TCSUP_Profiles {
 		?>
 		<label>
 			<span><?php echo esc_html( $label ); ?></span>
-			<input type="<?php echo esc_attr( $type ); ?>" name="<?php echo esc_attr( $name ); ?>"
-				value="<?php echo esc_attr( $value ); ?>" maxlength="<?php echo esc_attr( $max ); ?>">
+			<?php if ( 'scan_source' === $name ) : ?>
+				<select name="scan_source">
+					<option value="" <?php selected( $value, '' ); ?>><?php esc_html_e( 'Not configured', 'taxocommerce-suppliers' ); ?></option>
+					<option value="none" <?php selected( $value, 'none' ); ?>><?php esc_html_e( 'Direct HTTP only (existing inventory)', 'taxocommerce-suppliers' ); ?></option>
+					<option value="google" <?php selected( $value, 'google' ); ?>>Google</option>
+					<option value="bing" <?php selected( $value, 'bing' ); ?>>Bing</option>
+					<option value="both" <?php selected( $value, 'both' ); ?>>Google + Bing</option>
+				</select>
+			<?php else : ?>
+				<input type="<?php echo esc_attr( $type ); ?>" name="<?php echo esc_attr( $name ); ?>"
+					value="<?php echo esc_attr( $value ); ?>" maxlength="<?php echo esc_attr( $max ); ?>">
+			<?php endif; ?>
 		</label>
 		<?php
 	}
@@ -211,6 +266,7 @@ final class TCSUP_Profiles {
 			'exists'  => __( 'This supplier already exists. Edit its record instead.', 'taxocommerce-suppliers' ),
 			'invalid' => __( 'Enter a supplier name with 190 characters or fewer.', 'taxocommerce-suppliers' ),
 			'error'   => __( 'The supplier record could not be saved.', 'taxocommerce-suppliers' ),
+			'invalid_scan' => __( 'Invalid scan URL or preferred scanning method.', 'taxocommerce-suppliers' ),
 		);
 		?>
 		<section class="tcsup-card">
@@ -218,7 +274,7 @@ final class TCSUP_Profiles {
 			<p><?php esc_html_e( 'Add a supplier manually before importing any products. Imported suppliers also appear automatically.', 'taxocommerce-suppliers' ); ?></p>
 			<p><a class="button button-primary" href="<?php echo esc_url( self::url( array( 'new_supplier' => 1 ) ) . '#tcsup-provider-record' ); ?>"><?php esc_html_e( 'Add supplier manually', 'taxocommerce-suppliers' ); ?></a></p>
 			<?php if ( isset( $notices[ $status ] ) ) : ?>
-				<div class="notice <?php echo esc_attr( in_array( $status, array( 'error', 'missing', 'invalid' ), true ) ? 'notice-error' : 'notice-success' ); ?> inline">
+				<div class="notice <?php echo esc_attr( in_array( $status, array( 'error', 'missing', 'invalid', 'invalid_scan' ), true ) ? 'notice-error' : 'notice-success' ); ?> inline">
 					<p><?php echo esc_html( $notices[ $status ] ); ?></p>
 				</div>
 			<?php endif; ?>
@@ -304,6 +360,11 @@ final class TCSUP_Profiles {
 					<div class="tcsup-form-grid">
 						<?php foreach ( array( 'nombre_comercial', 'razon_social', 'nif', 'telefono', 'email', 'web' ) as $key ) { self::field( $key, $record ); } ?>
 					</div>
+					<h3><?php esc_html_e( 'Preferred scanning method', 'taxocommerce-suppliers' ); ?></h3>
+					<div class="tcsup-form-grid">
+						<?php self::field( 'scan_url', $record ); self::field( 'scan_source', $record ); ?>
+					</div>
+					<p class="description"><?php esc_html_e( 'Enter a public domain or full HTTP(S) URL. Only the domain is used for discovery; existing products use their own URLs. These preferences prefill new schedules without changing saved schedules or active scans.', 'taxocommerce-suppliers' ); ?></p>
 					<h3><?php esc_html_e( 'Sales contact details', 'taxocommerce-suppliers' ); ?></h3>
 					<div class="tcsup-form-grid">
 						<?php foreach ( array( 'contacto_nombre', 'contacto_cargo', 'contacto_telefono', 'contacto_email' ) as $key ) { self::field( $key, $record ); } ?>
@@ -387,6 +448,29 @@ final class TCSUP_Profiles {
 		$submitted = map_deep( wp_unslash( $_POST ), 'sanitize_textarea_field' );
 		$data      = array();
 		foreach ( self::fields() as $key => $definition ) {
+			if ( in_array( $key, array( 'scan_url', 'scan_source' ), true ) ) {
+				// Old open forms must not clear scan preferences added by a migration.
+				if ( ! array_key_exists( $key, $submitted ) ) {
+					continue;
+				}
+				$value = $submitted[ $key ];
+				if ( ! is_string( $value ) ) {
+					self::redirect( $new ? '' : $supplier, 'invalid_scan' );
+				}
+				if ( 'scan_url' === $key ) {
+					$url = self::scan_url( $value );
+					if ( '' !== trim( $value ) && '' === $url ) {
+						self::redirect( $new ? '' : $supplier, 'invalid_scan' );
+					}
+					$data[ $key ] = $url;
+				} else {
+					if ( ! self::valid_scan_source( $value ) ) {
+						self::redirect( $new ? '' : $supplier, 'invalid_scan' );
+					}
+					$data[ $key ] = $value;
+				}
+				continue;
+			}
 			$data[ $key ] = self::clean_value( $submitted[ $key ] ?? '', $key, $definition[2] );
 		}
 		$raw_notes = isset( $submitted['observaciones'] ) && is_string( $submitted['observaciones'] )
