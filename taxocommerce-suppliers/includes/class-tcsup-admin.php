@@ -297,6 +297,7 @@ final class TCSUP_Admin {
 		}
 		if ( isset( $_GET['tc_error'] ) ) {
 			$codes = array(
+				'catalog_busy'     => __( 'A supplier update is using the inventory. Pause it or retry the CSV import; the analyzed file is preserved.', 'taxocommerce-suppliers' ),
 				'upload'           => __( 'The CSV upload failed.', 'taxocommerce-suppliers' ),
 				'csv_only'         => __( 'Only CSV files are accepted. XLS/XLSX and web scraping are intentionally excluded.', 'taxocommerce-suppliers' ),
 				'too_large'        => __( 'The CSV exceeds the WordPress upload limit.', 'taxocommerce-suppliers' ),
@@ -368,7 +369,7 @@ final class TCSUP_Admin {
 		?>
 		<section class="tcsup-card">
 			<h2><?php esc_html_e( '1. Upload supplier CSV', 'taxocommerce-suppliers' ); ?></h2>
-			<p><?php esc_html_e( 'Only supplier-provided CSV files are processed. This plugin contains no scraper, crawler, remote runner, or automatic web extraction.', 'taxocommerce-suppliers' ); ?></p>
+			<p><?php esc_html_e( 'Import supplier CSV files manually using the selected template.', 'taxocommerce-suppliers' ); ?></p>
 			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_analyze_csv">
 				<?php wp_nonce_field( 'tcsup_analyze_csv' ); ?>
@@ -394,6 +395,7 @@ final class TCSUP_Admin {
 		if ( ! empty( $state['header'] ) ) {
 			self::render_mapping( $state, $templates );
 		}
+		TCSUP_Catalog_Automation::render();
 	}
 
 	private static function template_for_state( $state, $templates ) {

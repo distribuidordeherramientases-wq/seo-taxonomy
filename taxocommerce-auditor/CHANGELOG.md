@@ -1,3 +1,7 @@
+## [0.3.33] — 2026-12-06 — Auditoría y mejora en un recorrido (#3355)
+
+- Servicio opcional de inspección por producto, coordinación con el único recorrido combinado, con informes JSON de mejoras aplicadas y pendientes; las auditorías independientes siguen siendo de solo lectura.
+
 ## [0.3.32] — 2026-12-06 — Limpieza de controles duplicados (#3340)
 
 - Remove redundant bulk enrichment controls from the prioritized plan; retain individual actions, audit history and authorized AI report extensions.

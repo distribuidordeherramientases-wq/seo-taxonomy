@@ -25,7 +25,7 @@ if ( ! function_exists( 'user_can' ) ) { function user_can( $id, $cap ) { return
 if ( ! function_exists( 'wp_cache_delete' ) ) { function wp_cache_delete( $key, $group ) { return true; } }
 if ( ! function_exists( 'wp_generate_uuid4' ) ) { function wp_generate_uuid4() { static $seq = 0; return sprintf( '12345678-0000-4000-8000-%012d', ++$seq ); } }
 if ( ! function_exists( 'wp_convert_hr_to_bytes' ) ) { function wp_convert_hr_to_bytes( $value ) { return 1073741824; } }
-if ( ! function_exists( 'wp_parse_url' ) ) { function wp_parse_url( $url, $component ) { return parse_url( $url, $component ); } }
+if ( ! function_exists( 'wp_parse_url' ) ) { function wp_parse_url( $url, $component = -1 ) { return parse_url( $url, $component ); } }
 if ( ! function_exists( 'wp_http_validate_url' ) ) { function wp_http_validate_url( $url ) { return strpos( $url, 'https://' ) === 0 ? $url : false; } }
 if ( ! function_exists( 'as_has_scheduled_action' ) ) { function as_has_scheduled_action( $hook, $args, $group ) { return false; } }
 if ( ! function_exists( 'as_schedule_single_action' ) ) {
@@ -37,9 +37,24 @@ if ( ! function_exists( 'wp_next_scheduled' ) ) {
 if ( ! function_exists( 'wp_schedule_event' ) ) {
 	function wp_schedule_event( $time, $interval, $hook ) { $GLOBALS['tcsup_stock_cron'][ $hook ] = $time; return true; }
 }
+if ( ! function_exists( 'absint' ) ) { function absint( $value ) { return abs( (int) $value ); } }
+if ( ! function_exists( 'sanitize_text_field' ) ) { function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); } }
+if ( ! function_exists( 'sanitize_key' ) ) { function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_-]/', '', strtolower( $value ) ); } }
+if ( ! function_exists( 'wp_kses_post' ) ) { function wp_kses_post( $value ) { return strip_tags( $value, '<p><b><strong>' ); } }
+if ( ! function_exists( 'wp_json_encode' ) ) { function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); } }
+if ( ! function_exists( 'current_time' ) ) { function current_time( $type, $gmt = false ) { return gmdate( 'Y-m-d H:i:s' ); } }
+if ( ! function_exists( 'wp_timezone' ) ) { function wp_timezone() { return new DateTimeZone( 'Europe/Madrid' ); } }
+if ( ! function_exists( 'add_query_arg' ) ) { function add_query_arg( $params, $url ) { return $url . '?' . http_build_query( $params ); } }
 if ( ! function_exists( 'wp_safe_remote_get' ) ) {
 	function wp_safe_remote_get( $url, $args ) {
 		tcsup_assert( $GLOBALS['wpdb']->locked, 'HTTP requires installation lock' );
+		if ( 0 === strpos( $url, 'https://serpapi.com/search.json?' ) ) {
+			tcsup_assert( 12 === $args['timeout'] && 0 === $args['redirection'], 'bounded indexed discovery' );
+			parse_str( parse_url( $url, PHP_URL_QUERY ), $params );
+			$GLOBALS['tcsup_discovery_queries'][] = $params['engine'];
+			tcsup_assert( 'site:a.example solder' === $params['q'], 'only configured public domain and keywords transmitted' );
+			return array( 'code' => 200, 'body' => json_encode( $GLOBALS['tcsup_discovery_fixture'] ) );
+		}
 		tcsup_assert( 8 === $args['timeout'] && 0 === $args['redirection'] && 1048576 === $args['limit_response_size'] && array() === $args['cookies'], 'bounded safe HTTP' );
 		tcsup_assert( 0 === strpos( $args['user-agent'], 'TaxoCommerce Suppliers/' ), 'transparent user agent' );
 		$GLOBALS['tcsup_stock_http'][] = $url;
@@ -52,7 +67,7 @@ if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) { function wp_rem
 if ( ! function_exists( 'wp_remote_retrieve_header' ) ) { function wp_remote_retrieve_header( $r, $key ) { return $r['headers'][ $key ] ?? ''; } }
 if ( ! function_exists( 'wp_remote_retrieve_body' ) ) { function wp_remote_retrieve_body( $r ) { return $r['body'] ?? ''; } }
 
-foreach ( array( 'schema', 'admin', 'stock-adapter', 'stock-store', 'stock-job', 'stock-admin' ) as $class ) {
+foreach ( array( 'schema', 'admin', 'stock-adapter', 'stock-store', 'stock-job', 'stock-admin', 'price-history', 'indexed-stock', 'catalog-automation' ) as $class ) {
 	require_once dirname( __DIR__ ) . '/includes/class-tcsup-' . $class . '.php';
 }
 function tcsup_stock_html( $data ) { return '<script type="application/ld+json">' . json_encode( $data ) . '</script>'; }
@@ -68,7 +83,7 @@ function tcsup_stock_row( $id, $supplier, $sku, $url ) {
 		'url_origen' => $url, 'url_canonica' => null, 'object_id' => 100 + $id, 'estado_seleccion' => 'aceptado',
 		'hash_producto' => 'csv', 'actualizado' => '2026-11-29 12:00:00', 'ultima_importacion' => '2026-11-29 12:00:00',
 		'stock_estado' => 'instock', 'stock_cantidad' => '12.0000', 'stock_texto' => '', 'stock_confirmed_status' => '', 'stock_observation_status' => '',
-		'stock_observation_http' => 0, 'stock_observation_error' => '', 'stock_failure_count' => 0, 'stock_job_marker' => '', 'stock_woo_result' => '', 'contexto_comercial' => '',
+		'stock_observation_http' => 0, 'stock_observation_error' => '', 'stock_failure_count' => 0, 'stock_job_marker' => '', 'stock_woo_result' => '', 'contexto_comercial' => '', 'precio_sin_iva' => null, 'precio_con_iva' => null, 'iva_porcentaje' => null, 'moneda' => 'EUR',
 	) );
 }
 $adapter = new TCSUP_Stock_Adapter();
@@ -103,6 +118,8 @@ final class TCSUP_Stock_Test_DB {
 	public $locked = false;
 	public $interrupt = false;
 	public $writes = 0;
+	public $history = array();
+	public $insert_id = 0;
 
 	public function prepare( $sql, ...$args ) { $this->args = 1 === count( $args ) && is_array( $args[0] ) ? $args[0] : $args; return $sql; }
 	public function get_var( $sql ) {
@@ -116,6 +133,20 @@ final class TCSUP_Stock_Test_DB {
 		if ( false !== strpos( $sql, 'SELECT stock_woo_result' ) ) {
 			$row = $this->rows[ $this->args[1] ] ?? array();
 			return ( $row['stock_job_marker'] ?? '' ) === $this->args[2] && ( $row['stock_checked_at'] ?? '' ) === $this->args[3] ? $row['stock_woo_result'] : null;
+		}
+		if ( false !== strpos( $sql, 'WHERE proveedor=%s AND (url_origen=%s OR url_canonica=%s)' ) ) {
+			list( , $supplier, $url ) = $this->args;
+			foreach ( $this->rows as $item ) {
+				if ( $supplier === $item['proveedor'] && ( $url === $item['url_origen'] || $url === $item['url_canonica'] ) ) { return $item['id']; }
+			}
+			return null;
+		}
+		if ( false !== strpos( $sql, 'WHERE proveedor=%s AND (sku=%s OR proveedor_id_externo=%s' ) ) {
+			list( , $supplier, $sku, $external, $mpn, , , $url ) = $this->args;
+			foreach ( $this->rows as $item ) {
+				if ( $supplier === $item['proveedor'] && ( $sku === $item['sku'] || $external === $item['proveedor_id_externo'] || ( '' !== $mpn && $mpn === $item['mpn'] ) || $url === $item['url_origen'] || $url === $item['url_canonica'] ) ) { return $item['id']; }
+			}
+			return null;
 		}
 		if ( false !== strpos( $sql, 'SELECT id FROM' ) ) {
 			list( $table, $supplier, $country, $id, $field, $value ) = $this->args;
@@ -164,10 +195,17 @@ final class TCSUP_Stock_Test_DB {
 		ksort( $group ); return array_values( $group );
 	}
 	public function get_row( $sql, $format ) {
+		if ( false !== strpos( $sql, 'SELECT id,object_id,precio_sin_iva,precio_con_iva,moneda FROM' ) ) {
+			return $this->rows[ $this->args[1] ] ?? null;
+		}
+		if ( false !== strpos( $sql, 'WHERE catalog_id=%d ORDER BY fecha DESC' ) ) {
+			$rows = array_values( array_filter( $this->history, function ( $row ) { return $row['catalog_id'] === $this->args[1]; } ) );
+			return $rows ? end( $rows ) : null;
+		}
 		if ( false !== strpos( $sql, 'SELECT * FROM %i WHERE id=%d LIMIT 1' ) ) {
 			return $this->rows[ $this->args[1] ] ?? null;
 		}
-		tcsup_assert( false !== strpos( $sql, 'SELECT c.id,c.proveedor,c.proveedor_id_externo' ) && false !== strpos( $sql, 'c.stock_job_marker,c.nombre FROM %i c' ), 'literal bounded projection with prepared table identifier' );
+		tcsup_assert( false !== strpos( $sql, 'SELECT c.id,c.proveedor,c.proveedor_id_externo' ) && false !== strpos( $sql, 'c.stock_job_marker,c.nombre,c.precio_sin_iva,c.precio_con_iva,c.iva_porcentaje,c.moneda FROM %i c' ), 'literal bounded projection with prepared table identifier' );
 		list( $table, $any_supplier, $supplier, $read_only, $accepted, $cursor, $boundary, $country, , $id ) = $this->args;
 		$scope = array_slice( $this->args, 11 );
 		foreach ( $this->rows as $item ) {
@@ -175,9 +213,20 @@ final class TCSUP_Stock_Test_DB {
 		}
 		return null;
 	}
+	public function insert( $table, $data ) {
+		tcsup_assert( $this->locked, 'all scheduled catalogue writes under lock' );
+		if ( 'fixture_seo_proveedores_productos_historico' === $table ) {
+			$this->history[] = $data;
+			return 1;
+		}
+		tcsup_assert( 'fixture_seo_proveedores_productos' === $table && 'pendiente' === $data['estado_seleccion'] && empty( $data['object_id'] ), 'discovery inserts only unlinked pending rows' );
+		$this->insert_id = max( array_keys( $this->rows ) ?: array( 0 ) ) + 1;
+		$this->rows[ $this->insert_id ] = array_merge( tcsup_stock_row( $this->insert_id, $data['proveedor'], $data['sku'], $data['url_origen'] ), array( 'object_id' => null ), $data );
+		return 1;
+	}
 	public function update( $table, $data, $where ) {
 		tcsup_assert( $this->locked && 'fixture_seo_proveedores_productos' === $table, 'write only supplier inventory under lock' );
-		foreach ( array_keys( $data ) as $field ) { tcsup_assert( 0 === strpos( $field, 'stock_' ), 'no price, content or selection writes' ); }
+		foreach ( array_keys( $data ) as $field ) { tcsup_assert( 0 === strpos( $field, 'stock_' ) || ( ! empty( $GLOBALS['tcsup_catalog_price_test'] ) && in_array( $field, array( 'precio_sin_iva', 'precio_con_iva' ), true ) ), 'only explicit scheduled supplier prices and stock; no content or selection writes' ); }
 		$id = $where['id'];
 		foreach ( $where as $key => $value ) {
 			if ( $this->rows[ $id ][ $key ] !== $value ) { return 0; }
@@ -351,6 +400,75 @@ $diag['after'] = $page['next_after'];
 $page = TCSUP_Stock_Store::diagnostics( $diag );
 tcsup_assert( 8 === count( $page['rows'] ) && null === $page['next_after'], 'subsequent report page includes legacy observations without rescan' );
 TCSUP_Stock_Job::command( 'stop' );
+
+// Scheduled catalogue pilot: one worker, civil-time appointments, exact prices and bounded indexed discovery.
+$db = new TCSUP_Stock_Test_DB();
+$GLOBALS['wpdb'] = $db;
+$GLOBALS['tcsup_smoke_options'] = array( 'seo_ojeador_shopping_settings' => array( 'api_key' => 'fixture-secret' ) );
+$GLOBALS['tcsup_catalog_price_test'] = true;
+$GLOBALS['tcsup_discovery_queries'] = array();
+$db->rows = array( 1 => tcsup_stock_row( 1, 'A', 'SKU-1', 'https://a.example/1' ), 2 => tcsup_stock_row( 2, 'B', 'SKU-2', 'https://b.example/2' ) );
+$db->rows[1]['precio_con_iva'] = '12.100000';
+$db->rows[1]['precio_sin_iva'] = '10.000000';
+$db->rows[1]['iva_porcentaje'] = '21.0000';
+$db->rows[1]['object_id'] = null;
+$offer = tcsup_stock_product( 'SKU-1', 'InStock', 3 );
+$offer['offers']['price'] = '24.20';
+$offer['offers']['priceCurrency'] = 'EUR';
+$offer['offers']['valueAddedTaxIncluded'] = true;
+$new = tcsup_stock_product( 'NEW-3', 'OutOfStock' );
+$new['name'] = 'New solder product';
+$new['url'] = 'https://a.example/new';
+$new['productID'] = 'EXT-3';
+$new['offers']['price'] = '5.00';
+$new['offers']['priceCurrency'] = 'EUR';
+$duplicate = $new;
+$duplicate['sku'] = 'SKU-1';
+$duplicate['url'] = 'https://a.example/duplicate';
+$duplicate['productID'] = 'EXT-other';
+$wrong = $new;
+$wrong['url'] = 'https://a.example/unrelated';
+$GLOBALS['tcsup_stock_responses'] = array(
+	'https://a.example/1' => array( 'response' => array( 'code' => 200, 'body' => tcsup_stock_html( $offer ) ) ),
+	'https://a.example/new' => array( 'response' => array( 'code' => 200, 'body' => tcsup_stock_html( $new ) ) ),
+	'https://a.example/duplicate' => array( 'response' => array( 'code' => 200, 'body' => tcsup_stock_html( $duplicate ) ) ),
+	'https://a.example/category' => array( 'response' => array( 'code' => 200, 'body' => tcsup_stock_html( $wrong ) ) ),
+	'https://b.example/2' => array( 'response' => array( 'code' => 200, 'body' => tcsup_stock_html( tcsup_stock_product( 'SKU-2', 'InStock' ) ) ) ),
+);
+$GLOBALS['tcsup_discovery_fixture'] = array( 'search_metadata' => array( 'status' => 'Success' ), 'organic_results' => array(
+	array( 'link' => 'https://a.example/1' ), array( 'link' => 'https://a.example/new?utm_source=google' ), array( 'link' => 'https://a.example/duplicate' ), array( 'link' => 'https://a.example/category' ),
+	array( 'link' => 'https://b.example/intruder' ), array( 'link' => 'https://a.example/item?variant=7' ), array( 'link' => 'https://a.example/' ),
+) );
+$input = array( 'supplier' => 'A', 'host' => 'a.example', 'hour' => '04:00', 'country' => '', 'market' => 'es-ES', 'search' => 'both', 'keywords' => 'solder', 'price_basis' => 'gross', 'level' => '5', 'days' => '1', 'woo' => '0', 'enabled' => '1' );
+$tz = new DateTimeZone( 'Europe/Madrid' );
+$before_dst = ( new DateTimeImmutable( '2026-03-28 04:00:00', $tz ) )->getTimestamp();
+$after_dst = TCSUP_Catalog_Automation::next_due( $before_dst, '04:00', 1, $tz, true );
+tcsup_assert( 23 * HOUR_IN_SECONDS === $after_dst - $before_dst, 'calendar appointment preserves civil hour across DST' );
+$pricing = TCSUP_Catalog_Automation::price_changes( $db->rows[1], $adapter->observe( tcsup_stock_html( $offer ), $db->rows[1] ), 'gross' );
+tcsup_assert( '24.200000' === $pricing['changes']['precio_con_iva'] && '20.000000' === $pricing['changes']['precio_sin_iva'], 'verified gross offer calculates known VAT' );
+tcsup_assert( ! TCSUP_Catalog_Automation::price_changes( $db->rows[1], $adapter->observe( tcsup_stock_html( $offer ), $db->rows[1] ), 'net' )['changes'], 'contradictory tax basis cannot change price' );
+$ambiguous = $adapter->observe( tcsup_stock_html( array( $offer, $offer ) ), $db->rows[1] );
+tcsup_assert( ! TCSUP_Catalog_Automation::price_changes( $db->rows[1], $ambiguous, 'gross' )['changes'], 'ambiguous offer cannot change price' );
+tcsup_assert( ! TCSUP_Catalog_Automation::price_host_matches( $db->rows[1], 'b.example' ), 'different host cannot change price' );
+tcsup_assert( is_wp_error( TCSUP_Catalog_Automation::normalize( array_merge( $input, array( 'host' => 'https://a.example' ) ), 7 ) ), 'invalid configured domain rejected' );
+$manual = TCSUP_Stock_Job::command( 'start', array( 'supplier' => 'B', 'country' => '', 'id' => 2, 'level' => 2, 'repeat' => false ) );
+tcsup_assert( true === TCSUP_Catalog_Automation::configure( $input, 7, true ), 'save and queue without replacing a running scan' );
+tcsup_assert( $manual['token'] === TCSUP_Stock_Job::state()['token'] && ! $GLOBALS['tcsup_discovery_queries'], 'manual worker not interrupted, no search on config save' );
+TCSUP_Stock_Job::command( 'stop' );
+TCSUP_Catalog_Automation::dispatch();
+$s = TCSUP_Stock_Job::state();
+tcsup_assert( 'A' === $s['supplier'] && 1 === $s['total'] && 7 === $s['owner'], 'scheduled job reuses worker with saved owner' );
+for ( $i = 0; $i < 25 && 'completed' !== $s['status']; ++$i ) { $s = tcsup_stock_tick(); }
+tcsup_assert( 'completed' === $s['status'] && 1 === $s['processed'], 'scheduled catalogue completes without re-scanning existing product' );
+tcsup_assert( array( 'google', 'bing' ) === $GLOBALS['tcsup_discovery_queries'], 'one paid request per selected engine, no fallback multiplication' );
+tcsup_assert( '24.200000' === $db->rows[1]['precio_con_iva'] && '20.000000' === $db->rows[1]['precio_sin_iva'] && 'aceptado' === $db->rows[1]['estado_seleccion'] && 1 === $s['price_counts']['updated'], 'same direct stock observation updates only opted-in supplier prices' );
+tcsup_assert( 3 === count( $db->rows ) && 'NEW-3' === $db->rows[3]['sku'] && 'pendiente' === $db->rows[3]['estado_seleccion'] && null === $db->rows[3]['object_id'], 'only unambiguous new product inserted pending, duplicate and category rejected' );
+tcsup_assert( 1 === $s['discovery']['counts']['inserted_pending'] && 2 === $s['discovery']['counts']['existing'] && 1 === $s['discovery']['counts']['unverified'], 'discovery counters and deduplication are durable' );
+tcsup_assert( 3 === count( $db->history ) && 'catalog_auto' === $db->history[1]['origen'], 'old and new supplier prices plus pending observation are retained' );
+tcsup_assert( $s['cycles'][ count( $s['cycles'] ) - 1 ]['discovery']['inserted_pending'] === 1, 'completed run retains discovery summary' );
+TCSUP_Catalog_Automation::dispatch();
+tcsup_assert( 'completed' === TCSUP_Stock_Job::state()['status'], 'same scheduled occurrence cannot restart' );
+unset( $GLOBALS['tcsup_catalog_price_test'] );
 
 $GLOBALS['wpdb'] = $prior_db;
 $GLOBALS['tcsup_smoke_options'] = $prior_options;

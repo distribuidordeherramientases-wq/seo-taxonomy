@@ -31,6 +31,7 @@ final class TaxoCommerce_System_Check_Auto_Test {
             'native_php'     => array( 'diagnostics', 'Motor PHP independiente' ),
             'checkout_preflight' => array( 'diagnostics', __( 'Diagnóstico no invasivo de compra', 'taxocommerce-system-check' ) ),
             'checkout_rehearsal' => array( 'diagnostics', __( 'Motor de ensayo local de cesta', 'taxocommerce-system-check' ) ),
+            'storage_cleanup' => array( 'diagnostics', __( 'Storage cleanup', 'taxocommerce-system-check' ) ),
             'server_engine'  => array( 'diagnostics', 'Motor de diagnóstico del servidor' ),
             'server_snapshot'=> array( 'diagnostics', __( 'Último diagnóstico del servidor', 'taxocommerce-system-check' ) ),
             'external_monitor' => array( 'diagnostics', __( 'Disponibilidad externa', 'taxocommerce-system-check' ) ),
@@ -122,6 +123,12 @@ final class TaxoCommerce_System_Check_Auto_Test {
                     sprintf( __( '%1$d comprobaciones PHP válidas; %2$d avisos del entorno (consultables en Sistema > PHP).', 'taxocommerce-system-check' ), count( $rows ), $warnings ),
                     array( 'checks' => count( $rows ), 'environment_warnings' => $warnings )
                 );
+            case 'storage_cleanup':
+                return class_exists( 'TaxoCommerce_System_Check_Storage', false )
+                    && has_action( 'admin_post_' . TaxoCommerce_System_Check_Storage::SCAN_ACTION, array( 'TaxoCommerce_System_Check_Storage', 'handle_scan' ) )
+                    && has_action( 'admin_post_' . TaxoCommerce_System_Check_Storage::DELETE_ACTION, array( 'TaxoCommerce_System_Check_Storage', 'handle_delete' ) )
+                    ? self::result( 'pass', __( 'Storage analysis and protected cleanup routes available; no files scanned or deleted by Autocheck.', 'taxocommerce-system-check' ) )
+                    : self::result( 'fail', __( 'Storage cleanup routes unavailable.', 'taxocommerce-system-check' ) );
             case 'server_engine':
                 return is_callable( 'seo_server_status' )
                     ? self::result( 'pass', __( 'La pantalla de diagnóstico del servidor tiene un motor ejecutable.', 'taxocommerce-system-check' ) )

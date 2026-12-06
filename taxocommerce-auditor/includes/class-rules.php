@@ -750,6 +750,21 @@ final class Rules {
         );
     }
 
+    /** Read-only product rules, exposed without a dependency on Vocabulary. */
+    public static function inspect_for_enrichment( $fallback, $id ) {
+        $post = get_post( absint( $id ) );
+        if ( ! $post instanceof \WP_Post || 'product' !== $post->post_type || 'publish' !== get_post_status( $id ) ) {
+            return $fallback;
+        }
+        $inspection = self::inspect( 'products', $post );
+        return array(
+            'provider' => 'auditor',
+            'scope' => 'per_product',
+            'findings' => $inspection['findings'] ?? array(),
+            'quality' => $inspection['quality'] ?? null,
+        );
+    }
+
     public static function inspect( $scope, $object ) {
         if ( 'products' === $scope && $object instanceof \WP_Post ) {
             return self::inspect_product( $object );

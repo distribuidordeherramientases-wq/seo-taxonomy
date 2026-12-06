@@ -7,6 +7,12 @@
         var config = window.TCTHeaderEditor;
         var market = document.getElementById('tct-header-market');
         var columnsInput = document.getElementById('tct-header-columns');
+        var secondRowInput = document.getElementById('tct-header-second-row');
+        var secondColumnsInput = document.getElementById('tct-header-second-columns');
+        var secondWidths = document.getElementById('tct-header-second-widths');
+        var secondSettings = document.getElementById('tct-header-second-settings');
+        var separatorInput = document.getElementById('tct-header-separator');
+        var separatorColorInput = document.getElementById('tct-header-separator-color');
         var paletteInput = document.getElementById('tct-header-palette');
         var library = document.getElementById('tct-header-library');
         var widths = document.getElementById('tct-header-widths');
@@ -57,7 +63,27 @@
         function add(type) {
             if (current().blocks.length >= 40) { return; }
             var id = type + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000);
-            current().blocks.push({ id: id, type: type, column: 0, text: '', url: '', image_id: 0, enabled: true });
+            current().blocks.push({ id: id, type: type, row: 0, column: 0, text: '', url: '', image_id: 0, enabled: true });
+            selected = id;
+            changed();
+            draw();
+        }
+        // Keep the block order stable when crossing columns or inserting in a different position.
+        function relocate(id, targetRow, targetColumn, beforeId) {
+            var rows = current().blocks;
+            var index = rows.findIndex(function (b) { return b.id === id; });
+            var available = targetRow === 1 && current().second_row ? current().second_columns : current().columns;
+            if (index < 0 || (targetRow !== 0 && !current().second_row) || targetColumn < 0 || targetColumn >= available.length || id === beforeId) { return; }
+            var item = rows.splice(index, 1)[0];
+            item.row = targetRow;
+            item.column = targetColumn;
+            var before = beforeId ? rows.findIndex(function (b) { return b.id === beforeId && (b.row || 0) === targetRow && b.column === targetColumn; }) : -1;
+            if (before < 0) {
+                var last = -1;
+                rows.forEach(function (b, i) { if ((b.row || 0) === targetRow && b.column === targetColumn) { last = i; } });
+                before = last + 1;
+            }
+            rows.splice(before, 0, item);
             selected = id;
             changed();
             draw();
@@ -80,32 +106,47 @@
             var base = Math.floor(100 / n);
             current().columns = Array(n).fill(base);
             current().columns[n - 1] += 100 - base * n;
-            current().blocks.forEach(function (b) { b.column = Math.min(b.column, n - 1); });
+            current().blocks.forEach(function (b) { if (!b.row) { b.column = Math.min(b.column, n - 1); } });
+            changed(); draw();
+        }
+        function setSecondColumns(count) {
+            var n = Math.min(4, Math.max(1, count));
+            var base = Math.floor(100 / n);
+            current().second_columns = Array(n).fill(base);
+            current().second_columns[n - 1] += 100 - base * n;
+            current().blocks.forEach(function (b) { if (b.row === 1) { b.column = Math.min(b.column, n - 1); } });
             changed(); draw();
         }
         function renderWidths() {
             widths.replaceChildren();
-            current().columns.forEach(function (w, i) {
-                var wrap = el('label', null, 'tct-header-width');
-                wrap.appendChild(el('span', 'Columna ' + (i + 1) + ' (%)'));
-                var input = el('input');
-                input.type = 'number';
-                input.min = 10;
-                input.max = 100;
-                input.value = w;
-                input.addEventListener('change', function () {
-                    var n = current().columns.length;
-                    if (n === 1) { input.value = 100; return; }
-                    var next = Math.max(10, Math.min(100 - (n - 1) * 10, Number(input.value) || w));
-                    var peer = i === n - 1 ? i - 1 : n - 1;
-                    var diff = next - current().columns[i];
-                    if (current().columns[peer] - diff < 10) { input.value = w; return; }
-                    current().columns[peer] -= diff;
-                    current().columns[i] = next;
-                    changed(); draw();
+            function renderWidthInputs(container, target, rowLabel) {
+                container.replaceChildren();
+                current()[target].forEach(function (w, i) {
+                    var wrap = el('label', null, 'tct-header-width');
+                    wrap.appendChild(el('span', rowLabel + ' · Columna ' + (i + 1) + ' (%)'));
+                    var input = el('input');
+                    input.type = 'number';
+                    input.min = 10;
+                    input.max = 100;
+                    input.value = w;
+                    input.addEventListener('change', function () {
+                        var dimensions = current()[target];
+                        var n = dimensions.length;
+                        if (n === 1) { input.value = 100; return; }
+                        var next = Math.max(10, Math.min(100 - (n - 1) * 10, Number(input.value) || w));
+                        var peer = i === n - 1 ? i - 1 : n - 1;
+                        var diff = next - dimensions[i];
+                        if (dimensions[peer] - diff < 10) { input.value = w; return; }
+                        dimensions[peer] -= diff;
+                        dimensions[i] = next;
+                        changed(); draw();
+                    });
+                    wrap.appendChild(input);
+                    container.appendChild(wrap);
                 });
-                wrap.appendChild(input); widths.appendChild(wrap);
-            });
+            }
+            renderWidthInputs(widths, 'columns', 'Fila 1');
+            renderWidthInputs(secondWidths, 'second_columns', 'Fila 2');
         }
         function renderInspector() {
             inspector.replaceChildren();
@@ -117,13 +158,26 @@
             checked.addEventListener('change', function () { b.enabled = checked.checked; changed(); draw(); });
             toggle.appendChild(checked); toggle.appendChild(el('span', 'Visible'));
             inspector.appendChild(toggle);
+            var rowLabel = el('label', null, 'tct-header-field');
+            rowLabel.appendChild(el('span', 'Fila'));
+            var rowPick = el('select');
+            [0, 1].forEach(function (r) {
+                if (r === 1 && !current().second_row) { return; }
+                var option = el('option', 'Fila ' + (r + 1));
+                option.value = r;
+                option.selected = r === (b.row || 0);
+                rowPick.appendChild(option);
+            });
+            rowPick.addEventListener('change', function () { relocate(b.id, Number(rowPick.value), 0, null); });
+            rowLabel.appendChild(rowPick);
+            inspector.appendChild(rowLabel);
             var col = el('label', null, 'tct-header-field');
             col.appendChild(el('span', 'Columna'));
             var pick = el('select');
-            current().columns.forEach(function (_w, i) {
+            (b.row === 1 ? current().second_columns : current().columns).forEach(function (_w, i) {
                 var option = el('option', String(i + 1)); option.value = i; option.selected = i === b.column; pick.appendChild(option);
             });
-            pick.addEventListener('change', function () { b.column = Number(pick.value); changed(); draw(); });
+            pick.addEventListener('change', function () { relocate(b.id, b.row || 0, Number(pick.value), null); });
             col.appendChild(pick); inspector.appendChild(col);
             if (['title', 'tagline', 'button', 'links'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field('Texto', b.text, function (v) { b.text = v; }));
@@ -132,20 +186,43 @@
                 inspector.appendChild(field('Enlace (URL)', b.url, function (v) { b.url = v; }, 'url'));
             }
             if (b.type === 'image' || b.type === 'logo') {
-                var imageSelect = btn('Elegir de Medios', function () {
-                    if (!window.wp || !wp.media) { return; }
-                    var frame = wp.media({ title: 'Seleccionar imagen', button: { text: 'Usar imagen' }, multiple: false, library: { type: 'image' } });
+                var mediaHint = el('p', 'Elige una imagen existente o súbela a la biblioteca de medios.');
+                inspector.appendChild(mediaHint);
+                var imageSelect = btn('Seleccionar o subir imagen', function () {
+                    if (!window.wp || !window.wp.media) {
+                        inspector.appendChild(el('p', 'No se ha podido abrir la biblioteca de medios. Recarga la página.', 'notice notice-error'));
+                        return;
+                    }
+                    var frame = window.wp.media({
+                        title: 'Logotipo e imágenes de cabecera',
+                        button: { text: 'Usar esta imagen' },
+                        multiple: false,
+                        library: { type: 'image' }
+                    });
                     frame.on('select', function () {
-                        var attachment = frame.state().get('selection').first().toJSON();
-                        b.image_id = attachment.id;
-                        // Visual preview only, image reference remains a Media Library attachment ID.
-                        b.image_preview = attachment.sizes && attachment.sizes.thumbnail ? attachment.sizes.thumbnail.url : attachment.url;
+                        var selection = frame.state().get('selection').first();
+                        if (!selection) { return; }
+                        var attachment = selection.toJSON();
+                        var id = Number(attachment.id) || 0;
+                        if (!id) { return; }
+                        b.image_id = id;
+                        config.images = config.images || {};
+                        config.images[id] = attachment.sizes && attachment.sizes.medium
+                            ? attachment.sizes.medium.url : attachment.url;
                         changed(); draw();
                     });
                     frame.open();
                 });
                 inspector.appendChild(imageSelect);
-                inspector.appendChild(el('p', b.image_id ? 'Imagen ID: ' + b.image_id : 'Sin imagen seleccionada.'));
+                if (b.image_id) {
+                    inspector.appendChild(el('p', 'Imagen seleccionada (ID ' + b.image_id + ').'));
+                    inspector.appendChild(btn('Quitar imagen', function () {
+                        b.image_id = 0;
+                        changed(); draw();
+                    }));
+                } else {
+                    inspector.appendChild(el('p', 'Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda.'));
+                }
             }
             if (b.type === 'search') { inspector.appendChild(el('p', 'Buscador básico (vista previa). La selección entre básico y Dependiente se configurará en otra fase.')); }
             if (b.type === 'menu') {
@@ -166,21 +243,62 @@
         }
         function renderBlocks() {
             blocks.replaceChildren();
-            var row = el('div', null, 'tct-header-columns');
-            current().columns.forEach(function (width, index) {
-                var column = el('section', null, 'tct-header-column');
-                column.style.flex = width + ' 1 0';
-                column.appendChild(el('h4', 'Columna ' + (index + 1)));
-                current().blocks.filter(function (b) { return b.column === index; }).forEach(function (b) {
-                    var block = el('div', null, 'tct-header-block' + (b.id === selected ? ' is-selected' : '') + (!b.enabled ? ' is-disabled' : ''));
-                    block.appendChild(btn(labels[b.type], function () { selected = b.id; draw(); }, 'Editar ' + labels[b.type]));
-                    block.appendChild(btn('↑', function () { move(b.id, -1); }, 'Subir'));
-                    block.appendChild(btn('↓', function () { move(b.id, 1); }, 'Bajar'));
-                    column.appendChild(block);
+            function makeRow(rowNumber, dimensions) {
+                var group = el('section', null, 'tct-header-editor-row');
+                group.appendChild(el('h4', 'Fila ' + (rowNumber + 1)));
+                var layout = el('div', null, 'tct-header-columns');
+                dimensions.forEach(function (width, index) {
+                    var column = el('section', null, 'tct-header-column');
+                    column.style.flex = width + ' 1 0';
+                    column.appendChild(el('h4', 'Columna ' + (index + 1) + ' · Arrastra bloques aquí'));
+                    column.dataset.column = String(index);
+                    column.addEventListener('dragover', function (event) {
+                        if (!event.dataTransfer || event.dataTransfer.types.indexOf('text/plain') < 0) { return; }
+                        event.preventDefault();
+                        event.dataTransfer.dropEffect = 'move';
+                        column.classList.add('is-drop-target');
+                    });
+                    column.addEventListener('dragleave', function (event) {
+                        if (!column.contains(event.relatedTarget)) { column.classList.remove('is-drop-target'); }
+                    });
+                    column.addEventListener('drop', function (event) {
+                        event.preventDefault();
+                        column.classList.remove('is-drop-target');
+                        var id = event.dataTransfer.getData('text/plain');
+                        if (!current().blocks.some(function (item) { return item.id === id; })) { return; }
+                        var target = event.target.closest('.tct-header-block');
+                        relocate(id, rowNumber, index, target && target.dataset.block !== id ? target.dataset.block : null);
+                    });
+                    current().blocks.filter(function (b) { return (b.row || 0) === rowNumber && b.column === index; }).forEach(function (b) {
+                        var block = el('div', null, 'tct-header-block' + (b.id === selected ? ' is-selected' : '') + (!b.enabled ? ' is-disabled' : ''));
+                        block.dataset.block = b.id;
+                        block.draggable = true;
+                        block.setAttribute('aria-label', labels[b.type] + '. Arrastra para mover entre filas y columnas o usa los selectores.');
+                        block.addEventListener('dragstart', function (event) {
+                            event.dataTransfer.setData('text/plain', b.id);
+                            event.dataTransfer.effectAllowed = 'move';
+                        });
+                        block.appendChild(el('span', '⠿', 'tct-header-grip'));
+                        block.appendChild(btn(labels[b.type], function () { selected = b.id; draw(); }, 'Editar ' + labels[b.type]));
+                        block.appendChild(btn('↑', function () { move(b.id, -1); }, 'Subir'));
+                        block.appendChild(btn('↓', function () { move(b.id, 1); }, 'Bajar'));
+                        column.appendChild(block);
+                    });
+                    layout.appendChild(column);
                 });
-                row.appendChild(column);
-            });
-            blocks.appendChild(row);
+                group.appendChild(layout);
+                return group;
+            }
+            blocks.appendChild(makeRow(0, current().columns));
+            if (current().second_row) {
+                if (current().separator_enabled) {
+                    var divider = el('div', null, 'tct-header-divider');
+                    divider.style.borderColor = current().separator_color || '#ffffff';
+                    divider.setAttribute('aria-label', 'Separador entre filas');
+                    blocks.appendChild(divider);
+                }
+                blocks.appendChild(makeRow(1, current().second_columns));
+            }
         }
         function previewBlock(b) {
             var content;
@@ -194,9 +312,15 @@
             else if (b.type === 'spacer') { content = el('div', ' ', 'tct-header-spacer'); }
             else if (b.type === 'image') { content = el('span', b.image_id ? 'Imagen #' + b.image_id : 'Selecciona imagen'); }
             else { content = el('span', b.text || labels[b.type]); }
-            if (b.image_preview && (b.type === 'image' || b.type === 'logo')) {
-                content = el('img');
-                content.src = b.image_preview; content.alt = b.text || labels[b.type];
+            // The attachment ID is persisted; resolve URLs from WordPress when reopening drafts.
+            if (b.type === 'image' || b.type === 'logo') {
+                var url = b.image_id && config.images ? config.images[b.image_id] : '';
+                if (!url && b.type === 'logo' && !b.image_id) { url = config.logoUrl || ''; }
+                if (url) {
+                    content = el('img');
+                    content.src = url;
+                    content.alt = b.text || labels[b.type];
+                }
             }
             content.classList.add('tct-header-preview-block');
             return content;
@@ -206,18 +330,36 @@
             var p = palettes[current().palette] || palettes.blue;
             preview.style.backgroundColor = p[0];
             preview.style.color = p[2];
-            var row = el('div', null, 'tct-header-preview-columns');
-            current().columns.forEach(function (width, i) {
-                var c = el('div', null, 'tct-header-preview-column');
-                c.style.flex = width + ' 1 0';
-                current().blocks.filter(function (b) { return b.enabled && b.column === i; }).forEach(function (b) { c.appendChild(previewBlock(b)); });
-                row.appendChild(c);
-            });
-            preview.appendChild(row);
+            function addRow(rowNumber, dimensions) {
+                var row = el('div', null, 'tct-header-preview-columns');
+                dimensions.forEach(function (width, i) {
+                    var c = el('div', null, 'tct-header-preview-column');
+                    c.style.flex = width + ' 1 0';
+                    current().blocks.filter(function (b) {
+                        return b.enabled && (b.row || 0) === rowNumber && b.column === i;
+                    }).forEach(function (b) { c.appendChild(previewBlock(b)); });
+                    row.appendChild(c);
+                });
+                preview.appendChild(row);
+            }
+            addRow(0, current().columns);
+            if (current().second_row) {
+                if (current().separator_enabled) {
+                    var divider = el('div', null, 'tct-header-preview-divider');
+                    divider.style.borderTopColor = current().separator_color || '#ffffff';
+                    preview.appendChild(divider);
+                }
+                addRow(1, current().second_columns);
+            }
         }
         function draw() {
             columnsInput.value = String(current().columns.length);
             paletteInput.value = current().palette;
+            secondRowInput.checked = !!current().second_row;
+            secondSettings.hidden = !current().second_row;
+            secondColumnsInput.value = String(current().second_columns.length);
+            separatorInput.checked = !!current().separator_enabled;
+            separatorColorInput.value = current().separator_color || '#ffffff';
             document.querySelectorAll('[data-device]').forEach(function (button) {
                 button.classList.toggle('button-primary', device === button.dataset.device);
                 button.setAttribute('aria-pressed', String(device === button.dataset.device));
@@ -226,6 +368,22 @@
         }
         Object.keys(labels).forEach(function (type) { library.appendChild(btn('+ ' + labels[type], function () { add(type); })); });
         columnsInput.addEventListener('change', function () { setColumns(Number(columnsInput.value)); });
+        secondRowInput.addEventListener('change', function () {
+            if (!secondRowInput.checked && current().blocks.some(function (b) { return b.row === 1; })) {
+                if (!window.confirm('Los bloques de la segunda fila pasarán a la primera. ¿Continuar?')) {
+                    secondRowInput.checked = true; return;
+                }
+                current().blocks.forEach(function (b) {
+                    if (b.row === 1) { b.row = 0; b.column = Math.min(b.column, current().columns.length - 1); }
+                });
+            }
+            current().second_row = secondRowInput.checked;
+            if (!current().second_row) { current().separator_enabled = false; }
+            changed(); draw();
+        });
+        secondColumnsInput.addEventListener('change', function () { setSecondColumns(Number(secondColumnsInput.value)); });
+        separatorInput.addEventListener('change', function () { current().separator_enabled = separatorInput.checked; changed(); draw(); });
+        separatorColorInput.addEventListener('input', function () { current().separator_color = separatorColorInput.value; changed(); drawPreview(); renderBlocks(); });
         paletteInput.addEventListener('change', function () { current().palette = paletteInput.value; changed(); draw(); });
         document.querySelectorAll('[data-device]').forEach(function (button) {
             button.addEventListener('click', function () { switchDevice(button.dataset.device); });

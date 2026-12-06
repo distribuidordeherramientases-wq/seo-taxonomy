@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.54\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.55\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taxocommerce-system-check\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3396,4 +3396,100 @@ msgid "Resultado y evidencia"
 msgstr ""
 
 msgid "Descargar diagnóstico JSON"
+msgstr ""
+
+msgid "Review a current storage analysis and confirm deletion first."
+msgstr ""
+
+msgid "Storage cleanup is already locked. Check that no cleanup request is running before clearing its lock."
+msgstr ""
+
+msgid "Unreferenced Auditor report"
+msgstr ""
+
+msgid "Historical import diagnostic log"
+msgstr ""
+
+msgid "Rotated WordPress log"
+msgstr ""
+
+msgid "Modified within 30 days"
+msgstr ""
+
+msgid "Protected or unknown purpose"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
+msgid "Skipped: changed or protected"
+msgstr ""
+
+msgid "Deletion failed"
+msgstr ""
+
+msgid "Storage cleanup"
+msgstr ""
+
+msgid "Inspect JSON, JSONL, CSV and logs in TaxoCommerce upload directories, WooCommerce logs and the top level of wp-content. Only known disposable files older than 30 days are eligible. Active reports, original CSVs, feeds, learning data, current logs and unknown files are protected."
+msgstr ""
+
+msgid "Multisite: storage analysis is read-only to protect shared files."
+msgstr ""
+
+msgid "Analyze storage"
+msgstr ""
+
+msgid "Cleanup results"
+msgstr ""
+
+msgid "Deleted: %1$d · Skipped: %2$d · Errors: %3$d · File space recovered: %4$s"
+msgstr ""
+
+msgid "Results"
+msgstr ""
+
+msgid "No current analysis. Run the check to review files; opening this page never scans or deletes them."
+msgstr ""
+
+msgid "Files reviewed: %1$d (%2$s) · Listed for deletion: %3$d (%4$s)"
+msgstr ""
+
+msgid "Protected files: %1$d (%2$s)"
+msgstr ""
+
+msgid "Partial coverage: the analysis is bounded by time, depth, entry and candidate limits. Only listed files can be deleted; repeat the analysis after cleanup."
+msgstr ""
+
+msgid "Recoverable in this list"
+msgstr ""
+
+msgid "Files proposed for deletion"
+msgstr ""
+
+msgid "No eligible files were found in the reviewed locations."
+msgstr ""
+
+msgid "I confirm permanent deletion of the listed files only."
+msgstr ""
+
+msgid "Delete listed files"
+msgstr ""
+
+msgid "Protected file sample"
+msgstr ""
+
+msgid "Storage analysis and protected cleanup routes available; no files scanned or deleted by Autocheck."
+msgstr ""
+
+msgid "Storage cleanup routes unavailable."
+msgstr ""
+
+msgid "Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed."
+msgstr ""
+
+msgid "A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only."
+msgstr ""
+
+msgid "Almacenamiento"
 msgstr ""

@@ -15,6 +15,10 @@ final class TCT_Header_Editor {
         return array(
             'palette' => 'blue',
             'columns' => array( 25, 50, 25 ),
+            'second_row' => false,
+            'second_columns' => array( 100 ),
+            'separator_enabled' => false,
+            'separator_color' => '#ffffff',
             'blocks' => array(
                 array( 'id' => 'logo-1', 'type' => 'logo', 'column' => 0, 'text' => '', 'url' => '', 'image_id' => 0, 'enabled' => true ),
                 array( 'id' => 'search-1', 'type' => 'search', 'column' => 1, 'text' => '', 'url' => '', 'image_id' => 0, 'enabled' => true ),
@@ -38,6 +42,18 @@ final class TCT_Header_Editor {
                 $base['columns'] = $columns;
             }
         }
+        // Existing drafts have no row property: preserve all their blocks in row one.
+        $base['second_row'] = ! empty( $raw['second_row'] );
+        $base['separator_enabled'] = $base['second_row'] && ! empty( $raw['separator_enabled'] );
+        $separator_color = isset( $raw['separator_color'] ) && is_string( $raw['separator_color'] )
+            ? sanitize_hex_color( $raw['separator_color'] ) : false;
+        $base['separator_color'] = $separator_color ? $separator_color : '#ffffff';
+        if ( $base['second_row'] && isset( $raw['second_columns'] ) && is_array( $raw['second_columns'] ) ) {
+            $secondary = array_map( 'absint', array_values( $raw['second_columns'] ) );
+            if ( count( $secondary ) >= 1 && count( $secondary ) <= 4 && 100 === array_sum( $secondary ) && min( $secondary ) >= 10 ) {
+                $base['second_columns'] = $secondary;
+            }
+        }
         $base['blocks'] = array();
         $seen = array();
         $rows = isset( $raw['blocks'] ) && is_array( $raw['blocks'] ) ? array_slice( $raw['blocks'], 0, 40 ) : array();
@@ -51,10 +67,13 @@ final class TCT_Header_Editor {
                 continue;
             }
             $seen[ $id ] = true;
+            $row = $base['second_row'] && ! empty( $block['row'] ) ? 1 : 0;
+            $row_columns = 1 === $row ? $base['second_columns'] : $base['columns'];
             $base['blocks'][] = array(
                 'id' => substr( $id, 0, 50 ),
                 'type' => $type,
-                'column' => min( count( $base['columns'] ) - 1, absint( $block['column'] ?? 0 ) ),
+                'row' => $row,
+                'column' => min( count( $row_columns ) - 1, absint( $block['column'] ?? 0 ) ),
                 'text' => isset( $block['text'] ) && is_string( $block['text'] ) ? mb_substr( sanitize_text_field( $block['text'] ), 0, 160 ) : '',
                 'url' => isset( $block['url'] ) && is_string( $block['url'] ) ? esc_url_raw( $block['url'] ) : '',
                 'image_id' => absint( $block['image_id'] ?? 0 ),
@@ -117,11 +136,31 @@ final class TCT_Header_Editor {
         foreach ( self::MARKETS as $market ) {
             $configs[ $market ] = array( 'desktop' => self::config( $market, 'desktop' ), 'mobile' => self::config( $market, 'mobile' ) );
         }
+        // Only resolve image attachments already referenced by header drafts.
+        $images = array();
+        foreach ( $configs as $market_config ) {
+            foreach ( $market_config as $device_config ) {
+                foreach ( $device_config['blocks'] as $block ) {
+                    if ( ! in_array( $block['type'], array( 'image', 'logo' ), true ) || empty( $block['image_id'] ) ) {
+                        continue;
+                    }
+                    $image_id = absint( $block['image_id'] );
+                    if ( 'attachment' !== get_post_type( $image_id ) || ! wp_attachment_is_image( $image_id ) ) {
+                        continue;
+                    }
+                    $url = wp_get_attachment_image_url( $image_id, 'medium' );
+                    if ( $url ) {
+                        $images[ $image_id ] = $url;
+                    }
+                }
+            }
+        }
         wp_add_inline_script( 'tct-header-editor', 'window.TCTHeaderEditor = ' . wp_json_encode( array(
+            'images' => $images,
             'configs' => $configs,
             'siteName' => get_bloginfo( 'name' ),
             'siteDescription' => get_bloginfo( 'description' ),
-            'logoUrl' => get_site_icon_url( 96 ),
+            'logoUrl' => (int) get_theme_mod( 'custom_logo' ) ? wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) : get_site_icon_url( 96 ),
             'menus' => array_map( static function ( $menu ) {
                 return array( 'id' => $menu->term_id, 'name' => $menu->name );
             }, wp_get_nav_menus() ),
@@ -164,6 +203,18 @@ final class TCT_Header_Editor {
                             <select id="tct-header-columns"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
                         </label>
                         <div id="tct-header-widths"></div>
+                        <h3><?php esc_html_e( 'Segunda fila', 'taxocommerce-templates' ); ?></h3>
+                        <label class="tct-header-check"><input id="tct-header-second-row" type="checkbox"><?php esc_html_e( 'Mostrar una segunda fila bajo la cabecera', 'taxocommerce-templates' ); ?></label>
+                        <div id="tct-header-second-settings">
+                            <label><?php esc_html_e( 'Columnas de la segunda fila', 'taxocommerce-templates' ); ?>
+                                <select id="tct-header-second-columns"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+                            </label>
+                            <div id="tct-header-second-widths"></div>
+                            <label class="tct-header-check"><input id="tct-header-separator" type="checkbox"><?php esc_html_e( 'Mostrar separador horizontal entre filas', 'taxocommerce-templates' ); ?></label>
+                            <label><?php esc_html_e( 'Color del separador', 'taxocommerce-templates' ); ?>
+                                <input id="tct-header-separator-color" type="color" value="#ffffff">
+                            </label>
+                        </div>
                         <label><?php esc_html_e( 'Paleta', 'taxocommerce-templates' ); ?>
                             <select id="tct-header-palette">
                                 <option value="blue">Azul profesional</option><option value="red">Rojo comercial</option>

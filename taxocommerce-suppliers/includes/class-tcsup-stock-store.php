@@ -40,7 +40,7 @@ final class TCSUP_Stock_Store {
 		list( $object, $sku, $woo, $category_active, $categories ) = self::scope_args( $scope );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read only fields needed by the worker, using a literal prepared projection.
 		$row = $wpdb->get_row( $wpdb->prepare(
-			"SELECT c.id,c.proveedor,c.proveedor_id_externo,c.source_row_key,c.sku,c.mpn,c.pais_origen,c.url_origen,c.url_canonica,c.object_id,c.estado_seleccion,c.hash_producto,c.actualizado,c.ultima_importacion,c.stock_estado,c.stock_cantidad,c.stock_texto,c.stock_checked_at,c.stock_availability_confirmed_at,c.stock_quantity_confirmed_at,c.stock_last_known_quantity,c.stock_confirmed_status,c.stock_observation_status,c.stock_observation_http,c.stock_observation_error,c.stock_failure_count,c.stock_job_marker,c.nombre FROM %i c WHERE (%d=1 OR c.proveedor=%s) AND (%d=1 OR c.estado_seleccion=%s) AND c.id>%d AND c.id<=%d AND (%s='' OR c.pais_origen=%s) AND (%d=0 OR c.id=%d) AND (%d=0 OR c.object_id=%d) AND (%s='' OR c.sku=%s OR (%d>0 AND c.object_id=%d)) AND (%d=0 OR EXISTS (SELECT 1 FROM %i tr INNER JOIN %i tt ON tr.term_taxonomy_id=tt.term_taxonomy_id WHERE tr.object_id=c.object_id AND tt.taxonomy=%s AND FIND_IN_SET(tt.term_id,%s)>0)) ORDER BY c.id LIMIT 1",
+			"SELECT c.id,c.proveedor,c.proveedor_id_externo,c.source_row_key,c.sku,c.mpn,c.pais_origen,c.url_origen,c.url_canonica,c.object_id,c.estado_seleccion,c.hash_producto,c.actualizado,c.ultima_importacion,c.stock_estado,c.stock_cantidad,c.stock_texto,c.stock_checked_at,c.stock_availability_confirmed_at,c.stock_quantity_confirmed_at,c.stock_last_known_quantity,c.stock_confirmed_status,c.stock_observation_status,c.stock_observation_http,c.stock_observation_error,c.stock_failure_count,c.stock_job_marker,c.nombre,c.precio_sin_iva,c.precio_con_iva,c.iva_porcentaje,c.moneda FROM %i c WHERE (%d=1 OR c.proveedor=%s) AND (%d=1 OR c.estado_seleccion=%s) AND c.id>%d AND c.id<=%d AND (%s='' OR c.pais_origen=%s) AND (%d=0 OR c.id=%d) AND (%d=0 OR c.object_id=%d) AND (%s='' OR c.sku=%s OR (%d>0 AND c.object_id=%d)) AND (%d=0 OR EXISTS (SELECT 1 FROM %i tr INNER JOIN %i tt ON tr.term_taxonomy_id=tt.term_taxonomy_id WHERE tr.object_id=c.object_id AND tt.taxonomy=%s AND FIND_IN_SET(tt.term_id,%s)>0)) ORDER BY c.id LIMIT 1",
 			TCSUP_Schema::catalog_table(), ! empty( $provider['any_supplier'] ) ? 1 : 0, $provider['supplier'], $read_only ? 1 : 0, 'aceptado', $provider['cursor'], $provider['boundary'], $country, $country, $id, $id, $object, $object, $sku, $sku, $woo, $woo, $category_active, $wpdb->term_relationships, $wpdb->term_taxonomy, 'product_cat', $categories
 		), ARRAY_A );
 		if ( $wpdb->last_error ) {
@@ -122,14 +122,19 @@ final class TCSUP_Stock_Store {
 	}
 
 	/** Compare the original commercial/identity snapshot in the same SQL statement as the write. */
-	public static function apply( $row, $result, $marker ) {
+	public static function apply( $row, $result, $marker, $prices = array() ) {
 		global $wpdb;
 		$where = array();
 		foreach ( array( 'id', 'proveedor', 'proveedor_id_externo', 'source_row_key', 'sku', 'mpn', 'pais_origen', 'url_origen', 'url_canonica', 'object_id', 'estado_seleccion', 'hash_producto', 'actualizado', 'ultima_importacion', 'stock_estado', 'stock_cantidad', 'stock_texto', 'stock_checked_at', 'stock_availability_confirmed_at', 'stock_quantity_confirmed_at', 'stock_last_known_quantity', 'stock_confirmed_status', 'stock_observation_status', 'stock_observation_http', 'stock_observation_error', 'stock_failure_count', 'stock_job_marker' ) as $key ) {
 			$where[ $key ] = $row[ $key ];
 		}
+		if ( $prices ) {
+			foreach ( array( 'precio_sin_iva', 'precio_con_iva', 'iva_porcentaje', 'moneda' ) as $key ) {
+				$where[ $key ] = $row[ $key ];
+			}
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic compare-and-set on supplier inventory only.
-		$written = $wpdb->update( TCSUP_Schema::catalog_table(), array_merge( self::changes( $row, $result ), array( 'stock_job_marker' => $marker ) ), $where );
+		$written = $wpdb->update( TCSUP_Schema::catalog_table(), array_merge( self::changes( $row, $result ), array_intersect_key( $prices, array( 'precio_sin_iva' => true, 'precio_con_iva' => true ) ), array( 'stock_job_marker' => $marker ) ), $where );
 		if ( false === $written ) {
 			throw new RuntimeException( 'inventory_write' );
 		}

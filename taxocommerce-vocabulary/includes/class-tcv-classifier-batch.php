@@ -123,6 +123,15 @@ final class TCV_Classifier_Batch {
         if ( ( 'start_local' === $operation || ! empty( $job['local_actions'] ) ) && ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary' ) );
         }
+        $combined = 'start_local' === $operation && isset( $_POST['local_workflow'] ) && is_string( $_POST['local_workflow'] ) && 'audit_improve' === sanitize_key( wp_unslash( $_POST['local_workflow'] ) );
+        if ( ( $combined || ( 'resume' === $operation && 'audit_improve' === ( $job['workflow'] ?? '' ) ) ) &&
+                ! has_filter( 'taxocommerce_auditor_inspect_product_for_enrichment' ) ) {
+            wp_die( esc_html__( 'El proveedor de auditoría no está disponible. Actualiza Auditor antes de ejecutar este recorrido.', 'taxocommerce-vocabulary' ) );
+        }
+        if ( ( 'start_local' === $operation || ( 'resume' === $operation && ! empty( $job['local_actions'] ) ) ) &&
+                apply_filters( 'taxocommerce_auditor_product_audit_busy', false ) ) {
+            wp_die( esc_html__( 'Hay una auditoría de productos en curso. Finalízala antes de comenzar o reanudar la mejora.', 'taxocommerce-vocabulary' ) );
+        }
         $notice = __( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary' );
         // A paused or cancelled worker may still be finishing its current
         // product. Do not replace its job while its lock is fresh.
@@ -168,6 +177,12 @@ final class TCV_Classifier_Batch {
                     isset( $_POST['local_rows'] ) && is_scalar( $_POST['local_rows'] ) ? absint( wp_unslash( $_POST['local_rows'] ) ) : 10
                 );
                 $job['local_actions'] = $actions;
+                if ( $combined ) {
+                    $job['workflow'] = 'audit_improve';
+                    foreach ( array( 'audit_checked', 'audit_blocked', 'audit_verified', 'audit_unavailable', 'audit_comparable_products', 'audit_findings_before', 'audit_findings_after' ) as $counter ) {
+                        $job[ $counter ] = 0;
+                    }
+                }
                 $task_id = isset( $_POST['local_task_id'] ) && is_string( $_POST['local_task_id'] ) ? sanitize_key( wp_unslash( $_POST['local_task_id'] ) ) : '';
                 if ( preg_match( '/^tc-aud-[a-f0-9]{20}$/D', $task_id ) && 'filtered' === $scope && ctype_digit( $filters['search'] ) && 1 === $filters['rows'] && 1 === count( $actions ) ) {
                     $job['audit_task_id'] = $task_id;
@@ -294,6 +309,18 @@ final class TCV_Classifier_Batch {
             if ( 'running' !== ( $job['status'] ?? '' ) || self::cooldown( $job, time() ) > 0 ) {
                 return;
             }
+            // Do not fall back silently to a write-only run if the optional
+            // inspection provider disappears between requests.
+            if ( ! empty( $job['local_actions'] ) &&
+                ( apply_filters( 'taxocommerce_auditor_product_audit_busy', false ) ||
+                    ( 'audit_improve' === ( $job['workflow'] ?? '' ) && ! has_filter( 'taxocommerce_auditor_inspect_product_for_enrichment' ) ) ) ) {
+                $job['status'] = 'paused';
+                $job['message'] = __( 'Pausado: hay otra auditoría de productos activa o falta el proveedor de auditoría.', 'taxocommerce-vocabulary' );
+                $job['updated_at'] = current_time( 'mysql', true );
+                self::save( $job );
+                wp_clear_scheduled_hook( self::HOOK );
+                return;
+            }
             // A manual first step may have a pending five-second event.
             // Replace it with the minimum cooldown of the actual block.
             wp_clear_scheduled_hook( self::HOOK );
@@ -359,6 +386,21 @@ final class TCV_Classifier_Batch {
                             'products_without_changes_or_pending' => 'processed' === ( $local['status'] ?? '' ) && empty( $local['applied'] ),
                         ) as $counter => $increment ) {
                             $job[ $counter ] = absint( $job[ $counter ] ?? 0 ) + ( $increment ? 1 : 0 );
+                        }
+                        if ( 'audit_improve' === ( $job['workflow'] ?? '' ) && isset( $local['audit'] ) ) {
+                            $audit = $local['audit'];
+                            $inspected = 'inspected' === ( $audit['before']['status'] ?? '' );
+                            $verification = $audit['verification'] ?? '';
+                            $job['audit_checked'] += $inspected ? 1 : 0;
+                            $job['audit_blocked'] += ! empty( $audit['block_reason'] ) ? 1 : 0;
+                            $job['audit_verified'] += 'checked' === $verification ? 1 : 0;
+                            $job['audit_unavailable'] += ! $inspected || 'unavailable' === $verification ? 1 : 0;
+                            if ( in_array( $verification, array( 'checked', 'not_modified' ), true ) &&
+                                    is_int( $audit['findings_before'] ?? null ) && is_int( $audit['findings_after'] ?? null ) ) {
+                                ++$job['audit_comparable_products'];
+                                $job['audit_findings_before'] += $audit['findings_before'];
+                                $job['audit_findings_after'] += $audit['findings_after'];
+                            }
                         }
                         $job['cursor'] = $product_id;
                         ++$job['processed'];
