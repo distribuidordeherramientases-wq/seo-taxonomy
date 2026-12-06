@@ -264,15 +264,15 @@ final class TCSUP_Catalog_Automation {
 		return TCSUP_Price_History::capture( (int) $wpdb->insert_id, 'catalog_auto' ) ? 'inserted_pending' : 'inserted_pending_history_error';
 	}
 
-	private static function guard( $nonce ) {
+	private static function guard() {
 		if ( ! current_user_can( TCSUP_Admin::capability() ) ) {
 			wp_die( esc_html__( 'You do not have permission to manage TaxoCommerce Suppliers.', 'taxocommerce-suppliers' ) );
 		}
-		check_admin_referer( $nonce );
 	}
 
 	public static function handle() {
-		self::guard( 'tcsup_catalog_plan' );
+		self::guard();
+		check_admin_referer( 'tcsup_catalog_plan' );
 		$input = array();
 		foreach ( array( 'supplier', 'host', 'country', 'market', 'hour', 'days', 'level', 'search', 'keywords', 'price_basis', 'woo', 'enabled', 'operation' ) as $field ) {
 			if ( isset( $_POST[ $field ] ) && is_string( $_POST[ $field ] ) ) {
@@ -289,7 +289,8 @@ final class TCSUP_Catalog_Automation {
 	}
 
 	public static function download() {
-		self::guard( 'tcsup_catalog_report' );
+		self::guard();
+		check_admin_referer( 'tcsup_catalog_report' );
 		$state = TCSUP_Stock_Job::state();
 		nocache_headers();
 		header( 'Content-Disposition: attachment; filename="suppliers-catalog-report.json"' );
