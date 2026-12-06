@@ -11,13 +11,22 @@ $GLOBALS['tca_hooks'] = array();
 $GLOBALS['tca_options'] = array();
 $GLOBALS['tca_written'] = 0;
 
-function add_filter( $hook, $callback, $priority = 10, $args = 1 ) { return true; }
+function add_filter( $hook, $callback, $priority = 10, $args = 1 ) { $GLOBALS['tca_filters'][$hook][] = $callback; return true; }
 function add_action( $hook, $callback, $priority = 10, $args = 1 ) {
     $GLOBALS['tca_hooks'][ $hook ][] = $callback;
 }
 function has_action( $hook ) { return ! empty( $GLOBALS['tca_hooks'][ $hook ] ); }
+function do_action( $hook, ...$args ) {
+    foreach ( $GLOBALS['tca_hooks'][ $hook ] ?? array() as $callback ) {
+        call_user_func_array( $callback, $args );
+    }
+}
+function wp_unslash( $value ) { return $value; }
+function get_edit_post_link( $id, $context = '' ) { return '/wp-admin/post.php?post=' . absint( $id ) . '&action=edit'; }
+function get_plugins() { return $GLOBALS['tca_plugins'] ?? array(); }
+function is_plugin_active( $file ) { return ! empty( $GLOBALS['tca_active_plugins'][$file] ); }
 function register_deactivation_hook( $file, $callback ) {}
-function current_user_can( $permission ) { return 'manage_options' === $permission; }
+function current_user_can( $permission ) { return 'manage_options' === $permission && ( $GLOBALS['tca_admin'] ?? true ); }
 function post_type_exists( $type ) { return 'product' === $type; }
 function sanitize_text_field( $value ) { return trim( strip_tags( (string) $value ) ); }
 function get_option( $name, $default = false ) { return $GLOBALS['tca_options'][ $name ] ?? $default; }
@@ -35,6 +44,9 @@ function remove_query_arg( $key, $url = '/wp-admin/admin.php?page=taxocommerce-a
     return $url;
 }
 function add_query_arg( $key, $value = null, $url = '' ) {
+    if ( is_array( $key ) ) {
+        return ( $value ?: '/wp-admin/admin.php' ) . '?' . http_build_query( $key );
+    }
     return ( $url ?: '/wp-admin/admin.php?page=taxocommerce-auditor' ) . '&' . rawurlencode( $key ) . '=' . rawurlencode( (string) $value );
 }
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
@@ -214,5 +226,83 @@ $code_assets = explode( 'public static function speeds()', explode( 'public stat
 verify( false === strpos( $code_assets, '$_GET' ), 'Code Check assets do not inspect GET without nonce' );
 
 echo "Auditor Auto Test and Manual offline smoke passed.\n";
+
+
+// Actual report route: absence and authorization must not expose the extension.
+$report_fixture = array(
+    'scope' => 'products', 'processed' => 1, 'scope_kpis' => array(),
+    'findings_sample' => array( array(
+        'entity_type' => 'product', 'entity_id' => 42, 'title' => 'Fixture product',
+        'code' => 'product_missing_title', 'evidence' => 'Persisted evidence', 'priority' => 'P1',
+    ) ),
+);
+$GLOBALS['tca_options']['taxocommerce_auditor_report_products'] = $report_fixture;
+$GLOBALS['tca_options']['taxocommerce_auditor_report_categories'] = array( 'scope' => 'categories', 'processed' => 1, 'scope_kpis' => array() );
+$render_report = new ReflectionMethod( 'TaxoCommerce\\Auditor\\Admin', 'render_report' );
+$render_report->setAccessible( true );
+$render_fixture = static function ( $scope, $view ) use ( $render_report ) {
+    $_GET['auditor_view'] = $view;
+    ob_start();
+    try {
+        $render_report->invoke( null, $scope );
+        return ob_get_contents();
+    } finally {
+        ob_end_clean();
+    }
+};
+$before = $GLOBALS['tca_options'];
+$writes = $GLOBALS['tca_written'];
+$native = $render_fixture( 'products', 'ai' );
+verify( false === strpos( $native, 'auditor_view=ai' ) && false !== strpos( $native, 'Resumen del último análisis' ), 'Without AI, forged extension URL falls back to native summary' );
+verify( false !== strpos( $render_fixture( 'categories', 'summary' ), 'Reequilibrio' ), 'Category report views remain native' );
+add_filter( 'taxocommerce_auditor_report_views', static function ( $views, $scope ) {
+    if ( 'products' === $scope ) {
+        $views['example'] = 'Generic example';
+        $views['summary'] = 'Invalid override';
+        $views['Bad slug'] = 'Invalid slug';
+    }
+    return $views;
+}, 10, 2 );
+add_action( 'taxocommerce_auditor_render_report_view', static function ( $view, $scope, $report ) {
+    if ( 'example' === $view && 'products' === $scope ) {
+        echo esc_html( $report['findings_sample'][0]['evidence'] );
+    }
+}, 10, 3 );
+$example = $render_fixture( 'products', 'example' );
+verify( false !== strpos( $example, 'Generic example' ) && false !== strpos( $example, 'Persisted evidence' ), 'Generic registered extension receives the same stored report' );
+verify( false === strpos( $example, 'Invalid override' ) && false === strpos( $example, 'Invalid slug' ), 'Extensions cannot replace native views or register malformed IDs' );
+verify( false !== strpos( $render_fixture( 'products', array( 'ai' ) ), 'Resumen del último análisis' ), 'Malformed report view safely falls back' );
+$GLOBALS['tca_admin'] = false;
+try {
+    $render_fixture( 'products', 'example' );
+    verify( false, 'Non-admin must not render report extensions' );
+} catch ( RuntimeException $error ) {
+    verify( false !== strpos( $error->getMessage(), 'permisos' ), 'Non-admin blocked before report rendering' );
+}
+$GLOBALS['tca_admin'] = true;
+
+// Cross-plugin regression in the repository; standalone packages need no AI files.
+$ai_root = dirname( __DIR__, 2 ) . '/taxocommerce-ai';
+if ( is_readable( $ai_root . '/includes/class-tcai-auditor-integration.php' ) ) {
+    require_once $ai_root . '/includes/class-tcai-engine.php';
+    require_once $ai_root . '/includes/class-tcai-auditor-integration.php';
+    $owner = TCAI_Auditor_Integration::OWNER;
+    $GLOBALS['tca_plugins'] = array( $owner => array( 'Name' => 'Auditor', 'Version' => Plugin::VERSION ) );
+    $GLOBALS['tca_active_plugins'][$owner] = true;
+    TCAI_Auditor_Integration::register();
+    verify( false === strpos( $render_fixture( 'products', 'ai' ), 'auditor_view=ai' ), 'Active AI without Auditor authorization stays hidden' );
+    $GLOBALS['tca_options'][TCAI_Engine::ENABLED] = array( $owner => true );
+    $authorized = $render_fixture( 'products', 'ai' );
+    verify( false !== strpos( $authorized, 'Recomendaciones IA' ) && false !== strpos( $authorized, 'Persisted evidence' ) && false !== strpos( $authorized, 'post=42' ), 'Authorized actual AI view preserves evidence and edit link' );
+    verify( false === strpos( $render_fixture( 'categories', 'ai' ), 'auditor_view=ai' ), 'AI view never appears outside products' );
+    $GLOBALS['tca_active_plugins'][$owner] = false;
+    verify( false === strpos( $render_fixture( 'products', 'ai' ), 'auditor_view=ai' ), 'Inactive Auditor cannot expose AI view' );
+    $GLOBALS['tca_active_plugins'][$owner] = true;
+    unset( $GLOBALS['tca_options'][TCAI_Engine::ENABLED] );
+    verify( false === strpos( $render_fixture( 'products', 'ai' ), 'auditor_view=ai' ), 'Revoking authorization immediately removes the direct route' );
+}
+verify( $before === $GLOBALS['tca_options'] && $writes === $GLOBALS['tca_written'], 'Reading reports and recommendations changes no persisted data' );
+unset( $_GET['auditor_view'] );
+echo "Auditor report extension regression passed.\n";
 
 require __DIR__ . '/i18n-catalog-smoke.php';

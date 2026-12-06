@@ -17,6 +17,7 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 		return array(
 			'identity' => array( 'matched' => false, 'match_method' => 'none', 'matched_identifier' => '', 'variants_detected_on_page' => 0 ),
 			'availability' => array( 'status' => $status, 'quantity' => null, 'restock_date' => null ),
+			'preview' => array( 'identity' => 'unverified', 'price' => '', 'currency' => '', 'stock' => '' ),
 			'meta' => array( 'http_status' => (int) $http, 'adapter_type' => 'json_ld', 'observed_at' => gmdate( 'Y-m-d H:i:s' ), 'raw_signal' => '', 'error_code' => $error ),
 		);
 	}
@@ -74,6 +75,27 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 		return $matches[0] ?? array();
 	}
 
+	/** Informational offer fields never participate in a commercial write. */
+	private static function preview( $product, $verified ) {
+		$offer = $product['offers'] ?? array();
+		if ( isset( $offer[0] ) ) {
+			$offer = 1 === count( $offer ) ? $offer[0] : array();
+		}
+		$price = is_array( $offer ) ? ( $offer['price'] ?? null ) : null;
+		$currency = is_array( $offer ) ? ( $offer['priceCurrency'] ?? '' ) : '';
+		$availability = is_array( $offer ) ? ( $offer['availability'] ?? '' ) : '';
+		$stock = '';
+		if ( is_string( $availability ) && preg_match( '~^(?:https?://schema\.org/)?(InStock|OutOfStock|PreOrder|BackOrder|Discontinued|LimitedAvailability|OnlineOnly|SoldOut|PreSale)$~D', $availability, $match ) ) {
+			$stock = $match[1];
+		}
+		return array(
+			'identity' => $verified ? 'matched' : 'unverified',
+			'price' => is_numeric( $price ) && is_finite( (float) $price ) && (float) $price >= 0 ? (string) $price : '',
+			'currency' => is_string( $currency ) && preg_match( '/^[A-Z]{3}$/D', $currency ) ? $currency : '',
+			'stock' => $stock,
+		);
+	}
+
 	public function observe( $html, $row ) {
 		$result = self::result( 'unknown', 200 );
 		$products = array();
@@ -99,9 +121,13 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 			return $result;
 		}
 		if ( 1 !== count( $matched ) ) {
+			if ( ! $group && 1 === count( $products ) ) {
+				$result['preview'] = self::preview( $products[0]['node'], false );
+			}
 			return $result;
 		}
 		list( $product, $identity ) = $matched[0];
+		$result['preview'] = self::preview( $product, true );
 		// A variant-bearing ProductGroup without individual Product evidence is not a match.
 		$result['identity']['matched'] = true;
 		$result['identity']['individual_variant'] = $group;

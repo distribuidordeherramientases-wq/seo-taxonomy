@@ -275,6 +275,48 @@ class DeltaTests(unittest.TestCase):
             finally:
                 os.chdir(previous)
 
+    def test_ai_first_install_only_on_staging(self):
+        import hashlib
+        import os
+        with tempfile.TemporaryDirectory() as temp:
+            previous = os.getcwd()
+            os.chdir(temp)
+            try:
+                slug = "taxocommerce-ai"
+                folder = Path(slug)
+                folder.mkdir()
+                contents = {slug + ".php": b"<?php", "CHANGELOG.md": b"# Changelog"}
+                for name, data in contents.items():
+                    (folder / name).write_bytes(data)
+                for target in ("staging",):
+                    ftp = mock.Mock()
+                    ftp.pwd.return_value = "/authorized/wp-content/plugins/" + slug
+                    first = [True]
+                    def cwd(path):
+                        if first[0]:
+                            first[0] = False
+                            raise module.ftplib.error_perm("550 absent")
+                    ftp.cwd.side_effect = cwd
+                    probes = {}
+                    def remote_hash(instance, name):
+                        probes[name] = probes.get(name, 0) + 1
+                        return None if probes[name] == 1 else hashlib.sha256(contents[name]).hexdigest()
+                    with mock.patch.object(module, "plugin_source_files", return_value=list(contents)) as manifest:
+                        with mock.patch.object(module, "existing_file_hash", side_effect=remote_hash):
+                            module.upload_plugin(ftp, target, slug, ["CHANGELOG.md"], required=False)
+                    ftp.mkd.assert_called_once_with(slug)
+                    manifest.assert_called_once_with(slug)
+                    self.assertEqual(ftp.storbinary.call_count, 2)
+                absent = mock.Mock()
+                absent.cwd.side_effect = module.ftplib.error_perm("550 absent")
+                module.upload_plugin(absent, "focazul", slug, ["CHANGELOG.md"], required=False)
+                absent.mkd.assert_not_called()
+                absent.storbinary.assert_not_called()
+                with self.assertRaises(ValueError):
+                    module.remote_plugin_dir("production", slug)
+            finally:
+                os.chdir(previous)
+
     def test_ticketing_lite_first_install_only_on_two_authorized_sites(self):
         import hashlib
         import os

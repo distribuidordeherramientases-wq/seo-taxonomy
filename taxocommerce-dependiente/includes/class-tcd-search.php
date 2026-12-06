@@ -361,6 +361,28 @@ final class TaxoCommerce_Dependiente_Search {
         }
         unset( $result );
 
+        // Compare only the products actually recommended by Dependiente.
+        // Templates is optional: this uses its canonical WooCommerce metadata
+        // and does not change semantic ranking or require another plugin.
+        $compare_data = array();
+        if ( defined( 'TCT_DIR' ) && class_exists( 'TaxoCommerce_Templates', false ) && TaxoCommerce_Templates::policies_enabled() ) {
+            $helper = TCT_DIR . 'templates/template-helpers.php';
+            if ( is_readable( $helper ) ) {
+                require_once $helper;
+            }
+            if ( function_exists( 'dht_shared_product_compare_data' ) ) {
+                foreach ( $results as $item ) {
+                    $candidate = function_exists( 'wc_get_product' ) ? wc_get_product( absint( $item['id'] ?? 0 ) ) : false;
+                    if ( $candidate instanceof WC_Product ) {
+                        $comparable = dht_shared_product_compare_data( $candidate, 3 );
+                        if ( is_array( $comparable ) && ! empty( $comparable['id'] ) ) {
+                            $compare_data[] = $comparable;
+                        }
+                    }
+                }
+            }
+        }
+
         // Category references are navigation, not a second clarification step
         // when there is already strong enough evidence to show products.
         foreach ( $suggestions as &$suggestion ) {
@@ -394,6 +416,7 @@ final class TaxoCommerce_Dependiente_Search {
             'feedback_query'=>$feedback_query,
             'answer'=>(string) ( $decision['message'] ?? '' ),
             'results'=>$results,
+            'compare_data'=>count( $compare_data ) >= 2 ? $compare_data : array(),
             'suggestions'=>$suggestions,
             'navigation'=>$navigation,
             'affiliate_blocks'=>$affiliate_blocks,
@@ -702,6 +725,16 @@ final class TaxoCommerce_Dependiente_Search {
     }
 
     public static function shortcode() {
+        // Load shared compare assets at page render, before REST results arrive.
+        // Existing and independently installed Templates keeps full ownership.
+        $compare_assets = false;
+        if ( defined( 'TCT_DIR' ) && class_exists( 'TaxoCommerce_Templates', false ) && TaxoCommerce_Templates::policies_enabled() ) {
+            $helper = TCT_DIR . 'templates/template-helpers.php';
+            if ( is_readable( $helper ) ) {
+                require_once $helper;
+            }
+            $compare_assets = function_exists( 'dht_shared_render_category_compare_assets' );
+        }
         $id = wp_unique_id( 'tcd-search-' );
         $input_id = $id . '-input';
         $endpoint = rest_url( 'taxocommerce-dependiente/v1/search' );
@@ -711,7 +744,11 @@ final class TaxoCommerce_Dependiente_Search {
         $portrait = $page_id && has_post_thumbnail( $page_id )
             ? get_the_post_thumbnail( $page_id, 'medium', array( 'class' => 'tcd-assistant-avatar', 'loading' => 'lazy' ) )
             : '';
-        ob_start(); ?>
+        ob_start();
+        if ( $compare_assets ) {
+            dht_shared_render_category_compare_assets();
+        }
+        ?>
         <div class="tcd-assistant-layout<?php echo $portrait ? ' tcd-assistant-layout--with-image' : ''; ?>">
             <div class="tcd-assistant-intro">
                 <?php if ( $portrait ) : ?>
@@ -956,7 +993,13 @@ final class TaxoCommerce_Dependiente_Search {
                 var rows=data.results||[];
                 productsPanel.hidden=!rows.length;
                 if(rows.length){
-                    results.innerHTML='<div class="tcd-store-grid">'+rows.map(function(item){
+                    var compareItems=Array.isArray(data.compare_data)?data.compare_data:[];
+                    var compareIds={};
+                    compareItems.forEach(function(item){compareIds[String(item.id||'')]=true;});
+                    var canCompare=compareItems.length>=2&&typeof window.dhtInitCategoryCompare==='function';
+                    var compareDataId=<?php echo wp_json_encode( $id . '-compare-data' ); ?>;
+                    var compareScope=canCompare?'<div class="dht-category-compare-scope tcd-assistant-compare-scope" data-dht-category-compare data-dht-compare-max="4" data-dht-compare-data-id="'+compareDataId+'">':'';
+                    results.innerHTML=compareScope+'<div class="tcd-store-grid">'+rows.map(function(item){
                         var productId=Number(item.id||0);
                         var url=esc(item.url||'#');
                         var title=esc(item.title||'Producto');
@@ -977,8 +1020,22 @@ final class TaxoCommerce_Dependiente_Search {
                             +'<span class="tcd-store-stock">'+esc(item.stock_label||'')+'</span>'
                             +'</div>'
                             +'<a class="tcd-store-cta tcd-product-link" data-product="'+productId+'" href="'+url+'">Ver producto</a>'
+                            +(canCompare&&compareIds[String(productId)]?'<button type="button" class="dht-category-compare-toggle tcd-compare-toggle" data-dht-compare-product="'+productId+'" aria-pressed="false">Comparar</button>':'')
                             +'</div></article>';
-                    }).join('')+'</div>';
+                    }).join('')+'</div>'
+                        +(canCompare?'<div class="dht-category-live-compare" data-dht-compare-toolbar hidden>'
+                            +'<div class="dht-category-live-compare-toolbar">'
+                            +'<span class="dht-category-live-compare-count" data-dht-compare-count>0 productos seleccionados</span>'
+                            +'<button type="button" data-dht-compare-show disabled>Comparar seleccionados</button>'
+                            +'<button type="button" data-dht-compare-clear>Limpiar</button>'
+                            +'<p class="dht-category-live-compare-note">Selecciona entre 2 y 4 productos para ver sus diferencias.</p>'
+                            +'</div><div class="dht-category-live-compare-result" data-dht-compare-result hidden></div></div>'
+                            +'<script type="application/json" id="'+compareDataId+'"></'+'script></div>':'');
+                    if(canCompare){
+                        var compareDataNode=results.querySelector('[id="'+compareDataId+'"]');
+                        if(compareDataNode)compareDataNode.textContent=JSON.stringify(compareItems);
+                        window.dhtInitCategoryCompare();
+                    }
                     results.querySelectorAll('.tcd-product-link').forEach(function(link){
                         link.addEventListener('click',function(){
                             var payload={

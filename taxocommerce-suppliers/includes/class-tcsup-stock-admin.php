@@ -24,8 +24,10 @@ final class TCSUP_Stock_Admin {
 		check_admin_referer( 'tcsup_stock_job' );
 		$operation = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
 		$filters = array();
-		if ( 'start' === $operation ) {
-			foreach ( array( 'supplier', 'country', 'inventory_id', 'level', 'repeat', 'woo' ) as $key ) {
+		if ( in_array( $operation, array( 'start', 'preview' ), true ) ) {
+			$read_only = 'preview' === $operation;
+			$operation = 'start';
+			foreach ( array( 'supplier', 'country', 'inventory_id', 'level', 'repeat', 'woo', 'object_id', 'sku', 'cluster', 'primary', 'secondary', 'category' ) as $key ) {
 				if ( isset( $_POST[ $key ] ) && ! is_string( $_POST[ $key ] ) ) {
 					wp_safe_redirect( add_query_arg( 'stock_notice', 'invalid_operation', self::url() ) );
 					exit;
@@ -39,12 +41,27 @@ final class TCSUP_Stock_Admin {
 				wp_safe_redirect( add_query_arg( 'stock_notice', 'invalid_operation', self::url() ) );
 				exit;
 			}
-			$woo = isset( $_POST['woo'] ) && '1' === sanitize_key( wp_unslash( $_POST['woo'] ) );
+			$woo = ! $read_only && isset( $_POST['woo'] ) && '1' === sanitize_key( wp_unslash( $_POST['woo'] ) );
 			if ( $woo && ( '' === $supplier || ! current_user_can( 'manage_woocommerce' ) ) ) {
 				wp_safe_redirect( add_query_arg( 'stock_notice', 'woo_supplier_required', self::url() ) );
 				exit;
 			}
-			$filters = array( 'supplier' => $supplier, 'country' => $country, 'id' => absint( $id ), 'level' => $level, 'repeat' => isset( $_POST['repeat'] ) && '1' === sanitize_key( wp_unslash( $_POST['repeat'] ) ), 'woo' => $woo );
+			$numeric = array();
+			foreach ( array( 'object_id', 'cluster', 'primary', 'secondary', 'category' ) as $key ) {
+				$value = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+				if ( '' !== $value && ! ctype_digit( $value ) ) {
+					wp_safe_redirect( add_query_arg( 'stock_notice', 'invalid_operation', self::url() ) );
+					exit;
+				}
+				$numeric[ $key ] = absint( $value );
+			}
+			$sku = isset( $_POST['sku'] ) ? sanitize_text_field( wp_unslash( $_POST['sku'] ) ) : '';
+			if ( strlen( $sku ) > 190 ) {
+				wp_safe_redirect( add_query_arg( 'stock_notice', 'invalid_operation', self::url() ) );
+				exit;
+			}
+			$scope = TCSUP_URL_Sync::scope( $numeric['object_id'], $sku, $numeric['cluster'], $numeric['primary'], $numeric['secondary'], $numeric['category'] );
+			$filters = array( 'supplier' => $supplier, 'country' => $country, 'id' => absint( $id ), 'level' => $level, 'repeat' => ! $read_only && isset( $_POST['repeat'] ) && '1' === sanitize_key( wp_unslash( $_POST['repeat'] ) ), 'woo' => $woo, 'read_only' => $read_only, 'scope' => $scope );
 		}
 		$result = TCSUP_Stock_Job::command( $operation, $filters );
 		wp_safe_redirect( add_query_arg( 'stock_notice', is_wp_error( $result ) ? $result->get_error_code() : 'ok', self::url() ) );
@@ -134,6 +151,7 @@ final class TCSUP_Stock_Admin {
 			'latest_observations' => $page['rows'],
 			'next_after' => $page['next_after'],
 			'recent_events' => self::recent_events( TCSUP_Stock_Job::state(), $filters ),
+			'completed_cycles' => array_slice( TCSUP_Stock_Job::state()['cycles'] ?? array(), -30 ),
 		) );
 	}
 
@@ -185,11 +203,11 @@ final class TCSUP_Stock_Admin {
 			</p>
 			<details>
 				<summary><?php esc_html_e( 'Recent scan events (last 100)', 'taxocommerce-suppliers' ); ?></summary>
-				<table class="widefat striped"><thead><tr><th>ID</th><th><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Last check', 'taxocommerce-suppliers' ); ?> (UTC)</th><th><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?></th><th>HTTP</th><th><?php esc_html_e( 'Error', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Duration', 'taxocommerce-suppliers' ); ?> (s)</th><th><?php esc_html_e( 'Response', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Supplier deferred until', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'WooCommerce stock result', 'taxocommerce-suppliers' ); ?></th></tr></thead><tbody>
+				<table class="widefat striped"><thead><tr><th>ID</th><th><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Last check', 'taxocommerce-suppliers' ); ?> (UTC)</th><th><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?></th><th>HTTP</th><th><?php esc_html_e( 'Error', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Duration', 'taxocommerce-suppliers' ); ?> (s)</th><th><?php esc_html_e( 'Response', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Product', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Sync', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Price', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Stock', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Supplier deferred until', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'WooCommerce stock result', 'taxocommerce-suppliers' ); ?></th></tr></thead><tbody>
 				<?php foreach ( $recent as $event ) : ?>
-					<tr><td><?php echo esc_html( (string) $event['id'] ); ?></td><td><?php echo esc_html( $event['supplier'] ); ?></td><td><?php echo esc_html( $event['checked'] ); ?></td><td><?php echo esc_html( self::label( $event['status'] ) ); ?></td><td><?php echo esc_html( (string) $event['http'] ); ?></td><td><code><?php echo esc_html( $event['error'] . ' ' . ( $event['response']['transport_code'] ?? '' ) ); ?></code></td><td><?php echo esc_html( (string) $event['seconds'] ); ?></td><td><?php echo esc_html( ( $event['response']['content_type'] ?? '' ) . ' ' . ( isset( $event['response']['bytes'] ) ? $event['response']['bytes'] . ' B' : '' ) ); ?></td><td><?php echo esc_html( $event['deferred_until'] ? wp_date( 'Y-m-d H:i:s', $event['deferred_until'] ) : '—' ); ?></td><td><code><?php echo esc_html( $event['woo_result'] ?? '' ); ?></code></td></tr>
+					<tr><td><?php echo esc_html( (string) $event['id'] ); ?></td><td><?php echo esc_html( $event['supplier'] ); ?></td><td><?php echo esc_html( $event['checked'] ); ?></td><td><?php echo esc_html( self::label( $event['status'] ) ); ?></td><td><?php echo esc_html( (string) $event['http'] ); ?></td><td><code><?php echo esc_html( $event['error'] . ' ' . ( $event['response']['transport_code'] ?? '' ) ); ?></code></td><td><?php echo esc_html( (string) $event['seconds'] ); ?></td><td><?php echo esc_html( ( $event['response']['content_type'] ?? '' ) . ' ' . ( isset( $event['response']['bytes'] ) ? $event['response']['bytes'] . ' B' : '' ) ); ?></td><td><?php echo esc_html( $event['product'] ?? $event['sku'] ?? '' ); ?></td><td><?php echo esc_html( 'preview' === ( $event['mode'] ?? '' ) ? __( 'Comprobar enlaces', 'taxocommerce-suppliers' ) : __( 'Update supplier availability', 'taxocommerce-suppliers' ) ); ?></td><td><?php echo esc_html( trim( ( $event['preview']['price'] ?? '' ) . ' ' . ( $event['preview']['currency'] ?? '' ) ) ); ?></td><td><?php echo esc_html( trim( ( $event['preview']['stock'] ?? '' ) . ' / ' . ( $event['preview']['identity'] ?? '' ), ' /' ) ); ?></td><td><?php echo esc_html( $event['deferred_until'] ? wp_date( 'Y-m-d H:i:s', $event['deferred_until'] ) : '—' ); ?></td><td><code><?php echo esc_html( $event['woo_result'] ?? '' ); ?></code></td></tr>
 				<?php endforeach; ?>
-				<?php if ( ! $recent ) : ?><tr><td colspan="10"><?php esc_html_e( 'No scan results match these filters.', 'taxocommerce-suppliers' ); ?></td></tr><?php endif; ?>
+				<?php if ( ! $recent ) : ?><tr><td colspan="14"><?php esc_html_e( 'No scan results match these filters.', 'taxocommerce-suppliers' ); ?></td></tr><?php endif; ?>
 				</tbody></table>
 			</details>
 		</section>
@@ -216,14 +234,16 @@ final class TCSUP_Stock_Admin {
 		);
 		?>
 		<section class="tcsup-card">
-			<h2><?php esc_html_e( 'Update supplier availability', 'taxocommerce-suppliers' ); ?></h2>
+			<h2><?php esc_html_e( 'Sincronización', 'taxocommerce-suppliers' ); ?></h2>
 			<p><?php esc_html_e( 'Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated.', 'taxocommerce-suppliers' ); ?></p>
+			<p><?php esc_html_e( 'Comprobar enlaces', 'taxocommerce-suppliers' ); ?>: <?php esc_html_e( 'Consulta de solo lectura: no modifica precios, stock ni contenidos.', 'taxocommerce-suppliers' ); ?></p>
 			<?php if ( isset( $messages[ $notice ] ) ) : ?>
 				<p role="status"><?php echo esc_html( $messages[ $notice ] ); ?></p>
 			<?php endif; ?>
 			<?php if ( $state ) : ?>
 				<p><strong><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?>:</strong> <?php echo esc_html( self::label( $status ) ); ?> · <?php echo esc_html( number_format_i18n( (int) $state['processed'] ) . ' / ' . number_format_i18n( (int) $state['total'] ) ); ?> · <?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( (string) $state['effective'] . ' / ' . (string) $state['level'] ); ?></p>
 				<p><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( $state['supplier'] ?: __( 'All suppliers', 'taxocommerce-suppliers' ) ); ?> · <?php esc_html_e( 'Market', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( $state['country'] ?: '—' ); ?> · <?php esc_html_e( 'Last updated', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( wp_date( 'Y-m-d H:i:s', (int) $state['updated'] ) ); ?></p>
+				<p><?php esc_html_e( 'Sync', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( ! empty( $state['read_only'] ) ? __( 'Comprobar enlaces', 'taxocommerce-suppliers' ) : ( ! empty( $state['woo'] ) ? __( 'Update WooCommerce stock for the selected supplier', 'taxocommerce-suppliers' ) : __( 'Update supplier availability', 'taxocommerce-suppliers' ) ) ); ?><?php if ( ! empty( $state['repeat'] ) ) : ?> · <?php esc_html_e( 'Repeat 24 hours after each completed cycle', 'taxocommerce-suppliers' ); ?><?php endif; ?><?php if ( ! empty( $state['id'] ) ) : ?> · ID <?php echo esc_html( (string) $state['id'] ); ?><?php endif; ?></p>
 				<?php if ( $active ) : ?>
 					<p><?php esc_html_e( 'Next scheduled step', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( wp_date( 'Y-m-d H:i:s', (int) $state['due'] ) ); ?></p>
 					<?php if ( time() > (int) $state['due'] + 300 ) : ?>
@@ -249,13 +269,11 @@ final class TCSUP_Stock_Admin {
 					<?php endif; ?>
 				<?php endforeach; ?>
 			<?php endif; ?>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<form id="tcsup-sync-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_url_sync' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_stock_job" />
 				<?php wp_nonce_field( 'tcsup_stock_job' ); ?>
+				<?php TCSUP_URL_Sync::render_filters( $state ); ?>
 				<?php if ( ! $active && ! $paused ) : ?>
-					<p><label for="tcsup-stock-supplier"><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></label> <?php TCSUP_URL_Sync::provider_select( 'tcsup-stock-supplier', 'supplier' ); ?></p>
-					<p><label for="tcsup-stock-market"><?php esc_html_e( 'Market country', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-stock-market" name="country" type="text" maxlength="2" pattern="[A-Za-z]{2}" /></p>
-					<p><label for="tcsup-stock-id"><?php esc_html_e( 'ID de inventario (opcional)', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-stock-id" name="inventory_id" type="number" min="1" /></p>
 					<p><label for="tcsup-stock-level"><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?></label>
 						<select id="tcsup-stock-level" name="level">
 							<?php for ( $level = 1; $level <= 5; ++$level ) : ?>
@@ -268,18 +286,31 @@ final class TCSUP_Stock_Admin {
 						<p class="description"><?php esc_html_e( 'Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes.', 'taxocommerce-suppliers' ); ?></p>
 					<?php endif; ?>
 					<p><label><input type="checkbox" name="repeat" value="1" /> <?php esc_html_e( 'Repeat 24 hours after each completed cycle', 'taxocommerce-suppliers' ); ?></label></p>
-					<button type="submit" class="button button-primary" name="operation" value="start"><?php esc_html_e( 'Update supplier availability', 'taxocommerce-suppliers' ); ?></button>
+					<p class="description"><?php esc_html_e( 'Repetition and WooCommerce updates apply only to availability updates, never to read-only checks.', 'taxocommerce-suppliers' ); ?></p>
+					<button type="submit" class="button" data-sync-start name="operation" value="preview"><?php esc_html_e( 'Comprobar enlaces', 'taxocommerce-suppliers' ); ?></button>
+					<button type="submit" class="button button-primary" data-sync-start name="operation" value="start"><?php esc_html_e( 'Update supplier availability', 'taxocommerce-suppliers' ); ?></button>
 				<?php elseif ( $active ) : ?>
-					<button type="submit" class="button" name="operation" value="pause"><?php esc_html_e( 'Pause', 'taxocommerce-suppliers' ); ?></button>
+					<button type="submit" class="button" name="operation" value="pause" formnovalidate><?php esc_html_e( 'Pause', 'taxocommerce-suppliers' ); ?></button>
 				<?php elseif ( $paused ) : ?>
-					<button type="submit" class="button button-primary" name="operation" value="resume"><?php esc_html_e( 'Resume', 'taxocommerce-suppliers' ); ?></button>
+					<button type="submit" class="button button-primary" name="operation" value="resume" formnovalidate><?php esc_html_e( 'Resume', 'taxocommerce-suppliers' ); ?></button>
 				<?php endif; ?>
 				<?php if ( $active || $paused ) : ?>
-					<button type="submit" class="button" name="operation" value="stop"><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
+					<button type="submit" class="button" name="operation" value="stop" formnovalidate><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
 				<?php endif; ?>
-				<a class="button" href="<?php echo esc_url( self::url() ); ?>"><?php esc_html_e( 'Refresh', 'taxocommerce-suppliers' ); ?></a>
+				<a class="button" href="<?php echo esc_url( self::url() ); ?>"><?php esc_html_e( 'Refresh status', 'taxocommerce-suppliers' ); ?></a>
 			</form>
 			<p class="description"><?php esc_html_e( 'Start with one reference. You can leave this screen while the scheduler runs. Missing or ambiguous evidence does not overwrite availability.', 'taxocommerce-suppliers' ); ?></p>
+			<?php TCSUP_Indexed_Stock::render(); ?>
+			<?php if ( ! empty( $state['cycles'] ) ) : ?>
+				<details class="tcsup-card">
+					<summary><?php esc_html_e( 'Completed scan cycles (last 30)', 'taxocommerce-suppliers' ); ?></summary>
+					<table class="widefat striped"><thead><tr><th><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Market', 'taxocommerce-suppliers' ); ?></th><th>ID</th><th><?php esc_html_e( 'Sync', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Date', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Rows', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'WooCommerce stock result', 'taxocommerce-suppliers' ); ?></th></tr></thead><tbody>
+					<?php foreach ( array_reverse( $state['cycles'] ) as $cycle ) : ?>
+						<tr><td><?php echo esc_html( $cycle['supplier'] ?: __( 'All suppliers', 'taxocommerce-suppliers' ) ); ?></td><td><?php echo esc_html( $cycle['country'] ); ?></td><td><?php echo esc_html( (string) $cycle['id'] ); ?></td><td><?php echo esc_html( 'preview' === $cycle['mode'] ? __( 'Comprobar enlaces', 'taxocommerce-suppliers' ) : ( 'woo' === $cycle['mode'] ? __( 'Update WooCommerce stock for the selected supplier', 'taxocommerce-suppliers' ) : __( 'Update supplier availability', 'taxocommerce-suppliers' ) ) ); ?></td><td><?php echo esc_html( wp_date( 'Y-m-d H:i:s', $cycle['started'] ) . ' — ' . wp_date( 'Y-m-d H:i:s', $cycle['finished'] ) ); ?></td><td><?php echo esc_html( $cycle['processed'] . ' / ' . $cycle['total'] ); ?><?php foreach ( $cycle['counts'] as $key => $count ) : ?><br><?php echo esc_html( self::label( $key ) . ': ' . $count ); ?><?php endforeach; ?></td><td><?php foreach ( $cycle['woo_counts'] as $key => $count ) : ?><code><?php echo esc_html( $key . ': ' . $count ); ?></code><br><?php endforeach; ?></td></tr>
+					<?php endforeach; ?>
+					</tbody></table>
+				</details>
+			<?php endif; ?>
 		</section>
 		<?php
 		self::render_diagnostics( $state );

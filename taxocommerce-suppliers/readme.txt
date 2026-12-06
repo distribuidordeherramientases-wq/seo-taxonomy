@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.44
+Stable tag: 0.2.45
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -25,7 +25,8 @@ TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalo
 * CSV supplier imports and explicit manual product-source registration.
 * User-initiated URL observations using public structured product data, without automatic commercial updates.
 * Opt-in persistent supplier availability checks for accepted inventory, with five speed ceilings, pause/resume, provider backoff and optional repetition 24 hours after a completed cycle. Uses WordPress HTTP API to request existing supplier URLs with an identifiable user agent, Action Scheduler or WP-Cron. Only exact structured availability evidence updates the intermediate inventory; ambiguous results preserve the prior values. The persistent worker uses no additional external service or AI.
-* Optional WooCommerce stock synchronization within the persistent availability worker: select a supplier and explicitly enable WooCommerce stock updates. Start with one inventory ID; leave it blank for the accepted catalogue of that supplier. Only HTTP 200 with exact identity and confirmed availability is eligible. Linked, published simple products with status-only stock can be marked available or unavailable; local quantity-managed stock, external/variable products, unknown alternative suppliers and uncertain links are not changed. The latest result is stored in availability diagnostics and JSON, with cycle counters. Existing jobs and the direct and indexed link checks retain their original scope. No prices or numeric WooCommerce quantities are changed.
+* Optional WooCommerce stock synchronization within the persistent availability worker: select a supplier and explicitly enable WooCommerce stock updates. Start with one inventory ID; leave it blank for the accepted catalogue of that supplier. Only HTTP 200 with exact identity and confirmed availability is eligible. Linked, published simple products with status-only stock can be marked available or unavailable; local quantity-managed stock, external/variable products, unknown alternative suppliers and uncertain links are not changed. The latest result is stored in availability diagnostics and JSON, with cycle counters. Existing jobs retain their checkpoints; new direct checks and updates share the same filters and worker. Indexed checks use the same local selection but remain provisional and explicit. No prices or numeric WooCommerce quantities are changed.
+* Read-only link checks use the same persistent worker and safe identity adapter; they also cover non-accepted rows and report observed prices without changing commercial fields. One direct job at a time; the last 30 completed cycle summaries and 100 recent events remain available in diagnostics.
 * Optional multi-source indexed availability (Google, Bing and Google Shopping via SerpApi; Google via ScraperAPI), up to five matching references per explicit administrator action, read-only provisional evidence. No automatic external search and no prices.
 * Reusable CSV mapping templates.
 * Generic canonical CSV import format and price-only update format; no provider templates preinstalled.
@@ -61,6 +62,9 @@ Optional indexed availability queries send the public product title, URL host/pa
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.45 =
+* Consolidate supplier synchronization (#3324): one persistent direct worker and JSON-LD adapter for read-only checks and explicit availability updates, with the same supplier/market/ID/SKU/product/hierarchy/category filters. Prices remain informational; no price or content writes. Indexed search remains explicit, provisional and bounded. Preserve old job tokens, checkpoints, schedules and safeguards. Show the operation mode, recent observations and the last 30 completed cycle summaries in the diagnostic JSON. Older link logs remain accessible until expiry. Independent per-provider recurring schedules remain a separate enhancement; the installation still runs a single active job.
 
 = 0.2.44 =
 * Add explicit optional WooCommerce availability propagation to the persistent worker for any selected supplier. Require HTTP 200, exact matched availability, current committed observation, explicit product identity and permissions. Preserve stock on HTTP errors or ambiguity, skip uncertain alternative sources, unsupported and quantity-managed products; update only the stock status of published simple status-only products using WooCommerce CRUD. Persist latest outcome per reference and cycle counters; old jobs remain inventory-only. No price, quantity, content or publication changes. Issue #3310.

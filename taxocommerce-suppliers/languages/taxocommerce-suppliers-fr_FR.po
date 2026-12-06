@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.44\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.45\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2690,3 +2690,21 @@ msgstr "Sélectionnez un fournisseur avant d’activer la mise à jour du stock 
 
 msgid "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."
 msgstr "Met à jour le stock fournisseur accepté uniquement lorsque la référence exacte est vérifiée. Le stock WooCommerce est facultatif. Les prix ne sont jamais modifiés."
+
+msgid "Filters apply to new scans and indexed checks; they never change a running scan."
+msgstr "Les filtres s’appliquent aux nouvelles analyses et aux vérifications indexées ; ils ne modifient jamais une analyse en cours."
+
+msgid "Previous link checks (read-only)"
+msgstr "Vérifications de liens précédentes (lecture seule)"
+
+msgid "Refresh status"
+msgstr "Actualiser l’état"
+
+msgid "Repetition and WooCommerce updates apply only to availability updates, never to read-only checks."
+msgstr "La répétition et les mises à jour WooCommerce ne s’appliquent qu’aux mises à jour de disponibilité, jamais aux vérifications en lecture seule."
+
+msgid "Completed scan cycles (last 30)"
+msgstr "Cycles d’analyse terminés (30 derniers)"
+
+msgid "In Synchronization, use the common filters, then expand Check indexed availability and choose a source or All configured sources. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "Dans Synchronisation, utilisez les filtres communs, puis développez Vérifier la disponibilité indexée et choisissez une source ou Toutes les sources configurées. Le pays de chaque référence détermine son marché de recherche. SerpApi prend en charge Google, Bing et Google Shopping ; ScraperAPI fournit des résultats Google indépendants. Configurez TCSUP_SERPAPI_KEY et/ou TCSUP_SCRAPERAPI_KEY dans wp-config.php ou réutilisez la connexion facultative du site. Les résultats sont provisoires et ne modifient jamais l’inventaire. Aucun prix n’est récupéré."

@@ -55,7 +55,7 @@ $tc_auditor_pot = file_get_contents( $tc_auditor_source );
 $tc_auditor_entries = preg_match_all( '/^msgid /m', $tc_auditor_pot );
 $tc_auditor_keys = tc_auditor_catalog_entries( $tc_auditor_pot );
 if ( count( $tc_auditor_keys ) !== $tc_auditor_entries ) { throw new RuntimeException( 'Invalid POT keys' ); }
-foreach ( array( 'The check failed but returned no source location.', 'Recommended action:', 'Recomendaciones IA', 'Revisión humana necesaria', 'Identidad', 'Advertencia', 'Sin comprobar', 'Official plugin page' ) as $required ) {
+foreach ( array( 'The check failed but returned no source location.', 'Recommended action:', 'Recomendaciones IA', 'Revisión humana necesaria', 'Identidad', 'Advertencia', 'Sin comprobar', 'Official plugin page', 'Contrato de extensión de informes' ) as $required ) {
     if ( ! array_key_exists( $required, $tc_auditor_keys ) ) { throw new RuntimeException( 'Missing administrative string: ' . $required ); }
 }
 if ( $tc_auditor_entries < 672 ) {

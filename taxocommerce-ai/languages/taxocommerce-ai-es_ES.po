@@ -1,0 +1,584 @@
+msgid ""
+msgstr "Project-Id-Version: taxocommerce-ai 0.1.2\nLanguage: es_ES\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "AI response failed local validation."
+msgstr "La respuesta de IA no ha superado la validación local."
+
+msgid "AJAX handler may be missing nonce verification."
+msgstr "El controlador AJAX podría carecer de verificación del nonce."
+
+msgid "API connection"
+msgstr "Conexión API"
+
+msgid "API request failed; check the connection and provider usage."
+msgstr "Error en la petición API; comprueba la conexión y el consumo del proveedor."
+
+msgid "API usage is missing; reserved cost retained."
+msgstr "Falta el consumo de la API; se mantiene el coste reservado."
+
+msgid "Access denied."
+msgstr "Acceso denegado."
+
+msgid "Active"
+msgstr "Activo"
+
+msgid "All inventoried files have been checked."
+msgstr "Se han comprobado todos los archivos inventariados."
+
+msgid "All rules with findings"
+msgstr "Todas las reglas con hallazgos"
+
+msgid "An early exit may bypass output buffer closure."
+msgstr "Una salida anticipada podría omitir el cierre del búfer de salida."
+
+msgid "Another request is running or needs review."
+msgstr "Hay otra petición en ejecución o pendiente de revisión."
+
+msgid "Authorization"
+msgstr "Autorización"
+
+msgid "Authorization does not execute a request. Only registered capabilities can use AI."
+msgstr "La autorización no ejecuta ninguna petición. Solo las capacidades registradas pueden usar IA."
+
+msgid "Authorize AI"
+msgstr "Autorizar IA"
+
+msgid "Authorized"
+msgstr "Autorizado"
+
+msgid "Autotest sections"
+msgstr "Secciones de autochequeo"
+
+msgid "Available AI capabilities"
+msgstr "Capacidades de IA disponibles"
+
+msgid "CPU usage"
+msgstr "Uso de CPU"
+
+msgid "Cannot record request; no API call was made."
+msgstr "No se ha podido registrar la petición; no se ha llamado a la API."
+
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Comprueba los parámetros SQL y utiliza $wpdb->prepare() para los valores no fiables."
+
+msgid "Checks"
+msgstr "Chequeos"
+
+msgid "Code Check"
+msgstr "Chequeo de código"
+
+msgid "Configure a project API key on the server, enter the model and its current rates, set a small budget and explicitly test the connection. In Integrations, authorize each desired plugin. Inactive plugins never execute requests. Pending definition means there is no AI functionality yet."
+msgstr "Configura una clave API de proyecto en el servidor, introduce el modelo y sus tarifas actuales, fija un presupuesto reducido y prueba expresamente la conexión. En Integraciones, autoriza cada plugin deseado. Los plugins inactivos nunca ejecutan peticiones. Pendiente de definir significa que aún no hay funcionalidad de IA."
+
+msgid "Configure the API key, model, rates and budget first."
+msgstr "Configura primero la clave API, el modelo, las tarifas y el presupuesto."
+
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Confirma que existe una acción expresa del administrador y los permisos de WordPress. De lo contrario, utiliza la gestión nativa de plugins de WordPress."
+
+msgid "Continue batch"
+msgstr "Continuar lote"
+
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Corrige la sintaxis PHP y vuelve a ejecutar el chequeo."
+
+msgid "Current provider prices"
+msgstr "Tarifas actuales del proveedor"
+
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Al hook personalizado de WordPress le falta el prefijo específico del plugin."
+
+msgid "Detailed results by file (technical view)"
+msgstr "Resultados detallados por archivo (vista técnica)"
+
+msgid "Detected plugins"
+msgstr "Plugins detectados"
+
+msgid "Direct-file access protection needs review."
+msgstr "Debe revisarse la protección frente al acceso directo a archivos."
+
+msgid "Disable AI"
+msgstr "Deshabilitar IA"
+
+msgid "Disabled"
+msgstr "Deshabilitado"
+
+msgid "Distinct rules:"
+msgstr "Reglas distintas:"
+
+msgid "Download JSON"
+msgstr "Descargar JSON"
+
+msgid "Download check JSON"
+msgstr "Descargar JSON del chequeo"
+
+msgid "Download usage JSON"
+msgstr "Descargar JSON de consumo"
+
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "El CSS dinámico requiere validación específica de su contexto."
+
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "La consulta SQL dinámica requiere validar los identificadores y parámetros."
+
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Comprueba que cada ob_start() se cierra en el mismo flujo lógico, incluidas las rutas de error."
+
+msgid "Enter current standard model rates. Zero budget blocks requests. Local estimates are not a provider billing cap."
+msgstr "Introduce las tarifas estándar vigentes del modelo. Un presupuesto cero bloquea las peticiones. Las estimaciones locales no son un límite de facturación del proveedor."
+
+msgid "Errors"
+msgstr "Errores"
+
+msgid "Errors detected"
+msgstr "Errores detectados"
+
+msgid "Errors to fix"
+msgstr "Errores que corregir"
+
+msgid "Estimated cost"
+msgstr "Coste estimado"
+
+msgid "Estimated monthly budget would be exceeded."
+msgstr "Se superaría el presupuesto mensual estimado."
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "File upload requires validation and safe handling."
+msgstr "La subida de archivos requiere validación y tratamiento seguro."
+
+msgid "Files analysed:"
+msgstr "Archivos analizados:"
+
+msgid "Files without findings"
+msgstr "Archivos sin hallazgos"
+
+msgid "Findings:"
+msgstr "Hallazgos:"
+
+msgid "Functionality Check"
+msgstr "Chequeo funcional"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Inactive or absent"
+msgstr "Inactivo o ausente"
+
+msgid "Incomplete or invalid AI response."
+msgstr "Respuesta de IA incompleta o no válida."
+
+msgid "Incomplete: not all files were checked"
+msgstr "Incompleto: no se han comprobado todos los archivos"
+
+msgid "Input USD per million tokens"
+msgstr "USD de entrada por millón de tokens"
+
+msgid "Input tokens"
+msgstr "Tokens de entrada"
+
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Revisa el contexto de ejecución y aplica el escape a la salida en el punto de presentación."
+
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Revisa la línea de código y determina si este aviso requiere modificar el código."
+
+msgid "Inspect this check and rerun the analysis."
+msgstr "Revisa esta comprobación y vuelve a ejecutar el análisis."
+
+msgid "Integration authorization saved. No request was sent."
+msgstr "Autorización guardada. No se ha enviado ninguna petición."
+
+msgid "Integration or operation is not authorized."
+msgstr "La integración o la operación no está autorizada."
+
+msgid "Integrations"
+msgstr "Integraciones"
+
+msgid "Invalid model, rates, budget or token limit."
+msgstr "Modelo, tarifas, presupuesto o límite de tokens no válidos."
+
+msgid "Inventory"
+msgstr "Inventario"
+
+msgid "Last 100 technical requests"
+msgstr "Últimas 100 peticiones técnicas"
+
+msgid "Last updated"
+msgstr "Última actualización"
+
+msgid "Line"
+msgstr "Línea"
+
+msgid "Local functionality check completed. No API call was made."
+msgstr "Chequeo funcional local completado. No se ha llamado a la API."
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "Manual connection test"
+msgstr "Prueba manual de conexión"
+
+msgid "Maximum output tokens per request"
+msgstr "Máximo de tokens de salida por petición"
+
+msgid "Model ID"
+msgstr "ID del modelo"
+
+msgid "Monthly estimated budget (USD)"
+msgstr "Presupuesto mensual estimado (USD)"
+
+msgid "Monthly overview (UTC)"
+msgstr "Resumen mensual (UTC)"
+
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Solo indicadores estáticos propios. Aquí no se han ejecutado el Plugin Check oficial, las pruebas de seguridad en funcionamiento ni las pruebas con versiones anteriores de PHP."
+
+msgid "No automatic operations are included in this release."
+msgstr "Esta versión no incluye operaciones automáticas."
+
+msgid "No confirmed errors in the implemented checks."
+msgstr "No hay errores confirmados en las comprobaciones implementadas."
+
+msgid "No family plugins detected."
+msgstr "No se han detectado plugins de la familia."
+
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "Sin hallazgos en las comprobaciones implementadas (no es una certificación de WordPress.org)"
+
+msgid "No findings in the checks implemented for this file."
+msgstr "Sin hallazgos en las comprobaciones implementadas para este archivo."
+
+msgid "No fully checked clean files yet."
+msgstr "Todavía no hay archivos comprobados por completo y sin hallazgos."
+
+msgid "No prompts, generated content or credentials are kept in the history. Estimates use the configured rates, not actual invoices."
+msgstr "El historial no guarda instrucciones, contenido generado ni credenciales. Las estimaciones usan las tarifas configuradas, no facturas reales."
+
+msgid "No warnings detected."
+msgstr "No se han detectado avisos."
+
+msgid "Not checked."
+msgstr "No comprobado."
+
+msgid "Official plugin page"
+msgstr "Official plugin page"
+
+msgid "OpenAI API connection"
+msgstr "Conexión API de OpenAI"
+
+msgid "OpenAI API keys"
+msgstr "Claves API de OpenAI"
+
+msgid "OpenAI connection and structured response validated."
+msgstr "Conexión OpenAI y respuesta estructurada validadas."
+
+msgid "OpenAI privacy policy"
+msgstr "Política de privacidad de OpenAI"
+
+msgid "OpenAI processes the explicitly submitted request. Review its terms, privacy and retention policies before sending personal data. This version does not submit store content."
+msgstr "OpenAI procesa la petición enviada expresamente. Revisa sus condiciones, privacidad y políticas de conservación antes de enviar datos personales. Esta versión no envía contenidos de la tienda."
+
+msgid "Optional AI connections, integration permissions, structured requests and usage monitoring for TaxoCommerce."
+msgstr "Conexiones opcionales de IA, permisos de integración, peticiones estructuradas y control de consumo para TaxoCommerce."
+
+msgid "Output USD per million tokens"
+msgstr "USD de salida por millón de tokens"
+
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "El búfer de salida podría no cerrarse en el mismo flujo de ejecución."
+
+msgid "Output tokens"
+msgstr "Tokens de salida"
+
+msgid "Output variable needs context-appropriate escaping."
+msgstr "La variable de salida requiere un escape adecuado al contexto."
+
+msgid "PHP syntax error."
+msgstr "Error de sintaxis PHP."
+
+msgid "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
+msgstr "Sintaxis PHP, estructura WordPress e indicadores de seguridad de este plugin exclusivamente. No se necesita otro comprobador para este análisis. Los hallazgos no sustituyen al Plugin Check oficial ni a una auditoría de seguridad."
+
+msgid "Pending definition"
+msgstr "Pendiente de definir"
+
+msgid "Plugin"
+msgstr "Plugin"
+
+msgid "Plugin activation must require an explicit user action."
+msgstr "La activación del plugin debe requerir una acción expresa del usuario."
+
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "La desactivación del plugin debe requerir una acción expresa del usuario."
+
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Debe revisarse la operación de instalación o actualización del plugin."
+
+msgid "Plugin integrations"
+msgstr "Integraciones de plugins"
+
+msgid "Progress"
+msgstr "Progreso"
+
+msgid "Provider usage and billing"
+msgstr "Consumo y facturación del proveedor"
+
+msgid "Recommended action:"
+msgstr "Acción recomendada:"
+
+msgid "Register future operations through taxocommerce_ai_register_operations and TCAI_Engine::register(). Each contract defines a label, version, instructions, strict object schema and local semantic validator. Call TCAI_Engine::execute() only after local capability checks. The engine is administrator-only and returns validated data or WP_Error; it never applies changes."
+msgstr "Registra futuras operaciones mediante taxocommerce_ai_register_operations y TCAI_Engine::register(). Cada contrato define etiqueta, versión, instrucciones, esquema estricto de objeto y validador semántico local. Llama a TCAI_Engine::execute() solo tras verificar permisos locales. El motor es exclusivo de administradores y devuelve datos validados o WP_Error; nunca aplica cambios."
+
+msgid "Request handler needs an appropriate user permission check."
+msgstr "El controlador de solicitudes necesita una comprobación adecuada de los permisos del usuario."
+
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Los datos de entrada de la solicitud requieren un nonce verificado en su ruta de ejecución."
+
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Los datos de entrada de la solicitud requieren saneamiento y validación según el contexto."
+
+msgid "Request is empty or too large."
+msgstr "La petición está vacía o es demasiado grande."
+
+msgid "Requests"
+msgstr "Peticiones"
+
+msgid "Requests sent or reserved"
+msgstr "Peticiones enviadas o reservadas"
+
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "Review required: warnings found"
+msgstr "Revisión necesaria: se han encontrado avisos"
+
+msgid "Review the estimated usage and the OpenAI billing dashboard. UTC monthly counters do not match subscription credit renewal dates. Unconfirmed cost remains reserved when usage is unavailable. No automatic retries or external search are enabled."
+msgstr "Revisa el consumo estimado y el panel de facturación de OpenAI. Los contadores mensuales UTC no coinciden con las fechas de renovación de créditos de la suscripción. El coste sin confirmar queda reservado cuando no se informa del consumo. No hay reintentos automáticos ni búsqueda externa."
+
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Revisa que el código señalado cumple los requisitos de WordPress."
+
+msgid "Run Code Check"
+msgstr "Ejecutar chequeo de código"
+
+msgid "Run Code Check first."
+msgstr "Ejecuta primero el chequeo de código."
+
+msgid "Run local check"
+msgstr "Ejecutar chequeo local"
+
+msgid "Run the check first."
+msgstr "Ejecuta primero el chequeo."
+
+msgid "SQL construction and prepared statements need review."
+msgstr "Debe revisarse la construcción de SQL y las sentencias preparadas."
+
+msgid "Save settings"
+msgstr "Guardar configuración"
+
+msgid "Security"
+msgstr "Seguridad"
+
+msgid "Security:"
+msgstr "Seguridad:"
+
+msgid "Server key configured"
+msgstr "Clave configurada en el servidor"
+
+msgid "Server key missing"
+msgstr "Falta la clave en el servidor"
+
+msgid "Set the TCAI_OPENAI_API_KEY constant in wp-config.php. Never paste the key into a request or a GitHub file."
+msgstr "Define la constante TCAI_OPENAI_API_KEY en wp-config.php. No pegues la clave en una petición ni en un archivo de GitHub."
+
+msgid "Settings saved."
+msgstr "Configuración guardada."
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Summary"
+msgstr "Resumen"
+
+msgid "TaxoCommerce AI"
+msgstr "TaxoCommerce AI"
+
+msgid "Technical manual"
+msgstr "Manual técnico"
+
+msgid "Test API connection"
+msgstr "Probar conexión API"
+
+msgid "Testing sends one small structured request to OpenAI and consumes API credits. No store data is sent."
+msgstr "La prueba envía una pequeña petición estructurada a OpenAI y consume créditos API. No envía datos de la tienda."
+
+msgid "The check failed but returned no source location."
+msgstr "La comprobación ha fallado, pero no ha indicado una ubicación en el código fuente."
+
+msgid "The fixed HTTPS endpoint uses the WordPress HTTP API, store=false, no tools, a bounded request and one in-flight request. Technical history holds hashes, model, operation, status, token counts, configured rates and estimated cost. A stale tcai_request_lock must only be removed by an administrator after confirming no request is running. Do not delete the usage ledger to bypass the budget."
+msgstr "El endpoint HTTPS fijo usa la API HTTP de WordPress, store=false, sin herramientas, con petición acotada y una única petición simultánea. El historial técnico guarda huellas, modelo, operación, estado, tokens, tarifas configuradas y coste estimado. Un bloqueo tcai_request_lock obsoleto solo debe eliminarlo un administrador tras verificar que no hay peticiones en curso. No borres el registro de consumo para eludir el presupuesto."
+
+msgid "Unable to create JSON."
+msgstr "No se ha podido crear el JSON."
+
+msgid "Unable to save settings."
+msgstr "No se ha podido guardar la configuración."
+
+msgid "Unable to save the final usage report."
+msgstr "No se ha podido guardar el informe final de consumo."
+
+msgid "Unchecked or incomplete"
+msgstr "Sin comprobar o incompleto"
+
+msgid "Unconfirmed reserved cost"
+msgstr "Coste reservado sin confirmar"
+
+msgid "Unexpected AI output."
+msgstr "Resultado de IA inesperado."
+
+msgid "Unknown integration."
+msgstr "Integración desconocida."
+
+msgid "Unknown operation."
+msgstr "Operación desconocida."
+
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "La ruta temporal del archivo subido requiere una validación segura."
+
+msgid "Usage and costs"
+msgstr "Consumo y costes"
+
+msgid "Usage by plugin (current UTC month)"
+msgstr "Consumo por plugin (mes UTC actual)"
+
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Utiliza un prefijo único del plugin y conserva la compatibilidad mediante una migración revisada."
+
+msgid "User manual"
+msgstr "Manual de usuario"
+
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Valida el tipo de entrada, sanea los valores y comprueba las subidas mediante las API de WordPress."
+
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Verifica el nonce y la capacidad de usuario en la ruta real de tratamiento de la entrada."
+
+msgid "Version"
+msgstr "Versión"
+
+msgid "Version history and improvements"
+msgstr "Historial de versiones y mejoras"
+
+msgid "Warnings to review"
+msgstr "Avisos que revisar"
+
+msgid "Recomendaciones IA en Productos"
+msgstr "Recomendaciones IA en Productos"
+
+msgid "Autoriza Auditor en Integraciones para habilitar Recomendaciones IA en el informe de Productos (Auditor 0.3.29 o posterior). La vista funciona sin clave API, solo con hallazgos locales; no envía peticiones ni modifica contenidos."
+msgstr "Autoriza Auditor en Integraciones para habilitar Recomendaciones IA en el informe de Productos (Auditor 0.3.29 o posterior). La vista funciona sin clave API, solo con hallazgos locales; no envía peticiones ni modifica contenidos."
+
+msgid "En Productos genera o consulta una auditoría y abre Recomendaciones IA. Revisa las tareas editoriales propuestas para identidad, usos, atributos, clasificación y coherencia. Cada recomendación procede de hallazgos de la muestra guardada y requiere revisión antes de editar el producto. No presupone una recomendación real de un asistente."
+msgstr "En Productos genera o consulta una auditoría y abre Recomendaciones IA. Revisa las tareas editoriales propuestas para identidad, usos, atributos, clasificación y coherencia. Cada recomendación procede de hallazgos de la muestra guardada y requiere revisión antes de editar el producto. No presupone una recomendación real de un asistente."
+
+msgid "La tabla utiliza una muestra acotada. Un producto sin recomendación no queda certificado como correcto y una recomendación no justifica inventar especificaciones. Conserva el JSON de auditoría para revisar los hallazgos completos."
+msgstr "La tabla utiliza una muestra acotada. Un producto sin recomendación no queda certificado como correcto y una recomendación no justifica inventar especificaciones. Conserva el JSON de auditoría para revisar los hallazgos completos."
+
+msgid "TaxoCommerce AI incorpora la vista de Auditor mediante los hooks taxocommerce_auditor_report_views y taxocommerce_auditor_render_report_view. El registro y el renderizado verifican la autorización. Las capacidades locales se anuncian mediante taxocommerce_ai_capability_labels, sin registrar operaciones de API."
+msgstr "TaxoCommerce AI incorpora la vista de Auditor mediante los hooks taxocommerce_auditor_report_views y taxocommerce_auditor_render_report_view. El registro y el renderizado verifican la autorización. Las capacidades locales se anuncian mediante taxocommerce_ai_capability_labels, sin registrar operaciones de API."
+
+msgid "Al mantener esta vista, comprueba que las propuestas conservan su evidencia y destino de edición, que no inventan especificaciones y que no disparan una auditoría nueva al abrirla. La validación no demuestra por sí sola el posicionamiento o la visibilidad de un producto en IA."
+msgstr "Al mantener esta vista, comprueba que las propuestas conservan su evidencia y destino de edición, que no inventan especificaciones y que no disparan una auditoría nueva al abrirla. La validación no demuestra por sí sola el posicionamiento o la visibilidad de un producto en IA."
+
+msgid "Recomendaciones IA (reglas locales, sin coste de API)"
+msgstr "Recomendaciones IA (reglas locales, sin coste de API)"
+
+msgid "Recomendaciones IA (requiere Auditor 0.3.29 o posterior)"
+msgstr "Recomendaciones IA (requiere Auditor 0.3.29 o posterior)"
+
+msgid "Recomendaciones IA"
+msgstr "Recomendaciones IA"
+
+msgid "Identificar el producto con un título preciso y verificable."
+msgstr "Identificar el producto con un título preciso y verificable."
+
+msgid "Redactar un resumen que indique qué es el producto y para qué sirve, usando solo datos confirmados."
+msgstr "Redactar un resumen que indique qué es el producto y para qué sirve, usando solo datos confirmados."
+
+msgid "Documentar aplicaciones, límites, contenido y especificaciones respaldadas por la ficha del fabricante."
+msgstr "Documentar aplicaciones, límites, contenido y especificaciones respaldadas por la ficha del fabricante."
+
+msgid "Asignar una categoría WooCommerce existente que corresponda a la función real del producto."
+msgstr "Asignar una categoría WooCommerce existente que corresponda a la función real del producto."
+
+msgid "Contrastar el atributo y el título con la referencia del fabricante antes de corregir la especificación."
+msgstr "Contrastar el atributo y el título con la referencia del fabricante antes de corregir la especificación."
+
+msgid "Verificar la unidad y el valor técnico frente a la fuente original; no cambiar etiquetas automáticamente."
+msgstr "Verificar la unidad y el valor técnico frente a la fuente original; no cambiar etiquetas automáticamente."
+
+msgid "Comprobar que título y resumen describen el mismo artículo; la diferencia de palabras no prueba un error."
+msgstr "Comprobar que título y resumen describen el mismo artículo; la diferencia de palabras no prueba un error."
+
+msgid "Comprobar si existe una referencia o SKU estable del fabricante y documentarla si está verificada."
+msgstr "Comprobar si existe una referencia o SKU estable del fabricante y documentarla si está verificada."
+
+msgid "Reparar la lectura del producto antes de evaluar su información para asistentes."
+msgstr "Reparar la lectura del producto antes de evaluar su información para asistentes."
+
+msgid "Revisión humana necesaria"
+msgstr "Revisión humana necesaria"
+
+msgid "Identidad"
+msgstr "Identidad"
+
+msgid "Usos"
+msgstr "Usos"
+
+msgid "Arquitectura"
+msgstr "Arquitectura"
+
+msgid "Especificaciones"
+msgstr "Especificaciones"
+
+msgid "Coherencia"
+msgstr "Coherencia"
+
+msgid "Técnica"
+msgstr "Técnica"
+
+msgid "Recomendaciones para búsquedas con IA"
+msgstr "Recomendaciones para búsquedas con IA"
+
+msgid "Propuestas basadas en hallazgos verificables del último análisis de productos. No son puntuaciones de ChatGPT, Copilot ni Gemini, ni garantizan recomendaciones. Ningún contenido se modifica automáticamente."
+msgstr "Propuestas basadas en hallazgos verificables del último análisis de productos. No son puntuaciones de ChatGPT, Copilot ni Gemini, ni garantizan recomendaciones. Ningún contenido se modifica automáticamente."
+
+msgid "Cobertura: solo hallazgos incluidos en la muestra guardada del informe. Para revisar todo el catálogo, ejecuta la auditoría completa y consulta el JSON completo; esta vista no representa necesariamente todas las incidencias."
+msgstr "Cobertura: solo hallazgos incluidos en la muestra guardada del informe. Para revisar todo el catálogo, ejecuta la auditoría completa y consulta el JSON completo; esta vista no representa necesariamente todas las incidencias."
+
+msgid "No hay recomendaciones sustentadas en los hallazgos conservados. Esto no certifica que los productos estén optimizados para IA."
+msgstr "No hay recomendaciones sustentadas en los hallazgos conservados. Esto no certifica que los productos estén optimizados para IA."
+
+msgid "Prioridad"
+msgstr "Prioridad"
+
+msgid "Producto"
+msgstr "Producto"
+
+msgid "Área"
+msgstr "Área"
+
+msgid "Evidencia"
+msgstr "Evidencia"
+
+msgid "Propuesta"
+msgstr "Propuesta"
+
+msgid "Estado"
+msgstr "Estado"

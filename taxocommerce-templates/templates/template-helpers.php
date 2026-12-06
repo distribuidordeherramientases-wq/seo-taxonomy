@@ -1297,6 +1297,9 @@ if (!function_exists('dht_shared_render_category_compare_assets')) {
                 document.querySelectorAll('[data-dht-category-compare]').forEach(initCompare);
             }
 
+            // REST consumers insert cards after DOMContentLoaded. Expose the
+            // same initializer without duplicating any compare state or UI.
+            window.dhtInitCategoryCompare = initAll;
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', initAll);
             } else {

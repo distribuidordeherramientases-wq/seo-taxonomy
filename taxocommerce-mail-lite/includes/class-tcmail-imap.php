@@ -11,7 +11,8 @@ defined( 'ABSPATH' ) || exit;
 final class TCMAIL_IMAP {
     const MAX_RESPONSE = 3145728;
     const MAX_MESSAGE = 2097152;
-    const INBOX_LIMIT = 12;
+    const PAGE_SIZE = 20;
+    private $message_count = 0;
     private $stream;
     private $counter = 0;
 
@@ -59,7 +60,11 @@ final class TCMAIL_IMAP {
         }
         try {
             $this->command( 'LOGIN ' . self::quote( $account['username'] ) . ' ' . self::quote( $account['password'] ), 65536 );
-            $this->command( 'EXAMINE "INBOX"', 65536 );
+            $mailbox = $this->command( 'EXAMINE "INBOX"', 65536 );
+            if ( ! preg_match( '/^\* ([0-9]+) EXISTS\r?$/mi', $mailbox['response'], $matches ) ) {
+                throw new RuntimeException( 'imap_missing_message_count' );
+            }
+            $this->message_count = (int) $matches[1];
         } catch ( RuntimeException $failure ) {
             $this->disconnect();
             throw $failure;
@@ -120,13 +125,24 @@ final class TCMAIL_IMAP {
         throw new RuntimeException( 'imap_response_too_large' );
     }
 
-    public function inbox() {
-        $search = $this->command( 'UID SEARCH ALL', self::MAX_RESPONSE );
-        if ( ! preg_match( '/^\* SEARCH(?: ([0-9 ]+))?/m', $search['response'], $matches ) ) {
+    public function inbox_page_count() {
+        return max( 1, (int) ceil( $this->message_count / self::PAGE_SIZE ) );
+    }
+
+    public function inbox( $page = 1 ) {
+        $page = max( 1, min( (int) $page, $this->inbox_page_count() ) );
+        $last = $this->message_count - ( $page - 1 ) * self::PAGE_SIZE;
+        if ( $last < 1 ) {
             return array();
         }
+        $first = max( 1, $last - self::PAGE_SIZE + 1 );
+        // Restrict the search to this page's sequence numbers, not the mailbox's total size.
+        $search = $this->command( 'UID SEARCH ' . $first . ':' . $last, 65536 );
+        if ( ! preg_match( '/^\* SEARCH(?: ([0-9 ]+))?/m', $search['response'], $matches ) ) {
+            throw new RuntimeException( 'imap_search_failed' );
+        }
         $uids = isset( $matches[1] ) && '' !== trim( $matches[1] ) ? preg_split( '/\s+/', trim( $matches[1] ) ) : array();
-        $uids = array_slice( array_reverse( $uids ), 0, self::INBOX_LIMIT );
+        rsort( $uids, SORT_NUMERIC );
         $messages = array();
         foreach ( $uids as $uid ) {
             if ( ! preg_match( '/^[0-9]+$/', $uid ) || 0 === (int) $uid ) {

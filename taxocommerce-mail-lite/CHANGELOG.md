@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.9 — 2026-12-06 (#3322)
+- Remove the total inbox message limit and add pagination of 20 messages per page, preserving read-only IMAP and message navigation.
+
 ## 0.1.8 — 2026-11-30 (#3148)
 - Respect administrator locale variants and translate plugin descriptions, header labels, activation guard and functional Autocheck results. Preserve accounts, protocols, saved reports and the independent Lite domain.
 - Verify exact and regional locale selection, official-pack precedence, rendered administration labels and POT/PO/MO consistency without contacting mail servers.

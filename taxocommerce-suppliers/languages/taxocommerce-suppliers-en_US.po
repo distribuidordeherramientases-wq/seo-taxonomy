@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.44\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.45\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2690,3 +2690,21 @@ msgstr "Select a supplier before enabling WooCommerce stock updates."
 
 msgid "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."
 msgstr "Updates accepted supplier inventory only when the exact reference is verified. WooCommerce stock is optional. Prices are never updated."
+
+msgid "Filters apply to new scans and indexed checks; they never change a running scan."
+msgstr "Filters apply to new scans and indexed checks; they never change a running scan."
+
+msgid "Previous link checks (read-only)"
+msgstr "Previous link checks (read-only)"
+
+msgid "Refresh status"
+msgstr "Refresh status"
+
+msgid "Repetition and WooCommerce updates apply only to availability updates, never to read-only checks."
+msgstr "Repetition and WooCommerce updates apply only to availability updates, never to read-only checks."
+
+msgid "Completed scan cycles (last 30)"
+msgstr "Completed scan cycles (last 30)"
+
+msgid "In Synchronization, use the common filters, then expand Check indexed availability and choose a source or All configured sources. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
+msgstr "In Synchronization, use the common filters, then expand Check indexed availability and choose a source or All configured sources. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."

@@ -4,7 +4,7 @@ Tags: email, imap, smtp, webmail, multiple-accounts
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.8
+Stable tag: 0.1.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,7 +44,7 @@ At Webempresa, obtain the correct hostnames under WePanel > Email > Email Client
 
 == Lite / Pro editions ==
 
-Mail Lite is completely usable without Pro and without any external TaxoCommerce plugin. The in-plugin Pro tab is informational only; no Pro code, payment gate or license verification is bundled. The Pro information tab describes implemented Pro capabilities: folder management, sent-item browsing, move-to-Trash and restore, bulk message operations, and server-side search. Pro is a test release; commercial availability is not confirmed. No release date or price is promised. The free edition currently shows the newest 12 inbox messages and does not provide a Sent folder view or permanent deletion.
+Mail Lite is completely usable without Pro and without any external TaxoCommerce plugin. The in-plugin Pro tab is informational only; no Pro code, payment gate or license verification is bundled. The Pro information tab describes implemented Pro capabilities: folder management, sent-item browsing, move-to-Trash and restore, bulk message operations, and server-side search. Pro is a test release; commercial availability is not confirmed. No release date or price is promised. The free edition provides access to all inbox messages through pagination and does not provide a Sent folder view or permanent deletion.
 
 == Frequently Asked Questions ==
 
@@ -61,6 +61,9 @@ No. SMTP configured for a mailbox in this plugin is used only by this plugin, no
 No. In this initial version, only administrators can access mail and manage accounts.
 
 == Changelog ==
+
+= 0.1.9 =
+* Remove the inbox message cap; navigate all messages in pages of 20 without changing read status. Issue #3322.
 
 = 0.1.8 =
 * Respect administrator locale variants and translate plugin descriptions, header labels, activation guard and functional Autocheck results. Preserve accounts, protocols, saved reports and the independent Lite domain. Issue #3148.
