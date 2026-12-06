@@ -117,11 +117,31 @@ final class TCT_Header_Editor {
         foreach ( self::MARKETS as $market ) {
             $configs[ $market ] = array( 'desktop' => self::config( $market, 'desktop' ), 'mobile' => self::config( $market, 'mobile' ) );
         }
+        // Only resolve image attachments already referenced by header drafts.
+        $images = array();
+        foreach ( $configs as $market_config ) {
+            foreach ( $market_config as $device_config ) {
+                foreach ( $device_config['blocks'] as $block ) {
+                    if ( ! in_array( $block['type'], array( 'image', 'logo' ), true ) || empty( $block['image_id'] ) ) {
+                        continue;
+                    }
+                    $image_id = absint( $block['image_id'] );
+                    if ( 'attachment' !== get_post_type( $image_id ) || ! wp_attachment_is_image( $image_id ) ) {
+                        continue;
+                    }
+                    $url = wp_get_attachment_image_url( $image_id, 'medium' );
+                    if ( $url ) {
+                        $images[ $image_id ] = $url;
+                    }
+                }
+            }
+        }
         wp_add_inline_script( 'tct-header-editor', 'window.TCTHeaderEditor = ' . wp_json_encode( array(
+            'images' => $images,
             'configs' => $configs,
             'siteName' => get_bloginfo( 'name' ),
             'siteDescription' => get_bloginfo( 'description' ),
-            'logoUrl' => get_site_icon_url( 96 ),
+            'logoUrl' => (int) get_theme_mod( 'custom_logo' ) ? wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) : get_site_icon_url( 96 ),
             'menus' => array_map( static function ( $menu ) {
                 return array( 'id' => $menu->term_id, 'name' => $menu->name );
             }, wp_get_nav_menus() ),

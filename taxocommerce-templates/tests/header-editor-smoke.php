@@ -40,4 +40,16 @@ $custom = TCT_Header_Editor::normalize( array(
 expect_header( $custom['columns'] === array( 35, 65 ), 'valid custom widths' );
 expect_header( $custom['palette'] === 'green', 'custom palette' );
 expect_header( TCT_Header_Editor::market( 'unknown' ) === 'ES', 'market isolation' );
+$images = TCT_Header_Editor::normalize( array(
+    'columns' => array( 40, 60 ),
+    'blocks' => array(
+        array( 'id' => 'logo-one', 'type' => 'logo', 'column' => 1, 'image_id' => 123, 'enabled' => true ),
+        array( 'id' => 'image-one', 'type' => 'image', 'column' => 0, 'image_id' => 456, 'enabled' => true ),
+    ),
+) );
+expect_header( $images['blocks'][0]['image_id'] === 123, 'logo attachment survives normalization' );
+expect_header( $images['blocks'][0]['column'] === 1, 'relocated logo column survives normalization' );
+expect_header( $images['blocks'][1]['image_id'] === 456, 'image attachment survives normalization' );
+expect_header( $images['blocks'][1]['column'] === 0, 'relocated image column survives normalization' );
+
 echo "Header block editor schema: OK\n";

@@ -62,6 +62,24 @@
             changed();
             draw();
         }
+        // Keep the block order stable when crossing columns or inserting in a different position.
+        function relocate(id, targetColumn, beforeId) {
+            var rows = current().blocks;
+            var index = rows.findIndex(function (b) { return b.id === id; });
+            if (index < 0 || targetColumn < 0 || targetColumn >= current().columns.length || id === beforeId) { return; }
+            var item = rows.splice(index, 1)[0];
+            item.column = targetColumn;
+            var before = beforeId ? rows.findIndex(function (b) { return b.id === beforeId && b.column === targetColumn; }) : -1;
+            if (before < 0) {
+                var last = -1;
+                rows.forEach(function (b, i) { if (b.column === targetColumn) { last = i; } });
+                before = last + 1;
+            }
+            rows.splice(before, 0, item);
+            selected = id;
+            changed();
+            draw();
+        }
         function move(id, step) {
             var rows = current().blocks;
             var index = rows.findIndex(function (b) { return b.id === id; });
@@ -123,7 +141,7 @@
             current().columns.forEach(function (_w, i) {
                 var option = el('option', String(i + 1)); option.value = i; option.selected = i === b.column; pick.appendChild(option);
             });
-            pick.addEventListener('change', function () { b.column = Number(pick.value); changed(); draw(); });
+            pick.addEventListener('change', function () { relocate(b.id, Number(pick.value), null); });
             col.appendChild(pick); inspector.appendChild(col);
             if (['title', 'tagline', 'button', 'links'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field('Texto', b.text, function (v) { b.text = v; }));
@@ -132,20 +150,43 @@
                 inspector.appendChild(field('Enlace (URL)', b.url, function (v) { b.url = v; }, 'url'));
             }
             if (b.type === 'image' || b.type === 'logo') {
-                var imageSelect = btn('Elegir de Medios', function () {
-                    if (!window.wp || !wp.media) { return; }
-                    var frame = wp.media({ title: 'Seleccionar imagen', button: { text: 'Usar imagen' }, multiple: false, library: { type: 'image' } });
+                var mediaHint = el('p', 'Elige una imagen existente o súbela a la biblioteca de medios.');
+                inspector.appendChild(mediaHint);
+                var imageSelect = btn('Seleccionar o subir imagen', function () {
+                    if (!window.wp || !window.wp.media) {
+                        inspector.appendChild(el('p', 'No se ha podido abrir la biblioteca de medios. Recarga la página.', 'notice notice-error'));
+                        return;
+                    }
+                    var frame = window.wp.media({
+                        title: 'Logotipo e imágenes de cabecera',
+                        button: { text: 'Usar esta imagen' },
+                        multiple: false,
+                        library: { type: 'image' }
+                    });
                     frame.on('select', function () {
-                        var attachment = frame.state().get('selection').first().toJSON();
-                        b.image_id = attachment.id;
-                        // Visual preview only, image reference remains a Media Library attachment ID.
-                        b.image_preview = attachment.sizes && attachment.sizes.thumbnail ? attachment.sizes.thumbnail.url : attachment.url;
+                        var selection = frame.state().get('selection').first();
+                        if (!selection) { return; }
+                        var attachment = selection.toJSON();
+                        var id = Number(attachment.id) || 0;
+                        if (!id) { return; }
+                        b.image_id = id;
+                        config.images = config.images || {};
+                        config.images[id] = attachment.sizes && attachment.sizes.medium
+                            ? attachment.sizes.medium.url : attachment.url;
                         changed(); draw();
                     });
                     frame.open();
                 });
                 inspector.appendChild(imageSelect);
-                inspector.appendChild(el('p', b.image_id ? 'Imagen ID: ' + b.image_id : 'Sin imagen seleccionada.'));
+                if (b.image_id) {
+                    inspector.appendChild(el('p', 'Imagen seleccionada (ID ' + b.image_id + ').'));
+                    inspector.appendChild(btn('Quitar imagen', function () {
+                        b.image_id = 0;
+                        changed(); draw();
+                    }));
+                } else {
+                    inspector.appendChild(el('p', 'Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda.'));
+                }
             }
             if (b.type === 'search') { inspector.appendChild(el('p', 'Buscador básico (vista previa). La selección entre básico y Dependiente se configurará en otra fase.')); }
             if (b.type === 'menu') {
@@ -170,9 +211,35 @@
             current().columns.forEach(function (width, index) {
                 var column = el('section', null, 'tct-header-column');
                 column.style.flex = width + ' 1 0';
-                column.appendChild(el('h4', 'Columna ' + (index + 1)));
+                column.appendChild(el('h4', 'Columna ' + (index + 1) + ' · Arrastra bloques aquí'));
+                column.dataset.column = String(index);
+                column.addEventListener('dragover', function (event) {
+                    if (!event.dataTransfer || event.dataTransfer.types.indexOf('text/plain') < 0) { return; }
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = 'move';
+                    column.classList.add('is-drop-target');
+                });
+                column.addEventListener('dragleave', function (event) {
+                    if (!column.contains(event.relatedTarget)) { column.classList.remove('is-drop-target'); }
+                });
+                column.addEventListener('drop', function (event) {
+                    event.preventDefault();
+                    column.classList.remove('is-drop-target');
+                    var id = event.dataTransfer.getData('text/plain');
+                    if (!current().blocks.some(function (item) { return item.id === id; })) { return; }
+                    var target = event.target.closest('.tct-header-block');
+                    relocate(id, index, target && target.dataset.block !== id ? target.dataset.block : null);
+                });
                 current().blocks.filter(function (b) { return b.column === index; }).forEach(function (b) {
                     var block = el('div', null, 'tct-header-block' + (b.id === selected ? ' is-selected' : '') + (!b.enabled ? ' is-disabled' : ''));
+                    block.dataset.block = b.id;
+                    block.draggable = true;
+                    block.setAttribute('aria-label', labels[b.type] + '. Arrastra para mover entre columnas o usa el selector de columna.');
+                    block.addEventListener('dragstart', function (event) {
+                        event.dataTransfer.setData('text/plain', b.id);
+                        event.dataTransfer.effectAllowed = 'move';
+                    });
+                    block.appendChild(el('span', '⠿', 'tct-header-grip'));
                     block.appendChild(btn(labels[b.type], function () { selected = b.id; draw(); }, 'Editar ' + labels[b.type]));
                     block.appendChild(btn('↑', function () { move(b.id, -1); }, 'Subir'));
                     block.appendChild(btn('↓', function () { move(b.id, 1); }, 'Bajar'));
@@ -194,9 +261,15 @@
             else if (b.type === 'spacer') { content = el('div', ' ', 'tct-header-spacer'); }
             else if (b.type === 'image') { content = el('span', b.image_id ? 'Imagen #' + b.image_id : 'Selecciona imagen'); }
             else { content = el('span', b.text || labels[b.type]); }
-            if (b.image_preview && (b.type === 'image' || b.type === 'logo')) {
-                content = el('img');
-                content.src = b.image_preview; content.alt = b.text || labels[b.type];
+            // The attachment ID is persisted; resolve URLs from WordPress when reopening drafts.
+            if (b.type === 'image' || b.type === 'logo') {
+                var url = b.image_id && config.images ? config.images[b.image_id] : '';
+                if (!url && b.type === 'logo' && !b.image_id) { url = config.logoUrl || ''; }
+                if (url) {
+                    content = el('img');
+                    content.src = url;
+                    content.alt = b.text || labels[b.type];
+                }
             }
             content.classList.add('tct-header-preview-block');
             return content;
