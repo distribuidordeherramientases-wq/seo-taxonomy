@@ -792,7 +792,6 @@ final class TaxoCommerce_Dependiente_Search {
                 <div class="tcd-discovery-sections" hidden></div>
                 <div class="tcd-discovery-affiliates" hidden></div>
             </div>
-            <p class="tcd-assistant-note">Dependiente interpreta la necesidad con conocimiento semántico, memoria L9 y feedback validado de uso real.</p>
         </div>
         <script>
         (function(){
