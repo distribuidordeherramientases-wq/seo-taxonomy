@@ -1,3 +1,7 @@
+## [0.3.29] — 2026-12-06 — Extensiones opcionales de informes (#3325)
+
+- Transferir la vista de recomendaciones IA y sus nueve reglas de presentación a TaxoCommerce AI. Exponer extensiones de informe de solo lectura mediante hooks de WordPress. Conservar auditorías, KPIs, hallazgos, informes, exportaciones, datos y funcionamiento autónomo. Refs #3325.
+
 ## [0.3.28] — 2026-12-03 — Traducciones administrativas (#3188)
 
 - 110 nuevas cadenas gettext por idioma (ES, EN, FR, DE, NL): chequeo de código, recomendaciones IA, manuales y diagnósticos. Las etiquetas visibles de estado y área se traducen sin cambiar sus identificadores técnicos, informes ni auditorías. Regresión de paridad exacta POT/PO/MO y conservación de traducciones previas.

@@ -224,7 +224,9 @@ final class TCAI_Admin {
         foreach ( $rows as $owner => $info ) {
             $metrics = TCAI_Engine::metrics( $ledger, TCAI_Engine::month(), $owner );
             $operations = TCAI_Engine::capabilities( $owner );
-            $labels = array_column( $operations, 'label' );
+            // Local extensions describe their capabilities without registering billable operations.
+            $labels = apply_filters( 'taxocommerce_ai_capability_labels', array_column( $operations, 'label' ), $owner, $info );
+            $labels = is_array( $labels ) ? array_filter( $labels, 'is_string' ) : array();
             echo '<tr><td><strong>' . esc_html( $info['name'] ) . '</strong><br>' . esc_html( $info['version'] ) . '</td>';
             echo '<td>' . esc_html( $info['active'] ? __( 'Active', 'taxocommerce-ai' ) : __( 'Inactive or absent', 'taxocommerce-ai' ) ) . '</td>';
             echo '<td>' . esc_html( TCAI_Engine::SELF === $owner ? __( 'Manual connection test', 'taxocommerce-ai' ) : ( $labels ? implode( '; ', $labels ) : __( 'Pending definition', 'taxocommerce-ai' ) ) ) . '</td>';
@@ -260,7 +262,13 @@ final class TCAI_Admin {
         echo '<h2>' . esc_html__( 'User manual', 'taxocommerce-ai' ) . '</h2>';
         echo '<p>' . esc_html__( 'Configure a project API key on the server, enter the model and its current rates, set a small budget and explicitly test the connection. In Integrations, authorize each desired plugin. Inactive plugins never execute requests. Pending definition means there is no AI functionality yet.', 'taxocommerce-ai' ) . '</p>';
         echo '<p>' . esc_html__( 'Review the estimated usage and the OpenAI billing dashboard. UTC monthly counters do not match subscription credit renewal dates. Unconfirmed cost remains reserved when usage is unavailable. No automatic retries or external search are enabled.', 'taxocommerce-ai' ) . '</p>';
+        echo '<h3>' . esc_html__( 'Recomendaciones IA en Productos', 'taxocommerce-ai' ) . '</h3>';
+        echo '<p>' . esc_html__( 'Autoriza Auditor en Integraciones para habilitar Recomendaciones IA en el informe de Productos (Auditor 0.3.29 o posterior). La vista funciona sin clave API, solo con hallazgos locales; no envía peticiones ni modifica contenidos.', 'taxocommerce-ai' ) . '</p>';
+        echo '<p>' . esc_html__( 'En Productos genera o consulta una auditoría y abre Recomendaciones IA. Revisa las tareas editoriales propuestas para identidad, usos, atributos, clasificación y coherencia. Cada recomendación procede de hallazgos de la muestra guardada y requiere revisión antes de editar el producto. No presupone una recomendación real de un asistente.', 'taxocommerce-ai' ) . '</p>';
+        echo '<p>' . esc_html__( 'La tabla utiliza una muestra acotada. Un producto sin recomendación no queda certificado como correcto y una recomendación no justifica inventar especificaciones. Conserva el JSON de auditoría para revisar los hallazgos completos.', 'taxocommerce-ai' ) . '</p>';
         echo '<h2>' . esc_html__( 'Technical manual', 'taxocommerce-ai' ) . '</h2>';
+        echo '<p>' . esc_html__( 'TaxoCommerce AI incorpora la vista de Auditor mediante los hooks taxocommerce_auditor_report_views y taxocommerce_auditor_render_report_view. El registro y el renderizado verifican la autorización. Las capacidades locales se anuncian mediante taxocommerce_ai_capability_labels, sin registrar operaciones de API.', 'taxocommerce-ai' ) . '</p>';
+        echo '<p>' . esc_html__( 'Al mantener esta vista, comprueba que las propuestas conservan su evidencia y destino de edición, que no inventan especificaciones y que no disparan una auditoría nueva al abrirla. La validación no demuestra por sí sola el posicionamiento o la visibilidad de un producto en IA.', 'taxocommerce-ai' ) . '</p>';
         echo '<p>' . esc_html__( 'Register future operations through taxocommerce_ai_register_operations and TCAI_Engine::register(). Each contract defines a label, version, instructions, strict object schema and local semantic validator. Call TCAI_Engine::execute() only after local capability checks. The engine is administrator-only and returns validated data or WP_Error; it never applies changes.', 'taxocommerce-ai' ) . '</p>';
         echo '<p>' . esc_html__( 'The fixed HTTPS endpoint uses the WordPress HTTP API, store=false, no tools, a bounded request and one in-flight request. Technical history holds hashes, model, operation, status, token counts, configured rates and estimated cost. A stale tcai_request_lock must only be removed by an administrator after confirming no request is running. Do not delete the usage ledger to bypass the budget.', 'taxocommerce-ai' ) . '</p>';
         echo '<p>' . esc_html__( 'OpenAI processes the explicitly submitted request. Review its terms, privacy and retention policies before sending personal data. This version does not submit store content.', 'taxocommerce-ai' ) . '</p>';
@@ -274,6 +282,8 @@ final class TCAI_Admin {
             'plugin' => 'taxocommerce-ai', 'version' => TCAI_VERSION, 'time' => gmdate( 'c' ),
             'local' => array(
                 'engine_loaded' => class_exists( 'TCAI_Engine' ),
+                'auditor_integration_loaded' => class_exists( 'TCAI_Auditor_Integration' ),
+                'auditor_view_hook_registered' => false !== has_filter( 'taxocommerce_auditor_report_views', array( 'TCAI_Auditor_Integration', 'views' ) ),
                 'http_api_available' => function_exists( 'wp_remote_post' ),
                 'schema_validator_available' => function_exists( 'rest_validate_value_from_schema' ),
                 'inventory_available' => is_array( $items ),

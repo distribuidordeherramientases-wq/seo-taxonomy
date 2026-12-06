@@ -2,7 +2,7 @@
 // Offline test: no WordPress server, API key or network needed.
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'TCAI_OPENAI_API_KEY', 'dummy-test-only' );
-define( 'TCAI_VERSION', '0.1.1' );
+define( 'TCAI_VERSION', '0.1.2' );
 $GLOBALS['opts'] = array();
 $GLOBALS['calls'] = 0;
 $GLOBALS['response'] = array();
@@ -19,8 +19,8 @@ function wp_salt( $s ) { return 'test-salt'; }
 function sanitize_text_field( $s ) { return $s; }
 function current_user_can( $s ) { return $GLOBALS['admin']; }
 function wp_supports_ai() { return $GLOBALS['ai_allowed']; }
-function get_plugins() { return array('taxocommerce-ai/taxocommerce-ai.php'=>array('Name'=>'AI','Version'=>'0.1.1'),'taxocommerce-core/taxocommerce-core.php'=>array('Name'=>'Core','Version'=>'1'),'taxocommerce-faqs/taxocommerce-faqs.php'=>array('Name'=>'FAQs','Version'=>'1'),'other/other.php'=>array('Name'=>'Other','Version'=>'1')); }
-function is_plugin_active( $s ) { return 'taxocommerce-faqs/taxocommerce-faqs.php' !== $s; }
+function get_plugins() { return array('taxocommerce-ai/taxocommerce-ai.php'=>array('Name'=>'AI','Version'=>'0.1.2'),'taxocommerce-core/taxocommerce-core.php'=>array('Name'=>'Core','Version'=>'1'),'taxocommerce-faqs/taxocommerce-faqs.php'=>array('Name'=>'FAQs','Version'=>'1'),'other/other.php'=>array('Name'=>'Other','Version'=>'1')) + ($GLOBALS['extra_plugins'] ?? array()); }
+function is_plugin_active( $s ) { return 'taxocommerce-faqs/taxocommerce-faqs.php' !== $s && !in_array($s,$GLOBALS['inactive_plugins'] ?? array(),true); }
 class WP_Error { private $code; function __construct($c,$m){$this->code=$c;} function get_error_code(){return $this->code;} }
 function is_wp_error($v){return $v instanceof WP_Error;}
 function rest_validate_value_from_schema($v,$s,$p){return array_keys($v)===$s['required'] && is_string($v['status']??null) ? true : new WP_Error('schema','');}
@@ -92,4 +92,57 @@ if (!function_exists('taxocommerce_core')) {
 $GLOBALS['registered_menus'] = array();
 TCAI_Admin::menu();
 expect($GLOBALS['registered_menus'] === array(array('sub', array('taxocommerce-core','TaxoCommerce AI','TaxoCommerce AI','manage_options','taxocommerce-ai',array('TCAI_Admin','screen')))), 'Core family submenu only, unchanged slug and capability');
+
+// Auditor recommendations are an optional LOCAL capability, not a paid operation.
+function add_filter($hook,$callback,$priority=10,$args=1){$GLOBALS['tcai_filters'][$hook][]=$callback;}
+function add_action($hook,$callback,$priority=10,$args=1){$GLOBALS['tcai_actions'][$hook][]=$callback;}
+function apply_filters($hook,$value,...$args){foreach($GLOBALS['tcai_filters'][$hook]??array() as $callback){$value=$callback($value,...$args);}return $value;}
+function do_action($hook,...$args){foreach($GLOBALS['tcai_actions'][$hook]??array() as $callback){$callback(...$args);}}
+function absint($v){return abs((int)$v);}
+function esc_html($v){return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');}
+function esc_html__($v,$domain=''){return esc_html($v);}
+function esc_url($v){return esc_html($v);}
+function get_edit_post_link($id,$context=''){return '/wp-admin/post.php?post='.$id.'&action=edit';}
+require dirname(__DIR__).'/includes/class-tcai-auditor-integration.php';
+TCAI_Auditor_Integration::register();
+$auditor=TCAI_Auditor_Integration::OWNER;
+$local_views=static function($scope='products'){return apply_filters('taxocommerce_auditor_report_views',array(),$scope);};
+$render_local=static function($view,$scope,$report){ob_start();do_action('taxocommerce_auditor_render_report_view',$view,$scope,$report);return ob_get_clean();};
+$local_report=array('findings_sample'=>array());
+$codes=array('product_missing_title'=>'identity','product_missing_excerpt'=>'use_case','product_missing_description'=>'use_case','product_without_category'=>'architecture','product_attribute_title_conflict'=>'specifications','product_tag_numeric_conflict'=>'specifications','product_title_excerpt_drift'=>'consistency','product_no_stable_sku'=>'identity','product_unreadable'=>'technical');
+foreach($codes as $code=>$area){$local_report['findings_sample'][]=array('entity_type'=>'product','entity_id'=>7,'title'=>'<Test>','code'=>$code,'evidence'=>'<Evidence>','priority'=>'P1');}
+$local_report['findings_sample'][]=array('entity_type'=>'page','code'=>'product_missing_title');
+$local_report['findings_sample'][]=array('entity_type'=>'product','code'=>'unrelated_rule');
+$local_snapshot=$local_report;
+$before_opts=$GLOBALS['opts'];$before_calls=$GLOBALS['calls'];
+expect($local_views()===array()&&$render_local('ai','products',$local_report)==='','Auditor absent: no view or output');
+$GLOBALS['extra_plugins'][$auditor]=array('Name'=>'Auditor','Version'=>'0.3.28');
+expect(strpos(implode(';',apply_filters('taxocommerce_ai_capability_labels',array(),$auditor,array('version'=>'0.3.28'))),'0.3.29')!==false,'old Auditor compatibility requirement visible');
+$GLOBALS['opts'][TCAI_Engine::ENABLED][$auditor]=true;
+expect($local_views()===array(),'old Auditor cannot activate new integration');
+$GLOBALS['extra_plugins'][$auditor]['Version']='0.3.29';
+unset($GLOBALS['opts'][TCAI_Engine::ENABLED][$auditor]);
+expect($local_views()===array()&&$render_local('ai','products',$local_report)==='','authorization required even for direct hook');
+expect(strpos(implode(';',apply_filters('taxocommerce_ai_capability_labels',array(),$auditor,array('version'=>'0.3.29'))),'sin coste')!==false,'local capability advertised before authorization');
+$GLOBALS['opts'][TCAI_Engine::ENABLED][$auditor]=true;
+expect($local_views()===array('ai'=>'Recomendaciones IA')&&$local_views('categories')===array(),'only authorized products report gets tab');
+$rows=TCAI_Auditor_Integration::from_report($local_report);
+expect(count($rows)===9&&array_column($rows,'area','code')===$codes,'all nine original recommendation rules and stable areas retained');
+expect($rows[0]['priority']==='P1'&&$rows[0]['entity_id']===7&&$rows[0]['evidence']==='<Evidence>','recommendations preserve original report evidence');
+$html=$render_local('ai','products',$local_report);
+expect(strpos($html,'&lt;Evidence&gt;')!==false&&strpos($html,'&lt;Test&gt;')!==false&&strpos($html,'post=7')!==false,'read-only view escapes evidence and preserves edit link');
+expect($render_local('ai','categories',$local_report)===''&&$render_local('other','products',$local_report)==='','direct hook limited to intended scope and view');
+$many=array('findings_sample'=>array_fill(0,205,$local_report['findings_sample'][0]));
+expect(substr_count($render_local('ai','products',$many),'<tr>')===201,'original 200-row limit preserved');
+$GLOBALS['admin']=false;
+expect($local_views()===array()&&$render_local('ai','products',$local_report)==='','non-admin cannot expose or render');
+$GLOBALS['admin']=true;
+$GLOBALS['inactive_plugins']=array($auditor);
+expect($local_views()===array()&&$render_local('ai','products',$local_report)==='','inactive Auditor cannot expose or render');
+$GLOBALS['inactive_plugins']=array();
+unset($GLOBALS['opts'][TCAI_Engine::ENABLED][$auditor]);
+expect($local_views()===array()&&$render_local('ai','products',$local_report)==='','revocation blocks direct hook');
+expect(TCAI_Engine::capabilities($auditor)===array()&&$GLOBALS['calls']===$before_calls,'no remote operation registered and zero additional API calls');
+expect($local_snapshot===$local_report&&$before_opts===$GLOBALS['opts'],'report, ledger and persisted options unchanged');
+
 echo "TaxoCommerce AI offline regression passed.\n";

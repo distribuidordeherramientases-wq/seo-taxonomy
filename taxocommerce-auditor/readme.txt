@@ -4,7 +4,7 @@ Tags: woocommerce, audit, seo, content, quality
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.28
+Stable tag: 0.3.29
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,7 +54,12 @@ No. Core and other TaxoCommerce modules provide optional integrations.
 
 No. It reads already-saved local evidence; no third-party requests are started.
 
+* Optional report views via the taxocommerce_auditor_report_views filter and taxocommerce_auditor_render_report_view action. The AI recommendations view is now supplied only by TaxoCommerce AI when authorized; Auditor remains independent.
+
 == Changelog ==
+
+= 0.3.29 =
+* Move AI recommendations to the optional AI plugin. Preserve all audit rules, persisted reports, exports and native report views. Refs #3325.
 
 = 0.3.28 =
 * Add 110 administrative gettext strings in ES, EN, FR, DE and NL, including Code Check findings and remedies, AI recommendations, manuals, and diagnostics. Localize displayed status and area labels while preserving technical identifiers, reports and audit behavior. Verify complete POT/PO/MO key and value parity. Continue using the WordPress administrator locale. Refs #3188.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-06 (#3325)
+
+- Optional Auditor integration: move the existing product recommendation rules and view to AI, use the authorized read-only report extension hooks, advertise local capability at zero API cost, and preserve the original report, evidence, edit links, bounded sample and 200-row display. No remote operation, data modification or request.
+
 ## 0.1.1 — 2026-12-06 (#3320)
 
 - Register AI inside the TaxoCommerce Core administration menu when Core is active; retain standalone access otherwise, with unchanged permissions and page URL.

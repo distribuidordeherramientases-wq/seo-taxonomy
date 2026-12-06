@@ -334,7 +334,34 @@ final class Admin {
         );
     }
 
+    /**
+     * Optional report view labels registered by trusted installed plugins.
+     *
+     * Extensions receive the scope, not the report, during registration.
+     * Their identifiers must not collide with any native report view.
+     */
+    private static function extension_views( $scope ) {
+        /**
+         * Filter additional report view labels.
+         *
+         * @param array  $extensions Map of view identifiers to translated labels.
+         * @param string $scope      Current validated audit scope.
+         */
+        $extensions = apply_filters( 'taxocommerce_auditor_report_views', array(), $scope );
+        $valid = array();
+        foreach ( (array) $extensions as $key => $label ) {
+            if ( ! is_string( $key ) || '' === $key || sanitize_key( $key ) !== $key ||
+                ! is_string( $label ) || '' === trim( $label ) ||
+                in_array( $key, array( 'summary', 'quality', 'plan', 'findings', 'context', 'history', 'balance' ), true ) ) {
+                continue;
+            }
+            $valid[ $key ] = $label;
+        }
+        return $valid;
+    }
+
     private static function render_report( $scope ) {
+        self::guard();
         $report = Runner::report( $scope );
         echo '<section class="taxocommerce-auditor-report">';
         echo '<h2>' . esc_html__( 'Detalle del informe', 'taxocommerce-auditor' ) . '</h2>';
@@ -344,7 +371,7 @@ final class Admin {
         }
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only report view selector.
-        $view = isset( $_GET['auditor_view'] ) ? sanitize_key( wp_unslash( $_GET['auditor_view'] ) ) : 'summary';
+        $view = isset( $_GET['auditor_view'] ) && is_string( $_GET['auditor_view'] ) ? sanitize_key( wp_unslash( $_GET['auditor_view'] ) ) : 'summary';
         $views = array(
             'summary'  => __( 'Resumen', 'taxocommerce-auditor' ),
             'quality'  => __( 'Calidad interna', 'taxocommerce-auditor' ),
@@ -353,12 +380,11 @@ final class Admin {
             'context'  => __( 'Contexto de decisión', 'taxocommerce-auditor' ),
             'history'  => __( 'Historial', 'taxocommerce-auditor' ),
         );
-        if ( 'products' === $scope ) {
-            $views['ai'] = __( 'Recomendaciones IA', 'taxocommerce-auditor' );
-        }
         if ( 'categories' === $scope ) {
             $views['balance'] = __( 'Reequilibrio', 'taxocommerce-auditor' );
         }
+        $extensions = self::extension_views( $scope );
+        $views += $extensions;
         if ( ! isset( $views[ $view ] ) ) {
             $view = 'summary';
         }
@@ -375,14 +401,22 @@ final class Admin {
             self::render_plan( $report );
         } elseif ( 'findings' === $view ) {
             self::render_findings( $report );
-        } elseif ( 'ai' === $view && 'products' === $scope ) {
-            AI_Recommendations::render( $report );
         } elseif ( 'balance' === $view ) {
             self::render_balance( $report );
         } elseif ( 'context' === $view ) {
             self::render_context( $report );
         } elseif ( 'history' === $view ) {
             self::render_history( $scope );
+        } elseif ( isset( $extensions[ $view ] ) ) {
+            /**
+             * Render a registered extension using the saved report (read only).
+             * The extension must verify its own authorization before rendering.
+             *
+             * @param string $view   Registered view identifier.
+             * @param string $scope  Current audit scope.
+             * @param array  $report Persisted, bounded report; no new audit is run.
+             */
+            do_action( 'taxocommerce_auditor_render_report_view', $view, $scope, $report );
         } else {
             self::render_summary( $report );
         }

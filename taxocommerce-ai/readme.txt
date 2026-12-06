@@ -4,7 +4,7 @@ Tags: ai, openai, integration, automation, administration
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Optional AI connection and usage monitoring foundation for TaxoCommerce.
 
 == Description ==
 
-Independent infrastructure for future AI features. Detects installed TaxoCommerce plugins, shows their activation state, allows administrators to authorize each individually and displays registered capabilities and usage. This first version registers no operation in another plugin and changes no catalog or customer content.
+Independent infrastructure for future AI features. Detects installed TaxoCommerce plugins, shows their activation state, allows administrators to authorize each individually and displays registered capabilities and usage. The optional Auditor integration provides a local recommendations view. No remote operation is registered in another plugin and no catalog or customer content is changed.
 
 * Optional OpenAI Responses API connection and explicit structured connection test.
 * Server-only API key via TCAI_OPENAI_API_KEY in wp-config.php.
@@ -21,6 +21,7 @@ Independent infrastructure for future AI features. Detects installed TaxoCommerc
 * Per-plugin request counts, tokens, errors, estimated costs and unconfirmed reserved costs; 12 UTC calendar months and last 100 technical records.
 * User and technical manuals, local functionality check and bounded static Code Check with JSON exports.
 * No WooCommerce or Core dependency. No external connection by default.
+* Optional Auditor 0.3.29+ product AI recommendations: authorize Auditor under Integrations, then open its saved Products report. The same nine local recommendation rules run without an API key, requests or cost. No content is sent or changed. Unauthorizing Auditor or disabling AI removes the view.
 
 Costs are estimates, not actual OpenAI invoices or subscription credit balances. Input cache discounts are not assumed. Failed or incomplete responses without usage retain a conservative reservation; no automatic retry. Configure provider-side controls and review actual billing. The connection test sends a small fixed instruction, not store data.
 
@@ -42,7 +43,7 @@ If an administrator explicitly tests the connection or an authorized future inte
 
 = Does this version automatically improve descriptions or update stock? =
 
-No. Integrations are pending definition. Each future plugin operation needs an explicit contract, authorization and local validation.
+No. Auditor recommendations are local, read-only suggestions; future external operations need an explicit contract, authorization and local validation.
 
 = Do I need Core or WooCommerce? =
 
@@ -53,6 +54,9 @@ No.
 No. Use an OpenAI API project key and check the API billing and credit balance separately.
 
 == Changelog ==
+
+= 0.1.2 =
+* Optional Auditor integration: move the existing product recommendation rules and view to AI, use the authorized read-only report extension hooks, advertise local capability at zero API cost, and preserve the original report, evidence, edit links, bounded sample and 200-row display. No remote operation, data modification or request. Refs #3325.
 
 = 0.1.1 =
 * Integrate the AI menu with the TaxoCommerce family when Core is active; preserve independent administration otherwise.
