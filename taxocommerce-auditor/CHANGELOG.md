@@ -1,3 +1,7 @@
+## [0.3.34] — 2026-12-06 — Controles unificados (#3363)
+
+- Formulario único de Productos con ámbito, filtros y velocidad comunes; acceso de solo lectura y mejora segura sin controles duplicados.
+
 ## [0.3.33] — 2026-12-06 — Auditoría y mejora en un recorrido (#3355)
 
 - Servicio opcional de inspección por producto, coordinación con el único recorrido combinado, con informes JSON de mejoras aplicadas y pendientes; las auditorías independientes siguen siendo de solo lectura.
