@@ -88,6 +88,15 @@
             changed();
             draw();
         }
+        function removeBlock(id) {
+            var item = current().blocks.find(function (block) { return block.id === id; });
+            if (!item) { return; }
+            if (!window.confirm('¿Eliminar el bloque «' + labels[item.type] + '» del borrador?')) { return; }
+            current().blocks = current().blocks.filter(function (block) { return block.id !== id; });
+            if (selected === id) { selected = ''; }
+            changed();
+            draw();
+        }
         function move(id, step) {
             var rows = current().blocks;
             var index = rows.findIndex(function (b) { return b.id === id; });
@@ -236,10 +245,7 @@
                 menus.addEventListener('change', function () { b.text = menus.value; changed(); });
                 menuLabel.appendChild(menus); inspector.appendChild(menuLabel);
             }
-            inspector.appendChild(btn('Eliminar bloque', function () {
-                current().blocks = current().blocks.filter(function (row) { return row.id !== b.id; });
-                selected = ''; changed(); draw();
-            }));
+            inspector.appendChild(btn('Eliminar bloque', function () { removeBlock(b.id); }));
         }
         function renderBlocks() {
             blocks.replaceChildren();
@@ -282,6 +288,7 @@
                         block.appendChild(btn(labels[b.type], function () { selected = b.id; draw(); }, 'Editar ' + labels[b.type]));
                         block.appendChild(btn('↑', function () { move(b.id, -1); }, 'Subir'));
                         block.appendChild(btn('↓', function () { move(b.id, 1); }, 'Bajar'));
+                        block.appendChild(btn('×', function () { removeBlock(b.id); }, 'Eliminar ' + labels[b.type]));
                         column.appendChild(block);
                     });
                     layout.appendChild(column);
