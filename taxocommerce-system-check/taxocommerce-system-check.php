@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.55
+ * Version: 0.2.56
  * Release Date: 2026-12-06
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.55' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.56' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -116,6 +116,11 @@ function taxocommerce_system_check_boot() {
     if ( is_readable( $storage_file ) ) {
         require_once $storage_file;
         TaxoCommerce_System_Check_Storage::boot();
+    }
+    $rotation_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-log-rotation.php';
+    if ( is_readable( $rotation_file ) ) {
+        require_once $rotation_file;
+        TaxoCommerce_System_Check_Log_Rotation::boot();
     }
     $checkout_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-checkout.php';
     if ( is_readable( $checkout_file ) ) {
@@ -540,6 +545,11 @@ function taxocommerce_system_check_url_audit_screen() {
 }
 
 function taxocommerce_system_check_deactivate() {
+    if ( class_exists( 'TaxoCommerce_System_Check_Log_Rotation', false ) ) {
+        TaxoCommerce_System_Check_Log_Rotation::deactivate();
+    } else {
+        wp_clear_scheduled_hook( 'taxocommerce_system_check_rotate_debug_log' );
+    }
     if ( class_exists( 'TaxoCommerce_System_Check_URL_Audit' ) ) {
         TaxoCommerce_System_Check_URL_Audit::deactivate();
     }

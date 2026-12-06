@@ -423,6 +423,9 @@ final class TaxoCommerce_System_Check_Storage {
     public static function render() {
         self::guard();
         echo '<section class="wrap"><h2>' . esc_html__( 'Storage cleanup', 'taxocommerce-system-check' ) . '</h2>';
+        if ( class_exists( 'TaxoCommerce_System_Check_Log_Rotation', false ) ) {
+            TaxoCommerce_System_Check_Log_Rotation::render();
+        }
         echo '<p>' . esc_html__( 'Inspect JSON, JSONL, CSV and logs in TaxoCommerce upload directories, WooCommerce logs and the top level of wp-content. Only known disposable files older than 30 days are eligible. Active reports, original CSVs, feeds, learning data, current logs and unknown files are protected.', 'taxocommerce-system-check' ) . '</p>';
         if ( is_multisite() ) {
             echo '<p class="notice notice-warning">' . esc_html__( 'Multisite: storage analysis is read-only to protect shared files.', 'taxocommerce-system-check' ) . '</p>';
