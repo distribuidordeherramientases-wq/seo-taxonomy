@@ -40,7 +40,7 @@ msgid "Checks notification email syntax only; does not send mail."
 msgstr "Vérifie uniquement la syntaxe de l'adresse de notification ; aucun e-mail n'est envoyé."
 
 msgid "Checks storage, replies, status changes and registered handlers using temporary records. No customer data or outgoing email is used."
-msgstr "Vérifie le stockage, les réponses, les changements d’état et les gestionnaires avec des enregistrements temporaires. Aucune donnée client ni aucun e-mail envoyé."
+msgstr "Vérifie le stockage, les réponses, les changements d’état et les gestionnaires enregistrés à l’aide d’enregistrements temporaires. Aucune donnée client n’est utilisée et aucun e-mail n’est envoyé."
 
 msgid "Closed"
 msgstr "Fermé"
@@ -103,7 +103,7 @@ msgid "Lite is free, independent and fully functional. Pro is a separate optiona
 msgstr "Lite est gratuite, indépendante et pleinement fonctionnelle. Pro est une extension distincte et facultative pour la gestion avancée des tickets."
 
 msgid "Mail delivery is not tested. No email was sent."
-msgstr "La livraison des e-mails n’est pas testée. Aucun e-mail n’a été envoyé."
+msgstr "L’acheminement des e-mails n’est pas vérifié. Aucun e-mail n’a été envoyé."
 
 #, php-format
 msgid "New activity on ticket #%d"
@@ -119,7 +119,7 @@ msgid "Not included"
 msgstr "Non inclus"
 
 msgid "Notifications use WordPress mail and the site administrator email. A successful mail call does not confirm delivery. Test with a mailbox you control."
-msgstr "Les notifications utilisent la messagerie WordPress et l’adresse de l’administrateur du site. Un appel réussi ne confirme pas la livraison. Testez avec une boîte que vous contrôlez."
+msgstr "Les notifications utilisent la messagerie WordPress et l’adresse e-mail de l’administrateur du site. Un appel réussi à la fonction d’envoi ne garantit pas la réception. Effectuez un test avec une boîte mail que vous contrôlez."
 
 msgid "Official plugin page"
 msgstr "Voir la fiche officielle"
@@ -164,7 +164,7 @@ msgid "Run functionality check"
 msgstr "Lancer le contrôle fonctionnel"
 
 msgid "Run the functionality check after installation. It uses temporary synthetic records, removes them and sends no email. Download the JSON report if you need support."
-msgstr "Lancez le contrôle fonctionnel après l’installation. Il utilise des données synthétiques temporaires, les supprime et n’envoie aucun e-mail. Téléchargez le rapport JSON si nécessaire."
+msgstr "Lancez le contrôle fonctionnel après l’installation. Il utilise des enregistrements de test temporaires, les supprime et n’envoie aucun e-mail. Téléchargez le rapport JSON si vous avez besoin d’assistance."
 
 msgid "Run the functionality check first."
 msgstr "Lancez d’abord le contrôle fonctionnel."
@@ -191,7 +191,7 @@ msgid "Support"
 msgstr "Assistance"
 
 msgid "Synthetic ticket is excluded from public and staff views."
-msgstr "Le ticket synthétique est exclu des vues publiques et administratives."
+msgstr "Le ticket de test est exclu des vues publiques et de celles du personnel."
 
 msgid "Table available"
 msgstr "Table disponible"
