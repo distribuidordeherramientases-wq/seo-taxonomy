@@ -1,3 +1,7 @@
+## [0.2.45] — 2026-12-06 — Unified supplier synchronization (#3324)
+
+- Consolidate supplier synchronization (#3324): one persistent direct worker and JSON-LD adapter for read-only checks and explicit availability updates, with the same supplier/market/ID/SKU/product/hierarchy/category filters. Prices remain informational; no price or content writes. Indexed search remains explicit, provisional and bounded. Preserve old job tokens, checkpoints, schedules and safeguards. Show the operation mode, recent observations and the last 30 completed cycle summaries in the diagnostic JSON. Older link logs remain accessible until expiry. Independent per-provider recurring schedules remain a separate enhancement; the installation still runs a single active job.
+
 ## [0.2.44] — 2026-12-06 — Verified WooCommerce stock synchronization (#3310)
 
 - Add explicit optional WooCommerce availability propagation to the persistent worker for any selected supplier. Require HTTP 200, exact matched availability, current committed observation, explicit product identity and permissions. Preserve stock on HTTP errors or ambiguity, skip uncertain alternative sources, unsupported and quantity-managed products; update only the stock status of published simple status-only products using WooCommerce CRUD. Persist latest outcome per reference and cycle counters; old jobs remain inventory-only. No price, quantity, content or publication changes. Issue #3310.

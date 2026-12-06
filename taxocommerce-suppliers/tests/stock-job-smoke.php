@@ -94,6 +94,9 @@ foreach ( range( 1, 5 ) as $level ) { tcsup_assert( TCSUP_Stock_Job::limits( $le
 
 final class TCSUP_Stock_Test_DB {
 	public $prefix = 'fixture_';
+	public $term_relationships = 'fixture_term_relationships';
+	public $term_taxonomy = 'fixture_term_taxonomy';
+	public $categories = array();
 	public $last_error = '';
 	public $args = array();
 	public $rows = array();
@@ -101,7 +104,7 @@ final class TCSUP_Stock_Test_DB {
 	public $interrupt = false;
 	public $writes = 0;
 
-	public function prepare( $sql, ...$args ) { $this->args = $args; return $sql; }
+	public function prepare( $sql, ...$args ) { $this->args = 1 === count( $args ) && is_array( $args[0] ) ? $args[0] : $args; return $sql; }
 	public function get_var( $sql ) {
 		if ( false !== strpos( $sql, 'GET_LOCK' ) ) {
 			if ( $this->locked ) { return '0'; }
@@ -123,6 +126,13 @@ final class TCSUP_Stock_Test_DB {
 		}
 		throw new RuntimeException( 'Unexpected SQL: ' . $sql );
 	}
+	private function in_scope( $item, $args ) {
+		list( $object, , $sku, , $woo, , $category_active, , , , $categories ) = $args;
+		return ( ! $object || (int) $item['object_id'] === $object )
+			&& ( '' === $sku || $sku === $item['sku'] || ( $woo && (int) $item['object_id'] === $woo ) )
+			&& ( ! $category_active || ( '' !== $categories && array_intersect( explode( ',', $categories ), $this->categories[ $item['object_id'] ] ?? array() ) ) );
+	}
+
 	public function get_results( $sql, $format ) {
 		if ( false !== strpos( $sql, 'WHERE object_id=%d AND estado_seleccion IN' ) ) {
 			$id = $this->args[1];
@@ -142,10 +152,11 @@ final class TCSUP_Stock_Test_DB {
 			ksort( $rows );
 			return array_slice( array_values( $rows ), 0, $limit );
 		}
-		list( $table, $accepted, $supplier, , $country, , $id ) = $this->args;
+		list( $table, $read_only, $accepted, $supplier, , $country, , $id ) = $this->args;
+		$scope = array_slice( $this->args, 9 );
 		$group = array();
 		foreach ( $this->rows as $item ) {
-			if ( $item['estado_seleccion'] !== $accepted || ( $supplier && $item['proveedor'] !== $supplier ) || ( $country && $item['pais_origen'] !== $country ) || ( $id && $item['id'] !== $id ) ) { continue; }
+			if ( ( ! $read_only && $item['estado_seleccion'] !== $accepted ) || ( $supplier && $item['proveedor'] !== $supplier ) || ( $country && $item['pais_origen'] !== $country ) || ( $id && $item['id'] !== $id ) || ! $this->in_scope( $item, $scope ) ) { continue; }
 			$key = $item['proveedor'];
 			if ( ! isset( $group[ $key ] ) ) { $group[ $key ] = array( 'proveedor' => $key, 'boundary' => 0, 'total' => 0 ); }
 			$group[ $key ]['boundary'] = max( $group[ $key ]['boundary'], $item['id'] ); ++$group[ $key ]['total'];
@@ -156,10 +167,11 @@ final class TCSUP_Stock_Test_DB {
 		if ( false !== strpos( $sql, 'SELECT * FROM %i WHERE id=%d LIMIT 1' ) ) {
 			return $this->rows[ $this->args[1] ] ?? null;
 		}
-		tcsup_assert( false !== strpos( $sql, 'SELECT id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,url_origen,url_canonica,object_id,estado_seleccion,hash_producto,actualizado,ultima_importacion,stock_estado,stock_cantidad,stock_texto,stock_checked_at,stock_availability_confirmed_at,stock_quantity_confirmed_at,stock_last_known_quantity,stock_confirmed_status,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_job_marker FROM %i' ), 'literal bounded projection with prepared table identifier' );
-		list( $table, $supplier, $accepted, $cursor, $boundary, $country, , $id ) = $this->args;
+		tcsup_assert( false !== strpos( $sql, 'SELECT c.id,c.proveedor,c.proveedor_id_externo' ) && false !== strpos( $sql, 'c.stock_job_marker,c.nombre FROM %i c' ), 'literal bounded projection with prepared table identifier' );
+		list( $table, $any_supplier, $supplier, $read_only, $accepted, $cursor, $boundary, $country, , $id ) = $this->args;
+		$scope = array_slice( $this->args, 11 );
 		foreach ( $this->rows as $item ) {
-			if ( $item['proveedor'] === $supplier && $item['estado_seleccion'] === $accepted && $item['id'] > $cursor && $item['id'] <= $boundary && ( ! $country || $item['pais_origen'] === $country ) && ( ! $id || $item['id'] === $id ) ) { return $item; }
+			if ( ( $any_supplier || $item['proveedor'] === $supplier ) && ( $read_only || $item['estado_seleccion'] === $accepted ) && $item['id'] > $cursor && $item['id'] <= $boundary && ( ! $country || $item['pais_origen'] === $country ) && ( ! $id || $item['id'] === $id ) && $this->in_scope( $item, $scope ) ) { return $item; }
 		}
 		return null;
 	}
@@ -253,6 +265,32 @@ $s = tcsup_stock_tick();
 $s = tcsup_stock_tick();
 $s = tcsup_stock_tick();
 tcsup_assert( 'waiting' === $s['status'] && $s['due'] >= time() + DAY_IN_SECONDS - 2, 'recurring cycle waits 24 hours after completion' );
+tcsup_assert( 2 === count( $s['cycles'] ) && $s['cycles'][1]['next_cycle'] >= time() + DAY_IN_SECONDS - 2 && 1 === $s['cycles'][1]['processed'], 'completed cycles retained across jobs' );
+TCSUP_Stock_Job::command( 'stop' );
+
+// A read-only scan covers pending rows too, shares the persistent worker and cannot write stock.
+$db->categories = array( 106 => array( 55 ) );
+$fixture = tcsup_stock_product( 'SKU-6', 'OutOfStock' );
+$fixture['offers']['price'] = '12.30';
+$fixture['offers']['priceCurrency'] = 'EUR';
+$GLOBALS['tcsup_stock_responses']['https://b.example/6'] = array( 'response' => array( 'code' => 200, 'body' => tcsup_stock_html( $fixture ) ) );
+$before = $db->rows;
+$writes = $db->writes;
+$filters = array( 'supplier' => 'B', 'country' => 'ES', 'id' => 0, 'level' => 2, 'repeat' => true, 'woo' => true, 'read_only' => true, 'scope' => array( 'sku' => 'SKU-6', 'categories' => array( 55 ) ) );
+$s = TCSUP_Stock_Job::command( 'start', $filters );
+tcsup_assert( 1 === $s['total'] && ! $s['woo'] && ! $s['repeat'], 'preview has the same filters but no writes or repetition' );
+$s = tcsup_stock_tick();
+tcsup_assert( $before === $db->rows && $writes === $db->writes && 1 === $s['processed'], 'read-only scan leaves every inventory field intact' );
+tcsup_assert( 'preview' === $s['last']['mode'] && '12.30' === $s['last']['preview']['price'] && 'EUR' === $s['last']['preview']['currency'] && 'OutOfStock' === $s['last']['preview']['stock'] && 'not_requested' === $s['last']['woo_result'], 'single direct observation retains informational price and stock' );
+for ( $i = 0; $i < 3 && 'completed' !== $s['status']; ++$i ) { $s = tcsup_stock_tick(); }
+tcsup_assert( 'completed' === $s['status'] && 3 === count( $s['cycles'] ) && 'preview' === $s['cycles'][2]['mode'], 'preview has a completed cycle history' );
+$filters['read_only'] = false; $filters['woo'] = false; $filters['repeat'] = false;
+$s = TCSUP_Stock_Job::command( 'start', $filters );
+tcsup_assert( 0 === $s['total'], 'same filters cannot write a pending inventory row' );
+TCSUP_Stock_Job::command( 'stop' );
+$filters['read_only'] = true; $filters['scope']['categories'] = array();
+$s = TCSUP_Stock_Job::command( 'start', $filters );
+tcsup_assert( 0 === $s['total'], 'empty hierarchy intersection never widens scope' );
 TCSUP_Stock_Job::command( 'stop' );
 
 // HTTP 202 may contain an intermediate page, not trustworthy availability.

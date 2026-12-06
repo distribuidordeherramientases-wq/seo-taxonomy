@@ -8,12 +8,22 @@ defined( 'ABSPATH' ) || exit;
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Established plugin namespace.
 final class TCSUP_Stock_Store {
-	public static function provider_queue( $supplier, $country, $id ) {
+	/** Shared optional inventory scope for direct scans and indexed reference resolution. */
+	private static function scope_args( $scope ) {
+		$object = (int) ( $scope['object_id'] ?? 0 );
+		$sku = (string) ( $scope['sku'] ?? '' );
+		$woo = (int) ( $scope['woo_id'] ?? 0 );
+		$categories = $scope['categories'] ?? null;
+		return array( $object, $sku, $woo, null === $categories ? 0 : 1, implode( ',', $categories ?? array() ) );
+	}
+
+	public static function provider_queue( $supplier, $country, $id, $scope = array(), $read_only = false ) {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Snapshot the accepted inventory boundaries at job start.
+		list( $object, $sku, $woo, $category_active, $categories ) = self::scope_args( $scope );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Snapshot the matching inventory boundaries at job start.
 		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT proveedor, MAX(id) AS boundary, COUNT(*) AS total FROM %i WHERE estado_seleccion=%s AND (%s='' OR proveedor=%s) AND (%s='' OR pais_origen=%s) AND (%d=0 OR id=%d) GROUP BY proveedor ORDER BY proveedor",
-			TCSUP_Schema::catalog_table(), 'aceptado', $supplier, $supplier, $country, $country, $id, $id
+			"SELECT c.proveedor, MAX(c.id) AS boundary, COUNT(*) AS total FROM %i c WHERE (%d=1 OR c.estado_seleccion=%s) AND (%s='' OR c.proveedor=%s) AND (%s='' OR c.pais_origen=%s) AND (%d=0 OR c.id=%d) AND (%d=0 OR c.object_id=%d) AND (%s='' OR c.sku=%s OR (%d>0 AND c.object_id=%d)) AND (%d=0 OR EXISTS (SELECT 1 FROM %i tr INNER JOIN %i tt ON tr.term_taxonomy_id=tt.term_taxonomy_id WHERE tr.object_id=c.object_id AND tt.taxonomy=%s AND FIND_IN_SET(tt.term_id,%s)>0)) GROUP BY c.proveedor ORDER BY c.proveedor",
+			TCSUP_Schema::catalog_table(), $read_only ? 1 : 0, 'aceptado', $supplier, $supplier, $country, $country, $id, $id, $object, $object, $sku, $sku, $woo, $woo, $category_active, $wpdb->term_relationships, $wpdb->term_taxonomy, 'product_cat', $categories
 		), ARRAY_A );
 		if ( ! is_array( $rows ) || $wpdb->last_error ) {
 			throw new RuntimeException( 'inventory_query' );
@@ -25,12 +35,13 @@ final class TCSUP_Stock_Store {
 		return $queue;
 	}
 
-	public static function next_row( $provider, $country, $id ) {
+	public static function next_row( $provider, $country, $id, $scope = array(), $read_only = false ) {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read only the fields needed by the worker, using a literal prepared projection.
+		list( $object, $sku, $woo, $category_active, $categories ) = self::scope_args( $scope );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read only fields needed by the worker, using a literal prepared projection.
 		$row = $wpdb->get_row( $wpdb->prepare(
-			"SELECT id,proveedor,proveedor_id_externo,source_row_key,sku,mpn,pais_origen,url_origen,url_canonica,object_id,estado_seleccion,hash_producto,actualizado,ultima_importacion,stock_estado,stock_cantidad,stock_texto,stock_checked_at,stock_availability_confirmed_at,stock_quantity_confirmed_at,stock_last_known_quantity,stock_confirmed_status,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_job_marker FROM %i WHERE proveedor=%s AND estado_seleccion=%s AND id>%d AND id<=%d AND (%s='' OR pais_origen=%s) AND (%d=0 OR id=%d) ORDER BY id LIMIT 1",
-			TCSUP_Schema::catalog_table(), $provider['supplier'], 'aceptado', $provider['cursor'], $provider['boundary'], $country, $country, $id, $id
+			"SELECT c.id,c.proveedor,c.proveedor_id_externo,c.source_row_key,c.sku,c.mpn,c.pais_origen,c.url_origen,c.url_canonica,c.object_id,c.estado_seleccion,c.hash_producto,c.actualizado,c.ultima_importacion,c.stock_estado,c.stock_cantidad,c.stock_texto,c.stock_checked_at,c.stock_availability_confirmed_at,c.stock_quantity_confirmed_at,c.stock_last_known_quantity,c.stock_confirmed_status,c.stock_observation_status,c.stock_observation_http,c.stock_observation_error,c.stock_failure_count,c.stock_job_marker,c.nombre FROM %i c WHERE (%d=1 OR c.proveedor=%s) AND (%d=1 OR c.estado_seleccion=%s) AND c.id>%d AND c.id<=%d AND (%s='' OR c.pais_origen=%s) AND (%d=0 OR c.id=%d) AND (%d=0 OR c.object_id=%d) AND (%s='' OR c.sku=%s OR (%d>0 AND c.object_id=%d)) AND (%d=0 OR EXISTS (SELECT 1 FROM %i tr INNER JOIN %i tt ON tr.term_taxonomy_id=tt.term_taxonomy_id WHERE tr.object_id=c.object_id AND tt.taxonomy=%s AND FIND_IN_SET(tt.term_id,%s)>0)) ORDER BY c.id LIMIT 1",
+			TCSUP_Schema::catalog_table(), ! empty( $provider['any_supplier'] ) ? 1 : 0, $provider['supplier'], $read_only ? 1 : 0, 'aceptado', $provider['cursor'], $provider['boundary'], $country, $country, $id, $id, $object, $object, $sku, $sku, $woo, $woo, $category_active, $wpdb->term_relationships, $wpdb->term_taxonomy, 'product_cat', $categories
 		), ARRAY_A );
 		if ( $wpdb->last_error ) {
 			throw new RuntimeException( 'inventory_query' );
