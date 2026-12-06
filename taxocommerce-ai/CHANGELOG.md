@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-06 (#3320)
+
+- Register AI inside the TaxoCommerce Core administration menu when Core is active; retain standalone access otherwise, with unchanged permissions and page URL.
+- Regression coverage for both menu registration paths.
+
 ## 0.1.0 — 2026-12-06 (#3317)
 
 - Independent TaxoCommerce AI foundation, native installed-plugin discovery, explicit per-plugin opt-in and empty capability registry.
