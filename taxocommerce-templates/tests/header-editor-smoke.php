@@ -7,6 +7,7 @@ function sanitize_key( $text ) { return preg_replace( '/[^a-z0-9_\-]/', '', strt
 function sanitize_text_field( $text ) { return strip_tags( $text ); }
 function esc_url_raw( $url ) { return filter_var( $url, FILTER_VALIDATE_URL ) ? $url : ''; }
 function absint( $value ) { return abs( (int) $value ); }
+function sanitize_hex_color( $color ) { return preg_match( '/^#[a-fA-F0-9]{6}$/', $color ) ? $color : null; }
 require_once dirname( __DIR__ ) . '/includes/class-tct-header-editor.php';
 function expect_header( $condition, $message ) {
     if ( ! $condition ) {
@@ -52,4 +53,31 @@ expect_header( $images['blocks'][0]['column'] === 1, 'relocated logo column surv
 expect_header( $images['blocks'][1]['image_id'] === 456, 'image attachment survives normalization' );
 expect_header( $images['blocks'][1]['column'] === 0, 'relocated image column survives normalization' );
 
+$two_rows = TCT_Header_Editor::normalize( array(
+    'columns' => array( 25, 50, 25 ),
+    'second_row' => true,
+    'second_columns' => array( 100 ),
+    'separator_enabled' => true,
+    'separator_color' => '#aabbcc',
+    'blocks' => array( array( 'id' => 'menu-two', 'type' => 'menu', 'row' => 1, 'column' => 0, 'enabled' => true ) ),
+) );
+expect_header( $two_rows['second_row'] === true, 'second row enabled' );
+expect_header( $two_rows['second_columns'] === array( 100 ), 'full width second row' );
+expect_header( $two_rows['separator_color'] === '#aabbcc', 'divider color is stored' );
+expect_header( $two_rows['blocks'][0]['row'] === 1, 'menu placed in second row' );
+$legacy = TCT_Header_Editor::normalize( array(
+    'columns' => array( 25, 50, 25 ),
+    'blocks' => array( array( 'id' => 'legacy-menu', 'type' => 'menu', 'column' => 2, 'enabled' => true ) ),
+) );
+expect_header( $legacy['blocks'][0]['row'] === 0, 'legacy draft stays in first row' );
+$invalid = TCT_Header_Editor::normalize( array(
+    'second_row' => true,
+    'second_columns' => array( 5, 95 ),
+    'separator_enabled' => true,
+    'separator_color' => 'javascript:alert(1)',
+    'blocks' => array( array( 'id' => 'test', 'type' => 'menu', 'row' => 1, 'column' => 9, 'enabled' => true ) ),
+) );
+expect_header( $invalid['second_columns'] === array( 100 ), 'invalid width is rejected' );
+expect_header( $invalid['separator_color'] === '#ffffff', 'invalid color is rejected' );
+expect_header( $invalid['blocks'][0]['column'] === 0, 'second row column bounded' );
 echo "Header block editor schema: OK\n";

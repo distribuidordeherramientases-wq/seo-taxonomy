@@ -1,3 +1,11 @@
+## [0.4.45] — 2026-12-06 — Segunda fila y separador opcional en el editor de cabecera (#3336)
+
+- Se permite activar una segunda fila bajo la primera, con una a cuatro columnas y anchos independientes; de forma predeterminada la segunda fila ocupa todo el ancho para ubicar el menú.
+- Los bloques existentes pueden moverse entre filas y columnas mediante arrastre o selectores. Al desactivar la segunda fila, sus bloques se trasladan a la primera con confirmación.
+- Se incorpora un separador horizontal opcional entre las dos filas, con color configurable y vista previa.
+- Los borradores anteriores siguen en la primera fila sin cambios, y los ajustes se guardan por mercado y dispositivo con validación de color y dimensiones.
+- Solo afecta al editor de borradores; no altera las cabeceras públicas ni Producción.
+
 ## [0.4.44] — 2026-12-06 — Movimiento entre columnas y logotipos en cabecera (#3336)
 
 - Se permite arrastrar bloques entre columnas o cambiar de columna desde el inspector, conservando el orden, la configuración y los bloques existentes.

@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.44
+Stable tag: 0.4.45
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,10 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.45 =
+* Add a configurable second header row with independent columns and movable blocks, plus an optional full-width horizontal divider with customizable color. Existing drafts remain compatible. Issue #3336.
+
 
 = 0.4.44 =
 * Move header blocks between columns by drag and drop, retaining keyboard-friendly column selector. Saved Media Library logo and image attachments appear in the preview after reload. Issue #3336.
