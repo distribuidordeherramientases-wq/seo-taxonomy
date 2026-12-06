@@ -54,7 +54,9 @@
         var cards = Array.prototype.slice.call(root.querySelectorAll('[data-dht-facet-product]'));
         var byId = {};
         items.forEach(function (item) { byId[clean(item.id)] = item; });
-        var prices = items.map(function (item) { return Number(item.price); }).filter(function (n) {
+        var prices = items.filter(function (item) {
+            return item.price !== null && item.price !== '' && item.price !== undefined;
+        }).map(function (item) { return Number(item.price); }).filter(function (n) {
             return Number.isFinite(n) && n >= 0;
         });
         var brands = unique(items.map(function (item) { return item.brand; }));
