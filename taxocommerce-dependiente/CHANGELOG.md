@@ -1,3 +1,9 @@
+## [0.3.68] — 2026-12-06 — Filtros laterales en recomendaciones comerciales (#3333)
+
+- Las recomendaciones mostradas por REST ofrecen filtros de precio, marca, etiquetas y atributos WooCommerce existentes; solo se muestran facetas con valores observados.
+- Reutiliza opcionalmente los recursos de TaxoCommerce Templates y conserva el sistema de búsqueda y comparación previo.
+- El filtrado se aplica únicamente a los productos recomendados actualmente, sin modificar la clasificación semántica ni los datos del catálogo.
+
 ## [0.3.67] — 2026-12-06 — Eliminar nota técnica L9 de la página pública (#3331)
 
 - Eliminado exclusivamente el párrafo visible al comprador que mencionaba conocimiento semántico, memoria L9 y feedback.
