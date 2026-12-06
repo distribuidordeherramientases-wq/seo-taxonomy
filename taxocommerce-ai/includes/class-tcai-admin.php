@@ -11,13 +11,18 @@ final class TCAI_Admin {
     const EXPORT = 'tcai_export';
 
     public static function boot() {
-        add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+        add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
         add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle' ) );
         add_action( 'admin_post_' . self::EXPORT, array( __CLASS__, 'export' ) );
     }
 
     public static function menu() {
-        add_menu_page( __( 'TaxoCommerce AI', 'taxocommerce-ai' ), __( 'TaxoCommerce AI', 'taxocommerce-ai' ), 'manage_options', 'taxocommerce-ai', array( __CLASS__, 'screen' ), 'dashicons-lightbulb', 64 );
+        // Follow the family menu when Core is present, without requiring it.
+        if ( function_exists( 'taxocommerce_core' ) ) {
+            add_submenu_page( 'taxocommerce-core', __( 'TaxoCommerce AI', 'taxocommerce-ai' ), __( 'TaxoCommerce AI', 'taxocommerce-ai' ), 'manage_options', 'taxocommerce-ai', array( __CLASS__, 'screen' ) );
+        } else {
+            add_menu_page( __( 'TaxoCommerce AI', 'taxocommerce-ai' ), __( 'TaxoCommerce AI', 'taxocommerce-ai' ), 'manage_options', 'taxocommerce-ai', array( __CLASS__, 'screen' ), 'dashicons-lightbulb', 64 );
+        }
     }
 
     private static function url( $tab ) {

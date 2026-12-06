@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce AI
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-ai
  * Description: Optional AI connections, integration permissions, structured requests and usage monitoring for TaxoCommerce.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Release Date: 2026-12-06
  * Requires at least: 6.7
  * Requires PHP: 7.4
@@ -17,7 +17,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCAI_VERSION', '0.1.0' );
+define( 'TCAI_VERSION', '0.1.1' );
 require_once __DIR__ . '/includes/class-tcai-engine.php';
 require_once __DIR__ . '/includes/class-tcai-admin.php';
 require_once __DIR__ . '/includes/admin-branding.php';
