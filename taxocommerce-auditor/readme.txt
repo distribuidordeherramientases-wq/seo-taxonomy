@@ -32,6 +32,8 @@ The plugin reads canonical WordPress posts, taxonomies and metadata, supported W
 * Only two reports per administrator are held for 30 days to compare results between updates; absent old audit reports are not a failure.
 * Integrated user and technical manuals explain all five content areas, filtered and full audits, priorities, JSONL reports, WP-Cron, security and limits.
 
+* Optional report views via the taxocommerce_auditor_report_views filter and taxocommerce_auditor_render_report_view action. The AI recommendations view is now supplied only by TaxoCommerce AI when authorized; Auditor remains independent.
+
 == Installation ==
 
 1. Install the standalone plugin on a supported WordPress/WooCommerce site.
@@ -53,8 +55,6 @@ No. Core and other TaxoCommerce modules provide optional integrations.
 = Does it publish information to Google or another provider? =
 
 No. It reads already-saved local evidence; no third-party requests are started.
-
-* Optional report views via the taxocommerce_auditor_report_views filter and taxocommerce_auditor_render_report_view action. The AI recommendations view is now supplied only by TaxoCommerce AI when authorized; Auditor remains independent.
 
 == Changelog ==
 

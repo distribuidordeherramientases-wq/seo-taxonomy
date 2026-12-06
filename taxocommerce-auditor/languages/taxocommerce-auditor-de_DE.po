@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Auditor 0.3.28\n"
+"Project-Id-Version: TaxoCommerce Auditor 0.3.29\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3171,3 +3171,12 @@ msgstr "Nicht geprüft"
 #: includes/official-excerpt.php
 msgid "Official plugin page"
 msgstr "Offizielle Plugin-Seite"
+
+msgid "La vista opcional Recomendaciones IA pertenece a TaxoCommerce AI y solo aparece en Productos cuando ese plugin está activo y Auditor está autorizado. Auditor conserva todos sus informes y funciona sin esa extensión."
+msgstr "Die optionale Ansicht KI-Empfehlungen gehört zu TaxoCommerce AI und erscheint unter Produkte nur, wenn dieses Plugin aktiv und Auditor autorisiert ist. Auditor behält alle Berichte und funktioniert auch ohne diese Erweiterung."
+
+msgid "Contrato de extensión de informes"
+msgstr "Schnittstellenvertrag für Berichtserweiterungen"
+
+msgid "El filtro taxocommerce_auditor_report_views recibe las vistas adicionales y el ámbito. La acción taxocommerce_auditor_render_report_view recibe la vista registrada, el ámbito y el informe persistido, solo para administradores. Las extensiones deben comprobar su autorización. No se inicia una auditoría ni se escribe en el catálogo."
+msgstr "Der Filter taxocommerce_auditor_report_views erhält zusätzliche Ansichten und den Prüfbereich. Die Aktion taxocommerce_auditor_render_report_view erhält die registrierte Ansicht, den Prüfbereich und den gespeicherten Bericht, ausschließlich für Administratoren. Erweiterungen müssen ihre Autorisierung prüfen. Es wird kein Audit gestartet und nichts in den Katalog geschrieben."

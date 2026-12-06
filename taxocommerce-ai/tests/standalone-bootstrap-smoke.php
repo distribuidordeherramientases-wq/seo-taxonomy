@@ -146,3 +146,5 @@ expect(TCAI_Engine::capabilities($auditor)===array()&&$GLOBALS['calls']===$befor
 expect($local_snapshot===$local_report&&$before_opts===$GLOBALS['opts'],'report, ledger and persisted options unchanged');
 
 echo "TaxoCommerce AI offline regression passed.\n";
+
+require __DIR__ . '/i18n-catalog-smoke.php';
