@@ -94,6 +94,7 @@ final class TaxoCommerce_System_Check_Log_Rotation {
 
     private static function webroot() {
         // Only a server-provided directory, never a request parameter.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only server environment metadata.
         $raw = isset( $_SERVER['DOCUMENT_ROOT'] ) && is_string( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
         return self::directory( $raw );
     }
@@ -117,7 +118,21 @@ final class TaxoCommerce_System_Check_Log_Rotation {
             return false;
         }
         $base = self::directory( dirname( $path ) );
-        return $base && $path === $base . '/' . basename( $path ) && ! is_link( $path );
+        if ( ! $base || $path !== $base . '/' . basename( $path ) || is_link( $path ) ) {
+            return false;
+        }
+        // Avoid WordPress's wp-content fallback and arbitrary sibling sites.
+        // Permit the OS temp tree or a server-configured private WP_TEMP_DIR.
+        $allowed = array( self::directory( sys_get_temp_dir() ) );
+        if ( defined( 'WP_TEMP_DIR' ) ) {
+            $allowed[] = self::directory( WP_TEMP_DIR );
+        }
+        foreach ( $allowed as $root ) {
+            if ( $root && self::inside( $base, $root ) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -271,7 +286,10 @@ final class TaxoCommerce_System_Check_Log_Rotation {
                     $destination = $dir . '/debug-' . sprintf( '%010d', (int) $parts[1] ) . '-' . substr( $parts[0], 2, 6 ) . '-' . substr( str_replace( '-', '', wp_generate_uuid4() ), 0, 12 ) . '.log';
                     $current = self::signature( $target );
                     // A writer can append, but a replaced inode or hardlink is never moved.
-                    if ( ! $current || $current['ino'] !== $stat['ino'] || $current['dev'] !== $stat['dev'] ||
+                    // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Device metadata is required for a same-device move.
+                    $archive_stat = @stat( $dir );
+                    if ( ! $current || ! is_array( $archive_stat ) || $current['dev'] !== $archive_stat['dev'] ||
+                        $current['ino'] !== $stat['ino'] || $current['dev'] !== $stat['dev'] ||
                         $target !== self::target() || file_exists( $destination ) || is_link( $destination ) ||
                         ! self::archive_directory( $dir, $target, $settings['webroot'] ) ) {
                         self::record( 'blocked' );

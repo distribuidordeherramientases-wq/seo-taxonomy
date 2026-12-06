@@ -188,6 +188,9 @@ tcs_smoke_expect( $GLOBALS['tcs_mutations'] === 0, 'No test may send mail, modif
 $tcs_required_i18n = array(
     'Storage cleanup',
     'Analyze storage',
+    'Debug log rotation',
+    'Enable automatic log rotation',
+    'Check and rotate now',
     'Delete listed files',
     'I confirm permanent deletion of the listed files only.',
     'Simulador de compra',

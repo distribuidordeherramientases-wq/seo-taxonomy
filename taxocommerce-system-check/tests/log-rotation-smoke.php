@@ -90,6 +90,12 @@ try {
     $c::run();
     assert_rotation(is_file($log)&&$GLOBALS['opts'][$c::RESULT]['status']==='blocked','Public archive location refused');
     $GLOBALS['opts'][$c::OPTION]=$settings;
+    file_put_contents($dir.'/foreign.txt','not a managed log');
+    $GLOBALS['opts'][$c::OPTION]['copies']=0;
+    $c::run();
+    assert_rotation(is_file($dir.'/foreign.txt')&&!file_exists($log),'Unmanaged archive-directory files preserved');
+    big_log($log,'f');
+    $GLOBALS['opts'][$c::OPTION]=$settings;
     $GLOBALS['multi']=true;
     $c::run();
     assert_rotation(is_file($log),'Multisite never rotates shared logs');
