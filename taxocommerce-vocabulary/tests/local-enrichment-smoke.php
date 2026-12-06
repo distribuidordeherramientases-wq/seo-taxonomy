@@ -19,7 +19,10 @@ function get_post( $id ) { return (object) array( 'ID'=>$id, 'post_type'=>'produ
 function wp_get_post_terms( $id, $tax, $args = array() ) { return array(); }
 function taxonomy_exists( $tax ) { return false; }
 function get_post_meta( $id, $key, $single = true ) { return ''; }
-function apply_filters( $name, $value, ...$args ) { return $value; }
+function has_filter( $name ) { return 'taxocommerce_auditor_inspect_product_for_enrichment' === $name && isset( $GLOBALS['tcv_test_inspection'] ); }
+function apply_filters( $name, $value, ...$args ) {
+    return has_filter( $name ) ? call_user_func( $GLOBALS['tcv_test_inspection'], $args[0] ) : $value;
+}
 function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); }
 function current_time( $type, $gmt = false ) { return '2026-12-06 12:00:00'; }
 function current_user_can( $cap ) { return true; }
@@ -169,7 +172,7 @@ tcv_local_assert( false !== strpos( $html, 'name="local_search" value="138763"' 
 ob_start();
 TCV_Local_Enrichment::render_plan_action( $by_code['product_local_attributes'], array() );
 $html = ob_get_clean();
-tcv_local_assert( false !== strpos( $html, 'name="local_action" value="attributes"' ) && false !== strpos( $html, 'name="apply_safe" value="0"' ), 'attributes button prepares proposals without writing attributes' );
+tcv_local_assert( false !== strpos( $html, 'name="local_action" value="attributes"' ) && false !== strpos( $html, 'name="apply_safe" value="1"' ), 'attributes button uses the conservative automatic policy' );
 $preview = TCV_Classifier::analyze_product( 138763, array( 'labels', 'attributes' ), true, false );
 tcv_local_assert( ! is_wp_error( $preview ) && 0 === $wpdb->proposal_writes, 'classifier preview has no persistence' );
 $prepared = TCV_Classifier::analyze_product( 138763, array( 'labels', 'attributes' ), true, true );
@@ -187,7 +190,8 @@ tcv_local_assert( isset( $wpdb->logs['review:138763'] ) && ! $wpdb->relation_wri
 $safe = array( 'id'=>'safe','local_actions'=>array('relations'),'mode'=>'safe' );
 $result = TCV_Local_Enrichment::process( 138763, $safe );
 tcv_local_assert( count( $dict ) === $result['applied'] && count( $dict ) === $wpdb->relation_writes, 'opt-in applies explicit dictionary relations' );
-tcv_local_assert( $result === TCV_Local_Enrichment::process( 138763, $safe ), 'replayed product returns the existing log without repeating writes' );
+$writes_after_first = $wpdb->relation_writes;
+tcv_local_assert( $result === TCV_Local_Enrichment::process( 138763, $safe ) && $writes_after_first === $wpdb->relation_writes, 'replayed product returns the existing log without repeating writes' );
 $safe['id'] = 'another-run';
 $result = TCV_Local_Enrichment::process( 138763, $safe );
 tcv_local_assert( 0 === $result['applied'] && 0 === $result['proposed'], 'second run does not duplicate canonical relationships' );
@@ -215,7 +219,7 @@ ob_start();
 TCV_Local_Enrichment::render_dashboard( array(), array(), false, 3 );
 $html = ob_get_clean();
 tcv_local_assert( false !== strpos( $html, 'Mejorar productos' ) && false !== strpos( $html, 'name="local_scope"' ) && false !== strpos( $html, 'value="full"' ) && false !== strpos( $html, 'name="return_to" value="auditor_dashboard"' ), 'dashboard launcher works without previous report' );
-tcv_local_assert( false !== strpos( $html, 'name="apply_safe" value="1">' ) && false !== strpos( $html, 'name="local_action"' ) && false !== strpos( $html, 'name="cpu_level"' ), 'explicit application opt-in, action and speed selectors' );
+tcv_local_assert( false !== strpos( $html, 'name="apply_safe" value="1" checked="checked">' ) && false !== strpos( $html, 'name="local_action"' ) && false !== strpos( $html, 'name="cpu_level"' ), 'explicit application opt-in, action and speed selectors' );
 ob_start();
 TCV_Local_Enrichment::render_dashboard( array( 'filters'=>$selection ), array(), true, 3 );
 $html = ob_get_clean();
@@ -226,4 +230,81 @@ ob_start();
 TCV_Local_Enrichment::render();
 $html = ob_get_clean();
 tcv_local_assert( false !== strpos( $html, 'name="return_to" value="vocabulary"' ) && false !== strpos( $html, 'name="operation" value="start_local"' ), 'standalone Vocabulary launcher remains available' );
+// Optional combined service: the same product is inspected before and after
+// the real canonical relation writer. No separate catalogue selection.
+$wpdb->concepts = array( $drill );
+unset( $wpdb->relations[12] );
+$GLOBALS['tcv_test_inspection'] = static function ( $id ) use ( $wpdb ) {
+    $missing = TCV_Local_Enrichment::missing_relations( array_values( $wpdb->relations[12] ?? array() ), TCV_Local_Enrichment::dictionary( 'tipo', 'Taladro' ) );
+    return array( 'provider'=>'auditor', 'quality'=>array('score'=>92), 'findings'=>$missing ? array( array('code'=>'product_linguistic_relations_missing','severity'=>'low','entity_id'=>$id) ) : array() );
+};
+$combined = array( 'id'=>'combined', 'local_actions'=>array('relations'), 'mode'=>'safe', 'workflow'=>'audit_improve' );
+$result = TCV_Local_Enrichment::process( 138763, $combined );
+tcv_local_assert( count( $dict ) === $result['applied'] && 'checked' === $result['audit']['verification'] &&
+    1 === $result['audit']['findings_before'] && 0 === $result['audit']['findings_after'] &&
+    138763 === $result['audit']['before']['findings'][0]['entity_id'], 'combined audit applies and verifies on the same ID' );
+$writes_after_combined = $wpdb->relation_writes;
+tcv_local_assert( $result === TCV_Local_Enrichment::process( 138763, $combined ) && $writes_after_combined === $wpdb->relation_writes, 'combined retry preserves initial and final evidence without repeating writes' );
+$combined['id'] = 'combined-unchanged';
+$result = TCV_Local_Enrichment::process( 138763, $combined );
+tcv_local_assert( 0 === $result['applied'] && 'not_modified' === $result['audit']['verification'] && null === $result['audit']['after'], 'unchanged product avoids redundant second audit' );
+unset( $wpdb->relations[12] );
+$writes = $wpdb->relation_writes;
+$GLOBALS['tcv_test_inspection'] = static function ( $id ) {
+    return array( 'provider'=>'auditor','quality'=>array('score'=>40),'findings'=>array(array('severity'=>'high','code'=>'product_title_excerpt_drift','entity_id'=>$id)) );
+};
+$combined['id'] = 'combined-blocked';
+$result = TCV_Local_Enrichment::process( 138763, $combined );
+tcv_local_assert( 0 === $result['applied'] && $writes === $wpdb->relation_writes && 'serious_audit_finding' === $result['audit']['block_reason'], 'serious identity finding blocks every write' );
+ob_start();
+TCV_Local_Enrichment::render_dashboard( array(), array(), false, 3 );
+$html = ob_get_clean();
+tcv_local_assert( false !== strpos( $html, 'Auditar y mejorar productos' ) && false !== strpos( $html, 'name="local_workflow" value="audit_improve"' ), 'same launcher selects combined mode when Auditor offers the service' );
+unset( $GLOBALS['tcv_test_inspection'] );
+$combined['id'] = 'combined-provider-missing';
+$result = TCV_Local_Enrichment::process( 138763, $combined );
+tcv_local_assert( 0 === $result['applied'] && 'auditor_inspection_unavailable' === $result['audit']['block_reason'] && $writes === $wpdb->relation_writes, 'missing Auditor never silently writes' );
+// Separate decisions, not merely rows with a positive aggregate counter.
+$mixed = array(
+    'product_id'=>138763, 'title'=>'Taladro', 'status'=>'pending', 'mode'=>'safe',
+    'actions'=>array('classification','attributes','relations','normalization'), 'applied'=>2, 'pending'=>4,
+    'before'=>array($drill), 'after'=>array($drill), 'missing_groups'=>array('aplicacion','subtipo'),
+    'results'=>array(
+        'classifier'=>array(
+            'labels'=>array(array('label'=>'Herramienta','execution_status'=>'applied','execution_reason'=>'active_type_role_mapping')),
+            'attributes'=>array(array('attribute'=>'Material','value'=>'Goma','execution_status'=>'needs_evidence','execution_reason'=>'no_exact_native_field')),
+            'conflicts'=>array(),
+        ),
+        'relations'=>array(
+            array('concept'=>$drill,'status'=>'proposals','proposals'=>array(array('kind'=>'verb','term'=>'taladrar','status'=>'applied'))),
+            array('concept'=>array('id'=>30,'label'=>'Desconocido'),'status'=>'unresolved_local','proposals'=>array()),
+        ),
+        'normalization'=>array('status'=>'proposals','proposals'=>array(array('nombre'=>'Peso','status'=>'manual_verification'))),
+    ),
+    'audit'=>array(
+        'verification'=>'checked',
+        'before'=>array('findings'=>array(array('code'=>'resolved_finding'))),
+        'after'=>array('findings'=>array(array('code'=>'remaining_finding'))),
+    ),
+);
+$applied_view = TCV_Local_Enrichment::export_record( $mixed, 'applied' );
+$pending_view = TCV_Local_Enrichment::export_record( $mixed, 'pending' );
+tcv_local_assert( 138763 === $applied_view['product_id'] && 138763 === $pending_view['product_id'], 'mixed product appears in both reports' );
+tcv_local_assert( 2 === $applied_view['applied_count'] && array('applied','applied') === array_column($applied_view['applied_actions'],'status'), 'applied report contains only confirmed writes' );
+tcv_local_assert( 3 === $pending_view['not_applied_count'] && ! in_array('applied',array_column($pending_view['not_applied_actions'],'status'),true), 'pending report excludes confirmed decisions' );
+tcv_local_assert( array('no_exact_native_field','unresolved_local','manual_verification') === array_column($pending_view['not_applied_actions'],'reason'), 'pending retains exact evidence and reason' );
+tcv_local_assert( 'concept' === $applied_view['applied_actions'][1]['scope'] && 12 === $applied_view['applied_actions'][1]['concept']['id'], 'canonical concept identity preserved for auditing' );
+tcv_local_assert( array('aplicacion') === $pending_view['missing_required_groups'] && array('remaining_finding') === array_column($pending_view['audit_findings'],'code') && ! $pending_view['audit_findings_historical'], 'pending report retains current findings and required gaps only' );
+$unchanged = array('product_id'=>7,'status'=>'processed','applied'=>0,'pending'=>0,'audit'=>array('verification'=>'not_modified','before'=>array('findings'=>array())));
+tcv_local_assert( null === TCV_Local_Enrichment::export_record($unchanged,'applied') && null === TCV_Local_Enrichment::export_record($unchanged,'pending'), 'clean unchanged products excluded from both views' );
+$blocked = array('product_id'=>7,'status'=>'pending','pending'=>1,'audit'=>array('block_reason'=>'serious_audit_finding','verification'=>'not_modified','before'=>array('findings'=>array(array('code'=>'product_title_excerpt_drift')))));
+tcv_local_assert( null === TCV_Local_Enrichment::export_record($blocked,'applied') && 'serious_audit_finding' === TCV_Local_Enrichment::export_record($blocked,'pending')['execution_issues'][0]['reason'], 'blocked product retains the reason without inventing proposals' );
+$interrupted = array('product_id'=>7,'status'=>'interrupted_review');
+tcv_local_assert( 'write_outcome_unknown' === TCV_Local_Enrichment::export_record($interrupted,'pending')['execution_issues'][0]['reason'], 'interrupted write is not falsely classified as confirmed not applied' );
+tcv_local_assert( $mixed === TCV_Local_Enrichment::export_record($mixed,'full'), 'legacy full JSON remains lossless' );
+TCV_Local_Enrichment::save_job( array('id'=>'two-views','workflow'=>'audit_improve','local_actions'=>array('relations'),'status'=>'completed') );
+ob_start();
+TCV_Local_Enrichment::render_dashboard(array(),array(),false,3);
+$html = ob_get_clean();
+tcv_local_assert( false !== strpos($html,'JSON de mejoras aplicadas') && false !== strpos($html,'JSON de mejoras pendientes') && false !== strpos($html,'view=applied') && false !== strpos($html,'view=pending') && false !== strpos($html,'run=two-views'), 'both links are pinned to the same run' );
 echo "Vocabulary local enrichment: PASS\n";

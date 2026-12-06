@@ -219,8 +219,12 @@ final class Admin {
 
         // Optional provider-owned product improvement card; no dependency.
         $has_improvement = 'products' === $scope && has_action( 'taxocommerce_auditor_render_product_improvement' );
+        // Do not offer a second product traversal while improvement is active.
+        if ( $has_improvement && apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) && ! in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
+            echo '<p class="description">' . esc_html__( 'Hay una mejora de productos en curso. Finalízala o cancélala antes de iniciar una auditoría independiente.', 'taxocommerce-auditor' ) . '</p>';
+            do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, false, Workload::speed( $scope ) );
         // Do not offer a second audit start while a scope is already active.
-        if ( ! in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
+        } elseif ( ! in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
             echo '<div class="taxocommerce-auditor-run-modes' . ( $has_improvement ? ' has-product-improvement' : '' ) . '">';
             echo '<div class="taxocommerce-auditor-full">' . '<p>' . '<strong>' . esc_html__( 'Auditoría completa', 'taxocommerce-auditor' ) . '</strong>' . ' ' . esc_html__( '· recorre todo el bloque publicado por lotes y genera un JSON sin truncar la cola.', 'taxocommerce-auditor' ) . '</p>';
             self::action_form( $scope, 'start_full', $report ? __( 'Repetir auditoría completa', 'taxocommerce-auditor' ) : __( 'Auditar todo', 'taxocommerce-auditor' ), true );
@@ -813,7 +817,7 @@ final class Admin {
                     ? absint( wp_unslash( (string) $_POST['rows'] ) ) : 25,
             ) );
             if ( ! Runner::start( $scope, $filters ) ) {
-                wp_die( esc_html__( 'Ya hay una auditoría de este bloque procesándose. Espera a que acabe el lote antes de reiniciarla.', 'taxocommerce-auditor' ), '', array( 'response' => 409 ) );
+                wp_die( esc_html__( 'Ya hay una auditoría o mejora de este bloque en curso. Finalízala antes de iniciar otro recorrido.', 'taxocommerce-auditor' ), '', array( 'response' => 409 ) );
             }
             // The admin screen starts a browser-driven batch chain after redirect.
             // WP-Cron is a secondary fallback only; no event must fire first.

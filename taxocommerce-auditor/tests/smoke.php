@@ -188,6 +188,9 @@ verify( strlen( Rules::template_signature(
 ) ) > 10, 'Template fingerprint' );
 
 $product = Rules::inspect( 'products', get_post( 4 ) );
+$combined_inspection = Rules::inspect_for_enrichment( null, 4 );
+verify( 'auditor' === $combined_inspection['provider'] && 'per_product' === $combined_inspection['scope'] && $product['findings'] === $combined_inspection['findings'] && $product['quality'] === $combined_inspection['quality'], 'Optional enrichment uses the same Auditor rules' );
+verify( null === Rules::inspect_for_enrichment( null, 9 ), 'Combined service cannot inspect a non-product as a product' );
 $codes = array_column( $product['findings'], 'code' );
 verify( in_array( 'product_missing_excerpt', $codes, true ), 'Missing product excerpt' );
 verify( ! in_array( 'product_without_category', $codes, true ), 'No false missing category' );
