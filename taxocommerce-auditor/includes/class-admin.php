@@ -399,6 +399,7 @@ final class Admin {
             self::render_quality( $report );
         } elseif ( 'plan' === $view ) {
             self::render_plan( $report );
+            do_action( 'taxocommerce_auditor_render_local_plan', $scope, $report );
         } elseif ( 'findings' === $view ) {
             self::render_findings( $report );
         } elseif ( 'balance' === $view ) {

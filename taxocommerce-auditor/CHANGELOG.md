@@ -1,3 +1,7 @@
+## [0.3.30] — 2026-12-06 — Diagnóstico y acciones locales (#3330)
+
+- Hooks de diagnóstico semántico de solo lectura y acciones locales de Vocabulary en Plan priorizado, también con cero hallazgos. Diferencia fuente no disponible de clasificación vacía. No consulta IA ni altera la integración dinámica existente.
+
 ## [0.3.29] — 2026-12-06 — Extensiones opcionales de informes (#3325)
 
 - Transferir la vista de recomendaciones IA y sus nueve reglas de presentación a TaxoCommerce AI. Exponer extensiones de informe de solo lectura mediante hooks de WordPress. Conservar auditorías, KPIs, hallazgos, informes, exportaciones, datos y funcionamiento autónomo. Refs #3325.

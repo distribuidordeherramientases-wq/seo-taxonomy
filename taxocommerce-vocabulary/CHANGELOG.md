@@ -1,3 +1,8 @@
+## [0.3.27] — 2026-12-06 — Enriquecimiento local (#3330)
+
+- Acciones por ámbito filtrado o catálogo completo: clasificar, extraer atributos, enriquecer relaciones lingüísticas explícitas por concepto y revisar unidades. Reutiliza el motor de cinco velocidades, con aprobación de atributos y aplicación segura opt-in.
+- Maestro de relaciones y registro JSON de ejecución por producto; evidencia, propuestas, cambios, pendientes y errores. Integración opcional mediante hooks de Auditor, sin IA.
+
 ## [0.3.26] — 2026-12-03 — Traducciones de revisión del vocabulario (#3230)
 
 - Incorpora 13 claves gettext por idioma (65 entradas ES/EN/FR/DE/NL): revisión y normalización de propuestas, aprobación y mensajes explicativos. Conserva las 206 claves anteriores y regenera los cinco MO. 219 claves por idioma, sin entradas vacías. Sin cambios del clasificador, asignaciones ni datos.

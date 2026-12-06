@@ -4,7 +4,7 @@ Tags: woocommerce, audit, seo, content, quality
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.29
+Stable tag: 0.3.30
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,9 @@ No. Core and other TaxoCommerce modules provide optional integrations.
 No. It reads already-saved local evidence; no third-party requests are started.
 
 == Changelog ==
+
+= 0.3.30 =
+* Optional read-only semantic diagnostics and local enrichment controls contributed by Vocabulary in the prioritized plan, even when the report has zero findings. No dependency or AI requests.
 
 = 0.3.29 =
 * Move AI recommendations to the optional AI plugin. Preserve all audit rules, persisted reports, exports and native report views. Refs #3325.

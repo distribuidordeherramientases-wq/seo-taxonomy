@@ -297,7 +297,7 @@ final class Rules {
         $slug = trim( (string) $post->post_name );
         $cats = $product->get_category_ids();
         $sku = trim( (string) $product->get_sku() );
-        $vocab = self::vocabulary_count( 'product', $id );
+        $vocab = apply_filters( 'taxocommerce_auditor_product_vocabulary_count', self::vocabulary_count( 'product', $id ), $id );
 
         if ( '' === $title ) {
             $findings[] = self::finding( 'product_missing_title', 'critical', 'product', $id, $title, __( 'Título vacío.', 'taxocommerce-auditor' ), __( 'Asignar un título identificativo.', 'taxocommerce-auditor' ) );
@@ -394,6 +394,12 @@ final class Rules {
         if ( 0 === $vocab ) {
             $findings[] = self::finding( 'product_without_native_vocabulary', 'low', 'product', $id, $title, __( 'No hay términos tc_semantic_tag asignados.', 'taxocommerce-auditor' ), __( 'Revisar las propuestas del Clasificador sin asignar etiquetas automáticamente.', 'taxocommerce-auditor' ) );
         }
+
+        if ( null === $vocab ) {
+            $findings[] = self::finding( 'product_vocabulary_unavailable', 'info', 'product', $id, $title, __( 'Sin comprobar', 'taxocommerce-auditor' ), __( 'Revisar las propuestas del Clasificador sin asignar etiquetas automáticamente.', 'taxocommerce-auditor' ) );
+        }
+        // Optional providers supply read-only canonical semantic diagnostics.
+        $findings = apply_filters( 'taxocommerce_auditor_product_semantic_findings', $findings, $id, $title );
 
         return array(
             'findings'  => $findings,

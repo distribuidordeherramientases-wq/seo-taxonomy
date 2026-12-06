@@ -361,7 +361,7 @@ final class TCV_Classifier {
         return $candidates;
     }
 
-    public static function analyze_product( $product_id ) {
+    public static function analyze_product( $product_id, $sections = array( 'labels', 'attributes' ) ) {
         $product_id = absint( $product_id );
         $ctx = self::product_context( $product_id );
         if ( is_wp_error( $ctx ) ) {
@@ -369,7 +369,7 @@ final class TCV_Classifier {
         }
         $current = self::current_groups( $product_id );
         $result = array( 'product_id' => $product_id, 'labels' => array(), 'attributes' => array() );
-        $groups = array( 'tipo', 'aplicacion', 'plataforma', 'subtipo' );
+        $groups = in_array( 'labels', $sections, true ) ? array( 'tipo', 'aplicacion', 'plataforma', 'subtipo' ) : array();
         $type_choice = null;
         if ( 1 === count( $current['tipo'] ) ) {
             // A reviewed canonical type may support a missing derived role.
@@ -412,7 +412,7 @@ final class TCV_Classifier {
                 $type_choice = $proposal;
             }
         }
-        if ( empty( $current['rol'] ) && $type_choice ) {
+        if ( in_array( 'labels', $sections, true ) && empty( $current['rol'] ) && $type_choice ) {
             $role = self::derive_role( $type_choice['vocabulary_id'] );
             if ( $role ) {
                 $proposal = array( 'group' => 'rol', 'vocabulary_id' => absint( $role['id'] ), 'label' => $role['label'], 'confidence' => $type_choice['confidence'], 'state' => 'derived', 'evidence' => array( 'derived_from_type' => $type_choice['label'] ) );
@@ -421,6 +421,9 @@ final class TCV_Classifier {
             }
         }
 
+        if ( ! in_array( 'attributes', $sections, true ) ) {
+            return $result;
+        }
         $result['attributes'] = self::attribute_candidates( $ctx );
         // The classifier must never propose the same technical attribute twice.
         global $wpdb;
@@ -790,7 +793,11 @@ final class TCV_Classifier {
             'no_found_rows'  => true,
         );
         if ( '' !== $filters['search'] ) {
-            $query_args['s'] = $filters['search'];
+            if ( ctype_digit( $filters['search'] ) ) {
+                $query_args['p'] = absint( $filters['search'] );
+            } else {
+                $query_args['s'] = $filters['search'];
+            }
         }
         if ( $filters['category_id'] ) {
             // Bounded to at most 500 IDs; indexed product_cat relationship is intentional.

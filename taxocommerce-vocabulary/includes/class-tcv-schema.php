@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 
 final class TCV_Schema {
-    const DB_VERSION = '0.3.0';
+    const DB_VERSION = '0.3.1';
 
     public static function tables() {
         global $wpdb;
@@ -17,6 +17,8 @@ final class TCV_Schema {
             'product_att' => $wpdb->prefix . 'sql_product_atributos',
             'proposals'   => $wpdb->prefix . 'seo_classifier_proposals',
             'cat_proposals' => $wpdb->prefix . 'seo_classifier_category_proposals',
+            'linguistic' => $wpdb->prefix . 'seo_vocabulary_linguistic_relations',
+            'enrichment_log' => $wpdb->prefix . 'seo_vocabulary_enrichment_log',
         );
     }
 
@@ -173,6 +175,30 @@ final class TCV_Schema {
             UNIQUE KEY category_group (term_id, semantic_group),
             KEY state_active (state, active),
             KEY category_active (term_id, active)
+        ) {$cc};";
+
+        $sql[] = "CREATE TABLE {$t['linguistic']} (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            vocabulary_id BIGINT UNSIGNED NOT NULL,
+            kind VARCHAR(24) NOT NULL,
+            term VARCHAR(191) NOT NULL,
+            normalized VARCHAR(191) NOT NULL,
+            source VARCHAR(80) NOT NULL,
+            active TINYINT(1) NOT NULL DEFAULT 1,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY concept_relation (vocabulary_id,kind,normalized),
+            KEY concept_active (vocabulary_id,active)
+        ) {$cc};";
+        $sql[] = "CREATE TABLE {$t['enrichment_log']} (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            run_id CHAR(36) NOT NULL,
+            product_id BIGINT UNSIGNED NOT NULL,
+            payload LONGTEXT NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY run_product (run_id,product_id),
+            KEY run_cursor (run_id,id)
         ) {$cc};";
 
         foreach ( $sql as $statement ) {

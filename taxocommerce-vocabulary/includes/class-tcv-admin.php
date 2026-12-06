@@ -161,6 +161,7 @@ final class TCV_Admin {
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     private static function classifier() {
         TCV_Classifier_Batch::render();
+        TCV_Local_Enrichment::render();
         // GET controls only which results are displayed; POST analysis is nonce-protected.
         // phpcs:disable WordPress.Security.NonceVerification.Recommended
         $filters = TCV_Classifier::sanitize_filters(

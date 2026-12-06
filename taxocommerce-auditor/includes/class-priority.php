@@ -42,7 +42,7 @@ final class Priority {
         );
         $enrich = array(
             'product_missing_excerpt', 'product_missing_description',
-            'product_without_native_vocabulary', 'category_missing_description',
+            'product_without_native_vocabulary', 'product_semantic_groups_missing', 'product_linguistic_relations_missing', 'category_missing_description',
             'category_missing_excerpt', 'category_without_native_vocabulary',
             'editorial_thin_content', 'editorial_without_native_vocabulary',
             'faq_thin_answer', 'faq_missing_product_category',
