@@ -96,8 +96,7 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 		);
 	}
 
-	public function observe( $html, $row ) {
-		$result = self::result( 'unknown', 200 );
+	private static function products( $html ) {
 		$products = array();
 		$group = false;
 		$overflow = false;
@@ -107,6 +106,12 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 				self::collect( json_decode( trim( $json ), true ), $products, $group, $overflow, $parents );
 			}
 		}
+		return array( $products, $group, $overflow, $parents );
+	}
+
+	public function observe( $html, $row ) {
+		$result = self::result( 'unknown', 200 );
+		list( $products, $group, $overflow, $parents ) = self::products( $html );
 		$result['identity']['variants_detected_on_page'] = count( $products );
 		$matched = array();
 		foreach ( $products as $entry ) {
@@ -144,6 +149,15 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 		if ( ! is_array( $offer ) || ! self::typed( $offer, 'Offer' ) || self::typed( $offer, 'AggregateOffer' ) ) {
 			return $result;
 		}
+		// Catalogue price writes are opt-in. Avoid aggregates, contradictory or composite price specifications.
+		$result['meta']['price_verified'] = ! isset( $offer['priceSpecification'] );
+		if ( isset( $offer['valueAddedTaxIncluded'] ) ) {
+			$tax = $offer['valueAddedTaxIncluded'];
+			$result['meta']['tax_included'] = is_bool( $tax ) ? $tax : null;
+			if ( ! is_bool( $tax ) ) {
+				$result['meta']['price_verified'] = false;
+			}
+		}
 		$signal = $offer['availability'] ?? '';
 		if ( ! is_string( $signal ) || ! preg_match( '~^(?:https?://schema\.org/)?(InStock|LimitedAvailability|OnlineOnly|OutOfStock|SoldOut|BackOrder|PreOrder|PreSale|Discontinued)$~D', $signal, $match ) ) {
 			return $result;
@@ -162,6 +176,57 @@ final class TCSUP_Stock_Adapter implements TCSUP_Stock_Adapter_Interface {
 			$result['availability']['quantity'] = $qty;
 		}
 		return $result;
+	}
+
+	/** Discovery accepts only an unambiguous, self-identifying Product at its own URL. */
+	public function discover( $html, $url ) {
+		list( $products, $group, $overflow ) = self::products( $html );
+		if ( $group || $overflow || 1 !== count( $products ) || $products[0]['variant'] ) {
+			return array();
+		}
+		$product = $products[0]['node'];
+		$sku = isset( $product['sku'] ) && is_scalar( $product['sku'] ) ? trim( (string) $product['sku'] ) : '';
+		$name = isset( $product['name'] ) && is_string( $product['name'] ) ? sanitize_text_field( $product['name'] ) : '';
+		if ( '' === $sku || strlen( $sku ) > 190 || '' === $name || strlen( $name ) > 255 || sanitize_text_field( $sku ) !== $sku ) {
+			return array();
+		}
+		$identity = TCSUP_Indexed_Stock::identity( $url );
+		$declared = $product['url'] ?? '';
+		if ( ! is_string( $declared ) || '' === $declared ) {
+			$declared = '';
+			if ( preg_match_all( '~<link\b[^>]*>~i', $html, $links ) ) {
+				foreach ( $links[0] as $link ) {
+					if ( preg_match( '~\brel\s*=\s*["\x27]canonical["\x27]~i', $link ) && preg_match( '~\bhref\s*=\s*["\x27]([^"\x27]+)["\x27]~i', $link, $href ) ) {
+						$declared = html_entity_decode( $href[1], ENT_QUOTES, 'UTF-8' );
+						break;
+					}
+				}
+			}
+		}
+		if ( '' === $identity || $identity !== TCSUP_Indexed_Stock::identity( $declared ) ) {
+			return array();
+		}
+		$external = isset( $product['productID'] ) && is_scalar( $product['productID'] ) ? trim( (string) $product['productID'] ) : $sku;
+		$mpn = isset( $product['mpn'] ) && is_scalar( $product['mpn'] ) ? trim( (string) $product['mpn'] ) : '';
+		if ( '' === $external || strlen( $external ) > 190 || strlen( $mpn ) > 190 || sanitize_text_field( $external ) !== $external || sanitize_text_field( $mpn ) !== $mpn ) {
+			return array();
+		}
+		$brand = $product['brand'] ?? '';
+		if ( is_array( $brand ) ) {
+			$brand = $brand['name'] ?? '';
+		}
+		$brand = is_string( $brand ) ? sanitize_text_field( $brand ) : '';
+		$images = $product['image'] ?? array();
+		$images = is_string( $images ) || isset( $images['url'] ) || isset( $images['contentUrl'] ) ? array( $images ) : $images;
+		$urls = array();
+		foreach ( array_slice( is_array( $images ) ? $images : array(), 0, 10 ) as $image ) {
+			$image = is_array( $image ) ? ( $image['url'] ?? $image['contentUrl'] ?? '' ) : $image;
+			$valid = is_string( $image ) ? TCSUP_Indexed_Stock::identity( $image ) : '';
+			if ( '' !== $valid ) {
+				$urls[] = $valid;
+			}
+		}
+		return array( 'sku' => $sku, 'proveedor_id_externo' => $external, 'mpn' => $mpn, 'nombre' => $name, 'marca' => strlen( $brand ) <= 190 ? $brand : '', 'url_origen' => $identity, 'url_canonica' => $identity, 'descripcion' => is_string( $product['description'] ?? null ) ? wp_kses_post( substr( $product['description'], 0, 20000 ) ) : '', 'imagenes' => wp_json_encode( array_values( array_unique( $urls ) ) ) );
 	}
 
 	public static function confirmed( $result ) {

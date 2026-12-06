@@ -368,7 +368,7 @@ final class TCSUP_Admin {
 		?>
 		<section class="tcsup-card">
 			<h2><?php esc_html_e( '1. Upload supplier CSV', 'taxocommerce-suppliers' ); ?></h2>
-			<p><?php esc_html_e( 'Only supplier-provided CSV files are processed. This plugin contains no scraper, crawler, remote runner, or automatic web extraction.', 'taxocommerce-suppliers' ); ?></p>
+			<p><?php esc_html_e( 'Import supplier CSV files manually using the selected template.', 'taxocommerce-suppliers' ); ?></p>
 			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_analyze_csv">
 				<?php wp_nonce_field( 'tcsup_analyze_csv' ); ?>
@@ -394,6 +394,7 @@ final class TCSUP_Admin {
 		if ( ! empty( $state['header'] ) ) {
 			self::render_mapping( $state, $templates );
 		}
+		TCSUP_Catalog_Automation::render();
 	}
 
 	private static function template_for_state( $state, $templates ) {

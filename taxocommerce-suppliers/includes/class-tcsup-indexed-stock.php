@@ -210,6 +210,47 @@ final class TCSUP_Indexed_Stock {
 		return $result;
 	}
 
+	/** Configuration is shared with the existing explicit indexed diagnostics. Never expose the key. */
+	public static function catalog_configured() {
+		return '' !== self::key();
+	}
+
+	/** One bounded public-domain search; these links alone cannot update a product. */
+	public static function catalog_discover( $host, $engine, $market, $keywords = '' ) {
+		$result = array( 'http' => 0, 'search_date' => '', 'status' => 'error', 'urls' => array() );
+		if ( ! TCSUP_Stock_Job::owns_lock() || ! in_array( $engine, array( 'google', 'bing' ), true ) || ! preg_match( '/^[a-z]{2}-[A-Z]{2}$/D', $market ) || ! preg_match( '/^[a-z0-9.-]+\.[a-z]{2,63}$/D', $host ) || ! self::catalog_configured() ) {
+			return $result;
+		}
+		$params = array( 'engine' => $engine, 'q' => 'site:' . $host . ( '' !== $keywords ? ' ' . $keywords : '' ), 'output' => 'json' );
+		if ( 'bing' === $engine ) {
+			$params['mkt'] = $market;
+		} else {
+			$params['hl'] = substr( $market, 0, 2 );
+			$params['gl'] = strtolower( substr( $market, 3 ) );
+		}
+		$response = self::request( 'https://serpapi.com/search.json', $params, self::key( $engine ), $engine );
+		$result['http'] = $response['http'];
+		$result['search_date'] = $response['search_date'];
+		if ( ! is_array( $response['body'] ) ) {
+			return $result;
+		}
+		$result['status'] = 'observed';
+		foreach ( array_slice( is_array( $response['body']['organic_results'] ?? null ) ? $response['body']['organic_results'] : array(), 0, 60 ) as $item ) {
+			$url = self::identity( $item['link'] ?? '' );
+			if ( '' === $url ) {
+				continue;
+			}
+			$parts = wp_parse_url( $url );
+			// Limit the initial pilot to explicit HTTPS product paths on the configured host.
+			if ( 'https' !== $parts['scheme'] || ! in_array( $parts['host'], array( $host, 'www.' . $host ), true ) || empty( $parts['path'] ) || '/' === $parts['path'] || isset( $parts['query'] ) ) {
+				continue;
+			}
+			$result['urls'][] = $url;
+		}
+		$result['urls'] = array_slice( array_values( array_unique( $result['urls'] ) ), 0, 20 );
+		return $result;
+	}
+
 	/** One request per source, plus at most one documented Shopping seller-detail request. */
 	public static function search( $url, $engine, $market, $key, $name = '', $supplier = '' ) {
 		$result = array( 'status' => 'error', 'matches' => 0, 'results' => 0, 'evidence' => array(), 'http' => 0, 'checked' => gmdate( 'c' ), 'search_date' => '', 'attempts' => array() );

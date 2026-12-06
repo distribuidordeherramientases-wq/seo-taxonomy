@@ -128,6 +128,8 @@ final class TCSUP_Stock_Job {
 		$state['processed'] = 0;
 		$state['counts'] = array();
 		$state['woo_counts'] = array();
+		$state['price_counts'] = array();
+		$state['discovery'] = array();
 		$state['position'] = 0;
 		$state['batch_items'] = 0;
 		$state['batch_seconds'] = 0.0;
@@ -142,9 +144,25 @@ final class TCSUP_Stock_Job {
 	public static function command( $operation, $filters = array() ) {
 		try {
 			return self::locked( static function () use ( $operation, $filters ) {
+				return self::command_locked( $operation, $filters, get_current_user_id() );
+			} );
+		} catch ( Throwable $exception ) {
+			return new WP_Error( 'stock_job_error' );
+		}
+	}
+
+	/** The catalogue dispatcher already holds the installation worker lock. */
+	public static function start_scheduled( $filters, $owner ) {
+		if ( ! self::owns_lock() || ! user_can( $owner, TCSUP_Admin::capability() ) ) {
+			return new WP_Error( 'permission' );
+		}
+		return self::command_locked( 'start', $filters, $owner );
+	}
+
+	private static function command_locked( $operation, $filters, $owner ) {
 				$state = self::state();
 				if ( 'start' === $operation ) {
-					if ( empty( $filters['read_only'] ) && ! empty( $filters['woo'] ) && ( '' === $filters['supplier'] || ! user_can( get_current_user_id(), 'manage_woocommerce' ) ) ) {
+					if ( empty( $filters['read_only'] ) && ! empty( $filters['woo'] ) && ( '' === $filters['supplier'] || ! user_can( $owner, 'manage_woocommerce' ) ) ) {
 						return new WP_Error( 'invalid_operation' );
 					}
 					if ( self::active( $state ) || 'paused' === ( $state['status'] ?? '' ) ) {
@@ -155,7 +173,8 @@ final class TCSUP_Stock_Job {
 					}
 					$state = self::initialise( array(
 						'token' => wp_generate_uuid4(), 'step' => 1, 'supplier' => $filters['supplier'], 'country' => $filters['country'], 'id' => $filters['id'],
-						'level' => $filters['level'], 'repeat' => empty( $filters['read_only'] ) && $filters['repeat'], 'woo' => empty( $filters['read_only'] ) && ! empty( $filters['woo'] ), 'read_only' => ! empty( $filters['read_only'] ), 'scope' => $filters['scope'] ?? array(), 'owner' => get_current_user_id(), 'due' => time() + 1,
+						'level' => $filters['level'], 'repeat' => empty( $filters['read_only'] ) && $filters['repeat'], 'woo' => empty( $filters['read_only'] ) && ! empty( $filters['woo'] ), 'read_only' => ! empty( $filters['read_only'] ), 'scope' => $filters['scope'] ?? array(), 'owner' => (int) $owner, 'due' => time() + 1,
+						'catalog_plan' => $filters['catalog_plan'] ?? array(),
 						'hosts' => array_filter( $state['hosts'] ?? array(), static function ( $until ) { return $until > time(); } ),
 						'recent' => array_slice( $state['recent'] ?? array(), -100 ),
 						'cycles' => array_slice( $state['cycles'] ?? array(), -30 ),
@@ -184,10 +203,6 @@ final class TCSUP_Stock_Job {
 					self::schedule( $state );
 				}
 				return $state;
-			} );
-		} catch ( Throwable $exception ) {
-			return new WP_Error( 'stock_job_error' );
-		}
 	}
 
 	public static function watchdog() {
@@ -246,7 +261,7 @@ final class TCSUP_Stock_Job {
 	}
 
 	/** Shared direct transport, invoked only under the worker's installation lock. */
-	public static function observe( $row ) {
+	public static function observe( $row, $discover = false ) {
 		if ( ! self::owns_lock() ) {
 			throw new RuntimeException( 'lost_lock' );
 		}
@@ -254,6 +269,7 @@ final class TCSUP_Stock_Job {
 		$url = trim( (string) ( $row['url_origen'] ?: $row['url_canonica'] ) );
 		$result = TCSUP_Stock_Adapter::result( 'error', 0, 'invalid_url' );
 		$retry = 0;
+		$candidate = array();
 		$diagnostic = array( 'bytes' => null, 'content_type' => '', 'transport_code' => '' );
 		if ( wp_http_validate_url( $url ) ) {
 			$response = wp_safe_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0, 'limit_response_size' => 1048576, 'cookies' => array(), 'user-agent' => 'TaxoCommerce Suppliers/' . TAXOCOMMERCE_SUPPLIERS_VERSION . ' (availability checker)' ) );
@@ -272,8 +288,12 @@ final class TCSUP_Stock_Job {
 					$diagnostic['content_type'] = $type;
 				}
 				if ( 200 === $code && strlen( $body ) < 1048576 ) {
-					$result = ( new TCSUP_Stock_Adapter() )->observe( $body, $row );
-					if ( TCSUP_Stock_Adapter::confirmed( $result ) && TCSUP_Stock_Store::shared_identity( $row, $result ) ) {
+					$adapter = new TCSUP_Stock_Adapter();
+					if ( $discover ) {
+						$candidate = $adapter->discover( $body, $url );
+					}
+					$result = $adapter->observe( $body, $discover ? $candidate : $row );
+					if ( ! $discover && TCSUP_Stock_Adapter::confirmed( $result ) && TCSUP_Stock_Store::shared_identity( $row, $result ) ) {
 						$result['availability']['status'] = 'ambiguous';
 						$result['meta']['error_code'] = 'shared_identity';
 						$result['preview']['identity'] = 'unverified';
@@ -284,7 +304,7 @@ final class TCSUP_Stock_Job {
 			}
 		}
 		$result['meta']['observed_at'] = $started;
-		return array( 'result' => $result, 'retry' => $retry, 'diagnostic' => $diagnostic );
+		return array( 'result' => $result, 'retry' => $retry, 'diagnostic' => $diagnostic, 'candidate' => $candidate );
 	}
 
 	/** One provider/cursor selected per invocation; no unbounded per-row loops. */
@@ -325,6 +345,10 @@ final class TCSUP_Stock_Job {
 				if ( PHP_INT_MAX !== $earliest ) {
 					self::next( $state, max( 1, $earliest - $now ) );
 				} else {
+					if ( ! empty( $state['catalog_plan']['search'] ) && 'none' !== $state['catalog_plan']['search'] && empty( $state['discovery']['done'] ) ) {
+						self::advance_discovery( $state );
+						return;
+					}
 					$state['status'] = $state['repeat'] ? 'waiting' : 'completed';
 					$state['finished'] = $now;
 					$cycles = $state['cycles'] ?? array();
@@ -333,6 +357,9 @@ final class TCSUP_Stock_Job {
 						'mode' => ! empty( $state['read_only'] ) ? 'preview' : ( ! empty( $state['woo'] ) ? 'woo' : 'inventory' ),
 						'started' => (int) $state['started'], 'finished' => $now, 'total' => (int) $state['total'], 'processed' => (int) $state['processed'],
 						'counts' => $state['counts'], 'woo_counts' => $state['woo_counts'] ?? array(),
+						'catalog_plan' => $state['catalog_plan']['id'] ?? '', 'token' => $state['token'],
+						'price_counts' => $state['price_counts'] ?? array(), 'discovery' => $state['discovery']['counts'] ?? array(),
+						'discovery_sources' => $state['discovery']['sources'] ?? array(),
 						'next_cycle' => ! empty( $state['repeat'] ) ? $now + DAY_IN_SECONDS : 0,
 					);
 					$state['cycles'] = array_slice( $cycles, -30 );
@@ -370,6 +397,71 @@ final class TCSUP_Stock_Job {
 		}
 	}
 
+	/** Discovery is a phase of this same worker, never a parallel crawler. */
+	private static function advance_discovery( $state ) {
+		$plan = $state['catalog_plan'];
+		$discovery = $state['discovery'];
+		$engines = 'both' === $plan['search'] ? array( 'google', 'bing' ) : array( $plan['search'] );
+		$discovery += array( 'sources' => array(), 'urls' => array(), 'cursor' => 0, 'counts' => array(), 'done' => false );
+		foreach ( $engines as $engine ) {
+			if ( isset( $discovery['sources'][ $engine ] ) ) {
+				continue;
+			}
+			// Reserve the paid request before sending it: an interruption cannot silently spend again.
+			$discovery['sources'][ $engine ] = array( 'status' => 'reserved', 'http' => 0, 'search_date' => '', 'candidates' => 0 );
+			$state['discovery'] = $discovery;
+			$state = self::save( $state );
+			$source = TCSUP_Indexed_Stock::catalog_discover( $plan['host'], $engine, $plan['market'], $plan['keywords'] );
+			$discovery['urls'] = array_slice( array_values( array_unique( array_merge( $discovery['urls'], $source['urls'] ) ) ), 0, 20 );
+			$discovery['sources'][ $engine ] = array( 'status' => $source['status'], 'http' => $source['http'], 'search_date' => $source['search_date'], 'candidates' => count( $source['urls'] ) );
+			$state['discovery'] = $discovery;
+			self::next( $state, 1 );
+			return;
+		}
+		if ( $discovery['cursor'] >= count( $discovery['urls'] ) ) {
+			$discovery['done'] = true;
+			$state['discovery'] = $discovery;
+			self::next( $state, 1 );
+			return;
+		}
+		$url = $discovery['urls'][ $discovery['cursor'] ];
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		if ( ( $state['hosts'][ $host ] ?? 0 ) > time() || ( $state['hosts'][ $plan['host'] ] ?? 0 ) > time() || ( $state['hosts'][ 'www.' . $plan['host'] ] ?? 0 ) > time() ) {
+			$discovery['counts']['deferred'] = count( $discovery['urls'] ) - $discovery['cursor'];
+			$discovery['done'] = true;
+			$state['discovery'] = $discovery;
+			self::next( $state, 1 );
+			return;
+		}
+		// A persisted reservation is visible even if the request or insertion is interrupted.
+		++$discovery['cursor'];
+		$discovery['counts']['reserved'] = (int) ( $discovery['counts']['reserved'] ?? 0 ) + 1;
+		$state['discovery'] = $discovery;
+		$state = self::save( $state );
+		$outcome = 'existing';
+		if ( ! TCSUP_Catalog_Automation::known_url( $plan['supplier'], $url ) ) {
+			$observed = self::observe( array( 'url_origen' => $url, 'url_canonica' => $url ), true );
+			$http = (int) $observed['result']['meta']['http_status'];
+			if ( in_array( $http, array( 202, 401, 403, 429 ), true ) || $http >= 500 || 0 === $http ) {
+				// Stop this discovery cycle after a blocked/failed direct request, and keep host backoff.
+				$until = max( time() + ( 202 === $http ? 300 : 60 ), (int) $observed['retry'] );
+				$state['hosts'][ $host ] = $until;
+				$discovery['counts']['deferred'] = count( $discovery['urls'] ) - $discovery['cursor'];
+				$discovery['done'] = true;
+				$outcome = 'blocked';
+			} elseif ( 200 !== $http || ! $observed['candidate'] || ! TCSUP_Stock_Adapter::confirmed( $observed['result'] ) ) {
+				$outcome = 'unverified';
+			} else {
+				$outcome = TCSUP_Catalog_Automation::insert_pending( $plan, $observed['candidate'], $observed['result'] );
+			}
+		}
+		--$discovery['counts']['reserved'];
+		$discovery['counts'][ $outcome ] = (int) ( $discovery['counts'][ $outcome ] ?? 0 ) + 1;
+		$discovery['last'] = array( 'url' => $url, 'outcome' => $outcome, 'checked' => gmdate( 'c' ) );
+		$state['discovery'] = $discovery;
+		self::next( $state, self::limits( $state['effective'] )[1] );
+	}
+
 	private static function finish_pending( $state ) {
 		$pending = $state['pending'];
 		$row = $pending['row'];
@@ -380,7 +472,24 @@ final class TCSUP_Stock_Job {
 			throw new RuntimeException( 'lost_lock' );
 		}
 		$read_only = ! empty( $state['read_only'] );
-		$applied = $read_only || TCSUP_Stock_Store::apply( $row, $result, $marker );
+		$prices = array();
+		$price_outcome = 'not_requested';
+		if ( ! $read_only && ! empty( $state['catalog_plan']['price_basis'] ) && 'none' !== $state['catalog_plan']['price_basis'] ) {
+			$pricing = TCSUP_Catalog_Automation::price_changes( $row, $result, $state['catalog_plan']['price_basis'] );
+			$prices = $pricing['changes'];
+			$price_outcome = $pricing['status'];
+			if ( $prices && ! TCSUP_Price_History::capture( (int) $row['id'], 'baseline' ) ) {
+				$prices = array();
+				$price_outcome = 'history_error';
+			}
+		}
+		$applied = $read_only || TCSUP_Stock_Store::apply( $row, $result, $marker, $prices );
+		if ( $prices ) {
+			$price_outcome = ! $applied ? 'conflict' : ( TCSUP_Price_History::capture( (int) $row['id'], 'catalog_auto' ) ? 'updated' : 'history_error' );
+		}
+		if ( 'not_requested' !== $price_outcome ) {
+			$state['price_counts'][ $price_outcome ] = (int) ( $state['price_counts'][ $price_outcome ] ?? 0 ) + 1;
+		}
 		$status = $applied ? $result['availability']['status'] : 'conflict';
 		$woo = 'not_requested';
 		if ( ! $read_only && ! empty( $state['woo'] ) ) {
@@ -426,6 +535,7 @@ final class TCSUP_Stock_Job {
 			'mode' => $read_only ? 'preview' : ( ! empty( $state['woo'] ) ? 'woo' : 'inventory' ),
 			'product' => (string) ( $row['nombre'] ?? $row['sku'] ),
 			'preview' => $result['preview'] ?? array(),
+			'price_result' => $price_outcome,
 		);
 		// Checkpoint replay commits the same event at most once. Do not retain response bodies, headers or URLs.
 		$recent = $state['recent'] ?? array();
