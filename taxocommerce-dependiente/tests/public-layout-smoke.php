@@ -140,6 +140,10 @@ tcd_expect( false !== strpos( $html, 'productsPanel.hidden=!rows.length' ), 'Pro
 tcd_expect( false !== strpos( $html, 'fetch(url.toString()' ), 'Existing search transport is unchanged' );
 tcd_expect( false !== strpos( $html, 'tcd-product-link' ), 'Product feedback code retained' );
 tcd_expect( false !== strpos( $html, 'tcd-store-grid' ), 'Storefront cards restore legacy commercial product layout' );
+tcd_expect( false !== strpos( $html, 'data-dht-facets' ), 'Search recommendations contain a lateral facet scope.' );
+tcd_expect( false !== strpos( $html, 'data-dht-facet-product' ), 'Product cards support individual facet visibility.' );
+tcd_expect( false !== strpos( $html, 'window.dhtInitProductFacets()' ), 'Dynamic REST products activate the optional shared facet renderer.' );
+tcd_expect( false !== strpos( $html, "facetRoot.removeAttribute('data-dht-facets-ready')" ), 'A new query resets any previous filter state.' );
 tcd_expect( false !== strpos( $html, 'tcd-store-image' ), 'Product cards support image or missing-image placeholder' );
 tcd_expect( false !== strpos( $html, 'tcd-store-price' ), 'Product cards render WooCommerce price when available' );
 tcd_expect( false !== strpos( $html, 'data-dht-compare-product' ), 'REST recommendation cards support the same compare button as Templates' );
