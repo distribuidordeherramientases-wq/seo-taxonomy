@@ -35,7 +35,7 @@ TaxoCommerce Vocabulary helps site administrators maintain canonical labels, tec
 == Changelog ==
 
 = 0.3.30 =
-* Combine product audit, conservative local improvements and post-change verification in the existing worker. Full or filtered scope, five speeds, durable before/after JSON; block writes on serious findings or unavailable evidence. Also version the previously integrated strict automatic-evidence policy and update its regression assertions.
+* Combine product audit, conservative local improvements and post-change verification in the existing worker. Full or filtered scope, five speeds, two streamed JSON views of the same durable log (applied decisions for audit and unresolved decisions/findings for later review); block writes on serious findings or unavailable evidence. Also version the previously integrated strict automatic-evidence policy and update its regression assertions.
 
 = 0.3.29 =
 * Remove superseded Auditor plan renderer; keep the single dashboard launcher, standalone Vocabulary and JSON action logs.

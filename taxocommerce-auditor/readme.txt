@@ -59,7 +59,7 @@ No. It reads already-saved local evidence; no third-party requests are started.
 == Changelog ==
 
 = 0.3.33 =
-* Expose optional read-only per-product inspection for the single audit/improvement traversal; prevent concurrent product audits. Independent catalogue audits retain global checks.
+* Expose optional read-only per-product inspection for the single audit/improvement traversal with separate applied and pending JSON reports; prevent concurrent product audits. Independent catalogue audits retain global checks.
 
 = 0.3.32 =
 * Remove redundant bulk enrichment controls from the prioritized plan; retain individual actions, audit history and authorized AI report extensions.

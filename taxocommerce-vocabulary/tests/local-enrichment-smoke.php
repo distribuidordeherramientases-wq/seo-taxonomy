@@ -264,4 +264,47 @@ unset( $GLOBALS['tcv_test_inspection'] );
 $combined['id'] = 'combined-provider-missing';
 $result = TCV_Local_Enrichment::process( 138763, $combined );
 tcv_local_assert( 0 === $result['applied'] && 'auditor_inspection_unavailable' === $result['audit']['block_reason'] && $writes === $wpdb->relation_writes, 'missing Auditor never silently writes' );
+// Separate decisions, not merely rows with a positive aggregate counter.
+$mixed = array(
+    'product_id'=>138763, 'title'=>'Taladro', 'status'=>'pending', 'mode'=>'safe',
+    'actions'=>array('classification','attributes','relations','normalization'), 'applied'=>2, 'pending'=>4,
+    'before'=>array($drill), 'after'=>array($drill), 'missing_groups'=>array('aplicacion','subtipo'),
+    'results'=>array(
+        'classifier'=>array(
+            'labels'=>array(array('label'=>'Herramienta','execution_status'=>'applied','execution_reason'=>'active_type_role_mapping')),
+            'attributes'=>array(array('attribute'=>'Material','value'=>'Goma','execution_status'=>'needs_evidence','execution_reason'=>'no_exact_native_field')),
+            'conflicts'=>array(),
+        ),
+        'relations'=>array(
+            array('concept'=>$drill,'status'=>'proposals','proposals'=>array(array('kind'=>'verb','term'=>'taladrar','status'=>'applied'))),
+            array('concept'=>array('id'=>30,'label'=>'Desconocido'),'status'=>'unresolved_local','proposals'=>array()),
+        ),
+        'normalization'=>array('status'=>'proposals','proposals'=>array(array('nombre'=>'Peso','status'=>'manual_verification'))),
+    ),
+    'audit'=>array(
+        'verification'=>'checked',
+        'before'=>array('findings'=>array(array('code'=>'resolved_finding'))),
+        'after'=>array('findings'=>array(array('code'=>'remaining_finding'))),
+    ),
+);
+$applied_view = TCV_Local_Enrichment::export_record( $mixed, 'applied' );
+$pending_view = TCV_Local_Enrichment::export_record( $mixed, 'pending' );
+tcv_local_assert( 138763 === $applied_view['product_id'] && 138763 === $pending_view['product_id'], 'mixed product appears in both reports' );
+tcv_local_assert( 2 === $applied_view['applied_count'] && array('applied','applied') === array_column($applied_view['applied_actions'],'status'), 'applied report contains only confirmed writes' );
+tcv_local_assert( 3 === $pending_view['not_applied_count'] && ! in_array('applied',array_column($pending_view['not_applied_actions'],'status'),true), 'pending report excludes confirmed decisions' );
+tcv_local_assert( array('no_exact_native_field','unresolved_local','manual_verification') === array_column($pending_view['not_applied_actions'],'reason'), 'pending retains exact evidence and reason' );
+tcv_local_assert( 'concept' === $applied_view['applied_actions'][1]['scope'] && 12 === $applied_view['applied_actions'][1]['concept']['id'], 'canonical concept identity preserved for auditing' );
+tcv_local_assert( array('aplicacion') === $pending_view['missing_required_groups'] && array('remaining_finding') === array_column($pending_view['audit_findings'],'code') && ! $pending_view['audit_findings_historical'], 'pending report retains current findings and required gaps only' );
+$unchanged = array('product_id'=>7,'status'=>'processed','applied'=>0,'pending'=>0,'audit'=>array('verification'=>'not_modified','before'=>array('findings'=>array())));
+tcv_local_assert( null === TCV_Local_Enrichment::export_record($unchanged,'applied') && null === TCV_Local_Enrichment::export_record($unchanged,'pending'), 'clean unchanged products excluded from both views' );
+$blocked = array('product_id'=>7,'status'=>'pending','pending'=>1,'audit'=>array('block_reason'=>'serious_audit_finding','verification'=>'not_modified','before'=>array('findings'=>array(array('code'=>'product_title_excerpt_drift')))));
+tcv_local_assert( null === TCV_Local_Enrichment::export_record($blocked,'applied') && 'serious_audit_finding' === TCV_Local_Enrichment::export_record($blocked,'pending')['execution_issues'][0]['reason'], 'blocked product retains the reason without inventing proposals' );
+$interrupted = array('product_id'=>7,'status'=>'interrupted_review');
+tcv_local_assert( 'write_outcome_unknown' === TCV_Local_Enrichment::export_record($interrupted,'pending')['execution_issues'][0]['reason'], 'interrupted write is not falsely classified as confirmed not applied' );
+tcv_local_assert( $mixed === TCV_Local_Enrichment::export_record($mixed,'full'), 'legacy full JSON remains lossless' );
+TCV_Local_Enrichment::save_job( array('id'=>'two-views','workflow'=>'audit_improve','local_actions'=>array('relations'),'status'=>'completed') );
+ob_start();
+TCV_Local_Enrichment::render_dashboard(array(),array(),false,3);
+$html = ob_get_clean();
+tcv_local_assert( false !== strpos($html,'JSON de mejoras aplicadas') && false !== strpos($html,'JSON de mejoras pendientes') && false !== strpos($html,'view=applied') && false !== strpos($html,'view=pending') && false !== strpos($html,'run=two-views'), 'both links are pinned to the same run' );
 echo "Vocabulary local enrichment: PASS\n";

@@ -901,11 +901,12 @@ final class TCV_Local_Enrichment {
                 echo '<p>' . esc_html__( 'Auditoría y mejora en el mismo recorrido:', 'taxocommerce-vocabulary' ) . ' ' . esc_html( (string) absint( $last['audit_checked'] ?? 0 ) ) . ' ' . esc_html__( 'auditados', 'taxocommerce-vocabulary' ) . ' · ' . esc_html( (string) absint( $last['audit_blocked'] ?? 0 ) ) . ' ' . esc_html__( 'bloqueados por evidencia', 'taxocommerce-vocabulary' ) . ' · ' . esc_html( (string) absint( $last['audit_verified'] ?? 0 ) ) . ' ' . esc_html__( 'verificados tras cambios', 'taxocommerce-vocabulary' ) . '</p>';
                 echo '<p>' . esc_html__( 'Hallazgos antes / después, en productos comparables durante su procesamiento:', 'taxocommerce-vocabulary' ) . ' ' . esc_html( (string) absint( $last['audit_findings_before'] ?? 0 ) . ' / ' . (string) absint( $last['audit_findings_after'] ?? 0 ) ) . ' (' . esc_html( (string) absint( $last['audit_comparable_products'] ?? 0 ) ) . ')</p>';
                 echo '<p>' . esc_html__( 'Lotes y recursos PHP:', 'taxocommerce-vocabulary' ) . ' ' . esc_html( (string) absint( $last['blocks'] ?? 0 ) ) . ' · ' . esc_html( (string) ( $last['total_block_seconds'] ?? 0 ) ) . ' s · CPU: ' . esc_html( null === ( $last['total_php_cpu_seconds'] ?? null ) ? '—' : (string) $last['total_php_cpu_seconds'] . ' s' ) . ' · ' . esc_html( (string) round( absint( $last['peak_php_memory_bytes'] ?? 0 ) / 1048576, 1 ) ) . ' MiB</p>';
-                echo '<p class="description">' . esc_html__( 'El JSON de este recorrido contiene la auditoría y las actuaciones por ID. El informe independiente anterior no se sustituye; no es necesario repetirlo para comprobar las mejoras de este recorrido.', 'taxocommerce-vocabulary' ) . '</p>';
+                echo '<p class="description">' . esc_html__( 'Descarga las mejoras aplicadas para comprobarlas y las pendientes para revisión posterior. Un producto con resultados mixtos aparece en ambos informes. No se consulta IA. El informe independiente anterior no se sustituye.', 'taxocommerce-vocabulary' ) . '</p>';
             } else {
                 echo '<p>' . esc_html__( 'El informe de Auditor es una instantánea. Repite el análisis después de aplicar cambios.', 'taxocommerce-vocabulary' ) . '</p>';
             }
-            echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tcv_enrichment_export' ), 'tcv_enrichment_export' ) ) . '">' . esc_html( 'audit_improve' === ( $last['workflow'] ?? '' ) ? __( 'Descargar JSON de auditoría y mejoras', 'taxocommerce-vocabulary' ) : __( 'Descargar registro JSON de acciones', 'taxocommerce-vocabulary' ) ) . '</a>';
+            echo '<p>';
+            self::export_links( $last );
             if ( ! $dashboard || 'review' === ( $last['mode'] ?? 'review' ) ) {
                 echo ' <a href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-vocabulary&tab=classifier' ) ) . '">' . esc_html__( 'Revisar propuestas de Vocabulary', 'taxocommerce-vocabulary' ) . '</a>';
             }
@@ -914,13 +915,148 @@ final class TCV_Local_Enrichment {
             if ( count( $history ) > 1 ) {
                 echo '<details><summary>' . esc_html__( 'Historial de acciones locales', 'taxocommerce-vocabulary' ) . '</summary><ul>';
                 foreach ( $history as $previous ) {
-                    $url = wp_nonce_url( add_query_arg( 'run', $previous['id'], admin_url( 'admin-post.php?action=tcv_enrichment_export' ) ), 'tcv_enrichment_export' );
-                    echo '<li><a href="' . esc_url( $url ) . '">' . esc_html( (string) ( $previous['started_at'] ?? '' ) . ' · ' . implode( ', ', (array) ( $previous['local_actions'] ?? array() ) ) . ' · ' . (string) ( $previous['status'] ?? '' ) . ' · ' . (string) ( $previous['filters']['search'] ?? '' ) ) . ' · JSON</a></li>';
+                    echo '<li>' . esc_html( (string) ( $previous['started_at'] ?? '' ) . ' · ' . implode( ', ', (array) ( $previous['local_actions'] ?? array() ) ) . ' · ' . (string) ( $previous['status'] ?? '' ) . ' · ' . (string) ( $previous['filters']['search'] ?? '' ) ) . ' ';
+                    self::export_links( $previous );
+                    echo '</li>';
                 }
                 echo '</ul></details>';
             }
         }
         echo '</div>';
+    }
+
+    /** Filter actual decisions, not products: mixed products belong to both reports. */
+    public static function export_record( $row, $view ) {
+        if ( 'full' === $view ) {
+            return $row;
+        }
+        $applied = array();
+        $pending = array();
+        $results = (array) ( $row['results'] ?? array() );
+        $classifier = (array) ( $results['classifier'] ?? array() );
+        $add = static function ( $action, $candidate, $status, $reason, $concept = null ) use ( &$applied, &$pending ) {
+            $decision = array(
+                'action' => $action, 'scope' => null === $concept ? 'product' : 'concept',
+                'status' => $status, 'reason' => $reason, 'evidence' => $candidate,
+            );
+            if ( null !== $concept ) {
+                $decision['concept'] = $concept;
+            }
+            if ( 'applied' === $status ) {
+                $applied[] = $decision;
+            } else {
+                $pending[] = $decision;
+            }
+        };
+        foreach ( array( 'labels' => 'classification', 'attributes' => 'attributes' ) as $section => $action ) {
+            foreach ( (array) ( $classifier[ $section ] ?? array() ) as $candidate ) {
+                $status = (string) ( $candidate['execution_status'] ?? 'not_confirmed' );
+                $add( $action, $candidate, $status, (string) ( $candidate['execution_reason'] ?? $status ) );
+            }
+        }
+        foreach ( (array) ( $classifier['conflicts'] ?? array() ) as $candidate ) {
+            $add( 'classification', $candidate, 'manual_verification', 'classification_conflict' );
+        }
+        foreach ( (array) ( $results['relations'] ?? array() ) as $entry ) {
+            $concept = (array) ( $entry['concept'] ?? array() );
+            foreach ( (array) ( $entry['proposals'] ?? array() ) as $candidate ) {
+                $status = (string) ( $candidate['status'] ?? 'not_confirmed' );
+                $add( 'relations', $candidate, $status, 'applied' === $status ? 'validated_local_dictionary' : $status, $concept );
+            }
+            if ( in_array( $entry['status'] ?? '', array( 'unresolved_local', 'source_unavailable' ), true ) ) {
+                $add( 'relations', array( 'existing' => $entry['existing'] ?? array() ), 'needs_evidence', $entry['status'], $concept );
+            }
+        }
+        if ( 'no_assigned_concept' === ( $results['relations_status'] ?? '' ) ) {
+            $add( 'relations', array(), 'needs_evidence', 'no_assigned_concept' );
+        }
+        foreach ( (array) ( $results['normalization']['proposals'] ?? array() ) as $candidate ) {
+            $status = (string) ( $candidate['status'] ?? 'not_confirmed' );
+            $add( 'normalization', $candidate, $status, 'applied' === $status ? 'exact_unit_whitespace' : $status );
+        }
+        if ( 'source_unavailable' === ( $results['normalization']['status'] ?? '' ) ) {
+            $add( 'normalization', array(), 'needs_evidence', 'source_unavailable' );
+        }
+        $audit = (array) ( $row['audit'] ?? array() );
+        $status = (string) ( $row['status'] ?? 'unknown' );
+        $missing = in_array( 'classification', (array) ( $row['actions'] ?? array() ), true )
+            ? array_values( array_intersect( (array) ( $row['missing_groups'] ?? array() ), array( 'tipo', 'rol', 'aplicacion' ) ) )
+            : array();
+        $issues = array();
+        foreach ( array( 'block_reason', 'postcheck_reason' ) as $key ) {
+            if ( ! empty( $audit[ $key ] ) ) {
+                $issues[] = array( 'stage' => $key, 'reason' => $audit[ $key ] );
+            }
+        }
+        if ( in_array( $status, array( 'processing', 'interrupted_review' ), true ) ) {
+            $issues[] = array( 'stage' => 'execution', 'reason' => 'write_outcome_unknown' );
+        } elseif ( in_array( $status, array( 'error', 'partial_error', 'excluded', 'invalid_log_payload', 'unknown' ), true ) ) {
+            $issues[] = array( 'stage' => 'execution', 'reason' => $row['reason'] ?? $status, 'error_code' => $row['error_code'] ?? '' );
+        }
+        if ( 'unavailable' === ( $audit['verification'] ?? '' ) ) {
+            $issues[] = array( 'stage' => 'verification', 'reason' => 'postcheck_unavailable' );
+        }
+        if ( absint( $row['applied'] ?? 0 ) !== count( $applied ) ) {
+            $issues[] = array( 'stage' => 'execution', 'reason' => 'applied_count_not_reconciled' );
+        }
+        // Only current point-in-time findings, never resolved initial findings.
+        // If the verification failed, the initial evidence is historical.
+        $diagnosis = 'checked' === ( $audit['verification'] ?? '' ) ? ( $audit['after'] ?? array() ) : ( $audit['before'] ?? array() );
+        $remaining = (array) ( $diagnosis['findings'] ?? array() );
+        $historical = ! in_array( $audit['verification'] ?? '', array( 'checked', 'not_modified' ), true );
+        if ( ! empty( $row['pending'] ) && ! $pending && ! $missing && ! $issues && ! $remaining ) {
+            $issues[] = array( 'stage' => 'execution', 'reason' => 'unclassified_pending_work' );
+        }
+        $base = array(
+            'product_id' => absint( $row['product_id'] ?? 0 ), 'title' => (string) ( $row['title'] ?? '' ),
+            'status' => $status, 'policy' => $row['policy'] ?? '', 'mode' => $row['mode'] ?? '',
+            'selected_actions' => $row['actions'] ?? array(), 'elapsed_seconds' => $row['elapsed_seconds'] ?? null,
+        );
+        if ( isset( $row['log_id'] ) ) {
+            $base['log_id'] = absint( $row['log_id'] );
+        }
+        if ( 'applied' === $view ) {
+            if ( ! $applied ) {
+                return null;
+            }
+            return $base + array(
+                'applied_actions' => $applied, 'applied_count' => count( $applied ),
+                'before' => $row['before'] ?? null, 'after' => $row['after'] ?? null,
+                'audit' => $audit, 'execution_issues' => $issues,
+            );
+        }
+        if ( ! $pending && ! $missing && ! $issues && ! $remaining ) {
+            return null;
+        }
+        return $base + array(
+            'not_applied_actions' => $pending, 'not_applied_count' => count( $pending ),
+            'missing_required_groups' => $missing, 'execution_issues' => $issues,
+            'concepts' => $row['after'] ?? $row['before'] ?? null,
+            'audit_verification' => $audit['verification'] ?? 'not_available',
+            'audit_findings_historical' => $historical,
+            'audit_findings' => $remaining,
+            // A pending record is evidence for review, not authorization to
+            // call AI, change a product or repeat an uncertain database write.
+            'review_only' => true,
+        );
+    }
+
+    /** The two views share the same authenticated, immutable run identifier. */
+    private static function export_links( $job ) {
+        $base = admin_url( 'admin-post.php?action=tcv_enrichment_export' );
+        $base = add_query_arg( 'run', $job['id'], $base );
+        if ( 'audit_improve' === ( $job['workflow'] ?? '' ) ) {
+            $views = array(
+                'applied' => __( 'JSON de mejoras aplicadas', 'taxocommerce-vocabulary' ),
+                'pending' => __( 'JSON de mejoras pendientes', 'taxocommerce-vocabulary' ),
+            );
+            foreach ( $views as $view => $label ) {
+                $url = wp_nonce_url( add_query_arg( 'view', $view, $base ), 'tcv_enrichment_export' );
+                echo '<a class="button" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> ';
+            }
+        } else {
+            echo '<a class="button" href="' . esc_url( wp_nonce_url( $base, 'tcv_enrichment_export' ) ) . '">' . esc_html__( 'Descargar registro JSON de acciones', 'taxocommerce-vocabulary' ) . '</a>';
+        }
     }
 
     public static function export() {
@@ -938,19 +1074,30 @@ final class TCV_Local_Enrichment {
         if ( empty( $job['id'] ) ) {
             wp_die( esc_html__( 'No hay registro de enriquecimiento.', 'taxocommerce-vocabulary' ) );
         }
+        $view = isset( $_GET['view'] ) && is_string( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
+        if ( '' === $view ) {
+            $view = 'full';
+        }
+        if ( ! in_array( $view, array( 'full', 'applied', 'pending' ), true ) ||
+            ( 'full' !== $view && 'audit_improve' !== ( $job['workflow'] ?? '' ) ) ) {
+            wp_die( esc_html__( 'Tipo de informe no disponible para esta ejecución.', 'taxocommerce-vocabulary' ) );
+        }
         global $wpdb;
         $table = TCV_Schema::tables()['enrichment_log'];
         nocache_headers();
         header( 'Content-Type: application/json; charset=utf-8' );
         header( 'X-Content-Type-Options: nosniff' );
-        header( 'Content-Disposition: attachment; filename="taxocommerce-enrichment-' . gmdate( 'Ymd-His' ) . '.json"' );
+        header( 'Content-Disposition: attachment; filename="taxocommerce-enrichment-' . $view . '-' . sanitize_key( $job['id'] ) . '.json"' );
         // JSON is a machine-readable download; WordPress encodes every value.
         // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
-        echo '{"schema":"tcv-local-enrichment-v1","tokens":0,"job":' . wp_json_encode( $job, JSON_INVALID_UTF8_SUBSTITUTE ) . ',"actions":[';
+        $schema = 'full' === $view ? 'tcv-local-enrichment-v1' : 'tcv-audit-improvement-view-v1';
+        echo '{"schema":' . wp_json_encode( $schema ) . ',"view":' . wp_json_encode( $view ) . ',"tokens":0,"job":' . wp_json_encode( $job, JSON_INVALID_UTF8_SUBSTITUTE ) . ',"actions":[';
         $cursor = 0;
         $first = true;
         $complete = true;
         $exported = 0;
+        $scanned = 0;
+        $decisions = 0;
         do {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Stream indexed run in bounded pages without retaining all payloads in memory.
             $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id,payload FROM %i WHERE run_id=%s AND id>%d ORDER BY id LIMIT 100', $table, $job['id'], $cursor ), ARRAY_A );
@@ -964,15 +1111,28 @@ final class TCV_Local_Enrichment {
                     $decoded = array( 'status' => 'invalid_log_payload', 'log_id' => absint( $row['id'] ) );
                     $complete = false;
                 }
-                echo ( $first ? '' : ',' ) . wp_json_encode( $decoded, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION );
+                ++$scanned;
+                $cursor = absint( $row['id'] );
+                if ( 'processing' === ( $decoded['status'] ?? '' ) ) {
+                    $complete = false;
+                }
+                $record = self::export_record( $decoded, $view );
+                if ( null === $record ) {
+                    continue;
+                }
+                echo ( $first ? '' : ',' ) . wp_json_encode( $record, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION );
                 $first = false;
                 ++$exported;
-                $cursor = absint( $row['id'] );
+                $decisions += absint( 'applied' === $view ? ( $record['applied_count'] ?? 0 ) : ( $record['not_applied_count'] ?? 0 ) );
             }
         } while ( count( $rows ) === 100 );
         $run_complete = $complete && 'completed' === ( $job['status'] ?? '' ) &&
-            $exported === absint( $job['processed'] ?? 0 ) && $exported === absint( $job['total'] ?? 0 );
-        echo '],"exported_products":' . wp_json_encode( $exported ) . ',"run_complete":' . ( $run_complete ? 'true' : 'false' ) . ',"export_complete":' . ( $complete ? 'true' : 'false' ) . '}';
+            $scanned === absint( $job['processed'] ?? 0 ) && $scanned === absint( $job['total'] ?? 0 );
+        echo '],"scanned_products":' . wp_json_encode( $scanned ) . ',"exported_products":' . wp_json_encode( $exported );
+        if ( 'full' !== $view ) {
+            echo ',"exported_decisions":' . wp_json_encode( $decisions );
+        }
+        echo ',"run_complete":' . ( $run_complete ? 'true' : 'false' ) . ',"export_complete":' . ( $complete ? 'true' : 'false' ) . '}';
         // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
         exit;
     }
