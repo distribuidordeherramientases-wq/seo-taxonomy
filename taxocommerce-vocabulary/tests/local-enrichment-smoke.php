@@ -19,8 +19,14 @@ function get_post( $id ) { return (object) array( 'ID'=>$id, 'post_type'=>'produ
 function wp_get_post_terms( $id, $tax, $args = array() ) { return array(); }
 function taxonomy_exists( $tax ) { return false; }
 function get_post_meta( $id, $key, $single = true ) { return ''; }
-function has_filter( $name ) { return 'taxocommerce_auditor_inspect_product_for_enrichment' === $name && isset( $GLOBALS['tcv_test_inspection'] ); }
+function has_filter( $name ) {
+    return ( 'taxocommerce_auditor_inspect_product_for_enrichment' === $name && isset( $GLOBALS['tcv_test_inspection'] ) ) ||
+        ( 'taxocommerce_auditor_start_product_audit' === $name && isset( $GLOBALS['tcv_test_start_audit'] ) );
+}
 function apply_filters( $name, $value, ...$args ) {
+    if ( 'taxocommerce_auditor_start_product_audit' === $name && has_filter( $name ) ) {
+        return call_user_func( $GLOBALS['tcv_test_start_audit'], $value, ...$args );
+    }
     return has_filter( $name ) ? call_user_func( $GLOBALS['tcv_test_inspection'], $args[0] ) : $value;
 }
 function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); }
@@ -307,4 +313,20 @@ ob_start();
 TCV_Local_Enrichment::render_dashboard(array(),array(),false,3);
 $html = ob_get_clean();
 tcv_local_assert( false !== strpos($html,'JSON de mejoras aplicadas') && false !== strpos($html,'JSON de mejoras pendientes') && false !== strpos($html,'view=applied') && false !== strpos($html,'view=pending') && false !== strpos($html,'run=two-views'), 'both links are pinned to the same run' );
+$GLOBALS['tcv_test_inspection'] = static function ( $id ) { return array(); };
+$GLOBALS['tcv_test_start_audit'] = static function ( $fallback, $filters, $level ) {
+    $GLOBALS['tcv_test_dispatched'] = array( $filters, $level );
+    return true;
+};
+$writes_before = $wpdb->relation_writes;
+$job_before = TCV_Classifier_Batch::status();
+$selection = TCV_Local_Enrichment::scope_filters( 'filtered', 'taladro', 57423, 37 );
+tcv_local_assert( TCV_Classifier_Batch::start_audit_only( $selection, 4 ) && array($selection,4) === $GLOBALS['tcv_test_dispatched'], 'Read-only button passes the exact selection and speed to Auditor' );
+tcv_local_assert( $job_before === TCV_Classifier_Batch::status() && $writes_before === $wpdb->relation_writes, 'Read-only dispatch never starts the Vocabulary worker or writes relations' );
+ob_start();
+TCV_Local_Enrichment::render_dashboard( array('filters'=>$selection), array(), false, 4 );
+$html = ob_get_clean();
+tcv_local_assert( 1 === substr_count($html,'name="local_scope"') && 1 === substr_count($html,'name="local_category"') && 1 === substr_count($html,'name="cpu_level"') && false !== strpos($html,'value="start_audit"') && false !== strpos($html,'Solo auditar') && false !== strpos($html,'Auditar y mejorar productos'), 'Both actions share exactly one scope, category and speed selector' );
+unset( $GLOBALS['tcv_test_start_audit'], $GLOBALS['tcv_test_inspection'] );
+tcv_local_assert( ! TCV_Classifier_Batch::start_audit_only( $selection, 4 ), 'No fallback from unavailable read-only provider to enrichment' );
 echo "Vocabulary local enrichment: PASS\n";

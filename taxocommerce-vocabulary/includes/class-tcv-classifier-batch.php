@@ -109,6 +109,31 @@ final class TCV_Classifier_Batch {
         }
     }
 
+    /** Shared input parser for both product operations. */
+    private static function requested_local_filters() {
+        $scope = isset( $_POST['local_scope'] ) && is_string( $_POST['local_scope'] ) && 'full' === sanitize_key( wp_unslash( $_POST['local_scope'] ) ) ? 'full' : 'filtered';
+        return TCV_Local_Enrichment::scope_filters(
+            $scope,
+            isset( $_POST['local_search'] ) && is_string( $_POST['local_search'] ) ? sanitize_text_field( wp_unslash( $_POST['local_search'] ) ) : '',
+            isset( $_POST['local_category'] ) && is_scalar( $_POST['local_category'] ) ? absint( wp_unslash( $_POST['local_category'] ) ) : 0,
+            isset( $_POST['local_rows'] ) && is_scalar( $_POST['local_rows'] ) ? absint( wp_unslash( $_POST['local_rows'] ) ) : 10
+        );
+    }
+
+    /** Read-only dispatch through the optional Auditor contract. */
+    public static function start_audit_only( $filters, $level ) {
+        if ( ! current_user_can( 'manage_options' ) || ! has_filter( 'taxocommerce_auditor_start_product_audit' ) ) {
+            return false;
+        }
+        $job = self::status();
+        $lock = get_option( self::LOCK, array() );
+        if ( in_array( $job['status'] ?? '', array( 'running', 'paused' ), true ) ||
+            ( is_array( $lock ) && isset( $lock['at'] ) && time() - absint( $lock['at'] ) < 300 ) ) {
+            return false;
+        }
+        return true === apply_filters( 'taxocommerce_auditor_start_product_audit', false, $filters, $level );
+    }
+
     /**
      * Operate only through a capability- and nonce-checked administrator POST.
      */
@@ -119,6 +144,15 @@ final class TCV_Classifier_Batch {
         check_admin_referer( 'tcv_classifier_job' );
         $operation = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
         $level = isset( $_POST['cpu_level'] ) && is_scalar( $_POST['cpu_level'] ) ? min( 5, max( 1, absint( wp_unslash( $_POST['cpu_level'] ) ) ) ) : 2;
+        if ( 'start_audit' === $operation ) {
+            // The same scope/CPU selection, but never call the local writer,
+            // irrespective of the state of the safe-application checkbox.
+            if ( ! self::start_audit_only( self::requested_local_filters(), $level ) ) {
+                wp_die( esc_html__( 'No se pudo iniciar la auditoría de solo lectura. Comprueba los permisos, la disponibilidad de Auditor y que no haya otro recorrido activo.', 'taxocommerce-vocabulary' ) );
+            }
+            wp_safe_redirect( admin_url( 'admin.php?page=taxocommerce-auditor&auditor_scope=products' ) );
+            exit;
+        }
         $job = self::status();
         if ( ( 'start_local' === $operation || ! empty( $job['local_actions'] ) ) && ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary' ) );
@@ -169,13 +203,8 @@ final class TCV_Classifier_Batch {
                 if ( ! $actions ) {
                     wp_die( esc_html__( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary' ) );
                 }
-                $scope = isset( $_POST['local_scope'] ) && is_string( $_POST['local_scope'] ) && 'full' === sanitize_key( wp_unslash( $_POST['local_scope'] ) ) ? 'full' : 'filtered';
-                $filters = TCV_Local_Enrichment::scope_filters(
-                    $scope,
-                    isset( $_POST['local_search'] ) && is_string( $_POST['local_search'] ) ? sanitize_text_field( wp_unslash( $_POST['local_search'] ) ) : '',
-                    isset( $_POST['local_category'] ) && is_scalar( $_POST['local_category'] ) ? absint( wp_unslash( $_POST['local_category'] ) ) : 0,
-                    isset( $_POST['local_rows'] ) && is_scalar( $_POST['local_rows'] ) ? absint( wp_unslash( $_POST['local_rows'] ) ) : 10
-                );
+                $filters = self::requested_local_filters();
+                $scope = $filters['mode'];
                 $job['local_actions'] = $actions;
                 if ( $combined ) {
                     $job['workflow'] = 'audit_improve';
