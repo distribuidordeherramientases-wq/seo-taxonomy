@@ -2,7 +2,7 @@
 // Offline test: no WordPress server, API key or network needed.
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'TCAI_OPENAI_API_KEY', 'dummy-test-only' );
-define( 'TCAI_VERSION', '0.1.0' );
+define( 'TCAI_VERSION', '0.1.1' );
 $GLOBALS['opts'] = array();
 $GLOBALS['calls'] = 0;
 $GLOBALS['response'] = array();
@@ -19,7 +19,7 @@ function wp_salt( $s ) { return 'test-salt'; }
 function sanitize_text_field( $s ) { return $s; }
 function current_user_can( $s ) { return $GLOBALS['admin']; }
 function wp_supports_ai() { return $GLOBALS['ai_allowed']; }
-function get_plugins() { return array('taxocommerce-ai/taxocommerce-ai.php'=>array('Name'=>'AI','Version'=>'0.1.0'),'taxocommerce-core/taxocommerce-core.php'=>array('Name'=>'Core','Version'=>'1'),'taxocommerce-faqs/taxocommerce-faqs.php'=>array('Name'=>'FAQs','Version'=>'1'),'other/other.php'=>array('Name'=>'Other','Version'=>'1')); }
+function get_plugins() { return array('taxocommerce-ai/taxocommerce-ai.php'=>array('Name'=>'AI','Version'=>'0.1.1'),'taxocommerce-core/taxocommerce-core.php'=>array('Name'=>'Core','Version'=>'1'),'taxocommerce-faqs/taxocommerce-faqs.php'=>array('Name'=>'FAQs','Version'=>'1'),'other/other.php'=>array('Name'=>'Other','Version'=>'1')); }
 function is_plugin_active( $s ) { return 'taxocommerce-faqs/taxocommerce-faqs.php' !== $s; }
 class WP_Error { private $code; function __construct($c,$m){$this->code=$c;} function get_error_code(){return $this->code;} }
 function is_wp_error($v){return $v instanceof WP_Error;}
@@ -79,4 +79,17 @@ $_GET['page']='taxocommerce-ai';
 TaxoCommerce_AI_Autotest_Code::assets();
 expect($GLOBALS['assets']===2,'assets on own Code Check screen');
 
+// Menu registration follows the existing family pattern, with standalone fallback.
+function add_menu_page(...$args) { $GLOBALS['registered_menus'][] = array('top', $args); }
+function add_submenu_page(...$args) { $GLOBALS['registered_menus'][] = array('sub', $args); }
+require dirname(__DIR__).'/includes/class-tcai-admin.php';
+$GLOBALS['registered_menus'] = array();
+TCAI_Admin::menu();
+expect($GLOBALS['registered_menus'] === array(array('top', array('TaxoCommerce AI','TaxoCommerce AI','manage_options','taxocommerce-ai',array('TCAI_Admin','screen'),'dashicons-lightbulb',64))), 'standalone menu remains accessible');
+if (!function_exists('taxocommerce_core')) {
+    function taxocommerce_core() { return null; }
+}
+$GLOBALS['registered_menus'] = array();
+TCAI_Admin::menu();
+expect($GLOBALS['registered_menus'] === array(array('sub', array('taxocommerce-core','TaxoCommerce AI','TaxoCommerce AI','manage_options','taxocommerce-ai',array('TCAI_Admin','screen')))), 'Core family submenu only, unchanged slug and capability');
 echo "TaxoCommerce AI offline regression passed.\n";
