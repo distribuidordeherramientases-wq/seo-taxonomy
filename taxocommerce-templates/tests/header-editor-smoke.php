@@ -7,6 +7,7 @@ function sanitize_key( $text ) { return preg_replace( '/[^a-z0-9_\-]/', '', strt
 function sanitize_text_field( $text ) { return strip_tags( $text ); }
 function esc_url_raw( $url ) { return filter_var( $url, FILTER_VALIDATE_URL ) ? $url : ''; }
 function absint( $value ) { return abs( (int) $value ); }
+function sanitize_hex_color( $color ) { return preg_match( '/^#[a-fA-F0-9]{6}$/', $color ) ? $color : null; }
 require_once dirname( __DIR__ ) . '/includes/class-tct-header-editor.php';
 function expect_header( $condition, $message ) {
     if ( ! $condition ) {
