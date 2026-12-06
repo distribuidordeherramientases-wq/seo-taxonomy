@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.54\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.55\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3580,3 +3580,99 @@ msgstr "Resultaat en bewijs"
 
 msgid "Descargar diagnóstico JSON"
 msgstr "Diagnose als JSON downloaden"
+
+msgid "Review a current storage analysis and confirm deletion first."
+msgstr "Controleer een actuele opslaganalyse en bevestig eerst de verwijdering."
+
+msgid "Storage cleanup is already locked. Check that no cleanup request is running before clearing its lock."
+msgstr "De opslagopruiming is vergrendeld. Controleer of er geen opruimverzoek actief is voordat je de vergrendeling opheft."
+
+msgid "Unreferenced Auditor report"
+msgstr "Auditor-rapport zonder verwijzing"
+
+msgid "Historical import diagnostic log"
+msgstr "Historisch importdiagnoselogboek"
+
+msgid "Rotated WordPress log"
+msgstr "Geroteerd WordPress-logboek"
+
+msgid "Modified within 30 days"
+msgstr "In de afgelopen 30 dagen gewijzigd"
+
+msgid "Protected or unknown purpose"
+msgstr "Beschermd of onbekend doel"
+
+msgid "Deleted"
+msgstr "Verwijderd"
+
+msgid "Skipped: changed or protected"
+msgstr "Overgeslagen: gewijzigd of beschermd"
+
+msgid "Deletion failed"
+msgstr "Verwijderen mislukt"
+
+msgid "Storage cleanup"
+msgstr "Opslagopruiming"
+
+msgid "Inspect JSON, JSONL, CSV and logs in TaxoCommerce upload directories, WooCommerce logs and the top level of wp-content. Only known disposable files older than 30 days are eligible. Active reports, original CSVs, feeds, learning data, current logs and unknown files are protected."
+msgstr "Controleer JSON, JSONL, CSV en logbestanden in de TaxoCommerce-uploadmappen, WooCommerce-logboeken en het hoogste niveau van wp-content. Alleen bekende overbodige bestanden ouder dan 30 dagen komen in aanmerking. Actieve rapporten, originele CSV-bestanden, feeds, leergegevens, huidige logboeken en onbekende bestanden worden beschermd."
+
+msgid "Multisite: storage analysis is read-only to protect shared files."
+msgstr "Multisite: de opslaganalyse is alleen-lezen om gedeelde bestanden te beschermen."
+
+msgid "Analyze storage"
+msgstr "Opslag analyseren"
+
+msgid "Cleanup results"
+msgstr "Opruimresultaten"
+
+msgid "Deleted: %1$d · Skipped: %2$d · Errors: %3$d · File space recovered: %4$s"
+msgstr "Verwijderd: %1$d · Overgeslagen: %2$d · Fouten: %3$d · Vrijgemaakte bestandsruimte: %4$s"
+
+msgid "Results"
+msgstr "Resultaten"
+
+msgid "No current analysis. Run the check to review files; opening this page never scans or deletes them."
+msgstr "Geen actuele analyse. Voer de controle uit om bestanden te beoordelen; het openen van deze pagina analyseert of verwijdert ze niet."
+
+msgid "Files reviewed: %1$d (%2$s) · Listed for deletion: %3$d (%4$s)"
+msgstr "Beoordeelde bestanden: %1$d (%2$s) · Voorgesteld voor verwijdering: %3$d (%4$s)"
+
+msgid "Protected files: %1$d (%2$s)"
+msgstr "Beschermde bestanden: %1$d (%2$s)"
+
+msgid "Partial coverage: the analysis is bounded by time, depth, entry and candidate limits. Only listed files can be deleted; repeat the analysis after cleanup."
+msgstr "Gedeeltelijke dekking: de analyse is begrensd door tijd, diepte, vermeldingen en kandidaten. Alleen vermelde bestanden kunnen worden verwijderd; herhaal de analyse na opruiming."
+
+msgid "Recoverable in this list"
+msgstr "Vrij te maken in deze lijst"
+
+msgid "Files proposed for deletion"
+msgstr "Bestanden voorgesteld voor verwijdering"
+
+msgid "No eligible files were found in the reviewed locations."
+msgstr "Geen verwijderbare bestanden gevonden op de beoordeelde locaties."
+
+msgid "I confirm permanent deletion of the listed files only."
+msgstr "Ik bevestig definitieve verwijdering van uitsluitend de vermelde bestanden."
+
+msgid "Delete listed files"
+msgstr "Vermelde bestanden verwijderen"
+
+msgid "Protected file sample"
+msgstr "Voorbeeld van beschermde bestanden"
+
+msgid "Storage analysis and protected cleanup routes available; no files scanned or deleted by Autocheck."
+msgstr "Routes voor opslaganalyse en beschermde opruiming beschikbaar; Autocheck analyseert of verwijdert geen bestanden."
+
+msgid "Storage cleanup routes unavailable."
+msgstr "Routes voor opslagopruiming niet beschikbaar."
+
+msgid "Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed."
+msgstr "Open Opslag, voer Opslag analyseren uit en bekijk de exacte voorgestelde lijst. Bevestig definitieve verwijdering pas na controle van de resultaten. Actieve rapporten, originele CSV-bestanden, feeds, leergegevens en onbekende bestanden worden niet verwijderd."
+
+msgid "A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only."
+msgstr "Het manifest per gebruiker en site verloopt na 30 minuten. De POST vereist manage_options en een nonce; werkelijke paden, metagegevens, leeftijd en actuele verwijzingen worden opnieuw gecontroleerd. Alleen de beoordeelde lijst wordt verwijderd. De grenzen zijn 30 dagen, 6000 vermeldingen, 150 kandidaten en vier seconden per verzoek. Multisite is alleen-lezen."
+
+msgid "Almacenamiento"
+msgstr "Opslag"

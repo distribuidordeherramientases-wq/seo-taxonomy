@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.54\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.55\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3580,3 +3580,99 @@ msgstr "Résultat et éléments de preuve"
 
 msgid "Descargar diagnóstico JSON"
 msgstr "Télécharger le diagnostic JSON"
+
+msgid "Review a current storage analysis and confirm deletion first."
+msgstr "Vérifiez une analyse de stockage en cours de validité et confirmez d’abord la suppression."
+
+msgid "Storage cleanup is already locked. Check that no cleanup request is running before clearing its lock."
+msgstr "Le nettoyage du stockage est verrouillé. Vérifiez qu’aucune opération de nettoyage n’est en cours avant de lever le verrou."
+
+msgid "Unreferenced Auditor report"
+msgstr "Rapport Auditor non référencé"
+
+msgid "Historical import diagnostic log"
+msgstr "Journal historique de diagnostic d’importation"
+
+msgid "Rotated WordPress log"
+msgstr "Journal WordPress archivé par rotation"
+
+msgid "Modified within 30 days"
+msgstr "Modifié au cours des 30 derniers jours"
+
+msgid "Protected or unknown purpose"
+msgstr "Protégé ou finalité inconnue"
+
+msgid "Deleted"
+msgstr "Supprimé"
+
+msgid "Skipped: changed or protected"
+msgstr "Ignoré : modifié ou protégé"
+
+msgid "Deletion failed"
+msgstr "Échec de la suppression"
+
+msgid "Storage cleanup"
+msgstr "Nettoyage du stockage"
+
+msgid "Inspect JSON, JSONL, CSV and logs in TaxoCommerce upload directories, WooCommerce logs and the top level of wp-content. Only known disposable files older than 30 days are eligible. Active reports, original CSVs, feeds, learning data, current logs and unknown files are protected."
+msgstr "Examinez les JSON, JSONL, CSV et journaux dans les répertoires TaxoCommerce des téléversements, les journaux WooCommerce et le niveau supérieur de wp-content. Seuls les fichiers jetables identifiés de plus de 30 jours peuvent être supprimés. Les rapports actifs, CSV originaux, flux, données d’apprentissage, journaux actuels et fichiers inconnus sont protégés."
+
+msgid "Multisite: storage analysis is read-only to protect shared files."
+msgstr "Multisite : l’analyse du stockage est en lecture seule afin de protéger les fichiers partagés."
+
+msgid "Analyze storage"
+msgstr "Analyser le stockage"
+
+msgid "Cleanup results"
+msgstr "Résultats du nettoyage"
+
+msgid "Deleted: %1$d · Skipped: %2$d · Errors: %3$d · File space recovered: %4$s"
+msgstr "Supprimés : %1$d · Ignorés : %2$d · Erreurs : %3$d · Espace de fichiers récupéré : %4$s"
+
+msgid "Results"
+msgstr "Résultats"
+
+msgid "No current analysis. Run the check to review files; opening this page never scans or deletes them."
+msgstr "Aucune analyse en cours de validité. Lancez le contrôle pour examiner les fichiers ; ouvrir cette page ne les analyse ni ne les supprime."
+
+msgid "Files reviewed: %1$d (%2$s) · Listed for deletion: %3$d (%4$s)"
+msgstr "Fichiers examinés : %1$d (%2$s) · Proposés à la suppression : %3$d (%4$s)"
+
+msgid "Protected files: %1$d (%2$s)"
+msgstr "Fichiers protégés : %1$d (%2$s)"
+
+msgid "Partial coverage: the analysis is bounded by time, depth, entry and candidate limits. Only listed files can be deleted; repeat the analysis after cleanup."
+msgstr "Couverture partielle : l’analyse est limitée en durée, profondeur, entrées et candidats. Seuls les fichiers listés peuvent être supprimés ; répétez l’analyse après le nettoyage."
+
+msgid "Recoverable in this list"
+msgstr "Récupérable dans cette liste"
+
+msgid "Files proposed for deletion"
+msgstr "Fichiers proposés à la suppression"
+
+msgid "No eligible files were found in the reviewed locations."
+msgstr "Aucun fichier admissible à la suppression dans les emplacements examinés."
+
+msgid "I confirm permanent deletion of the listed files only."
+msgstr "Je confirme la suppression définitive des seuls fichiers listés."
+
+msgid "Delete listed files"
+msgstr "Supprimer les fichiers listés"
+
+msgid "Protected file sample"
+msgstr "Échantillon de fichiers protégés"
+
+msgid "Storage analysis and protected cleanup routes available; no files scanned or deleted by Autocheck."
+msgstr "Routes d’analyse et de nettoyage protégé disponibles ; Autocheck n’analyse ni ne supprime de fichiers."
+
+msgid "Storage cleanup routes unavailable."
+msgstr "Routes de nettoyage du stockage indisponibles."
+
+msgid "Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed."
+msgstr "Ouvrez Stockage, lancez Analyser le stockage et examinez la liste exacte proposée. Confirmez la suppression définitive uniquement après avoir vérifié les résultats. Aucun rapport actif, CSV original, flux, donnée d’apprentissage ou fichier inconnu n’est supprimé."
+
+msgid "A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only."
+msgstr "Le manifeste par utilisateur et par site expire après 30 minutes. La requête POST exige manage_options et un nonce ; les chemins réels, métadonnées, ancienneté et références en cours sont revérifiés. Seule la liste examinée est supprimée. Les limites sont de 30 jours, 6000 entrées, 150 candidats et quatre secondes par requête. Le multisite est en lecture seule."
+
+msgid "Almacenamiento"
+msgstr "Stockage"

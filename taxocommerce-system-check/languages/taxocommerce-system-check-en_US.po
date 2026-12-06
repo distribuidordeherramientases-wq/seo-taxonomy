@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.54\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.55\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3580,3 +3580,99 @@ msgstr "Result and evidence"
 
 msgid "Descargar diagnóstico JSON"
 msgstr "Download diagnostics JSON"
+
+msgid "Review a current storage analysis and confirm deletion first."
+msgstr "Review a current storage analysis and confirm deletion first."
+
+msgid "Storage cleanup is already locked. Check that no cleanup request is running before clearing its lock."
+msgstr "Storage cleanup is already locked. Check that no cleanup request is running before clearing its lock."
+
+msgid "Unreferenced Auditor report"
+msgstr "Unreferenced Auditor report"
+
+msgid "Historical import diagnostic log"
+msgstr "Historical import diagnostic log"
+
+msgid "Rotated WordPress log"
+msgstr "Rotated WordPress log"
+
+msgid "Modified within 30 days"
+msgstr "Modified within 30 days"
+
+msgid "Protected or unknown purpose"
+msgstr "Protected or unknown purpose"
+
+msgid "Deleted"
+msgstr "Deleted"
+
+msgid "Skipped: changed or protected"
+msgstr "Skipped: changed or protected"
+
+msgid "Deletion failed"
+msgstr "Deletion failed"
+
+msgid "Storage cleanup"
+msgstr "Storage cleanup"
+
+msgid "Inspect JSON, JSONL, CSV and logs in TaxoCommerce upload directories, WooCommerce logs and the top level of wp-content. Only known disposable files older than 30 days are eligible. Active reports, original CSVs, feeds, learning data, current logs and unknown files are protected."
+msgstr "Inspect JSON, JSONL, CSV and logs in TaxoCommerce upload directories, WooCommerce logs and the top level of wp-content. Only known disposable files older than 30 days are eligible. Active reports, original CSVs, feeds, learning data, current logs and unknown files are protected."
+
+msgid "Multisite: storage analysis is read-only to protect shared files."
+msgstr "Multisite: storage analysis is read-only to protect shared files."
+
+msgid "Analyze storage"
+msgstr "Analyze storage"
+
+msgid "Cleanup results"
+msgstr "Cleanup results"
+
+msgid "Deleted: %1$d · Skipped: %2$d · Errors: %3$d · File space recovered: %4$s"
+msgstr "Deleted: %1$d · Skipped: %2$d · Errors: %3$d · File space recovered: %4$s"
+
+msgid "Results"
+msgstr "Results"
+
+msgid "No current analysis. Run the check to review files; opening this page never scans or deletes them."
+msgstr "No current analysis. Run the check to review files; opening this page never scans or deletes them."
+
+msgid "Files reviewed: %1$d (%2$s) · Listed for deletion: %3$d (%4$s)"
+msgstr "Files reviewed: %1$d (%2$s) · Listed for deletion: %3$d (%4$s)"
+
+msgid "Protected files: %1$d (%2$s)"
+msgstr "Protected files: %1$d (%2$s)"
+
+msgid "Partial coverage: the analysis is bounded by time, depth, entry and candidate limits. Only listed files can be deleted; repeat the analysis after cleanup."
+msgstr "Partial coverage: the analysis is bounded by time, depth, entry and candidate limits. Only listed files can be deleted; repeat the analysis after cleanup."
+
+msgid "Recoverable in this list"
+msgstr "Recoverable in this list"
+
+msgid "Files proposed for deletion"
+msgstr "Files proposed for deletion"
+
+msgid "No eligible files were found in the reviewed locations."
+msgstr "No eligible files were found in the reviewed locations."
+
+msgid "I confirm permanent deletion of the listed files only."
+msgstr "I confirm permanent deletion of the listed files only."
+
+msgid "Delete listed files"
+msgstr "Delete listed files"
+
+msgid "Protected file sample"
+msgstr "Protected file sample"
+
+msgid "Storage analysis and protected cleanup routes available; no files scanned or deleted by Autocheck."
+msgstr "Storage analysis and protected cleanup routes available; no files scanned or deleted by Autocheck."
+
+msgid "Storage cleanup routes unavailable."
+msgstr "Storage cleanup routes unavailable."
+
+msgid "Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed."
+msgstr "Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed."
+
+msgid "A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only."
+msgstr "A per-user, per-site manifest expires after 30 minutes. The POST requires manage_options and a nonce; real paths, metadata, age and live references are checked again. Only the reviewed list is deleted. Limits are 30 days, 6000 entries, 150 candidates and four seconds per request. Multisite is read-only."
+
+msgid "Almacenamiento"
+msgstr "Storage"
