@@ -27,11 +27,11 @@ final class TCSUP_URL_Sync {
 		return (array) $wpdb->get_col( $wpdb->prepare( "SELECT proveedor FROM %i WHERE proveedor<>'' UNION SELECT proveedor FROM %i WHERE proveedor<>'' ORDER BY proveedor", TCSUP_Schema::catalog_table(), TCSUP_Schema::profiles_table() ) );
 	}
 
-	public static function provider_select( $id, $name = '', $required = false ) {
+	public static function provider_select( $id, $name = '', $required = false, $selected = '' ) {
 		printf( '<select id="%s" name="%s" %s>', esc_attr( $id ), esc_attr( $name ), $required ? 'required' : '' );
 		printf( '<option value="">%s</option>', esc_html( $required ? __( 'Select supplier', 'taxocommerce-suppliers' ) : __( 'All suppliers', 'taxocommerce-suppliers' ) ) );
 		foreach ( self::providers() as $provider ) {
-			printf( '<option value="%s">%s</option>', esc_attr( $provider ), esc_html( $provider ) );
+			printf( '<option value="%s" %s>%s</option>', esc_attr( $provider ), selected( $selected, $provider, false ), esc_html( $provider ) );
 		}
 		echo '</select>';
 	}
@@ -93,7 +93,7 @@ final class TCSUP_URL_Sync {
 		return $ids;
 	}
 
-	private static function hierarchy_select( $id, $label, $types ) {
+	private static function hierarchy_select( $id, $label, $types, $selected = 0 ) {
 		$ids = array();
 		foreach ( self::relations() as $edge ) {
 			if ( in_array( $edge['relation_type'], $types, true ) ) {
@@ -104,68 +104,27 @@ final class TCSUP_URL_Sync {
 			return;
 		}
 		$posts = get_posts( array( 'post_type' => 'page', 'post_status' => array( 'publish', 'draft', 'private' ), 'post__in' => array_unique( $ids ), 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) );
-		printf( '<p><label for="%s">%s</label> <select id="%s"><option value="0">%s</option>', esc_attr( $id ), esc_html( $label ), esc_attr( $id ), esc_html__( 'All', 'taxocommerce-suppliers' ) );
+		printf( '<p><label for="%s">%s</label> <select id="%s" name="%s"><option value="0">%s</option>', esc_attr( $id ), esc_html( $label ), esc_attr( $id ), esc_attr( substr( $id, strlen( 'tcsup-sync-' ) ) ), esc_html__( 'All', 'taxocommerce-suppliers' ) );
 		foreach ( $posts as $post ) {
-			printf( '<option value="%d">%s</option>', absint( $post->ID ), esc_html( $post->post_title ) );
+			printf( '<option value="%d" %s>%s</option>', absint( $post->ID ), selected( $selected, $post->ID, false ), esc_html( $post->post_title ) );
 		}
 		echo '</select></p>';
 	}
 
-	/** Extract only unambiguous, structured product observations; never infer stock from an error. */
-	public static function observation( $html, $row ) {
-		$products = array();
-		if ( preg_match_all( '~<script\b[^>]*\btype\s*=\s*["\x27]application/ld\+json["\x27][^>]*>(.*?)</script\s*>~is', $html, $matches ) ) {
-			foreach ( $matches[1] as $json ) {
-				self::collect( json_decode( trim( $json ), true ), $products, 0 );
-			}
-		}
-		$matched = array();
-		$identity = array_filter( array_map( 'strval', array( $row['sku'] ?? '', $row['mpn'] ?? '', $row['proveedor_id_externo'] ?? '' ) ), 'strlen' );
-		foreach ( $products as $product ) {
-			$refs = array();
-			foreach ( array( 'sku', 'mpn', 'productID' ) as $key ) {
-				if ( isset( $product[ $key ] ) && is_scalar( $product[ $key ] ) ) {
-					$refs[] = (string) $product[ $key ];
-				}
-			}
-			if ( array_intersect( $refs, $identity ) ) {
-				$matched[] = $product;
-			}
-		}
-		$verified = 1 === count( $matched );
-		$product = $verified ? $matched[0] : ( 1 === count( $products ) ? $products[0] : array() );
-		$offer = $product['offers'] ?? array();
-		if ( isset( $offer[0] ) && 1 === count( $offer ) ) {
-			$offer = $offer[0];
-		}
-		$price = is_array( $offer ) ? ( $offer['price'] ?? null ) : null;
-		$currency = is_array( $offer ) ? ( $offer['priceCurrency'] ?? '' ) : '';
-		$availability = is_array( $offer ) ? ( $offer['availability'] ?? '' ) : '';
-		$stock = '';
-		if ( is_string( $availability ) && preg_match( '~^(?:https?://schema\.org/)?(InStock|OutOfStock|PreOrder|BackOrder|Discontinued|LimitedAvailability)$~D', $availability, $match ) ) {
-			$stock = $match[1];
-		}
+	/** One identity and category scope for preview, stock writes and indexed diagnostics. */
+	public static function scope( $object_id, $sku, $cluster, $primary, $secondary, $category ) {
+		$categories = self::category_ids( ( $cluster || $primary || $secondary ) ? self::relations() : array(), $cluster, $primary, $secondary, $category );
 		return array(
-			'identity' => $verified ? 'matched' : 'unverified',
-			'price' => is_numeric( $price ) && is_finite( (float) $price ) && (float) $price >= 0 ? (string) $price : '',
-			'currency' => is_string( $currency ) && preg_match( '/^[A-Z]{3}$/D', $currency ) ? $currency : '',
-			'stock' => $stock,
+			'object_id' => (int) $object_id, 'sku' => (string) $sku,
+			'woo_id' => '' !== $sku && function_exists( 'wc_get_product_id_by_sku' ) ? absint( wc_get_product_id_by_sku( $sku ) ) : 0,
+			'categories' => $categories, 'cluster' => (int) $cluster, 'primary' => (int) $primary, 'secondary' => (int) $secondary, 'category' => (int) $category,
 		);
 	}
 
-	private static function collect( $node, &$products, $depth ) {
-		if ( ! is_array( $node ) || $depth > 12 || count( $products ) >= 50 ) {
-			return;
-		}
-		$type = (array) ( $node['@type'] ?? array() );
-		if ( in_array( 'Product', $type, true ) || in_array( 'https://schema.org/Product', $type, true ) ) {
-			$products[] = $node;
-		}
-		foreach ( $node as $value ) {
-			if ( is_array( $value ) ) {
-				self::collect( $value, $products, $depth + 1 );
-			}
-		}
+	/** Compatibility projection of the shared adapter; no second JSON-LD parser. */
+	public static function observation( $html, $row ) {
+		$result = ( new TCSUP_Stock_Adapter() )->observe( $html, $row );
+		return $result['preview'];
 	}
 
 	/** One direct request per invocation, or resolve an indexed-search reference locally. */
@@ -194,17 +153,16 @@ final class TCSUP_URL_Sync {
 		$primary = isset( $_POST['primary'] ) ? absint( $_POST['primary'] ) : 0;
 		$secondary = isset( $_POST['secondary'] ) ? absint( $_POST['secondary'] ) : 0;
 		$category = isset( $_POST['category'] ) ? absint( $_POST['category'] ) : 0;
-		$categories = self::category_ids( ( $cluster || $primary || $secondary ) ? self::relations() : array(), $cluster, $primary, $secondary, $category );
-		if ( array() === $categories ) {
-			wp_send_json_success( array( 'done' => true ) );
+		$country = isset( $_POST['country'] ) && is_string( $_POST['country'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_POST['country'] ) ) ) : '';
+		if ( '' !== $country && ! preg_match( '/^[A-Z]{2}$/D', $country ) ) {
+			wp_send_json_error( array( 'message' => __( 'Enter a valid inventory ID and search market.', 'taxocommerce-suppliers' ) ), 400 );
 		}
-		$woo_id = '' !== $sku && function_exists( 'wc_get_product_id_by_sku' ) ? absint( wc_get_product_id_by_sku( $sku ) ) : 0;
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Current filtered inventory, one row per request.
-		$row = $wpdb->get_row( $wpdb->prepare(
-			'SELECT c.* FROM %i c WHERE c.id>%d AND (%d=0 OR c.id=%d) AND (%s=%s OR c.proveedor=%s) AND (%d=0 OR c.object_id=%d) AND (%s=%s OR c.sku=%s OR (%d>0 AND c.object_id=%d)) AND (%d=0 OR EXISTS (SELECT 1 FROM %i tr INNER JOIN %i tt ON tr.term_taxonomy_id=tt.term_taxonomy_id WHERE tr.object_id=c.object_id AND tt.taxonomy=%s AND FIND_IN_SET(tt.term_id,%s)>0)) ORDER BY c.id ASC LIMIT 1',
-			TCSUP_Schema::catalog_table(), $cursor, $id, $id, $provider, '', $provider, $object_id, $object_id, $sku, '', $sku, $woo_id, $woo_id, null === $categories ? 0 : 1, $wpdb->term_relationships, $wpdb->term_taxonomy, 'product_cat', implode( ',', $categories ?? array() )
-		), ARRAY_A );
+		$scope = self::scope( $object_id, $sku, $cluster, $primary, $secondary, $category );
+		try {
+			$row = TCSUP_Stock_Store::next_row( array( 'supplier' => $provider, 'any_supplier' => '' === $provider, 'cursor' => $cursor, 'boundary' => PHP_INT_MAX ), $country, $id, $scope, true );
+		} catch ( RuntimeException $exception ) {
+			wp_send_json_error( array( 'message' => __( 'Unable to read availability diagnostics.', 'taxocommerce-suppliers' ) ), 500 );
+		}
 		if ( ! $row ) {
 			wp_send_json_success( array( 'done' => true ) );
 		}
@@ -217,31 +175,20 @@ final class TCSUP_URL_Sync {
 				'market'   => TCSUP_Indexed_Stock::market_for_row( (string) ( $row['pais_origen'] ?? '' ), $market ),
 			) );
 		}
-		$url = trim( (string) ( $row['url_origen'] ?? '' ) );
-		if ( '' === $url ) {
-			$url = trim( (string) ( $row['url_canonica'] ?? '' ) );
-		}
-		$result = array( 'id' => absint( $row['id'] ), 'name' => (string) $row['nombre'], 'provider' => (string) $row['proveedor'], 'http' => 0, 'identity' => 'unverified', 'price' => '', 'currency' => '', 'stock' => '', 'status' => 'invalid_url', 'checked' => gmdate( 'c' ) );
-		if ( wp_http_validate_url( $url ) ) {
-			$response = TCSUP_Stock_Job::locked( static function () use ( $url ) {
-				return wp_safe_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0, 'limit_response_size' => 1048576, 'cookies' => array() ) );
+		// Older admin tabs may still call this read-only endpoint. Use the same transport and adapter.
+		try {
+			$observation = TCSUP_Stock_Job::locked( static function () use ( $row ) {
+				return TCSUP_Stock_Job::observe( $row );
 			} );
-			if ( is_wp_error( $response ) && 'busy' === $response->get_error_code() ) {
-				wp_send_json_error( array( 'code' => 'busy' ), 409 );
-			}
-			if ( is_wp_error( $response ) ) {
-				$result['status'] = 'request_error';
-			} else {
-				$result['http'] = (int) wp_remote_retrieve_response_code( $response );
-				$result['status'] = 200 === $result['http'] ? 'observed' : 'http_error';
-				if ( 200 === $result['http'] ) {
-					$result = array_merge( $result, self::observation( wp_remote_retrieve_body( $response ), $row ) );
-					if ( '' === $result['price'] && '' === $result['stock'] ) {
-						$result['status'] = 'no_data';
-					}
-				}
-			}
+		} catch ( RuntimeException $exception ) {
+			wp_send_json_error( array( 'message' => __( 'Server request failed.', 'taxocommerce-suppliers' ) ), 500 );
 		}
+		if ( is_wp_error( $observation ) ) {
+			wp_send_json_error( array( 'code' => 'busy' ), 409 );
+		}
+		$observed = $observation['result'];
+		$result = array_merge( array( 'id' => absint( $row['id'] ), 'name' => (string) $row['nombre'], 'provider' => (string) $row['proveedor'], 'http' => (int) $observed['meta']['http_status'], 'checked' => gmdate( 'c' ) ), $observed['preview'] );
+		$result['status'] = 200 === $result['http'] ? ( '' === $result['price'] && '' === $result['stock'] ? 'no_data' : 'observed' ) : ( $observed['meta']['error_code'] ?: 'http_error' );
 		// Per-user bounded recent log; do not overwrite inventory or WooCommerce values.
 		$key = 'tcsup_url_log_' . get_current_user_id();
 		$log = get_transient( $key );
@@ -296,6 +243,26 @@ final class TCSUP_URL_Sync {
 		exit;
 	}
 
+	/** Shared action filters. Changing these never changes a running job. */
+	public static function render_filters( $state = array() ) {
+		$scope = $state['scope'] ?? array();
+		?>
+		<p class="description"><?php esc_html_e( 'Filters apply to new scans and indexed checks; they never change a running scan.', 'taxocommerce-suppliers' ); ?></p>
+		<p><label for="tcsup-sync-provider"><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></label> <?php self::provider_select( 'tcsup-sync-provider', 'supplier', false, $state['supplier'] ?? '' ); ?></p>
+		<p><label for="tcsup-sync-country"><?php esc_html_e( 'Market country', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-sync-country" name="country" type="text" maxlength="2" pattern="[A-Za-z]{2}" value="<?php echo esc_attr( $state['country'] ?? '' ); ?>" /></p>
+		<p><label for="tcsup-sync-id"><?php esc_html_e( 'ID de inventario (opcional)', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-sync-id" name="inventory_id" type="number" min="1" value="<?php echo esc_attr( empty( $state['id'] ) ? '' : (string) $state['id'] ); ?>" /></p>
+		<p><label for="tcsup-sync-object"><?php esc_html_e( 'WooCommerce product ID', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-sync-object" name="object_id" type="number" min="1" value="<?php echo esc_attr( empty( $scope['object_id'] ) ? '' : (string) $scope['object_id'] ); ?>" /></p>
+		<p><label for="tcsup-sync-sku"><?php esc_html_e( 'SKU', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-sync-sku" name="sku" type="text" maxlength="190" value="<?php echo esc_attr( $scope['sku'] ?? '' ); ?>" /></p>
+		<?php
+		self::hierarchy_select( 'tcsup-sync-cluster', __( 'Clúster', 'taxocommerce-suppliers' ), array( 'cluster_to_primary', 'cluster_to_hub_primary' ), $scope['cluster'] ?? 0 );
+		self::hierarchy_select( 'tcsup-sync-primary', __( 'Hub primario', 'taxocommerce-suppliers' ), array( 'hub_primary_to_hub_secondary', 'hub_primary_to_secondary' ), $scope['primary'] ?? 0 );
+		self::hierarchy_select( 'tcsup-sync-secondary', __( 'Hub secundario', 'taxocommerce-suppliers' ), array( 'hub_secondary_to_category' ), $scope['secondary'] ?? 0 );
+		?>
+		<p><label for="tcsup-sync-category"><?php esc_html_e( 'Category', 'taxocommerce-suppliers' ); ?></label>
+		<?php wp_dropdown_categories( array( 'taxonomy' => 'product_cat', 'id' => 'tcsup-sync-category', 'name' => 'category', 'show_option_all' => __( 'All', 'taxocommerce-suppliers' ), 'hide_empty' => false, 'hierarchical' => true, 'selected' => $scope['category'] ?? 0 ) ); ?></p>
+		<?php
+	}
+
 	public static function render() {
 		if ( ! self::permitted() ) {
 			return;
@@ -305,30 +272,16 @@ final class TCSUP_URL_Sync {
 		$log = get_transient( 'tcsup_url_log_' . get_current_user_id() );
 		TCSUP_Stock_Admin::render();
 		?>
-		<section class="tcsup-card">
-			<h2><?php esc_html_e( 'Sincronización', 'taxocommerce-suppliers' ); ?></h2>
-			<p><?php esc_html_e( 'Consulta de solo lectura: no modifica precios, stock ni contenidos.', 'taxocommerce-suppliers' ); ?></p>
-			<p><label for="tcsup-sync-provider"><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></label> <?php self::provider_select( 'tcsup-sync-provider' ); ?></p>
-			<p><label for="tcsup-sync-id"><?php esc_html_e( 'ID de inventario (opcional)', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-sync-id" type="number" min="1" /></p>
-			<p><label for="tcsup-sync-object"><?php esc_html_e( 'WooCommerce product ID', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-sync-object" type="number" min="1" /></p>
-			<p><label for="tcsup-sync-sku"><?php esc_html_e( 'SKU', 'taxocommerce-suppliers' ); ?></label> <input id="tcsup-sync-sku" type="text" /></p>
-			<?php
-			self::hierarchy_select( 'tcsup-sync-cluster', __( 'Clúster', 'taxocommerce-suppliers' ), array( 'cluster_to_primary', 'cluster_to_hub_primary' ) );
-			self::hierarchy_select( 'tcsup-sync-primary', __( 'Hub primario', 'taxocommerce-suppliers' ), array( 'hub_primary_to_hub_secondary', 'hub_primary_to_secondary' ) );
-			self::hierarchy_select( 'tcsup-sync-secondary', __( 'Hub secundario', 'taxocommerce-suppliers' ), array( 'hub_secondary_to_category' ) );
-			?>
-			<p><label for="tcsup-sync-category"><?php esc_html_e( 'Category', 'taxocommerce-suppliers' ); ?></label>
-			<?php wp_dropdown_categories( array( 'taxonomy' => 'product_cat', 'id' => 'tcsup-sync-category', 'name' => 'tcsup-sync-category', 'show_option_all' => __( 'All', 'taxocommerce-suppliers' ), 'hide_empty' => false, 'hierarchical' => true ) ); ?></p>
-			<?php TCSUP_Indexed_Stock::render(); ?>
-			<button type="button" class="button" id="tcsup-sync-start" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_url_sync' ) ); ?>"><?php esc_html_e( 'Comprobar enlaces', 'taxocommerce-suppliers' ); ?></button>
-			<button type="button" class="button" id="tcsup-sync-stop"><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
-			<p id="tcsup-sync-progress" role="status"></p>
+		<?php if ( is_array( $log ) && $log ) : ?>
+		<details class="tcsup-card">
+			<summary><?php esc_html_e( 'Previous link checks (read-only)', 'taxocommerce-suppliers' ); ?></summary>
 			<table class="widefat striped"><thead><tr><th>ID</th><th><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Product', 'taxocommerce-suppliers' ); ?></th><th>HTTP</th><th><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Price', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Stock', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Date', 'taxocommerce-suppliers' ); ?></th></tr></thead><tbody id="tcsup-sync-results">
 			<?php foreach ( is_array( $log ) ? $log : array() as $entry ) : ?>
 				<tr><?php foreach ( array( 'id', 'provider', 'name', 'http', 'status', 'price', 'stock', 'checked' ) as $key ) : ?><td><?php echo esc_html( (string) ( $entry[ $key ] ?? '' ) . ( 'status' === $key ? ' / ' . ( $entry['identity'] ?? '' ) : ( 'price' === $key ? ' ' . ( $entry['currency'] ?? '' ) : '' ) ) ); ?></td><?php endforeach; ?></tr>
 			<?php endforeach; ?>
 			</tbody></table>
-		</section>
+		</details>
+		<?php endif; ?>
 		<section class="tcsup-card">
 			<h2><?php esc_html_e( 'Vincular producto manual', 'taxocommerce-suppliers' ); ?></h2>
 			<?php if ( $status ) : ?><p role="status"><?php echo esc_html( $status ); ?></p><?php endif; ?>

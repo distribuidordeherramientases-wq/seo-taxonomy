@@ -347,8 +347,8 @@ final class TCSUP_Indexed_Stock {
 		$serp = '' !== self::key();
 		$scraper = '' !== self::key( 'scraper_google' );
 		?>
-		<div class="tcsup-card">
-			<h3><?php esc_html_e( 'Check indexed availability', 'taxocommerce-suppliers' ); ?></h3>
+		<details class="tcsup-card">
+			<summary><?php esc_html_e( 'Check indexed availability', 'taxocommerce-suppliers' ); ?></summary>
 			<p><?php esc_html_e( 'Indexed searches use the filters above. Up to five references per run and up to five API requests per reference. Narrow the filters before starting.', 'taxocommerce-suppliers' ); ?></p>
 			<p><?php esc_html_e( 'Searches may consume API credits. Google Shopping uses up to two requests; each other source uses one. Only the public product title, URL path and market are sent. No inventory changes.', 'taxocommerce-suppliers' ); ?></p>
 			<p><?php esc_html_e( 'Search results are provisional. The actual stock observation date is unknown.', 'taxocommerce-suppliers' ); ?></p>
@@ -363,8 +363,9 @@ final class TCSUP_Indexed_Stock {
 				<button type="button" class="button" data-engine="google_shopping" <?php disabled( ! $serp ); ?>>Google Shopping</button>
 				<button type="button" class="button" data-engine="scraper_google" <?php disabled( ! $scraper ); ?>>ScraperAPI (Google)</button>
 			</div>
+			<button type="button" class="button" id="tcsup-sync-stop"><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
 			<pre id="tcsup-indexed-result" role="status" aria-live="polite"></pre>
-		</div>
+		</details>
 		<?php
 	}
 }

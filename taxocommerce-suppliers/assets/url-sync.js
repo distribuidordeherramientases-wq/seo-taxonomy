@@ -1,69 +1,10 @@
-/* Supplier observations: sequential, bounded requests, no background work. */
-(() => {
-    'use strict';
-    const start = document.getElementById('tcsup-sync-start');
-    if (!start) return;
-    const stop = document.getElementById('tcsup-sync-stop');
-    const progress = document.getElementById('tcsup-sync-progress');
-    const results = document.getElementById('tcsup-sync-results');
-    const strings = window.tcsupSyncStrings || {};
-    const actions = document.getElementById('tcsup-indexed-actions');
-    let running = false;
-    let stopped = false;
-    stop.addEventListener('click', () => { stopped = true; });
-    start.addEventListener('click', async () => {
-        if (running || actions?.dataset.running === '1') return;
-        running = true;
-        stopped = false;
-        start.disabled = true;
-        start.dataset.running = '1';
-        let cursor = 0;
-        let count = 0;
-        const provider = document.getElementById('tcsup-sync-provider').value;
-        const row = document.getElementById('tcsup-sync-id').value;
-        const value = id => document.getElementById('tcsup-sync-' + id)?.value || '';
-        const filters = {object_id:value('object'),sku:value('sku'),cluster:value('cluster'),primary:value('primary'),secondary:value('secondary'),category:value('category')};
-        try {
-            while (!stopped) {
-                const data = new URLSearchParams({action:'tcsup_url_check', _ajax_nonce:start.dataset.nonce, provider, row_id:row, cursor:String(cursor), ...filters});
-                const response = await fetch(window.ajaxurl, {method:'POST', credentials:'same-origin', body:data});
-                if (!response.ok) throw new Error('HTTP');
-                const payload = await response.json();
-                if (!payload.success) throw new Error('Request');
-                const entry = payload.data;
-                if (entry.done) break;
-                if (!entry.id || entry.id <= cursor) throw new Error('Cursor');
-                cursor = entry.id;
-                const tr = document.createElement('tr');
-                [entry.id,entry.provider,entry.name,entry.http,entry.status+' / '+entry.identity,entry.price+' '+entry.currency,entry.stock,entry.checked].forEach(value => {
-                    const td = document.createElement('td');
-                    td.textContent = String(value ?? '');
-                    tr.appendChild(td);
-                });
-                results.prepend(tr);
-                while (results.rows.length > 100) results.deleteRow(-1);
-                count++;
-                progress.textContent = String(count);
-                if (row) break;
-                await new Promise(resolve => setTimeout(resolve, 1500));
-            }
-            progress.textContent = count + ' — ' + (stopped ? strings.stopped : strings.done);
-        } catch (error) {
-            progress.textContent = count + ' — ' + strings.error;
-        } finally {
-            running = false;
-            start.disabled = false;
-            delete start.dataset.running;
-        }
-    });
-})();
-
 /* Resolve the same filters locally, then perform explicitly chosen, bounded paid searches. */
 (() => {
     'use strict';
     const actions = document.getElementById('tcsup-indexed-actions');
-    const start = document.getElementById('tcsup-sync-start');
-    if (!actions || !start) return;
+    const control = document.getElementById('tcsup-sync-form');
+    if (!actions || !control) return;
+    const submitButtons = Array.from(control.querySelectorAll('button[data-sync-start]'));
     const stop = document.getElementById('tcsup-sync-stop');
     const market = document.getElementById('tcsup-indexed-market');
     const result = document.getElementById('tcsup-indexed-result');
@@ -79,7 +20,7 @@
         while (!stopped && rows.length <= 5) {
             const response = await fetch(window.ajaxurl, {
                 method: 'POST', credentials: 'same-origin',
-                body: new URLSearchParams({action:'tcsup_url_check', _ajax_nonce:start.dataset.nonce, mode:'resolve', market:region, cursor:String(cursor), ...filters})
+                body: new URLSearchParams({action:'tcsup_url_check', _ajax_nonce:control.dataset.nonce, mode:'resolve', market:region, cursor:String(cursor), ...filters})
             });
             const payload = await response.json();
             if (!response.ok || !payload.success) throw new Error(payload.data?.message || actions.dataset.error);
@@ -114,18 +55,18 @@
         }
     }
     enabled.forEach(button => button.addEventListener('click', async () => {
-        if (busy || start.dataset.running === '1') return;
+        if (busy) return;
         if (!market.checkValidity()) {
             result.textContent = actions.dataset.invalid;
             return;
         }
-        const filters = {provider:value('provider'), row_id:value('id'), object_id:value('object'), sku:value('sku'), cluster:value('cluster'), primary:value('primary'), secondary:value('secondary'), category:value('category')};
+        const filters = {provider:value('provider'), country:value('country'), row_id:value('id'), object_id:value('object'), sku:value('sku'), cluster:value('cluster'), primary:value('primary'), secondary:value('secondary'), category:value('category')};
         const region = market.value;
         const selected = button.dataset.engine === 'all' ? enabled.filter(item => item.dataset.engine !== 'all') : [button];
         busy = true;
         stopped = false;
         actions.dataset.running = '1';
-        start.disabled = true;
+        submitButtons.forEach(item => { item.disabled = true; });
         enabled.forEach(item => { item.disabled = true; });
         const completed = [];
         result.textContent = actions.dataset.busy;
@@ -162,7 +103,7 @@
             if (stopped) result.textContent += '\n' + (window.tcsupSyncStrings?.stopped || '—');
             busy = false;
             delete actions.dataset.running;
-            start.disabled = false;
+            submitButtons.forEach(item => { item.disabled = false; });
             enabled.forEach(item => { item.disabled = false; });
         }
     }));
