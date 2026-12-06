@@ -1,0 +1,56 @@
+=== TaxoCommerce AI ===
+Contributors: davidperezmartorell
+Tags: ai, openai, integration, automation, administration
+Requires at least: 6.7
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 0.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Optional AI connection and usage monitoring foundation for TaxoCommerce.
+
+== Description ==
+
+Independent infrastructure for future AI features. Detects installed TaxoCommerce plugins, shows their activation state, allows administrators to authorize each individually and displays registered capabilities and usage. This first version registers no operation in another plugin and changes no catalog or customer content.
+
+* Optional OpenAI Responses API connection and explicit structured connection test.
+* Server-only API key via TCAI_OPENAI_API_KEY in wp-config.php.
+* Configurable model, input/output token rates, output limit and estimated monthly budget.
+* Admin-only request contract, strict structured output, local validation and no automatic execution.
+* Per-plugin request counts, tokens, errors, estimated costs and unconfirmed reserved costs; 12 UTC calendar months and last 100 technical records.
+* User and technical manuals, local functionality check and bounded static Code Check with JSON exports.
+* No WooCommerce or Core dependency. No external connection by default.
+
+Costs are estimates, not actual OpenAI invoices or subscription credit balances. Input cache discounts are not assumed. Failed or incomplete responses without usage retain a conservative reservation; no automatic retry. Configure provider-side controls and review actual billing. The connection test sends a small fixed instruction, not store data.
+
+== External services ==
+
+If an administrator explicitly tests the connection or an authorized future integration requests AI, the plugin sends a request to https://api.openai.com/v1/responses. The model, instructions and input are sent with the administrator's API credential, and store=false. The initial edition sends only a fixed test message. The API can incur charges. OpenAI terms: https://openai.com/policies/ ; privacy: https://openai.com/policies/privacy-policy/ ; pricing: https://openai.com/api/pricing/. No API key, prompt or generated text is persisted in the technical history. This plugin does not obtain the OpenAI credit balance.
+
+== Installation ==
+
+1. Install and activate TaxoCommerce AI using WordPress.
+2. Open TaxoCommerce AI > API connection.
+3. Set TCAI_OPENAI_API_KEY in the server's wp-config.php, outside GitHub. Configure your model and its current rates, positive budget and output limit.
+4. Explicitly test the connection. This is a paid API operation if free credits are unavailable.
+5. Review Integrations, Usage and costs, and Checks. Authorization alone never makes requests.
+
+== Frequently Asked Questions ==
+
+= Does this version automatically improve descriptions or update stock? =
+
+No. Integrations are pending definition. Each future plugin operation needs an explicit contract, authorization and local validation.
+
+= Do I need Core or WooCommerce? =
+
+No.
+
+= Can I use my ChatGPT subscription as an API key? =
+
+No. Use an OpenAI API project key and check the API billing and credit balance separately.
+
+== Changelog ==
+
+= 0.1.0 =
+* Initial optional AI infrastructure, explicit connection test, integration authorization, accounting, manuals and local checks.
