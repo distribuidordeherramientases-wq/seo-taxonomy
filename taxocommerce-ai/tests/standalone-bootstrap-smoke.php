@@ -58,4 +58,20 @@ expect(is_wp_error(TCAI_Engine::execute($owner,'test','test'))&&$GLOBALS['calls'
 delete_option(TCAI_Engine::LOCK);
 $s=TCAI_Engine::settings();$s['budget']=0.000001;update_option(TCAI_Engine::SETTINGS,$s);
 expect(is_wp_error(TCAI_Engine::execute($owner,'test','test'))&&$GLOBALS['calls']===3,'budget blocks next request');
+
+function sanitize_key($v){return preg_replace('/[^a-z0-9_-]/','',strtolower($v));}
+function wp_unslash($v){return $v;}
+function plugins_url($p,$f){return $p;}
+function wp_enqueue_script(...$args){++$GLOBALS['assets'];}
+function wp_enqueue_style(...$args){++$GLOBALS['assets'];}
+define('HOUR_IN_SECONDS',3600);
+require dirname(__DIR__).'/includes/class-taxocommerce-autotest-code.php';
+$GLOBALS['assets']=0;
+$_GET=array('page'=>'taxocommerce-core','tc_autotest_section'=>'code');
+TaxoCommerce_AI_Autotest_Code::assets();
+expect($GLOBALS['assets']===0,'no assets on another plugin screen');
+$_GET['page']='taxocommerce-ai';
+TaxoCommerce_AI_Autotest_Code::assets();
+expect($GLOBALS['assets']===2,'assets on own Code Check screen');
+
 echo "TaxoCommerce AI offline regression passed.\n";

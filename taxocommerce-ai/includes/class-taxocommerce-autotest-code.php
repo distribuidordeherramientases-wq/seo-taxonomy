@@ -25,10 +25,11 @@ final class TaxoCommerce_AI_Autotest_Code {
 
     public static function assets() {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only navigation selector, not data processing.
+        $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
         $section = isset( $_GET['tc_autotest_section'] ) && is_scalar( $_GET['tc_autotest_section'] )
             ? sanitize_key( wp_unslash( $_GET['tc_autotest_section'] ) ) : '';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
-        if ( 'code' === $section && current_user_can( 'manage_options' ) ) {
+        if ( 'taxocommerce-ai' === $page && 'code' === $section && current_user_can( 'manage_options' ) ) {
             wp_enqueue_script(
                 'taxocommerce-ai-autotest-code',
                 plugins_url( 'assets/autotest-code.js', dirname( __DIR__ ) . '/taxocommerce-ai.php' ),
