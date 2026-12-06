@@ -805,3 +805,17 @@ body.tcd-assistant-standalone .page-corporate .page-content-box {
         width: min(100%, 280px);
     }
 }
+
+
+/* The shared Templates comparator is opt-in and follows REST-rendered cards. */
+.tcd-assistant-layout .tcd-assistant-compare-scope {
+    min-width: 0;
+}
+.tcd-assistant-layout .tcd-store-card .tcd-compare-toggle {
+    display: block;
+    width: calc(100% - 24px);
+    margin: 0 12px 12px;
+}
+.tcd-assistant-layout .tcd-assistant-compare-scope .dht-category-live-compare {
+    margin-top: 18px;
+}
