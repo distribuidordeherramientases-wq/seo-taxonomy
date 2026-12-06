@@ -816,3 +816,11 @@ msgstr ""
 
 msgid "Fecha de ejecución:"
 msgstr ""
+
+#: includes/class-taxocommerce-faqs.php:558
+msgid "Autocheck"
+msgstr ""
+
+#: includes/official-excerpt.php:20
+msgid "Official plugin page"
+msgstr ""

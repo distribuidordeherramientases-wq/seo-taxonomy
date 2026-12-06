@@ -748,3 +748,7 @@ msgstr "Last updated"
 #: includes/admin-branding.php
 msgid "Version history and improvements"
 msgstr "Version history and improvements"
+
+#: includes/official-excerpt.php:20
+msgid "Official plugin page"
+msgstr "Official plugin page"
