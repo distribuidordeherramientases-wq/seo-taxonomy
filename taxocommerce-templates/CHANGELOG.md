@@ -1,3 +1,9 @@
+## [0.4.46] — 2026-12-06 — Eliminar bloques directamente desde las filas de cabecera (#3336)
+
+- Cada bloque de la composición incorpora un botón «×» para retirarlo directamente sin abrir el inspector.
+- Se solicita confirmación, se actualizan composición y vista previa del borrador y se conserva la opción de eliminación desde «Editar bloque».
+- Los cambios solo se guardan al pulsar «Guardar borrador de cabecera». Sin cambios en la cabecera pública ni Producción.
+
 ## [0.4.45] — 2026-12-06 — Segunda fila y separador opcional en el editor de cabecera (#3336)
 
 - Se permite activar una segunda fila bajo la primera, con una a cuatro columnas y anchos independientes; de forma predeterminada la segunda fila ocupa todo el ancho para ubicar el menú.
