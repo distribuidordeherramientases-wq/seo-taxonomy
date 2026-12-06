@@ -2453,3 +2453,52 @@ msgstr "Solange dieses Fenster geöffnet ist, fordert es den nächsten fälligen
 #: includes/class-tcd-continuous-training.php
 msgid "Next eligible batch"
 msgstr "Nächster fälliger Stapel"
+
+#: includes/class-tcd-search.php:342
+msgid "Disponible"
+msgstr "Verfügbar"
+
+#: includes/class-tcd-search.php:343
+msgid "Sin existencias"
+msgstr "Nicht auf Lager"
+
+#: includes/class-tcd-search.php:471
+msgid "Otros productos de VEVOR"
+msgstr "Weitere VEVOR-Produkte"
+
+#: includes/class-tcd-search.php:488
+msgid "Más opciones relacionadas en Amazon"
+msgstr "Weitere ähnliche Angebote bei Amazon"
+
+#: includes/class-tcd-search.php:618
+msgid "Artículos y páginas relacionados"
+msgstr "Verwandte Beiträge und Seiten"
+
+#: templates/assistant-page.php:61
+msgid "Saltar al contenido"
+msgstr "Zum Inhalt springen"
+
+#: templates/assistant-page.php:67
+msgid "Dependiente"
+msgstr "Verkaufsassistent"
+
+#: templates/assistant-page.php:69
+msgid "Navegación principal"
+msgstr "Hauptnavigation"
+
+#: templates/assistant-page.php:70
+msgid "Inicio"
+msgstr "Startseite"
+
+#: templates/assistant-page.php:72
+msgid "Ver tienda"
+msgstr "Shop ansehen"
+
+#: templates/assistant-page.php:97
+#, php-format
+msgid "© %1$s %2$s"
+msgstr "© %1$s %2$s"
+
+#: templates/assistant-page.php:101
+msgid "Volver al inicio"
+msgstr "Zurück zur Startseite"
