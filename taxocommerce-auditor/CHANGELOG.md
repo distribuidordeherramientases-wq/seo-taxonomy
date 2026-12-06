@@ -1,5 +1,7 @@
 ## [0.3.30] — 2026-12-06 — Diagnóstico y acciones locales (#3330)
 
+- Diagnóstico de enriquecimiento antes de ejecutar: propuestas concretas por producto, acciones por hallazgo, pendientes de evidencia y registro JSON correlacionado. Sin llamadas a IA.
+
 - Hooks de diagnóstico semántico de solo lectura y acciones locales de Vocabulary en Plan priorizado, también con cero hallazgos. Diferencia fuente no disponible de clasificación vacía. No consulta IA ni altera la integración dinámica existente.
 
 ## [0.3.29] — 2026-12-06 — Extensiones opcionales de informes (#3325)

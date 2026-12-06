@@ -1,5 +1,7 @@
 ## [0.3.27] — 2026-12-06 — Enriquecimiento local (#3330)
 
+- Diagnóstico de enriquecimiento antes de ejecutar: propuestas concretas por producto, acciones por hallazgo, pendientes de evidencia y registro JSON correlacionado. Sin llamadas a IA.
+
 - Acciones por ámbito filtrado o catálogo completo: clasificar, extraer atributos, enriquecer relaciones lingüísticas explícitas por concepto y revisar unidades. Reutiliza el motor de cinco velocidades, con aprobación de atributos y aplicación segura opt-in.
 - Maestro de relaciones y registro JSON de ejecución por producto; evidencia, propuestas, cambios, pendientes y errores. Integración opcional mediante hooks de Auditor, sin IA.
 
