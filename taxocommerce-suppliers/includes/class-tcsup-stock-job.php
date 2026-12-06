@@ -122,6 +122,7 @@ final class TCSUP_Stock_Job {
 		$state['total'] = array_sum( array_column( $state['queue'], 'total' ) );
 		$state['processed'] = 0;
 		$state['counts'] = array();
+		$state['woo_counts'] = array();
 		$state['position'] = 0;
 		$state['batch_items'] = 0;
 		$state['batch_seconds'] = 0.0;
@@ -138,6 +139,9 @@ final class TCSUP_Stock_Job {
 			return self::locked( static function () use ( $operation, $filters ) {
 				$state = self::state();
 				if ( 'start' === $operation ) {
+					if ( ! empty( $filters['woo'] ) && ( '' === $filters['supplier'] || ! user_can( get_current_user_id(), 'manage_woocommerce' ) ) ) {
+						return new WP_Error( 'invalid_operation' );
+					}
 					if ( self::active( $state ) || 'paused' === ( $state['status'] ?? '' ) ) {
 						return new WP_Error( 'busy' );
 					}
@@ -146,7 +150,7 @@ final class TCSUP_Stock_Job {
 					}
 					$state = self::initialise( array(
 						'token' => wp_generate_uuid4(), 'step' => 1, 'supplier' => $filters['supplier'], 'country' => $filters['country'], 'id' => $filters['id'],
-						'level' => $filters['level'], 'repeat' => $filters['repeat'], 'owner' => get_current_user_id(), 'due' => time() + 1,
+						'level' => $filters['level'], 'repeat' => $filters['repeat'], 'woo' => ! empty( $filters['woo'] ), 'owner' => get_current_user_id(), 'due' => time() + 1,
 						'hosts' => array_filter( $state['hosts'] ?? array(), static function ( $until ) { return $until > time(); } ),
 						'recent' => array_slice( $state['recent'] ?? array(), -100 ),
 					) );
@@ -357,6 +361,14 @@ final class TCSUP_Stock_Job {
 		}
 		$applied = TCSUP_Stock_Store::apply( $row, $result, $marker );
 		$status = $applied ? $result['availability']['status'] : 'conflict';
+		$woo = 'not_requested';
+		if ( ! empty( $state['woo'] ) ) {
+			$woo = $applied ? TCSUP_Stock_Woo::sync( $row, $result, $marker, (int) $state['owner'] ) : 'conflict';
+			if ( $applied && ! TCSUP_Stock_Store::record_woo_result( $row, $result, $marker, $woo ) ) {
+				$woo = 'conflict';
+			}
+			$state['woo_counts'][ $woo ] = (int) ( $state['woo_counts'][ $woo ] ?? 0 ) + 1;
+		}
 		$state['counts'][ $status ] = (int) ( $state['counts'][ $status ] ?? 0 ) + 1;
 		++$state['processed'];
 		$state['queue'][ $index ]['cursor'] = (int) $row['id'];
@@ -383,7 +395,7 @@ final class TCSUP_Stock_Job {
 		}
 		$state['last'] = array(
 			'id' => (int) $row['id'], 'supplier' => $row['proveedor'], 'sku' => $row['sku'], 'market' => $row['pais_origen'],
-			'status' => $status, 'http' => $code, 'checked' => $result['meta']['observed_at'],
+			'status' => $status, 'http' => $code, 'checked' => $result['meta']['observed_at'], 'woo_result' => $woo, 'object_id' => (int) $row['object_id'],
 			'error' => $applied ? $result['meta']['error_code'] : 'conflict',
 			'seconds' => round( (float) $pending['seconds'], 3 ),
 			'host' => (string) $pending['host'],

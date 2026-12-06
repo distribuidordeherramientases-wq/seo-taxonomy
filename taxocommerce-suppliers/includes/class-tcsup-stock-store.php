@@ -45,7 +45,7 @@ final class TCSUP_Stock_Store {
 		$limit = 101;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only latest observations; bounded keyset pagination.
 		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT id,proveedor,pais_origen,sku,object_id,stock_checked_at,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_confirmed_status,stock_availability_confirmed_at FROM %i WHERE id>%d AND stock_checked_at IS NOT NULL AND (%s='' OR proveedor=%s) AND (%s='' OR stock_observation_status=%s) AND (%d<0 OR stock_observation_http=%d) AND (%d=0 OR id=%d) AND (%s='' OR stock_checked_at>=%s) ORDER BY id ASC LIMIT %d",
+			"SELECT id,proveedor,pais_origen,sku,object_id,stock_checked_at,stock_observation_status,stock_observation_http,stock_observation_error,stock_failure_count,stock_confirmed_status,stock_availability_confirmed_at,stock_woo_result FROM %i WHERE id>%d AND stock_checked_at IS NOT NULL AND (%s='' OR proveedor=%s) AND (%s='' OR stock_observation_status=%s) AND (%d<0 OR stock_observation_http=%d) AND (%d=0 OR id=%d) AND (%s='' OR stock_checked_at>=%s) ORDER BY id ASC LIMIT %d",
 			TCSUP_Schema::catalog_table(), $filters['after'], $filters['supplier'], $filters['supplier'], $filters['status'], $filters['status'], $http, $http, $filters['id'], $filters['id'], $filters['since'], $filters['since'], $limit
 		), ARRAY_A );
 		if ( ! is_array( $rows ) || $wpdb->last_error ) {
@@ -84,9 +84,10 @@ final class TCSUP_Stock_Store {
 			'stock_observation_status' => $status,
 			'stock_observation_http' => (int) $result['meta']['http_status'],
 			'stock_observation_error' => (string) $result['meta']['error_code'],
-			'stock_failure_count' => TCSUP_Stock_Adapter::confirmed( $result ) ? 0 : min( 2147483647, (int) $row['stock_failure_count'] + 1 ),
+			'stock_woo_result' => '',
+			'stock_failure_count' => 200 === (int) $result['meta']['http_status'] && TCSUP_Stock_Adapter::confirmed( $result ) ? 0 : min( 2147483647, (int) $row['stock_failure_count'] + 1 ),
 		);
-		if ( ! TCSUP_Stock_Adapter::confirmed( $result ) ) {
+		if ( 200 !== (int) $result['meta']['http_status'] || ! TCSUP_Stock_Adapter::confirmed( $result ) ) {
 			return $data;
 		}
 		$data['stock_availability_confirmed_at'] = $date;
@@ -131,6 +132,28 @@ final class TCSUP_Stock_Store {
 			throw new RuntimeException( 'inventory_query' );
 		}
 		return $marker === $applied;
+	}
+
+	/** Store the latest WooCommerce outcome against the same committed observation. */
+	public static function record_woo_result( $row, $result, $marker, $outcome ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- A new observation or relinking must not receive the old outcome.
+		$written = $wpdb->update( TCSUP_Schema::catalog_table(), array( 'stock_woo_result' => $outcome ), array(
+			'id' => $row['id'], 'stock_job_marker' => $marker, 'stock_checked_at' => $result['meta']['observed_at'],
+			'object_id' => $row['object_id'], 'hash_producto' => $row['hash_producto'], 'estado_seleccion' => 'aceptado',
+		) );
+		if ( false === $written ) {
+			throw new RuntimeException( 'woo_log_write' );
+		}
+		if ( 0 === $written ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Idempotent replay of the already recorded outcome.
+			$stored = $wpdb->get_var( $wpdb->prepare( 'SELECT stock_woo_result FROM %i WHERE id=%d AND stock_job_marker=%s AND stock_checked_at=%s', TCSUP_Schema::catalog_table(), $row['id'], $marker, $result['meta']['observed_at'] ) );
+			if ( $wpdb->last_error ) {
+				throw new RuntimeException( 'woo_log_read' );
+			}
+			return $outcome === $stored;
+		}
+		return true;
 	}
 
 	public static function stale( $confirmed_at, $now = null, $hours = 72 ) {
