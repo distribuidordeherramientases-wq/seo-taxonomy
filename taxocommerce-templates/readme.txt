@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.42
+Stable tag: 0.4.43
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,10 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.43 =
+* Add a dedicated header block editor for isolated per-market, per-device drafts with layout, media picker, color palettes and preview. Public headers remain unchanged. Issue #3336.
+
 
 = 0.4.39 =
 * Complete all 70 remaining gettext keys from the user and technical manuals (350 entries across ES, EN, FR, DE and NL). Preserve all 328 existing keys and four plural keys, rebuild the five MO files and extend the catalog regression. 398 keys per locale with no empty entries. No routing, design, public template, configuration or data changes. Issue #3239.
