@@ -165,11 +165,14 @@ final class Admin {
         $status = (string) ( $state['status'] ?? '' );
         $count = isset( $state['processed'] ) ? absint( $state['processed'] ) : 0;
         $expected = isset( $state['total'] ) ? absint( $state['total'] ) : null;
+        $has_improvement = 'products' === $scope && has_action( 'taxocommerce_auditor_render_product_improvement' );
+        $unified = $has_improvement && apply_filters( 'taxocommerce_auditor_unified_product_controls', false );
+        $audit_active = in_array( $status, array( 'queued', 'running', 'paused' ), true );
 
         echo '<section class="card taxocommerce-auditor-scope-controls">';
         echo '<div class="taxocommerce-auditor-scope-status"><div>';
         echo '<h2> ' . esc_html__( 'Auditoría de', 'taxocommerce-auditor' ) . ' ' . esc_html( Runner::scopes()[ $scope ] ) . '</h2>';
-        echo '<p><strong> ' . esc_html__( 'Estado:', 'taxocommerce-auditor' ) . '  <span data-tca-status-label>' . esc_html( self::state_label( $status ) ) . '</span>';
+        echo '<p><strong> ' . esc_html( $unified ? __( 'Estado de auditoría de solo lectura:', 'taxocommerce-auditor' ) : __( 'Estado:', 'taxocommerce-auditor' ) ) . '  <span data-tca-status-label>' . esc_html( self::state_label( $status ) ) . '</span>';
         if ( in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
             echo ' · <span data-tca-counter>' . esc_html( (string) $count ) . ' / ' . esc_html( null === $expected ? __( 'sin recuento disponible', 'taxocommerce-auditor' ) : (string) $expected ) . '</span>';
         }
@@ -188,7 +191,7 @@ final class Admin {
         if ( $report ) {
             $mode = 'full' === (string) ( $report['run_mode'] ?? '' ) ? __( 'completa', 'taxocommerce-auditor' ) : __( 'filtrada', 'taxocommerce-auditor' );
             echo '<div class="taxocommerce-auditor-last-run">';
-            echo '<strong>' . esc_html__( 'Último informe', 'taxocommerce-auditor' ) . '</strong>';
+            echo '<strong>' . esc_html( $unified ? __( 'Última auditoría de solo lectura', 'taxocommerce-auditor' ) : __( 'Último informe', 'taxocommerce-auditor' ) ) . '</strong>';
             echo '<span>' . esc_html( (string) ( $report['completed_gmt'] ?? '' ) ) . ' UTC</span>';
             echo '<span>' . esc_html( ucfirst( $mode ) ) . ' · ' . esc_html( (string) absint( $report['processed'] ?? 0 ) ) . ' ' . esc_html__( 'revisados', 'taxocommerce-auditor' ) . ' · ' . esc_html( (string) absint( $report['finding_count'] ?? 0 ) ) . ' ' . esc_html__( 'hallazgos', 'taxocommerce-auditor' ) . '</span>';
             $export = wp_nonce_url(
@@ -199,6 +202,15 @@ final class Admin {
             echo '</div>';
         }
         echo '</div>';
+
+        // One common start panel for products. The native audit worker's
+        // controls below are needed only while that read-only job is active.
+        if ( $unified && ! $audit_active ) {
+            echo '<div class="taxocommerce-auditor-unified-products">';
+            do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, false, Workload::speed( $scope ) );
+            echo '</div></section>';
+            return;
+        }
 
         // Each audit scope has its own persisted workload setting. The form
         // neither resets the active run nor changes other scopes.
@@ -217,8 +229,7 @@ final class Admin {
         echo '<p class="description">' . esc_html__( 'El nivel establece la carga máxima. Auditor adapta los lotes según duración, CPU del proceso PHP y memoria disponible. No mide el porcentaje global de CPU del servidor. Cambiarlo no reinicia el progreso.', 'taxocommerce-auditor' ) . '</p>';
         echo '</form>';
 
-        // Optional provider-owned product improvement card; no dependency.
-        $has_improvement = 'products' === $scope && has_action( 'taxocommerce_auditor_render_product_improvement' );
+        // Legacy layout only for an older optional provider or other scopes.
         // Do not offer a second product traversal while improvement is active.
         if ( $has_improvement && apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) && ! in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
             echo '<p class="description">' . esc_html__( 'Hay una mejora de productos en curso. Finalízala o cancélala antes de iniciar una auditoría independiente.', 'taxocommerce-auditor' ) . '</p>';
@@ -234,7 +245,7 @@ final class Admin {
             }
             self::filter_form( $scope, $report ? __( 'Repetir filtro', 'taxocommerce-auditor' ) : __( 'Auditar filtro', 'taxocommerce-auditor' ) );
             echo '</div>';
-        } elseif ( $has_improvement ) {
+        } elseif ( $has_improvement && ! $unified ) {
             do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, true, Workload::speed( $scope ) );
         }
 
