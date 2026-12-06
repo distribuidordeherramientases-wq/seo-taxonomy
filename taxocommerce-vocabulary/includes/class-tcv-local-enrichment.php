@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
 final class TCV_Local_Enrichment {
     const LAST = 'tcv_local_enrichment_last_job';
     const DICTIONARY_VERSION = 'es-tools-1';
+    private static $audit_concepts = array();
+    private static $audit_relations = array();
 
     public static function boot() {
         add_filter( 'taxocommerce_auditor_product_vocabulary_count', array( __CLASS__, 'audit_count' ), 10, 2 );
@@ -115,6 +117,7 @@ final class TCV_Local_Enrichment {
 
     public static function audit_count( $fallback, $id ) {
         $concepts = self::concepts( $id );
+        self::$audit_concepts[ absint( $id ) ] = $concepts;
         return null === $concepts ? null : count( $concepts );
     }
 
@@ -123,7 +126,9 @@ final class TCV_Local_Enrichment {
      * No proposals or assignments are written while Auditor runs.
      */
     public static function audit_findings( $findings, $id, $title ) {
-        $concepts = self::concepts( $id );
+        $id = absint( $id );
+        $concepts = array_key_exists( $id, self::$audit_concepts ) ? self::$audit_concepts[ $id ] : self::concepts( $id );
+        unset( self::$audit_concepts[ $id ] );
         if ( null === $concepts ) {
             return $findings;
         }
@@ -140,7 +145,11 @@ final class TCV_Local_Enrichment {
             if ( ! in_array( $group, array( 'tipo', 'aplicacion', 'subtipo' ), true ) ) {
                 continue;
             }
-            $stored = self::relations( $concept['id'] );
+            $concept_id = absint( $concept['id'] );
+            if ( ! array_key_exists( $concept_id, self::$audit_relations ) ) {
+                self::$audit_relations[ $concept_id ] = self::relations( $concept_id );
+            }
+            $stored = self::$audit_relations[ $concept_id ];
             if ( null === $stored ) {
                 $unavailable[] = $concept['label'];
                 continue;
@@ -318,8 +327,9 @@ final class TCV_Local_Enrichment {
         $eligible = 'publish' === get_post_status( $id ) && 'product' === get_post_type( $id );
         $before = $eligible ? self::concepts( $id ) : array();
         $row = array( 'product_id' => $id, 'title' => get_the_title( $id ), 'actions' => $actions, 'before' => $before, 'status' => 'processing', 'results' => array(), 'applied' => 0, 'proposed' => 0, 'pending' => 0, 'failures' => 0 );
-        $started = $wpdb->query( $wpdb->prepare(
-            'INSERT IGNORE INTO %i (run_id,product_id,payload) VALUES (%s,%d,%s)', $table, $run, $id, wp_json_encode( $row )
+        $intent = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
+        $started = false === $intent ? false : $wpdb->query( $wpdb->prepare(
+            'INSERT IGNORE INTO %i (run_id,product_id,payload) VALUES (%s,%d,%s)', $table, $run, $id, $intent
         ) );
         if ( false === $started ) {
             return new WP_Error( 'tcv_local_log_error', __( 'No se pudo guardar el registro; no se ejecutaron acciones.', 'taxocommerce-vocabulary' ) );
@@ -369,6 +379,7 @@ final class TCV_Local_Enrichment {
                 }
                 $row['after'] = $after;
                 $row['missing_groups'] = self::missing_groups( $after );
+                $row['optional_groups_absent'] = array_values( array_intersect( $row['missing_groups'], array( 'plataforma', 'subtipo' ) ) );
                 if ( isset( $row['results']['classifier'] ) ) {
                     $assigned_ids = array_map( 'absint', array_column( $after, 'id' ) );
                     foreach ( $row['results']['classifier']['labels'] as &$proposal ) {
@@ -382,8 +393,13 @@ final class TCV_Local_Enrichment {
                     unset( $proposal );
                 }
                 if ( in_array( 'classification', $actions, true ) ) {
-                    $row['results']['classification_status'] = ! empty( $analysis['conflicts'] ) ? 'manual_verification' : ( $row['missing_groups'] ? 'coverage_incomplete' : 'groups_present' );
-                    $row['pending'] += count( $row['missing_groups'] );
+                    $row['results']['classification_status'] = ! empty( $analysis['conflicts'] ) ? 'manual_verification' : ( array_intersect( $row['missing_groups'], array( 'tipo', 'rol', 'aplicacion' ) ) ? 'coverage_incomplete' : 'required_groups_present' );
+                    $row['pending'] += count( array_intersect( $row['missing_groups'], array( 'tipo', 'rol', 'aplicacion' ) ) );
+                    foreach ( $row['results']['classifier']['labels'] as $candidate ) {
+                        if ( in_array( $candidate['group'], array( 'plataforma', 'subtipo' ), true ) && 'pending_approval' === $candidate['execution_status'] ) {
+                            ++$row['pending'];
+                        }
+                    }
                 }
                 if ( in_array( 'attributes', $actions, true ) ) {
                     $row['results']['attributes_status'] = empty( $analysis['attributes'] ) ? 'no_new_value_with_local_evidence' : 'pending_approval';
