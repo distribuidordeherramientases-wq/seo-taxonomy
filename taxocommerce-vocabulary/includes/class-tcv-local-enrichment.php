@@ -425,7 +425,8 @@ final class TCV_Local_Enrichment {
         $apply = 'safe' === ( $job['mode'] ?? 'review' );
         $eligible = 'publish' === get_post_status( $id ) && 'product' === get_post_type( $id );
         $before = $eligible ? self::concepts( $id ) : array();
-        $row = array( 'product_id' => $id, 'title' => get_the_title( $id ), 'actions' => $actions, 'audit_task_id' => $job['audit_task_id'] ?? '', 'before' => $before, 'status' => 'processing', 'results' => array(), 'applied' => 0, 'proposed' => 0, 'pending' => 0, 'failures' => 0 );
+        $started_at = microtime( true );
+        $row = array( 'product_id' => $id, 'title' => get_the_title( $id ), 'actions' => $actions, 'policy' => 'local_evidence_v2', 'mode' => $apply ? 'safe' : 'review', 'audit_task_id' => $job['audit_task_id'] ?? '', 'before' => $before, 'status' => 'processing', 'results' => array(), 'applied' => 0, 'proposed' => 0, 'pending' => 0, 'failures' => 0 );
         $intent = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
         $started = false === $intent ? false : $wpdb->query( $wpdb->prepare(
             'INSERT IGNORE INTO %i (run_id,product_id,payload) VALUES (%s,%d,%s)', $table, $run, $id, $intent
@@ -461,15 +462,27 @@ final class TCV_Local_Enrichment {
                     $sections[] = 'attributes';
                 }
                 if ( $sections ) {
-                    $analysis = TCV_Classifier::analyze_product( $id, $sections, true );
+                    // Automatic improvement does not create speculative rows in
+                    // the approval queue. Its findings are retained in this log.
+                    $analysis = TCV_Classifier::analyze_product( $id, $sections, true, ! $apply );
                     if ( is_wp_error( $analysis ) ) {
                         throw new RuntimeException( $analysis->get_error_code() );
                     }
                     $row['results']['classifier'] = $analysis;
                     $row['proposed'] += count( $analysis['labels'] ) + count( $analysis['attributes'] ) + count( $analysis['conflicts'] ?? array() );
                     $row['pending'] += count( $analysis['conflicts'] ?? array() );
-                    if ( $apply && in_array( 'labels', $sections, true ) ) {
-                        $row['applied'] += TCV_Classifier::apply_safe_labels( $id, $analysis['labels'] );
+                    foreach ( array( 'labels' => 'apply_local_label', 'attributes' => 'apply_local_attribute' ) as $section => $method ) {
+                        foreach ( $row['results']['classifier'][ $section ] as &$proposal ) {
+                            $decision = $apply ? TCV_Classifier::$method( $id, $proposal ) : array( 'status' => 'pending_approval', 'reason' => 'review_only' );
+                            $proposal['execution_status'] = $decision['status'];
+                            $proposal['execution_reason'] = $decision['reason'];
+                            if ( 'applied' === $decision['status'] ) {
+                                ++$row['applied'];
+                            } elseif ( 'error' === $decision['status'] ) {
+                                ++$row['failures'];
+                            }
+                        }
+                        unset( $proposal );
                     }
                 }
                 $after = self::concepts( $id );
@@ -482,12 +495,12 @@ final class TCV_Local_Enrichment {
                 if ( isset( $row['results']['classifier'] ) ) {
                     $assigned_ids = array_map( 'absint', array_column( $after, 'id' ) );
                     foreach ( $row['results']['classifier']['labels'] as &$proposal ) {
-                        $target = absint( $proposal['vocabulary_id'] ?? 0 );
-                        $proposal['execution_status'] = $target && in_array( $target, $assigned_ids, true ) ? 'assigned' : 'pending_approval';
-                    }
-                    unset( $proposal );
-                    foreach ( $row['results']['classifier']['attributes'] as &$proposal ) {
-                        $proposal['execution_status'] = 'pending_approval';
+                        if ( 'applied' === $proposal['execution_status'] && ! in_array( absint( $proposal['vocabulary_id'] ), $assigned_ids, true ) ) {
+                            $proposal['execution_status'] = 'error';
+                            $proposal['execution_reason'] = 'assignment_not_verified';
+                            --$row['applied'];
+                            ++$row['failures'];
+                        }
                     }
                     unset( $proposal );
                 }
@@ -495,14 +508,20 @@ final class TCV_Local_Enrichment {
                     $row['results']['classification_status'] = ! empty( $analysis['conflicts'] ) ? 'manual_verification' : ( array_intersect( $row['missing_groups'], array( 'tipo', 'rol', 'aplicacion' ) ) ? 'coverage_incomplete' : 'required_groups_present' );
                     $row['pending'] += count( array_intersect( $row['missing_groups'], array( 'tipo', 'rol', 'aplicacion' ) ) );
                     foreach ( $row['results']['classifier']['labels'] as $candidate ) {
-                        if ( in_array( $candidate['group'], array( 'plataforma', 'subtipo' ), true ) && 'pending_approval' === $candidate['execution_status'] ) {
+                        if ( in_array( $candidate['group'], array( 'plataforma', 'subtipo' ), true ) && 'applied' !== $candidate['execution_status'] ) {
                             ++$row['pending'];
                         }
                     }
                 }
                 if ( in_array( 'attributes', $actions, true ) ) {
-                    $row['results']['attributes_status'] = empty( $analysis['attributes'] ) ? 'no_new_value_with_local_evidence' : 'pending_approval';
-                    $row['pending'] += count( $analysis['attributes'] );
+                    $pending_attrs = 0;
+                    foreach ( $row['results']['classifier']['attributes'] as $candidate ) {
+                        if ( 'applied' !== $candidate['execution_status'] ) {
+                            ++$pending_attrs;
+                        }
+                    }
+                    $row['results']['attributes_status'] = empty( $analysis['attributes'] ) ? 'no_new_value_with_local_evidence' : ( $pending_attrs ? 'pending_evidence' : 'applied' );
+                    $row['pending'] += $pending_attrs;
                 }
                 if ( in_array( 'relations', $actions, true ) ) {
                     $row['results']['relations'] = self::enrich_relations( $after, $apply );
@@ -552,6 +571,7 @@ final class TCV_Local_Enrichment {
                 ++$row['failures'];
             }
         }
+        $row['elapsed_seconds'] = round( microtime( true ) - $started_at, 4 );
         $encoded = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
         $saved = false === $encoded ? false : $wpdb->update( $table, array( 'payload' => $encoded ),
             array( 'run_id' => $run, 'product_id' => $id ), array( '%s' ), array( '%s', '%d' ) );
@@ -627,7 +647,7 @@ final class TCV_Local_Enrichment {
         $action = $local['action'] ?? '';
         $labels = array(
             'classification' => __( 'Completar etiquetas seguras', 'taxocommerce-vocabulary' ),
-            'attributes' => __( 'Preparar atributos para aprobar', 'taxocommerce-vocabulary' ),
+            'attributes' => __( 'Aplicar atributos seguros', 'taxocommerce-vocabulary' ),
             'relations' => __( 'Incorporar verbos, sustantivos y sinónimos', 'taxocommerce-vocabulary' ),
             'normalization' => __( 'Aplicar normalización segura', 'taxocommerce-vocabulary' ),
         );
@@ -638,13 +658,13 @@ final class TCV_Local_Enrichment {
         $job = TCV_Classifier_Batch::status();
         $busy = in_array( $job['status'] ?? '', array( 'running', 'paused' ), true );
         // Each form has one product ID, one allowed action and an explicit
-        // administrator click. Attributes always remain review-only.
+        // administrator click. Unknown values remain in the JSON report.
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         wp_nonce_field( 'tcv_classifier_job', '_wpnonce', false );
         $fields = array( 'action' => 'tcv_classifier_job', 'operation' => 'start_local', 'return_to' => 'auditor',
             'local_scope' => 'filtered', 'local_search' => $id, 'local_rows' => 1,
             'local_action' => $action, 'local_task_id' => (string) ( $row['task_id'] ?? '' ),
-            'cpu_level' => $job['level'] ?? 2, 'apply_safe' => 'attributes' === $action ? '0' : '1' );
+            'cpu_level' => $job['level'] ?? 2, 'apply_safe' => '1' );
         foreach ( $fields as $key => $value ) {
             echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $value ) . '">';
         }
@@ -720,9 +740,9 @@ final class TCV_Local_Enrichment {
         for ( $i = 1; $i <= 5; ++$i ) {
             echo '<option value="' . esc_attr( $i ) . '" ' . selected( $level, $i, false ) . '>' . esc_html( $i ) . '</option>';
         }
-        echo '</select></label></p><p><label><input type="checkbox" name="apply_safe" value="1"> ' . esc_html__( 'Aplicar relaciones del diccionario y etiquetas seguras; los nuevos atributos requieren aprobación.', 'taxocommerce-vocabulary' ) . '</label></p>';
+        echo '</select></label></p><p><label><input type="checkbox" name="apply_safe" value="1"' . ( $dashboard ? ' checked="checked"' : '' ) . '> ' . esc_html__( 'Aplicar automáticamente las mejoras respaldadas por evidencia. Lo dudoso queda sin modificar y se registra en JSON.', 'taxocommerce-vocabulary' ) . '</label></p>';
         if ( $dashboard ) {
-            echo '<p class="description">' . esc_html__( 'Sin marcar la casilla solo se preparan propuestas. El recorrido utiliza los límites de productos, duración y pausa de cada velocidad.', 'taxocommerce-vocabulary' ) . '</p>';
+            echo '<p class="description">' . esc_html__( 'Sin marcar la casilla solo se preparan propuestas. Los atributos automáticos exigen un valor nativo único y explícito, sin contradicciones detectadas.', 'taxocommerce-vocabulary' ) . '</p>';
         }
         echo '<button class="button button-primary" name="operation" value="start_local" ' . disabled( $busy || ( $dashboard && $audit_busy ), true, false ) . '>' . esc_html( $dashboard ? __( 'Mejorar productos', 'taxocommerce-vocabulary' ) : __( 'Ejecutar enriquecimiento local', 'taxocommerce-vocabulary' ) ) . '</button>';
         if ( ! empty( $job['local_actions'] ) ) {
@@ -760,7 +780,11 @@ final class TCV_Local_Enrichment {
                 }
             }
             echo '<p>' . esc_html__( 'El informe de Auditor es una instantánea. Repite el análisis después de aplicar cambios.', 'taxocommerce-vocabulary' ) . '</p>';
-            echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tcv_enrichment_export' ), 'tcv_enrichment_export' ) ) . '">' . esc_html__( 'Descargar registro JSON de acciones', 'taxocommerce-vocabulary' ) . '</a> <a href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-vocabulary&tab=classifier' ) ) . '">' . esc_html__( 'Revisar propuestas de Vocabulary', 'taxocommerce-vocabulary' ) . '</a></p>';
+            echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tcv_enrichment_export' ), 'tcv_enrichment_export' ) ) . '">' . esc_html__( 'Descargar registro JSON de acciones', 'taxocommerce-vocabulary' ) . '</a>';
+            if ( ! $dashboard || 'review' === ( $last['mode'] ?? 'review' ) ) {
+                echo ' <a href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-vocabulary&tab=classifier' ) ) . '">' . esc_html__( 'Revisar propuestas de Vocabulary', 'taxocommerce-vocabulary' ) . '</a>';
+            }
+            echo '</p>';
             $history = (array) get_option( self::HISTORY, array() );
             if ( count( $history ) > 1 ) {
                 echo '<details><summary>' . esc_html__( 'Historial de acciones locales', 'taxocommerce-vocabulary' ) . '</summary><ul>';
@@ -801,6 +825,7 @@ final class TCV_Local_Enrichment {
         $cursor = 0;
         $first = true;
         $complete = true;
+        $exported = 0;
         do {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Stream indexed run in bounded pages without retaining all payloads in memory.
             $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id,payload FROM %i WHERE run_id=%s AND id>%d ORDER BY id LIMIT 100', $table, $job['id'], $cursor ), ARRAY_A );
@@ -816,10 +841,13 @@ final class TCV_Local_Enrichment {
                 }
                 echo ( $first ? '' : ',' ) . wp_json_encode( $decoded, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE );
                 $first = false;
+                ++$exported;
                 $cursor = absint( $row['id'] );
             }
         } while ( count( $rows ) === 100 );
-        echo '],"export_complete":' . ( $complete ? 'true' : 'false' ) . '}';
+        $run_complete = $complete && 'completed' === ( $job['status'] ?? '' ) &&
+            $exported === absint( $job['processed'] ?? 0 ) && $exported === absint( $job['total'] ?? 0 );
+        echo '],"exported_products":' . wp_json_encode( $exported ) . ',"run_complete":' . ( $run_complete ? 'true' : 'false' ) . ',"export_complete":' . ( $complete ? 'true' : 'false' ) . '}';
         // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
         exit;
     }
