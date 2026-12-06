@@ -10,7 +10,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "A handler is missing."
-msgstr "Falta una ruta de ejecución."
+msgstr "Falta un controlador de acción registrado."
 
 msgid "Access denied."
 msgstr "Acceso denegado."
@@ -19,7 +19,7 @@ msgid "Action"
 msgstr "Acción"
 
 msgid "Action Scheduler completed or canceled logs older than 30 days"
-msgstr "Action Scheduler: registros completados o cancelados de más de 30 días"
+msgstr "Action Scheduler: registros de más de 30 días de acciones completadas o canceladas"
 
 msgid "Action Scheduler orphan claims older than 24 hours"
 msgstr "Action Scheduler: reservas huérfanas de más de 24 horas"
@@ -58,7 +58,7 @@ msgid "Cleanup actions"
 msgstr "Acciones de limpieza"
 
 msgid "Cleanup and export handlers are registered."
-msgstr "Las rutas de limpieza y exportación están registradas."
+msgstr "Los controladores de limpieza y exportación están registrados."
 
 msgid "Cleanup failed or was interrupted. Refresh the indicators before trying again."
 msgstr "La limpieza ha fallado o se ha interrumpido. Actualiza los indicadores antes de volver a intentarlo."
@@ -91,7 +91,7 @@ msgid "Download SQL"
 msgstr "Descargar SQL"
 
 msgid "Download SQL structure and data for the five WordPress content and taxonomy tables, individually or together. No usage quota. The actual site prefix is used."
-msgstr "Descarga la estructura y los datos SQL de las cinco tablas de contenidos y taxonomías, por separado o juntas. Sin cuota de uso. Se utiliza el prefijo real de la instalación."
+msgstr "Descarga la estructura y los datos SQL de las cinco tablas de contenidos y taxonomías de WordPress, por separado o juntas. Sin cuota de uso. Se utiliza el prefijo real de la instalación."
 
 msgid "Each confirmed request processes up to 100 candidates. Repeat as needed until the count is zero. There is no total usage limit and no automatic cleanup."
 msgstr "Cada solicitud confirmada procesa hasta 100 candidatos. Repite según sea necesario hasta llegar a cero. No hay límite total ni limpieza automática."
@@ -121,7 +121,7 @@ msgid "Found"
 msgstr "Encontrados"
 
 msgid "Full database export, SEO integrity checks and table explorer"
-msgstr "Exportación completa, controles de integridad SEO y explorador de tablas"
+msgstr "Exportación completa de la base de datos, controles de integridad SEO y explorador de tablas"
 
 msgid "Functionality check"
 msgstr "Chequeo de funcionalidades"

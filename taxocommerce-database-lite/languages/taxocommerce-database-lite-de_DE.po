@@ -19,7 +19,7 @@ msgid "Action"
 msgstr "Aktion"
 
 msgid "Action Scheduler completed or canceled logs older than 30 days"
-msgstr "Action Scheduler: abgeschlossene oder abgebrochene Protokolle älter als 30 Tage"
+msgstr "Action Scheduler: Protokolle abgeschlossener oder stornierter Aktionen, die älter als 30 Tage sind"
 
 msgid "Action Scheduler orphan claims older than 24 hours"
 msgstr "Action Scheduler: verwaiste Reservierungen älter als 24 Stunden"
@@ -91,7 +91,7 @@ msgid "Download SQL"
 msgstr "SQL herunterladen"
 
 msgid "Download SQL structure and data for the five WordPress content and taxonomy tables, individually or together. No usage quota. The actual site prefix is used."
-msgstr "Laden Sie SQL-Struktur und Daten der fünf Inhalts- und Taxonomietabellen einzeln oder zusammen herunter. Kein Nutzungskontingent. Das tatsächliche Website-Präfix wird verwendet."
+msgstr "Laden Sie SQL-Struktur und Daten der fünf WordPress-Inhalts- und Taxonomietabellen einzeln oder zusammen herunter. Kein Nutzungskontingent. Das tatsächliche Website-Präfix wird verwendet."
 
 msgid "Each confirmed request processes up to 100 candidates. Repeat as needed until the count is zero. There is no total usage limit and no automatic cleanup."
 msgstr "Jede bestätigte Anfrage verarbeitet bis zu 100 Kandidaten. Bei Bedarf bis null wiederholen. Kein Gesamtlimit und keine automatische Bereinigung."
@@ -121,7 +121,7 @@ msgid "Found"
 msgstr "Gefunden"
 
 msgid "Full database export, SEO integrity checks and table explorer"
-msgstr "Vollständiger Export, SEO-Integritätsprüfung und Tabellenexplorer"
+msgstr "Vollständiger Datenbankexport, SEO-Integritätsprüfungen und Tabellenexplorer"
 
 msgid "Functionality check"
 msgstr "Funktionsprüfung"
@@ -130,7 +130,7 @@ msgid "Included"
 msgstr "Enthalten"
 
 msgid "Install and activate Database Lite from the WordPress plugin screen. Open Database Lite in the main menu. No other plugin or WooCommerce is required."
-msgstr "Installieren und aktivieren Sie Database Lite über die WordPress-Pluginseite. Öffnen Sie Database Lite im Hauptmenü. Keine anderen Plugins oder WooCommerce erforderlich."
+msgstr "Installieren und aktivieren Sie Database Lite über die WordPress-Pluginseite. Öffnen Sie „Datenbank Lite“ im Hauptmenü. WooCommerce oder weitere Plugins sind nicht erforderlich."
 
 msgid "Invalid cleanup or missing confirmation."
 msgstr "Ungültige Bereinigung oder fehlende Bestätigung."
@@ -229,7 +229,7 @@ msgid "The export could not be prepared. Check the database connection and table
 msgstr "Export konnte nicht vorbereitet werden. Prüfen Sie Datenbankverbindung und Tabellen."
 
 msgid "The other seven indicators are informational. Optional WooCommerce and Action Scheduler tables are not required. A network administrator is required for global user metadata on multisite."
-msgstr "Die übrigen sieben Kennzahlen sind informativ. WooCommerce- und Action-Scheduler-Tabellen sind optional. Globale Benutzermetadaten in Multisite erfordern Netzwerkadministration."
+msgstr "Die übrigen sieben Kennzahlen dienen der Information. WooCommerce- und Action-Scheduler-Tabellen sind optional. Für globale Benutzermetadaten in einer Multisite-Installation ist ein Netzwerkadministrator erforderlich."
 
 msgid "Trashed comments"
 msgstr "Kommentare im Papierkorb"
