@@ -155,6 +155,9 @@ final class TCAI_Engine {
         }
         $texts = array();
         foreach ( $data['output'] as $item ) {
+            if ( ! is_array( $item ) ) {
+                return new WP_Error( 'tcai_output', __( 'Unexpected AI output.', 'taxocommerce-ai' ) );
+            }
             // Reasoning metadata is not content or a tool call.
             if ( 'reasoning' === ( $item['type'] ?? '' ) ) {
                 continue;
@@ -163,7 +166,7 @@ final class TCAI_Engine {
                 return new WP_Error( 'tcai_output', __( 'Unexpected AI output.', 'taxocommerce-ai' ) );
             }
             foreach ( $item['content'] as $part ) {
-                if ( 'output_text' !== ( $part['type'] ?? '' ) || ! is_string( $part['text'] ?? null ) ) {
+                if ( ! is_array( $part ) || 'output_text' !== ( $part['type'] ?? '' ) || ! is_string( $part['text'] ?? null ) ) {
                     return new WP_Error( 'tcai_output', __( 'Unexpected AI output.', 'taxocommerce-ai' ) );
                 }
                 $texts[] = $part['text'];
@@ -209,8 +212,10 @@ final class TCAI_Engine {
             return new WP_Error( 'tcai_input', __( 'Request is empty or too large.', 'taxocommerce-ai' ) );
         }
         // One in-flight request. Do not auto-retry or clear a stale lock.
-        // add_option is an atomic unique-option insert in WordPress.
-        if ( ! add_option( self::LOCK, time(), '', false ) ) {
+        // Use the SAME value and autoload flag in every contender: a duplicate
+        // insert with identical data affects zero rows, including on WP versions
+        // whose add_option implementation uses ON DUPLICATE KEY UPDATE.
+        if ( ! add_option( self::LOCK, 'locked', '', false ) ) {
             return new WP_Error( 'tcai_busy', __( 'Another request is running or needs review.', 'taxocommerce-ai' ) );
         }
         try {
@@ -270,7 +275,11 @@ final class TCAI_Engine {
                         $row['estimated'] += $entry['estimated'];
                         $row['uncertain'] -= $reserve;
                     }
-                    $result = self::parse_response( $data, $contract );
+                    try {
+                        $result = self::parse_response( $data, $contract );
+                    } catch ( Throwable $exception ) {
+                        $result = new WP_Error( 'tcai_schema', __( 'AI response failed local validation.', 'taxocommerce-ai' ) );
+                    }
                     if ( null === $entry['estimated'] ) {
                         $result = new WP_Error( 'tcai_usage', __( 'API usage is missing; reserved cost retained.', 'taxocommerce-ai' ) );
                     }

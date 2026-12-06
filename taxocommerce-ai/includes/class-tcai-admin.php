@@ -62,12 +62,12 @@ final class TCAI_Admin {
             $budget = isset( $_POST['budget'] ) && is_string( $_POST['budget'] ) ? sanitize_text_field( wp_unslash( $_POST['budget'] ) ) : '';
             $max = isset( $_POST['max_output_tokens'] ) && is_scalar( $_POST['max_output_tokens'] ) ? absint( wp_unslash( $_POST['max_output_tokens'] ) ) : 0;
             if ( preg_match( '/^[A-Za-z0-9._:-]{1,100}$/D', $model ) && self::decimal( $input ) && self::decimal( $output ) && self::decimal( $budget ) && $max >= 128 && $max <= 4096 ) {
-                update_option( TCAI_Engine::SETTINGS, array(
+                $settings = array(
                     'model' => $model, 'input_rate' => (float) $input, 'output_rate' => (float) $output,
                     'budget' => (float) $budget, 'max_output_tokens' => $max,
-                ), false );
-                $message = __( 'Settings saved.', 'taxocommerce-ai' );
-                $success = true;
+                );
+                $success = update_option( TCAI_Engine::SETTINGS, $settings, false ) || $settings === get_option( TCAI_Engine::SETTINGS );
+                $message = $success ? __( 'Settings saved.', 'taxocommerce-ai' ) : __( 'Unable to save settings.', 'taxocommerce-ai' );
             } else {
                 $message = __( 'Invalid model, rates, budget or token limit.', 'taxocommerce-ai' );
             }
@@ -83,9 +83,8 @@ final class TCAI_Admin {
                 } else {
                     unset( $allowed[ $owner ] );
                 }
-                update_option( TCAI_Engine::ENABLED, $allowed, false );
-                $message = __( 'Integration authorization saved. No request was sent.', 'taxocommerce-ai' );
-                $success = true;
+                $success = update_option( TCAI_Engine::ENABLED, $allowed, false ) || $allowed === get_option( TCAI_Engine::ENABLED, array() );
+                $message = $success ? __( 'Integration authorization saved. No request was sent.', 'taxocommerce-ai' ) : __( 'Unable to save settings.', 'taxocommerce-ai' );
             } else {
                 $message = __( 'Unknown integration.', 'taxocommerce-ai' );
             }

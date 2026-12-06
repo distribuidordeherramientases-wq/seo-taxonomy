@@ -1,0 +1,479 @@
+msgid ""
+msgstr "Project-Id-Version: taxocommerce-ai 0.1.0\nContent-Type: text/plain; charset=UTF-8\n"
+
+msgid "AI response failed local validation."
+msgstr ""
+
+msgid "AJAX handler may be missing nonce verification."
+msgstr ""
+
+msgid "API connection"
+msgstr ""
+
+msgid "API request failed; check the connection and provider usage."
+msgstr ""
+
+msgid "API usage is missing; reserved cost retained."
+msgstr ""
+
+msgid "Access denied."
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "All inventoried files have been checked."
+msgstr ""
+
+msgid "All rules with findings"
+msgstr ""
+
+msgid "An early exit may bypass output buffer closure."
+msgstr ""
+
+msgid "Another request is running or needs review."
+msgstr ""
+
+msgid "Authorization"
+msgstr ""
+
+msgid "Authorization does not execute a request. Only registered capabilities can use AI."
+msgstr ""
+
+msgid "Authorize AI"
+msgstr ""
+
+msgid "Authorized"
+msgstr ""
+
+msgid "Autotest sections"
+msgstr ""
+
+msgid "Available AI capabilities"
+msgstr ""
+
+msgid "CPU usage"
+msgstr ""
+
+msgid "Cannot record request; no API call was made."
+msgstr ""
+
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr ""
+
+msgid "Checks"
+msgstr ""
+
+msgid "Code Check"
+msgstr ""
+
+msgid "Configure a project API key on the server, enter the model and its current rates, set a small budget and explicitly test the connection. In Integrations, authorize each desired plugin. Inactive plugins never execute requests. Pending definition means there is no AI functionality yet."
+msgstr ""
+
+msgid "Configure the API key, model, rates and budget first."
+msgstr ""
+
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr ""
+
+msgid "Continue batch"
+msgstr ""
+
+msgid "Correct the PHP syntax and rerun the check."
+msgstr ""
+
+msgid "Current provider prices"
+msgstr ""
+
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr ""
+
+msgid "Detailed results by file (technical view)"
+msgstr ""
+
+msgid "Detected plugins"
+msgstr ""
+
+msgid "Direct-file access protection needs review."
+msgstr ""
+
+msgid "Disable AI"
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Distinct rules:"
+msgstr ""
+
+msgid "Download JSON"
+msgstr ""
+
+msgid "Download check JSON"
+msgstr ""
+
+msgid "Download usage JSON"
+msgstr ""
+
+msgid "Dynamic CSS needs context-specific validation."
+msgstr ""
+
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr ""
+
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr ""
+
+msgid "Enter current standard model rates. Zero budget blocks requests. Local estimates are not a provider billing cap."
+msgstr ""
+
+msgid "Errors"
+msgstr ""
+
+msgid "Errors detected"
+msgstr ""
+
+msgid "Errors to fix"
+msgstr ""
+
+msgid "Estimated cost"
+msgstr ""
+
+msgid "Estimated monthly budget would be exceeded."
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "File upload requires validation and safe handling."
+msgstr ""
+
+msgid "Files analysed:"
+msgstr ""
+
+msgid "Files without findings"
+msgstr ""
+
+msgid "Findings:"
+msgstr ""
+
+msgid "Functionality Check"
+msgstr ""
+
+msgid "History"
+msgstr ""
+
+msgid "Inactive or absent"
+msgstr ""
+
+msgid "Incomplete or invalid AI response."
+msgstr ""
+
+msgid "Incomplete: not all files were checked"
+msgstr ""
+
+msgid "Input USD per million tokens"
+msgstr ""
+
+msgid "Input tokens"
+msgstr ""
+
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr ""
+
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr ""
+
+msgid "Inspect this check and rerun the analysis."
+msgstr ""
+
+msgid "Integration authorization saved. No request was sent."
+msgstr ""
+
+msgid "Integration or operation is not authorized."
+msgstr ""
+
+msgid "Integrations"
+msgstr ""
+
+msgid "Invalid model, rates, budget or token limit."
+msgstr ""
+
+msgid "Inventory"
+msgstr ""
+
+msgid "Last 100 technical requests"
+msgstr ""
+
+msgid "Last updated"
+msgstr ""
+
+msgid "Line"
+msgstr ""
+
+msgid "Local functionality check completed. No API call was made."
+msgstr ""
+
+msgid "Manual"
+msgstr ""
+
+msgid "Manual connection test"
+msgstr ""
+
+msgid "Maximum output tokens per request"
+msgstr ""
+
+msgid "Model ID"
+msgstr ""
+
+msgid "Monthly estimated budget (USD)"
+msgstr ""
+
+msgid "Monthly overview (UTC)"
+msgstr ""
+
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr ""
+
+msgid "No automatic operations are included in this release."
+msgstr ""
+
+msgid "No confirmed errors in the implemented checks."
+msgstr ""
+
+msgid "No family plugins detected."
+msgstr ""
+
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr ""
+
+msgid "No findings in the checks implemented for this file."
+msgstr ""
+
+msgid "No fully checked clean files yet."
+msgstr ""
+
+msgid "No prompts, generated content or credentials are kept in the history. Estimates use the configured rates, not actual invoices."
+msgstr ""
+
+msgid "No warnings detected."
+msgstr ""
+
+msgid "Not checked."
+msgstr ""
+
+msgid "Official plugin page"
+msgstr ""
+
+msgid "OpenAI API connection"
+msgstr ""
+
+msgid "OpenAI API keys"
+msgstr ""
+
+msgid "OpenAI connection and structured response validated."
+msgstr ""
+
+msgid "OpenAI privacy policy"
+msgstr ""
+
+msgid "OpenAI processes the explicitly submitted request. Review its terms, privacy and retention policies before sending personal data. This version does not submit store content."
+msgstr ""
+
+msgid "Optional AI connections, integration permissions, structured requests and usage monitoring for TaxoCommerce."
+msgstr ""
+
+msgid "Output USD per million tokens"
+msgstr ""
+
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr ""
+
+msgid "Output tokens"
+msgstr ""
+
+msgid "Output variable needs context-appropriate escaping."
+msgstr ""
+
+msgid "PHP syntax error."
+msgstr ""
+
+msgid "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
+msgstr ""
+
+msgid "Pending definition"
+msgstr ""
+
+msgid "Plugin"
+msgstr ""
+
+msgid "Plugin activation must require an explicit user action."
+msgstr ""
+
+msgid "Plugin deactivation must require an explicit user action."
+msgstr ""
+
+msgid "Plugin installation or upgrade operation needs review."
+msgstr ""
+
+msgid "Plugin integrations"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Provider usage and billing"
+msgstr ""
+
+msgid "Recommended action:"
+msgstr ""
+
+msgid "Register future operations through taxocommerce_ai_register_operations and TCAI_Engine::register(). Each contract defines a label, version, instructions, strict object schema and local semantic validator. Call TCAI_Engine::execute() only after local capability checks. The engine is administrator-only and returns validated data or WP_Error; it never applies changes."
+msgstr ""
+
+msgid "Request handler needs an appropriate user permission check."
+msgstr ""
+
+msgid "Request input needs a verified nonce in its execution path."
+msgstr ""
+
+msgid "Request input needs contextual sanitization and validation."
+msgstr ""
+
+msgid "Request is empty or too large."
+msgstr ""
+
+msgid "Requests"
+msgstr ""
+
+msgid "Requests sent or reserved"
+msgstr ""
+
+msgid "Resume"
+msgstr ""
+
+msgid "Review required: warnings found"
+msgstr ""
+
+msgid "Review the estimated usage and the OpenAI billing dashboard. UTC monthly counters do not match subscription credit renewal dates. Unconfirmed cost remains reserved when usage is unavailable. No automatic retries or external search are enabled."
+msgstr ""
+
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr ""
+
+msgid "Run Code Check"
+msgstr ""
+
+msgid "Run Code Check first."
+msgstr ""
+
+msgid "Run local check"
+msgstr ""
+
+msgid "Run the check first."
+msgstr ""
+
+msgid "SQL construction and prepared statements need review."
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Security:"
+msgstr ""
+
+msgid "Server key configured"
+msgstr ""
+
+msgid "Server key missing"
+msgstr ""
+
+msgid "Set the TCAI_OPENAI_API_KEY constant in wp-config.php. Never paste the key into a request or a GitHub file."
+msgstr ""
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "TaxoCommerce AI"
+msgstr ""
+
+msgid "Technical manual"
+msgstr ""
+
+msgid "Test API connection"
+msgstr ""
+
+msgid "Testing sends one small structured request to OpenAI and consumes API credits. No store data is sent."
+msgstr ""
+
+msgid "The check failed but returned no source location."
+msgstr ""
+
+msgid "The fixed HTTPS endpoint uses the WordPress HTTP API, store=false, no tools, a bounded request and one in-flight request. Technical history holds hashes, model, operation, status, token counts, configured rates and estimated cost. A stale tcai_request_lock must only be removed by an administrator after confirming no request is running. Do not delete the usage ledger to bypass the budget."
+msgstr ""
+
+msgid "Unable to create JSON."
+msgstr ""
+
+msgid "Unable to save settings."
+msgstr ""
+
+msgid "Unable to save the final usage report."
+msgstr ""
+
+msgid "Unchecked or incomplete"
+msgstr ""
+
+msgid "Unconfirmed reserved cost"
+msgstr ""
+
+msgid "Unexpected AI output."
+msgstr ""
+
+msgid "Unknown integration."
+msgstr ""
+
+msgid "Unknown operation."
+msgstr ""
+
+msgid "Uploaded temporary file path needs secure validation."
+msgstr ""
+
+msgid "Usage and costs"
+msgstr ""
+
+msgid "Usage by plugin (current UTC month)"
+msgstr ""
+
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr ""
+
+msgid "User manual"
+msgstr ""
+
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr ""
+
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Version history and improvements"
+msgstr ""
+
+msgid "Warnings to review"
+msgstr ""
