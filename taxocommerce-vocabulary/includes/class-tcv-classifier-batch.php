@@ -39,6 +39,32 @@ final class TCV_Classifier_Batch {
         return $levels[ $level ];
     }
 
+    /** PHP worker resource measurements, never a global host CPU percentage. */
+    public static function cpu_seconds() {
+        if ( ! function_exists( 'getrusage' ) ) {
+            return null;
+        }
+        $r = getrusage();
+        if ( ! is_array( $r ) || ! isset( $r['ru_utime.tv_sec'], $r['ru_utime.tv_usec'], $r['ru_stime.tv_sec'], $r['ru_stime.tv_usec'] ) ) {
+            return null;
+        }
+        return $r['ru_utime.tv_sec'] + $r['ru_stime.tv_sec'] + ( $r['ru_utime.tv_usec'] + $r['ru_stime.tv_usec'] ) / 1000000;
+    }
+
+    /** Stop before another product when the PHP worker lacks memory headroom. */
+    public static function memory_pressure() {
+        $raw = ini_get( 'memory_limit' );
+        if ( ! $raw || '-1' === trim( (string) $raw ) || ! function_exists( 'wp_convert_hr_to_bytes' ) ) {
+            return false;
+        }
+        $limit = wp_convert_hr_to_bytes( $raw );
+        return $limit > 0 && memory_get_usage( true ) >= 0.85 * $limit;
+    }
+
+    public static function cooldown( $job, $now ) {
+        return max( 0, absint( $job['next_eligible_at'] ?? 0 ) - absint( $now ) );
+    }
+
     public static function status() {
         $job = get_option( self::OPTION, array() );
         return is_array( $job ) ? $job : array();
@@ -77,7 +103,7 @@ final class TCV_Classifier_Batch {
         if ( is_array( $lock ) && isset( $lock['at'] ) && time() - absint( $lock['at'] ) < 300 ) {
             return;
         }
-        $scheduled = self::schedule( 5 );
+        $scheduled = self::schedule( max( 5, self::cooldown( $job, time() ) ) );
         if ( is_wp_error( $scheduled ) || ! $scheduled ) {
             self::record_schedule_error( $job, $scheduled );
         }
@@ -98,6 +124,13 @@ final class TCV_Classifier_Batch {
             wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary' ) );
         }
         $notice = __( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary' );
+        // A paused or cancelled worker may still be finishing its current
+        // product. Do not replace its job while its lock is fresh.
+        $lock = get_option( self::LOCK, array() );
+        if ( in_array( $operation, array( 'start', 'start_local' ), true ) &&
+            is_array( $lock ) && isset( $lock['at'] ) && time() - absint( $lock['at'] ) < 300 ) {
+            wp_die( esc_html__( 'Hay un bloque de trabajo en curso. No se ha iniciado otro recorrido.', 'taxocommerce-vocabulary' ) );
+        }
 
         if ( in_array( $operation, array( 'start', 'start_local' ), true ) && ! in_array( $job['status'] ?? '', array( 'running', 'paused' ), true ) ) {
             global $wpdb;
@@ -141,6 +174,16 @@ final class TCV_Classifier_Batch {
                 }
                 $job['filters'] = $filters;
                 $job['pending'] = 0;
+                $job['products_with_changes'] = 0;
+                $job['products_pending'] = 0;
+                $job['products_errors'] = 0;
+                $job['products_excluded'] = 0;
+                $job['products_without_changes_or_pending'] = 0;
+                $job['blocks'] = 0;
+                $job['total_block_seconds'] = 0.0;
+                $job['total_php_cpu_seconds'] = null;
+                $job['peak_php_memory_bytes'] = 0;
+                $job['next_eligible_at'] = 0;
                 if ( 'filtered' === $scope ) {
                     $job['ids'] = TCV_Local_Enrichment::filtered_ids( $filters );
                     $job['total'] = count( $job['ids'] );
@@ -149,7 +192,7 @@ final class TCV_Classifier_Batch {
             }
             wp_clear_scheduled_hook( self::HOOK );
             self::save( $job );
-            $scheduled = self::schedule( 5 );
+            $scheduled = self::schedule( max( 5, self::cooldown( $job, time() ) ) );
             if ( is_wp_error( $scheduled ) || ! $scheduled ) {
                 self::record_schedule_error( $job, $scheduled );
                 $notice = __( 'No se ha podido programar WP-Cron.', 'taxocommerce-vocabulary' );
@@ -174,7 +217,7 @@ final class TCV_Classifier_Batch {
             $job['message'] = '';
             $job['updated_at'] = current_time( 'mysql', true );
             self::save( $job );
-            $scheduled = self::schedule( 5 );
+            $scheduled = self::schedule( max( 5, self::cooldown( $job, time() ) ) );
             if ( is_wp_error( $scheduled ) || ! $scheduled ) {
                 self::record_schedule_error( $job, $scheduled );
             } else {
@@ -188,11 +231,14 @@ final class TCV_Classifier_Batch {
             $notice = __( 'Clasificación cancelada; no se han eliminado datos.', 'taxocommerce-vocabulary' );
         } elseif ( 'speed' === $operation && ! empty( $job ) ) {
             $job['level'] = $level;
+            if ( ! empty( $job['last_block_finished_at'] ) ) {
+                $job['next_eligible_at'] = max( absint( $job['next_eligible_at'] ?? 0 ), absint( $job['last_block_finished_at'] ) + self::budget( $level )['delay'] );
+            }
             $job['updated_at'] = current_time( 'mysql', true );
             self::save( $job );
             if ( 'running' === ( $job['status'] ?? '' ) ) {
                 wp_clear_scheduled_hook( self::HOOK );
-                $scheduled = self::schedule( 5 );
+                $scheduled = self::schedule( max( 5, self::cooldown( $job, time() ) ) );
                 if ( is_wp_error( $scheduled ) || ! $scheduled ) {
                     self::record_schedule_error( $job, $scheduled );
                 }
@@ -222,6 +268,14 @@ final class TCV_Classifier_Batch {
         if ( 'running' !== ( $job['status'] ?? '' ) || empty( $job['id'] ) ) {
             return;
         }
+        $cooldown = self::cooldown( $job, time() );
+        if ( $cooldown > 0 ) {
+            $scheduled = self::schedule( $cooldown );
+            if ( is_wp_error( $scheduled ) || ! $scheduled ) {
+                self::record_schedule_error( $job, $scheduled );
+            }
+            return;
+        }
         $token = wp_generate_uuid4();
         if ( ! add_option( self::LOCK, array( 'id' => $token, 'at' => time() ), '', false ) ) {
             $old = get_option( self::LOCK, array() );
@@ -236,8 +290,17 @@ final class TCV_Classifier_Batch {
         }
 
         try {
+            $job = self::status();
+            if ( 'running' !== ( $job['status'] ?? '' ) || self::cooldown( $job, time() ) > 0 ) {
+                return;
+            }
+            // A manual first step may have a pending five-second event.
+            // Replace it with the minimum cooldown of the actual block.
+            wp_clear_scheduled_hook( self::HOOK );
             $budget = self::budget( $job['level'] ?? 2 );
             $start = microtime( true );
+            $cpu_start = self::cpu_seconds();
+            $processed_before = absint( $job['processed'] ?? 0 );
             global $wpdb;
             $read_error = false;
             if ( isset( $job['ids'] ) ) {
@@ -266,7 +329,14 @@ final class TCV_Classifier_Batch {
                         $job['status'] = $live['status'] ?? 'paused';
                         break;
                     }
-                    if ( microtime( true ) - $start >= $budget['seconds'] ) {
+                    $active_budget = self::budget( $live['level'] ?? $job['level'] );
+                    if ( microtime( true ) - $start >= min( $budget['seconds'], $active_budget['seconds'] ) ||
+                        absint( $job['processed'] ) - $processed_before >= min( $budget['rows'], $active_budget['rows'] ) ) {
+                        break;
+                    }
+                    if ( self::memory_pressure() ) {
+                        $job['status'] = 'paused';
+                        $job['message'] = __( 'Pausado por falta de margen de memoria PHP. Revisa la carga antes de reanudar.', 'taxocommerce-vocabulary' );
                         break;
                     }
                     $product_id = absint( $id );
@@ -280,6 +350,15 @@ final class TCV_Classifier_Batch {
                         }
                         foreach ( array( 'applied', 'proposed', 'pending', 'failures' ) as $counter ) {
                             $job[ $counter ] = absint( $job[ $counter ] ?? 0 ) + absint( $local[ $counter ] ?? 0 );
+                        }
+                        foreach ( array(
+                            'products_with_changes' => ! empty( $local['applied'] ),
+                            'products_pending' => ! empty( $local['pending'] ),
+                            'products_errors' => ! empty( $local['failures'] ),
+                            'products_excluded' => 'excluded' === ( $local['status'] ?? '' ),
+                            'products_without_changes_or_pending' => 'processed' === ( $local['status'] ?? '' ) && empty( $local['applied'] ),
+                        ) as $counter => $increment ) {
+                            $job[ $counter ] = absint( $job[ $counter ] ?? 0 ) + ( $increment ? 1 : 0 );
                         }
                         $job['cursor'] = $product_id;
                         ++$job['processed'];
@@ -318,13 +397,41 @@ final class TCV_Classifier_Batch {
                 }
                 $job['level'] = $live['level'] ?? $job['level'];
                 $job['updated_at'] = current_time( 'mysql', true );
+                $finished = time();
+                $delay = self::budget( $job['level'] )['delay'];
+                $job['last_block_finished_at'] = $finished;
+                $job['next_eligible_at'] = $finished + $delay;
+                if ( ! empty( $job['local_actions'] ) ) {
+                    $elapsed = round( microtime( true ) - $start, 4 );
+                    $cpu_end = self::cpu_seconds();
+                    $cpu = null === $cpu_start || null === $cpu_end ? null : round( max( 0, $cpu_end - $cpu_start ), 4 );
+                    $peak = memory_get_peak_usage( true );
+                    $job['blocks'] = absint( $job['blocks'] ?? 0 ) + 1;
+                    $job['total_block_seconds'] = round( (float) ( $job['total_block_seconds'] ?? 0 ) + $elapsed, 4 );
+                    $job['total_php_cpu_seconds'] = null === $cpu ? ( $job['total_php_cpu_seconds'] ?? null ) : round( (float) ( $job['total_php_cpu_seconds'] ?? 0 ) + $cpu, 4 );
+                    $job['peak_php_memory_bytes'] = max( absint( $job['peak_php_memory_bytes'] ?? 0 ), $peak );
+                    $job['last_block'] = array(
+                        'processed' => absint( $job['processed'] ) - $processed_before, 'seconds' => $elapsed,
+                        'php_cpu_seconds' => $cpu, 'php_peak_memory_bytes' => $peak,
+                        'budget' => $budget, 'delay_seconds' => $delay, 'finished_gmt' => $job['updated_at'],
+                    );
+                }
                 self::save( $job );
                 if ( 'running' === $job['status'] ) {
-                    $scheduled = self::schedule( self::budget( $job['level'] )['delay'] );
+                    $scheduled = self::schedule( self::cooldown( $job, time() ) );
                     if ( is_wp_error( $scheduled ) || ! $scheduled ) {
                         self::record_schedule_error( $job, $scheduled );
                     }
                 }
+            }
+        } catch ( Throwable $exception ) {
+            $live = self::status();
+            if ( ( $live['id'] ?? '' ) === ( $job['id'] ?? null ) && 'running' === ( $live['status'] ?? '' ) ) {
+                $job['status'] = 'error';
+                $job['message'] = __( 'Error inesperado en el bloque. Consulta el registro antes de reanudar.', 'taxocommerce-vocabulary' );
+                $job['failures'] = absint( $job['failures'] ?? 0 ) + 1;
+                $job['updated_at'] = current_time( 'mysql', true );
+                self::save( $job );
             }
         } finally {
             $lock = get_option( self::LOCK, array() );
