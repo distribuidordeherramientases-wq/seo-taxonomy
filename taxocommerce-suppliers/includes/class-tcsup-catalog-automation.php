@@ -59,7 +59,8 @@ final class TCSUP_Catalog_Automation {
 			|| ! preg_match( '/^[a-z]{2}-[A-Z]{2}$/D', $market ) || $level < 1 || $level > 5 || $days < 1 || $days > 7
 			|| ! in_array( $search, array( 'none', 'google', 'bing', 'both' ), true ) || ! in_array( $basis, array( 'none', 'gross', 'net' ), true )
 			|| strlen( $keywords ) > 120 || ( '' !== $host && ! preg_match( '/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/D', $host ) )
-			|| ( 'none' !== $search && ( '' === $host || ! wp_http_validate_url( 'https://' . $host . '/' ) || ! TCSUP_Indexed_Stock::catalog_configured() ) )
+			|| ( ( 'none' !== $search || 'none' !== $basis ) && ( '' === $host || ! wp_http_validate_url( 'https://' . $host . '/' ) ) )
+			|| ( 'none' !== $search && ! TCSUP_Indexed_Stock::catalog_configured() )
 			|| ! user_can( $owner, TCSUP_Admin::capability() ) || ( $woo && ! user_can( $owner, 'manage_woocommerce' ) ) ) {
 			return new WP_Error( 'invalid_operation' );
 		}
@@ -166,9 +167,13 @@ final class TCSUP_Catalog_Automation {
 			$result = TCSUP_Stock_Job::start_scheduled( array( 'supplier' => $plan['supplier'], 'country' => $plan['country'], 'id' => 0, 'level' => $plan['level'], 'repeat' => false, 'woo' => $plan['woo'], 'catalog_plan' => $config ), (int) $plan['owner'] );
 			if ( is_wp_error( $result ) ) {
 				$plan['last_error'] = $result->get_error_code();
+				if ( in_array( $plan['last_error'], array( 'permission', 'invalid_operation' ), true ) ) {
+					$plan['enabled'] = false;
+					$plan['queued'] = false;
+				}
 				$plans[ $id ] = $plan;
 				self::save( $plans );
-				return $result;
+				continue;
 			}
 			$plan['queued'] = false;
 			$plan['last_token'] = $result['token'];
@@ -183,6 +188,12 @@ final class TCSUP_Catalog_Automation {
 			return true;
 		}
 		return true;
+	}
+
+	public static function price_host_matches( $row, $host ) {
+		$url = (string) ( ( $row['url_origen'] ?? '' ) ?: ( $row['url_canonica'] ?? '' ) );
+		$actual = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		return '' !== $host && in_array( $actual, array( $host, 'www.' . $host ), true );
 	}
 
 	/** Only explicitly selected price basis, same currency and a verified single offer. */
@@ -250,18 +261,18 @@ final class TCSUP_Catalog_Automation {
 		if ( false === $wpdb->insert( TCSUP_Schema::catalog_table(), $data ) ) {
 			return 'insert_error';
 		}
-		return 'inserted_pending';
+		return TCSUP_Price_History::capture( (int) $wpdb->insert_id, 'catalog_auto' ) ? 'inserted_pending' : 'inserted_pending_history_error';
 	}
 
-	private static function guard( $nonce ) {
+	private static function guard() {
 		if ( ! current_user_can( TCSUP_Admin::capability() ) ) {
 			wp_die( esc_html__( 'You do not have permission to manage TaxoCommerce Suppliers.', 'taxocommerce-suppliers' ) );
 		}
-		check_admin_referer( $nonce );
 	}
 
 	public static function handle() {
-		self::guard( 'tcsup_catalog_plan' );
+		self::guard();
+		check_admin_referer( 'tcsup_catalog_plan' );
 		$input = array();
 		foreach ( array( 'supplier', 'host', 'country', 'market', 'hour', 'days', 'level', 'search', 'keywords', 'price_basis', 'woo', 'enabled', 'operation' ) as $field ) {
 			if ( isset( $_POST[ $field ] ) && is_string( $_POST[ $field ] ) ) {
@@ -278,7 +289,8 @@ final class TCSUP_Catalog_Automation {
 	}
 
 	public static function download() {
-		self::guard( 'tcsup_catalog_report' );
+		self::guard();
+		check_admin_referer( 'tcsup_catalog_report' );
 		$state = TCSUP_Stock_Job::state();
 		nocache_headers();
 		header( 'Content-Disposition: attachment; filename="suppliers-catalog-report.json"' );
@@ -286,14 +298,15 @@ final class TCSUP_Catalog_Automation {
 	}
 
 	private static function form( $plan ) {
-		$defaults = array( 'supplier' => '', 'host' => '', 'country' => '', 'market' => 'es-ES', 'hour' => '04:00', 'days' => 1, 'level' => 3, 'search' => 'none', 'keywords' => '', 'price_basis' => 'none', 'woo' => false, 'enabled' => false );
+		$locale = str_replace( '_', '-', determine_locale() );
+		$defaults = array( 'supplier' => '', 'host' => '', 'country' => '', 'market' => preg_match( '/^[a-z]{2}-[A-Z]{2}$/D', $locale ) ? $locale : 'en-US', 'hour' => '04:00', 'days' => 1, 'level' => 3, 'search' => 'none', 'keywords' => '', 'price_basis' => 'none', 'woo' => false, 'enabled' => false );
 		$plan = array_merge( $defaults, $plan );
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="tcsup_catalog_plan">
 			<?php wp_nonce_field( 'tcsup_catalog_plan' ); ?>
 			<p><label><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?> <input name="supplier" required maxlength="190" value="<?php echo esc_attr( $plan['supplier'] ); ?>" <?php if ( '' !== $plan['supplier'] ) : ?>readonly<?php endif; ?>></label></p>
-			<p><label><?php esc_html_e( 'Supplier domain', 'taxocommerce-suppliers' ); ?> <input name="host" placeholder="example.com" value="<?php echo esc_attr( $plan['host'] ); ?>"></label>
+			<p><label><?php esc_html_e( 'Supplier domain', 'taxocommerce-suppliers' ); ?> <input name="host" maxlength="253" placeholder="example.com" value="<?php echo esc_attr( $plan['host'] ); ?>"></label>
 				<label><?php esc_html_e( 'Market country', 'taxocommerce-suppliers' ); ?> <input name="country" maxlength="2" value="<?php echo esc_attr( $plan['country'] ); ?>"></label></p>
 			<p><label><?php esc_html_e( 'Schedule time (site timezone)', 'taxocommerce-suppliers' ); ?> <input name="hour" type="time" required value="<?php echo esc_attr( $plan['hour'] ); ?>"></label>
 				<label><?php esc_html_e( 'Interval (days)', 'taxocommerce-suppliers' ); ?> <input name="days" type="number" min="1" max="7" required value="<?php echo esc_attr( (string) $plan['days'] ); ?>"></label>
@@ -328,6 +341,7 @@ final class TCSUP_Catalog_Automation {
 			<p><?php esc_html_e( 'One worker for all suppliers. Existing inventory uses direct HTTP; optional Google and Bing discovery uses up to one paid search per source and verifies up to 20 candidate URLs. New products are pending, never published. Selling prices are never changed.', 'taxocommerce-suppliers' ); ?></p>
 			<p><?php esc_html_e( 'Schedules use the WordPress timezone and queue behind running or paused jobs. A legacy repeating job must be stopped before the queue can advance.', 'taxocommerce-suppliers' ); ?></p>
 			<p><?php esc_html_e( 'Price updates require a verified offer, matching currency and known tax basis; otherwise existing prices are preserved.', 'taxocommerce-suppliers' ); ?></p>
+			<p><?php esc_html_e( 'Indexed searches are a limited discovery pilot, not a complete catalogue. Configure a public supplier domain and use only public search keywords. A SerpApi key is required; no search runs unless explicitly selected.', 'taxocommerce-suppliers' ); ?></p>
 			<?php
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice after authenticated POST.
 			$notice = isset( $_GET['catalog_notice'] ) && is_string( $_GET['catalog_notice'] ) ? sanitize_key( wp_unslash( $_GET['catalog_notice'] ) ) : '';
@@ -342,6 +356,26 @@ final class TCSUP_Catalog_Automation {
 					<?php if ( ! empty( $plan['last_started'] ) ) : ?><p><?php esc_html_e( 'Last check', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( wp_date( 'Y-m-d H:i:s', (int) $plan['last_started'] ) ); ?></p><?php endif; ?>
 					<?php if ( $plan['id'] === ( $state['catalog_plan']['id'] ?? '' ) ) : ?><p><?php echo esc_html( TCSUP_Stock_Admin::label( $state['status'] ) . ' · ' . $state['processed'] . ' / ' . $state['total'] ); ?> · <a href="<?php echo esc_url( admin_url( 'admin.php?page=taxocommerce-suppliers&tab=sync' ) ); ?>"><?php esc_html_e( 'Sincronización', 'taxocommerce-suppliers' ); ?></a></p><?php endif; ?>
 					<?php if ( ! empty( $plan['last_error'] ) ) : ?><p><?php echo esc_html( $plan['last_error'] ); ?></p><?php endif; ?>
+					<?php
+					$active = $plan['id'] === ( $state['catalog_plan']['id'] ?? '' ) ? $state : array();
+					$cycles = array_values( array_filter( array_reverse( $state['cycles'] ?? array() ), static function ( $cycle ) use ( $plan ) {
+						return $plan['id'] === ( $cycle['catalog_plan'] ?? '' );
+					} ) );
+					if ( $active ) :
+						?>
+						<p><strong><?php esc_html_e( 'Supplier price results', 'taxocommerce-suppliers' ); ?>:</strong>
+						<?php foreach ( $active['price_counts'] ?? array() as $key => $count ) : ?><code><?php echo esc_html( $key . ': ' . $count ); ?></code> <?php endforeach; ?></p>
+						<p><strong><?php esc_html_e( 'Discovery results', 'taxocommerce-suppliers' ); ?>:</strong>
+						<?php foreach ( $active['discovery']['counts'] ?? array() as $key => $count ) : ?><code><?php echo esc_html( $key . ': ' . $count ); ?></code> <?php endforeach; ?></p>
+					<?php endif; ?>
+					<?php if ( $cycles ) : ?>
+						<details><summary><?php esc_html_e( 'Completed scan cycles (last 30)', 'taxocommerce-suppliers' ); ?></summary>
+						<table class="widefat striped"><thead><tr><th><?php esc_html_e( 'Date', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Rows', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Supplier price results', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Discovery results', 'taxocommerce-suppliers' ); ?></th></tr></thead><tbody>
+						<?php foreach ( $cycles as $cycle ) : ?>
+							<tr><td><?php echo esc_html( wp_date( 'Y-m-d H:i:s', (int) $cycle['finished'] ) ); ?></td><td><?php echo esc_html( $cycle['processed'] . ' / ' . $cycle['total'] ); ?></td><td><?php foreach ( $cycle['price_counts'] ?? array() as $key => $count ) : ?><code><?php echo esc_html( $key . ': ' . $count ); ?></code><br><?php endforeach; ?></td><td><?php foreach ( $cycle['discovery'] ?? array() as $key => $count ) : ?><code><?php echo esc_html( $key . ': ' . $count ); ?></code><br><?php endforeach; ?></td></tr>
+						<?php endforeach; ?>
+						</tbody></table></details>
+					<?php endif; ?>
 					<?php self::form( $plan ); ?>
 				</details>
 			<?php endforeach; ?>

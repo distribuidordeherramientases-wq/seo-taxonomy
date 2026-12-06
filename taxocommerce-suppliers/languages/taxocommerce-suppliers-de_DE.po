@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.45\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.46\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2708,3 +2708,81 @@ msgstr "Abgeschlossene Prüfzyklen (letzte 30)"
 
 msgid "In Synchronization, use the common filters, then expand Check indexed availability and choose a source or All configured sources. The country of each reference determines its search market. SerpApi supports Google, Bing and Google Shopping; ScraperAPI provides independent Google results. Configure TCSUP_SERPAPI_KEY and/or TCSUP_SCRAPERAPI_KEY in wp-config.php or reuse the optional site connection. Results are provisional and never modify inventory. No prices are retrieved."
 msgstr "Verwenden Sie unter Synchronisierung die gemeinsamen Filter, öffnen Sie Indexierte Verfügbarkeit prüfen und wählen Sie eine Quelle oder Alle konfigurierten Quellen. Das Land jeder Referenz bestimmt ihren Suchmarkt. SerpApi unterstützt Google, Bing und Google Shopping; ScraperAPI liefert unabhängige Google-Ergebnisse. Konfigurieren Sie TCSUP_SERPAPI_KEY und/oder TCSUP_SCRAPERAPI_KEY in wp-config.php oder verwenden Sie die optionale Website-Verbindung. Die Ergebnisse sind vorläufig und ändern niemals den Bestand. Es werden keine Preise abgerufen."
+
+msgid "Supplier domain"
+msgstr "Anbieterdomain"
+
+msgid "Schedule time (site timezone)"
+msgstr "Zeitplan (Zeitzone der Website)"
+
+msgid "Interval (days)"
+msgstr "Intervall (Tage)"
+
+msgid "Discovery source"
+msgstr "Quelle zur Produktsuche"
+
+msgid "Direct HTTP only (existing inventory)"
+msgstr "Nur direktes HTTP (vorhandener Bestand)"
+
+msgid "Optional search keywords"
+msgstr "Optionale Suchbegriffe"
+
+msgid "Supplier price basis"
+msgstr "Grundlage des Lieferantenpreises"
+
+msgid "Do not update prices"
+msgstr "Preise nicht aktualisieren"
+
+msgid "Enable schedule"
+msgstr "Zeitplan aktivieren"
+
+msgid "Run now"
+msgstr "Jetzt ausführen"
+
+msgid "2. Automatic supplier updates"
+msgstr "2. Automatische Lieferantenaktualisierungen"
+
+msgid "One worker for all suppliers. Existing inventory uses direct HTTP; optional Google and Bing discovery uses up to one paid search per source and verifies up to 20 candidate URLs. New products are pending, never published. Selling prices are never changed."
+msgstr "Ein Prozess für alle Lieferanten. Vorhandene Bestände werden direkt per HTTP abgefragt; die optionale Produktsuche über Google und Bing nutzt höchstens eine kostenpflichtige Suche pro Quelle und prüft bis zu 20 mögliche URLs. Neue Produkte bleiben ausstehend und werden niemals automatisch veröffentlicht. Verkaufspreise werden niemals geändert."
+
+msgid "Schedules use the WordPress timezone and queue behind running or paused jobs. A legacy repeating job must be stopped before the queue can advance."
+msgstr "Zeitpläne verwenden die WordPress-Zeitzone und warten hinter laufenden oder pausierten Aufgaben. Ein älterer wiederkehrender Auftrag muss beendet werden, damit die Warteschlange fortgesetzt werden kann."
+
+msgid "Price updates require a verified offer, matching currency and known tax basis; otherwise existing prices are preserved."
+msgstr "Preisaktualisierungen erfordern ein verifiziertes Angebot, übereinstimmende Währung und eine bekannte Steuerbasis; andernfalls bleiben die vorhandenen Preise erhalten."
+
+msgid "Indexed searches are a limited discovery pilot, not a complete catalogue. Configure a public supplier domain and use only public search keywords. A SerpApi key is required; no search runs unless explicitly selected."
+msgstr "Indexierte Suchen sind ein begrenztes Pilotprojekt zur Produktsuche und kein vollständiger Katalog. Konfigurieren Sie eine öffentliche Lieferantendomain und verwenden Sie ausschließlich öffentliche Suchbegriffe. Ein SerpApi-Schlüssel ist erforderlich; ohne ausdrückliche Auswahl erfolgt keine Suche."
+
+msgid "Configuration saved."
+msgstr "Konfiguration gespeichert."
+
+msgid "Queued"
+msgstr "In Warteschlange"
+
+msgid "Enabled"
+msgstr "Aktiviert"
+
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+msgid "Supplier price results"
+msgstr "Ergebnisse der Lieferantenpreise"
+
+msgid "Discovery results"
+msgstr "Ergebnisse der Produktsuche"
+
+msgid "Add supplier schedule"
+msgstr "Lieferantenzeitplan hinzufügen"
+
+msgid "A supplier update is using the inventory. Pause it or retry the CSV import; the analyzed file is preserved."
+msgstr "Eine Lieferantenaktualisierung verwendet den Bestand. Pausieren Sie diese oder wiederholen Sie den CSV-Import; die analysierte Datei bleibt erhalten."
+
+msgid "Import supplier CSV files manually using the selected template."
+msgstr "Importieren Sie Lieferanten-CSV-Dateien manuell mit der ausgewählten Vorlage."
+
+msgid "Haz una copia de seguridad de las tablas de proveedores y de la base de datos antes de una importación importante. Importar un CSV <strong>no publica productos de inmediato</strong>, pero aceptar una fila sí puede crear un producto o modificar otro ya vinculado. Trabaja primero con pocas referencias y comprueba país, proveedor, SKU, precios e IVA."
+msgstr "Sichern Sie vor einem größeren Import die Lieferantentabellen und die Datenbank. Das Importieren einer CSV-Datei <strong>veröffentlicht Produkte nicht sofort</strong>, aber das Akzeptieren einer Zeile kann ein Produkt erstellen oder ein bereits verknüpftes Produkt ändern. Beginnen Sie mit wenigen Referenzen und prüfen Sie Land, Lieferant, SKU, Preise und Mehrwertsteuer."
+
+msgid "WooCommerce es obligatorio para aceptación de productos y consultas de compras; TaxoCommerce Core es opcional para agrupar el menú. El módulo no gestiona pesos y transportes (Logistics) ni publica automáticamente productos. No modificar el plugin monolítico ni asumir que sus clases antiguas siguen disponibles."
+msgstr "WooCommerce ist für die Produktannahme und Einkaufsabfragen erforderlich; TaxoCommerce Core ist zur Menügruppierung optional. Das Modul verwaltet weder Gewichte und Versand (Logistics) noch veröffentlicht es Produkte automatisch. Ändern Sie das monolithische Plugin nicht und setzen Sie nicht voraus, dass dessen alte Klassen noch verfügbar sind."
