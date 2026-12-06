@@ -399,6 +399,7 @@ final class Admin {
             self::render_quality( $report );
         } elseif ( 'plan' === $view ) {
             self::render_plan( $report );
+            do_action( 'taxocommerce_auditor_render_local_plan', $scope, $report );
         } elseif ( 'findings' === $view ) {
             self::render_findings( $report );
         } elseif ( 'balance' === $view ) {
@@ -632,7 +633,11 @@ final class Admin {
                 echo '<details><summary>' . esc_html__( 'Datos de contexto', 'taxocommerce-auditor' ) . '</summary><pre>' . esc_html( wp_json_encode( $row['context'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre></details>';
             }
             echo '</td><td>' . esc_html( (string) ( $row['recommendation'] ?? '' ) ) . '</td>';
-            echo '<td>' . esc_html( (string) ( $row['status'] ?? 'REVIEW_REQUIRED' ) ) . '</td></tr>';
+            echo '<td>' . esc_html( (string) ( $row['status'] ?? 'REVIEW_REQUIRED' ) );
+            // Optional module-owned actions may render a nonce-protected form.
+            // Auditor itself still cannot modify a product or invoke AI.
+            do_action( 'taxocommerce_auditor_render_plan_action', $row, $report );
+            echo '</td></tr>';
         }
         echo '</tbody></table></div>';
     }

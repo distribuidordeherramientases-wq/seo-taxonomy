@@ -26,7 +26,7 @@ final class TCV_Extractor {
         }
         $parts = preg_split( '/\s+[\x{2013}\x{2014}|-]\s+|:\s+/u', $raw['title'], 2 );
         $segments['identity'] = self::normalize( isset( $parts[0] ) ? $parts[0] : $raw['title'] );
-        return array( 'raw' => $raw, 'segments' => $segments );
+        return array( 'raw' => $raw, 'segments' => $segments, 'concept_sets' => self::concept_sets( $segments ) );
     }
 
     private static function concepts( $text ) {
@@ -60,6 +60,15 @@ final class TCV_Extractor {
         return array_values( array_unique( $out ) );
     }
 
+    /** Prepare the source token sets once per product, not once per label. */
+    private static function concept_sets( $segments ) {
+        $sets = array();
+        foreach ( (array) $segments as $source => $text ) {
+            $sets[ $source ] = array_fill_keys( self::concepts( $text ), true );
+        }
+        return $sets;
+    }
+
     /** Rank a canonical label; never create or assign a WordPress term. */
     public static function score( $label, $context ) {
         $needle = self::concepts( $label );
@@ -70,10 +79,7 @@ final class TCV_Extractor {
             'supplier' => 0.9, 'tags' => 0.88, 'attributes' => 0.92, 'excerpt' => 0.8,
             'categories' => 0.76, 'content' => 0.64 );
         $segments = isset( $context['segments'] ) ? $context['segments'] : array();
-        $sets = array();
-        foreach ( $weights as $source => $weight ) {
-            $sets[ $source ] = array_fill_keys( self::concepts( isset( $segments[ $source ] ) ? $segments[ $source ] : '' ), true );
-        }
+        $sets = isset( $context['concept_sets'] ) ? $context['concept_sets'] : self::concept_sets( $segments );
         $hits = 0;
         $sum = 0.0;
         $evidence = array();
@@ -105,12 +111,38 @@ final class TCV_Extractor {
             }
         }
         $coverage = $sum / count( $needle );
-        $title_hits = count( array_intersect( $needle, array_keys( $sets['title'] ) ) );
+        $title_hits = count( array_intersect( $needle, array_keys( $sets['title'] ?? array() ) ) );
         $score = 0.08 + 0.68 * $coverage + 0.14 * ( $title_hits / count( $needle ) ) + ( $exact ? 0.10 : 0.0 );
         if ( $hits < count( $needle ) ) {
             $score *= $hits / count( $needle );
         }
         return array( 'score' => round( min( 1.0, $score ), 4 ), 'evidence' => $evidence );
+    }
+
+    /**
+     * Rank live canonical candidates deterministically. Keep source evidence
+     * and omit unrelated labels. The prepared product context is reused.
+     */
+    public static function rank( $rows, $context, $limit = 4 ) {
+        if ( ! isset( $context['concept_sets'] ) ) {
+            $context['concept_sets'] = self::concept_sets( $context['segments'] ?? array() );
+        }
+        $out = array();
+        foreach ( (array) $rows as $row ) {
+            if ( empty( $row['id'] ) || empty( $row['label'] ) ) {
+                continue;
+            }
+            $match = self::score( $row['label'], $context );
+            if ( $match['score'] <= 0 ) {
+                continue;
+            }
+            $out[] = array_merge( $row, $match );
+        }
+        usort( $out, static function ( $a, $b ) {
+            $order = $b['score'] <=> $a['score'];
+            return $order ?: ( absint( $a['id'] ) <=> absint( $b['id'] ) );
+        } );
+        return array_slice( $out, 0, min( 100, max( 1, absint( $limit ) ) ) );
     }
 
     /**
