@@ -17,7 +17,6 @@ final class TCV_Local_Enrichment {
     public static function boot() {
         add_filter( 'taxocommerce_auditor_product_vocabulary_count', array( __CLASS__, 'audit_count' ), 10, 2 );
         add_filter( 'taxocommerce_auditor_product_semantic_findings', array( __CLASS__, 'audit_findings' ), 10, 3 );
-        add_action( 'taxocommerce_auditor_render_local_plan', array( __CLASS__, 'render_auditor' ), 10, 2 );
         add_action( 'taxocommerce_auditor_render_product_improvement', array( __CLASS__, 'render_dashboard' ), 10, 4 );
         add_action( 'taxocommerce_auditor_render_plan_action', array( __CLASS__, 'render_plan_action' ), 10, 2 );
         add_action( 'admin_post_tcv_enrichment_export', array( __CLASS__, 'export' ) );
@@ -653,12 +652,6 @@ final class TCV_Local_Enrichment {
         echo '<small>' . esc_html__( 'Solo este producto; se comprueba de nuevo la evidencia local. Las relaciones se guardan por concepto.', 'taxocommerce-vocabulary' ) . '</small>';
     }
 
-    public static function render_auditor( $scope, $report ) {
-        if ( 'products' === $scope && current_user_can( 'manage_options' ) ) {
-            self::render( (array) ( $report['filters'] ?? array() ), true );
-        }
-    }
-
     /** Independent launcher: previous audit filters are editable defaults. */
     public static function render_dashboard( $state, $report, $audit_busy = false, $audit_speed = 2 ) {
         if ( ! current_user_can( 'manage_options' ) ) {
@@ -666,21 +659,16 @@ final class TCV_Local_Enrichment {
         }
         $filters = (array) ( $state['filters'] ?? ( $report['filters'] ?? array() ) );
         echo '<div class="taxocommerce-auditor-improvement" id="tcv-local-dashboard">';
-        self::render( $filters, true, true, $audit_busy, $audit_speed );
+        self::render( $filters, true, $audit_busy, $audit_speed );
         echo '</div>';
     }
 
-    public static function render( $filters = array(), $from_auditor = false, $dashboard = false, $audit_busy = false, $audit_speed = 2 ) {
+    public static function render( $filters = array(), $dashboard = false, $audit_busy = false, $audit_speed = 2 ) {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
         $job = TCV_Classifier_Batch::status();
         $last = get_option( self::LAST, array() );
-        $mode = 'full' === ( $filters['mode'] ?? '' ) ? 'full' : 'filtered';
-        if ( $from_auditor && ! $dashboard && ! isset( $filters['mode'] ) ) {
-            echo '<p>' . esc_html__( 'Repite la auditoría para establecer el ámbito de las acciones locales.', 'taxocommerce-vocabulary' ) . '</p>';
-            return;
-        }
         $search = (string) ( $filters['search'] ?? '' );
         $category = absint( $filters['category_id'] ?? 0 );
         $rows = min( 250, max( 1, absint( $filters['rows'] ?? 10 ) ) );
@@ -696,7 +684,7 @@ final class TCV_Local_Enrichment {
         echo '<p>' . esc_html__( 'Acciones sin IA: clasificar, extraer atributos y ampliar relaciones canónicas. Sin evidencia suficiente, queda pendiente; no se inventan valores.', 'taxocommerce-vocabulary' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         wp_nonce_field( 'tcv_classifier_job' );
-        echo '<input type="hidden" name="action" value="tcv_classifier_job"><input type="hidden" name="return_to" value="' . esc_attr( $dashboard ? 'auditor_dashboard' : ( $from_auditor ? 'auditor' : 'vocabulary' ) ) . '">';
+        echo '<input type="hidden" name="action" value="tcv_classifier_job"><input type="hidden" name="return_to" value="' . esc_attr( $dashboard ? 'auditor_dashboard' : 'vocabulary' ) . '">';
         if ( $dashboard ) {
             echo '<div class="tcv-scope-fields">';
             echo '<label>' . esc_html__( 'Ámbito de mejora', 'taxocommerce-vocabulary' ) . ' <select name="local_scope">';
@@ -719,9 +707,6 @@ final class TCV_Local_Enrichment {
             }
             echo '</label><label>' . esc_html__( 'Máximo de la selección', 'taxocommerce-vocabulary' ) . ' <input name="local_rows" type="number" min="1" max="250" value="' . esc_attr( (string) $rows ) . '"></label></div>';
             echo '<p class="description">' . esc_html__( 'Al elegir todos los productos se ignoran los filtros y el máximo de la selección.', 'taxocommerce-vocabulary' ) . '</p>';
-        } elseif ( $from_auditor ) {
-            echo '<p>' . esc_html__( 'Ámbito del último informe:', 'taxocommerce-vocabulary' ) . ' <code>' . esc_html( $mode . ' · ' . $search . ' · cat #' . $category . ' · max ' . $rows ) . '</code></p>';
-            echo '<input type="hidden" name="local_scope" value="' . esc_attr( $mode ) . '"><input type="hidden" name="local_search" value="' . esc_attr( $search ) . '"><input type="hidden" name="local_category" value="' . esc_attr( $category ) . '"><input type="hidden" name="local_rows" value="' . esc_attr( $rows ) . '">';
         } else {
             echo '<label>' . esc_html__( 'Producto o ID', 'taxocommerce-vocabulary' ) . ' <input name="local_search" type="text"></label> ';
             echo '<label>' . esc_html__( 'Máximo', 'taxocommerce-vocabulary' ) . ' <input name="local_rows" type="number" min="1" max="250" value="10"></label> ';

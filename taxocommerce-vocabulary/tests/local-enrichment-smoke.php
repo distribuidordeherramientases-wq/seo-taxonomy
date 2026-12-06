@@ -221,4 +221,9 @@ TCV_Local_Enrichment::render_dashboard( array( 'filters'=>$selection ), array(),
 $html = ob_get_clean();
 tcv_local_assert( false !== strpos( $html, 'name="local_search" type="text" value="138763"' ) && false !== strpos( $html, 'value="57423" selected="selected"' ), 'previous selection is editable' );
 tcv_local_assert( false !== strpos( $html, 'name="operation" value="start_local" disabled' ), 'new start disabled while audit is active' );
+tcv_local_assert( ! method_exists( 'TCV_Local_Enrichment', 'render_auditor' ), 'obsolete plan-wide launcher removed, not hidden' );
+ob_start();
+TCV_Local_Enrichment::render();
+$html = ob_get_clean();
+tcv_local_assert( false !== strpos( $html, 'name="return_to" value="vocabulary"' ) && false !== strpos( $html, 'name="operation" value="start_local"' ), 'standalone Vocabulary launcher remains available' );
 echo "Vocabulary local enrichment: PASS\n";

@@ -106,6 +106,10 @@ verify( strpos( $admin, "'categories' === \$scope" ) !== false, 'Category-only r
 
 // The five scopes share one UI. They never require a manual next-batch click.
 $controls = explode( 'public static function render()', explode( 'private static function render_scope_controls(', $admin )[1] )[0];
+verify( false === strpos( $admin, 'taxocommerce_auditor_render_local_plan' ), 'No obsolete bulk enrichment launcher in the prioritized plan' );
+verify( false !== strpos( $controls, 'taxocommerce_auditor_render_product_improvement' ), 'Bulk improvement remains available in product controls' );
+verify( false !== strpos( $admin, 'taxocommerce_auditor_render_plan_action' ), 'Individual prioritized actions remain available' );
+verify( false !== strpos( $admin, 'taxocommerce_auditor_report_views' ) && false !== strpos( $admin, 'taxocommerce_auditor_render_report_view' ), 'Authorized AI report extension contract remains unchanged' );
 verify( false === strpos( $controls, "self::action_form( \$scope, 'step'" ), 'No manual next-batch button in any audit scope' );
 verify( false !== strpos( $controls, "self::action_form( \$scope, 'pause'" ), 'Pause remains available to running scopes' );
 verify( false !== strpos( $controls, "self::action_form( \$scope, 'resume'" ), 'Resume remains available to paused scopes' );

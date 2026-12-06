@@ -1,3 +1,7 @@
+## [0.3.32] — 2026-12-06 — Limpieza de controles duplicados (#3340)
+
+- Remove redundant bulk enrichment controls from the prioritized plan; retain individual actions, audit history and authorized AI report extensions.
+
 ## [0.3.31] — 2026-12-06 — Mejora de productos desde cabecera (#3338)
 
 - Acceso opcional a Mejorar productos en cabecera, entre auditoría completa y filtrada, sin duplicar la lógica de Vocabulary ni perder las acciones individuales.
