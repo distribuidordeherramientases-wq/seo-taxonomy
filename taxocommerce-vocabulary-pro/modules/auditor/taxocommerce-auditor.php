@@ -36,6 +36,7 @@ final class Plugin {
         // Optional read-only service. Vocabulary owns its batch and writes.
         add_filter( 'taxocommerce_auditor_inspect_product_for_enrichment', array( __NAMESPACE__ . '\Rules', 'inspect_for_enrichment' ), 10, 2 );
         add_filter( 'taxocommerce_auditor_start_product_audit', array( __NAMESPACE__ . '\Runner', 'start_product_audit' ), 10, 3 );
+        add_filter( 'taxocommerce_auditor_set_product_audit_speed', array( __NAMESPACE__ . '\Runner', 'set_product_audit_speed' ), 10, 2 );
         Admin::register();
         Auto_Test::register();
 

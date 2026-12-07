@@ -172,7 +172,7 @@ final class TCV_Classifier_Batch {
         if ( ( 'start_local' === $operation || ! empty( $job['local_actions'] ) ) && ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary' ) );
         }
-        $combined = 'start_local' === $operation && isset( $_POST['local_workflow'] ) && is_string( $_POST['local_workflow'] ) && 'audit_improve' === sanitize_key( wp_unslash( $_POST['local_workflow'] ) );
+        $combined = 'start_local' === $operation;
         if ( ( $combined || ( 'resume' === $operation && 'audit_improve' === ( $job['workflow'] ?? '' ) ) ) &&
                 ! has_filter( 'taxocommerce_auditor_inspect_product_for_enrichment' ) ) {
             wp_die( esc_html__( 'El proveedor de auditoría no está disponible. Actualiza Auditor antes de ejecutar este recorrido.', 'taxocommerce-vocabulary' ) );

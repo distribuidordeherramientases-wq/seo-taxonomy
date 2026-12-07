@@ -13,6 +13,10 @@ final class TCV_Local_Enrichment {
     const DICTIONARY_VERSION = 'es-tools-1';
     private static $audit_concepts = array();
     private static $audit_relations = array();
+    // Only the explicit combined product inspection captures the initial
+    // classifier result. No cross-request or catalogue-wide proposal cache.
+    private static $capture_product_id = 0;
+    private static $captured_analysis = null;
 
     public static function boot() {
         add_filter( 'taxocommerce_auditor_product_vocabulary_count', array( __CLASS__, 'audit_count' ), 10, 2 );
@@ -142,6 +146,9 @@ final class TCV_Local_Enrichment {
             $preview = TCV_Classifier::analyze_product( $id, array( 'labels', 'attributes' ), true, false );
         } catch ( Throwable $exception ) {
             $preview = new WP_Error( 'tcv_local_diagnosis_error', __( 'No se pudo completar el diagnóstico local.', 'taxocommerce-vocabulary' ) );
+        }
+        if ( self::$capture_product_id === $id ) {
+            self::$captured_analysis = $preview;
         }
         if ( is_wp_error( $preview ) ) {
             $findings[] = self::finding( 'product_local_diagnosis_unavailable', 'info', $id, $title, $preview->get_error_code(),
@@ -423,14 +430,20 @@ final class TCV_Local_Enrichment {
     }
 
     /** The optional Auditor supplies its own rules, not a second rule engine. */
-    private static function audit_product( $id ) {
+    private static function audit_product( $id, &$analysis = null, $capture = false ) {
         unset( self::$audit_concepts[ $id ] );
         // A shared concept may have changed earlier in this same block.
         self::$audit_relations = array();
+        self::$capture_product_id = $capture ? absint( $id ) : 0;
+        self::$captured_analysis = null;
         try {
             $inspection = apply_filters( 'taxocommerce_auditor_inspect_product_for_enrichment', null, $id );
         } catch ( Throwable $exception ) {
             $inspection = null;
+        } finally {
+            $analysis = self::$captured_analysis;
+            self::$capture_product_id = 0;
+            self::$captured_analysis = null;
         }
         if ( ! is_array( $inspection ) || 'auditor' !== ( $inspection['provider'] ?? '' ) ||
                 ! is_array( $inspection['findings'] ?? null ) ) {
@@ -470,6 +483,27 @@ final class TCV_Local_Enrichment {
             }
         }
         return '';
+    }
+
+    /** Select the requested sections of the same freshly inspected product. */
+    public static function select_initial_analysis( $id, $sections, $analysis ) {
+        // An optional hook can replace the normal inspection. In that case
+        // read fresh evidence rather than trust an unrelated or absent result.
+        if ( is_wp_error( $analysis ) ) {
+            return $analysis;
+        }
+        if ( ! is_array( $analysis ) || absint( $analysis['product_id'] ?? 0 ) !== absint( $id ) ||
+            ! is_array( $analysis['labels'] ?? null ) || ! is_array( $analysis['attributes'] ?? null ) ) {
+            return TCV_Classifier::analyze_product( $id, $sections, true, false );
+        }
+        if ( ! in_array( 'labels', $sections, true ) ) {
+            $analysis['labels'] = array();
+            $analysis['conflicts'] = array();
+        }
+        if ( ! in_array( 'attributes', $sections, true ) ) {
+            $analysis['attributes'] = array();
+        }
+        return $analysis;
     }
 
     /** Each product has a durable intent before any optional data writes. */
@@ -516,8 +550,9 @@ final class TCV_Local_Enrichment {
                     throw new RuntimeException( 'canonical_source_unavailable' );
                 }
                 $block_reason = '';
+                $initial_analysis = null;
                 if ( $combined ) {
-                    $initial = self::audit_product( $id );
+                    $initial = self::audit_product( $id, $initial_analysis, true );
                     $block_reason = self::audit_block_reason( $initial );
                     $row['audit'] = array(
                         'before' => $initial, 'block_reason' => $block_reason,
@@ -549,7 +584,11 @@ final class TCV_Local_Enrichment {
                     if ( $sections ) {
                         // Automatic improvement does not create speculative rows in
                         // the approval queue. Its findings are retained in this log.
-                        $analysis = TCV_Classifier::analyze_product( $id, $sections, true, ! $apply );
+                        // Reuse the read-only classification already computed
+                        // inside this product's initial audit. Combined review
+                        // mode also records candidates only in the run log.
+                        $analysis = $combined ? self::select_initial_analysis( $id, $sections, $initial_analysis ) :
+                            TCV_Classifier::analyze_product( $id, $sections, true, ! $apply );
                         if ( is_wp_error( $analysis ) ) {
                             throw new RuntimeException( $analysis->get_error_code() );
                         }
@@ -829,10 +868,12 @@ final class TCV_Local_Enrichment {
         $launch_label = $combined ? __( 'Auditar y mejorar productos', 'taxocommerce-vocabulary' ) : __( 'Mejorar productos', 'taxocommerce-vocabulary' );
         echo '<div class="tcv-panel"><h3>' . esc_html( $unified ? __( 'Auditoría y mejora de productos', 'taxocommerce-vocabulary' ) : ( $dashboard ? $launch_label : __( 'Enriquecimiento local', 'taxocommerce-vocabulary' ) ) ) . '</h3>';
         if ( $dashboard && $audit_busy ) {
-            echo '<p class="description">' . esc_html__( 'Finaliza la auditoría antes de iniciar otro recorrido de mejora.', 'taxocommerce-vocabulary' ) . '</p>';
+            echo '<p class="description">' . esc_html__( 'La auditoría de solo lectura está activa. Puede continuar mientras se ejecutan las mejoras; su informe representa lo leído en cada momento.', 'taxocommerce-vocabulary' ) . '</p>';
         }
         if ( $busy && empty( $job['local_actions'] ) ) {
-            echo '<p class="description">' . esc_html__( 'Hay una clasificación de Vocabulary en curso. Finalízala antes de iniciar el enriquecimiento.', 'taxocommerce-vocabulary' ) . '</p>';
+            echo '<p><strong>' . esc_html__( 'Clasificación anterior:', 'taxocommerce-vocabulary' ) . '</strong> ' .
+                esc_html( (string) ( $job['status'] ?? '' ) . ' · ' . absint( $job['processed'] ?? 0 ) . '/' . absint( $job['total'] ?? 0 ) ) . '</p>';
+            echo '<p class="description">' . esc_html__( 'Reanuda o cancela este recorrido antes de iniciar otro que pueda modificar el catálogo.', 'taxocommerce-vocabulary' ) . '</p>';
         }
         if ( $unified ) {
             echo '<p>' . esc_html__( 'Selecciona los productos y la velocidad una sola vez. Solo auditar no modifica datos; Auditar y mejorar aplica únicamente cambios locales seguros y verifica los resultados. No se utiliza IA.', 'taxocommerce-vocabulary' ) . '</p>';
@@ -886,14 +927,17 @@ final class TCV_Local_Enrichment {
         }
         echo '</select></label></p><p><label><input type="checkbox" name="apply_safe" value="1"' . ( $dashboard ? ' checked="checked"' : '' ) . '> ' . esc_html__( 'Aplicar automáticamente las mejoras respaldadas por evidencia. Lo dudoso queda sin modificar y se registra en JSON.', 'taxocommerce-vocabulary' ) . '</label></p>';
         if ( $dashboard ) {
-            echo '<p class="description">' . esc_html__( 'Sin marcar la casilla solo se preparan propuestas. Los atributos automáticos exigen un valor nativo único y explícito, sin contradicciones detectadas.', 'taxocommerce-vocabulary' ) . '</p>';
+            echo '<p class="description">' . esc_html__( 'Sin marcar la casilla se registran propuestas en el informe sin modificar el conocimiento. Los atributos automáticos exigen un valor nativo único y explícito, sin contradicciones detectadas.', 'taxocommerce-vocabulary' ) . '</p>';
         }
         if ( $unified ) {
             echo '<p class="description">' . esc_html__( 'Solo auditar conserva las comprobaciones globales de duplicidad. Las acciones de mejora y la casilla de aplicación no afectan a esa modalidad.', 'taxocommerce-vocabulary' ) . '</p>';
-            echo '<button type="submit" class="button" name="operation" value="start_audit" ' . disabled( $busy || $audit_busy, true, false ) . '>' . esc_html__( 'Solo auditar', 'taxocommerce-vocabulary' ) . '</button> ';
+            echo '<button type="submit" class="button" name="operation" value="start_audit" ' . disabled( $audit_busy, true, false ) . '>' . esc_html__( 'Solo auditar', 'taxocommerce-vocabulary' ) . '</button> ';
         }
-        echo '<button class="button button-primary" name="operation" value="start_local" ' . disabled( $busy || ( $dashboard && $audit_busy ), true, false ) . '>' . esc_html( $dashboard ? $launch_label : __( 'Ejecutar enriquecimiento local', 'taxocommerce-vocabulary' ) ) . '</button>';
-        if ( ! empty( $job['local_actions'] ) ) {
+        echo '<button class="button button-primary" name="operation" value="start_local" ' . disabled( $busy, true, false ) . '>' . esc_html( $dashboard ? $launch_label : __( 'Ejecutar enriquecimiento local', 'taxocommerce-vocabulary' ) ) . '</button>';
+        if ( $unified && $audit_busy ) {
+            echo ' <button class="button" name="operation" value="audit_speed">' . esc_html__( 'Guardar velocidad de auditoría', 'taxocommerce-vocabulary' ) . '</button>';
+        }
+        if ( ! empty( $job['local_actions'] ) || in_array( $job['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ) {
             $controls = array();
             $status = $job['status'] ?? '';
             if ( 'running' === $status ) {
@@ -902,7 +946,7 @@ final class TCV_Local_Enrichment {
                 $controls = array( 'resume' => __( 'Reanudar', 'taxocommerce-vocabulary' ) );
             }
             if ( in_array( $status, array( 'running', 'paused', 'error' ), true ) ) {
-                $controls['speed'] = __( 'Guardar velocidad', 'taxocommerce-vocabulary' );
+                $controls['speed'] = __( 'Guardar velocidad de mejora', 'taxocommerce-vocabulary' );
                 $controls['cancel'] = __( 'Cancelar', 'taxocommerce-vocabulary' );
             }
             foreach ( $controls as $key => $label ) {
@@ -937,7 +981,7 @@ final class TCV_Local_Enrichment {
             }
             echo '<p>';
             self::export_links( $last );
-            if ( ! $dashboard || 'review' === ( $last['mode'] ?? 'review' ) ) {
+            if ( 'audit_improve' !== ( $last['workflow'] ?? '' ) && ( ! $dashboard || 'review' === ( $last['mode'] ?? 'review' ) ) ) {
                 echo ' <a href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-vocabulary&tab=classifier' ) ) . '">' . esc_html__( 'Revisar propuestas de Vocabulary', 'taxocommerce-vocabulary' ) . '</a>';
             }
             echo '</p>';
