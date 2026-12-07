@@ -156,6 +156,7 @@ final class TCV_IO {
         if ( is_wp_error( $rows ) ) {
             self::redirect( 'error', $rows->get_error_message() );
         }
+        TCV_Classifier_Batch::require_write_guard();
         $result = 'labels' === $domain ? self::import_labels( $rows ) : ( 'attributes' === $domain ? self::import_attributes( $rows ) : new WP_Error( 'tcv_domain', 'Dominio de importación no válido.' ) );
         if ( is_wp_error( $result ) ) {
             self::redirect( 'error', $result->get_error_message() );

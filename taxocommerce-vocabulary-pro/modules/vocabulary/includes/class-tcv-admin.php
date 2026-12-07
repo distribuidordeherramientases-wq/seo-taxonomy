@@ -325,6 +325,7 @@ final class TCV_Admin {
             wp_die( 'Sin permisos.' );
         }
         check_admin_referer( 'tcv_analyze_filtered' );
+        TCV_Classifier_Batch::require_write_guard();
         $filters = TCV_Classifier::sanitize_filters( array(
             'search'      => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
             'category_id' => isset( $_POST['category_id'] ) ? absint( wp_unslash( $_POST['category_id'] ) ) : 0,
@@ -360,6 +361,7 @@ final class TCV_Admin {
             wp_die( 'Sin permisos.' );
         }
         check_admin_referer( 'tcv_analyze_product' );
+        TCV_Classifier_Batch::require_write_guard();
         $id = absint( $_POST['product_id'] ?? 0 );
         $r = TCV_Classifier::analyze_product( $id );
         $msg = is_wp_error( $r ) ? $r->get_error_message() : sprintf( 'Producto #%d analizado: %d etiquetas y %d atributos propuestos.', $id, count( $r['labels'] ), count( $r['attributes'] ) );
@@ -372,6 +374,7 @@ final class TCV_Admin {
             wp_die( 'Sin permisos.' );
         }
         check_admin_referer( 'tcv_analyze_category' );
+        TCV_Classifier_Batch::require_write_guard();
         $id = absint( $_POST['term_id'] ?? 0 );
         $r = TCV_Classifier::analyze_category( $id );
         $msg = is_wp_error( $r ) ? $r->get_error_message() : sprintf( 'Categoría #%d analizada: %d etiquetas propuestas.', $id, count( $r['labels'] ) );
@@ -386,6 +389,7 @@ final class TCV_Admin {
             wp_die( 'Sin permisos.' );
         }
         check_admin_referer( 'tcv_create_term' );
+        TCV_Classifier_Batch::require_write_guard();
         global $wpdb;
         $t = TCV_Schema::tables();
         $g = sanitize_key( $_POST['group'] ?? '' );

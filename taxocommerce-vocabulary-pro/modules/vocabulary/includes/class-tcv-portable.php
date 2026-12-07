@@ -29,6 +29,10 @@ final class TCV_Portable {
     }
 
     public static function render_panel() {
+        // The simulation is read-only. Serialize the actual apply and
+        // recompute the plan under the same lock used by product writers.
+        TCV_Classifier_Batch::require_write_guard();
+        $plan = self::analyze_document( $loaded['document'], $mode );
         $preview = get_transient( self::preview_key() );
         echo '<div class="tcv-panel" style="margin-top:20px">' . '<h2>' . esc_html__( 'Catálogo completo · JSON portable', 'taxocommerce-vocabulary' ) . '</h2>';
         echo '<p>' . esc_html__( 'Copia portable para backup, análisis externo o traslado entre instalaciones. Los IDs numéricos viajan solo como auditoría; el destino se resuelve mediante claves portables.', 'taxocommerce-vocabulary' ) . '</p>';

@@ -88,6 +88,35 @@ final class TCV_Classifier_Batch {
         wp_clear_scheduled_hook( self::HOOK );
     }
 
+    /** Site-scoped, non-blocking advisory lock for this package's writers.
+     * The old durable option lock still protects the batch cursor. MySQL
+     * releases this additional lock if the PHP database session terminates.
+     */
+    public static function acquire_write_guard() {
+        global $wpdb;
+        $name = 'tcvp:' . md5( DB_NAME . ':' . $wpdb->prefix );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Session-local MySQL advisory lock; never cache its result.
+        $locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s,0)', $name ) );
+        if ( '1' !== (string) $locked || ! empty( $wpdb->last_error ) ) {
+            return false;
+        }
+        register_shutdown_function( array( __CLASS__, 'release_write_guard' ), $name );
+        return $name;
+    }
+
+    public static function release_write_guard( $name ) {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Only this session can release its advisory lock.
+        $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
+    }
+
+    /** Used only after a mutating administrator action's capability and nonce. */
+    public static function require_write_guard() {
+        if ( ! self::acquire_write_guard() ) {
+            wp_die( esc_html__( 'Hay otra escritura en curso o no está disponible el bloqueo de base de datos. No se han modificado datos; vuelve a intentarlo.', 'taxocommerce-vocabulary' ), '', array( 'response' => 409 ) );
+        }
+    }
+
     private static function schedule( $seconds ) {
         if ( wp_next_scheduled( self::HOOK ) ) {
             return true;
@@ -177,6 +206,15 @@ final class TCV_Classifier_Batch {
                 ! has_filter( 'taxocommerce_auditor_inspect_product_for_enrichment' ) ) {
             wp_die( esc_html__( 'El proveedor de auditoría no está disponible. Actualiza Auditor antes de ejecutar este recorrido.', 'taxocommerce-vocabulary' ) );
         }
+        $start_guard = false;
+        if ( 'start_local' === $operation ) {
+            $start_guard = self::acquire_write_guard();
+            if ( ! $start_guard ) {
+                wp_die( esc_html__( 'Hay otra escritura en curso o no está disponible el bloqueo de base de datos.', 'taxocommerce-vocabulary' ), '', array( 'response' => 409 ) );
+            }
+            // Serialize start requests, and re-read state after acquiring.
+            $job = self::status();
+        }
         $notice = __( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary' );
         // A paused or cancelled worker may still be finishing its current
         // product. Do not replace its job while its lock is fresh.
@@ -254,11 +292,15 @@ final class TCV_Classifier_Batch {
             } else {
                 $notice = __( 'Clasificación del catálogo programada.', 'taxocommerce-vocabulary' );
             }
+            if ( $start_guard ) {
+                self::release_write_guard( $start_guard );
+                $start_guard = false;
+            }
             // Run the first explicit local block now, rather than relying on traffic.
             if ( 'start_local' === $operation && 'running' === ( self::status()['status'] ?? '' ) ) {
                 self::step();
             }
-        } elseif ( 'step' === $operation && ! empty( $job['local_actions'] ) && 'running' === ( $job['status'] ?? '' ) && current_user_can( 'manage_options' ) ) {
+        } elseif ( 'step' === $operation && 'running' === ( $job['status'] ?? '' ) && current_user_can( 'manage_options' ) ) {
             self::step();
             $notice = __( 'Bloque procesado.', 'taxocommerce-vocabulary' );
         } elseif ( 'pause' === $operation && 'running' === ( $job['status'] ?? '' ) ) {
@@ -301,6 +343,9 @@ final class TCV_Classifier_Batch {
             $notice = __( 'Velocidad actualizada.', 'taxocommerce-vocabulary' );
         }
 
+        if ( $start_guard ) {
+            self::release_write_guard( $start_guard );
+        }
         $return_to = isset( $_POST['return_to'] ) && is_string( $_POST['return_to'] ) ? sanitize_key( wp_unslash( $_POST['return_to'] ) ) : '';
         $dashboard = 'auditor_dashboard' === $return_to && current_user_can( 'manage_options' );
         if ( ( 'auditor' === $return_to && current_user_can( 'manage_options' ) ) || $dashboard ) {
@@ -344,6 +389,7 @@ final class TCV_Classifier_Batch {
             }
         }
 
+        $write_guard = false;
         try {
             $job = self::status();
             if ( 'running' !== ( $job['status'] ?? '' ) || self::cooldown( $job, time() ) > 0 ) {
@@ -357,6 +403,16 @@ final class TCV_Classifier_Batch {
                 $job['updated_at'] = current_time( 'mysql', true );
                 self::save( $job );
                 wp_clear_scheduled_hook( self::HOOK );
+                return;
+            }
+            $write_guard = self::acquire_write_guard();
+            if ( ! $write_guard ) {
+                // A manual import or approval is finishing. Retry without
+                // advancing the cursor, never block an audit read or spin.
+                $scheduled = self::schedule( 30 );
+                if ( is_wp_error( $scheduled ) || ! $scheduled ) {
+                    self::record_schedule_error( $job, $scheduled );
+                }
                 return;
             }
             // A manual first step may have a pending five-second event.
@@ -514,6 +570,9 @@ final class TCV_Classifier_Batch {
                 self::save( $job );
             }
         } finally {
+            if ( $write_guard ) {
+                self::release_write_guard( $write_guard );
+            }
             $lock = get_option( self::LOCK, array() );
             if ( is_array( $lock ) && ( $lock['id'] ?? '' ) === $token ) {
                 delete_option( self::LOCK );
@@ -531,6 +590,7 @@ final class TCV_Classifier_Batch {
         }
         $proposal_id = isset( $_POST['proposal_id'] ) ? absint( wp_unslash( $_POST['proposal_id'] ) ) : 0;
         check_admin_referer( 'tcv_classifier_approve_' . $proposal_id );
+        self::require_write_guard();
         $result = TCV_Classifier::apply_proposal( $proposal_id );
         $success = ! is_wp_error( $result );
         $message = $success ? __( 'Propuesta aplicada.', 'taxocommerce-vocabulary' ) : $result->get_error_message();
