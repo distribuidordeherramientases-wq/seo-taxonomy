@@ -63,6 +63,19 @@ final class TCT_Manual {
                 </ol>
                 <p><?php esc_html_e( 'El inventario de módulos incluye cabecera, menú del mercado, migas de pan, campañas, bloque principal, ventajas, populares, clústeres, hubs, categorías, productos, artículos, contenido y pie. Los módulos visuales guardados no modifican el PHP por sí mismos.', 'taxocommerce-templates' ); ?></p>
 
+                <h3><?php esc_html_e( '4.1 Diseñador y publicación de cabeceras', 'taxocommerce-templates' ); ?></h3>
+                <p><?php esc_html_e( 'Abre Editar cabecera, elige el mercado y prepara las variantes de ordenador y móvil. Puedes organizar una o dos filas, ajustar columnas, mover o eliminar bloques, elegir imágenes de Medios, menús y botones con texto, iconos o imágenes. El teléfono y el correo los introduces en sus propios bloques.', 'taxocommerce-templates' ); ?></p>
+                <ol>
+                    <li><?php esc_html_e( 'Guardar borrador conserva la composición sin cambiar la cabecera publicada. La vista previa muestra el resultado del renderizador público con los datos actuales del sitio.', 'taxocommerce-templates' ); ?></li>
+                    <li><?php esc_html_e( 'Publicar cabecera guarda una copia independiente para el mercado seleccionado, con ordenador y móvil. Se aplica en esta instalación mientras Aplicación de políticas esté activada. Publicar en STAGING no publica en otra instalación.', 'taxocommerce-templates' ); ?></li>
+                    <li><?php esc_html_e( 'Recuperar cabecera anterior vuelve a la publicación previa. Después de la primera publicación recupera la cabecera original. Desactivar cabecera publicada utiliza de nuevo la cabecera del tema o de la plantilla anterior. Ambas acciones conservan el borrador guardado.', 'taxocommerce-templates' ); ?></li>
+                    <li><?php esc_html_e( 'Comprueba la página real en ordenador y móvil, incluidos el menú, el buscador y los enlaces. Si utilizas caché de páginas, vacíala cuando el sitio siga mostrando una publicación anterior.', 'taxocommerce-templates' ); ?></li>
+                </ol>
+                <p><?php esc_html_e( 'La integración automática cubre las plantillas de Templates, GeneratePress y las partes de cabecera de temas de bloques. En otros temas clásicos, inserta [taxocommerce_header] en el área de cabecera mediante una integración explícita del tema. Colocarlo dentro del contenido de una página no sustituye la cabecera del tema.', 'taxocommerce-templates' ); ?></p>
+                <h3><?php esc_html_e( '4.2 Exportar la composición para auditoría', 'taxocommerce-templates' ); ?></h3>
+                <p><?php esc_html_e( 'Debajo del editor encontrarás el JSON de la composición y el HTML generado. Se actualizan al editar y puedes copiarlos o descargarlos. Mientras se valida el diseño, el JSON local está identificado como pendiente y el HTML anterior se retira para evitar confusiones.', 'taxocommerce-templates' ); ?></p>
+                <p><?php esc_html_e( 'El JSON describe el borrador de ambos dispositivos y los identificadores locales de imágenes y menús. El HTML muestra el resultado actual y referencia la hoja de estilos del plugin. Son materiales para revisión externa; no importan configuraciones, no contienen PHP editable ni envían datos automáticamente a terceros.', 'taxocommerce-templates' ); ?></p>
+
                 <h3><?php esc_html_e( '5. Biblioteca y editor de archivos PHP', 'taxocommerce-templates' ); ?></h3>
                 <p><?php esc_html_e( 'En Diseñador de plantillas abre Biblioteca y archivos PHP para consultar archivos integrados y personalizados, descargar copias, duplicar, crear o editar una plantilla clásica. Los archivos que vienen con el plugin son de solo lectura: las modificaciones se guardan como copias nuevas.', 'taxocommerce-templates' ); ?></p>
                 <p><?php esc_html_e( 'Los archivos propios se almacenan en wp-content/taxocommerce-templates-library, separado de la carpeta del plugin, para que una actualización no los sustituya. El editor acepta únicamente nombres PHP válidos y contenido PHP comprobado sintácticamente; el tamaño máximo es 1 MiB. Al reemplazar archivos propios se exige confirmación y se crea una copia de seguridad.', 'taxocommerce-templates' ); ?></p>
@@ -97,6 +110,10 @@ final class TCT_Manual {
 
             <section id="tct-manual-tecnico" aria-labelledby="tct-manual-tecnico-title">
                 <h2 id="tct-manual-tecnico-title"><?php esc_html_e( 'Manual técnico', 'taxocommerce-templates' ); ?></h2>
+                <h3><?php esc_html_e( 'Publicación y auditoría de cabeceras', 'taxocommerce-templates' ); ?></h3>
+                <p><?php esc_html_e( 'TCT_Header_Editor conserva los borradores en tct_header_drafts_v1. TCT_Header_Publication guarda current, previous y revision en una opción no autoload por mercado, con prefijo tct_header_publication_v1_. Publicar, restaurar y desactivar requieren manage_options, nonce y revisión vigente; la escritura condicional evita perder versiones ante solicitudes simultáneas.', 'taxocommerce-templates' ); ?></p>
+                <p><?php esc_html_e( 'TCT_Header_Renderer genera el mismo HTML escapado para web, vista previa y auditoría. Los dos dispositivos están presentes y CSS decide cuál mostrar sin variar la respuesta por agente de usuario. TCT_Header_Frontend integra los hooks de GeneratePress, render_block_core/template-part y el shortcode taxocommerce_header; las políticas suspendidas y los contextos admin, REST, AJAX, cron, feed y correo conservan el comportamiento anterior.', 'taxocommerce-templates' ); ?></p>
+                <p><?php esc_html_e( 'El AJAX tct_header_audit es privado y de solo lectura: valida un máximo de 512 KiB, normaliza ambos dispositivos y devuelve JSON, HTML y el documento del iframe sandbox. La interfaz invalida respuestas obsoletas. Los filtros taxocommerce_templates_header_market y tct_header_home_url permiten integrar mercados de otro proveedor; tct_header_publication_changed permite invalidar cachés sin dependencias obligatorias.', 'taxocommerce-templates' ); ?></p>
                 <p><?php esc_html_e( 'Destinatarios: desarrolladores y responsables de mantenimiento. Referencia comprobada frente a los archivos del plugin, no frente al monolito histórico. Los cambios de arquitectura deben actualizar también esta documentación y sus pruebas.', 'taxocommerce-templates' ); ?></p>
 
                 <h3><?php esc_html_e( '10. Componentes y estructura', 'taxocommerce-templates' ); ?></h3>
@@ -177,3 +194,4 @@ final class TCT_Manual {
         <?php
     }
 }
+

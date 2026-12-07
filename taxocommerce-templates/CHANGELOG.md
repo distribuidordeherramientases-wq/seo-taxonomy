@@ -1,3 +1,12 @@
+## [0.4.48] — 2026-12-07 — Publicación de cabeceras y auditoría JSON/HTML (#3387)
+
+- Botón «Publicar cabecera», recuperación de la publicación anterior y desactivación por mercado. Borrador y publicación se conservan por separado; publicación atómica con revisión para evitar sobrescrituras simultáneas. Se respeta el interruptor de políticas de Templates y ninguna actualización activa borradores.
+- Un renderizador PHP compartido genera la cabecera pública, la vista previa aislada y el HTML exportado. Menús y buscador nativos, enlaces de contacto, imágenes de Medios, carrito/cuenta con WooCommerce opcional, iconos SVG locales y variantes responsive de ordenador/móvil.
+- Panel inferior de auditoría con JSON normalizado y HTML descargables/copiables, actualización automática, identificación de borrador y protección frente a respuestas antiguas. El HTML referencia la hoja de estilos del plugin; no se envían datos a terceros.
+- Integración con cabeceras de las plantillas existentes, GeneratePress y partes de cabecera de temas de bloques. Shortcode para integración explícita con otros temas clásicos; documento, contenido y pie se conservan.
+- Aumento acotado del JSON a 512 KiB para composiciones completas, validación de URLs, IDs únicos y comprobación de contenido visible antes de publicar. Se corrige el descarte de cambios al cambiar de mercado.
+- Pruebas de ciclo de publicación, revisión concurrente, permisos/nonce, aislamiento, seguridad, responsive y navegador; gate específico de cabeceras en deploy-staging.yml. Manuales de usuario/técnico, readme y ambos changelogs actualizados.
+
 ## [0.4.47] — 2026-12-07 — Botones con imágenes e iconos, textos libres y contraste de colores (#3336)
 
 - Se añaden presentaciones configurables para el bloque Botón: texto, solo icono, icono y texto, solo imagen, imagen y texto. Biblioteca de medios WordPress para las imágenes y ajustes persistentes por borrador.
@@ -345,3 +354,4 @@
 - Se incluyen pruebas de validación de composiciones e invariantes del FRONT original.
 
 > Este fichero documenta únicamente cambios verificables desde la versión 0.4.1. No reconstruye ni atribuye versiones históricas sin evidencia.
+

@@ -564,6 +564,13 @@ if (!function_exists('dht_header_render_breadcrumbs')) {
 <body <?php body_class('dht-template-body'); ?>>
 <?php wp_body_open(); ?>
 
+<?php
+$tct_published_header = class_exists( 'TCT_Header_Frontend', false )
+    ? TCT_Header_Frontend::render_current() : '';
+if ( '' !== $tct_published_header ) :
+    echo $tct_published_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared header renderer escapes its dynamic output.
+else :
+?>
 <header class="custom-header" role="banner">
     <div class="header-top">
         <div class="brand">
@@ -646,6 +653,8 @@ if (!function_exists('dht_header_render_breadcrumbs')) {
 if (function_exists('generate_navigation_position')) {
     generate_navigation_position();
 }
+endif;
+unset( $tct_published_header );
 
 /*
  * Propuesta de valor principal.
