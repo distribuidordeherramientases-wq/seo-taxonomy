@@ -80,7 +80,6 @@ final class TCV_Pro {
     /** One catalog for both internal services, loaded only after WordPress init. */
     public static function load_textdomain() {
         $domain = 'taxocommerce-vocabulary-pro';
-        load_plugin_textdomain( $domain, false, dirname( plugin_basename( TAXOCOMMERCE_VOCABULARY_PRO_FILE ) ) . '/languages' );
         if ( is_textdomain_loaded( $domain ) ) {
             return;
         }

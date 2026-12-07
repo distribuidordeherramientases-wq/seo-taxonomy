@@ -308,7 +308,7 @@ msgstr "Acción no reconocida."
 msgid "Activa"
 msgstr "Activa"
 
-#: includes/class-tcv-pro.php:114
+#: includes/class-tcv-pro.php:113
 msgid "Activa Vocabulary Pro individualmente en cada sitio, no en toda la red."
 msgstr "Activa Vocabulary Pro individualmente en cada sitio, no en toda la red."
 
@@ -985,7 +985,7 @@ msgstr "Conflicto con etiqueta actual: revisar manualmente"
 msgid "Conflictos de atributos"
 msgstr "Conflictos de atributos"
 
-#: includes/class-tcv-pro.php:164
+#: includes/class-tcv-pro.php:163
 msgid "Conocimiento canónico, calidad del contenido y mejora local segura."
 msgstr "Conocimiento canónico, calidad del contenido y mejora local segura."
 
@@ -1146,7 +1146,7 @@ msgstr "Deriva de identidad"
 msgid "Deriva semántica"
 msgstr "Deriva semántica"
 
-#: includes/class-tcv-pro.php:117
+#: includes/class-tcv-pro.php:116
 msgid ""
 "Desactiva Vocabulary y Auditor antes de activar Vocabulary Pro. Sus datos se "
 "conservarán."
@@ -1776,7 +1776,7 @@ msgstr "Filtros acotados y modo completo distinguidos sin ejecutar auditorías."
 msgid "Filtros y límites disponibles"
 msgstr "Filtros y límites disponibles"
 
-#: includes/class-tcv-pro.php:120
+#: includes/class-tcv-pro.php:119
 msgid ""
 "Finaliza o pausa los procesos existentes y deja que termine su bloque actual antes de "
 "cambiar de plugin."
@@ -3992,7 +3992,7 @@ msgstr ""
 "Vocabulario canónico y atributos técnicos compartidos. Clasificador propone; "
 "Vocabulary conserva el dato canónico."
 
-#: includes/class-tcv-pro.php:145
+#: includes/class-tcv-pro.php:144
 msgid ""
 "Vocabulary Pro no está operativo: Vocabulary o Auditor también está activo. Mantén "
 "activo solo el plugin integrado o los dos originales."
