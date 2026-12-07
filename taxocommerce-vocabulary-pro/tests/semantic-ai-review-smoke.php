@@ -95,7 +95,7 @@ check( is_wp_error( TCV_Pro_AI_Review::prepare( 999 ) ), 'absent products reject
 check( count( TCV_Pro_AI_Review::select_ids( 50, '5106,2886,5106' ) ) === 2, 'IDs deduplicated' );
 check( ! TCV_Pro_AI_Review::select_ids( 50, '5106,evil' ), 'invalid ID list rejected' );
 check( count( TCV_Pro_AI_Review::select_ids( 100, '' ) ) === 2, 'bounded automatic sample' );
-$valid = TCAI_Engine::execute( '', '', '{}' );
+$valid = TCAI_Engine::execute( '', '', wp_json_encode( $input ) );
 check( TCV_Pro_AI_Review::validate_response( $valid ), 'valid compact diagnostic' );
 check( TCV_Pro_AI_Review::score( $valid['scores'] ) === 73, 'weighted rating deterministic' );
 check( TCV_Pro_AI_Review::evidence_exists( $valid, $input ), 'evidence points to present input field' );
