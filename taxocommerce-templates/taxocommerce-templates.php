@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Templates
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-templates/
  * Description: Standalone WordPress/WooCommerce request-template routing, SEO role assignments and migration audit.
- * Version: 0.4.48
+ * Version: 0.4.49
  * Release Date: 2026-12-07
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Templates_Autotest_Code::boot();
-define('TCT_VERSION','0.4.48');
+define('TCT_VERSION','0.4.49');
 define('TCT_FILE',__FILE__);
 define('TCT_DIR',plugin_dir_path(__FILE__));
 define('TCT_URL',plugin_dir_url(__FILE__));
@@ -29,6 +29,7 @@ require_once TCT_DIR . 'includes/class-tct-request-admin.php';
 require_once TCT_DIR . 'includes/class-tct-template-editor.php';
 require_once TCT_DIR . 'includes/class-tct-front-composer.php';
 require_once TCT_DIR . 'includes/class-tct-header-editor.php';
+require_once TCT_DIR . 'includes/class-tct-header-shortcodes.php';
 require_once TCT_DIR . 'includes/class-tct-header-renderer.php';
 require_once TCT_DIR . 'includes/class-tct-header-publication.php';
 require_once TCT_DIR . 'includes/class-tct-header-frontend.php';
