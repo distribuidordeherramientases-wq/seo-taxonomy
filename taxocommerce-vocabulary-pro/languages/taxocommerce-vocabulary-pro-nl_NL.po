@@ -4462,3 +4462,19 @@ msgstr "Volgend product met AI beoordelen"
 #: includes/class-tcv-pro-ai-review.php
 msgid "Valoración"
 msgstr "Beoordeling"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No hay resultados para exportar."
+msgstr "Geen resultaten beschikbaar om te exporteren."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Previsualizar JSON de entrada (sin coste)"
+msgstr "Invoer-JSON bekijken (gratis)"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Descargar diagnósticos JSON"
+msgstr "JSON-diagnoses downloaden"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Consumo"
+msgstr "Verbruik"
