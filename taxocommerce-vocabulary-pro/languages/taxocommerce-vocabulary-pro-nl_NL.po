@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.1\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.4\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4370,3 +4370,111 @@ msgstr "Laatste rapport"
 #: modules/auditor/includes/class-admin.php:55
 msgid "Último lote"
 msgstr "Laatste batch"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Revisión semántica integral de productos (solo diagnóstico)"
+msgstr "Integrale semantische productcontrole (alleen diagnose)"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Producto no disponible para revisión."
+msgstr "Product niet beschikbaar voor beoordeling."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No se pudo leer el vocabulario canónico."
+msgstr "Canonieke woordenlijst kon niet worden gelezen."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No se pudieron leer las propuestas locales."
+msgstr "Lokale voorstellen konden niet worden gelezen."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Los datos del producto superan el límite seguro del JSON."
+msgstr "Productgegevens overschrijden de veilige JSON-limiet."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Autoriza Vocabulary Pro en TaxoCommerce AI antes de continuar."
+msgstr "Autoriseer Vocabulary Pro in TaxoCommerce AI voordat u doorgaat."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Ya hay una revisión en curso."
+msgstr "Er wordt al een beoordeling uitgevoerd."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No hay productos pendientes en la selección."
+msgstr "Geen producten meer in de selectie."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "La integración no está autorizada en TaxoCommerce AI."
+msgstr "De integratie is niet geautoriseerd in TaxoCommerce AI."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "La selección de productos está vacía o no es válida."
+msgstr "De productselectie is leeg of ongeldig."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Selección preparada. No se ha realizado ninguna llamada a IA."
+msgstr "Selectie gereed. Er is geen AI-aanvraag verstuurd."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Se ha registrado el diagnóstico del siguiente producto."
+msgstr "De diagnose van het volgende product is opgeslagen."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Revisión semántica con IA"
+msgstr "Semantische beoordeling met AI"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "La IA identifica el producto antes de contrastar categorías, conceptos y propuestas. Solo devuelve diagnósticos; nunca modifica el catálogo."
+msgstr "AI identificeert het product voordat categorieën, concepten en voorstellen worden gecontroleerd. De catalogus wordt nooit gewijzigd."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Activa y autoriza Vocabulary Pro en TaxoCommerce AI para realizar consultas. Sin autorización, Vocabulary Pro continúa funcionando normalmente."
+msgstr "Activeer en autoriseer Vocabulary Pro in TaxoCommerce AI voor aanvragen. Zonder autorisatie blijft Vocabulary Pro normaal werken."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Cada solicitud consume créditos de IA y se descuenta del presupuesto mensual de TaxoCommerce AI. Una solicitud por pulsación; se reutilizan resultados idénticos."
+msgstr "Elke aanvraag gebruikt AI-tegoed uit het maandbudget van TaxoCommerce AI. Eén aanvraag per klik; identieke resultaten worden hergebruikt."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Máximo de productos (1-50)"
+msgstr "Maximumaantal producten (1-50)"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "IDs separados por comas (opcional; vacío = primeros productos publicados)"
+msgstr "ID's gescheiden door komma's (optioneel; leeg = eerste gepubliceerde producten)"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Preparar selección (sin coste)"
+msgstr "Selectie voorbereiden (gratis)"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Ejecución"
+msgstr "Uitvoering"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "La ejecución es manual y secuencial. No se envían solicitudes al cargar esta página."
+msgstr "De uitvoering is handmatig en opeenvolgend. Bij het laden van deze pagina worden geen aanvragen verstuurd."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Revisar siguiente producto con IA"
+msgstr "Volgend product met AI beoordelen"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Valoración"
+msgstr "Beoordeling"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No hay resultados para exportar."
+msgstr "Geen resultaten beschikbaar om te exporteren."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Previsualizar JSON de entrada (sin coste)"
+msgstr "Invoer-JSON bekijken (gratis)"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Descargar diagnósticos JSON"
+msgstr "JSON-diagnoses downloaden"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Consumo"
+msgstr "Verbruik"

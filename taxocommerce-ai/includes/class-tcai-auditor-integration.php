@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class TCAI_Auditor_Integration {
     const OWNER = 'taxocommerce-auditor/taxocommerce-auditor.php';
+    const OWNER_PRO = 'taxocommerce-vocabulary-pro/taxocommerce-vocabulary-pro.php';
     const MIN_VERSION = '0.3.29';
 
     public static function register() {
@@ -29,13 +30,14 @@ final class TCAI_Auditor_Integration {
             return false;
         }
         $items = TCAI_Engine::inventory();
-        return self::supported( $items[ self::OWNER ] ?? array() ) && TCAI_Engine::enabled( self::OWNER );
+        return ( self::supported( $items[ self::OWNER ] ?? array() ) && TCAI_Engine::enabled( self::OWNER ) ) ||
+            ( isset( $items[ self::OWNER_PRO ] ) && $items[ self::OWNER_PRO ]['active'] && TCAI_Engine::enabled( self::OWNER_PRO ) );
     }
 
     /** Describe the local capability even before authorization; it is not an API operation. */
     public static function labels( $labels, $owner, $info ) {
-        if ( is_array( $labels ) && self::OWNER === $owner ) {
-            $labels[] = self::supported( $info )
+        if ( is_array( $labels ) && in_array( $owner, array( self::OWNER, self::OWNER_PRO ), true ) ) {
+            $labels[] = ( self::OWNER_PRO === $owner || self::supported( $info ) )
                 ? __( 'Recomendaciones IA (reglas locales, sin coste de API)', 'taxocommerce-ai' )
                 : __( 'Recomendaciones IA (requiere Auditor 0.3.29 o posterior)', 'taxocommerce-ai' );
         }

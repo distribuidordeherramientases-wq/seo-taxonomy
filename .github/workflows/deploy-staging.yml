@@ -154,6 +154,13 @@ jobs:
               php "$slug/tests/analista-second-review-smoke.php"
               node --check "$slug/includes/analysis/assets/analista-lazy.js"
             fi
+            if [ "$slug" = "taxocommerce-ai" ]; then
+              php "$slug/tests/standalone-bootstrap-smoke.php"
+            fi
+            if [ "$slug" = "taxocommerce-vocabulary-pro" ]; then
+              php "$slug/tests/integration-smoke.php"
+              php "$slug/tests/semantic-ai-review-smoke.php"
+            fi
             if [ "$slug" = "taxocommerce-vocabulary" ]; then
               php -l "$slug/tests/classifier-extraction-smoke.php"
               php "$slug/tests/classifier-extraction-smoke.php"

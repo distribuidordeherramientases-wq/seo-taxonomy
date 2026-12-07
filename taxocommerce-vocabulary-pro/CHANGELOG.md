@@ -1,3 +1,10 @@
+## [0.1.4] - 2026-12-07 - Optional semantic AI pilot (#3392)
+
+- Add a bounded, admin-only, read-only semantic review using existing TaxoCommerce AI authorization and budgeting.
+- Prepare compact product JSON separating declared data from local hypotheses; require product identity before checking coherence.
+- Return strict structured diagnostics with five dimensions, up to three findings and weighted editorial score; cache identical reviews.
+- No automatic product writes or background calls; one reviewed product per explicit click and up to 50 per selection.
+
 ## [0.1.1] - 2026-12-07 - Integrated candidate corrections (#3371)
 
 - Keep portable import screens and previews read-only; serialize actual application and validate its plan under the write lock.

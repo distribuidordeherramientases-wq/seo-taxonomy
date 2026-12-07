@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,3 +62,7 @@ This is a test candidate, not an automatic production upgrade.
 
 = 0.1.0 =
 * Initial integrated package; preserve the canonical data and compatibility interfaces.
+
+= Optional semantic AI review =
+
+With TaxoCommerce AI installed and explicitly authorized, administrators may prepare up to 50 published product IDs and review them individually. Every review first identifies the product from declared WooCommerce data and then evaluates existing classifications and hypotheses. Input is compact and excludes customer/order data. Results are read-only and identical requests can reuse saved results. Each explicit request is billed and controlled by TaxoCommerce AI.
