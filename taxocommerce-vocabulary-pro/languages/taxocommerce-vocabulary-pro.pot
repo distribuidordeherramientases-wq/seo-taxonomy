@@ -4105,3 +4105,19 @@ msgstr ""
 #: includes/class-tcv-pro-ai-review.php
 msgid "Valoración"
 msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No hay resultados para exportar."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Previsualizar JSON de entrada (sin coste)"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Descargar diagnósticos JSON"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Consumo"
+msgstr ""
