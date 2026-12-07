@@ -1,3 +1,11 @@
+## [0.4.47] — 2026-12-07 — Botones con imágenes e iconos, textos libres y contraste de colores (#3336)
+
+- Se añaden presentaciones configurables para el bloque Botón: texto, solo icono, icono y texto, solo imagen, imagen y texto. Biblioteca de medios WordPress para las imágenes y ajustes persistentes por borrador.
+- Iconos predeterminados de teléfono, correo, WhatsApp y globo; banderas de España, Francia, Alemania, Países Bajos y Estados Unidos, sin dependencia externa.
+- Nuevos bloques independientes de Texto libre, Teléfono y Correo electrónico; los datos los define cada tienda, sin valores heredados.
+- Paleta de fondo blanco y elección automática de primer plano blanco/negro por contraste de luminancia para todas las paletas en la vista previa.
+- No se cambia el motor de búsqueda ni se publica la cabecera; el frontend sigue intacto.
+
 ## [0.4.46] — 2026-12-06 — Eliminar bloques directamente desde las filas de cabecera (#3336)
 
 - Cada bloque de la composición incorpora un botón «×» para retirarlo directamente sin abrir el inspector.
