@@ -35,7 +35,8 @@ $engine = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcv-classifie
 tcv_cpu_assert( false !== strpos( $source, 'wp_schedule_single_event(' ), 'uses native WordPress scheduling' );
 tcv_cpu_assert( false !== strpos( $source, 'wp_clear_scheduled_hook(' ), 'cancel and pause clear pending events' );
 tcv_cpu_assert( false !== strpos( $source, 'add_option( self::LOCK' ), 'overlapping Cron batches are locked' );
-tcv_cpu_assert( false !== strpos( $source, "'safe' === ( " ), 'automatic assignment is opt-in' );
+$enrichment = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcv-local-enrichment.php' );
+tcv_cpu_assert( false !== strpos( $source, "isset( \$_POST['apply_safe'] )" ) && false !== strpos( $enrichment, "'safe' === ( \$job['mode'] ?? 'review' )" ), 'automatic assignment remains explicit opt-in in the integrated worker' );
 tcv_cpu_assert( false !== strpos( $bootstrap, 'TCV_Classifier_Batch::boot()' ), 'standalone plugin registers the new worker' );
 tcv_cpu_assert( false !== strpos( $engine, "'classifier_auto'" ), 'automatic assignments are distinguishable from human-reviewed evidence' );
 tcv_cpu_assert( false === strpos( $source, 'seo_classifier_job_run(' ), 'no monolithic scheduler is required' );
