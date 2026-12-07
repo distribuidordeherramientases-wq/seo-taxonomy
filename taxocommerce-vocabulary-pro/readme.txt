@@ -1,0 +1,50 @@
+=== TaxoCommerce Vocabulary Pro ===
+Contributors: davidperezmartorell
+Tags: woocommerce, vocabulary, audit, classification, content
+Requires at least: 6.7
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 0.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Unified canonical product knowledge, content audit and local improvement.
+
+== Description ==
+
+Vocabulary Pro is a private integration candidate of TaxoCommerce Vocabulary
+0.3.31 and TaxoCommerce Auditor 0.3.34. The original plugins remain independent
+and unchanged. Only the integrated package OR the two originals may be active.
+
+* Existing canonical semantic groups, technical attributes, typed relations,
+  proposal queue and portable import/export.
+* Product audit and safe local improvement with shared selection and one bulk
+  enrichment worker; confirmed and pending changes in separate JSON reports.
+* Reuse the initial classifier evidence within the same product inspection.
+  Read-only auditing never waits for the package's canonical write lock.
+  Canonical writers use a non-blocking MySQL/MariaDB session advisory lock.
+  The database must support GET_LOCK/RELEASE_LOCK; unsupported writes fail closed.
+* Native read-only content audit of products, categories, posts, pages and FAQs.
+* No external requests or automatic AI calls. Existing optional integrations
+  remain hook-based. New Analyst prioritisation is not part of this candidate.
+* Preserve legacy table, option, route, report and hook identifiers.
+* Keep the inherited language catalogs during the integration; completion
+  of package-specific localisation and official Plugin Check is a release gate.
+
+== Installation ==
+
+This is a test candidate, not an automatic production upgrade.
+1. Back up the database and existing audit reports.
+2. Finish or cancel legacy classification/improvement runs. Pause or finish
+   read-only audits and ensure all workers are idle. Legacy incomplete writing
+   jobs are preserved but cannot resume under the new bulk engine.
+3. Deactivate the two old plugins, without uninstalling or deleting their data.
+4. Activate Vocabulary Pro for the current site. Network-wide activation is not supported.
+5. Check masters, assignments, past reports, and a small read-only sample before
+   approving any safe local improvements.
+6. Rollback: pause jobs, deactivate Pro and activate the originals again.
+
+== Changelog ==
+
+= 0.1.0 =
+* Initial integrated package; preserve the canonical data and compatibility interfaces.

@@ -1,0 +1,136 @@
+/* Only loaded on TaxoCommerce Auditor admin screens. */
+.taxocommerce-auditor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+.taxocommerce-auditor-card.card {
+    box-sizing: border-box;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 20px;
+    border-radius: 6px;
+}
+.taxocommerce-auditor-card h2 {
+    margin: 0 0 12px;
+    line-height: 1.35;
+}
+.taxocommerce-auditor-card p {
+    margin: 0 0 14px;
+}
+.taxocommerce-auditor-card form {
+    display: inline-block;
+    margin: 0 8px 8px 0;
+}
+.taxocommerce-auditor-table {
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 12px 0 24px;
+}
+.taxocommerce-auditor-table table {
+    min-width: 850px;
+}
+.taxocommerce-auditor-table td,
+.taxocommerce-auditor-table th {
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 782px) {
+    .taxocommerce-auditor-grid {
+        grid-template-columns: 1fr;
+    }
+    .taxocommerce-auditor-card.card {
+        padding: 16px;
+    }
+}
+
+.taxocommerce-auditor-report {
+    margin: 28px 0 18px;
+    padding-top: 12px;
+    border-top: 1px solid #c3c4c7;
+}
+.taxocommerce-auditor-report h2 {
+    margin-bottom: 14px;
+}
+.taxocommerce-auditor-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin-bottom: 20px;
+}
+.taxocommerce-auditor-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 12px;
+    margin: 15px 0 22px;
+}
+.taxocommerce-auditor-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 15px 16px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 5px;
+}
+.taxocommerce-auditor-metric strong {
+    color: #1d2327;
+    font-size: 23px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+.taxocommerce-auditor-metric span {
+    color: #50575e;
+    font-size: 12px;
+    line-height: 1.4;
+}
+.taxocommerce-auditor-report .taxocommerce-auditor-table {
+    margin-bottom: 20px;
+}
+.taxocommerce-auditor-report td {
+    line-height: 1.6;
+}
+.taxocommerce-auditor-report td details {
+    margin: 8px 0;
+}
+.taxocommerce-auditor-report pre,
+.taxocommerce-auditor-json {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 450px;
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid #dcdcde;
+    background: #f6f7f7;
+    font-size: 12px;
+}
+.taxocommerce-auditor-back {
+    margin-top: 22px;
+}
+@media (max-width: 782px) {
+    .taxocommerce-auditor-tabs .nav-tab {
+        margin: 4px 3px 0 0;
+        font-size: 13px;
+    }
+    .taxocommerce-auditor-metrics {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+    }
+}
+
+.taxocommerce-auditor-filter{display:grid;grid-template-columns:minmax(160px,2fr) minmax(130px,1.5fr) minmax(90px,.7fr) auto;gap:8px;align-items:end;margin-top:12px}.taxocommerce-auditor-filter label{display:flex;flex-direction:column;gap:4px;font-weight:600}.taxocommerce-auditor-filter input,.taxocommerce-auditor-filter select{width:100%}@media(max-width:900px){.taxocommerce-auditor-filter{grid-template-columns:1fr 1fr}}@media(max-width:560px){.taxocommerce-auditor-filter{grid-template-columns:1fr}}
+
+.taxocommerce-auditor-kpi-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin:10px 0 16px}.taxocommerce-auditor-kpi-head h3{margin:0 0 6px}.taxocommerce-auditor-kpi-head p{margin:0;max-width:850px}.taxocommerce-auditor-kpi-mode{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border:1px solid #c3c4c7;border-radius:999px;background:#fff;font-size:12px;font-weight:600;white-space:nowrap}.taxocommerce-auditor-kpi-section{margin:22px 0 10px;font-size:15px}.taxocommerce-auditor-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:10px 0 22px}.taxocommerce-auditor-kpi-grid.is-compact{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-bottom:12px}.taxocommerce-auditor-kpi{position:relative;min-width:0;padding:16px 16px 15px;background:#fff;border:1px solid #dcdcde;border-left-width:4px;border-radius:6px;box-sizing:border-box}.taxocommerce-auditor-kpi.is-good{border-left-color:#00a32a}.taxocommerce-auditor-kpi.is-warn{border-left-color:#dba617}.taxocommerce-auditor-kpi.is-bad{border-left-color:#d63638}.taxocommerce-auditor-kpi.is-neutral{border-left-color:#72aee6}.taxocommerce-auditor-kpi-value{display:flex;gap:4px;align-items:baseline;margin-bottom:8px;font-variant-numeric:tabular-nums}.taxocommerce-auditor-kpi-value strong{font-size:27px;line-height:1;color:#1d2327}.taxocommerce-auditor-kpi-value span{font-size:13px;color:#646970}.taxocommerce-auditor-kpi h4{margin:0 0 6px;font-size:13px}.taxocommerce-auditor-kpi p{margin:0;color:#646970;font-size:12px;line-height:1.45}@media(max-width:782px){.taxocommerce-auditor-kpi-head{flex-direction:column}.taxocommerce-auditor-kpi-grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.taxocommerce-auditor-kpi-grid{grid-template-columns:1fr}}
+
+.taxocommerce-auditor-scope-tabs{margin:22px 0 0}.taxocommerce-auditor-scope-controls.card{max-width:none;margin:0 0 18px;padding:20px;border-top-left-radius:0}.taxocommerce-auditor-scope-status{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}.taxocommerce-auditor-scope-status h2{margin:0 0 8px}.taxocommerce-auditor-last-run{display:flex;flex-direction:column;gap:4px;min-width:260px;padding:12px 14px;border:1px solid #dcdcde;background:#f6f7f7;border-radius:5px}.taxocommerce-auditor-last-run .button{align-self:flex-start;margin-top:6px}.taxocommerce-auditor-run-modes{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(420px,1.7fr);gap:16px;margin-top:18px}.taxocommerce-auditor-full,.taxocommerce-auditor-filter-wrap{padding:14px;border:1px solid #dcdcde;background:#fff;border-radius:5px}.taxocommerce-auditor-full p,.taxocommerce-auditor-filter-wrap p{margin-top:0}.taxocommerce-auditor-process-actions{margin-top:12px}.taxocommerce-auditor-process-actions form{display:inline-block;margin-right:8px}.taxocommerce-auditor-scope-kpis{margin:18px 0}.taxocommerce-auditor-empty-report{margin:18px 0;padding:22px;background:#fff;border:1px solid #dcdcde;border-radius:6px}.taxocommerce-auditor-empty-report h2{margin-top:0}@media(max-width:1000px){.taxocommerce-auditor-run-modes{grid-template-columns:1fr}.taxocommerce-auditor-scope-status{flex-direction:column}.taxocommerce-auditor-last-run{width:100%;box-sizing:border-box}}@media(max-width:782px){.taxocommerce-auditor-scope-tabs{display:flex;overflow-x:auto;white-space:nowrap;padding-bottom:2px}.taxocommerce-auditor-scope-tabs .nav-tab{flex:0 0 auto}}
+
+/* Live cron recovery status for long-running audits. */
+.taxocommerce-auditor-live{margin:8px 0 12px}.taxocommerce-auditor-live p{margin:4px 0;overflow-wrap:anywhere}.taxocommerce-auditor-live [data-tca-warning]:not([hidden]){color:#8a5c00;padding:6px 9px;border-left:3px solid #dba617;background:#fcf7e8}.taxocommerce-auditor-live [hidden]{display:none!important}
+
+/* Optional Vocabulary card alongside the two audit modes. */
+.taxocommerce-auditor-run-modes.has-product-improvement{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}.taxocommerce-auditor-improvement{min-width:0;padding:14px;border:1px solid #dcdcde;background:#fff;border-radius:5px;margin:12px 0 0}.taxocommerce-auditor-run-modes>.taxocommerce-auditor-improvement{margin:0}.taxocommerce-auditor-improvement h3{margin:0 0 8px;font-size:14px}.taxocommerce-auditor-improvement select,.taxocommerce-auditor-improvement input[type=text],.taxocommerce-auditor-improvement input[type=number]{max-width:100%}.taxocommerce-auditor-improvement .tcv-scope-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0}.taxocommerce-auditor-improvement .tcv-scope-fields label{display:flex;flex-direction:column;gap:4px}.taxocommerce-auditor-improvement .tcv-scope-fields select,.taxocommerce-auditor-improvement .tcv-scope-fields input{width:100%;box-sizing:border-box}.taxocommerce-auditor-run-modes.has-product-improvement .taxocommerce-auditor-filter{grid-template-columns:minmax(0,1fr)}.taxocommerce-auditor-improvement progress{display:block;width:100%;margin:8px 0}.taxocommerce-auditor-improvement .button{margin:3px 4px 3px 0;white-space:normal;height:auto}.taxocommerce-auditor-improvement .tcv-panel{min-width:0;overflow-wrap:anywhere}@media(max-width:1150px){.taxocommerce-auditor-run-modes.has-product-improvement{grid-template-columns:1fr}}
+
+/* Shared products form: one set of filters, responsive across admin widths. */
+.taxocommerce-auditor-unified-products .taxocommerce-auditor-improvement .tcv-scope-fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.taxocommerce-auditor-unified-products .taxocommerce-auditor-improvement .tcv-panel{margin:0}.taxocommerce-auditor-unified-products .taxocommerce-auditor-improvement form{max-width:none}.taxocommerce-auditor-unified-products .tcv-scope-fields select{max-width:none}@media(max-width:1200px){.taxocommerce-auditor-unified-products .taxocommerce-auditor-improvement .tcv-scope-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:782px){.taxocommerce-auditor-unified-products .taxocommerce-auditor-improvement .tcv-scope-fields{grid-template-columns:minmax(0,1fr)}}
