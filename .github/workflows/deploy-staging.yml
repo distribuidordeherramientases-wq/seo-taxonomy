@@ -95,6 +95,10 @@ jobs:
             if [ -f "$slug/tests/standalone-bootstrap-smoke.php" ]; then
               php "$slug/tests/standalone-bootstrap-smoke.php"
             fi
+            if [ "$slug" = "taxocommerce-social" ]; then
+              php -l "$slug/tests/linkedin-oauth-smoke.php"
+              php "$slug/tests/linkedin-oauth-smoke.php"
+            fi
             if [ "$slug" = "taxocommerce-import-export" ]; then
               php -l "$slug/tests/basic-native-woocommerce-smoke.php"
               php "$slug/tests/basic-native-woocommerce-smoke.php"

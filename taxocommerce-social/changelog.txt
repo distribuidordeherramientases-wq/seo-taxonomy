@@ -1,3 +1,6 @@
+= 0.1.29 (2026-12-07) =
+* Fix LinkedIn OAuth scopes for Community Management and show sanitized authorization and token exchange errors to the initiating administrator. Preserve saved credentials on failure, validate OAuth state, and clear stale error details. Add focused regression coverage. Issue #3374.
+
 = 0.1.28 (2026-12-01) =
 * Localize the complete user manual and both index sections in five administrator languages using native gettext. Preserve chapter anchors, tables, template variables and CSV identifiers. Update outdated Autocheck count, CSV availability, cancellation and daily publishing limit guidance. Add rendering regression for all exact and regional locales. Technical manual body and historical diagnostic evidence remain pending in #3164. No functional publishing or data changes.
 

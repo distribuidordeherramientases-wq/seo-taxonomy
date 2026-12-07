@@ -499,6 +499,8 @@ function tcsocial_linkedin_oauth_start()
         exit;
     }
 
+    delete_transient('tcsocial_linkedin_oauth_error_' . get_current_user_id());
+
     $state = wp_generate_password(48, false, false);
     $state_key = 'seo_li_state_' . substr(hash('sha256', $state), 0, 32);
     set_transient(
@@ -516,7 +518,7 @@ function tcsocial_linkedin_oauth_start()
             'client_id'     => $client_id,
             'redirect_uri'  => tcsocial_linkedin_redirect_uri(),
             'state'         => $state,
-            'scope'         => 'r_organization_admin w_organization_social',
+            'scope'         => 'rw_organization_admin w_organization_social',
         ),
         'https://www.linkedin.com/oauth/v2/authorization'
     );
@@ -536,7 +538,8 @@ function tcsocial_linkedin_oauth_callback(WP_REST_Request $request)
 {
     $state = sanitize_text_field((string) $request->get_param('state'));
     $code = sanitize_text_field((string) $request->get_param('code'));
-    $oauth_error = sanitize_text_field((string) $request->get_param('error'));
+    $error_param = $request->get_param('error');
+    $oauth_error = is_scalar($error_param) ? sanitize_text_field((string) $error_param) : '';
     $state_key = $state !== '' ? 'seo_li_state_' . substr(hash('sha256', $state), 0, 32) : '';
     $state_data = $state_key !== '' ? get_transient($state_key) : false;
 
@@ -554,6 +557,17 @@ function tcsocial_linkedin_oauth_callback(WP_REST_Request $request)
     }
 
     if ($oauth_error !== '' || $code === '') {
+        $description_param = $request->get_param('error_description');
+        $description = is_scalar($description_param) ? sanitize_text_field((string) $description_param) : '';
+        $detail = $oauth_error !== '' ? $oauth_error : __('LinkedIn did not return an authorization code.', 'taxocommerce-social');
+        if ($description !== '') {
+            $detail .= ': ' . $description;
+        }
+        set_transient(
+            'tcsocial_linkedin_oauth_error_' . absint($state_data['user_id']),
+            tcsocial_linkedin_limit_text($detail, 1000),
+            90
+        );
         wp_safe_redirect(tcsocial_network_admin_url('connections', array('social_msg' => 'linkedin_oauth_failed')));
         exit;
     }
@@ -582,7 +596,7 @@ function tcsocial_linkedin_oauth_callback(WP_REST_Request $request)
     $token_data = tcsocial_linkedin_decode_response($response);
     if (is_wp_error($token_data) || empty($token_data['access_token'])) {
         $detail = is_wp_error($token_data) ? $token_data->get_error_message() : 'LinkedIn no devolvio Access Token.';
-        set_transient('tcsocial_linkedin_oauth_error_' . absint($state_data['user_id']), $detail, 90);
+        set_transient('tcsocial_linkedin_oauth_error_' . absint($state_data['user_id']), tcsocial_linkedin_limit_text($detail, 1000), 90);
         wp_safe_redirect(tcsocial_network_admin_url('connections', array('social_msg' => 'linkedin_oauth_failed')));
         exit;
     }
@@ -637,6 +651,7 @@ function tcsocial_linkedin_oauth_callback(WP_REST_Request $request)
     $settings['providers']['linkedin'] = $config;
     tcsocial_network_save_settings($settings);
 
+    delete_transient('tcsocial_linkedin_oauth_error_' . absint($state_data['user_id']));
     wp_safe_redirect(tcsocial_network_admin_url('connections', array('social_msg' => 'linkedin_connected')));
     exit;
 }
