@@ -35,7 +35,7 @@
             white: ['#ffffff', '#f3f5f7', '#172b4d']
         };
         var iconOptions = {
-            phone: ['Teléfono', '☎'], email: ['Correo', '✉'], whatsapp: ['WhatsApp', '◉'],
+            phone: ['Teléfono', '☎'], email: ['Correo', '✉'], whatsapp: ['WhatsApp', '💬'],
             globe: ['Web', '◎'], flag_es: ['España', '🇪🇸'], flag_fr: ['Francia', '🇫🇷'],
             flag_de: ['Alemania', '🇩🇪'], flag_nl: ['Países Bajos', '🇳🇱'], flag_us: ['Estados Unidos', '🇺🇸']
         };
@@ -211,8 +211,19 @@
             });
             pick.addEventListener('change', function () { relocate(b.id, b.row || 0, Number(pick.value), null); });
             col.appendChild(pick); inspector.appendChild(col);
-            if (['title', 'tagline', 'button', 'links', 'text', 'phone', 'email'].indexOf(b.type) >= 0) {
+            if (['title', 'tagline', 'button', 'links', 'phone', 'email'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field('Texto', b.text, function (v) { b.text = v; }));
+            }
+            if (b.type === 'text') {
+                var freeLabel = el('label', null, 'tct-header-field');
+                freeLabel.appendChild(el('span', 'Texto libre (varias líneas)'));
+                var textarea = el('textarea');
+                textarea.rows = 4;
+                textarea.maxLength = 500;
+                textarea.value = b.text || '';
+                textarea.addEventListener('input', function () { b.text = textarea.value; changed(); });
+                freeLabel.appendChild(textarea);
+                inspector.appendChild(freeLabel);
             }
             if (['button', 'links', 'image', 'logo', 'text'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field('Enlace (URL)', b.url, function (v) { b.url = v; }, 'url'));
