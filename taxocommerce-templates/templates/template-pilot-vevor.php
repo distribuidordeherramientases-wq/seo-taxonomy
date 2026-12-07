@@ -453,6 +453,13 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
 <body <?php body_class('dht-pilot-body'); ?>>
 <?php wp_body_open(); ?>
 <div class="dht-pilot-page">
+<?php
+$taxocommerce_templates_published_header = class_exists( 'TCT_Header_Frontend', false )
+    ? TCT_Header_Frontend::render_current( $market ) : '';
+if ( '' !== $taxocommerce_templates_published_header ) :
+    echo $taxocommerce_templates_published_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared header renderer escapes its dynamic output.
+else :
+?>
 <header class="dht-pilot-header">
     <div class="dht-pilot-container">
         <div class="dht-pilot-header-inner">
@@ -489,6 +496,10 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
         <?php endif; ?>
     </div>
 </header>
+<?php
+endif;
+unset( $taxocommerce_templates_published_header );
+?>
 
 <main class="dht-pilot-container" id="main">
     <nav class="dht-pilot-breadcrumb" aria-label="<?php echo esc_attr($t['categories']); ?>">
@@ -708,3 +719,4 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
 <?php wp_footer(); ?>
 </body>
 </html>
+

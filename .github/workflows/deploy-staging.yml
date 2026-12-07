@@ -99,6 +99,13 @@ jobs:
               php -l "$slug/tests/linkedin-oauth-smoke.php"
               php "$slug/tests/linkedin-oauth-smoke.php"
             fi
+            if [ "$slug" = "taxocommerce-templates" ]; then
+              php "$slug/tests/header-editor-smoke.php"
+              php "$slug/tests/header-renderer-smoke.php"
+              php "$slug/tests/header-publication-smoke.php"
+              php "$slug/tests/header-frontend-smoke.php"
+              node --check "$slug/assets/header-editor.js"
+            fi
             if [ "$slug" = "taxocommerce-import-export" ]; then
               php -l "$slug/tests/basic-native-woocommerce-smoke.php"
               php "$slug/tests/basic-native-woocommerce-smoke.php"
@@ -800,3 +807,4 @@ jobs:
           STAGING_FTP_USERNAME: ${{ secrets.STAGING_FTP_USERNAME }}
           STAGING_FTP_PASSWORD: ${{ secrets.STAGING_FTP_PASSWORD }}
         run: python3 -u .github/scripts/publish_import_export_pro_package.py
+
