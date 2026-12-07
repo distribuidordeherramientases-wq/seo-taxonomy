@@ -20,6 +20,7 @@ final class TCV_Pro_AI_Review {
     public static function boot() {
         add_action( 'taxocommerce_ai_register_operations', array( __CLASS__, 'register_operation' ) );
         add_action( 'admin_post_tcv_pro_ai_review', array( __CLASS__, 'handle' ) );
+        add_action( 'admin_post_tcv_pro_ai_export', array( __CLASS__, 'export' ) );
     }
 
     /** Fixed, narrow instructions. Current taxonomy and local proposals are untrusted hypotheses. */
@@ -338,6 +339,14 @@ final class TCV_Pro_AI_Review {
                         $record['status'] = 'success';
                         $record['result'] = $answer;
                         $record['score'] = self::score( $answer['scores'] );
+                        $ledger = TCAI_Engine::ledger();
+                        $usage = end( $ledger['history'] );
+                        if ( is_array( $usage ) && self::OWNER === ( $usage['plugin'] ?? '' ) &&
+                            self::OPERATION === ( $usage['operation'] ?? '' ) ) {
+                            $record['tokens_input'] = absint( $usage['input'] ?? 0 );
+                            $record['tokens_output'] = absint( $usage['output'] ?? 0 );
+                            $record['cost_micro_usd'] = absint( $usage['estimated'] ?? $usage['reserved'] ?? 0 );
+                        }
                         $reviews[ $fingerprint ] = $record;
                         update_option( self::REVIEWS, array_slice( $reviews, -150, null, true ), false );
                     }
@@ -385,6 +394,23 @@ final class TCV_Pro_AI_Review {
         exit;
     }
 
+    /** Export diagnostics only; never export the raw supplied product descriptions. */
+    public static function export() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary-pro' ) );
+        }
+        check_admin_referer( 'tcv_pro_ai_export' );
+        $job = self::job();
+        if ( empty( $job['results'] ) ) {
+            wp_die( esc_html__( 'No hay resultados para exportar.', 'taxocommerce-vocabulary-pro' ) );
+        }
+        nocache_headers();
+        header( 'Content-Type: application/json; charset=utf-8' );
+        header( 'Content-Disposition: attachment; filename="taxocommerce-semantic-review.json"' );
+        echo wp_json_encode( array( 'schema' => 'tcv-pro-semantic-results-v1', 'job' => $job ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON file, not HTML; generated via wp_json_encode.
+        exit;
+    }
+
     private static function form_begin( $operation ) {
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         echo '<input type="hidden" name="action" value="tcv_pro_ai_review">';
@@ -420,18 +446,40 @@ final class TCV_Pro_AI_Review {
             echo '<h3>' . esc_html__( 'Ejecución', 'taxocommerce-vocabulary-pro' ) . '</h3>';
             echo '<p>' . esc_html( (string) absint( $job['cursor'] ?? 0 ) ) . ' / ' . esc_html( (string) $total ) . ' · ' . esc_html( (string) ( $job['status'] ?? '' ) ) . '</p>';
             if ( 'ready' === ( $job['status'] ?? '' ) ) {
+                $next_id = absint( $job['ids'][ absint( $job['cursor'] ?? 0 ) ] ?? 0 );
+                $preview = $next_id ? self::prepare( $next_id ) : null;
+                if ( is_array( $preview ) ) {
+                    echo '<details><summary>' . esc_html__( 'Previsualizar JSON de entrada (sin coste)', 'taxocommerce-vocabulary-pro' ) . '</summary><pre style="white-space:pre-wrap;max-width:950px">' .
+                        esc_html( wp_json_encode( $preview, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '</pre></details>';
+                }
                 echo '<p>' . esc_html__( 'La ejecución es manual y secuencial. No se envían solicitudes al cargar esta página.', 'taxocommerce-vocabulary-pro' ) . '</p>';
                 self::form_begin( 'step' );
                 submit_button( __( 'Revisar siguiente producto con IA', 'taxocommerce-vocabulary-pro' ), 'primary' );
                 echo '</form>';
             }
             if ( ! empty( $job['results'] ) ) {
+                $export_url = wp_nonce_url( admin_url( 'admin-post.php?action=tcv_pro_ai_export' ), 'tcv_pro_ai_export' );
+                echo '<p><a class="button" href="' . esc_url( $export_url ) . '">' . esc_html__( 'Descargar diagnósticos JSON', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
                 echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Producto', 'taxocommerce-vocabulary-pro' ) . '</th><th>' . esc_html__( 'Estado', 'taxocommerce-vocabulary-pro' ) . '</th><th>' . esc_html__( 'Valoración', 'taxocommerce-vocabulary-pro' ) . '</th><th>' . esc_html__( 'Diagnóstico', 'taxocommerce-vocabulary-pro' ) . '</th></tr></thead><tbody>';
                 foreach ( (array) $job['results'] as $row ) {
                     $result = $row['result'] ?? array();
                     echo '<tr><td>#' . esc_html( (string) absint( $row['product_id'] ?? 0 ) ) . '</td>';
                     echo '<td>' . esc_html( (string) ( $row['status'] ?? '' ) ) . '</td>';
-                    echo '<td>' . esc_html( isset( $result['scores'] ) ? self::score( $result['scores'] ) . '/100' : '—' ) . '</td><td>';
+                    echo '<td>' . esc_html( isset( $result['scores'] ) ? self::score( $result['scores'] ) . '/100' : '—' );
+                    if ( isset( $result['scores'] ) ) {
+                        echo '<br><small>' . esc_html( implode( ' · ', array_map(
+                            static function ( $key, $value ) { return $key . ': ' . $value; },
+                            array_keys( $result['scores'] ), array_values( $result['scores'] )
+                        ) ) ) . '</small>';
+                    }
+                    echo '</td><td>';
+                    if ( isset( $row['tokens_input'] ) ) {
+                        echo esc_html( (string) absint( $row['tokens_input'] ) . ' + ' . (string) absint( $row['tokens_output'] ) . ' tokens; ' .
+                            number_format_i18n( absint( $row['cost_micro_usd'] ) / 1000000, 6 ) . ' USD' );
+                    } else {
+                        echo '—';
+                    }
+                    echo '</td><td>';
                     if ( $result ) {
                         echo '<strong>' . esc_html( (string) ( $result['identity']['kind'] ?? '' ) ) . '</strong>: ' . esc_html( (string) ( $result['summary'] ?? '' ) );
                         foreach ( (array) ( $result['findings'] ?? array() ) as $finding ) {
