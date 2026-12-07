@@ -17,7 +17,7 @@ return new class() {
      * @return string
      */
     private function label( $locale ) {
-        $label = __( 'Official plugin page', 'taxocommerce-vocabulary' );
+        $label = __( 'Official plugin page', 'taxocommerce-vocabulary-pro' );
         if ( 'Official plugin page' !== $label ) {
             return $label;
         }

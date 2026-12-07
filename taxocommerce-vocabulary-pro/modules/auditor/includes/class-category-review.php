@@ -193,7 +193,7 @@ final class Category_Review {
                 'low',
                 $term,
                 'La categoría contiene ' . $count . ' productos; referencia operativa antigua: 5-10.',
-                __( 'Revisar el tamaño y la coherencia semántica. No dividir únicamente por cantidad.', 'taxocommerce-auditor' )
+                __( 'Revisar el tamaño y la coherencia semántica. No dividir únicamente por cantidad.', 'taxocommerce-vocabulary-pro' )
             );
             $proposal = self::split_candidate( $term );
             if ( $proposal ) {
@@ -202,7 +202,7 @@ final class Category_Review {
                     'medium',
                     $term,
                     'Se identifican ' . count( $proposal['cohorts'] ) . ' cohortes TIPO de productos con apoyo de Vocabulary nativo.',
-                    __( 'Examinar los productos ambiguos y validar manualmente los destinos de cada cohorte antes de dividir.', 'taxocommerce-auditor' ),
+                    __( 'Examinar los productos ambiguos y validar manualmente los destinos de cada cohorte antes de dividir.', 'taxocommerce-vocabulary-pro' ),
                     $proposal
                 );
             }
@@ -212,7 +212,7 @@ final class Category_Review {
                 'low',
                 $term,
                 'La categoría contiene ' . $count . ' productos; referencia operativa antigua: 5-10.',
-                __( 'Revisar si conviene conservarla o agruparla con una categoría hermana coherente.', 'taxocommerce-auditor' )
+                __( 'Revisar si conviene conservarla o agruparla con una categoría hermana coherente.', 'taxocommerce-vocabulary-pro' )
             );
             $proposal = self::merge_candidate( $term );
             if ( $proposal ) {
@@ -221,7 +221,7 @@ final class Category_Review {
                     'medium',
                     $term,
                     'Existe una categoría hermana con identidad semántica próxima: ' . $proposal['target_name'] . ' #' . $proposal['target_id'] . '.',
-                    __( 'Verificar landings, estructura y reglas de redirección antes de aprobar cualquier concentración.', 'taxocommerce-auditor' ),
+                    __( 'Verificar landings, estructura y reglas de redirección antes de aprobar cualquier concentración.', 'taxocommerce-vocabulary-pro' ),
                     $proposal
                 );
             }

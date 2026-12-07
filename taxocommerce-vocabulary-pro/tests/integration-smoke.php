@@ -9,6 +9,7 @@ $GLOBALS['tcvp_hooks'] = array();
 $GLOBALS['tcvp_writes'] = 0;
 $GLOBALS['tcvp_menus'] = array();
 $GLOBALS['tcvp_network'] = array();
+$GLOBALS['tcvp_translations'] = array();
 if ( 'conflict' === $scenario ) {
     $GLOBALS['tcvp_options']['active_plugins'] = array( 'taxocommerce-vocabulary/taxocommerce-vocabulary.php' );
 } elseif ( 'network-conflict' === $scenario ) {
@@ -48,9 +49,9 @@ function did_action( $hook ) { return 0; }
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $value ) { return esc_html( $value ); }
 function esc_url( $value ) { return esc_html( $value ); }
-function __( $value, $domain = '' ) { return $value; }
-function esc_html__( $value, $domain = '' ) { return esc_html( $value ); }
-function esc_attr__( $value, $domain = '' ) { return esc_attr( $value ); }
+function __( $value, $domain = '' ) { $GLOBALS['tcvp_translations'][] = $domain; return $value; }
+function esc_html__( $value, $domain = '' ) { return esc_html( __( $value, $domain ) ); }
+function esc_attr__( $value, $domain = '' ) { return esc_attr( __( $value, $domain ) ); }
 function admin_url( $path ) { return '/wp-admin/' . $path; }
 function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
 function add_menu_page( $title, $label, $cap, $slug, $callback, ...$rest ) { $GLOBALS['tcvp_menus'][$slug] = $callback; }
@@ -59,6 +60,7 @@ function wp_clear_scheduled_hook( $hook, $args = array() ) { $GLOBALS['tcvp_clea
 function current_time( $type, $gmt = false ) { return '2026-12-07 10:00:00'; }
 function wp_die( $message ) { throw new RuntimeException( $message ); }
 require dirname( __DIR__ ) . '/taxocommerce-vocabulary-pro.php';
+tcvp_assert( array() === $GLOBALS['tcvp_translations'], 'bootstrap triggers no early translations' );
 tcvp_assert( 1 === count( $GLOBALS['tcvp_hooks']['activate_fixture'] ) && 1 === count( $GLOBALS['tcvp_hooks']['deactivate_fixture'] ), 'one activation/deactivation owner' );
 if ( 'clean' !== $scenario ) {
     tcvp_assert( ! class_exists('TCV_Schema',false) && ! class_exists('TaxoCommerce\\Auditor\\Plugin',false), 'legacy active => no duplicate service boot' );
@@ -69,6 +71,7 @@ if ( 'clean' !== $scenario ) {
     exit( 0 );
 }
 do_action('plugins_loaded');
+tcvp_assert( array() === $GLOBALS['tcvp_translations'], 'internal services trigger no translations before init' );
 tcvp_assert( class_exists('TCV_Classifier') && class_exists('TaxoCommerce\\Auditor\\Rules'), 'both native modules loaded from the integrated package' );
 tcvp_assert( 1 === count($GLOBALS['tcvp_hooks']['tcv_classifier_catalogue_step']) && 1 === count($GLOBALS['tcvp_hooks']['taxocommerce_auditor_process_batch']), 'exactly one callback per worker' );
 tcvp_assert( has_filter('taxocommerce_vocabulary_linguistic_relations') && has_filter('taxocommerce_auditor_inspect_product_for_enrichment'), 'existing consumer hooks preserved' );

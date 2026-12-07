@@ -510,8 +510,8 @@ final class TaxoCommerce_Auditor_Autotest_Code {
                         'group' => $group,
                         'rule' => 'check_failed_without_evidence',
                         'severity' => 'error',
-                        'description' => __( 'The check failed but returned no source location.', 'taxocommerce-auditor' ),
-                        'recommendation' => __( 'Inspect this check and rerun the analysis.', 'taxocommerce-auditor' ),
+                        'description' => __( 'The check failed but returned no source location.', 'taxocommerce-vocabulary-pro' ),
+                        'recommendation' => __( 'Inspect this check and rerun the analysis.', 'taxocommerce-vocabulary-pro' ),
                         'origin' => 'native_code_check',
                     );
                 }
@@ -520,7 +520,7 @@ final class TaxoCommerce_Auditor_Autotest_Code {
                 $sections['clean'][] = array(
                     'file' => (string) $file,
                     'status' => 'pass',
-                    'description' => __( 'No findings in the checks implemented for this file.', 'taxocommerce-auditor' ),
+                    'description' => __( 'No findings in the checks implemented for this file.', 'taxocommerce-vocabulary-pro' ),
                 );
             }
         }
@@ -544,55 +544,55 @@ final class TaxoCommerce_Auditor_Autotest_Code {
     /** Translate the known finding category; retain original rule for diagnostics. */
     private static function finding_description( $rule ) {
         $labels = array(
-            'review_plugin_installation' => __( 'Plugin installation or upgrade operation needs review.', 'taxocommerce-auditor' ),
-            'review_plugin_lifecycle_activate_plugin' => __( 'Plugin activation must require an explicit user action.', 'taxocommerce-auditor' ),
-            'review_plugin_lifecycle_deactivate_plugins' => __( 'Plugin deactivation must require an explicit user action.', 'taxocommerce-auditor' ),
-            'review_request_nonce' => __( 'Request input needs a verified nonce in its execution path.', 'taxocommerce-auditor' ),
-            'review_request_capability' => __( 'Request handler needs an appropriate user permission check.', 'taxocommerce-auditor' ),
-            'review_request_sanitization' => __( 'Request input needs contextual sanitization and validation.', 'taxocommerce-auditor' ),
-            'review_file_upload' => __( 'File upload requires validation and safe handling.', 'taxocommerce-auditor' ),
-            'review_upload_tmp_name' => __( 'Uploaded temporary file path needs secure validation.', 'taxocommerce-auditor' ),
-            'review_dynamic_inline_style' => __( 'Dynamic CSS needs context-specific validation.', 'taxocommerce-auditor' ),
-            'review_unescaped_output' => __( 'Output variable needs context-appropriate escaping.', 'taxocommerce-auditor' ),
-            'review_nonprefixed_hook' => __( 'Custom WordPress hook is missing the plugin-specific prefix.', 'taxocommerce-auditor' ),
-            'review_unclosed_output_buffer' => __( 'Output buffer may not be closed in the same execution flow.', 'taxocommerce-auditor' ),
-            'review_output_buffer_flow' => __( 'An early exit may bypass output buffer closure.', 'taxocommerce-auditor' ),
-            'review_dynamic_sql_query' => __( 'Dynamic SQL query requires validation of identifiers and parameters.', 'taxocommerce-auditor' ),
-            'review_sql_preparation' => __( 'SQL construction and prepared statements need review.', 'taxocommerce-auditor' ),
-            'review_ajax_nonce' => __( 'AJAX handler may be missing nonce verification.', 'taxocommerce-auditor' ),
-            'missing_abspath_guard' => __( 'Direct-file access protection needs review.', 'taxocommerce-auditor' ),
-            'php_parse_error' => __( 'PHP syntax error.', 'taxocommerce-auditor' ),
+            'review_plugin_installation' => __( 'Plugin installation or upgrade operation needs review.', 'taxocommerce-vocabulary-pro' ),
+            'review_plugin_lifecycle_activate_plugin' => __( 'Plugin activation must require an explicit user action.', 'taxocommerce-vocabulary-pro' ),
+            'review_plugin_lifecycle_deactivate_plugins' => __( 'Plugin deactivation must require an explicit user action.', 'taxocommerce-vocabulary-pro' ),
+            'review_request_nonce' => __( 'Request input needs a verified nonce in its execution path.', 'taxocommerce-vocabulary-pro' ),
+            'review_request_capability' => __( 'Request handler needs an appropriate user permission check.', 'taxocommerce-vocabulary-pro' ),
+            'review_request_sanitization' => __( 'Request input needs contextual sanitization and validation.', 'taxocommerce-vocabulary-pro' ),
+            'review_file_upload' => __( 'File upload requires validation and safe handling.', 'taxocommerce-vocabulary-pro' ),
+            'review_upload_tmp_name' => __( 'Uploaded temporary file path needs secure validation.', 'taxocommerce-vocabulary-pro' ),
+            'review_dynamic_inline_style' => __( 'Dynamic CSS needs context-specific validation.', 'taxocommerce-vocabulary-pro' ),
+            'review_unescaped_output' => __( 'Output variable needs context-appropriate escaping.', 'taxocommerce-vocabulary-pro' ),
+            'review_nonprefixed_hook' => __( 'Custom WordPress hook is missing the plugin-specific prefix.', 'taxocommerce-vocabulary-pro' ),
+            'review_unclosed_output_buffer' => __( 'Output buffer may not be closed in the same execution flow.', 'taxocommerce-vocabulary-pro' ),
+            'review_output_buffer_flow' => __( 'An early exit may bypass output buffer closure.', 'taxocommerce-vocabulary-pro' ),
+            'review_dynamic_sql_query' => __( 'Dynamic SQL query requires validation of identifiers and parameters.', 'taxocommerce-vocabulary-pro' ),
+            'review_sql_preparation' => __( 'SQL construction and prepared statements need review.', 'taxocommerce-vocabulary-pro' ),
+            'review_ajax_nonce' => __( 'AJAX handler may be missing nonce verification.', 'taxocommerce-vocabulary-pro' ),
+            'missing_abspath_guard' => __( 'Direct-file access protection needs review.', 'taxocommerce-vocabulary-pro' ),
+            'php_parse_error' => __( 'PHP syntax error.', 'taxocommerce-vocabulary-pro' ),
         );
-        return $labels[ $rule ] ?? __( 'Review the flagged code for compliance with WordPress requirements.', 'taxocommerce-auditor' );
+        return $labels[ $rule ] ?? __( 'Review the flagged code for compliance with WordPress requirements.', 'taxocommerce-vocabulary-pro' );
     }
 
     /** Guidance is a review action, not proof that the code is defective. */
     private static function finding_recommendation( $rule ) {
         if ( false !== strpos( $rule, 'plugin_lifecycle' ) || 'review_plugin_installation' === $rule ) {
-            return __( 'Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management.', 'taxocommerce-auditor' );
+            return __( 'Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management.', 'taxocommerce-vocabulary-pro' );
         }
         if ( false !== strpos( $rule, 'nonce' ) || false !== strpos( $rule, 'capability' ) ) {
-            return __( 'Verify the nonce and capability along the actual input-handling path.', 'taxocommerce-auditor' );
+            return __( 'Verify the nonce and capability along the actual input-handling path.', 'taxocommerce-vocabulary-pro' );
         }
         if ( false !== strpos( $rule, 'sanitization' ) || false !== strpos( $rule, 'upload' ) || false !== strpos( $rule, 'file_' ) ) {
-            return __( 'Validate the input type, sanitize values and check uploads with WordPress APIs.', 'taxocommerce-auditor' );
+            return __( 'Validate the input type, sanitize values and check uploads with WordPress APIs.', 'taxocommerce-vocabulary-pro' );
         }
         if ( false !== strpos( $rule, 'sql' ) ) {
-            return __( 'Check SQL parameters and use $wpdb->prepare() for untrusted values.', 'taxocommerce-auditor' );
+            return __( 'Check SQL parameters and use $wpdb->prepare() for untrusted values.', 'taxocommerce-vocabulary-pro' );
         }
         if ( false !== strpos( $rule, 'output' ) || false !== strpos( $rule, 'escape' ) || false !== strpos( $rule, 'inline_style' ) ) {
-            return __( 'Inspect the execution context and escape output at the point of rendering.', 'taxocommerce-auditor' );
+            return __( 'Inspect the execution context and escape output at the point of rendering.', 'taxocommerce-vocabulary-pro' );
         }
         if ( false !== strpos( $rule, 'hook' ) || false !== strpos( $rule, 'generic_' ) ) {
-            return __( 'Use a unique plugin-specific prefix; preserve compatibility through reviewed migration.', 'taxocommerce-auditor' );
+            return __( 'Use a unique plugin-specific prefix; preserve compatibility through reviewed migration.', 'taxocommerce-vocabulary-pro' );
         }
         if ( false !== strpos( $rule, 'buffer' ) ) {
-            return __( 'Ensure every ob_start() closes in the same logical flow, including error paths.', 'taxocommerce-auditor' );
+            return __( 'Ensure every ob_start() closes in the same logical flow, including error paths.', 'taxocommerce-vocabulary-pro' );
         }
         if ( 'php_parse_error' === $rule ) {
-            return __( 'Correct the PHP syntax and rerun the check.', 'taxocommerce-auditor' );
+            return __( 'Correct the PHP syntax and rerun the check.', 'taxocommerce-vocabulary-pro' );
         }
-        return __( 'Inspect the source line and validate whether this warning requires a code change.', 'taxocommerce-auditor' );
+        return __( 'Inspect the source line and validate whether this warning requires a code change.', 'taxocommerce-vocabulary-pro' );
     }
 
     /** Render one accessible severity marker; colour alone is never the label. */
@@ -603,13 +603,13 @@ final class TaxoCommerce_Auditor_Autotest_Code {
     /** Localized UI labels; persisted and exported status codes remain unchanged. */
     private static function status_label( $status ) {
         $labels = array(
-            'running' => __( 'En curso', 'taxocommerce-auditor' ),
-            'completed' => __( 'Completado', 'taxocommerce-auditor' ),
-            'paused' => __( 'Pausado', 'taxocommerce-auditor' ),
-            'pass' => __( 'Correcto', 'taxocommerce-auditor' ),
-            'fail' => __( 'Error', 'taxocommerce-auditor' ),
-            'warning' => __( 'Advertencia', 'taxocommerce-auditor' ),
-            'skip' => __( 'Sin comprobar', 'taxocommerce-auditor' ),
+            'running' => __( 'En curso', 'taxocommerce-vocabulary-pro' ),
+            'completed' => __( 'Completado', 'taxocommerce-vocabulary-pro' ),
+            'paused' => __( 'Pausado', 'taxocommerce-vocabulary-pro' ),
+            'pass' => __( 'Correcto', 'taxocommerce-vocabulary-pro' ),
+            'fail' => __( 'Error', 'taxocommerce-vocabulary-pro' ),
+            'warning' => __( 'Advertencia', 'taxocommerce-vocabulary-pro' ),
+            'skip' => __( 'Sin comprobar', 'taxocommerce-vocabulary-pro' ),
         );
         return $labels[ $status ] ?? (string) $status;
     }
@@ -618,10 +618,10 @@ final class TaxoCommerce_Auditor_Autotest_Code {
     private static function render_classified( $state ) {
         $data = self::classified_findings( $state );
         $sections = array(
-            'errors' => array( 'error', __( 'Errors to fix', 'taxocommerce-auditor' ), __( 'No confirmed errors in the implemented checks.', 'taxocommerce-auditor' ) ),
-            'warnings' => array( 'warning', __( 'Warnings to review', 'taxocommerce-auditor' ), __( 'No warnings detected.', 'taxocommerce-auditor' ) ),
-            'clean' => array( 'pass', __( 'Files without findings', 'taxocommerce-auditor' ), __( 'No fully checked clean files yet.', 'taxocommerce-auditor' ) ),
-            'unchecked' => array( 'unchecked', __( 'Unchecked or incomplete', 'taxocommerce-auditor' ), __( 'All inventoried files have been checked.', 'taxocommerce-auditor' ) ),
+            'errors' => array( 'error', __( 'Errors to fix', 'taxocommerce-vocabulary-pro' ), __( 'No confirmed errors in the implemented checks.', 'taxocommerce-vocabulary-pro' ) ),
+            'warnings' => array( 'warning', __( 'Warnings to review', 'taxocommerce-vocabulary-pro' ), __( 'No warnings detected.', 'taxocommerce-vocabulary-pro' ) ),
+            'clean' => array( 'pass', __( 'Files without findings', 'taxocommerce-vocabulary-pro' ), __( 'No fully checked clean files yet.', 'taxocommerce-vocabulary-pro' ) ),
+            'unchecked' => array( 'unchecked', __( 'Unchecked or incomplete', 'taxocommerce-vocabulary-pro' ), __( 'All inventoried files have been checked.', 'taxocommerce-vocabulary-pro' ) ),
         );
         echo '<div class="tc-cc-report">';
         foreach ( $sections as $name => $meta ) {
@@ -635,16 +635,16 @@ final class TaxoCommerce_Auditor_Autotest_Code {
             } else {
                 echo '<div class="tc-cc-entries">';
                 foreach ( $items as $item ) {
-                    echo '<div class="tc-cc-entry"><strong>' . esc_html( $item['file'] ?: __( 'Inventory', 'taxocommerce-auditor' ) ) . '</strong>';
+                    echo '<div class="tc-cc-entry"><strong>' . esc_html( $item['file'] ?: __( 'Inventory', 'taxocommerce-vocabulary-pro' ) ) . '</strong>';
                     if ( isset( $item['line'] ) && null !== $item['line'] ) {
-                        echo ' <span>' . esc_html__( 'Line', 'taxocommerce-auditor' ) . ' ' . esc_html( (string) $item['line'] ) . '</span>';
+                        echo ' <span>' . esc_html__( 'Line', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) $item['line'] ) . '</span>';
                     }
                     if ( ! empty( $item['rule'] ) ) {
                         echo ' <code>' . esc_html( $item['rule'] ) . '</code>';
                     }
-                    echo '<p>' . esc_html( $item['description'] ?? __( 'Not checked.', 'taxocommerce-auditor' ) ) . '</p>';
+                    echo '<p>' . esc_html( $item['description'] ?? __( 'Not checked.', 'taxocommerce-vocabulary-pro' ) ) . '</p>';
                     if ( ! empty( $item['recommendation'] ) ) {
-                        echo '<p><strong>' . esc_html__( 'Recommended action:', 'taxocommerce-auditor' ) . '</strong> ' . esc_html( $item['recommendation'] ) . '</p>';
+                        echo '<p><strong>' . esc_html__( 'Recommended action:', 'taxocommerce-vocabulary-pro' ) . '</strong> ' . esc_html( $item['recommendation'] ) . '</p>';
                     }
                     echo '</div>';
                 }
@@ -657,7 +657,7 @@ final class TaxoCommerce_Auditor_Autotest_Code {
 
     public static function handle() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Access denied.', 'taxocommerce-auditor' ) );
+            wp_die( esc_html__( 'Access denied.', 'taxocommerce-vocabulary-pro' ) );
         }
         check_admin_referer( self::ACTION );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked above.
@@ -710,18 +710,18 @@ final class TaxoCommerce_Auditor_Autotest_Code {
 
     public static function export() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Access denied.', 'taxocommerce-auditor' ) );
+            wp_die( esc_html__( 'Access denied.', 'taxocommerce-vocabulary-pro' ) );
         }
         check_admin_referer( self::EXPORT_ACTION );
         $state = self::state();
         if ( ! is_array( $state ) || ! $state['results'] ) {
-            wp_die( esc_html__( 'Run Code Check first.', 'taxocommerce-auditor' ) );
+            wp_die( esc_html__( 'Run Code Check first.', 'taxocommerce-vocabulary-pro' ) );
         }
         $state['classified_findings'] = self::classified_findings( $state );
         $state['summary'] = self::summary( $state );
         $json = wp_json_encode( $state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
         if ( ! is_string( $json ) ) {
-            wp_die( esc_html__( 'Unable to create JSON.', 'taxocommerce-auditor' ) );
+            wp_die( esc_html__( 'Unable to create JSON.', 'taxocommerce-vocabulary-pro' ) );
         }
         nocache_headers();
         header( 'Content-Type: application/json; charset=utf-8' );
@@ -738,18 +738,18 @@ final class TaxoCommerce_Auditor_Autotest_Code {
      */
     public static function render_subtabs() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Access denied.', 'taxocommerce-auditor' ) );
+            wp_die( esc_html__( 'Access denied.', 'taxocommerce-vocabulary-pro' ) );
         }
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only subtab selector, no data changes.
         $code = isset( $_GET['tc_autotest_section'] ) && 'code' === sanitize_key( wp_unslash( $_GET['tc_autotest_section'] ) );
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $base = remove_query_arg( 'tc_autotest_section' );
-        echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Autotest sections', 'taxocommerce-auditor' ) . '">';
+        echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Autotest sections', 'taxocommerce-vocabulary-pro' ) . '">';
         echo '<a class="nav-tab' . ( $code ? '' : ' nav-tab-active' ) . '" href="' . esc_url( $base ) . '">'
-            . esc_html__( 'Functionality Check', 'taxocommerce-auditor' ) . '</a>';
+            . esc_html__( 'Functionality Check', 'taxocommerce-vocabulary-pro' ) . '</a>';
         echo '<a class="nav-tab' . ( $code ? ' nav-tab-active' : '' ) . '" href="'
             . esc_url( add_query_arg( 'tc_autotest_section', 'code', $base ) ) . '">'
-            . esc_html__( 'Code Check', 'taxocommerce-auditor' ) . '</a></nav>';
+            . esc_html__( 'Code Check', 'taxocommerce-vocabulary-pro' ) . '</a></nav>';
         if ( $code ) {
             self::render();
         }
@@ -769,12 +769,12 @@ final class TaxoCommerce_Auditor_Autotest_Code {
         $state = self::state();
         $speeds = self::speeds();
         echo '<section class="wrap tc-autotest-code tcc-family-panel">';
-        echo '<h2>' . esc_html__( 'Code Check', 'taxocommerce-auditor' ) . '</h2>';
-        echo '<p>' . esc_html__( 'PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit.', 'taxocommerce-auditor' ) . '</p>';
+        echo '<h2>' . esc_html__( 'Code Check', 'taxocommerce-vocabulary-pro' ) . '</h2>';
+        echo '<p>' . esc_html__( 'PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"><input type="hidden" name="operation" value="start">';
         wp_nonce_field( self::ACTION );
-        echo '<label for="tc-autotest-code-speed">' . esc_html__( 'CPU usage', 'taxocommerce-auditor' ) . '</label> ';
+        echo '<label for="tc-autotest-code-speed">' . esc_html__( 'CPU usage', 'taxocommerce-vocabulary-pro' ) . '</label> ';
         echo '<select id="tc-autotest-code-speed" name="speed">';
         foreach ( $speeds as $value => $config ) {
             echo '<option value="' . esc_attr( (string) $value ) . '"'
@@ -782,59 +782,59 @@ final class TaxoCommerce_Auditor_Autotest_Code {
                 . esc_html( (string) $value ) . '</option>';
         }
         echo '</select> ';
-        submit_button( __( 'Run Code Check', 'taxocommerce-auditor' ), 'primary', 'submit', false );
+        submit_button( __( 'Run Code Check', 'taxocommerce-vocabulary-pro' ), 'primary', 'submit', false );
         echo '</form>';
         if ( is_array( $state ) ) {
             $summary = self::summary( $state );
             $label = 'fail' === $summary['status']
-                ? __( 'Errors detected', 'taxocommerce-auditor' )
+                ? __( 'Errors detected', 'taxocommerce-vocabulary-pro' )
                 : ( 'review' === $summary['status']
-                    ? __( 'Review required: warnings found', 'taxocommerce-auditor' )
+                    ? __( 'Review required: warnings found', 'taxocommerce-vocabulary-pro' )
                     : ( 'pass' === $summary['status']
-                        ? __( 'No findings in implemented checks (not a WordPress.org certification)', 'taxocommerce-auditor' )
-                        : __( 'Incomplete: not all files were checked', 'taxocommerce-auditor' ) ) );
+                        ? __( 'No findings in implemented checks (not a WordPress.org certification)', 'taxocommerce-vocabulary-pro' )
+                        : __( 'Incomplete: not all files were checked', 'taxocommerce-vocabulary-pro' ) ) );
             echo '<div class="notice notice-' . ( 'fail' === $summary['status'] ? 'error' : 'warning' ) . ' inline"><p><strong>'
                 . esc_html( $label ) . '</strong></p>';
-            echo '<p>' . esc_html__( 'Files analysed:', 'taxocommerce-auditor' ) . ' ' . esc_html( (string) $summary['files_scanned'] )
+            echo '<p>' . esc_html__( 'Files analysed:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) $summary['files_scanned'] )
                 . '/' . esc_html( (string) $summary['files_total'] ) . ' · '
-                . esc_html__( 'Findings:', 'taxocommerce-auditor' ) . ' ' . esc_html( (string) $summary['findings'] ) . ' · '
-                . esc_html__( 'Distinct rules:', 'taxocommerce-auditor' ) . ' ' . esc_html( (string) $summary['distinct_rules'] ) . '</p>';
+                . esc_html__( 'Findings:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) $summary['findings'] ) . ' · '
+                . esc_html__( 'Distinct rules:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) $summary['distinct_rules'] ) . '</p>';
             echo '<p>PHP: ' . esc_html( (string) $summary['by_group']['php'] )
                 . ' · WordPress: ' . esc_html( (string) $summary['by_group']['wordpress'] )
-                . ' · ' . esc_html__( 'Security:', 'taxocommerce-auditor' ) . ' ' . esc_html( (string) $summary['by_group']['security'] ) . '</p>';
+                . ' · ' . esc_html__( 'Security:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) $summary['by_group']['security'] ) . '</p>';
             if ( $summary['rules'] ) {
-                echo '<details><summary>' . esc_html__( 'All rules with findings', 'taxocommerce-auditor' ) . '</summary><ul>';
+                echo '<details><summary>' . esc_html__( 'All rules with findings', 'taxocommerce-vocabulary-pro' ) . '</summary><ul>';
                 foreach ( $summary['rules'] as $rule => $occurrences ) {
                     echo '<li><code>' . esc_html( $rule ) . '</code> (' . esc_html( (string) $occurrences ) . ')</li>';
                 }
                 echo '</ul></details>';
             }
-            echo '<p>' . esc_html__( 'Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here.', 'taxocommerce-auditor' ) . '</p></div>';
-            echo '<p>' . esc_html__( 'Progress', 'taxocommerce-auditor' ) . ': '
+            echo '<p>' . esc_html__( 'Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here.', 'taxocommerce-vocabulary-pro' ) . '</p></div>';
+            echo '<p>' . esc_html__( 'Progress', 'taxocommerce-vocabulary-pro' ) . ': '
                 . esc_html( (string) $state['cursor'] ) . '/' . esc_html( (string) count( $state['files'] ) )
                 . ' · ' . esc_html( self::status_label( $state['status'] ) ) . '</p>';
             if ( 'running' === $state['status'] ) {
-                self::button( 'stop', __( 'Stop', 'taxocommerce-auditor' ) );
+                self::button( 'stop', __( 'Stop', 'taxocommerce-vocabulary-pro' ) );
                 echo '<form id="tc-autotest-code-step" data-delay="'
                     . esc_attr( (string) $speeds[ $state['speed'] ]['delay'] )
                     . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
                 echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">';
                 echo '<input type="hidden" name="operation" value="step">';
                 wp_nonce_field( self::ACTION );
-                echo '<noscript><button type="submit" class="button">' . esc_html__( 'Continue batch', 'taxocommerce-auditor' ) . '</button></noscript></form>';
+                echo '<noscript><button type="submit" class="button">' . esc_html__( 'Continue batch', 'taxocommerce-vocabulary-pro' ) . '</button></noscript></form>';
             } elseif ( 'paused' === $state['status'] ) {
-                self::button( 'resume', __( 'Resume', 'taxocommerce-auditor' ), true );
+                self::button( 'resume', __( 'Resume', 'taxocommerce-vocabulary-pro' ), true );
             }
             if ( $state['results'] ) {
                 self::render_classified( $state );
-                echo '<details class="tc-cc-legacy"><summary>' . esc_html__( 'Detailed results by file (technical view)', 'taxocommerce-auditor' ) . '</summary>';
+                echo '<details class="tc-cc-legacy"><summary>' . esc_html__( 'Detailed results by file (technical view)', 'taxocommerce-vocabulary-pro' ) . '</summary>';
                 echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
                 echo '<input type="hidden" name="action" value="' . esc_attr( self::EXPORT_ACTION ) . '">';
                 wp_nonce_field( self::EXPORT_ACTION );
-                submit_button( __( 'Download JSON', 'taxocommerce-auditor' ), 'secondary', 'submit', false );
+                submit_button( __( 'Download JSON', 'taxocommerce-vocabulary-pro' ), 'secondary', 'submit', false );
                 echo '</form>';
-                echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'File', 'taxocommerce-auditor' )
-                    . '</th><th>PHP</th><th>WordPress</th><th>' . esc_html__( 'Security', 'taxocommerce-auditor' ) . '</th></tr></thead><tbody>';
+                echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'File', 'taxocommerce-vocabulary-pro' )
+                    . '</th><th>PHP</th><th>WordPress</th><th>' . esc_html__( 'Security', 'taxocommerce-vocabulary-pro' ) . '</th></tr></thead><tbody>';
                 foreach ( $state['results'] as $file => $checks ) {
                     echo '<tr><th scope="row">' . esc_html( $file ) . '</th>';
                     foreach ( array( 'php', 'wordpress', 'security' ) as $section ) {

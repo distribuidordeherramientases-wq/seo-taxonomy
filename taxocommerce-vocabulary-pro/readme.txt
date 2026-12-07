@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,8 +28,8 @@ and unchanged. Only the integrated package OR the two originals may be active.
 * No external requests or automatic AI calls. Existing optional integrations
   remain hook-based. New Analyst prioritisation is not part of this candidate.
 * Preserve legacy table, option, route, report and hook identifiers.
-* Keep the inherited language catalogs during the integration; completion
-  of package-specific localisation and official Plugin Check is a release gate.
+* One package-wide translation domain with bundled ES/EN/FR/DE/NL catalogs.
+  Translations load at init; existing WordPress language packs take precedence.
 
 == Installation ==
 
@@ -45,6 +45,16 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.2 =
+* Stop portable imports on SQL failures, including failed transaction start or commit.
+* Report rollback failures and preserve the preview when applying an import fails.
+* Test false database returns across MERGE/MIRROR writes and accept zero affected rows.
+
+= 0.1.1 =
+* Fix portable import locking and validate product filters at their input boundary.
+* Unify translation domains and bundled catalogs; load translations at init.
+* Add regressions for import/write guards and translation loading.
 
 = 0.1.0 =
 * Initial integrated package; preserve the canonical data and compatibility interfaces.
