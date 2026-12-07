@@ -4,7 +4,7 @@ Tags: ai, openai, integration, automation, administration
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,3 +63,7 @@ No. Use an OpenAI API project key and check the API billing and credit balance s
 
 = 0.1.0 =
 * Initial optional AI infrastructure, explicit connection test, integration authorization, accounting, manuals and local checks.
+
+= Vocabulary Pro integration =
+
+Vocabulary Pro 0.1.4 registers an optional structured semantic product review. Authorization is explicit in the AI Integrations screen; each review uses the existing API settings and usage budget. Review results are diagnostics only and do not modify product data. Legacy Auditor local recommendations remain available.
