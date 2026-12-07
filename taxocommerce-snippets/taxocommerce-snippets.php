@@ -30,5 +30,4 @@ add_action( 'save_post_tcs_snippet', array( 'TCS_Snippets', 'save' ), 10, 2 );
 add_action( 'admin_menu', array( 'TCS_Admin', 'menu' ) );
 add_filter( 'manage_tcs_snippet_posts_columns', array( 'TCS_Admin', 'columns' ) );
 add_action( 'manage_tcs_snippet_posts_custom_column', array( 'TCS_Admin', 'column' ), 10, 2 );
-add_filter( 'post_row_actions', array( 'TCS_Admin', 'row_actions' ), 10, 2 );
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( 'TCS_Admin', 'plugin_links' ) );
