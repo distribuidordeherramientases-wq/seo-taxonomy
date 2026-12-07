@@ -80,11 +80,6 @@ final class TCS_Admin {
         }
     }
 
-    /** Keep WordPress standard Edit/Trash actions. */
-    public static function row_actions( $actions, $post ) {
-        return $actions;
-    }
-
     /** Quick link from the installed plugins screen. */
     public static function plugin_links( $links ) {
         array_unshift( $links, '<a href="' . esc_url( admin_url( 'edit.php?post_type=' . TCS_Snippets::TYPE ) ) . '">' . esc_html__( 'Administrar fragmentos', 'taxocommerce-snippets' ) . '</a>' );
