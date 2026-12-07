@@ -1,3 +1,10 @@
+## [0.1.29] — 2026-12-07 — Autorización de LinkedIn y detalle de errores (#3374)
+
+- Solicita `rw_organization_admin` y `w_organization_social`, compatibles con los permisos de Community Management, para autorizar la gestión de páginas y la publicación como empresa.
+- Conserva el código y la descripción sanitizados del rechazo OAuth para el administrador que inició la conexión. Corrige la clave del aviso del intercambio de token y elimina detalles antiguos al iniciar o completar una autorización.
+- Añade pruebas de regresión de permisos solicitados, estado OAuth, errores, aislamiento del aviso y autorización correcta, ejecutadas en la validación selectiva de Social.
+- Una conexión anterior con token inválido necesita completar de nuevo la autorización. No modifica la agenda, el historial, las plantillas ni las credenciales de otras redes.
+
 ## [0.1.28] — 2026-12-01 — Manual de usuario e índice en el idioma del administrador (#3164)
 
 - Traduce íntegramente los seis capítulos del manual de usuario y el índice común en ES/EN/FR/DE/NL mediante gettext nativo. Conserva enlaces, tablas, variables y nombres de campos CSV.

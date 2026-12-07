@@ -1,0 +1,147 @@
+= 0.3.29 (2026-12-06) =
+* Transferir la vista de recomendaciones IA y sus nueve reglas de presentación a TaxoCommerce AI. Exponer extensiones de informe de solo lectura mediante hooks de WordPress. Conservar auditorías, KPIs, hallazgos, informes, exportaciones, datos y funcionamiento autónomo. Refs #3325.
+
+= 0.3.28 (2026-12-03) =
+* Add 110 administrative gettext strings in ES, EN, FR, DE and NL, including Code Check findings and remedies, AI recommendations, manuals, and diagnostics. Localize displayed status and area labels while preserving technical identifiers, reports and audit behavior. Verify complete POT/PO/MO key and value parity. Continue using the WordPress administrator locale. Refs #3188.
+
+= 0.3.27 (2026-11-30) =
+* Document the product AI-recommendations view introduced in 0.3.26 (#2807) in the integrated user and technical manuals: persisted sample, evidence, edit destination, read-only scope and limitations. Documentation only; no audit rule, data or recommendation changes. Refs #3155.
+
+= 0.3.26 =
+* Added an evidence-based AI discovery recommendations tab under Products. Read-only, with explicit sample-coverage limitations.
+
+= 0.3.25 (2026-11-16) =
+* Precision-first product checks: do not report low-confidence duplicate product title/description templates or weak literal body matches by default; retain optional deep-check filter and checks for other scopes. Report incompatible numeric unit tags only with unique matching evidence in title and description. Issue #2752.
+
+= 0.3.24 (2026-11-16) =
+* WooCommerce product_tag labels are classification metadata and no longer trigger literal title/description mismatch warnings. Other content rules and taxonomy assignments are unchanged. Issue #2746.
+
+= 0.3.23 (2026-11-13) =
+* Code Check ampliado con las mismas reglas, clasificación por gravedad, información por archivo/línea y JSON que Core 0.4.82; sin cambiar el Autotest funcional ni la ejecución por lotes. Issue #2626.
+
+= 0.3.21 (2026-11-10) =
+* Three-zone admin header: unique local Description and static link on left, wider collapsed CHANGELOG.md in center, version/date on right; no duplicate panel. Issue #2521.
+
+= 0.3.20 (2026-11-10) =
+* Admin subtitle uses bundled Description metadata; static Plugin URI and local version history retained. Issue #2494.
+
+== 0.3.19 ==
+* Local Description and Plugin URI replace remote REST header excerpts. Preserve the 0.3.18 CPU controller and version history. Issue #2494.
+
+== 0.3.18 ==
+* Adaptive batch ceilings of 40/90/180/300/500 records, with conservative first queries and optional measured PHP worker CPU time. Show worker CPU rather than Cron in progress; preserve all cursors, JSONL and fallback. Issues #2496/#2500.
+
+== 0.3.17 ==
+* Adapt browser-driven audit batches to measured PHP duration and memory pressure, without exceeding speeds 1–5. Remove unrelated WP-Cron warnings while preserving genuine AJAX failures. Issue #2498.
+
+== 0.3.14 ==
+* Remove the manual next-batch button in all audit screens and load the AJAX worker reliably from WordPress custom menus. Automatic batches retain progress, five CPU throughput speeds, pause and resume. Issue #2475.
+
+== 0.3.13 ==
+* Auditoria continua AJAX: procesa el siguiente lote tras cada respuesta, sin esperar al cron de WordPress mientras la pestaña admin permanezca abierta; cinco velocidades, cursor, pausa y JSONL. Issue #2444.
+
+== 0.3.11 ==
+* Recover overdue audit batches from the authenticated admin page; keep WP-Cron background execution, concurrency locking, original progress and JSONL exports. Issue #2444.
+
+== 0.3.10 ==
+* Five independent workload levels for each audit scope, safe background batch pacing and progress preservation.
+
+= 0.3.8 (2026-11-07) =
+* Cabecera administrativa con título, versión y fecha de publicación de esta versión, independiente de otras extensiones. Issue #2336.
+
+= 0.3.7 (2026-11-07) =
+* Evita la carga prematura de traducciones de metadatos al registrar el módulo de Core; registro diferido hasta init, preservando funcionalidad e idiomas. Issue #2330.
+
+HISTORIAL LEGADO — TAXOCOMMERCE AUDITOR
+
+TaxoCommerce SEO monolítico, versiones previas a la división modular.
+Los números aquí corresponden al MONOLITO, no al plugin independiente.
+Fuente: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/blob/staging/CHANGELOG.md
+La sección 2.0.0 marcada «Próxima versión» en la fuente no se considera publicación.
+
+ORIGEN Y TRANSICIÓN
+* The monolithic TaxoCommerce SEO 2.3.x contained the first Auditor quality reports; these historical releases are not standalone Auditor versions.
+* The historic review covered products, categories, posts, landing pages and FAQs, with separate quality findings and evidence.
+* Standalone Auditor 0.1.0 established five groups of checks based on native WordPress and WooCommerce data.
+* Standalone 0.2.0 restored the original Auditor checks and interface; 0.3.0 expanded complete audit results, JSON export, KPIs and decision context.
+* The independent reports were kept separate from the external traffic reporting now owned by Insights.
+
+CAMBIOS DEL MONOLITO (TEXTO VERIFICADO)
+
+## [2.4.1] - 2026-10-25
+Etapa del plugin central:
+[Versionado posterior] - Las versiones de Core, Images, Auditor, Suppliers, Insights, Distribution y el resto de extensiones evolucionan de forma independiente.
+
+## [2.4.0] - 2026-10-13
+Etapa del plugin central:
+[Resumen ejecutivo del ciclo 2.4.0] - **Contenidos y SEO:** evolución de Auditor por cinco ámbitos independientes (productos, categorías, posts, páginas/landings y FAQs), prioridades editoriales, evidencia y exportación JSON; mejoras de Analista, Solucionador, Ingeniero y Comparador.
+[Consolidación funcional] - La release consolida el trabajo ya integrado en staging desde 2.3.10, incluyendo la evolución de Dependiente, Ingeniero, Auditor, Ojeador, Analista, importaciones y el Gestor de workers.
+
+## [2.3.10] - 2026-10-06
+Etapa del plugin central:
+- Novedades distingue **Nueva categoría/familia**, **Hueco en catálogo**, **Producto/tecnología en tendencia** y **Expansión estratégica**, con exportación JSON auditable.
+- Auditor 0.11.0 añade una **cola editorial priorizada** por auditoría: P1 CORREGIR_AHORA, P2 ESPERAR_ENRIQUECIMIENTO, P3 MIGRAR_A_SOLUCIONADOR, P4 REVISAR y P5 INFORMATIVO.
+- Cada tarea de Auditor incluye `task_id`, estado, dependencia, evidencia, recomendación e impacto esperado; las contradicciones de identidad que necesitan proveedor quedan bloqueadas en `NEEDS_SOURCE_VERIFICATION` y las métricas de tráfico quedan pendientes de Analista.
+
+## [2.3.9] - 2026-09-30
+Etapa del plugin central:
+[Auditor, Analista y control de calidad] - Analista 3.8.3 corrige la contradicción entre **HACER AHORA** y acciones de vigilar/esperar/investigar: una tarea inmediata exige acción primaria ejecutable con verbo, objeto, destino, responsable y URL validada.
+[Auditor, Analista y control de calidad] - La tarjeta separa **Estado de la señal / Prioridad de trabajo / Tipo de intervención / Bloqueo** y `task_decision` pasa a ser la fuente única para contador, sección, etiqueta y JSON.
+[Auditor, Analista y control de calidad] - INVESTIGAR añade fuente de verificación y criterio de salida; las tareas ejecutadas no se duplican y el seguimiento usa un ID estable. JSON schema 9 y pruebas T01–T06.
+[Auditor, Analista y control de calidad] - Analista 3.8.2 corrige el exceso de **INVESTIGAR**: intenta resolver primero categorías/entidades locales y reserva ese bucket a modelo, entidad o destino realmente no resueltos.
+[Auditor, Analista y control de calidad] - Las oportunidades SEO bloqueadas por stock/precio/proveedor/margen se mantienen como **HACER DESPUÉS** con condición explícita de desbloqueo y bucket potencial, sin alterar artificialmente el score; GA4 queda como señal de medición separada y no bloquea por sí sola.
+[Auditor, Analista y control de calidad] - Cada tarea expone comprobaciones concretas, valor actual, owner, `unlock_condition`, `bucket_if_unblocked` y diagnóstico agregado de gates; JSON schema 8.
+[Auditor, Analista y control de calidad] - Analista 3.8.1 endurece el **plan de acción bajo demanda**: valida consulta ↔ entidad ↔ URL, detecta conflictos de modelo, penaliza muestras mínimas y separa prioridad de confianza antes de emitir instrucciones.
+[Auditor, Analista y control de calidad] - Añadidos buckets **INVESTIGAR** y **ESPERAR DATOS**, acciones atómicas, owner/dependencias, preparación comercial explícita y contrato auditable con baseline y revisiones 28/60/90; HACER_AHORA conserva el máximo de 10 sin rellenarlo artificialmente.
+[Auditor, Analista y control de calidad] - Analista 3.8.1 comprueba metadatos efectivos de plugin/plantilla antes de declarar title/meta ausentes, consulta cobertura publicada de Dependiente/Ingeniero/Comparador antes de sugerir nueva URL y añade 7 pruebas de aceptación más diagnóstico de Action Scheduler.
+[Auditor, Analista y control de calidad] - Analista 3.8.0 incorpora **Informe competitivo profundo**: dominios configurables, muestreo SERP automático con SerpApi → ScraperAPI, auditoría pública acotada, matriz 1–5 con confianza de evidencia, fortalezas/brechas, plan priorizado y exportación JSON.
+[Auditor, Analista y control de calidad] - Search Console, GA4 y Bing se mantienen exclusivos del dominio propio; los competidores se evalúan sólo con evidencia pública observable y los datos ausentes quedan como N/D.
+[Auditor, Analista y control de calidad] - Auditor 0.13.0 añade `contexto_de_decision`: consume exclusivamente snapshots/lecturas persistidas de Analista, Ojeador, Dependiente, Comparador y proveedores, sin abrir nuevas llamadas externas durante la auditoría.
+[Auditor, Analista y control de calidad] - Los estados de contexto distinguen `fresh`, `partial`, `stale` y `unavailable`; un dato ausente se conserva como `null` y no como cero.
+[Auditor, Analista y control de calidad] - La prioridad precomputada por Analista puede ordenar tareas dentro de la misma P1–P5, pero no cambia la clase interna del hallazgo ni sustituye a Solucionador.
+[Auditor, Analista y control de calidad] - Dividido **Auditor** en auditorías independientes por bloques: Productos, Categorías y arquitectura, Posts, Páginas/Landings, FAQs y Motor/índice de Dependiente.
+[Auditor, Analista y control de calidad] - Separados explícitamente **Auditor de contenidos** y **Auditor de Academia** para evitar mezclar diagnósticos de catálogo con aprendizaje.
+[Auditor, Analista y control de calidad] - Añadida una **puntuación interna de calidad SEO** por entidad, con desglose de relevancia, rigor, diferenciación, arquitectura semántica y preparación técnica.
+[Auditor, Analista y control de calidad] - Mejorado el informe de **Anomalías** para reducir falsos positivos en páginas funcionales/corporativas y añadir exportación JSON.
+[Auditor, Analista y control de calidad] - Añadido equilibrio semiautomático de categorías: propuestas de **división** para categorías heterogéneas y de **concentración** para categorías pequeñas, siempre con revisión/aprobación previa.
+[Auditor, Analista y control de calidad] - Separado el diagnóstico por tamaño de las propuestas ejecutables: se muestran categorías con más de 10 productos y categorías con 1–4 productos aunque todavía no exista una operación segura.
+[Auditor, Analista y control de calidad] - Mejorada la precisión de **Analista** y de los informes SEO para diferenciar mejor métricas de Google Search Console, GA4 y Bing.
+[Auditor, Analista y control de calidad] - Alineados los informes de GSC/GA4, excluyendo pruebas administrativas cuando corresponde y completando métricas de páginas.
+[Auditor, Analista y control de calidad] - Incorporada en **Estado del servidor → MySQL** una auditoría SQL de solo lectura con inventario, índices, EXPLAIN, métricas, histórico, gráficos y exportación JSON.
+
+## [2.3.6] - 2026-09-23
+Etapa del plugin central:
+[FAQs] - Mejorada la gestión y preparación de las FAQs para auditoría, análisis y evolución posterior.
+[Rendimiento y estabilidad] - Mejorada la estabilidad de las tareas de auditoría y diagnóstico.
+[Resumen de la release] - **Auditoría y validación** reducen falsos positivos y amplían los controles técnicos y SEO.
+
+## [2.3.4] 2026-09-13 Reorganización interna y consolidación de `seo-taxonomy`
+Etapa del plugin central:
+* correcciones y ampliaciones del Auditor de datos, incluyendo reducción de falsos positivos;
+
+## [2.3.3] - 2026-09-08
+Etapa del plugin central:
+[Mejorado] - Revisada la separación entre STAGING y PRO para evitar canibalización e indexación no deseada. (#161)
+
+## 2.3.2 - Consolidación operativa, Dependiente y catálogo
+Etapa del plugin central:
+- Amplía los informes y herramientas SEO, con nuevos filtros, exportaciones JSON, inventarios de contenidos, comparativas y controles para reducir canibalización y detectar contenido sin clasificar.
+
+## 2.2.0 - Supplier Import / Sync V2
+Etapa del plugin central:
+- Runs auditables y deteccion segura de bajas solo en catalogos completos sin errores.
+
+# \[1.5.0\]
+Etapa del plugin central:
+[Auditoría y validación] -   Auditoría estructural del sistema SEO.
+[Auditoría y validación] -   Validación de Clusters, Hubs Primarios, Hubs Secundarios y Categorías.
+[Auditoría y validación] -   Detección de anomalías estructurales.
+[Auditoría y validación] -   Validación de imágenes, plantillas y contenido.
+[Auditoría y validación] -   Informes de integridad.
+[Auditoría y validación] -   Exportación de tablas SEO.
+[Auditoría y validación] -   Herramientas de limpieza y validación de base de datos.
+
+DIVISIÓN EN PLUGINS AUTÓNOMOS
+El cierre ordinario del monolito está documentado en la versión 2.4.1 (25/10/2026).
+Las versiones independientes y sus cambios posteriores se registran en CHANGELOG.md.
+Véase docs/PLUGIN-HISTORY-SOURCES.md para referencias a los cambios y PR.

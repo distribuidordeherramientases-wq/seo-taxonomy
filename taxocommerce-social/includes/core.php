@@ -2968,9 +2968,9 @@ function tcsocial_network_render_notice()
     }
 
     if ('linkedin_oauth_failed' === $message) {
-        $detail = get_transient('seo_social_linkedin_oauth_error_' . get_current_user_id());
+        $detail = get_transient('tcsocial_linkedin_oauth_error_' . get_current_user_id());
         if ($detail) {
-            delete_transient('seo_social_linkedin_oauth_error_' . get_current_user_id());
+            delete_transient('tcsocial_linkedin_oauth_error_' . get_current_user_id());
             $text .= ' ' . $detail;
         }
     }
