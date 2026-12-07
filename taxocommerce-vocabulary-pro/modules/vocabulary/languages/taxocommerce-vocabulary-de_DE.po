@@ -1,0 +1,873 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: taxocommerce-vocabulary 0.3.25\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Plugin Name of the plugin
+#: taxocommerce-vocabulary.php includes/class-tcv-admin.php:20
+#: includes/class-tcv-admin.php:30
+msgid "TaxoCommerce Vocabulary"
+msgstr "TaxoCommerce Vocabulary"
+
+#. Description of the plugin
+#: taxocommerce-vocabulary.php
+msgid ""
+"Vocabulario semántico, atributos técnicos, clasificación asistida e "
+"importación/exportación para TaxoCommerce."
+msgstr "Semantisches Vokabular, technische Attribute, unterstützte Klassifizierung und Import/Export für TaxoCommerce."
+
+#. Author of the plugin
+#: taxocommerce-vocabulary.php
+msgid "David Perez"
+msgstr "David Perez"
+
+#: includes/class-tcv-admin.php:21 includes/class-tcv-admin.php:31
+msgid "Vocabulary"
+msgstr "Vokabular"
+
+#: includes/class-tcv-admin.php:120
+msgid "Dar de alta"
+msgstr "Neu hinzufügen"
+
+#: includes/class-tcv-admin.php:129
+msgid "Diccionario"
+msgstr "Wörterbuch"
+
+#: includes/class-tcv-admin.php:129 includes/class-tcv-admin.php:227
+#: includes/class-tcv-admin.php:239 includes/class-tcv-auto-test.php:257
+msgid "Grupo"
+msgstr "Gruppe"
+
+#: includes/class-tcv-admin.php:129
+msgid "Etiqueta"
+msgstr "Bezeichnung"
+
+#: includes/class-tcv-admin.php:129
+msgid "Slug"
+msgstr "Slug"
+
+#: includes/class-tcv-admin.php:129
+msgid "Origen"
+msgstr "Quelle"
+
+#: includes/class-tcv-admin.php:129 includes/class-tcv-admin.php:154
+#: includes/class-tcv-admin.php:227 includes/class-tcv-admin.php:239
+#: includes/class-tcv-admin.php:281 includes/class-tcv-auto-test.php:257
+msgid "Estado"
+msgstr "Status"
+
+#: includes/class-tcv-admin.php:133
+msgid "Se muestran como máximo 300 filas en esta vista."
+msgstr "In dieser Ansicht werden höchstens 300 Zeilen angezeigt."
+
+#: includes/class-tcv-admin.php:154
+msgid "Atributos técnicos canónicos"
+msgstr "Kanonische technische Attribute"
+
+#: includes/class-tcv-admin.php:154
+msgid ""
+"Definiciones propias de TaxoCommerce. No se convierten automáticamente en "
+"atributos WooCommerce."
+msgstr "TaxoCommerce-spezifische Definitionen. Sie werden nicht automatisch in WooCommerce-Attribute umgewandelt."
+
+#: includes/class-tcv-admin.php:154
+msgid "Atributo"
+msgstr "Attribut"
+
+#: includes/class-tcv-admin.php:154
+msgid "Tipo"
+msgstr "Typ"
+
+#: includes/class-tcv-admin.php:154
+msgid "Unidad"
+msgstr "Einheit"
+
+#: includes/class-tcv-admin.php:154
+msgid "Términos"
+msgstr "Begriffe"
+
+#: includes/class-tcv-admin.php:154
+msgid "Aliases"
+msgstr "Aliase"
+
+#: includes/class-tcv-admin.php:180
+msgid "Clasificador"
+msgstr "Klassifikator"
+
+#: includes/class-tcv-admin.php:180
+msgid ""
+"El análisis es correctivo y limitado. No recorre todo el catálogo: primero "
+"filtra y después analiza como máximo el número de filas seleccionado."
+msgstr "Die Analyse ist korrigierend und begrenzt. Sie durchsucht nicht den gesamten Katalog: Zuerst wird gefiltert, anschließend werden höchstens so viele Zeilen analysiert wie ausgewählt."
+
+#: includes/class-tcv-admin.php:185 includes/class-tcv-admin.php:239
+msgid "Categoría"
+msgstr "Kategorie"
+
+#: includes/class-tcv-admin.php:185
+msgid "Todas"
+msgstr "Alle"
+
+#: includes/class-tcv-admin.php:199
+msgid "Cobertura"
+msgstr "Abdeckung"
+
+#: includes/class-tcv-admin.php:205
+msgid "Prioridad"
+msgstr "Priorität"
+
+#: includes/class-tcv-admin.php:210 includes/class-tcv-admin.php:281
+msgid "Filas"
+msgstr "Zeilen"
+
+#: includes/class-tcv-admin.php:215
+msgid "Analizar filtro"
+msgstr "Gefilterte Auswahl analysieren"
+
+#: includes/class-tcv-admin.php:227
+msgid "Propuestas recientes"
+msgstr "Aktuelle Vorschläge"
+
+#: includes/class-tcv-admin.php:227
+msgid "Producto"
+msgstr "Produkt"
+
+#: includes/class-tcv-admin.php:227 includes/class-tcv-admin.php:239
+msgid "Propuesta"
+msgstr "Vorschlag"
+
+#: includes/class-tcv-admin.php:227 includes/class-tcv-admin.php:239
+msgid "Confianza"
+msgstr "Zuverlässigkeit"
+
+#: includes/class-tcv-admin.php:227
+msgid "Actualizado"
+msgstr "Aktualisiert"
+
+#: includes/class-tcv-admin.php:236
+msgid "Categoría ID"
+msgstr "Kategorie-ID"
+
+#: includes/class-tcv-admin.php:236
+msgid "Analizar categoría"
+msgstr "Kategorie analysieren"
+
+#: includes/class-tcv-admin.php:239
+msgid "Propuestas recientes de categorías"
+msgstr "Aktuelle Kategorievorschläge"
+
+#: includes/class-tcv-admin.php:281
+msgid "Control de integridad"
+msgstr "Integritätsprüfung"
+
+#: includes/class-tcv-admin.php:281
+msgid "Tabla"
+msgstr "Tabelle"
+
+#: includes/class-tcv-auto-test.php:219
+msgid "No tienes permisos para ejecutar Auto Test."
+msgstr "Du hast keine Berechtigung, den Auto-Test auszuführen."
+
+#: includes/class-tcv-auto-test.php:231
+msgid "No tienes permisos para Auto Test."
+msgstr "Du hast keine Berechtigung für den Auto-Test."
+
+#: includes/class-tcv-auto-test.php:235
+msgid "Auto Test de Vocabulary"
+msgstr "Vokabular-Auto-Test"
+
+#: includes/class-tcv-auto-test.php:235
+msgid ""
+"Comprobación de solo lectura de servicios, rutas, tablas, columnas, "
+"consultas limitadas y disponibilidad de exportación. No corrige datos ni "
+"ejecuta procesos. Se conservan los dos últimos informes por usuario durante "
+"30 días."
+msgstr "Schreibgeschützte Prüfung von Diensten, Routen, Tabellen, Spalten, begrenzten Abfragen und Exportverfügbarkeit. Es werden keine Daten verändert und keine Prozesse gestartet. Die letzten zwei Berichte pro Benutzer bleiben 30 Tage lang erhalten."
+
+#: includes/class-tcv-auto-test.php:240
+msgid "No hay un informe previo. Ejecuta Auto Test."
+msgstr "Es liegt kein früherer Bericht vor. Führe den Auto-Test aus."
+
+#: includes/class-tcv-auto-test.php:255
+msgid "No hay una ejecución anterior con la que comparar."
+msgstr "Es gibt keinen früheren Durchlauf zum Vergleich."
+
+#: includes/class-tcv-auto-test.php:257
+msgid "Prueba"
+msgstr "Test"
+
+#: includes/class-tcv-auto-test.php:257
+msgid "Diagnóstico"
+msgstr "Diagnose"
+
+#: includes/class-tcv-auto-test.php:257
+msgid "Tiempo"
+msgstr "Dauer"
+
+#: includes/class-tcv-auto-test.php:262
+msgid ""
+"Las tablas vacías no son errores técnicos. Auto Test no garantiza la calidad"
+" del catálogo ni prueba importaciones/restauraciones reales."
+msgstr "Leere Tabellen sind keine technischen Fehler. Der Auto-Test garantiert weder die Katalogqualität noch prüft er tatsächliche Importe oder Wiederherstellungen."
+
+#: includes/class-tcv-io.php:14 includes/class-tcv-portable.php:23
+msgid "No tienes permisos para gestionar Vocabulary."
+msgstr "Du hast keine Berechtigung, das Vokabular zu verwalten."
+
+#: includes/class-tcv-manual.php:8
+msgid "No tienes permisos para consultar este manual."
+msgstr "Du hast keine Berechtigung, dieses Handbuch anzuzeigen."
+
+#: includes/class-tcv-portable.php:33
+msgid "Catálogo completo · JSON portable"
+msgstr "Gesamter Katalog · portables JSON"
+
+#: includes/class-tcv-portable.php:34
+msgid ""
+"Copia portable para backup, análisis externo o traslado entre instalaciones."
+" Los IDs numéricos viajan solo como auditoría; el destino se resuelve "
+"mediante claves portables."
+msgstr "Portabler Datensatz für Sicherungen, externe Analysen oder die Übertragung zwischen Installationen. Numerische IDs dienen nur der Prüfung; das Ziel wird anhand portabler Schlüssel bestimmt."
+
+#: includes/class-tcv-portable.php:50
+msgid "Descargar JSON completo"
+msgstr "Vollständiges JSON herunterladen"
+
+#: includes/class-tcv-portable.php:51
+msgid ""
+"No incluye productos completos, imágenes, pedidos, usuarios ni configuración"
+" general de WordPress."
+msgstr "Enthält keine vollständigen Produkte, Bilder, Bestellungen, Benutzer oder allgemeinen WordPress-Einstellungen."
+
+#: includes/class-tcv-portable.php:53
+msgid "Importar catálogo"
+msgstr "Katalog importieren"
+
+#: includes/class-tcv-portable.php:54
+msgid "La simulación es obligatoria."
+msgstr "Ein Testlauf ist erforderlich."
+
+#: includes/class-tcv-portable.php:54
+msgid ""
+"Para aplicar debes volver a subir exactamente el mismo archivo y mantener el"
+" mismo modo."
+msgstr "Um den Import anzuwenden, lade genau dieselbe Datei erneut hoch und behalte denselben Modus bei."
+
+#: includes/class-tcv-portable.php:59
+msgid "Modo"
+msgstr "Modus"
+
+#: includes/class-tcv-portable.php:60
+msgid "MERGE · añadir/actualizar sin retirar asignaciones locales"
+msgstr "MERGE · hinzufügen/aktualisieren, ohne lokale Zuordnungen zu entfernen"
+
+#: includes/class-tcv-portable.php:61
+msgid "MIRROR · igualar asignaciones de los objetos incluidos"
+msgstr "MIRROR · Zuordnungen der enthaltenen Objekte abgleichen"
+
+#: includes/class-tcv-portable.php:63
+msgid "1. Simular importación"
+msgstr "1. Import simulieren"
+
+#: includes/class-tcv-portable.php:64
+msgid "2. Aplicar archivo simulado"
+msgstr "2. Simulierte Datei anwenden"
+
+#: includes/class-tcv-portable.php:69
+msgid ""
+"MIRROR sustituye las asignaciones incluidas de productos/categorías y sus "
+"atributos; por seguridad no borra maestros canónicos que no estén en el "
+"paquete."
+msgstr "MIRROR ersetzt die enthaltenen Produkt-/Kategoriezuordnungen und ihre Attribute; aus Sicherheitsgründen werden kanonische Stammdatensätze, die nicht im Paket enthalten sind, nicht gelöscht."
+
+msgid "Vocabulario canónico y atributos técnicos compartidos. Clasificador propone; Vocabulary conserva el dato canónico."
+msgstr "Gemeinsames kanonisches Vokabular und technische Attribute. Der Klassifikator macht Vorschläge; Vocabulary verwaltet die kanonischen Daten."
+
+msgid "Etiquetas"
+msgstr "Schlagwörter"
+
+msgid "Atributos"
+msgstr "Attribute"
+
+msgid "Importar / Exportar"
+msgstr "Importieren / Exportieren"
+
+msgid "Control"
+msgstr "Kontrolle"
+
+msgid "Autocheck"
+msgstr "Automatische Prüfung"
+
+msgid "Manual"
+msgstr "Handbuch"
+
+msgid "Alta de etiqueta"
+msgstr "Schlagwort hinzufügen"
+
+msgid "Nombre visible"
+msgstr "Anzeigename"
+
+msgid "Activa"
+msgstr "Aktiv"
+
+msgid "Inactiva"
+msgstr "Inaktiv"
+
+msgid "Activo"
+msgstr "Aktiv"
+
+msgid "Inactivo"
+msgstr "Inaktiv"
+
+msgid "Buscar"
+msgstr "Suchen"
+
+msgid "Producto, SKU o ID"
+msgstr "Produkt, SKU oder ID"
+
+msgid "Cobertura incompleta (falta alguna)"
+msgstr "Unvollständige Abdeckung (einige fehlen)"
+
+msgid "Sin etiquetas semánticas"
+msgstr "Keine semantischen Schlagwörter"
+
+msgid "Sin TIPO"
+msgstr "Ohne TYP"
+
+msgid "Sin ROL"
+msgstr "Ohne ROLLE"
+
+msgid "Sin APLICACIÓN"
+msgstr "Ohne ANWENDUNG"
+
+msgid "Sin PLATAFORMA"
+msgstr "Ohne PLATTFORM"
+
+msgid "Sin SUBTIPO"
+msgstr "Ohne UNTERTYP"
+
+msgid "Todas las anomalías"
+msgstr "Alle Auffälligkeiten"
+
+msgid "P1 · falta TIPO"
+msgstr "P1 · TYP fehlt"
+
+msgid "P2 · falta ROL"
+msgstr "P2 · ROLLE fehlt"
+
+msgid "P3 · falta APLICACIÓN"
+msgstr "P3 · ANWENDUNG fehlt"
+
+msgid "P4 · falta SUBTIPO"
+msgstr "P4 · UNTERTYP fehlt"
+
+msgid "P5 · falta PLATAFORMA"
+msgstr "P5 · PLATTFORM fehlt"
+
+msgid "Último análisis filtrado"
+msgstr "Letzte gefilterte Analyse"
+
+msgid "Procesados:"
+msgstr "Verarbeitet:"
+
+msgid "Generado:"
+msgstr "Erstellt:"
+
+msgid "Exportar JSON del análisis"
+msgstr "Analyse-JSON exportieren"
+
+msgid "Análisis puntual de categoría"
+msgstr "Analyse einer einzelnen Kategorie"
+
+msgid "Para revisar una categoría concreta sin recorrer el catálogo completo."
+msgstr "Eine bestimmte Kategorie prüfen, ohne den gesamten Katalog zu durchsuchen."
+
+msgid "Exporta/importa términos ROL, TIPO, APLICACIÓN, PLATAFORMA, SUBTIPO y la correspondencia TIPO → ROL."
+msgstr "Begriffe für ROLLE, TYP, ANWENDUNG, PLATTFORM und UNTERTYP sowie die Zuordnung TYP → ROLLE exportieren/importieren."
+
+msgid "Exportar CSV de etiquetas"
+msgstr "Schlagwörter als CSV exportieren"
+
+msgid "Exporta/importa definiciones de atributos, términos controlados y aliases. No incluye valores asignados a productos."
+msgstr "Attributdefinitionen, kontrollierte Begriffe und Aliase exportieren/importieren. Produktzugeordnete Werte sind nicht enthalten."
+
+msgid "Exportar CSV de atributos"
+msgstr "Attribute als CSV exportieren"
+
+msgid "Importar CSV"
+msgstr "CSV importieren"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Falta"
+msgstr "Fehlt"
+
+msgid "Exportar catálogo"
+msgstr "Katalog exportieren"
+
+msgid "Maestros: Vocabulary, TIPO → ROL y atributos"
+msgstr "Stammdaten: Vocabulary, TYP → ROLLE und Attribute"
+
+msgid "Producto → Vocabulary"
+msgstr "Produkt → Vocabulary"
+
+msgid "Categoría → Vocabulary"
+msgstr "Kategorie → Vocabulary"
+
+msgid "Producto → atributos canónicos"
+msgstr "Produkt → kanonische Attribute"
+
+msgid "Producto → etiquetas WooCommerce"
+msgstr "Produkt → WooCommerce-Schlagwörter"
+
+msgid "Última simulación:"
+msgstr "Letzte Simulation:"
+
+msgid "Inventario transversal de etiquetas y atributos con Clasificador automático y ejecución local."
+msgstr "Übergreifender Bestand an Schlagwörtern und Attributen mit automatischem Klassifikator und lokaler Ausführung."
+
+msgid "Manual de TaxoCommerce Vocabulary"
+msgstr "TaxoCommerce Vocabulary Handbuch"
+
+msgid "Manual de usuario"
+msgstr "Benutzerhandbuch"
+
+msgid "Manual técnico"
+msgstr "Technisches Handbuch"
+
+msgid "1. Manual de usuario"
+msgstr "1. Benutzerhandbuch"
+
+msgid "1.1 Para qué sirve Vocabulary"
+msgstr "1.1 Zweck von Vocabulary"
+
+msgid "1.2 Acceso y estructura"
+msgstr "1.2 Zugang und Aufbau"
+
+msgid "1.3 Etiquetas: altas y diccionario"
+msgstr "1.3 Schlagwörter: Hinzufügen und Wörterbuch"
+
+msgid "1.4 Atributos técnicos"
+msgstr "1.4 Technische Attribute"
+
+msgid "1.5 Clasificador"
+msgstr "1.5 Klassifikator"
+
+msgid "1.6 Importar / Exportar: CSV"
+msgstr "1.6 Import / Export: CSV"
+
+msgid "1.7 Catálogo portable: JSON"
+msgstr "1.7 Portabler Katalog: JSON"
+
+msgid "1.8 Control de integridad"
+msgstr "1.8 Integritätsprüfung"
+
+msgid "1.9 Auto Test"
+msgstr "1.9 Auto-Test"
+
+msgid "1.10 Secuencia recomendada"
+msgstr "1.10 Empfohlene Vorgehensweise"
+
+msgid "2. Manual técnico"
+msgstr "2. Technisches Handbuch"
+
+msgid "2.1 Componentes y arranque"
+msgstr "2.1 Komponenten und Start"
+
+msgid "2.2 Modelo de datos existente"
+msgstr "2.2 Vorhandenes Datenmodell"
+
+msgid "2.3 Contratos del clasificador"
+msgstr "2.3 Schnittstellen des Klassifikators"
+
+msgid "2.4 Rutas y seguridad"
+msgstr "2.4 Routen und Sicherheit"
+
+msgid "2.5 Importaciones y portabilidad"
+msgstr "2.5 Importe und Portabilität"
+
+msgid "2.6 Auto Test: alcance y persistencia"
+msgstr "2.6 Auto-Test: Umfang und Speicherung"
+
+msgid "2.7 Límites y pruebas"
+msgstr "2.7 Einschränkungen und Tests"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "The check failed but returned no source location."
+msgstr "Die Prüfung ist fehlgeschlagen, hat aber keine Quellcodeposition zurückgegeben."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect this check and rerun the analysis."
+msgstr "Prüfen Sie diese Kontrolle und führen Sie die Analyse erneut aus."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in the checks implemented for this file."
+msgstr "Keine Befunde in den für diese Datei implementierten Prüfungen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Die Installation oder Aktualisierung des Plugins muss überprüft werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin activation must require an explicit user action."
+msgstr "Die Plugin-Aktivierung muss eine ausdrückliche Benutzeraktion erfordern."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "Die Plugin-Deaktivierung muss eine ausdrückliche Benutzeraktion erfordern."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs a verified nonce in its execution path."
+msgstr "Eingabedaten einer Anfrage erfordern eine Nonce-Prüfung im Ausführungspfad."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request handler needs an appropriate user permission check."
+msgstr "Der Request-Handler muss die erforderlichen Benutzerberechtigungen prüfen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Request input needs contextual sanitization and validation."
+msgstr "Eingabedaten einer Anfrage erfordern kontextgerechte Bereinigung und Validierung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File upload requires validation and safe handling."
+msgstr "Dateiuploads erfordern Validierung und sichere Verarbeitung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "Der temporäre Pfad einer hochgeladenen Datei muss sicher validiert werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "Dynamisches CSS erfordert eine kontextspezifische Validierung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output variable needs context-appropriate escaping."
+msgstr "Die Ausgabevariable muss kontextgerecht maskiert werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Dem benutzerdefinierten WordPress-Hook fehlt das Plugin-spezifische Präfix."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "Der Ausgabepuffer wird möglicherweise nicht im selben Ausführungsablauf geschlossen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "An early exit may bypass output buffer closure."
+msgstr "Ein vorzeitiger Abbruch kann das Schließen des Ausgabepuffers umgehen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "Eine dynamische SQL-Abfrage erfordert die Validierung von Bezeichnern und Parametern."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "SQL construction and prepared statements need review."
+msgstr "Die SQL-Konstruktion und vorbereitete Anweisungen müssen überprüft werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "AJAX handler may be missing nonce verification."
+msgstr "Im AJAX-Handler fehlt möglicherweise die Nonce-Prüfung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Direct-file access protection needs review."
+msgstr "Der Schutz vor direktem Dateizugriff muss überprüft werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax error."
+msgstr "PHP-Syntaxfehler."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Prüfen Sie den markierten Code auf Einhaltung der WordPress-Anforderungen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
+msgstr "Bestätigen Sie eine ausdrückliche Administratoraktion und die WordPress-Berechtigungen. Andernfalls verwenden Sie die native WordPress-Plugin-Verwaltung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr "Prüfen Sie Nonce und Benutzerberechtigung im tatsächlichen Pfad der Eingabeverarbeitung."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr "Validieren Sie den Eingabetyp, bereinigen Sie Werte und prüfen Sie Uploads mit den WordPress-APIs."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr "Prüfen Sie die SQL-Parameter und verwenden Sie $wpdb->prepare() für nicht vertrauenswürdige Werte."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr "Prüfen Sie den Ausführungskontext und maskieren Sie die Ausgabe an der Ausgabestelle."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
+msgstr "Verwenden Sie ein eindeutiges Plugin-spezifisches Präfix und erhalten Sie die Kompatibilität durch eine geprüfte Migration."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr "Stellen Sie sicher, dass jeder Aufruf von ob_start() im selben logischen Ablauf geschlossen wird, auch in Fehlerpfaden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Korrigieren Sie die PHP-Syntax und führen Sie die Prüfung erneut aus."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inspect the source line and validate whether this warning requires a code change."
+msgstr "Prüfen Sie die Quellcodezeile und stellen Sie fest, ob diese Warnung eine Codeänderung erfordert."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors to fix"
+msgstr "Zu behebende Fehler"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No confirmed errors in the implemented checks."
+msgstr "Keine bestätigten Fehler in den implementierten Prüfungen."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Warnings to review"
+msgstr "Zu prüfende Warnungen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No warnings detected."
+msgstr "Keine Warnungen erkannt."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files without findings"
+msgstr "Dateien ohne Befunde"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No fully checked clean files yet."
+msgstr "Noch keine vollständig geprüften Dateien ohne Befunde."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unchecked or incomplete"
+msgstr "Nicht geprüft oder unvollständig"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All inventoried files have been checked."
+msgstr "Alle inventarisierten Dateien wurden geprüft."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Inventory"
+msgstr "Inventar"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Line"
+msgstr "Zeile"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Not checked."
+msgstr "Nicht geprüft."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Recommended action:"
+msgstr "Empfohlene Maßnahme:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Access denied."
+msgstr "Zugriff verweigert."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Run Code Check first."
+msgstr "Führen Sie zuerst die Codeprüfung aus."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Unable to create JSON."
+msgstr "JSON konnte nicht erstellt werden."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Autotest sections"
+msgstr "Abschnitte der Selbstprüfung"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Functionality Check"
+msgstr "Funktionsprüfung"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Code Check"
+msgstr "Codeprüfung"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
+msgstr "PHP-Syntax, WordPress-Struktur und Sicherheitsindikatoren ausschließlich für dieses Plugin. Für diese Analyse ist kein anderes Prüfwerkzeug erforderlich. Die Befunde ersetzen weder den offiziellen Plugin Check noch ein Sicherheitsaudit."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "CPU usage"
+msgstr "CPU-Auslastung"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Run Code Check"
+msgstr "Codeprüfung ausführen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Errors detected"
+msgstr "Fehler erkannt"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Review required: warnings found"
+msgstr "Überprüfung erforderlich: Warnungen gefunden"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr "Keine Befunde in den implementierten Prüfungen (keine WordPress.org-Zertifizierung)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Incomplete: not all files were checked"
+msgstr "Unvollständig: Nicht alle Dateien wurden geprüft"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Files analysed:"
+msgstr "Analysierte Dateien:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Findings:"
+msgstr "Befunde:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Distinct rules:"
+msgstr "Unterschiedliche Regeln:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security:"
+msgstr "Sicherheit:"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "All rules with findings"
+msgstr "Alle Regeln mit Befunden"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
+msgstr "Nur eigene statische Indikatoren. Offizieller Plugin Check, Sicherheitstests im laufenden Betrieb und Tests mit älteren PHP-Versionen wurden hier nicht durchgeführt."
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Progress"
+msgstr "Fortschritt"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Stop"
+msgstr "Stoppen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Continue batch"
+msgstr "Stapel fortsetzen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Resume"
+msgstr "Fortsetzen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Detailed results by file (technical view)"
+msgstr "Detaillierte Ergebnisse je Datei (technische Ansicht)"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Download JSON"
+msgstr "JSON herunterladen"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "File"
+msgstr "Datei"
+
+#: includes/class-taxocommerce-autotest-code.php
+msgid "Security"
+msgstr "Sicherheit"
+
+#: includes/admin-branding.php
+msgid "Version"
+msgstr "Version"
+
+#: includes/admin-branding.php
+msgid "Last updated"
+msgstr "Zuletzt aktualisiert"
+
+#: includes/admin-branding.php
+msgid "Version history and improvements"
+msgstr "Versionsverlauf und Verbesserungen"
+
+#: includes/class-tcv-admin.php
+msgid "El análisis filtrado es puntual y limitado. Para recorrer el catálogo completo utiliza el control por bloques de la sección anterior."
+msgstr "Die gefilterte Analyse ist einmalig und begrenzt. Verwenden Sie für den gesamten Katalog die stapelweise Verarbeitung im vorherigen Abschnitt."
+
+#: includes/class-tcv-admin.php
+msgid "Título"
+msgstr "Titel"
+
+#: includes/class-tcv-admin.php
+msgid "Revisión"
+msgstr "Prüfung"
+
+#: includes/class-tcv-admin.php
+msgid "(Producto sin título o no disponible)"
+msgstr "(Produkt ohne Titel oder nicht verfügbar)"
+
+#: includes/class-tcv-admin.php
+msgid "Aprobar y aplicar"
+msgstr "Genehmigen und anwenden"
+
+#: includes/class-tcv-admin.php
+msgid "Conflicto con etiqueta actual: revisar manualmente"
+msgstr "Konflikt mit dem aktuellen Schlagwort: manuell prüfen"
+
+#: includes/class-tcv-admin.php
+msgid "Revisar el vocabulario"
+msgstr "Vokabular prüfen"
+
+#: includes/class-tcv-admin.php
+msgid "Conceptos nuevos para normalizar"
+msgstr "Neue zu normalisierende Begriffe"
+
+#: includes/class-tcv-admin.php
+msgid "Agrupación orientativa de las últimas 500 propuestas. Al aprobar se crea únicamente el término maestro; para clasificar productos se vuelve a analizar el catálogo. Nunca se da de alta automáticamente."
+msgstr "Unverbindliche Gruppierung der letzten 500 Vorschläge. Bei der Genehmigung wird nur der Stammbegriff erstellt; zur Produktklassifizierung muss der Katalog erneut analysiert werden. Begriffe werden niemals automatisch angelegt."
+
+#: includes/class-tcv-admin.php
+msgid "Candidato"
+msgstr "Kandidat"
+
+#: includes/class-tcv-admin.php
+msgid "Productos"
+msgstr "Produkte"
+
+#: includes/class-tcv-admin.php
+msgid "Decisión"
+msgstr "Entscheidung"
+
+#: includes/class-tcv-admin.php
+msgid "Incorporar al maestro"
+msgstr "Zum Stammvokabular hinzufügen"
+
+msgid "No tienes permisos para ejecutar Autocheck."
+msgstr "Keine Berechtigung zum Ausführen von Autocheck."
+
+msgid "Sin permisos para descargar el autocheck."
+msgstr "Keine Berechtigung zum Herunterladen von Autocheck."
+
+msgid "Ejecuta el autocheck antes de descargar el JSON."
+msgstr "Führen Sie Autocheck aus, bevor Sie die JSON-Datei herunterladen."
+
+msgid "No se pudo generar el informe JSON."
+msgstr "Der JSON-Bericht konnte nicht erstellt werden."
+
+msgid "No tienes permisos para Autocheck."
+msgstr "Keine Berechtigung für Autocheck."
+
+msgid "Autocheck de Vocabulary"
+msgstr "Autocheck von Vocabulary"
+
+msgid "No hay un informe previo. Ejecuta Autocheck."
+msgstr "Es liegt kein früherer Bericht vor. Führen Sie Autocheck aus."
+
+msgid "Descargar resultados (JSON)"
+msgstr "Ergebnisse herunterladen (JSON)"
+
+msgid "Fecha de ejecución:"
+msgstr "Ausführungsdatum:"
+
+msgid "Las tablas vacías no son errores técnicos. Autocheck no garantiza la calidad del catálogo ni prueba importaciones/restauraciones reales."
+msgstr "Leere Tabellen sind keine technischen Fehler. Autocheck garantiert nicht die Katalogqualität und prüft keine tatsächlichen Importe oder Wiederherstellungen."
