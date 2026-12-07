@@ -108,6 +108,15 @@ verify( strpos( $admin, "'categories' === \$scope" ) !== false, 'Category-only r
 $controls = explode( 'public static function render()', explode( 'private static function render_scope_controls(', $admin )[1] )[0];
 verify( false === strpos( $admin, 'taxocommerce_auditor_render_local_plan' ), 'No obsolete bulk enrichment launcher in the prioritized plan' );
 verify( false !== strpos( $controls, 'taxocommerce_auditor_render_product_improvement' ), 'Bulk improvement remains available in product controls' );
+verify( false !== strpos( $controls, 'taxocommerce_auditor_unified_product_controls' ) && strpos( $controls, 'if ( $unified && ! $audit_active )' ) < strpos( $controls, 'taxocommerce-auditor-workload' ), 'Unified products panel replaces duplicate idle speed and start forms' );
+verify( 1 === \TaxoCommerce\Auditor\Runner::sanitize_filters( 'products', array( 'rows'=>1 ) )['rows'] && 37 === \TaxoCommerce\Auditor\Runner::sanitize_filters( 'products', array( 'rows'=>37 ) )['rows'], 'Both modes accept the same bounded product sample sizes' );
+verify( 25 === \TaxoCommerce\Auditor\Runner::sanitize_filters( 'products', array( 'rows'=>251 ) )['rows'], 'Oversized filtered audits remain bounded' );
+$GLOBALS['tca_admin'] = false;
+verify( false === \TaxoCommerce\Auditor\Runner::start_product_audit( false, array( 'mode'=>'full' ), 3 ), 'Shared read-only start requires administrator permission' );
+$GLOBALS['tca_admin'] = true;
+$GLOBALS['tca_options']['taxocommerce_auditor_state_products'] = array( 'status'=>'paused' );
+verify( false === \TaxoCommerce\Auditor\Runner::start_product_audit( false, array( 'mode'=>'full' ), 3 ), 'Shared form cannot replace a paused audit' );
+unset( $GLOBALS['tca_options']['taxocommerce_auditor_state_products'] );
 verify( false !== strpos( $admin, 'taxocommerce_auditor_render_plan_action' ), 'Individual prioritized actions remain available' );
 verify( false !== strpos( $admin, 'taxocommerce_auditor_report_views' ) && false !== strpos( $admin, 'taxocommerce_auditor_render_report_view' ), 'Authorized AI report extension contract remains unchanged' );
 verify( false === strpos( $controls, "self::action_form( \$scope, 'step'" ), 'No manual next-batch button in any audit scope' );

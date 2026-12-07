@@ -1,3 +1,7 @@
+## [0.3.31] — 2026-12-06 — Controles unificados (#3363)
+
+- Selección común de ámbito y velocidad para auditoría de solo lectura y mejora segura, conservando el motor existente y los dos informes JSON.
+
 ## [0.3.30] — 2026-12-06 — Auditoría y mejora en un recorrido (#3355)
 
 - Auditoría inicial, aplicación segura y verificación posterior en el mismo recorrido. Control de CPU existente, alcance completo o filtrado y dos JSON por ID del mismo recorrido (mejoras aplicadas y pendientes, con evidencia y motivo); bloqueo de escrituras ante evidencia insuficiente grave. Actualización de versión y regresiones de la política local estricta integrada previamente.
