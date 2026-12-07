@@ -69,8 +69,10 @@ final class TCV_Pro {
         require_once dirname( __DIR__ ) . '/modules/vocabulary/taxocommerce-vocabulary.php';
         require_once dirname( __DIR__ ) . '/modules/auditor/taxocommerce-auditor.php';
         require_once __DIR__ . '/class-tcv-pro-admin.php';
+        require_once __DIR__ . '/class-tcv-pro-ai-review.php';
         self::$loaded = true;
         TCV_Pro_Admin::boot();
+        TCV_Pro_AI_Review::boot();
         add_action( 'taxocommerce_core_register_modules', array( __CLASS__, 'register_core' ) );
         if ( function_exists( 'taxocommerce_core' ) && did_action( 'taxocommerce_core_loaded' ) ) {
             self::register_core( taxocommerce_core() );
