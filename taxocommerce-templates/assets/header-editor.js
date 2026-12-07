@@ -32,7 +32,7 @@
             logo: 'Logotipo', title: 'Título', tagline: 'Descripción',
             menu: 'Menú', search: 'Buscador', image: 'Imagen', button: 'Botón',
             links: 'Enlace', cart: 'Carrito', account: 'Mi cuenta', spacer: 'Espaciador',
-            text: 'Texto libre', phone: 'Teléfono', email: 'Correo electrónico'
+            text: 'Texto libre', phone: 'Teléfono', email: 'Correo electrónico', shortcode: 'Shortcode externo'
         };
         var iconOptions = {
             phone: 'Teléfono', email: 'Correo', whatsapp: 'WhatsApp',
@@ -197,6 +197,39 @@
             col.appendChild(pick); inspector.appendChild(col);
             if (['title', 'tagline', 'button', 'links', 'phone', 'email'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field('Texto', b.text, function (v) { b.text = v; }));
+            }
+            if (b.type === 'shortcode') {
+                var codeLabel = el('label', null, 'tct-header-field');
+                codeLabel.appendChild(el('span', 'Shortcode registrado por otro plugin'));
+                var codeInput = el('input');
+                codeInput.type = 'text';
+                codeInput.maxLength = 600;
+                codeInput.placeholder = '[nombre_shortcode atributo="valor"]';
+                codeInput.value = b.text || '';
+                codeLabel.appendChild(codeInput);
+                inspector.appendChild(codeLabel);
+                var hint = el('p', null, 'description');
+                inspector.appendChild(hint);
+                function updateShortcodeStatus() {
+                    var value = (codeInput.value || '').trim();
+                    var match = /^\[([A-Za-z][A-Za-z0-9_-]{0,63})(?:[ \t]+[^\[\]<>]{1,512})?[ \t]*\/?\]$/.exec(value);
+                    if (!value) {
+                        hint.textContent = 'Introduce el shortcode exacto facilitado por su plugin.';
+                    } else if (!match) {
+                        hint.textContent = 'Solo se admite un shortcode simple; sin PHP, HTML ni shortcodes anidados.';
+                    } else if ((config.registeredShortcodes || []).indexOf(match[1]) < 0) {
+                        hint.textContent = 'El shortcode ' + match[1] + ' no está registrado ahora. No se mostrará contenido hasta que el plugin correspondiente lo registre.';
+                    } else {
+                        hint.textContent = 'Shortcode registrado. Se mostrará usando la función de su plugin.';
+                    }
+                }
+                codeInput.addEventListener('input', function () {
+                    b.text = codeInput.value;
+                    updateShortcodeStatus();
+                    changed();
+                });
+                updateShortcodeStatus();
+                inspector.appendChild(el('p', 'Ejemplo de Dependiente: [taxocommerce_dependiente_moderno]. El bloque Buscador sigue disponible por separado.', 'description'));
             }
             if (b.type === 'text') {
                 var freeLabel = el('label', null, 'tct-header-field');
