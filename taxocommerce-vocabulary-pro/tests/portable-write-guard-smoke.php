@@ -89,8 +89,9 @@ if ( 'cli-server' === PHP_SAPI ) {
             ++$this->mutation_count;
             if ( ( 'false_' . $this->mutation_count ) === $scenario ||
                 ( 'rollback_false' === $scenario && 2 === $this->mutation_count ) ||
-                ( 'false_empty_error' === $scenario && 1 === $this->mutation_count ) ) {
+                ( in_array( $scenario, array( 'false_empty_error', 'false_html_error' ), true ) && 1 === $this->mutation_count ) ) {
                 $this->last_error = 'false_empty_error' === $scenario ? '' : 'Fixture SQL failure at mutation ' . $this->mutation_count . '.';
+                if ( 'false_html_error' === $scenario ) { $this->last_error = '<script>fixture</script> & database'; }
                 return false;
             }
             if ( 'failure' === $scenario && 0 === strpos( ltrim( $query ), 'INSERT' ) ) {
@@ -346,7 +347,7 @@ try {
             tcvp_released( $rejected );
         }
 
-        foreach ( array( 'start_false', 'commit_false', 'false_empty_error', 'tag_error', 'rollback_false', 'zero_success' ) as $scenario ) {
+        foreach ( array( 'start_false', 'commit_false', 'false_empty_error', 'false_html_error', 'tag_error', 'rollback_false', 'zero_success' ) as $scenario ) {
             tcvp_request( $address, 'normal', $complete_document, 'preview', $mode );
             $response = tcvp_request( $address, $scenario, $complete_document, 'apply', $mode );
             $sql = array_column( tcvp_events( $response, 'write' ), 'sql' );
@@ -361,6 +362,10 @@ try {
                     tcvp_check( 'ROLLBACK' === end( $sql ) && false !== strpos( rawurldecode( $status['tcv_message'] ), 'ROLLBACK: Fixture rollback failure.' ), 'Rollback failure must remain an explicit error.' );
                 } else {
                     tcvp_check( 'ROLLBACK' === end( $sql ) && ! $response['pending_writes'] && ! $response['transaction_open'], 'A failed apply or commit must roll back staged writes.' );
+                    if ( 'false_html_error' === $scenario ) {
+                        $message = rawurldecode( $status['tcv_message'] );
+                        tcvp_check( false === strpos( $message, '<script>' ) && false !== strpos( $message, '&lt;script&gt;fixture&lt;/script&gt; &amp; database' ), 'Database exception output must escape HTML without losing its diagnostic.' );
+                    }
                 }
             }
             tcvp_released( $response );

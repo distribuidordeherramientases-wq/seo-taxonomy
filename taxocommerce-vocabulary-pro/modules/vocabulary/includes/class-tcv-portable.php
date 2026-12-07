@@ -810,7 +810,7 @@ final class TCV_Portable {
     private static function check_database_write( $result ) {
         global $wpdb;
         if ( false === $result ) {
-            throw new RuntimeException( $wpdb->last_error ?: __( 'Error', 'taxocommerce-vocabulary-pro' ) );
+            throw new RuntimeException( esc_html( $wpdb->last_error ?: __( 'Error', 'taxocommerce-vocabulary-pro' ) ) );
         }
     }
 
