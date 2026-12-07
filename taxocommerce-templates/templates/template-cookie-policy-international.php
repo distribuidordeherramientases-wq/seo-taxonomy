@@ -54,6 +54,13 @@ body.dht-cookie-policy-intl{margin:0;min-height:100vh;display:flex;flex-directio
 </head>
 <body <?php body_class( 'dht-cookie-policy-intl' ); ?>>
 <?php wp_body_open(); ?>
+<?php
+$taxocommerce_templates_published_header = class_exists( 'TCT_Header_Frontend', false )
+    ? TCT_Header_Frontend::render_current( $market ) : '';
+if ( '' !== $taxocommerce_templates_published_header ) :
+    echo $taxocommerce_templates_published_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared header renderer escapes its dynamic output.
+else :
+?>
 <header class="dht-policy-header" role="banner">
   <div class="dht-policy-wrap dht-policy-head">
     <div>
@@ -63,6 +70,10 @@ body.dht-cookie-policy-intl{margin:0;min-height:100vh;display:flex;flex-directio
     <div><?php dht_pilot_render_country_switcher( $market ); ?></div>
   </div>
 </header>
+<?php
+endif;
+unset( $taxocommerce_templates_published_header );
+?>
 <main id="main" class="dht-policy-main"><div class="dht-policy-wrap">
 <?php while ( have_posts() ) : the_post(); ?>
   <article id="post-<?php the_ID(); ?>">
@@ -82,3 +93,4 @@ body.dht-cookie-policy-intl{margin:0;min-height:100vh;display:flex;flex-directio
 <?php wp_footer(); ?>
 </body>
 </html>
+

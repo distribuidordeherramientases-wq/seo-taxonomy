@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Templates
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-templates/
  * Description: Standalone WordPress/WooCommerce request-template routing, SEO role assignments and migration audit.
- * Version: 0.4.47
+ * Version: 0.4.48
  * Release Date: 2026-12-07
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Templates_Autotest_Code::boot();
-define('TCT_VERSION','0.4.47');
+define('TCT_VERSION','0.4.48');
 define('TCT_FILE',__FILE__);
 define('TCT_DIR',plugin_dir_path(__FILE__));
 define('TCT_URL',plugin_dir_url(__FILE__));
@@ -29,6 +29,9 @@ require_once TCT_DIR . 'includes/class-tct-request-admin.php';
 require_once TCT_DIR . 'includes/class-tct-template-editor.php';
 require_once TCT_DIR . 'includes/class-tct-front-composer.php';
 require_once TCT_DIR . 'includes/class-tct-header-editor.php';
+require_once TCT_DIR . 'includes/class-tct-header-renderer.php';
+require_once TCT_DIR . 'includes/class-tct-header-publication.php';
+require_once TCT_DIR . 'includes/class-tct-header-frontend.php';
 require_once TCT_DIR . 'includes/class-tct-unified-manager.php';
 require_once TCT_DIR . 'includes/class-tct-routing-admin.php';
 require_once TCT_DIR . 'includes/class-tct-designs.php';
@@ -139,11 +142,14 @@ final class TaxoCommerce_Templates {
         add_action('admin_enqueue_scripts',array('TCT_Front_Composer','enqueue'));
         add_action('admin_enqueue_scripts',array('TCT_Header_Editor','enqueue'));
         add_action('admin_post_tct_header_save',array('TCT_Header_Editor','save'));
+        add_action('admin_post_tct_header_publication',array('TCT_Header_Publication','handle'));
+        add_action('wp_ajax_tct_header_audit',array('TCT_Header_Publication','ajax_audit'));
+        TCT_Header_Frontend::boot();
         add_action('admin_enqueue_scripts',array('TCT_Designs','enqueue'));
         add_action('admin_post_tct_design_create',array('TCT_Designs','create'));
         add_action('admin_post_tct_design_save',array('TCT_Designs','save'));
-        // No frontend hooks at all while policies are suspended. Admin/editor,
-        // saved routes and the master switch remain fully operational.
+        // Public routing and header adapters stay suspended with policies off.
+        // The header shortcode remains registered but produces no public output.
         if (self::policies_enabled()) {
             add_filter( 'document_title_parts', array( 'TCT_SEO_Title', 'concise_parts' ), 99 );
             add_filter('wc_get_template',array('TCT_Request_Registry','resolve_woocommerce_partial'),40,5);
@@ -635,3 +641,4 @@ add_action( 'init', static function () {
         load_textdomain( $domain, $catalog );
     }
 }, 1 );
+

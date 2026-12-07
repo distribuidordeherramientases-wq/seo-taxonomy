@@ -1,4 +1,4 @@
-/* Header draft editor, deliberately isolated from public routing. */
+/* Header editing with an authenticated, read-only rendering audit. Publication is explicit. */
 (function () {
     'use strict';
     document.addEventListener('DOMContentLoaded', function () {
@@ -19,42 +19,26 @@
         var blocks = document.getElementById('tct-header-blocks');
         var inspector = document.getElementById('tct-header-inspector');
         var preview = document.getElementById('tct-header-preview');
+        var livePreview = document.getElementById('tct-header-live-preview');
+        var audit = document.getElementById('tct-header-audit');
+        var auditJson = document.getElementById('tct-header-audit-json');
+        var auditHtml = document.getElementById('tct-header-audit-html');
+        var auditStatus = document.getElementById('tct-header-audit-status');
+        var copyStatus = document.getElementById('tct-header-audit-copy-status');
+        var auditTimer = null, auditController = null, auditSequence = 0, auditKey = '';
+        var auditReady = false;
+        function message(key) { return config.i18n && config.i18n[key] ? config.i18n[key] : ''; }
         var labels = {
             logo: 'Logotipo', title: 'Título', tagline: 'Descripción',
             menu: 'Menú', search: 'Buscador', image: 'Imagen', button: 'Botón',
             links: 'Enlace', cart: 'Carrito', account: 'Mi cuenta', spacer: 'Espaciador',
             text: 'Texto libre', phone: 'Teléfono', email: 'Correo electrónico'
         };
-        var palettes = {
-            blue: ['#173b72', '#3077cb', '#ffffff'],
-            red: ['#8f2638', '#d94b57', '#ffffff'],
-            green: ['#245a47', '#5b9878', '#ffffff'],
-            brown: ['#65432b', '#bc8953', '#ffffff'],
-            neutral: ['#242b34', '#64748b', '#ffffff'],
-            violet: ['#52358a', '#9168ca', '#ffffff'],
-            white: ['#ffffff', '#f3f5f7', '#172b4d']
-        };
         var iconOptions = {
-            phone: ['Teléfono', '☎'], email: ['Correo', '✉'], whatsapp: ['WhatsApp', '💬'],
-            globe: ['Web', '◎'], flag_es: ['España', '🇪🇸'], flag_fr: ['Francia', '🇫🇷'],
-            flag_de: ['Alemania', '🇩🇪'], flag_nl: ['Países Bajos', '🇳🇱'], flag_us: ['Estados Unidos', '🇺🇸']
+            phone: 'Teléfono', email: 'Correo', whatsapp: 'WhatsApp',
+            globe: 'Web', flag_es: 'España', flag_fr: 'Francia',
+            flag_de: 'Alemania', flag_nl: 'Países Bajos', flag_us: 'Estados Unidos'
         };
-        // Choose the high-contrast foreground from actual relative luminance (WCAG 2.x).
-        function luminance(hex) {
-            var values = (hex || '#ffffff').replace('#', '').match(/.{2}/g);
-            if (!values || values.length !== 3) { return 1; }
-            var rgb = values.map(function (part) {
-                var x = parseInt(part, 16) / 255;
-                return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
-            });
-            return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-        }
-        function foreground(background) {
-            var L = luminance(background);
-            var dark = (L + 0.05) / 0.05;
-            var light = 1.05 / (L + 0.05);
-            return dark >= light ? '#000000' : '#ffffff';
-        }
         var device = 'desktop', selected = '', dirty = false;
         var all = JSON.parse(JSON.stringify(config.configs));
         function current() { return all[market.value][device]; }
@@ -248,7 +232,7 @@
                     iconLabel.appendChild(el('span', 'Icono del botón'));
                     var iconSelect = el('select');
                     Object.keys(iconOptions).forEach(function (key) {
-                        var option = el('option', iconOptions[key][0]); option.value = key;
+                        var option = el('option', iconOptions[key]); option.value = key;
                         option.selected = key === (b.icon || 'phone');
                         iconSelect.appendChild(option);
                     });
@@ -372,88 +356,152 @@
                 blocks.appendChild(makeRow(1, current().second_columns));
             }
         }
-        function previewBlock(b) {
-            var content;
-            if (b.type === 'logo') { content = el('strong', config.siteName || 'Mi tienda'); }
-            else if (b.type === 'title') { content = el('strong', b.text || config.siteName || 'Mi tienda'); }
-            else if (b.type === 'tagline') { content = el('small', b.text || config.siteDescription || 'Descripción de la tienda'); }
-            else if (b.type === 'search') { content = el('div', 'Buscar productos…  ⌕', 'tct-header-search-demo'); }
-            else if (b.type === 'menu') { content = el('span', 'Inicio · Productos · Contacto'); }
-            else if (b.type === 'cart') { content = el('span', 'Carrito'); }
-            else if (b.type === 'account') { content = el('span', 'Mi cuenta'); }
-            else if (b.type === 'spacer') { content = el('div', ' ', 'tct-header-spacer'); }
-            else if (b.type === 'text') { content = el('span', b.text || 'Texto libre'); }
-            else if (b.type === 'phone') { content = el('span', b.text || 'Teléfono'); }
-            else if (b.type === 'email') { content = el('span', b.text || 'Correo electrónico'); }
-            else if (b.type === 'button') {
-                var style = b.button_style || 'text';
-                content = el('span', null, 'tct-header-preview-button');
-                if (style === 'icon' || style === 'icon_text') {
-                    var icon = el('span', (iconOptions[b.icon] || iconOptions.phone)[1], 'tct-header-preview-icon');
-                    icon.setAttribute('aria-hidden', 'true');
-                    content.appendChild(icon);
-                }
-                if (style === 'image' || style === 'image_text') {
-                    var imageUrl = b.image_id && config.images ? config.images[b.image_id] : '';
-                    if (imageUrl) {
-                        var image = el('img');
-                        image.src = imageUrl;
-                        image.alt = '';
-                        image.className = 'tct-header-preview-button-image';
-                        content.appendChild(image);
-                    } else { content.appendChild(el('span', '▧', 'tct-header-preview-icon')); }
-                }
-                if (['text', 'icon_text', 'image_text'].indexOf(style) >= 0) {
-                    content.appendChild(el('span', b.text || 'Botón'));
-                }
-                if (style === 'icon' || style === 'image') {
-                    content.title = b.text || labels.button;
-                    content.setAttribute('aria-label', b.text || labels.button);
-                }
-            }
-            else if (b.type === 'image') { content = el('span', b.image_id ? 'Imagen #' + b.image_id : 'Selecciona imagen'); }
-            else { content = el('span', b.text || labels[b.type]); }
-            // The attachment ID is persisted; resolve URLs from WordPress when reopening drafts.
-            if (b.type === 'image' || b.type === 'logo') {
-                var url = b.image_id && config.images ? config.images[b.image_id] : '';
-                if (!url && b.type === 'logo' && !b.image_id) { url = config.logoUrl || ''; }
-                if (url) {
-                    content = el('img');
-                    content.src = url;
-                    content.alt = b.text || labels[b.type];
-                }
-            }
-            content.classList.add('tct-header-preview-block');
-            return content;
+        function auditEnvelope() {
+            return {
+                schema_version: 1,
+                plugin_version: config.version || '',
+                market: market.value,
+                scope: 'draft',
+                configuration: all[market.value]
+            };
         }
-        function drawPreview() {
-            preview.replaceChildren();
-            var p = palettes[current().palette] || palettes.blue;
-            preview.style.backgroundColor = p[0];
-            preview.style.color = foreground(p[0]);
-            function addRow(rowNumber, dimensions) {
-                var row = el('div', null, 'tct-header-preview-columns');
-                dimensions.forEach(function (width, i) {
-                    var c = el('div', null, 'tct-header-preview-column');
-                    c.style.flex = width + ' 1 0';
-                    current().blocks.filter(function (b) {
-                        return b.enabled && (b.row || 0) === rowNumber && b.column === i;
-                    }).forEach(function (b) { c.appendChild(previewBlock(b)); });
-                    row.appendChild(c);
+        function setAuditState(state, text) {
+            if (audit) { audit.dataset.state = state; }
+            if (auditStatus) { auditStatus.textContent = text; }
+            auditReady = state === 'ready';
+            document.querySelectorAll('[data-tct-audit-copy="html"], [data-tct-audit-download="html"]').forEach(function (button) {
+                button.disabled = !auditReady;
+            });
+        }
+        function previewDevice() {
+            if (!preview || !livePreview) { return; }
+            preview.dataset.previewDevice = device;
+            livePreview.style.width = device === 'mobile' ? '390px' : '1100px';
+            livePreview.title = message(device === 'mobile' ? 'previewMobile' : 'previewDesktop');
+        }
+        // Clear obsolete output before a new request: neither audit nor preview may show an older draft as current.
+        function drawPreview(force) {
+            previewDevice();
+            var json = JSON.stringify(all[market.value]);
+            var key = market.value + '\n' + json;
+            if (key === auditKey && !force) { return; }
+            auditKey = key;
+            var sequence = ++auditSequence;
+            window.clearTimeout(auditTimer);
+            if (auditController) { auditController.abort(); }
+            if (auditJson) { auditJson.value = JSON.stringify(auditEnvelope(), null, 2); }
+            if (auditHtml) { auditHtml.value = ''; }
+            if (livePreview) { livePreview.removeAttribute('srcdoc'); livePreview.hidden = true; }
+            if (copyStatus) { copyStatus.textContent = ''; }
+            setAuditState('pending', message('auditPending'));
+            if (!config.auditUrl || !config.auditNonce || !window.fetch) {
+                setAuditState('error', message('auditUnavailable'));
+                return;
+            }
+            auditTimer = window.setTimeout(function () {
+                var data = new URLSearchParams();
+                data.set('action', 'tct_header_audit');
+                data.set('nonce', config.auditNonce);
+                data.set('market', market.value);
+                data.set('header_json', json);
+                auditController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                var options = {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                    body: data.toString()
+                };
+                if (auditController) { options.signal = auditController.signal; }
+                fetch(config.auditUrl, options).then(function (response) {
+                    if (!response.ok) { throw new Error('audit_http'); }
+                    return response.json();
+                }).then(function (response) {
+                    if (sequence !== auditSequence) { return; }
+                    if (!response || !response.success || !response.data ||
+                        typeof response.data.json !== 'string' || typeof response.data.html !== 'string' ||
+                        typeof response.data.preview !== 'string') {
+                        throw new Error('audit_invalid');
+                    }
+                    if (auditJson) { auditJson.value = response.data.json; }
+                    if (auditHtml) { auditHtml.value = response.data.html; }
+                    if (livePreview) {
+                        livePreview.setAttribute('sandbox', '');
+                        livePreview.setAttribute('referrerpolicy', 'no-referrer');
+                        livePreview.srcdoc = response.data.preview;
+                        livePreview.hidden = false;
+                    }
+                    setAuditState('ready', message('auditReady'));
+                }).catch(function (error) {
+                    if (sequence !== auditSequence || error.name === 'AbortError') { return; }
+                    setAuditState('error', message('auditError'));
                 });
-                preview.appendChild(row);
+            }, 500);
+        }
+        function auditContent(format) {
+            if (format === 'html') { return auditReady && auditHtml ? auditHtml.value : ''; }
+            return format === 'json' && auditJson ? auditJson.value : '';
+        }
+        function selectAuditText(format) {
+            var field = format === 'html' ? auditHtml : auditJson;
+            if (!field) { return; }
+            // Make the source visible when the audit is placed in a collapsed details panel.
+            var details = field.closest('details');
+            if (details) { details.open = true; }
+            field.focus();
+            field.select();
+            if (copyStatus) { copyStatus.textContent = message('auditSelectToCopy'); }
+        }
+        document.querySelectorAll('[data-tct-audit-copy]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var format = button.dataset.tctAuditCopy;
+                var text = auditContent(format);
+                if (!text) { return; }
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(function () {
+                        if (copyStatus) { copyStatus.textContent = message('auditCopied'); }
+                    }).catch(function () { selectAuditText(format); });
+                } else { selectAuditText(format); }
+            });
+        });
+        document.querySelectorAll('[data-tct-audit-download]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var format = button.dataset.tctAuditDownload;
+                var text = auditContent(format);
+                if (!text) { return; }
+                var blob = new Blob([text], { type: format === 'html' ? 'text/html;charset=utf-8' : 'application/json;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = 'taxocommerce-header-' + market.value.toLowerCase() + '-draft.' + format;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                if (copyStatus) { copyStatus.textContent = message('auditDownloaded'); }
+            });
+        });
+        var refresh = document.getElementById('tct-header-audit-refresh');
+        if (refresh) { refresh.addEventListener('click', function () { drawPreview(true); }); }
+        function publicationState() {
+            var state = config.publications && config.publications[market.value] ? config.publications[market.value] : {};
+            ['tct-header-revision', 'tct-header-published-revision'].forEach(function (id) {
+                var field = document.getElementById(id);
+                if (field) { field.value = state.revision || ''; }
+            });
+            var publishedMarket = document.getElementById('tct-header-published-market');
+            if (publishedMarket) { publishedMarket.value = market.value; }
+            var status = document.getElementById('tct-header-publication-status');
+            if (status) {
+                status.textContent = message(state.active ? (state.policiesEnabled ? 'publicationActive' : 'publicationSuspended') : 'publicationNone');
             }
-            addRow(0, current().columns);
-            if (current().second_row) {
-                if (current().separator_enabled) {
-                    var divider = el('div', null, 'tct-header-preview-divider');
-                    divider.style.borderTopColor = current().separator_color || '#ffffff';
-                    preview.appendChild(divider);
-                }
-                addRow(1, current().second_columns);
-            }
+            var restore = document.getElementById('tct-header-restore');
+            var disable = document.getElementById('tct-header-disable');
+            if (restore) { restore.hidden = !state.hasPrevious; }
+            if (disable) { disable.hidden = !state.active; }
+            var actions = document.getElementById('tct-header-publication-actions');
+            if (actions) { actions.hidden = !state.hasPrevious && !state.active; }
         }
         function draw() {
+            publicationState();
             columnsInput.value = String(current().columns.length);
             paletteInput.value = current().palette;
             secondRowInput.checked = !!current().second_row;
@@ -489,17 +537,43 @@
         document.querySelectorAll('[data-device]').forEach(function (button) {
             button.addEventListener('click', function () { switchDevice(button.dataset.device); });
         });
-        market.addEventListener('change', function (event) {
-            if (dirty && !window.confirm('Hay cambios sin guardar. ¿Descartarlos?')) {
-                market.value = market.dataset.previous || 'ES'; return;
+        market.addEventListener('change', function () {
+            var previousMarket = market.dataset.previous || 'ES';
+            if (dirty) {
+                if (!window.confirm('Hay cambios sin guardar. ¿Descartarlos?')) {
+                    market.value = previousMarket; return;
+                }
+                all[previousMarket] = JSON.parse(JSON.stringify(config.configs[previousMarket]));
             }
             market.dataset.previous = market.value;
             selected = ''; dirty = false; draw();
         });
         market.dataset.previous = market.value;
-        root.addEventListener('submit', function () {
+        root.addEventListener('submit', function (event) {
+            var submitter = event.submitter;
+            if (submitter && submitter.name === 'header_operation' && submitter.value === 'publish') {
+                var marketName = market.options[market.selectedIndex].text;
+                if (!window.confirm(message('publishConfirm').replace('%s', marketName))) {
+                    event.preventDefault();
+                    return;
+                }
+            }
             document.getElementById('tct-header-json').value = JSON.stringify(all[market.value]);
         });
+        var publicationActions = document.getElementById('tct-header-publication-actions');
+        if (publicationActions) {
+            publicationActions.addEventListener('submit', function (event) {
+                var operation = event.submitter ? event.submitter.value : '';
+                if (operation !== 'restore' && operation !== 'disable') {
+                    event.preventDefault();
+                    return;
+                }
+                var confirmation = message(operation === 'restore' ? 'restoreConfirm' : 'disableConfirm');
+                if (dirty) { confirmation += '\n\n' + message('unsavedActionConfirm'); }
+                if (!window.confirm(confirmation)) { event.preventDefault(); }
+            });
+        }
         draw();
     });
 }());
+

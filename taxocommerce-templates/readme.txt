@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.47
+Stable tag: 0.4.48
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,15 @@ TaxoCommerce Templates is a standalone request-template routing and management p
 * Request types: WordPress front page, posts, pages, archives, taxonomies, search, 404, custom post types and registered public taxonomies, as well as classic WooCommerce shop/cart/checkout/account/order pages and selected native WooCommerce PHP template hooks.
 * Editorial roles: retain cluster, primary and secondary hub, landing and mail-template assignments using compatible `seo_nodes`, `seo_templates` and `seo_mail_templates` records. Mobile and desktop variants belong to one primary assignment.
 * Template library: inspect built-in source code read-only; create, duplicate, download and edit custom PHP templates; upload PHP files subject to syntax checking and a 1 MiB limit; back up custom files before replacement.
+* Header designer: keep desktop/mobile drafts per market, explicitly publish a separate snapshot, restore the previous publication or return to the original header. Preview and export readable JSON/HTML for external review using the same public renderer.
+
+= Publishing a header and exporting an audit =
+
+Open the header designer, select a market and review both desktop and mobile layouts. Save Draft keeps your work without changing the active header. Publish Header applies the current validated composition to this installation while Templates policies are enabled; updating the plugin never publishes a draft automatically. Restore Previous Header and Disable Published Header preserve the saved draft. A first publication can be reverted to the original theme/template header.
+
+The audit panel below the editor updates automatically and offers Copy/Download JSON and HTML. JSON contains the normalized composition and local media/menu identifiers; HTML contains the current rendered output and a link to the plugin stylesheet. These exports describe the draft, are not executable PHP, and are not an import or cross-site deployment mechanism. No external audit service receives data automatically.
+
+Automatic header integration covers Templates page shells, GeneratePress, Storefront and header template parts in block themes. Storefront retains its masthead, wrappers, skip links and third-party callbacks; only native header content is replaced while a publication is active. Other classic themes can place `[taxocommerce_header]` in their header region through an explicit theme integration; inserting it into page content does not remove the theme header. Menu, search, contact and account links use native APIs; cart/product search require WooCommerce. Page-cache integrations may use `taxocommerce_templates_header_publication_changed` to purge affected pages after explicit publication.
 
 Custom templates are stored in a separate WordPress content library rather than the plugin folder. Built-in source files are never overwritten from the editor.
 
@@ -58,6 +67,11 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.48 =
+* Publish, restore and disable independent per-market header snapshots with an atomic revision check. Preserve drafts and the Templates policy switch. Issue #3387.
+* Share the escaped server renderer across live headers, sandboxed previews and downloadable JSON/HTML audits. Add native menu/search/contact/WooCommerce links, local SVG icons/flags and responsive device variants.
+* Add GeneratePress, Storefront and block-template integrations and preserve existing template shells, native skip links and third-party callbacks. Extend lifecycle, concurrency, security, responsive and browser tests and the deployment validation gate. Update both manuals and changelogs.
 
 = 0.4.47 =
 * Add image/icon buttons including flag and contact presets, free text, phone and email blocks, and an accessible white palette with automatic foreground contrast in header draft previews. Issue #3336.
@@ -173,3 +187,4 @@ Both guides are read-only, administrator-only, and ship inside the standalone pl
 == Local plugin information ==
 
 The developer information panel shows only bundled `Description` metadata and an outbound `Plugin URI` link. No external request is made.
+

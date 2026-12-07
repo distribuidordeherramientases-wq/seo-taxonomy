@@ -130,7 +130,7 @@ final class TCSUP_Admin {
 		if ( false === strpos( (string) $hook, self::PAGE ) ) {
 			return;
 		}
-		if ( 'import' === self::active_tab() ) {
+		if ( 'sync' === self::active_tab() ) {
 			wp_enqueue_script( 'tcsup-catalog-preferences', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/catalog-preferences.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
 		}
 		if ( 'inventory' === self::active_tab() ) {
@@ -262,6 +262,7 @@ final class TCSUP_Admin {
 					self::render_inventory();
 					break;
 				case 'sync':
+					TCSUP_Catalog_Automation::render();
 					TCSUP_URL_Sync::render();
 					break;
 				case 'prices':
@@ -373,6 +374,7 @@ final class TCSUP_Admin {
 		<section class="tcsup-card">
 			<h2><?php esc_html_e( '1. Upload supplier CSV', 'taxocommerce-suppliers' ); ?></h2>
 			<p><?php esc_html_e( 'Import supplier CSV files manually using the selected template.', 'taxocommerce-suppliers' ); ?></p>
+			<p class="description"><a href="<?php echo esc_url( self::tab_url( 'sync' ) ); ?>"><?php esc_html_e( 'For automatic supplier updates and schedules, open Synchronization.', 'taxocommerce-suppliers' ); ?></a></p>
 			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_analyze_csv">
 				<?php wp_nonce_field( 'tcsup_analyze_csv' ); ?>
@@ -398,7 +400,6 @@ final class TCSUP_Admin {
 		if ( ! empty( $state['header'] ) ) {
 			self::render_mapping( $state, $templates );
 		}
-		TCSUP_Catalog_Automation::render();
 	}
 
 	private static function template_for_state( $state, $templates ) {

@@ -1,3 +1,8 @@
+= 0.4.48 (2026-12-07) =
+* Add explicit per-market header publication, prior-version recovery and deactivation while preserving drafts and the Templates policy switch. Use atomic revision checks to prevent competing publications from losing a saved version. Issue #3387.
+* Share the native escaped renderer across public headers, sandboxed previews and copy/download JSON/HTML audits. Integrate with Templates shells, GeneratePress, Storefront and block header parts; preserve native skip links and third-party callbacks, and provide an explicit shortcode for other classic themes.
+* Native menus/search, contact links, optional WooCommerce links, local SVG icons/flags, responsive variants, focused PHP/browser tests and deployment validation. Update the user and technical manuals and readme.
+
 = 0.4.39 (2026-12-03) =
 * Complete all 70 remaining gettext keys from the user and technical manuals (350 entries across ES, EN, FR, DE and NL). Preserve all 328 existing keys and four plural keys, rebuild the five MO files and extend the catalog regression. 398 keys per locale with no empty entries. No routing, design, public template, configuration or data changes. Issue #3239.
 
@@ -154,3 +159,4 @@ CORTE Y EVOLUCIÓN POSTERIOR
 TaxoCommerce SEO cerró la línea monolítica ordinaria en 2.4.1 (25/10/2026).
 Para versiones del módulo autónomo consultar CHANGELOG.md.
 Para PR y evidencias: docs/PLUGIN-HISTORY-SOURCES.md.
+
