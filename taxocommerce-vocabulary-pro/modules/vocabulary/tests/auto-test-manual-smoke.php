@@ -166,7 +166,8 @@ tcv_test( strpos( $auto, 'Ejecutar Autocheck' ) !== false, 'autotest form displa
 tcv_test( strpos( $auto, 'tcv_auto_nonce' ) !== false, 'autotest form includes nonce' );
 
 $admin = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcv-admin.php' );
-tcv_test( strpos( $admin, "'auto-test'=>__( 'Autocheck', 'taxocommerce-vocabulary' )" ) !== false && strpos( $admin, "'manual'=>__( 'Manual', 'taxocommerce-vocabulary' )" ) !== false, 'tabs wired and translated' );
+$navigation = file_get_contents( dirname( __DIR__, 3 ) . '/includes/class-tcv-pro-admin.php' );
+tcv_test( false !== strpos( $navigation, "'vocabulary', 'auto-test'" ) && false !== strpos( $navigation, "'vocabulary', 'manual'" ) && false !== strpos( $admin, "TCV_Pro_Admin::navigation( 'vocabulary'" ), 'Vocabulary checks and manual use the common navigation' );
 tcv_test( strpos( $admin, "'control' === \$tab" ) !== false, 'original control route preserved' );
 echo "Vocabulary Auto Test and Manual smoke passed.\n";
 
