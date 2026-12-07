@@ -78,13 +78,13 @@ final class TCV_Pro {
 
     public static function activate( $network_wide = false ) {
         if ( $network_wide ) {
-            wp_die( esc_html__( 'Activate Vocabulary Pro individually on each site, not network-wide.', 'taxocommerce-vocabulary-pro' ) );
+            wp_die( esc_html__( 'Activa Vocabulary Pro individualmente en cada sitio, no en toda la red.', 'taxocommerce-vocabulary-pro' ) );
         }
         if ( self::conflicts() || ! self::$loaded ) {
-            wp_die( esc_html__( 'Deactivate Vocabulary and Auditor before activating Vocabulary Pro. Their data will be preserved.', 'taxocommerce-vocabulary-pro' ) );
+            wp_die( esc_html__( 'Desactiva Vocabulary y Auditor antes de activar Vocabulary Pro. Sus datos se conservarán.', 'taxocommerce-vocabulary-pro' ) );
         }
         if ( self::transition_blockers() ) {
-            wp_die( esc_html__( 'Finish or pause the existing jobs and allow their current blocks to complete before switching packages.', 'taxocommerce-vocabulary-pro' ) );
+            wp_die( esc_html__( 'Finaliza o pausa los procesos existentes y deja que termine su bloque actual antes de cambiar de plugin.', 'taxocommerce-vocabulary-pro' ) );
         }
         // Existing tables are reused. The schema version is unchanged.
         TCV_Schema::maybe_upgrade();
@@ -109,7 +109,7 @@ final class TCV_Pro {
     public static function conflict_notice() {
         if ( current_user_can( 'manage_options' ) ) {
             echo '<div class="notice notice-error"><p>' .
-                esc_html__( 'Vocabulary Pro is not running: Vocabulary or Auditor is also active. Keep only the integrated plugin or the two original plugins active.', 'taxocommerce-vocabulary-pro' ) .
+                esc_html__( 'Vocabulary Pro no está operativo: Vocabulary o Auditor también está activo. Mantén activo solo el plugin integrado o los dos originales.', 'taxocommerce-vocabulary-pro' ) .
                 '</p></div>';
         }
     }
@@ -128,7 +128,7 @@ final class TCV_Pro {
             'name' => 'TaxoCommerce Vocabulary Pro',
             'version' => TAXOCOMMERCE_VOCABULARY_PRO_VERSION,
             'status' => 'active',
-            'description' => __( 'Canonical knowledge, content quality and safe local improvement.', 'taxocommerce-vocabulary-pro' ),
+            'description' => __( 'Conocimiento canónico, calidad del contenido y mejora local segura.', 'taxocommerce-vocabulary-pro' ),
             'admin_url' => admin_url( 'admin.php?page=taxocommerce-vocabulary-pro' ),
         ) );
     }

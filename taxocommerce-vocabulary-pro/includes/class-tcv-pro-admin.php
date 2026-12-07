@@ -36,22 +36,22 @@ final class TCV_Pro_Admin {
 
     public static function navigation( $group, $active ) {
         $views = array(
-            array( 'audit', 'products', __( 'Products', 'taxocommerce-vocabulary-pro' ) ),
-            array( 'vocabulary', 'labels', __( 'Vocabulary', 'taxocommerce-vocabulary-pro' ) ),
-            array( 'vocabulary', 'attributes', __( 'Attributes', 'taxocommerce-vocabulary-pro' ) ),
-            array( 'audit', 'categories', __( 'Categories', 'taxocommerce-vocabulary-pro' ) ),
-            array( 'audit', 'pages', __( 'Pages', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'audit', 'products', __( 'Productos', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'vocabulary', 'labels', __( 'Vocabulario', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'vocabulary', 'attributes', __( 'Atributos', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'audit', 'categories', __( 'Categorías', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'audit', 'pages', __( 'Páginas', 'taxocommerce-vocabulary-pro' ) ),
             array( 'audit', 'posts', __( 'Posts', 'taxocommerce-vocabulary-pro' ) ),
             array( 'audit', 'faqs', 'FAQs' ),
-            array( 'vocabulary', 'classifier', __( 'Review proposals', 'taxocommerce-vocabulary-pro' ) ),
-            array( 'vocabulary', 'io', __( 'Import / Export', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'vocabulary', 'classifier', __( 'Revisar propuestas', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'vocabulary', 'io', __( 'Importar / Exportar', 'taxocommerce-vocabulary-pro' ) ),
             array( 'vocabulary', 'control', __( 'Control', 'taxocommerce-vocabulary-pro' ) ),
-            array( 'vocabulary', 'auto-test', __( 'Vocabulary checks', 'taxocommerce-vocabulary-pro' ) ),
-            array( 'audit', 'auto-test', __( 'Audit checks', 'taxocommerce-vocabulary-pro' ) ),
-            array( 'vocabulary', 'manual', __( 'Vocabulary manual', 'taxocommerce-vocabulary-pro' ) ),
-            array( 'audit', 'manual', __( 'Audit manual', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'vocabulary', 'auto-test', __( 'Autocheck de Vocabulary', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'audit', 'auto-test', __( 'Autocheck de Auditor', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'vocabulary', 'manual', __( 'Manual de Vocabulary', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'audit', 'manual', __( 'Manual de Auditor', 'taxocommerce-vocabulary-pro' ) ),
         );
-        echo '<nav class="nav-tab-wrapper tcv-pro-nav" aria-label="' . esc_attr__( 'Vocabulary Pro sections', 'taxocommerce-vocabulary-pro' ) . '">';
+        echo '<nav class="nav-tab-wrapper tcv-pro-nav" aria-label="' . esc_attr__( 'Secciones de Vocabulary Pro', 'taxocommerce-vocabulary-pro' ) . '">';
         foreach ( $views as $view ) {
             list( $type, $key, $label ) = $view;
             $args = 'audit' === $type ?

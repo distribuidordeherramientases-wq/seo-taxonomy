@@ -20,6 +20,10 @@ and unchanged. Only the integrated package OR the two originals may be active.
   proposal queue and portable import/export.
 * Product audit and safe local improvement with shared selection and one bulk
   enrichment worker; confirmed and pending changes in separate JSON reports.
+* Reuse the initial classifier evidence within the same product inspection.
+  Read-only auditing never waits for the package's canonical write lock.
+  Canonical writers use a non-blocking MySQL/MariaDB session advisory lock.
+  The database must support GET_LOCK/RELEASE_LOCK; unsupported writes fail closed.
 * Native read-only content audit of products, categories, posts, pages and FAQs.
 * No external requests or automatic AI calls. Existing optional integrations
   remain hook-based. New Analyst prioritisation is not part of this candidate.
@@ -31,7 +35,9 @@ and unchanged. Only the integrated package OR the two originals may be active.
 
 This is a test candidate, not an automatic production upgrade.
 1. Back up the database and existing audit reports.
-2. Finish or pause all legacy Vocabulary/Auditor jobs; ensure their workers are idle.
+2. Finish or cancel legacy classification/improvement runs. Pause or finish
+   read-only audits and ensure all workers are idle. Legacy incomplete writing
+   jobs are preserved but cannot resume under the new bulk engine.
 3. Deactivate the two old plugins, without uninstalling or deleting their data.
 4. Activate Vocabulary Pro for the current site. Network-wide activation is not supported.
 5. Check masters, assignments, past reports, and a small read-only sample before

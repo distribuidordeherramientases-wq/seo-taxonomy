@@ -873,7 +873,7 @@ final class TCV_Local_Enrichment {
         if ( $busy && empty( $job['local_actions'] ) ) {
             echo '<p><strong>' . esc_html__( 'Clasificación anterior:', 'taxocommerce-vocabulary' ) . '</strong> ' .
                 esc_html( (string) ( $job['status'] ?? '' ) . ' · ' . absint( $job['processed'] ?? 0 ) . '/' . absint( $job['total'] ?? 0 ) ) . '</p>';
-            echo '<p class="description">' . esc_html__( 'Reanuda o cancela este recorrido antes de iniciar otro que pueda modificar el catálogo.', 'taxocommerce-vocabulary' ) . '</p>';
+            echo '<p class="description">' . esc_html__( 'Cancela el recorrido anterior para iniciar una auditoría y mejora. Se conservan sus datos y resultados.', 'taxocommerce-vocabulary' ) . '</p>';
         }
         if ( $unified ) {
             echo '<p>' . esc_html__( 'Selecciona los productos y la velocidad una sola vez. Solo auditar no modifica datos; Auditar y mejorar aplica únicamente cambios locales seguros y verifica los resultados. No se utiliza IA.', 'taxocommerce-vocabulary' ) . '</p>';
@@ -940,9 +940,9 @@ final class TCV_Local_Enrichment {
         if ( ! empty( $job['local_actions'] ) || in_array( $job['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ) {
             $controls = array();
             $status = $job['status'] ?? '';
-            if ( 'running' === $status ) {
+            if ( 'running' === $status && 'audit_improve' === ( $job['workflow'] ?? '' ) ) {
                 $controls = array( 'step' => __( 'Procesar siguiente bloque', 'taxocommerce-vocabulary' ), 'pause' => __( 'Pausar', 'taxocommerce-vocabulary' ) );
-            } elseif ( in_array( $status, array( 'paused', 'error' ), true ) ) {
+            } elseif ( in_array( $status, array( 'paused', 'error' ), true ) && 'audit_improve' === ( $job['workflow'] ?? '' ) ) {
                 $controls = array( 'resume' => __( 'Reanudar', 'taxocommerce-vocabulary' ) );
             }
             if ( in_array( $status, array( 'running', 'paused', 'error' ), true ) ) {
