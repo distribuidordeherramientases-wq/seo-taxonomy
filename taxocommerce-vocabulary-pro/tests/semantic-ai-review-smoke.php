@@ -64,6 +64,7 @@ class TCAI_Engine {
     public static function enabled( $owner ) { return $GLOBALS['authorized']; }
     public static function register( $owner, $name, $contract ) { self::$contract = $contract; return true; }
     public static function settings() { return array( 'model' => 'test-model' ); }
+    public static function ledger() { return array( 'history' => array( array( 'plugin' => TCV_Pro_AI_Review::OWNER, 'operation' => TCV_Pro_AI_Review::OPERATION, 'input' => 135, 'output' => 170, 'estimated' => 55 ) ) ); }
     public static function execute( $owner, $name, $input ) {
         ++$GLOBALS['api_calls'];
         $payload = json_decode( $input, true );
