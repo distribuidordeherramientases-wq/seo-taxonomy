@@ -143,7 +143,7 @@ final class TCT_Header_Editor {
         foreach ( $configs as $market_config ) {
             foreach ( $market_config as $device_config ) {
                 foreach ( $device_config['blocks'] as $block ) {
-                    if ( ! in_array( $block['type'], array( 'image', 'logo' ), true ) && 'button' !== $block['type'] || empty( $block['image_id'] ) ) {
+                    if ( ! in_array( $block['type'], array( 'image', 'logo', 'button' ), true ) || empty( $block['image_id'] ) ) {
                         continue;
                     }
                     $image_id = absint( $block['image_id'] );
