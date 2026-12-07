@@ -87,6 +87,9 @@ $before = serialize( $pair );
 $html = TCT_Header_Renderer::render_pair( $pair, 'ES' );
 expect_render( serialize( $pair ) === $before, 'renderer never mutates the composition' );
 expect_render( false !== strpos( $html, '<header class="tct-site-header" data-market="ES">' ), 'one semantic header with the selected market' );
+$embedded = TCT_Header_Renderer::render_pair( $pair, 'ES', 'div' );
+expect_render( 0 === strpos( $embedded, '<div class="tct-site-header"' ) && false === strpos( $embedded, '<header' ) && '</div>' === substr( $embedded, -6 ), 'theme-owned masthead receives a div without a nested header landmark' );
+expect_render( $html === TCT_Header_Renderer::render_pair( $pair, 'ES', 'script onclick="alert(1)"' ), 'wrapper is a strict safe enum, never an arbitrary element or attribute' );
 expect_render( 1 === substr_count( $html, 'class="tct-header-layout tct-header-layout--desktop"' ) && 1 === substr_count( $html, 'class="tct-header-layout tct-header-layout--mobile"' ), 'both cache-safe device variants exist once' );
 expect_render( false !== strpos( $html, '--tct-header-fg:#000000' ), 'white background has black foreground' );
 expect_render( false !== strpos( $html, 'border-color:#aabbcc' ) && false !== strpos( $html, '--tct-header-column:35' ), 'row widths and divider are retained' );
@@ -106,6 +109,10 @@ expect_render( count( $ids[1] ) === count( array_unique( $ids[1] ) ), 'search, m
 expect_render( empty( $GLOBALS['renderer_filters']['nav_menu_item_id'] ), 'temporary menu filters are removed after rendering' );
 expect_render( TCT_Header_Renderer::render_pair( array(), 'ES' ) === '', 'incomplete published snapshot renders nothing' );
 expect_render( TCT_Header_Renderer::render_pair( $pair, 'ES' ) === $html, 'shared preview/public rendering is deterministic for the same context' );
+$home_filter = static function ( $url, $market ) { return 'https://example.test/' . strtolower( $market ) . '/'; };
+add_filter( 'taxocommerce_templates_header_home_url', $home_filter, 10, 2 );
+expect_render( false !== strpos( TCT_Header_Renderer::render_pair( $pair, 'FR' ), 'href="https://example.test/fr/"' ), 'public home URL filter has the WordPress directory-compatible prefix' );
+remove_filter( 'taxocommerce_templates_header_home_url', $home_filter );
 
 foreach ( array( 'blue', 'red', 'green', 'brown', 'neutral', 'violet', 'white' ) as $palette ) {
     expect_render( TCT_Header_Renderer::palette( $palette )['contrast'] >= 4.5, 'normal text contrast passes for ' . $palette );

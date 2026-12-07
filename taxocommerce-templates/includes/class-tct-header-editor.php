@@ -233,7 +233,7 @@ final class TCT_Header_Editor {
                 <div class="notice notice-warning inline"><p><?php esc_html_e( 'La aplicación de políticas está suspendida. Puedes preparar y publicar la composición, pero la web seguirá usando su cabecera anterior hasta activar el interruptor de Templates.', 'taxocommerce-templates' ); ?></p></div>
             <?php endif; ?>
             <?php if ( empty( $integration['automatic_theme_header'] ) ) : ?>
-                <p class="description"><?php esc_html_e( 'La publicación se integra con las plantillas de Templates. En otros temas clásicos, coloca [taxocommerce_header] en el área de cabecera mediante las herramientas del tema. GeneratePress y las partes de cabecera de los temas de bloques disponen de integración automática.', 'taxocommerce-templates' ); ?></p>
+                <p class="description"><?php esc_html_e( 'La publicación se integra con las plantillas de Templates. En otros temas clásicos, coloca [taxocommerce_header] en el área de cabecera mediante las herramientas del tema. GeneratePress, Storefront y las partes de cabecera de los temas de bloques disponen de integración automática.', 'taxocommerce-templates' ); ?></p>
             <?php endif; ?>
             <p id="tct-header-publication-status" role="status" aria-live="polite"></p>
             <form id="tct-header-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

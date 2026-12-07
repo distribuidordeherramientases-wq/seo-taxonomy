@@ -1,4 +1,16 @@
 /* Shared by the public header and the isolated audit preview. */
+/* Storefront owns the masthead, skip links and content shell. */
+body.tct-header-storefront #masthead.site-header {
+    padding-top: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+body.tct-header-storefront #masthead > .col-full {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
 .tct-site-header,
 .tct-site-header * {
     box-sizing: border-box;

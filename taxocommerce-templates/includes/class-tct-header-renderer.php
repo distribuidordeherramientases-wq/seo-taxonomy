@@ -13,17 +13,19 @@ final class TCT_Header_Renderer {
      *
      * @param array  $layouts Desktop and mobile compositions.
      * @param string $market  Market code.
+     * @param string $wrapper Only div is accepted inside a theme header; otherwise header.
      * @return string
      */
-    public static function render_pair( $layouts, $market ) {
+    public static function render_pair( $layouts, $market, $wrapper = 'header' ) {
         if ( ! is_array( $layouts ) || ! isset( $layouts['desktop'], $layouts['mobile'] ) ) {
             return '';
         }
         $market = TCT_Header_Editor::market( $market );
-        return '<header class="tct-site-header" data-market="' . esc_attr( $market ) . '">'
+        $tag = 'div' === $wrapper ? 'div' : 'header';
+        return '<' . $tag . ' class="tct-site-header" data-market="' . esc_attr( $market ) . '">'
             . self::render( $layouts['desktop'], $market, 'desktop' )
             . self::render( $layouts['mobile'], $market, 'mobile' )
-            . '</header>';
+            . '</' . $tag . '>';
     }
 
     /**
@@ -144,7 +146,7 @@ final class TCT_Header_Renderer {
 
     /** Resolve a neutral home URL; multilingual plugins can filter their own route. */
     private static function home( $market ) {
-        $url = apply_filters( 'tct_header_home_url', home_url( '/' ), $market );
+        $url = apply_filters( 'taxocommerce_templates_header_home_url', home_url( '/' ), $market );
         return self::url( is_string( $url ) ? $url : home_url( '/' ) );
     }
 

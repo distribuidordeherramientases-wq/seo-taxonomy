@@ -1,6 +1,6 @@
 = 0.4.48 (2026-12-07) =
 * Add explicit per-market header publication, prior-version recovery and deactivation while preserving drafts and the Templates policy switch. Use atomic revision checks to prevent competing publications from losing a saved version. Issue #3387.
-* Share the native escaped renderer across public headers, sandboxed previews and copy/download JSON/HTML audits. Integrate with Templates shells, GeneratePress and block header parts; provide an explicit shortcode for other classic themes.
+* Share the native escaped renderer across public headers, sandboxed previews and copy/download JSON/HTML audits. Integrate with Templates shells, GeneratePress, Storefront and block header parts; preserve native skip links and third-party callbacks, and provide an explicit shortcode for other classic themes.
 * Native menus/search, contact links, optional WooCommerce links, local SVG icons/flags, responsive variants, focused PHP/browser tests and deployment validation. Update the user and technical manuals and readme.
 
 = 0.4.39 (2026-12-03) =

@@ -454,10 +454,10 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
 <?php wp_body_open(); ?>
 <div class="dht-pilot-page">
 <?php
-$tct_published_header = class_exists( 'TCT_Header_Frontend', false )
+$taxocommerce_templates_published_header = class_exists( 'TCT_Header_Frontend', false )
     ? TCT_Header_Frontend::render_current( $market ) : '';
-if ( '' !== $tct_published_header ) :
-    echo $tct_published_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared header renderer escapes its dynamic output.
+if ( '' !== $taxocommerce_templates_published_header ) :
+    echo $taxocommerce_templates_published_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared header renderer escapes its dynamic output.
 else :
 ?>
 <header class="dht-pilot-header">
@@ -498,7 +498,7 @@ else :
 </header>
 <?php
 endif;
-unset( $tct_published_header );
+unset( $taxocommerce_templates_published_header );
 ?>
 
 <main class="dht-pilot-container" id="main">

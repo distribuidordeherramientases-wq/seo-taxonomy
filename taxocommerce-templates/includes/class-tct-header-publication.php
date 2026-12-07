@@ -113,7 +113,7 @@ final class TCT_Header_Publication {
             return new WP_Error( 'tct_header_write', __( 'La publicación no se ha guardado: otra sesión puede haber actualizado la cabecera. Recarga el editor antes de continuar.', 'taxocommerce-templates' ) );
         }
         /** Let cache integrations invalidate public pages without hard dependencies. */
-        do_action( 'tct_header_publication_changed', $market, $operation );
+        do_action( 'taxocommerce_templates_header_publication_changed', $market, $operation );
         return true;
     }
 
@@ -179,9 +179,11 @@ final class TCT_Header_Publication {
             'stylesheet' => $css,
         );
         $html = TCT_Header_Renderer::render_pair( $layouts, $market );
+        // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- This is a standalone downloadable HTML document returned as JSON, not markup printed into WordPress. The public page enqueues the same stylesheet normally.
+        $stylesheet = '<link rel="stylesheet" href="' . esc_url( $css ) . '">';
         $document = '<!doctype html><html lang="' . esc_attr( str_replace( '_', '-', get_locale() ) ) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>' . esc_html__( 'Auditoría de cabecera', 'taxocommerce-templates' ) . '</title>'
-            . '<link rel="stylesheet" href="' . esc_url( $css ) . '"><style>html,body{margin:0;padding:0}body{font-family:system-ui,sans-serif}</style></head><body>'
+            . $stylesheet . '<style>html,body{margin:0;padding:0}body{font-family:system-ui,sans-serif}</style></head><body>'
             . $html . '</body></html>';
         return array(
             'json' => wp_json_encode( $definition, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
