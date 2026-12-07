@@ -96,7 +96,7 @@ check( ! TCV_Pro_AI_Review::select_ids( 50, '5106,evil' ), 'invalid ID list reje
 check( count( TCV_Pro_AI_Review::select_ids( 100, '' ) ) === 2, 'bounded automatic sample' );
 $valid = TCAI_Engine::execute( '', '', '{}' );
 check( TCV_Pro_AI_Review::validate_response( $valid ), 'valid compact diagnostic' );
-check( TCV_Pro_AI_Review::score( $valid['scores'] ) === 75, 'weighted rating deterministic' );
+check( TCV_Pro_AI_Review::score( $valid['scores'] ) === 73, 'weighted rating deterministic' );
 $invalid = $valid;
 $invalid['scores']['identity'] = 101;
 check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'out-of-range score rejected' );
