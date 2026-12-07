@@ -67,7 +67,7 @@ if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) { function wp_rem
 if ( ! function_exists( 'wp_remote_retrieve_header' ) ) { function wp_remote_retrieve_header( $r, $key ) { return $r['headers'][ $key ] ?? ''; } }
 if ( ! function_exists( 'wp_remote_retrieve_body' ) ) { function wp_remote_retrieve_body( $r ) { return $r['body'] ?? ''; } }
 
-foreach ( array( 'schema', 'admin', 'stock-adapter', 'stock-store', 'stock-job', 'stock-admin', 'price-history', 'indexed-stock', 'catalog-automation' ) as $class ) {
+foreach ( array( 'schema', 'admin', 'stock-adapter', 'stock-store', 'stock-job', 'stock-admin', 'price-history', 'indexed-stock', 'profiles', 'catalog-automation' ) as $class ) {
 	require_once dirname( __DIR__ ) . '/includes/class-tcsup-' . $class . '.php';
 }
 function tcsup_stock_html( $data ) { return '<script type="application/ld+json">' . json_encode( $data ) . '</script>'; }
@@ -450,7 +450,10 @@ tcsup_assert( ! TCSUP_Catalog_Automation::price_changes( $db->rows[1], $adapter-
 $ambiguous = $adapter->observe( tcsup_stock_html( array( $offer, $offer ) ), $db->rows[1] );
 tcsup_assert( ! TCSUP_Catalog_Automation::price_changes( $db->rows[1], $ambiguous, 'gross' )['changes'], 'ambiguous offer cannot change price' );
 tcsup_assert( ! TCSUP_Catalog_Automation::price_host_matches( $db->rows[1], 'b.example' ), 'different host cannot change price' );
-tcsup_assert( is_wp_error( TCSUP_Catalog_Automation::normalize( array_merge( $input, array( 'host' => 'https://a.example' ) ), 7 ) ), 'invalid configured domain rejected' );
+tcsup_assert( 'a.example' === TCSUP_Catalog_Automation::normalize( array_merge( $input, array( 'host' => 'https://www.a.example/catalog' ) ), 7 )['host'], 'full supplier URL is normalized to its domain' );
+tcsup_assert( is_wp_error( TCSUP_Catalog_Automation::normalize( array_merge( $input, array( 'host' => 'https://user:pass@a.example/' ) ), 7 ) ), 'credential-bearing supplier URL rejected' );
+tcsup_assert( is_wp_error( TCSUP_Catalog_Automation::normalize( array_merge( $input, array( 'host' => 'https://a.example:8080/' ) ), 7 ) ), 'supplier URL with explicit port rejected' );
+tcsup_assert( 'https://a.example/' === TCSUP_Profiles::scan_url( 'www.a.example/path' ) && TCSUP_Profiles::valid_scan_source( 'both' ) && ! TCSUP_Profiles::valid_scan_source( 'unknown' ), 'profile scan preferences normalize and constrain discovery sources' );
 $manual = TCSUP_Stock_Job::command( 'start', array( 'supplier' => 'B', 'country' => '', 'id' => 2, 'level' => 2, 'repeat' => false ) );
 tcsup_assert( true === TCSUP_Catalog_Automation::configure( $input, 7, true ), 'save and queue without replacing a running scan' );
 tcsup_assert( $manual['token'] === TCSUP_Stock_Job::state()['token'] && ! $GLOBALS['tcsup_discovery_queries'], 'manual worker not interrupted, no search on config save' );

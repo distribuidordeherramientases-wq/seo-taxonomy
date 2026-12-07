@@ -45,3 +45,15 @@ tcsup_url_assert( 1 === substr_count( $stock_admin, 'TCSUP_URL_Sync::render_filt
 tcsup_url_assert( false !== strpos( $stock_admin, 'value="preview"' ) && false !== strpos( $stock_admin, 'value="start"' ) && false === strpos( $js, 'while (!stopped) {' ), 'persistent read-only and update modes replace the browser scan' );
 tcsup_url_assert( false !== strpos( $js, "mode:'resolve'" ) && false !== strpos( $js, "rows.length > 5" ), 'same filters and bounded reference count' );
 tcsup_url_assert( false !== strpos( $js, "sku:value('sku')" ) && false !== strpos( $js, 'row.market' ), 'SKU and per-row market carried to search' );
+
+$admin_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-admin.php' );
+$plan_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-catalog-automation.php' );
+$import_start = strpos( $admin_source, 'private static function render_import()' );
+$import_end = strpos( $admin_source, 'private static function template_for_state(', $import_start );
+$import_source = substr( $admin_source, $import_start, $import_end - $import_start );
+tcsup_url_assert( 1 === substr_count( $admin_source, 'TCSUP_Catalog_Automation::render();' ) && preg_match( "/case 'sync':\\s*TCSUP_Catalog_Automation::render\\(\\);\\s*TCSUP_URL_Sync::render\\(\\);/", $admin_source ), 'one plan manager in synchronization only' );
+tcsup_url_assert( false === strpos( $import_source, 'TCSUP_Catalog_Automation' ) && false !== strpos( $import_source, 'tcsup_analyze_csv' ) && false !== strpos( $import_source, "self::tab_url( 'sync' )" ), 'CSV import remains manual and links to synchronization' );
+tcsup_url_assert( preg_match( "/if \\( 'sync' === self::active_tab\\(\\) \\) \\{\\s*wp_enqueue_script\\( 'tcsup-catalog-preferences'/", $admin_source ) && false === strpos( $plan_source, 'tab=import' ) && false !== strpos( $plan_source, 'tab=sync' ), 'plan actions and supplier-picker asset stay on the same tab' );
+tcsup_url_assert( 1 === substr_count( $stock_admin, 'id="tcsup-stock-progress"' ) && false !== strpos( $plan_source, 'href="#tcsup-stock-progress"' ) && false === strpos( $plan_source, "array_reverse( \$state['cycles']" ) && false !== strpos( $stock_admin, "array_reverse( \$state['cycles']" ), 'single progress and cycle history' );
+tcsup_url_assert( false !== strpos( $stock_admin, "price_counts" ) && false !== strpos( $stock_admin, "discovery" ) && false !== strpos( $plan_source, 'tcsup_catalog_report' ) && false !== strpos( $stock_admin, 'download_diagnostics' ), 'preserve price/discovery counters and both distinct diagnostic exports' );
+echo "Supplier unified synchronization screen smoke passed\n";

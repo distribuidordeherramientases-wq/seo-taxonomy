@@ -298,7 +298,7 @@ final class TCSUP_Catalog_Automation {
 		} catch ( Throwable $exception ) {
 			$result = new WP_Error( 'stock_job_error' );
 		}
-		wp_safe_redirect( add_query_arg( 'catalog_notice', is_wp_error( $result ) ? $result->get_error_code() : 'ok', admin_url( 'admin.php?page=taxocommerce-suppliers&tab=import' ) ) );
+		wp_safe_redirect( add_query_arg( 'catalog_notice', is_wp_error( $result ) ? $result->get_error_code() : 'ok', admin_url( 'admin.php?page=taxocommerce-suppliers&tab=sync' ) ) );
 		exit;
 	}
 
@@ -363,8 +363,9 @@ final class TCSUP_Catalog_Automation {
 		$plans = self::plans();
 		$state = TCSUP_Stock_Job::state();
 		?>
-		<section class="tcsup-card">
-			<h2><?php esc_html_e( '2. Automatic supplier updates', 'taxocommerce-suppliers' ); ?></h2>
+		<section class="tcsup-card" id="tcsup-catalog-plans">
+			<h2><?php esc_html_e( 'Supplier synchronization and schedules', 'taxocommerce-suppliers' ); ?></h2>
+			<p><?php esc_html_e( 'Run or schedule a complete supplier synchronization here. Use the separate stock-only and read-only checks for targeted diagnostics.', 'taxocommerce-suppliers' ); ?></p>
 			<datalist id="tcsup-scan-suppliers">
 				<?php foreach ( TCSUP_Profiles::scan_directory() as $supplier ) : ?>
 					<option value="<?php echo esc_attr( $supplier['proveedor'] ); ?>" data-scan-host="<?php echo esc_attr( TCSUP_Profiles::scan_host( $supplier['scan_url'] ?? '' ) ); ?>" data-scan-source="<?php echo esc_attr( $supplier['scan_source'] ?? '' ); ?>"></option>
@@ -383,32 +384,13 @@ final class TCSUP_Catalog_Automation {
 				<p><strong><?php echo esc_html( self::notice( $notice ) ); ?></strong></p>
 			<?php endif; ?>
 			<?php foreach ( $plans as $plan ) : ?>
-				<details class="tcsup-card" open>
-					<summary><strong><?php echo esc_html( $plan['supplier'] ); ?></strong> · <?php echo esc_html( ! empty( $plan['queued'] ) ? __( 'Queued', 'taxocommerce-suppliers' ) : ( $plan['enabled'] ? __( 'Enabled', 'taxocommerce-suppliers' ) : __( 'Disabled', 'taxocommerce-suppliers' ) ) ); ?></summary>
+				<?php $current = $plan['id'] === ( $state['catalog_plan']['id'] ?? '' ) && in_array( $state['status'] ?? '', array( 'running', 'waiting', 'paused' ), true ); ?>
+				<details class="tcsup-card" <?php if ( ! empty( $plan['queued'] ) || $current ) : ?>open<?php endif; ?>>
+					<summary><strong><?php echo esc_html( $plan['supplier'] ); ?></strong> · <?php echo esc_html( ! empty( $plan['queued'] ) ? __( 'Queued', 'taxocommerce-suppliers' ) : ( $current ? TCSUP_Stock_Admin::label( $state['status'] ) : ( $plan['enabled'] ? __( 'Enabled', 'taxocommerce-suppliers' ) : __( 'Disabled', 'taxocommerce-suppliers' ) ) ) ); ?> · <?php echo esc_html( $plan['hour'] ); ?></summary>
 					<?php if ( $plan['enabled'] ) : ?><p><?php esc_html_e( 'Next scheduled step', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( wp_date( 'Y-m-d H:i:s', (int) $plan['due'] ) ); ?></p><?php endif; ?>
 					<?php if ( ! empty( $plan['last_started'] ) ) : ?><p><?php esc_html_e( 'Last check', 'taxocommerce-suppliers' ); ?>: <?php echo esc_html( wp_date( 'Y-m-d H:i:s', (int) $plan['last_started'] ) ); ?></p><?php endif; ?>
-					<?php if ( $plan['id'] === ( $state['catalog_plan']['id'] ?? '' ) ) : ?><p><?php echo esc_html( TCSUP_Stock_Admin::label( $state['status'] ) . ' · ' . $state['processed'] . ' / ' . $state['total'] ); ?> · <a href="<?php echo esc_url( admin_url( 'admin.php?page=taxocommerce-suppliers&tab=sync' ) ); ?>"><?php esc_html_e( 'Sincronización', 'taxocommerce-suppliers' ); ?></a></p><?php endif; ?>
-					<?php if ( ! empty( $plan['last_error'] ) ) : ?><p><?php echo esc_html( $plan['last_error'] ); ?></p><?php endif; ?>
-					<?php
-					$active = $plan['id'] === ( $state['catalog_plan']['id'] ?? '' ) ? $state : array();
-					$cycles = array_values( array_filter( array_reverse( $state['cycles'] ?? array() ), static function ( $cycle ) use ( $plan ) {
-						return $plan['id'] === ( $cycle['catalog_plan'] ?? '' );
-					} ) );
-					if ( $active ) :
-						?>
-						<p><strong><?php esc_html_e( 'Supplier price results', 'taxocommerce-suppliers' ); ?>:</strong>
-						<?php foreach ( $active['price_counts'] ?? array() as $key => $count ) : ?><code><?php echo esc_html( $key . ': ' . $count ); ?></code> <?php endforeach; ?></p>
-						<p><strong><?php esc_html_e( 'Discovery results', 'taxocommerce-suppliers' ); ?>:</strong>
-						<?php foreach ( $active['discovery']['counts'] ?? array() as $key => $count ) : ?><code><?php echo esc_html( $key . ': ' . $count ); ?></code> <?php endforeach; ?></p>
-					<?php endif; ?>
-					<?php if ( $cycles ) : ?>
-						<details><summary><?php esc_html_e( 'Completed scan cycles (last 30)', 'taxocommerce-suppliers' ); ?></summary>
-						<table class="widefat striped"><thead><tr><th><?php esc_html_e( 'Date', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Rows', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Supplier price results', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Discovery results', 'taxocommerce-suppliers' ); ?></th></tr></thead><tbody>
-						<?php foreach ( $cycles as $cycle ) : ?>
-							<tr><td><?php echo esc_html( wp_date( 'Y-m-d H:i:s', (int) $cycle['finished'] ) ); ?></td><td><?php echo esc_html( $cycle['processed'] . ' / ' . $cycle['total'] ); ?></td><td><?php foreach ( $cycle['price_counts'] ?? array() as $key => $count ) : ?><code><?php echo esc_html( $key . ': ' . $count ); ?></code><br><?php endforeach; ?></td><td><?php foreach ( $cycle['discovery'] ?? array() as $key => $count ) : ?><code><?php echo esc_html( $key . ': ' . $count ); ?></code><br><?php endforeach; ?></td></tr>
-						<?php endforeach; ?>
-						</tbody></table></details>
-					<?php endif; ?>
+					<?php if ( $plan['id'] === ( $state['catalog_plan']['id'] ?? '' ) ) : ?><p><a href="#tcsup-stock-progress"><?php esc_html_e( 'Current or last synchronization', 'taxocommerce-suppliers' ); ?></a></p><?php endif; ?>
+					<?php if ( ! empty( $plan['last_error'] ) ) : ?><p><?php echo esc_html( self::notice( $plan['last_error'] ) ); ?></p><?php endif; ?>
 					<?php self::form( $plan ); ?>
 				</details>
 			<?php endforeach; ?>
@@ -419,7 +401,7 @@ final class TCSUP_Catalog_Automation {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_catalog_report">
 				<?php wp_nonce_field( 'tcsup_catalog_report' ); ?>
-				<?php submit_button( __( 'Download JSON', 'taxocommerce-suppliers' ), 'secondary', 'submit', false ); ?>
+				<?php submit_button( __( 'Download synchronization report (JSON)', 'taxocommerce-suppliers' ), 'secondary', 'submit', false ); ?>
 			</form>
 		</section>
 		<?php

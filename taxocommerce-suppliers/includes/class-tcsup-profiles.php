@@ -74,7 +74,7 @@ final class TCSUP_Profiles {
 
 	public static function scan_url( $value ) {
 		$host = self::scan_host( $value );
-		return '' === $host ? '' : 'https://' . $host . '/';
+		return '' === $host || strlen( $host ) > 246 ? '' : 'https://' . $host . '/';
 	}
 
 	public static function valid_scan_source( $source ) {

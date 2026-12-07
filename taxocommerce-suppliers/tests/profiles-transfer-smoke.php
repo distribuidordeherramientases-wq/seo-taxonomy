@@ -12,7 +12,7 @@ $admin = file_get_contents( $root . '/includes/class-tcsup-admin.php' );
 $main = file_get_contents( $root . '/taxocommerce-suppliers.php' );
 $javascript = file_get_contents( $root . '/assets/profiles-transfer.js' );
 $fields = TCSUP_Profiles_Transfer::CSV_FIELDS;
-tcsup_assert( 18 === count( $fields ), 'CSV carries 18 fields including supplier identity' );
+tcsup_assert( 20 === count( $fields ), 'CSV includes the two scan preference fields and supplier identity' );
 tcsup_assert( 'proveedor' === $fields[0], 'supplier identity is first CSV column' );
 tcsup_assert( in_array( 'observaciones', $fields, true ), 'CSV includes long private observations' );
 tcsup_assert( count( $fields ) === count( array_unique( $fields ) ), 'CSV field names are unique' );
@@ -40,6 +40,8 @@ tcsup_assert( false !== strpos( $javascript, 'tcsup_profiles_export_batch' ), 'b
 $header = new ReflectionMethod( 'TCSUP_Profiles_Transfer', 'valid_headers' );
 $header->setAccessible( true );
 tcsup_assert( true === $header->invoke( null, $fields ), 'exact canonical header accepted' );
+tcsup_assert( true === $header->invoke( null, array_slice( $fields, 0, 18 ) ), 'legacy supplier CSV without scan preferences accepted' );
+tcsup_assert( false !== strpos( $transfer, 'Preserve preferences when importing a legacy contacts CSV.' ), 'legacy profile import retains scan preferences' );
 tcsup_assert( false === $header->invoke( null, array_merge( $fields, array( 'invented_field' ) ) ), 'unexpected CSV column rejected' );
 tcsup_assert( false === $header->invoke( null, array_slice( $fields, 1 ) ), 'missing supplier identity rejected' );
 tcsup_assert( false === $header->invoke( null, array_merge( array_slice( $fields, 0, -1 ), array( 'proveedor' ) ) ), 'duplicate supplier column rejected' );
