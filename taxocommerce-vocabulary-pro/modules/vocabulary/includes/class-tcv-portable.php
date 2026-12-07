@@ -806,14 +806,24 @@ final class TCV_Portable {
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     // Portable export, identity resolution and MERGE/MIRROR transactions require the live shared tables; no cross-module cache invalidation exists.
     // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    /** WordPress returns false on SQL failure; it does not throw an exception. */
+    private static function check_database_write( $result ) {
+        global $wpdb;
+        if ( false === $result ) {
+            throw new RuntimeException( $wpdb->last_error ?: __( 'Error', 'taxocommerce-vocabulary-pro' ) );
+        }
+    }
+
     private static function apply_document( $document, $mode ) {
         global $wpdb;
         $t = TCV_Schema::tables();
         $masters_count = 0;
         $objects_count = 0;
 
-        $wpdb->query( 'START TRANSACTION' );
+        $transaction_started = false;
         try {
+            self::check_database_write( $wpdb->query( 'START TRANSACTION' ) );
+            $transaction_started = true;
             $masters = (array) ( $document['sections']['masters'] ?? array() );
             if ( $masters ) {
                 foreach ( (array) ( $masters['vocabulary'] ?? array() ) as $row ) {
@@ -823,7 +833,7 @@ final class TCV_Portable {
                     if ( ! in_array( $group, TCV_Classifier::GROUPS, true ) || ! $slug || ! $label ) {
                         continue;
                     }
-                    $wpdb->query(
+                    self::check_database_write( $wpdb->query(
                         $wpdb->prepare(
                             "INSERT INTO %i (semantic_group,slug,label,source,active)
                              VALUES (%s,%s,%s,%s,%d)
@@ -834,7 +844,7 @@ final class TCV_Portable {
                             sanitize_key( $row['source'] ?? 'portable' ),
                             empty( $row['active'] ) ? 0 : 1
                         )
-                    );
+                    ) );
                     $masters_count++;
                 }
 
@@ -847,7 +857,7 @@ final class TCV_Portable {
                     $child = self::vocabulary_id( $row['semantic_group'] ?? '', $row['slug'] ?? '' );
                     $parent = self::vocabulary_id( $pg, $ps );
                     if ( $child && $parent ) {
-                        $wpdb->update( $t['vocabulary'], array( 'parent_id' => $parent ), array( 'id' => $child ) );
+                        self::check_database_write( $wpdb->update( $t['vocabulary'], array( 'parent_id' => $parent ), array( 'id' => $child ) ) );
                     }
                 }
 
@@ -855,7 +865,7 @@ final class TCV_Portable {
                     $type = self::vocabulary_id( 'tipo', $row['type_slug'] ?? '' );
                     $role = self::vocabulary_id( 'rol', $row['role_slug'] ?? '' );
                     if ( $type && $role ) {
-                        $wpdb->query(
+                        self::check_database_write( $wpdb->query(
                             $wpdb->prepare(
                                 "INSERT INTO %i (type_vocabulary_id,role_vocabulary_id,confidence,source,active)
                                  VALUES (%d,%d,%f,%s,%d)
@@ -866,7 +876,7 @@ final class TCV_Portable {
                                 sanitize_key( $row['source'] ?? 'portable' ),
                                 empty( $row['active'] ) ? 0 : 1
                             )
-                        );
+                        ) );
                         $masters_count++;
                     }
                 }
@@ -878,7 +888,7 @@ final class TCV_Portable {
                         continue;
                     }
                     $type = in_array( $row['tipo'] ?? '', array( 'texto','numero','boolean','termino','rango' ), true ) ? $row['tipo'] : 'texto';
-                    $wpdb->query(
+                    self::check_database_write( $wpdb->query(
                         $wpdb->prepare(
                             "INSERT INTO %i (slug,nombre,grupo,tipo,unidad_tipo,unidad_base,multiple,filtrable,visible,seo,orden,activo)
                              VALUES (%s,%s,%s,%s,%s,%s,%d,%d,%d,%d,%d,%d)
@@ -889,7 +899,7 @@ final class TCV_Portable {
                             empty( $row['visible'] ) ? 0 : 1, empty( $row['seo'] ) ? 0 : 1,
                             intval( $row['orden'] ?? 0 ), empty( $row['activo'] ) ? 0 : 1
                         )
-                    );
+                    ) );
                     $masters_count++;
                 }
 
@@ -900,14 +910,14 @@ final class TCV_Portable {
                     if ( ! $aid || ! $slug || ! $name ) {
                         continue;
                     }
-                    $wpdb->query(
+                    self::check_database_write( $wpdb->query(
                         $wpdb->prepare(
                             "INSERT INTO %i (atributo_id,slug,nombre,orden,activo)
                              VALUES (%d,%s,%s,%d,%d)
                              ON DUPLICATE KEY UPDATE nombre=VALUES(nombre),orden=VALUES(orden),activo=VALUES(activo)", $t['terms'],
                             $aid, $slug, $name, intval( $row['orden'] ?? 0 ), empty( $row['activo'] ) ? 0 : 1
                         )
-                    );
+                    ) );
                     $masters_count++;
                 }
 
@@ -925,7 +935,7 @@ final class TCV_Portable {
                         )
                     );
                     if ( ! $exists ) {
-                        $wpdb->insert( $t['aliases'], array( 'atributo_id'=>$aid, 'termino_id'=>$term ?: null, 'alias'=>$alias ) );
+                        self::check_database_write( $wpdb->insert( $t['aliases'], array( 'atributo_id'=>$aid, 'termino_id'=>$term ?: null, 'alias'=>$alias ) ) );
                     }
                     $masters_count++;
                 }
@@ -939,14 +949,14 @@ final class TCV_Portable {
 
                 if ( array_key_exists( 'semantic', $row ) ) {
                     if ( 'mirror' === $mode ) {
-                        $wpdb->delete( $t['objects'], array( 'object_type'=>'product', 'object_id'=>$product_id ) );
+                        self::check_database_write( $wpdb->delete( $t['objects'], array( 'object_type'=>'product', 'object_id'=>$product_id ) ) );
                     }
                     foreach ( (array) $row['semantic'] as $semantic ) {
                         $vid = self::vocabulary_id( $semantic['semantic_group'] ?? '', $semantic['slug'] ?? '' );
                         if ( ! $vid ) {
                             continue;
                         }
-                        $wpdb->query(
+                        self::check_database_write( $wpdb->query(
                             $wpdb->prepare(
                                 "INSERT INTO %i (object_type,object_id,vocabulary_id,source,confidence,status)
                                  VALUES ('product',%d,%d,%s,%f,%d)
@@ -955,13 +965,13 @@ final class TCV_Portable {
                                 max( 0, min( 1, (float) ( $semantic['confidence'] ?? 1 ) ) ),
                                 empty( $semantic['status'] ) ? 0 : 1
                             )
-                        );
+                        ) );
                     }
                 }
 
                 if ( array_key_exists( 'attributes', $row ) ) {
                     if ( 'mirror' === $mode ) {
-                        $wpdb->delete( $t['product_att'], array( 'product_id'=>$product_id ) );
+                        self::check_database_write( $wpdb->delete( $t['product_att'], array( 'product_id'=>$product_id ) ) );
                     }
                     $cleared_attributes = array();
                     foreach ( (array) $row['attributes'] as $attribute ) {
@@ -971,10 +981,10 @@ final class TCV_Portable {
                         }
                         $term_id = self::attribute_term_id( $aid, $attribute['term_slug'] ?? '' );
                         if ( 'merge' === $mode && empty( $cleared_attributes[ $aid ] ) ) {
-                            $wpdb->delete( $t['product_att'], array( 'product_id'=>$product_id, 'atributo_id'=>$aid ) );
+                            self::check_database_write( $wpdb->delete( $t['product_att'], array( 'product_id'=>$product_id, 'atributo_id'=>$aid ) ) );
                             $cleared_attributes[ $aid ] = true;
                         }
-                        $wpdb->insert(
+                        self::check_database_write( $wpdb->insert(
                             $t['product_att'],
                             array(
                                 'product_id'       => $product_id,
@@ -987,7 +997,7 @@ final class TCV_Portable {
                                 'valor_original'   => sanitize_textarea_field( (string) ( $attribute['valor_original'] ?? '' ) ),
                                 'orden'            => intval( $attribute['orden'] ?? 0 ),
                             )
-                        );
+                        ) );
                     }
                 }
 
@@ -1010,14 +1020,14 @@ final class TCV_Portable {
                     throw new RuntimeException( $term_id->get_error_message() );
                 }
                 if ( 'mirror' === $mode ) {
-                    $wpdb->delete( $t['objects'], array( 'object_type'=>'product_cat', 'object_id'=>$term_id ) );
+                    self::check_database_write( $wpdb->delete( $t['objects'], array( 'object_type'=>'product_cat', 'object_id'=>$term_id ) ) );
                 }
                 foreach ( (array) ( $row['semantic'] ?? array() ) as $semantic ) {
                     $vid = self::vocabulary_id( $semantic['semantic_group'] ?? '', $semantic['slug'] ?? '' );
                     if ( ! $vid ) {
                         continue;
                     }
-                    $wpdb->query(
+                    self::check_database_write( $wpdb->query(
                         $wpdb->prepare(
                             "INSERT INTO %i (object_type,object_id,vocabulary_id,source,confidence,status)
                              VALUES ('product_cat',%d,%d,%s,%f,%d)
@@ -1026,7 +1036,7 @@ final class TCV_Portable {
                             max( 0, min( 1, (float) ( $semantic['confidence'] ?? 1 ) ) ),
                             empty( $semantic['status'] ) ? 0 : 1
                         )
-                    );
+                    ) );
                 }
                 $objects_count++;
             }
@@ -1044,7 +1054,7 @@ final class TCV_Portable {
                 }
                 $type = sanitize_key( (string) ( $identity['post_type'] ?? '' ) );
                 if ( 'mirror' === $mode ) {
-                    $wpdb->delete( $t['objects'], array( 'object_type' => $type, 'object_id' => $content_id ) );
+                    self::check_database_write( $wpdb->delete( $t['objects'], array( 'object_type' => $type, 'object_id' => $content_id ) ) );
                 }
                 foreach ( (array) $row['semantic'] as $semantic ) {
                     $vocabulary_id = self::vocabulary_id( $semantic['semantic_group'] ?? '', $semantic['slug'] ?? '' );
@@ -1052,7 +1062,7 @@ final class TCV_Portable {
                         throw new RuntimeException( 'No se encontró la etiqueta semántica de la importación.' );
                     }
                     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Transactional upsert in the canonical Vocabulary association table.
-                    $wpdb->query(
+                    self::check_database_write( $wpdb->query(
                         $wpdb->prepare(
                             "INSERT INTO %i (object_type,object_id,vocabulary_id,source,confidence,status)
                              VALUES (%s,%d,%d,%s,%f,%d)
@@ -1065,14 +1075,18 @@ final class TCV_Portable {
                             max( 0, min( 1, (float) ( $semantic['confidence'] ?? 1 ) ) ),
                             empty( $semantic['status'] ) ? 0 : 1
                         )
-                    );
+                    ) );
                 }
                 $objects_count++;
             }
 
-            $wpdb->query( 'COMMIT' );
+            self::check_database_write( $wpdb->query( 'COMMIT' ) );
         } catch ( Throwable $e ) {
-            $wpdb->query( 'ROLLBACK' );
+            // Preserve the original failure before ROLLBACK resets last_error.
+            if ( $transaction_started && false === $wpdb->query( 'ROLLBACK' ) ) {
+                $rollback_error = $wpdb->last_error ?: __( 'Error', 'taxocommerce-vocabulary-pro' );
+                return new WP_Error( 'tcv_portable_rollback', $e->getMessage() . ' / ROLLBACK: ' . $rollback_error );
+            }
             return new WP_Error( 'tcv_portable_apply', $e->getMessage() );
         }
 
@@ -1095,3 +1109,4 @@ final class TCV_Portable {
         exit;
     }
 }
+

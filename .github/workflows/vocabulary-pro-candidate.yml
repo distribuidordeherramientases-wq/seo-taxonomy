@@ -46,12 +46,27 @@ jobs:
           php taxocommerce-vocabulary-pro/modules/auditor/tests/auto-test-manual-smoke.php
           php taxocommerce-vocabulary-pro/modules/auditor/tests/i18n-catalog-smoke.php
           node taxocommerce-vocabulary-pro/modules/auditor/tests/admin-watch-automation-smoke.js
-      - name: Build test-only ZIP without development tests
+      - name: Build versioned test-only ZIP with source and checksum
+        id: candidate
+        env:
+          SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          mkdir -p /tmp/tcvp-candidate
-          zip -qr /tmp/tcvp-candidate/taxocommerce-vocabulary-pro.zip taxocommerce-vocabulary-pro -x '*/tests/*'
-          sha256sum /tmp/tcvp-candidate/taxocommerce-vocabulary-pro.zip
+          version=$(sed -n 's/^ \* Version: //p' taxocommerce-vocabulary-pro/taxocommerce-vocabulary-pro.php)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          checked_out_sha=$(git rev-parse HEAD)
+          candidate_name="taxocommerce-vocabulary-pro-${version}-${SOURCE_HEAD_SHA:0:12}"
+          candidate_dir="$RUNNER_TEMP/tcvp-candidate"
+          mkdir -p "$candidate_dir"
+          zip -qr "$candidate_dir/$candidate_name.zip" taxocommerce-vocabulary-pro -x '*/tests/*'
+          (
+            cd "$candidate_dir"
+            sha256sum "$candidate_name.zip" > "$candidate_name.sha256"
+          )
+          printf 'version=%s\nsource_revision=%s\nchecked_out_revision=%s\n' "$version" "$SOURCE_HEAD_SHA" "$checked_out_sha" > "$candidate_dir/$candidate_name-source.txt"
+          echo "name=$candidate_name" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: vocabulary-pro-test-candidate
-          path: /tmp/tcvp-candidate/taxocommerce-vocabulary-pro.zip
+          name: ${{ steps.candidate.outputs.name }}
+          path: ${{ runner.temp }}/tcvp-candidate/
+          if-no-files-found: error
+          retention-days: 30

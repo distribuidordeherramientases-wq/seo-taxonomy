@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,6 +45,11 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.2 =
+* Stop portable imports on SQL failures, including failed transaction start or commit.
+* Report rollback failures and preserve the preview when applying an import fails.
+* Test false database returns across MERGE/MIRROR writes and accept zero affected rows.
 
 = 0.1.1 =
 * Fix portable import locking and validate product filters at their input boundary.

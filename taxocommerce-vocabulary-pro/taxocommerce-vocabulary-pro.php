@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TaxoCommerce Vocabulary Pro
  * Description: Canonical vocabulary, technical attributes, classification, content audit and safe local enrichment in one independent plugin.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Release Date: 2026-12-07
  * Requires at least: 6.7
  * Requires PHP: 7.4
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAXOCOMMERCE_VOCABULARY_PRO_VERSION', '0.1.1' );
+define( 'TAXOCOMMERCE_VOCABULARY_PRO_VERSION', '0.1.2' );
 define( 'TAXOCOMMERCE_VOCABULARY_PRO_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-tcv-pro.php';

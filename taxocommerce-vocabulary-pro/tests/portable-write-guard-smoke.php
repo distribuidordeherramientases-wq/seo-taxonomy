@@ -8,6 +8,7 @@ if ( 'cli-server' === PHP_SAPI ) {
     define( 'ABSPATH', __DIR__ . '/' );
     define( 'DB_NAME', 'tcvp_portable_fixture' );
     define( 'OBJECT_K', 'OBJECT_K' );
+    define( 'OBJECT', 'OBJECT' );
     define( 'ARRAY_A', 'ARRAY_A' );
     $GLOBALS['tcvp_fixture_dir'] = getenv( 'TCVP_PORTABLE_FIXTURE' );
     $GLOBALS['tcvp_redirect'] = '';
@@ -19,10 +20,15 @@ if ( 'cli-server' === PHP_SAPI ) {
         public $last_error = '';
         public $held = false;
         public $events = array();
+        public $pending_writes = array();
+        public $committed_writes = array();
+        public $transaction_open = false;
+        public $mutation_count = 0;
         private $revision = 1;
 
         public function prepare( $query, ...$args ) { return $query; }
         public function get_var( $query ) {
+            $this->last_error = '';
             if ( 0 === strpos( $query, 'SELECT GET_LOCK(' ) ) {
                 $this->events[] = array( 'kind' => 'lock_attempt' );
                 if ( 'busy' === ( $_GET['scenario'] ?? '' ) ) { return 0; }
@@ -38,20 +44,65 @@ if ( 'cli-server' === PHP_SAPI ) {
                 return 1;
             }
             $this->events[] = array( 'kind' => 'read', 'held' => $this->held );
+            // Exercise the new-alias INSERT rather than skipping an existing row.
+            if ( false !== strpos( $query, 'COALESCE(termino_id,0)' ) ) { return 0; }
             return $this->revision;
         }
         public function get_results( $query, $format = null ) {
+            $this->last_error = '';
             $this->events[] = array( 'kind' => 'read', 'held' => $this->held );
             return array();
         }
         public function query( $query ) {
+            // Real wpdb clears last_error and returns false; it does not throw.
+            $this->last_error = '';
             $this->events[] = array( 'kind' => 'write', 'held' => $this->held, 'sql' => $query );
             if ( ! $this->held ) { throw new RuntimeException( 'Catalogue write without its guard.' ); }
-            if ( 'failure' === ( $_GET['scenario'] ?? '' ) && 0 === strpos( ltrim( $query ), 'INSERT' ) ) {
+            $scenario = $_GET['scenario'] ?? '';
+            if ( 'START TRANSACTION' === $query ) {
+                if ( 'start_false' === $scenario ) {
+                    $this->last_error = 'Fixture transaction start failure.';
+                    return false;
+                }
+                $this->transaction_open = true;
+                return 0;
+            }
+            if ( 'ROLLBACK' === $query ) {
+                if ( 'rollback_false' === $scenario ) {
+                    $this->last_error = 'Fixture rollback failure.';
+                    return false;
+                }
+                $this->pending_writes = array();
+                $this->transaction_open = false;
+                return 0;
+            }
+            if ( 'COMMIT' === $query ) {
+                if ( 'commit_false' === $scenario ) {
+                    $this->last_error = 'Fixture commit failure.';
+                    return false;
+                }
+                $this->committed_writes = $this->pending_writes;
+                $this->pending_writes = array();
+                $this->transaction_open = false;
+                return 0;
+            }
+            ++$this->mutation_count;
+            if ( ( 'false_' . $this->mutation_count ) === $scenario ||
+                ( 'rollback_false' === $scenario && 2 === $this->mutation_count ) ||
+                ( 'false_empty_error' === $scenario && 1 === $this->mutation_count ) ) {
+                $this->last_error = 'false_empty_error' === $scenario ? '' : 'Fixture SQL failure at mutation ' . $this->mutation_count . '.';
+                return false;
+            }
+            if ( 'failure' === $scenario && 0 === strpos( ltrim( $query ), 'INSERT' ) ) {
                 throw new RuntimeException( 'Fixture write failure.' );
             }
-            return 1;
+            if ( ! $this->transaction_open ) { throw new RuntimeException( 'Mutation without a transaction.' ); }
+            if ( 'zero_success' !== $scenario ) { $this->pending_writes[] = $query; }
+            return 'zero_success' === $scenario ? 0 : 1;
         }
+        public function insert( $table, $data ) { return $this->query( 'INSERT INTO ' . $table ); }
+        public function update( $table, $data, $where ) { return $this->query( 'UPDATE ' . $table ); }
+        public function delete( $table, $where ) { return $this->query( 'DELETE FROM ' . $table ); }
     }
     $GLOBALS['wpdb'] = new TCVP_Portable_Database_Fixture();
     class WP_Error {
@@ -71,6 +122,14 @@ if ( 'cli-server' === PHP_SAPI ) {
     function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $value ) ); }
     function sanitize_title( $value ) { return sanitize_key( $value ); }
     function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
+    function sanitize_textarea_field( $value ) { return sanitize_text_field( $value ); }
+    function get_page_by_path( $path, $output, $post_type ) {
+        return (object) array( 'ID' => 101, 'post_type' => $post_type, 'post_status' => 'publish' );
+    }
+    function get_term_by( $field, $value, $taxonomy ) { return (object) array( 'term_id' => 201 ); }
+    function wp_set_object_terms( $object, $terms, $taxonomy, $append ) {
+        return 'tag_error' === ( $_GET['scenario'] ?? '' ) ? new WP_Error( 'fixture_tag_error', 'Fixture taxonomy failure.' ) : array( 301 );
+    }
     function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
     function __( $value, $domain = '' ) { return $value; }
     function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
@@ -104,6 +163,10 @@ if ( 'cli-server' === PHP_SAPI ) {
         echo json_encode( array(
             'events' => $GLOBALS['wpdb']->events,
             'held' => $GLOBALS['wpdb']->held,
+            'pending_writes' => $GLOBALS['wpdb']->pending_writes,
+            'committed_writes' => $GLOBALS['wpdb']->committed_writes,
+            'transaction_open' => $GLOBALS['wpdb']->transaction_open,
+            'mutation_count' => $GLOBALS['wpdb']->mutation_count,
             'redirect' => $GLOBALS['tcvp_redirect'],
             'die' => $GLOBALS['tcvp_die'],
             'failure' => $GLOBALS['tcvp_failure'],
@@ -236,6 +299,73 @@ try {
         tcvp_check( $operation['held'], 'Every apply read/write must execute under the same guard.' );
     }
     tcvp_released( $applied );
+
+    // Cover every direct write site with wpdb's actual false-return contract,
+    // including failures after earlier writes and both assignment modes.
+    $semantic = array( array( 'semantic_group' => 'tipo', 'slug' => 'taladro', 'status' => 1 ) );
+    $complete_document = array(
+        'schema' => $document['schema'],
+        'sections' => array(
+            'masters' => array(
+                'vocabulary' => array(
+                    array( 'semantic_group' => 'tipo', 'slug' => 'taladro', 'label' => 'Taladro', 'active' => 1 ),
+                    array( 'semantic_group' => 'rol', 'slug' => 'perforar', 'label' => 'Perforar', 'active' => 1, 'parent_key' => 'tipo:taladro' ),
+                ),
+                'type_role_map' => array( array( 'type_slug' => 'taladro', 'role_slug' => 'perforar', 'active' => 1 ) ),
+                'attributes' => array( array( 'slug' => 'potencia', 'nombre' => 'Potencia', 'tipo' => 'numero', 'activo' => 1 ) ),
+                'attribute_terms' => array( array( 'attribute_slug' => 'potencia', 'slug' => '500w', 'nombre' => '500 W', 'activo' => 1 ) ),
+                'attribute_aliases' => array( array( 'attribute_slug' => 'potencia', 'term_slug' => '500w', 'alias' => 'quinientos' ) ),
+            ),
+            'products' => array( array(
+                'identity' => array( 'slug' => 'taladro' ),
+                'semantic' => $semantic,
+                'attributes' => array( array( 'attribute_slug' => 'potencia', 'term_slug' => '500w', 'valor_numero' => 500 ) ),
+                'product_tags' => array( array( 'name' => 'Taladro' ) ),
+            ) ),
+            'categories' => array( array( 'identity' => array( 'slug' => 'taladros' ), 'semantic' => $semantic ) ),
+            'content' => array( array( 'identity' => array( 'post_type' => 'post', 'path' => 'guia-taladros' ), 'semantic' => $semantic ) ),
+        ),
+    );
+    foreach ( array( 'merge', 'mirror' ) as $mode ) {
+        tcvp_request( $address, 'normal', $complete_document, 'preview', $mode );
+        $success = tcvp_request( $address, 'normal', $complete_document, 'apply', $mode );
+        tcvp_check( 'success' === tcvp_status( $success )['tcv_status'] && ! $success['preview'], 'Complete import must succeed in ' . $mode . '.' );
+        $mutation_total = $success['mutation_count'];
+        tcvp_check( $mutation_total >= 12 && count( $success['committed_writes'] ) === $mutation_total, 'Fixture must cover masters, hierarchy, aliases, attributes and object assignments.' );
+        tcvp_check( ! $success['transaction_open'] && ! $success['pending_writes'], 'A successful commit closes its transaction.' );
+        tcvp_released( $success );
+
+        for ( $failed_write = 1; $failed_write <= $mutation_total; ++$failed_write ) {
+            tcvp_request( $address, 'normal', $complete_document, 'preview', $mode );
+            $rejected = tcvp_request( $address, 'false_' . $failed_write, $complete_document, 'apply', $mode );
+            $sql = array_column( tcvp_events( $rejected, 'write' ), 'sql' );
+            tcvp_check( 'error' === tcvp_status( $rejected )['tcv_status'] && $rejected['preview'], 'A false SQL result must retain its preview and report failure: ' . $mode . '/' . $failed_write );
+            tcvp_check( $failed_write === $rejected['mutation_count'] && 'ROLLBACK' === end( $sql ) && ! in_array( 'COMMIT', $sql, true ), 'SQL failure must stop subsequent writes and roll back before commit.' );
+            tcvp_check( ! $rejected['committed_writes'] && ! $rejected['pending_writes'] && ! $rejected['transaction_open'], 'An intermediate SQL failure must leave no partial writes committed.' );
+            tcvp_check( false !== strpos( rawurldecode( tcvp_status( $rejected )['tcv_message'] ), 'Fixture SQL failure at mutation ' . $failed_write ), 'Rollback must not erase the original error.' );
+            tcvp_released( $rejected );
+        }
+
+        foreach ( array( 'start_false', 'commit_false', 'false_empty_error', 'tag_error', 'rollback_false', 'zero_success' ) as $scenario ) {
+            tcvp_request( $address, 'normal', $complete_document, 'preview', $mode );
+            $response = tcvp_request( $address, $scenario, $complete_document, 'apply', $mode );
+            $sql = array_column( tcvp_events( $response, 'write' ), 'sql' );
+            $status = tcvp_status( $response );
+            if ( 'zero_success' === $scenario ) {
+                tcvp_check( 'success' === $status['tcv_status'] && ! $response['preview'] && in_array( 'COMMIT', $sql, true ), 'Zero affected rows are successful, not false.' );
+            } else {
+                tcvp_check( 'error' === $status['tcv_status'] && $response['preview'] && ! $response['committed_writes'], 'Failed transaction/API operation must not report success or consume its preview: ' . $scenario );
+                if ( 'start_false' === $scenario ) {
+                    tcvp_check( array( 'START TRANSACTION' ) === $sql && 0 === $response['mutation_count'], 'A failed transaction start must prevent every mutation.' );
+                } elseif ( 'rollback_false' === $scenario ) {
+                    tcvp_check( 'ROLLBACK' === end( $sql ) && false !== strpos( rawurldecode( $status['tcv_message'] ), 'ROLLBACK: Fixture rollback failure.' ), 'Rollback failure must remain an explicit error.' );
+                } else {
+                    tcvp_check( 'ROLLBACK' === end( $sql ) && ! $response['pending_writes'] && ! $response['transaction_open'], 'A failed apply or commit must roll back staged writes.' );
+                }
+            }
+            tcvp_released( $response );
+        }
+    }
 } catch ( Throwable $error ) {
     $failure = $error->getMessage();
 } finally {
@@ -248,3 +378,4 @@ try {
 }
 if ( null !== $failure ) { fwrite( STDERR, 'FAIL portable write guard: ' . $failure . PHP_EOL ); exit( 1 ); }
 echo "Portable render, preview, apply and shutdown guard regression: PASS\n";
+
