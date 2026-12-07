@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.46\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.47\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2786,3 +2786,42 @@ msgstr "Haz una copia de seguridad de las tablas de proveedores y de la base de 
 
 msgid "WooCommerce es obligatorio para aceptación de productos y consultas de compras; TaxoCommerce Core es opcional para agrupar el menú. El módulo no gestiona pesos y transportes (Logistics) ni publica automáticamente productos. No modificar el plugin monolítico ni asumir que sus clases antiguas siguen disponibles."
 msgstr "WooCommerce es obligatorio para aceptación de productos y consultas de compras; TaxoCommerce Core es opcional para agrupar el menú. El módulo no gestiona pesos y transportes (Logistics) ni publica automáticamente productos. No modificar el plugin monolítico ni asumir que sus clases antiguas siguen disponibles."
+
+msgid "For automatic supplier updates and schedules, open Synchronization."
+msgstr "Para las actualizaciones automáticas y programaciones de proveedores, abre Sincronización."
+
+msgid "Use supplier preferences"
+msgstr "Usar preferencias del proveedor"
+
+msgid "Supplier synchronization and schedules"
+msgstr "Sincronización y programaciones de proveedores"
+
+msgid "Run or schedule a complete supplier synchronization here. Use the separate stock-only and read-only checks for targeted diagnostics."
+msgstr "Ejecuta o programa aquí una sincronización completa del proveedor. Utiliza las comprobaciones separadas de solo existencias o de solo lectura para diagnósticos puntuales."
+
+msgid "Enter a public domain or full HTTP(S) URL. Only the domain is used for discovery; existing products use their own URLs. These preferences prefill new schedules without changing saved schedules or active scans."
+msgstr "Introduce un dominio público o una URL HTTP(S) completa. Solo se utiliza el dominio para descubrir productos nuevos; los productos existentes utilizan sus propias URL. Estas preferencias rellenan las nuevas programaciones sin modificar las guardadas ni los escaneos en curso."
+
+msgid "Current or last synchronization"
+msgstr "Sincronización actual o última"
+
+msgid "Download synchronization report (JSON)"
+msgstr "Descargar informe de sincronización (JSON)"
+
+msgid "Download filtered availability diagnostics (JSON)"
+msgstr "Descargar diagnóstico de disponibilidad filtrado (JSON)"
+
+msgid "Targeted checks and stock-only updates"
+msgstr "Comprobaciones puntuales y actualización solo de existencias"
+
+msgid "Scan URL"
+msgstr "Enlace de escaneo"
+
+msgid "Preferred scanning method"
+msgstr "Sistema de escaneo preferido"
+
+msgid "Not configured"
+msgstr "Sin configurar"
+
+msgid "Invalid scan URL or preferred scanning method."
+msgstr "Enlace de escaneo o sistema preferido no válido."
