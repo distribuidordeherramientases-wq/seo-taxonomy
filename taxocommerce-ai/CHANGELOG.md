@@ -1,3 +1,9 @@
+## [0.1.3] - 2026-12-07 - Vocabulary Pro integration (#3392)
+
+- Recognize integrated Vocabulary Pro as an authorized host for the existing Auditor AI recommendations view.
+- Keep legacy Auditor compatibility and preserve the generic structured request, permissions and usage accounting.
+- Vocabulary Pro registers its semantic product evaluation dynamically; no calls on installation or activation.
+
 # Changelog
 
 ## 0.1.2 — 2026-12-06 (#3325)
