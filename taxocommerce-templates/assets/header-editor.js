@@ -22,7 +22,8 @@
         var labels = {
             logo: 'Logotipo', title: 'Título', tagline: 'Descripción',
             menu: 'Menú', search: 'Buscador', image: 'Imagen', button: 'Botón',
-            links: 'Enlace', cart: 'Carrito', account: 'Mi cuenta', spacer: 'Espaciador'
+            links: 'Enlace', cart: 'Carrito', account: 'Mi cuenta', spacer: 'Espaciador',
+            text: 'Texto libre', phone: 'Teléfono', email: 'Correo electrónico'
         };
         var palettes = {
             blue: ['#173b72', '#3077cb', '#ffffff'],
@@ -30,8 +31,30 @@
             green: ['#245a47', '#5b9878', '#ffffff'],
             brown: ['#65432b', '#bc8953', '#ffffff'],
             neutral: ['#242b34', '#64748b', '#ffffff'],
-            violet: ['#52358a', '#9168ca', '#ffffff']
+            violet: ['#52358a', '#9168ca', '#ffffff'],
+            white: ['#ffffff', '#f3f5f7', '#172b4d']
         };
+        var iconOptions = {
+            phone: ['Teléfono', '☎'], email: ['Correo', '✉'], whatsapp: ['WhatsApp', '◉'],
+            globe: ['Web', '◎'], flag_es: ['España', '🇪🇸'], flag_fr: ['Francia', '🇫🇷'],
+            flag_de: ['Alemania', '🇩🇪'], flag_nl: ['Países Bajos', '🇳🇱'], flag_us: ['Estados Unidos', '🇺🇸']
+        };
+        // Choose the high-contrast foreground from actual relative luminance (WCAG 2.x).
+        function luminance(hex) {
+            var values = (hex || '#ffffff').replace('#', '').match(/.{2}/g);
+            if (!values || values.length !== 3) { return 1; }
+            var rgb = values.map(function (part) {
+                var x = parseInt(part, 16) / 255;
+                return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+            });
+            return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+        }
+        function foreground(background) {
+            var L = luminance(background);
+            var dark = (L + 0.05) / 0.05;
+            var light = 1.05 / (L + 0.05);
+            return dark >= light ? '#000000' : '#ffffff';
+        }
         var device = 'desktop', selected = '', dirty = false;
         var all = JSON.parse(JSON.stringify(config.configs));
         function current() { return all[market.value][device]; }
@@ -63,7 +86,7 @@
         function add(type) {
             if (current().blocks.length >= 40) { return; }
             var id = type + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000);
-            current().blocks.push({ id: id, type: type, row: 0, column: 0, text: '', url: '', image_id: 0, enabled: true });
+            current().blocks.push({ id: id, type: type, row: 0, column: 0, text: '', url: '', image_id: 0, button_style: 'text', icon: 'phone', enabled: true });
             selected = id;
             changed();
             draw();
@@ -188,13 +211,44 @@
             });
             pick.addEventListener('change', function () { relocate(b.id, b.row || 0, Number(pick.value), null); });
             col.appendChild(pick); inspector.appendChild(col);
-            if (['title', 'tagline', 'button', 'links'].indexOf(b.type) >= 0) {
+            if (['title', 'tagline', 'button', 'links', 'text', 'phone', 'email'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field('Texto', b.text, function (v) { b.text = v; }));
             }
-            if (['button', 'links', 'image', 'logo'].indexOf(b.type) >= 0) {
+            if (['button', 'links', 'image', 'logo', 'text'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field('Enlace (URL)', b.url, function (v) { b.url = v; }, 'url'));
             }
-            if (b.type === 'image' || b.type === 'logo') {
+            if (b.type === 'button') {
+                var styleLabel = el('label', null, 'tct-header-field');
+                styleLabel.appendChild(el('span', 'Presentación del botón'));
+                var styleSelect = el('select');
+                [
+                    ['text', 'Texto'], ['icon', 'Solo icono'], ['icon_text', 'Icono y texto'],
+                    ['image', 'Solo imagen'], ['image_text', 'Imagen y texto']
+                ].forEach(function (item) {
+                    var option = el('option', item[1]); option.value = item[0];
+                    option.selected = item[0] === (b.button_style || 'text');
+                    styleSelect.appendChild(option);
+                });
+                styleSelect.addEventListener('change', function () { b.button_style = styleSelect.value; changed(); draw(); });
+                styleLabel.appendChild(styleSelect);
+                inspector.appendChild(styleLabel);
+                if (['icon', 'icon_text'].indexOf(b.button_style) >= 0) {
+                    var iconLabel = el('label', null, 'tct-header-field');
+                    iconLabel.appendChild(el('span', 'Icono del botón'));
+                    var iconSelect = el('select');
+                    Object.keys(iconOptions).forEach(function (key) {
+                        var option = el('option', iconOptions[key][0]); option.value = key;
+                        option.selected = key === (b.icon || 'phone');
+                        iconSelect.appendChild(option);
+                    });
+                    iconSelect.addEventListener('change', function () { b.icon = iconSelect.value; changed(); drawPreview(); });
+                    iconLabel.appendChild(iconSelect);
+                    inspector.appendChild(iconLabel);
+                }
+            }
+            if (b.type === 'phone') { inspector.appendChild(el('p', 'Escribe el teléfono con prefijo, por ejemplo +34. El bloque no utiliza datos de ninguna tienda concreta.')); }
+            if (b.type === 'email') { inspector.appendChild(el('p', 'Introduce la dirección de correo electrónico que debe mostrarse.')); }
+            if (b.type === 'image' || b.type === 'logo' || (b.type === 'button' && ['image', 'image_text'].indexOf(b.button_style) >= 0)) {
                 var mediaHint = el('p', 'Elige una imagen existente o súbela a la biblioteca de medios.');
                 inspector.appendChild(mediaHint);
                 var imageSelect = btn('Seleccionar o subir imagen', function () {
@@ -230,7 +284,7 @@
                         changed(); draw();
                     }));
                 } else {
-                    inspector.appendChild(el('p', 'Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda.'));
+                    inspector.appendChild(el('p', b.type === 'logo' ? 'Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda.' : 'Sin imagen seleccionada.'));
                 }
             }
             if (b.type === 'search') { inspector.appendChild(el('p', 'Buscador básico (vista previa). La selección entre básico y Dependiente se configurará en otra fase.')); }
@@ -317,6 +371,35 @@
             else if (b.type === 'cart') { content = el('span', 'Carrito'); }
             else if (b.type === 'account') { content = el('span', 'Mi cuenta'); }
             else if (b.type === 'spacer') { content = el('div', ' ', 'tct-header-spacer'); }
+            else if (b.type === 'text') { content = el('span', b.text || 'Texto libre'); }
+            else if (b.type === 'phone') { content = el('span', b.text || 'Teléfono'); }
+            else if (b.type === 'email') { content = el('span', b.text || 'Correo electrónico'); }
+            else if (b.type === 'button') {
+                var style = b.button_style || 'text';
+                content = el('span', null, 'tct-header-preview-button');
+                if (style === 'icon' || style === 'icon_text') {
+                    var icon = el('span', (iconOptions[b.icon] || iconOptions.phone)[1], 'tct-header-preview-icon');
+                    icon.setAttribute('aria-hidden', 'true');
+                    content.appendChild(icon);
+                }
+                if (style === 'image' || style === 'image_text') {
+                    var imageUrl = b.image_id && config.images ? config.images[b.image_id] : '';
+                    if (imageUrl) {
+                        var image = el('img');
+                        image.src = imageUrl;
+                        image.alt = '';
+                        image.className = 'tct-header-preview-button-image';
+                        content.appendChild(image);
+                    } else { content.appendChild(el('span', '▧', 'tct-header-preview-icon')); }
+                }
+                if (['text', 'icon_text', 'image_text'].indexOf(style) >= 0) {
+                    content.appendChild(el('span', b.text || 'Botón'));
+                }
+                if (style === 'icon' || style === 'image') {
+                    content.title = b.text || labels.button;
+                    content.setAttribute('aria-label', b.text || labels.button);
+                }
+            }
             else if (b.type === 'image') { content = el('span', b.image_id ? 'Imagen #' + b.image_id : 'Selecciona imagen'); }
             else { content = el('span', b.text || labels[b.type]); }
             // The attachment ID is persisted; resolve URLs from WordPress when reopening drafts.
@@ -336,7 +419,7 @@
             preview.replaceChildren();
             var p = palettes[current().palette] || palettes.blue;
             preview.style.backgroundColor = p[0];
-            preview.style.color = p[2];
+            preview.style.color = foreground(p[0]);
             function addRow(rowNumber, dimensions) {
                 var row = el('div', null, 'tct-header-preview-columns');
                 dimensions.forEach(function (width, i) {
