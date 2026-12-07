@@ -2,7 +2,7 @@
 
 - Se añaden presentaciones configurables para el bloque Botón: texto, solo icono, icono y texto, solo imagen, imagen y texto. Biblioteca de medios WordPress para las imágenes y ajustes persistentes por borrador.
 - Iconos predeterminados de teléfono, correo, WhatsApp y globo; banderas de España, Francia, Alemania, Países Bajos y Estados Unidos, sin dependencia externa.
-- Nuevos bloques independientes de Texto libre, Teléfono y Correo electrónico; los datos los define cada tienda, sin valores heredados.
+- Nuevos bloques independientes de Texto libre (admite varias líneas), Teléfono y Correo electrónico; los datos los define cada tienda, sin valores heredados.
 - Paleta de fondo blanco y elección automática de primer plano blanco/negro por contraste de luminancia para todas las paletas en la vista previa.
 - No se cambia el motor de búsqueda ni se publica la cabecera; el frontend sigue intacto.
 
