@@ -50,7 +50,7 @@ final class TCV_Pro_AI_Review {
                 'reason' => $str,
                 'evidence_ref' => array( 'type' => 'string', 'enum' => array(
                     'declared.title', 'declared.short_description', 'declared.description',
-                    'declared.attributes', 'declared.brand', 'current.categories',
+                    'declared.attributes', 'declared.brand', 'declared.sku', 'current.categories',
                     'current.concepts', 'current.proposals',
                 ) ),
                 'suggestion' => $str,
@@ -154,10 +154,13 @@ final class TCV_Pro_AI_Review {
         $attributes = array();
         if ( $wc && method_exists( $wc, 'get_attributes' ) ) {
             foreach ( (array) $wc->get_attributes() as $attribute ) {
-                if ( count( $attributes ) >= 12 || ! is_object( $attribute ) ||
+                if ( count( $attributes ) >= 12 ) {
+                    break;
+                }
+                if ( ! is_object( $attribute ) ||
                     ! method_exists( $attribute, 'get_name' ) || ! method_exists( $attribute, 'get_options' ) ||
                     ! method_exists( $attribute, 'is_taxonomy' ) ) {
-                    break;
+                    continue;
                 }
                 $name = $attribute->get_name();
                 $terms = $attribute->is_taxonomy() ?
@@ -220,6 +223,7 @@ final class TCV_Pro_AI_Review {
             'product_id' => $post->ID,
             'declared' => array(
                 'title' => self::clean( $post->post_title, 220 ),
+                'sku' => self::clean( get_post_meta( $post->ID, '_sku', true ), 90 ),
                 'short_description' => self::clean( $post->post_excerpt, 650 ),
                 'description' => self::clean( $post->post_content, 2200 ),
                 'brand' => array_slice( array_map( static function ( $s ) { return self::clean( $s, 70 ); }, $brands ), 0, 3 ),
@@ -236,6 +240,19 @@ final class TCV_Pro_AI_Review {
             return new WP_Error( 'tcv_ai_size', __( 'Los datos del producto superan el límite seguro del JSON.', 'taxocommerce-vocabulary-pro' ) );
         }
         return $payload;
+    }
+
+    /** Never trust a fabricated evidence reference from the provider. */
+    public static function evidence_exists( $result, $input ) {
+        foreach ( (array) ( $result['findings'] ?? array() ) as $finding ) {
+            $path = (string) ( $finding['evidence_ref'] ?? '' );
+            $parts = explode( '.', $path );
+            if ( 2 !== count( $parts ) || ! isset( $input[ $parts[0] ][ $parts[1] ] ) ||
+                empty( $input[ $parts[0] ][ $parts[1] ] ) ) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static function select_ids( $limit, $id_list ) {
@@ -314,6 +331,9 @@ final class TCV_Pro_AI_Review {
                         if ( in_array( $record['reason'], array( 'tcai_busy', 'tcai_budget', 'tcai_config', 'tcai_disabled', 'tcai_storage', 'tcai_http', 'tcai_incomplete', 'tcai_usage' ), true ) ) {
                             return $answer;
                         }
+                    } elseif ( ! self::evidence_exists( $answer, $input ) ) {
+                        $record['status'] = 'error';
+                        $record['reason'] = 'tcv_ai_evidence';
                     } else {
                         $record['status'] = 'success';
                         $record['result'] = $answer;
