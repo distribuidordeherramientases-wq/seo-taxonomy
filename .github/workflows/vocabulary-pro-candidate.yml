@@ -1,0 +1,50 @@
+name: Vocabulary Pro integration candidate
+on:
+  pull_request:
+    paths:
+      - 'taxocommerce-vocabulary-pro/**'
+      - '.github/workflows/vocabulary-pro-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    name: Integrated package regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: PHP syntax
+        run: find taxocommerce-vocabulary-pro -name '*.php' -type f -print0 | xargs -0 -n1 php -l
+      - name: Integrated bootstrap, compatibility and rollback fixtures
+        run: |
+          php taxocommerce-vocabulary-pro/tests/integration-smoke.php
+          php taxocommerce-vocabulary-pro/tests/integration-smoke.php conflict
+          php taxocommerce-vocabulary-pro/tests/integration-smoke.php network-conflict
+      - name: Vocabulary classification and improvement regressions
+        run: |
+          php taxocommerce-vocabulary-pro/modules/vocabulary/tests/classifier-extraction-smoke.php
+          php taxocommerce-vocabulary-pro/modules/vocabulary/tests/classifier-cpu-smoke.php
+          php taxocommerce-vocabulary-pro/modules/vocabulary/tests/local-enrichment-smoke.php
+          php taxocommerce-vocabulary-pro/modules/vocabulary/tests/auto-test-manual-smoke.php
+      - name: Native Auditor scope and AJAX regressions
+        run: |
+          php taxocommerce-vocabulary-pro/modules/auditor/tests/smoke.php
+          php taxocommerce-vocabulary-pro/modules/auditor/tests/auto-test-manual-smoke.php
+          php taxocommerce-vocabulary-pro/modules/auditor/tests/i18n-catalog-smoke.php
+          node taxocommerce-vocabulary-pro/modules/auditor/tests/admin-watch-automation-smoke.js
+      - name: Build test-only ZIP without development tests
+        run: |
+          mkdir -p /tmp/tcvp-candidate
+          zip -qr /tmp/tcvp-candidate/taxocommerce-vocabulary-pro.zip taxocommerce-vocabulary-pro -x '*/tests/*'
+          sha256sum /tmp/tcvp-candidate/taxocommerce-vocabulary-pro.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vocabulary-pro-test-candidate
+          path: /tmp/tcvp-candidate/taxocommerce-vocabulary-pro.zip
