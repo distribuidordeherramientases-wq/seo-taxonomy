@@ -5,6 +5,7 @@
 define( 'ABSPATH', __DIR__ );
 function sanitize_key( $text ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $text ) ); }
 function sanitize_text_field( $text ) { return strip_tags( $text ); }
+function sanitize_textarea_field( $text ) { return strip_tags( $text ); }
 function esc_url_raw( $url ) { return filter_var( $url, FILTER_VALIDATE_URL ) ? $url : ''; }
 function absint( $value ) { return abs( (int) $value ); }
 function sanitize_hex_color( $color ) { return preg_match( '/^#[a-fA-F0-9]{6}$/', $color ) ? $color : null; }
@@ -88,7 +89,7 @@ $enhanced = TCT_Header_Editor::normalize( array(
             'button_style' => 'image_text', 'icon' => 'flag_es', 'enabled' => true ),
         array( 'id' => 'contact-phone', 'type' => 'phone', 'text' => '+34 900 000 000', 'enabled' => true ),
         array( 'id' => 'contact-email', 'type' => 'email', 'text' => 'info@example.org', 'enabled' => true ),
-        array( 'id' => 'custom-text', 'type' => 'text', 'text' => 'Atención al cliente', 'enabled' => true ),
+        array( 'id' => 'custom-text', 'type' => 'text', 'text' => "Atención al cliente\nLunes a viernes", 'enabled' => true ),
     ),
 ) );
 expect_header( $enhanced['palette'] === 'white', 'white palette saved' );
@@ -97,6 +98,7 @@ expect_header( $enhanced['blocks'][0]['button_style'] === 'image_text', 'button 
 expect_header( $enhanced['blocks'][0]['image_id'] === 45, 'button media attachment retained' );
 expect_header( $enhanced['blocks'][0]['icon'] === 'flag_es', 'flag preset retained' );
 expect_header( $enhanced['blocks'][1]['text'] === '+34 900 000 000', 'phone text retained' );
+expect_header( strpos( $enhanced['blocks'][3]['text'], "\n" ) !== false, 'multiline free text retained' );
 $unsafe = TCT_Header_Editor::normalize( array( 'blocks' => array(
     array( 'id' => 'x', 'type' => 'button', 'button_style' => 'javascript', 'icon' => '<script>', 'enabled' => true ),
 ) ) );
