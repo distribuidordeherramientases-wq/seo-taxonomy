@@ -20,7 +20,7 @@ final class TCV_Portable {
 
     private static function guard() {
         if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'No tienes permisos para gestionar Vocabulary.', 'taxocommerce-vocabulary' ) );
+            wp_die( esc_html__( 'No tienes permisos para gestionar Vocabulary.', 'taxocommerce-vocabulary-pro' ) );
         }
     }
 
@@ -29,50 +29,46 @@ final class TCV_Portable {
     }
 
     public static function render_panel() {
-        // The simulation is read-only. Serialize the actual apply and
-        // recompute the plan under the same lock used by product writers.
-        TCV_Classifier_Batch::require_write_guard();
-        $plan = self::analyze_document( $loaded['document'], $mode );
         $preview = get_transient( self::preview_key() );
-        echo '<div class="tcv-panel" style="margin-top:20px">' . '<h2>' . esc_html__( 'Catálogo completo · JSON portable', 'taxocommerce-vocabulary' ) . '</h2>';
-        echo '<p>' . esc_html__( 'Copia portable para backup, análisis externo o traslado entre instalaciones. Los IDs numéricos viajan solo como auditoría; el destino se resuelve mediante claves portables.', 'taxocommerce-vocabulary' ) . '</p>';
+        echo '<div class="tcv-panel" style="margin-top:20px">' . '<h2>' . esc_html__( 'Catálogo completo · JSON portable', 'taxocommerce-vocabulary-pro' ) . '</h2>';
+        echo '<p>' . esc_html__( 'Copia portable para backup, análisis externo o traslado entre instalaciones. Los IDs numéricos viajan solo como auditoría; el destino se resuelve mediante claves portables.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<div class="tcv-grid">';
 
-        echo '<div><h3>' . esc_html__( 'Exportar catálogo', 'taxocommerce-vocabulary' ) . '</h3><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+        echo '<div><h3>' . esc_html__( 'Exportar catálogo', 'taxocommerce-vocabulary-pro' ) . '</h3><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         echo '<input type="hidden" name="action" value="tcv_export_portable_json">';
         wp_nonce_field( 'tcv_export_portable_json' );
         $labels = array(
-            'masters'            => __( 'Maestros: Vocabulary, TIPO → ROL y atributos', 'taxocommerce-vocabulary' ),
-            'product_semantic'   => __( 'Producto → Vocabulary', 'taxocommerce-vocabulary' ),
-            'category_semantic'  => __( 'Categoría → Vocabulary', 'taxocommerce-vocabulary' ),
-            'product_attributes' => __( 'Producto → atributos canónicos', 'taxocommerce-vocabulary' ),
-            'product_tags'       => __( 'Producto → etiquetas WooCommerce', 'taxocommerce-vocabulary' ),
-            'post_semantic'       => __( 'Entradas → Vocabulary', 'taxocommerce-vocabulary' ),
-            'page_semantic'       => __( 'Páginas y landings → Vocabulary', 'taxocommerce-vocabulary' ),
+            'masters'            => __( 'Maestros: Vocabulary, TIPO → ROL y atributos', 'taxocommerce-vocabulary-pro' ),
+            'product_semantic'   => __( 'Producto → Vocabulary', 'taxocommerce-vocabulary-pro' ),
+            'category_semantic'  => __( 'Categoría → Vocabulary', 'taxocommerce-vocabulary-pro' ),
+            'product_attributes' => __( 'Producto → atributos canónicos', 'taxocommerce-vocabulary-pro' ),
+            'product_tags'       => __( 'Producto → etiquetas WooCommerce', 'taxocommerce-vocabulary-pro' ),
+            'post_semantic'       => __( 'Entradas → Vocabulary', 'taxocommerce-vocabulary-pro' ),
+            'page_semantic'       => __( 'Páginas y landings → Vocabulary', 'taxocommerce-vocabulary-pro' ),
         );
         foreach ( $labels as $scope => $label ) {
             echo '<label style="display:block;margin:6px 0"><input type="checkbox" name="scope[]" value="' . esc_attr( $scope ) . '" checked> ' . esc_html( $label ) . '</label>';
         }
-        echo '<p>' . '<button class="button button-primary">' . esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary' ) . '</button>' . '</p>' . '</form>';
-        echo '<p class="description">' . esc_html__( 'No incluye productos completos, imágenes, pedidos, usuarios ni configuración general de WordPress.', 'taxocommerce-vocabulary' ) . '</p>' . '</div>';
+        echo '<p>' . '<button class="button button-primary">' . esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary-pro' ) . '</button>' . '</p>' . '</form>';
+        echo '<p class="description">' . esc_html__( 'No incluye productos completos, imágenes, pedidos, usuarios ni configuración general de WordPress.', 'taxocommerce-vocabulary-pro' ) . '</p>' . '</div>';
 
-        echo '<div>' . '<h3>' . esc_html__( 'Importar catálogo', 'taxocommerce-vocabulary' ) . '</h3>';
-        echo '<p>' . '<strong>' . esc_html__( 'La simulación es obligatoria.', 'taxocommerce-vocabulary' ) . '</strong>' . ' ' . esc_html__( 'Para aplicar debes volver a subir exactamente el mismo archivo y mantener el mismo modo.', 'taxocommerce-vocabulary' ) . '</p>';
+        echo '<div>' . '<h3>' . esc_html__( 'Importar catálogo', 'taxocommerce-vocabulary-pro' ) . '</h3>';
+        echo '<p>' . '<strong>' . esc_html__( 'La simulación es obligatoria.', 'taxocommerce-vocabulary-pro' ) . '</strong>' . ' ' . esc_html__( 'Para aplicar debes volver a subir exactamente el mismo archivo y mantener el mismo modo.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         echo '<input type="hidden" name="action" value="tcv_import_portable_json">';
         wp_nonce_field( 'tcv_import_portable_json' );
         echo '<p><input type="file" name="portable_json" accept=".json,application/json" required></p>';
-        echo '<p>' . '<label>' . '<strong>' . esc_html__( 'Modo', 'taxocommerce-vocabulary' ) . '</strong>' . '<br>' . '<select name="portable_mode">';
-        echo '<option value="merge">' . esc_html__( 'MERGE · añadir/actualizar sin retirar asignaciones locales', 'taxocommerce-vocabulary' ) . '</option>';
-        echo '<option value="mirror">' . esc_html__( 'MIRROR · igualar asignaciones de los objetos incluidos', 'taxocommerce-vocabulary' ) . '</option>';
+        echo '<p>' . '<label>' . '<strong>' . esc_html__( 'Modo', 'taxocommerce-vocabulary-pro' ) . '</strong>' . '<br>' . '<select name="portable_mode">';
+        echo '<option value="merge">' . esc_html__( 'MERGE · añadir/actualizar sin retirar asignaciones locales', 'taxocommerce-vocabulary-pro' ) . '</option>';
+        echo '<option value="mirror">' . esc_html__( 'MIRROR · igualar asignaciones de los objetos incluidos', 'taxocommerce-vocabulary-pro' ) . '</option>';
         echo '</select></label></p>';
-        echo '<p>' . '<button class="button button-primary" name="portable_intent" value="preview">' . esc_html__( '1. Simular importación', 'taxocommerce-vocabulary' ) . '</button>' . '</p>';
-        echo '<p>' . '<button class="button" name="portable_intent" value="apply">' . esc_html__( '2. Aplicar archivo simulado', 'taxocommerce-vocabulary' ) . '</button>' . '</p>';
+        echo '<p>' . '<button class="button button-primary" name="portable_intent" value="preview">' . esc_html__( '1. Simular importación', 'taxocommerce-vocabulary-pro' ) . '</button>' . '</p>';
+        echo '<p>' . '<button class="button" name="portable_intent" value="apply">' . esc_html__( '2. Aplicar archivo simulado', 'taxocommerce-vocabulary-pro' ) . '</button>' . '</p>';
         echo '</form>';
         if ( is_array( $preview ) && ! empty( $preview['summary'] ) ) {
-            echo '<p class="description"><strong>' . esc_html__( 'Última simulación:', 'taxocommerce-vocabulary' ) . '</strong> ' . esc_html( wp_json_encode( $preview['summary'], JSON_UNESCAPED_UNICODE ) ) . '</p>';
+            echo '<p class="description"><strong>' . esc_html__( 'Última simulación:', 'taxocommerce-vocabulary-pro' ) . '</strong> ' . esc_html( wp_json_encode( $preview['summary'], JSON_UNESCAPED_UNICODE ) ) . '</p>';
         }
-        echo '<p class="description">' . esc_html__( 'MIRROR sustituye las asignaciones incluidas de productos/categorías y sus atributos; por seguridad no borra maestros canónicos que no estén en el paquete.', 'taxocommerce-vocabulary' ) . '</p>' . '</div>';
+        echo '<p class="description">' . esc_html__( 'MIRROR sustituye las asignaciones incluidas de productos/categorías y sus atributos; por seguridad no borra maestros canónicos que no estén en el paquete.', 'taxocommerce-vocabulary-pro' ) . '</p>' . '</div>';
         echo '</div></div>';
     }
 
@@ -547,6 +543,16 @@ final class TCV_Portable {
             $mode = 'merge';
         }
         $intent = isset( $_POST['portable_intent'] ) ? sanitize_key( wp_unslash( $_POST['portable_intent'] ) ) : 'preview';
+        if ( ! in_array( $intent, array( 'preview', 'apply' ), true ) ) {
+            self::redirect( 'error', __( 'Acción de importación no válida.', 'taxocommerce-vocabulary-pro' ) );
+        }
+
+        // Preview only reads the catalogue. For apply, keep the same session
+        // lock from analysis through validation and writes; the registered
+        // shutdown callback also releases it on redirect/error exits.
+        if ( 'apply' === $intent ) {
+            TCV_Classifier_Batch::require_write_guard();
+        }
         $plan = self::analyze_document( $loaded['document'], $mode );
 
         if ( 'preview' === $intent ) {

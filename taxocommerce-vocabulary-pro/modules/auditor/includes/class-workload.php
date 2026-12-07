@@ -162,11 +162,11 @@ final class Workload {
 
     public static function label( $speed ) {
         $labels = array(
-            1 => __( 'Suave', 'taxocommerce-auditor' ),
-            2 => __( 'Baja', 'taxocommerce-auditor' ),
-            3 => __( 'Normal', 'taxocommerce-auditor' ),
-            4 => __( 'Alta', 'taxocommerce-auditor' ),
-            5 => __( 'Máxima', 'taxocommerce-auditor' ),
+            1 => __( 'Suave', 'taxocommerce-vocabulary-pro' ),
+            2 => __( 'Baja', 'taxocommerce-vocabulary-pro' ),
+            3 => __( 'Normal', 'taxocommerce-vocabulary-pro' ),
+            4 => __( 'Alta', 'taxocommerce-vocabulary-pro' ),
+            5 => __( 'Máxima', 'taxocommerce-vocabulary-pro' ),
         );
         return $labels[ max( 1, min( 5, absint( $speed ) ) ) ];
     }

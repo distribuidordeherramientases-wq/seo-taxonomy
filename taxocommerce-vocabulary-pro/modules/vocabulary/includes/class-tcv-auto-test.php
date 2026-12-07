@@ -220,7 +220,7 @@ final class TCV_Auto_Test {
     }
 
     public static function handle() {
-        if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'No tienes permisos para ejecutar Autocheck.', 'taxocommerce-vocabulary' ) );
+        if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'No tienes permisos para ejecutar Autocheck.', 'taxocommerce-vocabulary-pro' ) );
         check_admin_referer( self::NONCE, 'tcv_auto_nonce' );
         $key = self::PREFIX . get_current_user_id();
         $history = get_transient( $key );
@@ -234,19 +234,19 @@ final class TCV_Auto_Test {
     /** Download only the authenticated user's saved read-only diagnostics. */
     public static function handle_download_json() {
         if ( ! (current_user_can( 'manage_options' )) ) {
-            wp_die( esc_html__( 'Sin permisos para descargar el autocheck.', 'taxocommerce-vocabulary' ) );
+            wp_die( esc_html__( 'Sin permisos para descargar el autocheck.', 'taxocommerce-vocabulary-pro' ) );
         }
         check_admin_referer( self::NONCE, 'tcv_auto_nonce' );
         $history = get_transient( self::PREFIX . get_current_user_id() );
         $report = is_array( $history ) && isset( $history[0]['rows'] ) ? $history[0] : null;
         if ( ! is_array( $report ) || ! isset( $report['rows'], $report['totals'] ) ) {
-            wp_die( esc_html__( 'Ejecuta el autocheck antes de descargar el JSON.', 'taxocommerce-vocabulary' ) );
+            wp_die( esc_html__( 'Ejecuta el autocheck antes de descargar el JSON.', 'taxocommerce-vocabulary-pro' ) );
         }
         $report['plugin'] = 'taxocommerce-vocabulary';
         $report['schema'] = 1;
         $json = wp_json_encode( $report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE );
         if ( ! is_string( $json ) ) {
-            wp_die( esc_html__( 'No se pudo generar el informe JSON.', 'taxocommerce-vocabulary' ) );
+            wp_die( esc_html__( 'No se pudo generar el informe JSON.', 'taxocommerce-vocabulary-pro' ) );
         }
         nocache_headers();
         header( 'Content-Type: application/json; charset=utf-8' );
@@ -259,23 +259,23 @@ final class TCV_Auto_Test {
 
     public static function render() {
         if ( \TaxoCommerce_Vocabulary_Autotest_Code::render_subtabs() ) { return; }
-        if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'No tienes permisos para Autocheck.', 'taxocommerce-vocabulary' ) );
+        if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'No tienes permisos para Autocheck.', 'taxocommerce-vocabulary-pro' ) );
         $history = get_transient( self::PREFIX . get_current_user_id() );
         $current = is_array( $history ) && isset( $history[0]['rows'] ) ? $history[0] : null;
         $previous = is_array( $history ) && isset( $history[1]['rows'] ) ? $history[1] : null;
-        echo '<div class="tcv-panel">' . '<h2>' . esc_html__( 'Autocheck de Vocabulary', 'taxocommerce-vocabulary' ) . '</h2>' . '<p>' . esc_html__( 'Comprobación de solo lectura de servicios, rutas, tablas, columnas, consultas limitadas y disponibilidad de exportación. No corrige datos ni ejecuta procesos. Se conservan los dos últimos informes por usuario durante 30 días.', 'taxocommerce-vocabulary' ) . '</p>';
+        echo '<div class="tcv-panel">' . '<h2>' . esc_html__( 'Autocheck de Vocabulary', 'taxocommerce-vocabulary-pro' ) . '</h2>' . '<p>' . esc_html__( 'Comprobación de solo lectura de servicios, rutas, tablas, columnas, consultas limitadas y disponibilidad de exportación. No corrige datos ni ejecuta procesos. Se conservan los dos últimos informes por usuario durante 30 días.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">';
         wp_nonce_field( self::NONCE, 'tcv_auto_nonce' );
         submit_button( 'Ejecutar Autocheck', 'primary', 'submit', false );
         echo '</form>';
-        if ( ! $current ) { echo '<p>' . esc_html__( 'No hay un informe previo. Ejecuta Autocheck.', 'taxocommerce-vocabulary' ) . '</p>' . '</div>'; return; }
+        if ( ! $current ) { echo '<p>' . esc_html__( 'No hay un informe previo. Ejecuta Autocheck.', 'taxocommerce-vocabulary-pro' ) . '</p>' . '</div>'; return; }
         $totals = $current['totals'];
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::JSON_ACTION ) . '">';
         wp_nonce_field( self::NONCE, 'tcv_auto_nonce' );
-        submit_button( __( 'Descargar resultados (JSON)', 'taxocommerce-vocabulary' ), 'secondary', 'submit', false );
+        submit_button( __( 'Descargar resultados (JSON)', 'taxocommerce-vocabulary-pro' ), 'secondary', 'submit', false );
         echo '</form>';
 
-        echo '<h3>Resultado · ' . esc_html( $current['version'] ) . ' · ' . esc_html__( 'Fecha de ejecución:', 'taxocommerce-vocabulary' ) . ' ' . esc_html( $current['date'] ) . '</h3>';
+        echo '<h3>Resultado · ' . esc_html( $current['version'] ) . ' · ' . esc_html__( 'Fecha de ejecución:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( $current['date'] ) . '</h3>';
         echo '<p><strong>' . esc_html( (string) $totals['pass'] ) . ' correctas</strong> · <strong>' . esc_html( (string) $totals['fail'] ) . ' fallidas</strong> · ' . esc_html( (string) $totals['skip'] ) . ' omitidas · ' . esc_html( (string) $current['ms'] ) . ' ms</p>';
         if ( $previous ) {
             $before = array();
@@ -288,14 +288,14 @@ final class TCV_Auto_Test {
             echo $regressions ? '<strong style="color:#b32d2e">Regresiones: ' . esc_html( implode( ', ', $regressions ) ) . '</strong>' : 'Sin regresiones de correcto a fallido.';
             echo '</p>';
         } else {
-            echo '<p>' . esc_html__( 'No hay una ejecución anterior con la que comparar.', 'taxocommerce-vocabulary' ) . '</p>';
+            echo '<p>' . esc_html__( 'No hay una ejecución anterior con la que comparar.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
-        echo '<div style="overflow-x:auto">' . '<table class="widefat striped">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Grupo', 'taxocommerce-vocabulary' ) . '</th>' . '<th>' . esc_html__( 'Prueba', 'taxocommerce-vocabulary' ) . '</th>' . '<th>' . esc_html__( 'Estado', 'taxocommerce-vocabulary' ) . '</th>' . '<th>' . esc_html__( 'Diagnóstico', 'taxocommerce-vocabulary' ) . '</th>' . '<th>' . esc_html__( 'Tiempo', 'taxocommerce-vocabulary' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
+        echo '<div style="overflow-x:auto">' . '<table class="widefat striped">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Grupo', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Prueba', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Estado', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Diagnóstico', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Tiempo', 'taxocommerce-vocabulary-pro' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
         $labels = array( 'pass'=>'Correcto', 'fail'=>'Error', 'skip'=>'No ejecutado' );
         foreach ( $current['rows'] as $row ) {
             echo '<tr><td>' . esc_html( $row['group'] ) . '</td><td>' . esc_html( $row['label'] ) . '</td><td><strong>' . esc_html( $labels[ $row['status'] ] ) . '</strong></td><td>' . esc_html( $row['message'] ) . '</td><td>' . esc_html( (string) $row['ms'] ) . ' ms</td></tr>';
         }
-        echo '</tbody>' . '</table>' . '</div>' . '<p class="description">' . esc_html__( 'Las tablas vacías no son errores técnicos. Autocheck no garantiza la calidad del catálogo ni prueba importaciones/restauraciones reales.', 'taxocommerce-vocabulary' ) . '</p>' . '</div>';
+        echo '</tbody>' . '</table>' . '</div>' . '<p class="description">' . esc_html__( 'Las tablas vacías no son errores técnicos. Autocheck no garantiza la calidad del catálogo ni prueba importaciones/restauraciones reales.', 'taxocommerce-vocabulary-pro' ) . '</p>' . '</div>';
     }
 }
 TCV_Auto_Test::boot();

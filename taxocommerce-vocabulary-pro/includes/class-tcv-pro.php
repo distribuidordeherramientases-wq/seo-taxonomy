@@ -59,6 +59,7 @@ final class TCV_Pro {
     public static function register( $file ) {
         register_activation_hook( $file, array( __CLASS__, 'activate' ) );
         register_deactivation_hook( $file, array( __CLASS__, 'deactivate' ) );
+        add_action( 'init', array( __CLASS__, 'load_textdomain' ), 1 );
         // A conflict during activation or a later accidental coexistence must
         // never redeclare classes or register a second worker on the same tables.
         if ( self::conflicts() || self::services_loaded() ) {
@@ -73,6 +74,38 @@ final class TCV_Pro {
         add_action( 'taxocommerce_core_register_modules', array( __CLASS__, 'register_core' ) );
         if ( function_exists( 'taxocommerce_core' ) && did_action( 'taxocommerce_core_loaded' ) ) {
             self::register_core( taxocommerce_core() );
+        }
+    }
+
+    /** One catalog for both internal services, loaded only after WordPress init. */
+    public static function load_textdomain() {
+        $domain = 'taxocommerce-vocabulary-pro';
+        load_plugin_textdomain( $domain, false, dirname( plugin_basename( TAXOCOMMERCE_VOCABULARY_PRO_FILE ) ) . '/languages' );
+        if ( is_textdomain_loaded( $domain ) ) {
+            return;
+        }
+        $locale = sanitize_file_name( determine_locale() );
+        // WordPress language packs take precedence over the bundled fallback.
+        $official_pack = WP_LANG_DIR . '/plugins/' . $domain . '-' . $locale;
+        if ( is_readable( $official_pack . '.mo' ) || is_readable( $official_pack . '.l10n.php' ) ) {
+            return;
+        }
+        $catalog = dirname( __DIR__ ) . '/languages/' . $domain . '-' . $locale . '.mo';
+        if ( ! is_readable( $catalog ) ) {
+            $fallback_locales = array(
+                'es' => 'es_ES',
+                'en' => 'en_US',
+                'fr' => 'fr_FR',
+                'de' => 'de_DE',
+                'nl' => 'nl_NL',
+            );
+            $language = strtolower( substr( $locale, 0, 2 ) );
+            if ( isset( $fallback_locales[ $language ] ) ) {
+                $catalog = dirname( __DIR__ ) . '/languages/' . $domain . '-' . $fallback_locales[ $language ] . '.mo';
+            }
+        }
+        if ( is_readable( $catalog ) ) {
+            load_textdomain( $domain, $catalog );
         }
     }
 

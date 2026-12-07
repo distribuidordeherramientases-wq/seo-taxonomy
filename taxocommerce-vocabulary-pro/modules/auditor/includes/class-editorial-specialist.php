@@ -308,7 +308,7 @@ final class Editorial_Specialist {
                     ! empty( $exact['exact_slug'] ) ? 'high' : 'medium',
                     $entity,
                     'El post comparte identidad de título o slug con ' . self::reference( $exact ),
-                    __( 'La página estructural debe conservar la intención amplia. Revisar si el post aporta una intención informativa distinta.', 'taxocommerce-auditor' ),
+                    __( 'La página estructural debe conservar la intención amplia. Revisar si el post aporta una intención informativa distinta.', 'taxocommerce-vocabulary-pro' ),
                     $exact
                 );
                 return $findings;
@@ -321,7 +321,7 @@ final class Editorial_Specialist {
                     ! empty( $exact['exact_slug'] ) ? 'high' : 'medium',
                     $entity,
                     'El post comparte identidad con ' . self::reference( $exact ),
-                    __( 'Revisar qué URL debe cubrir la necesidad transversal y diferenciar el post informativo.', 'taxocommerce-auditor' ),
+                    __( 'Revisar qué URL debe cubrir la necesidad transversal y diferenciar el post informativo.', 'taxocommerce-vocabulary-pro' ),
                     $exact
                 );
                 return $findings;
@@ -335,7 +335,7 @@ final class Editorial_Specialist {
                         'medium',
                         $entity,
                         'Título prácticamente idéntico al de la categoría #' . $category['id'],
-                        __( 'La categoría concentra la intención comercial; verificar que el post sea realmente informativo.', 'taxocommerce-auditor' )
+                        __( 'La categoría concentra la intención comercial; verificar que el post sea realmente informativo.', 'taxocommerce-vocabulary-pro' )
                     );
                     return $findings;
                 }
@@ -348,7 +348,7 @@ final class Editorial_Specialist {
                     'low',
                     $entity,
                     'Solapamiento semántico apoyado por términos nativos con ' . self::reference( $near ),
-                    __( 'Diferenciar intención informativa y cobertura estructural antes de enriquecer.', 'taxocommerce-auditor' ),
+                    __( 'Diferenciar intención informativa y cobertura estructural antes de enriquecer.', 'taxocommerce-vocabulary-pro' ),
                     $near
                 );
             }
@@ -360,8 +360,8 @@ final class Editorial_Specialist {
                 'editorial_page_role_unclassified',
                 'low',
                 $entity,
-                __( 'Página editorial sin función SEO definida en Core.', 'taxocommerce-auditor' ),
-                __( 'Clasificar la página existente antes de crear nuevas URLs.', 'taxocommerce-auditor' )
+                __( 'Página editorial sin función SEO definida en Core.', 'taxocommerce-vocabulary-pro' ),
+                __( 'Clasificar la página existente antes de crear nuevas URLs.', 'taxocommerce-vocabulary-pro' )
             );
             return $findings;
         }
@@ -374,7 +374,7 @@ final class Editorial_Specialist {
                     ! empty( $exact['exact_slug'] ) ? 'high' : 'medium',
                     $entity,
                     'La página estructural coincide con ' . self::reference( $exact ),
-                    __( 'Conservar la intención amplia en el cluster/hub y revisar el post duplicado.', 'taxocommerce-auditor' ),
+                    __( 'Conservar la intención amplia en el cluster/hub y revisar el post duplicado.', 'taxocommerce-vocabulary-pro' ),
                     $exact
                 );
             }
@@ -388,7 +388,7 @@ final class Editorial_Specialist {
                 ! empty( $exact['exact_slug'] ) ? 'high' : 'medium',
                 $entity,
                 'La landing duplica identidad con ' . self::reference( $exact ),
-                __( 'La landing solo se justifica para una necesidad transversal diferente de la jerarquía.', 'taxocommerce-auditor' ),
+                __( 'La landing solo se justifica para una necesidad transversal diferente de la jerarquía.', 'taxocommerce-vocabulary-pro' ),
                 $exact
             );
         } else {
@@ -399,7 +399,7 @@ final class Editorial_Specialist {
                     'low',
                     $entity,
                     'Posible solapamiento con ' . self::reference( $near ),
-                    __( 'Revisar la intención transversal de esta landing.', 'taxocommerce-auditor' ),
+                    __( 'Revisar la intención transversal de esta landing.', 'taxocommerce-vocabulary-pro' ),
                     $near
                 );
             }
@@ -412,7 +412,7 @@ final class Editorial_Specialist {
                 ! empty( $exact['exact_slug'] ) ? 'high' : 'medium',
                 $entity,
                 'Landing coincidente con ' . self::reference( $exact ),
-                __( 'Valorar consolidar contenido y mantener una sola URL propietaria.', 'taxocommerce-auditor' ),
+                __( 'Valorar consolidar contenido y mantener una sola URL propietaria.', 'taxocommerce-vocabulary-pro' ),
                 $exact
             );
         } else {
@@ -423,7 +423,7 @@ final class Editorial_Specialist {
                     'low',
                     $entity,
                     'Dos landings comparten intención y Vocabulary: ' . self::reference( $near ),
-                    __( 'Candidatas a revisar para posible fusión; no aplicar automáticamente.', 'taxocommerce-auditor' ),
+                    __( 'Candidatas a revisar para posible fusión; no aplicar automáticamente.', 'taxocommerce-vocabulary-pro' ),
                     $near
                 );
             }
@@ -436,7 +436,7 @@ final class Editorial_Specialist {
                 ! empty( $exact['exact_slug'] ) ? 'high' : 'medium',
                 $entity,
                 'La landing coincide con ' . self::reference( $exact ),
-                __( 'Conservar la landing transversal y revisar el alcance del post informativo.', 'taxocommerce-auditor' ),
+                __( 'Conservar la landing transversal y revisar el alcance del post informativo.', 'taxocommerce-vocabulary-pro' ),
                 $exact
             );
         }
@@ -449,7 +449,7 @@ final class Editorial_Specialist {
                     'medium',
                     $entity,
                     'Landing prácticamente equivalente al nombre de categoría #' . $category['id'],
-                    __( 'Revisar si la landing duplica innecesariamente la categoría comercial.', 'taxocommerce-auditor' )
+                    __( 'Revisar si la landing duplica innecesariamente la categoría comercial.', 'taxocommerce-vocabulary-pro' )
                 );
                 break;
             }

@@ -27,6 +27,13 @@ jobs:
           php taxocommerce-vocabulary-pro/tests/integration-smoke.php
           php taxocommerce-vocabulary-pro/tests/integration-smoke.php conflict
           php taxocommerce-vocabulary-pro/tests/integration-smoke.php network-conflict
+          php taxocommerce-vocabulary-pro/tests/localization-bootstrap-smoke.php
+      - name: Portable import and canonical write guards
+        run: |
+          php taxocommerce-vocabulary-pro/tests/portable-write-guard-smoke.php
+          php taxocommerce-vocabulary-pro/tests/writer-guard-smoke.php
+      - name: Unified translation coverage and binary parity
+        run: python3 taxocommerce-vocabulary-pro/tests/i18n-catalog-smoke.py
       - name: Vocabulary classification and improvement regressions
         run: |
           php taxocommerce-vocabulary-pro/modules/vocabulary/tests/classifier-extraction-smoke.php

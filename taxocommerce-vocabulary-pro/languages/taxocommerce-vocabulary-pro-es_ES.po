@@ -1,0 +1,4341 @@
+# TaxoCommerce Vocabulary Pro administrative interface.
+# Shared entries use consistent translations across its two internal modules.
+msgid ""
+msgstr ""
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.1\n"
+"Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
+"POT-Creation-Date: 2026-12-07 12:00+0100\n"
+"PO-Revision-Date: 2026-12-07 12:00+0100\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: taxocommerce-vocabulary-pro\n"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:222
+msgid "(Producto sin título o no disponible)"
+msgstr "(Producto sin título o no disponible)"
+
+#: modules/auditor/includes/class-manual.php:74
+msgid ", archivos de desarrollo y el estado FTP del ZIP; el archivo"
+msgstr ", archivos de desarrollo y el estado FTP del ZIP; el archivo"
+
+#: modules/auditor/includes/class-manual.php:69
+msgid ""
+", con caducidad de 30 días. No se añaden tablas, opciones permanentes ni procesos "
+"programados."
+msgstr ""
+", con caducidad de 30 días. No se añaden tablas, opciones permanentes ni procesos "
+"programados."
+
+#: modules/auditor/includes/class-manual.php:41
+msgid ""
+", con propuestas de división/concentración basadas en evidencia local. El plan indica "
+"qué revisar primero y qué necesita contrastar fuentes;"
+msgstr ""
+", con propuestas de división/concentración basadas en evidencia local. El plan indica "
+"qué revisar primero y qué necesita contrastar fuentes;"
+
+#: modules/auditor/includes/class-manual.php:59
+msgid ", lotes de"
+msgstr ", lotes de"
+
+#: modules/auditor/includes/class-manual.php:63
+msgid ", posts, taxonomías y metadatos), WooCommerce ("
+msgstr ", posts, taxonomías y metadatos), WooCommerce ("
+
+#: modules/auditor/includes/class-manual.php:69
+msgid ". Ejecuta"
+msgstr ". Ejecuta"
+
+#: modules/auditor/includes/class-manual.php:67
+msgid ". El primero admite tareas"
+msgstr ". El primero admite tareas"
+
+#: modules/auditor/includes/class-manual.php:41
+msgid ". En Categorías aparece además"
+msgstr ". En Categorías aparece además"
+
+#: modules/auditor/includes/class-manual.php:59
+msgid ". La ejecución usa el hook"
+msgstr ". La ejecución usa el hook"
+
+#: modules/auditor/includes/class-manual.php:60
+msgid ""
+". La memoria de la interfaz retiene una muestra acotada. La ruta de almacenamiento "
+"debe tener permisos de escritura para las auditorías reales, pero Auto Test"
+msgstr ""
+". La memoria de la interfaz retiene una muestra acotada. La ruta de almacenamiento "
+"debe tener permisos de escritura para las auditorías reales, pero Auto Test"
+
+#: modules/auditor/includes/class-manual.php:42
+msgid ""
+". La tabla mostrada en pantalla está acotada para no sobrecargar el navegador, pero "
+"los resultados completos se almacenan como JSONL y se transmiten al exportar. Si no "
+"existe un informe completo anterior, la opción de exportación no está disponible."
+msgstr ""
+". La tabla mostrada en pantalla está acotada para no sobrecargar el navegador, pero "
+"los resultados completos se almacenan como JSONL y se transmiten al exportar. Si no "
+"existe un informe completo anterior, la opción de exportación no está disponible."
+
+#: modules/auditor/includes/class-manual.php:70
+msgid ". La última comprobación se marca No ejecutado intencionadamente."
+msgstr ". La última comprobación se marca No ejecutado intencionadamente."
+
+#: modules/auditor/includes/class-manual.php:39
+msgid ""
+". Las bandas orientativas son fuerte (85–100), correcta (70–84), mejorable (55–69) y "
+"débil (menos de 55). Si no hay evidencia suficiente, la calidad puede aparecer como no"
+" disponible; no debe interpretarse como cero."
+msgstr ""
+". Las bandas orientativas son fuerte (85–100), correcta (70–84), mejorable (55–69) y "
+"débil (menos de 55). Si no hay evidencia suficiente, la calidad puede aparecer como no"
+" disponible; no debe interpretarse como cero."
+
+#: modules/auditor/includes/class-manual.php:56
+msgid ". No depende del arranque del monolito ni de sus clases globales."
+msgstr ". No depende del arranque del monolito ni de sus clases globales."
+
+#: modules/auditor/includes/class-manual.php:19
+#: modules/vocabulary/includes/class-tcv-manual.php:17
+msgid "1. Manual de usuario"
+msgstr "1. Manual de usuario"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:65
+msgid "1. Simular importación"
+msgstr "1. Simular importación"
+
+#: modules/auditor/includes/class-manual.php:20
+msgid "1.1 Objetivo y acceso"
+msgstr "1.1 Objetivo y acceso"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:18
+msgid "1.1 Para qué sirve Vocabulary"
+msgstr "1.1 Para qué sirve Vocabulary"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:41
+msgid "1.10 Secuencia recomendada"
+msgstr "1.10 Secuencia recomendada"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:20
+msgid "1.2 Acceso y estructura"
+msgstr "1.2 Acceso y estructura"
+
+#: modules/auditor/includes/class-manual.php:23
+msgid "1.2 Los cinco ámbitos"
+msgstr "1.2 Los cinco ámbitos"
+
+#: modules/auditor/includes/class-manual.php:32
+msgid "1.3 Auditoría filtrada y auditoría completa"
+msgstr "1.3 Auditoría filtrada y auditoría completa"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:22
+msgid "1.3 Etiquetas: altas y diccionario"
+msgstr "1.3 Etiquetas: altas y diccionario"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:24
+msgid "1.4 Atributos técnicos"
+msgstr "1.4 Atributos técnicos"
+
+#: modules/auditor/includes/class-manual.php:38
+msgid "1.4 Cómo leer los KPIs"
+msgstr "1.4 Cómo leer los KPIs"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:26
+msgid "1.5 Clasificador"
+msgstr "1.5 Clasificador"
+
+#: modules/auditor/includes/class-manual.php:40
+msgid "1.5 Vistas de informe"
+msgstr "1.5 Vistas de informe"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:31
+msgid "1.6 Importar / Exportar: CSV"
+msgstr "1.6 Importar / Exportar: CSV"
+
+#: modules/auditor/includes/class-manual.php:44
+msgid "1.6 Prioridades y fuentes"
+msgstr "1.6 Prioridades y fuentes"
+
+#: modules/auditor/includes/class-manual.php:46
+msgid "1.7 Auto Test"
+msgstr "1.7 Auto Test"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:33
+msgid "1.7 Catálogo portable: JSON"
+msgstr "1.7 Catálogo portable: JSON"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:36
+msgid "1.8 Control de integridad"
+msgstr "1.8 Control de integridad"
+
+#: modules/auditor/includes/class-manual.php:49
+msgid "1.8 Secuencia recomendada"
+msgstr "1.8 Secuencia recomendada"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:38
+msgid "1.9 Auto Test"
+msgstr "1.9 Auto Test"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:66
+msgid "2. Aplicar archivo simulado"
+msgstr "2. Aplicar archivo simulado"
+
+#: modules/auditor/includes/class-manual.php:54
+#: modules/vocabulary/includes/class-tcv-manual.php:46
+msgid "2. Manual técnico"
+msgstr "2. Manual técnico"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:47
+msgid "2.1 Componentes y arranque"
+msgstr "2.1 Componentes y arranque"
+
+#: modules/auditor/includes/class-manual.php:55
+msgid "2.1 Punto de entrada y arquitectura"
+msgstr "2.1 Punto de entrada y arquitectura"
+
+#: modules/auditor/includes/class-manual.php:58
+msgid "2.2 Estado, opciones y lotes"
+msgstr "2.2 Estado, opciones y lotes"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:50
+msgid "2.2 Modelo de datos existente"
+msgstr "2.2 Modelo de datos existente"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:70
+msgid "2.3 Contratos del clasificador"
+msgstr "2.3 Contratos del clasificador"
+
+#: modules/auditor/includes/class-manual.php:62
+msgid "2.3 Fuentes y dependencias"
+msgstr "2.3 Fuentes y dependencias"
+
+#: modules/auditor/includes/class-manual.php:66
+msgid "2.4 Acciones administrativas y permisos"
+msgstr "2.4 Acciones administrativas y permisos"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:72
+msgid "2.4 Rutas y seguridad"
+msgstr "2.4 Rutas y seguridad"
+
+#: modules/auditor/includes/class-manual.php:68
+msgid "2.5 Auto Test: contrato y almacenamiento"
+msgstr "2.5 Auto Test: contrato y almacenamiento"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:74
+msgid "2.5 Importaciones y portabilidad"
+msgstr "2.5 Importaciones y portabilidad"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:76
+msgid "2.6 Auto Test: alcance y persistencia"
+msgstr "2.6 Auto Test: alcance y persistencia"
+
+#: modules/auditor/includes/class-manual.php:71
+msgid "2.6 Diagnóstico y seguridad"
+msgstr "2.6 Diagnóstico y seguridad"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:78
+msgid "2.7 Límites y pruebas"
+msgstr "2.7 Límites y pruebas"
+
+#: modules/auditor/includes/class-manual.php:73
+msgid "2.7 Pruebas de regresión y distribución"
+msgstr "2.7 Pruebas de regresión y distribución"
+
+#: modules/auditor/includes/class-manual.php:56
+msgid "; Core puede asociarlo como módulo mediante"
+msgstr "; Core puede asociarlo como módulo mediante"
+
+#: modules/auditor/includes/class-manual.php:67
+msgid ""
+"; el segundo transmite el JSON de un ámbito con informe existente. Ambos requieren"
+msgstr ""
+"; el segundo transmite el JSON de un ámbito con informe existente. Ambos requieren"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:562
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:562
+msgid "AJAX handler may be missing nonce verification."
+msgstr "El controlador AJAX podría carecer de verificación del nonce."
+
+#: modules/auditor/includes/class-admin.php:688
+msgid "Abrir categoría"
+msgstr "Abrir categoría"
+
+#: modules/auditor/includes/class-auto-test.php:41
+msgid "Acceso a estados e informes guardados"
+msgstr "Acceso a estados e informes guardados"
+
+#: modules/auditor/includes/class-manual.php:22
+msgid "Acceso: en el administrador de WordPress,"
+msgstr "Acceso: en el administrador de WordPress,"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:660
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:713
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:741
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:646
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:699
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:727
+msgid "Access denied."
+msgstr "Acceso denegado."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:920
+msgid "Acciones de mejora (solo al mejorar)"
+msgstr "Acciones de mejora (solo al mejorar)"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:881
+msgid ""
+"Acciones sin IA: clasificar, extraer atributos y ampliar relaciones canónicas. Sin "
+"evidencia suficiente, queda pendiente; no se inventan valores."
+msgstr ""
+"Acciones sin IA: clasificar, extraer atributos y ampliar relaciones canónicas. Sin "
+"evidencia suficiente, queda pendiente; no se inventan valores."
+
+#: modules/auditor/includes/class-admin.php:668
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:920
+msgid "Acción"
+msgstr "Acción"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:547
+msgid "Acción de importación no válida."
+msgstr "Acción de importación no válida."
+
+#: modules/auditor/includes/class-admin.php:809
+msgid "Acción no reconocida."
+msgstr "Acción no reconocida."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:100
+msgid "Activa"
+msgstr "Activa"
+
+#: includes/class-tcv-pro.php:114
+msgid "Activa Vocabulary Pro individualmente en cada sitio, no en toda la red."
+msgstr "Activa Vocabulary Pro individualmente en cada sitio, no en toda la red."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:125
+msgid "Activo"
+msgstr "Activo"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:218
+msgid "Actualizado"
+msgstr "Actualizado"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:971
+msgid "Actualizar progreso"
+msgstr "Actualizar progreso"
+
+#: modules/auditor/includes/class-auto-test.php:127
+msgid ""
+"Adaptador FAQ canónico y alternativa por CPT disponibles; la fuente puede ser "
+"opcional."
+msgstr ""
+"Adaptador FAQ canónico y alternativa por CPT disponibles; la fuente puede ser "
+"opcional."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:611
+msgid "Advertencia"
+msgstr "Advertencia"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:249
+msgid ""
+"Agrupación orientativa de las últimas 500 propuestas. Al aprobar se crea únicamente el"
+" término maestro; para clasificar productos se vuelve a analizar el catálogo. Nunca se"
+" da de alta automáticamente."
+msgstr ""
+"Agrupación orientativa de las últimas 500 propuestas. Al aprobar se crea únicamente el"
+" término maestro; para clasificar productos se vuelve a analizar el catálogo. Nunca se"
+" da de alta automáticamente."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:914
+msgid ""
+"Al elegir todos los productos se ignoran los filtros y el máximo de la selección."
+msgstr ""
+"Al elegir todos los productos se ignoran los filtros y el máximo de la selección."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:123
+msgid "Aliases"
+msgstr "Aliases"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:624
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:610
+msgid "All inventoried files have been checked."
+msgstr "Se han comprobado todos los archivos inventariados."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:806
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:791
+msgid "All rules with findings"
+msgstr "Todas las reglas con hallazgos"
+
+#: modules/auditor/includes/class-auto-test.php:196
+msgid "Almacén JSONL y descarga completa disponibles, sin crear ni abrir archivos."
+msgstr "Almacén JSONL y descarga completa disponibles, sin crear ni abrir archivos."
+
+#: modules/auditor/includes/class-admin.php:487
+#: modules/auditor/includes/class-workload.php:168
+msgid "Alta"
+msgstr "Alta"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:83
+msgid "Alta de etiqueta"
+msgstr "Alta de etiqueta"
+
+#: modules/auditor/includes/class-admin.php:681
+msgid "Ambiguos:"
+msgstr "Ambiguos:"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:559
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:559
+msgid "An early exit may bypass output buffer closure."
+msgstr "Una salida anticipada podría omitir el cierre del búfer de salida."
+
+#: modules/auditor/includes/class-admin.php:700
+msgid "Analista, Ojeador, Dependiente y Comparador:"
+msgstr "Analista, Ojeador, Dependiente y Comparador:"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:263
+msgid "Analizar categoría"
+msgstr "Analizar categoría"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:187
+msgid "Analizar filtro"
+msgstr "Analizar filtro"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:261
+msgid "Análisis puntual de categoría"
+msgstr "Análisis puntual de categoría"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:958
+msgid "Aplicadas"
+msgstr "Aplicadas"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:802
+msgid "Aplicar atributos seguros"
+msgstr "Aplicar atributos seguros"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:928
+msgid ""
+"Aplicar automáticamente las mejoras respaldadas por evidencia. Lo dudoso queda sin "
+"modificar y se registra en JSON."
+msgstr ""
+"Aplicar automáticamente las mejoras respaldadas por evidencia. Lo dudoso queda sin "
+"modificar y se registra en JSON."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:804
+msgid "Aplicar normalización segura"
+msgstr "Aplicar normalización segura"
+
+#: modules/auditor/includes/class-rules.php:633
+msgid "Aportar una respuesta concreta y verificable."
+msgstr "Aportar una respuesta concreta y verificable."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:234
+msgid "Aprobar y aplicar"
+msgstr "Aprobar y aplicar"
+
+#: modules/auditor/includes/class-admin.php:551
+msgid "Arquitectura semántica"
+msgstr "Arquitectura semántica"
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:589
+msgid "Asignación canónica no válida."
+msgstr "Asignación canónica no válida."
+
+#: modules/auditor/includes/class-rules.php:676
+msgid "Asignar un owner canónico del tipo correcto."
+msgstr "Asignar un owner canónico del tipo correcto."
+
+#: modules/auditor/includes/class-rules.php:303
+msgid "Asignar un título identificativo."
+msgstr "Asignar un título identificativo."
+
+#: modules/auditor/includes/class-rules.php:309
+msgid "Asignar una categoría existente apropiada."
+msgstr "Asignar una categoría existente apropiada."
+
+#: modules/auditor/includes/class-rules.php:659
+msgid ""
+"Asignar una categoría real de WooCommerce para conservar contexto comercial y "
+"semántico."
+msgstr ""
+"Asignar una categoría real de WooCommerce para conservar contexto comercial y "
+"semántico."
+
+#: modules/auditor/includes/class-admin.php:521
+msgid "Atención:"
+msgstr "Atención:"
+
+#: modules/auditor/includes/class-admin.php:529
+msgid "Atender primero / verificar incidencias"
+msgstr "Atender primero / verificar incidencias"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:123
+msgid "Atributo"
+msgstr "Atributo"
+
+#: modules/auditor/includes/class-rules.php:346
+msgid "Atributo con valor pero sin nombre."
+msgstr "Atributo con valor pero sin nombre."
+
+#: includes/class-tcv-pro-admin.php:41
+#: modules/vocabulary/includes/class-tcv-admin.php:284
+msgid "Atributos"
+msgstr "Atributos"
+
+#: modules/auditor/includes/class-runner.php:653
+msgid "Atributos que requieren validación o normalización."
+msgstr "Atributos que requieren validación o normalización."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:123
+msgid "Atributos técnicos canónicos"
+msgstr "Atributos técnicos canónicos"
+
+#: modules/auditor/includes/class-admin.php:222
+#: modules/auditor/includes/class-manual.php:33
+msgid "Auditar filtro"
+msgstr "Auditar filtro"
+
+#: modules/auditor/includes/class-admin.php:220
+#: modules/auditor/includes/class-admin.php:283
+#: modules/auditor/includes/class-manual.php:33
+msgid "Auditar todo"
+msgstr "Auditar todo"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:134
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:868
+msgid "Auditar y mejorar productos"
+msgstr "Auditar y mejorar productos"
+
+#: modules/auditor/includes/class-auto-test.php:84
+#: modules/auditor/includes/class-manual.php:22
+msgid "Auditor"
+msgstr "Auditor"
+
+#: modules/auditor/includes/class-manual.php:21
+msgid ""
+"Auditor detecta incidencias de calidad editorial y estructura, propone prioridades de "
+"revisión y presenta informes."
+msgstr ""
+"Auditor detecta incidencias de calidad editorial y estructura, propone prioridades de "
+"revisión y presenta informes."
+
+#: modules/auditor/includes/class-admin.php:696
+msgid ""
+"Auditor evalúa consistencia interna y no consulta directamente APIs de buscadores, "
+"compras ni analítica."
+msgstr ""
+"Auditor evalúa consistencia interna y no consulta directamente APIs de buscadores, "
+"compras ni analítica."
+
+#: modules/auditor/includes/class-manual.php:45
+msgid "Auditor no consulta Google, Bing ni APIs externas"
+msgstr "Auditor no consulta Google, Bing ni APIs externas"
+
+#: modules/auditor/includes/class-admin.php:219
+msgid "Auditoría completa"
+msgstr "Auditoría completa"
+
+#: modules/auditor/includes/class-admin.php:150
+msgid "Auditoría de"
+msgstr "Auditoría de"
+
+#: modules/auditor/includes/class-admin.php:256
+msgid ""
+"Auditoría de calidad y coherencia de contenidos. La mejora de productos es opcional, "
+"local y limitada a cambios semánticos respaldados por evidencia."
+msgstr ""
+"Auditoría de calidad y coherencia de contenidos. La mejora de productos es opcional, "
+"local y limitada a cambios semánticos respaldados por evidencia."
+
+#: modules/auditor/includes/class-admin.php:101
+#: modules/auditor/includes/class-manual.php:33
+msgid "Auditoría filtrada"
+msgstr "Auditoría filtrada"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:869
+msgid "Auditoría y mejora de productos"
+msgstr "Auditoría y mejora de productos"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:975
+msgid "Auditoría y mejora en el mismo recorrido:"
+msgstr "Auditoría y mejora en el mismo recorrido:"
+
+#: modules/auditor/includes/class-auto-test.php:38
+#: modules/auditor/includes/class-auto-test.php:39
+msgid "Auditorías"
+msgstr "Auditorías"
+
+#: modules/auditor/includes/class-auto-test.php:45
+msgid "Auditorías completas, exportaciones y cambios"
+msgstr "Auditorías completas, exportaciones y cambios"
+
+#: modules/auditor/includes/class-manual.php:31
+#: modules/auditor/includes/class-manual.php:47
+msgid "Auto Test"
+msgstr "Auto Test"
+
+#: includes/class-tcv-pro-admin.php:50 modules/auditor/includes/class-auto-test.php:282
+msgid "Autocheck de Auditor"
+msgstr "Autocheck de Auditor"
+
+#: includes/class-tcv-pro-admin.php:49
+#: modules/vocabulary/includes/class-tcv-auto-test.php:266
+msgid "Autocheck de Vocabulary"
+msgstr "Autocheck de Vocabulary"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:747
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:732
+msgid "Autotest sections"
+msgstr "Secciones de autochequeo"
+
+#: modules/auditor/includes/class-rules.php:315
+msgid "Añadir datos técnicos y comerciales comprobables."
+msgstr "Añadir datos técnicos y comerciales comprobables."
+
+#: modules/auditor/includes/class-workload.php:166
+msgid "Baja"
+msgstr "Baja"
+
+#: modules/auditor/includes/class-admin.php:747
+#: modules/auditor/includes/class-admin.php:771
+#: modules/auditor/includes/class-admin.php:820
+msgid "Bloque Auditor no reconocido."
+msgstr "Bloque Auditor no reconocido."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:310
+msgid "Bloque procesado."
+msgstr "Bloque procesado."
+
+#: modules/auditor/includes/class-admin.php:107
+#: modules/vocabulary/includes/class-tcv-admin.php:156
+msgid "Buscar"
+msgstr "Buscar"
+
+#: modules/auditor/includes/class-admin.php:60
+msgid "CPU PHP"
+msgstr "CPU PHP"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:777
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:762
+msgid "CPU usage"
+msgstr "Uso de CPU"
+
+#: modules/auditor/includes/class-admin.php:591
+msgid ""
+"Cada tarea incluye prioridad, estado, evidencia y recomendación. Una prioridad alta no"
+" autoriza a modificar automáticamente contenidos."
+msgstr ""
+"Cada tarea incluye prioridad, estado, evidencia y recomendación. Una prioridad alta no"
+" autoriza a modificar automáticamente contenidos."
+
+#: modules/auditor/includes/class-admin.php:568
+#: modules/auditor/includes/class-auto-test.php:36
+#: modules/auditor/includes/class-auto-test.php:37
+msgid "Calidad"
+msgstr "Calidad"
+
+#: modules/auditor/includes/class-runner.php:642
+msgid "Calidad débil"
+msgstr "Calidad débil"
+
+#: modules/auditor/includes/class-admin.php:365
+msgid "Calidad interna"
+msgstr "Calidad interna"
+
+#: modules/auditor/includes/class-runner.php:641
+msgid "Calidad media"
+msgstr "Calidad media"
+
+#: modules/auditor/includes/class-admin.php:489
+msgid "Calidad media / 100"
+msgstr "Calidad media / 100"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:208
+msgid ""
+"Cancela el recorrido anterior e inicia una auditoría y mejora desde Productos. El "
+"historial y los cambios previos se conservan."
+msgstr ""
+"Cancela el recorrido anterior e inicia una auditoría y mejora desde Productos. El "
+"historial y los cambios previos se conservan."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:876
+msgid ""
+"Cancela el recorrido anterior para iniciar una auditoría y mejora. Se conservan sus "
+"datos y resultados."
+msgstr ""
+"Cancela el recorrido anterior para iniciar una auditoría y mejora. Se conservan sus "
+"datos y resultados."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:950
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: modules/auditor/includes/class-editorial-specialist.php:426
+msgid "Candidatas a revisar para posible fusión; no aplicar automáticamente."
+msgstr "Candidatas a revisar para posible fusión; no aplicar automáticamente."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:250
+msgid "Candidato"
+msgstr "Candidato"
+
+#: modules/auditor/includes/class-runner.php:674
+#: modules/auditor/includes/class-runner.php:683
+msgid "Canibalización"
+msgstr "Canibalización"
+
+#: taxocommerce-vocabulary-pro.php
+msgid ""
+"Canonical vocabulary, technical attributes, classification, content audit and safe "
+"local enrichment in one independent plugin."
+msgstr ""
+"Vocabulario canónico, atributos técnicos, clasificación, auditoría de contenidos y "
+"enriquecimiento local seguro en un único plugin independiente."
+
+#: modules/auditor/includes/class-runner.php:640
+msgid "Casos que no deben corregirse sin contrastar fabricante/proveedor."
+msgstr "Casos que no deben corregirse sin contrastar fabricante/proveedor."
+
+#: modules/auditor/includes/class-admin.php:113
+#: modules/vocabulary/includes/class-tcv-admin.php:157
+#: modules/vocabulary/includes/class-tcv-admin.php:266
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:900
+msgid "Categoría"
+msgstr "Categoría"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:263
+msgid "Categoría ID"
+msgstr "Categoría ID"
+
+#: modules/auditor/includes/class-rules.php:469
+msgid "Categoría con productos y sin descripción."
+msgstr "Categoría con productos y sin descripción."
+
+#: modules/auditor/includes/class-admin.php:668
+msgid "Categoría origen"
+msgstr "Categoría origen"
+
+#: modules/auditor/includes/class-rules.php:481
+msgid "Categoría padre no encontrada."
+msgstr "Categoría padre no encontrada."
+
+#: modules/vocabulary/includes/class-tcv-portable.php:43
+msgid "Categoría → Vocabulary"
+msgstr "Categoría → Vocabulary"
+
+#: includes/class-tcv-pro-admin.php:42 modules/auditor/includes/class-admin.php:443
+#: modules/auditor/includes/class-auto-test.php:34
+msgid "Categorías"
+msgstr "Categorías"
+
+#: modules/auditor/includes/class-runner.php:665
+msgid "Categorías candidatas a división."
+msgstr "Categorías candidatas a división."
+
+#: modules/auditor/includes/class-runner.php:664
+msgid "Categorías candidatas a revisión por poca profundidad."
+msgstr "Categorías candidatas a revisión por poca profundidad."
+
+#: modules/auditor/includes/class-runner.php:660
+msgid "Categorías con profundidad comercial mínima."
+msgstr "Categorías con profundidad comercial mínima."
+
+#: modules/auditor/includes/class-runner.php:662
+msgid "Categorías sin clasificación semántica nativa."
+msgstr "Categorías sin clasificación semántica nativa."
+
+#: modules/auditor/includes/class-runner.php:661
+msgid "Categorías sin contenido descriptivo."
+msgstr "Categorías sin contenido descriptivo."
+
+#: modules/auditor/includes/class-runner.php:663
+msgid "Categorías sin encaje arquitectónico nativo."
+msgstr "Categorías sin encaje arquitectónico nativo."
+
+#: modules/auditor/includes/class-runner.php:659
+msgid "Categorías sin productos."
+msgstr "Categorías sin productos."
+
+#: modules/auditor/includes/class-runner.php:659
+msgid "Categorías vacías"
+msgstr "Categorías vacías"
+
+#: modules/auditor/includes/class-manual.php:26
+#: modules/auditor/includes/class-runner.php:24
+msgid "Categorías y arquitectura"
+msgstr "Categorías y arquitectura"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:918
+msgid "Catálogo completo"
+msgstr "Catálogo completo"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:33
+msgid "Catálogo completo · JSON portable"
+msgstr "Catálogo completo · JSON portable"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:581
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:581
+msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
+msgstr ""
+"Comprueba los parámetros SQL y utiliza $wpdb->prepare() para los valores no fiables."
+
+#: modules/auditor/includes/class-auto-test.php:136
+msgid "Cinco dimensiones suman 100 y las bandas responden como se espera."
+msgstr "Cinco dimensiones suman 100 y las bandas responden como se espera."
+
+#: modules/auditor/includes/class-auto-test.php:32
+msgid "Cinco tipos de contenido"
+msgstr "Cinco tipos de contenido"
+
+#: modules/auditor/includes/class-auto-test.php:147
+msgid "Clasificación P1 requiere verificación de fuente; no se crea ningún hallazgo."
+msgstr "Clasificación P1 requiere verificación de fuente; no se crea ningún hallazgo."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:874
+msgid "Clasificación anterior:"
+msgstr "Clasificación anterior:"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:333
+msgid "Clasificación cancelada; no se han eliminado datos."
+msgstr "Clasificación cancelada; no se han eliminado datos."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:298
+msgid "Clasificación del catálogo programada."
+msgstr "Clasificación del catálogo programada."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:152
+msgid "Clasificador"
+msgstr "Clasificador"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:316
+msgid "Clasificador pausado."
+msgstr "Clasificador pausado."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:326
+msgid "Clasificador reanudado."
+msgstr "Clasificador reanudado."
+
+#: modules/auditor/includes/class-editorial-specialist.php:364
+msgid "Clasificar la página existente antes de crear nuevas URLs."
+msgstr "Clasificar la página existente antes de crear nuevas URLs."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:171
+msgid "Cobertura"
+msgstr "Cobertura"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:233
+msgid ""
+"Cobertura desconocida: revisar la pertinencia y buscar evidencia adicional antes de "
+"consultar IA."
+msgstr ""
+"Cobertura desconocida: revisar la pertinencia y buscar evidencia adicional antes de "
+"consultar IA."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:163
+msgid "Cobertura incompleta (falta alguna)"
+msgstr "Cobertura incompleta (falta alguna)"
+
+#: modules/auditor/includes/class-runner.php:636
+msgid "Cobertura limpia"
+msgstr "Cobertura limpia"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:752
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:772
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:737
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:757
+msgid "Code Check"
+msgstr "Chequeo de código"
+
+#: modules/auditor/includes/class-auto-test.php:307
+msgid "Comparativa:"
+msgstr "Comparativa:"
+
+#: modules/auditor/includes/class-admin.php:76
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:607
+msgid "Completado"
+msgstr "Completado"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:921
+msgid "Completar atributos técnicos"
+msgstr "Completar atributos técnicos"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:921
+msgid "Completar clasificación semántica"
+msgstr "Completar clasificación semántica"
+
+#: modules/auditor/includes/class-rules.php:348
+msgid "Completar el valor o retirar el atributo vacío."
+msgstr "Completar el valor o retirar el atributo vacío."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:801
+msgid "Completar etiquetas seguras"
+msgstr "Completar etiquetas seguras"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:164
+msgid "Completar grupos semánticos con las propuestas de Vocabulary."
+msgstr "Completar grupos semánticos con las propuestas de Vocabulary."
+
+#: modules/auditor/includes/class-rules.php:630
+msgid "Completar o retirar la pregunta."
+msgstr "Completar o retirar la pregunta."
+
+#: modules/vocabulary/includes/class-tcv-auto-test.php:266
+msgid ""
+"Comprobación de solo lectura de servicios, rutas, tablas, columnas, consultas "
+"limitadas y disponibilidad de exportación. No corrige datos ni ejecuta procesos. Se "
+"conservan los dos últimos informes por usuario durante 30 días."
+msgstr ""
+"Comprobación de solo lectura de servicios, rutas, tablas, columnas, consultas "
+"limitadas y disponibilidad de exportación. No corrige datos ni ejecuta procesos. Se "
+"conservan los dos últimos informes por usuario durante 30 días."
+
+#: modules/auditor/includes/class-rules.php:561
+msgid "Comprobar la URL de esta publicación."
+msgstr "Comprobar la URL de esta publicación."
+
+#: modules/auditor/includes/class-rules.php:481
+msgid "Comprobar la jerarquía nativa de producto."
+msgstr "Comprobar la jerarquía nativa de producto."
+
+#: modules/auditor/includes/class-rules.php:392
+msgid "Comprobar si existe otro identificador estable en el proveedor."
+msgstr "Comprobar si existe otro identificador estable en el proveedor."
+
+#: modules/auditor/includes/class-auto-test.php:283
+msgid ""
+"Comprueba servicios, rutas, ámbitos, calidad, opciones, historial, FAQ y "
+"disponibilidad de exportación. Es de solo lectura: no inicia procesos ni modifica "
+"contenidos. Se guardan dos resultados por usuario durante 30 días."
+msgstr ""
+"Comprueba servicios, rutas, ámbitos, calidad, opciones, historial, FAQ y "
+"disponibilidad de exportación. Es de solo lectura: no inicia procesos ni modifica "
+"contenidos. Se guardan dos resultados por usuario durante 30 días."
+
+#: modules/auditor/includes/class-manual.php:36
+msgid ""
+"Con Vocabulary compatible, Auditar y mejorar productos utiliza un único recorrido de "
+"productos publicados, completo o filtrado. Inspecciona cada ID, bloquea modificaciones"
+" ante hallazgos graves o fuentes no disponibles, aplica únicamente las mejoras locales"
+" seguras y vuelve a comprobar los productos modificados. Los cinco niveles del "
+"recorrido, pausa y dos JSON (mejoras aplicadas y mejoras pendientes) están en ese "
+"mismo bloque. Ambos corresponden a la misma ejecución y un producto puede aparecer en "
+"ambos; los casos sin cambios ni hallazgos pendientes se contabilizan en el resumen. "
+"Las auditorías de solo lectura conservan los chequeos globales y su informe "
+"independiente. No se consulta IA."
+msgstr ""
+"Con Vocabulary compatible, Auditar y mejorar productos utiliza un único recorrido de "
+"productos publicados, completo o filtrado. Inspecciona cada ID, bloquea modificaciones"
+" ante hallazgos graves o fuentes no disponibles, aplica únicamente las mejoras locales"
+" seguras y vuelve a comprobar los productos modificados. Los cinco niveles del "
+"recorrido, pausa y dos JSON (mejoras aplicadas y mejoras pendientes) están en ese "
+"mismo bloque. Ambos corresponden a la misma ejecución y un producto puede aparecer en "
+"ambos; los casos sin cambios ni hallazgos pendientes se contabilizan en el resumen. "
+"Las auditorías de solo lectura conservan los chequeos globales y su informe "
+"independiente. No se consulta IA."
+
+#: modules/auditor/includes/class-manual.php:37
+msgid ""
+"Con Vocabulary compatible, Productos presenta un único formulario para el catálogo "
+"completo o una selección, con búsqueda, categoría, máximo y velocidad comunes. Solo "
+"auditar ejecuta las reglas de solo lectura y comprobaciones globales; Auditar y "
+"mejorar aplica exclusivamente las mejoras seguras y verifica los cambios. Durante cada"
+" ejecución se conservan únicamente los controles del proceso activo. Los otros ámbitos"
+" mantienen sus auditorías independientes."
+msgstr ""
+"Con Vocabulary compatible, Productos presenta un único formulario para el catálogo "
+"completo o una selección, con búsqueda, categoría, máximo y velocidad comunes. Solo "
+"auditar ejecuta las reglas de solo lectura y comprobaciones globales; Auditar y "
+"mejorar aplica exclusivamente las mejoras seguras y verifica los cambios. Durante cada"
+" ejecución se conservan únicamente los controles del proceso activo. Los otros ámbitos"
+" mantienen sus auditorías independientes."
+
+#: modules/auditor/includes/class-runner.php:660
+msgid "Con un solo producto"
+msgstr "Con un solo producto"
+
+#: modules/auditor/includes/class-admin.php:675
+msgid "Concentración en hermana"
+msgstr "Concentración en hermana"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:248
+msgid "Conceptos nuevos para normalizar"
+msgstr "Conceptos nuevos para normalizar"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:218
+#: modules/vocabulary/includes/class-tcv-admin.php:266
+msgid "Confianza"
+msgstr "Confianza"
+
+#: modules/auditor/includes/class-admin.php:549
+msgid "Confianza y rigor"
+msgstr "Confianza y rigor"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:572
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:572
+msgid ""
+"Confirm an explicit administrator action and WordPress permissions; otherwise use "
+"native WordPress plugin management."
+msgstr ""
+"Confirma que existe una acción expresa del administrador y los permisos de WordPress. "
+"De lo contrario, utiliza la gestión nativa de plugins de WordPress."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:236
+msgid "Conflicto con etiqueta actual: revisar manualmente"
+msgstr "Conflicto con etiqueta actual: revisar manualmente"
+
+#: modules/auditor/includes/class-runner.php:653
+msgid "Conflictos de atributos"
+msgstr "Conflictos de atributos"
+
+#: includes/class-tcv-pro.php:164
+msgid "Conocimiento canónico, calidad del contenido y mejora local segura."
+msgstr "Conocimiento canónico, calidad del contenido y mejora local segura."
+
+#: modules/auditor/includes/class-editorial-specialist.php:377
+msgid "Conservar la intención amplia en el cluster/hub y revisar el post duplicado."
+msgstr "Conservar la intención amplia en el cluster/hub y revisar el post duplicado."
+
+#: modules/auditor/includes/class-editorial-specialist.php:439
+msgid "Conservar la landing transversal y revisar el alcance del post informativo."
+msgstr "Conservar la landing transversal y revisar el alcance del post informativo."
+
+#: modules/auditor/includes/class-runner.php:671
+#: modules/auditor/includes/class-runner.php:680
+msgid "Contenido débil"
+msgstr "Contenido débil"
+
+#: modules/auditor/includes/class-manual.php:28
+msgid ""
+"Contenido, títulos, estructura, jerarquía y roles SEO disponibles en metadatos "
+"locales."
+msgstr ""
+"Contenido, títulos, estructura, jerarquía y roles SEO disponibles en metadatos "
+"locales."
+
+#: modules/auditor/includes/class-admin.php:368
+#: modules/auditor/includes/class-admin.php:696
+msgid "Contexto de decisión"
+msgstr "Contexto de decisión"
+
+#: modules/auditor/includes/class-admin.php:702
+msgid ""
+"Contexto leído exclusivamente de proveedores persistidos mediante el filtro de "
+"integración del nuevo Auditor."
+msgstr ""
+"Contexto leído exclusivamente de proveedores persistidos mediante el filtro de "
+"integración del nuevo Auditor."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:824
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:809
+msgid "Continue batch"
+msgstr "Continuar lote"
+
+#: modules/auditor/includes/class-rules.php:503
+msgid "Contrastar el resumen con la familia correcta."
+msgstr "Contrastar el resumen con la familia correcta."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:180
+msgid "Contrastar las etiquetas existentes; no se sustituyen automáticamente."
+msgstr "Contrastar las etiquetas existentes; no se sustituyen automáticamente."
+
+#: modules/auditor/includes/class-rules.php:319
+msgid ""
+"Contrastar título y resumen con la fuente original; posible desplazamiento de "
+"contenido."
+msgstr ""
+"Contrastar título y resumen con la fuente original; posible desplazamiento de "
+"contenido."
+
+#: modules/auditor/includes/class-auto-test.php:220
+msgid "Contrato de evidencia local disponible; no se consultan servicios externos."
+msgstr "Contrato de evidencia local disponible; no se consultan servicios externos."
+
+#: modules/auditor/includes/class-manual.php:64
+msgid "Contrato de extensión de informes"
+msgstr "Contrato de extensión de informes"
+
+#: modules/auditor/includes/class-auto-test.php:40
+msgid "Contratos del almacén JSONL y descarga"
+msgstr "Contratos del almacén JSONL y descarga"
+
+#: includes/class-tcv-pro-admin.php:48
+msgid "Control"
+msgstr "Control"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:308
+msgid "Control de integridad"
+msgstr "Control de integridad"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:34
+msgid ""
+"Copia portable para backup, análisis externo o traslado entre instalaciones. Los IDs "
+"numéricos viajan solo como auditoría; el destino se resuelve mediante claves "
+"portables."
+msgstr ""
+"Copia portable para backup, análisis externo o traslado entre instalaciones. Los IDs "
+"numéricos viajan solo como auditoría; el destino se resuelve mediante claves "
+"portables."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:593
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:593
+msgid "Correct the PHP syntax and rerun the check."
+msgstr "Corrige la sintaxis PHP y vuelve a ejecutar el chequeo."
+
+#: modules/auditor/includes/class-admin.php:562
+msgid "Correcta"
+msgstr "Correcta"
+
+#: modules/auditor/includes/class-auto-test.php:314
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:609
+msgid "Correcto"
+msgstr "Correcto"
+
+#: modules/auditor/includes/class-rules.php:346
+msgid "Corregir el nombre del atributo mediante WooCommerce."
+msgstr "Corregir el nombre del atributo mediante WooCommerce."
+
+#: modules/auditor/includes/class-admin.php:486
+msgid "Críticos"
+msgstr "Críticos"
+
+#: modules/auditor/includes/class-runner.php:638
+msgid "Críticos + alta"
+msgstr "Críticos + alta"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:557
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:557
+msgid "Custom WordPress hook is missing the plugin-specific prefix."
+msgstr "Al hook personalizado de WordPress le falta el prefijo específico del plugin."
+
+#: modules/auditor/includes/class-admin.php:637
+msgid "Código de hallazgo"
+msgstr "Código de hallazgo"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:89
+msgid "Dar de alta"
+msgstr "Dar de alta"
+
+#: modules/auditor/includes/class-admin.php:620
+msgid "Datos de contexto"
+msgstr "Datos de contexto"
+
+#. Author of the plugin
+#: taxocommerce-vocabulary-pro.php
+msgid "David Perez"
+msgstr "David Perez"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:250
+msgid "Decisión"
+msgstr "Decisión"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:123
+msgid ""
+"Definiciones propias de TaxoCommerce. No se convierten automáticamente en atributos "
+"WooCommerce."
+msgstr ""
+"Definiciones propias de TaxoCommerce. No se convierten automáticamente en atributos "
+"WooCommerce."
+
+#: modules/auditor/includes/class-rules.php:558
+msgid "Definir un título útil para la intención real."
+msgstr "Definir un título útil para la intención real."
+
+#: modules/auditor/includes/class-runner.php:652
+msgid "Deriva de identidad"
+msgstr "Deriva de identidad"
+
+#: modules/auditor/includes/class-runner.php:695
+msgid "Deriva semántica"
+msgstr "Deriva semántica"
+
+#: includes/class-tcv-pro.php:117
+msgid ""
+"Desactiva Vocabulary y Auditor antes de activar Vocabulary Pro. Sus datos se "
+"conservarán."
+msgstr ""
+"Desactiva Vocabulary y Auditor antes de activar Vocabulary Pro. Sus datos se "
+"conservarán."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:978
+msgid ""
+"Descarga las mejoras aplicadas para comprobarlas y las pendientes para revisión "
+"posterior. Un producto con resultados mixtos aparece en ambos informes. No se consulta"
+" IA. El informe independiente anterior no se sustituye."
+msgstr ""
+"Descarga las mejoras aplicadas para comprobarlas y las pendientes para revisión "
+"posterior. Un producto con resultados mixtos aparece en ambos informes. No se consulta"
+" IA. El informe independiente anterior no se sustituye."
+
+#: modules/vocabulary/includes/class-tcv-portable.php:52
+msgid "Descargar JSON completo"
+msgstr "Descargar JSON completo"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:1132
+msgid "Descargar registro JSON de acciones"
+msgstr "Descargar registro JSON de acciones"
+
+#: modules/auditor/includes/class-auto-test.php:295
+#: modules/vocabulary/includes/class-tcv-auto-test.php:275
+msgid "Descargar resultados (JSON)"
+msgstr "Descargar resultados (JSON)"
+
+#: modules/auditor/includes/class-rules.php:312
+msgid "Descripción corta vacía."
+msgstr "Descripción corta vacía."
+
+#: modules/auditor/includes/class-rules.php:315
+msgid "Descripción larga vacía."
+msgstr "Descripción larga vacía."
+
+#: modules/auditor/includes/class-manual.php:26
+msgid ""
+"Descripción, jerarquía, estructura, cobertura y propuestas de revisión para dividir o "
+"concentrar categorías con evidencia."
+msgstr ""
+"Descripción, jerarquía, estructura, cobertura y propuestas de revisión para dividir o "
+"concentrar categorías con evidencia."
+
+#: modules/auditor/includes/class-admin.php:683
+msgid "Destino sugerido:"
+msgstr "Destino sugerido:"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:830
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:815
+msgid "Detailed results by file (technical view)"
+msgstr "Resultados detallados por archivo (vista técnica)"
+
+#: modules/auditor/includes/class-admin.php:355
+msgid "Detalle del informe"
+msgstr "Detalle del informe"
+
+#: modules/vocabulary/includes/class-tcv-auto-test.php:293
+msgid "Diagnóstico"
+msgstr "Diagnóstico"
+
+#: modules/auditor/includes/class-admin.php:465
+msgid "Diagnóstico específico"
+msgstr "Diagnóstico específico"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:98
+msgid "Diccionario"
+msgstr "Diccionario"
+
+#: modules/auditor/includes/class-admin.php:550
+msgid "Diferenciación / canibalización"
+msgstr "Diferenciación / canibalización"
+
+#: modules/auditor/includes/class-editorial-specialist.php:351
+msgid "Diferenciar intención informativa y cobertura estructural antes de enriquecer."
+msgstr "Diferenciar intención informativa y cobertura estructural antes de enriquecer."
+
+#: modules/auditor/includes/class-admin.php:568
+msgid "Dimensiones"
+msgstr "Dimensiones"
+
+#: modules/auditor/includes/class-admin.php:554
+msgid "Dimensión"
+msgstr "Dimensión"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:563
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:563
+msgid "Direct-file access protection needs review."
+msgstr "Debe revisarse la protección frente al acceso directo a archivos."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:801
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:786
+msgid "Distinct rules:"
+msgstr "Reglas distintas:"
+
+#: modules/auditor/includes/class-admin.php:675
+msgid "División por TIPO"
+msgstr "División por TIPO"
+
+#: modules/auditor/includes/class-manual.php:15
+msgid ""
+"Documentación integrada de la versión independiente: guía de uso y referencia técnica."
+" Consultarla no ejecuta auditorías ni modifica el catálogo."
+msgstr ""
+"Documentación integrada de la versión independiente: guía de uso y referencia técnica."
+" Consultarla no ejecuta auditorías ni modifica el catálogo."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:834
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:819
+msgid "Download JSON"
+msgstr "Descargar JSON"
+
+#: modules/auditor/includes/class-runner.php:696
+msgid "Duplicadas en mismo owner"
+msgstr "Duplicadas en mismo owner"
+
+#: modules/auditor/includes/class-admin.php:59
+#: modules/auditor/includes/class-admin.php:720
+msgid "Duración"
+msgstr "Duración"
+
+#: modules/auditor/includes/class-admin.php:482
+msgid "Duración:"
+msgstr "Duración:"
+
+#: modules/auditor/includes/class-manual.php:34
+msgid ""
+"Durante la auditoría se muestra el estado, el progreso y el botón Pausar; si está "
+"pausada, aparece Reanudar. Los lotes avanzan automáticamente mientras la pestaña "
+"permanece abierta, sin pulsar Siguiente lote ni esperar tareas programadas."
+msgstr ""
+"Durante la auditoría se muestra el estado, el progreso y el botón Pausar; si está "
+"pausada, aparece Reanudar. Los lotes avanzan automáticamente mientras la pestaña "
+"permanece abierta, sin pulsar Siguiente lote ni esperar tareas programadas."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:555
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:555
+msgid "Dynamic CSS needs context-specific validation."
+msgstr "El CSS dinámico requiere validación específica de su contexto."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:560
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:560
+msgid "Dynamic SQL query requires validation of identifiers and parameters."
+msgstr "La consulta SQL dinámica requiere validar los identificadores y parámetros."
+
+#: modules/auditor/includes/class-admin.php:562
+msgid "Débil"
+msgstr "Débil"
+
+#: modules/auditor/includes/class-admin.php:57
+msgid "Ejecución automática con regulación adaptativa de carga."
+msgstr "Ejecución automática con regulación adaptativa de carga."
+
+#: modules/auditor/includes/class-auto-test.php:186
+msgid "Ejecución por lotes y controles disponibles; ningún cron se dispara."
+msgstr "Ejecución por lotes y controles disponibles; ningún cron se dispara."
+
+#: modules/auditor/includes/class-auto-test.php:257
+#: modules/vocabulary/includes/class-tcv-auto-test.php:243
+msgid "Ejecuta el autocheck antes de descargar el JSON."
+msgstr "Ejecuta el autocheck antes de descargar el JSON."
+
+#: modules/auditor/includes/class-manual.php:47
+msgid "Ejecutar Auto Test"
+msgstr "Ejecutar Auto Test"
+
+#: modules/auditor/includes/class-auto-test.php:286
+msgid "Ejecutar Autocheck"
+msgstr "Ejecutar Autocheck"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:936
+msgid "Ejecutar enriquecimiento local"
+msgstr "Ejecutar enriquecimiento local"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:152
+msgid ""
+"El análisis filtrado prepara propuestas para revisión. La auditoría y mejora masiva se"
+" ejecutan desde Productos."
+msgstr ""
+"El análisis filtrado prepara propuestas para revisión. La auditoría y mejora masiva se"
+" ejecutan desde Productos."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:668
+msgid "El atributo canónico ya no está activo."
+msgstr "El atributo canónico ya no está activo."
+
+#: modules/auditor/includes/class-rules.php:494
+msgid "El campo de resumen nativo suministrado está vacío."
+msgstr "El campo de resumen nativo suministrado está vacío."
+
+#: modules/auditor/includes/class-decision-context.php:499
+msgid ""
+"El contexto sólo puede ordenar dentro de la misma P1-P5; no cambia la clase del "
+"hallazgo."
+msgstr ""
+"El contexto sólo puede ordenar dentro de la misma P1-P5; no cambia la clase del "
+"hallazgo."
+
+#: modules/auditor/includes/class-auto-test.php:148
+msgid "El contrato de prioridades no coincide."
+msgstr "El contrato de prioridades no coincide."
+
+#: modules/auditor/includes/class-manual.php:65
+msgid ""
+"El filtro taxocommerce_auditor_report_views recibe las vistas adicionales y el ámbito."
+" La acción taxocommerce_auditor_render_report_view recibe la vista registrada, el "
+"ámbito y el informe persistido, solo para administradores. Las extensiones deben "
+"comprobar su autorización. No se inicia una auditoría ni se escribe en el catálogo."
+msgstr ""
+"El filtro taxocommerce_auditor_report_views recibe las vistas adicionales y el ámbito."
+" La acción taxocommerce_auditor_render_report_view recibe la vista registrada, el "
+"ámbito y el informe persistido, solo para administradores. Las extensiones deben "
+"comprobar su autorización. No se inicia una auditoría ni se escribe en el catálogo."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:980
+msgid ""
+"El informe de Auditor es una instantánea. Repite el análisis después de aplicar "
+"cambios."
+msgstr ""
+"El informe de Auditor es una instantánea. Repite el análisis después de aplicar "
+"cambios."
+
+#: modules/auditor/includes/class-admin.php:593
+msgid "El listado es una muestra priorizada de"
+msgstr "El listado es una muestra priorizada de"
+
+#: modules/auditor/includes/class-admin.php:213
+msgid ""
+"El nivel establece la carga máxima. Auditor adapta los lotes según duración, CPU del "
+"proceso PHP y memoria disponible. No mide el porcentaje global de CPU del servidor. "
+"Cambiarlo no reinicia el progreso."
+msgstr ""
+"El nivel establece la carga máxima. Auditor adapta los lotes según duración, CPU del "
+"proceso PHP y memoria disponible. No mide el porcentaje global de CPU del servidor. "
+"Cambiarlo no reinicia el progreso."
+
+#: modules/auditor/includes/class-rules.php:675
+msgid ""
+"El owner de FAQ no pertenece a los tipos canónicos página/hub, categoría o producto."
+msgstr ""
+"El owner de FAQ no pertenece a los tipos canónicos página/hub, categoría o producto."
+
+#: modules/auditor/includes/class-admin.php:505
+msgid ""
+"El panel completo de KPIs de este tipo se muestra encima del detalle del informe."
+msgstr ""
+"El panel completo de KPIs de este tipo se muestra encima del detalle del informe."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:786
+msgid "El producto ya no existe."
+msgstr "El producto ya no existe."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:679
+msgid "El producto ya tiene ese atributo; no se sobrescribe."
+msgstr "El producto ya tiene ese atributo; no se sobrescribe."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:610
+msgid "El producto ya tiene una etiqueta de ese grupo; no se sobrescribe."
+msgstr "El producto ya tiene una etiqueta de ese grupo; no se sobrescribe."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:212
+msgid ""
+"El proveedor de auditoría no está disponible. Actualiza Auditor antes de ejecutar este"
+" recorrido."
+msgstr ""
+"El proveedor de auditoría no está disponible. Actualiza Auditor antes de ejecutar este"
+" recorrido."
+
+#: modules/auditor/includes/class-manual.php:74
+msgid "El repositorio contiene"
+msgstr "El repositorio contiene"
+
+#: modules/auditor/includes/class-rules.php:502
+msgid "El resumen no parece corresponder al nombre de la categoría."
+msgstr "El resumen no parece corresponder al nombre de la categoría."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:598
+msgid "El término canónico ya no está activo."
+msgstr "El término canónico ya no está activo."
+
+#: modules/auditor/includes/class-rules.php:364
+msgid ""
+"El título y los atributos muestran valores técnicos incompatibles; contrastar con el "
+"fabricante."
+msgstr ""
+"El título y los atributos muestran valores técnicos incompatibles; contrastar con el "
+"fabricante."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:697
+msgid "El valor controlado ya no existe."
+msgstr "El valor controlado ya no existe."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:703
+msgid "El valor numérico no es válido."
+msgstr "El valor numérico no es válido."
+
+#: modules/auditor/includes/class-admin.php:523
+msgid ""
+"El índice de calidad es una evaluación interna para ordenar revisiones. No equivale a "
+"una puntuación de Google ni de Bing."
+msgstr ""
+"El índice de calidad es una evaluación interna para ordenar revisiones. No equivale a "
+"una puntuación de Google ni de Bing."
+
+#: modules/vocabulary/includes/class-tcv-manual.php:30
+msgid ""
+"En Clasificador puedes ejecutar enriquecimiento local. En Auditor compatible, "
+"Productos utiliza una selección y velocidad comunes para Solo auditar y Auditar y "
+"mejorar productos. Solo auditar no ejecuta el trabajador de escritura de Vocabulary. "
+"Auditar y mejorar usa el trabajador existente, con auditoría inicial por ID y "
+"comprobación después de cambios. Selecciona catálogo publicado completo o muestra, "
+"acción y velocidad. La aplicación segura autoriza solo datos canónicos respaldados por"
+" evidencia: las propuestas dudosas quedan sin escribir y se registran en el JSON de "
+"mejoras pendientes. El JSON de mejoras aplicadas conserva las decisiones y "
+"verificaciones posteriores; un producto puede aparecer en ambos. Los nuevos atributos "
+"automáticos exigen un valor nativo único y explícito sin contradicción detectada; si "
+"falta evidencia no se modifica. Los conceptos desconocidos no se inventan ni se "
+"consultan a IA. La ejecución combinada no sustituye los chequeos globales de la "
+"auditoría independiente."
+msgstr ""
+"En Clasificador puedes ejecutar enriquecimiento local. En Auditor compatible, "
+"Productos utiliza una selección y velocidad comunes para Solo auditar y Auditar y "
+"mejorar productos. Solo auditar no ejecuta el trabajador de escritura de Vocabulary. "
+"Auditar y mejorar usa el trabajador existente, con auditoría inicial por ID y "
+"comprobación después de cambios. Selecciona catálogo publicado completo o muestra, "
+"acción y velocidad. La aplicación segura autoriza solo datos canónicos respaldados por"
+" evidencia: las propuestas dudosas quedan sin escribir y se registran en el JSON de "
+"mejoras pendientes. El JSON de mejoras aplicadas conserva las decisiones y "
+"verificaciones posteriores; un producto puede aparecer en ambos. Los nuevos atributos "
+"automáticos exigen un valor nativo único y explícito sin contradicción detectada; si "
+"falta evidencia no se modifica. Los conceptos desconocidos no se inventan ni se "
+"consultan a IA. La ejecución combinada no sustituye los chequeos globales de la "
+"auditoría independiente."
+
+#: modules/auditor/includes/class-admin.php:74
+msgid "En cola"
+msgstr "En cola"
+
+#: modules/auditor/includes/class-admin.php:75
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:606
+msgid "En curso"
+msgstr "En curso"
+
+#: modules/auditor/includes/class-manual.php:42
+msgid "En los informes completos puedes descargar"
+msgstr "En los informes completos puedes descargar"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:921
+msgid "Enriquecer relaciones sustantivo-verbo y sinónimos"
+msgstr "Enriquecer relaciones sustantivo-verbo y sinónimos"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:869
+#: modules/vocabulary/includes/class-tcv-manual.php:29
+msgid "Enriquecimiento local"
+msgstr "Enriquecimiento local"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:590
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:590
+msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
+msgstr ""
+"Comprueba que cada ob_start() se cierra en el mismo flujo lógico, incluidas las rutas "
+"de error."
+
+#: modules/auditor/includes/class-admin.php:568
+#: modules/auditor/includes/class-admin.php:601
+msgid "Entidad"
+msgstr "Entidad"
+
+#: modules/auditor/includes/class-runner.php:634
+msgid "Entidades auditadas"
+msgstr "Entidades auditadas"
+
+#: modules/auditor/includes/class-runner.php:635
+msgid "Entidades auditadas sin hallazgos en las reglas activas."
+msgstr "Entidades auditadas sin hallazgos en las reglas activas."
+
+#: modules/auditor/includes/class-runner.php:642
+msgid "Entidades clasificadas en la banda interna más baja."
+msgstr "Entidades clasificadas en la banda interna más baja."
+
+#: modules/auditor/includes/class-admin.php:567
+msgid "Entidades con menor puntuación"
+msgstr "Entidades con menor puntuación"
+
+#: modules/auditor/includes/class-admin.php:545
+msgid "Entidades puntuadas:"
+msgstr "Entidades puntuadas:"
+
+#: modules/auditor/includes/class-admin.php:484
+msgid "Entidades revisadas"
+msgstr "Entidades revisadas"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:46
+msgid "Entradas → Vocabulary"
+msgstr "Entradas → Vocabulary"
+
+#: modules/auditor/includes/class-admin.php:78
+#: modules/auditor/includes/class-auto-test.php:314
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:610
+msgid "Error"
+msgstr "Error"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:447
+msgid "Error de consulta al recorrer productos."
+msgstr "Error de consulta al recorrer productos."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:549
+msgid "Error inesperado en el bloque. Consulta el registro antes de reanudar."
+msgstr "Error inesperado en el bloque. Consulta el registro antes de reanudar."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:958
+msgid "Errores"
+msgstr "Errores"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:790
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:775
+msgid "Errors detected"
+msgstr "Errores detectados"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:621
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:607
+msgid "Errors to fix"
+msgstr "Errores que corregir"
+
+#: modules/auditor/includes/class-admin.php:530
+msgid "Esperar enriquecimiento"
+msgstr "Esperar enriquecimiento"
+
+#: modules/auditor/includes/class-admin.php:636
+msgid ""
+"Esta vista resume la totalidad de incidencias contabilizadas, no solo las que caben en"
+" la muestra de tareas."
+msgstr ""
+"Esta vista resume la totalidad de incidencias contabilizadas, no solo las que caben en"
+" la muestra de tareas."
+
+#: modules/auditor/includes/class-admin.php:601
+#: modules/auditor/includes/class-auto-test.php:313
+#: modules/vocabulary/includes/class-tcv-admin.php:123
+#: modules/vocabulary/includes/class-tcv-admin.php:218
+#: modules/vocabulary/includes/class-tcv-admin.php:266
+#: modules/vocabulary/includes/class-tcv-admin.php:308
+#: modules/vocabulary/includes/class-tcv-admin.php:98
+#: modules/vocabulary/includes/class-tcv-auto-test.php:293
+msgid "Estado"
+msgstr "Estado"
+
+#: modules/auditor/includes/class-admin.php:151
+msgid "Estado de auditoría de solo lectura:"
+msgstr "Estado de auditoría de solo lectura:"
+
+#: modules/auditor/includes/class-admin.php:458
+msgid "Estado general"
+msgstr "Estado general"
+
+#: modules/auditor/includes/class-admin.php:151
+msgid "Estado:"
+msgstr "Estado:"
+
+#: modules/auditor/includes/class-auto-test.php:205
+msgid "Estados e informes de los cinco ámbitos legibles; no se procesan datos."
+msgstr "Estados e informes de los cinco ámbitos legibles; no se procesan datos."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:710
+msgid "Este tipo de atributo requiere revisión manual."
+msgstr "Este tipo de atributo requiere revisión manual."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:98
+msgid "Etiqueta"
+msgstr "Etiqueta"
+
+#: modules/auditor/includes/class-rules.php:222
+#, php-format
+msgid ""
+"Etiqueta técnica \"%1$s\" incompatible con la especificación %2$s %3$s confirmada por "
+"título y descripción."
+msgstr ""
+"Etiqueta técnica \"%1$s\" incompatible con la especificación %2$s %3$s confirmada por "
+"título y descripción."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:280
+msgid "Etiquetas"
+msgstr "Etiquetas"
+
+#: modules/auditor/includes/class-admin.php:601
+#: modules/auditor/includes/class-admin.php:668
+msgid "Evidencia"
+msgstr "Evidencia"
+
+#: modules/auditor/includes/class-decision-context.php:425
+msgid "Evidencia local agregada de productos de esta categoría."
+msgstr "Evidencia local agregada de productos de esta categoría."
+
+#: modules/auditor/includes/class-decision-context.php:392
+msgid "Evidencia local asociada directamente al producto."
+msgstr "Evidencia local asociada directamente al producto."
+
+#: modules/auditor/includes/class-category-review.php:205
+msgid ""
+"Examinar los productos ambiguos y validar manualmente los destinos de cada cohorte "
+"antes de dividir."
+msgstr ""
+"Examinar los productos ambiguos y validar manualmente los destinos de cada cohorte "
+"antes de dividir."
+
+#: modules/auditor/includes/class-rules.php:469
+msgid "Explicar qué productos comprende y cuáles no."
+msgstr "Explicar qué productos comprende y cuáles no."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:284
+msgid ""
+"Exporta/importa definiciones de atributos, términos controlados y aliases. No incluye "
+"valores asignados a productos."
+msgstr ""
+"Exporta/importa definiciones de atributos, términos controlados y aliases. No incluye "
+"valores asignados a productos."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:280
+msgid ""
+"Exporta/importa términos ROL, TIPO, APLICACIÓN, PLATAFORMA, SUBTIPO y la "
+"correspondencia TIPO → ROL."
+msgstr ""
+"Exporta/importa términos ROL, TIPO, APLICACIÓN, PLATAFORMA, SUBTIPO y la "
+"correspondencia TIPO → ROL."
+
+#: modules/auditor/includes/class-auto-test.php:40
+msgid "Exportación"
+msgstr "Exportación"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:284
+msgid "Exportar CSV de atributos"
+msgstr "Exportar CSV de atributos"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:280
+msgid "Exportar CSV de etiquetas"
+msgstr "Exportar CSV de etiquetas"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:194
+msgid "Exportar JSON del análisis"
+msgstr "Exportar JSON del análisis"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:37
+msgid "Exportar catálogo"
+msgstr "Exportar catálogo"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:188
+msgid "Extraer los atributos identificados y preparar propuestas para aprobar."
+msgstr "Extraer los atributos identificados y preparar propuestas para aprobar."
+
+#: modules/auditor/includes/class-auto-test.php:35
+#: modules/auditor/includes/class-manual.php:29
+#: modules/auditor/includes/class-runner.php:27
+msgid "FAQs"
+msgstr "FAQs"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:317
+msgid "Falta"
+msgstr "Falta"
+
+#: modules/auditor/includes/class-auto-test.php:193
+msgid "Falta Export_Store::"
+msgstr "Falta Export_Store::"
+
+#: modules/auditor/includes/class-auto-test.php:162
+msgid "Falta Runner::"
+msgstr "Falta Runner::"
+
+#: modules/auditor/includes/class-auto-test.php:81
+msgid "Falta la clase"
+msgstr "Falta la clase"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:171
+msgid ""
+"Faltan grupos sin una propuesta local respaldada. Revisar la fuente o solicitar ayuda "
+"externa."
+msgstr ""
+"Faltan grupos sin una propuesta local respaldada. Revisar la fuente o solicitar ayuda "
+"externa."
+
+#: modules/auditor/includes/class-admin.php:720
+msgid "Fecha UTC"
+msgstr "Fecha UTC"
+
+#: modules/auditor/includes/class-auto-test.php:298
+#: modules/vocabulary/includes/class-tcv-auto-test.php:278
+msgid "Fecha de ejecución:"
+msgstr "Fecha de ejecución:"
+
+#: modules/auditor/includes/class-decision-context.php:228
+msgid ""
+"Feedback local persistido de TaxoCommerce Assistant/Dependiente; no ejecuta búsquedas."
+msgstr ""
+"Feedback local persistido de TaxoCommerce Assistant/Dependiente; no ejecuta búsquedas."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:182
+#: modules/vocabulary/includes/class-tcv-admin.php:308
+msgid "Filas"
+msgstr "Filas"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:836
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:821
+msgid "File"
+msgstr "Archivo"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:553
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:553
+msgid "File upload requires validation and safe handling."
+msgstr "La subida de archivos requiere validación y tratamiento seguro."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:798
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:783
+msgid "Files analysed:"
+msgstr "Archivos analizados:"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:623
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:609
+msgid "Files without findings"
+msgstr "Archivos sin hallazgos"
+
+#: modules/auditor/includes/class-auto-test.php:155
+msgid "Filtros acotados y modo completo distinguidos sin ejecutar auditorías."
+msgstr "Filtros acotados y modo completo distinguidos sin ejecutar auditorías."
+
+#: modules/auditor/includes/class-auto-test.php:38
+msgid "Filtros y límites disponibles"
+msgstr "Filtros y límites disponibles"
+
+#: includes/class-tcv-pro.php:120
+msgid ""
+"Finaliza o pausa los procesos existentes y deja que termine su bloque actual antes de "
+"cambiar de plugin."
+msgstr ""
+"Finaliza o pausa los procesos existentes y deja que termine su bloque actual antes de "
+"cambiar de plugin."
+
+#: modules/auditor/includes/class-admin.php:482
+msgid "Finalizado:"
+msgstr "Finalizado:"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:800
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:785
+msgid "Findings:"
+msgstr "Hallazgos:"
+
+#: modules/auditor/includes/class-auto-test.php:202
+msgid "Formato de estado o informe inválido para"
+msgstr "Formato de estado o informe inválido para"
+
+#: modules/auditor/includes/class-auto-test.php:59
+msgid "Formato de resultado de prueba no reconocido."
+msgstr "Formato de resultado de prueba no reconocido."
+
+#: modules/auditor/includes/class-auto-test.php:99
+msgid ""
+"Formularios, descargas, Autocheck y callback de lotes registrados, sin invocarlos."
+msgstr ""
+"Formularios, descargas, Autocheck y callback de lotes registrados, sin invocarlos."
+
+#: modules/auditor/includes/class-auto-test.php:35
+msgid "Fuente FAQ opcional o alternativa"
+msgstr "Fuente FAQ opcional o alternativa"
+
+#: modules/auditor/includes/class-admin.php:79
+msgid "Fuente no disponible"
+msgstr "Fuente no disponible"
+
+#: modules/auditor/includes/class-admin.php:697
+msgid "Fuentes nativas disponibles para esta ejecución:"
+msgstr "Fuentes nativas disponibles para esta ejecución:"
+
+#: modules/auditor/includes/class-admin.php:257
+msgid "Fuentes:"
+msgstr "Fuentes:"
+
+#: modules/auditor/includes/class-admin.php:562
+msgid "Fuerte"
+msgstr "Fuerte"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:749
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:734
+msgid "Functionality Check"
+msgstr "Chequeo de funcionalidades"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:193
+msgid "Generado:"
+msgstr "Generado:"
+
+#: modules/auditor/includes/class-auto-test.php:313
+#: modules/vocabulary/includes/class-tcv-admin.php:218
+#: modules/vocabulary/includes/class-tcv-admin.php:250
+#: modules/vocabulary/includes/class-tcv-admin.php:266
+#: modules/vocabulary/includes/class-tcv-admin.php:98
+#: modules/vocabulary/includes/class-tcv-auto-test.php:293
+msgid "Grupo"
+msgstr "Grupo"
+
+#: modules/auditor/includes/class-admin.php:212
+msgid "Guardar velocidad"
+msgstr "Guardar velocidad"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:938
+msgid "Guardar velocidad de auditoría"
+msgstr "Guardar velocidad de auditoría"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:949
+msgid "Guardar velocidad de mejora"
+msgstr "Guardar velocidad de mejora"
+
+#: modules/auditor/includes/class-auto-test.php:226
+msgid "Guía de usuario y guía técnica integradas."
+msgstr "Guía de usuario y guía técnica integradas."
+
+#: modules/auditor/includes/class-auto-test.php:44
+msgid "Guías de usuario y técnico"
+msgstr "Guías de usuario y técnico"
+
+#: modules/auditor/includes/class-admin.php:367
+#: modules/auditor/includes/class-admin.php:485
+#: modules/auditor/includes/class-admin.php:511
+#: modules/auditor/includes/class-admin.php:720
+#: modules/auditor/includes/class-runner.php:637
+msgid "Hallazgos"
+msgstr "Hallazgos"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:976
+msgid "Hallazgos antes / después, en productos comparables durante su procesamiento:"
+msgstr "Hallazgos antes / después, en productos comparables durante su procesamiento:"
+
+#: modules/auditor/includes/class-admin.php:633
+msgid "Hallazgos por regla"
+msgstr "Hallazgos por regla"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:218
+msgid "Hay otra escritura en curso o no está disponible el bloqueo de base de datos."
+msgstr "Hay otra escritura en curso o no está disponible el bloqueo de base de datos."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:116
+msgid ""
+"Hay otra escritura en curso o no está disponible el bloqueo de base de datos. No se "
+"han modificado datos; vuelve a intentarlo."
+msgstr ""
+"Hay otra escritura en curso o no está disponible el bloqueo de base de datos. No se "
+"han modificado datos; vuelve a intentarlo."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:229
+msgid "Hay un bloque de trabajo en curso. No se ha iniciado otro recorrido."
+msgstr "Hay un bloque de trabajo en curso. No se ha iniciado otro recorrido."
+
+#: modules/auditor/includes/class-auto-test.php:137
+msgid "Hay un desajuste en los criterios de calidad."
+msgstr "Hay un desajuste en los criterios de calidad."
+
+#: modules/auditor/includes/class-admin.php:369
+msgid "Historial"
+msgstr "Historial"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:990
+msgid "Historial de acciones locales"
+msgstr "Historial de acciones locales"
+
+#: modules/auditor/includes/class-admin.php:715
+msgid "Historial de auditorías completadas"
+msgstr "Historial de auditorías completadas"
+
+#: modules/auditor/includes/class-auto-test.php:214
+msgid "Historial de cinco ámbitos disponible; puede estar vacío sin ser un error."
+msgstr "Historial de cinco ámbitos disponible; puede estar vacío sin ser un error."
+
+#: modules/auditor/includes/class-auto-test.php:42
+msgid "Historial de los cinco ámbitos"
+msgstr "Historial de los cinco ámbitos"
+
+#: modules/auditor/includes/class-auto-test.php:211
+msgid "Historial no disponible:"
+msgstr "Historial no disponible:"
+
+#: modules/auditor/includes/class-rules.php:577
+msgid "Hub sin padre identificado en post_meta de Core."
+msgstr "Hub sin padre identificado en post_meta de Core."
+
+#: modules/auditor/includes/class-runner.php:676
+msgid "Identidades editoriales repetidas dentro del bloque."
+msgstr "Identidades editoriales repetidas dentro del bloque."
+
+#: includes/class-tcv-pro-admin.php:47
+msgid "Importar / Exportar"
+msgstr "Importar / Exportar"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:298
+msgid "Importar CSV"
+msgstr "Importar CSV"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:55
+msgid "Importar catálogo"
+msgstr "Importar catálogo"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:100
+msgid "Inactiva"
+msgstr "Inactiva"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:125
+msgid "Inactivo"
+msgstr "Inactivo"
+
+#: modules/auditor/includes/class-admin.php:637
+msgid "Incidencias"
+msgstr "Incidencias"
+
+#: modules/auditor/includes/class-runner.php:638
+msgid "Incidencias con mayor severidad."
+msgstr "Incidencias con mayor severidad."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:795
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:780
+msgid "Incomplete: not all files were checked"
+msgstr "Incompleto: no se han comprobado todos los archivos"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:256
+msgid "Incorporar al maestro"
+msgstr "Incorporar al maestro"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:228
+msgid ""
+"Incorporar relaciones respaldadas por el diccionario local desde el plan priorizado."
+msgstr ""
+"Incorporar relaciones respaldadas por el diccionario local desde el plan priorizado."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:803
+msgid "Incorporar verbos, sustantivos y sinónimos"
+msgstr "Incorporar verbos, sustantivos y sinónimos"
+
+#: modules/auditor/includes/class-admin.php:454
+msgid ""
+"Indicadores específicos de calidad, integridad y errores a corregir sobre la última"
+msgstr ""
+"Indicadores específicos de calidad, integridad y errores a corregir sobre la última"
+
+#: modules/auditor/includes/class-admin.php:533
+msgid "Informativo"
+msgstr "Informativo"
+
+#: modules/auditor/includes/class-auto-test.php:41
+#: modules/auditor/includes/class-auto-test.php:42
+msgid "Informes"
+msgstr "Informes"
+
+#: modules/auditor/includes/class-runner.php:664
+msgid "Infra-dimensionadas"
+msgstr "Infra-dimensionadas"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:584
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:584
+msgid "Inspect the execution context and escape output at the point of rendering."
+msgstr ""
+"Revisa el contexto de ejecución y aplica el escape a la salida en el punto de "
+"presentación."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:595
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:595
+msgid ""
+"Inspect the source line and validate whether this warning requires a code change."
+msgstr ""
+"Revisa la línea de código y determina si este aviso requiere modificar el código."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:514
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:514
+msgid "Inspect this check and rerun the analysis."
+msgstr "Revisa esta comprobación y vuelve a ejecutar el análisis."
+
+#: modules/auditor/includes/class-auto-test.php:43
+msgid "Integraciones"
+msgstr "Integraciones"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:638
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:624
+msgid "Inventory"
+msgstr "Inventario"
+
+#: modules/auditor/includes/class-manual.php:60
+msgid "JSON Lines"
+msgstr "JSON Lines"
+
+#: modules/auditor/includes/class-admin.php:177
+#: modules/auditor/includes/class-manual.php:42
+msgid "JSON completo"
+msgstr "JSON completo"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:1124
+msgid "JSON de mejoras aplicadas"
+msgstr "JSON de mejoras aplicadas"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:1125
+msgid "JSON de mejoras pendientes"
+msgstr "JSON de mejoras pendientes"
+
+#: modules/auditor/includes/class-admin.php:282
+#: modules/auditor/includes/class-admin.php:453
+msgid "KPIs de"
+msgstr "KPIs de"
+
+#: modules/auditor/includes/class-admin.php:500
+msgid "KPIs específicos"
+msgstr "KPIs específicos"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:871
+msgid ""
+"La auditoría de solo lectura está activa. Puede continuar mientras se ejecutan las "
+"mejoras; su informe representa lo leído en cada momento."
+msgstr ""
+"La auditoría de solo lectura está activa. Puede continuar mientras se ejecutan las "
+"mejoras; su informe representa lo leído en cada momento."
+
+#: modules/auditor/includes/class-editorial-specialist.php:338
+msgid ""
+"La categoría concentra la intención comercial; verificar que el post sea realmente "
+"informativo."
+msgstr ""
+"La categoría concentra la intención comercial; verificar que el post sea realmente "
+"informativo."
+
+#: modules/auditor/includes/class-admin.php:708
+msgid "La comparación es parcial por límite de seguridad."
+msgstr "La comparación es parcial por límite de seguridad."
+
+#: modules/auditor/includes/class-rules.php:514
+msgid "La descripción está poco alineada literalmente con el título."
+msgstr "La descripción está poco alineada literalmente con el título."
+
+#: modules/auditor/includes/class-rules.php:329
+msgid "La descripción presenta muy poca coincidencia literal con el título."
+msgstr "La descripción presenta muy poca coincidencia literal con el título."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:685
+msgid "La evidencia no permite una aplicación automática segura."
+msgstr "La evidencia no permite una aplicación automática segura."
+
+#: modules/auditor/includes/class-admin.php:658
+msgid ""
+"La generación de propuestas está activa. La aprobación/aplicación con movimiento de "
+"productos y redirecciones 301 sigue deshabilitada en esta migración: requiere una capa"
+" transaccional nativa validada."
+msgstr ""
+"La generación de propuestas está activa. La aprobación/aplicación con movimiento de "
+"productos y redirecciones 301 sigue deshabilitada en esta migración: requiere una capa"
+" transaccional nativa validada."
+
+#: modules/auditor/includes/class-editorial-specialist.php:391
+msgid ""
+"La landing solo se justifica para una necesidad transversal diferente de la jerarquía."
+msgstr ""
+"La landing solo se justifica para una necesidad transversal diferente de la jerarquía."
+
+#: modules/auditor/includes/class-manual.php:61
+msgid ""
+"La pantalla utiliza wp_ajax_taxocommerce_auditor_watch con manage_options y nonce, "
+"procesando un lote por petición AJAX. Workload::effective_batch_size() respeta el "
+"máximo elegido y Workload::adjusted_batch_size() ajusta el próximo lote según tiempo "
+"completo, memoria y CPU propia medida mediante getrusage() cuando existe. El navegador"
+" regula la pausa según duración, latencia, memoria y CPU PHP; no conoce la CPU total "
+"del servidor. La consulta usa el mismo tamaño que la condición de finalización y "
+"conserva cursor e informes JSONL. El bloqueo taxocommerce_auditor_worker_{scope} "
+"impide solapamientos. Los fallos HTTP se reintentan; Cron queda solo como respaldo "
+"opcional."
+msgstr ""
+"La pantalla utiliza wp_ajax_taxocommerce_auditor_watch con manage_options y nonce, "
+"procesando un lote por petición AJAX. Workload::effective_batch_size() respeta el "
+"máximo elegido y Workload::adjusted_batch_size() ajusta el próximo lote según tiempo "
+"completo, memoria y CPU propia medida mediante getrusage() cuando existe. El navegador"
+" regula la pausa según duración, latencia, memoria y CPU PHP; no conoce la CPU total "
+"del servidor. La consulta usa el mismo tamaño que la condición de finalización y "
+"conserva cursor e informes JSONL. El bloqueo taxocommerce_auditor_worker_{scope} "
+"impide solapamientos. Los fallos HTTP se reintentan; Cron queda solo como respaldo "
+"opcional."
+
+#: modules/auditor/includes/class-manual.php:47
+msgid "La pestaña"
+msgstr "La pestaña"
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:801
+msgid "La propuesta de atributo no tiene evidencia válida."
+msgstr "La propuesta de atributo no tiene evidencia válida."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:781
+msgid "La propuesta no está disponible para aprobar."
+msgstr "La propuesta no está disponible para aprobar."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:808
+msgid "La propuesta no tiene un grupo válido."
+msgstr "La propuesta no tiene un grupo válido."
+
+#: modules/auditor/includes/class-editorial-specialist.php:311
+msgid ""
+"La página estructural debe conservar la intención amplia. Revisar si el post aporta "
+"una intención informativa distinta."
+msgstr ""
+"La página estructural debe conservar la intención amplia. Revisar si el post aporta "
+"una intención informativa distinta."
+
+#: modules/vocabulary/includes/class-tcv-portable.php:56
+msgid "La simulación es obligatoria."
+msgstr "La simulación es obligatoria."
+
+#: modules/auditor/includes/class-admin.php:666
+msgid "La tabla contiene una muestra de propuestas, no el total."
+msgstr "La tabla contiene una muestra de propuestas, no el total."
+
+#: modules/auditor/includes/class-decision-context.php:447
+msgid "La tabla de TaxoCommerce Suppliers no está disponible."
+msgstr "La tabla de TaxoCommerce Suppliers no está disponible."
+
+#: modules/auditor/includes/class-auto-test.php:118
+msgid "La taxonomía product_cat está registrada."
+msgstr "La taxonomía product_cat está registrada."
+
+#: modules/auditor/includes/class-manual.php:43
+msgid ""
+"La vista opcional Recomendaciones IA pertenece a TaxoCommerce AI y solo aparece en "
+"Productos cuando ese plugin está activo y Auditor está autorizado. Auditor conserva "
+"todos sus informes y funciona sin esa extensión."
+msgstr ""
+"La vista opcional Recomendaciones IA pertenece a TaxoCommerce AI y solo aparece en "
+"Productos cuando ese plugin está activo y Auditor está autorizado. Auditor conserva "
+"todos sus informes y funciona sin esa extensión."
+
+#: modules/auditor/includes/class-runner.php:682
+msgid "Landings con identidad editorial repetida."
+msgstr "Landings con identidad editorial repetida."
+
+#: modules/auditor/includes/class-runner.php:682
+msgid "Landings duplicadas"
+msgstr "Landings duplicadas"
+
+#: modules/auditor/includes/class-runner.php:684
+msgid "Landings que invaden funciones de otras piezas estructurales."
+msgstr "Landings que invaden funciones de otras piezas estructurales."
+
+#: modules/auditor/includes/class-rules.php:593
+msgid "Las etiquetas asignadas no encuentran apoyo en el título o resumen."
+msgstr "Las etiquetas asignadas no encuentran apoyo en el título o resumen."
+
+#: modules/auditor/includes/class-manual.php:31
+msgid "Las pestañas"
+msgstr "Las pestañas"
+
+#: modules/auditor/includes/class-manual.php:45
+msgid ""
+"Las prioridades P1–P5 y los estados de revisión indican urgencia, evidencia necesaria "
+"y acciones pendientes. El contexto puede mostrar información local de Insights, "
+"Suppliers, Dependiente u otras extensiones si ya estaba guardada:"
+msgstr ""
+"Las prioridades P1–P5 y los estados de revisión indican urgencia, evidencia necesaria "
+"y acciones pendientes. El contexto puede mostrar información local de Insights, "
+"Suppliers, Dependiente u otras extensiones si ya estaba guardada:"
+
+#: modules/vocabulary/includes/class-tcv-auto-test.php:298
+msgid ""
+"Las tablas vacías no son errores técnicos. Autocheck no garantiza la calidad del "
+"catálogo ni prueba importaciones/restauraciones reales."
+msgstr ""
+"Las tablas vacías no son errores técnicos. Autocheck no garantiza la calidad del "
+"catálogo ni prueba importaciones/restauraciones reales."
+
+#: modules/auditor/includes/class-auto-test.php:43
+msgid "Lectura de evidencia local y opcional"
+msgstr "Lectura de evidencia local y opcional"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:640
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:626
+msgid "Line"
+msgstr "Línea"
+
+#: modules/auditor/includes/class-runner.php:706
+msgid ""
+"Los KPI describen calidad interna y errores del contenido auditado. No son métricas de"
+" posicionamiento de Google/Bing."
+msgstr ""
+"Los KPI describen calidad interna y errores del contenido auditado. No son métricas de"
+" posicionamiento de Google/Bing."
+
+#: modules/auditor/includes/class-admin.php:283
+msgid ""
+"Los KPIs aparecerán aquí en cuanto finalice la primera auditoría de este bloque. Para "
+"indicadores representativos del conjunto, utiliza"
+msgstr ""
+"Los KPIs aparecerán aquí en cuanto finalice la primera auditoría de este bloque. Para "
+"indicadores representativos del conjunto, utiliza"
+
+#: modules/auditor/includes/class-manual.php:57
+msgid "Los archivos"
+msgstr "Los archivos"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:970
+msgid ""
+"Los bloques programados dependen de WP-Cron. Actualiza la página para consultar el "
+"progreso o procesa el siguiente bloque manualmente."
+msgstr ""
+"Los bloques programados dependen de WP-Cron. Actualiza la página para consultar el "
+"progreso o procesa el siguiente bloque manualmente."
+
+#: modules/auditor/includes/class-manual.php:35
+msgid ""
+"Los cinco niveles establecen techos de 40 a 500 objetos por lote; cada auditoría "
+"comienza con consultas conservadoras. El sistema utiliza duración, memoria y CPU "
+"consumida por el proceso PHP cuando está disponible para adaptar el siguiente lote y "
+"la pausa. No mide el porcentaje global de CPU del alojamiento. Mantén abierta la "
+"pestaña para continuar automáticamente; al cerrarla solo un trabajador del servidor "
+"puede proseguir."
+msgstr ""
+"Los cinco niveles establecen techos de 40 a 500 objetos por lote; cada auditoría "
+"comienza con consultas conservadoras. El sistema utiliza duración, memoria y CPU "
+"consumida por el proceso PHP cuando está disponible para adaptar el siguiente lote y "
+"la pausa. No mide el porcentaje global de CPU del alojamiento. Mantén abierta la "
+"pestaña para continuar automáticamente; al cerrarla solo un trabajador del servidor "
+"puede proseguir."
+
+#: modules/auditor/includes/class-auto-test.php:106
+msgid "Los cinco ámbitos de auditoría están disponibles."
+msgstr "Los cinco ámbitos de auditoría están disponibles."
+
+#: modules/auditor/includes/class-admin.php:710
+msgid ""
+"Los enlaces a fuentes y el contraste externo son tareas distintas de la auditoría de "
+"contenidos."
+msgstr ""
+"Los enlaces a fuentes y el contraste externo son tareas distintas de la auditoría de "
+"contenidos."
+
+#: modules/auditor/includes/class-manual.php:39
+msgid ""
+"Los indicadores agrupan entidades revisadas, hallazgos, severidad, puntuación y nivel "
+"de calidad. Las cinco dimensiones internas de evaluación son"
+msgstr ""
+"Los indicadores agrupan entidades revisadas, hallazgos, severidad, puntuación y nivel "
+"de calidad. Las cinco dimensiones internas de evaluación son"
+
+#: modules/auditor/includes/class-auto-test.php:156
+msgid "Los límites de búsqueda han cambiado inesperadamente."
+msgstr "Los límites de búsqueda han cambiado inesperadamente."
+
+#: modules/auditor/includes/class-manual.php:60
+msgid ""
+"Los resultados completos no se cargan íntegramente como una opción: se escriben como"
+msgstr ""
+"Los resultados completos no se cargan íntegramente como una opción: se escriben como"
+
+#: modules/auditor/includes/class-auto-test.php:107
+msgid "Los ámbitos difieren del contrato de Auditor."
+msgstr "Los ámbitos difieren del contrato de Auditor."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:977
+msgid "Lotes y recursos PHP:"
+msgstr "Lotes y recursos PHP:"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:62
+msgid "MERGE · añadir/actualizar sin retirar asignaciones locales"
+msgstr "MERGE · añadir/actualizar sin retirar asignaciones locales"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:71
+msgid ""
+"MIRROR sustituye las asignaciones incluidas de productos/categorías y sus atributos; "
+"por seguridad no borra maestros canónicos que no estén en el paquete."
+msgstr ""
+"MIRROR sustituye las asignaciones incluidas de productos/categorías y sus atributos; "
+"por seguridad no borra maestros canónicos que no estén en el paquete."
+
+#: modules/vocabulary/includes/class-tcv-portable.php:63
+msgid "MIRROR · igualar asignaciones de los objetos incluidos"
+msgstr "MIRROR · igualar asignaciones de los objetos incluidos"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:41
+msgid "Maestros: Vocabulary, TIPO → ROL y atributos"
+msgstr "Maestros: Vocabulary, TIPO → ROL y atributos"
+
+#: modules/auditor/includes/class-auto-test.php:44
+#: modules/auditor/includes/class-manual.php:31
+msgid "Manual"
+msgstr "Manual"
+
+#: includes/class-tcv-pro-admin.php:52
+msgid "Manual de Auditor"
+msgstr "Manual de Auditor"
+
+#: modules/auditor/includes/class-manual.php:14
+msgid "Manual de TaxoCommerce Auditor · v"
+msgstr "Manual de TaxoCommerce Auditor · v"
+
+#: modules/vocabulary/includes/class-tcv-manual.php:12
+msgid "Manual de TaxoCommerce Vocabulary"
+msgstr "Manual de TaxoCommerce Vocabulary"
+
+#: includes/class-tcv-pro-admin.php:51
+msgid "Manual de Vocabulary"
+msgstr "Manual de Vocabulary"
+
+#: modules/auditor/includes/class-manual.php:16
+#: modules/vocabulary/includes/class-tcv-manual.php:14
+msgid "Manual de usuario"
+msgstr "Manual de usuario"
+
+#: modules/auditor/includes/class-manual.php:16
+#: modules/vocabulary/includes/class-tcv-manual.php:14
+msgid "Manual técnico"
+msgstr "Manual técnico"
+
+#: modules/auditor/includes/class-admin.php:707
+msgid "Mapa editorial indexado:"
+msgstr "Mapa editorial indexado:"
+
+#: modules/auditor/includes/class-admin.php:488
+msgid "Media"
+msgstr "Media"
+
+#: modules/auditor/includes/class-admin.php:546
+msgid "Media:"
+msgstr "Media:"
+
+#: modules/auditor/includes/class-admin.php:562
+msgid "Mejorable"
+msgstr "Mejorable"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:868
+msgid "Mejorar productos"
+msgstr "Mejorar productos"
+
+#: modules/auditor/includes/class-admin.php:531
+msgid "Migrar a Solucionador"
+msgstr "Migrar a Solucionador"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:61
+msgid "Modo"
+msgstr "Modo"
+
+#: modules/auditor/includes/class-admin.php:158
+msgid ""
+"Modo automático: los lotes avanzan solos y se ajustan a la carga disponible. Mantén "
+"abierta la pestaña."
+msgstr ""
+"Modo automático: los lotes avanzan solos y se ajustan a la carga disponible. Mantén "
+"abierta la pestaña."
+
+#: modules/auditor/includes/class-auto-test.php:39
+msgid "Motor por lotes y controles de ejecución"
+msgstr "Motor por lotes y controles de ejecución"
+
+#: modules/auditor/includes/class-rules.php:319
+msgid "Muy pocas palabras del título aparecen en el resumen."
+msgstr "Muy pocas palabras del título aparecen en el resumen."
+
+#: modules/auditor/includes/class-workload.php:169
+msgid "Máxima"
+msgstr "Máxima"
+
+#: modules/auditor/includes/class-admin.php:119
+#: modules/auditor/includes/class-admin.php:554
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:917
+msgid "Máximo"
+msgstr "Máximo"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:913
+msgid "Máximo de la selección"
+msgstr "Máximo de la selección"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:812
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:797
+msgid ""
+"Native static indicators only. Official Plugin Check, live security and older PHP "
+"versions have not been executed here."
+msgstr ""
+"Solo indicadores estáticos propios. Aquí no se han ejecutado el Plugin Check oficial, "
+"las pruebas de seguridad en funcionamiento ni las pruebas con versiones anteriores de "
+"PHP."
+
+#: modules/auditor/includes/class-rules.php:309
+msgid "Ninguna categoría WooCommerce asignada."
+msgstr "Ninguna categoría WooCommerce asignada."
+
+#: modules/auditor/includes/class-admin.php:642
+msgid "Ninguna incidencia."
+msgstr "Ninguna incidencia."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:621
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:607
+msgid "No confirmed errors in the implemented checks."
+msgstr "No hay errores confirmados en las comprobaciones implementadas."
+
+#: modules/auditor/includes/class-manual.php:21
+msgid ""
+"No corrige, publica, elimina, mueve ni redirige productos, categorías, entradas, "
+"páginas ni preguntas frecuentes."
+msgstr ""
+"No corrige, publica, elimina, mueve ni redirige productos, categorías, entradas, "
+"páginas ni preguntas frecuentes."
+
+#: modules/auditor/includes/class-auto-test.php:318
+msgid ""
+"No demuestra por sí mismo que una auditoría completa o la exportación JSONL funcionen "
+"con un catálogo real."
+msgstr ""
+"No demuestra por sí mismo que una auditoría completa o la exportación JSONL funcionen "
+"con un catálogo real."
+
+#: modules/auditor/includes/class-admin.php:546
+msgid "No disponible"
+msgstr "No disponible"
+
+#: modules/auditor/includes/class-auto-test.php:314
+#: modules/auditor/includes/class-manual.php:48
+msgid "No ejecutado"
+msgstr "No ejecutado"
+
+#: modules/auditor/includes/class-auto-test.php:221
+msgid "No está disponible el contrato de contexto local."
+msgstr "No está disponible el contrato de contexto local."
+
+#: modules/auditor/includes/class-auto-test.php:119
+msgid "No está registrada product_cat; comprueba WooCommerce."
+msgstr "No está registrada product_cat; comprueba WooCommerce."
+
+#: modules/auditor/includes/class-auto-test.php:96
+msgid "No está registrado:"
+msgstr "No está registrado:"
+
+#: modules/auditor/includes/class-auto-test.php:128
+msgid "No están disponibles los lectores FAQ esperados."
+msgstr "No están disponibles los lectores FAQ esperados."
+
+#: modules/auditor/includes/class-decision-context.php:238
+msgid "No existe la tabla persistida de perfiles de Comparador."
+msgstr "No existe la tabla persistida de perfiles de Comparador."
+
+#: modules/auditor/includes/class-rules.php:528
+msgid "No existe relación hub_secondary_to_category en seo_relations."
+msgstr "No existe relación hub_secondary_to_category en seo_relations."
+
+#: modules/auditor/includes/class-admin.php:717
+msgid "No existen ejecuciones completadas todavía."
+msgstr "No existen ejecuciones completadas todavía."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:794
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:779
+msgid "No findings in implemented checks (not a WordPress.org certification)"
+msgstr ""
+"Sin hallazgos en las comprobaciones implementadas (no es una certificación de "
+"WordPress.org)"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:523
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:523
+msgid "No findings in the checks implemented for this file."
+msgstr "Sin hallazgos en las comprobaciones implementadas para este archivo."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:623
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:609
+msgid "No fully checked clean files yet."
+msgstr "Todavía no hay archivos comprobados por completo y sin hallazgos."
+
+#: modules/auditor/includes/class-decision-context.php:442
+msgid "No hay contexto de proveedor nativo aplicable a esta entidad."
+msgstr "No hay contexto de proveedor nativo aplicable a esta entidad."
+
+#: modules/auditor/includes/class-admin.php:471
+msgid "No hay indicadores específicos disponibles para este bloque."
+msgstr "No hay indicadores específicos disponibles para este bloque."
+
+#: modules/auditor/includes/class-admin.php:825
+msgid "No hay informe completo que exportar."
+msgstr "No hay informe completo que exportar."
+
+#: modules/auditor/includes/class-decision-context.php:54
+msgid "No hay perfiles persistidos de Comparador disponibles."
+msgstr "No hay perfiles persistidos de Comparador disponibles."
+
+#: modules/auditor/includes/class-admin.php:662
+msgid ""
+"No hay propuestas respaldadas por evidencia semántica suficiente. Las categorías fuera"
+" del tamaño de referencia siguen reflejadas como hallazgos para revisión manual."
+msgstr ""
+"No hay propuestas respaldadas por evidencia semántica suficiente. Las categorías fuera"
+" del tamaño de referencia siguen reflejadas como hallazgos para revisión manual."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:1149
+msgid "No hay registro de enriquecimiento."
+msgstr "No hay registro de enriquecimiento."
+
+#: modules/auditor/includes/class-admin.php:357
+msgid ""
+"No hay todavía un informe finalizado para este bloque. Ejecuta Auditar y consulta su "
+"estado."
+msgstr ""
+"No hay todavía un informe finalizado para este bloque. Ejecuta Auditar y consulta su "
+"estado."
+
+#: modules/auditor/includes/class-rules.php:395
+msgid "No hay términos tc_semantic_tag asignados."
+msgstr "No hay términos tc_semantic_tag asignados."
+
+#: modules/vocabulary/includes/class-tcv-auto-test.php:271
+msgid "No hay un informe previo. Ejecuta Autocheck."
+msgstr "No hay un informe previo. Ejecuta Autocheck."
+
+#: modules/vocabulary/includes/class-tcv-auto-test.php:291
+msgid "No hay una ejecución anterior con la que comparar."
+msgstr "No hay una ejecución anterior con la que comparar."
+
+#: modules/auditor/includes/class-auto-test.php:311
+msgid "No hay una ejecución anterior para comparar."
+msgstr "No hay una ejecución anterior para comparar."
+
+#: modules/vocabulary/includes/class-tcv-portable.php:53
+msgid ""
+"No incluye productos completos, imágenes, pedidos, usuarios ni configuración general "
+"de WordPress."
+msgstr ""
+"No incluye productos completos, imágenes, pedidos, usuarios ni configuración general "
+"de WordPress."
+
+#: modules/auditor/includes/class-manual.php:48
+msgid ""
+"No inicia auditorías, no consulta APIs externas, no genera archivos JSONL y no "
+"modifica contenidos. Un ámbito sin informe previo no equivale a error técnico. Las "
+"operaciones reales que podrían modificar opciones, lanzar procesos o producir archivos"
+" aparecen como"
+msgstr ""
+"No inicia auditorías, no consulta APIs externas, no genera archivos JSONL y no "
+"modifica contenidos. Un ámbito sin informe previo no equivale a error técnico. Las "
+"operaciones reales que podrían modificar opciones, lanzar procesos o producir archivos"
+" aparecen como"
+
+#: modules/auditor/includes/class-auto-test.php:231
+msgid ""
+"No se ejecutan auditorías, procesos WP-Cron, escrituras de JSONL, descargas completas "
+"ni cambios editoriales. Probarlos en staging."
+msgstr ""
+"No se ejecutan auditorías, procesos WP-Cron, escrituras de JSONL, descargas completas "
+"ni cambios editoriales. Probarlos en staging."
+
+#: modules/auditor/includes/class-rules.php:693
+msgid "No se encuentra el owner publicado o su tipo no corresponde."
+msgstr "No se encuentra el owner publicado o su tipo no corresponde."
+
+#: modules/auditor/includes/class-auto-test.php:227
+msgid "No se encuentra la documentación integrada."
+msgstr "No se encuentra la documentación integrada."
+
+#: modules/auditor/includes/class-auto-test.php:62
+msgid "No se ha podido completar la comprobación:"
+msgstr "No se ha podido completar la comprobación:"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:240
+msgid "No se ha podido leer el catálogo; no se ha iniciado el recorrido."
+msgstr "No se ha podido leer el catálogo; no se ha iniciado el recorrido."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:296
+msgid "No se ha podido programar WP-Cron."
+msgstr "No se ha podido programar WP-Cron."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:730
+msgid "No se pudo cerrar el registro. Revisar antes de reanudar."
+msgstr "No se pudo cerrar el registro. Revisar antes de reanudar."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:148
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:155
+msgid "No se pudo completar el diagnóstico local."
+msgstr "No se pudo completar el diagnóstico local."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:225
+#: modules/vocabulary/includes/class-tcv-classifier.php:436
+#: modules/vocabulary/includes/class-tcv-classifier.php:607
+msgid "No se pudo consultar el maestro de Vocabulary."
+msgstr "No se pudo consultar el maestro de Vocabulary."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:269
+#: modules/vocabulary/includes/class-tcv-classifier.php:279
+#: modules/vocabulary/includes/class-tcv-classifier.php:286
+#: modules/vocabulary/includes/class-tcv-classifier.php:537
+#: modules/vocabulary/includes/class-tcv-classifier.php:676
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:242
+msgid "No se pudo consultar el maestro de atributos."
+msgstr "No se pudo consultar el maestro de atributos."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:237
+msgid "No se pudo consultar el maestro de relaciones lingüísticas."
+msgstr "No se pudo consultar el maestro de relaciones lingüísticas."
+
+#: modules/auditor/includes/class-auto-test.php:263
+#: modules/vocabulary/includes/class-tcv-auto-test.php:249
+msgid "No se pudo generar el informe JSON."
+msgstr "No se pudo generar el informe JSON."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:716
+msgid "No se pudo guardar el atributo."
+msgstr "No se pudo guardar el atributo."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:568
+msgid "No se pudo guardar el diagnóstico inicial; no se ejecutaron acciones."
+msgstr "No se pudo guardar el diagnóstico inicial; no se ejecutaron acciones."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:530
+msgid "No se pudo guardar el registro; no se ejecutaron acciones."
+msgstr "No se pudo guardar el registro; no se ejecutaron acciones."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:619
+msgid "No se pudo guardar la asignación canónica."
+msgstr "No se pudo guardar la asignación canónica."
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:462
+#: modules/vocabulary/includes/class-tcv-classifier.php:479
+#: modules/vocabulary/includes/class-tcv-classifier.php:490
+#: modules/vocabulary/includes/class-tcv-classifier.php:506
+#: modules/vocabulary/includes/class-tcv-classifier.php:518
+#: modules/vocabulary/includes/class-tcv-classifier.php:546
+msgid "No se pudo guardar la propuesta."
+msgstr "No se pudo guardar la propuesta."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:194
+msgid ""
+"No se pudo iniciar la auditoría de solo lectura. Comprueba los permisos, la "
+"disponibilidad de Auditor y que no haya otro recorrido activo."
+msgstr ""
+"No se pudo iniciar la auditoría de solo lectura. Comprueba los permisos, la "
+"disponibilidad de Auditor y que no haya otro recorrido activo."
+
+#: modules/auditor/includes/class-admin.php:61
+msgid ""
+"No se pudo procesar el siguiente lote. Comprueba la conexión; el sistema lo "
+"reintentará."
+msgstr ""
+"No se pudo procesar el siguiente lote. Comprueba la conexión; el sistema lo "
+"reintentará."
+
+#: modules/vocabulary/includes/class-tcv-auto-test.php:262
+msgid "No tienes permisos para Autocheck."
+msgstr "No tienes permisos para Autocheck."
+
+#: modules/auditor/includes/class-admin.php:68
+msgid "No tienes permisos para consultar Auditor."
+msgstr "No tienes permisos para consultar Auditor."
+
+#: modules/vocabulary/includes/class-tcv-manual.php:8
+msgid "No tienes permisos para consultar este manual."
+msgstr "No tienes permisos para consultar este manual."
+
+#: modules/vocabulary/includes/class-tcv-auto-test.php:223
+msgid "No tienes permisos para ejecutar Autocheck."
+msgstr "No tienes permisos para ejecutar Autocheck."
+
+#: modules/vocabulary/includes/class-tcv-io.php:14
+#: modules/vocabulary/includes/class-tcv-portable.php:23
+msgid "No tienes permisos para gestionar Vocabulary."
+msgstr "No tienes permisos para gestionar Vocabulary."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:622
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:608
+msgid "No warnings detected."
+msgstr "No se han detectado avisos."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:89
+msgid "Nombre visible"
+msgstr "Nombre visible"
+
+#: modules/auditor/includes/class-rules.php:522
+msgid "Nombre y slug describen términos distintos."
+msgstr "Nombre y slug describen términos distintos."
+
+#: modules/auditor/includes/class-workload.php:167
+msgid "Normal"
+msgstr "Normal"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:255
+msgid "Normalizar el formato de las unidades sin modificar el valor numérico."
+msgstr "Normalizar el formato de las unidades sin modificar el valor numérico."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:645
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:631
+msgid "Not checked."
+msgstr "No comprobado."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:317
+msgid "OK"
+msgstr "OK"
+
+#: modules/auditor/includes/official-excerpt.php:20
+#: modules/vocabulary/includes/official-excerpt.php:20
+msgid "Official plugin page"
+msgstr "Página oficial del plugin"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:185
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:223
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:258
+msgid "Operación no disponible para el estado actual."
+msgstr "Operación no disponible para el estado actual."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:98
+msgid "Origen"
+msgstr "Origen"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:558
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:558
+msgid "Output buffer may not be closed in the same execution flow."
+msgstr "El búfer de salida podría no cerrarse en el mismo flujo de ejecución."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:556
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:556
+msgid "Output variable needs context-appropriate escaping."
+msgstr "La variable de salida requiere un escape adecuado al contexto."
+
+#: modules/auditor/includes/class-runner.php:692
+msgid "Owner huérfano"
+msgstr "Owner huérfano"
+
+#: modules/auditor/includes/class-runner.php:693
+msgid "Owner inválido"
+msgstr "Owner inválido"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:176
+msgid "P1 · falta TIPO"
+msgstr "P1 · falta TIPO"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:176
+msgid "P2 · falta ROL"
+msgstr "P2 · falta ROL"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:176
+msgid "P3 · falta APLICACIÓN"
+msgstr "P3 · falta APLICACIÓN"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:176
+msgid "P4 · falta SUBTIPO"
+msgstr "P4 · falta SUBTIPO"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:176
+msgid "P5 · falta PLATAFORMA"
+msgstr "P5 · falta PLATAFORMA"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:564
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:564
+msgid "PHP syntax error."
+msgstr "Error de sintaxis PHP."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:773
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:758
+msgid ""
+"PHP syntax, WordPress structure and security indicators for this plugin only. No other"
+" checker is required. Findings do not replace official Plugin Check or a security "
+"audit."
+msgstr ""
+"Sintaxis PHP, estructura WordPress e indicadores de seguridad de este plugin "
+"exclusivamente. No se necesita otro comprobador para este análisis. Los hallazgos no "
+"sustituyen al Plugin Check oficial ni a una auditoría de seguridad."
+
+#: modules/vocabulary/includes/class-tcv-portable.php:56
+msgid ""
+"Para aplicar debes volver a subir exactamente el mismo archivo y mantener el mismo "
+"modo."
+msgstr ""
+"Para aplicar debes volver a subir exactamente el mismo archivo y mantener el mismo "
+"modo."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:261
+msgid "Para revisar una categoría concreta sin recorrer el catálogo completo."
+msgstr "Para revisar una categoría concreta sin recorrer el catálogo completo."
+
+#: modules/auditor/includes/class-admin.php:77
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:608
+msgid "Pausado"
+msgstr "Pausado"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:465
+msgid "Pausado por falta de margen de memoria PHP. Revisa la carga antes de reanudar."
+msgstr "Pausado por falta de margen de memoria PHP. Revisa la carga antes de reanudar."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:407
+msgid "Pausado: recorrido antiguo incompatible o servicio de auditoría no disponible."
+msgstr "Pausado: recorrido antiguo incompatible o servicio de auditoría no disponible."
+
+#: modules/auditor/includes/class-admin.php:231
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:944
+msgid "Pausar"
+msgstr "Pausar"
+
+#: modules/auditor/includes/class-admin.php:188
+msgid "Pausar auditoría de solo lectura"
+msgstr "Pausar auditoría de solo lectura"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:793
+msgid "Pendiente de evidencia adicional; no se ha consultado IA."
+msgstr "Pendiente de evidencia adicional; no se ha consultado IA."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:958
+msgid "Pendientes"
+msgstr "Pendientes"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:178
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:204
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:253
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:571
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:588
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:1138
+msgid "Permisos insuficientes."
+msgstr "Permisos insuficientes."
+
+#: modules/auditor/includes/class-manual.php:24
+msgid "Pestaña"
+msgstr "Pestaña"
+
+#: modules/auditor/includes/class-admin.php:590
+msgid "Plan de revisión priorizado"
+msgstr "Plan de revisión priorizado"
+
+#: modules/auditor/includes/class-admin.php:527
+msgid "Plan de trabajo · prioridades P1–P5"
+msgstr "Plan de trabajo · prioridades P1–P5"
+
+#: modules/auditor/includes/class-admin.php:366
+msgid "Plan priorizado"
+msgstr "Plan priorizado"
+
+#: modules/auditor/includes/class-auto-test.php:30
+msgid "Plugin"
+msgstr "Plugin"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:548
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:548
+msgid "Plugin activation must require an explicit user action."
+msgstr "La activación del plugin debe requerir una acción expresa del usuario."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:549
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:549
+msgid "Plugin deactivation must require an explicit user action."
+msgstr "La desactivación del plugin debe requerir una acción expresa del usuario."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:547
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:547
+msgid "Plugin installation or upgrade operation needs review."
+msgstr "Debe revisarse la operación de instalación o actualización del plugin."
+
+#: modules/auditor/includes/class-rules.php:602
+msgid "Poca coincidencia entre palabras específicas del título y texto."
+msgstr "Poca coincidencia entre palabras específicas del título y texto."
+
+#: modules/auditor/includes/class-auto-test.php:36
+msgid "Ponderaciones y bandas de puntuación"
+msgstr "Ponderaciones y bandas de puntuación"
+
+#: modules/auditor/includes/class-runner.php:636
+msgid "Porcentaje de entidades sin hallazgos en esta ejecución."
+msgstr "Porcentaje de entidades sin hallazgos en esta ejecución."
+
+#: includes/class-tcv-pro-admin.php:44 modules/auditor/includes/class-admin.php:444
+#: modules/auditor/includes/class-manual.php:27
+#: modules/auditor/includes/class-runner.php:25
+msgid "Posts"
+msgstr "Posts"
+
+#: modules/auditor/includes/class-runner.php:671
+msgid "Posts con cuerpo insuficiente para su función."
+msgstr "Posts con cuerpo insuficiente para su función."
+
+#: modules/auditor/includes/class-runner.php:675
+msgid "Posts que compiten con piezas estructurales del sitio."
+msgstr "Posts que compiten con piezas estructurales del sitio."
+
+#: modules/auditor/includes/class-runner.php:672
+msgid "Posts sin clasificación semántica nativa."
+msgstr "Posts sin clasificación semántica nativa."
+
+#: modules/auditor/includes/class-runner.php:695
+msgid "Pregunta posiblemente alejada del owner confirmado."
+msgstr "Pregunta posiblemente alejada del owner confirmado."
+
+#: modules/auditor/includes/class-runner.php:691
+msgid "Pregunta vacía"
+msgstr "Pregunta vacía"
+
+#: modules/auditor/includes/class-manual.php:29
+msgid ""
+"Pregunta, respuesta, titularidad, destino en producto/categoría y coherencia. El "
+"módulo FAQs es opcional."
+msgstr ""
+"Pregunta, respuesta, titularidad, destino en producto/categoría y coherencia. El "
+"módulo FAQs es opcional."
+
+#: modules/auditor/includes/class-runner.php:696
+msgid "Preguntas equivalentes repetidas para el mismo destino."
+msgstr "Preguntas equivalentes repetidas para el mismo destino."
+
+#: modules/auditor/includes/class-admin.php:552
+msgid "Preparación técnica"
+msgstr "Preparación técnica"
+
+#: modules/auditor/includes/class-manual.php:50
+msgid ""
+"Primero ejecuta Auto Test. Después selecciona un ámbito y comienza por una muestra "
+"filtrada. Revisa los indicadores, los hallazgos y las prioridades; contrasta los "
+"avisos críticos antes de editar en WordPress. Si necesitas un diagnóstico global, "
+"ejecuta la auditoría completa, comprueba que finaliza y descarga su JSON."
+msgstr ""
+"Primero ejecuta Auto Test. Después selecciona un ámbito y comienza por una muestra "
+"filtrada. Revisa los indicadores, los hallazgos y las prioridades; contrasta los "
+"avisos críticos antes de editar en WordPress. Si necesitas un diagnóstico global, "
+"ejecuta la auditoría completa, comprueba que finaliza y descarga su JSON."
+
+#: modules/auditor/includes/class-admin.php:601
+#: modules/vocabulary/includes/class-tcv-admin.php:177
+msgid "Prioridad"
+msgstr "Prioridad"
+
+#: modules/auditor/includes/class-runner.php:639
+msgid "Prioridad P1"
+msgstr "Prioridad P1"
+
+#: modules/auditor/includes/class-auto-test.php:37
+msgid "Prioridad y revisión editorial"
+msgstr "Prioridad y revisión editorial"
+
+#: modules/auditor/includes/class-admin.php:601
+msgid "Problema"
+msgstr "Problema"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:193
+msgid "Procesados:"
+msgstr "Procesados:"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:944
+msgid "Procesar siguiente bloque"
+msgstr "Procesar siguiente bloque"
+
+#: modules/vocabulary/includes/class-tcv-classifier.php:76
+msgid "Product not found."
+msgstr "Producto no encontrado."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:218
+msgid "Producto"
+msgstr "Producto"
+
+#: modules/auditor/includes/class-auto-test.php:112
+msgid "Producto WooCommerce y su API de lectura disponibles."
+msgstr "Producto WooCommerce y su API de lectura disponibles."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:898
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:916
+msgid "Producto o ID"
+msgstr "Producto o ID"
+
+#: modules/auditor/includes/class-runner.php:649
+msgid "Producto sin descripción corta/resumen."
+msgstr "Producto sin descripción corta/resumen."
+
+#: modules/auditor/includes/class-runner.php:648
+msgid "Producto sin descripción larga útil."
+msgstr "Producto sin descripción larga útil."
+
+#: modules/auditor/includes/class-decision-context.php:464
+msgid "Producto sin fila enlazada en TaxoCommerce Suppliers."
+msgstr "Producto sin fila enlazada en TaxoCommerce Suppliers."
+
+#: modules/vocabulary/includes/class-tcv-portable.php:42
+msgid "Producto → Vocabulary"
+msgstr "Producto → Vocabulary"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:44
+msgid "Producto → atributos canónicos"
+msgstr "Producto → atributos canónicos"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:45
+msgid "Producto → etiquetas WooCommerce"
+msgstr "Producto → etiquetas WooCommerce"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:156
+msgid "Producto, SKU o ID"
+msgstr "Producto, SKU o ID"
+
+#: includes/class-tcv-pro-admin.php:39 modules/auditor/includes/class-admin.php:442
+#: modules/auditor/includes/class-admin.php:668
+#: modules/auditor/includes/class-auto-test.php:33
+#: modules/auditor/includes/class-manual.php:25
+#: modules/vocabulary/includes/class-tcv-admin.php:250
+msgid "Productos"
+msgstr "Productos"
+
+#: modules/auditor/includes/class-runner.php:650
+msgid "Productos publicados sin product_cat."
+msgstr "Productos publicados sin product_cat."
+
+#: modules/auditor/includes/class-runner.php:651
+msgid "Productos sin clasificación semántica nativa."
+msgstr "Productos sin clasificación semántica nativa."
+
+#: modules/auditor/includes/class-runner.php:23
+msgid "Productos · contenido e identidad"
+msgstr "Productos · contenido e identidad"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:963
+msgid "Progreso de enriquecimiento"
+msgstr "Progreso de enriquecimiento"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:813
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:798
+msgid "Progress"
+msgstr "Progreso"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:218
+#: modules/vocabulary/includes/class-tcv-admin.php:266
+msgid "Propuesta"
+msgstr "Propuesta"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:578
+msgid "Propuesta aplicada."
+msgstr "Propuesta aplicada."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:958
+msgid "Propuestas"
+msgstr "Propuestas"
+
+#: modules/auditor/includes/class-runner.php:666
+msgid "Propuestas basadas en evidencia semántica; no ejecutan cambios."
+msgstr "Propuestas basadas en evidencia semántica; no ejecutan cambios."
+
+#: modules/auditor/includes/class-admin.php:656
+msgid "Propuestas de concentración"
+msgstr "Propuestas de concentración"
+
+#: modules/auditor/includes/class-runner.php:667
+msgid "Propuestas de consolidación para revisión humana."
+msgstr "Propuestas de consolidación para revisión humana."
+
+#: modules/auditor/includes/class-admin.php:654
+#: modules/auditor/includes/class-runner.php:666
+msgid "Propuestas de división"
+msgstr "Propuestas de división"
+
+#: modules/auditor/includes/class-runner.php:667
+msgid "Propuestas de unión"
+msgstr "Propuestas de unión"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:218
+msgid "Propuestas recientes"
+msgstr "Propuestas recientes"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:266
+msgid "Propuestas recientes de categorías"
+msgstr "Propuestas recientes de categorías"
+
+#: modules/auditor/includes/class-auto-test.php:313
+#: modules/vocabulary/includes/class-tcv-auto-test.php:293
+msgid "Prueba"
+msgstr "Prueba"
+
+#: modules/auditor/includes/class-admin.php:58
+msgid "Próximo lote"
+msgstr "Próximo lote"
+
+#: modules/auditor/includes/class-admin.php:544
+msgid "Puntuación interna de calidad"
+msgstr "Puntuación interna de calidad"
+
+#: modules/auditor/includes/class-editorial-specialist.php:363
+msgid "Página editorial sin función SEO definida en Core."
+msgstr "Página editorial sin función SEO definida en Core."
+
+#: includes/class-tcv-pro-admin.php:43
+msgid "Páginas"
+msgstr "Páginas"
+
+#: modules/auditor/includes/class-runner.php:685
+msgid "Páginas cuyo rol SEO no está resuelto."
+msgstr "Páginas cuyo rol SEO no está resuelto."
+
+#: modules/auditor/includes/class-runner.php:686
+msgid "Páginas estructurales sin relación padre esperada."
+msgstr "Páginas estructurales sin relación padre esperada."
+
+#: modules/auditor/includes/class-admin.php:493
+msgid "Páginas funcionales/corporativas excluidas del diagnóstico editorial:"
+msgstr "Páginas funcionales/corporativas excluidas del diagnóstico editorial:"
+
+#: modules/auditor/includes/class-runner.php:681
+msgid "Páginas sin clasificación semántica nativa."
+msgstr "Páginas sin clasificación semántica nativa."
+
+#: modules/auditor/includes/class-admin.php:445
+#: modules/auditor/includes/class-manual.php:28
+#: modules/auditor/includes/class-runner.php:26
+msgid "Páginas y landings"
+msgstr "Páginas y landings"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:47
+msgid "Páginas y landings → Vocabulary"
+msgstr "Páginas y landings → Vocabulary"
+
+#: modules/auditor/includes/class-runner.php:680
+msgid "Páginas/landings con cuerpo insuficiente."
+msgstr "Páginas/landings con cuerpo insuficiente."
+
+#: modules/auditor/includes/class-manual.php:24
+msgid "Qué revisa"
+msgstr "Qué revisa"
+
+#: modules/auditor/includes/class-admin.php:235
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:946
+msgid "Reanudar"
+msgstr "Reanudar"
+
+#: modules/auditor/includes/class-admin.php:192
+msgid "Reanudar auditoría de solo lectura"
+msgstr "Reanudar auditoría de solo lectura"
+
+#: modules/auditor/includes/class-admin.php:601
+msgid "Recomendación"
+msgstr "Recomendación"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:647
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:633
+msgid "Recommended action:"
+msgstr "Acción recomendada:"
+
+#: modules/auditor/includes/class-rules.php:472
+msgid "Recuento nativo de productos: 0."
+msgstr "Recuento nativo de productos: 0."
+
+#: modules/auditor/includes/class-rules.php:312
+msgid "Redactar un resumen específico del producto."
+msgstr "Redactar un resumen específico del producto."
+
+#: modules/auditor/includes/class-rules.php:495
+msgid "Redactar un resumen específico para esta familia."
+msgstr "Redactar un resumen específico para esta familia."
+
+#: modules/auditor/includes/class-admin.php:372
+#: modules/auditor/includes/class-manual.php:41
+msgid "Reequilibrio"
+msgstr "Reequilibrio"
+
+#: modules/auditor/includes/class-admin.php:650
+msgid "Reequilibrio de categorías"
+msgstr "Reequilibrio de categorías"
+
+#: modules/auditor/includes/class-admin.php:511
+msgid "Regla"
+msgstr "Regla"
+
+#: modules/auditor/includes/class-admin.php:510
+msgid "Reglas con más incidencias"
+msgstr "Reglas con más incidencias"
+
+#: modules/auditor/includes/class-auto-test.php:308
+msgid "Regresiones:"
+msgstr "Regresiones:"
+
+#: modules/auditor/includes/class-admin.php:548
+msgid "Relevancia y utilidad"
+msgstr "Relevancia y utilidad"
+
+#: modules/auditor/includes/class-admin.php:220
+msgid "Repetir auditoría completa"
+msgstr "Repetir auditoría completa"
+
+#: modules/auditor/includes/class-admin.php:222
+msgid "Repetir filtro"
+msgstr "Repetir filtro"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:551
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:551
+msgid "Request handler needs an appropriate user permission check."
+msgstr ""
+"El controlador de solicitudes necesita una comprobación adecuada de los permisos del "
+"usuario."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:550
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:550
+msgid "Request input needs a verified nonce in its execution path."
+msgstr ""
+"Los datos de entrada de la solicitud requieren un nonce verificado en su ruta de "
+"ejecución."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:552
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:552
+msgid "Request input needs contextual sanitization and validation."
+msgstr ""
+"Los datos de entrada de la solicitud requieren saneamiento y validación según el "
+"contexto."
+
+#: modules/auditor/includes/class-rules.php:633
+msgid "Respuesta ausente o demasiado escueta."
+msgstr "Respuesta ausente o demasiado escueta."
+
+#: modules/auditor/includes/class-runner.php:690
+msgid "Respuesta insuficiente"
+msgstr "Respuesta insuficiente"
+
+#: modules/auditor/includes/class-auto-test.php:313
+msgid "Resultado"
+msgstr "Resultado"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:826
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:811
+msgid "Resume"
+msgstr "Reanudar"
+
+#: modules/auditor/includes/class-admin.php:364
+msgid "Resumen"
+msgstr "Resumen"
+
+#: modules/auditor/includes/class-admin.php:481
+msgid "Resumen del último análisis"
+msgstr "Resumen del último análisis"
+
+#: modules/auditor/includes/class-manual.php:41
+msgid ""
+"Resumen, Calidad interna, Plan priorizado, Hallazgos, Contexto de decisión e Historial"
+msgstr ""
+"Resumen, Calidad interna, Plan priorizado, Hallazgos, Contexto de decisión e Historial"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:792
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:777
+msgid "Review required: warnings found"
+msgstr "Revisión necesaria: se han encontrado avisos"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:566
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:566
+msgid "Review the flagged code for compliance with WordPress requirements."
+msgstr "Revisa que el código señalado cumple los requisitos de WordPress."
+
+#: modules/auditor/includes/class-admin.php:720
+msgid "Revisados"
+msgstr "Revisados"
+
+#: modules/auditor/includes/class-admin.php:532
+msgid "Revisar"
+msgstr "Revisar"
+
+#: modules/auditor/includes/class-rules.php:567
+msgid "Revisar Vocabulary y añadir solo términos pertinentes."
+msgstr "Revisar Vocabulary y añadir solo términos pertinentes."
+
+#: modules/auditor/includes/class-rules.php:484
+msgid "Revisar asignaciones aprobadas en Vocabulary."
+msgstr "Revisar asignaciones aprobadas en Vocabulary."
+
+#: modules/auditor/includes/class-admin.php:655
+msgid "Revisar concentración"
+msgstr "Revisar concentración"
+
+#: modules/auditor/includes/class-category-review.php:196
+msgid "Revisar el tamaño y la coherencia semántica. No dividir únicamente por cantidad."
+msgstr ""
+"Revisar el tamaño y la coherencia semántica. No dividir únicamente por cantidad."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:238
+msgid "Revisar el vocabulario"
+msgstr "Revisar el vocabulario"
+
+#: modules/auditor/includes/class-rules.php:291
+msgid "Revisar integridad del producto antes de editar sus datos."
+msgstr "Revisar integridad del producto antes de editar sus datos."
+
+#: modules/auditor/includes/class-rules.php:306
+msgid "Revisar la URL canónica."
+msgstr "Revisar la URL canónica."
+
+#: modules/auditor/includes/class-rules.php:330
+msgid ""
+"Revisar la fuente original; esta señal por sí sola no prueba que se haya copiado otro "
+"producto."
+msgstr ""
+"Revisar la fuente original; esta señal por sí sola no prueba que se haya copiado otro "
+"producto."
+
+#: modules/auditor/includes/class-editorial-specialist.php:402
+msgid "Revisar la intención transversal de esta landing."
+msgstr "Revisar la intención transversal de esta landing."
+
+#: modules/auditor/includes/class-rules.php:594
+msgid "Revisar las etiquetas y la intención antes de modificar el contenido."
+msgstr "Revisar las etiquetas y la intención antes de modificar el contenido."
+
+#: modules/auditor/includes/class-rules.php:395
+#: modules/auditor/includes/class-rules.php:399
+msgid "Revisar las propuestas del Clasificador sin asignar etiquetas automáticamente."
+msgstr "Revisar las propuestas del Clasificador sin asignar etiquetas automáticamente."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:921
+msgid "Revisar normalización de unidades"
+msgstr "Revisar normalización de unidades"
+
+#: modules/auditor/includes/class-admin.php:653
+msgid "Revisar por división"
+msgstr "Revisar por división"
+
+#: includes/class-tcv-pro-admin.php:46
+msgid "Revisar propuestas"
+msgstr "Revisar propuestas"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:985
+msgid "Revisar propuestas de Vocabulary"
+msgstr "Revisar propuestas de Vocabulary"
+
+#: modules/auditor/includes/class-editorial-specialist.php:324
+msgid ""
+"Revisar qué URL debe cubrir la necesidad transversal y diferenciar el post "
+"informativo."
+msgstr ""
+"Revisar qué URL debe cubrir la necesidad transversal y diferenciar el post "
+"informativo."
+
+#: modules/auditor/includes/class-category-review.php:215
+msgid "Revisar si conviene conservarla o agruparla con una categoría hermana coherente."
+msgstr ""
+"Revisar si conviene conservarla o agruparla con una categoría hermana coherente."
+
+#: modules/auditor/includes/class-rules.php:523
+msgid "Revisar si el slug sigue representando la categoría."
+msgstr "Revisar si el slug sigue representando la categoría."
+
+#: modules/auditor/includes/class-rules.php:472
+msgid "Revisar si está reservada, debe poblarse o retirarse con redirección."
+msgstr "Revisar si está reservada, debe poblarse o retirarse con redirección."
+
+#: modules/auditor/includes/class-rules.php:477
+msgid "Revisar si la categoría aporta navegación o merece una familia más amplia."
+msgstr "Revisar si la categoría aporta navegación o merece una familia más amplia."
+
+#: modules/auditor/includes/class-editorial-specialist.php:452
+msgid "Revisar si la landing duplica innecesariamente la categoría comercial."
+msgstr "Revisar si la landing duplica innecesariamente la categoría comercial."
+
+#: modules/auditor/includes/class-rules.php:602
+msgid "Revisar si la publicación satisface su intención original."
+msgstr "Revisar si la publicación satisface su intención original."
+
+#: modules/auditor/includes/class-rules.php:564
+msgid ""
+"Revisar utilidad y respuesta a la intención; no existe un mínimo de palabras SEO."
+msgstr ""
+"Revisar utilidad y respuesta a la intención; no existe un mínimo de palabras SEO."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:218
+msgid "Revisión"
+msgstr "Revisión"
+
+#: modules/auditor/includes/class-admin.php:690
+msgid "Revisión; no hay cambios automáticos."
+msgstr "Revisión; no hay cambios automáticos."
+
+#: modules/auditor/includes/class-runner.php:685
+msgid "Rol sin clasificar"
+msgstr "Rol sin clasificar"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:785
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:770
+msgid "Run Code Check"
+msgstr "Ejecutar chequeo de código"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:718
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:704
+msgid "Run Code Check first."
+msgstr "Ejecuta primero el chequeo de código."
+
+#: modules/auditor/includes/class-auto-test.php:31
+msgid "Rutas protegidas y proceso por lotes registrados"
+msgstr "Rutas protegidas y proceso por lotes registrados"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:561
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:561
+msgid "SQL construction and prepared statements need review."
+msgstr "Debe revisarse la construcción de SQL y las sentencias preparadas."
+
+#: modules/auditor/includes/class-admin.php:651
+msgid ""
+"Se conserva la referencia histórica de 5–10 productos por categoría. El tamaño solo "
+"señala casos para revisar:"
+msgstr ""
+"Se conserva la referencia histórica de 5–10 productos por categoría. El tamaño solo "
+"señala casos para revisar:"
+
+#: modules/auditor/includes/class-admin.php:544
+msgid ""
+"Se conservan las cinco dimensiones del Auditor anterior; es una señal de priorización "
+"propia, no el algoritmo de un buscador."
+msgstr ""
+"Se conservan las cinco dimensiones del Auditor anterior; es una señal de priorización "
+"propia, no el algoritmo de un buscador."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:102
+msgid "Se muestran como máximo 300 filas en esta vista."
+msgstr "Se muestran como máximo 300 filas en esta vista."
+
+#: modules/auditor/includes/class-manual.php:63
+msgid "Se utilizan APIs nativas de WordPress ("
+msgstr "Se utilizan APIs nativas de WordPress ("
+
+#: includes/class-tcv-pro-admin.php:54
+msgid "Secciones de Vocabulary Pro"
+msgstr "Secciones de Vocabulary Pro"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:837
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:822
+msgid "Security"
+msgstr "Seguridad"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:804
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:789
+msgid "Security:"
+msgstr "Seguridad:"
+
+#: modules/auditor/includes/class-auto-test.php:31
+#: modules/auditor/includes/class-auto-test.php:45
+msgid "Seguridad"
+msgstr "Seguridad"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:879
+msgid ""
+"Selecciona los productos y la velocidad una sola vez. Solo auditar no modifica datos; "
+"Auditar y mejorar aplica únicamente cambios locales seguros y verifica los resultados."
+" No se utiliza IA."
+msgstr ""
+"Selecciona los productos y la velocidad una sola vez. Solo auditar no modifica datos; "
+"Auditar y mejorar aplica únicamente cambios locales seguros y verifica los resultados."
+" No se utiliza IA."
+
+#: modules/auditor/includes/class-manual.php:33
+msgid "Selecciona un ámbito. En"
+msgstr "Selecciona un ámbito. En"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:896
+msgid "Selección de productos"
+msgstr "Selección de productos"
+
+#: modules/auditor/includes/class-auto-test.php:30
+msgid "Servicios Auditor cargados"
+msgstr "Servicios Auditor cargados"
+
+#: modules/auditor/includes/class-runner.php:673
+msgid "Señales de desalineación entre título y cuerpo."
+msgstr "Señales de desalineación entre título y cuerpo."
+
+#: modules/auditor/includes/class-admin.php:684
+msgid "Similitud de nombre:"
+msgstr "Similitud de nombre:"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:167
+msgid "Sin APLICACIÓN"
+msgstr "Sin APLICACIÓN"
+
+#: modules/auditor/includes/class-runner.php:663
+msgid "Sin Hub secundario"
+msgstr "Sin Hub secundario"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:168
+msgid "Sin PLATAFORMA"
+msgstr "Sin PLATAFORMA"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:166
+msgid "Sin ROL"
+msgstr "Sin ROL"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:169
+msgid "Sin SUBTIPO"
+msgstr "Sin SUBTIPO"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:165
+msgid "Sin TIPO"
+msgstr "Sin TIPO"
+
+#: modules/auditor/includes/class-runner.php:650
+#: modules/auditor/includes/class-runner.php:694
+msgid "Sin categoría"
+msgstr "Sin categoría"
+
+#: modules/auditor/includes/class-rules.php:399
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:612
+msgid "Sin comprobar"
+msgstr "Sin comprobar"
+
+#: modules/auditor/includes/class-admin.php:56
+msgid "Sin datos"
+msgstr "Sin datos"
+
+#: modules/auditor/includes/class-runner.php:648
+#: modules/auditor/includes/class-runner.php:661
+msgid "Sin descripción"
+msgstr "Sin descripción"
+
+#: modules/auditor/includes/class-admin.php:81
+msgid "Sin ejecutar"
+msgstr "Sin ejecutar"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:164
+msgid "Sin etiquetas semánticas"
+msgstr "Sin etiquetas semánticas"
+
+#: modules/auditor/includes/class-rules.php:567
+msgid "Sin etiquetas semánticas asignadas."
+msgstr "Sin etiquetas semánticas asignadas."
+
+#: modules/auditor/includes/class-admin.php:596
+msgid "Sin hallazgos."
+msgstr "Sin hallazgos."
+
+#: modules/auditor/includes/class-runner.php:635
+msgid "Sin incidencias detectadas"
+msgstr "Sin incidencias detectadas"
+
+#: modules/auditor/includes/class-admin.php:516
+msgid "Sin incidencias registradas."
+msgstr "Sin incidencias registradas."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:930
+msgid ""
+"Sin marcar la casilla se registran propuestas en el informe sin modificar el "
+"conocimiento. Los atributos automáticos exigen un valor nativo único y explícito, sin "
+"contradicciones detectadas."
+msgstr ""
+"Sin marcar la casilla se registran propuestas en el informe sin modificar el "
+"conocimiento. Los atributos automáticos exigen un valor nativo único y explícito, sin "
+"contradicciones detectadas."
+
+#: modules/auditor/includes/class-runner.php:686
+msgid "Sin padre nativo"
+msgstr "Sin padre nativo"
+
+#: modules/auditor/includes/class-auto-test.php:236
+#: modules/auditor/includes/class-auto-test.php:277
+msgid "Sin permisos para Autocheck."
+msgstr "Sin permisos para Autocheck."
+
+#: modules/auditor/includes/class-manual.php:10
+msgid "Sin permisos para consultar este manual."
+msgstr "Sin permisos para consultar este manual."
+
+#: modules/auditor/includes/class-auto-test.php:251
+#: modules/vocabulary/includes/class-tcv-auto-test.php:237
+msgid "Sin permisos para descargar el autocheck."
+msgstr "Sin permisos para descargar el autocheck."
+
+#: modules/auditor/includes/class-auto-test.php:308
+msgid "Sin regresiones de correcto a fallido."
+msgstr "Sin regresiones de correcto a fallido."
+
+#: modules/auditor/includes/class-runner.php:649
+msgid "Sin resumen"
+msgstr "Sin resumen"
+
+#: modules/auditor/includes/class-rules.php:484
+msgid "Sin términos semánticos asignados."
+msgstr "Sin términos semánticos asignados."
+
+#: modules/auditor/includes/class-runner.php:651
+#: modules/auditor/includes/class-runner.php:662
+#: modules/auditor/includes/class-runner.php:672
+#: modules/auditor/includes/class-runner.php:681
+msgid "Sin vocabulario"
+msgstr "Sin vocabulario"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:266
+msgid "Sinónimo"
+msgstr "Sinónimo"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:98
+msgid "Slug"
+msgstr "Slug"
+
+#: modules/auditor/includes/class-rules.php:306
+#: modules/auditor/includes/class-rules.php:561
+msgid "Slug vacío."
+msgstr "Slug vacío."
+
+#: modules/auditor/includes/class-decision-context.php:67
+msgid ""
+"Snapshot local de TaxoCommerce Insights/Analyst; Auditor no descarga datos externos."
+msgstr ""
+"Snapshot local de TaxoCommerce Insights/Analyst; Auditor no descarga datos externos."
+
+#: modules/auditor/includes/class-runner.php:665
+msgid "Sobre-dimensionadas"
+msgstr "Sobre-dimensionadas"
+
+#: modules/auditor/includes/class-runner.php:675
+#: modules/auditor/includes/class-runner.php:684
+msgid "Solapamiento estructural"
+msgstr "Solapamiento estructural"
+
+#: modules/auditor/includes/class-runner.php:674
+msgid "Solapamientos de intención con categorías, landings u otras URL canónicas."
+msgstr "Solapamientos de intención con categorías, landings u otras URL canónicas."
+
+#: modules/auditor/includes/class-runner.php:683
+msgid "Solapamientos entre páginas estructurales, landings, posts y categorías."
+msgstr "Solapamientos entre páginas estructurales, landings, posts y categorías."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:934
+msgid "Solo auditar"
+msgstr "Solo auditar"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:933
+msgid ""
+"Solo auditar conserva las comprobaciones globales de duplicidad. Las acciones de "
+"mejora y la casilla de aplicación no afectan a esa modalidad."
+msgstr ""
+"Solo auditar conserva las comprobaciones globales de duplicidad. Las acciones de "
+"mejora y la casilla de aplicación no afectan a esa modalidad."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:824
+msgid ""
+"Solo este producto; se comprueba de nuevo la evidencia local. Las relaciones se "
+"guardan por concepto."
+msgstr ""
+"Solo este producto; se comprueba de nuevo la evidencia local. Las relaciones se "
+"guardan por concepto."
+
+#: modules/auditor/includes/class-runner.php:750
+msgid ""
+"Solo propuestas de revisión. No se mueven ni eliminan categorías y no se crean "
+"redirecciones."
+msgstr ""
+"Solo propuestas de revisión. No se mueven ni eliminan categorías y no se crean "
+"redirecciones."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:817
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:802
+msgid "Stop"
+msgstr "Detener"
+
+#: modules/auditor/includes/class-manual.php:21
+msgid ""
+"Su fuente principal es WordPress/WooCommerce; otros módulos aportan contexto local "
+"cuando está disponible."
+msgstr ""
+"Su fuente principal es WordPress/WooCommerce; otros módulos aportan contexto local "
+"cuando está disponible."
+
+#: modules/auditor/includes/class-workload.php:165
+msgid "Suave"
+msgstr "Suave"
+
+#: modules/auditor/includes/class-manual.php:70
+msgid ""
+"Sus 16 verificaciones se limitan a contratos de clases, acciones registradas, "
+"disponibilidad WooCommerce, cinco ámbitos, bandas y prioridades, saneamiento de "
+"filtros, APIs del runner, almacenamiento y lectura de estados/informes/historial. No "
+"llama a"
+msgstr ""
+"Sus 16 verificaciones se limitan a contratos de clases, acciones registradas, "
+"disponibilidad WooCommerce, cinco ámbitos, bandas y prioridades, saneamiento de "
+"filtros, APIs del runner, almacenamiento y lectura de estados/informes/historial. No "
+"llama a"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:266
+msgid "Sustantivo relacionado"
+msgstr "Sustantivo relacionado"
+
+#: modules/auditor/includes/class-decision-context.php:539
+msgid "Sólo ordena dentro de la prioridad P existente; no cambia la clase de Auditor."
+msgstr "Sólo ordena dentro de la prioridad P existente; no cambia la clase de Auditor."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:308
+msgid "Tabla"
+msgstr "Tabla"
+
+#: modules/auditor/includes/class-auto-test.php:187
+msgid "Tamaño de lote fuera del contrato esperado."
+msgstr "Tamaño de lote fuera del contrato esperado."
+
+#: modules/auditor/includes/class-runner.php:639
+msgid "Tareas que requieren revisión prioritaria."
+msgstr "Tareas que requieren revisión prioritaria."
+
+#: modules/auditor/includes/class-decision-context.php:222
+msgid "TaxoCommerce Assistant/Dependiente no está disponible."
+msgstr "TaxoCommerce Assistant/Dependiente no está disponible."
+
+#: modules/auditor/includes/class-manual.php:22
+msgid "TaxoCommerce Core → Auditor"
+msgstr "TaxoCommerce Core → Auditor"
+
+#: modules/auditor/includes/class-decision-context.php:49
+msgid "TaxoCommerce Insights no está disponible."
+msgstr "TaxoCommerce Insights no está disponible."
+
+#: taxocommerce-vocabulary-pro.php
+msgid "TaxoCommerce Vocabulary Pro"
+msgstr "TaxoCommerce Vocabulary Pro"
+
+#: modules/auditor/includes/class-auto-test.php:34
+msgid "Taxonomía de productos disponible"
+msgstr "Taxonomía de productos disponible"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:513
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:513
+msgid "The check failed but returned no source location."
+msgstr ""
+"La comprobación ha fallado, pero no ha indicado una ubicación en el código fuente."
+
+#: modules/auditor/includes/class-auto-test.php:313
+#: modules/vocabulary/includes/class-tcv-auto-test.php:293
+msgid "Tiempo"
+msgstr "Tiempo"
+
+#: modules/auditor/includes/class-admin.php:668
+#: modules/vocabulary/includes/class-tcv-admin.php:123
+msgid "Tipo"
+msgstr "Tipo"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:1157
+msgid "Tipo de informe no disponible para esta ejecución."
+msgstr "Tipo de informe no disponible para esta ejecución."
+
+#: modules/auditor/includes/class-admin.php:113
+#: modules/vocabulary/includes/class-tcv-admin.php:157
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:902
+msgid "Todas"
+msgstr "Todas"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:921
+msgid "Todas las acciones locales"
+msgstr "Todas las acciones locales"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:176
+msgid "Todas las anomalías"
+msgstr "Todas las anomalías"
+
+#: modules/auditor/includes/class-auto-test.php:289
+msgid "Todavía no hay resultados. Pulsa Ejecutar Autocheck."
+msgstr "Todavía no hay resultados. Pulsa Ejecutar Autocheck."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:897
+msgid "Todos los productos publicados"
+msgstr "Todos los productos publicados"
+
+#: modules/auditor/includes/class-runner.php:637
+msgid "Total de incidencias detectadas."
+msgstr "Total de incidencias detectadas."
+
+#: modules/vocabulary/includes/class-tcv-admin.php:123
+msgid "Términos"
+msgstr "Términos"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:218
+msgid "Título"
+msgstr "Título"
+
+#: modules/auditor/includes/class-admin.php:107
+msgid "Título o ID"
+msgstr "Título o ID"
+
+#: modules/auditor/includes/class-rules.php:303
+#: modules/auditor/includes/class-rules.php:558
+msgid "Título vacío."
+msgstr "Título vacío."
+
+#: modules/auditor/includes/class-runner.php:652
+msgid "Título, resumen, descripción o tags con señales de incoherencia."
+msgstr "Título, resumen, descripción o tags con señales de incoherencia."
+
+#: modules/auditor/includes/class-runner.php:673
+msgid "Título/contenido incoherente"
+msgstr "Título/contenido incoherente"
+
+#: modules/auditor/includes/class-runner.php:676
+msgid "Títulos duplicados"
+msgstr "Títulos duplicados"
+
+#: modules/auditor/includes/class-manual.php:25
+msgid ""
+"Títulos, descripciones, extractos, SKU, categorías, atributos, vocabulario, duplicidad"
+" y coherencia técnica."
+msgstr ""
+"Títulos, descripciones, extractos, SKU, categorías, atributos, vocabulario, duplicidad"
+" y coherencia técnica."
+
+#: modules/auditor/includes/class-manual.php:27
+msgid "Títulos, slugs, contenido y posible solapamiento con otras entradas o landings."
+msgstr "Títulos, slugs, contenido y posible solapamiento con otras entradas o landings."
+
+#: modules/auditor/includes/class-manual.php:72
+msgid ""
+"Un Auto Test satisfactorio significa que los componentes y contratos están "
+"disponibles; no sustituye una auditoría completa de prueba ni verifica que se puedan "
+"exportar y recuperar datos desde el filesystem real. Para anomalías: verifica "
+"permisos, respuesta de admin-ajax.php, nonce, límites de alojamiento, instalación de "
+"WooCommerce, espacio para el JSONL y errores PHP. WP-Cron solo es necesario si se "
+"desea continuar con la pestaña cerrada. Si falla una fuente opcional de FAQs, consulta"
+" las dependencias antes de modificar código."
+msgstr ""
+"Un Auto Test satisfactorio significa que los componentes y contratos están "
+"disponibles; no sustituye una auditoría completa de prueba ni verifica que se puedan "
+"exportar y recuperar datos desde el filesystem real. Para anomalías: verifica "
+"permisos, respuesta de admin-ajax.php, nonce, límites de alojamiento, instalación de "
+"WooCommerce, espacio para el JSONL y errores PHP. WP-Cron solo es necesario si se "
+"desea continuar con la pestaña cerrada. Si falla una fuente opcional de FAQs, consulta"
+" las dependencias antes de modificar código."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:889
+msgid ""
+"Un único recorrido: auditoría de cada producto, mejoras seguras y nueva comprobación "
+"si hay cambios. Se bloquean las modificaciones ante incidencias graves o fuentes no "
+"disponibles. Las comprobaciones globales de duplicidad siguen en la auditoría de solo "
+"lectura."
+msgstr ""
+"Un único recorrido: auditoría de cada producto, mejoras seguras y nueva comprobación "
+"si hay cambios. Se bloquean las modificaciones ante incidencias graves o fuentes no "
+"disponibles. Las comprobaciones globales de duplicidad siguen en la auditoría de solo "
+"lectura."
+
+#: modules/auditor/includes/class-manual.php:41
+msgid "Una vez finalizada la auditoría, accede a"
+msgstr "Una vez finalizada la auditoría, accede a"
+
+#: modules/auditor/includes/class-rules.php:477
+msgid "Una única referencia publicada."
+msgstr "Una única referencia publicada."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:724
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:710
+msgid "Unable to create JSON."
+msgstr "No se ha podido crear el JSON."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:624
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:610
+msgid "Unchecked or incomplete"
+msgstr "Sin comprobar o incompleto"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:123
+msgid "Unidad"
+msgstr "Unidad"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:554
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:554
+msgid "Uploaded temporary file path needs secure validation."
+msgstr "La ruta temporal del archivo subido requiere una validación segura."
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:200
+msgid "Usa el formulario de Productos para iniciar un recorrido."
+msgstr "Usa el formulario de Productos para iniciar un recorrido."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:587
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:587
+msgid ""
+"Use a unique plugin-specific prefix; preserve compatibility through reviewed "
+"migration."
+msgstr ""
+"Utiliza un prefijo único del plugin y conserva la compatibilidad mediante una "
+"migración revisada."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:578
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:578
+msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
+msgstr ""
+"Valida el tipo de entrada, sanea los valores y comprueba las subidas mediante las API "
+"de WordPress."
+
+#: modules/auditor/includes/class-editorial-specialist.php:415
+msgid "Valorar consolidar contenido y mantener una sola URL propietaria."
+msgstr "Valorar consolidar contenido y mantener una sola URL propietaria."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:924
+msgid "Velocidad"
+msgstr "Velocidad"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:348
+msgid "Velocidad actualizada."
+msgstr "Velocidad actualizada."
+
+#: modules/auditor/includes/class-admin.php:206
+msgid "Velocidad de auditoría"
+msgstr "Velocidad de auditoría"
+
+#: modules/auditor/includes/class-admin.php:778
+msgid "Velocidad no válida."
+msgstr "Velocidad no válida."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:266
+msgid "Verbo"
+msgstr "Verbo"
+
+#: modules/auditor/includes/class-runner.php:640
+msgid "Verificación de fuente"
+msgstr "Verificación de fuente"
+
+#: modules/auditor/includes/class-rules.php:577
+msgid ""
+"Verificar el vínculo nativo con el nivel superior antes de modificar la jerarquía."
+msgstr ""
+"Verificar el vínculo nativo con el nivel superior antes de modificar la jerarquía."
+
+#: modules/auditor/includes/class-rules.php:379
+msgid ""
+"Verificar la etiqueta técnica con la ficha del fabricante; no modificarla "
+"automáticamente."
+msgstr ""
+"Verificar la etiqueta técnica con la ficha del fabricante; no modificarla "
+"automáticamente."
+
+#: modules/auditor/includes/class-category-review.php:224
+msgid ""
+"Verificar landings, estructura y reglas de redirección antes de aprobar cualquier "
+"concentración."
+msgstr ""
+"Verificar landings, estructura y reglas de redirección antes de aprobar cualquier "
+"concentración."
+
+#: modules/auditor/includes/class-rules.php:352
+msgid "Verificar si hay texto o datos desplazados procedentes del proveedor."
+msgstr "Verificar si hay texto o datos desplazados procedentes del proveedor."
+
+#: modules/auditor/includes/class-rules.php:515
+msgid ""
+"Verificar su pertinencia; una explicación técnica válida puede no repetir el título."
+msgstr ""
+"Verificar su pertinencia; una explicación técnica válida puede no repetir el título."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:259
+msgid "Verificar unidades y magnitudes antes de convertir valores."
+msgstr "Verificar unidades y magnitudes antes de convertir valores."
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:575
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:575
+msgid "Verify the nonce and capability along the actual input-handling path."
+msgstr ""
+"Verifica el nonce y la capacidad de usuario en la ruta real de tratamiento de la "
+"entrada."
+
+#: modules/auditor/includes/class-rules.php:528
+msgid ""
+"Vincular la categoría con un Hub secundario mediante la arquitectura SEO canónica."
+msgstr ""
+"Vincular la categoría con un Hub secundario mediante la arquitectura SEO canónica."
+
+#: modules/auditor/includes/class-admin.php:380
+msgid "Vistas del informe"
+msgstr "Vistas del informe"
+
+#: includes/class-tcv-pro-admin.php:40
+msgid "Vocabulario"
+msgstr "Vocabulario"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:35
+msgid ""
+"Vocabulario canónico y atributos técnicos compartidos. Clasificador propone; "
+"Vocabulary conserva el dato canónico."
+msgstr ""
+"Vocabulario canónico y atributos técnicos compartidos. Clasificador propone; "
+"Vocabulary conserva el dato canónico."
+
+#: includes/class-tcv-pro.php:145
+msgid ""
+"Vocabulary Pro no está operativo: Vocabulary o Auditor también está activo. Mantén "
+"activo solo el plugin integrado o los dos originales."
+msgstr ""
+"Vocabulary Pro no está operativo: Vocabulary o Auditor también está activo. Mantén "
+"activo solo el plugin integrado o los dos originales."
+
+#: modules/auditor/includes/class-admin.php:684
+msgid "Vocabulary:"
+msgstr "Vocabulary:"
+
+#: modules/auditor/includes/class-taxocommerce-autotest-code.php:622
+#: modules/vocabulary/includes/class-taxocommerce-autotest-code.php:608
+msgid "Warnings to review"
+msgstr "Avisos que revisar"
+
+#: modules/auditor/includes/class-rules.php:291
+msgid "WooCommerce no pudo cargar el producto."
+msgstr "WooCommerce no pudo cargar el producto."
+
+#: modules/auditor/includes/class-auto-test.php:113
+msgid "WooCommerce o el tipo product no están disponibles."
+msgstr "WooCommerce o el tipo product no están disponibles."
+
+#: modules/auditor/includes/class-auto-test.php:33
+msgid "WooCommerce y productos disponibles"
+msgstr "WooCommerce y productos disponibles"
+
+#: modules/vocabulary/includes/class-tcv-classifier-batch.php:129
+msgid "WordPress no pudo crear el siguiente evento WP-Cron."
+msgstr "WordPress no pudo crear el siguiente evento WP-Cron."
+
+#: modules/auditor/includes/class-admin.php:257
+msgid ""
+"WordPress/WooCommerce nativo, Vocabulary, TaxoCommerce FAQs y contexto local "
+"persistido de otros módulos cuando existe. No ejecuta APIs externas durante la "
+"auditoría."
+msgstr ""
+"WordPress/WooCommerce nativo, Vocabulary, TaxoCommerce FAQs y contexto local "
+"persistido de otros módulos cuando existe. No ejecuta APIs externas durante la "
+"auditoría."
+
+#: modules/auditor/includes/class-admin.php:798
+msgid ""
+"Ya hay una auditoría o mejora de este bloque en curso. Finalízala antes de iniciar "
+"otro recorrido."
+msgstr ""
+"Ya hay una auditoría o mejora de este bloque en curso. Finalízala antes de iniciar "
+"otro recorrido."
+
+#: modules/auditor/includes/class-manual.php:57
+msgid "adapta FAQs;"
+msgstr "adapta FAQs;"
+
+#: modules/auditor/includes/class-manual.php:45
+msgid "al hacer el análisis."
+msgstr "al hacer el análisis."
+
+#: modules/auditor/includes/class-manual.php:47
+msgid ""
+"antes y después de actualizar. El resultado incluye 16 pruebas agrupadas, estados "
+"Correcto, Error y No ejecutado, versión, tiempo de ejecución y comparación con la "
+"anterior. Se conservan los dos últimos informes de cada usuario durante 30 días."
+msgstr ""
+"antes y después de actualizar. El resultado incluye 16 pruebas agrupadas, estados "
+"Correcto, Error y No ejecutado, versión, tiempo de ejecución y comparación con la "
+"anterior. Se conservan los dos últimos informes de cada usuario durante 30 días."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:975
+msgid "auditados"
+msgstr "auditados"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:975
+msgid "bloqueados por evidencia"
+msgstr "bloqueados por evidencia"
+
+#: modules/auditor/includes/class-admin.php:168
+msgid "completa"
+msgstr "completa"
+
+#: modules/auditor/includes/class-auto-test.php:84
+msgid "componentes cargados."
+msgstr "componentes cargados."
+
+#: modules/auditor/includes/class-manual.php:57
+msgid "controla lotes/estados;"
+msgstr "controla lotes/estados;"
+
+#: modules/auditor/includes/class-auto-test.php:299
+msgid "correctas"
+msgstr "correctas"
+
+#: modules/auditor/includes/class-manual.php:33
+msgid ""
+"crea una auditoría completa por lotes del ámbito elegido; el informe solo se considera"
+" representativo del conjunto cuando termina sin interrupciones."
+msgstr ""
+"crea una auditoría completa por lotes del ámbito elegido; el informe solo se considera"
+" representativo del conjunto cuando termina sin interrupciones."
+
+#: modules/auditor/includes/class-manual.php:22
+msgid "cuando Core está instalado, o menú propio"
+msgstr "cuando Core está instalado, o menú propio"
+
+#: modules/auditor/includes/class-admin.php:700
+msgid ""
+"datos no disponibles para este informe. Ausente no significa cero; no se ha inventado "
+"ningún valor."
+msgstr ""
+"datos no disponibles para este informe. Ausente no significa cero; no se ha inventado "
+"ningún valor."
+
+#: modules/auditor/includes/class-manual.php:56
+msgid "declara el plugin y la clase"
+msgstr "declara el plugin y la clase"
+
+#: modules/auditor/includes/class-manual.php:57
+msgid "definen la inspección y la priorización;"
+msgstr "definen la inspección y la priorización;"
+
+#: modules/auditor/includes/class-manual.php:22
+msgid "en caso contrario. El administrador debe contar con permiso"
+msgstr "en caso contrario. El administrador debe contar con permiso"
+
+#: modules/auditor/includes/class-manual.php:69
+msgid "exige"
+msgstr "exige"
+
+#: modules/auditor/includes/class-auto-test.php:299
+msgid "fallidas"
+msgstr "fallidas"
+
+#: modules/auditor/includes/class-admin.php:168
+msgid "filtrada"
+msgstr "filtrada"
+
+#: modules/auditor/includes/class-manual.php:57
+msgid "gestiona JSONL;"
+msgstr "gestiona JSONL;"
+
+#: modules/auditor/includes/class-admin.php:172
+msgid "hallazgos"
+msgstr "hallazgos"
+
+#: modules/auditor/includes/class-admin.php:593
+msgid "hallazgos. Consulta los contadores completos en Resumen."
+msgstr "hallazgos. Consulta los contadores completos en Resumen."
+
+#: modules/auditor/includes/class-manual.php:57
+msgid "mantiene la interfaz."
+msgstr "mantiene la interfaz."
+
+#: modules/auditor/includes/class-manual.php:60
+msgid "no intenta crearla ni escribir en ella"
+msgstr "no intenta crearla ni escribir en ella"
+
+#: modules/auditor/includes/class-admin.php:651
+msgid "no justifica por sí solo dividir, fusionar ni crear una URL"
+msgstr "no justifica por sí solo dividir, fusionar ni crear una URL"
+
+#: modules/auditor/includes/class-manual.php:63
+msgid ""
+"o un CPT FAQ admitido. El contexto de otros plugins es opcional y se obtiene de datos "
+"locales ya persistidos, nunca de peticiones remotas. No añadas nuevas tablas ni "
+"acoples Auditor a archivos del monolito."
+msgstr ""
+"o un CPT FAQ admitido. El contexto de otros plugins es opcional y se obtiene de datos "
+"locales ya persistidos, nunca de peticiones remotas. No añadas nuevas tablas ni "
+"acoples Auditor a archivos del monolito."
+
+#: modules/auditor/includes/class-admin.php:707
+msgid "objetos"
+msgstr "objetos"
+
+#: modules/auditor/includes/class-auto-test.php:299
+msgid "omitidas"
+msgstr "omitidas"
+
+#: modules/auditor/includes/class-manual.php:59
+msgid "para impedir solapamientos."
+msgstr "para impedir solapamientos."
+
+#: modules/auditor/includes/class-admin.php:679
+msgid "productos"
+msgstr "productos"
+
+#: modules/auditor/includes/class-manual.php:59
+msgid "proporciona los cinco ámbitos. Por ámbito se guardan opciones"
+msgstr "proporciona los cinco ámbitos. Por ámbito se guardan opciones"
+
+#: modules/auditor/includes/class-manual.php:33
+msgid ""
+"puedes buscar por título o ID; en Productos también por categoría. El límite "
+"seleccionable es 10, 25, 50, 100 o 250 elementos."
+msgstr ""
+"puedes buscar por título o ID; en Productos también por categoría. El límite "
+"seleccionable es 10, 25, 50, 100 o 250 elementos."
+
+#: modules/auditor/includes/class-manual.php:59
+msgid "recupera impulsos de cron perdidos sin reiniciar el progreso."
+msgstr "recupera impulsos de cron perdidos sin reiniciar el progreso."
+
+#: modules/auditor/includes/class-manual.php:67
+msgid "registra"
+msgstr "registra"
+
+#: modules/auditor/includes/class-manual.php:47
+msgid ""
+"revisa disponibilidad de módulos, rutas, cinco ámbitos, calidad, prioridades, filtros,"
+" lector de estados, historial y exportación. Pulsa"
+msgstr ""
+"revisa disponibilidad de módulos, rutas, cinco ámbitos, calidad, prioridades, filtros,"
+" lector de estados, historial y exportación. Pulsa"
+
+#: modules/auditor/includes/class-manual.php:33
+msgid "revisa el subconjunto solicitado."
+msgstr "revisa el subconjunto solicitado."
+
+#: modules/auditor/includes/class-admin.php:172
+msgid "revisados"
+msgstr "revisados"
+
+#: modules/auditor/includes/class-admin.php:521
+msgid ""
+"se conservan los recuentos completos por regla y prioridad, pero las tareas mostradas "
+"son una muestra acotada para evitar informes demasiado pesados."
+msgstr ""
+"se conservan los recuentos completos por regla y prioridad, pero las tareas mostradas "
+"son una muestra acotada para evitar informes demasiado pesados."
+
+#: modules/auditor/includes/class-manual.php:74
+msgid "se mantiene y debe reflejar la versión del encabezado PHP."
+msgstr "se mantiene y debe reflejar la versión del encabezado PHP."
+
+#: modules/auditor/includes/class-manual.php:31
+msgid ""
+"se muestran después de los cinco ámbitos. No son ámbitos de contenido ni generan "
+"informes de auditoría."
+msgstr ""
+"se muestran después de los cinco ámbitos. No son ámbitos de contenido ni generan "
+"informes de auditoría."
+
+#: modules/auditor/includes/class-manual.php:56
+msgid "se registra"
+msgstr "se registra"
+
+#: modules/auditor/includes/class-admin.php:482
+msgid "segundos"
+msgstr "segundos"
+
+#: modules/auditor/includes/class-admin.php:153
+msgid "sin recuento disponible"
+msgstr "sin recuento disponible"
+
+#: modules/auditor/includes/class-manual.php:57
+msgid "sirven únicamente a las nuevas pestañas."
+msgstr "sirven únicamente a las nuevas pestañas."
+
+#: modules/auditor/includes/class-manual.php:57
+msgid "solo lee evidencias locales;"
+msgstr "solo lee evidencias locales;"
+
+#: modules/auditor/includes/class-manual.php:67
+msgid ""
+"solo selecciona pantallas; los identificadores se validan con las listas permitidas."
+msgstr ""
+"solo selecciona pantallas; los identificadores se validan con las listas permitidas."
+
+#: modules/auditor/includes/class-admin.php:593
+msgid "tareas sobre"
+msgstr "tareas sobre"
+
+#: modules/auditor/includes/class-manual.php:41
+msgid "una sugerencia no es una orden de modificación automática"
+msgstr "una sugerencia no es una orden de modificación automática"
+
+#: modules/auditor/includes/class-manual.php:39
+msgid ""
+"utilidad (25), confianza (20), diferenciación (20), arquitectura (20) y técnica (15)"
+msgstr ""
+"utilidad (25), confianza (20), diferenciación (20), arquitectura (20) y técnica (15)"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:975
+msgid "verificados tras cambios"
+msgstr "verificados tras cambios"
+
+#: modules/auditor/includes/class-manual.php:69
+msgid "y almacena solo los dos últimos resultados en el transitorio por usuario"
+msgstr "y almacena solo los dos últimos resultados en el transitorio por usuario"
+
+#: modules/auditor/includes/class-manual.php:69
+msgid "y nonce"
+msgstr "y nonce"
+
+#: modules/auditor/includes/class-manual.php:67
+msgid "y un nonce asociado a cada ámbito. La navegación por"
+msgstr "y un nonce asociado a cada ámbito. La navegación por"
+
+#: modules/auditor/includes/class-admin.php:101
+msgid "· revisión rápida de una muestra o búsqueda concreta."
+msgstr "· revisión rápida de una muestra o búsqueda concreta."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:894
+msgid "Ámbito"
+msgstr "Ámbito"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:965
+msgid "Ámbito ejecutado: selección de productos."
+msgstr "Ámbito ejecutado: selección de productos."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:965
+msgid "Ámbito ejecutado: todos los productos publicados."
+msgstr "Ámbito ejecutado: todos los productos publicados."
+
+#: modules/auditor/includes/class-auto-test.php:32
+msgid "Ámbitos"
+msgstr "Ámbitos"
+
+#: modules/auditor/includes/class-runner.php:641
+msgid "Índice interno de calidad; no es una métrica de Google."
+msgstr "Índice interno de calidad; no es una métrica de Google."
+
+#: modules/auditor/includes/class-admin.php:170
+msgid "Última auditoría de solo lectura"
+msgstr "Última auditoría de solo lectura"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php:958
+msgid "Última ejecución local"
+msgstr "Última ejecución local"
+
+#: modules/vocabulary/includes/class-tcv-portable.php:69
+msgid "Última simulación:"
+msgstr "Última simulación:"
+
+#: modules/vocabulary/includes/class-tcv-admin.php:193
+msgid "Último análisis filtrado"
+msgstr "Último análisis filtrado"
+
+#: modules/auditor/includes/class-admin.php:170
+#: modules/auditor/includes/class-auto-test.php:298
+msgid "Último informe"
+msgstr "Último informe"
+
+#: modules/auditor/includes/class-admin.php:55
+msgid "Último lote"
+msgstr "Último lote"

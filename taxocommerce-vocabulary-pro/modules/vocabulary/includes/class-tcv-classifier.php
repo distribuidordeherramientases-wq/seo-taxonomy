@@ -73,7 +73,7 @@ final class TCV_Classifier {
     private static function product_context( $product_id ) {
         $post = get_post( $product_id );
         if ( ! $post || 'product' !== $post->post_type ) {
-            return new WP_Error( 'tcv_product_missing', __( 'Product not found.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_product_missing', __( 'Product not found.', 'taxocommerce-vocabulary-pro' ) );
         }
         $cats = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'names' ) );
         if ( is_wp_error( $cats ) ) {
@@ -222,7 +222,7 @@ final class TCV_Classifier {
                 ARRAY_A
             );
             if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
-                return $strict ? new WP_Error( 'tcv_vocabulary_source_unavailable', __( 'No se pudo consultar el maestro de Vocabulary.', 'taxocommerce-vocabulary' ) ) : array();
+                return $strict ? new WP_Error( 'tcv_vocabulary_source_unavailable', __( 'No se pudo consultar el maestro de Vocabulary.', 'taxocommerce-vocabulary-pro' ) ) : array();
             }
             if ( $readonly ) {
                 $snapshot[ $group ] = $rows;
@@ -266,7 +266,7 @@ final class TCV_Classifier {
                 ARRAY_A
             );
             if ( ! is_array( $attrs ) || ! empty( $wpdb->last_error ) ) {
-                return $strict ? new WP_Error( 'tcv_attribute_source_unavailable', __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary' ) ) : array();
+                return $strict ? new WP_Error( 'tcv_attribute_source_unavailable', __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary-pro' ) ) : array();
             }
             $terms = $wpdb->get_results(
                 $wpdb->prepare(
@@ -276,14 +276,14 @@ final class TCV_Classifier {
                 ARRAY_A
             );
             if ( ! is_array( $terms ) || ! empty( $wpdb->last_error ) ) {
-                return $strict ? new WP_Error( 'tcv_attribute_source_unavailable', __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary' ) ) : array();
+                return $strict ? new WP_Error( 'tcv_attribute_source_unavailable', __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary-pro' ) ) : array();
             }
             $aliases = $wpdb->get_results(
                 $wpdb->prepare( 'SELECT atributo_id,termino_id,alias FROM %i', $tables['aliases'] ),
                 ARRAY_A
             );
             if ( ! is_array( $aliases ) || ! empty( $wpdb->last_error ) ) {
-                return $strict ? new WP_Error( 'tcv_attribute_source_unavailable', __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary' ) ) : array();
+                return $strict ? new WP_Error( 'tcv_attribute_source_unavailable', __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary-pro' ) ) : array();
             }
             $term_map = array();
             $alias_map = array();
@@ -433,7 +433,7 @@ final class TCV_Classifier {
         }
         $current = self::current_groups( $product_id );
         if ( $diagnostics && ! empty( $wpdb->last_error ) ) {
-            return new WP_Error( 'tcv_assignment_source_unavailable', __( 'No se pudo consultar el maestro de Vocabulary.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_assignment_source_unavailable', __( 'No se pudo consultar el maestro de Vocabulary.', 'taxocommerce-vocabulary-pro' ) );
         }
         $result = array( 'product_id' => $product_id, 'labels' => array(), 'attributes' => array() );
         $groups = in_array( 'labels', $sections, true ) ? array( 'tipo', 'aplicacion', 'plataforma', 'subtipo' ) : array();
@@ -459,7 +459,7 @@ final class TCV_Classifier {
                         'state' => 'review', 'evidence' => array( 'reason' => 'conflicts_with_existing_value', 'matches' => $candidates ),
                     );
                     if ( $persist && false === self::persist_proposal( $product_id, $group, $conflict ) ) {
-                        return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary' ) );
+                        return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary-pro' ) );
                     }
                     if ( $diagnostics ) {
                         $result['conflicts'][] = $conflict;
@@ -476,7 +476,7 @@ final class TCV_Classifier {
                         $functional['auto_evidence'] = TCV_Extractor::identity_support( $functional['evidence']['type']['label'] ?? '', 'tipo', $identity_context ) ? 'reviewed_type_to_application' : '';
                         $result['labels'][] = $functional;
                         if ( $persist && false === self::persist_proposal( $product_id, $group, $functional ) ) {
-                            return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary' ) );
+                            return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary-pro' ) );
                         }
                         continue;
                     }
@@ -487,7 +487,7 @@ final class TCV_Classifier {
                 if ( $new_term ) {
                     $result['labels'][] = $new_term;
                     if ( $persist && false === self::persist_proposal( $product_id, $group, $new_term ) ) {
-                        return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary' ) );
+                        return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary-pro' ) );
                     }
                 }
                 continue;
@@ -503,7 +503,7 @@ final class TCV_Classifier {
             }
             $result['labels'][] = $proposal;
             if ( $persist && false === self::persist_proposal( $product_id, $group, $proposal ) ) {
-                return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary' ) );
+                return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary-pro' ) );
             }
             if ( 'tipo' === $group && 'safe' === $state ) {
                 $type_choice = $proposal;
@@ -515,7 +515,7 @@ final class TCV_Classifier {
                 $proposal = array( 'group' => 'rol', 'vocabulary_id' => absint( $role['id'] ), 'label' => $role['label'], 'confidence' => $type_choice['confidence'], 'state' => 'derived', 'evidence' => array( 'derived_from_type' => $type_choice['label'], 'type_vocabulary_id' => absint( $type_choice['vocabulary_id'] ) ) );
                 $result['labels'][] = $proposal;
                 if ( $persist && false === self::persist_proposal( $product_id, 'rol', $proposal ) ) {
-                    return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary' ) );
+                    return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary-pro' ) );
                 }
             }
         }
@@ -534,7 +534,7 @@ final class TCV_Classifier {
             'SELECT DISTINCT atributo_id FROM %i WHERE product_id=%d', $tables['product_att'], $product_id
         ) ) );
         if ( $diagnostics && ! empty( $wpdb->last_error ) ) {
-            return new WP_Error( 'tcv_attribute_assignment_source_unavailable', __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_attribute_assignment_source_unavailable', __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary-pro' ) );
         }
         $result['attributes'] = array_values( array_filter( $result['attributes'], static function ( $item ) use ( $assigned ) {
             return ! in_array( absint( $item['attribute_id'] ), $assigned, true );
@@ -543,7 +543,7 @@ final class TCV_Classifier {
             if ( $persist && false === self::persist_proposal( $product_id, 'attribute:' . absint( $proposal['attribute_id'] ), array(
                 'group' => 'attribute', 'vocabulary_id' => null, 'label' => $proposal['attribute'] . ': ' . $proposal['value'], 'confidence' => $proposal['confidence'], 'state' => 'review', 'evidence' => $proposal,
             ) ) ) {
-                return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary' ) );
+                return new WP_Error( 'tcv_proposal_write_failed', __( 'No se pudo guardar la propuesta.', 'taxocommerce-vocabulary-pro' ) );
             }
         }
         return $result;
@@ -586,7 +586,7 @@ final class TCV_Classifier {
         $group = sanitize_key( $group );
         $product = get_post( $product_id );
         if ( ! $product || 'product' !== $product->post_type || ! in_array( $group, self::GROUPS, true ) || ! $vocabulary_id ) {
-            return new WP_Error( 'tcv_invalid_assignment', __( 'Asignación canónica no válida.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_invalid_assignment', __( 'Asignación canónica no válida.', 'taxocommerce-vocabulary-pro' ) );
         }
         $t = TCV_Schema::tables();
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Canonical vocabulary and assignments are authoritative and must be read immediately.
@@ -595,7 +595,7 @@ final class TCV_Classifier {
             $t['vocabulary'], $vocabulary_id, $group
         ) );
         if ( ! $valid ) {
-            return new WP_Error( 'tcv_missing_canonical_term', __( 'El término canónico ya no está activo.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_missing_canonical_term', __( 'El término canónico ya no está activo.', 'taxocommerce-vocabulary-pro' ) );
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Guard against overwriting an existing reviewed product label.
         $existing = $wpdb->get_var( $wpdb->prepare(
@@ -604,10 +604,10 @@ final class TCV_Classifier {
             $t['objects'], $t['vocabulary'], $product_id, $group
         ) );
         if ( ! empty( $wpdb->last_error ) ) {
-            return new WP_Error( 'tcv_assignment_source_unavailable', __( 'No se pudo consultar el maestro de Vocabulary.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_assignment_source_unavailable', __( 'No se pudo consultar el maestro de Vocabulary.', 'taxocommerce-vocabulary-pro' ) );
         }
         if ( $existing ) {
-            return new WP_Error( 'tcv_group_filled', __( 'El producto ya tiene una etiqueta de ese grupo; no se sobrescribe.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_group_filled', __( 'El producto ya tiene una etiqueta de ese grupo; no se sobrescribe.', 'taxocommerce-vocabulary-pro' ) );
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Authorised insertion into own canonical assignment table.
         $inserted = $wpdb->insert( $t['objects'], array(
@@ -616,7 +616,7 @@ final class TCV_Classifier {
             'status' => 1,
         ), array( '%s', '%d', '%d', '%s', '%f', '%d' ) );
         if ( false === $inserted ) {
-            return new WP_Error( 'tcv_assignment_failed', __( 'No se pudo guardar la asignación canónica.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_assignment_failed', __( 'No se pudo guardar la asignación canónica.', 'taxocommerce-vocabulary-pro' ) );
         }
         return true;
     }
@@ -665,7 +665,7 @@ final class TCV_Classifier {
             'SELECT id,tipo,unidad_base,multiple FROM %i WHERE id=%d AND activo=1', $t['attributes'], $attribute_id
         ), ARRAY_A );
         if ( ! $attribute || ! empty( $wpdb->last_error ) ) {
-            return new WP_Error( 'tcv_attribute_missing', __( 'El atributo canónico ya no está activo.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_attribute_missing', __( 'El atributo canónico ya no está activo.', 'taxocommerce-vocabulary-pro' ) );
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Never overwrite an already recorded technical attribute.
         $existing = $wpdb->get_var( $wpdb->prepare(
@@ -673,16 +673,16 @@ final class TCV_Classifier {
             $t['product_att'], $product_id, $attribute_id
         ) );
         if ( ! empty( $wpdb->last_error ) ) {
-            return new WP_Error( 'tcv_attribute_source_unavailable', __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_attribute_source_unavailable', __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary-pro' ) );
         }
         if ( $existing ) {
-            return new WP_Error( 'tcv_attribute_exists', __( 'El producto ya tiene ese atributo; no se sobrescribe.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_attribute_exists', __( 'El producto ya tiene ese atributo; no se sobrescribe.', 'taxocommerce-vocabulary-pro' ) );
         }
         if ( $automatic && ( empty( $evidence['auto_safe'] ) || ! empty( $attribute['multiple'] ) ||
                 ! in_array( $attribute['tipo'], array( 'numero', 'termino' ), true ) ||
                 ( 'numero' === $attribute['tipo'] && ( '' === trim( (string) $attribute['unidad_base'] ) ||
                     trim( (string) ( $evidence['unit'] ?? '' ) ) !== trim( (string) $attribute['unidad_base'] ) ) ) ) ) {
-            return new WP_Error( 'tcv_automatic_evidence_not_valid', __( 'La evidencia no permite una aplicación automática segura.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_automatic_evidence_not_valid', __( 'La evidencia no permite una aplicación automática segura.', 'taxocommerce-vocabulary-pro' ) );
         }
         $data = array( 'product_id' => $product_id, 'atributo_id' => $attribute_id );
         $formats = array( '%d', '%d' );
@@ -694,26 +694,26 @@ final class TCV_Classifier {
                 $t['terms'], $term_id, $attribute_id
             ) );
             if ( ! $term ) {
-                return new WP_Error( 'tcv_term_missing', __( 'El valor controlado ya no existe.', 'taxocommerce-vocabulary' ) );
+                return new WP_Error( 'tcv_term_missing', __( 'El valor controlado ya no existe.', 'taxocommerce-vocabulary-pro' ) );
             }
             $data['termino_id'] = $term_id;
             $formats[] = '%d';
         } elseif ( in_array( $attribute['tipo'], array( 'numero', 'rango' ), true ) ) {
             if ( ! isset( $evidence['value'] ) || ! is_numeric( $evidence['value'] ) ) {
-                return new WP_Error( 'tcv_numeric_invalid', __( 'El valor numérico no es válido.', 'taxocommerce-vocabulary' ) );
+                return new WP_Error( 'tcv_numeric_invalid', __( 'El valor numérico no es válido.', 'taxocommerce-vocabulary-pro' ) );
             }
             $data['valor_numero'] = $automatic ? (string) $evidence['value'] : (float) $evidence['value'];
             $data['unidad'] = mb_substr( sanitize_text_field( $evidence['unit'] ?? '' ), 0, 30, 'UTF-8' );
             $formats[] = $automatic ? '%s' : '%f';
             $formats[] = '%s';
         } else {
-            return new WP_Error( 'tcv_attribute_unsupported', __( 'Este tipo de atributo requiere revisión manual.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_attribute_unsupported', __( 'Este tipo de atributo requiere revisión manual.', 'taxocommerce-vocabulary-pro' ) );
         }
         $data['valor_original'] = sanitize_text_field( (string) ( $evidence['value'] ?? '' ) );
         $formats[] = '%s';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Authorised insertion into the canonical attribute table.
         if ( ! $wpdb->insert( $t['product_att'], $data, $formats ) ) {
-            return new WP_Error( 'tcv_attribute_insert_failed', __( 'No se pudo guardar el atributo.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_attribute_insert_failed', __( 'No se pudo guardar el atributo.', 'taxocommerce-vocabulary-pro' ) );
         }
         return true;
     }
@@ -778,12 +778,12 @@ final class TCV_Classifier {
             'SELECT * FROM %i WHERE id=%d AND active=1', $t['proposals'], absint( $proposal_id )
         ), ARRAY_A );
         if ( ! $row || ! in_array( $row['state'], array( 'safe', 'review', 'derived' ), true ) ) {
-            return new WP_Error( 'tcv_proposal_not_reviewable', __( 'La propuesta no está disponible para aprobar.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_proposal_not_reviewable', __( 'La propuesta no está disponible para aprobar.', 'taxocommerce-vocabulary-pro' ) );
         }
         $product_id = absint( $row['product_id'] );
         $product = get_post( $product_id );
         if ( ! $product || 'product' !== $product->post_type ) {
-            return new WP_Error( 'tcv_product_missing', __( 'El producto ya no existe.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_product_missing', __( 'El producto ya no existe.', 'taxocommerce-vocabulary-pro' ) );
         }
         $group = (string) $row['semantic_group'];
         if ( in_array( $group, self::GROUPS, true ) ) {
@@ -798,14 +798,14 @@ final class TCV_Classifier {
             $payload = json_decode( (string) $row['payload_json'], true );
             $evidence = is_array( $payload ) && is_array( $payload['evidence'] ?? null ) ? $payload['evidence'] : array();
             if ( ! $attribute_id || absint( $evidence['attribute_id'] ?? 0 ) !== $attribute_id ) {
-                return new WP_Error( 'tcv_invalid_attribute', __( 'La propuesta de atributo no tiene evidencia válida.', 'taxocommerce-vocabulary' ) );
+                return new WP_Error( 'tcv_invalid_attribute', __( 'La propuesta de atributo no tiene evidencia válida.', 'taxocommerce-vocabulary-pro' ) );
             }
             $result = self::write_attribute( $product_id, $attribute_id, $evidence );
             if ( is_wp_error( $result ) ) {
                 return $result;
             }
         } else {
-            return new WP_Error( 'tcv_unrecognized_group', __( 'La propuesta no tiene un grupo válido.', 'taxocommerce-vocabulary' ) );
+            return new WP_Error( 'tcv_unrecognized_group', __( 'La propuesta no tiene un grupo válido.', 'taxocommerce-vocabulary-pro' ) );
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Keep the original evidence as an audit trail.
         $wpdb->update( $t['proposals'], array(
