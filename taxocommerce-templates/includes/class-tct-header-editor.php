@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class TCT_Header_Editor {
     const OPTION = 'tct_header_drafts_v1';
-    const TYPES = array( 'logo', 'title', 'tagline', 'menu', 'search', 'image', 'button', 'links', 'cart', 'account', 'spacer', 'text', 'phone', 'email' );
+    const TYPES = array( 'logo', 'title', 'tagline', 'menu', 'search', 'image', 'button', 'links', 'cart', 'account', 'spacer', 'text', 'phone', 'email', 'shortcode' );
     const MARKETS = array( 'ES', 'US', 'DE', 'NL', 'FR' );
 
     public static function defaults() {
@@ -74,7 +74,7 @@ final class TCT_Header_Editor {
                 'type' => $type,
                 'row' => $row,
                 'column' => min( count( $row_columns ) - 1, absint( $block['column'] ?? 0 ) ),
-                'text' => isset( $block['text'] ) && is_string( $block['text'] ) ? ( 'text' === $type ? mb_substr( sanitize_textarea_field( $block['text'] ), 0, 500 ) : mb_substr( sanitize_text_field( $block['text'] ), 0, 160 ) ) : '',
+                'text' => isset( $block['text'] ) && is_string( $block['text'] ) ? ( 'text' === $type ? mb_substr( sanitize_textarea_field( $block['text'] ), 0, 500 ) : mb_substr( sanitize_text_field( $block['text'] ), 0, 'shortcode' === $type ? 600 : 160 ) ) : '',
                 'url' => isset( $block['url'] ) && is_string( $block['url'] ) ? esc_url_raw( mb_substr( $block['url'], 0, 2048 ), array( 'http', 'https', 'mailto', 'tel' ) ) : '',
                 'image_id' => absint( $block['image_id'] ?? 0 ),
                 'button_style' => isset( $block['button_style'] ) && is_string( $block['button_style'] ) && in_array( sanitize_key( $block['button_style'] ), array( 'text', 'icon', 'image', 'icon_text', 'image_text' ), true ) ? sanitize_key( $block['button_style'] ) : 'text',
@@ -176,6 +176,7 @@ final class TCT_Header_Editor {
         wp_add_inline_script( 'tct-header-editor', 'window.TCTHeaderEditor = ' . wp_json_encode( array(
             'images' => $images,
             'configs' => $configs,
+            'registeredShortcodes' => array_values( array_filter( array_keys( (array) $GLOBALS['shortcode_tags'] ), 'is_string' ) ),
             'version' => TCT_VERSION,
             'publications' => $publications,
             'auditUrl' => admin_url( 'admin-ajax.php' ),
