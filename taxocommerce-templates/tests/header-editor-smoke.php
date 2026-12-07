@@ -80,4 +80,26 @@ $invalid = TCT_Header_Editor::normalize( array(
 expect_header( $invalid['second_columns'] === array( 100 ), 'invalid width is rejected' );
 expect_header( $invalid['separator_color'] === '#ffffff', 'invalid color is rejected' );
 expect_header( $invalid['blocks'][0]['column'] === 0, 'second row column bounded' );
+$enhanced = TCT_Header_Editor::normalize( array(
+    'palette' => 'white',
+    'blocks' => array(
+        array( 'id' => 'flag-button', 'type' => 'button', 'row' => 0, 'column' => 1,
+            'text' => 'España', 'url' => 'https://example.org/', 'image_id' => 45,
+            'button_style' => 'image_text', 'icon' => 'flag_es', 'enabled' => true ),
+        array( 'id' => 'contact-phone', 'type' => 'phone', 'text' => '+34 900 000 000', 'enabled' => true ),
+        array( 'id' => 'contact-email', 'type' => 'email', 'text' => 'info@example.org', 'enabled' => true ),
+        array( 'id' => 'custom-text', 'type' => 'text', 'text' => 'Atención al cliente', 'enabled' => true ),
+    ),
+) );
+expect_header( $enhanced['palette'] === 'white', 'white palette saved' );
+expect_header( count( $enhanced['blocks'] ) === 4, 'text and contact blocks kept' );
+expect_header( $enhanced['blocks'][0]['button_style'] === 'image_text', 'button image style saved' );
+expect_header( $enhanced['blocks'][0]['image_id'] === 45, 'button media attachment retained' );
+expect_header( $enhanced['blocks'][0]['icon'] === 'flag_es', 'flag preset retained' );
+expect_header( $enhanced['blocks'][1]['text'] === '+34 900 000 000', 'phone text retained' );
+$unsafe = TCT_Header_Editor::normalize( array( 'blocks' => array(
+    array( 'id' => 'x', 'type' => 'button', 'button_style' => 'javascript', 'icon' => '<script>', 'enabled' => true ),
+) ) );
+expect_header( $unsafe['blocks'][0]['button_style'] === 'text', 'invalid button style rejected' );
+expect_header( $unsafe['blocks'][0]['icon'] === 'phone', 'invalid icon preset rejected' );
 echo "Header block editor schema: OK\n";
