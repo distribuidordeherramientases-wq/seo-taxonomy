@@ -26,6 +26,7 @@ final class TCV_Pro_Admin {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab navigation.
         $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
         if ( 'semantic-ai' === $tab ) {
+            self::navigation( 'pro', 'semantic-ai' );
             TCV_Pro_AI_Review::render();
         } else {
             \TaxoCommerce\Auditor\Admin::render();
