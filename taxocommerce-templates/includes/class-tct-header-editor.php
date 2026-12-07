@@ -176,7 +176,7 @@ final class TCT_Header_Editor {
         wp_add_inline_script( 'tct-header-editor', 'window.TCTHeaderEditor = ' . wp_json_encode( array(
             'images' => $images,
             'configs' => $configs,
-            'registeredShortcodes' => array_values( array_filter( array_keys( (array) $GLOBALS['shortcode_tags'] ), 'is_string' ) ),
+            'registeredShortcodes' => array_values( array_filter( array_keys( (array) ( $GLOBALS['shortcode_tags'] ?? array() ) ), 'is_string' ) ),
             'version' => TCT_VERSION,
             'publications' => $publications,
             'auditUrl' => admin_url( 'admin-ajax.php' ),
