@@ -182,6 +182,14 @@ final class TCT_Header_Editor {
             'auditUrl' => admin_url( 'admin-ajax.php' ),
             'auditNonce' => wp_create_nonce( 'tct_header_audit' ),
             'i18n' => array(
+                'shortcodeLabel' => __( 'Shortcode externo', 'taxocommerce-templates' ),
+                'shortcodeField' => __( 'Shortcode registrado por otro plugin', 'taxocommerce-templates' ),
+                'shortcodeEmpty' => __( 'Introduce el shortcode exacto facilitado por su plugin.', 'taxocommerce-templates' ),
+                'shortcodeInvalid' => __( 'Solo se admite un shortcode simple; sin PHP, HTML ni shortcodes anidados.', 'taxocommerce-templates' ),
+                /* translators: %s: shortcode tag. */
+                'shortcodeUnavailable' => __( 'El shortcode %s no está registrado ahora. No se mostrará contenido hasta que el plugin correspondiente lo registre.', 'taxocommerce-templates' ),
+                'shortcodeAvailable' => __( 'Shortcode registrado. Se mostrará usando la función de su plugin.', 'taxocommerce-templates' ),
+                'shortcodeExample' => __( 'Ejemplo de Dependiente: [taxocommerce_dependiente_moderno]. El bloque Buscador sigue disponible por separado.', 'taxocommerce-templates' ),
                 'auditPending' => __( 'Cambios pendientes de verificar. El JSON muestra el borrador local; se está generando el HTML.', 'taxocommerce-templates' ),
                 'auditReady' => __( 'JSON validado y HTML generado a partir del borrador actual. La vista previa utiliza ese mismo HTML.', 'taxocommerce-templates' ),
                 'auditError' => __( 'No se ha podido generar la vista previa y el HTML. El JSON local sigue disponible. Vuelve a intentarlo.', 'taxocommerce-templates' ),
