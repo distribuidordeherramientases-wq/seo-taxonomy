@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class TCT_Header_Editor {
     const OPTION = 'tct_header_drafts_v1';
-    const TYPES = array( 'logo', 'title', 'tagline', 'menu', 'search', 'image', 'button', 'links', 'cart', 'account', 'spacer' );
+    const TYPES = array( 'logo', 'title', 'tagline', 'menu', 'search', 'image', 'button', 'links', 'cart', 'account', 'spacer', 'text', 'phone', 'email' );
     const MARKETS = array( 'ES', 'US', 'DE', 'NL', 'FR' );
 
     public static function defaults() {
@@ -33,7 +33,7 @@ final class TCT_Header_Editor {
             return $base;
         }
         $palette = isset( $raw['palette'] ) && is_string( $raw['palette'] ) ? sanitize_key( $raw['palette'] ) : 'blue';
-        $base['palette'] = in_array( $palette, array( 'blue', 'red', 'green', 'brown', 'neutral', 'violet' ), true ) ? $palette : 'blue';
+        $base['palette'] = in_array( $palette, array( 'blue', 'red', 'green', 'brown', 'neutral', 'violet', 'white' ), true ) ? $palette : 'blue';
         $input_columns = isset( $raw['columns'] ) && is_array( $raw['columns'] ) ? array_values( $raw['columns'] ) : $base['columns'];
         if ( count( $input_columns ) >= 1 && count( $input_columns ) <= 4 ) {
             $columns = array_map( 'absint', $input_columns );
@@ -77,6 +77,8 @@ final class TCT_Header_Editor {
                 'text' => isset( $block['text'] ) && is_string( $block['text'] ) ? mb_substr( sanitize_text_field( $block['text'] ), 0, 160 ) : '',
                 'url' => isset( $block['url'] ) && is_string( $block['url'] ) ? esc_url_raw( $block['url'] ) : '',
                 'image_id' => absint( $block['image_id'] ?? 0 ),
+                'button_style' => isset( $block['button_style'] ) && is_string( $block['button_style'] ) && in_array( sanitize_key( $block['button_style'] ), array( 'text', 'icon', 'image', 'icon_text', 'image_text' ), true ) ? sanitize_key( $block['button_style'] ) : 'text',
+                'icon' => isset( $block['icon'] ) && is_string( $block['icon'] ) && in_array( sanitize_key( $block['icon'] ), array( 'phone', 'email', 'whatsapp', 'globe', 'flag_es', 'flag_fr', 'flag_de', 'flag_nl', 'flag_us' ), true ) ? sanitize_key( $block['icon'] ) : 'phone',
                 'enabled' => ! empty( $block['enabled'] ),
             );
         }
@@ -141,7 +143,7 @@ final class TCT_Header_Editor {
         foreach ( $configs as $market_config ) {
             foreach ( $market_config as $device_config ) {
                 foreach ( $device_config['blocks'] as $block ) {
-                    if ( ! in_array( $block['type'], array( 'image', 'logo' ), true ) || empty( $block['image_id'] ) ) {
+                    if ( ! in_array( $block['type'], array( 'image', 'logo' ), true ) && 'button' !== $block['type'] || empty( $block['image_id'] ) ) {
                         continue;
                     }
                     $image_id = absint( $block['image_id'] );
@@ -219,7 +221,7 @@ final class TCT_Header_Editor {
                             <select id="tct-header-palette">
                                 <option value="blue">Azul profesional</option><option value="red">Rojo comercial</option>
                                 <option value="green">Verde natural</option><option value="brown">Marrón cálido</option>
-                                <option value="neutral">Gris elegante</option><option value="violet">Violeta moderno</option>
+                                <option value="neutral">Gris elegante</option><option value="violet">Violeta moderno</option><option value="white">Blanco limpio</option>
                             </select>
                         </label>
                         <h3><?php esc_html_e( 'Añadir bloques', 'taxocommerce-templates' ); ?></h3>
