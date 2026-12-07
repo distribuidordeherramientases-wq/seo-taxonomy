@@ -11,7 +11,6 @@ final class Admin {
     private static $monitor_enqueued = false;
 
     public static function register() {
-        add_action( 'admin_menu', array( __CLASS__, 'register_menu' ), 70 );
         add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
         add_action( 'admin_post_taxocommerce_auditor_action', array( __CLASS__, 'handle_action' ) );
         add_action( 'admin_post_taxocommerce_auditor_export', array( __CLASS__, 'handle_export' ) );
@@ -19,7 +18,7 @@ final class Admin {
     }
 
     public static function enqueue( $hook ) {
-        if ( false === strpos( (string) $hook, Plugin::MENU_SLUG ) ) {
+        if ( false === strpos( (string) $hook, Plugin::MENU_SLUG ) && false === strpos( (string) $hook, \TCV_Pro::SLUG ) ) {
             return;
         }
         wp_enqueue_style(
@@ -67,29 +66,6 @@ final class Admin {
     private static function guard() {
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'No tienes permisos para consultar Auditor.', 'taxocommerce-auditor' ), '', array( 'response' => 403 ) );
-        }
-    }
-
-    public static function register_menu() {
-        if ( function_exists( 'taxocommerce_core' ) || defined( 'TAXOCOMMERCE_CORE_VERSION' ) ) {
-            add_submenu_page(
-                'taxocommerce-core',
-                __( 'Auditor de contenidos', 'taxocommerce-auditor' ),
-                __( 'Auditor', 'taxocommerce-auditor' ),
-                'manage_options',
-                Plugin::MENU_SLUG,
-                array( __CLASS__, 'render' )
-            );
-        } else {
-            add_menu_page(
-                __( 'TaxoCommerce Auditor', 'taxocommerce-auditor' ),
-                __( 'Auditor', 'taxocommerce-auditor' ),
-                'manage_options',
-                Plugin::MENU_SLUG,
-                array( __CLASS__, 'render' ),
-                'dashicons-visibility',
-                62
-            );
         }
     }
 
@@ -203,12 +179,20 @@ final class Admin {
         }
         echo '</div>';
 
-        // One common start panel for products. The native audit worker's
-        // controls below are needed only while that read-only job is active.
-        if ( $unified && ! $audit_active ) {
+        if ( $unified ) {
             echo '<div class="taxocommerce-auditor-unified-products">';
-            do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, false, Workload::speed( $scope ) );
-            echo '</div></section>';
+            do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, $audit_active, Workload::speed( $scope ) );
+            echo '</div>';
+            if ( in_array( $status, array( 'queued', 'running' ), true ) ) {
+                echo '<div class="taxocommerce-auditor-process-actions">';
+                self::action_form( $scope, 'pause', __( 'Pausar auditoría de solo lectura', 'taxocommerce-auditor' ) );
+                echo '</div>';
+            } elseif ( 'paused' === $status ) {
+                echo '<div class="taxocommerce-auditor-process-actions">';
+                self::action_form( $scope, 'resume', __( 'Reanudar auditoría de solo lectura', 'taxocommerce-auditor' ) );
+                echo '</div>';
+            }
+            echo '</section>';
             return;
         }
 
@@ -229,24 +213,14 @@ final class Admin {
         echo '<p class="description">' . esc_html__( 'El nivel establece la carga máxima. Auditor adapta los lotes según duración, CPU del proceso PHP y memoria disponible. No mide el porcentaje global de CPU del servidor. Cambiarlo no reinicia el progreso.', 'taxocommerce-auditor' ) . '</p>';
         echo '</form>';
 
-        // Legacy layout only for an older optional provider or other scopes.
-        // Do not offer a second product traversal while improvement is active.
-        if ( $has_improvement && apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) && ! in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
-            echo '<p class="description">' . esc_html__( 'Hay una mejora de productos en curso. Finalízala o cancélala antes de iniciar una auditoría independiente.', 'taxocommerce-auditor' ) . '</p>';
-            do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, false, Workload::speed( $scope ) );
-        // Do not offer a second audit start while a scope is already active.
-        } elseif ( ! in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
-            echo '<div class="taxocommerce-auditor-run-modes' . ( $has_improvement ? ' has-product-improvement' : '' ) . '">';
-            echo '<div class="taxocommerce-auditor-full">' . '<p>' . '<strong>' . esc_html__( 'Auditoría completa', 'taxocommerce-auditor' ) . '</strong>' . ' ' . esc_html__( '· recorre todo el bloque publicado por lotes y genera un JSON sin truncar la cola.', 'taxocommerce-auditor' ) . '</p>';
+        // Non-product scopes keep the established native audit controls.
+        if ( ! in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
+            echo '<div class="taxocommerce-auditor-run-modes">';
+            echo '<div class="taxocommerce-auditor-full"><p><strong>' . esc_html__( 'Auditoría completa', 'taxocommerce-auditor' ) . '</strong></p>';
             self::action_form( $scope, 'start_full', $report ? __( 'Repetir auditoría completa', 'taxocommerce-auditor' ) : __( 'Auditar todo', 'taxocommerce-auditor' ), true );
             echo '</div>';
-            if ( $has_improvement ) {
-                do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, false, Workload::speed( $scope ) );
-            }
             self::filter_form( $scope, $report ? __( 'Repetir filtro', 'taxocommerce-auditor' ) : __( 'Auditar filtro', 'taxocommerce-auditor' ) );
             echo '</div>';
-        } elseif ( $has_improvement && ! $unified ) {
-            do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, true, Workload::speed( $scope ) );
         }
 
         if ( in_array( $status, array( 'queued', 'running' ), true ) ) {
@@ -278,18 +252,11 @@ final class Admin {
             $selected = 'products';
         }
 
-        echo '<div class="wrap"><h1> ' . esc_html__( 'TaxoCommerce Auditor de contenidos', 'taxocommerce-auditor' ) . ' <small>v' . esc_html( Plugin::VERSION ) . '</small></h1>';
-        echo '<p>' . esc_html__( 'Especialista de solo lectura en calidad e integridad del contenido. Detecta errores, incoherencias y trabajo pendiente; no publica, borra, mueve ni redirige contenidos.', 'taxocommerce-auditor' ) . '</p>';
+        echo '<div class="wrap"><h1> ' . esc_html( 'TaxoCommerce Vocabulary Pro' ) . ' <small>v' . esc_html( TAXOCOMMERCE_VOCABULARY_PRO_VERSION ) . '</small></h1>';
+        echo '<p>' . esc_html__( 'Auditoría de calidad y coherencia de contenidos. La mejora de productos es opcional, local y limitada a cambios semánticos respaldados por evidencia.', 'taxocommerce-auditor' ) . '</p>';
         echo '<p>' . '<strong>' . esc_html__( 'Fuentes:', 'taxocommerce-auditor' ) . '</strong>' . ' ' . esc_html__( 'WordPress/WooCommerce nativo, Vocabulary, TaxoCommerce FAQs y contexto local persistido de otros módulos cuando existe. No ejecuta APIs externas durante la auditoría.', 'taxocommerce-auditor' ) . '</p>';
 
-        echo '<nav class="nav-tab-wrapper taxocommerce-auditor-scope-tabs" aria-label="' . esc_attr__( 'Tipos de contenido', 'taxocommerce-auditor' ) . '">';
-        foreach ( $scopes as $scope => $label ) {
-            echo '<a href="' . esc_url( self::scope_tab_url( $scope ) ) . '" class="nav-tab' . ( $selected === $scope ? ' nav-tab-active' : '' ) . '"' . ( $selected === $scope ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
-        }
-        foreach ( array( 'auto-test' => __( 'Autocheck', 'taxocommerce-auditor' ), 'manual' => __( 'Manual', 'taxocommerce-auditor' ) ) as $key => $label ) {
-            echo '<a href="' . esc_url( self::scope_tab_url( $key ) ) . '" class="nav-tab' . ( $selected === $key ? ' nav-tab-active' : '' ) . '"' . ( $selected === $key ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
-        }
-        echo '</nav>';
+        \TCV_Pro_Admin::navigation( 'audit', $selected );
 
         if ( 'auto-test' === $selected ) {
             Auto_Test::render();

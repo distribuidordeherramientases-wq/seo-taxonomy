@@ -77,6 +77,17 @@ final class TCV_Classifier_Batch {
         }
     }
 
+    /** Preserve the cursor and reports while changing installed packages. */
+    public static function pause_for_transition() {
+        $job = self::status();
+        if ( 'running' === ( $job['status'] ?? '' ) ) {
+            $job['status'] = 'paused';
+            $job['updated_at'] = current_time( 'mysql', true );
+            self::save( $job );
+        }
+        wp_clear_scheduled_hook( self::HOOK );
+    }
+
     private static function schedule( $seconds ) {
         if ( wp_next_scheduled( self::HOOK ) ) {
             return true;
@@ -125,12 +136,6 @@ final class TCV_Classifier_Batch {
         if ( ! current_user_can( 'manage_options' ) || ! has_filter( 'taxocommerce_auditor_start_product_audit' ) ) {
             return false;
         }
-        $job = self::status();
-        $lock = get_option( self::LOCK, array() );
-        if ( in_array( $job['status'] ?? '', array( 'running', 'paused' ), true ) ||
-            ( is_array( $lock ) && isset( $lock['at'] ) && time() - absint( $lock['at'] ) < 300 ) ) {
-            return false;
-        }
         return true === apply_filters( 'taxocommerce_auditor_start_product_audit', false, $filters, $level );
     }
 
@@ -144,6 +149,13 @@ final class TCV_Classifier_Batch {
         check_admin_referer( 'tcv_classifier_job' );
         $operation = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
         $level = isset( $_POST['cpu_level'] ) && is_scalar( $_POST['cpu_level'] ) ? min( 5, max( 1, absint( wp_unslash( $_POST['cpu_level'] ) ) ) ) : 2;
+        if ( 'audit_speed' === $operation ) {
+            if ( ! current_user_can( 'manage_options' ) || ! apply_filters( 'taxocommerce_auditor_set_product_audit_speed', false, $level ) ) {
+                wp_die( esc_html__( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary' ) );
+            }
+            wp_safe_redirect( admin_url( 'admin.php?page=taxocommerce-auditor&auditor_scope=products' ) );
+            exit;
+        }
         if ( 'start_audit' === $operation ) {
             // The same scope/CPU selection, but never call the local writer,
             // irrespective of the state of the safe-application checkbox.
@@ -153,6 +165,9 @@ final class TCV_Classifier_Batch {
             wp_safe_redirect( admin_url( 'admin.php?page=taxocommerce-auditor&auditor_scope=products' ) );
             exit;
         }
+        if ( 'start' === $operation ) {
+            wp_die( esc_html__( 'Usa el formulario de Productos para iniciar un recorrido.', 'taxocommerce-vocabulary' ) );
+        }
         $job = self::status();
         if ( ( 'start_local' === $operation || ! empty( $job['local_actions'] ) ) && ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary' ) );
@@ -161,10 +176,6 @@ final class TCV_Classifier_Batch {
         if ( ( $combined || ( 'resume' === $operation && 'audit_improve' === ( $job['workflow'] ?? '' ) ) ) &&
                 ! has_filter( 'taxocommerce_auditor_inspect_product_for_enrichment' ) ) {
             wp_die( esc_html__( 'El proveedor de auditoría no está disponible. Actualiza Auditor antes de ejecutar este recorrido.', 'taxocommerce-vocabulary' ) );
-        }
-        if ( ( 'start_local' === $operation || ( 'resume' === $operation && ! empty( $job['local_actions'] ) ) ) &&
-                apply_filters( 'taxocommerce_auditor_product_audit_busy', false ) ) {
-            wp_die( esc_html__( 'Hay una auditoría de productos en curso. Finalízala antes de comenzar o reanudar la mejora.', 'taxocommerce-vocabulary' ) );
         }
         $notice = __( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary' );
         // A paused or cancelled worker may still be finishing its current
@@ -340,11 +351,9 @@ final class TCV_Classifier_Batch {
             }
             // Do not fall back silently to a write-only run if the optional
             // inspection provider disappears between requests.
-            if ( ! empty( $job['local_actions'] ) &&
-                ( apply_filters( 'taxocommerce_auditor_product_audit_busy', false ) ||
-                    ( 'audit_improve' === ( $job['workflow'] ?? '' ) && ! has_filter( 'taxocommerce_auditor_inspect_product_for_enrichment' ) ) ) ) {
+            if ( 'audit_improve' === ( $job['workflow'] ?? '' ) && ! has_filter( 'taxocommerce_auditor_inspect_product_for_enrichment' ) ) {
                 $job['status'] = 'paused';
-                $job['message'] = __( 'Pausado: hay otra auditoría de productos activa o falta el proveedor de auditoría.', 'taxocommerce-vocabulary' );
+                $job['message'] = __( 'Pausado: falta el servicio interno de auditoría.', 'taxocommerce-vocabulary' );
                 $job['updated_at'] = current_time( 'mysql', true );
                 self::save( $job );
                 wp_clear_scheduled_hook( self::HOOK );

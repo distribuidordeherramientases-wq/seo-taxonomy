@@ -222,9 +222,18 @@ final class Runner {
     }
 
     /** Optional shared form dispatch: native read-only Auditor, never enrichment. */
+    /** Set the shared form's selected level for an already active read-only run. */
+    public static function set_product_audit_speed( $updated, $level ) {
+        if ( ! current_user_can( 'manage_options' ) || ! Workload::set_speed( 'products', $level ) ) {
+            return false;
+        }
+        self::reschedule( 'products' );
+        return true;
+    }
+
     public static function start_product_audit( $started, $filters, $level ) {
         if ( $started || ! current_user_can( 'manage_options' ) ||
-            self::product_audit_busy() || apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) ) {
+            self::product_audit_busy() ) {
             return false;
         }
         if ( ! Workload::set_speed( 'products', $level ) ) {
@@ -235,9 +244,6 @@ final class Runner {
 
     public static function start( $scope, $filters = array() ) {
         if ( ! self::valid_scope( $scope ) ) {
-            return false;
-        }
-        if ( 'products' === $scope && apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) ) {
             return false;
         }
         // Never reset a queued/running audit or discard its cursor/JSONL.
@@ -338,7 +344,7 @@ final class Runner {
     }
 
     public static function resume( $scope ) {
-        if ( ! self::valid_scope( $scope ) || ( 'products' === $scope && apply_filters( 'taxocommerce_auditor_product_improvement_busy', false ) ) ) {
+        if ( ! self::valid_scope( $scope ) ) {
             return;
         }
         $state = self::state( $scope );

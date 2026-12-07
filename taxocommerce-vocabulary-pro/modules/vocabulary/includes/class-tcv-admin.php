@@ -4,37 +4,12 @@ defined( 'ABSPATH' ) || exit;
 
 final class TCV_Admin {
     public static function boot() {
-        add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
         add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
         add_action( 'admin_post_tcv_analyze_product', array( __CLASS__, 'analyze_product' ) );
         add_action( 'admin_post_tcv_analyze_filtered', array( __CLASS__, 'analyze_filtered' ) );
         add_action( 'admin_post_tcv_export_classifier_json', array( __CLASS__, 'export_classifier_json' ) );
         add_action( 'admin_post_tcv_analyze_category', array( __CLASS__, 'analyze_category' ) );
         add_action( 'admin_post_tcv_create_term', array( __CLASS__, 'create_term' ) );
-    }
-
-    public static function menu() {
-        if ( function_exists( 'taxocommerce_core' ) || defined( 'TAXOCOMMERCE_CORE_VERSION' ) ) {
-            add_submenu_page(
-                'taxocommerce-core',
-                __( 'TaxoCommerce Vocabulary', 'taxocommerce-vocabulary' ),
-                __( 'Vocabulary', 'taxocommerce-vocabulary' ),
-                'manage_options',
-                'taxocommerce-vocabulary',
-                array( __CLASS__, 'render' )
-            );
-            return;
-        }
-
-        add_menu_page(
-            __( 'TaxoCommerce Vocabulary', 'taxocommerce-vocabulary' ),
-            __( 'Vocabulary', 'taxocommerce-vocabulary' ),
-            'manage_options',
-            'taxocommerce-vocabulary',
-            array( __CLASS__, 'render' ),
-            'dashicons-tag',
-            56
-        );
     }
 
     public static function assets( $hook ) {
@@ -57,7 +32,7 @@ final class TCV_Admin {
             return;
         }
         $tab = self::tab();
-        echo '<div class="wrap tcv-wrap"><h1>' . esc_html__( 'TaxoCommerce Vocabulary', 'taxocommerce-vocabulary' ) . ' <small>v' . esc_html( TAXOCOMMERCE_VOCABULARY_VERSION ) . '</small></h1><p class="description">' . esc_html__( 'Vocabulario canónico y atributos técnicos compartidos. Clasificador propone; Vocabulary conserva el dato canónico.', 'taxocommerce-vocabulary' ) . '</p>';
+        echo '<div class="wrap tcv-wrap"><h1>' . esc_html( 'TaxoCommerce Vocabulary Pro' ) . ' <small>v' . esc_html( TAXOCOMMERCE_VOCABULARY_PRO_VERSION ) . '</small></h1><p class="description">' . esc_html__( 'Vocabulario canónico y atributos técnicos compartidos. Clasificador propone; Vocabulary conserva el dato canónico.', 'taxocommerce-vocabulary' ) . '</p>';
         // These GET parameters display an escaped notice; no state changes.
         // phpcs:disable WordPress.Security.NonceVerification.Recommended
         if ( ! empty( $_GET['tcv_message'] ) ) {
@@ -85,13 +60,7 @@ final class TCV_Admin {
     }
 
     private static function nav( $active ) {
-        $tabs = array( 'labels'=>__( 'Etiquetas', 'taxocommerce-vocabulary' ),'attributes'=>__( 'Atributos', 'taxocommerce-vocabulary' ),'classifier'=>__( 'Clasificador', 'taxocommerce-vocabulary' ),'io'=>__( 'Importar / Exportar', 'taxocommerce-vocabulary' ),'control'=>__( 'Control', 'taxocommerce-vocabulary' ),'auto-test'=>__( 'Autocheck', 'taxocommerce-vocabulary' ),'manual'=>__( 'Manual', 'taxocommerce-vocabulary' ) );
-        echo '<nav class="nav-tab-wrapper">';
-        foreach ( $tabs as $key => $label ) {
-            $url = add_query_arg( array( 'page'=>'taxocommerce-vocabulary','tab'=>$key ), admin_url( 'admin.php' ) );
-            echo '<a class="nav-tab ' . ( $active === $key ? 'nav-tab-active' : '' ) . '" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
-        }
-        echo '</nav>';
+        TCV_Pro_Admin::navigation( 'vocabulary', $active );
     }
 
     // Administrator displays and integrity checks read shared canonical tables live; other modules can change them independently.
@@ -160,8 +129,9 @@ final class TCV_Admin {
 
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     private static function classifier() {
-        TCV_Classifier_Batch::render();
-        TCV_Local_Enrichment::render();
+        // The integrated Products screen is the only bulk launch surface.
+        // Keep the old queue, individual reviews and filtered proposal list.
+        echo '<p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-auditor&auditor_scope=products' ) ) . '">' . esc_html__( 'Auditar y mejorar productos', 'taxocommerce-vocabulary' ) . '</a></p>';
         // GET controls only which results are displayed; POST analysis is nonce-protected.
         // phpcs:disable WordPress.Security.NonceVerification.Recommended
         $filters = TCV_Classifier::sanitize_filters(
@@ -179,7 +149,7 @@ final class TCV_Admin {
             $categories = array();
         }
 
-        echo '<div class="tcv-panel">' . '<h2>' . esc_html__( 'Clasificador', 'taxocommerce-vocabulary' ) . '</h2>' . '<p>' . esc_html__( 'El análisis filtrado es puntual y limitado. Para recorrer el catálogo completo utiliza el control por bloques de la sección anterior.', 'taxocommerce-vocabulary' ) . '</p>';
+        echo '<div class="tcv-panel">' . '<h2>' . esc_html__( 'Clasificador', 'taxocommerce-vocabulary' ) . '</h2>' . '<p>' . esc_html__( 'El análisis filtrado prepara propuestas para revisión. La auditoría y mejora masiva se ejecutan desde Productos.', 'taxocommerce-vocabulary' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="tcv-filter">';
         echo '<input type="hidden" name="action" value="tcv_analyze_filtered">';
         wp_nonce_field( 'tcv_analyze_filtered' );
