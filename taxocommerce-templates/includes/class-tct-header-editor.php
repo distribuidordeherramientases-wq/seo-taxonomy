@@ -74,7 +74,7 @@ final class TCT_Header_Editor {
                 'type' => $type,
                 'row' => $row,
                 'column' => min( count( $row_columns ) - 1, absint( $block['column'] ?? 0 ) ),
-                'text' => isset( $block['text'] ) && is_string( $block['text'] ) ? mb_substr( sanitize_text_field( $block['text'] ), 0, 160 ) : '',
+                'text' => isset( $block['text'] ) && is_string( $block['text'] ) ? ( 'text' === $type ? mb_substr( sanitize_textarea_field( $block['text'] ), 0, 500 ) : mb_substr( sanitize_text_field( $block['text'] ), 0, 160 ) ) : '',
                 'url' => isset( $block['url'] ) && is_string( $block['url'] ) ? esc_url_raw( $block['url'] ) : '',
                 'image_id' => absint( $block['image_id'] ?? 0 ),
                 'button_style' => isset( $block['button_style'] ) && is_string( $block['button_style'] ) && in_array( sanitize_key( $block['button_style'] ), array( 'text', 'icon', 'image', 'icon_text', 'image_text' ), true ) ? sanitize_key( $block['button_style'] ) : 'text',
