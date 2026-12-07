@@ -1,0 +1,115 @@
+<?php
+/**
+ * Independent behavioral smoke for Vocabulary Pro semantic AI reviews.
+ * Run: php taxocommerce-vocabulary-pro/tests/semantic-ai-review-smoke.php
+ */
+define( 'ABSPATH', __DIR__ . '/' );
+$GLOBALS['opts'] = array();
+$GLOBALS['api_calls'] = 0;
+$GLOBALS['authorized'] = true;
+$GLOBALS['products'] = array(
+    5106 => (object) array( 'ID' => 5106, 'post_type' => 'product', 'post_status' => 'publish',
+        'post_title' => 'Bateria AGM 12 V 4 Ah', 'post_excerpt' => 'Bateria para moto',
+        'post_content' => 'Tecnologia AGM, no litio.' ),
+    2886 => (object) array( 'ID' => 2886, 'post_type' => 'product', 'post_status' => 'publish',
+        'post_title' => 'Baliza V16 sin geolocalizacion', 'post_excerpt' => 'No conectada', 'post_content' => '' ),
+);
+class WP_Error {
+    private $code;
+    public function __construct( $code, $message = '' ) { $this->code = $code; }
+    public function get_error_code() { return $this->code; }
+}
+function is_wp_error( $v ) { return $v instanceof WP_Error; }
+function __( $s, $domain = '' ) { return $s; }
+function add_action( ...$args ) {}
+function absint( $v ) { return abs( (int) $v ); }
+function wp_strip_all_tags( $v ) { return strip_tags( $v ); }
+function wp_json_encode( $v, $flags = 0 ) { return json_encode( $v, $flags ); }
+function get_post( $id ) { return $GLOBALS['products'][ $id ] ?? null; }
+function wc_get_product( $id ) { return false; }
+function wp_get_post_terms( $id, $tax, $args ) { return 'product_cat' === $tax ? array( 'Baterias para moto' ) : array(); }
+function taxonomy_exists( $tax ) { return false; }
+function get_option( $key, $default = false ) { return $GLOBALS['opts'][ $key ] ?? $default; }
+function update_option( $key, $value, $autoload = false ) { $GLOBALS['opts'][ $key ] = $value; return true; }
+function add_option( $key, $value, $deprecated = '', $autoload = false ) {
+    if ( array_key_exists( $key, $GLOBALS['opts'] ) ) { return false; }
+    $GLOBALS['opts'][ $key ] = $value; return true;
+}
+function delete_option( $key ) { unset( $GLOBALS['opts'][ $key ] ); }
+function gmdate_mock() { return '2026-12-07'; }
+class FakeDB {
+    public $last_error = '';
+    public function prepare( $query, ...$args ) { return $query; }
+    public function get_results( $query, $format ) {
+        return array( array( 'semantic_group' => 'quimica_bateria', 'label' => 'Litio', 'state' => 'pending', 'payload_json' => '{}' ) );
+    }
+}
+$GLOBALS['wpdb'] = new FakeDB();
+define( 'ARRAY_A', 'ARRAY_A' );
+class TCV_Schema {
+    public static function tables() { return array( 'proposals' => 'wp_seo_classifier_proposals' ); }
+}
+class TCV_Local_Enrichment {
+    public static function concepts( $id ) {
+        return array( array( 'id' => 100, 'semantic_group' => 'tipo', 'label' => 'Baterias para moto' ) );
+    }
+}
+class WP_Query {
+    public $posts = array( 5106, 2886 );
+    public function __construct( $args ) {}
+}
+class TCAI_Engine {
+    public static $contract;
+    public static function enabled( $owner ) { return $GLOBALS['authorized']; }
+    public static function register( $owner, $name, $contract ) { self::$contract = $contract; return true; }
+    public static function settings() { return array( 'model' => 'test-model' ); }
+    public static function execute( $owner, $name, $input ) {
+        ++$GLOBALS['api_calls'];
+        $payload = json_decode( $input, true );
+        if ( $payload['current']['proposals'][0]['label'] !== 'Litio' ) {
+            return new WP_Error( 'unexpected' );
+        }
+        return array(
+            'identity' => array( 'kind' => 'Bateria AGM', 'function' => 'Arranque', 'context' => 'Moto' ),
+            'status' => 'inconsistent', 'evidence_sufficiency' => 'adequate',
+            'scores' => array( 'identity' => 90, 'specifications' => 60, 'classification' => 50, 'content' => 90, 'completeness' => 70 ),
+            'findings' => array( array( 'field' => 'chemistry', 'verdict' => 'incorrect', 'severity' => 'high',
+                'reason' => 'AGM no es litio', 'evidence_ref' => 'declared.description', 'suggestion' => 'Revisar' ) ),
+            'summary' => 'Contradiccion tecnica',
+        );
+    }
+}
+function check( $ok, $label ) {
+    if ( ! $ok ) { fwrite( STDERR, 'FAIL: ' . $label . PHP_EOL ); exit( 1 ); }
+    echo 'PASS: ' . $label . PHP_EOL;
+}
+require dirname( __DIR__ ) . '/includes/class-tcv-pro-ai-review.php';
+TCV_Pro_AI_Review::register_operation();
+check( is_array( TCAI_Engine::$contract ) && '1' === TCAI_Engine::$contract['version'], 'registered operation contract' );
+$input = TCV_Pro_AI_Review::prepare( 5106 );
+check( is_array( $input ) && $input['declared']['title'] === 'Bateria AGM 12 V 4 Ah', 'read-only product identity extraction' );
+check( $input['current']['proposals'][0]['label'] === 'Litio', 'local hypotheses separate from declared facts' );
+check( ! isset( $input['declared']['customer'] ) && strlen( wp_json_encode( $input ) ) < 11000, 'compact allowed fields only' );
+check( is_wp_error( TCV_Pro_AI_Review::prepare( 999 ) ), 'absent products rejected' );
+check( count( TCV_Pro_AI_Review::select_ids( 50, '5106,2886,5106' ) ) === 2, 'IDs deduplicated' );
+check( ! TCV_Pro_AI_Review::select_ids( 50, '5106,evil' ), 'invalid ID list rejected' );
+check( count( TCV_Pro_AI_Review::select_ids( 100, '' ) ) === 2, 'bounded automatic sample' );
+$valid = TCAI_Engine::execute( '', '', '{}' );
+check( TCV_Pro_AI_Review::validate_response( $valid ), 'valid compact diagnostic' );
+check( TCV_Pro_AI_Review::score( $valid['scores'] ) === 75, 'weighted rating deterministic' );
+$invalid = $valid;
+$invalid['scores']['identity'] = 101;
+check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'out-of-range score rejected' );
+$invalid = $valid;
+$invalid['findings'] = array_fill( 0, 4, $valid['findings'][0] );
+check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'excessive findings rejected' );
+update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0, 'ids' => array( 5106, 5106 ), 'results' => array() ) );
+$GLOBALS['api_calls'] = 0;
+$r1 = TCV_Pro_AI_Review::step();
+check( ! is_wp_error( $r1 ) && $GLOBALS['api_calls'] === 1 && 'success' === $r1['status'], 'first explicit review' );
+$r2 = TCV_Pro_AI_Review::step();
+check( ! is_wp_error( $r2 ) && $GLOBALS['api_calls'] === 1 && 'reused' === $r2['status'], 'same input reused without extra call' );
+check( TCV_Pro_AI_Review::job()['status'] === 'completed', 'job completes' );
+$GLOBALS['authorized'] = false;
+check( is_wp_error( TCV_Pro_AI_Review::step() ) && $GLOBALS['api_calls'] === 1, 'authorization required' );
+echo "Semantic AI review smoke OK\n";
