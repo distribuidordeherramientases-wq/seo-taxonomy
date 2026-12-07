@@ -1,3 +1,11 @@
+## [0.4.49] — 2026-12-07 — Bloque de shortcodes de plugins registrados en cabeceras (#3394)
+
+- Nuevo bloque «Shortcode externo» en el editor de Cabecera. Permite indicar una etiqueta WordPress registrada por otro plugin, por ejemplo `[taxocommerce_dependiente_moderno]`, con parámetros. Conserva las funciones de filas, columnas, orden, borradores y publicación.
+- No se crea ni administra código fuente o snippets: WordPress ejecuta el callback de `add_shortcode()` que haya registrado un plugin disponible. Si no está registrado, se muestra un aviso en administración y no se imprime código literal en la web.
+- La validación limita la entrada a un único shortcode simple (sin PHP, HTML, anidamientos ni múltiples etiquetas), y la auditoría JSON/HTML conserva la definición y el resultado del renderizador compartido.
+- Buscador básico sin cambios, Dependiente independiente, sin instalaciones adicionales ni modificaciones en Producción.
+- Nuevas pruebas de registro, parámetros, rechazo de entradas no permitidas y conservación de datos en borradores.
+
 ## [0.4.48] — 2026-12-07 — Publicación de cabeceras y auditoría JSON/HTML (#3387)
 
 - Botón «Publicar cabecera», recuperación de la publicación anterior y desactivación por mercado. Borrador y publicación se conservan por separado; publicación atómica con revisión para evitar sobrescrituras simultáneas. Se respeta el interruptor de políticas de Templates y ninguna actualización activa borradores.
