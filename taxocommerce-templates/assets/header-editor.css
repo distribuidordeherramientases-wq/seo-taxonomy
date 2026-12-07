@@ -24,3 +24,6 @@
 .tct-header-preview-icon{font-size:20px;line-height:1.2;display:inline-block}
 #tct-header-preview .tct-header-preview-button{background:transparent}
 #tct-header-preview .tct-header-preview-button img{max-height:30px}
+
+#tct-header-inspector textarea{width:100%;max-width:100%;min-height:84px}
+#tct-header-preview .tct-header-preview-block{white-space:pre-line}
