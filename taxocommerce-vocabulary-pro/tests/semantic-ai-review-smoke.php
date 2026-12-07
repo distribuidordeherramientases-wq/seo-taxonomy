@@ -25,6 +25,7 @@ function add_action( ...$args ) {}
 function absint( $v ) { return abs( (int) $v ); }
 function wp_strip_all_tags( $v ) { return strip_tags( $v ); }
 function wp_json_encode( $v, $flags = 0 ) { return json_encode( $v, $flags ); }
+function get_post_meta( $id, $key, $single ) { return $key === '_sku' ? 'BAT-AGM' : ''; }
 function get_post( $id ) { return $GLOBALS['products'][ $id ] ?? null; }
 function wc_get_product( $id ) { return false; }
 function wp_get_post_terms( $id, $tax, $args ) { return 'product_cat' === $tax ? array( 'Baterias para moto' ) : array(); }
@@ -97,6 +98,10 @@ check( count( TCV_Pro_AI_Review::select_ids( 100, '' ) ) === 2, 'bounded automat
 $valid = TCAI_Engine::execute( '', '', '{}' );
 check( TCV_Pro_AI_Review::validate_response( $valid ), 'valid compact diagnostic' );
 check( TCV_Pro_AI_Review::score( $valid['scores'] ) === 73, 'weighted rating deterministic' );
+check( TCV_Pro_AI_Review::evidence_exists( $valid, $input ), 'evidence points to present input field' );
+$bad_evidence = $valid;
+$bad_evidence['findings'][0]['evidence_ref'] = 'current.missing';
+check( ! TCV_Pro_AI_Review::evidence_exists( $bad_evidence, $input ), 'fabricated evidence rejected' );
 $invalid = $valid;
 $invalid['scores']['identity'] = 101;
 check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'out-of-range score rejected' );
