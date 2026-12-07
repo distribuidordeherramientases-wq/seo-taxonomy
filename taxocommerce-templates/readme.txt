@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.46
+Stable tag: 0.4.47
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,10 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.47 =
+* Add image/icon buttons including flag and contact presets, free text, phone and email blocks, and an accessible white palette with automatic foreground contrast in header draft previews. Issue #3336.
+
 
 = 0.4.46 =
 * Allow removing header blocks directly in each row with a confirmation and an immediate draft preview update. Issue #3336.
