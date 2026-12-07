@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.1\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.4\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4012,4 +4012,96 @@ msgstr ""
 
 #: modules/auditor/includes/class-admin.php:55
 msgid "Último lote"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Revisión semántica integral de productos (solo diagnóstico)"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Producto no disponible para revisión."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No se pudo leer el vocabulario canónico."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No se pudieron leer las propuestas locales."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Los datos del producto superan el límite seguro del JSON."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Autoriza Vocabulary Pro en TaxoCommerce AI antes de continuar."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Ya hay una revisión en curso."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No hay productos pendientes en la selección."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "La integración no está autorizada en TaxoCommerce AI."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "La selección de productos está vacía o no es válida."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Selección preparada. No se ha realizado ninguna llamada a IA."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Se ha registrado el diagnóstico del siguiente producto."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Revisión semántica con IA"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "La IA identifica el producto antes de contrastar categorías, conceptos y propuestas. Solo devuelve diagnósticos; nunca modifica el catálogo."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Activa y autoriza Vocabulary Pro en TaxoCommerce AI para realizar consultas. Sin autorización, Vocabulary Pro continúa funcionando normalmente."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Cada solicitud consume créditos de IA y se descuenta del presupuesto mensual de TaxoCommerce AI. Una solicitud por pulsación; se reutilizan resultados idénticos."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Máximo de productos (1-50)"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "IDs separados por comas (opcional; vacío = primeros productos publicados)"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Preparar selección (sin coste)"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Ejecución"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "La ejecución es manual y secuencial. No se envían solicitudes al cargar esta página."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Revisar siguiente producto con IA"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Valoración"
 msgstr ""
