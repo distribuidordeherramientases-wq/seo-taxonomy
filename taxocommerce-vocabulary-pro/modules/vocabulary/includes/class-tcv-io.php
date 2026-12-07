@@ -11,7 +11,7 @@ final class TCV_IO {
 
     private static function guard() {
         if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'No tienes permisos para gestionar Vocabulary.', 'taxocommerce-vocabulary' ) );
+            wp_die( esc_html__( 'No tienes permisos para gestionar Vocabulary.', 'taxocommerce-vocabulary-pro' ) );
         }
     }
 
