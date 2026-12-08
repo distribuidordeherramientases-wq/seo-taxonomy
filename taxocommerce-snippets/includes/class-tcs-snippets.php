@@ -113,20 +113,27 @@ final class TCS_Snippets {
         if ( shortcode_exists( $alias ) && ( ! isset( self::$aliases[ $alias ] ) || (int) self::$aliases[ $alias ] !== (int) $post_id ) ) {
             return true;
         }
-        $duplicates = get_posts(
-            array(
-                'post_type'      => self::TYPE,
-                'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
-                'fields'         => 'ids',
-                'posts_per_page' => 1,
-                'post__not_in'   => array( (int) $post_id ),
-                'no_found_rows'  => true,
-                'meta_query'     => array(
-                    array( 'key' => self::ALIAS_META, 'value' => $alias, 'compare' => '=' ),
-                ),
-            )
-        );
-        return ! empty( $duplicates );
+        $page = 1;
+        do {
+            // Bounded ID-only scans avoid unindexed postmeta queries.
+            $ids = get_posts(
+                array(
+                    'post_type'      => self::TYPE,
+                    'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+                    'fields'         => 'ids',
+                    'posts_per_page' => 100,
+                    'paged'          => $page,
+                    'no_found_rows'  => true,
+                )
+            );
+            foreach ( $ids as $id ) {
+                if ( (int) $id !== (int) $post_id && $alias === get_post_meta( $id, self::ALIAS_META, true ) ) {
+                    return true;
+                }
+            }
+            ++$page;
+        } while ( count( $ids ) === 100 );
+        return false;
     }
 
     /**
@@ -146,13 +153,12 @@ final class TCS_Snippets {
                     'posts_per_page' => 100,
                     'paged'          => $page,
                     'no_found_rows'  => true,
-                    'meta_query'     => array(
-                        array( 'key' => self::ACTIVE_META, 'value' => '1', 'compare' => '=' ),
-                        array( 'key' => self::ALIAS_META, 'compare' => 'EXISTS' ),
-                    ),
                 )
             );
             foreach ( $ids as $post_id ) {
+                if ( '1' !== (string) get_post_meta( $post_id, self::ACTIVE_META, true ) ) {
+                    continue;
+                }
                 $alias = get_post_meta( $post_id, self::ALIAS_META, true );
                 if ( ! is_string( $alias ) || $alias !== self::normalize_alias( $alias ) || '' === $alias || self::SHORTCODE === $alias || shortcode_exists( $alias ) ) {
                     continue;
