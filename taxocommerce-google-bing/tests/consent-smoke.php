@@ -127,7 +127,7 @@ consent_test( TaxoCommerce_Insights_Consent::has_consent( 'necessary' ), 'pendin
 ob_start();
 TaxoCommerce_Insights_Consent::banner();
 $pending_markup = ob_get_clean();
-consent_test( false !== strpos( $pending_markup, ' hidden>' ), 'pending decision re-opened banner on navigation' );
+consent_test( 1 === preg_match( '/<aside id="tci-consent-banner"[^>]* hidden>/', $pending_markup ), 'pending decision re-opened banner on navigation' );
 ob_start();
 TaxoCommerce_Insights_Consent::clarity_consent();
 consent_test( '' === ob_get_clean(), 'Clarity ran before evidence confirmation' );
