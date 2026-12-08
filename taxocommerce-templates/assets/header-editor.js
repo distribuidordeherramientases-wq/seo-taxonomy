@@ -5,6 +5,7 @@
         var root = document.getElementById('tct-header-form');
         if (!root || !window.TCTHeaderEditor) { return; }
         var config = window.TCTHeaderEditor;
+        var part = config.part === 'footer' ? 'footer' : 'header';
         var market = document.getElementById('tct-header-market');
         var columnsInput = document.getElementById('tct-header-columns');
         var secondRowInput = document.getElementById('tct-header-second-row');
@@ -32,7 +33,7 @@
             logo: 'Logotipo', title: 'Título', tagline: 'Descripción',
             menu: 'Menú', search: 'Buscador', image: 'Imagen', button: 'Botón',
             links: 'Enlace', cart: 'Carrito', account: 'Mi cuenta', spacer: 'Espaciador',
-            text: 'Texto libre', phone: 'Teléfono', email: 'Correo electrónico', shortcode: message('shortcodeLabel') || 'Shortcode'
+            text: 'Texto libre', phone: 'Teléfono', email: 'Correo electrónico', shortcode: message('shortcodeLabel') || 'Shortcode', copyright: 'Derechos de autor'
         };
         var iconOptions = {
             phone: 'Teléfono', email: 'Correo', whatsapp: 'WhatsApp',
@@ -393,6 +394,7 @@
             return {
                 schema_version: 1,
                 plugin_version: config.version || '',
+                component: part,
                 market: market.value,
                 scope: 'draft',
                 configuration: all[market.value]
@@ -433,7 +435,7 @@
             }
             auditTimer = window.setTimeout(function () {
                 var data = new URLSearchParams();
-                data.set('action', 'tct_header_audit');
+                data.set('action', 'tct_' + part + '_audit');
                 data.set('nonce', config.auditNonce);
                 data.set('market', market.value);
                 data.set('header_json', json);
@@ -504,7 +506,7 @@
                 var url = URL.createObjectURL(blob);
                 var link = document.createElement('a');
                 link.href = url;
-                link.download = 'taxocommerce-header-' + market.value.toLowerCase() + '-draft.' + format;
+                link.download = 'taxocommerce-' + part + '-' + market.value.toLowerCase() + '-draft.' + format;
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
