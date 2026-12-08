@@ -21,6 +21,12 @@ function plugin_basename( $file ) { return basename( dirname( $file ) ) . '/' . 
 function add_action( $hook, $callback, $priority = 10, $args = 1 ) { $GLOBALS['tcs_test_hooks'][ $hook ] = $callback; }
 function add_filter( $hook, $callback, $priority = 10, $args = 1 ) { $GLOBALS['tcs_test_hooks'][ $hook ] = $callback; }
 function __( $text, $domain = '' ) { return $text; }
+function esc_attr__( $text, $domain = '' ) { return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ); }
+function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' ); }
+function esc_attr( $text ) { return esc_html( $text ); }
+function esc_url( $url ) { return esc_html( $url ); }
+function sanitize_key( $text ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $text ) ); }
+function get_current_screen() { return $GLOBALS['tcs_test_screen'] ?? null; }
 function register_post_type( $slug, $args ) { $GLOBALS['tcs_test_cpt'][ $slug ] = $args; }
 function add_shortcode( $tag, $callback ) { $GLOBALS['tcs_test_shortcodes'][ $tag ] = $callback; }
 function add_submenu_page( $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $callback ) {
@@ -56,12 +62,13 @@ tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['public'], false, 'not 
 tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['show_in_rest'], false, 'REST disabled' );
 tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['capabilities']['edit_posts'], 'manage_options', 'admin-only modification' );
 tcs_test_expect( isset( $GLOBALS['tcs_test_shortcodes']['taxocommerce_snippet'] ), true, 'native shortcode registered' );
+tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['labels']['all_items'], 'Snippets', 'single main menu label' );
 // A clean site without Core must retain a working native WordPress menu.
 tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['show_in_menu'], true, 'standalone menu without Core' );
 TCS_Admin::menu();
-tcs_test_expect( count( $GLOBALS['tcs_test_submenus'] ), 3, 'standalone manuals and autocheck available' );
+tcs_test_expect( count( $GLOBALS['tcs_test_submenus'] ), 3, 'standalone hidden tools are registered' );
 foreach ( $GLOBALS['tcs_test_submenus'] as $entry ) {
-    tcs_test_expect( $entry['parent'], 'edit.php?post_type=tcs_snippet', 'standalone menu parent' );
+    tcs_test_expect( $entry['parent'], null, 'standalone tools are hidden from native menu' );
 }
 
 // A second bootstrap scenario with the optional family Core: the CPT is nested.
@@ -72,10 +79,36 @@ TCS_Snippets::register();
 tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['show_in_menu'], 'taxocommerce-core', 'Core family submenu, no separate top-level entry' );
 $GLOBALS['tcs_test_submenus'] = array();
 TCS_Admin::menu();
-tcs_test_expect( count( $GLOBALS['tcs_test_submenus'] ), 3, 'family manuals and autocheck available' );
+tcs_test_expect( count( $GLOBALS['tcs_test_submenus'] ), 3, 'family tools are available but not added to Core menu' );
 foreach ( $GLOBALS['tcs_test_submenus'] as $entry ) {
-    tcs_test_expect( $entry['parent'], 'taxocommerce-core', 'family documentation parent' );
+    tcs_test_expect( $entry['parent'], null, 'Core menu contains no separate tools' );
 }
+// All tool links remain within the plugin even though only one menu item is visible.
+ob_start();
+TCS_Admin::tabs( 'user' );
+$tabs = ob_get_clean();
+tcs_test_expect( substr_count( $tabs, 'class="nav-tab' ), 5, 'five internal tabs exist' );
+tcs_test_expect( substr_count( $tabs, 'nav-tab-active' ), 1, 'one selected tab' );
+foreach ( array( 'edit.php?post_type=tcs_snippet', 'post-new.php?post_type=tcs_snippet', 'page=tcs-user-manual', 'page=tcs-technical-manual', 'page=tcs-autocheck' ) as $link ) {
+    tcs_test_expect( false !== strpos( $tabs, $link ), true, 'native editing and existing tool links remain' );
+}
+$GLOBALS['tcs_test_screen'] = (object) array( 'post_type' => TCS_Snippets::TYPE, 'base' => 'edit', 'action' => '' );
+ob_start();
+TCS_Admin::native_tabs();
+$native = ob_get_clean();
+tcs_test_expect( false !== strpos( $native, 'nav-tab-active' ), true, 'list has internal tabs' );
+$GLOBALS['tcs_test_screen'] = (object) array( 'post_type' => 'post', 'base' => 'edit', 'action' => '' );
+ob_start();
+TCS_Admin::native_tabs();
+tcs_test_expect( ob_get_clean(), '', 'other WordPress editors unaffected' );
+$_GET['page'] = 'tcs-autocheck';
+tcs_test_expect( TCS_Admin::parent_file( 'other-parent' ), 'taxocommerce-core', 'tools highlight TaxoCommerce family root' );
+tcs_test_expect( TCS_Admin::submenu_file( 'other-slug' ), 'edit.php?post_type=tcs_snippet', 'tools highlight the single Snippets entry' );
+$_GET['page'] = 'other-plugin';
+tcs_test_expect( TCS_Admin::parent_file( 'other-parent' ), 'other-parent', 'unrelated admin root unchanged' );
+tcs_test_expect( TCS_Admin::submenu_file( 'other-slug' ), 'other-slug', 'unrelated admin submenu unchanged' );
+unset( $_GET['page'] );
+
 $module_registry = new class() {
     public $registered = array();
     public function register_module( $key, $settings ) { $this->registered[$key] = $settings; }
