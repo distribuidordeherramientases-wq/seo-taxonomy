@@ -1,5 +1,13 @@
 # TaxoCommerce Snippets — CHANGELOG
 
+## [0.1.3] — 2026-12-08 — Una entrada de menú e interfaces internas (#3423)
+
+- Mostrar una sola opción «Snippets» dentro de TaxoCommerce Core, conservando el listado y la edición nativos de WordPress.
+- Manual de usuario, manual técnico y Autocheck dejan de ocupar entradas independientes del menú y pasan a pestañas internas junto a «Fragmentos» y «Añadir».
+- Mantener las rutas de administración anteriores para enlaces guardados, el comportamiento autónomo sin Core, los permisos y las funciones de crear/editar/borrar/shortcodes existentes.
+- Añadir pruebas de menú y navegación para sitios con Core y sin él.
+
+
 ## [0.1.2] — 2026-12-08 — Administración integrada en el menú TaxoCommerce (#3413)
 
 - El listado y editor nativos de fragmentos aparecen bajo «TaxoCommerce Core» cuando Core está activo; desaparece la entrada lateral independiente duplicada.
