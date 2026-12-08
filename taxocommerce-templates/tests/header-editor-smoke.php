@@ -104,4 +104,13 @@ $unsafe = TCT_Header_Editor::normalize( array( 'blocks' => array(
 ) ) );
 expect_header( $unsafe['blocks'][0]['button_style'] === 'text', 'invalid button style rejected' );
 expect_header( $unsafe['blocks'][0]['icon'] === 'phone', 'invalid icon preset rejected' );
+$embedded = TCT_Header_Editor::normalize( array(
+    'blocks' => array(
+        array( 'id' => 'external-search', 'type' => 'shortcode', 'text' => '[taxocommerce_dependiente_moderno]', 'enabled' => true ),
+        array( 'id' => 'external-feature', 'type' => 'shortcode', 'text' => '[example_feature mode="compact"]', 'enabled' => true ),
+    ),
+) );
+expect_header( count( $embedded['blocks'] ) === 2, 'existing shortcode blocks are retained' );
+expect_header( $embedded['blocks'][0]['text'] === '[taxocommerce_dependiente_moderno]', 'Dependiente shortcode survives save' );
+expect_header( $embedded['blocks'][1]['text'] === '[example_feature mode="compact"]', 'shortcode attributes survive save' );
 echo "Header block editor schema: OK\n";

@@ -104,6 +104,7 @@ jobs:
             fi
             if [ "$slug" = "taxocommerce-templates" ]; then
               php "$slug/tests/header-editor-smoke.php"
+              php "$slug/tests/header-shortcodes-smoke.php"
               php "$slug/tests/header-renderer-smoke.php"
               php "$slug/tests/header-publication-smoke.php"
               php "$slug/tests/header-frontend-smoke.php"

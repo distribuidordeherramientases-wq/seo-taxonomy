@@ -121,6 +121,8 @@ final class TCT_Header_Renderer {
                 return self::menu( $text, $prefix );
             case 'search':
                 return self::search( $market, $prefix );
+            case 'shortcode':
+                return TCT_Header_Shortcodes::render( $text );
             case 'button':
                 return self::button( $block );
             case 'links':

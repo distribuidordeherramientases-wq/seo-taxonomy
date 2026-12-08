@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.48
+Stable tag: 0.4.49
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,10 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.49 =
+* Add a generic header block for an existing registered WordPress shortcode. It supports a single shortcode with attributes, does not create snippets or execute arbitrary PHP, and gracefully hides missing plugins. The basic search block stays available. Issue #3394.
+
 
 = 0.4.48 =
 * Publish, restore and disable independent per-market header snapshots with an atomic revision check. Preserve drafts and the Templates policy switch. Issue #3387.
