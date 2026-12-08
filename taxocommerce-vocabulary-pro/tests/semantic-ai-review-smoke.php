@@ -7,12 +7,15 @@ define( 'ABSPATH', __DIR__ . '/' );
 $GLOBALS['opts'] = array();
 $GLOBALS['api_calls'] = 0;
 $GLOBALS['authorized'] = true;
+$GLOBALS['preview_calls'] = 0;
 $GLOBALS['products'] = array(
     5106 => (object) array( 'ID' => 5106, 'post_type' => 'product', 'post_status' => 'publish',
         'post_title' => 'Bateria AGM 12 V 4 Ah', 'post_excerpt' => 'Bateria para moto',
         'post_content' => 'Tecnologia AGM, no litio.' ),
     2886 => (object) array( 'ID' => 2886, 'post_type' => 'product', 'post_status' => 'publish',
         'post_title' => 'Baliza V16 sin geolocalizacion', 'post_excerpt' => 'No conectada', 'post_content' => '' ),
+    7777 => (object) array( 'ID' => 7777, 'post_type' => 'product', 'post_status' => 'publish',
+        'post_title' => 'Pila', 'post_excerpt' => '', 'post_content' => '' ),
 );
 class WP_Error {
     private $code;
@@ -64,6 +67,13 @@ class TCAI_Engine {
     public static function enabled( $owner ) { return $GLOBALS['authorized']; }
     public static function register( $owner, $name, $contract ) { self::$contract = $contract; return true; }
     public static function settings() { return array( 'model' => 'test-model' ); }
+    public static function preview( $owner, $name, $input ) {
+        ++$GLOBALS['preview_calls'];
+        return array( 'model' => 'test-model', 'product_json_bytes' => strlen( $input ),
+            'input_tokens_approx' => 240, 'output_token_cap' => 1024,
+            'reserve_micro_usd' => 900, 'available_micro_usd' => 1000000, 'settings_ready' => true,
+            'authorized' => $GLOBALS['authorized'], 'can_send' => $GLOBALS['authorized'] );
+    }
     public static function ledger() { return array( 'history' => array( array( 'plugin' => TCV_Pro_AI_Review::OWNER, 'operation' => TCV_Pro_AI_Review::OPERATION, 'input' => 135, 'output' => 170, 'estimated' => 55 ) ) ); }
     public static function execute( $owner, $name, $input ) {
         ++$GLOBALS['api_calls'];
@@ -92,12 +102,27 @@ $input = TCV_Pro_AI_Review::prepare( 5106 );
 check( is_array( $input ) && $input['declared']['title'] === 'Bateria AGM 12 V 4 Ah', 'read-only product identity extraction' );
 check( $input['current']['proposals'][0]['label'] === 'Litio', 'local hypotheses separate from declared facts' );
 check( ! isset( $input['declared']['customer'] ) && strlen( wp_json_encode( $input ) ) < 11000, 'compact allowed fields only' );
+check( TCV_Pro_AI_Review::context_sufficient( $input ), 'product has enough facts for a useful review' );
+check( ! TCV_Pro_AI_Review::context_sufficient( TCV_Pro_AI_Review::prepare( 7777 ) ), 'sparse product blocked before spending' );
+$before = serialize( $GLOBALS['opts'] );
+$preview = TCV_Pro_AI_Review::simulate( 5106 );
+check( is_array( $preview ) && $preview['json_bytes'] > 0 && $preview['estimate']['input_tokens_approx'] === 240, 'free simulation reads actual JSON and estimated tokens' );
+check( $GLOBALS['api_calls'] === 0 && $GLOBALS['preview_calls'] === 1 && serialize( $GLOBALS['opts'] ) === $before, 'simulation does not call API or write options' );
 check( is_wp_error( TCV_Pro_AI_Review::prepare( 999 ) ), 'absent products rejected' );
 check( count( TCV_Pro_AI_Review::select_ids( 50, '5106,2886,5106' ) ) === 2, 'IDs deduplicated' );
 check( ! TCV_Pro_AI_Review::select_ids( 50, '5106,evil' ), 'invalid ID list rejected' );
 check( count( TCV_Pro_AI_Review::select_ids( 100, '' ) ) === 2, 'bounded automatic sample' );
 $valid = TCAI_Engine::execute( '', '', wp_json_encode( $input ) );
 check( TCV_Pro_AI_Review::validate_response( $valid ), 'valid compact diagnostic' );
+$verbose = $valid;
+$verbose['findings'][0]['reason'] = str_repeat( 'Explicacion innecesaria. ', 15 );
+check( ! TCV_Pro_AI_Review::validate_response( $verbose ), 'long irrelevant explanation rejected' );
+$verbose = $valid;
+$verbose['summary'] = str_repeat( 'Resumen excesivo ', 18 );
+check( ! TCV_Pro_AI_Review::validate_response( $verbose ), 'verbose summary rejected' );
+$contradiction = $valid;
+$contradiction['status'] = 'coherent';
+check( ! TCV_Pro_AI_Review::validate_response( $contradiction ), 'coherent response cannot contain errors' );
 check( TCV_Pro_AI_Review::score( $valid['scores'] ) === 73, 'weighted rating deterministic' );
 check( TCV_Pro_AI_Review::evidence_exists( $valid, $input ), 'evidence points to present input field' );
 $bad_evidence = $valid;
@@ -116,6 +141,12 @@ check( ! is_wp_error( $r1 ) && $GLOBALS['api_calls'] === 1 && 'success' === $r1[
 $r2 = TCV_Pro_AI_Review::step();
 check( ! is_wp_error( $r2 ) && $GLOBALS['api_calls'] === 1 && 'reused' === $r2['status'], 'same input reused without extra call' );
 check( TCV_Pro_AI_Review::job()['status'] === 'completed', 'job completes' );
+$reused = TCV_Pro_AI_Review::simulate( 5106 );
+check( $reused['reused'] && $GLOBALS['api_calls'] === 1, 'simulation detects reusable answer at zero additional cost' );
+update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0, 'ids' => array( 7777 ), 'results' => array() ) );
+$blocked = TCV_Pro_AI_Review::step();
+check( is_wp_error( $blocked ) && 'tcv_ai_context' === $blocked->get_error_code() && $GLOBALS['api_calls'] === 1 &&
+    TCV_Pro_AI_Review::job()['cursor'] === 0, 'insufficient evidence prevents a paid request' );
 $GLOBALS['authorized'] = false;
 check( is_wp_error( TCV_Pro_AI_Review::step() ) && $GLOBALS['api_calls'] === 1, 'authorization required' );
 echo "Semantic AI review smoke OK\n";
