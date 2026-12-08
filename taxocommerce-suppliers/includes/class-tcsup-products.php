@@ -92,14 +92,22 @@ final class TCSUP_Products {
 					'meta_value'     => $external, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Supplier identity lookup restricted to bounded product IDs.
 				)
 			);
+			$matches = array();
+			$country = strtoupper( trim( (string) ( $row['pais_origen'] ?? '' ) ) );
 			foreach ( $posts as $candidate ) {
 				if ( 0 === strcasecmp( (string) get_post_meta( $candidate, '_seo_proveedor', true ), $provider ) ) {
-					$country = strtoupper( (string) ( $row['pais_origen'] ?? '' ) );
-					$linked_country = strtoupper( (string) get_post_meta( $candidate, '_seo_proveedor_pais', true ) );
-					if ( '' === $country || '' === $linked_country || $country === $linked_country ) {
-						return absint( $candidate );
+					$linked_country = strtoupper( trim( (string) get_post_meta( $candidate, '_seo_proveedor_pais', true ) ) );
+					$product_country = strtoupper( trim( (string) get_post_meta( $candidate, '_seo_pais_origen', true ) ) );
+					if ( '' === $country || ( ( '' === $linked_country || $country === $linked_country ) && ( '' === $product_country || $country === $product_country ) ) ) {
+						$matches[] = absint( $candidate );
 					}
 				}
+			}
+			if ( count( $matches ) > 1 || count( $posts ) >= 20 ) {
+				return new WP_Error( 'tcsup_market_conflict', __( 'The supplier market conflicts with the WooCommerce product country.', 'taxocommerce-suppliers' ) );
+			}
+			if ( $matches ) {
+				return $matches[0];
 			}
 		}
 
