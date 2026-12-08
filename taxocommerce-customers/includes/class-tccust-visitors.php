@@ -70,7 +70,7 @@ final class TCCUST_Visitors {
 	private static function permissions( $settings, $mode ) {
 		$deny = array( 'memory' => false, 'statistics' => false );
 		if ( 'insights' === $mode ) {
-			$memory = (bool) taxocommerce_insights_has_consent( 'preferences' );
+			$memory = ! isset( $_COOKIE['tci_consent_pending'] ) && (bool) taxocommerce_insights_has_consent( 'preferences' );
 			return array( 'memory' => $memory, 'statistics' => $memory && (bool) taxocommerce_insights_has_consent( 'statistics' ) );
 		}
 		if ( 'standalone' !== $mode ) {
@@ -160,6 +160,9 @@ final class TCCUST_Visitors {
 			'category' => is_tax( 'product_cat' ) ? absint( get_queried_object_id() ) : 0,
 			'endpoint' => admin_url( 'admin-ajax.php' ),
 			'nonce' => wp_create_nonce( 'tccust_visitor_count' ),
+			'savedText' => __( 'Visitor settings saved.', 'taxocommerce-customers' ),
+			'clearedText' => __( 'Browsing memory cleared.', 'taxocommerce-customers' ),
+			'errorText' => __( 'The browser could not save your choices.', 'taxocommerce-customers' ),
 		), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';', 'before' );
 	}
 
@@ -171,7 +174,7 @@ final class TCCUST_Visitors {
 		}
 		// Site-wide markup only: never render one visitor's state into a shared cache.
 		echo '<details id="tccust-visitor-controls" hidden><summary>' . esc_html__( 'Browsing memory', 'taxocommerce-customers' ) . '</summary>';
-		echo '<p>' . esc_html__( 'Remember recent products and categories in this browser for up to 90 days. No individual browsing history is stored on our server.', 'taxocommerce-customers' ) . '</p>';
+		echo '<p>' . esc_html__( 'Remember recent products and categories in this browser for up to 90 days. The browser visit counter expires after 90 days of inactivity. No individual browsing history is stored on our server.', 'taxocommerce-customers' ) . '</p>';
 		if ( 'standalone' === $mode ) {
 			echo '<label><input id="tccust-visitor-memory" type="checkbox"> ' . esc_html__( 'Remember my browsing', 'taxocommerce-customers' ) . '</label><br>';
 			echo '<label><input id="tccust-visitor-statistics" type="checkbox"> ' . esc_html__( 'Share aggregate return-visit statistics', 'taxocommerce-customers' ) . '</label><br>';
@@ -180,11 +183,15 @@ final class TCCUST_Visitors {
 			echo '<p>' . esc_html__( 'Manage permissions in the site cookie preferences. Return-visit statistics require both preferences and statistics consent.', 'taxocommerce-customers' ) . '</p>';
 		}
 		echo '<button id="tccust-visitor-clear" type="button">' . esc_html__( 'Clear browsing memory', 'taxocommerce-customers' ) . '</button>';
+		echo '<p id="tccust-visitor-status" role="status" aria-live="polite"></p>';
 		echo '<p><a href="' . esc_url( $settings['policy'] ) . '">' . esc_html__( 'Privacy policy', 'taxocommerce-customers' ) . '</a></p></details>';
 	}
 
 	/** One best-effort report per opted-in browser session; no server visitor identifier. */
 	public static function count_session() {
+		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+			wp_send_json_error( array( 'reason' => 'method' ), 405 );
+		}
 		check_ajax_referer( 'tccust_visitor_count', 'nonce' );
 		$settings = self::settings();
 		$mode = self::mode( $settings );
@@ -270,6 +277,8 @@ final class TCCUST_Visitors {
 
 	public static function reset() {
 		self::admin_guard( 'tccust_visitor_reset' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by admin_guard above.
+		if ( empty( $_POST['confirm_reset'] ) ) { self::redirect( 'review' ); }
 		global $wpdb;
 		if ( self::table_exists() ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Explicit administrator reset of aggregate counters only.
@@ -324,11 +333,11 @@ final class TCCUST_Visitors {
 			echo '<p><label><input type="checkbox" name="enabled" value="1" ' . checked( ! empty( $settings['enabled'] ), true, false ) . '> ' . esc_html__( 'Enable browsing memory', 'taxocommerce-customers' ) . '</label></p>';
 			echo '<p><label>' . esc_html__( 'Privacy policy', 'taxocommerce-customers' ) . ' <input class="regular-text" type="url" name="policy" value="' . esc_attr( $settings['policy'] ?: get_privacy_policy_url() ) . '"></label></p>';
 			echo '<p><label><input type="checkbox" name="reviewed" value="1"> ' . esc_html__( 'I have reviewed the local browsing purpose and aggregate statistics, updated the policy, and renewed existing consent if required.', 'taxocommerce-customers' ) . '</label></p>';
-			echo '<p>' . esc_html__( 'With Insights, update its legal texts and consent revision before enabling. Without a compatible active manager, independent choices appear in the footer. Clear any shared page cache after saving.', 'taxocommerce-customers' ) . '</p>';
+			echo '<p>' . esc_html__( 'With Insights, update its legal texts and consent revision before enabling. When no consent manager is active, independent choices appear in the footer. An unknown provider pauses collection. Clear any shared page cache after saving.', 'taxocommerce-customers' ) . '</p>';
 			submit_button( __( 'Save choices', 'taxocommerce-customers' ) );
 			echo '</form><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tccust_visitor_reset">';
 			wp_nonce_field( 'tccust_visitor_reset' );
-			echo '<p><label><input type="checkbox" required> ' . esc_html__( 'Confirm clearing all aggregate counters', 'taxocommerce-customers' ) . '</label></p>';
+			echo '<p><label><input type="checkbox" name="confirm_reset" value="1" required> ' . esc_html__( 'Confirm clearing all aggregate counters', 'taxocommerce-customers' ) . '</label></p>';
 			submit_button( __( 'Clear aggregate counters', 'taxocommerce-customers' ), 'secondary' );
 			echo '</form>';
 		}
