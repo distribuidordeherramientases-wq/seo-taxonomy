@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-dependiente 0.3.50\n"
+"Project-Id-Version: taxocommerce-dependiente 0.3.69\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2502,3 +2502,7 @@ msgstr "© %1$s %2$s"
 #: templates/assistant-page.php:101
 msgid "Volver al inicio"
 msgstr "Retour à l’accueil"
+
+#: includes/class-tcd-admin.php:380
+msgid "El aprendizaje y el mantenimiento continuo pueden consumir bastante CPU y memoria, especialmente en catálogos grandes. En alojamientos compartidos, usa prioridad 1 o 2 y evita ejecutar otros trabajos intensivos al mismo tiempo. La autorregulación local no garantiza respetar el límite global del alojamiento."
+msgstr "L’apprentissage et la maintenance continue peuvent consommer beaucoup de CPU et de mémoire, notamment pour les grands catalogues. Sur un hébergement mutualisé, utilisez la priorité 1 ou 2 et évitez d’exécuter simultanément d’autres tâches intensives. La régulation locale de la charge ne garantit pas le respect de la limite globale de l’hébergement."

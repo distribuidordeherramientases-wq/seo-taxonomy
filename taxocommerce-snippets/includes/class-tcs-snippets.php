@@ -37,7 +37,7 @@ final class TCS_Snippets {
             'name'               => __( 'Fragmentos', 'taxocommerce-snippets' ),
             'singular_name'      => __( 'Fragmento', 'taxocommerce-snippets' ),
             'menu_name'          => __( 'TaxoCommerce Snippets', 'taxocommerce-snippets' ),
-            'all_items'          => __( 'Todos los fragmentos', 'taxocommerce-snippets' ),
+            'all_items'          => __( 'Snippets', 'taxocommerce-snippets' ),
             'add_new'            => __( 'Añadir', 'taxocommerce-snippets' ),
             'add_new_item'       => __( 'Nuevo fragmento', 'taxocommerce-snippets' ),
             'edit_item'          => __( 'Editar fragmento', 'taxocommerce-snippets' ),

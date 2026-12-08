@@ -6,7 +6,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 ?>
-<p><?php esc_html_e( 'Versión 0.1.2; fecha de publicación 2026-12-08; WordPress 6.5 o superior; PHP 7.4 o superior. Plugin independiente, sin tablas propias ni dependencias TaxoCommerce.', 'taxocommerce-snippets' ); ?></p>
+<p><?php esc_html_e( 'Versión 0.1.3; fecha de publicación 2026-12-08; WordPress 6.5 o superior; PHP 7.4 o superior. Plugin independiente, sin tablas propias ni dependencias TaxoCommerce.', 'taxocommerce-snippets' ); ?></p>
 <h2><?php esc_html_e( 'Arquitectura de datos', 'taxocommerce-snippets' ); ?></h2>
 <p><?php esc_html_e( 'Navegación: con Core activo, Snippets y sus manuales se integran bajo el menú TaxoCommerce Core; sin Core, se conserva el menú independiente. El registro informativo en Core es opcional, sin dependencias obligatorias.', 'taxocommerce-snippets' ); ?></p>
 <p><code>tcs_snippet</code> — <?php esc_html_e( 'tipo de contenido privado, sin REST, rutas públicas ni búsquedas; solamente administradores con manage_options.', 'taxocommerce-snippets' ); ?></p>

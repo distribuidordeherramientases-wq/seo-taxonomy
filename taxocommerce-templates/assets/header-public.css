@@ -238,3 +238,44 @@ body.tct-header-storefront #masthead > .col-full {
     .tct-site-header .tct-header-logo,
     .tct-site-header .tct-header-image { max-height: 76px; }
 }
+
+/* Footers share the safe Header block primitives, but remain a distinct landmark. */
+.tct-site-footer .tct-header-layout {
+    padding-top: 32px;
+    padding-bottom: 24px;
+}
+.tct-site-footer .tct-header-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 22px;
+}
+.tct-site-footer .tct-header-column {
+    align-items: flex-start;
+    align-content: flex-start;
+    flex: var(--tct-header-column, 1) 1 190px;
+}
+.tct-site-footer .tct-header-menu a {
+    min-height: 34px;
+    padding: 4px 2px;
+}
+.tct-site-footer .tct-header-copyright {
+    font-size: .88em;
+}
+body.tct-footer-storefront #colophon.site-footer {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+body.tct-footer-storefront #colophon.site-footer > .col-full {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+@media (max-width:767px) {
+    .tct-site-footer .tct-header-column {
+        flex: 1 1 100%;
+    }
+    .tct-site-footer .tct-header-layout {
+        padding: 22px 14px;
+    }
+}

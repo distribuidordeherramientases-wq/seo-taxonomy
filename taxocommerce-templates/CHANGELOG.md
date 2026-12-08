@@ -1,3 +1,11 @@
+## [0.4.51] — 2026-12-08 — Diseñador del pie de página reutilizando Cabecera (#3415)
+
+- Nueva pestaña **Pie de página**: composición con el mismo editor de bloques, filas y columnas, paletas, shortcodes registrados, menús, imágenes, contacto y enlaces de la cabecera; incorpora bloque de derechos de autor dinámicos.
+- Borradores y publicaciones independientes por mercado y dispositivos, con publicación explícita, recuperación del pie anterior, desactivación y protección de revisiones concurrentes; ningún borrador se activa al actualizar el plugin.
+- Vista previa aislada, auditoría JSON y HTML copiable/descargable mediante el renderizador HTML compartido. El pie conserva la semántica HTML `<footer>` y utiliza una presentación responsive propia sin duplicar la lógica de bloques.
+- Integración automática con Storefront, GeneratePress y partes footer de temas de bloques; `[taxocommerce_footer]` como integración explícita de otros temas. Preserva callbacks de terceros, el tema original si se desactiva y todas las opciones de cabecera.
+- Manuales de usuario/técnico y pruebas de publicación, mercados, permisos, render, recuperación y adaptadores; solo STAGING/Focazul, nunca producción.
+
 ## [0.4.50] — 2026-12-08 — Market routing consistency (#3402)
 
 - Use one product pilot market decision in the main router and fallback dispatcher; explicit country takes precedence over category slugs and ambiguous legacy markets cannot select a foreign pilot. Reuse the international structural view for primary and secondary hubs, preserving same-market parent/child/category links, content, locale, menus and external image policy. Spanish variants, published headers, external shortcode blocks and existing designs remain available. Issue #3402.

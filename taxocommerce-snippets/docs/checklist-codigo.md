@@ -11,6 +11,7 @@
 - [x] Alias personalizados, validación de sintaxis y conflictos, sin sobrescribir shortcodes existentes.
 - [x] HTML permitido y composición con shortcodes registrados; límite de profundidad y ciclos.
 - [x] Compatibilidad con shortcodes anteriores identificados por ID.
+- [x] Solo una entrada TaxoCommerce Core y pestañas internas, manteniendo el CPT y las rutas nativas.
 - [x] Prueba de regresión propia para nombres, estados y recursión.
 - [x] Textos del administrador envueltos con funciones gettext y salida escapada.
 - [x] Documentos y changelog separados de la lógica.
