@@ -67,6 +67,11 @@ function storefront_header_cart() { echo '<div>Native cart</div>'; }
 function storefront_primary_navigation_wrapper_close() { echo '</div></div>'; }
 function tct_test_third_party_header() { echo '<div>Third party header</div>'; }
 function tct_test_third_party_navigation() { echo '<div>Third party navigation</div>'; }
+function generate_construct_footer_widgets() { echo '<aside>Theme footer widgets</aside>'; }
+function generate_construct_footer() { echo '<footer>Theme footer</footer>'; }
+function storefront_footer_widgets() { echo '<aside>Storefront footer widgets</aside>'; }
+function storefront_credit() { echo '<div>Storefront credit</div>'; }
+function tct_test_third_party_footer() { echo '<p>Third party footer</p>'; }
 final class TaxoCommerce_Templates {
     public static function policies_enabled() { return $GLOBALS['tct_test_front']['policies']; }
 }
@@ -75,13 +80,13 @@ final class TCT_Designs {
     public static function market_for_request() { return $GLOBALS['tct_test_front']['market']; }
 }
 final class TCT_Header_Publication {
-    public static function active( $market ) { return $GLOBALS['tct_test_front']['publications'][ $market ] ?? null; }
+    public static function active( $market, $part = 'header' ) { return 'footer' === $part ? ( $GLOBALS['tct_test_front']['footers'][ $market ] ?? null ) : ( $GLOBALS['tct_test_front']['publications'][ $market ] ?? null ); }
 }
 final class TCT_Header_Renderer {
-    public static function render_pair( $layouts, $market, $wrapper = 'header' ) {
+    public static function render_pair( $layouts, $market, $wrapper = 'header', $part = 'header' ) {
         $GLOBALS['tct_test_front']['rendered_markets'][] = $market;
-        $tag = 'div' === $wrapper ? 'div' : 'header';
-        return '<' . $tag . ' data-market="' . htmlspecialchars( $market, ENT_QUOTES, 'UTF-8' ) . '">Published header</' . $tag . '>';
+        $tag = 'div' === $wrapper ? 'div' : ( 'footer' === $part ? 'footer' : 'header' );
+        return '<' . $tag . ' data-market="' . htmlspecialchars( $market, ENT_QUOTES, 'UTF-8' ) . '">Published ' . $part . '</' . $tag . '>';
     }
 }
 require_once dirname( __DIR__ ) . '/includes/class-tct-header-frontend.php';
@@ -233,6 +238,68 @@ foreach ( array( 'Native brand', 'Native secondary', 'Native search', 'Native na
     expect_frontend( false !== strpos( $storefront_fallback, $native ), 'Storefront restores original callback output: ' . $native );
 }
 expect_frontend( array( 'existing' ) === apply_filters( 'body_class', array( 'existing' ) ), 'Storefront spacing is unchanged without a publication' );
+
+// Footer uses the same block renderer but owns separate callbacks, data and market.
+require_once dirname( __DIR__ ) . '/includes/class-tct-footer-frontend.php';
+$GLOBALS['tct_test_front']['theme'] = 'generatepress';
+$GLOBALS['tct_test_front']['policies'] = false;
+TCT_Footer_Frontend::boot();
+expect_frontend( isset( $GLOBALS['tct_test_front']['shortcodes']['taxocommerce_footer'] ), 'footer shortcode is registered while policies are suspended' );
+expect_frontend( false === has_action( 'get_footer', array( 'TCT_Footer_Frontend', 'prepare_theme' ) ), 'inactive policies never adapt theme footer' );
+
+$GLOBALS['tct_test_front']['policies'] = true;
+TCT_Footer_Frontend::boot();
+expect_frontend( 100 === has_action( 'get_footer', array( 'TCT_Footer_Frontend', 'prepare_theme' ) ), 'footer waits for get_footer to resolve route market' );
+add_action( 'generate_footer', 'generate_construct_footer_widgets', 5 );
+add_action( 'generate_footer', 'generate_construct_footer', 10 );
+add_action( 'generate_footer', 'tct_test_third_party_footer', 15 );
+$GLOBALS['tct_test_front']['footers'] = array();
+TCT_Footer_Frontend::prepare_theme();
+expect_frontend( 10 === has_action( 'generate_footer', 'generate_construct_footer' ), 'no published footer leaves GeneratePress unchanged' );
+$GLOBALS['tct_test_front']['footers']['ES'] = $pair;
+TCT_Footer_Frontend::prepare_theme();
+expect_frontend( false === has_action( 'generate_footer', 'generate_construct_footer' ), 'published footer replaces native GeneratePress callback' );
+ob_start();
+do_action( 'generate_footer' );
+$gp_footer = ob_get_clean();
+expect_frontend( 1 === substr_count( $gp_footer, 'Published footer' ) && 1 === substr_count( $gp_footer, '<footer' ), 'GeneratePress emits one published semantic footer' );
+expect_frontend( false === strpos( $gp_footer, 'Theme footer' ) && false !== strpos( $gp_footer, 'Third party footer' ), 'GeneratePress preserves third-party footer callback' );
+$GLOBALS['tct_test_front']['styles'] = array();
+TCT_Footer_Frontend::enqueue();
+expect_frontend( isset( $GLOBALS['tct_test_front']['styles']['tct-header-public'] ), 'footer uses shared responsive renderer stylesheet' );
+expect_frontend( 'original' === TCT_Footer_Frontend::template_part( 'original', array( 'attrs' => array( 'area' => 'header' ) ) ), 'footer never replaces a header block part' );
+expect_frontend( false !== strpos( TCT_Footer_Frontend::template_part( 'original', array( 'attrs' => array( 'area' => 'footer' ) ) ), 'Published footer' ), 'footer block template part is replaced' );
+$GLOBALS['tct_test_front']['footers']['FR'] = $pair;
+$GLOBALS['tct_test_front']['market'] = 'DE';
+expect_frontend( '' === TCT_Footer_Frontend::render_current(), 'footer never borrows a different market' );
+$GLOBALS['tct_test_front']['market'] = 'ES';
+$GLOBALS['tct_test_front']['policies'] = false;
+ob_start();
+do_action( 'generate_footer' );
+$gp_fallback = ob_get_clean();
+expect_frontend( false !== strpos( $gp_fallback, 'Theme footer' ) && false === strpos( $gp_fallback, 'Published footer' ), 'GeneratePress restores native footer while policies are suspended' );
+$GLOBALS['tct_test_front']['policies'] = true;
+$GLOBALS['tct_test_front']['theme'] = 'storefront';
+add_action( 'storefront_footer', 'storefront_footer_widgets', 10 );
+add_action( 'storefront_footer', 'storefront_credit', 20 );
+add_action( 'storefront_footer', 'tct_test_third_party_footer', 25 );
+TCT_Footer_Frontend::prepare_theme();
+ob_start();
+do_action( 'storefront_footer' );
+$sf_footer = ob_get_clean();
+expect_frontend( false !== strpos( $sf_footer, 'Published footer' ) && false !== strpos( $sf_footer, '<div data-market=' ), 'Storefront renders footer inside existing landmark' );
+expect_frontend( false === strpos( $sf_footer, 'Storefront footer widgets' ) && false === strpos( $sf_footer, 'Storefront credit' ), 'Storefront replaces only native footer content' );
+expect_frontend( false !== strpos( $sf_footer, 'Third party footer' ), 'Storefront third-party callbacks remain' );
+expect_frontend( in_array( 'tct-footer-storefront', apply_filters( 'body_class', array() ), true ), 'Storefront active footer receives scoped CSS class' );
+unset( $GLOBALS['tct_test_front']['footers']['ES'] );
+ob_start();
+do_action( 'storefront_footer' );
+$sf_fallback = ob_get_clean();
+expect_frontend( false !== strpos( $sf_fallback, 'Storefront footer widgets' ) && false !== strpos( $sf_fallback, 'Storefront credit' ), 'Storefront original footer restored after deactivation' );
+expect_frontend( array() === apply_filters( 'body_class', array() ), 'Storefront CSS modifier off after deactivation' );
+$GLOBALS['tct_test_front']['theme'] = 'other-classic';
+expect_frontend( 'template' === TCT_Header_Frontend::integration_status( 'footer' )['mode'], 'unknown classic theme exposes only shortcode' );
+expect_frontend( '[taxocommerce_footer]' === TCT_Header_Frontend::integration_status( 'footer' )['shortcode'], 'footer integration status advertises correct shortcode' );
 
 define( 'REST_REQUEST', true );
 expect_frontend( '' === TCT_Header_Frontend::shortcode(), 'REST response never receives site header markup' );
