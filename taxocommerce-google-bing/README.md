@@ -91,6 +91,16 @@ The GitHub Actions workflow validates PHP syntax, local-only report rendering, e
 - Kept existing internal slugs/options for backward compatibility.
 - Standardized active Insights UI text to English.
 
+## Consentimientos del visitante (1.1.109)
+
+Al aceptar, rechazar o guardar las preferencias, el banner desaparece sin esperar a WordPress ni recargar la página. La decisión pendiente se conserva en una cookie propia durante un máximo de 24 horas y se registra de forma asíncrona (timeout de seis segundos, tres intentos como máximo por documento). Si la respuesta se pierde, la navegación normal reanuda el mismo identificador. No se conceden permisos opcionales hasta verificar la evidencia SQL. La cookie confirmada mantiene los 180 días y la revisión legal anterior.
+
+La tabla existente conserva todas sus filas y añade un identificador de decisión nullable con un índice único por finalidad. El registro escribe las tres finalidades de manera agrupada y verifica el resultado antes de confirmar. Los reintentos no sobrescriben evidencias previas. Una migración fallida o una respuesta AJAX incorrecta no autorizan seguimiento.
+
+Los identificadores válidos de GA4 y Clarity configurados mediante los proveedores canónicos pueden iniciar medición de la página actual tras confirmar el consentimiento; no se ejecuta HTML devuelto por AJAX. GTM, etiquetas personalizadas y eventos PHP de ecommerce se conservan para la siguiente navegación natural. La retirada de estadísticas o marketing previamente autorizados puede requerir una recarga de seguridad para detener scripts ya ejecutados; nunca espera al registro SQL.
+
+Validación sin red: `node tests/consent-browser-smoke.js`, `php tests/consent-smoke.php`, `php tests/consent-ledger-smoke.php` y `php tests/head-tags-smoke.php`. La migración real, la red de GA4/Clarity y el navegador interno de Facebook deben comprobarse en STAGING antes de PRO.
+
 ## Etiquetas dinámicas de cabecera (Head tags)
 
 La pestaña **Etiquetas de cabecera** de Insights permite a un administrador con permisos `manage_options` y `unfiltered_html` pegar el **fragmento HTML completo** facilitado por Google, Bing, Microsoft Clarity u otro proveedor, sin editar `header.php`, archivos de tema ni plantillas.
