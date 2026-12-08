@@ -103,7 +103,7 @@ final class TCT_Header_Frontend {
      *
      * @return array
      */
-    public static function integration_status() {
+    public static function integration_status( $part = 'header' ) {
         $mode = 'template';
         if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
             $mode = 'block_theme';
@@ -115,7 +115,7 @@ final class TCT_Header_Frontend {
         return array(
             'mode' => $mode,
             'automatic_theme_header' => 'template' !== $mode,
-            'shortcode' => '[taxocommerce_header]',
+            'shortcode' => 'footer' === $part ? '[taxocommerce_footer]' : '[taxocommerce_header]',
         );
     }
 
