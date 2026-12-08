@@ -462,12 +462,14 @@ final class TaxoCommerce_System_Check_Coherence {
     }
 
     private static function public_report( array $run ) {
-        return array( 'schema' => 1, 'mode' => $run['mode'] ?? 'manual', 'coverage' => $run['coverage'] ?? array(),
+        $last = $run['results'][ count( $run['results'] ) - 1 ] ?? array();
+        return array( 'schema' => 1, 'updated_at' => $run['updated_at'] ?? ( $last['observed_at'] ?? $run['started_at'] ), 'mode' => $run['mode'] ?? 'manual', 'coverage' => $run['coverage'] ?? array(),
             'discovered_markets' => $run['discovered_markets'] ?? null, 'default_market' => $run['default_market'] ?? null, 'source' => 'anonymous_same_site_html', 'site' => home_url( '/' ), 'started_at' => $run['started_at'], 'status' => $run['status'],
             'total' => count( $run['samples'] ), 'processed' => count( $run['results'] ), 'profiles' => $run['profiles'], 'results' => $run['results'] );
     }
 
-    private static function store( array $run ) {
+    private static function store( array &$run ) {
+        $run['updated_at'] = gmdate( 'c' );
         set_transient( self::transient_key(), $run, HOUR_IN_SECONDS );
     }
 
@@ -477,7 +479,7 @@ final class TaxoCommerce_System_Check_Coherence {
         }
         check_ajax_referer( 'taxocommerce_system_check_coherence', 'nonce' );
         $command = isset( $_POST['command'] ) && is_string( $_POST['command'] ) ? sanitize_key( wp_unslash( $_POST['command'] ) ) : '';
-        if ( ! in_array( $command, array( 'start', 'start_auto', 'stop', 'step' ), true ) ) {
+        if ( ! in_array( $command, array( 'start', 'start_auto', 'status', 'pause', 'resume', 'stop', 'step' ), true ) ) {
             wp_send_json_error( array( 'message' => __( 'Invalid operation.', 'taxocommerce-system-check' ) ), 400 );
         }
         // Decode and sanitize all request inputs in this nonce-verified handler.
@@ -512,6 +514,18 @@ final class TaxoCommerce_System_Check_Coherence {
 
     private static function command( $command, $json, $token, $index ) {
         $run = get_transient( self::transient_key() );
+        // Status is scoped to the authenticated administrator. A supplied token
+        // must still match, so an old tab cannot take over a replacement run.
+        if ( 'status' === $command ) {
+            if ( '' !== $token && is_array( $run ) && ! hash_equals( $run['token'], $token ) ) {
+                return self::outcome( 409, array( 'message' => __( 'Sample changed. Start a new check.', 'taxocommerce-system-check' ) ) );
+            }
+            return self::outcome( 200, array( 'token' => is_array( $run ) ? $run['token'] : '',
+                'report' => is_array( $run ) ? self::public_report( $run ) : null ) );
+        }
+        if ( in_array( $command, array( 'start', 'start_auto' ), true ) && is_array( $run ) && in_array( $run['status'], array( 'running', 'paused' ), true ) ) {
+            return self::outcome( 409, array( 'message' => __( 'Another check is active. Retry later.', 'taxocommerce-system-check' ) ) );
+        }
         if ( 'start_auto' === $command ) {
             if ( ! class_exists( 'TaxoCommerce_System_Check_Coherence_Sample', false ) ) {
                 return self::outcome( 503, array( 'message' => __( 'Coherence module is unavailable.', 'taxocommerce-system-check' ) ) );
@@ -537,12 +551,25 @@ final class TaxoCommerce_System_Check_Coherence {
             self::store( $run );
             return self::outcome( 200, array( 'token' => $run['token'], 'report' => self::public_report( $run ) ) );
         }
-        if ( ! is_array( $run ) || ! hash_equals( $run['token'], $token ) || 'running' !== $run['status'] ) {
+        if ( ! is_array( $run ) || ! hash_equals( $run['token'], $token ) ) {
             return self::outcome( 409, array( 'message' => __( 'No active sample. Start a new check.', 'taxocommerce-system-check' ) ) );
         }
-        if ( 'stop' === $command ) {
-            $run['status'] = 'stopped';
-            self::store( $run );
+        // Terminal reports are immutable, and repeated control commands are
+        // harmless if the previous response was lost on the network.
+        if ( in_array( $run['status'], array( 'stopped', 'complete' ), true ) ) {
+            return self::outcome( 200, array( 'report' => self::public_report( $run ) ) );
+        }
+        if ( in_array( $command, array( 'pause', 'resume', 'stop' ), true ) ) {
+            $status = array( 'pause' => 'paused', 'resume' => 'running', 'stop' => 'stopped' )[ $command ];
+            if ( $run['status'] !== $status ) {
+                $run['status'] = $status;
+                self::store( $run );
+            }
+            return self::outcome( 200, array( 'report' => self::public_report( $run ) ) );
+        }
+        // A paused run cannot be advanced by a stale tab. A step whose
+        // response was lost returns the checkpoint instead of probing again.
+        if ( 'running' !== $run['status'] || ( $index >= 0 && $index < count( $run['results'] ) ) ) {
             return self::outcome( 200, array( 'report' => self::public_report( $run ) ) );
         }
         $cooldown = (float) get_transient( 'tcs_coherence_next_probe' );
@@ -567,6 +594,14 @@ final class TaxoCommerce_System_Check_Coherence {
         set_transient( 'tcs_coherence_next_probe', $run['next_at'], 5 );
         if ( count( $run['results'] ) === count( $run['samples'] ) ) {
             $run['status'] = 'complete';
+        } else {
+            // Persist the existing protective pause even if the browser
+            // disconnects before it receives this response.
+            $http = $result['checks']['http'] ?? array();
+            $code = $http['evidence']['status'] ?? 0;
+            if ( in_array( $code, array( 423, 429, 500, 502, 503, 504 ), true ) || 'http_failed' === ( $http['reason'] ?? '' ) ) {
+                $run['status'] = 'paused';
+            }
         }
         self::store( $run );
         return self::outcome( 200, array( 'report' => self::public_report( $run ) ) );
@@ -639,6 +674,7 @@ final class TaxoCommerce_System_Check_Coherence {
             'url' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'taxocommerce_system_check_coherence' ),
             'profiles' => get_option( self::OPTION, array() ), 'fields' => $fields, 'suggestions' => self::suggestions(),
             'report' => is_array( $run ) ? self::public_report( $run ) : null,
+            'token' => is_array( $run ) ? $run['token'] : '',
             'labels' => array(
                 'remove' => __( 'Remove market', 'taxocommerce-system-check' ), 'market' => __( 'Market', 'taxocommerce-system-check' ),
                 'page' => __( 'Page', 'taxocommerce-system-check' ), 'check' => __( 'Check', 'taxocommerce-system-check' ),
@@ -651,6 +687,8 @@ final class TaxoCommerce_System_Check_Coherence {
                 'running' => __( 'Running', 'taxocommerce-system-check' ), 'stopped' => __( 'Stopped', 'taxocommerce-system-check' ),
                 'complete' => __( 'Complete', 'taxocommerce-system-check' ), 'paused' => __( 'Paused', 'taxocommerce-system-check' ),
                 'failed' => __( 'Check interrupted. Saved results are retained.', 'taxocommerce-system-check' ),
+                'browser_idle' => __( 'The browser is not processing batches; press Resume to continue.', 'taxocommerce-system-check' ),
+                'last_updated' => __( 'Last updated', 'taxocommerce-system-check' ),
                 'limit' => __( 'Maximum 5 markets and 20 pages in total.', 'taxocommerce-system-check' ),
                 'declared_language' => __( 'Declared HTML language', 'taxocommerce-system-check' ),
                 'menu_rules' => __( 'Configured menu rules', 'taxocommerce-system-check' ),
