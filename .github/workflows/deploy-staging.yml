@@ -102,7 +102,12 @@ jobs:
               php -l "$slug/tests/linkedin-oauth-smoke.php"
               php "$slug/tests/linkedin-oauth-smoke.php"
             fi
+            if [ "$slug" = "taxocommerce-core" ]; then
+              php .github/tests/taxocommerce-core/menu-page-countries-smoke.php
+            fi
             if [ "$slug" = "taxocommerce-templates" ]; then
+              php "$slug/tests/market-routing-smoke.php"
+              php "$slug/tests/smoke.php"
               php "$slug/tests/header-editor-smoke.php"
               php "$slug/tests/header-shortcodes-smoke.php"
               php "$slug/tests/header-renderer-smoke.php"

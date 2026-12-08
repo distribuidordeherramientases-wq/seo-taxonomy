@@ -47,6 +47,9 @@ if ( ! function_exists( 'dht_international_structure_context' ) ) {
                 $term = get_term( $id, 'product_cat' );
                 $explicit = dht_pilot_declared_market_for_term( $term );
                 if ( '' !== $explicit ) { return $explicit === $market; }
+                if ( class_exists( 'TaxoCommerce_Core_Country', false ) ) {
+                    return TaxoCommerce_Core_Country::term( $id ) === $market;
+                }
                 return dht_pilot_country_for_term( $term ) === $market;
             }
         ) );

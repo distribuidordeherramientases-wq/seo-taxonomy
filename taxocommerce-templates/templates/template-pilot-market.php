@@ -1,7 +1,7 @@
 <?php
 /**
- * Detects a pilot market only from explicit WooCommerce category slug prefixes.
- * Spanish storefront categories remain unchanged.
+ * Resolves the market of existing regional pilot content using explicit country
+ * before legacy category slug prefixes. Ordinary storefronts remain unchanged.
  */
 defined('ABSPATH') || exit;
 
