@@ -38,9 +38,16 @@ $schema=array('type'=>'object','properties'=>array('status'=>array('type'=>'stri
 $contract=array('label'=>'Future test','version'=>'1','instructions'=>'Return status ok','schema'=>$schema,'validator'=>static function($v){return $v===array('status'=>'ok');});
 expect(TCAI_Engine::register($owner,'test',$contract),'trusted contract registration');
 expect(!TCAI_Engine::register($owner,'test',$contract),'duplicate contract blocked');
+$initial_preview=TCAI_Engine::preview($owner,'test','test');
+expect(is_array($initial_preview)&&$initial_preview['request_bytes']>strlen('test')&&$initial_preview['input_tokens_approx']>0,'preflight counts the full exact request body');
+expect(!$initial_preview['authorized']&&!$initial_preview['can_send']&&$GLOBALS['calls']===0&&!isset($GLOBALS['opts'][TCAI_Engine::LOCK]),'preflight neither authorizes nor bills nor reserves');
+expect($initial_preview['reserve_micro_usd']>0&&$initial_preview['budget_fits'],'preflight budget reservation available without API');
+expect(is_wp_error(TCAI_Engine::preview($owner,'not_registered','test')),'unknown operation cannot be previewed');
 expect(is_wp_error(TCAI_Engine::execute($owner,'test','test'))&&$GLOBALS['calls']===0,'registration does not authorize or send');
 update_option(TCAI_Engine::ENABLED,array($owner=>true,'taxocommerce-faqs/taxocommerce-faqs.php'=>true));
 expect(!TCAI_Engine::enabled('taxocommerce-faqs/taxocommerce-faqs.php'),'inactive owner remains disabled');
+$ready_preview=TCAI_Engine::preview($owner,'test','test');
+expect($ready_preview['authorized']&&$ready_preview['can_send']&&$GLOBALS['calls']===0,'authorized preflight still performs no request');
 $GLOBALS['admin']=false;
 expect(is_wp_error(TCAI_Engine::execute($owner,'test','test'))&&$GLOBALS['calls']===0,'non-admin blocked');
 $GLOBALS['admin']=true;
@@ -62,6 +69,8 @@ add_option(TCAI_Engine::LOCK,time());
 expect(is_wp_error(TCAI_Engine::execute($owner,'test','test'))&&$GLOBALS['calls']===3,'concurrent request blocked');
 delete_option(TCAI_Engine::LOCK);
 $s=TCAI_Engine::settings();$s['budget']=0.000001;update_option(TCAI_Engine::SETTINGS,$s);
+$low_budget=TCAI_Engine::preview($owner,'test','test');
+expect(!$low_budget['budget_fits']&&!$low_budget['can_send'],'preflight warns before exceeding available budget');
 expect(is_wp_error(TCAI_Engine::execute($owner,'test','test'))&&$GLOBALS['calls']===3,'budget blocks next request');
 
 function sanitize_key($v){return preg_replace('/[^a-z0-9_-]/','',strtolower($v));}
