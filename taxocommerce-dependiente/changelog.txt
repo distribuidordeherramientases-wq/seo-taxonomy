@@ -1,3 +1,6 @@
+= 0.3.69 (2026-12-08) =
+* Add an administrator-only resource usage warning beside the learning priority control, translated into ES/EN/FR/DE/NL. Recommend priorities 1–2 and avoiding concurrent intensive jobs on shared hosting. No workload, scheduling or public storefront changes. Issue #3421.
+
 = 0.3.68 (2026-12-06) =
 * Add responsive lateral filters for displayed recommendations using real WooCommerce prices, brands, tags and attributes through optional shared Templates assets; no semantic ranking changes. Issue #3333.
 

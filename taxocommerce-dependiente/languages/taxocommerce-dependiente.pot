@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-dependiente 0.3.50\n"
+"Project-Id-Version: taxocommerce-dependiente 0.3.69\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taxocommerce-dependiente\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2180,4 +2180,8 @@ msgstr ""
 
 #: templates/assistant-page.php:101
 msgid "Volver al inicio"
+msgstr ""
+
+#: includes/class-tcd-admin.php:380
+msgid "El aprendizaje y el mantenimiento continuo pueden consumir bastante CPU y memoria, especialmente en catálogos grandes. En alojamientos compartidos, usa prioridad 1 o 2 y evita ejecutar otros trabajos intensivos al mismo tiempo. La autorregulación local no garantiza respetar el límite global del alojamiento."
 msgstr ""
