@@ -1,3 +1,7 @@
+## [0.3.69] — 2026-12-08 — Aviso de consumo de recursos en aprendizaje (#3421)
+
+- Añade una advertencia traducida en el selector de prioridad: el aprendizaje y mantenimiento pueden utilizar CPU y memoria de forma intensiva; recomienda prioridades 1–2 en alojamiento compartido y evitar trabajos simultáneos. Distingue la autorregulación local del límite global. No modifica la prioridad guardada, los procesos ni la tienda pública.
+
 ## [0.3.68] — 2026-12-06 — Filtros laterales en recomendaciones comerciales (#3333)
 
 - Las recomendaciones mostradas por REST ofrecen filtros de precio, marca, etiquetas y atributos WooCommerce existentes; solo se muestran facetas con valores observados.

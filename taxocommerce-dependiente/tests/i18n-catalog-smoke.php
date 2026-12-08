@@ -107,6 +107,7 @@ if ( count( $pot ) < 527 ) {
 	tcd_i18n_fail( 'Unexpectedly incomplete POT size: ' . count( $pot ) );
 }
 $required_check_ids = array(
+    'El aprendizaje y el mantenimiento continuo pueden consumir bastante CPU y memoria, especialmente en catálogos grandes. En alojamientos compartidos, usa prioridad 1 o 2 y evita ejecutar otros trabajos intensivos al mismo tiempo. La autorregulación local no garantiza respetar el límite global del alojamiento.',
     'Code Check', 'Errors to fix', 'Recommended action:',
     'No tienes permisos para ejecutar Autocheck.',
     'Sin permisos para descargar el autocheck.',

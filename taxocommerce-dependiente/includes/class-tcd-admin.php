@@ -372,11 +372,12 @@ final class TaxoCommerce_Dependiente_Admin {
         echo '<label for="tcd-priority">' . '<strong>' . esc_html__( 'Prioridad de Dependiente', 'taxocommerce-dependiente' ) . '</strong>' . '</label>';
         echo '<div style="display:flex;align-items:center;gap:12px;max-width:620px;margin-top:8px">';
         echo '<span>' . esc_html__( '1 · Suave', 'taxocommerce-dependiente' ) . '</span>';
-        echo '<input id="tcd-priority" name="priority" type="range" min="1" max="5" step="1" value="'.esc_attr((string)$priority).'" style="flex:1" aria-describedby="tcd-priority-help tcd-priority-value">';
+        echo '<input id="tcd-priority" name="priority" type="range" min="1" max="5" step="1" value="'.esc_attr((string)$priority).'" style="flex:1" aria-describedby="tcd-priority-help tcd-priority-resources tcd-priority-value">';
         echo '<span>' . esc_html__( '5 · Máxima', 'taxocommerce-dependiente' ) . '</span>';
         echo '<output id="tcd-priority-value" for="tcd-priority"><strong>'.esc_html((string)$priority).' · '.esc_html(TaxoCommerce_Dependiente_Load::label($priority)).'</strong></output>';
         echo '</div>';
         echo '<p id="tcd-priority-help" class="description">' . esc_html__( '1 trabaja suavemente a largo plazo; 3 es el equilibrio recomendado; 5 prioriza terminar cuanto antes. Dependiente ajusta automáticamente el tamaño del lote según el coste real de sus peticiones.', 'taxocommerce-dependiente' ) . '</p>';
+        echo '<div class="notice notice-warning inline" id="tcd-priority-resources"><p>' . esc_html__( 'El aprendizaje y el mantenimiento continuo pueden consumir bastante CPU y memoria, especialmente en catálogos grandes. En alojamientos compartidos, usa prioridad 1 o 2 y evita ejecutar otros trabajos intensivos al mismo tiempo. La autorregulación local no garantiza respetar el límite global del alojamiento.', 'taxocommerce-dependiente' ) . '</p></div>';
         echo '<button type="submit" class="button button-primary">' . esc_html__( 'Guardar prioridad', 'taxocommerce-dependiente' ) . '</button>';
         if($sample){
             $cpu=null!==($sample['cpu_percent']??null) ? number_format_i18n((float)$sample['cpu_percent'],1).' % CPU petición' : 'CPU petición no disponible';
