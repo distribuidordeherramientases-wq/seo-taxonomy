@@ -198,6 +198,7 @@ final class TCS_Snippets {
         if ( ! wp_verify_nonce( $nonce, 'tcs_snippet_save_' . $post_id ) ) {
             return;
         }
+        self::$save_error = '';
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_kses_post() explicitly sanitizes allowed HTML.
         $raw = isset( $_POST['tcs_snippet_html'] ) && is_string( $_POST['tcs_snippet_html'] ) ? wp_unslash( $_POST['tcs_snippet_html'] ) : '';
         $safe = wp_kses_post( $raw );
