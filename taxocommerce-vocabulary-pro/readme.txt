@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.4
+Stable tag: 0.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,3 +66,7 @@ This is a test candidate, not an automatic production upgrade.
 = Optional semantic AI review =
 
 With TaxoCommerce AI installed and explicitly authorized, administrators may prepare up to 50 published product IDs and review them individually. Every review first identifies the product from declared WooCommerce data and then evaluates existing classifications and hypotheses. Input is compact and excludes customer/order data. Results are read-only and identical requests can reuse saved results. Each explicit request is billed and controlled by TaxoCommerce AI.
+
+= Free simulation (0.1.5) =
+
+On Vocabulary Pro > Semantic review with AI, prepare a small published-product selection, then choose Simulate review to see the JSON, four concrete questions, input size, approximate token usage, budget headroom and the precise budget reservation used by the AI integration. Simulation does not require the API key or authorization and never calls the provider. Sending is a separate manual action that requires explicit authorization. Paid evaluation is blocked for products without enough declared identifying information. Responses are limited to three material findings and short, evidence-based corrective recommendations. There is no automatic data write.
