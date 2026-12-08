@@ -156,6 +156,9 @@ jobs:
             php "$PLUGIN/tests/consent-json-import-smoke.php"
             php "$PLUGIN/tests/consent-wpoptions-seed-smoke.php"
             php "$PLUGIN/tests/consent-smoke.php"
+            php "$PLUGIN/tests/consent-ledger-smoke.php"
+            php "$PLUGIN/tests/head-tags-smoke.php"
+            node "$PLUGIN/tests/consent-browser-smoke.js"
           fi
           # Images read-only cleanup: no WP-Cron, bounded reference caching,
           # signed server runner and authenticated browser recovery.

@@ -4,6 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class TaxoCommerce_Insights_Consent_Ledger {
     const SCHEMA = 'taxocommerce_insights_ledger_schema';
+    const SCHEMA_VERSION = '2';
     const SECRET = 'taxocommerce_insights_ledger_secret';
     const NONCE = 'tci_ledger_manage';
 
@@ -25,17 +26,35 @@ locale varchar(10) NOT NULL,
 legal_revision bigint(20) unsigned NOT NULL,
 legal_hash char(64) NOT NULL,
 source varchar(60) NOT NULL,
+decision_id char(32) DEFAULT NULL,
 created_at datetime NOT NULL,
 erased_at datetime DEFAULT NULL,
 PRIMARY KEY  (id),
 KEY subject_hash (subject_hash),
 KEY created_at (created_at),
-KEY purpose_date (purpose,created_at)
+KEY purpose_date (purpose,created_at),
+UNIQUE KEY decision_purpose (decision_id,purpose)
 ) {$collate};" );
         if ( ! get_option( self::SECRET ) ) {
             add_option( self::SECRET, wp_generate_password( 64, true, true ), '', false );
         }
-        update_option( self::SCHEMA, '1', false );
+        // Do not mark the migration complete if dbDelta could not add the
+        // unique key. Historical rows keep a NULL decision_id and are untouched.
+        $safe_table = esc_sql( self::table() );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin-owned schema inspection.
+        $indexes = $wpdb->get_results( "SHOW INDEX FROM {$safe_table} WHERE Key_name = 'decision_purpose'", ARRAY_A );
+        $columns = array();
+        foreach ( (array) $indexes as $index ) {
+            if ( 0 === (int) $index['Non_unique'] ) {
+                $columns[ (int) $index['Seq_in_index'] ] = $index['Column_name'];
+            }
+        }
+        ksort( $columns );
+        if ( array( 'decision_id', 'purpose' ) !== array_values( $columns ) || ! get_option( self::SECRET ) ) {
+            return false;
+        }
+        update_option( self::SCHEMA, self::SCHEMA_VERSION, false );
+        return true;
     }
     public static function register() {
         add_action( 'admin_init', array( __CLASS__, 'maybe_install' ) );
@@ -45,18 +64,21 @@ KEY purpose_date (purpose,created_at)
         add_action( 'admin_post_tci_ledger_erase', array( __CLASS__, 'erase' ) );
     }
     public static function maybe_install() {
-        if ( '1' !== get_option( self::SCHEMA ) ) {
+        // Do not run a schema migration on unrelated public AJAX requests.
+        if ( ! wp_doing_ajax() && self::SCHEMA_VERSION !== get_option( self::SCHEMA ) ) {
             self::install();
         }
     }
     public static function subject_cookie() {
         return 'tci_consent_evidence';
     }
-    private static function subject() {
+    private static function subject( $decision_id ) {
         $token = isset( $_COOKIE[ self::subject_cookie() ] ) && is_string( $_COOKIE[ self::subject_cookie() ] )
             ? sanitize_text_field( wp_unslash( $_COOKIE[ self::subject_cookie() ] ) ) : '';
         if ( ! preg_match( '/\\A[a-f0-9]{64}\\z/D', $token ) ) {
-            $token = bin2hex( random_bytes( 32 ) );
+            // The same first decision can be retried after a lost response,
+            // even if its HttpOnly evidence cookie was not received.
+            $token = hash_hmac( 'sha256', 'consent-event:' . $decision_id, (string) get_option( self::SECRET ) );
             setcookie( self::subject_cookie(), $token, array(
                 'expires' => time() + YEAR_IN_SECONDS,
                 'path' => COOKIEPATH ? COOKIEPATH : '/',
@@ -83,44 +105,91 @@ KEY purpose_date (purpose,created_at)
         }
     }
     public static function record() {
-        if ( '1' !== get_option( self::SCHEMA ) ) {
-            self::install();
-        }
         check_ajax_referer( 'tci_consent_record', 'nonce' );
         $settings = TaxoCommerce_Insights_Consent::settings();
         if ( ! TaxoCommerce_Insights_Consent::active() ) {
             wp_send_json_error( array( 'message' => 'inactive' ), 403 );
         }
-        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked by check_ajax_referer above.
-        $revision = isset( $_POST['revision'] ) ? absint( wp_unslash( $_POST['revision'] ) ) : 0;
-        $stats = isset( $_POST['statistics'] ) && is_scalar( $_POST['statistics'] ) && 1 === absint( wp_unslash( $_POST['statistics'] ) );
-        $marketing = isset( $_POST['marketing'] ) && is_scalar( $_POST['marketing'] ) && 1 === absint( wp_unslash( $_POST['marketing'] ) );
-        $preferences = isset( $_POST['preferences'] ) && is_scalar( $_POST['preferences'] ) && 1 === absint( wp_unslash( $_POST['preferences'] ) );
-        // phpcs:enable WordPress.Security.NonceVerification.Missing
+
+        // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce checked above; exact grammar validation rejects malformed inputs.
+        $revision_raw = isset( $_POST['revision'] ) && is_string( $_POST['revision'] ) ? wp_unslash( $_POST['revision'] ) : '';
+        $decision_id = isset( $_POST['decision_id'] ) && is_string( $_POST['decision_id'] ) ? wp_unslash( $_POST['decision_id'] ) : '';
+        if ( ! isset( $_POST['decision_id'] ) ) {
+            // Compatibility with a page that still has the previous asset version.
+            $decision_id = bin2hex( random_bytes( 16 ) );
+        }
+        if ( ! preg_match( '/\A[0-9]{1,10}\z/D', $revision_raw ) || ! preg_match( '/\A[a-f0-9]{32}\z/D', $decision_id ) ) {
+            wp_send_json_error( array( 'message' => 'invalid_decision' ), 400 );
+        }
+        $revision = (int) $revision_raw;
+        $choices = array();
+        foreach ( array( 'statistics', 'marketing', 'preferences' ) as $purpose ) {
+            $value = isset( $_POST[ $purpose ] ) && is_string( $_POST[ $purpose ] ) ? wp_unslash( $_POST[ $purpose ] ) : '';
+            if ( '0' !== $value && '1' !== $value ) {
+                wp_send_json_error( array( 'message' => 'invalid_choice' ), 400 );
+            }
+            $choices[ $purpose ] = '1' === $value ? 'accepted' : 'rejected';
+        }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         if ( $revision !== (int) $settings['revision'] ) {
             wp_send_json_error( array( 'message' => 'revision_changed' ), 409 );
         }
+        if ( self::SCHEMA_VERSION !== get_option( self::SCHEMA ) && ! self::install() ) {
+            wp_send_json_error( array( 'message' => 'schema_unavailable' ), 503 );
+        }
         global $wpdb;
         self::archive( $settings );
-        $hash = self::subject();
+        $hash = self::subject( $decision_id );
         $legal_hash = self::legal_hash( $settings );
-        foreach ( array( 'statistics' => $stats, 'marketing' => $marketing, 'preferences' => $preferences ) as $purpose => $accepted ) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Append-only, immediately durable evidence in the plugin-owned SQL ledger.
-            $saved = $wpdb->insert( self::table(), array(
-                'subject_hash' => $hash,
-                'purpose' => $purpose,
-                'decision' => $accepted ? 'accepted' : 'rejected',
-                'locale' => TaxoCommerce_Insights_Consent::language(),
-                'legal_revision' => $revision,
-                'legal_hash' => $legal_hash,
-                'source' => 'cookie_banner',
-                'created_at' => current_time( 'mysql', true ),
-            ), array( '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s' ) );
-            if ( false === $saved ) {
-                wp_send_json_error( array( 'message' => 'database_error' ), 500 );
+        $locale = TaxoCommerce_Insights_Consent::language();
+        $created_at = current_time( 'mysql', true );
+        $table = esc_sql( self::table() );
+
+        // One atomic multi-row statement replaces three individual inserts.
+        // A unique decision/purpose key makes repeated and concurrent requests
+        // idempotent. Never update historical evidence on a duplicate.
+        $values = array();
+        foreach ( $choices as $purpose => $decision ) {
+            array_push( $values, $hash, $purpose, $decision, $locale, $revision, $legal_hash, 'cookie_banner', $decision_id, $created_at );
+        }
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin-owned evidence table; all values are prepared.
+        $saved = $wpdb->query( $wpdb->prepare(
+            "INSERT INTO {$table} (subject_hash,purpose,decision,locale,legal_revision,legal_hash,source,decision_id,created_at)
+             VALUES (%s,%s,%s,%s,%d,%s,%s,%s,%s),(%s,%s,%s,%s,%d,%s,%s,%s,%s),(%s,%s,%s,%s,%d,%s,%s,%s,%s)
+             ON DUPLICATE KEY UPDATE id=id",
+            $values
+        ) );
+        if ( false === $saved ) {
+            wp_send_json_error( array( 'message' => 'database_error' ), 500 );
+        }
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            "SELECT purpose,decision,legal_revision,legal_hash,erased_at FROM {$table} WHERE decision_id = %s",
+            $decision_id
+        ), ARRAY_A );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        if ( ! is_array( $rows ) || 3 !== count( $rows ) ) {
+            wp_send_json_error( array( 'message' => 'incomplete_evidence' ), 500 );
+        }
+        foreach ( $rows as $row ) {
+            if ( ! isset( $choices[ $row['purpose'] ] ) || $choices[ $row['purpose'] ] !== $row['decision']
+                || $revision !== (int) $row['legal_revision'] || $legal_hash !== $row['legal_hash']
+                || null !== $row['erased_at'] ) {
+                wp_send_json_error( array( 'message' => 'decision_conflict' ), 409 );
             }
         }
-        wp_send_json_success( array( 'recorded' => true ) );
+        // Optional provider metadata must never turn a durable decision into
+        // a failed acknowledgement. The normal next-page loaders remain intact.
+        $tracking = array();
+        try {
+            $tracking = TaxoCommerce_Insights_Consent::confirmed_tracking_manifest( $choices );
+        } catch ( \Throwable $error ) {
+            $tracking = array();
+        }
+        wp_send_json_success( array(
+            'recorded' => true,
+            'decision_id' => $decision_id,
+            'tracking' => $tracking,
+        ) );
     }
     private static function filters() {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
