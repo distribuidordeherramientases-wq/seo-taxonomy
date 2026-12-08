@@ -1,8 +1,12 @@
-# Checklist funcional — TaxoCommerce Snippets 0.1.0
+# Checklist funcional — TaxoCommerce Snippets 0.1.1
 
 - [ ] En una instalación limpia, activar el plugin sin instalar TaxoCommerce Core, Templates ni WooCommerce.
 - [ ] Se ve el menú de administración y el listado de fragmentos.
-- [ ] Crear un fragmento con título y HTML; guardarlo como borrador.
+- [ ] Crear un fragmento con título, nombre de shortcode propio y HTML; guardarlo como borrador.
+- [ ] Probar `[codigo_para_listar_cosas_]` y la llamada antigua con ID desde páginas y plantillas.
+- [ ] Evitar alias duplicados o nombres reservados de otros plugins; comprobar aviso en el editor.
+- [ ] Insertar un shortcode registrado en el contenido y verificar su renderizado seguro.
+- [ ] Probar que dos fragmentos que se llaman mutuamente no crean un bucle.
 - [ ] Publicar y marcar Activo, comprobar el shortcode en una página.
 - [ ] Insertar el shortcode en una cabecera que admita shortcodes registrados.
 - [ ] Editar el HTML y confirmar nueva fecha de modificación.
