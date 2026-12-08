@@ -87,7 +87,7 @@ foreach ( $GLOBALS['tcs_test_submenus'] as $entry ) {
 ob_start();
 TCS_Admin::tabs( 'user' );
 $tabs = ob_get_clean();
-tcs_test_expect( substr_count( $tabs, 'class="nav-tab' ), 5, 'five internal tabs exist' );
+tcs_test_expect( substr_count( $tabs, '<a class="nav-tab' ), 5, 'five internal tabs exist' );
 tcs_test_expect( substr_count( $tabs, 'nav-tab-active' ), 1, 'one selected tab' );
 foreach ( array( 'edit.php?post_type=tcs_snippet', 'post-new.php?post_type=tcs_snippet', 'page=tcs-user-manual', 'page=tcs-technical-manual', 'page=tcs-autocheck' ) as $link ) {
     tcs_test_expect( false !== strpos( $tabs, $link ), true, 'native editing and existing tool links remain' );
