@@ -37,6 +37,21 @@ final class TCT_Style_Model {
         return $model;
     }
 
+    /** Keep only supported per-block values; do not allow arbitrary CSS. */
+    public static function sanitize_block_style( $raw ) {
+        $clean = array();
+        if ( ! is_array( $raw ) ) {
+            return $clean;
+        }
+        if ( isset( $raw['text_color'] ) && is_string( $raw['text_color'] ) ) {
+            $color = sanitize_hex_color( $raw['text_color'] );
+            if ( $color ) {
+                $clean['text_color'] = $color;
+            }
+        }
+        return $clean;
+    }
+
     /** Return the site's uploads path; never write inside the plugin. */
     public static function file_path() {
         $uploads = wp_upload_dir( null, false );
