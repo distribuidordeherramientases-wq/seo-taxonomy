@@ -9,6 +9,7 @@
  * @package TaxoCommerceAccounting
  */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/class-tca-document-amounts.php';
 
 final class TCA_Expense_CSV {
     const MAX_BYTES = 2097152; // 2 MiB.
@@ -53,7 +54,8 @@ final class TCA_Expense_CSV {
             strlen( $document ) > 100 || strlen( $issuer ) > 191 ||
             strlen( $tax_id ) > 48 || strlen( $concept ) > 1000 ||
             strlen( $notes ) > 5000 ||
-            null === $base || $base <= 0 || null === $vat || $vat < 0 ||
+            ! TCA_Document_Amounts::valid( $kind, $base, $vat ) ||
+            ( 0.0 === $base && $vat >= 0 ) ||
             null === $percentage || $percentage < 0 || $percentage > 100 ||
             ! in_array( $treatment, array( 'review', 'domestic', 'intra', 'reverse', 'exempt' ), true ) ||
             ! in_array( $scope, array( 'review', 'association', 'commercial', 'shared' ), true ) ) {

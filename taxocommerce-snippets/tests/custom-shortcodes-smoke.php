@@ -20,6 +20,7 @@ function tcs_custom_expect( $actual, $expected, $message ) {
         exit( 1 );
     }
 }
+function is_admin() { return false; }
 function __( $s, $domain = '' ) { return $s; }
 function register_post_type( $slug, $args ) { return true; }
 function add_shortcode( $tag, $callback ) { $GLOBALS['tcs_custom_codes'][ $tag ] = $callback; }

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.6] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos sin solicitar traducciones. Se conserva la traducción en la presentación administrativa y las funcionalidades existentes.
+
 ## 0.1.5 — 2026-12-04 (#3245)
 - Guard the two translated metadata descriptions before init to prevent PHP notices contaminating REST JSON. Module registration timing and mail functionality remain unchanged.
 

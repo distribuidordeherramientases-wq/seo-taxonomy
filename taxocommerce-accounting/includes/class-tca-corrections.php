@@ -8,6 +8,7 @@
  * @package TaxoCommerce_Accounting
  */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/class-tca-document-amounts.php';
 
 final class TCA_Corrections {
 
@@ -90,10 +91,9 @@ final class TCA_Corrections {
             return new WP_Error( 'tca_correction_invalid', __( 'Check the amounts, date, VAT deduction and correction reason.', 'taxocommerce-accounting' ) );
         }
 
-        $refund = 'refund' === $entry->kind;
-        if ( ( $refund && ( $base > 0 || $tax > 0 ) ) ||
-            ( ! $refund && ( $base < 0 || $tax < 0 ) ) ) {
-            return new WP_Error( 'tca_correction_sign', __( 'Amounts must match the sign of the sale or refund.', 'taxocommerce-accounting' ) );
+        $expense_type = 'asset' === $entry->kind || ( 'expense' === $entry->kind && 'fixed_asset' === (string) ( $entry->expense_type ?? '' ) ) ? 'fixed_asset' : 'current';
+        if ( ! TCA_Document_Amounts::valid( $entry->kind, $base, $tax, $expense_type ) ) {
+            return new WP_Error( 'tca_correction_sign', __( 'Amounts must have a consistent sign for this document.', 'taxocommerce-accounting' ) );
         }
 
         $document = isset( $input['document_no'] ) ? trim( (string) $input['document_no'] ) : '';
@@ -115,8 +115,7 @@ final class TCA_Corrections {
             return new WP_Error( 'tca_correction_party', __( 'Check the supplier or customer and tax identification.', 'taxocommerce-accounting' ) );
         }
 
-        // Preserve classification for all non-expense record kinds.
-        $expense_type = 'asset' === $entry->kind || ( 'expense' === $entry->kind && 'fixed_asset' === (string) ( $entry->expense_type ?? '' ) ) ? 'fixed_asset' : 'current';
+        // Preserve the existing expense classification.
         $service_date = 'fixed_asset' === $expense_type ? (string) ( $input['service_date'] ?? '' ) : '';
         $years = 'fixed_asset' === $expense_type ? (string) ( $input['useful_life_years'] ?? '' ) : '0';
         if ( 'fixed_asset' === $expense_type && ! TCA_Depreciation::valid( $expense_type, $service_date, $years, $date ) ) {
@@ -208,8 +207,10 @@ final class TCA_Corrections {
         // Lock the same entry as settlements and retain all earlier payments.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Same transaction lock as payment registration.
         $locked = $wpdb->get_row( $wpdb->prepare( 'SELECT id FROM %i WHERE id = %d FOR UPDATE', tca_table(), $id ) );
-        if ( ! $locked || TCA_Settlements::sum( $id ) > abs( (float) $after['amount_total'] ) ) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Reject a correction that would overpay the invoice.
+        $paid = $locked ? TCA_Settlements::sum( $id ) : 0;
+        $direction_changed = ( (float) $before['amount_total'] < 0 ) !== ( (float) $after['amount_total'] < 0 );
+        if ( ! $locked || $paid > abs( (float) $after['amount_total'] ) || ( $paid > 0 && $direction_changed ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Reject overpayment or reversal of an already settled document's direction.
             $wpdb->query( 'ROLLBACK' );
             return false;
         }

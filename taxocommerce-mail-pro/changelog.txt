@@ -1,3 +1,6 @@
+= 0.1.6 (2026-12-08) =
+* Technical Core registration uses static metadata without gettext. Administrative translations and features unchanged. Issue #3433.
+
 = 0.1.5 (2026-12-04) =
 * Guard early translation of module descriptions without changing registration. Issue #3245.
 

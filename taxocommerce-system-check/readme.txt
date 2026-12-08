@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.58
+Stable tag: 0.2.59
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.59 =
+* Remove unnecessary gettext and deferred callback from optional technical Core registration. Keep diagnostic engines, administrative translations and Coherence recovery intact. Issue #3433.
 
 = 0.2.58 =
 * Recover manual Coherence checks after connection loss or page reload: retain the administrator's checkpoint, persist pause/resume/stop and protective HTTP pauses, retry idempotent steps with bounded backoff and request timeout, display last activity, and never auto-start when opening the tab. Preserve completed results, reject stale tokens and prevent duplicate or replacement runs. No new cron or changes to sample rules. Issue #3431.

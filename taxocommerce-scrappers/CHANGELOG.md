@@ -1,3 +1,7 @@
+## [0.1.24] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes.
+
 ## [0.1.23] — 2026-11-30 — Traducciones administrativas de Autocheck y Code Check (#3141)
 
 - Añade 81 claves gettext en ES/EN/FR/DE/NL (405 entradas), manteniendo las 233 anteriores; 314 claves y 1.570 traducciones en total.

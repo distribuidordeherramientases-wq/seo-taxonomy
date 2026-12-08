@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TaxoCommerce Snippets
  * Description: Create reusable HTML fragments with personal shortcode names, compose registered WordPress shortcodes, and manage them independently.
- * Version: 0.1.3
+ * Version: 0.1.4
  * Release Date: 2026-12-08
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAXOCOMMERCE_SNIPPETS_VERSION', '0.1.3' );
+define( 'TAXOCOMMERCE_SNIPPETS_VERSION', '0.1.4' );
 define( 'TAXOCOMMERCE_SNIPPETS_RELEASE_DATE', '2026-12-08' );
 define( 'TAXOCOMMERCE_SNIPPETS_PATH', plugin_dir_path( __FILE__ ) );
 

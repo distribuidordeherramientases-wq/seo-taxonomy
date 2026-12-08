@@ -1,3 +1,6 @@
+= 0.3.35 (2026-12-08) =
+* Remove unnecessary gettext and deferred translation callbacks from technical Core registration; retain admin translations and plugin functions. Issue #3433.
+
 = 0.3.29 (2026-12-06) =
 * Transferir la vista de recomendaciones IA y sus nueve reglas de presentación a TaxoCommerce AI. Exponer extensiones de informe de solo lectura mediante hooks de WordPress. Conservar auditorías, KPIs, hallazgos, informes, exportaciones, datos y funcionamiento autónomo. Refs #3325.
 

@@ -51,11 +51,15 @@ $receiver_after_init = new TCCUST_Test_Core();
 TCCUST_Admin::register_module( $receiver_after_init );
 if (
     0 !== $GLOBALS['tccust_early_translations'] ||
-    1 !== $GLOBALS['tccust_all_translations'] ||
-    'localized:Private customer and purchaser management.' !== $receiver_after_init->description
+    0 !== $GLOBALS['tccust_all_translations'] ||
+    'Private customer and purchaser management.' !== $receiver_after_init->description
 ) {
-    fwrite( STDERR, "FAIL: Customers description not translated after init\n" );
+    fwrite( STDERR, "FAIL: Customers registry should remain untranslated after init\n" );
     exit( 1 );
+}
+
+if ( 'localized:Private customer and purchaser management.' !== TCCUST_Admin::description() || 1 !== $GLOBALS['tccust_all_translations'] ) {
+    throw new RuntimeException( 'Administrative catalog description must remain translatable' );
 }
 
 $plugin = file_get_contents( dirname( __DIR__ ) . '/taxocommerce-customers.php' );

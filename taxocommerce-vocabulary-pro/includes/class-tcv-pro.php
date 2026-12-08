@@ -152,17 +152,12 @@ final class TCV_Pro {
         if ( ! is_object( $core ) || ! method_exists( $core, 'register_module' ) ) {
             return;
         }
-        if ( ! did_action( 'init' ) ) {
-            add_action( 'init', static function () use ( $core ) {
-                self::register_core( $core );
-            }, 11 );
-            return;
-        }
+        // Technical module metadata does not need gettext.
         $core->register_module( 'vocabulary-pro', array(
             'name' => 'TaxoCommerce Vocabulary Pro',
             'version' => TAXOCOMMERCE_VOCABULARY_PRO_VERSION,
             'status' => 'active',
-            'description' => __( 'Conocimiento canónico, calidad del contenido y mejora local segura.', 'taxocommerce-vocabulary-pro' ),
+            'description' => 'Conocimiento canónico, calidad del contenido y mejora local segura.',
             'admin_url' => admin_url( 'admin.php?page=taxocommerce-vocabulary-pro' ),
         ) );
     }

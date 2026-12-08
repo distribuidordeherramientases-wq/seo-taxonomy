@@ -5,6 +5,7 @@
  * @package TaxoCommerceAccounting
  */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/class-tca-document-amounts.php';
 
 final class TCA_Settlements {
     public static function table() {
@@ -29,8 +30,8 @@ final class TCA_Settlements {
         ) {$collation};" );
     }
 
-    public static function direction( $kind ) {
-        return 'sale' === $kind ? 'in' : 'out';
+    public static function direction( $kind, $total = 0 ) {
+        return 'sale' === $kind || TCA_Document_Amounts::is_supplier_credit( $kind, $total ) ? 'in' : 'out';
     }
 
     public static function outstanding( $total, $already_paid ) {
@@ -84,8 +85,9 @@ final class TCA_Settlements {
             $wpdb->query( 'ROLLBACK' );
             return new WP_Error( 'settlement_invalid', __( 'Payment exceeds the outstanding amount or has invalid dates/account.', 'taxocommerce-accounting' ) );
         }
-        $direction = self::direction( $entry->kind );
-        // Refund entries are negative totals in some WooCommerce installations; use absolute amount and money out.
+        $direction = self::direction( $entry->kind, $entry->amount_total );
+        // Monetary movements are positive magnitudes; direction follows the document.
+        // Customer refunds are money out, supplier credits are money in.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic write to the owned treasury ledger.
         $saved = $wpdb->insert( TCA_Treasury::movements_table(), array(
             'account_id' => $account_id,
@@ -157,7 +159,7 @@ final class TCA_Settlements {
         echo '</select></label> ';
         echo '<label>' . esc_html__( 'Payment date', 'taxocommerce-accounting' ) . ' <input type="date" name="posted_on" value="' . esc_attr( $entry->fiscal_date <= current_time( 'Y-m-d' ) ? $entry->fiscal_date : current_time( 'Y-m-d' ) ) . '" required></label> ';
         echo '<label>' . esc_html__( 'Amount', 'taxocommerce-accounting' ) . ' <input type="number" step="0.01" min="0.01" max="' . esc_attr( number_format( $due, 2, '.', '' ) ) . '" name="amount" value="' . esc_attr( number_format( $due, 2, '.', '' ) ) . '" required></label> ';
-        submit_button( 'sale' === $entry->kind ? __( 'Record receipt', 'taxocommerce-accounting' ) : __( 'Record payment', 'taxocommerce-accounting' ), 'secondary small', 'submit', false );
+        submit_button( 'in' === self::direction( $entry->kind, $entry->amount_total ) ? __( 'Record receipt', 'taxocommerce-accounting' ) : __( 'Record payment', 'taxocommerce-accounting' ), 'secondary small', 'submit', false );
         echo '</form>';
         echo '<p class="description">' . esc_html__( 'Record only actual bank/cash payments. Importing or validating an invoice never assumes it was paid.', 'taxocommerce-accounting' ) . '</p>';
     }
@@ -191,8 +193,12 @@ final class TCA_Settlements {
         if ( $amount <= 0 && ! $new_invoice ) {
             return;
         }
-        echo '<div class="tca-payment-confirm"><p><label><input type="checkbox" name="tca_payment_confirmed" value="1"> <strong>' .
-            esc_html( 'sale' === $kind ? __( 'Payment received and verified', 'taxocommerce-accounting' ) : __( 'Invoice already paid (confirmed)', 'taxocommerce-accounting' ) ) .
+        $total = is_object( $entry_or_total ) ? $entry_or_total->amount_total : $entry_or_total;
+        $out_label = __( 'Invoice already paid (confirmed)', 'taxocommerce-accounting' );
+        $in_label = __( 'Payment received and verified', 'taxocommerce-accounting' );
+        echo '<div class="tca-payment-confirm"><p><label><input type="checkbox" name="tca_payment_confirmed" value="1"> <strong data-payment-out-label="' .
+            esc_attr( $out_label ) . '" data-payment-in-label="' . esc_attr( $in_label ) . '">' .
+            esc_html( 'in' === self::direction( $kind, $total ) ? $in_label : $out_label ) .
             '</strong></label></p>';
         echo '<p class="description">' . esc_html__( 'Select this only if the payment actually occurred. It immediately creates a linked cash/bank movement when this form is saved; leave unchecked for unpaid invoices.', 'taxocommerce-accounting' ) . '</p>';
         echo '<input type="hidden" name="tca_payment_key" value="' . esc_attr( wp_generate_uuid4() ) . '">';
@@ -204,7 +210,7 @@ final class TCA_Settlements {
         echo '</select></label> ';
         echo '<label>' . esc_html__( 'Actual payment date', 'taxocommerce-accounting' ) .
             ' <input type="date" name="tca_payment_date" value="' . esc_attr( $date <= current_time( 'Y-m-d' ) ? $date : current_time( 'Y-m-d' ) ) . '"></label> ';
-        echo '<label>' . esc_html__( 'Paid amount', 'taxocommerce-accounting' ) .
+        echo '<label>' . esc_html__( 'Amount', 'taxocommerce-accounting' ) .
             ' <input type="number" name="tca_payment_amount" min="0.01" step="0.01"' .
             ( $new_invoice ? '' : ' max="' . esc_attr( number_format( $amount, 2, '.', '' ) ) . '"' ) .
             ' value="' . esc_attr( $new_invoice ? '' : number_format( $amount, 2, '.', '' ) ) . '" placeholder="' . esc_attr__( 'Invoice total including VAT', 'taxocommerce-accounting' ) . '"></label></div>';
@@ -239,7 +245,7 @@ final class TCA_Settlements {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Detect existing unlinked bank payment by identical account and invoice reference, including partial manual payments.
         $movement_id = $wpdb->get_var( $wpdb->prepare(
             'SELECT m.id FROM %i AS m LEFT JOIN %i AS s ON m.id = s.movement_id WHERE m.account_id = %d AND m.direction = %s AND m.reference = %s AND s.movement_id IS NULL LIMIT 1',
-            TCA_Treasury::movements_table(), self::table(), absint( $account_id ), self::direction( $entry->kind ),
+            TCA_Treasury::movements_table(), self::table(), absint( $account_id ), self::direction( $entry->kind, $entry->amount_total ),
             (string) $entry->document_no
         ) );
         return ! empty( $movement_id );
@@ -295,7 +301,7 @@ final class TCA_Settlements {
             return;
         }
         echo '<h3>' . esc_html__( 'Reconcile confirmed payments and receipts', 'taxocommerce-accounting' ) . '</h3>';
-        echo '<p class="description">' . esc_html__( 'Only for invoices paid or customer sales actually collected and not yet linked to Treasury. Review each item and its actual payment date. Purchases are bank/cash out; sales are bank/cash in. No movements are generated until confirmed.', 'taxocommerce-accounting' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Only reconcile actual payments and receipts not yet linked to Treasury. Check each amount, account and date. Supplier credit notes are money in; customer refunds are money out. No movements are generated until confirmed.', 'taxocommerce-accounting' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         wp_nonce_field( 'tca_bulk_paid_' . absint( $year ) );
         echo '<input type="hidden" name="action" value="tca_bulk_paid">';
@@ -312,15 +318,18 @@ final class TCA_Settlements {
         echo '</tr></thead><tbody>';
         foreach ( $entries as $entry ) {
             $due = self::outstanding( $entry->amount_total, self::sum( $entry->id ) );
+            $label = TCA_Document_Amounts::is_supplier_credit( $entry->kind, $entry->amount_total )
+                ? __( 'Supplier credit note', 'taxocommerce-accounting' )
+                : ( 'sale' === $entry->kind ? __( 'Sale', 'taxocommerce-accounting' ) : ( 'refund' === $entry->kind ? __( 'Refund', 'taxocommerce-accounting' ) : __( 'Purchase / expense', 'taxocommerce-accounting' ) ) );
             echo '<tr><td><input type="checkbox" name="entry_ids[]" value="' . esc_attr( (string) $entry->id ) . '"></td><td>' .
-                esc_html( ( 'sale' === $entry->kind ? __( 'Sale', 'taxocommerce-accounting' ) : ( 'refund' === $entry->kind ? __( 'Refund', 'taxocommerce-accounting' ) : __( 'Purchase / expense', 'taxocommerce-accounting' ) ) ) . ' — ' . $entry->document_no ) . '</td><td>' . esc_html( $entry->party ) . '</td><td>' . esc_html( tca_money( $due ) ) . '</td><td>';
+                esc_html( $label . ' — ' . $entry->document_no ) . '</td><td>' . esc_html( $entry->party ) . '</td><td>' . esc_html( tca_money( $due ) ) . '</td><td>';
             echo '<input type="date" name="payment_dates[' . esc_attr( (string) $entry->id ) . ']" value="' .
                 esc_attr( $entry->fiscal_date ) . '" max="' . esc_attr( current_time( 'Y-m-d' ) ) . '" aria-label="' .
                 esc_attr__( 'Actual payment date', 'taxocommerce-accounting' ) . '"></td></tr>';
         }
         echo '</tbody></table></div>';
         echo '<p><label><input type="checkbox" name="payments_verified" value="1" required> ' .
-            esc_html__( 'I confirm each selected purchase was paid or sale was received using this account on the dates shown, with no matching Treasury movement already recorded.', 'taxocommerce-accounting' ) . '</label></p>';
+            esc_html__( 'I confirm each selected payment or receipt occurred using this account on the dates shown, with no matching Treasury movement already recorded.', 'taxocommerce-accounting' ) . '</label></p>';
         submit_button( __( 'Post confirmed historical payments', 'taxocommerce-accounting' ), 'secondary', 'submit', false );
         echo '</form>';
         echo '<p class="description">' . esc_html__( 'At most 100 invoices are shown at once. Refresh to reconcile more. This does not change invoices, VAT deductions or financing/loan balances.', 'taxocommerce-accounting' ) . '</p>';

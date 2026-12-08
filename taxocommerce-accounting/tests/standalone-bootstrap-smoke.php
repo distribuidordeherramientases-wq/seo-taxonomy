@@ -51,3 +51,10 @@ if ( false === $issuer || false === strpos( $issuer, "'rectification_original_to
     exit( 1 );
 }
 echo "TaxoCommerce Accounting isolated smoke: PASS\n";
+// Execute the signed-document regression and the affected offline modules.
+foreach ( array( 'supplier-credit-smoke.php', 'settlements-smoke.php', 'expense-csv-smoke.php' ) as $test ) {
+    passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/' . $test ), $result );
+    if ( 0 !== $result ) exit( $result );
+}
+passthru( 'node ' . escapeshellarg( __DIR__ . '/supplier-credit-preview-smoke.js' ), $result );
+if ( 0 !== $result ) exit( $result );

@@ -1402,3 +1402,18 @@ msgstr "Al vincular un saldo inicial, el capital del préstamo debe coincidir ex
 
 msgid "Select opening balance when funds from the lender are already included in the bank opening balance: no second receipt is created. Select new receipt only when funds have newly arrived. This is a repayable loan, not a donation or VAT sale. Instalments remain forecasts until confirmed."
 msgstr "Selecciona saldo inicial si los fondos del prestamista ya están incluidos en el saldo inicial del banco: no se crea un segundo cobro. Selecciona nuevo cobro solo cuando se reciban fondos adicionales. Es un préstamo reembolsable, no una donación ni una venta sujeta a IVA. Las cuotas siguen siendo previsiones hasta confirmarlas."
+
+msgid "Enter negative amounts for a supplier credit note. Use a positive amount when recording the actual refund."
+msgstr "Introduce importes negativos para un abono de proveedor. Utiliza un importe positivo al registrar la devolución efectiva."
+
+msgid "Supplier credit note"
+msgstr "Abono de proveedor"
+
+msgid "Only reconcile actual payments and receipts not yet linked to Treasury. Check each amount, account and date. Supplier credit notes are money in; customer refunds are money out. No movements are generated until confirmed."
+msgstr "Concilia únicamente pagos y cobros reales que todavía no estén vinculados a Tesorería. Comprueba cada importe, cuenta y fecha. Los abonos de proveedores son entradas de dinero; las devoluciones a clientes son salidas. No se generan movimientos hasta confirmarlos."
+
+msgid "I confirm each selected payment or receipt occurred using this account on the dates shown, with no matching Treasury movement already recorded."
+msgstr "Confirmo que cada pago o cobro seleccionado se realizó en esta cuenta en las fechas indicadas y que no existe un movimiento coincidente en Tesorería."
+
+msgid "Amounts must have a consistent sign for this document."
+msgstr "Los importes deben tener un signo coherente con este documento."

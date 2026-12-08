@@ -44,7 +44,7 @@ final class TCCUST_Admin {
 				'name' => 'TaxoCommerce Customers',
 				'version' => TCCUST_VERSION,
 				'status' => 'active',
-				'description' => self::description(),
+				'description' => 'Private customer and purchaser management.',
 				'admin_url' => admin_url( 'admin.php?page=taxocommerce-customers' ),
 			) );
 		}
