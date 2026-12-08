@@ -15,6 +15,17 @@ final class TCS_Snippets {
     const CODE_META = '_tcs_html';
     const ACTIVE_META = '_tcs_enabled';
     const SHORTCODE = 'taxocommerce_snippet';
+    const ALIAS_META = '_tcs_shortcode_name';
+
+    /** @var array<string,int> Custom tags registered during this request. */
+    private static $aliases = array();
+
+    /** @var array<int,bool> Guards against circular or excessive nested references. */
+    private static $rendering = array();
+
+    /** @var string One of collision/invalid, used only in the save redirect. */
+    private static $save_error = '';
+
 
     /**
      * Register a private administrative content type and its public shortcode.
@@ -50,7 +61,7 @@ final class TCS_Snippets {
             self::TYPE,
             array(
                 'labels'             => $labels,
-                'description'        => __( 'Fragmentos HTML seguros, reutilizables mediante shortcode.', 'taxocommerce-snippets' ),
+                'description'        => __( 'Fragmentos de HTML seguro y shortcodes registrados, reutilizables con nombres propios.', 'taxocommerce-snippets' ),
                 'public'             => false,
                 'publicly_queryable' => false,
                 'exclude_from_search'=> true,
@@ -67,6 +78,103 @@ final class TCS_Snippets {
             )
         );
         add_shortcode( self::SHORTCODE, array( __CLASS__, 'shortcode' ) );
+    }
+
+    /**
+     * Validate a human-readable shortcode name without introducing arbitrary code.
+     * Accept names with or without surrounding square brackets.
+     *
+     * @param mixed $value Raw administrative field.
+     * @return string Lowercase tag or empty string.
+     */
+    public static function normalize_alias( $value ) {
+        if ( ! is_string( $value ) ) {
+            return '';
+        }
+        $value = trim( $value );
+        if ( preg_match( '/^\\[([^\\[\\]]+)\\]$/D', $value, $match ) ) {
+            $value = $match[1];
+        }
+        $value = strtolower( $value );
+        return preg_match( '/^[a-z][a-z0-9_]{0,63}$/D', $value ) ? $value : '';
+    }
+
+    /**
+     * Prevent overwriting a native/plugin shortcode or claiming another snippet's tag.
+     *
+     * @param string $alias Validated tag.
+     * @param int    $post_id Current snippet ID.
+     * @return bool
+     */
+    public static function alias_conflicts( $alias, $post_id ) {
+        if ( '' === $alias || self::SHORTCODE === $alias ) {
+            return true;
+        }
+        if ( shortcode_exists( $alias ) && ( ! isset( self::$aliases[ $alias ] ) || (int) self::$aliases[ $alias ] !== (int) $post_id ) ) {
+            return true;
+        }
+        $duplicates = get_posts(
+            array(
+                'post_type'      => self::TYPE,
+                'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+                'fields'         => 'ids',
+                'posts_per_page' => 1,
+                'post__not_in'   => array( (int) $post_id ),
+                'no_found_rows'  => true,
+                'meta_query'     => array(
+                    array( 'key' => self::ALIAS_META, 'value' => $alias, 'compare' => '=' ),
+                ),
+            )
+        );
+        return ! empty( $duplicates );
+    }
+
+    /**
+     * Register admin-created names after native and third-party shortcode handlers.
+     * Never replace an already-registered shortcode owned by another plugin.
+     *
+     * @return void
+     */
+    public static function register_aliases() {
+        $page = 1;
+        do {
+            $ids = get_posts(
+                array(
+                    'post_type'      => self::TYPE,
+                    'post_status'    => 'publish',
+                    'fields'         => 'ids',
+                    'posts_per_page' => 100,
+                    'paged'          => $page,
+                    'no_found_rows'  => true,
+                    'meta_query'     => array(
+                        array( 'key' => self::ACTIVE_META, 'value' => '1', 'compare' => '=' ),
+                        array( 'key' => self::ALIAS_META, 'compare' => 'EXISTS' ),
+                    ),
+                )
+            );
+            foreach ( $ids as $post_id ) {
+                $alias = get_post_meta( $post_id, self::ALIAS_META, true );
+                if ( ! is_string( $alias ) || $alias !== self::normalize_alias( $alias ) || '' === $alias || self::SHORTCODE === $alias || shortcode_exists( $alias ) ) {
+                    continue;
+                }
+                self::$aliases[ $alias ] = (int) $post_id;
+                add_shortcode( $alias, array( __CLASS__, 'shortcode_alias' ) );
+            }
+            ++$page;
+        } while ( count( $ids ) === 100 );
+    }
+
+    /**
+     * Resolve a registered custom name to its associated snippet.
+     * Attributes are intentionally not interpreted as PHP or template code.
+     *
+     * @param array|string $atts Shortcode attributes (unused).
+     * @param string|null  $content Enclosed content (unused).
+     * @param string       $tag Registered shortcode name.
+     * @return string
+     */
+    public static function shortcode_alias( $atts = array(), $content = null, $tag = '' ) {
+        return isset( self::$aliases[ $tag ] ) ? self::render_id( self::$aliases[ $tag ] ) : '';
     }
 
     /**
@@ -97,6 +205,28 @@ final class TCS_Snippets {
 
         $enabled = isset( $_POST['tcs_snippet_enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['tcs_snippet_enabled'] ) ) ? '1' : '0';
         update_post_meta( $post_id, self::ACTIVE_META, $enabled );
+
+        if ( isset( $_POST['tcs_snippet_alias'] ) && is_string( $_POST['tcs_snippet_alias'] ) ) {
+            $raw_alias = trim( sanitize_text_field( wp_unslash( $_POST['tcs_snippet_alias'] ) ) );
+            $alias = self::normalize_alias( $raw_alias );
+            if ( '' !== $raw_alias && '' === $alias ) {
+                self::$save_error = 'invalid';
+            } elseif ( '' !== $alias && self::alias_conflicts( $alias, $post_id ) ) {
+                self::$save_error = 'collision';
+            } else {
+                update_post_meta( $post_id, self::ALIAS_META, $alias );
+            }
+        }
+    }
+
+    /**
+     * Report alias validation errors after WordPress redirects from a post save.
+     *
+     * @param string $location WordPress redirect.
+     * @return string
+     */
+    public static function save_redirect( $location ) {
+        return self::$save_error ? add_query_arg( 'tcs_snippet_error', self::$save_error, $location ) : $location;
     }
 
     /**
@@ -108,8 +238,18 @@ final class TCS_Snippets {
      */
     public static function shortcode( $atts = array() ) {
         $atts = shortcode_atts( array( 'id' => 0 ), (array) $atts, self::SHORTCODE );
-        $id = absint( $atts['id'] );
-        if ( 0 === $id ) {
+        return self::render_id( absint( $atts['id'] ) );
+    }
+
+    /**
+     * Resolve stored markup and existing shortcodes, avoiding circular references.
+     *
+     * @param int $id Snippet ID.
+     * @return string
+     */
+    private static function render_id( $id ) {
+        $id = absint( $id );
+        if ( 0 === $id || isset( self::$rendering[ $id ] ) || count( self::$rendering ) >= 8 ) {
             return '';
         }
         $post = get_post( $id );
@@ -119,7 +259,14 @@ final class TCS_Snippets {
         if ( '1' !== (string) get_post_meta( $id, self::ACTIVE_META, true ) ) {
             return '';
         }
-        return wp_kses_post( (string) get_post_meta( $id, self::CODE_META, true ) );
+        self::$rendering[ $id ] = true;
+        try {
+            $safe = wp_kses_post( (string) get_post_meta( $id, self::CODE_META, true ) );
+            // The input is filtered HTML; any dynamic output comes from existing WordPress shortcode callbacks.
+            return false === strpos( $safe, '[' ) ? $safe : do_shortcode( $safe );
+        } finally {
+            unset( self::$rendering[ $id ] );
+        }
     }
 
     /**
@@ -129,6 +276,15 @@ final class TCS_Snippets {
      * @return string
      */
     public static function code( $id ) {
+        $alias = get_post_meta( absint( $id ), self::ALIAS_META, true );
+        if ( is_string( $alias ) && '' !== $alias && $alias === self::normalize_alias( $alias ) && self::SHORTCODE !== $alias ) {
+            return '[' . $alias . ']';
+        }
+        return self::legacy_code( $id );
+    }
+
+    /** Preserve old shortcodes so existing templates and pages do not break. */
+    public static function legacy_code( $id ) {
         return '[' . self::SHORTCODE . ' id="' . absint( $id ) . '"]';
     }
 }
