@@ -177,10 +177,18 @@ UNIQUE KEY decision_purpose (decision_id,purpose)
                 wp_send_json_error( array( 'message' => 'decision_conflict' ), 409 );
             }
         }
+        // Optional provider metadata must never turn a durable decision into
+        // a failed acknowledgement. The normal next-page loaders remain intact.
+        $tracking = array();
+        try {
+            $tracking = TaxoCommerce_Insights_Consent::confirmed_tracking_manifest( $choices );
+        } catch ( \Throwable $error ) {
+            $tracking = array();
+        }
         wp_send_json_success( array(
             'recorded' => true,
             'decision_id' => $decision_id,
-            'tracking' => TaxoCommerce_Insights_Consent::confirmed_tracking_manifest( $choices ),
+            'tracking' => $tracking,
         ) );
     }
     private static function filters() {
