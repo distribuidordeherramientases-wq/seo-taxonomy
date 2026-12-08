@@ -212,7 +212,7 @@ final class TCT_Header_Editor {
                 /* translators: %s: shortcode tag. */
                 'shortcodeUnavailable' => __( 'El shortcode %s no está registrado ahora. No se mostrará contenido hasta que el plugin correspondiente lo registre.', 'taxocommerce-templates' ),
                 'shortcodeAvailable' => __( 'Shortcode registrado. Se mostrará usando la función de su plugin.', 'taxocommerce-templates' ),
-                'shortcodeExample' => __( 'Ejemplo de Dependiente: [taxocommerce_dependiente_moderno]. El bloque Buscador sigue disponible por separado.', 'taxocommerce-templates' ),
+                'shortcodeExample' => ( 'footer' === $part ? __( 'Ejemplo: [taxocommerce_snippet id="123"] o [taxocommerce_dependiente_moderno], si el plugin está activo.', 'taxocommerce-templates' ) : __( 'Ejemplo de Dependiente: [taxocommerce_dependiente_moderno]. El bloque Buscador sigue disponible por separado.', 'taxocommerce-templates' ) ),
                 'auditPending' => __( 'Cambios pendientes de verificar. El JSON muestra el borrador local; se está generando el HTML.', 'taxocommerce-templates' ),
                 'auditReady' => __( 'JSON validado y HTML generado a partir del borrador actual. La vista previa utiliza ese mismo HTML.', 'taxocommerce-templates' ),
                 'auditError' => __( 'No se ha podido generar la vista previa y el HTML. El JSON local sigue disponible. Vuelve a intentarlo.', 'taxocommerce-templates' ),
@@ -221,14 +221,14 @@ final class TCT_Header_Editor {
                 'auditDownloaded' => __( 'Descarga preparada.', 'taxocommerce-templates' ),
                 'auditUnavailable' => __( 'Espera a que termine la generación del HTML.', 'taxocommerce-templates' ),
                 /* translators: %s: selected market code. */
-                'publishConfirm' => __( '¿Publicar esta cabecera para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas.', 'taxocommerce-templates' ),
+                'publishConfirm' => ( 'footer' === $part ? __( '¿Publicar este pie de página para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas.', 'taxocommerce-templates' ) : __( '¿Publicar esta cabecera para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas.', 'taxocommerce-templates' ) ),
                 'previewDesktop' => __( 'Vista previa de ordenador', 'taxocommerce-templates' ),
                 'previewMobile' => __( 'Vista previa de móvil', 'taxocommerce-templates' ),
-                'publicationActive' => __( 'Hay una cabecera publicada para este mercado. Guardar borrador conserva la publicación actual.', 'taxocommerce-templates' ),
-                'publicationNone' => __( 'Este mercado utiliza su cabecera anterior. Publica el borrador para aplicar el nuevo diseño.', 'taxocommerce-templates' ),
-                'publicationSuspended' => __( 'La cabecera está publicada, pero las políticas de Templates están suspendidas. Se aplicará al activarlas.', 'taxocommerce-templates' ),
-                'restoreConfirm' => __( '¿Recuperar la cabecera anterior de este mercado? El borrador guardado se conserva.', 'taxocommerce-templates' ),
-                'disableConfirm' => __( '¿Desactivar esta cabecera y recuperar la cabecera del tema o de la plantilla anterior? El borrador guardado se conserva.', 'taxocommerce-templates' ),
+                'publicationActive' => ( 'footer' === $part ? __( 'Hay un pie de página publicado para este mercado. Guardar borrador conserva la publicación actual.', 'taxocommerce-templates' ) : __( 'Hay una cabecera publicada para este mercado. Guardar borrador conserva la publicación actual.', 'taxocommerce-templates' ) ),
+                'publicationNone' => ( 'footer' === $part ? __( 'Este mercado utiliza su pie anterior. Publica el borrador para aplicar el nuevo diseño.', 'taxocommerce-templates' ) : __( 'Este mercado utiliza su cabecera anterior. Publica el borrador para aplicar el nuevo diseño.', 'taxocommerce-templates' ) ),
+                'publicationSuspended' => ( 'footer' === $part ? __( 'El pie está publicado, pero las políticas de Templates están suspendidas. Se aplicará al activarlas.', 'taxocommerce-templates' ) : __( 'La cabecera está publicada, pero las políticas de Templates están suspendidas. Se aplicará al activarlas.', 'taxocommerce-templates' ) ),
+                'restoreConfirm' => ( 'footer' === $part ? __( '¿Recuperar el pie de página anterior de este mercado? El borrador guardado se conserva.', 'taxocommerce-templates' ) : __( '¿Recuperar la cabecera anterior de este mercado? El borrador guardado se conserva.', 'taxocommerce-templates' ) ),
+                'disableConfirm' => ( 'footer' === $part ? __( '¿Desactivar este pie y recuperar el pie original del tema? El borrador guardado se conserva.', 'taxocommerce-templates' ) : __( '¿Desactivar esta cabecera y recuperar la cabecera del tema o de la plantilla anterior? El borrador guardado se conserva.', 'taxocommerce-templates' ) ),
                 'unsavedActionConfirm' => __( 'Hay cambios sin guardar en el borrador. Esta acción recargará el editor y los descartará.', 'taxocommerce-templates' ),
             ),
             'siteName' => get_bloginfo( 'name' ),
@@ -250,28 +250,28 @@ final class TCT_Header_Editor {
         $publication = TCT_Header_Publication::state( $market, $part );
         $integration = TCT_Header_Frontend::integration_status( $part );
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only result of the guarded POST operation.
-        $notice = isset( $_GET['tct_' . $part . '_notice'] ) && is_string( $_GET['tct_' . $part . '_notice'] ) ? sanitize_key( wp_unslash( $_GET['tct_header_notice'] ) ) : '';
+        $notice = isset( $_GET['tct_' . $part . '_notice'] ) && is_string( $_GET['tct_' . $part . '_notice'] ) ? sanitize_key( wp_unslash( $_GET['tct_' . $part . '_notice'] ) ) : '';
         $notices = array(
-            'save' => __( 'Borrador de cabecera guardado.', 'taxocommerce-templates' ),
-            'publish' => __( 'Cabecera publicada para este mercado. Se aplica con las políticas de Templates activadas.', 'taxocommerce-templates' ),
-            'restore' => __( 'Cabecera anterior recuperada. El borrador guardado se conserva.', 'taxocommerce-templates' ),
-            'disable' => __( 'Publicación desactivada. Se utiliza de nuevo la cabecera anterior de la web.', 'taxocommerce-templates' ),
+            'save' => 'footer' === $part ? __( 'Borrador del pie de página guardado.', 'taxocommerce-templates' ) : __( 'Borrador de cabecera guardado.', 'taxocommerce-templates' ),
+            'publish' => 'footer' === $part ? __( 'Pie de página publicado para este mercado. Se aplica con las políticas de Templates activadas.', 'taxocommerce-templates' ) : __( 'Cabecera publicada para este mercado. Se aplica con las políticas de Templates activadas.', 'taxocommerce-templates' ),
+            'restore' => 'footer' === $part ? __( 'Pie de página anterior recuperado. El borrador guardado se conserva.', 'taxocommerce-templates' ) : __( 'Cabecera anterior recuperada. El borrador guardado se conserva.', 'taxocommerce-templates' ),
+            'disable' => 'footer' === $part ? __( 'Pie de página desactivado. Se utiliza de nuevo el pie anterior de la web.', 'taxocommerce-templates' ) : __( 'Publicación desactivada. Se utiliza de nuevo la cabecera anterior de la web.', 'taxocommerce-templates' ),
         );
         ?>
         <div class="tct-header-editor wrap">
-            <h2><?php esc_html_e( 'Diseñador de cabecera', 'taxocommerce-templates' ); ?></h2>
-            <p><?php esc_html_e( 'Diseña la cabecera, revisa su vista previa y publica cuando esté preparada. Guardar borrador permite seguir editando sin cambiar la publicación actual.', 'taxocommerce-templates' ); ?></p>
+            <h2><?php echo esc_html( 'footer' === $part ? __( 'Diseñador del pie de página', 'taxocommerce-templates' ) : __( 'Diseñador de cabecera', 'taxocommerce-templates' ) ); ?></h2>
+            <p><?php echo esc_html( 'footer' === $part ? __( 'Diseña el pie de página con los mismos bloques que la cabecera. Guardar borrador no cambia el pie público hasta que pulses Publicar.', 'taxocommerce-templates' ) : __( 'Diseña la cabecera, revisa su vista previa y publica cuando esté preparada. Guardar borrador permite seguir editando sin cambiar la publicación actual.', 'taxocommerce-templates' ) ); ?></p>
             <?php if ( isset( $notices[ $notice ] ) ) : ?><div class="notice notice-success inline"><p><?php echo esc_html( $notices[ $notice ] ); ?></p></div><?php endif; ?>
             <?php if ( ! TaxoCommerce_Templates::policies_enabled() ) : ?>
-                <div class="notice notice-warning inline"><p><?php esc_html_e( 'La aplicación de políticas está suspendida. Puedes preparar y publicar la composición, pero la web seguirá usando su cabecera anterior hasta activar el interruptor de Templates.', 'taxocommerce-templates' ); ?></p></div>
+                <div class="notice notice-warning inline"><p><?php echo esc_html( 'footer' === $part ? __( 'Las políticas están suspendidas. Puedes preparar y publicar el pie, pero la web seguirá usando el anterior hasta activar Templates.', 'taxocommerce-templates' ) : __( 'La aplicación de políticas está suspendida. Puedes preparar y publicar la composición, pero la web seguirá usando su cabecera anterior hasta activar el interruptor de Templates.', 'taxocommerce-templates' ) ); ?></p></div>
             <?php endif; ?>
             <?php if ( empty( $integration['automatic_theme_header'] ) ) : ?>
-                <p class="description"><?php esc_html_e( 'La publicación se integra con las plantillas de Templates. En otros temas clásicos, coloca [taxocommerce_header] en el área de cabecera mediante las herramientas del tema. GeneratePress, Storefront y las partes de cabecera de los temas de bloques disponen de integración automática.', 'taxocommerce-templates' ); ?></p>
+                <p class="description"><?php echo esc_html( 'footer' === $part ? __( 'En otros temas clásicos, coloca [taxocommerce_footer] en el área de pie de página del tema. GeneratePress, Storefront y las partes de pie de los temas de bloques disponen de integración automática.', 'taxocommerce-templates' ) : __( 'La publicación se integra con las plantillas de Templates. En otros temas clásicos, coloca [taxocommerce_header] en el área de cabecera mediante las herramientas del tema. GeneratePress, Storefront y las partes de cabecera de los temas de bloques disponen de integración automática.', 'taxocommerce-templates' ) ); ?></p>
             <?php endif; ?>
             <p id="tct-header-publication-status" role="status" aria-live="polite"></p>
             <form id="tct-header-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-                <?php wp_nonce_field( 'tct_header_save' ); ?>
-                <input type="hidden" name="action" value="tct_header_save">
+                <?php wp_nonce_field( 'tct_' . $part . '_save' ); ?>
+                <input type="hidden" name="action" value="<?php echo esc_attr( 'tct_' . $part . '_save' ); ?>">
                 <input type="hidden" name="header_json" id="tct-header-json">
                 <input type="hidden" name="header_revision" id="tct-header-revision" value="<?php echo esc_attr( $publication['revision'] ); ?>">
                 <div class="tct-header-toolbar">
@@ -295,7 +295,7 @@ final class TCT_Header_Editor {
                         </label>
                         <div id="tct-header-widths"></div>
                         <h3><?php esc_html_e( 'Segunda fila', 'taxocommerce-templates' ); ?></h3>
-                        <label class="tct-header-check"><input id="tct-header-second-row" type="checkbox"><?php esc_html_e( 'Mostrar una segunda fila bajo la cabecera', 'taxocommerce-templates' ); ?></label>
+                        <label class="tct-header-check"><input id="tct-header-second-row" type="checkbox"><?php echo esc_html( 'footer' === $part ? __( 'Mostrar una segunda fila en el pie de página', 'taxocommerce-templates' ) : __( 'Mostrar una segunda fila bajo la cabecera', 'taxocommerce-templates' ) ); ?></label>
                         <div id="tct-header-second-settings">
                             <label><?php esc_html_e( 'Columnas de la segunda fila', 'taxocommerce-templates' ); ?>
                                 <select id="tct-header-second-columns"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
@@ -322,26 +322,26 @@ final class TCT_Header_Editor {
                         <h3><?php esc_html_e( 'Composición', 'taxocommerce-templates' ); ?></h3>
                         <div id="tct-header-blocks"></div>
                         <h3><?php esc_html_e( 'Vista previa del borrador', 'taxocommerce-templates' ); ?></h3>
-                        <div id="tct-header-preview"><iframe id="tct-header-live-preview" sandbox="" title="<?php esc_attr_e( 'Vista previa de cabecera', 'taxocommerce-templates' ); ?>"></iframe></div>
+                        <div id="tct-header-preview"><iframe id="tct-header-live-preview" sandbox="" title="<?php echo esc_attr( 'footer' === $part ? __( 'Vista previa del pie de página', 'taxocommerce-templates' ) : __( 'Vista previa de cabecera', 'taxocommerce-templates' ) ); ?>"></iframe></div>
                     </section>
                 </div>
-                <p class="tct-front-notice"><?php esc_html_e( 'Publicar aplica las variantes de ordenador y móvil del mercado seleccionado en esta instalación. Se conserva la publicación anterior para recuperarla. La vista previa muestra el diseño con los datos actuales del sitio; enlaces y formularios se prueban en la web.', 'taxocommerce-templates' ); ?></p>
+                <p class="tct-front-notice"><?php echo esc_html( __( 'Publicar aplica las variantes de ordenador y móvil del mercado seleccionado en esta instalación. Se conserva la publicación anterior para recuperarla. La vista previa muestra el diseño con los datos actuales del sitio; enlaces y formularios se prueban en la web.', 'taxocommerce-templates' ) ); ?></p>
                 <p class="submit">
-                    <button class="button" type="submit" name="header_operation" value="save"><?php esc_html_e( 'Guardar borrador de cabecera', 'taxocommerce-templates' ); ?></button>
-                    <button class="button button-primary" type="submit" name="header_operation" value="publish"><?php esc_html_e( 'Publicar cabecera', 'taxocommerce-templates' ); ?></button>
+                    <button class="button" type="submit" name="header_operation" value="save"><?php echo esc_html( 'footer' === $part ? __( 'Guardar borrador del pie', 'taxocommerce-templates' ) : __( 'Guardar borrador de cabecera', 'taxocommerce-templates' ) ); ?></button>
+                    <button class="button button-primary" type="submit" name="header_operation" value="publish"><?php echo esc_html( 'footer' === $part ? __( 'Publicar pie de página', 'taxocommerce-templates' ) : __( 'Publicar cabecera', 'taxocommerce-templates' ) ); ?></button>
                 </p>
             </form>
             <form id="tct-header-publication-actions" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-                <?php wp_nonce_field( 'tct_header_publication' ); ?>
-                <input type="hidden" name="action" value="tct_header_publication">
+                <?php wp_nonce_field( 'tct_' . $part . '_publication' ); ?>
+                <input type="hidden" name="action" value="<?php echo esc_attr( 'tct_' . $part . '_publication' ); ?>">
                 <input type="hidden" name="market" id="tct-header-published-market" value="<?php echo esc_attr( $market ); ?>">
                 <input type="hidden" name="header_revision" id="tct-header-published-revision" value="<?php echo esc_attr( $publication['revision'] ); ?>">
-                <button id="tct-header-restore" class="button" type="submit" name="header_operation" value="restore" <?php echo $publication['has_previous'] ? '' : 'hidden'; ?>><?php esc_html_e( 'Recuperar cabecera anterior', 'taxocommerce-templates' ); ?></button>
-                <button id="tct-header-disable" class="button" type="submit" name="header_operation" value="disable" <?php echo $publication['current'] ? '' : 'hidden'; ?>><?php esc_html_e( 'Desactivar cabecera publicada', 'taxocommerce-templates' ); ?></button>
+                <button id="tct-header-restore" class="button" type="submit" name="header_operation" value="restore" <?php echo $publication['has_previous'] ? '' : 'hidden'; ?>><?php echo esc_html( 'footer' === $part ? __( 'Recuperar pie anterior', 'taxocommerce-templates' ) : __( 'Recuperar cabecera anterior', 'taxocommerce-templates' ) ); ?></button>
+                <button id="tct-header-disable" class="button" type="submit" name="header_operation" value="disable" <?php echo $publication['current'] ? '' : 'hidden'; ?>><?php echo esc_html( 'footer' === $part ? __( 'Desactivar pie publicado', 'taxocommerce-templates' ) : __( 'Desactivar cabecera publicada', 'taxocommerce-templates' ) ); ?></button>
             </form>
             <section id="tct-header-audit" aria-labelledby="tct-header-audit-title">
                 <h3 id="tct-header-audit-title"><?php esc_html_e( 'Definición para auditoría externa', 'taxocommerce-templates' ); ?></h3>
-                <p><?php esc_html_e( 'El JSON describe la estructura y configuración del borrador; el HTML muestra el resultado del mismo renderizador que utiliza la cabecera publicada. Puedes copiarlos o descargarlos para revisarlos fuera de WordPress. Estos campos son de solo lectura y no envían información a terceros.', 'taxocommerce-templates' ); ?></p>
+                <p><?php echo esc_html( 'footer' === $part ? __( 'El JSON describe el pie del borrador y el HTML corresponde al mismo renderizador que muestra el pie publicado. Puedes copiar o descargar ambos para una auditoría externa. No se envían a terceros.', 'taxocommerce-templates' ) : __( 'El JSON describe la estructura y configuración del borrador; el HTML muestra el resultado del mismo renderizador que utiliza la cabecera publicada. Puedes copiarlos o descargarlos para revisarlos fuera de WordPress. Estos campos son de solo lectura y no envían información a terceros.', 'taxocommerce-templates' ) ); ?></p>
                 <p id="tct-header-audit-status" role="status" aria-live="polite"></p>
                 <p><button id="tct-header-audit-refresh" class="button" type="button"><?php esc_html_e( 'Actualizar vista previa y auditoría', 'taxocommerce-templates' ); ?></button></p>
                 <label for="tct-header-audit-json"><?php esc_html_e( 'JSON de la composición', 'taxocommerce-templates' ); ?></label>
