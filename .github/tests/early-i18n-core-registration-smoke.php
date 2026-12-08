@@ -1,7 +1,7 @@
 <?php
 /**
- * Verify four independent TaxoCommerce modules do not translate their Core
- * metadata before init. Run once per slug, in independent PHP processes.
+ * Verify independent TaxoCommerce modules never translate technical Core
+ * registry metadata, whether before or after init. Run once per slug, in independent PHP processes.
  *
  * php .github/tests/early-i18n-core-registration-smoke.php vocabulary
  *
@@ -46,8 +46,8 @@ function plugin_dir_path( $path ) { return dirname( $path ) . '/'; }
 function plugin_dir_url( $path ) { return 'https://example.test/wp-content/plugins/' . basename( dirname( $path ) ) . '/'; }
 function admin_url( $path = '' ) { return 'https://example.test/wp-admin/' . $path; }
 function __( $text, $domain = '' ) {
-	if ( 'taxocommerce-' . $GLOBALS['tc_i18n_test_slug'] === $domain && ! did_action( 'init' ) ) {
-		throw new RuntimeException( 'Premature gettext: ' . $domain . ' / ' . $text );
+	if ( 'taxocommerce-' . $GLOBALS['tc_i18n_test_slug'] === $domain ) {
+		throw new RuntimeException( 'Unnecessary registry gettext: ' . $domain . ' / ' . $text );
 	}
 	return 'localised: ' . $text;
 }
@@ -85,33 +85,20 @@ $callback = array(
 $id   = $cases[ $slug ][0];
 $core = new TC_I18n_Fake_Core();
 call_user_func( $callback[ $slug ], $core );
-if ( isset( $core->modules[ $id ] ) ) {
-	throw new RuntimeException( 'Registration must wait until init: ' . $slug );
-}
-
-$GLOBALS['tc_i18n_init_fired'] = true;
-// The actual local catalog runs on init priority 10. This stub translates
-// correctly once init has started, and executes only the deferred callbacks.
-$deferred = isset( $GLOBALS['tc_i18n_hooks']['init'][11] )
-	? $GLOBALS['tc_i18n_hooks']['init'][11] : array();
-if ( 1 !== count( $deferred ) ) {
-	throw new RuntimeException( 'Expected exactly one deferred init callback for ' . $slug );
-}
-foreach ( $deferred as $callback_at_init ) {
-	call_user_func( $callback_at_init );
-}
 if ( ! isset( $core->modules[ $id ] ) || 1 !== $core->calls ) {
-	throw new RuntimeException( 'Missing or duplicate module after init: ' . $slug );
+    throw new RuntimeException( 'Technical registration must be immediate: ' . $slug );
 }
 $metadata = $core->modules[ $id ];
 if ( ( $expected_version[1] ?? '' ) !== $metadata['version'] ||
-	0 !== strpos( $metadata['description'], 'localised: ' ) ||
-	'' === (string) $metadata['admin_url'] ) {
-	throw new RuntimeException( 'Module version, translation or admin URL changed: ' . $slug );
+    '' === $metadata['description'] ||
+    0 === strpos( $metadata['description'], 'localised: ' ) ||
+    '' === (string) $metadata['admin_url'] ) {
+    throw new RuntimeException( 'Module version, description or admin URL changed: ' . $slug );
 }
-if ( 'scrappers' === $slug && 0 !== strpos( $metadata['name'], 'localised: ' ) ) {
-	throw new RuntimeException( 'Scrappers title not translated after init' );
+if ( ! empty( $GLOBALS['tc_i18n_hooks']['init'][11] ) ) {
+    throw new RuntimeException( 'Unnecessary deferred registration: ' . $slug );
 }
+$GLOBALS['tc_i18n_init_fired'] = true;
 
 // Core may also load after init. In that case registration must be immediate.
 $later = new TC_I18n_Fake_Core();
@@ -119,4 +106,4 @@ call_user_func( $callback[ $slug ], $later );
 if ( ! isset( $later->modules[ $id ] ) || 1 !== $later->calls ) {
 	throw new RuntimeException( 'Late Core registration failed: ' . $slug );
 }
-echo 'PASS: ' . $slug . " defers gettext until init without losing Core module\n";
+echo 'PASS: ' . $slug . " registers technical metadata without gettext\n";

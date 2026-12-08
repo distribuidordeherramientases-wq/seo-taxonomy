@@ -1,6 +1,6 @@
 # Manual de usuario — TaxoCommerce Snippets
 
-Versión: 0.1.3 · Publicación: 8 de diciembre de 2026
+Versión: 0.1.4 · Publicación: 8 de diciembre de 2026
 
 ## Finalidad
 

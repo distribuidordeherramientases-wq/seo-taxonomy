@@ -1,5 +1,9 @@
 # TaxoCommerce Snippets — CHANGELOG
 
+## [0.1.4] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes. Las etiquetas del editor privado solo se traducen en administración; los shortcodes y el CPT siguen disponibles.
+
 ## [0.1.3] — 2026-12-08 — Una entrada de menú e interfaces internas (#3423)
 
 - Mostrar una sola opción «Snippets» dentro de TaxoCommerce Core, conservando el listado y la edición nativos de WordPress.

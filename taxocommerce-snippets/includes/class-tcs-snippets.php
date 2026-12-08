@@ -33,19 +33,24 @@ final class TCS_Snippets {
      * @return void
      */
     public static function register() {
-        $labels = array(
-            'name'               => __( 'Fragmentos', 'taxocommerce-snippets' ),
-            'singular_name'      => __( 'Fragmento', 'taxocommerce-snippets' ),
-            'menu_name'          => __( 'TaxoCommerce Snippets', 'taxocommerce-snippets' ),
-            'all_items'          => __( 'Snippets', 'taxocommerce-snippets' ),
-            'add_new'            => __( 'Añadir', 'taxocommerce-snippets' ),
-            'add_new_item'       => __( 'Nuevo fragmento', 'taxocommerce-snippets' ),
-            'edit_item'          => __( 'Editar fragmento', 'taxocommerce-snippets' ),
-            'new_item'           => __( 'Nuevo fragmento', 'taxocommerce-snippets' ),
-            'search_items'       => __( 'Buscar fragmentos', 'taxocommerce-snippets' ),
-            'not_found'          => __( 'No hay fragmentos.', 'taxocommerce-snippets' ),
-            'not_found_in_trash' => __( 'No hay fragmentos en la papelera.', 'taxocommerce-snippets' ),
-        );
+        // The private CPT is needed for shortcode lookup on the storefront, but its labels are administrative.
+        $admin = is_admin();
+        $labels = array();
+        if ( $admin ) {
+            $labels = array(
+                'name'               => __( 'Fragmentos', 'taxocommerce-snippets' ),
+                'singular_name'      => __( 'Fragmento', 'taxocommerce-snippets' ),
+                'menu_name'          => __( 'TaxoCommerce Snippets', 'taxocommerce-snippets' ),
+                'all_items'          => __( 'Snippets', 'taxocommerce-snippets' ),
+                'add_new'            => __( 'Añadir', 'taxocommerce-snippets' ),
+                'add_new_item'       => __( 'Nuevo fragmento', 'taxocommerce-snippets' ),
+                'edit_item'          => __( 'Editar fragmento', 'taxocommerce-snippets' ),
+                'new_item'           => __( 'Nuevo fragmento', 'taxocommerce-snippets' ),
+                'search_items'       => __( 'Buscar fragmentos', 'taxocommerce-snippets' ),
+                'not_found'          => __( 'No hay fragmentos.', 'taxocommerce-snippets' ),
+                'not_found_in_trash' => __( 'No hay fragmentos en la papelera.', 'taxocommerce-snippets' ),
+            );
+        }
 
         // Administrators only; no public query endpoint, permalink or REST exposure.
         $caps = array();
@@ -61,7 +66,7 @@ final class TCS_Snippets {
             self::TYPE,
             array(
                 'labels'             => $labels,
-                'description'        => __( 'Fragmentos de HTML seguro y shortcodes registrados, reutilizables con nombres propios.', 'taxocommerce-snippets' ),
+                'description'        => $admin ? __( 'Fragmentos de HTML seguro y shortcodes registrados, reutilizables con nombres propios.', 'taxocommerce-snippets' ) : '',
                 'public'             => false,
                 'publicly_queryable' => false,
                 'exclude_from_search'=> true,

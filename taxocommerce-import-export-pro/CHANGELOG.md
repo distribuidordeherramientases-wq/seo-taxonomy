@@ -1,3 +1,7 @@
+## [0.1.9] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes. No se precarga el catálogo MO propio durante la navegación pública normal; se conserva en administración y contextos de trabajo cron/CLI.
+
 ## [0.1.8] — 2026-12-08 — Content market field (#3402)
 
 - Add optional country_code to CSV import/export for pages, posts, products and both category types, using only the existing market metadata. Recognize pais_origen and country aliases, validate two-letter codes, preserve missing/blank cells, use native permissions and WooCommerce CRUD. Issue #3402.

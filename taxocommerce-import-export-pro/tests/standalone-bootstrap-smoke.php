@@ -11,7 +11,14 @@ class WP_Error {
 	public function get_error_code() { return $this->code; }
 	public function get_error_message() { return $this->message; }
 }
-function __( $str, $domain = '' ) { return $str; }
+function __( $str, $domain = '' ) {
+    if ( 'taxocommerce-import-export-pro' === $domain && ! empty( $GLOBALS['tciep_forbid_gettext'] ) ) {
+        throw new RuntimeException( 'Unnecessary Pro translation: ' . $str );
+    }
+    return $str;
+}
+function is_admin() { return $GLOBALS['tciep_admin_context'] ?? true; }
+function wp_doing_cron() { return false; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function current_user_can( $cap, $id = 0 ) { return empty( $GLOBALS['denied_caps'][ $cap ] ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); }
@@ -409,7 +416,18 @@ function wp_nonce_field( $action ) { echo '<input type="hidden" name="_wpnonce" 
 function submit_button( $label, $class = 'primary', $name = 'submit', $wrap = true ) { echo '<button type="submit">' . esc_html( $label ) . '</button>'; }
 function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
 require dirname( __DIR__ ) . '/taxocommerce-import-export-pro.php';
+$GLOBALS['tciep_admin_context'] = false;
+$GLOBALS['tciep_forbid_gettext'] = true;
+foreach ( $GLOBALS['tciep_hooks']['init'] as $init ) { $init(); }
 foreach ( $GLOBALS['tciep_hooks']['plugins_loaded'] as $boot ) { $boot(); }
+$early_core = new class {
+    public $modules = array();
+    public function register_module( $id, $module ) { $this->modules[$id] = $module; }
+};
+foreach ( $GLOBALS['tciep_hooks']['taxocommerce_core_register_modules'] as $hook ) { $hook( $early_core ); }
+check_tciep( isset( $early_core->modules['import_export_pro'] ), 'Early technical module registration without gettext' );
+$GLOBALS['tciep_admin_context'] = true;
+$GLOBALS['tciep_forbid_gettext'] = false;
 use TaxoCommerce\ImportExportPro\Batch;
 use TaxoCommerce\ImportExportPro\Load;
 use TaxoCommerce\ImportExportPro\Admin;

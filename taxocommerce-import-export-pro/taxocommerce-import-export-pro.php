@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Import-Export Pro
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-import-export-pro
  * Description: Independent multi-file CSV imports and resumable exports for WordPress and WooCommerce, with workload regulation, history and code checks.
- * Version: 0.1.8
+ * Version: 0.1.9
  * Release Date: 2026-12-08
  * Requires at least: 6.7
  * Requires PHP: 7.4
@@ -21,12 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '0.1.8';
+const VERSION = '0.1.9';
 const SLUG = 'taxocommerce-import-export-pro';
 // Distinct admin route also avoids prefix matching by older Import-Export releases.
 const ADMIN_SLUG = 'taxocommerce-ie-pro';
 const DOMAIN = 'taxocommerce-import-export-pro';
-const RELEASE_DATE = '2026-12-04';
+const RELEASE_DATE = '2026-12-08';
 
 require_once __DIR__ . '/includes/class-header.php';
 require_once __DIR__ . '/includes/class-native-fields.php';
@@ -47,6 +47,9 @@ add_action( 'plugins_loaded', static function () {
 
 // Prefer official language packs; use bundled catalogs in standalone installations.
 add_action( 'init', static function () {
+	if ( ! is_admin() && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+		return;
+	}
 	if ( is_textdomain_loaded( 'taxocommerce-import-export-pro' ) ) {
 		return;
 	}
@@ -89,7 +92,7 @@ add_action( 'taxocommerce_core_register_modules', static function ( $core ) {
 			'name'        => 'TaxoCommerce Import-Export Pro',
 			'version'     => VERSION,
 			'status'      => 'active',
-			'description' => __( 'CSV import and export by content type, multi-file batches and workload regulation.', 'taxocommerce-import-export-pro' ),
+			'description' => 'CSV import and export by content type, multi-file batches and workload regulation.',
 			'admin_url'   => Admin::url(),
 		) );
 	}

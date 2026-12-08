@@ -1,3 +1,7 @@
+## [0.2.59] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks diferidos. No cambia el motor de diagnósticos, la auditoría de código ni la recuperación de Coherence.
+
 ## [0.2.58] — 2026-12-08 — Coherence recovery (#3431)
 
 - Recover manual Coherence checks after connection loss or page reload: retain the administrator's checkpoint, persist pause/resume/stop and protective HTTP pauses, retry idempotent steps with bounded backoff and request timeout, display last activity, and never auto-start when opening the tab. Preserve completed results, reject stale tokens and prevent duplicate or replacement runs. No new cron or changes to sample rules. Issue #3431.
