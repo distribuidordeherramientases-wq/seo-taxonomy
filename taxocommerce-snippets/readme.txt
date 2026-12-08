@@ -4,7 +4,7 @@ Tags: snippets, shortcode, html, reusable-content
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Create reusable HTML snippets with your own shortcode names and compose existing
 
 TaxoCommerce Snippets is an independent WordPress plugin. Each fragment has a name, its own shortcode identifier such as [codigo_para_listar_cosas_], safely filtered HTML content, active switch, publication state and native creation/modification timestamps. It uses standard WordPress post administration and deletion.
 
-**Important:** Version 0.1.2 accepts safe HTML and allows composition with shortcodes registered by other plugins. It does not interpret arbitrary PHP or JavaScript. It deliberately does not evaluate arbitrary PHP, CSS or JavaScript stored in the database. WordPress filters markup with wp_kses_post.
+**Important:** Version 0.1.3 accepts safe HTML and allows composition with shortcodes registered by other plugins. It does not interpret arbitrary PHP or JavaScript. It deliberately does not evaluate arbitrary PHP, CSS or JavaScript stored in the database. WordPress filters markup with wp_kses_post.
 
 No TaxoCommerce Core, Templates, WooCommerce or other plugin is required. If another plugin supports ordinary WordPress shortcodes, such as a header editor, it can reuse the snippet shortcode.
 
@@ -22,13 +22,13 @@ No TaxoCommerce Core, Templates, WooCommerce or other plugin is required. If ano
 
 1. Upload the taxocommerce-snippets directory to /wp-content/plugins/.
 2. Activate TaxoCommerce Snippets in the WordPress Plugins screen.
-3. With TaxoCommerce Core active, open TaxoCommerce Core > Snippets > Add New. Without Core, open the independent TaxoCommerce Snippets menu > Add New.
+3. With TaxoCommerce Core active, open TaxoCommerce Core > Snippets, then select the Add tab. Without Core, open the independent TaxoCommerce Snippets menu and select Add.
 4. Save HTML, activate the snippet and publish it.
 
 == Frequently Asked Questions ==
 
 = Where is the administration menu? =
-When TaxoCommerce Core is active, Snippets appears below the TaxoCommerce Core menu with its manuals and Autocheck. Without Core, it uses its own native WordPress menu. Core is optional and snippet data and URLs remain unchanged.
+When TaxoCommerce Core is active, exactly one Snippets entry appears below TaxoCommerce Core. The Snippets screen has internal tabs for Fragments, Add, User Manual, Technical Manual and Autocheck. Manuals and Autocheck are no longer separate family menu entries. Without Core, Snippets keeps its native standalone WordPress menu. The native post editor, its data and all existing URLs are unchanged.
 
 
 = How do I share a snippet? =
@@ -47,6 +47,10 @@ Uncheck Active, save, or change its publication status to Draft.
 No. Deactivation retains the posts. Uninstall deletes only the plugin's snippet posts and metadata.
 
 == Changelog ==
+
+= 0.1.3 =
+* Fix the TaxoCommerce family navigation: one Snippets menu entry, five internal tabs. Keep native WordPress post CRUD and original URLs. Issue #3423.
+
 
 = 0.1.2 =
 * Place the native Snippets editor, manuals and Autocheck under TaxoCommerce Core when it is active; retain a standalone menu otherwise. Optionally register in the Core family dashboard without adding a dependency. Issue #3413.
