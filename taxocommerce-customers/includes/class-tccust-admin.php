@@ -108,13 +108,14 @@ final class TCCUST_Admin {
 		$id = isset( $_GET['customer_id'] ) ? absint( $_GET['customer_id'] ) : 0;
 		$notice = isset( $_GET['tccust_notice'] ) && is_string( $_GET['tccust_notice'] ) ? sanitize_key( wp_unslash( $_GET['tccust_notice'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended.
-		if ( ! in_array( $tab, array( 'directory', 'product_form', 'transfer', 'manual', 'autotest' ), true ) ) {
+		if ( ! in_array( $tab, array( 'directory', 'product_form', 'visitors', 'transfer', 'manual', 'autotest' ), true ) ) {
 			$tab = 'directory';
 		}
 		echo '<div class="wrap tccust-wrap">';
 		$tabs = array(
 			'directory' => __( 'Customer directory', 'taxocommerce-customers' ),
 			'product_form' => __( 'Product form', 'taxocommerce-customers' ),
+			'visitors' => __( 'Visitors', 'taxocommerce-customers' ),
 			'transfer' => __( 'Import / Export', 'taxocommerce-customers' ),
 			'manual' => __( 'Manuals', 'taxocommerce-customers' ),
 			'autotest' => __( 'Autocheck', 'taxocommerce-customers' ),
@@ -138,6 +139,9 @@ final class TCCUST_Admin {
 		switch ( $tab ) {
 			case 'product_form':
 				TCCUST_Product_Form::admin();
+				break;
+			case 'visitors':
+				TCCUST_Visitors::admin();
 				break;
 			case 'transfer':
 				TCCUST_CSV::render();
