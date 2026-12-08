@@ -94,6 +94,9 @@ final class CSV {
 			return $column;
 		}
 		$key = self::normalize_header( $column );
+		if ( NativeFields::supports_country( $type ) && in_array( $key, array( 'country_code', 'pais_origen', 'seo_pais_origen', 'country', 'pais' ), true ) ) {
+			return 'country_code';
+		}
 		$aliases = array(
 			'product' => array( 'product_name' => 'name', 'nombre' => 'name', 'product_type' => 'type', 'published' => 'status', 'publicado' => 'status', 'precio' => 'regular_price', 'precio_normal' => 'regular_price', 'precio_rebajado' => 'sale_price', 'short_description' => 'short_description', 'descripcion' => 'description', 'descripcion_corta' => 'short_description', 'download_1_url' => 'download_1_url', 'download_1_name' => 'download_1_name', 'download_expiry_days' => 'download_expiry' ),
 			'page' => array( 'post_title' => 'title', 'post_content' => 'content', 'post_name' => 'slug', 'post_status' => 'status', 'post_excerpt' => 'excerpt', 'post_date' => 'date', 'titulo' => 'title', 'contenido' => 'content', 'estado' => 'status', 'extracto' => 'excerpt' ),
@@ -500,7 +503,7 @@ final class CSV {
 	}
 
 	public static function export_value( $type, $id, $field ) {
-		if ( 0 === strpos( $field, 'meta:' ) || 0 === strpos( $field, 'attr:' ) ) {
+		if ( 'country_code' === $field || 0 === strpos( $field, 'meta:' ) || 0 === strpos( $field, 'attr:' ) ) {
 			$product = 'product' === $type ? wc_get_product( $id ) : null;
 			return NativeFields::export( $type, $id, $field, $product );
 		}
@@ -561,6 +564,7 @@ final class CSV {
 			if ( ! current_user_can( in_array( $type, array( 'product_cat', 'product_tag' ), true ) ? 'manage_product_terms' : 'manage_categories' ) ) return new \WP_Error( 'forbidden', __( 'Sin permisos para gestionar términos.', 'taxocommerce-import-export-pro' ) );
 			$term = ! empty( $data['slug'] ) ? get_term_by( 'slug', sanitize_title( $data['slug'] ), $type ) : false;
 			if ( ! $term && empty( $data['slug'] ) && ! empty( $data['name'] ) ) $term = get_term_by( 'name', $data['name'], $type );
+			if ( $term && ! empty( $data['country_code'] ) && ! current_user_can( 'edit_term', $term->term_id ) ) return new \WP_Error( 'meta_permission', __( 'No tienes permiso para editar este campo personalizado.', 'taxocommerce-import-export-pro' ) );
 			if ( ! $term && 'update' === $mode ) return new \WP_Error( 'not_found', __( 'La categoría o etiqueta todavía no existe.', 'taxocommerce-import-export-pro' ) );
 			if ( ! $term && empty( $data['name'] ) ) return new \WP_Error( 'name_missing', __( 'Falta el nombre de la categoría o etiqueta.', 'taxocommerce-import-export-pro' ) );
 			if ( ! empty( $data['parent_slug'] ) && ! get_term_by( 'slug', sanitize_title( $data['parent_slug'] ), $type ) ) return new \WP_Error( 'parent_missing', __( 'La categoría padre indicada no existe.', 'taxocommerce-import-export-pro' ) );
