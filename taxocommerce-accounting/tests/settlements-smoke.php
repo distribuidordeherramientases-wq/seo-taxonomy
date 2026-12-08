@@ -21,6 +21,11 @@ tca_settlement_assert( 'in' === TCA_Settlements::direction( 'sale' ), 'Received 
 foreach ( array( 'expense', 'purchase', 'asset', 'intra', 'refund' ) as $kind ) {
     tca_settlement_assert( 'out' === TCA_Settlements::direction( $kind ), 'Outgoing entry is a money-out movement: ' . $kind );
 }
+foreach ( array( 'purchase', 'expense', 'intra' ) as $kind ) {
+    tca_settlement_assert( 'in' === TCA_Settlements::direction( $kind, -4.20 ), 'Supplier credit is money in: ' . $kind );
+    tca_settlement_assert( 'out' === TCA_Settlements::direction( $kind, 24.20 ), 'Positive supplier invoice is money out: ' . $kind );
+}
+tca_settlement_assert( 'out' === TCA_Settlements::direction( 'refund', -4.20 ), 'Customer refund remains money out' );
 tca_settlement_assert( 13.80 === TCA_Settlements::outstanding( 362.57, 348.77 ), 'Outstanding balance supports cents rounding' );
 tca_settlement_assert( 1.25 === round( 362.57 - 348.77 - 12.55, 2 ), 'Confirmed Satkit payment follows earlier operating expenses' );
 tca_settlement_assert( true === TCA_Settlements::confirmed_from_form( 123 ), 'An unchecked invoice never creates a payment' );
@@ -43,7 +48,7 @@ tca_settlement_assert( false !== strpos( $source, "payment_dates[" ), 'Real paym
 tca_settlement_assert( false !== strpos( $source, "has_unlinked_manual_movement" ), 'Bulk reconciliation avoids matching old unlinked manual payment' );
 tca_settlement_assert( false !== strpos( $source, 'self::outstanding( $entry->amount_total' ), 'Bulk reconciliation only posts outstanding balances' );
 tca_settlement_assert( false !== strpos( $source, "'sale', 'refund'," ), 'Bulk reconciliation includes customer receipts and refund payouts' );
-tca_settlement_assert( false !== strpos( $source, 'self::direction( $entry->kind )' ), 'Manual duplicate detection uses the correct cash direction' );
+tca_settlement_assert( false !== strpos( $source, 'self::direction( $entry->kind, $entry->amount_total )' ), 'Manual duplicate detection uses the correct cash direction' );
 tca_settlement_assert( false !== strpos( $source, 'function maybe_auto_receipt(' ), 'WooCommerce receipt automation exists but remains opt-in' );
 tca_settlement_assert( false !== strpos( $source, "get_date_paid" ), 'Automatic receipts require an actual WooCommerce payment date' );
 tca_settlement_assert( false !== strpos( $source, 'tca_sale_invoice_mismatch( $entry )' ), 'Automatic receipt is blocked on invoice / order mismatch' );

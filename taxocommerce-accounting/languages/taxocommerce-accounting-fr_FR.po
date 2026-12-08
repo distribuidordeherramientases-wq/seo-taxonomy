@@ -1402,3 +1402,18 @@ msgstr "Lors du lien avec un solde initial, le capital du prêt doit correspondr
 
 msgid "Select opening balance when funds from the lender are already included in the bank opening balance: no second receipt is created. Select new receipt only when funds have newly arrived. This is a repayable loan, not a donation or VAT sale. Instalments remain forecasts until confirmed."
 msgstr "Sélectionnez solde initial si les fonds du prêteur figurent déjà dans le solde bancaire initial : aucun second encaissement n’est créé. Sélectionnez nouvel encaissement uniquement pour des fonds nouvellement reçus. Il s’agit d’un prêt remboursable, ni d’un don ni d’une vente soumise à TVA. Les échéances restent prévisionnelles jusqu’à confirmation."
+
+msgid "Enter negative amounts for a supplier credit note. Use a positive amount when recording the actual refund."
+msgstr "Saisissez des montants négatifs pour un avoir fournisseur. Utilisez un montant positif lors de l’enregistrement du remboursement effectif."
+
+msgid "Supplier credit note"
+msgstr "Avoir fournisseur"
+
+msgid "Only reconcile actual payments and receipts not yet linked to Treasury. Check each amount, account and date. Supplier credit notes are money in; customer refunds are money out. No movements are generated until confirmed."
+msgstr "Rapprochez uniquement les paiements et encaissements réels qui ne sont pas encore liés à la trésorerie. Vérifiez chaque montant, compte et date. Les avoirs fournisseurs sont des entrées d’argent ; les remboursements clients sont des sorties. Aucun mouvement n’est généré avant confirmation."
+
+msgid "I confirm each selected payment or receipt occurred using this account on the dates shown, with no matching Treasury movement already recorded."
+msgstr "Je confirme que chaque paiement ou encaissement sélectionné a eu lieu sur ce compte aux dates indiquées et qu’aucun mouvement correspondant n’est déjà enregistré dans la trésorerie."
+
+msgid "Amounts must have a consistent sign for this document."
+msgstr "Les montants doivent avoir un signe cohérent avec ce document."

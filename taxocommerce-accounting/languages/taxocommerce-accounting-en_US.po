@@ -1401,3 +1401,18 @@ msgstr "When linking an opening balance, the loan principal must equal that open
 
 msgid "Select opening balance when funds from the lender are already included in the bank opening balance: no second receipt is created. Select new receipt only when funds have newly arrived. This is a repayable loan, not a donation or VAT sale. Instalments remain forecasts until confirmed."
 msgstr "Select opening balance when funds from the lender are already included in the bank opening balance: no second receipt is created. Select new receipt only when funds have newly arrived. This is a repayable loan, not a donation or VAT sale. Instalments remain forecasts until confirmed."
+
+msgid "Enter negative amounts for a supplier credit note. Use a positive amount when recording the actual refund."
+msgstr "Enter negative amounts for a supplier credit note. Use a positive amount when recording the actual refund."
+
+msgid "Supplier credit note"
+msgstr "Supplier credit note"
+
+msgid "Only reconcile actual payments and receipts not yet linked to Treasury. Check each amount, account and date. Supplier credit notes are money in; customer refunds are money out. No movements are generated until confirmed."
+msgstr "Only reconcile actual payments and receipts not yet linked to Treasury. Check each amount, account and date. Supplier credit notes are money in; customer refunds are money out. No movements are generated until confirmed."
+
+msgid "I confirm each selected payment or receipt occurred using this account on the dates shown, with no matching Treasury movement already recorded."
+msgstr "I confirm each selected payment or receipt occurred using this account on the dates shown, with no matching Treasury movement already recorded."
+
+msgid "Amounts must have a consistent sign for this document."
+msgstr "Amounts must have a consistent sign for this document."

@@ -5,6 +5,7 @@
  *
  * @package TaxoCommerceAccounting
  */
+defined( 'ABSPATH' ) || define( 'ABSPATH', __DIR__ . '/' );
 if ( ! function_exists( 'add_action' ) ) {
     function add_action( $name, $callback, $priority = 10, $args = 1 ) {}
 }
@@ -78,6 +79,17 @@ $stored = TCA_Expense_CSV::parse_row( $hacked, 'EUR' );
 $exported = TCA_Expense_CSV::export_values( (object) $stored );
 tca_expense_csv_assert( "'=SUM(1+1)" === $exported[2], 'CSV output guards spreadsheet formula injection' );
 
+$credit = $raw;
+$credit[1] = 'CREDIT-01';
+$credit[5] = '-3,47';
+$credit[6] = '-0,73';
+$credit[7] = '100';
+foreach ( array( 'expense', 'purchase' ) as $kind ) {
+    $credit_entry = TCA_Expense_CSV::parse_row( $credit, 'EUR', $kind );
+    tca_expense_csv_assert( is_array( $credit_entry ) && -4.20 === $credit_entry['amount_total'] && 'draft' === $credit_entry['status'], 'Signed credit imported as draft: ' . $kind );
+    $roundtrip = TCA_Expense_CSV::parse_row( TCA_Expense_CSV::export_values( (object) $credit_entry ), 'EUR', $kind );
+    tca_expense_csv_assert( -3.47 === $roundtrip['amount_base'] && -0.73 === $roundtrip['amount_tax'], 'Signed CSV roundtrip' );
+}
 $invalid_cases = array(
     array( 0, '2026-02-30' ),
     array( 1, '' ),
