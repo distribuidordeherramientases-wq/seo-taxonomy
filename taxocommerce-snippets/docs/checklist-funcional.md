@@ -1,7 +1,10 @@
-# Checklist funcional — TaxoCommerce Snippets 0.1.1
+# Checklist funcional — TaxoCommerce Snippets 0.1.2
 
 - [ ] En una instalación limpia, activar el plugin sin instalar TaxoCommerce Core, Templates ni WooCommerce.
-- [ ] Se ve el menú de administración y el listado de fragmentos.
+- [ ] Con Core activo, Snippets está bajo TaxoCommerce y no ocupa un menú independiente.
+- [ ] Sin Core, Snippets conserva su menú, altas, listado, manuales y Autocheck.
+- [ ] La URL nativa del listado y editor de fragmentos se conserva en ambos casos.
+- [ ] Los manuales y Autocheck se abren desde el menú correcto sin errores de permisos.
 - [ ] Crear un fragmento con título, nombre de shortcode propio y HTML; guardarlo como borrador.
 - [ ] Probar `[codigo_para_listar_cosas_]` y la llamada antigua con ID desde páginas y plantillas.
 - [ ] Evitar alias duplicados o nombres reservados de otros plugins; comprobar aviso en el editor.
