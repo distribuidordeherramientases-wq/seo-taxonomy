@@ -14,3 +14,15 @@
 .tci-consent-reopen{position:fixed;z-index:2147482999;bottom:0;left:0;border:1px solid #888;border-radius:0 6px 0 0;padding:5px 10px;background:#fff;color:#1d2327;font:inherit;font-size:12px;cursor:pointer;max-width:220px}
 @media(min-width:880px){.tci-consent-banner{left:calc(50% - 395px);right:auto;width:790px;box-sizing:border-box}}
 @media(max-width:560px){.tci-consent-banner{inset:auto 8px 8px;padding:14px;max-height:80vh;overflow:auto}.tci-consent-actions{display:grid;grid-template-columns:1fr}.tci-consent-btn{width:100%;text-align:center}}
+
+/* Equal prominence and explicit contrast override theme button styles. */
+#tci-consent-banner .tci-consent-btn{background:#fff;color:#154e7b;border-color:#2271b1;min-height:44px}
+#tci-consent-banner .tci-consent-btn:hover,#tci-consent-banner .tci-consent-btn:focus-visible{background:#edf5fd;color:#154e7b}
+@media(max-width:560px){
+  #tci-consent-banner{padding:10px 12px;max-height:62vh;font-size:14px;line-height:1.35}
+  #tci-consent-banner h2{font-size:1.1rem;margin:0 0 5px}
+  #tci-consent-banner p{margin:5px 0}
+  #tci-consent-banner .tci-consent-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0}
+  #tci-consent-banner .tci-consent-btn{padding:6px 7px;font-size:inherit;white-space:normal;overflow-wrap:anywhere}
+  #tci-consent-banner [data-tci-consent="configure"]{grid-column:1/-1}
+}

@@ -272,6 +272,45 @@ final class TaxoCommerce_Insights_Head_Tags {
      *
      * @return void
      */
+    /**
+     * Safe dynamic loaders after confirmed consent, without a page refresh.
+     * Custom snippets and GTM retain their existing server-rendered lifecycle.
+     */
+    public static function consent_manifest() {
+        $manifest = array( 'ga4' => array(), 'clarity' => array() );
+        $google = get_option( 'seo_google_search_settings', array() );
+        foreach ( self::entries() as $entry ) {
+            if ( ! is_array( $entry ) || empty( $entry['enabled'] ) || 'tracking' !== ( $entry['kind'] ?? '' ) ) {
+                continue;
+            }
+            $provider = (string) ( $entry['provider'] ?? '' );
+            $id = (string) ( $entry['provider_id'] ?? '' );
+            if ( ! in_array( $provider, array( 'google_analytics', 'clarity' ), true ) ) {
+                continue;
+            }
+            $canonical = self::normalized_provider_code( $provider, $id, 'tracking' );
+            if ( '' === $canonical || trim( (string) ( $entry['code'] ?? '' ) ) !== trim( $canonical ) ) {
+                continue; // Do not reinterpret a legacy or arbitrary script.
+            }
+            $allowed = function_exists( 'wp_has_consent' ) && wp_has_consent( 'statistics' );
+            if ( ! apply_filters( 'taxocommerce_insights_head_tracking_allowed', $allowed, $entry ) ) {
+                continue;
+            }
+            if ( 'google_analytics' === $provider ) {
+                if ( is_array( $google ) && ! empty( $google['tracking_enabled'] )
+                    && strtoupper( (string) ( $google['measurement_id'] ?? '' ) ) === $id ) {
+                    continue;
+                }
+                $manifest['ga4'][] = $id;
+            } else {
+                $manifest['clarity'][] = $id;
+            }
+        }
+        $manifest['ga4'] = array_values( array_unique( $manifest['ga4'] ) );
+        $manifest['clarity'] = array_values( array_unique( $manifest['clarity'] ) );
+        return $manifest;
+    }
+
     public static function enqueue_analytics() {
         if ( is_admin() || is_feed() ) {
             return;

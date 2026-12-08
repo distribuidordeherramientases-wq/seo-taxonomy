@@ -1,7 +1,9 @@
-# Checklist de código — TaxoCommerce Snippets 0.1.1
+# Checklist de código — TaxoCommerce Snippets 0.1.2
 
 - [x] Encabezado estándar de WordPress, versión, requisitos, autor, licencia y text domain.
 - [x] Hooks nativos de WordPress; bootstrap independiente de otros plugins.
+- [x] Menú familiar opcional, con alternativa autónoma y pruebas de ambas configuraciones.
+- [x] Registro informativo opcional en Core sin dependencia inversa.
 - [x] Tipo de post privado y capacidades limitadas a administración.
 - [x] Formulario con nonce y control de permisos.
 - [x] Guardado con filtrado `wp_kses_post`, sin ejecución PHP/JS desde base de datos.

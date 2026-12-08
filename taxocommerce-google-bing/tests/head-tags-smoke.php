@@ -142,4 +142,22 @@ if ( $GLOBALS['test_ga_scripts'] ) {
     throw new RuntimeException( 'GA4 duplicated an existing Google integration' );
 }
 
+unset( $GLOBALS['test_head_options']['seo_google_search_settings'] );
+$GLOBALS['test_head_options']['taxocommerce_insights_head_tags']['six'] = array(
+    'name' => 'Canonical Clarity', 'kind' => 'tracking', 'enabled' => true,
+    'provider' => 'clarity', 'provider_id' => 'ww0i0jxbs8', 'code' => $generated_clarity,
+);
+$GLOBALS['test_head_consent'] = false;
+if ( array( 'ga4' => array(), 'clarity' => array() ) !== TaxoCommerce_Insights_Head_Tags::consent_manifest() ) {
+    throw new RuntimeException( 'First-page provider IDs exposed without consent' );
+}
+$GLOBALS['test_head_consent'] = true;
+$manifest = TaxoCommerce_Insights_Head_Tags::consent_manifest();
+if ( array( 'ga4' => array( 'G-ABC123456' ), 'clarity' => array( 'ww0i0jxbs8' ) ) !== $manifest ) {
+    throw new RuntimeException( 'Manifest must contain canonical consented identifiers only' );
+}
+$GLOBALS['test_head_options']['seo_google_search_settings'] = array( 'tracking_enabled' => true, 'measurement_id' => 'G-ABC123456' );
+if ( ! empty( TaxoCommerce_Insights_Head_Tags::consent_manifest()['ga4'] ) ) {
+    throw new RuntimeException( 'Manifest duplicated legacy GA4' );
+}
 echo "Head tags smoke test passed\n";

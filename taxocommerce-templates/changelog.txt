@@ -1,3 +1,6 @@
+= 0.4.50 (2026-12-08) =
+* Use one product pilot market decision in the main router and fallback dispatcher; explicit country takes precedence over category slugs and ambiguous legacy markets cannot select a foreign pilot. Reuse the international structural view for primary and secondary hubs, preserving same-market parent/child/category links, content, locale, menus and external image policy. Spanish variants, published headers, external shortcode blocks and existing designs remain available. Issue #3402.
+
 = 0.4.49 (2026-12-07) =
 * Add a generic header shortcode block that calls only registered WordPress shortcode handlers from independently installed plugins. It supports ordinary attributes, displays editor availability feedback, preserves draft/publication and JSON/HTML audit, and renders nothing when the plugin is missing. No snippet engine or arbitrary PHP execution. Issue #3394.
 

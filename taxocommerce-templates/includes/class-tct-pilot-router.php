@@ -28,7 +28,7 @@ final class TCT_Pilot_Router {
             $helper = TCT_Router::path('template-pilot-market.php');
             if (!$helper) { return ''; }
             require_once $helper;
-            return dht_pilot_market_for_product(get_queried_object_id());
+            return taxocommerce_templates_pilot_market_for_product(get_queried_object_id());
         }
         if (is_singular('page')) {
             $id = absint(get_queried_object_id());

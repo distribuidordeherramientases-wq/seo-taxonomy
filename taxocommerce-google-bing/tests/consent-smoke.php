@@ -117,9 +117,29 @@ $_COOKIE['tci_consent'] = '1%7C1%7C1%7C1%7C1<script>';
 consent_test( ! TaxoCommerce_Insights_Consent::has_consent( 'statistics' ), 'malformed cookie accepted' );
 unset( $_COOKIE['tci_consent'] );
 
+$_COOKIE['tci_consent'] = '1%7C1%7C1%7C1%7C1';
+$_COOKIE['tci_consent_pending'] = rawurlencode( '1|1|1|1|1|' . str_repeat( 'a', 32 ) );
+consent_test( TaxoCommerce_Insights_Consent::has_pending_choice(), 'valid pending decision not detected' );
+foreach ( array( 'statistics', 'marketing', 'preferences' ) as $category ) {
+    consent_test( ! TaxoCommerce_Insights_Consent::has_consent( $category ), 'pending decision authorized ' . $category );
+}
+consent_test( TaxoCommerce_Insights_Consent::has_consent( 'necessary' ), 'pending decision blocked essential cookies' );
+ob_start();
+TaxoCommerce_Insights_Consent::banner();
+$pending_markup = ob_get_clean();
+consent_test( 1 === preg_match( '/<aside id="tci-consent-banner"[^>]* hidden>/', $pending_markup ), 'pending decision re-opened banner on navigation' );
+ob_start();
+TaxoCommerce_Insights_Consent::clarity_consent();
+consent_test( '' === ob_get_clean(), 'Clarity ran before evidence confirmation' );
+$_COOKIE['tci_consent_pending'] = 'invalid';
+consent_test( ! TaxoCommerce_Insights_Consent::has_pending_choice(), 'malformed pending decision detected as valid' );
+consent_test( ! TaxoCommerce_Insights_Consent::has_consent( 'statistics' ), 'malformed pending cookie exposed prior grant' );
+unset( $_COOKIE['tci_consent_pending'], $_COOKIE['tci_consent'] );
+
 TaxoCommerce_Insights_Consent::assets();
 consent_test( 2 === count( $GLOBALS['assets'] ) &&
-    false !== strpos( $GLOBALS['config'], '"revision":1' ), 'owned assets or cookie config missing' );
+    false !== strpos( $GLOBALS['config'], '"revision":1' ) &&
+    false !== strpos( $GLOBALS['config'], '"pendingCookie":"tci_consent_pending"' ), 'owned assets or pending cookie config missing' );
 TaxoCommerce_Insights_Consent::privacy_cache_headers();
 consent_test( true === $GLOBALS['cache_called'] && defined( 'DONOTCACHEPAGE' ), 'shared cached pages can leak consented scripts' );
 
@@ -143,7 +163,8 @@ consent_test(
 );
 $client = file_get_contents( dirname( __DIR__ ) . '/assets/consent.js' );
 consent_test( false !== strpos( $client, 'window.wp_set_consent' ) &&
-    false !== strpos( $client, 'location.reload()' ) &&
+    false !== strpos( $client, 'xhr.timeout = 6000' ) &&
+    false !== strpos( $client, 'decision_id=' ) &&
     false !== strpos( $client, 'SameSite=Lax' ), 'browser persistence or WP Consent API missing' );
 
 echo "Consent legal texts and lifecycle: 5 languages, opt-in, Clarity, cookie, no-cache, XSS: OK\n";

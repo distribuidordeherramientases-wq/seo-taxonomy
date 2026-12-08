@@ -1,3 +1,9 @@
+## [1.1.109] — 2026-12-08 — Consentimiento no bloqueante (#3409)
+
+- Cierre inmediato al aceptar, rechazar o guardar preferencias. Decisión pendiente propia durante 24 horas, sin permisos opcionales hasta verificar evidencia. Timeout AJAX de 6 segundos y hasta tres intentos por página (2/8 segundos de espera), reanudación al navegar, sin alertas ni recarga inicial.
+- Migración no destructiva del registro: identificador aleatorio por decisión, índice único por finalidad, inserción agrupada y verificación de las tres filas; reintentos idempotentes, sin modificar pruebas anteriores. Se conserva la cookie confirmada de 180 días y la revisión legal vigente.
+- GA4 y Clarity canónicos pueden comenzar en la misma página tras confirmación; GTM, etiquetas personalizadas y eventos PHP de ecommerce mantienen el ciclo de navegación existente. Retirada de seguimiento ya ejecutado: bloqueo inmediato de las integraciones conocidas y recarga de seguridad sin esperar al servidor. Mejora de contraste y tamaño móvil. Nuevas regresiones PHP/JS; requiere validación SQL real y prueba móvil antes de PRO.
+
 ## [1.1.108] — 2026-12-03 — Completar catálogos y manuales (#3053)
 
 - Completa las 212 entradas PO vacías e incorpora 54 claves administrativas y de manual por idioma (270 entradas adicionales). Total: 482 entradas resueltas; 895 claves por idioma ES/EN/FR/DE/NL, sin entradas vacías. Conserva los valores anteriores, recompila los cinco MO y amplía la regresión. Sin cambios en lógica, conexiones, configuración ni datos. La revisión de otros archivos PHP y JavaScript se mantiene pendiente.

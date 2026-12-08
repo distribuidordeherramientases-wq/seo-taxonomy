@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.4\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.5\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4511,3 +4511,95 @@ msgstr "Télécharger les diagnostics JSON"
 #: includes/class-tcv-pro-ai-review.php
 msgid "Consumo"
 msgstr "Consommation"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Faltan datos suficientes para una revisión útil. No se ha consultado la IA."
+msgstr "Données insuffisantes pour une analyse utile. Aucune requête IA envoyée."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Simulación terminada: cero consultas y cero créditos utilizados."
+msgstr "Simulation terminée : aucune requête ni crédit consommé."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Activa y autoriza Vocabulary Pro en TaxoCommerce AI para realizar consultas. La simulación funciona sin conexión."
+msgstr "Activez et autorisez Vocabulary Pro dans TaxoCommerce AI pour envoyer des requêtes. La simulation fonctionne hors ligne."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Simular revisión (sin API ni coste)"
+msgstr "Simuler l’analyse (sans API ni frais)"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Resultado de la simulación"
+msgstr "Résultat de la simulation"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Preguntas que recibirá la IA (sin respuestas simuladas):"
+msgstr "Questions soumises à l’IA (sans réponses simulées) :"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "¿Qué es el producto, para qué sirve y en qué contexto se utiliza?"
+msgstr "Quel est ce produit, à quoi sert-il et dans quel contexte ?"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "¿Hay contradicciones técnicas, negaciones o unidades incompatibles?"
+msgstr "Existe-t-il des contradictions techniques, des négations ou des unités incompatibles ?"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "¿Las categorías, conceptos y propuestas corresponden a su identidad?"
+msgstr "Les catégories, concepts et propositions correspondent-ils à son identité ?"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "¿Falta algún dato imprescindible para identificarlo o utilizarlo?"
+msgstr "Manque-t-il des informations essentielles pour l’identifier ou l’utiliser ?"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "JSON de entrada"
+msgstr "JSON d’entrée"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Contexto suficiente para consultar."
+msgstr "Contexte suffisant pour l’analyse."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Información insuficiente: se bloquea la consulta de pago."
+msgstr "Informations insuffisantes : requête payante bloquée."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Tokens de entrada aproximados"
+msgstr "Jetons d’entrée approximatifs"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Máximo de salida configurado"
+msgstr "Sortie maximale configurée"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Reserva estimada por el motor"
+msgstr "Réservation estimée par le moteur"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "presupuesto disponible"
+msgstr "budget disponible"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Configura modelo, tarifas y presupuesto para calcular el coste."
+msgstr "Configurez le modèle, les tarifs et le budget pour calculer le coût."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Ya existe una respuesta idéntica guardada: no se solicitaría de nuevo."
+msgstr "Une réponse identique est enregistrée : aucune nouvelle requête nécessaire."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "La consulta real no está preparada: revisa clave, autorización, configuración y presupuesto."
+msgstr "Requête réelle non prête : vérifiez la clé, l’autorisation, les paramètres et le budget."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Precomprobación correcta; el consumo real puede diferir."
+msgstr "Précontrôle validé ; la consommation réelle peut varier."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Activa TaxoCommerce AI para consultar la estimación de tokens y presupuesto."
+msgstr "Activez TaxoCommerce AI pour voir l’estimation des jetons et du budget."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Instrucciones exactas del modelo"
+msgstr "Instructions exactes du modèle"

@@ -1,3 +1,6 @@
+= 0.1.2 (2026-12-08) =
+* Move Snippets admin, manuals and Autocheck into the TaxoCommerce Core family menu when available; retain independent menu and access when Core is absent. Optional family dashboard registration. Issue #3413.
+
 = 0.1.1 (2026-12-08) =
 * Add custom shortcode identifiers, validation and collision warnings. Registered shortcode composition, recursion checks and original ID shortcode remain supported. Issue #3401.
 

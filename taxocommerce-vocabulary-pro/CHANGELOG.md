@@ -1,3 +1,10 @@
+## [0.1.5] - 2026-12-08 - Free semantic simulation and concise output (#3410)
+
+- Add an explicit zero-cost simulation per product, available before API authorization, with actual compact JSON preview, specific evaluation questions, approximate tokens and budget reservation.
+- Reject insufficient product context before any paid request; preserve the current selection so the product can be corrected.
+- Limit responses to material discrepancies, concise evidence and actionable review steps; version the prompt to prevent reusing older results.
+- Fix usage column header and retain one-at-a-time, read-only, administrator-triggered review workflow.
+
 ## [0.1.4] - 2026-12-07 - Optional semantic AI pilot (#3392)
 
 - Add a bounded, admin-only, read-only semantic review using existing TaxoCommerce AI authorization and budgeting.
