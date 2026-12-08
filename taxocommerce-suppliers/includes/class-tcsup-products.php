@@ -384,6 +384,7 @@ final class TCSUP_Products {
 				return new WP_Error( 'tcsup_affiliate_url', __( 'A valid HTTPS supplier product URL is required for affiliate products.', 'taxocommerce-suppliers' ) );
 			}
 		}
+		$market = $affiliate ? substr( $context, 0, 2 ) : strtoupper( trim( (string) ( $row['pais_origen'] ?? '' ) ) );
 		$product_match = $affiliate ? self::affiliate_product( $row ) : self::existing_product( $row );
 		if ( is_wp_error( $product_match ) ) {
 			return $product_match;
@@ -396,6 +397,12 @@ final class TCSUP_Products {
 		$product    = $product_id ? wc_get_product( $product_id ) : ( $affiliate ? new WC_Product_External() : new WC_Product_Simple() );
 		if ( ! $product ) {
 			return new WP_Error( 'tcsup_product', __( 'WooCommerce product could not be loaded.', 'taxocommerce-suppliers' ) );
+		}
+
+		$stored_market = $is_new ? '' : strtoupper( trim( (string) get_post_meta( $product_id, '_seo_pais_origen', true ) ) );
+		$stored_supplier_market = $is_new ? '' : strtoupper( trim( (string) get_post_meta( $product_id, '_seo_proveedor_pais', true ) ) );
+		if ( '' !== $market && ( ! preg_match( '/^[A-Z]{2}$/D', $market ) || ( '' !== $stored_market && $stored_market !== $market ) || ( '' !== $stored_supplier_market && $stored_supplier_market !== $market ) ) ) {
+			return new WP_Error( 'tcsup_market_conflict', __( 'The supplier market conflicts with the WooCommerce product country.', 'taxocommerce-suppliers' ) );
 		}
 
 		if ( ! $is_new ) {
@@ -433,7 +440,6 @@ final class TCSUP_Products {
 			// Persist identity with the initial WC save so a failed catalogue
 			// update can be recovered without creating another product.
 			$product->update_meta_data( '_tcsup_commercial_context', $context );
-			$product->update_meta_data( '_seo_pais_origen', substr( $context, 0, 2 ) );
 			$product->update_meta_data( '_seo_proveedor_catalogo_id', absint( $row['id'] ) );
 			$product->update_meta_data( '_seo_proveedor', (string) $row['proveedor'] );
 			$product->update_meta_data( '_seo_proveedor_id_externo', (string) $row['proveedor_id_externo'] );
@@ -478,6 +484,9 @@ final class TCSUP_Products {
 			}
 		}
 
+		if ( '' !== $market && '' === $stored_market ) {
+			$product->update_meta_data( '_seo_pais_origen', $market );
+		}
 		$product_id = absint( $product->save() );
 		if ( ! $product_id ) {
 			return new WP_Error( 'tcsup_save', __( 'WooCommerce did not return a product ID.', 'taxocommerce-suppliers' ) );
@@ -487,7 +496,7 @@ final class TCSUP_Products {
 			'_seo_proveedor'                    => (string) ( $row['proveedor'] ?? '' ),
 			'_seo_proveedor_id_externo'         => (string) ( $row['proveedor_id_externo'] ?? '' ),
 			'_seo_proveedor_catalogo_id'        => absint( $row['id'] ?? 0 ),
-			'_seo_proveedor_pais'               => (string) ( $row['pais_origen'] ?? '' ),
+			'_seo_proveedor_pais'               => (string) ( ( $row['pais_origen'] ?? '' ) ?: $stored_supplier_market ),
 			'_seo_proveedor_sku'                => (string) ( $row['sku'] ?? '' ),
 			'_seo_categoria_proveedor'          => (string) ( $row['categoria_proveedor'] ?? '' ),
 			'_seo_precio_proveedor'             => null === $base ? '' : wc_format_decimal( $base ),
