@@ -18,7 +18,7 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Templates_Autotest_Code::boot();
-define('TCT_VERSION','0.4.51');
+define('TCT_VERSION','0.4.52');
 define('TCT_FILE',__FILE__);
 define('TCT_DIR',plugin_dir_path(__FILE__));
 define('TCT_URL',plugin_dir_url(__FILE__));
@@ -28,6 +28,7 @@ require_once TCT_DIR . 'includes/class-tct-request-registry.php';
 require_once TCT_DIR . 'includes/class-tct-request-admin.php';
 require_once TCT_DIR . 'includes/class-tct-template-editor.php';
 require_once TCT_DIR . 'includes/class-tct-front-composer.php';
+require_once TCT_DIR . 'includes/class-tct-style-model.php';
 require_once TCT_DIR . 'includes/class-tct-header-editor.php';
 require_once TCT_DIR . 'includes/class-tct-header-shortcodes.php';
 require_once TCT_DIR . 'includes/class-tct-header-renderer.php';
@@ -145,6 +146,7 @@ final class TaxoCommerce_Templates {
         add_action('admin_enqueue_scripts',array('TCT_Header_Editor','enqueue'));
         add_action('admin_post_tct_header_save',array('TCT_Header_Editor','save'));
         add_action('admin_post_tct_footer_save',array('TCT_Header_Editor','save'));
+        add_action('admin_post_tct_style_model_save',array('TCT_Style_Model','save'));
         add_action('admin_post_tct_header_publication',array('TCT_Header_Publication','handle'));
         add_action('admin_post_tct_footer_publication',array('TCT_Header_Publication','handle'));
         add_action('wp_ajax_tct_header_audit',array('TCT_Header_Publication','ajax_audit'));
@@ -448,16 +450,17 @@ final class TaxoCommerce_Templates {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter parameter; writes use separate nonce-protected handlers.
         $tab = isset($_GET['tab']) && is_string($_GET['tab']) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter, sanitized and without state-changing effects.
             ? sanitize_key(wp_unslash($_GET['tab'])) : 'routing'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter, sanitized and without state-changing effects.
-        if (!in_array($tab, array('routing','designer','manager','requests','roles','editor','audit','composer','category-sync','autocheck','manual','header','footer'), true)) {
+        if (!in_array($tab, array('routing','designer','manager','requests','roles','editor','audit','composer','category-sync','autocheck','manual','header','footer','styles'), true)) {
             $tab = 'routing';
         }
-        $main_tab = in_array($tab, array('autocheck','manual','category-sync','header','footer'), true) ? $tab : ( in_array($tab, array('routing','requests','roles','audit'), true) ? 'routing' : 'designer' );
+        $main_tab = in_array($tab, array('autocheck','manual','category-sync','header','footer','styles'), true) ? $tab : ( in_array($tab, array('routing','requests','roles','audit'), true) ? 'routing' : 'designer' );
         echo '<div class="wrap">' . '<h1>' . esc_html__( 'TaxoCommerce Templates', 'taxocommerce-templates' ) . '</h1>' . '<nav class="nav-tab-wrapper">';
         foreach (array(
             'routing'  => __( 'Enrutamiento', 'taxocommerce-templates' ),
             'designer' => __( 'Diseñador de plantillas', 'taxocommerce-templates' ),
             'header' => __( 'Cabecera', 'taxocommerce-templates' ),
             'footer' => __( 'Pie de página', 'taxocommerce-templates' ),
+            'styles' => __( 'Estilos', 'taxocommerce-templates' ),
             'category-sync' => __( 'SEO content', 'taxocommerce-templates' ),
             'autocheck' => __( 'Autocheck', 'taxocommerce-templates' ),
             'manual' => __( 'Manual', 'taxocommerce-templates' ),
@@ -477,6 +480,8 @@ final class TaxoCommerce_Templates {
             TCT_Header_Editor::render();
         } elseif ('footer' === $main_tab) {
             TCT_Header_Editor::render( 'footer' );
+        } elseif ('styles' === $main_tab) {
+            TCT_Style_Model::render();
         } elseif ('autocheck' === $main_tab) {
             TCT_Autocheck::render();
         } elseif ('manual' === $main_tab) {
