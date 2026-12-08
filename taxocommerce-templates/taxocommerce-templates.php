@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Templates
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-templates/
  * Description: Standalone WordPress/WooCommerce request-template routing, SEO role assignments and migration audit.
- * Version: 0.4.51
+ * Version: 0.4.52
  * Release Date: 2026-12-08
  * Requires at least: 6.5
  * Requires PHP: 7.4
