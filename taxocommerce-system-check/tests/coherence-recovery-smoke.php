@@ -79,4 +79,7 @@ $checkpoints();
 $done = $call( 'step', $token, 1 );
 tcs_coherence_assert( 'complete' === $done['data']['report']['status'] && 2 === $done['data']['report']['processed'], 'resume to completion' );
 tcs_coherence_assert( 'complete' === $call( 'step', $token, 1 )['data']['report']['status'], 'lost final response reconciled' );
+unset( $GLOBALS['tcs_runs']['tcs_coherence_1'] );
+$expired = $call( 'status', $token );
+tcs_coherence_assert( 200 === $expired['status'] && '' === $expired['data']['token'] && null === $expired['data']['report'], 'expired checkpoint clears stale controls' );
 echo "PASS: coherence recovery, saved checkpoints, authenticated scope, lost responses, pause/resume/stop and terminal state.\n";

@@ -517,7 +517,7 @@ final class TaxoCommerce_System_Check_Coherence {
         // Status is scoped to the authenticated administrator. A supplied token
         // must still match, so an old tab cannot take over a replacement run.
         if ( 'status' === $command ) {
-            if ( '' !== $token && ( ! is_array( $run ) || ! hash_equals( $run['token'], $token ) ) ) {
+            if ( '' !== $token && is_array( $run ) && ! hash_equals( $run['token'], $token ) ) {
                 return self::outcome( 409, array( 'message' => __( 'Sample changed. Start a new check.', 'taxocommerce-system-check' ) ) );
             }
             return self::outcome( 200, array( 'token' => is_array( $run ) ? $run['token'] : '',
