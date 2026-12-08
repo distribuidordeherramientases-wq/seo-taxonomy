@@ -73,3 +73,7 @@ if ( 0 !== $storage_status ) exit( $storage_status );
 $rotation_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/log-rotation-smoke.php' ), $rotation_status );
 if ( 0 !== $rotation_status ) exit( $rotation_status );
+
+$unused_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/unused-code-smoke.php' ), $unused_status );
+if ( 0 !== $unused_status ) exit( $unused_status );
