@@ -1,3 +1,8 @@
+= 0.4.51 (2026-12-08) =
+* Add a standalone Footer tab using the shared Header block editor with independent market/device drafts, explicit publication, restore/disable and JSON/HTML audit.
+* Use the common safe renderer for responsive footer layouts and existing shortcode blocks, with an additional dynamic copyright block. Integrate with GeneratePress, Storefront and block footer parts; expose [taxocommerce_footer] elsewhere.
+* Keep all header settings unchanged. Update manuals, safety and integration tests. Issue #3415.
+
 = 0.4.50 (2026-12-08) =
 * Use one product pilot market decision in the main router and fallback dispatcher; explicit country takes precedence over category slugs and ambiguous legacy markets cannot select a foreign pilot. Reuse the international structural view for primary and secondary hubs, preserving same-market parent/child/category links, content, locale, menus and external image policy. Spanish variants, published headers, external shortcode blocks and existing designs remain available. Issue #3402.
 
