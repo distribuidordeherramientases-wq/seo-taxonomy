@@ -16,15 +16,17 @@ final class TCT_Header_Renderer {
      * @param string $wrapper Only div is accepted inside a theme header; otherwise header.
      * @return string
      */
-    public static function render_pair( $layouts, $market, $wrapper = 'header' ) {
+    public static function render_pair( $layouts, $market, $wrapper = 'header', $part = 'header' ) {
         if ( ! is_array( $layouts ) || ! isset( $layouts['desktop'], $layouts['mobile'] ) ) {
             return '';
         }
         $market = TCT_Header_Editor::market( $market );
-        $tag = 'div' === $wrapper ? 'div' : 'header';
-        return '<' . $tag . ' class="tct-site-header" data-market="' . esc_attr( $market ) . '">'
-            . self::render( $layouts['desktop'], $market, 'desktop' )
-            . self::render( $layouts['mobile'], $market, 'mobile' )
+        $part = 'footer' === $part ? 'footer' : 'header';
+        $tag = 'div' === $wrapper ? 'div' : $part;
+        $class = 'footer' === $part ? 'tct-site-header tct-site-footer' : 'tct-site-header';
+        return '<' . $tag . ' class="' . $class . '" data-market="' . esc_attr( $market ) . '">'
+            . self::render( $layouts['desktop'], $market, 'desktop', $part )
+            . self::render( $layouts['mobile'], $market, 'mobile', $part )
             . '</' . $tag . '>';
     }
 
@@ -36,8 +38,8 @@ final class TCT_Header_Renderer {
      * @param string $device Desktop or mobile.
      * @return string
      */
-    public static function render( $layout, $market, $device ) {
-        $layout = TCT_Header_Editor::normalize( is_array( $layout ) ? $layout : TCT_Header_Editor::defaults() );
+    public static function render( $layout, $market, $device, $part = 'header' ) {
+        $layout = TCT_Header_Editor::normalize( is_array( $layout ) ? $layout : TCT_Header_Editor::defaults( $part ), $part );
         $market = TCT_Header_Editor::market( $market );
         $device = 'mobile' === $device ? 'mobile' : 'desktop';
         $colors = self::palette( $layout['palette'] );
@@ -59,7 +61,7 @@ final class TCT_Header_Renderer {
                         continue;
                     }
                     // The position avoids collisions even if legacy IDs truncate identically.
-                    $prefix  = 'tct-header-' . strtolower( $market ) . '-' . $device . '-' . $index;
+                    $prefix  = 'tct-' . ( 'footer' === $part ? 'footer' : 'header' ) . '-' . strtolower( $market ) . '-' . $device . '-' . $index;
                     $content = self::block( $block, $market, $prefix );
                     if ( '' !== $content ) {
                         $html .= '<div class="tct-header-item tct-header-item--' . esc_attr( $block['type'] ) . '" data-block="' . esc_attr( $block['id'] ) . '">' . $content . '</div>';
@@ -119,6 +121,8 @@ final class TCT_Header_Renderer {
                 return $image ? self::link( $url, $image, 'tct-header-image-link' ) : '';
             case 'menu':
                 return self::menu( $text, $prefix );
+            case 'copyright':
+                return '<span class="tct-header-copyright">&copy; ' . esc_html( wp_date( 'Y' ) ) . ' ' . esc_html( get_bloginfo( 'name' ) ) . '</span>';
             case 'search':
                 return self::search( $market, $prefix );
             case 'shortcode':
