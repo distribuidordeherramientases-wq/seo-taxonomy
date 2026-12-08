@@ -191,6 +191,11 @@ jobs:
               node --check "$slug/assets/purchase-preview.js"
             fi
           done
+          if git diff --name-only "$base" "$head" | grep -Fxq 'taxocommerce-templates/tests/market-routing-smoke.php'; then
+            php .github/tests/taxocommerce-core/menu-page-countries-smoke.php
+            php taxocommerce-import-export-lite/tests/standalone-bootstrap-smoke.php
+            php taxocommerce-import-export-pro/tests/standalone-bootstrap-smoke.php
+          fi
           python3 -m py_compile .github/scripts/deploy_staging_delta.py
           python3 -m py_compile .github/scripts/publish_ticketing_package.py .github/scripts/publish_focazul_ticketing_page.py
           python3 -m py_compile .github/scripts/publish_mail_package.py
