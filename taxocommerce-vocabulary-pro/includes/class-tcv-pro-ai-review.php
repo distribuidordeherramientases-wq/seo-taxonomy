@@ -310,6 +310,47 @@ final class TCV_Pro_AI_Review {
         return class_exists( 'TCAI_Engine', false ) && TCAI_Engine::enabled( self::OWNER );
     }
 
+    /** A title alone is not enough to pay for a semantic diagnosis. */
+    public static function context_sufficient( $input ) {
+        $declared = $input['declared'] ?? array();
+        if ( strlen( trim( (string) ( $declared['title'] ?? '' ) ) ) < 8 ) {
+            return false;
+        }
+        return '' !== trim( (string) ( $declared['short_description'] ?? '' ) ) ||
+            '' !== trim( (string) ( $declared['description'] ?? '' ) ) ||
+            ! empty( $declared['attributes'] );
+    }
+
+    /** Preview data and the transport's real budget reservation without calling the API. */
+    public static function simulate( $product_id ) {
+        $input = self::prepare( $product_id );
+        if ( is_wp_error( $input ) ) {
+            return $input;
+        }
+        $json = wp_json_encode( $input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+        if ( ! is_string( $json ) ) {
+            return new WP_Error( 'tcv_ai_size', __( 'Los datos del producto superan el límite seguro del JSON.', 'taxocommerce-vocabulary-pro' ) );
+        }
+        $report = array(
+            'product_id' => absint( $product_id ),
+            'json_bytes' => strlen( $json ),
+            'context_sufficient' => self::context_sufficient( $input ),
+            'reused' => false,
+            'estimate' => null,
+        );
+        if ( class_exists( 'TCAI_Engine', false ) && method_exists( 'TCAI_Engine', 'preview' ) ) {
+            $estimate = TCAI_Engine::preview( self::OWNER, self::OPERATION, $json );
+            if ( ! is_wp_error( $estimate ) ) {
+                $report['estimate'] = $estimate;
+                $fingerprint = hash( 'sha256', self::CONTRACT_VERSION . self::instructions() . (string) $estimate['model'] . $json );
+                $reviews = self::result_records();
+                $report['reused'] = isset( $reviews[ $fingerprint ] ) &&
+                    'success' === ( $reviews[ $fingerprint ]['status'] ?? '' );
+            }
+        }
+        return $report;
+    }
+
     /** One product per explicit admin action; no cron, background job or automatic request. */
     public static function step() {
         if ( ! self::authorized() ) {
@@ -326,6 +367,9 @@ final class TCV_Pro_AI_Review {
             }
             $product_id = absint( $job['ids'][ $cursor ] );
             $input = self::prepare( $product_id );
+            if ( is_array( $input ) && ! self::context_sufficient( $input ) ) {
+                return new WP_Error( 'tcv_ai_context', __( 'Faltan datos suficientes para una revisión útil. No se ha consultado la IA.', 'taxocommerce-vocabulary-pro' ) );
+            }
             $record = array( 'product_id' => $product_id, 'at' => gmdate( 'c' ) );
             if ( is_wp_error( $input ) ) {
                 $record['status'] = 'error';
