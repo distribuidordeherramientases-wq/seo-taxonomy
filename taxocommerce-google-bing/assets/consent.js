@@ -278,6 +278,7 @@
             banner.querySelector("button").focus();
         });
         banner.addEventListener("click", function (event) {
+            if (banner.hidden) { return; } // Ignore queued double clicks after closing.
             var button = event.target.closest("[data-tci-consent]");
             if (!button || !banner.contains(button)) { return; }
             var action = button.getAttribute("data-tci-consent");
