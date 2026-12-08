@@ -328,6 +328,35 @@
                 menus.addEventListener('change', function () { b.text = menus.value; changed(); });
                 menuLabel.appendChild(menus); inspector.appendChild(menuLabel);
             }
+
+            // Shared, opt-in style form. Visibility is controlled centrally
+            // by the installation's JSON model, not duplicated in each editor.
+            var stylePart = config.styleModel && config.styleModel.parts ? config.styleModel.parts[part] : null;
+            if (stylePart && stylePart.text_color) {
+                var stylePanel = el('details', null, 'tct-style-panel');
+                stylePanel.appendChild(el('summary', message('styleLabel') || 'Estilo'));
+                var colorLabel = el('label', null, 'tct-header-field');
+                colorLabel.appendChild(el('span', message('styleColor') || 'Color del texto'));
+                var colorInput = el('input');
+                colorInput.type = 'color';
+                var hasColor = b.style && /^#[0-9a-f]{6}$/i.test(b.style.text_color || '');
+                colorInput.value = hasColor ? b.style.text_color : '#000000';
+                colorInput.addEventListener('input', function () {
+                    if (!b.style || typeof b.style !== 'object') { b.style = {}; }
+                    b.style.text_color = colorInput.value;
+                    changed();
+                });
+                colorLabel.appendChild(colorInput);
+                stylePanel.appendChild(colorLabel);
+                if (hasColor) {
+                    stylePanel.appendChild(btn(message('styleReset') || 'Restablecer color', function () {
+                        delete b.style.text_color;
+                        changed();
+                        draw();
+                    }));
+                }
+                inspector.appendChild(stylePanel);
+            }
             inspector.appendChild(btn('Eliminar bloque', function () { removeBlock(b.id); }));
         }
         function renderBlocks() {

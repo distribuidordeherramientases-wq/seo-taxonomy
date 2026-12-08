@@ -279,3 +279,8 @@ body.tct-footer-storefront #colophon.site-footer > .col-full {
         padding: 22px 14px;
     }
 }
+
+/* Scoped block overrides from the shared opt-in style model. */
+.tct-site-header .tct-header-item[style*="--tct-block-color"] {
+    color: var(--tct-block-color);
+}
