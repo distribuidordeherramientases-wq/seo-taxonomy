@@ -18,7 +18,7 @@ final class TCS_Admin {
 
     /** Add the content editor and read-only identifiers. */
     public static function meta_boxes() {
-        add_meta_box( 'tcs_snippet_code', __( 'Contenido HTML del fragmento', 'taxocommerce-snippets' ), array( __CLASS__, 'editor' ), TCS_Snippets::TYPE, 'normal', 'high' );
+        add_meta_box( 'tcs_snippet_code', __( 'Código del fragmento (HTML y shortcodes)', 'taxocommerce-snippets' ), array( __CLASS__, 'editor' ), TCS_Snippets::TYPE, 'normal', 'high' );
         add_meta_box( 'tcs_snippet_metadata', __( 'Publicación y reutilización', 'taxocommerce-snippets' ), array( __CLASS__, 'details' ), TCS_Snippets::TYPE, 'side', 'default' );
     }
 
@@ -30,9 +30,9 @@ final class TCS_Admin {
         wp_nonce_field( 'tcs_snippet_save_' . $post->ID, 'tcs_snippet_nonce' );
         $html = get_post_meta( $post->ID, TCS_Snippets::CODE_META, true );
         ?>
-        <p><?php esc_html_e( 'Introduce HTML seguro. WordPress elimina scripts, PHP, eventos JavaScript y etiquetas no permitidas al guardar. No se ejecuta código PHP.', 'taxocommerce-snippets' ); ?></p>
+        <p><?php esc_html_e( 'Escribe HTML seguro y, si lo necesitas, shortcodes registrados de otros plugins (por ejemplo, [products limit="4"]). No se ejecuta PHP ni JavaScript introducido como código.', 'taxocommerce-snippets' ); ?></p>
         <textarea name="tcs_snippet_html" id="tcs_snippet_html" rows="16" spellcheck="false" style="width:100%;font-family:monospace" aria-label="<?php esc_attr_e( 'Código HTML seguro del fragmento', 'taxocommerce-snippets' ); ?>"><?php echo esc_textarea( (string) $html ); ?></textarea>
-        <p class="description"><?php esc_html_e( 'El contenido solo se muestra al publicar y activar este fragmento. Utiliza el shortcode de la columna lateral para compartirlo.', 'taxocommerce-snippets' ); ?></p>
+        <p class="description"><?php esc_html_e( 'El fragmento solo se muestra al publicarlo y activarlo. Dale un nombre de shortcode en el panel lateral para llamarlo desde cualquier plantilla compatible.', 'taxocommerce-snippets' ); ?></p>
         <?php
     }
 
@@ -43,11 +43,16 @@ final class TCS_Admin {
         }
         $saved = metadata_exists( 'post', $post->ID, TCS_Snippets::ACTIVE_META );
         $enabled = ! $saved || '1' === get_post_meta( $post->ID, TCS_Snippets::ACTIVE_META, true );
+        $alias = get_post_meta( $post->ID, TCS_Snippets::ALIAS_META, true );
         ?>
+        <p><label for="tcs_snippet_alias"><strong><?php esc_html_e( 'Identificador de tu shortcode', 'taxocommerce-snippets' ); ?></strong></label></p>
+        <p><input name="tcs_snippet_alias" id="tcs_snippet_alias" type="text" value="<?php echo esc_attr( is_string( $alias ) ? $alias : '' ); ?>" placeholder="codigo_para_listar_cosas_" maxlength="66" pattern="\\[?[A-Za-z][A-Za-z0-9_]*\\]?" style="width:100%" autocomplete="off"></p>
+        <p class="description"><?php esc_html_e( 'Escribe un nombre único: letras, números y guiones bajos; debe empezar por una letra. Puedes incluir los corchetes. Si cambias el nombre, las referencias anteriores dejarán de funcionar.', 'taxocommerce-snippets' ); ?></p>
         <p><label><input type="checkbox" name="tcs_snippet_enabled" value="1" <?php checked( $enabled ); ?>> <?php esc_html_e( 'Activo', 'taxocommerce-snippets' ); ?></label></p>
         <?php if ( $post->ID && 'auto-draft' !== $post->post_status ) : ?>
             <p><strong><?php esc_html_e( 'Shortcode para compartir', 'taxocommerce-snippets' ); ?></strong></p>
             <p><input type="text" readonly onclick="this.select()" value="<?php echo esc_attr( TCS_Snippets::code( $post->ID ) ); ?>" style="width:100%" aria-label="<?php esc_attr_e( 'Shortcode para compartir', 'taxocommerce-snippets' ); ?>"></p>
+            <p class="description"><?php esc_html_e( 'Llamada alternativa compatible con versiones anteriores:', 'taxocommerce-snippets' ); ?> <code><?php echo esc_html( TCS_Snippets::legacy_code( $post->ID ) ); ?></code></p>
             <p><strong><?php esc_html_e( 'Creado', 'taxocommerce-snippets' ); ?>:</strong> <?php echo esc_html( get_the_date( 'Y-m-d H:i', $post ) ); ?></p>
             <p><strong><?php esc_html_e( 'Modificado', 'taxocommerce-snippets' ); ?>:</strong> <?php echo esc_html( get_the_modified_date( 'Y-m-d H:i', $post ) ); ?></p>
         <?php else : ?>
@@ -57,9 +62,27 @@ final class TCS_Admin {
         <?php
     }
 
+    /** Display validation failures without overwriting an earlier working shortcode. */
+    public static function alias_notices() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect notice; saving remains nonce protected.
+        if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['tcs_snippet_error'] ) || ! is_string( $_GET['tcs_snippet_error'] ) ) {
+            return;
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only an allowlisted read-only message key is consumed.
+        $error = sanitize_key( wp_unslash( $_GET['tcs_snippet_error'] ) );
+        $messages = array(
+            'invalid' => __( 'El identificador no es válido. Usa letras, números y guiones bajos, comenzando por una letra (máximo 64 caracteres). El nombre anterior se ha conservado.', 'taxocommerce-snippets' ),
+            'collision' => __( 'Este shortcode ya pertenece a otro fragmento o plugin. Introduce un nombre diferente; el identificador anterior se ha conservado.', 'taxocommerce-snippets' ),
+        );
+        if ( ! isset( $messages[ $error ] ) ) {
+            return;
+        }
+        echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( $messages[ $error ] ) . '</p></div>';
+    }
+
     /** Extend the native WordPress list with shortcode and enabled state. */
     public static function columns( $columns ) {
-        $columns['tcs_shortcode'] = __( 'Shortcode', 'taxocommerce-snippets' );
+        $columns['tcs_shortcode'] = __( 'Shortcode propio', 'taxocommerce-snippets' );
         $columns['tcs_enabled'] = __( 'Estado', 'taxocommerce-snippets' );
         $columns['tcs_created'] = __( 'Creado', 'taxocommerce-snippets' );
         $columns['tcs_modified'] = __( 'Modificado', 'taxocommerce-snippets' );
@@ -117,7 +140,7 @@ final class TCS_Admin {
             __( 'API de limpieza HTML disponible', 'taxocommerce-snippets' ) => function_exists( 'wp_kses_post' ),
             __( 'API de comprobación de permisos disponible', 'taxocommerce-snippets' ) => function_exists( 'current_user_can' ),
             __( 'Editor y manuales presentes', 'taxocommerce-snippets' ) => is_readable( TAXOCOMMERCE_SNIPPETS_PATH . 'includes/class-tcs-admin.php' ) && is_readable( TAXOCOMMERCE_SNIPPETS_PATH . 'includes/manual-usuario.php' ) && is_readable( TAXOCOMMERCE_SNIPPETS_PATH . 'includes/manual-tecnico.php' ),
-            __( 'Metadatos y shortcode seguros para identificar registros', 'taxocommerce-snippets' ) => 0 === strpos( TCS_Snippets::code( 1 ), '[taxocommerce_snippet id=' ),
+            __( 'Shortcode de compatibilidad y alias personalizados', 'taxocommerce-snippets' ) => 0 === strpos( TCS_Snippets::legacy_code( 1 ), '[taxocommerce_snippet id=' ) && is_callable( array( 'TCS_Snippets', 'register_aliases' ) ),
         );
         echo '<div class="wrap"><h1>' . esc_html__( 'Autocheck de TaxoCommerce Snippets', 'taxocommerce-snippets' ) . '</h1>';
         echo '<p>' . esc_html__( 'Comprobaciones de lectura y registro; no crean, ejecutan ni borran fragmentos. Las pruebas completas de sintaxis y WordPress Plugin Check se realizan en GitHub.', 'taxocommerce-snippets' ) . '</p>';
@@ -126,6 +149,6 @@ final class TCS_Admin {
             echo '<tr><td>' . esc_html( $title ) . '</td><td>' . esc_html( $passed ? __( 'Correcto', 'taxocommerce-snippets' ) : __( 'Revisar', 'taxocommerce-snippets' ) ) . '</td></tr>';
         }
         echo '</tbody></table><h2>' . esc_html__( 'Checklist de calidad', 'taxocommerce-snippets' ) . '</h2>';
-        echo '<p>' . esc_html__( 'Validar además: creación, edición, desactivación, papelera, fecha de modificación, permisos, nonces, HTML filtrado, shortcodes en cabecera y páginas, sintaxis PHP y Plugin Check oficial.', 'taxocommerce-snippets' ) . '</p></div>';
+        echo '<p>' . esc_html__( 'Validar además: creación, edición y cambio de alias, colisiones, desactivación, papelera, fechas, permisos, nonces, HTML filtrado, composición de shortcodes y protección de recursión, sintaxis PHP y Plugin Check oficial.', 'taxocommerce-snippets' ) . '</p></div>';
     }
 }
