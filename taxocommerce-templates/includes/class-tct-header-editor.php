@@ -8,10 +8,27 @@ defined( 'ABSPATH' ) || exit;
 
 final class TCT_Header_Editor {
     const OPTION = 'tct_header_drafts_v1';
-    const TYPES = array( 'logo', 'title', 'tagline', 'menu', 'search', 'image', 'button', 'links', 'cart', 'account', 'spacer', 'text', 'phone', 'email', 'shortcode' );
+    const FOOTER_OPTION = 'tct_footer_drafts_v1';
+    const TYPES = array( 'logo', 'title', 'tagline', 'menu', 'search', 'image', 'button', 'links', 'cart', 'account', 'spacer', 'text', 'phone', 'email', 'shortcode', 'copyright' );
     const MARKETS = array( 'ES', 'US', 'DE', 'NL', 'FR' );
 
-    public static function defaults() {
+    public static function defaults( $part = 'header' ) {
+        if ( 'footer' === $part ) {
+            return array(
+                'palette' => 'neutral',
+                'columns' => array( 34, 33, 33 ),
+                'second_row' => true,
+                'second_columns' => array( 100 ),
+                'separator_enabled' => true,
+                'separator_color' => '#ffffff',
+                'blocks' => array(
+                    array( 'id' => 'footer-brand', 'type' => 'logo', 'row' => 0, 'column' => 0, 'enabled' => true ),
+                    array( 'id' => 'footer-navigation', 'type' => 'menu', 'row' => 0, 'column' => 1, 'enabled' => true ),
+                    array( 'id' => 'footer-contact', 'type' => 'text', 'row' => 0, 'column' => 2, 'text' => '', 'enabled' => true ),
+                    array( 'id' => 'footer-copyright', 'type' => 'copyright', 'row' => 1, 'column' => 0, 'enabled' => true ),
+                ),
+            );
+        }
         return array(
             'palette' => 'blue',
             'columns' => array( 25, 50, 25 ),
@@ -27,8 +44,8 @@ final class TCT_Header_Editor {
         );
     }
 
-    public static function normalize( $raw ) {
-        $base = self::defaults();
+    public static function normalize( $raw, $part = 'header' ) {
+        $base = self::defaults( $part );
         if ( ! is_array( $raw ) ) {
             return $base;
         }
@@ -89,19 +106,22 @@ final class TCT_Header_Editor {
         return is_string( $value ) && in_array( strtoupper( $value ), self::MARKETS, true ) ? strtoupper( $value ) : 'ES';
     }
 
-    public static function config( $market, $device ) {
-        $stored = get_option( self::OPTION, array() );
+    public static function config( $market, $device, $part = 'header' ) {
+        $option = 'footer' === $part ? self::FOOTER_OPTION : self::OPTION;
+        $stored = get_option( $option, array() );
         $market = self::market( $market );
         $device = 'mobile' === $device ? 'mobile' : 'desktop';
         return is_array( $stored ) && isset( $stored[ $market ][ $device ] )
-            ? self::normalize( $stored[ $market ][ $device ] ) : self::defaults();
+            ? self::normalize( $stored[ $market ][ $device ], $part ) : self::normalize( self::defaults( $part ), $part );
     }
 
     public static function save() {
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-templates' ) );
         }
-        check_admin_referer( 'tct_header_save' );
+        $action = isset( $_POST['action'] ) && is_string( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
+        $part = 'tct_footer_save' === $action ? 'footer' : 'header';
+        check_admin_referer( 'tct_' . $part . '_save' );
         $market = isset( $_POST['market'] ) && is_string( $_POST['market'] ) ? sanitize_text_field( wp_unslash( $_POST['market'] ) ) : '';
         $operation = isset( $_POST['header_operation'] ) && is_string( $_POST['header_operation'] ) ? sanitize_key( wp_unslash( $_POST['header_operation'] ) ) : 'save';
         if ( ! in_array( $market, self::MARKETS, true ) || ! in_array( $operation, array( 'save', 'publish' ), true ) ) {
@@ -109,22 +129,23 @@ final class TCT_Header_Editor {
         }
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON is decoded and every property is validated in normalize().
         $json = isset( $_POST['header_json'] ) && is_string( $_POST['header_json'] ) ? wp_unslash( $_POST['header_json'] ) : '';
-        $layouts = TCT_Header_Publication::decode( $json );
+        $layouts = TCT_Header_Publication::decode( $json, $part );
         if ( is_wp_error( $layouts ) ) {
             wp_die( esc_html( $layouts->get_error_message() ), '', array( 'response' => 400, 'back_link' => true ) );
         }
         if ( 'publish' === $operation ) {
             $revision = isset( $_POST['header_revision'] ) && is_string( $_POST['header_revision'] ) ? sanitize_text_field( wp_unslash( $_POST['header_revision'] ) ) : '';
-            $result = TCT_Header_Publication::change( $market, 'publish', $layouts, $revision );
+            $result = TCT_Header_Publication::change( $market, 'publish', $layouts, $revision, $part );
             if ( is_wp_error( $result ) ) {
                 wp_die( esc_html( $result->get_error_message() ), '', array( 'response' => 409, 'back_link' => true ) );
             }
         }
-        $all = get_option( self::OPTION, array() );
+        $option = 'footer' === $part ? self::FOOTER_OPTION : self::OPTION;
+        $all = get_option( $option, array() );
         $all = is_array( $all ) ? $all : array();
         $all[ $market ] = $layouts;
-        update_option( self::OPTION, $all, false );
-        wp_safe_redirect( add_query_arg( array( 'page' => 'taxocommerce-templates', 'tab' => 'header', 'market' => $market, 'tct_saved' => 1, 'tct_header_notice' => $operation ), admin_url( 'admin.php' ) ) );
+        update_option( $option, $all, false );
+        wp_safe_redirect( add_query_arg( array( 'page' => 'taxocommerce-templates', 'tab' => $part, 'market' => $market, 'tct_saved' => 1, 'tct_' . $part . '_notice' => $operation ), admin_url( 'admin.php' ) ) );
         exit;
     }
 
@@ -136,17 +157,18 @@ final class TCT_Header_Editor {
         $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin navigation.
         $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-        if ( 'taxocommerce-templates' !== $page || 'header' !== $tab ) {
+        if ( 'taxocommerce-templates' !== $page || ! in_array( $tab, array( 'header', 'footer' ), true ) ) {
             return;
         }
+        $part = 'footer' === $tab ? 'footer' : 'header';
         wp_enqueue_media();
         wp_enqueue_style( 'tct-header-editor', TCT_URL . 'assets/header-editor.css', array(), TCT_VERSION );
         wp_enqueue_script( 'tct-header-editor', TCT_URL . 'assets/header-editor.js', array(), TCT_VERSION, true );
         $configs = array();
         $publications = array();
         foreach ( self::MARKETS as $market ) {
-            $configs[ $market ] = array( 'desktop' => self::config( $market, 'desktop' ), 'mobile' => self::config( $market, 'mobile' ) );
-            $state = TCT_Header_Publication::state( $market );
+            $configs[ $market ] = array( 'desktop' => self::config( $market, 'desktop', $part ), 'mobile' => self::config( $market, 'mobile', $part ) );
+            $state = TCT_Header_Publication::state( $market, $part );
             $publications[ $market ] = array(
                 'revision' => $state['revision'],
                 'active' => null !== $state['current'],
@@ -175,12 +197,13 @@ final class TCT_Header_Editor {
         }
         wp_add_inline_script( 'tct-header-editor', 'window.TCTHeaderEditor = ' . wp_json_encode( array(
             'images' => $images,
+            'part' => $part,
             'configs' => $configs,
             'registeredShortcodes' => array_values( array_filter( array_keys( (array) ( $GLOBALS['shortcode_tags'] ?? array() ) ), 'is_string' ) ),
             'version' => TCT_VERSION,
             'publications' => $publications,
             'auditUrl' => admin_url( 'admin-ajax.php' ),
-            'auditNonce' => wp_create_nonce( 'tct_header_audit' ),
+            'auditNonce' => wp_create_nonce( 'tct_' . $part . '_audit' ),
             'i18n' => array(
                 'shortcodeLabel' => __( 'Shortcode externo', 'taxocommerce-templates' ),
                 'shortcodeField' => __( 'Shortcode registrado por otro plugin', 'taxocommerce-templates' ),
@@ -217,16 +240,17 @@ final class TCT_Header_Editor {
         ) ) . ';', 'before' );
     }
 
-    public static function render() {
+    public static function render( $part = 'header' ) {
+        $part = 'footer' === $part ? 'footer' : 'header';
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Acceso denegado.', 'taxocommerce-templates' ) );
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin view choice.
         $market = isset( $_GET['market'] ) && is_string( $_GET['market'] ) ? self::market( sanitize_text_field( wp_unslash( $_GET['market'] ) ) ) : 'ES';
-        $publication = TCT_Header_Publication::state( $market );
-        $integration = TCT_Header_Frontend::integration_status();
+        $publication = TCT_Header_Publication::state( $market, $part );
+        $integration = TCT_Header_Frontend::integration_status( $part );
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only result of the guarded POST operation.
-        $notice = isset( $_GET['tct_header_notice'] ) && is_string( $_GET['tct_header_notice'] ) ? sanitize_key( wp_unslash( $_GET['tct_header_notice'] ) ) : '';
+        $notice = isset( $_GET['tct_' . $part . '_notice'] ) && is_string( $_GET['tct_' . $part . '_notice'] ) ? sanitize_key( wp_unslash( $_GET['tct_header_notice'] ) ) : '';
         $notices = array(
             'save' => __( 'Borrador de cabecera guardado.', 'taxocommerce-templates' ),
             'publish' => __( 'Cabecera publicada para este mercado. Se aplica con las políticas de Templates activadas.', 'taxocommerce-templates' ),
