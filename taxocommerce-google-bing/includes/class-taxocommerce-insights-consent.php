@@ -310,7 +310,7 @@ final class TaxoCommerce_Insights_Consent {
      * Called by the ledger only after all three evidence rows are verified.
      */
     public static function confirmed_tracking_manifest( $decisions ) {
-        if ( ! class_exists( 'TaxoCommerce_Insights_Head_Tags', false ) || ! self::active() ) {
+        if ( 'accepted' !== ( $decisions['statistics'] ?? '' ) || ! class_exists( 'TaxoCommerce_Insights_Head_Tags', false ) || ! self::active() ) {
             return array();
         }
         $previous = self::$confirmed_context;
