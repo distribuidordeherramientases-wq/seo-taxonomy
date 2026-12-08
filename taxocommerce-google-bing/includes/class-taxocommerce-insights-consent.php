@@ -3,13 +3,14 @@
  * Visitor consent manager with editable, per-locale legal texts.
  *
  * Settings live in wp_options; visitor preferences stay in the browser cookie.
- * No customer identifiers, logs, or custom SQL tables are created.
+ * Pending visitor choices never authorize tracking. Durable evidence is owned by the separate consent ledger.
  */
 defined( 'ABSPATH' ) || exit;
 
 final class TaxoCommerce_Insights_Consent {
     const OPTION = 'taxocommerce_insights_consent_settings';
     const COOKIE = 'tci_consent';
+    const PENDING_COOKIE = 'tci_consent_pending';
     const NONCE = 'tci_consent_save';
     const DAYS = 180;
 
@@ -248,8 +249,23 @@ final class TaxoCommerce_Insights_Consent {
         return isset( $languages[ $code ] ) ? $code : 'es';
     }
 
+    /** A pending decision can hide the banner, but cannot authorize a purpose. */
+    public static function has_pending_choice() {
+        // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate exact grammar without transforming the value.
+        $raw = isset( $_COOKIE[ self::PENDING_COOKIE ] ) && is_string( $_COOKIE[ self::PENDING_COOKIE ] )
+            ? rawurldecode( wp_unslash( $_COOKIE[ self::PENDING_COOKIE ] ) ) : '';
+        // phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        return strlen( $raw ) <= 100 && preg_match( '/\A1\|([0-9]{1,10})\|[01]\|[01]\|[01]\|[a-f0-9]{32}\z/D', $raw, $matches )
+            && (int) $matches[1] === (int) self::settings()['revision'];
+    }
+
     /** v1|revision|statistics|marketing|preferences, strictly parsed. */
     public static function choices() {
+        // Fail closed, even for malformed pending values. Never expose a previous
+        // affirmative cookie while a replacement decision is awaiting evidence.
+        if ( isset( $_COOKIE[ self::PENDING_COOKIE ] ) ) {
+            return null;
+        }
         // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Strict grammar and a non-mutating sanitization check below reject every malformed value before use.
         $raw = isset( $_COOKIE[ self::COOKIE ] ) && is_string( $_COOKIE[ self::COOKIE ] )
             ? rawurldecode( wp_unslash( $_COOKIE[ self::COOKIE ] ) ) : '';
@@ -520,7 +536,7 @@ final class TaxoCommerce_Insights_Consent {
         );
         $cfg = self::settings();
         wp_add_inline_script( 'tci-consent', 'window.tciConsentConfig=' . wp_json_encode(
-            array( 'cookie' => self::COOKIE, 'revision' => (int) $cfg['revision'], 'days' => self::DAYS, 'endpoint' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'tci_consent_record' ) ),
+            array( 'cookie' => self::COOKIE, 'pendingCookie' => self::PENDING_COOKIE, 'revision' => (int) $cfg['revision'], 'days' => self::DAYS, 'endpoint' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'tci_consent_record' ) ),
             JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
         ) . ';', 'before' );
     }
@@ -558,7 +574,7 @@ final class TaxoCommerce_Insights_Consent {
         $locale = self::language();
         $t = $settings['texts'][ $locale ];
         $already = self::choices();
-        echo '<aside id="tci-consent-banner" class="tci-consent-banner" role="region" aria-label="' . esc_attr( $t['title'] ) . '"' . ( null !== $already ? ' hidden' : '' ) . '>';
+        echo '<aside id="tci-consent-banner" class="tci-consent-banner" role="region" aria-label="' . esc_attr( $t['title'] ) . '"' . ( null !== $already || self::has_pending_choice() ? ' hidden' : '' ) . '>';
         echo '<h2>' . esc_html( $t['title'] ) . '</h2>';
         echo '<p>' . nl2br( esc_html( $t['intro'] ) ) . '</p>';
         echo '<div class="tci-consent-actions">';
