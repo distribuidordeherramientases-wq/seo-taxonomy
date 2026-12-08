@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.35
+Stable tag: 0.1.36
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,6 +110,9 @@ No. It is a working summary of validated domestic records, not an official AEAT 
 No. Input VAT defaults to 0% deductible and records start in draft. A qualified professional should verify the tax treatment.
 
 == Changelog ==
+
+= 0.1.36 =
+* Accept supplier credit notes as separate signed purchase, expense or intra-EU drafts: negative base/VAT with consistent signs, signed preview and CSV round-trip. Keep fiscal review and deduction percentages unchanged, post actual supplier refunds as positive-magnitude money-in settlements only after confirmation, and reject sign changes of settled documents. Preserve sales/customer refunds, asset depreciation, original invoices and existing data. Issue #3437.
 
 = 0.1.35 =
 * Translate 17 active admin instructions and messages in French, German and Dutch and rebuild their compiled catalogs.

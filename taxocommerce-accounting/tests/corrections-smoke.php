@@ -185,5 +185,18 @@ $unchanged_draft = TCA_Corrections::prepare( $draft, array_merge( $expense_input
 tca_test( true === $compare->invoke( null, TCA_Corrections::snapshot( $draft ), TCA_Corrections::snapshot( (object) array_merge( (array) $draft, $unchanged_draft ) ) ), 'Already-draft record with no data edits is still unchanged' );
 $expense_input['notes'] = str_repeat( 'N', 5001 );
 tca_test( is_wp_error( TCA_Corrections::prepare( $expense, $expense_input ) ), 'Rejects oversized notes' );
+$credit_input = array_merge( $expense_input, array( 'document_no' => 'CREDIT-01', 'amount_base' => '-3.47', 'amount_tax' => '-0.73', 'notes' => 'Original INV-01' ) );
+$credit = TCA_Corrections::prepare( $draft, $credit_input );
+tca_test( ! is_wp_error( $credit ) && -4.20 === $credit['amount_total'], 'Credit note correction keeps signed amounts' );
+TCA_Settlements::$paid = 1.0;
+$GLOBALS['wpdb'] = new TCA_Mock_DB();
+tca_test( ! TCA_Corrections::save( $draft, $credit, 'Sign correction' ), 'Existing payments cannot silently reverse direction' );
+tca_test( array( 'START TRANSACTION', 'ROLLBACK' ) === $GLOBALS['wpdb']->queries, 'Direction change rolls back' );
+TCA_Settlements::$paid = 0.0;
+$credit_input['amount_tax'] = '0.73';
+tca_test( is_wp_error( TCA_Corrections::prepare( $draft, $credit_input ) ), 'Mixed-sign supplier amount rejected' );
+$draft->expense_type = 'fixed_asset';
+$credit_input['amount_tax'] = '-0.73';
+tca_test( is_wp_error( TCA_Corrections::prepare( $draft, $credit_input ) ), 'Fixed asset negative amount remains prohibited' );
 echo "Accounting audited fiscal correction regression: PASS\\n";
 

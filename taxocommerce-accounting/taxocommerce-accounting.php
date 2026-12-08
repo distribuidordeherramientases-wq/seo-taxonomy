@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TaxoCommerce Accounting
  * Description: Independent WooCommerce fiscal register, purchase expenses, monthly VAT summaries and safe data exports.
- * Version: 0.1.35
+ * Version: 0.1.36
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -14,7 +14,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCA_VERSION', '0.1.35' );
+define( 'TCA_VERSION', '0.1.36' );
 define( 'TCA_DB_VERSION', '10' );
 define( 'TCA_OPTION', 'tca_settings_v1' );
 // Prefer official WordPress language packs; load bundled MO only as a fallback.
@@ -31,6 +31,7 @@ add_action( 'init', static function () {
     if ( is_readable( $catalog ) ) load_textdomain( $domain, $catalog );
 }, 5 );
 
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-document-amounts.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-provider-invoices.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-issued-invoice.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-corrections.php';
@@ -597,7 +598,7 @@ function tca_handle() {
         $base = tca_decimal( tca_input( 'amount_base' ) );
         $tax = tca_decimal( tca_input( 'amount_tax' ) );
         $pct = tca_decimal( tca_input( 'deductible_pct' ) );
-        if ( ! tca_valid_date( $date ) || null === $base || null === $tax || null === $pct || $base < 0 || $tax < 0 || $pct < 0 || $pct > 100 ) tca_redirect( 'received', 'invalid' );
+        if ( ! tca_valid_date( $date ) || ! TCA_Document_Amounts::valid( $kind, $base, $tax ) || null === $pct || $pct < 0 || $pct > 100 ) tca_redirect( 'received', 'invalid' );
         $expense_type = 'asset' === $kind ? 'fixed_asset' : 'current';
         $service_date = 'fixed_asset' === $expense_type ? tca_input( 'service_date' ) : '';
         $years = 'fixed_asset' === $expense_type ? tca_input( 'useful_life_years' ) : '0';
@@ -927,9 +928,19 @@ function tca_new_invoice_form( $kind ) {
     foreach ( $fields as $id => $spec ) {
         echo '<tr><th><label for="tca-' . esc_attr( $id ) . '">' . esc_html( tca_label( $spec[0] ) ) . '</label></th><td>';
         echo '<input class="regular-text" id="tca-' . esc_attr( $id ) . '" name="' . esc_attr( $id ) . '" type="' . esc_attr( $spec[1] ) . '" value="' . esc_attr( $spec[2] ) . '"';
-        if ( 'number' === $spec[1] ) echo ' step="0.01" min="0"';
+        if ( 'number' === $spec[1] ) {
+            echo ' step="0.01"';
+            if ( 'deductible_pct' === $id ) {
+                echo ' min="0" max="100"';
+            } elseif ( ! TCA_Document_Amounts::allows_credit( $kind ) ) {
+                echo ' min="0"';
+            }
+        }
         if ( in_array( $id, array( 'fiscal_date', 'document_no', 'party', 'amount_base', 'amount_tax', 'deductible_pct' ), true ) ) echo ' required';
         echo '>';
+        if ( 'amount_base' === $id && TCA_Document_Amounts::allows_credit( $kind ) ) {
+            echo '<p class="description">' . esc_html__( 'Enter negative amounts for a supplier credit note. Use a positive amount when recording the actual refund.', 'taxocommerce-accounting' ) . '</p>';
+        }
         if ( 'deductible_pct' === $id ) {
             echo '<p class="description">' . esc_html__( 'Enter the percentage of VAT legally deductible, NOT the VAT rate: 0% if not deductible, 100% only if fully deductible, or another applicable percentage. You must choose a value.', 'taxocommerce-accounting' ) . '</p>';
         }
