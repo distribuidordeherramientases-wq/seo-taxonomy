@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Templates
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-templates/
  * Description: Standalone WordPress/WooCommerce request-template routing, SEO role assignments and migration audit.
- * Version: 0.4.50
+ * Version: 0.4.51
  * Release Date: 2026-12-08
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Templates_Autotest_Code::boot();
-define('TCT_VERSION','0.4.50');
+define('TCT_VERSION','0.4.51');
 define('TCT_FILE',__FILE__);
 define('TCT_DIR',plugin_dir_path(__FILE__));
 define('TCT_URL',plugin_dir_url(__FILE__));
@@ -33,6 +33,7 @@ require_once TCT_DIR . 'includes/class-tct-header-shortcodes.php';
 require_once TCT_DIR . 'includes/class-tct-header-renderer.php';
 require_once TCT_DIR . 'includes/class-tct-header-publication.php';
 require_once TCT_DIR . 'includes/class-tct-header-frontend.php';
+require_once TCT_DIR . 'includes/class-tct-footer-frontend.php';
 require_once TCT_DIR . 'includes/class-tct-unified-manager.php';
 require_once TCT_DIR . 'includes/class-tct-routing-admin.php';
 require_once TCT_DIR . 'includes/class-tct-designs.php';
@@ -143,9 +144,13 @@ final class TaxoCommerce_Templates {
         add_action('admin_enqueue_scripts',array('TCT_Front_Composer','enqueue'));
         add_action('admin_enqueue_scripts',array('TCT_Header_Editor','enqueue'));
         add_action('admin_post_tct_header_save',array('TCT_Header_Editor','save'));
+        add_action('admin_post_tct_footer_save',array('TCT_Header_Editor','save'));
         add_action('admin_post_tct_header_publication',array('TCT_Header_Publication','handle'));
+        add_action('admin_post_tct_footer_publication',array('TCT_Header_Publication','handle'));
         add_action('wp_ajax_tct_header_audit',array('TCT_Header_Publication','ajax_audit'));
+        add_action('wp_ajax_tct_footer_audit',array('TCT_Header_Publication','ajax_audit'));
         TCT_Header_Frontend::boot();
+        TCT_Footer_Frontend::boot();
         add_action('admin_enqueue_scripts',array('TCT_Designs','enqueue'));
         add_action('admin_post_tct_design_create',array('TCT_Designs','create'));
         add_action('admin_post_tct_design_save',array('TCT_Designs','save'));
@@ -443,15 +448,16 @@ final class TaxoCommerce_Templates {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter parameter; writes use separate nonce-protected handlers.
         $tab = isset($_GET['tab']) && is_string($_GET['tab']) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter, sanitized and without state-changing effects.
             ? sanitize_key(wp_unslash($_GET['tab'])) : 'routing'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter, sanitized and without state-changing effects.
-        if (!in_array($tab, array('routing','designer','manager','requests','roles','editor','audit','composer','category-sync','autocheck','manual','header'), true)) {
+        if (!in_array($tab, array('routing','designer','manager','requests','roles','editor','audit','composer','category-sync','autocheck','manual','header','footer'), true)) {
             $tab = 'routing';
         }
-        $main_tab = in_array($tab, array('autocheck','manual','category-sync','header'), true) ? $tab : ( in_array($tab, array('routing','requests','roles','audit'), true) ? 'routing' : 'designer' );
+        $main_tab = in_array($tab, array('autocheck','manual','category-sync','header','footer'), true) ? $tab : ( in_array($tab, array('routing','requests','roles','audit'), true) ? 'routing' : 'designer' );
         echo '<div class="wrap">' . '<h1>' . esc_html__( 'TaxoCommerce Templates', 'taxocommerce-templates' ) . '</h1>' . '<nav class="nav-tab-wrapper">';
         foreach (array(
             'routing'  => __( 'Enrutamiento', 'taxocommerce-templates' ),
             'designer' => __( 'Diseñador de plantillas', 'taxocommerce-templates' ),
             'header' => __( 'Cabecera', 'taxocommerce-templates' ),
+            'footer' => __( 'Pie de página', 'taxocommerce-templates' ),
             'category-sync' => __( 'SEO content', 'taxocommerce-templates' ),
             'autocheck' => __( 'Autocheck', 'taxocommerce-templates' ),
             'manual' => __( 'Manual', 'taxocommerce-templates' ),
@@ -469,6 +475,8 @@ final class TaxoCommerce_Templates {
 
         if ('header' === $main_tab) {
             TCT_Header_Editor::render();
+        } elseif ('footer' === $main_tab) {
+            TCT_Header_Editor::render( 'footer' );
         } elseif ('autocheck' === $main_tab) {
             TCT_Autocheck::render();
         } elseif ('manual' === $main_tab) {
