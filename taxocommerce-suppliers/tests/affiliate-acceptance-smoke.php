@@ -166,10 +166,19 @@ tcaf_assert( is_wp_error( TCSUP_Products::accept( 1 ) ) && '' === $product->get_
 $GLOBALS['tcaf_rows'][1]['contexto_comercial'] = 'ES-AF';
 
 $GLOBALS['tcaf_rows'][2] = tcaf_row( 2 );
+$GLOBALS['tcaf_rows'][2]['pais_origen'] = 'FR';
 $direct = TCSUP_Products::accept( 2 );
 tcaf_assert( is_array( $direct ) && $direct['created'], 'ordinary acceptance preserved' );
 $direct_product = wc_get_product( $direct['product_id'] );
 tcaf_assert( $direct_product->is_type( 'simple' ) && '12.00' === $direct_product->get_price() && '14.50' === $direct_product->get_regular_price() && true === $direct_product->get_manage_stock(), 'direct-sale margins and stock unchanged' );
+tcaf_assert( 'FR' === get_post_meta( $direct['product_id'], '_seo_pais_origen' ) && 'FR' === get_post_meta( $direct['product_id'], '_seo_proveedor_pais' ), 'direct acceptance transfers market to both existing metadata keys' );
+$GLOBALS['tcaf_rows'][2]['pais_origen'] = 'ES';
+$conflict = TCSUP_Products::accept( 2 );
+tcaf_assert( is_wp_error( $conflict ) && 'tcsup_market_conflict' === $conflict->get_error_code() && 'FR' === get_post_meta( $direct['product_id'], '_seo_pais_origen' ), 'a linked product in another market is never overwritten' );
+$GLOBALS['tcaf_rows'][2]['pais_origen'] = 'FR';
+update_post_meta( $direct['product_id'], '_seo_pais_origen', '' );
+$repair = TCSUP_Products::accept( 2 );
+tcaf_assert( is_array( $repair ) && ! $repair['created'] && 'FR' === get_post_meta( $direct['product_id'], '_seo_pais_origen' ), 'reacceptance fills missing product country without duplication' );
 $GLOBALS['tcaf_rows'][2]['contexto_comercial'] = 'ES-AF';
 tcaf_assert( is_wp_error( TCSUP_Products::accept( 2 ) ) && $direct_product->is_type( 'simple' ) && '12.00' === $direct_product->get_price(), 'no conversion of existing direct product' );
 
