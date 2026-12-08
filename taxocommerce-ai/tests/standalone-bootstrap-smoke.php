@@ -56,6 +56,8 @@ expect(is_wp_error(TCAI_Engine::test_connection())&&$GLOBALS['calls']===0,'nativ
 $GLOBALS['ai_allowed']=true;
 $GLOBALS['response']=array('code'=>200,'data'=>array('status'=>'completed','id'=>'resp_test','model'=>'test-model','usage'=>array('input_tokens'=>10,'output_tokens'=>2),'output'=>array(array('type'=>'message','role'=>'assistant','content'=>array(array('type'=>'output_text','text'=>'{"status":"ok"}'))))));
 expect(TCAI_Engine::execute($owner,'test','test')===array('status'=>'ok'),'valid structured response');
+$first_entry=TCAI_Engine::ledger()['history'][0]??array();
+expect(($first_entry['reserved']??-1)===$ready_preview['reserve_micro_usd'],'simulated reserve equals real reserved amount before API call');
 $m=TCAI_Engine::metrics(TCAI_Engine::ledger(),TCAI_Engine::month(),$owner);
 expect($m['calls']===1&&$m['estimated']===20&&$m['uncertain']===0,'usage recorded in micro USD');
 $GLOBALS['response']['data']['output'][0]['content'][0]['text']='{"status":"invalid"}';
