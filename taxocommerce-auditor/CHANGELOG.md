@@ -1,3 +1,7 @@
+## [0.3.35] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
+
+- El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes.
+
 ## [0.3.34] — 2026-12-06 — Controles unificados (#3363)
 
 - Formulario único de Productos con ámbito, filtros y velocidad comunes; acceso de solo lectura y mejora segura sin controles duplicados.

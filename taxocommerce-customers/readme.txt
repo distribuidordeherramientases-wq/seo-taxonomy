@@ -4,7 +4,7 @@ Tags: woocommerce, crm, customers, contacts, csv
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,9 @@ No. Adding a manual contact does not create a WordPress user account.
 No. CSV import is purely administrative.
 
 == Changelog ==
+
+= 0.1.4 =
+* Remove unnecessary gettext from technical Core registration while preserving all administrative translations and existing behavior. Issue #3433.
 
 = 0.1.3 =
 * Add an opt-in product-interest form with configurable title, placement, button, privacy notice and separate optional marketing consent. Confirm email ownership before adding/reusing a private CRM contact; store per-product request and consent snapshots, prevent duplicates, erase pending/confirmed records through CRM and WordPress privacy tools. No user accounts, order, stock or price changes. Native WooCommerce hook and optional configurable CSS placement in custom themes, without modifying or requiring Templates. Issue #3304.

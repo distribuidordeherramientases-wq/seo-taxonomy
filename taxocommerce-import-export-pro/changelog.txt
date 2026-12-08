@@ -1,3 +1,6 @@
+= 0.1.9 (2026-12-08) =
+* Remove unnecessary gettext and deferred translation callbacks from technical Core registration; retain admin translations and plugin functions. Issue #3433. Skip local MO preload on ordinary public requests.
+
 = 0.1.8 (2026-12-08) =
 * Add optional country_code to CSV import/export for pages, posts, products and both category types, using only the existing market metadata. Recognize pais_origen and country aliases, validate two-letter codes, preserve missing/blank cells, use native permissions and WooCommerce CRUD. Issue #3402.
 

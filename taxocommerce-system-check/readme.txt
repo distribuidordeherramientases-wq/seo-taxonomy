@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.57
+Stable tag: 0.2.58
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.58 =
+* Register static Core module metadata without gettext or deferred initialization. Keep administrative translations and existing behavior unchanged. Issue #3433.
 
 = 0.2.57 =
 * Add System > Unused code (#3400): manually index PHP functions and methods of installed TaxoCommerce plugins, including inactive editions, using WordPress plugin discovery and the existing token parser. Search reference locations across all installed plugins, MU-plugins, WordPress core and active/parent themes; separate direct calls, callbacks, ambiguous names, existence guards, recursion, tests, inactive consumers and observed runtime callbacks. Five browser-driven speeds, pause/resume, paginated results, coverage/omissions and administrator/site-scoped expiring JSON. Bounded source reads, no code execution, deletions, cron or mandatory Core dependency. Candidates are not proof of dead code; dynamic calls and unscanned consumers require review.

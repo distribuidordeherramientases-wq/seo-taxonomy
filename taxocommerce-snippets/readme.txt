@@ -4,7 +4,7 @@ Tags: snippets, shortcode, html, reusable-content
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Create reusable HTML snippets with your own shortcode names and compose existing
 
 TaxoCommerce Snippets is an independent WordPress plugin. Each fragment has a name, its own shortcode identifier such as [codigo_para_listar_cosas_], safely filtered HTML content, active switch, publication state and native creation/modification timestamps. It uses standard WordPress post administration and deletion.
 
-**Important:** Version 0.1.3 accepts safe HTML and allows composition with shortcodes registered by other plugins. It does not interpret arbitrary PHP or JavaScript. It deliberately does not evaluate arbitrary PHP, CSS or JavaScript stored in the database. WordPress filters markup with wp_kses_post.
+**Important:** This plugin accepts safe HTML and allows composition with shortcodes registered by other plugins. It does not interpret arbitrary PHP or JavaScript. It deliberately does not evaluate arbitrary PHP, CSS or JavaScript stored in the database. WordPress filters markup with wp_kses_post.
 
 No TaxoCommerce Core, Templates, WooCommerce or other plugin is required. If another plugin supports ordinary WordPress shortcodes, such as a header editor, it can reuse the snippet shortcode.
 
@@ -47,6 +47,9 @@ Uncheck Active, save, or change its publication status to Draft.
 No. Deactivation retains the posts. Uninstall deletes only the plugin's snippet posts and metadata.
 
 == Changelog ==
+
+= 0.1.4 =
+* Avoid gettext during Core module registration and omit private editor labels from public requests. Preserve snippet shortcodes, menus, editor and stored content. Issue #3433.
 
 = 0.1.3 =
 * Fix the TaxoCommerce family navigation: one Snippets menu entry, five internal tabs. Keep native WordPress post CRUD and original URLs. Issue #3423.

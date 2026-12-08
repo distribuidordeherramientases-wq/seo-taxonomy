@@ -1,3 +1,6 @@
+= 0.4.24 (2026-12-08) =
+* Remove unnecessary gettext and deferred translation callbacks from technical Core registration; retain admin translations and plugin functions. Issue #3433.
+
 = 0.4.23 (2026-11-30) =
 * Completed 73 administrative gettext keys per locale (365 entries) for Code Check and header. Preserved 305 previous keys, rebuilt five MO catalogues and strengthened POT/PO/MO regression. No database, cleanup, export or Lite changes. Issue #3125.
 

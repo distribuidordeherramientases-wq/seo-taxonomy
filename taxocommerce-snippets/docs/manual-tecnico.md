@@ -1,7 +1,7 @@
 # Manual técnico — TaxoCommerce Snippets
 
 **Plugin:** `taxocommerce-snippets`  
-**Versión:** 0.1.3  
+**Versión:** 0.1.4  
 **Release Date:** 2026-12-08  
 **WordPress:** 6.5+  
 **PHP:** 7.4+  
@@ -47,3 +47,7 @@ El borrado se delega a la papelera de WordPress, sin rutas personalizadas destru
 - Manuales + `readme.txt`, `CHANGELOG.md` y `changelog.txt` deben sincronizarse con cada versión.
 
 **Limitación deliberada:** la primera versión no proporciona un intérprete seguro de PHP/JS/CSS genérico. Una futura ampliación necesita evaluación separada, sin `eval` de entradas guardadas y sin debilitar los criterios de WordPress.org.
+
+## Registro técnico e idioma
+
+La integración opcional con Core registra metadatos estáticos sin gettext. El CPT privado y los shortcodes siguen disponibles en el frontend; las etiquetas administrativas solo se traducen en administración. Las regresiones se ejecutan en CI, nunca durante una visita.
