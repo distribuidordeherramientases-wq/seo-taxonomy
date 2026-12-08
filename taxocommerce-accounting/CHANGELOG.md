@@ -1,6 +1,7 @@
 ## 0.1.36 — 2026-12-08 — Supplier credit notes (#3437)
 
 - Accept supplier credit notes as separate signed purchase, expense or intra-EU drafts: negative base/VAT with consistent signs, signed preview and CSV round-trip. Keep fiscal review and deduction percentages unchanged, post actual supplier refunds as positive-magnitude money-in settlements only after confirmation, and reject sign changes of settled documents. Preserve sales/customer refunds, asset depreciation, original invoices and existing data. Issue #3437.
+- Refresh the WordPress compatibility header to 7.2 after successful activation and official Plugin Check against the current WordPress environment.
 
 ## 0.1.35 — 2026-11-29 — Complete active admin translations (#3057)
 
