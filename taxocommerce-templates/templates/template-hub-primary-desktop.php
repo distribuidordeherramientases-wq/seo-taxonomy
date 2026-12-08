@@ -6,9 +6,9 @@ defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/template-helpers.php';
 require_once __DIR__ . '/template-cluster-market.php';
-$dht_cluster_country = dht_cluster_country_for_page( absint( get_queried_object_id() ) );
-if ( in_array( $dht_cluster_country, array( 'US', 'DE', 'NL', 'FR' ), true ) ) {
-    $dht_structure_role = 'hub_primary';
+$taxocommerce_templates_structure_market = dht_cluster_country_for_page( absint( get_queried_object_id() ) );
+if ( in_array( $taxocommerce_templates_structure_market, array( 'US', 'DE', 'NL', 'FR' ), true ) ) {
+    $taxocommerce_templates_structure_role = 'hub_primary';
     require __DIR__ . '/template-cluster-international.php';
     return;
 }
