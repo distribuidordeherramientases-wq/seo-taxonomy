@@ -177,7 +177,11 @@ UNIQUE KEY decision_purpose (decision_id,purpose)
                 wp_send_json_error( array( 'message' => 'decision_conflict' ), 409 );
             }
         }
-        wp_send_json_success( array( 'recorded' => true, 'decision_id' => $decision_id ) );
+        wp_send_json_success( array(
+            'recorded' => true,
+            'decision_id' => $decision_id,
+            'tracking' => TaxoCommerce_Insights_Consent::confirmed_tracking_manifest( $choices ),
+        ) );
     }
     private static function filters() {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
