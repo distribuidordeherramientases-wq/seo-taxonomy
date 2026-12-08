@@ -97,7 +97,7 @@ function check( $ok, $label ) {
 }
 require dirname( __DIR__ ) . '/includes/class-tcv-pro-ai-review.php';
 TCV_Pro_AI_Review::register_operation();
-check( is_array( TCAI_Engine::$contract ) && '1' === TCAI_Engine::$contract['version'], 'registered operation contract' );
+check( is_array( TCAI_Engine::$contract ) && '2' === TCAI_Engine::$contract['version'], 'registered operation contract' );
 $input = TCV_Pro_AI_Review::prepare( 5106 );
 check( is_array( $input ) && $input['declared']['title'] === 'Bateria AGM 12 V 4 Ah', 'read-only product identity extraction' );
 check( $input['current']['proposals'][0]['label'] === 'Litio', 'local hypotheses separate from declared facts' );
