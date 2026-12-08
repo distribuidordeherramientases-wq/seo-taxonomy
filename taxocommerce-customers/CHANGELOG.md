@@ -1,5 +1,11 @@
 # TaxoCommerce Customers — Historial
 
+## Sin publicar — 2026-12-08 — Prototipo de visitantes (#3419)
+
+- Rama experimental: cookie local con primera/última visita y sesiones; contadores agregados diarios y pestaña Visitantes, desactivados por defecto y sujetos a consentimiento válido. Sin despliegue ni release.
+- El prototipo incluye memoria de productos/categorías en localStorage que queda fuera del alcance inicial acordado; debe retirarse antes de integrar. Conservar solo memoria mínima y estadísticas generales. No integrar Dependiente ni Templates todavía.
+- Pendientes: simplificación, pruebas, documentación final y versión posterior a la de mantenimiento i18n (#3433 / PR #3436). El Stable tag sigue indicando la última versión estable, 0.1.3.
+
 ## 0.1.3 — 2026-12-05 — Formulario de producto (#3304)
 
 - Add an opt-in product-interest form with configurable title, placement, button, privacy notice and separate optional marketing consent. Confirm email ownership before adding/reusing a private CRM contact; store per-product request and consent snapshots, prevent duplicates, erase pending/confirmed records through CRM and WordPress privacy tools. No user accounts, order, stock or price changes. Native WooCommerce hook and optional configurable CSS placement in custom themes, without modifying or requiring Templates. Issue #3304.
