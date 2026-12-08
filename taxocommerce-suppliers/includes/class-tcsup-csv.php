@@ -356,6 +356,36 @@ final class TCSUP_CSV {
 		return $urls;
 	}
 
+	/** WooCommerce's localized country directory, without a store-specific default. */
+	public static function market_countries() {
+		return function_exists( 'WC' ) && WC() && WC()->countries ? WC()->countries->get_countries() : array();
+	}
+
+	/** Return a valid market, an empty string for absent data, or null for invalid data. */
+	public static function resolve_market_country( $value, $fallback = '' ) {
+		$value = strtoupper( trim( (string) $value ) );
+		if ( '' === $value ) {
+			$value = strtoupper( trim( (string) $fallback ) );
+		}
+		return '' === $value || ( preg_match( '/^[A-Z]{2}$/D', $value ) && isset( self::market_countries()[ $value ] ) ) ? $value : null;
+	}
+
+	/** Limit matches to the selected market or an unassigned legacy row. */
+	private static function market_matches( $table, $provider, $field, $value, $country ) {
+		global $wpdb;
+		if ( ! in_array( $field, array( 'proveedor_id_externo', 'sku' ), true ) ) {
+			return array();
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live bounded identity lookup for an inventory write.
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM %i WHERE proveedor=%s AND %i=%s AND (%s='' OR pais_origen=%s OR pais_origen='') ORDER BY id ASC LIMIT 2",
+				$table, $provider, $field, $value, $country, $country
+			),
+			ARRAY_A
+		);
+	}
+
 	private static function sanitize_value( $field, $value ) {
 		$type = self::fields()[ $field ]['type'] ?? 'text';
 		switch ( $type ) {
@@ -368,7 +398,7 @@ final class TCSUP_CSV {
 			case 'currency':
 				return strtoupper( substr( preg_replace( '/[^A-Za-z]/', '', (string) $value ), 0, 12 ) );
 			case 'country':
-				return strtoupper( substr( preg_replace( '/[^A-Za-z]/', '', (string) $value ), 0, 2 ) );
+				return strtoupper( trim( (string) $value ) );
 			case 'images':
 				$urls = self::image_urls( $value );
 				return $urls ? wp_json_encode( $urls, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) : '';
@@ -732,6 +762,10 @@ final class TCSUP_CSV {
 		$header = is_array( $header ) ? array_map( array( __CLASS__, 'clean_header' ), $header ) : array();
 
 		$mode = self::effective_mode( $template, $header, $provider );
+		$default_country = self::resolve_market_country( isset( $_POST['default_country'] ) && is_string( $_POST['default_country'] ) ? sanitize_text_field( wp_unslash( $_POST['default_country'] ) ) : '' );
+		if ( null === $default_country || ( isset( $_POST['default_country'] ) && ! is_string( $_POST['default_country'] ) ) ) {
+			return array( 'tc_error' => 'market_country' );
+		}
 		$posted_mapping = isset( $_POST['mapping'] ) && is_array( $_POST['mapping'] )
 			? map_deep( wp_unslash( $_POST['mapping'] ), 'sanitize_text_field' )
 			: array();
@@ -755,7 +789,7 @@ final class TCSUP_CSV {
 					? isset( $mapping['proveedor_id_externo'] )
 					: ( isset( $mapping['proveedor_id_externo'] ) || isset( $mapping['sku'] ) );
 				$has_price = isset( $mapping['precio_sin_iva'] ) || isset( $mapping['precio_con_iva'] );
-				$vevor_country_ok = ! $is_vevor_provider || isset( $mapping['pais_origen'] );
+				$vevor_country_ok = ! $is_vevor_provider || isset( $mapping['pais_origen'] ) || '' !== $default_country;
 				if ( ! $has_identity || ! $has_price || ! $vevor_country_ok ) {
 					
 					return array( 'tc_error' => 'price_mapping' );
@@ -838,8 +872,8 @@ final class TCSUP_CSV {
 				continue;
 			}
 
-			$country = strtoupper( trim( (string) ( $data['pais_origen'] ?? '' ) ) );
-			if ( 'price_update' === $mode && 'VEVOR' === strtoupper( $provider ) && '' === $country ) {
+			$country = self::resolve_market_country( $data['pais_origen'] ?? '', $default_country );
+			if ( null === $country || ( 'VEVOR' === strtoupper( $provider ) && '' === $country ) ) {
 				$errors++;
 				continue;
 			}
@@ -853,8 +887,10 @@ final class TCSUP_CSV {
 			}
 
 			$data['proveedor'] = $provider;
-			if ( array_key_exists( 'pais_origen', $data ) || $is_vevor ) {
+			if ( '' !== $country ) {
 				$data['pais_origen'] = $country;
+			} else {
+				unset( $data['pais_origen'] );
 			}
 			if ( array_key_exists( 'moneda', $data ) && '' === (string) $data['moneda'] ) {
 				$data['moneda'] = 'EUR';
@@ -929,32 +965,14 @@ final class TCSUP_CSV {
 					}
 				}
 			} else {
-				$existing_by_external = null;
-				if ( $has_external_id ) {
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the current supplier inventory/schema for this admin operation; stale cache would misreport changes.
-					$existing_by_external = $wpdb->get_row(
-						$wpdb->prepare(
-							"SELECT * FROM %i WHERE proveedor=%s AND proveedor_id_externo=%s ORDER BY id ASC LIMIT 1",
-							$table,
-							$provider,
-							$external_id
-						),
-						ARRAY_A
-					);
+				$external_matches = $has_external_id ? self::market_matches( $table, $provider, 'proveedor_id_externo', $external_id, $country ) : array();
+				$sku_matches = '' !== $sku ? self::market_matches( $table, $provider, 'sku', $sku, $country ) : array();
+				if ( ! is_array( $external_matches ) || ! is_array( $sku_matches ) || count( $external_matches ) > 1 || count( $sku_matches ) > 1 ) {
+					$errors++;
+					continue;
 				}
-				$existing_by_sku = null;
-				if ( '' !== $sku ) {
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the current supplier inventory/schema for this admin operation; stale cache would misreport changes.
-					$existing_by_sku = $wpdb->get_row(
-						$wpdb->prepare(
-							"SELECT * FROM %i WHERE proveedor=%s AND sku=%s ORDER BY id ASC LIMIT 1",
-							$table,
-							$provider,
-							$sku
-						),
-						ARRAY_A
-					);
-				}
+				$existing_by_external = $external_matches[0] ?? null;
+				$existing_by_sku = $sku_matches[0] ?? null;
 
 				if (
 					$existing_by_external
@@ -1002,12 +1020,25 @@ final class TCSUP_CSV {
 				$existing = $existing_by_sku ?: $existing_by_external;
 			}
 
-			if ( ! $existing && 'price_update' === $mode ) {
+			if ( ! $existing && ( 'price_update' === $mode || '' === $country ) ) {
 				$errors++;
 				continue;
 			}
 
 			if ( $existing ) {
+				$stored_market = strtoupper( trim( (string) ( $existing['pais_origen'] ?? '' ) ) );
+				$stored_context = (string) ( $existing['contexto_comercial'] ?? '' );
+				if ( '' !== $country && ( ( '' !== $stored_market && $country !== $stored_market ) || ( '' !== $stored_context && $stored_context !== $country . '-AF' ) ) ) {
+					$errors++;
+					continue;
+				}
+				// A price-only import may identify a market but must not reassign it.
+				if ( 'price_update' === $mode || '' === $country ) {
+					unset( $data['pais_origen'] );
+				}
+				if ( 'price_update' !== $mode ) {
+					$data['hash_producto'] = self::row_hash( $data );
+				}
 				// Preserve the last observed state before an importer overwrites its supplier prices.
 				TCSUP_Price_History::capture( absint( $existing['id'] ), 'baseline' );
 				$changed = self::changed_fields( $existing, $data );
@@ -1039,9 +1070,6 @@ final class TCSUP_CSV {
 			} else {
 				if ( ! array_key_exists( 'moneda', $data ) ) {
 					$data['moneda'] = 'EUR';
-				}
-				if ( ! array_key_exists( 'pais_origen', $data ) ) {
-					$data['pais_origen'] = '';
 				}
 				$data['estado_seleccion']      = 'pendiente';
 				$data['estado_sincronizacion'] = 'nuevo';
