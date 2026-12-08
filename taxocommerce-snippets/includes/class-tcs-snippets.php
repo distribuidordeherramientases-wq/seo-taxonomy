@@ -277,7 +277,7 @@ final class TCS_Snippets {
      */
     public static function code( $id ) {
         $alias = get_post_meta( absint( $id ), self::ALIAS_META, true );
-        if ( is_string( $alias ) && '' !== $alias && $alias === self::normalize_alias( $alias ) && self::SHORTCODE !== $alias ) {
+        if ( is_string( $alias ) && '' !== $alias && $alias === self::normalize_alias( $alias ) && self::SHORTCODE !== $alias && ( ! shortcode_exists( $alias ) || ( isset( self::$aliases[ $alias ] ) && (int) self::$aliases[ $alias ] === absint( $id ) ) ) ) {
             return '[' . $alias . ']';
         }
         return self::legacy_code( $id );
