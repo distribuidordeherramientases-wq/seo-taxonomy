@@ -23,7 +23,7 @@ final class TCS_Admin {
                     'name'        => 'TaxoCommerce Snippets',
                     'version'     => TAXOCOMMERCE_SNIPPETS_VERSION,
                     'status'      => 'active',
-                    'description' => __( 'Fragmentos reutilizables con shortcodes propios.', 'taxocommerce-snippets' ),
+                    'description' => 'Fragmentos reutilizables con shortcodes propios.',
                     'admin_url'   => admin_url( 'edit.php?post_type=' . TCS_Snippets::TYPE ),
                 )
             );

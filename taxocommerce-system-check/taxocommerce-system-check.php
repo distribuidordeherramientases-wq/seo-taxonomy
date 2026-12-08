@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.57
+ * Version: 0.2.58
  * Release Date: 2026-12-08
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.57' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.58' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -173,24 +173,14 @@ function taxocommerce_system_check_register_with_core( $core ) {
         return;
     }
 
-    // Core may request module metadata during plugins_loaded. Translating the
-    // description before init triggers WordPress's just-in-time gettext notice,
-    // which can corrupt WooCommerce AJAX JSON on front-end checkout requests.
-    // Preserve the optional Core registry while deferring only its metadata.
-    if ( ! did_action( 'init' ) ) {
-        add_action( 'init', static function () use ( $core ) {
-            taxocommerce_system_check_register_with_core( $core );
-        }, 11 );
-        return;
-    }
-
+    // Technical module metadata does not need gettext.
     $core->register_module(
         'system_check',
         array(
             'name'        => 'TaxoCommerce System Check',
             'version'     => TAXOCOMMERCE_SYSTEM_CHECK_VERSION,
             'status'      => 'active',
-            'description' => __( 'System diagnostics, plugin checks and reports.', 'taxocommerce-system-check' ),
+            'description' => 'System diagnostics, plugin checks and reports.',
             'admin_url'   => admin_url( 'admin.php?page=taxocommerce-system-check' ),
         )
     );

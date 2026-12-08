@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Scrappers
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-scrappers/
  * Description: External market and product research using the legacy Ojeador and Ingeniero engines with shared SerpApi and ScraperAPI connections.
- * Version: 0.1.23
- * Release Date: 2026-11-30
+ * Version: 0.1.24
+ * Release Date: 2026-12-08
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: David Perez
@@ -21,7 +21,7 @@ require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Scrappers_Autotest_Code::boot();
 
 
-define( 'TAXOCOMMERCE_SCRAPPERS_VERSION', '0.1.23' );
+define( 'TAXOCOMMERCE_SCRAPPERS_VERSION', '0.1.24' );
 define( 'TAXOCOMMERCE_SCRAPPERS_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SCRAPPERS_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SCRAPPERS_URL', plugin_dir_url( __FILE__ ) );
@@ -95,22 +95,14 @@ final class TaxoCommerce_Scrappers {
             return;
         }
 
-        // Registration can arrive from Core at plugins_loaded. Neither the
-        // module name nor its description may be translated until init.
-        if ( ! did_action( 'init' ) ) {
-            add_action( 'init', static function () use ( $core ) {
-                self::register_core( $core );
-            }, 11 );
-            return;
-        }
-
+        // Technical registry metadata is language-neutral; translate only in administration screens.
         $core->register_module(
             'scrappers',
             array(
-                'name'        => __( 'TaxoCommerce Scrappers', 'taxocommerce-scrappers' ),
+                'name'        => 'TaxoCommerce Scrappers',
                 'version'     => TAXOCOMMERCE_SCRAPPERS_VERSION,
                 'status'      => 'active',
-                'description' => __( 'SerpApi/ScraperAPI connections, market price intelligence with Ojeador, and technical research with Ingeniero.', 'taxocommerce-scrappers' ),
+                'description' => 'SerpApi/ScraperAPI connections, market price intelligence with Ojeador, and technical research with Ingeniero.',
                 'admin_url'   => admin_url( 'admin.php?page=taxocommerce-scrappers' ),
             )
         );

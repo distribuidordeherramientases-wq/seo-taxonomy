@@ -20,7 +20,13 @@ function plugin_dir_path( $file ) { return dirname( $file ) . '/'; }
 function plugin_basename( $file ) { return basename( dirname( $file ) ) . '/' . basename( $file ); }
 function add_action( $hook, $callback, $priority = 10, $args = 1 ) { $GLOBALS['tcs_test_hooks'][ $hook ] = $callback; }
 function add_filter( $hook, $callback, $priority = 10, $args = 1 ) { $GLOBALS['tcs_test_hooks'][ $hook ] = $callback; }
-function __( $text, $domain = '' ) { return $text; }
+function is_admin() { return $GLOBALS['tcs_test_admin'] ?? true; }
+function __( $text, $domain = '' ) {
+    if ( 'taxocommerce-snippets' === $domain && ! empty( $GLOBALS['tcs_test_forbid_gettext'] ) ) {
+        throw new RuntimeException( 'Unnecessary Snippets translation: ' . $text );
+    }
+    return $text;
+}
 function esc_attr__( $text, $domain = '' ) { return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ); }
 function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $text ) { return esc_html( $text ); }
@@ -55,6 +61,19 @@ function tcs_test_expect( $actual, $expected, $message ) {
 }
 
 require_once dirname( __DIR__ ) . '/taxocommerce-snippets.php';
+$GLOBALS['tcs_test_admin'] = false;
+$GLOBALS['tcs_test_forbid_gettext'] = true;
+TCS_Snippets::register();
+tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['labels'], array(), 'no private admin labels on storefront' );
+tcs_test_expect( isset( $GLOBALS['tcs_test_shortcodes']['taxocommerce_snippet'] ), true, 'storefront shortcode remains registered' );
+$early_registry = new class() {
+    public $registered = array();
+    public function register_module( $key, $settings ) { $this->registered[$key] = $settings; }
+};
+TCS_Admin::register_core( $early_registry );
+tcs_test_expect( isset( $early_registry->registered['snippets'] ), true, 'technical registry works before init without gettext' );
+$GLOBALS['tcs_test_admin'] = true;
+$GLOBALS['tcs_test_forbid_gettext'] = false;
 TCS_Snippets::register();
 
 tcs_test_expect( isset( $GLOBALS['tcs_test_cpt']['tcs_snippet'] ), true, 'private post type registered' );
