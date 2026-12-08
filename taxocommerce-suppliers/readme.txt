@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.47
+Stable tag: 0.2.48
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -22,7 +22,7 @@ TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalo
 
 * Supplier management with manually created and imported supplier names, including providers with zero catalogue products, private business/contact/address/lead-time records and free-form notes.
 * Bulk CSV import/export of private supplier contact profiles for imported and manually created suppliers, including providers with zero products, with CPU-batched processing and error reporting. Unknown CSV supplier names are not created automatically; deleting a private profile never removes catalogue products.
-* CSV supplier imports and explicit manual product-source registration.
+* CSV supplier imports with an optional default market country for files without a country column, market-safe identity matching and country propagation to WooCommerce. Explicit manual product-source registration remains available.
 * User-initiated read-only URL observations using public structured product data.
 * Opt-in persistent supplier availability checks for accepted inventory, with five speed ceilings, pause/resume, provider backoff and optional repetition 24 hours after a completed cycle. Uses WordPress HTTP API to request existing supplier URLs with an identifiable user agent, Action Scheduler or WP-Cron. Only exact structured availability evidence updates the intermediate inventory; ambiguous results preserve the prior values. Direct availability checks use no additional external service or AI.
 * Optional WooCommerce stock synchronization within the persistent availability worker: select a supplier and explicitly enable WooCommerce stock updates. Start with one inventory ID; leave it blank for the accepted catalogue of that supplier. Only HTTP 200 with exact identity and confirmed availability is eligible. Linked, published simple products with status-only stock can be marked available or unavailable; local quantity-managed stock, external/variable products, unknown alternative suppliers and uncertain links are not changed. The latest result is stored in availability diagnostics and JSON, with cycle counters. Existing jobs retain their checkpoints; new direct checks and updates share the same filters and worker. Indexed checks use the same local selection but remain provisional and explicit. This stock-only operation changes neither prices nor numeric WooCommerce quantities.
@@ -65,6 +65,9 @@ Separate optional automatic catalogue discovery uses the same SerpApi connection
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.48 =
+* Select a default market country for CSV rows without a country; preserve explicit markets, prevent new countryless references, match by market and propagate known market to WooCommerce without conflicting overwrites. (#3398)
 
 = 0.2.47 =
 * Centralize supplier run-now actions, per-supplier schedules, current/last progress, price and discovery counters, and the shared completed-cycle history in Synchronization (#3384). CSV Import remains manual with a navigation link. Targeted stock-only and read-only checks retain their original filters, controls and permissions, distinct from full catalogue plans. Preserve saved plans, queues, checkpoints, schedules, JSON exports and commercial rules. Complete the supplier scan URL/method preference integration (#3361), translations and legacy supplier-profile CSV compatibility tests.

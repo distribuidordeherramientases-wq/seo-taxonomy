@@ -1,3 +1,7 @@
+## [0.2.48] — 2026-12-08 — CSV market country (#3398)
+
+- Select a default market country at CSV confirmation; preserve explicit CSV or regional feed country, validate against WooCommerce's country directory, skip new rows without a market, and keep existing markets on partial updates. Scope generic identity lookups by market and reject ambiguity. Transfer an explicit supplier market to WooCommerce on acceptance without overwriting conflicting country metadata. Price-only imports do not reassign the country. No database schema changes.
+
 ## [0.2.47] — 2026-12-07 — Centralized synchronization (#3384, #3361)
 
 - Centralize supplier run-now actions, per-supplier schedules, current/last progress, price and discovery counters, and the shared completed-cycle history in Synchronization (#3384). CSV Import remains manual with a navigation link. Targeted stock-only and read-only checks retain their original filters, controls and permissions, distinct from full catalogue plans. Preserve saved plans, queues, checkpoints, schedules, JSON exports and commercial rules. Complete the supplier scan URL/method preference integration (#3361), translations and legacy supplier-profile CSV compatibility tests.

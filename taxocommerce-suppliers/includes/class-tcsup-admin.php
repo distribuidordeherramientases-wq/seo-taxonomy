@@ -309,6 +309,7 @@ final class TCSUP_Admin {
 				'read'             => __( 'The CSV could not be read.', 'taxocommerce-suppliers' ),
 				'header'           => __( 'The CSV header is not valid.', 'taxocommerce-suppliers' ),
 				'state'            => __( 'The analyzed CSV session expired. Upload the file again.', 'taxocommerce-suppliers' ),
+				'market_country'   => __( 'Invalid market country.', 'taxocommerce-suppliers' ),
 				'provider'         => __( 'A supplier name is required.', 'taxocommerce-suppliers' ),
 				'required_mapping' => __( 'Supplier product ID and product name must be mapped before importing.', 'taxocommerce-suppliers' ),
 				'vevor_headers'     => __( 'The VEVOR CSV is missing one or more required official feed columns.', 'taxocommerce-suppliers' ),
@@ -451,6 +452,15 @@ final class TCSUP_Admin {
 				<input type="hidden" name="template_id" value="<?php echo esc_attr( (string) $state['template_id'] ); ?>">
 				<?php wp_nonce_field( 'tcsup_import_csv' ); ?>
 				<p><label><strong><?php esc_html_e( 'Supplier', 'taxocommerce-suppliers' ); ?></strong> <input type="text" name="provider" value="<?php echo esc_attr( (string) ( $state['provider'] ?? $template['provider'] ?? '' ) ); ?>" required></label></p>
+				<p><label><strong><?php esc_html_e( 'Default market country', 'taxocommerce-suppliers' ); ?></strong>
+					<select name="default_country">
+						<option value="">—</option>
+						<?php foreach ( TCSUP_CSV::market_countries() as $code => $country_name ) : ?>
+							<option value="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $country_name . ' (' . $code . ')' ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</label></p>
+				<p class="description"><?php esc_html_e( 'Used only when the CSV has no market country. New references without a country are skipped.', 'taxocommerce-suppliers' ); ?></p>
 				<?php if ( 'vevor' !== $mode ) : ?>
 					<table class="widefat striped tcsup-map-table">
 						<thead><tr><th><?php esc_html_e( 'TaxoCommerce field', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'CSV column', 'taxocommerce-suppliers' ); ?></th><th><?php esc_html_e( 'Required', 'taxocommerce-suppliers' ); ?></th></tr></thead>

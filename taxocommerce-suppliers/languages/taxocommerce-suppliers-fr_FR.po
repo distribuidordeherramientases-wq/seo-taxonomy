@@ -2825,3 +2825,20 @@ msgstr "Non configuré"
 
 msgid "Invalid scan URL or preferred scanning method."
 msgstr "URL d’analyse ou méthode préférée non valide."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Default market country"
+msgstr "Pays de marché par défaut"
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Used only when the CSV has no market country. New references without a country are skipped."
+msgstr "Utilisé uniquement si le CSV ne précise pas le pays du marché. Les nouvelles références sans pays sont ignorées."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "Invalid market country."
+msgstr "Pays de marché non valide."
+
+#: includes/class-tcsup-admin.php includes/class-tcsup-products.php
+msgid "The supplier market conflicts with the WooCommerce product country."
+msgstr "Le marché du fournisseur ne correspond pas au pays du produit WooCommerce."
+
