@@ -1,3 +1,7 @@
+= 0.4.52 (2026-12-08) =
+* Add a shared, opt-in Styles tab for Header and Footer. Store one per-installation JSON style-control model under WordPress uploads, outside plugin updates. First optional control: per-block text color.
+* Keep all controls disabled by default; preserve previous drafts, publications and previews. Validate color values before public and audit rendering. Issue #3429.
+
 = 0.4.51 (2026-12-08) =
 * Add a standalone Footer tab using the shared Header block editor with independent market/device drafts, explicit publication, restore/disable and JSON/HTML audit.
 * Use the common safe renderer for responsive footer layouts and existing shortcode blocks, with an additional dynamic copyright block. Integrate with GeneratePress, Storefront and block footer parts; expose [taxocommerce_footer] elsewhere.
