@@ -4,7 +4,7 @@ Tags: woocommerce, catalog, content, management, seo
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.88
+Stable tag: 0.4.89
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,9 @@ No. Editors and guidance preserve manual author control.
 Yes. Administrators may explicitly upload a verified module ZIP through Core's extension panel. Native WordPress installation APIs install the package after temporary validation.
 
 == Changelog ==
+
+= 0.4.89 =
+* Extend the native country editor to products and blog categories. Resolve menus from explicit content country or unambiguous category inheritance, then Global or the configured store base for unassigned requests; never fall back to another managed market. Preserve manual menus and legacy Global storage. Issue #3402.
 
 = 0.4.88 =
 * Add explicit multi-selection and single-field bulk editing in the unified content manager for products, product categories, pages, posts and a new native post-category view. Choose 25, 50 or 100 visible records; select individuals or all displayed editable records. Use native WP/Woo CRUD, per-object capabilities, nonce, status and field validation, bounded sequential requests, explicit confirmation, stop and per-record feedback. Preserve unrelated fields, IDs, slugs, SKU and links; no permanent deletion. Products/posts add or remove existing categories/tags without replacing unrelated assignments. Keep individual editing and optional extensions independent. Issue #3268.

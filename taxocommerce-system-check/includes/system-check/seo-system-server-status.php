@@ -35,6 +35,18 @@ function seo_server_status() {
         seo_server_status_monitor_rotate_secret();
     }
 
+    // A code audit is explicitly started by its own controls, never the system snapshot.
+    if ( 'unused_code' === $active_tab && class_exists( 'TaxoCommerce_System_Check_Unused_Code', false ) ) {
+        echo '<div class="wrap seo-server-status-wrap">';
+        echo '<h1>' . esc_html__( 'Server Status', 'taxocommerce-system-check' ) . '</h1>';
+        seo_server_status_render_styles();
+        seo_server_status_render_tabs($active_tab);
+        echo '<div class="seo-status-panel">';
+        TaxoCommerce_System_Check_Unused_Code::render();
+        echo '</div></div>';
+        return;
+    }
+
     // Availability is deliberately independent of the intensive diagnostics.
     if ('availability' === $active_tab) {
         echo '<div class="wrap seo-server-status-wrap">';
@@ -121,6 +133,9 @@ function seo_server_status() {
  */
 function seo_server_status_get_active_tab() {
     $allowed_tabs = array('summary', 'php', 'mysql', 'wordpress', 'security', 'server', 'woocommerce', 'performance', 'availability', 'logs');
+    if ( class_exists( 'TaxoCommerce_System_Check_Unused_Code', false ) ) {
+        $allowed_tabs[] = 'unused_code';
+    }
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only allowlisted admin tab.
     $tab = isset($_GET['seo_status_tab']) && is_string($_GET['seo_status_tab']) ? sanitize_key(wp_unslash($_GET['seo_status_tab'])) : 'summary';
     return in_array($tab, $allowed_tabs, true) ? $tab : 'summary';
@@ -158,6 +173,9 @@ function seo_server_status_render_tabs($active_tab) {
         'availability' => __( 'Disponibilidad y rendimiento', 'taxocommerce-system-check' ),
         'logs' => 'Logs',
     );
+    if ( class_exists( 'TaxoCommerce_System_Check_Unused_Code', false ) ) {
+        $tabs['unused_code'] = __( 'Unused code', 'taxocommerce-system-check' );
+    }
 
     echo '<nav class="nav-tab-wrapper seo-status-tabs">';
 

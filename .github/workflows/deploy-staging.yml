@@ -95,12 +95,16 @@ jobs:
             if [ -f "$slug/tests/standalone-bootstrap-smoke.php" ]; then
               php "$slug/tests/standalone-bootstrap-smoke.php"
             fi
+            if [ "$slug" = "taxocommerce-snippets" ]; then
+              php "$slug/tests/custom-shortcodes-smoke.php"
+            fi
             if [ "$slug" = "taxocommerce-social" ]; then
               php -l "$slug/tests/linkedin-oauth-smoke.php"
               php "$slug/tests/linkedin-oauth-smoke.php"
             fi
             if [ "$slug" = "taxocommerce-templates" ]; then
               php "$slug/tests/header-editor-smoke.php"
+              php "$slug/tests/header-shortcodes-smoke.php"
               php "$slug/tests/header-renderer-smoke.php"
               php "$slug/tests/header-publication-smoke.php"
               php "$slug/tests/header-frontend-smoke.php"
@@ -153,6 +157,13 @@ jobs:
               php "$slug/tests/analysis-standalone-smoke.php"
               php "$slug/tests/analista-second-review-smoke.php"
               node --check "$slug/includes/analysis/assets/analista-lazy.js"
+            fi
+            if [ "$slug" = "taxocommerce-ai" ]; then
+              php "$slug/tests/standalone-bootstrap-smoke.php"
+            fi
+            if [ "$slug" = "taxocommerce-vocabulary-pro" ]; then
+              php "$slug/tests/integration-smoke.php"
+              php "$slug/tests/semantic-ai-review-smoke.php"
             fi
             if [ "$slug" = "taxocommerce-vocabulary" ]; then
               php -l "$slug/tests/classifier-extraction-smoke.php"

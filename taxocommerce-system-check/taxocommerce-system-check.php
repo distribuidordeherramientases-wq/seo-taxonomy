@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.56
- * Release Date: 2026-12-06
+ * Version: 0.2.57
+ * Release Date: 2026-12-08
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: David Perez
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.56' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.57' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -111,6 +111,11 @@ function taxocommerce_system_check_boot() {
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-code-rules.php';
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-code-check.php';
     TaxoCommerce_System_Check_Code_Check::boot();
+    $unused_code_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-unused-code.php';
+    if ( is_readable( $unused_code_file ) ) {
+        require_once $unused_code_file;
+        TaxoCommerce_System_Check_Unused_Code::boot();
+    }
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-user-guide.php';
     $storage_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-storage.php';
     if ( is_readable( $storage_file ) ) {
@@ -287,6 +292,11 @@ function taxocommerce_system_check_enqueue_assets() {
     $page = isset( $_GET['page'] ) && is_scalar( $_GET['page'] )
         ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
     // phpcs:enable WordPress.Security.NonceVerification.Recommended
+    if ( class_exists( 'TaxoCommerce_System_Check_Unused_Code', false ) && function_exists( 'seo_server_status_get_active_tab' )
+        && ( ( 'taxocommerce-system-check' === $page && 'system' === taxocommerce_system_check_active_tab() ) || in_array( $page, array( 'tcs-system-status', 'seo_server_status' ), true ) )
+        && 'unused_code' === seo_server_status_get_active_tab() ) {
+        wp_enqueue_script( 'taxocommerce-system-check-unused-code', TAXOCOMMERCE_SYSTEM_CHECK_URL . 'assets/unused-code.js', array(), TAXOCOMMERCE_SYSTEM_CHECK_VERSION, true );
+    }
     if ( 'taxocommerce-system-check' === $page && 'coherence' === taxocommerce_system_check_active_tab() && class_exists( 'TaxoCommerce_System_Check_Coherence', false ) ) {
         TaxoCommerce_System_Check_Coherence::enqueue();
     }

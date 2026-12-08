@@ -1,3 +1,7 @@
+## [0.1.8] — 2026-12-08 — Content market field (#3402)
+
+- Add optional country_code to CSV import/export for pages, posts, products and both category types, using only the existing market metadata. Recognize pais_origen and country aliases, validate two-letter codes, preserve missing/blank cells, use native permissions and WooCommerce CRUD. Issue #3402.
+
 ## [0.1.7] — 2026-12-04 — Page export status filter (#3256)
 
 - Add a publication-status filter to page CSV exports, including explicit scheduled and trash filters. Preserve the existing default scope, the product filter, permissions and native CSV schema. Keep the chosen page filter through resumed batches and history; allow direct replacement only after completion. Issue #3256.

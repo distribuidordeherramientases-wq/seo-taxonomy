@@ -1315,3 +1315,20 @@ msgstr "In CSV exporteren is de productstatusselector altijd zichtbaar. Alle sta
 
 msgid "El filtro de estado de los productos se guarda en el punto de control y se conserva al pausar y reanudar. Los trabajos anteriores sin filtro mantienen todos los estados habituales. Solo se puede sustituir directamente una exportación de productos finalizada del mismo usuario y token. Se valida el nuevo filtro y se guarda el nuevo punto de control antes de archivar el anterior."
 msgstr "Het productstatusfilter wordt opgeslagen in het controlepunt en blijft behouden bij pauzeren en hervatten. Oudere taken zonder filter behouden alle gebruikelijke statussen. Alleen een voltooide productexport van dezelfde gebruiker met hetzelfde token kan direct worden vervangen. Het nieuwe filter wordt gevalideerd en het nieuwe controlepunt opgeslagen voordat het vorige wordt gearchiveerd."
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "País (código de dos letras)"
+msgstr "Land (tweelettercode)"
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "País no válido."
+msgstr "Ongeldig land."
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "No se pudo guardar el país."
+msgstr "Het land kon niet worden opgeslagen."
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "La columna country_code permite importar y exportar el país de páginas, entradas, productos y categorías. Usa códigos de dos letras; si falta la columna o la celda está vacía, se conserva el país existente. Es la única excepción de metadatos protegidos."
+msgstr "De kolom country_code importeert en exporteert het land voor pagina’s, berichten, producten en categorieën. Gebruik tweelettercodes; ontbreekt de kolom of is de cel leeg, dan blijft het bestaande land behouden. Dit is de enige uitzondering voor beschermde metadata."
+

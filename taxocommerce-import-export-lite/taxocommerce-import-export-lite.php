@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Import-Export Lite
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-import-export-lite
  * Description: Independent CSV import and export for native WordPress content and WooCommerce catalog data. No other TaxoCommerce plugins required.
- * Version: 0.1.12
- * Release Date: 2026-12-04
+ * Version: 0.1.13
+ * Release Date: 2026-12-08
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '0.1.12';
+const VERSION = '0.1.13';
 const SLUG = 'taxocommerce-import-export-lite';
 const DOMAIN = 'taxocommerce-import-export-lite';
 const RELEASE_DATE = '2026-12-02';

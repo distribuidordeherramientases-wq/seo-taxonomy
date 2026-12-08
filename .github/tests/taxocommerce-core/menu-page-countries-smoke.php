@@ -54,11 +54,14 @@ function selected( $current, $expected, $echo = true ) {
 function wp_nonce_field( $action, $name ) {}
 function absint( $value ) { return abs( (int) $value ); }
 function current_user_can( $cap, $id = 0 ) { return true; }
-function get_post_type( $id ) { return 'page'; }
+function get_post_type( $id ) { return $GLOBALS['object_types'][ $id ] ?? 'page'; }
+function get_the_terms( $id, $taxonomy ) { return $GLOBALS['object_terms'][ $id ][ $taxonomy ] ?? false; }
+function wc_get_base_location() { return array( 'country' => $GLOBALS['base_country'] ?? '' ); }
+function add_action( $hook, $callback ) { $GLOBALS['registered_country_hooks'][ $hook ] = $callback; }
 function get_post( $id ) { return $GLOBALS['pages'][ $id ] ?? null; }
 function get_post_meta( $id, $key, $single = true ) { return $GLOBALS['post_meta'][ $id ][ $key ] ?? ''; }
 function get_term_meta( $id, $key, $single = true ) { return $GLOBALS['term_meta'][ $id ][ $key ] ?? ''; }
-function get_taxonomy( $name ) { return 'product_cat' === $name ? (object) array( 'cap' => (object) array( 'edit_terms' => 'manage_categories' ) ) : false; }
+function get_taxonomy( $name ) { return in_array( $name, array( 'category', 'product_cat' ), true ) ? (object) array( 'cap' => (object) array( 'edit_terms' => 'manage_categories' ) ) : false; }
 function update_term_meta( $id, $key, $value ) { $GLOBALS['term_meta'][ $id ][ $key ] = $value; return true; }
 function delete_term_meta( $id, $key ) { unset( $GLOBALS['term_meta'][ $id ][ $key ] ); return true; }
 function get_ancestors( $id, $taxonomy, $type = 'taxonomy' ) { return $id === 201 ? array( 200 ) : array(); }
@@ -238,4 +241,28 @@ verify( false !== strpos( $category_field, '<option value="DE" selected="selecte
 verify( false === strpos( $category_field, '<option value="ES"' ), 'category editor has no static ES option' );
 
 
+// Country editor registration and menu resolution on the new native types.
+TaxoCommerce_Core_Country::register_hooks();
+foreach ( array( 'add_meta_boxes_product', 'save_post_product', 'category_add_form_fields', 'category_edit_form_fields', 'created_category', 'edited_category' ) as $hook ) {
+    verify( isset( $GLOBALS['registered_country_hooks'][ $hook ] ), 'new native country hook ' . $hook );
+}
+verify( true === TaxoCommerce_Core_Country::set_term( 300, 'FR', 'category' ), 'blog category stores country' );
+$GLOBALS['object_types'][40] = 'post';
+$GLOBALS['object_terms'][40]['category'] = array( $GLOBALS['terms'][300] );
+$GLOBALS['queried_id'] = 40;
+$GLOBALS['theme_locations']['primary'] = $fr_id;
+$args = $menu->route_country_menu( array( 'theme_location' => 'primary' ) );
+verify( (int) $args['menu'] === $fr_id, 'post inherits one declared blog category market' );
+$GLOBALS['post_meta'][40]['_seo_pais_origen'] = 'DE';
+verify( 'DE' === TaxoCommerce_Core_Menu::request_country(), 'explicit post country wins over category' );
+unset( $GLOBALS['post_meta'][40]['_seo_pais_origen'], $GLOBALS['object_terms'][40]['category'] );
+$args = $menu->route_country_menu( array( 'theme_location' => 'primary' ) );
+verify( (int) $args['menu'] === $global_id, 'unassigned post never inherits the foreign theme assignment when Global exists' );
+unset( $GLOBALS['menus'][ $global_id ] );
+$GLOBALS['base_country'] = 'FR';
+$args = $menu->route_country_menu( array( 'theme_location' => 'primary' ) );
+verify( (int) $args['menu'] === $fr_id, 'without Global use configured store market' );
+$GLOBALS['base_country'] = 'DE';
+$args = $menu->route_country_menu( array( 'theme_location' => 'primary' ) );
+verify( ! empty( $args['tc_core_suppress_market_menu'] ) && '' === $menu->suppress_unresolved_market_menu( null, (object) $args ), 'no suitable menu never falls back to foreign theme assignment' );
 echo 'Core menu countries from pages / Global smoke OK' . PHP_EOL;

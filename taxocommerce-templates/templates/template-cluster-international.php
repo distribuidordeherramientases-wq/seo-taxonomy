@@ -1,6 +1,6 @@
 <?php
 /**
- * Single responsive international cluster view (US / DE / NL / FR).
+ * Shared responsive international cluster and hub view (US / DE / NL / FR).
  * Read-only. The Spanish cluster variants remain unchanged.
  */
 defined( 'ABSPATH' ) || exit;
@@ -9,6 +9,7 @@ require_once __DIR__ . '/template-cluster-market.php';
 require_once __DIR__ . '/template-pilot-country-switcher.php';
 require_once __DIR__ . '/template-pilot-market.php';
 require_once __DIR__ . '/template-cookie-footer.php';
+require_once __DIR__ . '/template-international-structure.php';
 
 $market = isset( $dht_cluster_country ) ? $dht_cluster_country : dht_cluster_country_for_page( get_queried_object_id() );
 if ( ! in_array( $market, array( 'US', 'DE', 'NL', 'FR' ), true ) ) {
@@ -56,35 +57,13 @@ $t = $copy[ $market ];
 $current_id = absint( get_queried_object_id() );
 $cluster_title = (string) get_the_title( $current_id );
 $permalink = (string) get_permalink( $current_id );
-global $wpdb;
-$table = $wpdb->prefix . 'seo_relations';
-
-$raw_hubs = TCT_DB::get_col( $wpdb->prepare(
-    "SELECT target_id FROM %i WHERE source_type = 'cluster' AND source_id = %d
-      AND target_type = 'hub_primary' AND relation_type IN ('cluster_to_primary','cluster_to_hub_primary')
-      ORDER BY id ASC", $table, $current_id
-) );
-$hub_ids = array_values( array_filter( dht_template_public_post_ids( $raw_hubs ), static function ( $id ) use ( $market ) {
-    return dht_cluster_country_for_page( $id ) === $market;
-} ) );
-$raw_categories = TCT_DB::get_col( $wpdb->prepare(
-    "SELECT target_id FROM %i WHERE source_type = 'cluster' AND source_id = %d
-      AND target_type = 'product_cat' AND relation_type = 'cluster_to_category'
-      ORDER BY id ASC", $table, $current_id
-) );
-$category_ids = array_values( array_filter(
-    dht_template_public_term_ids( $raw_categories, 'product_cat' ),
-    static function ( $term_id ) use ( $market ) {
-        if ( class_exists( 'TaxoCommerce_Core_Country', false ) ) {
-            return TaxoCommerce_Core_Country::term( $term_id ) === $market;
-        }
-        $explicit = strtoupper( trim( (string) get_term_meta( $term_id, '_seo_pais_origen', true ) ) );
-        if ( $explicit !== '' ) {
-            return $explicit === $market;
-        }
-        return dht_pilot_country_for_term( get_term( $term_id, 'product_cat' ) ) === $market;
-    }
-) );
+$role = isset( $dht_structure_role ) && in_array( $dht_structure_role, array( 'hub_primary', 'hub_secondary' ), true ) ? $dht_structure_role : 'cluster';
+$structure = dht_international_structure_context( $role, $current_id, $market );
+$hub_ids = $structure['hubs'];
+$category_ids = $structure['categories'];
+$parent_id = $structure['parent'];
+$parent_link = $parent_id ? get_permalink( $parent_id ) : '';
+$child_role = $structure['child_role'];
 
 // An international VEVOR image is shown only by its original external URL.
 // Never import, copy, resize, or fall back to local WordPress Media files.
@@ -117,7 +96,7 @@ wp_enqueue_style(
     array(),
     TCT_VERSION
 );
-$site_name = 'Distribuidor de Herramientas';
+$site_name = get_bloginfo( 'name' );
 $privacy_url = get_privacy_policy_url();
 $schema_items = array();
 foreach ( $hub_ids as $id ) {
@@ -232,6 +211,9 @@ echo wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON
         <?php $excerpt = trim( (string) get_the_excerpt() ); if ( $excerpt !== '' ) : ?>
             <p class="hub-excerpt"><?php echo esc_html( $excerpt ); ?></p>
         <?php endif; ?>
+        <?php if ( $parent_link ) : ?>
+            <a class="dht-btn dht-btn-secondary" href="<?php echo esc_url( $parent_link ); ?>">← <?php echo esc_html( get_the_title( $parent_id ) ); ?></a>
+        <?php endif; ?>
         <?php if ( $hub_ids ) : ?><a class="dht-btn dht-btn-primary" href="#hubs-cluster"><?php echo esc_html( $t['hubs'] ); ?></a>
         <?php elseif ( $category_ids ) : ?><a class="dht-btn dht-btn-primary" href="#categorias-cluster"><?php echo esc_html( $t['categories'] ); ?></a><?php endif; ?>
     </div>
@@ -242,13 +224,13 @@ echo wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON
     <?php endif; ?>
     <?php if ( $hub_ids ) : ?>
     <section id="hubs-cluster" class="hub-section"><div class="hub-container">
-        <div class="dht-section-header"><h2><?php echo esc_html( $t['primary'] ); ?></h2></div>
+        <div class="dht-section-header"><h2><?php echo esc_html( 'hub_primary' === $role ? $t['hubs'] : $t['primary'] ); ?></h2></div>
         <div class="hub-grid">
         <?php foreach ( $hub_ids as $hub_id ) :
             $link = get_permalink( $hub_id ); if ( ! $link ) { continue; }
             $title = (string) get_the_title( $hub_id );
             $summary = dht_template_post_summary( $hub_id, 30 );
-            $card_image = dht_cluster_external_image_url( dht_template_node_image_url( 'hub_primary', $hub_id, 'medium_large' ) ); ?>
+            $card_image = dht_cluster_external_image_url( dht_template_node_image_url( $child_role, $hub_id, 'medium_large' ) ); ?>
             <a class="hub-card" href="<?php echo esc_url( $link ); ?>">
             <?php if ( $card_image ) : ?><span class="hub-img"><img src="<?php echo esc_url( $card_image ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy"></span><?php endif; ?>
             <h3><?php echo esc_html( $title ); ?></h3>

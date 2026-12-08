@@ -130,4 +130,7 @@ tcsup_assert( 0 === $indexed_exit, 'indexed availability regression' );
 $woo_stock_exit = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/stock-woo-smoke.php' ), $woo_stock_exit );
 tcsup_assert( 0 === $woo_stock_exit, 'verified WooCommerce availability regression' );
+$market_exit = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/market-country-smoke.php' ), $market_exit );
+tcsup_assert( 0 === $market_exit, 'market country CSV regression' );
 echo "OK\n";

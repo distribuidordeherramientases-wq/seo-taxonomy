@@ -12,6 +12,15 @@ final class TaxoCommerce_System_Check_User_Guide {
     public static function sections( $technical = false ) {
         if ( $technical ) {
             return array(
+                'unused_code' => array(
+                    'title' => __( 'Unused code', 'taxocommerce-system-check' ),
+                    'body' => __( 'Find functions and methods of installed TaxoCommerce plugins. Search references in WordPress core, all installed plugins, must-use plugins and the active and parent themes. Core is not required.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Start analysis', 'taxocommerce-system-check' ), __( 'Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Candidates for review', 'taxocommerce-system-check' ), __( 'No detected reference is not proof of dead code. Dynamic calls, public APIs, snippets stored in the database, unscanned files and external consumers require manual verification. Counts are static reference locations, not executions.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Analysis coverage', 'taxocommerce-system-check' ), __( 'Reports are private to the administrator and site, expire after 24 hours, and contain relative source locations and counts, not source text. Download JSON for review.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
                 'storage_cleanup' => array(
                     'title' => __( 'Storage cleanup', 'taxocommerce-system-check' ),
                     'body' => __( 'Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed.', 'taxocommerce-system-check' ),
@@ -121,7 +130,16 @@ final class TaxoCommerce_System_Check_User_Guide {
             );
         }
         return array(
-            'storage_cleanup' => array(
+            'unused_code' => array(
+                    'title' => __( 'Unused code', 'taxocommerce-system-check' ),
+                    'body' => __( 'Find functions and methods of installed TaxoCommerce plugins. Search references in WordPress core, all installed plugins, must-use plugins and the active and parent themes. Core is not required.', 'taxocommerce-system-check' ),
+                    'parts' => array(
+                        array( __( 'Start analysis', 'taxocommerce-system-check' ), __( 'Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Candidates for review', 'taxocommerce-system-check' ), __( 'No detected reference is not proof of dead code. Dynamic calls, public APIs, snippets stored in the database, unscanned files and external consumers require manual verification. Counts are static reference locations, not executions.', 'taxocommerce-system-check' ) ),
+                        array( __( 'Analysis coverage', 'taxocommerce-system-check' ), __( 'Reports are private to the administrator and site, expire after 24 hours, and contain relative source locations and counts, not source text. Download JSON for review.', 'taxocommerce-system-check' ) ),
+                    ),
+                ),
+                'storage_cleanup' => array(
                 'title' => __( 'Storage cleanup', 'taxocommerce-system-check' ),
                 'body' => __( 'Open Storage, run Analyze storage and review the exact proposed list. Confirm permanent deletion only after checking the results. No active reports, original CSVs, feeds, learning data or unknown files are removed.', 'taxocommerce-system-check' ),
                 'parts' => array(

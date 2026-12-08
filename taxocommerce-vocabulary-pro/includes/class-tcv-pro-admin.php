@@ -23,7 +23,14 @@ final class TCV_Pro_Admin {
     }
 
     public static function render() {
-        \TaxoCommerce\Auditor\Admin::render();
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab navigation.
+        $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+        if ( 'semantic-ai' === $tab ) {
+            self::navigation( 'pro', 'semantic-ai' );
+            TCV_Pro_AI_Review::render();
+        } else {
+            \TaxoCommerce\Auditor\Admin::render();
+        }
     }
 
     public static function assets( $hook ) {
@@ -51,12 +58,13 @@ final class TCV_Pro_Admin {
             array( 'vocabulary', 'manual', __( 'Manual de Vocabulary', 'taxocommerce-vocabulary-pro' ) ),
             array( 'audit', 'manual', __( 'Manual de Auditor', 'taxocommerce-vocabulary-pro' ) ),
         );
+        $views[] = array( 'pro', 'semantic-ai', __( 'Revisión semántica con IA', 'taxocommerce-vocabulary-pro' ) );
         echo '<nav class="nav-tab-wrapper tcv-pro-nav" aria-label="' . esc_attr__( 'Secciones de Vocabulary Pro', 'taxocommerce-vocabulary-pro' ) . '">';
         foreach ( $views as $view ) {
             list( $type, $key, $label ) = $view;
-            $args = 'audit' === $type ?
+            $args = 'pro' === $type ? array( 'page' => 'taxocommerce-vocabulary-pro', 'tab' => $key ) : ( 'audit' === $type ?
                 array( 'page' => 'taxocommerce-auditor', 'auditor_scope' => $key ) :
-                array( 'page' => 'taxocommerce-vocabulary', 'tab' => $key );
+                array( 'page' => 'taxocommerce-vocabulary', 'tab' => $key ) );
             $selected = $type === $group && $key === $active;
             echo '<a class="nav-tab' . ( $selected ? ' nav-tab-active' : '' ) . '" href="' . esc_url( add_query_arg( $args, admin_url( 'admin.php' ) ) ) . '"' .
                 ( $selected ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';

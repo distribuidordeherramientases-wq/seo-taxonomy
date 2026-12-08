@@ -19,6 +19,7 @@ final class Manual {
 			echo '<li>' . esc_html( $item ) . '</li>';
 		}
 		echo '</ol><h3>' . esc_html__( 'Campos y relaciones', 'taxocommerce-import-export-pro' ) . '</h3><p>' . esc_html__( 'Usa el CSV exportado como modelo. Se admiten cabeceras nativas y alias reconocidos, metadatos públicos escalares (meta:clave), atributos globales y locales compatibles (attr:pa_color), productos virtuales y descargables. Los IDs externos y las celdas vacías no actualizan datos. Las categorías, etiquetas, padres e imágenes referenciadas deben existir previamente; importa los términos padre antes de sus hijos.', 'taxocommerce-import-export-pro' ) . '</p>';
+		echo '<p>' . esc_html__( 'La columna country_code permite importar y exportar el país de páginas, entradas, productos y categorías. Usa códigos de dos letras; si falta la columna o la celda está vacía, se conserva el país existente. Es la única excepción de metadatos protegidos.', 'taxocommerce-import-export-pro' ) . '</p>';
 		echo '<h3>' . esc_html__( 'Velocidad y continuidad', 'taxocommerce-import-export-pro' ) . '</h3><p>' . esc_html__( 'El regulador mide CPU del proceso PHP, memoria y duración, no la carga global del servidor. Los cinco perfiles cambian tamaño, duración objetivo y espera entre bloques. La interfaz asiste el procesamiento; WP-Cron puede continuar cuando está cerrada si el alojamiento lo ejecuta y mantiene los temporales privados. No se garantiza ejecución desatendida en un servidor con cron deshabilitado.', 'taxocommerce-import-export-pro' ) . '</p></section>';
 	}
 
