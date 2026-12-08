@@ -1,3 +1,9 @@
+## [0.1.4] - 2026-12-08 - Read-only request preflight (#3410)
+
+- Expose an admin-only API-free estimate for registered operations: actual request bytes, approximate input tokens, budget reservation, configuration and authorization status.
+- Share one canonical serialized JSON request between simulation and paid transport to prevent cost-estimation drift.
+- No HTTP, locks, ledger changes or extra API calls from simulation; existing credit accounting and safety guards unchanged.
+
 ## [0.1.3] - 2026-12-07 - Vocabulary Pro integration (#3392)
 
 - Recognize integrated Vocabulary Pro as an authorized host for the existing Auditor AI recommendations view.
