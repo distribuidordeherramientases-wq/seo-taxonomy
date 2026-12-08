@@ -8,12 +8,34 @@
 defined( 'ABSPATH' ) || exit;
 
 final class TCS_Admin {
-    /** Register management and documentation screens. */
+    /**
+     * Expose optional module information in the TaxoCommerce Core dashboard.
+     * Standalone installs never require Core to be available.
+     *
+     * @param object $core Optional Core instance.
+     * @return void
+     */
+    public static function register_core( $core ) {
+        if ( is_object( $core ) && method_exists( $core, 'register_module' ) ) {
+            $core->register_module(
+                'snippets',
+                array(
+                    'name'        => 'TaxoCommerce Snippets',
+                    'version'     => TAXOCOMMERCE_SNIPPETS_VERSION,
+                    'status'      => 'active',
+                    'description' => __( 'Fragmentos reutilizables con shortcodes propios.', 'taxocommerce-snippets' ),
+                    'admin_url'   => admin_url( 'edit.php?post_type=' . TCS_Snippets::TYPE ),
+                )
+            );
+        }
+    }
+
+    /** Register documentation in the same family menu as the Snippets list. */
     public static function menu() {
-        $root = 'edit.php?post_type=' . TCS_Snippets::TYPE;
-        add_submenu_page( $root, __( 'Manual de usuario', 'taxocommerce-snippets' ), __( 'Manual de usuario', 'taxocommerce-snippets' ), 'manage_options', 'tcs-user-manual', array( __CLASS__, 'manual_user' ) );
-        add_submenu_page( $root, __( 'Manual técnico', 'taxocommerce-snippets' ), __( 'Manual técnico', 'taxocommerce-snippets' ), 'manage_options', 'tcs-technical-manual', array( __CLASS__, 'manual_technical' ) );
-        add_submenu_page( $root, __( 'Autocheck', 'taxocommerce-snippets' ), __( 'Autocheck', 'taxocommerce-snippets' ), 'manage_options', 'tcs-autocheck', array( __CLASS__, 'autocheck' ) );
+        $root = function_exists( 'taxocommerce_core' ) ? 'taxocommerce-core' : 'edit.php?post_type=' . TCS_Snippets::TYPE;
+        add_submenu_page( $root, __( 'Manual de usuario de Snippets', 'taxocommerce-snippets' ), __( 'Snippets: manual de usuario', 'taxocommerce-snippets' ), 'manage_options', 'tcs-user-manual', array( __CLASS__, 'manual_user' ) );
+        add_submenu_page( $root, __( 'Manual técnico de Snippets', 'taxocommerce-snippets' ), __( 'Snippets: manual técnico', 'taxocommerce-snippets' ), 'manage_options', 'tcs-technical-manual', array( __CLASS__, 'manual_technical' ) );
+        add_submenu_page( $root, __( 'Autocheck de Snippets', 'taxocommerce-snippets' ), __( 'Snippets: autocheck', 'taxocommerce-snippets' ), 'manage_options', 'tcs-autocheck', array( __CLASS__, 'autocheck' ) );
     }
 
     /** Add the content editor and read-only identifiers. */

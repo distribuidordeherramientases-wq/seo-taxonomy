@@ -1,7 +1,7 @@
 # Manual técnico — TaxoCommerce Snippets
 
 **Plugin:** `taxocommerce-snippets`  
-**Versión:** 0.1.1  
+**Versión:** 0.1.2  
 **Release Date:** 2026-12-08  
 **WordPress:** 6.5+  
 **PHP:** 7.4+  
@@ -17,6 +17,8 @@
 - Tipo de contenido privado: `tcs_snippet` (sin REST, sin consultas ni enlaces públicos).
 - Metadatos: `_tcs_html`, `_tcs_enabled` y `_tcs_shortcode_name`.
 - No crea tablas, no precisa WooCommerce ni otros plugins TaxoCommerce.
+- Navegación: al registrar el CPT, `show_in_menu` usa `taxocommerce-core` cuando la función opcional `taxocommerce_core()` está disponible; en instalaciones autónomas mantiene `true`. Las pantallas nativas no cambian de URL.
+- `TCS_Admin::menu()` añade los manuales y el Autocheck bajo el mismo padre, y el hook opcional `taxocommerce_core_register_modules` publica metadatos de módulo sin acoplamiento obligatorio.
 
 ## Integración
 
