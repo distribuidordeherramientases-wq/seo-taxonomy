@@ -4,7 +4,7 @@ Tags: analytics, search-console, bing, ecommerce, reporting
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.108
+Stable tag: 1.1.109
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ Only previously saved local information may be available. Live Google/Bing metri
 It is the continued plugin under the historical slug taxocommerce-google-bing, renamed to Insights and focused on unified connections and provider data downloads.
 
 == Changelog ==
+
+= 1.1.109 =
+* Non-blocking cookie choices: immediate dismissal, a separate pending cookie, bounded asynchronous retries and no forced reload on initial acceptance or rejection. Durable SQL evidence is idempotent and existing evidence is preserved. Canonical GA4/Clarity tags can start after confirmation on the same page. Withdrawal of previously running tracking may reload a clean document. Mobile buttons have equal prominence and improved contrast. (#3409)
 
 = 1.1.108 =
 * Complete all 212 previously empty PO entries, add 54 administrative and manual gettext keys per locale (270 additional entries), and rebuild all five MO files. 895 keys per locale (ES, EN, FR, DE, NL), no empty entries. Preserve all prior translated values, extend catalog regression, and keep report logic, connections and data unchanged. Issue #3053.
