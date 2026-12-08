@@ -62,7 +62,7 @@ class Header_Test_WPDB {
             expect_render( false !== strpos( $sql, 'BINARY option_value = %s' ), 'revision comparison is binary' );
             if ( ! array_key_exists( $key, $GLOBALS['header_options'] ) || serialize( $GLOBALS['header_options'][ $key ] ) !== $previous ) { return 0; }
         }
-        expect_render( 0 === strpos( $key, 'tct_header_publication_v1_' ) && 'no' === $autoload, 'writes stay in non-autoload header options' );
+        expect_render( ( 0 === strpos( $key, 'tct_header_publication_v1_' ) || 0 === strpos( $key, 'tct_footer_publication_v1_' ) ) && 'no' === $autoload, 'writes stay in scoped non-autoload header/footer options' );
         $GLOBALS['header_options'][ $key ] = unserialize( $value );
         return 1;
     }
