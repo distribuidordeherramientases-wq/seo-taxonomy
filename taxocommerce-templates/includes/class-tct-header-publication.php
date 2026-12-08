@@ -179,7 +179,12 @@ final class TCT_Header_Publication {
             'scope' => 'draft',
             'market' => $market,
             'configuration' => $layouts,
-            'publication' => array( 'revision' => $state['revision'], 'has_published_component' => null !== $state['current'] ),
+            'publication' => array(
+                'revision' => $state['revision'],
+                'has_published_header' => 'header' === $part && null !== $state['current'],
+                'has_published_footer' => 'footer' === $part && null !== $state['current'],
+                'has_published_component' => null !== $state['current'],
+            ),
             'stylesheet' => $css,
         );
         $html = TCT_Header_Renderer::render_pair( $layouts, $market, $part, $part );
