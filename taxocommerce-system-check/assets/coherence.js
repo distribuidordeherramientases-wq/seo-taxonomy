@@ -14,11 +14,11 @@
     const submit = form.querySelector('[type=submit]');
     const automatic = root.querySelector('#tcs-coherence-auto');
     const labels = cfg.labels;
-    let token = '';
+    let token = cfg.token || '';
     let report = cfg.report || null;
     let active = false;
-    let paused = false;
-    let stopping = false;
+    let intent = '';
+    const recoverable = () => Boolean(token && report && ['running', 'paused'].includes(report.status));
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     const label = key => labels[key] || key;
     function element(tag, text) {
@@ -72,10 +72,20 @@
             return out;
         });
     }
+    function showStatus(message) {
+        if (!report) {
+            status.textContent = message || '';
+            return;
+        }
+        const state = report.status === 'running' && !active ? labels.browser_idle : label(report.status);
+        const updated = report.updated_at || report.started_at;
+        status.textContent = (message || state) + ' · ' + report.processed + '/' + report.total +
+            (updated ? ' · ' + labels.last_updated + ': ' + new Date(updated).toLocaleString() : '');
+    }
     function showReport() {
         if (!report) return;
         const counts = {ok: 0, warning: 0, error: 0, unavailable: 0};
-        status.textContent = label(report.status) + ' · ' + report.processed + '/' + report.total;
+        showStatus();
         results.replaceChildren();
         const table = element('table');
         table.className = 'widefat striped';
@@ -144,88 +154,120 @@
             command: command,
             token: token
         }, extra || {}));
-        const response = await fetch(cfg.url, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
-            body: params.toString()
-        });
-        const payload = await response.json();
-        if (!payload.success) {
-            const error = new Error(payload.data && payload.data.message || labels.failed);
-            error.status = response.status;
-            throw error;
-        }
-        return payload.data;
-    }
-    function setActive(value) {
-        active = value;
-        submit.disabled = value;
-        if (automatic) automatic.disabled = value;
-        add.disabled = value;
-        pause.disabled = !value;
-        stop.disabled = !value;
-        Array.from(profiles.children).forEach(fieldset => { fieldset.disabled = value; });
-    }
-    async function run(auto) {
-        setActive(true);
-        paused = false;
-        stopping = false;
-        let retries = 0;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 45000);
         try {
-            const initial = auto ? await request('start_auto') : await request('start', {profiles: JSON.stringify(collect())});
-            token = initial.token;
-            report = initial.report;
-            showReport();
-            while (report.status === 'running') {
-                if (stopping) {
-                    const data = await request('stop');
-                    report = data.report;
-                    showReport();
-                    break;
-                }
-                if (paused) {
-                    status.textContent = labels.paused + ' · ' + report.processed + '/' + report.total;
-                    await wait(300);
-                    continue;
-                }
-                try {
-                    const data = await request('step', {index: String(report.processed)});
-                    report = data.report;
-                    retries = 0;
-                    showReport();
-                } catch (error) {
-                    if (error.status !== 429 || ++retries > 5) throw error;
-                    status.textContent = error.message;
-                    await wait(2000);
-                    continue;
-                }
-                // Stop issuing new probes after rate limits / hosting distress.
-                const last = report.results[report.results.length - 1];
-                const code = last && last.checks.http && last.checks.http.evidence.status;
-                if (report.status === 'running' && ([423, 429, 500, 502, 503, 504].includes(code) || (last && last.checks.http && last.checks.http.reason === 'http_failed'))) {
-                    paused = true;
-                    status.textContent = labels.paused + (code ? ' · HTTP ' + code : '');
-                }
-                await wait(1250);
+            const response = await fetch(cfg.url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+                body: params.toString(),
+                signal: controller.signal
+            });
+            let payload;
+            try {
+                payload = await response.json();
+            } catch (error) {
+                error.status = response.ok ? 0 : response.status;
+                throw error;
+            }
+            if (!payload.success) {
+                const error = new Error(payload.data && payload.data.message || labels.failed);
+                error.status = response.status;
+                throw error;
+            }
+            return payload.data;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+    function syncControls() {
+        const saved = recoverable();
+        submit.disabled = active || saved;
+        if (automatic) automatic.disabled = active || saved;
+        add.disabled = active || saved;
+        pause.disabled = !saved || Boolean(intent);
+        stop.disabled = !saved || intent === 'stop';
+        Array.from(profiles.children).forEach(fieldset => { fieldset.disabled = active || saved; });
+    }
+    function accept(data) {
+        if (typeof data.token === 'string') token = data.token;
+        report = data.report;
+        if (!report) results.replaceChildren();
+        showReport();
+        syncControls();
+    }
+    async function retry(command, extra) {
+        // Only idempotent commands are retried. A lost step response returns
+        // the saved checkpoint for that index, not a second HTTP probe.
+        for (let attempt = 0; ; attempt++) {
+            if (command === 'step' && intent) return null;
+            try {
+                return await request(command, extra);
+            } catch (error) {
+                const temporary = !error.status || error.status === 429 || error.status >= 500;
+                if (!temporary || attempt >= 5) throw error;
+                showStatus(labels.failed + ' (' + (attempt + 1) + '/5)');
+                await wait(Math.min(20000, 2000 * Math.pow(2, attempt)));
+            }
+        }
+    }
+    async function operate(command, extra) {
+        if (active) return;
+        active = true;
+        intent = '';
+        syncControls();
+        let failure = '';
+        try {
+            const starting = command === 'start_auto' || command === 'start';
+            if (starting) token = '';
+            const initial = starting ? await request(command, extra) : await retry(command, extra);
+            accept(initial);
+            while (recoverable() && (report.status === 'running' || intent)) {
+                const operation = intent || 'step';
+                const data = await retry(operation, operation === 'step' ? {index: String(report.processed)} : undefined);
+                if (!data) continue;
+                if (intent === operation) intent = '';
+                accept(data);
+                if (['pause', 'stop'].includes(operation) && !intent) break;
+                if (report.status === 'running' && !intent) await wait(1250);
             }
         } catch (error) {
-            status.textContent = error.message || labels.failed;
+            // Resolve an ambiguous response, including a start that reached
+            // WordPress before the connection failed. Never start another run.
+            failure = error.status && error.status < 500 && error.status !== 429 ? error.message : labels.failed;
+            try {
+                accept(await request('status'));
+            } catch (ignored) {
+                // Keep the last known checkpoint and allow a manual retry.
+            }
         } finally {
-            setActive(false);
-            token = '';
+            active = false;
+            intent = '';
+            syncControls();
+            showStatus(failure);
         }
+    }
+    function control(command) {
+        if (!recoverable()) return;
+        if (active) {
+            intent = command;
+            syncControls();
+            return;
+        }
+        operate(command);
     }
     root.querySelector('#tcs-coherence-suggestions').textContent = (cfg.suggestions || []).join('\n');
     const initialProfiles = Array.isArray(cfg.profiles) && cfg.profiles.length ? cfg.profiles : [{pages: (cfg.suggestions || [])[0] || '/'}];
     initialProfiles.forEach(addProfile);
     showReport();
-    add.addEventListener('click', () => addProfile({}));
-    pause.addEventListener('click', () => { paused = !paused; });
-    stop.addEventListener('click', () => { stopping = true; paused = false; stop.disabled = true; });
-    if (automatic) automatic.addEventListener('click', () => { if (!active) run(true); });
+    syncControls();
+    add.addEventListener('click', () => { if (!active && !recoverable()) addProfile({}); });
+    pause.addEventListener('click', () => control(active && report.status === 'running' ? 'pause' : 'resume'));
+    stop.addEventListener('click', () => control('stop'));
+    if (automatic) automatic.addEventListener('click', () => { if (!active && !recoverable()) operate('start_auto'); });
     form.addEventListener('submit', event => {
         event.preventDefault();
-        if (!active && form.reportValidity()) run(false);
+        if (!active && !recoverable() && form.reportValidity()) operate('start', {profiles: JSON.stringify(collect())});
     });
 }());
