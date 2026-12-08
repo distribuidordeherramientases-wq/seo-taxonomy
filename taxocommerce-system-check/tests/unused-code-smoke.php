@@ -19,6 +19,21 @@ function untrailingslashit( $path ) { return rtrim( $path, '/\\' ); }
 function trailingslashit( $path ) { return untrailingslashit( $path ) . '/'; }
 function absint( $value ) { return abs( (int) $value ); }
 function wp_convert_hr_to_bytes( $value ) { return -1; }
+function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
+function get_current_blog_id() { return 1; }
+function get_current_user_id() { return 7; }
+function wp_generate_uuid4() {
+    $id = bin2hex( random_bytes( 16 ) );
+    return substr( $id, 0, 8 ) . '-' . substr( $id, 8, 4 ) . '-' . substr( $id, 12, 4 ) . '-' . substr( $id, 16, 4 ) . '-' . substr( $id, 20 );
+}
+function get_transient( $key ) { return $GLOBALS['tcs_unused_store'][ $key ] ?? false; }
+function set_transient( $key, $value, $ttl ) {
+    if ( ! empty( $GLOBALS['tcs_unused_fail_save'] ) && 'tcs_unused_1_7' !== $key ) { return false; }
+    $GLOBALS['tcs_unused_store'][ $key ] = $value;
+    return true;
+}
+function delete_transient( $key ) { unset( $GLOBALS['tcs_unused_store'][ $key ] ); return true; }
+$GLOBALS['tcs_unused_store'] = array();
 function get_plugins() {
     return array(
         'taxocommerce-first/first.php' => array( 'Name' => 'TaxoCommerce First', 'Version' => '1.0' ),
@@ -60,6 +75,7 @@ try {
         add_action("init", "tcs_callback");
         class TCS_Example {
             public function candidate_method() {}
+            public function __construct() {}
             public function registered_method() {}
         }
         add_action("init", array("TCS_Example", "registered_method"));
@@ -84,6 +100,15 @@ try {
         $state = TaxoCommerce_System_Check_Unused_Code::advance( $state );
     }
     tcs_unused_assert( 'completed' === $state['status'], 'The bounded scan did not finish.' );
+    tcs_unused_assert( TaxoCommerce_System_Check_Unused_Code::save( $state ), 'Unable to save private snapshot.' );
+    $saved = TaxoCommerce_System_Check_Unused_Code::state();
+    tcs_unused_assert( $saved === $state, 'Compressed/chunked snapshot did not round-trip.' );
+    $GLOBALS['tcs_unused_fail_save'] = true;
+    $new = $state;
+    $new['status'] = 'paused';
+    tcs_unused_assert( ! TaxoCommerce_System_Check_Unused_Code::save( $new ) && $saved === TaxoCommerce_System_Check_Unused_Code::state(), 'Interrupted snapshot must preserve the previous report.' );
+    $GLOBALS['tcs_unused_fail_save'] = false;
+    tcs_unused_assert( TaxoCommerce_System_Check_Unused_Code::save( $state ) && count( $GLOBALS['tcs_unused_store'] ) === 2, 'The previous snapshot chunks must be removed.' );
     $report = TaxoCommerce_System_Check_Unused_Code::report( $state );
     tcs_unused_assert( ! $report['partial'], 'Unexpected incomplete coverage in fixture.' );
     $rows = array_column( $report['symbols'], null, 'name' );
@@ -98,7 +123,8 @@ try {
     tcs_unused_assert( 'review' === $rows['tcs_inactive_ref']['status'], 'Inactive consumers must not be ignored or marked active.' );
     tcs_unused_assert( 'review' === $rows['tcs_duplicate']['status'] && 2 === count( $rows['tcs_duplicate']['locations'] ), 'Duplicate declarations must be retained.' );
     tcs_unused_assert( 'no_reference' !== $rows['TCS_Example::registered_method']['status'], 'Literal method callback was missed.' );
-    tcs_unused_assert( ! isset( $rows['external_function'], $rows['tcs_test_helper'], $rows['tcs_vendor_helper'] ), 'Non-family/test/vendor definitions must not become targets.' );
+    tcs_unused_assert( 'review' === $rows['TCS_Example::__construct']['status'], 'Implicit language callbacks require review.' );
+    tcs_unused_assert( ! isset( $rows['external_function'] ) && ! isset( $rows['tcs_test_helper'] ) && ! isset( $rows['tcs_vendor_helper'] ), 'Non-family/test/vendor definitions must not become targets.' );
     tcs_unused_assert( $report['coverage']['files_discovered'] === $report['coverage']['reference_files_read'], 'Reference coverage mismatch.' );
     tcs_unused_assert( false === strpos( json_encode( $report ), $fixture ), 'Absolute paths leaked in report.' );
     $main = file_get_contents( $base . '/taxocommerce-system-check.php' );

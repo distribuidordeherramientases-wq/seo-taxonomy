@@ -48,6 +48,10 @@
                     status = result.data.status;
                     delay = Number(result.data.delay) || 2000;
                     progress.textContent = result.data.message;
+                    if (operation === 'start') {
+                        var oldReport = document.getElementById('tcs-unused-report');
+                        if (oldReport) { oldReport.hidden = true; }
+                    }
                     if (status === 'completed') { stopped = true; window.location.reload(); }
                 })
                 .catch(function (failure) { stopped = true; error.textContent = failure.message || root.dataset.error; })

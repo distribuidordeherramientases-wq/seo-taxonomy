@@ -13,7 +13,8 @@ final class TaxoCommerce_System_Check_Unused_Code {
     const MAX_FILES = 18000;
     const MAX_SYMBOLS = 20000;
     const MAX_FILE_BYTES = 1048576;
-    const MAX_STATE_BYTES = 8388608;
+    const MAX_STATE_BYTES = 16777216;
+    const CHUNK_BYTES = 262144;
     const MAX_DIRS = 20000;
     const TTL = 86400;
     const SCHEMA = 1;
@@ -27,9 +28,104 @@ final class TaxoCommerce_System_Check_Unused_Code {
         return 'tcs_unused_' . get_current_blog_id() . '_' . get_current_user_id();
     }
 
-    private static function state() {
-        $state = get_transient( self::key() );
+    private static function allowed() {
+        return current_user_can( 'manage_options' ) && ( ! is_multisite() || current_user_can( 'manage_network_plugins' ) );
+    }
+
+    private static function manifest_valid( $manifest ) {
+        return is_array( $manifest ) && isset( $manifest['generation'], $manifest['parts'], $manifest['encoding'] )
+            && is_string( $manifest['generation'] ) && preg_match( '/^[a-f0-9-]{36}$/D', $manifest['generation'] )
+            && is_int( $manifest['parts'] ) && $manifest['parts'] >= 1 && $manifest['parts'] <= 64
+            && in_array( $manifest['encoding'], array( 'json', 'zlib64' ), true );
+    }
+
+    private static function chunk_key( $manifest, $index ) {
+        return self::key() . '_' . $manifest['generation'] . '_' . $index;
+    }
+
+    private static function discard_chunks( $manifest ) {
+        if ( self::manifest_valid( $manifest ) ) {
+            for ( $i = 0; $i < $manifest['parts']; ++$i ) {
+                delete_transient( self::chunk_key( $manifest, $i ) );
+            }
+        }
+    }
+
+    /**
+     * Private expiring snapshot, split to avoid object-cache item limits.
+     * Publish the manifest only after every chunk is stored.
+     */
+    public static function state() {
+        $manifest = get_transient( self::key() );
+        if ( ! self::manifest_valid( $manifest ) ) {
+            return false;
+        }
+        $payload = '';
+        for ( $i = 0; $i < $manifest['parts']; ++$i ) {
+            $chunk = get_transient( self::chunk_key( $manifest, $i ) );
+            if ( ! is_string( $chunk ) || strlen( $chunk ) > self::CHUNK_BYTES ) {
+                return false;
+            }
+            $payload .= $chunk;
+        }
+        if ( 'zlib64' === $manifest['encoding'] ) {
+            if ( ! function_exists( 'gzuncompress' ) ) {
+                return false;
+            }
+            // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Decode only our compressed, private JSON snapshot; never execute decoded content.
+            $compressed = base64_decode( $payload, true );
+            $payload = is_string( $compressed ) ? gzuncompress( $compressed, self::MAX_STATE_BYTES ) : false;
+        }
+        if ( ! is_string( $payload ) || strlen( $payload ) > self::MAX_STATE_BYTES ) {
+            return false;
+        }
+        $state = json_decode( $payload, true );
         return is_array( $state ) && self::SCHEMA === ( $state['schema'] ?? 0 ) ? $state : false;
+    }
+
+    public static function save( &$state ) {
+        $json = wp_json_encode( $state, JSON_INVALID_UTF8_SUBSTITUTE );
+        if ( ! is_string( $json ) || strlen( $json ) > self::MAX_STATE_BYTES ) {
+            if ( 'running' === $state['status'] ) {
+                self::omit( $state, 'state_budget' );
+                self::finish( $state, true );
+                $json = wp_json_encode( $state, JSON_INVALID_UTF8_SUBSTITUTE );
+            }
+        }
+        if ( ! is_string( $json ) || strlen( $json ) > self::MAX_STATE_BYTES ) {
+            return false;
+        }
+        $encoding = 'json';
+        $payload = $json;
+        if ( function_exists( 'gzcompress' ) && function_exists( 'gzuncompress' ) ) {
+            $compressed = gzcompress( $json, 1 );
+            if ( is_string( $compressed ) && strlen( $compressed ) * 1.34 < strlen( $json ) ) {
+                // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Transport compressed JSON in UTF-8-safe WordPress transient values.
+                $payload = base64_encode( $compressed );
+                $encoding = 'zlib64';
+            }
+        }
+        unset( $json, $compressed );
+        $parts = str_split( $payload, self::CHUNK_BYTES );
+        unset( $payload );
+        if ( count( $parts ) > 64 ) {
+            return false;
+        }
+        $old = get_transient( self::key() );
+        $manifest = array( 'generation' => wp_generate_uuid4(), 'parts' => count( $parts ), 'encoding' => $encoding );
+        foreach ( $parts as $index => $part ) {
+            if ( ! set_transient( self::chunk_key( $manifest, $index ), $part, self::TTL ) ) {
+                self::discard_chunks( $manifest );
+                return false;
+            }
+        }
+        if ( ! set_transient( self::key(), $manifest, self::TTL ) ) {
+            self::discard_chunks( $manifest );
+            return false;
+        }
+        // Keep only the current report. Abandoned writes also expire by TTL.
+        self::discard_chunks( $old );
+        return true;
     }
 
     public static function speeds() {
@@ -361,7 +457,7 @@ final class TaxoCommerce_System_Check_Unused_Code {
         }
         foreach ( $hits as $key => $lines ) {
             foreach ( $lines as $line => $kind ) {
-                $kind = $test ? 'test' : ( ! $active ? 'inactive' : $kind );
+                $kind = $test ? 'test' : ( ! $active && 'self' !== $kind ? 'inactive' : $kind );
                 ++$state['symbols'][ $key ]['counts'][ $kind ];
                 if ( ! isset( $state['symbols'][ $key ]['evidence'][ $kind ] ) ) {
                     $state['symbols'][ $key ]['evidence'][ $kind ] = array( 'file' => $file, 'line' => $line );
@@ -482,11 +578,6 @@ final class TaxoCommerce_System_Check_Unused_Code {
                 break;
             }
         }
-        // Store only compact metadata, never source text. An incomplete report is explicit.
-        if ( strlen( serialize( $state ) ) > self::MAX_STATE_BYTES && 'running' === $state['status'] ) {
-            self::omit( $state, 'state_budget' );
-            self::finish( $state, true );
-        }
         $state['updated_at'] = microtime( true );
         return $state;
     }
@@ -496,7 +587,8 @@ final class TaxoCommerce_System_Check_Unused_Code {
         if ( $counts['direct'] || $counts['callback'] || $counts['runtime'] ) {
             return 'referenced';
         }
-        if ( $counts['possible'] || $counts['inactive'] || count( $row['locations'] ) > 1 ) {
+        // Constructors, destructors and other language callbacks can be invoked implicitly.
+        if ( $counts['possible'] || $counts['inactive'] || count( $row['locations'] ) > 1 || ( 'method' === $row['type'] && 0 === strpos( self::short_name( $row['name'] ), '__' ) ) ) {
             return 'review';
         }
         if ( $counts['test'] ) {
@@ -534,7 +626,7 @@ final class TaxoCommerce_System_Check_Unused_Code {
             'partial' => $state['partial'], 'plugins' => $state['plugins'], 'roots' => $state['roots'],
             'coverage' => array( 'files_discovered' => $state['file_total'], 'reference_files_read' => $state['references_read'], 'target_files' => $state['target_total'], 'declaration_files_read' => $state['definitions_read'], 'excluded_directories' => $state['excluded_dirs'], 'omitted' => $state['omitted'], 'omitted_examples' => $state['omitted_examples'], 'runtime_callbacks_observed' => $state['runtime_callbacks'] ),
             'limits' => array( 'files' => self::MAX_FILES, 'symbols' => self::MAX_SYMBOLS, 'file_bytes' => self::MAX_FILE_BYTES, 'directories' => self::MAX_DIRS, 'state_bytes' => self::MAX_STATE_BYTES, 'excluded_directory_names' => array( '.git', '.github', '.svn', 'node_modules', 'cache', 'logs', 'tmp', 'backups', 'uploads' ) ),
-            'limitations' => array( 'static_php_reference_sites_not_execution', 'dynamic_names_database_snippets_and_external_consumers_not_resolved', 'method_receivers_and_literal_names_may_be_ambiguous', 'runtime_callbacks_admin_ajax_context_only', 'test_and_inactive_references_reported_separately', 'vendor_definitions_excluded', 'active_and_parent_themes_only', 'no_reachability_or_dead_cycle_proof' ),
+            'limitations' => array( 'static_php_reference_sites_not_execution', 'dynamic_names_database_snippets_and_external_consumers_not_resolved', 'method_receivers_and_literal_names_may_be_ambiguous', 'runtime_callbacks_admin_ajax_context_only', 'test_and_inactive_references_reported_separately', 'vendor_definitions_excluded', 'active_and_parent_themes_only', 'no_reachability_or_dead_cycle_proof', 'magic_methods_are_review_candidates', 'multisite_requires_network_plugin_management' ),
             'summary' => $summary, 'symbols' => $rows,
         );
     }
@@ -558,7 +650,7 @@ final class TaxoCommerce_System_Check_Unused_Code {
 
     /** Serialize requests across administrators; only the report owner reads their transient. */
     public static function ajax() {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! self::allowed() ) {
             wp_send_json_error( array( 'message' => __( 'Unavailable', 'taxocommerce-system-check' ) ), 403 );
         }
         check_ajax_referer( self::ACTION, 'nonce' );
@@ -592,7 +684,7 @@ final class TaxoCommerce_System_Check_Unused_Code {
             }
             if ( $state ) {
                 $state['updated_at'] = microtime( true );
-                if ( strlen( serialize( $state ) ) > self::MAX_STATE_BYTES || ! set_transient( self::key(), $state, self::TTL ) ) {
+                if ( ! self::save( $state ) ) {
                     $error = true;
                 }
             }
@@ -610,7 +702,7 @@ final class TaxoCommerce_System_Check_Unused_Code {
     }
 
     public static function export() {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! self::allowed() ) {
             wp_die( esc_html__( 'Unavailable', 'taxocommerce-system-check' ) );
         }
         check_admin_referer( self::EXPORT );
@@ -627,7 +719,8 @@ final class TaxoCommerce_System_Check_Unused_Code {
     }
 
     public static function render() {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! self::allowed() ) {
+            echo '<p>' . esc_html__( 'Unavailable', 'taxocommerce-system-check' ) . '</p>';
             return;
         }
         if ( ! function_exists( 'seo_core_system_test_parse_php_tokens' ) ) {
@@ -652,7 +745,9 @@ final class TaxoCommerce_System_Check_Unused_Code {
         echo '<p id="tcs-unused-error" role="alert"></p>';
         echo '<noscript><p>' . esc_html__( 'JavaScript is required for the manual batch analysis.', 'taxocommerce-system-check' ) . '</p></noscript>';
         if ( $state && 'completed' === $state['status'] ) {
+            echo '<div id="tcs-unused-report">';
             self::render_report( self::report( $state ) );
+            echo '</div>';
         }
         echo '</section>';
     }
