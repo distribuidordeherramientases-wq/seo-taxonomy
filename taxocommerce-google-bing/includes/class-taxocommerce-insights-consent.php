@@ -13,6 +13,7 @@ final class TaxoCommerce_Insights_Consent {
     const PENDING_COOKIE = 'tci_consent_pending';
     const NONCE = 'tci_consent_save';
     const DAYS = 180;
+    private static $confirmed_context = null;
 
     /** Stable slugs travel safely between STAGING, Focazul and production. */
     public static function policy_page_defaults() {
@@ -299,8 +300,29 @@ final class TaxoCommerce_Insights_Consent {
         if ( ! self::active() ) {
             return false;
         }
-        $choices = self::choices();
+        // Scoped only to manifest creation after a successful durable record.
+        $choices = null !== self::$confirmed_context ? self::$confirmed_context : self::choices();
         return is_array( $choices ) && ! empty( $choices[ $category ] );
+    }
+
+    /**
+     * Return identifiers, never executable code, for the confirmed first page.
+     * Called by the ledger only after all three evidence rows are verified.
+     */
+    public static function confirmed_tracking_manifest( $decisions ) {
+        if ( ! class_exists( 'TaxoCommerce_Insights_Head_Tags', false ) || ! self::active() ) {
+            return array();
+        }
+        $previous = self::$confirmed_context;
+        self::$confirmed_context = array();
+        foreach ( array( 'statistics', 'marketing', 'preferences' ) as $category ) {
+            self::$confirmed_context[ $category ] = 'accepted' === ( $decisions[ $category ] ?? '' );
+        }
+        try {
+            return TaxoCommerce_Insights_Head_Tags::consent_manifest();
+        } finally {
+            self::$confirmed_context = $previous;
+        }
     }
 
     /** Shared contract for Insights ecommerce, Cabeceras and other modules. */
