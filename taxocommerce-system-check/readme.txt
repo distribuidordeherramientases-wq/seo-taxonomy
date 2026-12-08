@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.58
+Stable tag: 0.2.59
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,8 +66,11 @@ No. Its local source checks and reports are separate from the official Plugin Ch
 
 == Changelog ==
 
+= 0.2.59 =
+* Remove unnecessary gettext and deferred callback from optional technical Core registration. Keep diagnostic engines, administrative translations and Coherence recovery intact. Issue #3433.
+
 = 0.2.58 =
-* Register static Core module metadata without gettext or deferred initialization. Keep administrative translations and existing behavior unchanged. Issue #3433.
+* Recover manual Coherence checks after connection loss or page reload: retain the administrator's checkpoint, persist pause/resume/stop and protective HTTP pauses, retry idempotent steps with bounded backoff and request timeout, display last activity, and never auto-start when opening the tab. Preserve completed results, reject stale tokens and prevent duplicate or replacement runs. No new cron or changes to sample rules. Issue #3431.
 
 = 0.2.57 =
 * Add System > Unused code (#3400): manually index PHP functions and methods of installed TaxoCommerce plugins, including inactive editions, using WordPress plugin discovery and the existing token parser. Search reference locations across all installed plugins, MU-plugins, WordPress core and active/parent themes; separate direct calls, callbacks, ambiguous names, existence guards, recursion, tests, inactive consumers and observed runtime callbacks. Five browser-driven speeds, pause/resume, paginated results, coverage/omissions and administrator/site-scoped expiring JSON. Bounded source reads, no code execution, deletions, cron or mandatory Core dependency. Candidates are not proof of dead code; dynamic calls and unscanned consumers require review.

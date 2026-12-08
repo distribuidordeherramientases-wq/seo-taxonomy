@@ -38,3 +38,8 @@
 #tct-header-publication-actions{margin-top:12px;padding:16px;background:#fff;border:1px solid #c3c4c7;border-radius:6px}
 #tct-header-publication-actions .button{margin:0 6px 6px 0}
 #tct-header-publication-actions button[hidden]{display:none}
+
+/* The shared Style inspector is hidden unless the installation model enables it. */
+.tct-style-panel{margin:14px 0;padding:12px;border:1px solid #c3c4c7;border-radius:6px}
+.tct-style-panel>summary{cursor:pointer;font-weight:600}
+.tct-style-panel .tct-header-field input[type=color]{height:38px;max-width:90px;padding:2px;cursor:pointer}

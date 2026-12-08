@@ -1,3 +1,11 @@
+## [0.4.52] — 2026-12-08 — Modelo de estilos JSON compartido en Cabecera y Pie (#3429)
+
+- Nueva pestaña **Estilos** para activar por separado los controles visuales de Cabecera y Pie. Primera propiedad: color de texto, desactivada por defecto.
+- Modelo de controles en un único archivo `uploads/taxocommerce-templates/styles/style-model.json` por instalación, fuera de los archivos actualizables del plugin; escritura mediante WP_Filesystem y protección de directorio.
+- Ambos editores reutilizan un panel «Estilo» del bloque, visible solo si el control está habilitado. El valor CSS se valida como color hexadecimal y se limita al bloque correspondiente.
+- Borradores y publicaciones existentes no cambian al actualizar; el guardado del modelo no publica diseños. Se conserva la auditoría HTML/JSON, el flujo de publicación y las políticas de Templates.
+- Pruebas de validación, conservación de borradores y renderizado seguro. Solo STAGING; sin cambios en producción.
+
 ## [0.4.51] — 2026-12-08 — Diseñador del pie de página reutilizando Cabecera (#3415)
 
 - Nueva pestaña **Pie de página**: composición con el mismo editor de bloques, filas y columnas, paletas, shortcodes registrados, menús, imágenes, contacto y enlaces de la cabecera; incorpora bloque de derechos de autor dinámicos.
