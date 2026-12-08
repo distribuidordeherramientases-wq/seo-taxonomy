@@ -1,3 +1,6 @@
+= 0.2.57 (2026-12-08) =
+* Add System > Unused code (#3400): manually index PHP functions and methods of installed TaxoCommerce plugins, including inactive editions, using WordPress plugin discovery and the existing token parser. Search reference locations across all installed plugins, MU-plugins, WordPress core and active/parent themes; separate direct calls, callbacks, ambiguous names, existence guards, recursion, tests, inactive consumers and observed runtime callbacks. Five browser-driven speeds, pause/resume, paginated results, coverage/omissions and administrator/site-scoped expiring JSON. Bounded source reads, no code execution, deletions, cron or mandatory Core dependency. Candidates are not proof of dead code; dynamic calls and unscanned consumers require review.
+
 = 0.2.56 (2026-12-06) =
 * Optional WordPress debug-log rotation in Storage, disabled by default. Configurable 5–50 MiB threshold, 0–10 retained copies, hourly WP-Cron or explicit manual check. Private same-device archives, no copying/truncation, exact file containment and reference checks, serialized operations and verified archive removal. No changes to PHP/WordPress debug settings, third-party logs or JSON cleanup; multisite read-only. Report rotated and removed bytes separately. Disable schedule on deactivation. Refs #3360.
 
