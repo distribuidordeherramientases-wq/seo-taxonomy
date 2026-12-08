@@ -1,3 +1,7 @@
+## [0.4.49] — 2026-12-08 — Market routing consistency (#3402)
+
+- Use one product pilot market decision in the main router and fallback dispatcher; explicit country takes precedence over category slugs and ambiguous legacy markets cannot select a foreign pilot. Reuse the international structural view for primary and secondary hubs, preserving same-market parent/child/category links, content, locale, menus and external image policy. Spanish variants and existing designs remain available. Issue #3402.
+
 ## [0.4.48] — 2026-12-07 — Publicación de cabeceras y auditoría JSON/HTML (#3387)
 
 - Botón «Publicar cabecera», recuperación de la publicación anterior y desactivación por mercado. Borrador y publicación se conservan por separado; publicación atómica con revisión para evitar sobrescrituras simultáneas. Se respeta el interruptor de políticas de Templates y ninguna actualización activa borradores.

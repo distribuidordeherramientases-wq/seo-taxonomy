@@ -207,6 +207,7 @@ foreach ( $pilot_renderers as $view ) {
 // US/DE/NL/FR use one responsive market view with their own WordPress menu.
 $cluster_view = file_get_contents( TCT_DIR . 'templates/template-cluster-international.php' );
 $cluster_market = file_get_contents( TCT_DIR . 'templates/template-cluster-market.php' );
+$structure_context = file_get_contents( TCT_DIR . 'templates/template-international-structure.php' );
 tct_assert( strpos( $cluster_market, "'_seo_pais_origen'" ) !== false,
     'Cluster market must use the canonical country metadata.' );
 tct_assert( strpos( $cluster_view, "'TaxoCommerce - ' . \$market" ) !== false
@@ -214,8 +215,8 @@ tct_assert( strpos( $cluster_view, "'TaxoCommerce - ' . \$market" ) !== false
     'International clusters must use only their native country menu.' );
 tct_assert( strpos( $cluster_view, "'inLanguage' => \$t['lang']" ) !== false,
     'International cluster schema must use the page market language.' );
-tct_assert( strpos( $cluster_view, 'dht_cluster_country_for_page( $id ) === $market' ) !== false
-    && strpos( $cluster_view, 'TaxoCommerce_Core_Country::term( $term_id ) === $market' ) !== false,
+tct_assert( strpos( $structure_context, 'dht_cluster_country_for_page( $id ) === $market' ) !== false
+    && strpos( $structure_context, 'return $explicit === $market;' ) !== false,
     'International cluster related content must be scoped to its country.' );
 tct_assert( strpos( $cluster_view, 'wp_footer();' ) !== false
     && strpos( $cluster_view, 'wp_head();' ) !== false,
@@ -238,42 +239,19 @@ tct_assert( strpos( $cluster_view, 'dht_cluster_external_image_url(' ) !== false
     && strpos( $cluster_view, "\$host !== \$site_host" ) !== false
     && strpos( $cluster_view, 'dht_template_structural_image_url' ) !== false,
     'External supplier images must preserve visual slots without using local Media.' );
-$legacy_cluster = dirname( TCT_DIR ) . '/seo-system/templates/template-cluster-international.php';
-if ( is_file( $legacy_cluster ) ) {
-    // The modular plugin versions its stylesheet to avoid stale browser caches.
-    // Apart from this one resource-version argument, the legacy renderer's
-    // international presentation must remain byte-for-byte identical.
-    $normalized_cluster = str_replace( "    TCT_VERSION\n);", "    null\n);", $cluster_view );
-    // The standalone module also prepares the SQL identifier with %i.
-    // Normalize the old unprepared query syntax for presentation-parity
-    // only; the runtime queries remain prepared and parameter-bound.
-    tct_assert( 2 === substr_count( $normalized_cluster, 'FROM %i' )
-        && 2 === substr_count( $normalized_cluster, 'ORDER BY id ASC", $table, $current_id' ),
-        'Both international cluster queries must use prepared SQL identifiers.' );
-    $normalized_cluster = str_replace(
-        array( 'FROM %i', 'ORDER BY id ASC", $table, $current_id' ),
-        array( 'FROM {$table}', 'ORDER BY id ASC", $current_id' ),
-        $normalized_cluster
-    );
-    // The request-local SQL cache has the same query result contract as wpdb.
-    // Normalize its method name only for this legacy source-equivalence check.
-    $normalized_cluster = str_replace( 'TCT_DB::get_col(', '$wpdb->get_col(', $normalized_cluster );
-    // Modular international templates now contain optional consent/footer
-    // links that did not exist in the legacy monolith. Their presence is
-    // intentional; normalize only those two additions in the parity test.
-    tct_assert( false !== strpos( $cluster_view, "require_once __DIR__ . '/template-cookie-footer.php';" )
-        && false !== strpos( $cluster_view, 'dht_template_render_cookie_footer_links( $market );' ),
-        'International privacy links remain present in the modular renderer.' );
-    $normalized_cluster = str_replace(
-        array(
-            "require_once __DIR__ . '/template-cookie-footer.php';" . "\n",
-            '<?php dht_template_render_cookie_footer_links( $market ); ?>' . "\n",
-        ),
-        '',
-        $normalized_cluster
-    );
-    tct_assert( file_get_contents( $legacy_cluster ) === $normalized_cluster,
-        'Legacy and modular international cluster renderers must match except for the stylesheet version.' );
+// The shared international structural renderer intentionally diverges from the
+// retired monolith. Preserve behavioral checks instead of requiring byte parity.
+tct_assert( false !== strpos( $cluster_view, "require_once __DIR__ . '/template-cookie-footer.php';" )
+    && false !== strpos( $cluster_view, 'dht_template_render_cookie_footer_links( $market );' ),
+    'International privacy links remain present in the modular renderer.' );
+tct_assert( 3 === substr_count( $structure_context, 'FROM %i' ), 'All structural relation queries use prepared SQL identifiers.' );
+foreach ( array( 'primary', 'secondary' ) as $role ) {
+    foreach ( array( 'desktop', 'mobile' ) as $device ) {
+        $variant = file_get_contents( TCT_DIR . 'templates/template-hub-' . $role . '-' . $device . '.php' );
+        tct_assert( false !== strpos( $variant, "require __DIR__ . '/template-cluster-international.php';" )
+            && false !== strpos( $variant, '$dht_structure_role = ' ), 'International hubs use the shared market shell.' );
+        tct_assert( false !== strpos( $variant, 'dht_template_render_header();' ), 'Spanish hub rendering remains available.' );
+    }
 }
 
 // FRONT composer pilot: pure configuration contracts and no changes to public PHP.
