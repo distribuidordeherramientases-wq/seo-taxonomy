@@ -30,12 +30,81 @@ final class TCS_Admin {
         }
     }
 
-    /** Register documentation in the same family menu as the Snippets list. */
+    /**
+     * Keep all tools accessible without creating extra TaxoCommerce menu items.
+     * The native WordPress post-type submenu is the single Snippets entry.
+     * Hidden admin pages preserve existing bookmarks and permission checks.
+     */
     public static function menu() {
-        $root = function_exists( 'taxocommerce_core' ) ? 'taxocommerce-core' : 'edit.php?post_type=' . TCS_Snippets::TYPE;
-        add_submenu_page( $root, __( 'Manual de usuario de Snippets', 'taxocommerce-snippets' ), __( 'Snippets: manual de usuario', 'taxocommerce-snippets' ), 'manage_options', 'tcs-user-manual', array( __CLASS__, 'manual_user' ) );
-        add_submenu_page( $root, __( 'Manual técnico de Snippets', 'taxocommerce-snippets' ), __( 'Snippets: manual técnico', 'taxocommerce-snippets' ), 'manage_options', 'tcs-technical-manual', array( __CLASS__, 'manual_technical' ) );
-        add_submenu_page( $root, __( 'Autocheck de Snippets', 'taxocommerce-snippets' ), __( 'Snippets: autocheck', 'taxocommerce-snippets' ), 'manage_options', 'tcs-autocheck', array( __CLASS__, 'autocheck' ) );
+        add_submenu_page( null, __( 'Manual de usuario de Snippets', 'taxocommerce-snippets' ), __( 'Manual de usuario', 'taxocommerce-snippets' ), 'manage_options', 'tcs-user-manual', array( __CLASS__, 'manual_user' ) );
+        add_submenu_page( null, __( 'Manual técnico de Snippets', 'taxocommerce-snippets' ), __( 'Manual técnico', 'taxocommerce-snippets' ), 'manage_options', 'tcs-technical-manual', array( __CLASS__, 'manual_technical' ) );
+        add_submenu_page( null, __( 'Autocheck de Snippets', 'taxocommerce-snippets' ), __( 'Autocheck', 'taxocommerce-snippets' ), 'manage_options', 'tcs-autocheck', array( __CLASS__, 'autocheck' ) );
+    }
+
+    /** Tabs on WordPress's native list and editor; no replacement CRUD interface. */
+    public static function native_tabs() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        $screen = get_current_screen();
+        if ( ! $screen || TCS_Snippets::TYPE !== $screen->post_type ) {
+            return;
+        }
+        $active = 'post' === $screen->base && 'add' === $screen->action ? 'new' : 'list';
+        self::tabs( $active );
+    }
+
+    /** One internal navigation bar shared by the list, editor and tool pages. */
+    public static function tabs( $active ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        $tabs = array(
+            'list' => array(
+                'label' => __( 'Fragmentos', 'taxocommerce-snippets' ),
+                'url' => admin_url( 'edit.php?post_type=' . TCS_Snippets::TYPE ),
+            ),
+            'new' => array(
+                'label' => __( 'Añadir', 'taxocommerce-snippets' ),
+                'url' => admin_url( 'post-new.php?post_type=' . TCS_Snippets::TYPE ),
+            ),
+            'user' => array(
+                'label' => __( 'Manual de usuario', 'taxocommerce-snippets' ),
+                'url' => admin_url( 'admin.php?page=tcs-user-manual' ),
+            ),
+            'technical' => array(
+                'label' => __( 'Manual técnico', 'taxocommerce-snippets' ),
+                'url' => admin_url( 'admin.php?page=tcs-technical-manual' ),
+            ),
+            'autocheck' => array(
+                'label' => __( 'Autocheck', 'taxocommerce-snippets' ),
+                'url' => admin_url( 'admin.php?page=tcs-autocheck' ),
+            ),
+        );
+        echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Herramientas de TaxoCommerce Snippets', 'taxocommerce-snippets' ) . '">';
+        foreach ( $tabs as $slug => $tab ) {
+            $class = 'nav-tab' . ( $active === $slug ? ' nav-tab-active' : '' );
+            echo '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $tab['url'] ) . '">' . esc_html( $tab['label'] ) . '</a>';
+        }
+        echo '</nav>';
+    }
+
+    /** Restore the family menu highlight while viewing a hidden tool page. */
+    public static function parent_file( $parent ) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation, no state changes.
+        $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+        if ( in_array( $page, array( 'tcs-user-manual', 'tcs-technical-manual', 'tcs-autocheck' ), true ) ) {
+            return function_exists( 'taxocommerce_core' ) ? 'taxocommerce-core' : 'edit.php?post_type=' . TCS_Snippets::TYPE;
+        }
+        return $parent;
+    }
+
+    /** Highlight only Snippets, never a separate manual or Autocheck item. */
+    public static function submenu_file( $submenu ) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation, no state changes.
+        $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+        return in_array( $page, array( 'tcs-user-manual', 'tcs-technical-manual', 'tcs-autocheck' ), true )
+            ? 'edit.php?post_type=' . TCS_Snippets::TYPE : $submenu;
     }
 
     /** Add the content editor and read-only identifiers. */
@@ -147,6 +216,7 @@ final class TCS_Admin {
             wp_die( esc_html__( 'Acceso denegado.', 'taxocommerce-snippets' ) );
         }
         echo '<div class="wrap"><h1>' . esc_html( $title ) . '</h1>';
+        self::tabs( 'manual-usuario.php' === $file ? 'user' : 'technical' );
         require TAXOCOMMERCE_SNIPPETS_PATH . 'includes/' . $file;
         echo '</div>';
     }
@@ -165,6 +235,7 @@ final class TCS_Admin {
             __( 'Shortcode de compatibilidad y alias personalizados', 'taxocommerce-snippets' ) => 0 === strpos( TCS_Snippets::legacy_code( 1 ), '[taxocommerce_snippet id=' ) && is_callable( array( 'TCS_Snippets', 'register_aliases' ) ),
         );
         echo '<div class="wrap"><h1>' . esc_html__( 'Autocheck de TaxoCommerce Snippets', 'taxocommerce-snippets' ) . '</h1>';
+        self::tabs( 'autocheck' );
         echo '<p>' . esc_html__( 'Comprobaciones de lectura y registro; no crean, ejecutan ni borran fragmentos. Las pruebas completas de sintaxis y WordPress Plugin Check se realizan en GitHub.', 'taxocommerce-snippets' ) . '</p>';
         echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Comprobación', 'taxocommerce-snippets' ) . '</th><th>' . esc_html__( 'Resultado', 'taxocommerce-snippets' ) . '</th></tr></thead><tbody>';
         foreach ( $checks as $title => $passed ) {
