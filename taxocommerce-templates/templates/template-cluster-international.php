@@ -11,7 +11,7 @@ require_once __DIR__ . '/template-pilot-market.php';
 require_once __DIR__ . '/template-cookie-footer.php';
 require_once __DIR__ . '/template-international-structure.php';
 
-$market = isset( $dht_cluster_country ) ? $dht_cluster_country : dht_cluster_country_for_page( get_queried_object_id() );
+$market = isset( $taxocommerce_templates_structure_market ) ? $taxocommerce_templates_structure_market : ( isset( $dht_cluster_country ) ? $dht_cluster_country : dht_cluster_country_for_page( get_queried_object_id() ) );
 if ( ! in_array( $market, array( 'US', 'DE', 'NL', 'FR' ), true ) ) {
     return;
 }
@@ -57,13 +57,13 @@ $t = $copy[ $market ];
 $current_id = absint( get_queried_object_id() );
 $cluster_title = (string) get_the_title( $current_id );
 $permalink = (string) get_permalink( $current_id );
-$role = isset( $dht_structure_role ) && in_array( $dht_structure_role, array( 'hub_primary', 'hub_secondary' ), true ) ? $dht_structure_role : 'cluster';
-$structure = dht_international_structure_context( $role, $current_id, $market );
-$hub_ids = $structure['hubs'];
-$category_ids = $structure['categories'];
-$parent_id = $structure['parent'];
-$parent_link = $parent_id ? get_permalink( $parent_id ) : '';
-$child_role = $structure['child_role'];
+$taxocommerce_templates_structure_role_resolved = isset( $taxocommerce_templates_structure_role ) && in_array( $taxocommerce_templates_structure_role, array( 'hub_primary', 'hub_secondary' ), true ) ? $taxocommerce_templates_structure_role : 'cluster';
+$taxocommerce_templates_structure = taxocommerce_templates_international_structure_context( $taxocommerce_templates_structure_role_resolved, $current_id, $market );
+$hub_ids = $taxocommerce_templates_structure['hubs'];
+$category_ids = $taxocommerce_templates_structure['categories'];
+$taxocommerce_templates_parent_id = $taxocommerce_templates_structure['parent'];
+$taxocommerce_templates_parent_link = $taxocommerce_templates_parent_id ? get_permalink( $taxocommerce_templates_parent_id ) : '';
+$taxocommerce_templates_child_role = $taxocommerce_templates_structure['child_role'];
 
 // An international VEVOR image is shown only by its original external URL.
 // Never import, copy, resize, or fall back to local WordPress Media files.
@@ -211,8 +211,8 @@ echo wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON
         <?php $excerpt = trim( (string) get_the_excerpt() ); if ( $excerpt !== '' ) : ?>
             <p class="hub-excerpt"><?php echo esc_html( $excerpt ); ?></p>
         <?php endif; ?>
-        <?php if ( $parent_link ) : ?>
-            <a class="dht-btn dht-btn-secondary" href="<?php echo esc_url( $parent_link ); ?>">← <?php echo esc_html( get_the_title( $parent_id ) ); ?></a>
+        <?php if ( $taxocommerce_templates_parent_link ) : ?>
+            <a class="dht-btn dht-btn-secondary" href="<?php echo esc_url( $taxocommerce_templates_parent_link ); ?>">← <?php echo esc_html( get_the_title( $taxocommerce_templates_parent_id ) ); ?></a>
         <?php endif; ?>
         <?php if ( $hub_ids ) : ?><a class="dht-btn dht-btn-primary" href="#hubs-cluster"><?php echo esc_html( $t['hubs'] ); ?></a>
         <?php elseif ( $category_ids ) : ?><a class="dht-btn dht-btn-primary" href="#categorias-cluster"><?php echo esc_html( $t['categories'] ); ?></a><?php endif; ?>
@@ -224,13 +224,13 @@ echo wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON
     <?php endif; ?>
     <?php if ( $hub_ids ) : ?>
     <section id="hubs-cluster" class="hub-section"><div class="hub-container">
-        <div class="dht-section-header"><h2><?php echo esc_html( 'hub_primary' === $role ? $t['hubs'] : $t['primary'] ); ?></h2></div>
+        <div class="dht-section-header"><h2><?php echo esc_html( 'hub_primary' === $taxocommerce_templates_structure_role_resolved ? $t['hubs'] : $t['primary'] ); ?></h2></div>
         <div class="hub-grid">
         <?php foreach ( $hub_ids as $hub_id ) :
             $link = get_permalink( $hub_id ); if ( ! $link ) { continue; }
             $title = (string) get_the_title( $hub_id );
             $summary = dht_template_post_summary( $hub_id, 30 );
-            $card_image = dht_cluster_external_image_url( dht_template_node_image_url( $child_role, $hub_id, 'medium_large' ) ); ?>
+            $card_image = dht_cluster_external_image_url( dht_template_node_image_url( $taxocommerce_templates_child_role, $hub_id, 'medium_large' ) ); ?>
             <a class="hub-card" href="<?php echo esc_url( $link ); ?>">
             <?php if ( $card_image ) : ?><span class="hub-img"><img src="<?php echo esc_url( $card_image ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy"></span><?php endif; ?>
             <h3><?php echo esc_html( $title ); ?></h3>

@@ -5,9 +5,9 @@
  */
 defined('ABSPATH') || exit;
 
-if (!function_exists('dht_pilot_declared_market_for_term')) {
+if (!function_exists('taxocommerce_templates_pilot_declared_market_for_term')) {
     /** Explicit category country wins; an ancestor is only a fallback. */
-    function dht_pilot_declared_market_for_term($term) {
+    function taxocommerce_templates_pilot_declared_market_for_term($term) {
         if (!($term instanceof WP_Term) || 'product_cat' !== $term->taxonomy) {
             return '';
         }
@@ -26,7 +26,7 @@ if (!function_exists('dht_pilot_market_for_term')) {
         if (!($term instanceof WP_Term) || 'product_cat' !== $term->taxonomy) {
             return '';
         }
-        $declared = dht_pilot_declared_market_for_term($term);
+        $declared = taxocommerce_templates_pilot_declared_market_for_term($term);
         if ($declared !== '' && !in_array($declared, array('US','DE','NL','FR'), true)) { return ''; }
         $ids = array_merge(
             array((int) $term->term_id),
@@ -53,9 +53,9 @@ if (!function_exists('dht_pilot_market_for_term')) {
     }
 }
 
-if (!function_exists('dht_pilot_market_for_product')) {
+if (!function_exists('taxocommerce_templates_pilot_market_for_product')) {
     /** Use one product decision for both the main router and template dispatcher. */
-    function dht_pilot_market_for_product($product_id) {
+    function taxocommerce_templates_pilot_market_for_product($product_id) {
         $product_id = absint($product_id);
         $country = strtoupper(trim((string) get_post_meta($product_id, '_seo_pais_origen', true)));
         $provider = strtoupper(trim((string) get_post_meta($product_id, '_seo_proveedor', true)));
@@ -73,7 +73,7 @@ if (!function_exists('dht_pilot_market_for_product')) {
         $markets = array();
         $pilot = array();
         foreach (is_array($terms) ? $terms : array() as $term) {
-            $declared = dht_pilot_declared_market_for_term($term);
+            $declared = taxocommerce_templates_pilot_declared_market_for_term($term);
             $market = dht_pilot_market_for_term($term);
             if ($declared !== '') { $markets[$declared] = true; }
             if ($market !== '') { $markets[$market] = true; $pilot[$market] = true; }

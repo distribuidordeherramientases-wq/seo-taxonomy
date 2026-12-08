@@ -6,8 +6,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-if ( ! function_exists( 'dht_international_structure_context' ) ) {
-    function dht_international_structure_context( $role, $page_id, $market ) {
+if ( ! function_exists( 'taxocommerce_templates_international_structure_context' ) ) {
+    function taxocommerce_templates_international_structure_context( $role, $page_id, $market ) {
         $definitions = array(
             'cluster' => array( 'child' => 'hub_primary', 'child_rel' => 'cluster_to_primary', 'child_alt' => 'cluster_to_hub_primary', 'cat_rel' => 'cluster_to_category' ),
             'hub_primary' => array( 'child' => 'hub_secondary', 'child_rel' => 'hub_primary_to_hub_secondary', 'cat_rel' => 'hub_primary_to_category', 'parent' => 'cluster', 'parent_rel' => 'cluster_to_primary', 'parent_alt' => 'cluster_to_hub_primary' ),
@@ -45,7 +45,7 @@ if ( ! function_exists( 'dht_international_structure_context' ) ) {
             dht_template_public_term_ids( $raw_categories, 'product_cat' ),
             static function ( $id ) use ( $market ) {
                 $term = get_term( $id, 'product_cat' );
-                $explicit = dht_pilot_declared_market_for_term( $term );
+                $explicit = taxocommerce_templates_pilot_declared_market_for_term( $term );
                 if ( '' !== $explicit ) { return $explicit === $market; }
                 if ( class_exists( 'TaxoCommerce_Core_Country', false ) ) {
                     return TaxoCommerce_Core_Country::term( $id ) === $market;

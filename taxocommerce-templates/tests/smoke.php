@@ -249,7 +249,7 @@ foreach ( array( 'primary', 'secondary' ) as $role ) {
     foreach ( array( 'desktop', 'mobile' ) as $device ) {
         $variant = file_get_contents( TCT_DIR . 'templates/template-hub-' . $role . '-' . $device . '.php' );
         tct_assert( false !== strpos( $variant, "require __DIR__ . '/template-cluster-international.php';" )
-            && false !== strpos( $variant, '$dht_structure_role = ' ), 'International hubs use the shared market shell.' );
+            && false !== strpos( $variant, '$taxocommerce_templates_structure_role = ' ), 'International hubs use the shared market shell.' );
         tct_assert( false !== strpos( $variant, 'dht_template_render_header();' ), 'Spanish hub rendering remains available.' );
     }
 }
