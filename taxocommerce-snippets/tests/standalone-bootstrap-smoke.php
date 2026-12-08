@@ -14,6 +14,7 @@ $GLOBALS['tcs_test_meta'] = array();
 $GLOBALS['tcs_test_shortcodes'] = array();
 $GLOBALS['tcs_test_hooks'] = array();
 $GLOBALS['tcs_test_cpt'] = array();
+$GLOBALS['tcs_test_submenus'] = array();
 
 function plugin_dir_path( $file ) { return dirname( $file ) . '/'; }
 function plugin_basename( $file ) { return basename( dirname( $file ) ) . '/' . basename( $file ); }
@@ -22,6 +23,12 @@ function add_filter( $hook, $callback, $priority = 10, $args = 1 ) { $GLOBALS['t
 function __( $text, $domain = '' ) { return $text; }
 function register_post_type( $slug, $args ) { $GLOBALS['tcs_test_cpt'][ $slug ] = $args; }
 function add_shortcode( $tag, $callback ) { $GLOBALS['tcs_test_shortcodes'][ $tag ] = $callback; }
+function add_submenu_page( $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $callback ) {
+    $GLOBALS['tcs_test_submenus'][] = array( 'parent' => $parent_slug, 'slug' => $menu_slug );
+    return 'taxocommerce-test-screen';
+}
+function admin_url( $path ) { return '/wp-admin/' . $path; }
+function did_action( $hook ) { return 0; }
 function shortcode_atts( $defaults, $atts, $tag ) { return array_merge( $defaults, $atts ); }
 function absint( $id ) { return abs( (int) $id ); }
 function current_user_can( $cap ) { return 'manage_options' === $cap; }
@@ -49,6 +56,33 @@ tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['public'], false, 'not 
 tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['show_in_rest'], false, 'REST disabled' );
 tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['capabilities']['edit_posts'], 'manage_options', 'admin-only modification' );
 tcs_test_expect( isset( $GLOBALS['tcs_test_shortcodes']['taxocommerce_snippet'] ), true, 'native shortcode registered' );
+// A clean site without Core must retain a working native WordPress menu.
+tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['show_in_menu'], true, 'standalone menu without Core' );
+TCS_Admin::menu();
+tcs_test_expect( count( $GLOBALS['tcs_test_submenus'] ), 3, 'standalone manuals and autocheck available' );
+foreach ( $GLOBALS['tcs_test_submenus'] as $entry ) {
+    tcs_test_expect( $entry['parent'], 'edit.php?post_type=tcs_snippet', 'standalone menu parent' );
+}
+
+// A second bootstrap scenario with the optional family Core: the CPT is nested.
+if ( true ) {
+    function taxocommerce_core() { return null; }
+}
+TCS_Snippets::register();
+tcs_test_expect( $GLOBALS['tcs_test_cpt']['tcs_snippet']['show_in_menu'], 'taxocommerce-core', 'Core family submenu, no separate top-level entry' );
+$GLOBALS['tcs_test_submenus'] = array();
+TCS_Admin::menu();
+tcs_test_expect( count( $GLOBALS['tcs_test_submenus'] ), 3, 'family manuals and autocheck available' );
+foreach ( $GLOBALS['tcs_test_submenus'] as $entry ) {
+    tcs_test_expect( $entry['parent'], 'taxocommerce-core', 'family documentation parent' );
+}
+$module_registry = new class() {
+    public $registered = array();
+    public function register_module( $key, $settings ) { $this->registered[$key] = $settings; }
+};
+TCS_Admin::register_core( $module_registry );
+tcs_test_expect( isset( $module_registry->registered['snippets'] ), true, 'optional Core module registration' );
+tcs_test_expect( $module_registry->registered['snippets']['admin_url'], '/wp-admin/edit.php?post_type=tcs_snippet', 'Core dashboard links to native list' );
 tcs_test_expect( TCS_Snippets::code( 123 ), '[taxocommerce_snippet id="123"]', 'shortcode generated' );
 
 $post = (object) array( 'ID' => 123, 'post_type' => TCS_Snippets::TYPE, 'post_status' => 'publish' );
