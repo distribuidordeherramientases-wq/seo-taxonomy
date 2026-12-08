@@ -6,6 +6,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/class-tct-style-model.php';
+
 final class TCT_Header_Editor {
     const OPTION = 'tct_header_drafts_v1';
     const FOOTER_OPTION = 'tct_footer_drafts_v1';
