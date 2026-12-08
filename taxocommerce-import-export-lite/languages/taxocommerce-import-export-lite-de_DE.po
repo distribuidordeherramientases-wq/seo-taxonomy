@@ -810,3 +810,20 @@ msgstr "Alle Status"
 #: includes/class-manual.php:21
 msgid "En la exportación de productos, elige el estado de publicación. Todos los estados conserva la exportación habitual de publicados, borradores, pendientes y privados."
 msgstr "Wähle beim Produktexport den Veröffentlichungsstatus aus. Alle Status behält den bisherigen Export veröffentlichter, als Entwurf gespeicherter, ausstehender und privater Produkte bei."
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "País (código de dos letras)"
+msgstr "Land (zweistelliger Code)"
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "País no válido."
+msgstr "Ungültiges Land."
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "No se pudo guardar el país."
+msgstr "Das Land konnte nicht gespeichert werden."
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "La columna country_code permite importar y exportar el país de páginas, entradas, productos y categorías. Usa códigos de dos letras; si falta la columna o la celda está vacía, se conserva el país existente. Es la única excepción de metadatos protegidos."
+msgstr "Die Spalte country_code importiert und exportiert das Land von Seiten, Beiträgen, Produkten und Kategorien. Verwenden Sie zweistellige Codes; fehlt die Spalte oder ist die Zelle leer, bleibt das vorhandene Land erhalten. Dies ist die einzige Ausnahme für geschützte Metadaten."
+
