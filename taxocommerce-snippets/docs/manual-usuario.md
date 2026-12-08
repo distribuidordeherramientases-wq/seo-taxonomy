@@ -1,6 +1,6 @@
 # Manual de usuario — TaxoCommerce Snippets
 
-Versión: 0.1.2 · Publicación: 8 de diciembre de 2026
+Versión: 0.1.3 · Publicación: 8 de diciembre de 2026
 
 ## Finalidad
 
@@ -8,14 +8,14 @@ Crear fragmentos HTML seguros reutilizables en WordPress y en otros plugins que 
 
 ## Crear y activar
 
-1. Con Core activo, abre **TaxoCommerce Core → Snippets → Añadir**. Si Core no está instalado, utiliza el menú independiente **TaxoCommerce Snippets → Añadir**.
+1. Con Core activo, abre **TaxoCommerce Core → Snippets** y selecciona la pestaña **Añadir**. Si Core no está instalado, utiliza el menú independiente **TaxoCommerce Snippets** y selecciona **Añadir**.
 2. Escribe el título descriptivo.
 3. Asigna un **identificador único del shortcode**, por ejemplo `codigo_para_listar_cosas_`. El resultado será `[codigo_para_listar_cosas_]`. Usa minúsculas, dígitos o `_` y empieza por una letra.
 4. Introduce HTML permitido (por ejemplo `<p>Atención telefónica de lunes a viernes</p>`).
 5. Marca **Activo** y pulsa **Publicar**. Para conservarlo sin mostrarlo, selecciona **Guardar borrador**.
 6. Copia el shortcode generado en la ficha o en el listado.
 
-Los manuales y el Autocheck se encuentran bajo el mismo menú de Snippets dentro de la familia TaxoCommerce cuando Core está activo. El editor nativo mantiene su URL y las funciones de WordPress.
+En el menú de Core solo aparece **Snippets**. Dentro encontrarás las pestañas **Fragmentos, Añadir, Manual de usuario, Manual técnico y Autocheck**. El editor y el listado nativos conservan sus direcciones y funciones de WordPress.
 
 ## Compartir
 
