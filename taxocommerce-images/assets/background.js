@@ -38,7 +38,8 @@
         });
     }
 
-    function modeMessage(mode) { return mode === 'cleanup' ? ' · sin actividad reciente: reintentando lote sin WP-Cron' : ' · sin actividad reciente: revisar WP-Cron'; }
+    function internalMode(mode) { return mode === 'cleanup' || mode.indexOf('assignment_') === 0; }
+    function modeMessage(mode) { return internalMode(mode) ? ' · sin actividad reciente: reintentando lote sin WP-Cron' : ' · sin actividad reciente: revisar WP-Cron'; }
 
     function render(panel, job) {
         var status = job.status || 'not-started';
@@ -52,6 +53,13 @@
             ? processed + ' / ' + total + ' (' + percent + ')'
             : 'Sin recuento disponible todavía';
         if (job.changed) { text += ' · modificadas/asignadas ' + job.changed; }
+        if (typeof job.remaining !== 'undefined') { text += ' · pendientes ' + job.remaining; }
+        if (job.last_batch) { text += ' · lote ' + (job.last_batch.items || 0) + ' · ' + (job.last_batch.elapsed || 0) + ' s · siguiente ' + (job.last_batch.next_batch || 0); }
+        if (job.dispatch_error) { text += ' · ' + job.dispatch_error; }
+        if (panel.getAttribute('data-tci-bg-mode').indexOf('assignment_') === 0 && panel.parentElement) {
+            var detail = panel.parentElement.querySelector('[data-tci-assignment-progress]');
+            if (detail && job.status !== 'not-started') { detail.textContent = text; }
+        }
         if (job.last_tick) {
             text += ' · última actividad ' + new Date(1000 * job.last_tick).toLocaleString('es-ES');
         }
@@ -84,7 +92,7 @@
                 render(panel, job);
                 // The signed loopback worker is primary; an open admin tab
                 // can recover the same bounded job if the hosting blocks it.
-                if (mode === 'cleanup' && job.status === 'running'
+                if (internalMode(mode) && job.status === 'running'
                     && (!job.last_tick || Date.now() / 1000 - Number(job.last_tick) > 25)) {
                     return request(mode, 'drive').then(function (updated) {
                         render(panel, updated);
