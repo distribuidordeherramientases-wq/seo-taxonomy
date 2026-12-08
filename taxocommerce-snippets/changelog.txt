@@ -1,3 +1,6 @@
+= 0.1.1 (2026-12-08) =
+* Add custom shortcode identifiers, validation and collision warnings. Registered shortcode composition, recursion checks and original ID shortcode remain supported. Issue #3401.
+
 = 0.1.0 (2026-12-07) =
 * Release independent TaxoCommerce Snippets with safe-HTML CRUD, active/draft controls, native trash, WordPress timestamps and shortcode reuse.
 * Add manuals, code/functional checklists, admin Autocheck and standalone regression.
