@@ -113,4 +113,23 @@ $embedded = TCT_Header_Editor::normalize( array(
 expect_header( count( $embedded['blocks'] ) === 2, 'existing shortcode blocks are retained' );
 expect_header( $embedded['blocks'][0]['text'] === '[taxocommerce_dependiente_moderno]', 'Dependiente shortcode survives save' );
 expect_header( $embedded['blocks'][1]['text'] === '[example_feature mode="compact"]', 'shortcode attributes survive save' );
+$style_model = TCT_Style_Model::defaults();
+expect_header( ! $style_model['parts']['header']['text_color'] && ! $style_model['parts']['footer']['text_color'], 'style controls default to off for both areas' );
+$style_model = TCT_Style_Model::normalize( array(
+    'parts' => array(
+        'header' => array( 'text_color' => true, 'unknown_property' => true ),
+        'footer' => array( 'text_color' => false ),
+    ),
+) );
+expect_header( $style_model['parts']['header']['text_color'] && ! $style_model['parts']['footer']['text_color'], 'style controls can be enabled independently' );
+expect_header( ! isset( $style_model['parts']['header']['unknown_property'] ), 'unknown style controls never enter model' );
+$styled = TCT_Header_Editor::normalize( array(
+    'blocks' => array(
+        array( 'id' => 'styled', 'type' => 'title', 'text' => 'Título', 'style' => array( 'text_color' => '#123abc' ), 'enabled' => true ),
+        array( 'id' => 'unsafe-style', 'type' => 'text', 'style' => array( 'text_color' => 'url(javascript:evil)', 'css' => 'position:fixed' ), 'enabled' => true ),
+    ),
+) );
+expect_header( $styled['blocks'][0]['style']['text_color'] === '#123abc', 'valid block color survives draft normalization' );
+expect_header( $styled['blocks'][1]['style'] === array(), 'unsafe and unknown CSS cannot be stored' );
+expect_header( ! empty( TCT_Header_Editor::normalize( array( 'blocks' => array( array( 'id' => 'old', 'type' => 'title' ) ) ) )['blocks'] ), 'legacy drafts remain valid' );
 echo "Header block editor schema: OK\n";

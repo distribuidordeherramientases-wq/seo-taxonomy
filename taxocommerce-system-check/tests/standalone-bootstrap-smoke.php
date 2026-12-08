@@ -66,6 +66,14 @@ $coherence_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/coherence-auto-smoke.php' ), $coherence_status );
 if ( 0 !== $coherence_status ) exit( $coherence_status );
 
+$coherence_recovery_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/coherence-recovery-smoke.php' ), $coherence_recovery_status );
+if ( 0 !== $coherence_recovery_status ) exit( $coherence_recovery_status );
+
+$coherence_browser_status = 1;
+passthru( 'node ' . escapeshellarg( __DIR__ . '/coherence-recovery-browser-smoke.js' ), $coherence_browser_status );
+if ( 0 !== $coherence_browser_status ) exit( $coherence_browser_status );
+
 $storage_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/storage-cleanup-smoke.php' ), $storage_status );
 if ( 0 !== $storage_status ) exit( $storage_status );

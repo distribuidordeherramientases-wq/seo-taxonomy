@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.51
+Stable tag: 0.4.52
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,12 @@ Register WordPress and WooCommerce request templates, maintain SEO role assignme
 == Description ==
 
 TaxoCommerce Templates is a standalone request-template routing and management plugin for WordPress and WooCommerce. It supports three areas:
+
+= Style model (0.4.52) =
+
+The Styles tab defines which shared visual controls are exposed when editing Header and Footer blocks. The first optional control is Text color; both areas are disabled by default. Enabling a control displays a reusable Style section in the selected block inspector. Per-block color values are validated before saving and used only when the corresponding draft is explicitly published.
+
+The control model is stored as a single installation-local JSON file in wp-content/uploads/taxocommerce-templates/styles/style-model.json (or the configured WordPress uploads directory). This file is outside the plugin and survives updates; the directory has Apache/IIS access-denial files. Saved block values remain inside normal header/footer drafts and publication records. Switching off a control hides it but does not erase previously saved values. Neither the Styles tab nor an update silently publishes a header or footer.
 
 = Key Features =
 

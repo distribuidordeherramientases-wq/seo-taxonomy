@@ -140,4 +140,12 @@ $woo_html = TCT_Header_Renderer::render_pair( $pair, 'ES' );
 expect_render( false !== strpos( $woo_html, 'href="https://example.test/basket/"' ), 'cart uses the WooCommerce URL' );
 expect_render( false !== strpos( $woo_html, 'href="https://example.test/customer/"' ), 'account uses the WooCommerce URL' );
 expect_render( false !== strpos( $woo_html, 'name="post_type" value="product"' ), 'WooCommerce enables real product search' );
+$style_layout = array( 'blocks' => array(
+    render_block_fixture( 'color', 'title', array( 'text' => 'Personalizado', 'style' => array( 'text_color' => '#123abc' ) ) ),
+    render_block_fixture( 'unsafe-color', 'text', array( 'text' => 'Seguridad', 'style' => array( 'text_color' => 'expression(alert(1))' ) ) ),
+) );
+$style_html = TCT_Header_Renderer::render( $style_layout, 'ES', 'desktop' );
+expect_render( false !== strpos( $style_html, 'style="--tct-block-color:#123abc"' ), 'validated text color applies to the specific block' );
+expect_render( false === strpos( $style_html, 'expression(' ), 'unsafe CSS is never rendered' );
+expect_render( false === strpos( TCT_Header_Renderer::render( array( 'blocks' => array( render_block_fixture( 'legacy', 'title' ) ) ), 'ES', 'desktop' ), '--tct-block-color:' ), 'legacy blocks are unchanged without a style value' );
 echo "Header renderer: security, responsive IDs, menus, contact, palettes and optional WooCommerce PASS\n";
