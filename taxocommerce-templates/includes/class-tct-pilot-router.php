@@ -25,24 +25,10 @@ final class TCT_Pilot_Router {
             return self::market_for_term(get_queried_object());
         }
         if (is_singular('product')) {
-            $product_id = absint(get_queried_object_id());
-            $country = strtoupper(trim((string)get_post_meta($product_id, '_seo_pais_origen', true)));
-            $provider = strtoupper(trim((string)get_post_meta($product_id, '_seo_proveedor', true)));
-            if ('VEVOR' === $provider && in_array($country,array('US','DE','NL','FR'),true)) {
-                return $country;
-            }
-            $terms = get_the_terms($product_id,'product_cat');
-            if (!is_array($terms) || is_wp_error($terms)) {
-                return '';
-            }
-            $markets = array();
-            foreach ($terms as $term) {
-                $market = self::market_for_term($term);
-                if ($market !== '') {
-                    $markets[$market] = true;
-                }
-            }
-            return count($markets) === 1 ? (string)key($markets) : '';
+            $helper = TCT_Router::path('template-pilot-market.php');
+            if (!$helper) { return ''; }
+            require_once $helper;
+            return dht_pilot_market_for_product(get_queried_object_id());
         }
         if (is_singular('page')) {
             $id = absint(get_queried_object_id());
@@ -51,6 +37,8 @@ final class TCT_Pilot_Router {
                 return '';
             }
             $expected = strtoupper($matches[1]);
+            $declared = strtoupper(trim((string)get_post_meta($id,'_seo_pais_origen',true)));
+            if ($declared !== '' && $declared !== $expected) { return ''; }
             $metadata = strtoupper(trim((string)get_post_meta($id,'dht_pilot_market',true)));
             if ($metadata !== '' && $metadata !== $expected) {
                 return '';
