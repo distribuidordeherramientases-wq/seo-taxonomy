@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.50
+Stable tag: 0.4.51
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ TaxoCommerce Templates is a standalone request-template routing and management p
 * Editorial roles: retain cluster, primary and secondary hub, landing and mail-template assignments using compatible `seo_nodes`, `seo_templates` and `seo_mail_templates` records. Mobile and desktop variants belong to one primary assignment.
 * Template library: inspect built-in source code read-only; create, duplicate, download and edit custom PHP templates; upload PHP files subject to syntax checking and a 1 MiB limit; back up custom files before replacement.
 * Header designer: keep desktop/mobile drafts per market, explicitly publish a separate snapshot, restore the previous publication or return to the original header. Preview and export readable JSON/HTML for external review using the same public renderer.
+* Footer designer: build a responsive footer from the same blocks, including dynamic copyright and registered WordPress shortcodes, with independent drafts/publications and full JSON/HTML export. GeneratePress, Storefront and block footer template parts are supported, plus [taxocommerce_footer] for explicit theme integration.
 
 = Publishing a header and exporting an audit =
 
@@ -67,6 +68,10 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.51 =
+* Add an independent visual Footer tab with reusable blocks, public theme integrations, preview, publication/recovery and JSON/HTML audit. Issue #3415.
+
 
 = 0.4.50 =
 * Use one product pilot market decision in the main router and fallback dispatcher; explicit country takes precedence over category slugs and ambiguous legacy markets cannot select a foreign pilot. Reuse the international structural view for primary and secondary hubs, preserving same-market parent/child/category links, content, locale, menus and external image policy. Spanish variants, published headers, external shortcode blocks and existing designs remain available. Issue #3402.
