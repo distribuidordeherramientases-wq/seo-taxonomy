@@ -64,9 +64,11 @@ final class TCS_Admin {
 
     /** Display validation failures without overwriting an earlier working shortcode. */
     public static function alias_notices() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect notice; saving remains nonce protected.
         if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['tcs_snippet_error'] ) || ! is_string( $_GET['tcs_snippet_error'] ) ) {
             return;
         }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only an allowlisted read-only message key is consumed.
         $error = sanitize_key( wp_unslash( $_GET['tcs_snippet_error'] ) );
         $messages = array(
             'invalid' => __( 'El identificador no es válido. Usa letras, números y guiones bajos, comenzando por una letra (máximo 64 caracteres). El nombre anterior se ha conservado.', 'taxocommerce-snippets' ),
