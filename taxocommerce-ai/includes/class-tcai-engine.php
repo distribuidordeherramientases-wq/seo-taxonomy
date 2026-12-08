@@ -150,6 +150,72 @@ final class TCAI_Engine {
         return (int) ceil( $input * (float) $settings['input_rate'] + $output * (float) $settings['output_rate'] );
     }
 
+    /** One canonical payload for the actual request and the free, read-only simulation. */
+    private static function request_body( $settings, $contract, $input ) {
+        return wp_json_encode( array(
+            'model' => $settings['model'],
+            'instructions' => $contract['instructions'],
+            'input' => $input,
+            'store' => false,
+            'max_output_tokens' => (int) $settings['max_output_tokens'],
+            'text' => array( 'format' => array(
+                'type' => 'json_schema',
+                'name' => 'taxocommerce_response',
+                'strict' => true,
+                'schema' => $contract['schema'],
+            ) ),
+        ) );
+    }
+
+    /**
+     * Preflight only: no HTTP, credit reservation, lock or option writes.
+     * Token estimate uses a rough byte ratio; budget reservation mirrors send().
+     */
+    public static function preview( $owner, $operation, $input ) {
+        if ( ! current_user_can( 'manage_options' ) ||
+            ! isset( self::$operations[ $owner ][ $operation ] ) ) {
+            return new WP_Error( 'tcai_disabled', __( 'Integration or operation is not authorized.', 'taxocommerce-ai' ) );
+        }
+        if ( ! is_string( $input ) || '' === trim( $input ) || strlen( $input ) > 16000 ) {
+            return new WP_Error( 'tcai_input', __( 'Request is empty or too large.', 'taxocommerce-ai' ) );
+        }
+        $settings = self::settings();
+        $body = self::request_body( $settings, self::$operations[ $owner ][ $operation ], $input );
+        if ( ! is_string( $body ) ) {
+            return new WP_Error( 'tcai_input', __( 'Request is empty or too large.', 'taxocommerce-ai' ) );
+        }
+        $configured = (bool) preg_match( '/^[A-Za-z0-9._:-]{1,100}$/D', (string) $settings['model'] ) &&
+            (float) $settings['input_rate'] > 0 && (float) $settings['output_rate'] > 0 &&
+            (float) $settings['budget'] > 0 && (int) $settings['max_output_tokens'] >= 128 &&
+            (int) $settings['max_output_tokens'] <= 4096;
+        $reserve = $configured ? self::cost(
+            strlen( $body ) + 4096, (int) $settings['max_output_tokens'], $settings
+        ) : 0;
+        $spent = self::total( self::ledger(), self::month() );
+        $budget = max( 0, (float) $settings['budget'] * 1000000 );
+        $available = max( 0, (int) floor( $budget - $spent ) );
+        $authorized = self::enabled( $owner );
+        $key_present = '' !== self::key();
+        $ai_allowed = ! ( defined( 'WP_AI_SUPPORT' ) && ! WP_AI_SUPPORT ) &&
+            ( ! function_exists( 'wp_supports_ai' ) || wp_supports_ai() );
+        return array(
+            'product_json_bytes' => strlen( $input ),
+            'request_bytes' => strlen( $body ),
+            'input_tokens_approx' => (int) ceil( strlen( $body ) / 3 ),
+            'output_token_cap' => (int) $settings['max_output_tokens'],
+            'reserve_micro_usd' => $reserve,
+            'available_micro_usd' => $available,
+            'budget_fits' => $configured && $spent + $reserve <= $budget,
+            'model' => (string) $settings['model'],
+            'settings_ready' => $configured,
+            'key_present' => $key_present,
+            'authorized' => $authorized,
+            'ai_allowed' => $ai_allowed,
+            'can_send' => $configured && $key_present && $authorized && $ai_allowed &&
+                $spent + $reserve <= $budget,
+        );
+    }
+
     public static function parse_response( $data, $contract ) {
         if ( ! is_array( $data ) || 'completed' !== ( $data['status'] ?? '' ) || ! is_array( $data['output'] ?? null ) ) {
             return new WP_Error( 'tcai_incomplete', __( 'Incomplete or invalid AI response.', 'taxocommerce-ai' ) );
@@ -200,19 +266,7 @@ final class TCAI_Engine {
         if ( ! is_string( $input ) || '' === trim( $input ) || strlen( $input ) > 16000 ) {
             return new WP_Error( 'tcai_input', __( 'Request is empty or too large.', 'taxocommerce-ai' ) );
         }
-        $body = wp_json_encode( array(
-            'model' => $settings['model'],
-            'instructions' => $contract['instructions'],
-            'input' => $input,
-            'store' => false,
-            'max_output_tokens' => (int) $settings['max_output_tokens'],
-            'text' => array( 'format' => array(
-                'type' => 'json_schema',
-                'name' => 'taxocommerce_response',
-                'strict' => true,
-                'schema' => $contract['schema'],
-            ) ),
-        ) );
+        $body = self::request_body( $settings, $contract, $input );
         if ( ! is_string( $body ) ) {
             return new WP_Error( 'tcai_input', __( 'Request is empty or too large.', 'taxocommerce-ai' ) );
         }
