@@ -45,6 +45,12 @@ final class TCCUST_Autotest {
 			$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 			$rows[] = array( 'check' => $name, 'status' => $exists === $table ? 'pass' : 'error', 'detail' => $table );
 		}
+		$visitor_mode = TCCUST_Visitors::mode();
+		$rows[] = array( 'check' => 'visitor_consent_mode', 'status' => in_array( $visitor_mode, array( 'off', 'paused' ), true ) ? 'info' : 'pass', 'detail' => $visitor_mode );
+		$rows[] = array( 'check' => 'visitor_browser_api', 'status' => is_readable( TCCUST_DIR . 'assets/visitors.js' ) && function_exists( 'tccust_visitor_snapshot' ) ? 'pass' : 'error', 'detail' => 'Browser memory and optional PHP snapshot' );
+		$visitor_settings = TCCUST_Visitors::settings();
+		$visitor_table = TCCUST_Visitors::table_exists();
+		$rows[] = array( 'check' => 'visitor_daily_table', 'status' => $visitor_table ? 'pass' : ( empty( $visitor_settings['enabled'] ) ? 'info' : 'error' ), 'detail' => $visitor_table ? '90 rotating aggregate slots' : 'Not initialized; disabled until administrator enables visitor memory' );
 		$rows[] = array( 'check' => 'csv_schema', 'status' => 17 === count( TCCUST_CSV::HEADERS ) ? 'pass' : 'error', 'detail' => count( TCCUST_CSV::HEADERS ) . ' CSV columns' );
 		foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
 			$path = TCCUST_DIR . 'languages/taxocommerce-customers-' . $locale . '.mo';
