@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 <p><?php esc_html_e( 'TaxoCommerce Snippets permite reutilizar fragmentos de HTML seguro en cualquier página, entrada o cabecera que procese shortcodes de WordPress.', 'taxocommerce-snippets' ); ?></p>
 <h2><?php esc_html_e( 'Crear un fragmento', 'taxocommerce-snippets' ); ?></h2>
 <ol>
-    <li><?php esc_html_e( 'Abre TaxoCommerce Snippets → Añadir.', 'taxocommerce-snippets' ); ?></li>
+    <li><?php esc_html_e( 'Si Core está activo, abre TaxoCommerce Core → Snippets → Añadir. Sin Core, abre TaxoCommerce Snippets → Añadir.', 'taxocommerce-snippets' ); ?></li>
     <li><?php esc_html_e( 'Escribe un nombre descriptivo para identificarlo.', 'taxocommerce-snippets' ); ?></li>
     <li><?php esc_html_e( 'Asigna un nombre de shortcode único (por ejemplo codigo_para_listar_cosas_), y después introduce HTML seguro en el editor. También puedes combinar shortcodes registrados de otros plugins.', 'taxocommerce-snippets' ); ?></li>
     <li><?php esc_html_e( 'Marca Activo y pulsa Publicar. Para prepararlo sin mostrarlo, guarda como borrador.', 'taxocommerce-snippets' ); ?></li>
