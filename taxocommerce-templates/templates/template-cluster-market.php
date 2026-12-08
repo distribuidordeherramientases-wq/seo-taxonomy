@@ -9,7 +9,7 @@ if ( ! function_exists( 'dht_cluster_country_for_page' ) ) {
     function dht_cluster_country_for_page( $page_id ) {
         $page_id = absint( $page_id );
         $code = strtoupper( trim( (string) get_post_meta( $page_id, '_seo_pais_origen', true ) ) );
-        if ( in_array( $code, array( 'ES', 'US', 'DE', 'NL', 'FR' ), true ) ) {
+        if ( preg_match( '/^[A-Z]{2}$/D', $code ) ) {
             return $code;
         }
         if ( class_exists( 'TaxoCommerce_Core_Country', false ) ) {

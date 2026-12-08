@@ -1315,3 +1315,20 @@ msgstr "Dans Exporter CSV, le sélecteur de statut des produits reste toujours v
 
 msgid "El filtro de estado de los productos se guarda en el punto de control y se conserva al pausar y reanudar. Los trabajos anteriores sin filtro mantienen todos los estados habituales. Solo se puede sustituir directamente una exportación de productos finalizada del mismo usuario y token. Se valida el nuevo filtro y se guarda el nuevo punto de control antes de archivar el anterior."
 msgstr "Le filtre de statut des produits est enregistré au point de contrôle et conservé lors de la mise en pause et de la reprise. Les anciennes tâches sans filtre conservent tous les statuts habituels. Seule une exportation de produits terminée appartenant au même utilisateur et au même jeton peut être remplacée directement. Le nouveau filtre est validé et le nouveau point de contrôle enregistré avant d’archiver le précédent."
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "País (código de dos letras)"
+msgstr "Pays (code à deux lettres)"
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "País no válido."
+msgstr "Pays non valide."
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "No se pudo guardar el país."
+msgstr "Impossible d’enregistrer le pays."
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "La columna country_code permite importar y exportar el país de páginas, entradas, productos y categorías. Usa códigos de dos letras; si falta la columna o la celda está vacía, se conserva el país existente. Es la única excepción de metadatos protegidos."
+msgstr "La colonne country_code importe et exporte le pays des pages, articles, produits et catégories. Utilisez des codes à deux lettres ; si la colonne est absente ou la cellule vide, le pays existant est conservé. C’est la seule exception aux métadonnées protégées."
+

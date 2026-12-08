@@ -810,3 +810,20 @@ msgstr ""
 #: includes/class-manual.php:21
 msgid "En la exportación de productos, elige el estado de publicación. Todos los estados conserva la exportación habitual de publicados, borradores, pendientes y privados."
 msgstr ""
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "País (código de dos letras)"
+msgstr ""
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "País no válido."
+msgstr ""
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "No se pudo guardar el país."
+msgstr ""
+
+#: includes/class-native-fields.php includes/class-manual.php
+msgid "La columna country_code permite importar y exportar el país de páginas, entradas, productos y categorías. Usa códigos de dos letras; si falta la columna o la celda está vacía, se conserva el país existente. Es la única excepción de metadatos protegidos."
+msgstr ""
+

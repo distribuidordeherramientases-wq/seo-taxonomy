@@ -2,7 +2,7 @@
 /**
  * Discover native scalar metadata and WooCommerce product attributes.
  *
- * Metadata is read only from WordPress core tables. Protected keys and
+ * Metadata is read only from WordPress core tables. Only the explicitly supported market key is exposed; other protected keys and
  * complex values are intentionally outside the Lite CSV contract.
  *
  * @package TaxoCommerceImportExportLite
@@ -17,6 +17,21 @@ final class NativeFields {
 	const META_PREFIX = 'meta:';
 	const ATTR_PREFIX = 'attr:';
 	const MAX_KEYS = 200;
+	const COUNTRY_META = '_seo_pais_origen';
+
+	/** Explicit market field; never expose arbitrary protected metadata. */
+	public static function supports_country( $type ) {
+		return in_array( $type, array( 'page', 'post', 'product', 'category', 'product_cat' ), true );
+	}
+
+	private static function country_value( $type, $value ) {
+		if ( ! self::supports_country( $type ) || ! is_string( $value ) ) {
+			return new \WP_Error( 'invalid_country', __( 'País no válido.', 'taxocommerce-import-export-lite' ) );
+		}
+		$value = strtoupper( trim( $value ) );
+		return '' === $value || preg_match( '/^[A-Z]{2}$/D', $value )
+			? $value : new \WP_Error( 'invalid_country', __( 'País no válido.', 'taxocommerce-import-export-lite' ) );
+	}
 	private static $fields_cache = array();
 	private static $attributes_cache = null;
 
@@ -128,6 +143,9 @@ final class NativeFields {
 			return self::$fields_cache[ $type ];
 		}
 		$fields = array();
+		if ( self::supports_country( $type ) ) {
+			$fields['country_code'] = __( 'País (código de dos letras)', 'taxocommerce-import-export-lite' );
+		}
 		foreach ( self::meta_keys( $type ) as $key => $label ) {
 			$fields[ self::META_PREFIX . $key ] = sprintf( /* translators: %s: custom field label */ __( 'Campo personalizado: %s', 'taxocommerce-import-export-lite' ), $label );
 		}
@@ -147,6 +165,10 @@ final class NativeFields {
 
 	/** Validate scalar metadata without writing any content. */
 	public static function validate_meta( $type, $data ) {
+		if ( array_key_exists( 'country_code', $data ) ) {
+			$country = self::country_value( $type, $data['country_code'] );
+			if ( is_wp_error( $country ) ) { return $country; }
+		}
 		$fields = self::fields( $type );
 		foreach ( $data as $field => $value ) {
 			if ( 0 !== strpos( $field, self::META_PREFIX ) ) {
@@ -228,6 +250,30 @@ final class NativeFields {
 	/** Save selected public scalar metadata using standard core/WooCommerce CRUD. */
 	public static function save_meta( $type, $id, $data, $product = null ) {
 		$term = in_array( $type, array( 'product_cat', 'product_tag', 'category', 'post_tag' ), true );
+		if ( array_key_exists( 'country_code', $data ) ) {
+			$country = self::country_value( $type, $data['country_code'] );
+			if ( is_wp_error( $country ) ) { return $country; }
+			// Blank or omitted CSV cells never erase a country.
+			if ( '' !== $country ) {
+				$allowed = $id ? current_user_can( $term ? 'edit_term' : 'edit_post', $id ) : ( 'product' === $type && $product && current_user_can( 'edit_products' ) );
+				if ( ! $allowed ) {
+					return new \WP_Error( 'meta_permission', __( 'No tienes permiso para editar este campo personalizado.', 'taxocommerce-import-export-lite' ) );
+				}
+				if ( 'product' === $type && $product ) {
+					$product->update_meta_data( self::COUNTRY_META, $country );
+				} else {
+					$current = $term ? get_term_meta( $id, self::COUNTRY_META, true ) : get_post_meta( $id, self::COUNTRY_META, true );
+					if ( $current !== $country ) {
+						$saved = $term ? update_term_meta( $id, self::COUNTRY_META, $country ) : update_post_meta( $id, self::COUNTRY_META, $country );
+						if ( is_wp_error( $saved ) ) { return $saved; }
+						if ( false === $saved ) {
+							$current = $term ? get_term_meta( $id, self::COUNTRY_META, true ) : get_post_meta( $id, self::COUNTRY_META, true );
+							if ( $current !== $country ) { return new \WP_Error( 'country_save', __( 'No se pudo guardar el país.', 'taxocommerce-import-export-lite' ) ); }
+						}
+					}
+				}
+			}
+		}
 		foreach ( $data as $field => $raw ) {
 			if ( 0 !== strpos( $field, self::META_PREFIX ) ) {
 				continue;
@@ -255,6 +301,11 @@ final class NativeFields {
 
 	/** Export only scalar values; never serialize arrays or internal WC metadata. */
 	public static function export( $type, $id, $field, $product = null ) {
+		if ( 'country_code' === $field && self::supports_country( $type ) ) {
+			$term = in_array( $type, array( 'product_cat', 'category' ), true );
+			$value = $term ? get_term_meta( $id, self::COUNTRY_META, true ) : ( $product ? $product->get_meta( self::COUNTRY_META, true ) : get_post_meta( $id, self::COUNTRY_META, true ) );
+			return is_scalar( $value ) ? (string) $value : '';
+		}
 		if ( 0 === strpos( $field, self::META_PREFIX ) ) {
 			$key = substr( $field, strlen( self::META_PREFIX ) );
 			$term = in_array( $type, array( 'product_cat', 'product_tag', 'category', 'post_tag' ), true );

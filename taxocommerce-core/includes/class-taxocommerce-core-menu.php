@@ -43,10 +43,10 @@ final class TaxoCommerce_Core_Menu {
     }
 
     /** Product categories can inherit a declared country from their ancestors. */
-    public static function term_country( $term_id ) {
+    public static function term_country( $term_id, $taxonomy = 'product_cat' ) {
         $term_id = absint( $term_id );
         if ( ! $term_id ) { return ''; }
-        $ids = array_merge( array( $term_id ), (array) get_ancestors( $term_id, 'product_cat', 'taxonomy' ) );
+        $ids = array_merge( array( $term_id ), (array) get_ancestors( $term_id, $taxonomy, 'taxonomy' ) );
         foreach ( $ids as $id ) {
             $country = self::normalize_code( get_term_meta( absint( $id ), TaxoCommerce_Core_Country::META, true ) );
             if ( '' !== $country ) { return $country; }
@@ -168,6 +168,46 @@ final class TaxoCommerce_Core_Menu {
 		$this->logger = $logger;
 	}
 
+	/** Resolve declared content market, with unambiguous taxonomy inheritance. */
+	public static function request_country() {
+		$id = absint( get_queried_object_id() );
+		if ( is_singular( array( 'page', 'post', 'product' ) ) ) {
+			$country = self::page_country( $id );
+			if ( '' !== $country ) { return $country; }
+			$type = get_post_type( $id );
+			$taxonomy = 'product' === $type ? 'product_cat' : ( 'post' === $type ? 'category' : '' );
+			if ( $taxonomy && function_exists( 'get_the_terms' ) ) {
+				$terms = get_the_terms( $id, $taxonomy );
+				$markets = array();
+				foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+					$market = self::term_country( $term->term_id, $taxonomy );
+					if ( '' !== $market ) { $markets[ $market ] = true; }
+				}
+				if ( 1 === count( $markets ) ) { return (string) key( $markets ); }
+			}
+		} elseif ( is_tax( 'product_cat' ) ) {
+			return self::term_country( $id );
+		} elseif ( function_exists( 'is_category' ) && is_category() ) {
+			return self::term_country( $id, 'category' );
+		}
+		return '';
+	}
+
+	/** Use the store's configured base country, not visitor IP or browser language. */
+	private static function store_country() {
+		if ( function_exists( 'wc_get_base_location' ) ) {
+			$base = wc_get_base_location();
+			return self::normalize_code( $base['country'] ?? '' );
+		}
+		$locale = function_exists( 'get_locale' ) ? (string) get_locale() : '';
+		return preg_match( '/^[a-z]{2,3}[_-]([A-Z]{2})(?:[_-]|$)/D', $locale, $match ) ? $match[1] : '';
+	}
+
+	/** Prevent WordPress falling back to an arbitrary managed foreign menu. */
+	public function suppress_unresolved_market_menu( $output, $args ) {
+		return ! empty( $args->tc_core_suppress_market_menu ) ? '' : $output;
+	}
+
 	/** Select only a TaxoCommerce-managed menu for the current front-end market. */
     public function route_country_menu( $args ) {
         if ( is_admin() || ! is_array( $args ) ) { return $args; }
@@ -182,13 +222,23 @@ final class TaxoCommerce_Core_Menu {
             if ( $id ) { $managed[ $market ] = $id; }
         }
         if ( ! in_array( $assigned, $managed, true ) ) { return $args; }
-        $country = '';
-        if ( is_singular( array( 'page', 'post', 'product' ) ) ) {
-            $country = self::page_country( get_queried_object_id() );
-        } elseif ( is_tax( 'product_cat' ) ) {
-            $country = self::term_country( get_queried_object_id() );
+        $country = self::request_country();
+        $target = $managed[ $country ] ?? 0;
+        if ( ! $target && '' !== $country ) {
+            $target = self::managed_menu_id( $country, false );
         }
-        $args['menu'] = $managed[ $country ] ?? $assigned;
+        if ( ! $target ) {
+            $target = $managed[''] ?? 0;
+        }
+        if ( ! $target && '' === $country ) {
+            $base = self::store_country();
+            $target = '' !== $base ? ( $managed[ $base ] ?? 0 ) : 0;
+        }
+        if ( $target && ! is_wp_error( $target ) ) {
+            $args['menu'] = $target;
+        } else {
+            $args['tc_core_suppress_market_menu'] = true;
+        }
         return $args;
     }
 
@@ -204,6 +254,7 @@ final class TaxoCommerce_Core_Menu {
 		TaxoCommerce_Core_Menu_Editor::register_hooks();
         TaxoCommerce_Core_Block_Navigation::register_hooks();
         add_filter( 'wp_nav_menu_args', array( $this, 'route_country_menu' ), 20 );
+        add_filter( 'pre_wp_nav_menu', array( $this, 'suppress_unresolved_market_menu' ), 20, 2 );
 	}
 
 	/**

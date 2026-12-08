@@ -298,6 +298,31 @@ check_tciep( is_array( $term_result ) && ! empty( $term_result['term_id'] ), 'Pr
 check_tciep( 'Oferta estándar' === CSV::export_value( 'product_cat', $term_result['term_id'], 'meta:category_banner' ), 'Product category custom metadata exported' );
 $term_id = $term_result['term_id'];
 check_tciep( $term_id === CSV::import( 'product_cat', $term_data )['term_id'], 'Product category reimport by slug is idempotent' );
+
+// Explicit market CSV contract, no Core dependency and no generic protected metadata.
+foreach ( array( 'page', 'post', 'product', 'category', 'product_cat' ) as $market_type ) {
+    check_tciep( isset( CSV::fields( $market_type )['country_code'] ), 'Country field on ' . $market_type );
+    check_tciep( 'country_code' === CSV::suggest( $market_type, 'pais_origen' ), 'Legacy country alias on ' . $market_type );
+    check_tciep( ! isset( CSV::fields( $market_type )['meta:_seo_pais_origen'] ), 'No unrestricted protected metadata on ' . $market_type );
+}
+check_tciep( ! isset( CSV::fields( 'post_tag' )['country_code'] ), 'Tags are outside the country contract' );
+$market_cases = array(
+    array( 'post', $post_id, $post_data ),
+    array( 'page', $page_id, $page_data ),
+    array( 'product', $custom_id, $custom ),
+    array( 'product_cat', $term_id, $term_data ),
+);
+$blog_market = CSV::import( 'category', array( 'name' => 'Market blog', 'slug' => 'market-blog', 'country_code' => 'NL' ) );
+check_tciep( ! is_wp_error( $blog_market ) && 'NL' === CSV::export_value( 'category', $blog_market['term_id'], 'country_code' ), 'Blog category stores and exports country' );
+foreach ( $market_cases as $case ) {
+    list( $market_type, $market_id, $market_row ) = $case;
+    check_tciep( ! is_wp_error( CSV::import( $market_type, array_merge( $market_row, array( 'country_code' => ' gb ' ) ), 'update' ) ), 'Country import ' . $market_type );
+    check_tciep( 'GB' === CSV::export_value( $market_type, $market_id, 'country_code' ), 'Country export ' . $market_type );
+    check_tciep( ! is_wp_error( CSV::import( $market_type, $market_row, 'update' ) ) && 'GB' === CSV::export_value( $market_type, $market_id, 'country_code' ), 'Omitted country preserved ' . $market_type );
+    check_tciep( ! is_wp_error( CSV::import( $market_type, array_merge( $market_row, array( 'country_code' => '' ) ), 'update' ) ) && 'GB' === CSV::export_value( $market_type, $market_id, 'country_code' ), 'Blank country preserved ' . $market_type );
+    check_tciep( is_wp_error( CSV::precheck( $market_type, array_merge( $market_row, array( 'country_code' => 'ESP' ) ) ) ), 'Reject invalid country before writes ' . $market_type );
+}
+echo "Explicit country CSV regression: PASS\n";
 // Existing local WooCommerce attribute discovered and imported independently.
 $local_attr = new WC_Product_Attribute();
 $local_attr->set_name( 'Material' );
@@ -657,7 +682,7 @@ $language_path = dirname( __DIR__ ) . '/languages/taxocommerce-import-export-pro
 $pot = file_get_contents( $language_path . '.pot' );
 preg_match_all( '/^msgid (".*")$/m', $pot, $pot_matches );
 $required = array_map( static function ( $quoted ) { return json_decode( $quoted, true ); }, $pot_matches[1] );
-check_tciep( 320 === count( $required ) && count( $required ) === count( array_unique( $required ) ), 'Pro gettext template' );
+check_tciep( 324 === count( $required ) && count( $required ) === count( array_unique( $required ) ), 'Pro gettext template' );
 $expected = array(
     'es_ES' => 'Cargar lote y comprobar CSV',
     'en_US' => 'Upload batch and check CSV files',
@@ -677,7 +702,7 @@ foreach ( $expected as $locale => $label ) {
     $mo = file_get_contents( $language_path . '-' . $locale . '.mo' );
     check_tciep( $po && $mo && strlen( $mo ) >= 28, 'Bundled Pro catalogs: ' . $locale );
     $h = unpack( 'Vmagic/Vrevision/Vcount/Vorig/Vtrans', substr( $mo, 0, 20 ) );
-    check_tciep( 0x950412de === $h['magic'] && 320 === $h['count'] && $h['orig'] + 8 * $h['count'] <= strlen( $mo ) && $h['trans'] + 8 * $h['count'] <= strlen( $mo ), 'MO header: ' . $locale );
+    check_tciep( 0x950412de === $h['magic'] && 324 === $h['count'] && $h['orig'] + 8 * $h['count'] <= strlen( $mo ) && $h['trans'] + 8 * $h['count'] <= strlen( $mo ), 'MO header: ' . $locale );
     $translations = array();
     $previous = null;
     for ( $index = 0; $index < $h['count']; ++$index ) {
@@ -701,7 +726,7 @@ foreach ( $expected as $locale => $label ) {
             ++$count;
         }
     }
-    check_tciep( 319 === $count, 'Translated Pro entries: ' . $locale );
+    check_tciep( 323 === $count, 'Translated Pro entries: ' . $locale );
     check_tciep( $label === ( $translations['Cargar lote y comprobar CSV'] ?? '' ) && ! empty( $translations['Manual técnico'] ) && ! empty( $translations['Run Code Check'] ), 'Pro-specific controls and professional tabs: ' . $locale );
     check_tciep( $manual_headings[$locale][0] === ( $translations['Campos y relaciones'] ?? '' ) && $manual_headings[$locale][1] === ( $translations['Velocidad y continuidad'] ?? '' ), 'Translated user manual headings: ' . $locale );
     check_tciep( ! empty( $translations['Arquitectura: TaxoCommerce Import-Export Pro es un plugin autónomo con el motor CSV de Lite incorporado en su propio namespace. WordPress 6.7+, PHP 7.4+ y WooCommerce; no requiere Lite, Core ni el Import-Export original.'] ), 'Translated version-independent technical manual: ' . $locale );

@@ -242,7 +242,7 @@ final class TaxoCommerce_Core_Country {
 	}
 
 	public static function register_hooks() {
-		foreach ( array( 'page', 'post' ) as $type ) {
+		foreach ( array( 'page', 'post', 'product' ) as $type ) {
 			add_action( 'add_meta_boxes_' . $type, array( __CLASS__, 'register_box' ) );
 			add_action( 'save_post_' . $type, array( __CLASS__, 'save_native_post' ) );
 		}
@@ -250,6 +250,10 @@ final class TaxoCommerce_Core_Country {
 		add_action( 'product_cat_edit_form_fields', array( __CLASS__, 'edit_category_field' ) );
 		add_action( 'created_product_cat', array( __CLASS__, 'save_native_category' ) );
 		add_action( 'edited_product_cat', array( __CLASS__, 'save_native_category' ) );
+		add_action( 'category_add_form_fields', array( __CLASS__, 'add_category_field' ) );
+		add_action( 'category_edit_form_fields', array( __CLASS__, 'edit_category_field' ) );
+		add_action( 'created_category', array( __CLASS__, 'save_native_blog_category' ) );
+		add_action( 'edited_category', array( __CLASS__, 'save_native_blog_category' ) );
 	}
 
 	public static function register_box( $post ) {
@@ -287,10 +291,14 @@ final class TaxoCommerce_Core_Country {
 		echo '</select></td></tr>';
 	}
 
-	public static function save_native_category( $term_id ) {
+	public static function save_native_blog_category( $term_id ) {
+		self::save_native_category( $term_id, 'category' );
+	}
+
+	public static function save_native_category( $term_id, $taxonomy = 'product_cat' ) {
 		if ( ! isset( $_POST[ self::NONCE ] ) || ! is_string( $_POST[ self::NONCE ] ) ) { return; }
 		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::NONCE ] ) ), self::NONCE_ACTION ) ) { return; }
 		$country = self::read_posted();
-		if ( is_string( $country ) ) { self::set_term( $term_id, $country ); }
+		if ( is_string( $country ) ) { self::set_term( $term_id, $country, $taxonomy ); }
 	}
 }
