@@ -6,7 +6,7 @@
     var denied = { statistics: false, marketing: false, preferences: false };
     var pendingName = config.pendingCookie, request = null, timer = null;
     var activeId = "", attempts = 0, memory = null, pageChoices = null;
-    var banner, details, reopen;
+    var banner, details, reopen, loadedGA4Ids = [];
 
     function cookie(name) {
         try {
@@ -83,6 +83,7 @@
     function revokeVendors() {
         // Already executed arbitrary scripts need a clean document on withdrawal.
         if (typeof window.gtag === "function") {
+            loadedGA4Ids.forEach(function (id) { window["ga-disable-" + id] = true; });
             try {
                 Array.prototype.forEach.call(document.querySelectorAll('script[src*="googletagmanager.com/gtag/js"]'), function (script) {
                     var match = /[?&]id=(G-[A-Z0-9]{5,32})(?:&|$)/.exec(script.src);
@@ -127,6 +128,7 @@
                 window.gtag("consent", "default", {analytics_storage: "granted",
                     ad_storage: ads, ad_user_data: ads, ad_personalization: ads});
                 window.gtag("js", new Date());
+                loadedGA4Ids = ga4.slice();
                 ga4.forEach(function (id) {
                     window["ga-disable-" + id] = false;
                     window.gtag("config", id);
