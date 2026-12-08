@@ -66,6 +66,9 @@ Separate optional automatic catalogue discovery uses the same SerpApi connection
 
 == Changelog ==
 
+= 0.2.48 =
+* Select a default market country for CSV rows without a country; preserve explicit markets, prevent new countryless references, match by market and propagate known market to WooCommerce without conflicting overwrites. (#3398)
+
 = 0.2.47 =
 * Centralize supplier run-now actions, per-supplier schedules, current/last progress, price and discovery counters, and the shared completed-cycle history in Synchronization (#3384). CSV Import remains manual with a navigation link. Targeted stock-only and read-only checks retain their original filters, controls and permissions, distinct from full catalogue plans. Preserve saved plans, queues, checkpoints, schedules, JSON exports and commercial rules. Complete the supplier scan URL/method preference integration (#3361), translations and legacy supplier-profile CSV compatibility tests.
 
