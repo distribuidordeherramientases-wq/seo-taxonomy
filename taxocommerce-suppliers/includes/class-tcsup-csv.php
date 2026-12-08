@@ -377,13 +377,14 @@ final class TCSUP_CSV {
 			return array();
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live bounded identity lookup for an inventory write.
-		return $wpdb->get_results(
+		$matches = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT * FROM %i WHERE proveedor=%s AND %i=%s AND (%s='' OR pais_origen=%s OR pais_origen='') ORDER BY id ASC LIMIT 2",
 				$table, $provider, $field, $value, $country, $country
 			),
 			ARRAY_A
 		);
+		return $wpdb->last_error ? null : $matches;
 	}
 
 	private static function sanitize_value( $field, $value ) {
@@ -879,10 +880,14 @@ final class TCSUP_CSV {
 			}
 			$is_vevor = 'VEVOR' === strtoupper( $provider ) && '' !== $country;
 			$row_key = trim( (string) ( $data['source_row_key'] ?? '' ) );
+			$legacy_row_key = '';
 			if ( 'VEVOR' === strtoupper( $provider ) && '' === $row_key && 'price_update' !== $mode ) {
 				$base = hash( 'sha256', wp_json_encode( array( $country, $sku, $name, $external_id ) ) );
 				$occurrence[ $base ] = isset( $occurrence[ $base ] ) ? $occurrence[ $base ] + 1 : 1;
 				$row_key = hash( 'sha256', $base . ':' . $occurrence[ $base ] );
+				// Older feeds could generate the variant key before assigning a market.
+				$legacy_base = hash( 'sha256', wp_json_encode( array( '', $sku, $name, $external_id ) ) );
+				$legacy_row_key = hash( 'sha256', $legacy_base . ':' . $occurrence[ $base ] );
 				$data['source_row_key'] = $row_key;
 			}
 
@@ -939,6 +944,28 @@ final class TCSUP_CSV {
 						ARRAY_A
 					);
 
+					if ( $wpdb->last_error ) {
+						$errors++;
+						continue;
+					}
+
+					// Recover old generated keys when the market was subsequently populated.
+					if ( ! $existing && '' !== $legacy_row_key ) {
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live bounded identity lookup for an inventory write.
+						$legacy_key_rows = $wpdb->get_results(
+							$wpdb->prepare(
+								"SELECT * FROM %i WHERE proveedor=%s AND pais_origen=%s AND proveedor_id_externo=%s AND source_row_key=%s AND sku=%s AND nombre=%s ORDER BY id ASC LIMIT 2",
+								$table, $provider, $country, $external_id, $legacy_row_key, $sku, $name
+							),
+							ARRAY_A
+						);
+						if ( $wpdb->last_error || ! is_array( $legacy_key_rows ) || count( $legacy_key_rows ) > 1 ) {
+							$errors++;
+							continue;
+						}
+						$existing = $legacy_key_rows[0] ?? null;
+					}
+
 					// Bind a single pre-source_row_key legacy row instead of creating
 					// a duplicate on the first import through the independent module.
 					if ( ! $existing ) {
@@ -959,9 +986,11 @@ final class TCSUP_CSV {
 							),
 							ARRAY_A
 						);
-						if ( 1 === count( (array) $legacy_rows ) ) {
-							$existing = $legacy_rows[0];
+						if ( $wpdb->last_error || ! is_array( $legacy_rows ) || count( $legacy_rows ) > 1 ) {
+							$errors++;
+							continue;
 						}
+						$existing = $legacy_rows[0] ?? null;
 					}
 				}
 			} else {
