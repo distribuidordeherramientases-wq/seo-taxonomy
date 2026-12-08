@@ -66,7 +66,9 @@ final class TCS_Snippets {
                 'publicly_queryable' => false,
                 'exclude_from_search'=> true,
                 'show_ui'            => true,
-                'show_in_menu'       => true,
+                // Join the existing TaxoCommerce family menu when Core is present.
+                // On an independent installation, keep the native standalone menu.
+                'show_in_menu'       => function_exists( 'taxocommerce_core' ) ? 'taxocommerce-core' : true,
                 'show_in_rest'       => false,
                 'menu_icon'          => 'dashicons-editor-code',
                 'supports'           => array( 'title' ),
