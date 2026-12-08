@@ -834,10 +834,11 @@ final class TaxoCommerce_Images_Assignment {
 		return 'taxocommerce_images_assignment_state_' . sanitize_key( (string) $scope );
 	}
 
-	public static function assignment_state( $scope ) {
+	public static function assignment_state( $scope, $fresh = false ) {
 		if ( ! self::valid_scope( $scope ) ) {
 			return array();
 		}
+		if ( $fresh ) { wp_cache_delete( self::state_option( $scope ), 'options' ); }
 		$state = get_option( self::state_option( $scope ), array() );
 		return is_array( $state ) ? $state : array();
 	}
@@ -908,8 +909,9 @@ final class TaxoCommerce_Images_Assignment {
 				);
 			}
 			self::save_assignment_state( $scope, $state );
-			if ( 'start' === $operation && 'running' === $state['status'] ) {
-				TaxoCommerce_Images_Background::start( 'assignment_' . $scope, get_current_user_id() );
+			if ( 'running' === $state['status'] ) {
+				$background = TaxoCommerce_Images_Background::start( 'assignment_' . $scope, get_current_user_id() );
+				if ( is_wp_error( $background ) ) { throw new RuntimeException( $background->get_error_message() ); }
 			}
 			$sample = TaxoCommerce_Images_Load::finish( $process, $measurement, absint( $result['seen'] ?? 0 ) );
 
@@ -940,7 +942,7 @@ final class TaxoCommerce_Images_Assignment {
 	 * @param string $scope Assignment object scope.
 	 * @return array|WP_Error
 	 */
-	public static function run_background_batch( $scope ) {
+	public static function run_background_batch( $scope, $expected_run = '' ) {
 		$scope = sanitize_key( (string) $scope );
 		if ( ! self::valid_scope( $scope ) || ! current_user_can( 'manage_options' ) ) {
 			return new WP_Error( 'tci_background_assignment_permission', 'Proceso o permisos no válidos.' );
@@ -950,8 +952,8 @@ final class TaxoCommerce_Images_Assignment {
 			return new WP_Error( 'tci_background_assignment_busy', 'Otro lote de asignación está activo.' );
 		}
 		try {
-			$state = self::assignment_state( $scope );
-			if ( 'running' !== ( $state['status'] ?? '' ) ) {
+			$state = self::assignment_state( $scope, true );
+			if ( 'running' !== ( $state['status'] ?? '' ) || ( '' !== $expected_run && $expected_run !== ( $state['run'] ?? '' ) ) ) {
 				return new WP_Error( 'tci_background_assignment_state', 'No hay una asignación activa.' );
 			}
 			$measure = TaxoCommerce_Images_Load::begin();
@@ -966,6 +968,7 @@ final class TaxoCommerce_Images_Assignment {
 			$state['status'] = ! empty( $result['done'] ) ? 'complete' : 'running';
 			if ( 'complete' === $state['status'] ) {
 				$state['completed_at'] = current_time( 'mysql' );
+				$state['message'] = sprintf( __( 'Pasada completa: %1$d elementos revisados, %2$d imágenes asignadas y %3$d elementos permanecen sin candidato válido.', 'taxocommerce-images' ), $state['seen'], $state['assigned'], $state['remaining'] );
 			}
 			self::save_assignment_state( $scope, $state );
 			TaxoCommerce_Images_Load::finish( $process, $measure, absint( $result['seen'] ?? 0 ) );
