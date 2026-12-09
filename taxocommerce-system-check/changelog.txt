@@ -1,3 +1,6 @@
+= 0.2.63 (2026-12-09) =
+* Cleanup 4/6 (#3391): retire exact orphaned legacy WP-Cron hook/argument pairs only once per site, on the actual Cron bootstrap after callbacks are registered. Verify scheduled events, preserve registered callbacks and all unrelated arguments/jobs, record removal/absence/failure, and never retry indefinitely. No new schedule, no Action Scheduler or stored business-data changes. Preserve active standalone workers and log rotation.
+
 = 0.2.62 (2026-12-09) =
 * Cleanup 2/6 (#3426): build the semantic category variant index once per diagnostic, preserve matching scores, tokens and tie order, and avoid repeated exhaustive category normalization per product. Store the latest explicitly collected SQL audit without autoload, retain existing history, and render the benchmark and export from the saved audit. Basic database metadata remains readable. Add equivalence, operation-count and passive SQL regression tests.
 
