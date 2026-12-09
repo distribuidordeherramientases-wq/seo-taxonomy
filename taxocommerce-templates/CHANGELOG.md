@@ -1,3 +1,8 @@
+## [0.4.54] — 2026-12-09 — Ajuste Plugin Check de entrada global (#3462)
+
+- Normalizar con `wp_unslash()` el campo dinámico de valor general antes de sanearlo; elimina una advertencia introducida por el Gestor de Estilos en 0.4.53.
+- Sin cambios funcionales, en el catálogo, en los valores existentes o en la publicación. Quedan aparte las advertencias heredadas de nomenclatura y el indicador de versión WordPress del readme.
+
 ## [0.4.53] — 2026-12-09 — Motor de estilos atómicos de Texto (#3462)
 
 - El Gestor de Estilos define por **tipo de elemento** qué propiedades se pueden editar (primera fase: Texto, para título, subtítulo, texto libre, teléfono, correo y copyright), sin duplicar configuraciones por Cabecera/Pie.
