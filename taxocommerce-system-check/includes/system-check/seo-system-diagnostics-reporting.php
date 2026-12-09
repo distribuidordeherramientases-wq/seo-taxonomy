@@ -144,6 +144,7 @@ function seo_system_diagnostics_generate_and_send($reason = 'manual_send', $refr
 }
 
 function seo_system_diagnostics_refresh_checks($reason) {
+    seo_system_diagnostics_collect_sitemap_snapshot(true);
     if (function_exists('seo_server_status_collect_snapshot') && function_exists('seo_server_status_store_snapshot')) {
         seo_server_status_store_snapshot(seo_server_status_collect_snapshot(true));
     }
@@ -289,6 +290,9 @@ function seo_system_diagnostics_build_payload($reason = 'preview', $refresh = fa
         (array) ($server['health'] ?? array()),
         (array) ($core['health'] ?? array())
     );
+    if (empty($global_health['total'])) {
+        $overall = 'info';
+    }
     $global_trend = seo_system_diagnostics_merge_trends(
         (array) ($server['trend'] ?? array()),
         (array) ($core['trend'] ?? array())
@@ -890,11 +894,15 @@ function seo_system_diagnostics_collect_scheduler_snapshot() {
     );
 }
 
-function seo_system_diagnostics_collect_sitemap_snapshot() {
-    $cache_key = 'seo_system_diagnostics_sitemap_snapshot_v2';
-    $cached = get_transient($cache_key);
-    if (is_array($cached)) {
-        return $cached;
+function seo_system_diagnostics_collect_sitemap_snapshot($refresh = false) {
+    $option = 'taxocommerce_system_check_sitemap_snapshot_v1';
+    if (!$refresh) {
+        $saved = get_option($option, array());
+        if (is_array($saved) && isset($saved['samples']) && is_array($saved['samples'])) {
+            return $saved['samples'];
+        }
+        $cached = get_transient('seo_system_diagnostics_sitemap_snapshot_v2');
+        return is_array($cached) ? $cached : array();
     }
 
     $urls = (array) apply_filters(
@@ -932,7 +940,7 @@ function seo_system_diagnostics_collect_sitemap_snapshot() {
             'entries'        => substr_count($body, '<url>') + substr_count($body, '<sitemap>'),
         );
     }
-    set_transient($cache_key, $result, 15 * MINUTE_IN_SECONDS);
+    update_option($option, array('measured_at' => time(), 'samples' => $result), false);
     return $result;
 }
 
@@ -1150,7 +1158,7 @@ function seo_system_diagnostics_build_recommendations($payload) {
 }
 
 
-function seo_system_diagnostics_build_export_payload($profile = 'ai') {
+function seo_system_diagnostics_build_export_payload($profile = 'ai', $include_live_details = true) {
     $payload = seo_system_diagnostics_build_payload('manual_export', false);
     $payload['schema'] = array('name' => 'seo-system-diagnostic-report', 'version' => '4.0.0');
     $payload['report_format_version'] = 4;
@@ -1173,10 +1181,18 @@ function seo_system_diagnostics_build_export_payload($profile = 'ai') {
     }
     $payload['summary']['incidents'] = $counts;
     $payload['summary']['total_incidents'] = array_sum($counts);
-    $payload['summary']['overall'] = $counts['error'] > 0 ? 'error' : ($counts['important'] > 0 ? 'important' : ($counts['warning'] > 0 ? 'warning' : 'ok'));
+    $payload['summary']['overall'] = empty($payload['summary']['global_health']['total']) ? 'info' : seo_system_diagnostics_export_overall($counts);
 
     $payload['technical_snapshot'] = seo_system_diagnostics_export_recursive($server, 0, 'technical_snapshot');
     $payload['functional_snapshot'] = seo_system_diagnostics_export_recursive($core, 0, 'functional_snapshot');
+    $payload['semantic_health'] = seo_system_diagnostics_export_recursive(
+        (array) ($core['semantic'] ?? (function_exists('seo_core_system_test_get_semantic_snapshot') ? seo_core_system_test_get_semantic_snapshot() : array())),
+        0,
+        'semantic_health'
+    );
+    if (!$include_live_details) {
+        return $payload;
+    }
     $payload['site_inventory'] = seo_system_diagnostics_collect_site_inventory();
     $payload['components'] = seo_system_diagnostics_collect_components();
     $payload['action_scheduler'] = seo_system_diagnostics_collect_scheduler_snapshot();
@@ -1195,11 +1211,7 @@ function seo_system_diagnostics_build_export_payload($profile = 'ai') {
         'sitemaps' => $payload['sitemaps'],
         'blog_public' => (int) get_option('blog_public', 1),
     );
-    $payload['semantic_health'] = seo_system_diagnostics_export_recursive(
-        (array) ($core['semantic'] ?? (function_exists('seo_core_system_test_get_semantic_snapshot') ? seo_core_system_test_get_semantic_snapshot() : array())),
-        0,
-        'semantic_health'
-    );
+
 
     $payload['root_causes'] = seo_system_diagnostics_build_root_causes($payload['incidents'], $payload['sitemaps']);
     $payload['recommendation_groups'] = seo_system_diagnostics_build_recommendation_groups($payload);
@@ -1463,18 +1475,18 @@ function seo_system_diagnostics_export_scope_for_context($context = 'auto') {
 function seo_system_diagnostics_render_scoped_export_panel($scope) {
     $scope = $scope === 'server' ? 'server' : 'validation';
     if ($scope === 'server') {
-        $payload = seo_system_diagnostics_build_server_export_payload();
-        $health = (array) ($payload['summary']['server_health'] ?? array());
-        $generated = (int) ($payload['summary']['server_generated_at'] ?? 0);
+        $snapshot = function_exists('seo_server_status_get_reporting_snapshot') ? seo_server_status_get_reporting_snapshot(false) : array();
+        $health = (array) ($snapshot['health'] ?? array());
+        $generated = (int) ($snapshot['generated_at'] ?? 0);
         $action = 'seo_system_diagnostics_download_server_json';
         $nonce = 'seo_system_diagnostics_download_server_json';
         $title = 'Informe de Estado del servidor';
         $description = 'Exporta solo servidor, PHP, MySQL, WordPress, seguridad, WooCommerce, rendimiento y logs. No incluye Plugin Validation.';
         $button = 'Descargar JSON del servidor';
     } else {
-        $payload = seo_system_diagnostics_build_validation_export_payload();
-        $health = (array) ($payload['summary']['core_health'] ?? array());
-        $generated = (int) ($payload['summary']['core_generated_at'] ?? 0);
+        $snapshot = function_exists('seo_core_system_test_get_reporting_snapshot') ? seo_core_system_test_get_reporting_snapshot() : array();
+        $health = (array) ($snapshot['health'] ?? array());
+        $generated = (int) ($snapshot['generated_at'] ?? 0);
         $action = 'seo_system_diagnostics_download_validation_json';
         $nonce = 'seo_system_diagnostics_download_validation_json';
         $title = 'Informe de Plugin Validation';
@@ -1511,7 +1523,7 @@ function seo_system_diagnostics_render_export_panel($context = 'auto') {
         return;
     }
 
-    $payload = seo_system_diagnostics_build_export_payload();
+    $payload = seo_system_diagnostics_build_export_payload('ai', false);
     $summary = (array) ($payload['summary'] ?? array());
     $semantic = (array) ($payload['semantic_health'] ?? array());
     $global = (array) ($summary['global_health'] ?? array());
@@ -1746,7 +1758,7 @@ function seo_system_diagnostics_render_report_page() {
         return;
     }
 
-    $payload = seo_system_diagnostics_build_export_payload();
+    $payload = seo_system_diagnostics_build_export_payload('ai', false);
     $summary = (array) ($payload['summary'] ?? array());
     $semantic = (array) ($payload['semantic_health'] ?? array());
     $incidents = (array) ($payload['incidents'] ?? array());
@@ -1807,8 +1819,8 @@ function seo_system_diagnostics_render_report_page() {
     echo '<h2>' . esc_html__( 'Resumen ejecutivo', 'taxocommerce-system-check' ) . '</h2>';
     echo '<p><strong>Estado general:</strong> <span class="seo-report-badge">' . esc_html(seo_system_diagnostics_report_status_label((string) ($summary['overall'] ?? 'info'))) . '</span></p>';
     echo '<div class="seo-report-grid">';
-    seo_system_diagnostics_render_score_card('Servidor', (int) ($summary['server_health']['score'] ?? 0));
-    seo_system_diagnostics_render_score_card('Funcionamiento', (int) ($summary['core_health']['score'] ?? 0));
+    seo_system_diagnostics_render_score_card('Servidor', $summary['server_health']['score'] ?? null);
+    seo_system_diagnostics_render_score_card('Funcionamiento', $summary['core_health']['score'] ?? null);
     seo_system_diagnostics_render_score_card('Contenido y FAQs', array_key_exists('score', $semantic) ? $semantic['score'] : null, 'Productos, categorías y FAQs');
     echo '</div>';
     echo '<p class="seo-report-muted">Incidencias: ' . esc_html((string) ($summary['incidents']['error'] ?? 0)) . ' críticas, ' . esc_html((string) ($summary['incidents']['important'] ?? 0)) . ' importantes y ' . esc_html((string) ($summary['incidents']['warning'] ?? 0)) . ' avisos.</p>';

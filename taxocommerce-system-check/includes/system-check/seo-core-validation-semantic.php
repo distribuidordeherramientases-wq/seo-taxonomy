@@ -2692,13 +2692,13 @@ function seo_core_system_test_semantic_checks() {
 }
 
 /**
- * Devuelve el ultimo snapshot. Solo recalcula si todavia no existe.
+ * Read the last valid snapshot without initiating a semantic check.
  */
 function seo_core_system_test_get_semantic_snapshot() {
     $snapshot = get_option('seo_core_system_test_semantic_snapshot', array());
 
     if (!is_array($snapshot) || empty($snapshot) || (int) ($snapshot['schema_version'] ?? 0) < 2) {
-        $snapshot = seo_core_system_test_semantic_snapshot();
+        $snapshot = array();
     }
 
     return $snapshot;
