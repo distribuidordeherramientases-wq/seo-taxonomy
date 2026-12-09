@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.60\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.61\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3858,3 +3858,55 @@ msgstr "Next"
 #: includes/class-taxocommerce-system-check-user-guide.php:21 includes/class-taxocommerce-system-check-user-guide.php:139
 msgid "Reports are private to the administrator and site, expire after 24 hours, and contain relative source locations and counts, not source text. Download JSON for review."
 msgstr "Reports are private to the administrator and site, expire after 24 hours, and contain relative source locations and counts, not source text. Download JSON for review."
+
+#: includes/system-check/seo-system-diagnostics-reporting.php
+msgid "Reports are sent only on explicit request; sending a report does not start another check."
+msgstr "Reports are sent only on explicit request; sending a report does not start another check."
+
+#: includes/system-check/seo-system-diagnostics-reporting.php
+msgid "Manual diagnostic email is not authorized."
+msgstr "Manual diagnostic email is not authorized."
+
+#: includes/system-check/seo-core-validation.php
+msgid "Manual diagnostic email authorized."
+msgstr "Manual diagnostic email authorized."
+
+#: includes/system-check/seo-core-validation.php
+msgid "Manual diagnostic email authorization disabled."
+msgstr "Manual diagnostic email authorization disabled."
+
+#: includes/system-check/seo-core-validation.php
+msgid "Allow manual diagnostic email to the site administrator."
+msgstr "Allow manual diagnostic email to the site administrator."
+
+#: includes/system-check/seo-core-validation.php
+msgid "Manual diagnostic email"
+msgstr "Manual diagnostic email"
+
+#: includes/system-check/seo-core-validation.php
+msgid "Send saved report now"
+msgstr "Send saved report now"
+
+#: includes/system-check/seo-core-validation.php
+msgid "Historical post-release check"
+msgstr "Historical post-release check"
+
+#: includes/class-taxocommerce-system-check-auto-test.php
+msgid "HTTP audit callbacks"
+msgstr "HTTP audit callbacks"
+
+#: includes/class-taxocommerce-system-check-auto-test.php
+msgid "An automatic HTTP watchdog is unexpectedly registered."
+msgstr "An automatic HTTP watchdog is unexpectedly registered."
+
+#: includes/class-taxocommerce-system-check-auto-test.php
+msgid "HTTP callbacks are registered; jobs require an explicit start or resume."
+msgstr "HTTP callbacks are registered; jobs require an explicit start or resume."
+
+#: includes/system-check/seo-system-server-status.php
+msgid "Run the external collector manually from GitHub Actions. No periodic measurements are scheduled."
+msgstr "Run the external collector manually from GitHub Actions. No periodic measurements are scheduled."
+
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Results and state are stored in the existing HTTP audit inventory. Interrupted jobs require manual resumption; no permanent watchdog is scheduled."
+msgstr "Results and state are stored in the existing HTTP audit inventory. Interrupted jobs require manual resumption; no permanent watchdog is scheduled."

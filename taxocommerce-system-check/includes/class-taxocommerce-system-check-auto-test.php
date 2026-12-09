@@ -38,7 +38,7 @@ final class TaxoCommerce_System_Check_Auto_Test {
             'external_monitor' => array( 'diagnostics', __( 'Disponibilidad externa', 'taxocommerce-system-check' ) ),
             'modules'        => array( 'diagnostics', 'Registro de módulos activos' ),
             'url_engine'     => array( 'http', 'Motor y controles de auditoría HTTP' ),
-            'url_hooks'      => array( 'http', 'Acciones y watchdog del auditor' ),
+            'url_hooks'      => array( 'http', __( 'HTTP audit callbacks', 'taxocommerce-system-check' ) ),
             'module_export'  => array( 'reports', 'Exportación JSON de módulos' ),
             'legacy_exports'=> array( 'reports', 'Exportaciones del motor histórico' ),
             'report_json'    => array( 'reports', __( 'Contrato JSON de Autocheck', 'taxocommerce-system-check' ) ),
@@ -265,8 +265,7 @@ final class TaxoCommerce_System_Check_Auto_Test {
                 $hooks = array(
                     'admin_post_taxocommerce_system_check_http_json' => array( $audit, 'download_json' ),
                     $audit::HOOK => array( $audit, 'process_batch' ),
-                    $audit::RESUME_HOOK => array( $audit, 'watchdog' ),
-                    'init' => array( $audit, 'maybe_schedule_watchdog' ),
+                    'admin_post_' . $audit::ACTION => array( $audit, 'handle_action' ),
                 );
                 foreach ( $hooks as $hook => $callback ) {
                     if ( false === has_action( $hook, $callback ) ) {
@@ -274,15 +273,13 @@ final class TaxoCommerce_System_Check_Auto_Test {
                         return self::result( 'fail', sprintf( __( 'Falta el callback HTTP del hook %s.', 'taxocommerce-system-check' ), $hook ) );
                     }
                 }
-                $schedule = $audit::cron_intervals( array() );
-                if ( ! is_array( $schedule ) || ! isset( $schedule['tcs_five_minutes']['interval'] )
-                    || 300 !== (int) $schedule['tcs_five_minutes']['interval'] ) {
-                    return self::result( 'fail', __( 'El intervalo del vigilante HTTP es inválido.', 'taxocommerce-system-check' ) );
+                if ( false !== has_action( $audit::RESUME_HOOK ) ) {
+                    return self::result( 'fail', __( 'An automatic HTTP watchdog is unexpectedly registered.', 'taxocommerce-system-check' ) );
                 }
                 return self::result(
                     'pass',
-                    __( 'Callbacks HTTP y vigilancia de cinco minutos registrados y consistentes; no se activan procesos.', 'taxocommerce-system-check' ),
-                    array( 'hooks_checked' => count( $hooks ), 'watchdog_interval_seconds' => 300 )
+                    __( 'HTTP callbacks are registered; jobs require an explicit start or resume.', 'taxocommerce-system-check' ),
+                    array( 'hooks_checked' => count( $hooks ), 'automatic_watchdog' => false )
                 );
             case 'module_export':
                 return function_exists( 'taxocommerce_system_check_modules_json' )

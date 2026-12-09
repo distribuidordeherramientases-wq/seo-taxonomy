@@ -222,19 +222,6 @@ function seo_core_visual_dispatch($origin = 'manual_visual', $force = false) {
     return array('ok' => true, 'run_id' => $run_id);
 }
 
-function seo_core_visual_auto_dispatch_after_validation($event) {
-    if (!is_array($event) || ($event['scope'] ?? '') !== 'general') {
-        return;
-    }
-    $origin = sanitize_key((string) ($event['origin'] ?? ''));
-    $origins = (array) apply_filters('seo_core_visual_auto_run_origins', array('manual', 'plugin_update'));
-    if (!in_array($origin, $origins, true) || !seo_core_visual_is_configured()) {
-        return;
-    }
-    seo_core_visual_dispatch('auto_' . $origin, false);
-}
-add_action('seo_core_system_test_completed', 'seo_core_visual_auto_dispatch_after_validation', 30, 1);
-
 function seo_core_visual_admin_run() {
     if (!current_user_can('manage_options')) {
         wp_die(esc_html__('No tienes permisos para ejecutar este chequeo.', 'taxocommerce-system-check'));

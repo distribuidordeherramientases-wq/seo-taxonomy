@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.60
+ * Version: 0.2.61
  * Release Date: 2026-12-09
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.60' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.61' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -146,6 +146,9 @@ function taxocommerce_system_check_boot() {
         require_once $url_audit_module;
         TaxoCommerce_System_Check_URL_Audit::register_hooks();
     }
+
+    // Remove only retired events owned by this plugin; no diagnostic runs here.
+    add_action( 'init', 'taxocommerce_system_check_retire_automatic_checks', 5 );
 
     // Restore the existing signed endpoint when the standalone engine owns it.
     if ( function_exists( 'seo_server_status_register_external_monitor_route' ) && ! has_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' ) ) {
@@ -544,6 +547,48 @@ function taxocommerce_system_check_url_audit_screen() {
     echo '<div class="wrap">' . '<h1>' . esc_html__( 'Chequeos HTTP', 'taxocommerce-system-check' ) . '</h1>' . '<div class="notice notice-error">' . '<p>' . esc_html__( 'El módulo de auditoría HTTP no se ha cargado.', 'taxocommerce-system-check' ) . '</p>' . '</div>' . '</div>';
 }
 
+/**
+ * One-time, per-site migration of the retired schedules. No saved reports,
+ * manually requested HTTP batches, other plugins' events or log rotation change.
+ */
+function taxocommerce_system_check_retire_automatic_checks() {
+    $key = 'taxocommerce_system_check_manual_checks_migration';
+    $stored = get_option( $key, array() );
+    $state = is_array( $stored ) ? $stored : array();
+    $previous = $state;
+    $groups = array( 'http' => array( 'taxocommerce_system_check_url_watchdog' ) );
+    if ( defined( 'SEO_SYSTEM_FILE' ) && wp_normalize_path( (string) SEO_SYSTEM_FILE ) === wp_normalize_path( TAXOCOMMERCE_SYSTEM_CHECK_FILE ) ) {
+        $groups['diagnostics'] = array(
+            'seo_core_service_health_after_release',
+            'seo_system_diagnostics_scheduled_report',
+            'seo_system_diagnostics_after_update_report',
+        );
+    }
+    foreach ( $groups as $group => $hooks ) {
+        if ( ! empty( $state[ $group ] ) ) {
+            continue;
+        }
+        $complete = true;
+        foreach ( $hooks as $hook ) {
+            // A different active plugin can still own a historical shared hook.
+            if ( has_action( $hook ) ) {
+                $complete = false;
+                continue;
+            }
+            $result = wp_clear_scheduled_hook( $hook, array(), true );
+            if ( false === $result || is_wp_error( $result ) ) {
+                $complete = false;
+            }
+        }
+        if ( $complete ) {
+            $state[ $group ] = true;
+        }
+    }
+    if ( $previous !== $state ) {
+        update_option( $key, $state, true );
+    }
+}
+
 function taxocommerce_system_check_deactivate() {
     if ( class_exists( 'TaxoCommerce_System_Check_Log_Rotation', false ) ) {
         TaxoCommerce_System_Check_Log_Rotation::deactivate();
@@ -558,6 +603,7 @@ function taxocommerce_system_check_deactivate() {
     }
     wp_clear_scheduled_hook( 'seo_system_diagnostics_scheduled_report' );
     wp_clear_scheduled_hook( 'seo_system_diagnostics_after_update_report' );
+    wp_clear_scheduled_hook( 'seo_core_service_health_after_release' );
 }
 register_deactivation_hook( __FILE__, 'taxocommerce_system_check_deactivate' );
 

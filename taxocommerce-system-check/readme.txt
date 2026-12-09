@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.60
+Stable tag: 0.2.61
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,11 +25,11 @@ TaxoCommerce System Check helps administrators investigate their WordPress insta
 * Run a one-click sample of anonymous public navigation against configured language and native menus; optional market metadata enriches the sample. Advanced administrator-defined rules remain available. No other TaxoCommerce plugin is required.
 * When other TaxoCommerce plugins are active and registered by TaxoCommerce Core, run their available individual checks or use "Check all plugins" to process them sequentially, with progress and individual logs.
 
-Checks are administrator-initiated and generally read-only. A job cancellation or another explicitly selected administrative action may change its corresponding queue state. System Check does not silently execute the checks of other plugins or alter WooCommerce products.
+Checks are administrator-initiated and generally read-only. Periodic diagnostics, post-update checks and automatic email or visual dispatch are not scheduled. Interrupted HTTP scans require manual resumption; the explicitly enabled log rotation remains optional. A job cancellation or another explicitly selected administrative action may change its corresponding queue state. System Check does not silently execute the checks of other plugins or alter WooCommerce products.
 
 = External availability (optional) =
 
-The System > Availability and performance tab reads saved samples only. Configure a trusted external collector using the existing signed REST endpoint. This repository includes an optional GitHub Actions workflow with explicit enable variables, 5-minute nominal scheduling, reduced frequency during incidents and encrypted pending samples retained outside the hosting. GitHub scheduling is best effort, not a real-time SLA. Configure a trusted HTTPS webhook for notifications and recovery if desired. Keep the HMAC secret private; rotating it or changing the target requires an explicit reset of the selected external queue. No third-party requests are initiated by WordPress when this tab is opened.
+The System > Availability and performance tab reads saved samples only. Configure a trusted external collector using the existing signed REST endpoint. This repository includes an optional manually dispatched GitHub Actions workflow with explicit enable variables and encrypted pending samples retained outside the hosting. No periodic collection is scheduled. Chart coverage uses nominal five-minute buckets, not an uptime guarantee. Configure a trusted HTTPS webhook for notifications and recovery if desired. Keep the HMAC secret private; rotating it or changing the target requires an explicit reset of the selected external queue. No third-party requests are initiated by WordPress when this tab is opened.
 
 == Installation ==
 
@@ -65,6 +65,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.61 =
+* Cleanup 1/6 (#3426): remove obsolete post-release scheduling, periodic reports, automatic email/visual dispatch and the permanent HTTP watchdog. Clear only exact retired schedules owned by this plugin; preserve manual HTTP batches, manual resume, saved reports, signed external ingestion and optional debug-log rotation. No implicit full server, semantic or sitemap check when reading missing snapshots. Report panels no longer build live exports on opening. External collector workflow is manual. Add regression tests for the policy, Autocheck functionality and code check, and localize the changed controls in five languages.
 
 = 0.2.60 =
 * Complete 30 missing gettext keys for the Unused code tab, descriptions, controls, progress, report and guide in ES/EN/FR/DE/NL (150 translations); rebuild the five MO files and preserve all previous entries. Add a catalog regression. No audit engine, saved state, JSON identifiers or scheduling changes. Issue #3434.
