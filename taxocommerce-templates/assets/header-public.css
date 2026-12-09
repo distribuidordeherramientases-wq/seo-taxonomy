@@ -284,3 +284,13 @@ body.tct-footer-storefront #colophon.site-footer > .col-full {
 .tct-site-header .tct-header-item[style*="--tct-block-color"] {
     color: var(--tct-block-color);
 }
+
+/* Atomic properties apply only to the explicitly configured block instance. */
+.tct-site-header .tct-header-item[style*="--tct-block-size"] {font-size:var(--tct-block-size)}
+.tct-site-header .tct-header-item[style*="--tct-block-size"] .tct-header-title {font-size:1em}
+.tct-site-header .tct-header-item[style*="--tct-block-family"] {font-family:var(--tct-block-family)}
+.tct-site-header .tct-header-item[style*="--tct-block-weight"] {font-weight:var(--tct-block-weight)}
+.tct-site-header .tct-header-item[style*="--tct-block-weight"] .tct-header-title {font-weight:var(--tct-block-weight)}
+.tct-site-header .tct-header-item[style*="--tct-block-background"] {background-color:var(--tct-block-background)}
+.tct-site-header .tct-header-item[style*="--tct-block-line-height"] {line-height:var(--tct-block-line-height)}
+.tct-site-header .tct-header-item[style*="--tct-block-align"] {text-align:var(--tct-block-align)}
