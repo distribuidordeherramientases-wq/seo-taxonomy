@@ -114,15 +114,15 @@ expect_header( count( $embedded['blocks'] ) === 2, 'existing shortcode blocks ar
 expect_header( $embedded['blocks'][0]['text'] === '[taxocommerce_dependiente_moderno]', 'Dependiente shortcode survives save' );
 expect_header( $embedded['blocks'][1]['text'] === '[example_feature mode="compact"]', 'shortcode attributes survive save' );
 $style_model = TCT_Style_Model::defaults();
-expect_header( ! $style_model['parts']['header']['text_color'] && ! $style_model['parts']['footer']['text_color'], 'style controls default to off for both areas' );
+expect_header( ! $style_model['types']['text']['properties']['text_color'], 'style controls default off for shared Text type' );
 $style_model = TCT_Style_Model::normalize( array(
     'parts' => array(
         'header' => array( 'text_color' => true, 'unknown_property' => true ),
         'footer' => array( 'text_color' => false ),
     ),
 ) );
-expect_header( $style_model['parts']['header']['text_color'] && ! $style_model['parts']['footer']['text_color'], 'style controls can be enabled independently' );
-expect_header( ! isset( $style_model['parts']['header']['unknown_property'] ), 'unknown style controls never enter model' );
+expect_header( $style_model['types']['text']['properties']['text_color'], 'legacy per-area color control is upgraded to shared Text type' );
+expect_header( ! isset( $style_model['types']['text']['properties']['unknown_property'] ), 'unknown style controls never enter model' );
 $styled = TCT_Header_Editor::normalize( array(
     'blocks' => array(
         array( 'id' => 'styled', 'type' => 'title', 'text' => 'Título', 'style' => array( 'text_color' => '#123abc' ), 'enabled' => true ),
