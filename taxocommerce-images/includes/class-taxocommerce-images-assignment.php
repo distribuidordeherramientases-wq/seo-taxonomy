@@ -18,6 +18,7 @@ final class TaxoCommerce_Images_Assignment {
 
 	const PAGE_SIZE  = 25;
 	const BULK_LIMIT = 25;
+	const PRODUCT_ASSIGNMENT_POLICY = 2;
 
 	/**
 	 * Register explicit, authenticated administrator actions.
@@ -786,9 +787,11 @@ final class TaxoCommerce_Images_Assignment {
 		}
 		$assigned = 0;
 		$seen = 0;
-		$deadline = microtime( true ) + 8;
+		$priority = TaxoCommerce_Images_Load::priority( $process );
+		$budget = array( 1 => 3, 2 => 5, 3 => 6, 4 => 8, 5 => 11 )[ $priority ];
+		$deadline = microtime( true ) + $budget;
 		foreach ( $report['items'] as $item ) {
-			if ( $seen && 'product' === $scope && microtime( true ) >= $deadline ) { break; }
+			if ( $seen && 'product' === $scope && ( microtime( true ) >= $deadline || ( null !== TaxoCommerce_Images_Load::memory_percent() && TaxoCommerce_Images_Load::memory_percent() >= 75 ) ) ) { break; }
 			$id = absint( $item['id'] );
 			$candidates = self::candidates( $scope, $id, 1 );
 			$attachment = $candidates ? $candidates[0]['id'] : 0;
@@ -802,6 +805,8 @@ final class TaxoCommerce_Images_Assignment {
 			if ( $attachment && self::apply( $scope, $id, $attachment ) ) {
 				++$assigned;
 				if ( 'product' === $scope ) { update_post_meta( $id, '_taxocommerce_images_supplier_assignment', array( 'status' => 'assigned', 'attachment_id' => $attachment, 'source' => $candidates ? 'media' : 'supplier', 'at' => current_time( 'mysql' ) ) ); }
+			} elseif ( $attachment && 'product' === $scope && ! self::has_image( $scope, $id ) ) {
+				update_post_meta( $id, '_taxocommerce_images_supplier_assignment', array( 'status' => 'pending', 'code' => 'tci_supplier_assign_failed', 'at' => current_time( 'mysql' ) ) );
 			}
 			++$seen;
 			$after_id = max( $after_id, $id );
@@ -824,8 +829,9 @@ final class TaxoCommerce_Images_Assignment {
 		$order_sql = $order ? ' ORDER BY ' . implode( ', ', $order ) : ' ORDER BY image_url ASC';
 		$urls = array();
 		foreach ( $schema['keys'] as $key ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Identifiers prepared, order uses a fixed allowlist.
-			$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s' . $order_sql . ' LIMIT 3', $schema['table'], $key, absint( $id ), 'active' ) );
+			$legacy_guard = 'object_id' === $key && in_array( 'product_id', $schema['keys'], true ) ? ' AND (product_id IS NULL OR product_id = 0)' : '';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed optional clauses and allowlisted order; identifiers and input prepared.
+			$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s' . $legacy_guard . $order_sql . ' LIMIT 1', $schema['table'], $key, absint( $id ), 'active', '^[[:space:]]*https?://' ) );
 			foreach ( (array) $rows as $url ) {
 				$url = trim( (string) $url );
 				if ( preg_match( '#^https?://#i', $url ) && ! in_array( $url, $urls, true ) ) { $urls[] = $url; }
@@ -864,16 +870,17 @@ final class TaxoCommerce_Images_Assignment {
 		if ( ! $tmp ) { return new WP_Error( 'tci_supplier_temp', 'No se pudo crear el archivo temporal.' ); }
 		try {
 			$max = min( 8 * 1024 * 1024, wp_max_upload_size() );
+			if ( $max < 1 ) { return new WP_Error( 'tci_supplier_upload_limit', 'No hay espacio de subida disponible.' ); }
 			$response = wp_safe_remote_get( $url, array( 'timeout' => 8, 'redirection' => 2, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => $max + 1 ) );
-			if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
 				return new WP_Error( 'tci_supplier_http', 'No se pudo descargar la imagen del proveedor.' );
 			}
 			clearstatcache( true, $tmp );
 			$size = filesize( $tmp );
-			$info = wp_getimagesize( $tmp );
+			$info = $size && $size <= $max ? wp_getimagesize( $tmp ) : false;
 			$extensions = array( 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp' );
-			$mime = $info['mime'] ?? '';
-			if ( ! $size || $size > $max || ! isset( $extensions[ $mime ] ) || empty( $info[0] ) || empty( $info[1] ) || $info[0] * $info[1] > 16000000 ) {
+			$mime = is_array( $info ) ? ( $info['mime'] ?? '' ) : '';
+			if ( ! $size || $size > $max || ! is_array( $info ) || ! isset( $extensions[ $mime ] ) || empty( $info[0] ) || empty( $info[1] ) || $info[0] * $info[1] > 16000000 ) {
 				return new WP_Error( 'tci_supplier_invalid', 'Imagen no válida o superior al límite permitido.' );
 			}
 			$digest = hash_file( 'sha256', $tmp );
@@ -890,6 +897,7 @@ final class TaxoCommerce_Images_Assignment {
 				$file = get_attached_file( $attachment );
 				if ( $file && is_file( $file ) ) { update_post_meta( $attachment, '_taxocommerce_images_digest', hash_file( 'sha256', $file ) ); }
 				update_post_meta( $attachment, '_taxocommerce_images_supplier_source_digest', $digest );
+				if ( ! self::valid_media( $attachment ) ) { return new WP_Error( 'tci_supplier_media_invalid', 'La imagen importada no está disponible en Media.' ); }
 				return absint( $attachment );
 			} finally {
 				TaxoCommerce_Images_Maintenance::unlock( 'supplier_media_import' );
@@ -913,7 +921,13 @@ final class TaxoCommerce_Images_Assignment {
 		}
 		if ( $fresh ) { wp_cache_delete( self::state_option( $scope ), 'options' ); }
 		$state = get_option( self::state_option( $scope ), array() );
-		return is_array( $state ) ? $state : array();
+		$state = is_array( $state ) ? $state : array();
+		if ( 'product' === $scope && $state && self::PRODUCT_ASSIGNMENT_POLICY !== (int) ( $state['policy'] ?? 0 ) ) {
+			// A legacy pass excluded supplier-only products. Do not silently resume it
+			// under the broader, downloading policy or skip previously excluded IDs.
+			$state['status'] = 'stopped';
+		}
+		return $state;
 	}
 
 	private static function save_assignment_state( $scope, $state ) {
@@ -943,11 +957,12 @@ final class TaxoCommerce_Images_Assignment {
 		$measurement = TaxoCommerce_Images_Load::begin();
 		try {
 			$state = self::assignment_state( $scope );
-			if ( 'start' === $operation || empty( $state ) || 'complete' === ( $state['status'] ?? '' ) ) {
+			if ( 'start' === $operation || empty( $state ) || in_array( ( $state['status'] ?? '' ), array( 'complete', 'stopped' ), true ) ) {
 				$initial = self::missing( $scope, 1, 1 );
 				$state = array(
 					'run'          => wp_generate_uuid4(),
 					'scope'        => $scope,
+					'policy'       => 'product' === $scope ? self::PRODUCT_ASSIGNMENT_POLICY : 1,
 					'status'       => 'running',
 					'cursor'       => 0,
 					'total'        => absint( $initial['total'] ?? 0 ),
@@ -982,11 +997,11 @@ final class TaxoCommerce_Images_Assignment {
 				);
 			}
 			self::save_assignment_state( $scope, $state );
+			$sample = TaxoCommerce_Images_Load::finish( $process, $measurement, absint( $result['seen'] ?? 0 ) );
 			if ( 'running' === $state['status'] ) {
 				$background = TaxoCommerce_Images_Background::start( 'assignment_' . $scope, get_current_user_id() );
 				if ( is_wp_error( $background ) ) { throw new RuntimeException( $background->get_error_message() ); }
 			}
-			$sample = TaxoCommerce_Images_Load::finish( $process, $measurement, absint( $result['seen'] ?? 0 ) );
 
 			$response = array(
 				'done'  => 'complete' === $state['status'],
