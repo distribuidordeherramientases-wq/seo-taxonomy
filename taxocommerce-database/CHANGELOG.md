@@ -1,3 +1,7 @@
+## [0.4.25] — 2026-12-09 — Limpieza de código 5/6 (#3458)
+
+- Se eliminan cuatro funciones internas heredadas sin consumidores: pestañas duplicadas, reparación múltiple no utilizada, verificación de existencia de tabla y paginación duplicada. Se conservan las 17 acciones manuales, reparación individual, paginación activa, exportaciones y pruebas. Sin cambios en datos ni Database Lite.
+
 ## [0.4.24] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
 
 - El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes.

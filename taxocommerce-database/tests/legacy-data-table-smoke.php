@@ -39,6 +39,11 @@ tcdb_assert( false !== strpos( $src, "'sql' => 'Todas en SQL'" ), 'Original ZIP 
 tcdb_assert( false !== strpos( $src, "'both' => 'CSV + SQL'" ), 'Original ZIP combined option' );
 tcdb_assert( false !== strpos( $src, "'per_page', 100" ), 'Original paginated explorer' );
 tcdb_assert( false !== strpos( $src, "filter_column" ), 'Original column filters' );
+foreach ( array( 'seo_data_table_exists', 'seo_data_render_pagination' ) as $retired ) {
+    tcdb_assert( ! function_exists( 'TCDB_Legacy\\' . $retired ), 'Unused helper retired: ' . $retired );
+}
+tcdb_assert( false !== strpos( $src, 'LIMIT %d OFFSET %d' ), 'Explorer retains SQL paging' );
+tcdb_assert( 1 === substr_count( $src, 'paginate_links(' ), 'Single active pagination implementation retained' );
 $tables = \TCDB_Legacy\seo_data_get_tables();
 tcdb_assert( 2 === count( $tables ), 'Discovers SEO tables dynamically' );
 tcdb_assert( 'Nodos SEO' === $tables['wp_seo_nodes']['label'], 'Original table labels' );
