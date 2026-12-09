@@ -1,5 +1,5 @@
 = 0.4.25 (2026-12-09) =
-* Remove four unreferenced internal legacy helpers while retaining the active menu, individual SEO repair, all 17 cleanup actions, table explorer pagination and export hooks. No data or Database Lite changes. Issue #3458.
+* Remove four unreferenced internal legacy helpers while retaining the active menu, individual SEO repair, all 17 cleanup actions, table explorer pagination and export hooks. No data or Database Lite changes. WordPress 7.2 activation verified by the official preflight; run existing Database regressions in the selective STAGING validation. Issue #3458.
 
 = 0.4.24 (2026-12-08) =
 * Remove unnecessary gettext and deferred translation callbacks from technical Core registration; retain admin translations and plugin functions. Issue #3433.
