@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.59
+Stable tag: 0.2.60
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.60 =
+* Complete 30 missing gettext keys for the Unused code tab, descriptions, controls, progress, report and guide in ES/EN/FR/DE/NL (150 translations); rebuild the five MO files and preserve all previous entries. Add a catalog regression. No audit engine, saved state, JSON identifiers or scheduling changes. Issue #3434.
 
 = 0.2.59 =
 * Remove unnecessary gettext and deferred callback from optional technical Core registration. Keep diagnostic engines, administrative translations and Coherence recovery intact. Issue #3433.
