@@ -1,6 +1,7 @@
 ## [0.2.60] — 2026-12-09 — Traducciones de Código sin uso (#3434)
 
 - Complete 30 missing gettext keys for the Unused code tab, descriptions, controls, progress, report and guide in ES/EN/FR/DE/NL (150 translations); rebuild the five MO files and preserve all previous entries. Add a catalog regression. No audit engine, saved state, JSON identifiers or scheduling changes. Issue #3434.
+- Plugin Check compatibility: retain the verified same-device atomic log rename (no copy/delete fallback), correct its specific PHPCS exception and align the tested WordPress version with the 7.2 preflight activation.
 
 ## [0.2.59] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
 

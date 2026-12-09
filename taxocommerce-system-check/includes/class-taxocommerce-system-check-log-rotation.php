@@ -295,7 +295,7 @@ final class TaxoCommerce_System_Check_Log_Rotation {
                         self::record( 'blocked' );
                         return;
                     }
-                    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rename,WordPress.PHP.NoSilencedErrors.Discouraged -- Local same-device atomic rename; never copy or truncate an active log.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename,WordPress.PHP.NoSilencedErrors.Discouraged -- Verified local same-device atomic rename is required; WP_Filesystem move can fall back to copy/delete, which is unsafe for an active log.
                     if ( ! @rename( $target, $destination ) ) {
                         self::record( 'blocked' );
                         return;
