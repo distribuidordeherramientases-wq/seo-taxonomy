@@ -556,6 +556,7 @@ final class TaxoCommerce_Dependiente_Auto_Test {
 	private static function check_cron() {
 		if ( ! has_action( TaxoCommerce_Dependiente_Academy::CRON_HOOK ) ||
 			! has_action( TaxoCommerce_Dependiente_Maintenance::CRON_HOOK ) ||
+			! has_action( TaxoCommerce_Dependiente_Continuous_Training::HOOK ) ||
 			! has_action( 'tcd_original_linguista_worker' ) ) {
 			return self::fail( 'Falta registrar algún worker de aprendizaje, Lingüista o mantenimiento.' );
 		}
@@ -566,7 +567,7 @@ final class TaxoCommerce_Dependiente_Auto_Test {
 			return self::fail( 'M12 activo, pero falta planificación WordPress Cron.' );
 		}
 		if ( 'running' === (string) ( $academy['status'] ?? '' ) && ! wp_next_scheduled( TaxoCommerce_Dependiente_Academy::CRON_HOOK ) ) {
-			return self::skip( 'Academia en marcha sin tick programado ahora: puede depender del supervisor; comprobar avance real.' );
+			return self::skip( __( 'Academy is running without a scheduled tick. Check WP-Cron and the last saved progress.', 'taxocommerce-dependiente' ) );
 		}
 		return self::pass( 'Workers registrados; planificación M12 compatible con su estado. No se ejecuta ningún tick.' );
 	}

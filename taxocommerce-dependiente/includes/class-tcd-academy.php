@@ -283,8 +283,6 @@ final class TaxoCommerce_Dependiente_Academy {
         self::maybe_upgrade();
         add_action(self::CRON_HOOK,array(__CLASS__,'tick'));
         add_action('init',array(__CLASS__,'watchdog_running_process'));
-        add_filter('seo_process_supervisor_has_pending_work',array(__CLASS__,'filter_pending_work'),40,1);
-        add_filter('seo_process_supervisor_manager_targets',array(__CLASS__,'filter_manager_targets'),40,3);
         add_action('admin_post_tcd_academy_control',array(__CLASS__,'control'));
         add_action('admin_post_tcd_dependiente_export_json',array(__CLASS__,'export_json'));
     }
@@ -374,7 +372,6 @@ final class TaxoCommerce_Dependiente_Academy {
                             ),
                         ));
                         self::queue();
-                        self::nudge_manager();
                         self::log('quality_accepted_by_owner',array(
                             'user_id'=>get_current_user_id(),
                             'lesson'=>$lesson,'snapshot_id'=>$snapshot_id,
@@ -439,7 +436,6 @@ final class TaxoCommerce_Dependiente_Academy {
             if($retry)$changes['phase']='quality';
             self::save($changes);
             self::queue();
-            self::nudge_manager();
             self::log('started',array('lesson'=>$state['lesson'],'phase'=>$state['phase'],'run'=>$run,'quality_retry'=>$retry));
         }elseif('restart'===$action && in_array($state['status'],array('idle','stopped','error','completed'),true)){
             $m12_locked = false;
@@ -455,7 +451,6 @@ final class TaxoCommerce_Dependiente_Academy {
                     delete_option(self::WATCHDOG);
                     self::save(array_merge(self::initial_state(),array('status'=>'running','run_id'=>wp_generate_uuid4())));
                     self::queue();
-                    self::nudge_manager();
                     self::log('restarted');
                 }
             } finally {
@@ -505,7 +500,6 @@ final class TaxoCommerce_Dependiente_Academy {
             $cron_repaired=true;
         }
 
-        self::nudge_manager(0);
         self::trace('INFO','watchdog_wakeup',array(
             'lesson'=>absint($state['lesson']??0),
             'phase'=>(string)($state['phase']??''),
@@ -519,13 +513,12 @@ final class TaxoCommerce_Dependiente_Academy {
 
     /**
      * Recover a missing background worker while an authorized administrator
-     * views the Academy. Core's optional supervisor is not required.
+     * views the Academy. The worker is independent of other plugins.
      *
      * At most four standard, owner-locked ticks per admin request and 2 seconds
      * total; leave large catalogues and long quality tests to WP-Cron.
      */
     public static function admin_fallback_tick() {
-        if ( function_exists( 'seo_process_supervisor_nudge' ) ) return 0;
         if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) return 0;
         $state = self::state();
         if ( 'running' !== (string) ( $state['status'] ?? '' )
@@ -575,50 +568,6 @@ final class TaxoCommerce_Dependiente_Academy {
             'cron_repaired'=>$repaired?1:0,
             'next_tick'=>$next?gmdate('c',$next):'none',
         ));
-        self::nudge_manager($delay);
-    }
-
-    private static function nudge_manager($delay=0){
-        if(function_exists('seo_process_supervisor_nudge')){
-            self::trace('DEBUG','manager_nudge',array('delay'=>max(0,absint($delay))));
-            seo_process_supervisor_nudge(max(0,absint($delay)),'dependiente');
-        }else{
-            self::trace('WARN','manager_nudge_unavailable');
-        }
-    }
-
-    public static function filter_pending_work($pending){
-        return $pending || 'running'===(string)(self::state()['status']??'');
-    }
-
-    public static function filter_manager_targets($targets,$settings,$source){
-        if('running'!==(string)(self::state()['status']??''))return $targets;
-        $targets[]=array(
-            'type'=>'dependiente',
-            'data'=>array(),
-            'callback'=>array(__CLASS__,'manager_target_callback'),
-        );
-        return $targets;
-    }
-
-    public static function manager_target_callback($budget,$source,$target){
-        $started=microtime(true);
-        $budget=max(3,min(15,absint($budget)));
-        self::trace('DEBUG','manager_callback',array('budget'=>$budget,'source'=>(string)$source));
-        $worked=false;
-        $iterations=0;
-        // Consume a bounded number of consecutive chunks while budget
-        // remains. A formerly single-tick callback left CPU idle even at 5.
-        $max_ticks=TaxoCommerce_Dependiente_Load::priority()===5 ? 4 : (TaxoCommerce_Dependiente_Load::priority()===4 ? 2 : 1);
-        while($iterations<$max_ticks){
-            if('running'!==(string)(self::state()['status']??''))break;
-            if(get_option('tcd_learning_stop','')===(string)(self::state()['run_id']??''))break;
-            if($iterations>0 && microtime(true)-$started>=max(1,$budget-2))break;
-            self::tick();
-            $worked=true;
-            ++$iterations;
-        }
-        return $worked;
     }
 
     public static function tick(){

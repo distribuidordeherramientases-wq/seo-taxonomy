@@ -19,8 +19,6 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         add_action( 'wp_ajax_tcd_m12_progress', array( __CLASS__, 'ajax_progress' ) );
         add_action( 'wp_ajax_tcd_m12_step', array( __CLASS__, 'ajax_step' ) );
         add_action( 'init', array( __CLASS__, 'watchdog' ), 30 );
-        add_filter( 'seo_process_supervisor_has_pending_work', array( __CLASS__, 'filter_pending_work' ), 40, 1 );
-        add_filter( 'seo_process_supervisor_manager_targets', array( __CLASS__, 'filter_manager_targets' ), 40, 3 );
     }
 
     /** Source types, in dependency order, and their original lesson. */
@@ -238,47 +236,6 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         return max( 0, absint( $state['progress']['next_batch_at'] ?? 0 ) - time() );
     }
 
-    private static function nudge_manager( $delay ) {
-        if ( function_exists( 'seo_process_supervisor_nudge' ) ) {
-            try {
-                seo_process_supervisor_nudge( max( 0, absint( $delay ) ), 'dependiente' );
-            } catch ( Throwable $error ) {
-                // Optional supervisor failure must not invalidate committed work.
-            }
-        }
-    }
-
-    /** Existing optional supervisor, with no dependency on its installation. */
-    public static function filter_pending_work( $pending ) {
-        if ( $pending ) return true;
-        try {
-            return self::busy();
-        } catch ( Throwable $error ) {
-            return false;
-        }
-    }
-
-    public static function filter_manager_targets( $targets, $settings, $source ) {
-        try {
-            $state = self::state();
-            if ( self::active( $state ) && 0 === self::remaining_delay( $state ) ) {
-                $targets[] = array(
-                    'type' => 'dependiente_m12',
-                    'data' => array( 'snapshot_id' => absint( $state['id'] ) ),
-                    'callback' => array( __CLASS__, 'manager_target_callback' ),
-                );
-            }
-        } catch ( Throwable $error ) {
-            // A missing/unavailable M12 checkpoint must not block other plugins.
-        }
-        return $targets;
-    }
-
-    public static function manager_target_callback( $budget, $source, $target ) {
-        if ( (float) $budget < 1 ) return false;
-        return self::run_batch( absint( $target['data']['snapshot_id'] ?? 0 ), min( 5, (float) $budget ) );
-    }
-
     /** Repair an active but orphaned cron queue on ordinary WordPress visits. */
     public static function watchdog() {
         if ( wp_doing_cron() || wp_doing_ajax() ) return;
@@ -287,7 +244,6 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         if ( get_transient( self::WATCHDOG ) ) return;
         set_transient( self::WATCHDOG, 1, 30 );
         $locked = false;
-        $delay = null;
         try {
             $locked = self::acquire();
             if ( ! $locked ) return;
@@ -301,7 +257,6 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         } finally {
             if ( $locked ) self::release();
         }
-        if ( null !== $delay ) self::nudge_manager( $delay );
     }
 
     public static function control() {
@@ -333,7 +288,6 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         } finally {
             if ( $locked ) self::release();
         }
-        if ( 'started' === $notice ) self::nudge_manager( 0 );
         wp_safe_redirect( add_query_arg( 'tcd_m12_notice', $notice, admin_url( 'admin.php?page=taxocommerce-dependiente' ) ) . '#tcd-m12-training' );
         exit;
     }
@@ -623,7 +577,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
      * All drivers share one connection-owned lock, durable cooldown and worker.
      * Never run another snapshot requested by an old administrator tab.
      */
-    private static function run_batch( $snapshot_id = 0, $budget = 5, $browser = false ) {
+    private static function run_batch( $snapshot_id = 0, $budget = 5 ) {
         $locked = false;
         $state = array();
         $worked = false;
@@ -637,17 +591,6 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             if ( $wait ) {
                 self::schedule( $wait );
                 return false;
-            }
-            // Give the optional active supervisor the first opportunity to
-            // dispatch the due batch; a stalled supervisor cannot block us.
-            if ( $browser && function_exists( 'seo_process_supervisor_settings' ) ) {
-                try {
-                    $settings = seo_process_supervisor_settings();
-                    $due = absint( $state['progress']['next_batch_at'] ?? 0 );
-                    if ( ! empty( $settings['enabled'] ) && $due && time() < $due + 8 ) return false;
-                } catch ( Throwable $error ) {
-                    // The optional supervisor cannot prevent independent execution.
-                }
             }
             if ( ! self::ready() || (string) TaxoCommerce_Dependiente_Academy::state()['run_id'] !== $state['progress']['course'] || ! self::transactional_tables() ) {
                 throw new RuntimeException( 'm12_course_or_database_not_ready' );
@@ -692,7 +635,6 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         } finally {
             if ( $locked ) self::release();
         }
-        if ( null !== $next_delay ) self::nudge_manager( $next_delay );
         return $worked;
     }
 
@@ -789,7 +731,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         $raw = isset( $_POST['snapshot'] ) && is_string( $_POST['snapshot'] ) ? sanitize_text_field( wp_unslash( $_POST['snapshot'] ) ) : '';
         $snapshot = ctype_digit( $raw ) ? absint( $raw ) : 0;
         if ( ! $snapshot ) wp_send_json_error( array( 'message' => __( 'M12 could not read its checkpoint.', 'taxocommerce-dependiente' ) ), 400 );
-        self::run_batch( $snapshot, 5, true );
+        self::run_batch( $snapshot, 5 );
         self::send_progress( $snapshot );
     }
 
@@ -870,7 +812,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         }
         echo '</div><p><strong>' . esc_html__( 'Last saved progress', 'taxocommerce-dependiente' ) . ':</strong> ' . esc_html( $summary['last_progress_at'] ?: '—' ) . '</p>';
         if ( $summary['active'] ) {
-            echo '<p class="description">' . esc_html__( 'While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron or the optional process supervisor.', 'taxocommerce-dependiente' ) . '</p>';
+            echo '<p class="description">' . esc_html__( 'While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron.', 'taxocommerce-dependiente' ) . '</p>';
             $eligible = absint( $state['progress']['next_batch_at'] ?? 0 );
             echo '<p><strong>' . esc_html__( 'Next eligible batch', 'taxocommerce-dependiente' ) . ':</strong> ' . esc_html( $eligible ? wp_date( 'Y-m-d H:i:s', $eligible ) : '—' ) . '</p>';
             $next = wp_next_scheduled( self::HOOK );

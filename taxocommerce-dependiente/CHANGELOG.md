@@ -1,3 +1,7 @@
+## [0.3.70] — 2026-12-09 — Limpieza 3/6: workers independientes (#3391)
+
+- Cleanup 3/6 (#3391): retire the old central-supervisor registrations, callbacks, no-op compatibility branches and repeated manager-unavailable log warnings from Academy, M12 and Linguist. Keep native Cron, authenticated browser fallback, current worker locks, cooldowns, learning and checkpoints. Preserve the active Linguist worker and monitoring payload. Add independent-worker, functional Autocheck and Code Check regressions; update the administration guide in five languages.
+
 ## [0.3.69] — 2026-12-08 — Aviso de consumo de recursos en aprendizaje (#3421)
 
 - Añade una advertencia traducida en el selector de prioridad: el aprendizaje y mantenimiento pueden utilizar CPU y memoria de forma intensiva; recomienda prioridades 1–2 en alojamiento compartido y evitar trabajos simultáneos. Distingue la autorregulación local del límite global. No modifica la prioridad guardada, los procesos ni la tienda pública.

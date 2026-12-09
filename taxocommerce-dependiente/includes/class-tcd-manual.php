@@ -189,7 +189,7 @@ final class TaxoCommerce_Dependiente_Manual {
             <h3><?php esc_html_e( 'M12: mantenimiento y feedback', 'taxocommerce-dependiente' ); ?></h3>
             <p><?php esc_html_e( 'M12 actualiza conocimiento cuando cambian productos o contenidos y realiza revisiones incrementales. Las consultas, clics y aclaraciones pueden aportar evidencia, pero un único clic no activa una regla nueva: se exige repetición y validación.', 'taxocommerce-dependiente' ); ?></p>
             <p><?php esc_html_e( 'After a catalog or editorial update, use Start / resume continuous training M12 in the M12 panel. Only new or modified learning material is studied again. Stop preserves the checkpoint; failed or superseded sources remain pending for the next run. Do not restart the full course.', 'taxocommerce-dependiente' ); ?></p>
-            <p><?php esc_html_e( 'While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron or the optional process supervisor.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron.', 'taxocommerce-dependiente' ); ?></p>
             <p><?php esc_html_e( 'Use M12 learning diagnostics to review individual failures and deferred sources, export source observations for editors (CSV) or exam evidence for technical review (JSON), without restarting training. A failed ranking alone does not justify changing source content.', 'taxocommerce-dependiente' ); ?></p>
         </section>
 
@@ -378,7 +378,7 @@ final class TaxoCommerce_Dependiente_Manual {
                     </tbody>
                 </table>
             </div>
-            <p><?php esc_html_e( 'TaxoCommerce_Dependiente_Academy conserva un lock de ejecución y un watchdog que reprograma ticks desde administración si detecta inactividad. Cuando está disponible el supervisor de procesos, puede solicitarle trabajo; sin él utiliza la cola de WordPress. No presupongas que abrir o cerrar el navegador determina la ejecución.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'Academy uses its own execution lock and a watchdog to repair inactive queues. Background batches use WordPress Cron; an authorized administration view can advance eligible work if Cron stalls. Opening or closing the browser does not determine background execution.', 'taxocommerce-dependiente' ); ?></p>
             <p><?php esc_html_e( 'El log activo se guarda en uploads/taxocommerce-dependiente-private/learning.log, con archivos de protección de acceso web; rota a un máximo de 1 MiB. El archivo es diagnóstico y no reemplaza los snapshots ni un backup.', 'taxocommerce-dependiente' ); ?></p>
         </section>
 
