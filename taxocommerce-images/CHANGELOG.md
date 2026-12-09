@@ -1,3 +1,8 @@
+## [0.2.33] — 2026-12-09 — Borrado seguro de imágenes (#3457)
+
+- Borrado explícito y definitivo de candidatos sin uso y duplicados del último informe completo. Revalida referencias, huellas y archivos compartidos; protege originales y contenidos activos. Confirmación de copia de seguridad, permisos, lotes regulados, pausa/reanudación y registro de eliminadas, protegidas, errores y tamaño retirado. No elimina durante el análisis ni al abrir la pestaña. Issue #3457.
+- Las duplicadas referenciadas no se consolidan automáticamente. Si no puede comprobarse una referencia, se conserva la imagen. Mantener la pestaña abierta durante la operación; cerrar y continuar no reinicia el cursor.
+
 ## [0.2.32] — 2026-12-09 — Imagen principal de producto y asignación desatendida (#3448, #3444)
 
 - Imagen destacada local de productos: conservar la existente, reutilizar la galería propia o importar una única imagen activa del proveedor (principal/primera). Si no hay imagen válida, mantener pendiente para asignación manual. No cambiar las demás imágenes externas. Asignación por lotes adaptativos y worker firmado sin WP-Cron, con recuperación autenticada desde el navegador. Issues #3448 y #3444.
