@@ -2730,7 +2730,7 @@ function seo_server_status_render_mysql_resource_charts($metrics) {
     echo '</div>';
 }
 
-function seo_server_status_render_mysql_query_profile($profile) {
+function seo_server_status_render_mysql_query_profile($profile, $generated_at = 0) {
     $response_ms = isset($profile['response_ms']) && $profile['response_ms'] !== null ? (float) $profile['response_ms'] : null;
     $average_ms = (float) ($profile['average_ms'] ?? 0);
     $total_ms = (float) ($profile['total_ms'] ?? 0);
@@ -2745,7 +2745,10 @@ function seo_server_status_render_mysql_query_profile($profile) {
 
     echo '<div class="seo-status-card">';
     echo '<h2>' . esc_html__( 'Rendimiento de consultas MySQL', 'taxocommerce-system-check' ) . '</h2>';
-    echo '<p>Micro-batería de SELECTs de solo lectura ejecutada con la misma conexión que usa WordPress. Mide la latencia de este momento; no activa <code>SAVEQUERIES</code>, no guarda el SQL y no modifica datos.</p>';
+    echo '<p>Micro-batería de SELECTs de solo lectura ejecutada con la misma conexión que usa WordPress. Mide la latencia en el momento del chequeo; no activa <code>SAVEQUERIES</code>, no guarda el SQL y no modifica datos.</p>';
+    if ($generated_at > 0) {
+        echo '<p class="description">' . esc_html__( 'Último chequeo', 'taxocommerce-system-check' ) . ': ' . esc_html(date_i18n('Y-m-d H:i:s', $generated_at)) . '</p>';
+    }
     echo '<div class="seo-mysql-query-kpis">';
     echo '<div class="seo-mysql-query-kpi"><strong>Tiempo de respuesta</strong><div class="seo-mysql-query-kpi-value">' . ($response_ms === null ? 'N/D' : esc_html(number_format_i18n($response_ms, 2)) . ' ms') . '</div><span class="seo-muted">SELECT 1</span></div>';
     echo '<div class="seo-mysql-query-kpi"><strong>Tiempo medio</strong><div class="seo-mysql-query-kpi-value">' . esc_html(number_format_i18n($average_ms, 2)) . ' ms</div><span class="seo-muted">' . esc_html(number_format_i18n((int) ($profile['sample_count'] ?? 0))) . ' muestras</span></div>';
@@ -2784,9 +2787,12 @@ function seo_server_status_render_mysql_tab() {
     echo '<p>' . esc_html__( 'Configuracion, estadisticas, recursos observables y rendimiento de consultas de la base de datos actual.', 'taxocommerce-system-check' ) . '</p>';
 
     $resource_metrics = seo_server_status_runtime_resource_metrics();
-    $query_profile = seo_server_status_mysql_query_benchmark();
+    // Viewing a report must not run a fresh SQL benchmark.
+    $audit = function_exists('seo_system_mysql_audit_load_snapshot') ? seo_system_mysql_audit_load_snapshot() : array();
     seo_server_status_render_mysql_resource_charts($resource_metrics);
-    seo_server_status_render_mysql_query_profile($query_profile);
+    if (!empty($audit['query_profile'])) {
+        seo_server_status_render_mysql_query_profile($audit['query_profile'], (int) $audit['generated_at']);
+    }
 
     $db_name = DB_NAME;
     $mysql_version = seo_server_status_get_mysql_version();
@@ -2875,7 +2881,7 @@ function seo_server_status_render_mysql_tab() {
     seo_server_status_render_largest_tables_section();
 
     if (function_exists('seo_system_mysql_audit_render')) {
-        seo_system_mysql_audit_render();
+        seo_system_mysql_audit_render($audit);
     }
 }
 
