@@ -43,3 +43,10 @@
 .tct-style-panel{margin:14px 0;padding:12px;border:1px solid #c3c4c7;border-radius:6px}
 .tct-style-panel>summary{cursor:pointer;font-weight:600}
 .tct-style-panel .tct-header-field input[type=color]{height:38px;max-width:90px;padding:2px;cursor:pointer}
+
+.tct-header-block .button[title="Editar estilo del elemento"]{min-width:32px}
+.tct-style-panel .tct-style-property{padding:10px 0;border-bottom:1px solid #e0e0e0}
+.tct-style-panel .tct-style-property:last-child{border-bottom:0}
+.tct-style-panel .tct-style-inherit{display:flex;align-items:center;gap:8px;margin:6px 0}
+.tct-style-panel .tct-header-field{margin:5px 0}
+.tct-style-panel .tct-style-property>.button{margin-top:5px}
