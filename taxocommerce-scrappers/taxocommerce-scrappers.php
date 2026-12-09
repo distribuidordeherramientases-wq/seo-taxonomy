@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Scrappers
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-scrappers/
  * Description: External market and product research using the legacy Ojeador and Ingeniero engines with shared SerpApi and ScraperAPI connections.
- * Version: 0.1.24
- * Release Date: 2026-12-08
+ * Version: 0.1.25
+ * Release Date: 2026-12-09
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: David Perez
@@ -21,7 +21,7 @@ require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Scrappers_Autotest_Code::boot();
 
 
-define( 'TAXOCOMMERCE_SCRAPPERS_VERSION', '0.1.24' );
+define( 'TAXOCOMMERCE_SCRAPPERS_VERSION', '0.1.25' );
 define( 'TAXOCOMMERCE_SCRAPPERS_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SCRAPPERS_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SCRAPPERS_URL', plugin_dir_url( __FILE__ ) );

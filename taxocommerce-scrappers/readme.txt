@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: ecommerce, market-research, pricing, serpapi, scraperapi
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.24
+Stable tag: 0.1.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,9 @@ This plugin can connect to:
 The administrator supplies and controls all API credentials. Provider usage can incur external costs according to the administrator's provider plan.
 
 == Changelog ==
+
+= 0.1.25 =
+* Cleanup 3/6 (#3391): remove central-supervisor scheduling, callbacks, telemetry bridge and duplicate editorial worker from Ojeador and Ingeniero. Use native WP-Cron/Action Scheduler; editorial pause prevents new batches and resume uses the existing native step. Retain native research, editorial state, provider settings, data, existing scheduling frequency and read-only compatibility monitor. Verify independent scheduling and pause/stop without external requests; execute functional Autocheck and Code Check in CI. Update administration text in five languages.
 
 = 0.1.24 =
 * Register static Core module metadata without gettext or deferred initialization. Keep administrative translations and existing behavior unchanged. Issue #3433.
