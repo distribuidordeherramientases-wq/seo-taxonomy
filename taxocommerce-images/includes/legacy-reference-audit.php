@@ -777,7 +777,7 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
             return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
         }
         foreach ($option_rows as $row) {
-            if (in_array($row->option_name, array('taxocommerce_images_cleanup_report_v2','taxocommerce_images_labels_report_v2','taxocommerce_images_mutation_lock','taxocommerce_images_audit_state'), true)) { continue; }
+            if (in_array($row->option_name, array('taxocommerce_images_cleanup_report_v2','taxocommerce_images_labels_report_v2','taxocommerce_images_mutation_lock','taxocommerce_images_audit_state','taxocommerce_images_cleanup_delete_job','taxocommerce_images_cleanup_usage_window'), true)) { continue; }
             $option_ids = taxocommerce_images_refs_extract_ids(
                 $row->option_value,
                 $id_lookup,
