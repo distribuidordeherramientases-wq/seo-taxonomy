@@ -525,7 +525,7 @@ if (!function_exists('taxocommerce_images_refs_get_attachment_size')) {
  * una imagen válida aparezca por error en la lista de borrado.
  */
 if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
-    function taxocommerce_images_refs_build_usage_report($attachments) {
+    function taxocommerce_images_refs_build_usage_report($attachments, $strict = false) {
         global $wpdb;
 
         $usage = [];
@@ -584,6 +584,9 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Aggregate native post-thumbnail references without loading every WP_Post into memory; live relationships must not be cached.
         $thumbnail_rows = $wpdb->get_results("\n            SELECT pm.meta_value AS attachment_id, COUNT(DISTINCT pm.post_id) AS total\n            FROM {$wpdb->postmeta} pm\n            INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id\n            WHERE pm.meta_key = '_thumbnail_id'\n              AND p.post_status NOT IN ('trash', 'auto-draft')\n            GROUP BY pm.meta_value\n        ");
 
+        if ($strict && (!is_array($thumbnail_rows) || !empty($wpdb->last_error))) {
+            return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
+        }
         foreach ($thumbnail_rows as $row) {
             $register_usage($row->attachment_id, (int) $row->total);
         }
@@ -594,6 +597,9 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Cross-term image reference counts require a single fresh aggregation; persistent results could mark used images as unused.
         $term_thumbnail_rows = $wpdb->get_results("\n            SELECT meta_value AS attachment_id, COUNT(DISTINCT term_id) AS total\n            FROM {$wpdb->termmeta}\n            WHERE meta_key = 'thumbnail_id'\n            GROUP BY meta_value\n        ");
 
+        if ($strict && (!is_array($term_thumbnail_rows) || !empty($wpdb->last_error))) {
+            return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
+        }
         foreach ($term_thumbnail_rows as $row) {
             $register_usage($row->attachment_id, (int) $row->total);
         }
@@ -606,6 +612,9 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Scan WooCommerce comma-separated gallery data directly; no native API aggregates this format across products.
         $gallery_rows = $wpdb->get_results("\n            SELECT pm.post_id, pm.meta_value\n            FROM {$wpdb->postmeta} pm\n            INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id\n            WHERE pm.meta_key = '_product_image_gallery'\n              AND p.post_status NOT IN ('trash', 'auto-draft')\n        ");
 
+        if ($strict && (!is_array($gallery_rows) || !empty($wpdb->last_error))) {
+            return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
+        }
         foreach ($gallery_rows as $row) {
             $gallery_ids = array_unique(array_filter(array_map(
                 'absint',
@@ -624,6 +633,9 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
 
         $implicit_gallery_parent_ids = [];
 
+        if ($strict && (!is_array($content_rows) || !empty($wpdb->last_error))) {
+            return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
+        }
         foreach ($content_rows as $row) {
             $combined_content = (string) $row->post_content . "\n" .
                 (string) $row->post_excerpt . "\n" .
@@ -681,6 +693,9 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
             '%' . $wpdb->esc_like('"gallery') . '%'
         ));
 
+        if ($strict && (!is_array($postmeta_rows) || !empty($wpdb->last_error))) {
+            return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
+        }
         foreach ($postmeta_rows as $row) {
             $meta_ids = taxocommerce_images_refs_extract_ids(
                 $row->meta_value,
@@ -698,6 +713,9 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read current taxonomy descriptions across taxonomies; this is a one-off full reference inventory, not a reusable cached view.
         $term_description_rows = $wpdb->get_results("\n            SELECT term_taxonomy_id, description\n            FROM {$wpdb->term_taxonomy}\n            WHERE description <> ''\n        ");
 
+        if ($strict && (!is_array($term_description_rows) || !empty($wpdb->last_error))) {
+            return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
+        }
         foreach ($term_description_rows as $row) {
             $term_ids = taxocommerce_images_refs_extract_ids(
                 $row->description,
@@ -723,6 +741,9 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
             '%' . $wpdb->esc_like('"gallery') . '%'
         ));
 
+        if ($strict && (!is_array($termmeta_rows) || !empty($wpdb->last_error))) {
+            return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
+        }
         foreach ($termmeta_rows as $row) {
             $termmeta_ids = taxocommerce_images_refs_extract_ids(
                 $row->meta_value,
@@ -752,6 +773,9 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
             '%' . $wpdb->esc_like('"gallery') . '%'
         ));
 
+        if ($strict && (!is_array($option_rows) || !empty($wpdb->last_error))) {
+            return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
+        }
         foreach ($option_rows as $row) {
             if (in_array($row->option_name, array('taxocommerce_images_cleanup_report_v2','taxocommerce_images_labels_report_v2','taxocommerce_images_mutation_lock','taxocommerce_images_audit_state'), true)) { continue; }
             $option_ids = taxocommerce_images_refs_extract_ids(
@@ -778,6 +802,9 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
             '%' . $wpdb->esc_like('"gallery') . '%'
         ));
 
+        if ($strict && (!is_array($usermeta_rows) || !empty($wpdb->last_error))) {
+            return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
+        }
         foreach ($usermeta_rows as $row) {
             $user_ids = taxocommerce_images_refs_extract_ids(
                 $row->meta_value,
@@ -799,6 +826,9 @@ if (!function_exists('taxocommerce_images_refs_build_usage_report')) {
             '%' . $wpdb->esc_like('attachment_id') . '%'
         ));
 
+        if ($strict && (!is_array($comment_rows) || !empty($wpdb->last_error))) {
+            return new WP_Error('tci_reference_query_failed', 'No se pudieron comprobar todas las referencias de las imágenes.');
+        }
         foreach ($comment_rows as $row) {
             $comment_ids = taxocommerce_images_refs_extract_ids(
                 $row->comment_content,
