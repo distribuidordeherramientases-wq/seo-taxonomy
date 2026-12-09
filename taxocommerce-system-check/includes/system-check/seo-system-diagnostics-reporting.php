@@ -7,8 +7,7 @@
  * El correo prioriza incidencias; las descargas reúnen el estado técnico,
  * funcional y SEO sin contenidos personales.
  *
- * El envio automatico es opt-in: permanece desactivado hasta que un
- * administrador con manage_options lo habilita expresamente.
+ * Reports and email are manual; email requires explicit administrator consent.
  */
 defined('ABSPATH') || exit;
 
@@ -20,11 +19,7 @@ if (!defined('SEO_SYSTEM_DIAGNOSTICS_RECIPIENT')) {
     define('SEO_SYSTEM_DIAGNOSTICS_RECIPIENT', sanitize_email((string) get_option('admin_email', '')));
 }
 
-add_filter('cron_schedules', 'seo_system_diagnostics_cron_schedules');
-add_action('seo_system_diagnostics_scheduled_report', 'seo_system_diagnostics_handle_scheduled_report');
-add_action('seo_system_diagnostics_after_update_report', 'seo_system_diagnostics_handle_after_update_report');
-add_action('admin_init', 'seo_system_diagnostics_admin_init');
-add_action('init', 'seo_system_diagnostics_maybe_sync_schedule');
+add_action('admin_init', 'seo_system_diagnostics_add_privacy_policy_content');
 add_action('admin_notices', 'seo_system_diagnostics_maybe_render_export_panel');
 add_action('seo_system_diagnostics_reporting_actions', 'seo_system_diagnostics_render_export_panel', 10, 0);
 add_action('seo_system_reports_actions', 'seo_system_diagnostics_render_export_panel', 10, 0);
@@ -34,7 +29,6 @@ add_action('admin_post_seo_system_diagnostics_download_pdf', 'seo_system_diagnos
 add_action('admin_post_seo_system_diagnostics_download_json', 'seo_system_diagnostics_handle_download_json');
 add_action('admin_post_seo_system_diagnostics_download_server_json', 'seo_system_diagnostics_handle_download_server_json');
 add_action('admin_post_seo_system_diagnostics_download_validation_json', 'seo_system_diagnostics_handle_download_validation_json');
-add_action('seo_core_system_test_completed', 'seo_system_diagnostics_handle_core_test_completed', 20, 1);
 
 
 function seo_system_diagnostics_settings_option_name() {
@@ -47,12 +41,6 @@ function seo_system_diagnostics_state_option_name() {
 
 function seo_system_diagnostics_default_settings() {
     return array(
-        'enabled'              => 0,
-        'frequency'            => 'weekly',
-        'send_on_change'       => 1,
-        'send_recovery'        => 1,
-        'send_after_update'    => 1,
-        'send_after_every_run' => 1,
         'include_site_url'     => 1,
         'include_site_quality' => 1,
         'copy_to_admin'        => 1,
@@ -89,150 +77,11 @@ function seo_system_diagnostics_auto_send_authorized() {
 }
 
 /**
- * Clave estable de una ejecución para impedir correos duplicados.
- *
- * @param array $run
- * @return string
+ * Send a saved diagnostic only after an explicit administrator request.
+ * Retain the optional historical argument for compatibility; it cannot start checks.
  */
-function seo_system_diagnostics_completed_run_key($run) {
-    $run = is_array($run) ? $run : array();
-    $metadata = isset($run['metadata']) && is_array($run['metadata'])
-        ? $run['metadata']
-        : array();
-
-    $parts = array(
-        sanitize_key((string) ($run['scope'] ?? 'general')),
-        sanitize_key((string) ($run['origin'] ?? ($metadata['origin'] ?? 'manual'))),
-        (string) ((int) ($metadata['started_at'] ?? 0)),
-        (string) ((int) ($metadata['completed_at'] ?? 0)),
-        (string) ($metadata['duration_seconds'] ?? ''),
-        (string) ((int) ($run['result_count'] ?? 0)),
-    );
-
-    return hash('sha256', implode('|', $parts));
-}
-
-/**
- * Actualiza solo las capas complementarias. No vuelve a ejecutar Plugin
- * Validation y, por tanto, no puede provocar un bucle de envíos.
- *
- * @param string $reason
- */
-function seo_system_diagnostics_refresh_supplemental_checks($reason = 'completed_run') {
-    if (function_exists('seo_server_status_collect_snapshot') && function_exists('seo_server_status_store_snapshot')) {
-        seo_server_status_store_snapshot(seo_server_status_collect_snapshot(true));
-    }
-}
-
-/**
- * Envía el estado actualmente guardado sin volver a ejecutar la suite.
- * Puede ser utilizado por el botón manual y por el envío tras cada ejecución.
- *
- * @param string $reason
- * @param bool   $refresh_supplemental
- * @return array
- */
-function seo_system_diagnostics_send_current_report($reason = 'manual_send', $refresh_supplemental = true) {
-    if (!seo_system_diagnostics_auto_send_authorized()) {
-        return array('sent' => false, 'message' => 'El envío de diagnósticos no está autorizado.');
-    }
-
-    if ($refresh_supplemental) {
-        seo_system_diagnostics_refresh_supplemental_checks($reason);
-    }
-
+function seo_system_diagnostics_send_current_report($reason = 'manual_send', $refresh_supplemental = false) {
     return seo_system_diagnostics_generate_and_send($reason, false, true);
-}
-
-/**
- * Envía automáticamente un resumen después de cada ejecución completa que
- * haya sido autorizada. La clave de ejecución evita duplicados.
- *
- * @param array $run
- */
-function seo_system_diagnostics_handle_core_test_completed($run) {
-    if (!seo_system_diagnostics_auto_send_authorized()) {
-        return;
-    }
-
-    $settings = seo_system_diagnostics_get_settings();
-    if (isset($settings['send_after_every_run']) && empty($settings['send_after_every_run'])) {
-        return;
-    }
-
-    if (!empty($GLOBALS['seo_system_diagnostics_internal_refresh'])) {
-        return;
-    }
-
-    static $handled = array();
-    $run = is_array($run) ? $run : array();
-    $run_key = seo_system_diagnostics_completed_run_key($run);
-    if ($run_key === '' || isset($handled[$run_key])) {
-        return;
-    }
-    $handled[$run_key] = true;
-
-    $state = seo_system_diagnostics_get_state();
-    if (!empty($state['last_auto_run_key']) && hash_equals((string) $state['last_auto_run_key'], $run_key)) {
-        return;
-    }
-
-    $origin = sanitize_key((string) ($run['origin'] ?? 'completed_run'));
-    $refresh_supplemental = strpos($origin, 'manual_links_') !== 0;
-    $result = seo_system_diagnostics_send_current_report('completed_' . $origin, $refresh_supplemental);
-
-    $state = seo_system_diagnostics_get_state();
-    $state['last_auto_run_key'] = $run_key;
-    $state['last_auto_run_at'] = time();
-    $state['last_auto_run_origin'] = $origin;
-    $state['last_auto_run_sent'] = !empty($result['sent']);
-    $state['last_auto_run_message'] = sanitize_text_field((string) ($result['message'] ?? ''));
-    update_option(seo_system_diagnostics_state_option_name(), $state, false);
-}
-
-function seo_system_diagnostics_cron_schedules($schedules) {
-    if (!isset($schedules['weekly'])) {
-        $schedules['weekly'] = array('interval' => WEEK_IN_SECONDS, 'display' => 'Una vez por semana');
-    }
-    $schedules['monthly'] = array('interval' => 30 * DAY_IN_SECONDS, 'display' => 'Cada 30 días');
-    return $schedules;
-}
-
-function seo_system_diagnostics_maybe_sync_schedule() {
-    $settings = seo_system_diagnostics_get_settings();
-    $stored_frequency = get_option('taxocommerce_system_check_scheduled_frequency', '');
-    if (!$settings['enabled']) {
-        if (wp_next_scheduled('seo_system_diagnostics_scheduled_report')) {
-            wp_clear_scheduled_hook('seo_system_diagnostics_scheduled_report');
-        }
-        delete_option('taxocommerce_system_check_scheduled_frequency');
-        return;
-    }
-    if ($stored_frequency !== $settings['frequency'] || !wp_next_scheduled('seo_system_diagnostics_scheduled_report')) {
-        seo_system_diagnostics_sync_schedule($settings, true);
-    }
-}
-
-function seo_system_diagnostics_sync_schedule($settings = null, $force = false) {
-    if (!is_array($settings)) {
-        $settings = seo_system_diagnostics_get_settings();
-    }
-    if ($force || !$settings['enabled']) {
-        wp_clear_scheduled_hook('seo_system_diagnostics_scheduled_report');
-    }
-    if (!$settings['enabled']) {
-        delete_option('taxocommerce_system_check_scheduled_frequency');
-        return;
-    }
-    if (!wp_next_scheduled('seo_system_diagnostics_scheduled_report')) {
-        wp_schedule_event(time() + 300, $settings['frequency'], 'seo_system_diagnostics_scheduled_report');
-    }
-    update_option('taxocommerce_system_check_scheduled_frequency', $settings['frequency'], false);
-}
-
-function seo_system_diagnostics_admin_init() {
-    seo_system_diagnostics_add_privacy_policy_content();
-    seo_system_diagnostics_detect_version_change();
 }
 
 function seo_system_diagnostics_add_privacy_policy_content() {
@@ -240,54 +89,18 @@ function seo_system_diagnostics_add_privacy_policy_content() {
         return;
     }
 
-    $text = '<p>TaxoCommerce System Check puede enviar informes técnicos al administrador del sitio únicamente cuando un administrador activa expresamente esta función. El informe puede incluir un identificador aleatorio de instalación, el dominio si se autoriza, versiones técnicas, estado agregado del servidor y descripciones de incidencias funcionales, comerciales o SEO. No se envían pedidos, clientes, usuarios, contraseñas, cookies, contenidos completos de tablas ni contenidos completos de logs. El destinatario configurado por esta versión es <code>' . esc_html(seo_system_diagnostics_recipient()) . '</code>. Una vez aceptado el envío automático, cada ejecución completada del diagnóstico puede enviar un resumen de incidencias; la función puede desactivarse desde el propio panel de diagnóstico.</p>';
+    $text = '<p>TaxoCommerce System Check puede enviar informes técnicos al administrador del sitio únicamente cuando un administrador activa expresamente esta función. El informe puede incluir un identificador aleatorio de instalación, el dominio si se autoriza, versiones técnicas, estado agregado del servidor y descripciones de incidencias funcionales, comerciales o SEO. No se envían pedidos, clientes, usuarios, contraseñas, cookies, contenidos completos de tablas ni contenidos completos de logs. El destinatario configurado por esta versión es <code>' . esc_html(seo_system_diagnostics_recipient()) . '</code>. ' . esc_html__( 'Reports are sent only on explicit request; sending a report does not start another check.', 'taxocommerce-system-check' ) . '</p>';
     wp_add_privacy_policy_content('TaxoCommerce System Check', wp_kses_post($text));
 }
 
-function seo_system_diagnostics_detect_version_change() {
-    $version = seo_system_diagnostics_get_plugin_version();
-    $previous = get_option('taxocommerce_system_check_observed_plugin_version', '');
-    if ($version === '') {
-        return;
+function seo_system_diagnostics_generate_and_send($reason = 'manual_send', $refresh = false, $force = false) {
+    if (!$force || !current_user_can('manage_options') || !seo_system_diagnostics_auto_send_authorized()) {
+        return array('sent' => false, 'message' => __( 'Manual diagnostic email is not authorized.', 'taxocommerce-system-check' ));
     }
-    if ($previous !== '' && version_compare($version, $previous, '!=') ) {
-        $settings = seo_system_diagnostics_get_settings();
-        if ($settings['enabled'] && $settings['send_after_update'] && !wp_next_scheduled('seo_system_diagnostics_after_update_report')) {
-            wp_schedule_single_event(time() + 300, 'seo_system_diagnostics_after_update_report');
-        }
-    }
-    if ($previous !== $version) {
-        update_option('taxocommerce_system_check_observed_plugin_version', $version, false);
-    }
-}
-
-function seo_system_diagnostics_handle_scheduled_report() {
-    seo_system_diagnostics_generate_and_send('scheduled', true, false);
-}
-
-function seo_system_diagnostics_handle_after_update_report() {
-    seo_system_diagnostics_generate_and_send('plugin_update', true, false);
-}
-
-function seo_system_diagnostics_generate_and_send($reason = 'scheduled', $refresh = true, $force = false) {
     $settings = seo_system_diagnostics_get_settings();
-    if (!$force && !$settings['enabled']) {
-        return array('sent' => false, 'message' => 'El envío automático no está autorizado.');
-    }
-
-    if ($refresh) {
-        seo_system_diagnostics_refresh_checks($reason);
-    }
     $payload = seo_system_diagnostics_build_payload($reason, false);
     $hash = seo_system_diagnostics_payload_hash($payload);
     $state = seo_system_diagnostics_get_state();
-
-    if (!$force && !seo_system_diagnostics_should_send($payload, $hash, $state, $settings, $reason)) {
-        $state['last_checked_at'] = time();
-        $state['last_message'] = 'Sin cambios que requieran correo.';
-        update_option(seo_system_diagnostics_state_option_name(), $state, false);
-        return array('sent' => false, 'skipped' => true, 'message' => 'Sin cambios que requieran correo.');
-    }
 
     $recipients = array(seo_system_diagnostics_recipient());
     if ($settings['copy_to_admin']) {
@@ -707,24 +520,6 @@ function seo_system_diagnostics_payload_hash($payload) {
         }, (array) ($payload['incidents'] ?? array())),
     );
     return hash('sha256', wp_json_encode($fingerprint));
-}
-
-function seo_system_diagnostics_should_send($payload, $hash, $state, $settings, $reason) {
-    if ($reason === 'plugin_update' && $settings['send_after_update']) {
-        return true;
-    }
-    if (empty($state['last_hash'])) {
-        return true;
-    }
-    $current_count = (int) ($payload['summary']['total_incidents'] ?? 0);
-    $previous_count = (int) ($state['last_incident_count'] ?? 0);
-    if ($current_count === 0 && $previous_count > 0) {
-        return (bool) $settings['send_recovery'];
-    }
-    if (!$settings['send_on_change']) {
-        return true;
-    }
-    return !hash_equals((string) $state['last_hash'], (string) $hash);
 }
 
 function seo_system_diagnostics_build_subject($payload) {
@@ -1767,9 +1562,7 @@ function seo_system_diagnostics_render_export_panel($context = 'auto') {
         .seo-diag-explain-body ul{margin:8px 0 0 20px}
         @media(max-width:782px){.seo-diag-export-head{display:block}.seo-diag-export-actions{margin-top:12px}.seo-diag-count-grid{grid-template-columns:repeat(2,minmax(120px,1fr))}}
     </style>';
-    if ('updated_sent' === $message) {
-        echo '<p style="margin:0 0 12px;color:#1d6b43;font-weight:700;">' . esc_html__( 'Análisis actualizado y resumen enviado automáticamente.', 'taxocommerce-system-check' ) . '</p>';
-    } elseif ('updated' === $message) {
+    if ('updated' === $message) {
         echo '<p style="margin:0 0 12px;color:#1d6b43;font-weight:700;">' . esc_html__( 'Análisis actualizado correctamente.', 'taxocommerce-system-check' ) . '</p>';
     } elseif ('refresh_error' === $message) {
         echo '<p style="margin:0 0 12px;color:#b32d2e;font-weight:700;">' . esc_html__( 'No se pudo completar la actualización. Revisa el registro de errores.', 'taxocommerce-system-check' ) . '</p>';
@@ -1986,9 +1779,7 @@ function seo_system_diagnostics_render_report_page() {
     echo '<h1>' . esc_html__( 'Informe completo TaxoCommerce System Check', 'taxocommerce-system-check' ) . '</h1>';
     echo '<p>' . esc_html__( 'Auditoría técnica, funcional, comercial, SEO y semántica preparada para revisión interna, un analista externo o una IA.', 'taxocommerce-system-check' ) . '</p>';
 
-    if ('updated_sent' === $message) {
-        echo '<div class="notice notice-success is-dismissible">' . '<p>' . esc_html__( 'Auditoría actualizada y resumen enviado automáticamente.', 'taxocommerce-system-check' ) . '</p>' . '</div>';
-    } elseif ('updated' === $message) {
+    if ('updated' === $message) {
         echo '<div class="notice notice-success is-dismissible">' . '<p>' . esc_html__( 'Auditoría actualizada correctamente.', 'taxocommerce-system-check' ) . '</p>' . '</div>';
     } elseif ('refresh_error' === $message) {
         echo '<div class="notice notice-error is-dismissible">' . '<p>' . esc_html__( 'No se pudo completar la actualización. Revisa el registro de errores.', 'taxocommerce-system-check' ) . '</p>' . '</div>';
@@ -2057,12 +1848,7 @@ function seo_system_diagnostics_handle_refresh_report() {
 
     try {
         seo_system_diagnostics_refresh_checks('manual');
-        if (seo_system_diagnostics_auto_send_authorized()) {
-            $send_result = seo_system_diagnostics_generate_and_send('manual_refresh', false, true);
-            $message = !empty($send_result['sent']) ? 'updated_sent' : 'updated';
-        } else {
-            $message = 'updated';
-        }
+        $message = 'updated';
     } catch (Throwable $exception) {
         if (function_exists('seo_system_private_log')) {
             seo_system_private_log(
