@@ -64,10 +64,8 @@ final class TCT_Header_Renderer {
                     $prefix  = 'tct-' . ( 'footer' === $part ? 'footer' : 'header' ) . '-' . strtolower( $market ) . '-' . $device . '-' . $index;
                     $content = self::block( $block, $market, $prefix );
                     if ( '' !== $content ) {
-                        $block_style = TCT_Style_Model::sanitize_block_style( $block['style'] ?? array() );
-                        $style_attr  = isset( $block_style['text_color'] )
-                            ? ' style="--tct-block-color:' . esc_attr( $block_style['text_color'] ) . '"'
-                            : '';
+                        $declarations = TCT_Style_Model::css_declarations( $block['style'] ?? array() );
+                        $style_attr = '' !== $declarations ? ' style="' . esc_attr( $declarations ) . '"' : '';
                         $html .= '<div class="tct-header-item tct-header-item--' . esc_attr( $block['type'] ) . '" data-block="' . esc_attr( $block['id'] ) . '"' . $style_attr . '>' . $content . '</div>';
                     }
                 }
