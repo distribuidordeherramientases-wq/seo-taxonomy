@@ -14,6 +14,7 @@ function did_action( $hook ) { return 'init' === $hook ? 1 : 0; }
 function plugin_dir_path( $path ) { return dirname( $path ) . '/'; }
 function plugin_dir_url( $path ) { return 'https://example.test/wp-content/plugins/taxocommerce-database/'; }
 function add_action( $event, $callback, $priority = 10 ) { return true; }
+function add_filter( $event, $callback, $priority = 10 ) { return true; }
 function register_activation_hook( $file, $callback ) { return true; }
 function admin_url( $path = '' ) { return 'https://example.test/wp-admin/' . $path; }
 $GLOBALS['tcdb_menu_calls'] = array();
@@ -57,7 +58,7 @@ foreach ( array( 'Errores en datos', 'Limpieza BBDD', 'Exportar BBDD', 'Resumen 
 }
 // Both original export engines must be available from the single top-level tab.
 // Both export engines are rendered from one tab; legacy export bookmarks still work.
-if ( 1 !== substr_count( $source, "=> array( 'Exportar BBDD'," )
+if ( 1 !== substr_count( $source, "=> array( __( 'Exportar BBDD', 'taxocommerce-database' )," )
     || false !== strpos( $source, "'table:export'          =>" )
     || false === strpos( $source, 'seo_clean_db_render_export_tab();' )
     || false === strpos( $source, 'seo_data_render_export( \TCDB_Legacy\seo_data_get_tables() );' )
