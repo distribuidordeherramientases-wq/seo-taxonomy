@@ -291,12 +291,13 @@ final class TCT_Style_Model {
         $model = self::defaults();
         foreach ( self::TEXT_PROPERTIES as $property ) {
             $model['types']['text']['properties'][ $property ] = isset( $_POST[ 'enabled_' . $property ] );
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Dynamic allowlisted keys and scalar values are validated below.
-            $posted = $_POST[ 'global_' . $property ] ?? null;
+            // Dynamic property names come exclusively from the allowlisted Text catalog.
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Unslashed here, type checked and sanitized immediately below.
+            $posted = isset( $_POST[ 'global_' . $property ] ) ? wp_unslash( $_POST[ 'global_' . $property ] ) : null;
             if ( ! is_string( $posted ) ) {
                 wp_die( esc_html__( 'Valor general de estilo no válido.', 'taxocommerce-templates' ), '', array( 'response' => 400 ) );
             }
-            $value = self::sanitize_value( $property, sanitize_text_field( wp_unslash( $posted ) ) );
+            $value = self::sanitize_value( $property, sanitize_text_field( $posted ) );
             if ( null === $value ) {
                 wp_die( esc_html__( 'Valor general de estilo no válido.', 'taxocommerce-templates' ), '', array( 'response' => 400 ) );
             }
