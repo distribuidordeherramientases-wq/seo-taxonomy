@@ -153,7 +153,8 @@ final class TCT_Style_Model {
             }
         }
         if ( ! empty( $raw['inherit'] ) && is_array( $raw['inherit'] ) ) {
-            $clean['inherit'] = array_values( array_unique( array_intersect( self::TEXT_PROPERTIES, $raw['inherit'] ) ) );
+            $requested = array_filter( $raw['inherit'], 'is_string' );
+            $clean['inherit'] = array_values( array_unique( array_intersect( self::TEXT_PROPERTIES, $requested ) ) );
         }
         return $clean;
     }
@@ -228,9 +229,10 @@ final class TCT_Style_Model {
         return self::normalize( json_decode( $json, true ) );
     }
 
+    /** Compatibility helper; the first phase exposes Text properties to all areas. */
     public static function enabled( $part, $property ) {
         $model = self::read();
-        return ! empty( $model['parts'][ $part ][ $property ] );
+        return ! empty( $model['types']['text']['properties'][ $property ] );
     }
 
     /** Safe filesystem operation with no PHP/CSS execution or code editing. */
@@ -348,41 +350,4 @@ final class TCT_Style_Model {
         echo '</form></div>';
     }
 }
-        check_admin_referer( 'tct_style_model_save' );
-        $model = self::defaults();
-        $model['parts']['header']['text_color'] = isset( $_POST['header_text_color'] );
-        $model['parts']['footer']['text_color'] = isset( $_POST['footer_text_color'] );
-        $result = self::write( $model );
-        if ( is_wp_error( $result ) ) {
-            wp_die( esc_html( $result->get_error_message() ), '', array( 'back_link' => true ) );
-        }
-        wp_safe_redirect( add_query_arg( array( 'page' => 'taxocommerce-templates', 'tab' => 'styles', 'tct_styles_saved' => 1 ), admin_url( 'admin.php' ) ) );
-        exit;
-    }
 
-    public static function render() {
-        if ( ! current_user_can( 'manage_options' ) ) {
-            return;
-        }
-        $model = self::read();
-        echo '<div class="wrap"><h2>' . esc_html__( 'Modelo de estilos', 'taxocommerce-templates' ) . '</h2>';
-        echo '<p>' . esc_html__( 'Activa únicamente los controles que quieras ofrecer al editar un bloque. Cabecera y Pie usan el mismo formulario de estilo, sin alterar sus diseños actuales.', 'taxocommerce-templates' ) . '</p>';
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only success message, write protected by nonce.
-        if ( isset( $_GET['tct_styles_saved'] ) ) {
-            echo '<div class="notice notice-success inline"><p>' . esc_html__( 'Modelo de estilos guardado en un archivo JSON de esta instalación.', 'taxocommerce-templates' ) . '</p></div>';
-        }
-        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-        echo '<input type="hidden" name="action" value="tct_style_model_save">';
-        wp_nonce_field( 'tct_style_model_save' );
-        echo '<table class="widefat striped" style="max-width:760px"><thead><tr><th>' . esc_html__( 'Propiedad', 'taxocommerce-templates' ) . '</th><th>' . esc_html__( 'Cabecera', 'taxocommerce-templates' ) . '</th><th>' . esc_html__( 'Pie de página', 'taxocommerce-templates' ) . '</th></tr></thead><tbody>';
-        echo '<tr><th scope="row">' . esc_html__( 'Color del texto', 'taxocommerce-templates' ) . '</th>';
-        foreach ( array( 'header', 'footer' ) as $part ) {
-            $name = $part . '_text_color';
-            echo '<td><label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1" ' . checked( ! empty( $model['parts'][ $part ]['text_color'] ), true, false ) . '> ' . esc_html__( 'Habilitar', 'taxocommerce-templates' ) . '</label></td>';
-        }
-        echo '</tr></tbody></table>';
-        echo '<p class="description">' . esc_html__( 'Desactivar un control lo oculta en el editor, pero no borra los valores guardados. Los cambios de estilos de los bloques solo llegan a la web al publicar Cabecera o Pie.', 'taxocommerce-templates' ) . '</p>';
-        submit_button( __( 'Guardar modelo de estilos', 'taxocommerce-templates' ) );
-        echo '</form></div>';
-    }
-}
