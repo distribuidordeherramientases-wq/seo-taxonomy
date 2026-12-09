@@ -818,7 +818,8 @@ final class TaxoCommerce_Images_Assignment {
 	/** Registered active URLs for this exact product; never infer identity by title. */
 	public static function supplier_urls( $id ) {
 		$schema = self::supplier_image_schema();
-		if ( ! $schema || ! absint( $id ) ) { return array(); }
+		if ( ! absint( $id ) ) { return array(); }
+		if ( ! $schema ) { return self::catalog_image_urls( $id ); }
 		global $wpdb;
 		$order = array();
 		foreach ( array( 'is_primary', 'position', 'id' ) as $column ) {
@@ -838,7 +839,41 @@ final class TaxoCommerce_Images_Assignment {
 			}
 			if ( $urls ) { break; }
 		}
-		return $urls;
+		return $urls ? $urls : self::catalog_image_urls( $id );
+	}
+
+	/** Fallback for imported, accepted inventory rows whose external gallery was not populated. */
+	private static function catalog_image_urls( $id ) {
+		global $wpdb;
+		static $available = null;
+		$table = $wpdb->prefix . 'seo_proveedores_productos';
+		if ( null === $available ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read optional inventory schema, no dependency on Suppliers.
+			$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+			$available = false;
+			if ( $exists === $table ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Compatibility with historical inventory schema.
+				$columns = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ) );
+				$available = ! $wpdb->last_error && ! array_diff( array( 'id', 'object_id', 'estado_seleccion', 'imagenes' ), $columns );
+			}
+		}
+		if ( ! $available ) { return array(); }
+		$selected = absint( get_post_meta( $id, '_seo_proveedor_catalogo_id', true ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Only accepted rows linked to this exact WooCommerce product; never guess by title or SKU.
+		$rows = $wpdb->get_col( $wpdb->prepare(
+			"SELECT imagenes FROM %i WHERE object_id=%d AND estado_seleccion IN ('aceptado','publicado','actualizar') AND imagenes IS NOT NULL AND imagenes<>'' ORDER BY (id=%d) DESC,id DESC LIMIT 1",
+			$table, absint( $id ), $selected
+		) );
+		if ( ! $rows || $wpdb->last_error ) { return array(); }
+		$value = trim( (string) $rows[0] );
+		$decoded = json_decode( $value, true );
+		$items = is_array( $decoded ) ? $decoded : preg_split( '/[\r\n|]+/', $value );
+		foreach ( $items as $item ) {
+			if ( ! is_string( $item ) ) { continue; }
+			$url = trim( $item );
+			if ( preg_match( '#^https?://#i', $url ) ) { return array( $url ); }
+		}
+		return array();
 	}
 
 	/** Reuse an indexed exact duplicate only after checking its actual bytes. */
