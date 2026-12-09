@@ -1,0 +1,128 @@
+<?php
+/** Offline deletion regression with temporary fixture files only. */
+define( 'ABSPATH', __DIR__ );
+class WP_Error {
+	private $code; private $message;
+	public function __construct( $code, $message ) { $this->code = $code; $this->message = $message; }
+	public function get_error_code() { return $this->code; }
+	public function get_error_message() { return $this->message; }
+}
+function is_wp_error( $value ) { return $value instanceof WP_Error; }
+function absint( $v ) { return abs( (int) $v ); }
+function current_user_can( $cap, $id = 0 ) { return 110 !== (int) $id; }
+function get_current_user_id() { return 7; }
+function current_time( $format ) { return '2026-12-09 15:00:00'; }
+function wp_cache_delete( $key, $group ) {}
+function wp_normalize_path( $path ) { return $path; }
+function wp_basename( $path ) { return basename( $path ); }
+function apply_filters( $name, $value, $id ) { return $value; }
+function get_option( $key, $default = false ) { return $GLOBALS['opts'][$key] ?? $default; }
+function update_option( $key, $value, $autoload = false ) { $GLOBALS['opts'][$key] = $value; return true; }
+function get_post( $id ) { return $GLOBALS['posts'][$id] ?? null; }
+function get_post_status( $id ) { return isset( $GLOBALS['posts'][$id] ) ? $GLOBALS['posts'][$id]->post_status : false; }
+function get_post_field( $field, $id ) { return $GLOBALS['posts'][$id]->{$field} ?? 0; }
+function wp_attachment_is_image( $id ) { return isset( $GLOBALS['files'][$id] ) && isset( $GLOBALS['posts'][$id] ); }
+function get_attached_file( $id, $unfiltered = false ) { return $GLOBALS['files'][$id] ?? false; }
+function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['meta'][$id][$key] ?? ''; }
+function update_post_meta( $id, $key, $value ) { $GLOBALS['meta'][$id][$key] = $value; return true; }
+function taxocommerce_images_refs_get_attachment_files( $id ) { return isset( $GLOBALS['files'][$id] ) ? array( $GLOBALS['files'][$id] ) : array(); }
+function taxocommerce_images_refs_build_usage_report( $posts, $strict = false ) {
+	if ( ! $strict || $GLOBALS['fail_references'] ) { return new WP_Error( 'fixture_ref_error', 'Unavailable' ); }
+	$usage = array();
+	foreach ( $posts as $post ) { $usage[$post->ID] = 102 === $post->ID ? 1 : 0; }
+	return $usage;
+}
+function wp_delete_attachment( $id, $force = false ) {
+	if ( ! $force ) { throw new RuntimeException( 'Expected explicit deletion' ); }
+	$GLOBALS['deleted'][] = $id;
+	$post = $GLOBALS['posts'][$id];
+	unlink( $GLOBALS['files'][$id] );
+	unset( $GLOBALS['posts'][$id] );
+	return $post;
+}
+class FixtureDB {
+	public $posts = 'wp_posts';
+	public $postmeta = 'wp_postmeta';
+	public $termmeta = 'wp_termmeta';
+	public $prefix = 'wp_';
+	public $last_error = '';
+	public function esc_like( $v ) { return $v; }
+	public function prepare( $query, ...$args ) { return array( $query, count( $args ) === 1 && is_array( $args[0] ) ? $args[0] : $args ); }
+	public function get_col( $prepared ) {
+		list( $query, $args ) = $prepared;
+		if ( strpos( $query, 'SELECT DISTINCT p.ID' ) !== false ) {
+			$cursor = $args[7];
+			return array_slice( array_values( array_filter( range( 101, 110 ), function ( $id ) use ( $cursor ) { return $id > $cursor && isset( $GLOBALS['posts'][$id] ); } ) ), 0, $args[8] );
+		}
+		if ( strpos( $query, 'SELECT DISTINCT pm.post_id' ) !== false ) { return 106 === (int) $args[2] ? array( 111 ) : array(); }
+		if ( strpos( $query, 'SHOW COLUMNS' ) !== false ) { return array( 'image_url' ); }
+		throw new RuntimeException( 'Unexpected get_col: ' . $query );
+	}
+	public function get_var( $prepared ) {
+		list( $query, $args ) = $prepared;
+		if ( strpos( $query, 'SHOW TABLES' ) !== false ) { return 'wp_seo_supplier_images' === $args[0] ? $args[0] : null; }
+		if ( strpos( $query, "meta_key='_thumbnail_id'" ) !== false ) { return '105' === $args[1] ? 1 : null; }
+		if ( strpos( $query, "meta_key='thumbnail_id'" ) !== false ) { return null; }
+		if ( strpos( $query, 'SELECT 1 FROM %i WHERE (' ) !== false ) { return strpos( implode( ' ', $args ), 'image-109.png' ) !== false ? 1 : null; }
+		throw new RuntimeException( 'Unexpected get_var: ' . $query );
+	}
+}
+class TaxoCommerce_Images_Assignment {
+	public static function scopes() { return array( 'product' => 'Products', 'page' => 'Pages' ); }
+}
+class TaxoCommerce_Images_Load {
+	public static function batch_size( $mode ) { return 25; }
+	public static function priority( $mode ) { return 5; }
+	public static function begin() { return array(); }
+	public static function memory_percent() { return 10; }
+	public static function finish( $mode, $measure, $processed ) { return array( 'items' => $processed ); }
+}
+class TaxoCommerce_Images_Maintenance {
+	public static $report = array( 'run' => 'report-1', 'status' => 'complete' );
+	public static $held = array();
+	public static $removed = 0;
+	public static function state( $mode ) { return self::$report; }
+	public static function lock( $name ) { if ( isset( self::$held[$name] ) ) { return false; } self::$held[$name] = true; return true; }
+	public static function unlock( $name ) { unset( self::$held[$name] ); }
+	public static function local_file( $path ) { return is_string( $path ) && is_file( $path ) && strpos( realpath( $path ), $GLOBALS['root'] . DIRECTORY_SEPARATOR ) === 0; }
+	public static function record_cleanup_removal( $run, $bytes ) { ++self::$removed; }
+}
+function check_delete( $ok, $message ) { if ( ! $ok ) { throw new RuntimeException( 'FAIL: ' . $message ); } echo 'PASS: ' . $message . PHP_EOL; }
+$GLOBALS['root'] = sys_get_temp_dir() . '/tci-delete-' . bin2hex( random_bytes( 8 ) );
+mkdir( $GLOBALS['root'] );
+$GLOBALS['posts'] = $GLOBALS['files'] = $GLOBALS['meta'] = $GLOBALS['opts'] = $GLOBALS['deleted'] = array();
+$GLOBALS['fail_references'] = false;
+$GLOBALS['wpdb'] = new FixtureDB();
+require dirname( __DIR__ ) . '/includes/class-taxocommerce-images-delete.php';
+try {
+	foreach ( range( 100, 111 ) as $id ) {
+		$file = $GLOBALS['root'] . '/image-' . $id . '.png';
+		file_put_contents( $file, in_array( $id, array( 100, 102, 103, 104 ), true ) ? 'identical' : 'fixture-' . $id );
+		$GLOBALS['files'][$id] = $file;
+		$GLOBALS['posts'][$id] = (object) array( 'ID' => $id, 'post_status' => 'inherit', 'post_parent' => 107 === $id ? 900 : 0 );
+		$status = 100 === $id ? 'keeper' : ( in_array( $id, array( 102, 103, 104 ), true ) ? 'duplicate' : 'unused' );
+		$GLOBALS['meta'][$id] = array( '_taxocommerce_images_cleanup_result' => array( 'run' => 'report-1', 'status' => $status, 'duplicate' => 104 === $id ? 999 : 100 ), '_taxocommerce_images_digest' => hash_file( 'sha256', $file ) );
+	}
+	$GLOBALS['posts'][900] = (object) array( 'ID' => 900, 'post_status' => 'publish' );
+	$GLOBALS['files'][111] = $GLOBALS['files'][106];
+	file_put_contents( $GLOBALS['files'][108], 'changed-after-report' );
+	$job = array( 'status' => 'running', 'actor' => 7, 'report_run' => 'report-1', 'cursor' => 0, 'reviewed' => 0, 'removed' => 0, 'protected' => 0, 'errors' => 0, 'saved_bytes' => 0, 'recent' => array() );
+	$GLOBALS['fail_references'] = true;
+	$result = TaxoCommerce_Images_Delete::batch( $job );
+	check_delete( is_wp_error( $result ) && ! $GLOBALS['deleted'], 'reference check failure prevents any deletion' );
+	$GLOBALS['fail_references'] = false;
+	$result = TaxoCommerce_Images_Delete::batch( array_merge( $job, array( 'report_run' => 'old' ) ) );
+	check_delete( is_wp_error( $result ) && ! $GLOBALS['deleted'], 'stale report cannot authorize deletion' );
+	$result = TaxoCommerce_Images_Delete::batch( array_merge( $job, array( 'status' => 'paused' ) ) );
+	check_delete( is_wp_error( $result ) && ! $GLOBALS['deleted'], 'paused job cannot delete' );
+	$result = TaxoCommerce_Images_Delete::batch( $job );
+	check_delete( ! is_wp_error( $result ), 'safe batch finishes' );
+	check_delete( array( 101, 103 ) === $GLOBALS['deleted'], 'only unused attachment and unreferenced verified duplicate removed' );
+	check_delete( 'complete' === $result['status'] && 10 === $result['reviewed'] && 2 === $result['removed'] && 8 === $result['protected'], 'progress and protected totals persist' );
+	check_delete( is_file( $GLOBALS['files'][100] ) && is_file( $GLOBALS['files'][102] ) && is_file( $GLOBALS['files'][106] ), 'keeper, used duplicate and shared file preserved' );
+	check_delete( 2 === TaxoCommerce_Images_Maintenance::$removed && $result['saved_bytes'] > 0, 'only confirmed removed files counted' );
+	check_delete( ! TaxoCommerce_Images_Maintenance::$held, 'locks released on every outcome' );
+} finally {
+	foreach ( glob( $GLOBALS['root'] . '/*' ) as $file ) { unlink( $file ); }
+	rmdir( $GLOBALS['root'] );
+}
