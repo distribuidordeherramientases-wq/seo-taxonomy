@@ -881,49 +881,91 @@ function seo_core_system_test_semantic_category_is_ancestor($ancestor_id, $desce
  * hoja del proveedor y que tambien este respaldada por el titulo del producto.
  * Se usa solo como evidencia adicional para contradicciones fuertes.
  */
-function seo_core_system_test_semantic_best_internal_category_match($supplier_leaf_tokens, $title_tokens, $category_token_map, $category_name_map) {
-    $supplier_leaf_tokens = array_values((array) $supplier_leaf_tokens);
-    if (!$supplier_leaf_tokens) {
-        return array();
-    }
-
-    $best = array();
-    $best_score = 0.0;
+function seo_core_system_test_semantic_category_match_index($category_token_map) {
+    $index = array('ids' => array(), 'counts' => array(), 'postings' => array());
     foreach ((array) $category_token_map as $term_id => $category_tokens) {
         $category_tokens = array_values((array) $category_tokens);
         if (!$category_tokens) {
             continue;
         }
-
-        $supplier_overlap = seo_core_system_test_semantic_token_overlap($supplier_leaf_tokens, $category_tokens);
-        $title_overlap = seo_core_system_test_semantic_token_overlap($title_tokens, $category_tokens);
-        $overlap_count = count($supplier_overlap);
-        if ($overlap_count === 0 || count($title_overlap) === 0) {
-            continue;
+        // Positions preserve the original iteration order, including score ties.
+        $position = count($index['ids']);
+        $index['ids'][$position] = $term_id;
+        $index['counts'][$position] = count($category_tokens);
+        $variants = array();
+        foreach ($category_tokens as $token) {
+            foreach (seo_core_system_test_semantic_token_variants($token) as $variant) {
+                $variants[$variant] = true;
+            }
         }
-
-        $supplier_ratio = $overlap_count / max(1, count($supplier_leaf_tokens));
-        $category_ratio = $overlap_count / max(1, count($category_tokens));
-        $score = min($supplier_ratio, $category_ratio);
-
-        // Exige equivalencia fuerte de la hoja, no mera coincidencia con una
-        // palabra generica de una ruta larga.
-        if ($score < 0.75) {
-            continue;
-        }
-        if ($score > $best_score) {
-            $best_score = $score;
-            $best = array(
-                'term_id' => absint($term_id),
-                'name' => (string) ($category_name_map[$term_id] ?? ''),
-                'score' => round($score, 3),
-                'shared_tokens' => $supplier_overlap,
-            );
+        foreach ($variants as $variant => $unused) {
+            $index['postings'][$variant][] = $position;
         }
     }
+    return $index;
+}
 
+/**
+ * Find the same strong match using a request-local category index.
+ * A supplied index belongs to the current category token map only.
+ */
+function seo_core_system_test_semantic_best_internal_category_match($supplier_leaf_tokens, $title_tokens, $category_token_map, $category_name_map, $index = null) {
+    $supplier_leaf_tokens = array_values((array) $supplier_leaf_tokens);
+    if (!$supplier_leaf_tokens) {
+        return array();
+    }
+    if ($index === null) {
+        $index = seo_core_system_test_semantic_category_match_index($category_token_map);
+    }
+
+    $supplier_matches = array();
+    foreach ($supplier_leaf_tokens as $token) {
+        foreach (seo_core_system_test_semantic_token_variants($token) as $variant) {
+            foreach (($index['postings'][$variant] ?? array()) as $position) {
+                $supplier_matches[$position][(string) $token] = true;
+            }
+        }
+    }
+    if (!$supplier_matches) {
+        return array();
+    }
+
+    $title_matches = array();
+    foreach ((array) $title_tokens as $token) {
+        foreach (seo_core_system_test_semantic_token_variants($token) as $variant) {
+            foreach (($index['postings'][$variant] ?? array()) as $position) {
+                if (isset($supplier_matches[$position])) {
+                    $title_matches[$position] = true;
+                }
+            }
+        }
+    }
+    ksort($supplier_matches, SORT_NUMERIC);
+    $best = array();
+    $best_score = 0.0;
+    foreach ($supplier_matches as $position => $matches) {
+        if (!isset($title_matches[$position])) {
+            continue;
+        }
+        $overlap_count = count($matches);
+        $supplier_ratio = $overlap_count / max(1, count($supplier_leaf_tokens));
+        $category_ratio = $overlap_count / max(1, $index['counts'][$position]);
+        $score = min($supplier_ratio, $category_ratio);
+        if ($score < 0.75 || $score <= $best_score) {
+            continue;
+        }
+        $term_id = $index['ids'][$position];
+        $best_score = $score;
+        $best = array(
+            'term_id' => absint($term_id),
+            'name' => (string) ($category_name_map[$term_id] ?? ''),
+            'score' => round($score, 3),
+            'shared_tokens' => array_keys($matches),
+        );
+    }
     return $best;
 }
+
 
 /**
  * Crea una accion priorizada para el informe.
@@ -1184,6 +1226,8 @@ function seo_core_system_test_semantic_snapshot() {
     );
 
     $snapshot['categories'] = $category_counts;
+    // Build at most once, and only if a published product needs a strong match.
+    $category_match_index = null;
 
     /* ---------------------------------------------------------------------
      * PRODUCTOS
@@ -1644,11 +1688,15 @@ function seo_core_system_test_semantic_snapshot() {
                 if ($supplier_leaf_tokens && $supplier_supported && !$assigned_supported) {
                     $product_counts['supplier_category_review']++;
 
+                    if ($category_match_index === null) {
+                        $category_match_index = seo_core_system_test_semantic_category_match_index($category_token_map);
+                    }
                     $best_internal = seo_core_system_test_semantic_best_internal_category_match(
                         $supplier_leaf_tokens,
                         $title_tokens,
                         $category_token_map,
-                        $category_name_map
+                        $category_name_map,
+                        $category_match_index
                     );
                     $best_term_id = absint($best_internal['term_id'] ?? 0);
                     $best_is_assigned_or_parented = false;

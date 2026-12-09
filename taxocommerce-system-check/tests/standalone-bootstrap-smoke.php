@@ -98,3 +98,9 @@ foreach ( array( 'manual-policy-smoke.php', 'auto-test-guide-smoke.php', 'code-c
         exit( $tcs_status );
     }
 }
+
+foreach ( array( 'semantic-index-smoke.php', 'mysql-snapshot-smoke.php' ) as $tcs_test ) {
+    $tcs_status = 1;
+    passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/' . $tcs_test ), $tcs_status );
+    if ( 0 !== $tcs_status ) exit( $tcs_status );
+}

@@ -1299,8 +1299,8 @@ function seo_system_diagnostics_build_server_export_payload($profile = 'ai') {
         'report_format_version' => 2,
         'report_scope' => 'technical_server_security',
         'technical_snapshot' => seo_system_diagnostics_export_recursive($server, 0, 'technical_snapshot'),
-        'mysql_audit' => function_exists('seo_system_mysql_audit_collect')
-            ? seo_system_diagnostics_export_recursive(seo_system_mysql_audit_collect(), 0, 'mysql_audit')
+        'mysql_audit' => function_exists('seo_system_mysql_audit_load_snapshot')
+            ? seo_system_diagnostics_export_recursive(seo_system_mysql_audit_load_snapshot() ?: array('available' => false), 0, 'mysql_audit')
             : array('available' => false),
         'mysql_history' => function_exists('seo_system_mysql_audit_load_history')
             ? seo_system_diagnostics_export_recursive(array(

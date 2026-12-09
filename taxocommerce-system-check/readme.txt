@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.61
+Stable tag: 0.2.62
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.62 =
+* Cleanup 2/6 (#3426): build the semantic category variant index once per diagnostic, preserve matching scores, tokens and tie order, and avoid repeated exhaustive category normalization per product. Store the latest explicitly collected SQL audit without autoload, retain existing history, and render the benchmark and export from the saved audit. Basic database metadata remains readable. Add equivalence, operation-count and passive SQL regression tests.
 
 = 0.2.61 =
 * Cleanup 1/6 (#3426): remove obsolete post-release scheduling, periodic reports, automatic email/visual dispatch and the permanent HTTP watchdog. Clear only exact retired schedules owned by this plugin; preserve manual HTTP batches, manual resume, saved reports, signed external ingestion and optional debug-log rotation. No implicit full server, semantic or sitemap check when reading missing snapshots. Report panels no longer build live exports on opening. External collector workflow is manual. Add regression tests for the policy, Autocheck functionality and code check, and localize the changed controls in five languages.

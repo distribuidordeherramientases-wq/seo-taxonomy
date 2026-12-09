@@ -1,3 +1,7 @@
+## [0.2.62] — 2026-12-09 — Limpieza 2/6: optimización semántica y SQL (#3426)
+
+- Cleanup 2/6 (#3426): build the semantic category variant index once per diagnostic, preserve matching scores, tokens and tie order, and avoid repeated exhaustive category normalization per product. Store the latest explicitly collected SQL audit without autoload, retain existing history, and render the benchmark and export from the saved audit. Basic database metadata remains readable. Add equivalence, operation-count and passive SQL regression tests.
+
 ## [0.2.61] — 2026-12-09 — Limpieza 1/6: diagnósticos bajo demanda (#3426)
 
 - Cleanup 1/6 (#3426): remove obsolete post-release scheduling, periodic reports, automatic email/visual dispatch and the permanent HTTP watchdog. Clear only exact retired schedules owned by this plugin; preserve manual HTTP batches, manual resume, saved reports, signed external ingestion and optional debug-log rotation. No implicit full server, semantic or sitemap check when reading missing snapshots. Report panels no longer build live exports on opening. External collector workflow is manual. Add regression tests for the policy, Autocheck functionality and code check, and localize the changed controls in five languages.

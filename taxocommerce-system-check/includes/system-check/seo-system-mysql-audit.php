@@ -230,7 +230,22 @@ function seo_system_mysql_audit_history_entry($audit = null) {
     );
 }
 
+/**
+ * Read the last explicitly collected SQL audit without generating another.
+ */
+function seo_system_mysql_audit_load_snapshot() {
+    $audit = get_option('taxocommerce_system_check_mysql_snapshot_v1', array());
+    return is_array($audit) && !empty($audit['generated_at']) && isset($audit['schema']['name']) && $audit['schema']['name'] === 'seo-system-mysql-audit'
+        && isset($audit['runtime'], $audit['database'], $audit['custom'], $audit['plans'], $audit['summary'], $audit['query_profile'])
+        ? $audit : array();
+}
+
 function seo_system_mysql_audit_store_history($audit = null) {
+    if (!is_array($audit)) {
+        $audit = seo_system_mysql_audit_collect();
+    }
+    // One non-autoloaded copy, updated only when a diagnostic is collected.
+    update_option('taxocommerce_system_check_mysql_snapshot_v1', $audit, false);
     $entry = seo_system_mysql_audit_history_entry($audit);
     $history = seo_system_mysql_audit_load_history();
     $last = $history ? end($history) : null;
@@ -649,8 +664,15 @@ function seo_system_mysql_audit_snapshot_checks() {
     return $checks;
 }
 
-function seo_system_mysql_audit_render() {
-    $audit = seo_system_mysql_audit_collect();
+function seo_system_mysql_audit_render($audit = null) {
+    if ($audit === null) {
+        $audit = seo_system_mysql_audit_load_snapshot();
+    }
+    if (!$audit) {
+        echo '<div class="seo-status-card"><p>' . esc_html__( 'No hay diagnóstico guardado. Ejecuta primero la comprobación.', 'taxocommerce-system-check' ) . '</p></div>';
+        seo_system_mysql_audit_render_history();
+        return;
+    }
     $runtime = (array)$audit['runtime'];
     $vars = (array)$runtime['variables'];
     $status = (array)$runtime['status'];
@@ -660,6 +682,7 @@ function seo_system_mysql_audit_render() {
 
     echo '<div class="seo-status-card">';
     echo '<h2>' . esc_html__( 'Auditoría SQL de TaxoCommerce SEO', 'taxocommerce-system-check' ) . '</h2>';
+    echo '<p class="description">' . esc_html__( 'Último chequeo', 'taxocommerce-system-check' ) . ': ' . esc_html(date_i18n('Y-m-d H:i:s', (int) $audit['generated_at'])) . '</p>';
     echo '<p>Solo lectura: revisa señales MySQL, tablas propias, índices y planes <code>EXPLAIN</code>. No crea ni elimina índices.</p>';
 
     echo '<div class="seo-mysql-query-kpis">';
