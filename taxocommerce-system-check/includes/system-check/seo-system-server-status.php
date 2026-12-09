@@ -77,9 +77,9 @@ function seo_server_status() {
     if (!empty($snapshot) && (int) ($snapshot['schema_version'] ?? 0) < 4) {
         $snapshot = array();
     }
+    // A missing report is not permission to start a diagnostic.
     if (empty($snapshot['checks'])) {
-        $snapshot = seo_server_status_collect_snapshot(false);
-        $snapshot['persisted'] = false;
+        $snapshot = array();
     }
     $GLOBALS['seo_server_status_current_snapshot'] = $snapshot;
 
@@ -92,7 +92,14 @@ function seo_server_status() {
     seo_server_status_render_tabs($active_tab);
 
     echo '<div class="seo-status-panel">';
-    seo_server_status_render_compact_health($snapshot);
+    if (empty($snapshot['checks'])) {
+        if ('summary' === $active_tab) {
+            echo '</div></div>';
+            return;
+        }
+    } else {
+        seo_server_status_render_compact_health($snapshot);
+    }
 
     switch ($active_tab) {
         case 'php':
@@ -155,7 +162,7 @@ function seo_server_status_render_run_button($snapshot) {
     if ($generated > 0) {
         echo '<span class="description">Último chequeo guardado: ' . esc_html(date_i18n('Y-m-d H:i', $generated)) . '</span>';
     } else {
-        echo '<span class="description">' . esc_html__( 'Vista rápida sin guardar. Ejecuta el chequeo completo para crear una referencia y calcular tendencia.', 'taxocommerce-system-check' ) . '</span>';
+        echo '<span class="description">' . esc_html__( 'No hay diagnóstico guardado. Ejecuta primero la comprobación.', 'taxocommerce-system-check' ) . '</span>';
     }
     echo '</div>';
 }
@@ -1099,6 +1106,7 @@ function seo_server_status_monitor_setup_box() {
 
     echo '<details class="seo-status-card" style="margin:12px 0 16px;">';
     echo '<summary style="cursor:pointer;font-weight:600;">' . esc_html__( 'Configuración del monitor externo de GitHub', 'taxocommerce-system-check' ) . '</summary>';
+    echo '<p class="seo-muted">' . esc_html__( 'Run the external collector manually from GitHub Actions. No periodic measurements are scheduled.', 'taxocommerce-system-check' ) . '</p>';
     echo '<p class="seo-muted">' . esc_html__( 'Guarda estos tres valores como Secrets del repositorio. El secreto solo se muestra a administradores de WordPress.', 'taxocommerce-system-check' ) . '</p>';
     echo '<table class="seo-status-table"><tbody>';
     echo '<tr><td><strong>SEO_MONITOR_TARGET_URL</strong></td><td><code>' . esc_html(home_url('/')) . '</code></td></tr>';
@@ -2317,10 +2325,7 @@ function seo_server_status_get_current_snapshot() {
         return $GLOBALS['seo_server_status_current_snapshot'];
     }
     $snapshot = seo_server_status_load_snapshot();
-    if (empty($snapshot['checks'])) {
-        $snapshot = seo_server_status_collect_snapshot(false);
-    }
-    return $snapshot;
+    return (int) ($snapshot['schema_version'] ?? 0) >= 4 ? $snapshot : array();
 }
 
 function seo_server_status_status_label($status) {
@@ -2385,7 +2390,7 @@ function seo_server_status_get_reporting_snapshot($refresh = false) {
     if (!empty($snapshot) && (int) ($snapshot['schema_version'] ?? 0) < 4) {
         $snapshot = array();
     }
-    if (empty($snapshot['checks'])) {
+    if ($refresh) {
         $snapshot = seo_server_status_collect_snapshot(true);
         seo_server_status_store_snapshot($snapshot);
         $snapshot = seo_server_status_load_snapshot();
@@ -2393,7 +2398,7 @@ function seo_server_status_get_reporting_snapshot($refresh = false) {
     return array(
         'schema_version' => 1,
         'generated_at'   => (int) ($snapshot['generated_at'] ?? 0),
-        'health'         => $snapshot['health'] ?? seo_server_status_health_summary($snapshot['checks'] ?? array()),
+        'health'         => $snapshot['health'] ?? (empty($snapshot['checks']) ? array_merge(seo_server_status_health_summary(array()), array('score' => null)) : seo_server_status_health_summary($snapshot['checks'])),
         'trend'          => $snapshot['trend'] ?? array('new' => 0, 'resolved' => 0),
         'checks'         => array_values(array_filter((array) ($snapshot['checks'] ?? array()), static function ($check) {
             return ($check['status'] ?? 'info') !== 'ok';
@@ -2725,7 +2730,7 @@ function seo_server_status_render_mysql_resource_charts($metrics) {
     echo '</div>';
 }
 
-function seo_server_status_render_mysql_query_profile($profile) {
+function seo_server_status_render_mysql_query_profile($profile, $generated_at = 0) {
     $response_ms = isset($profile['response_ms']) && $profile['response_ms'] !== null ? (float) $profile['response_ms'] : null;
     $average_ms = (float) ($profile['average_ms'] ?? 0);
     $total_ms = (float) ($profile['total_ms'] ?? 0);
@@ -2740,7 +2745,10 @@ function seo_server_status_render_mysql_query_profile($profile) {
 
     echo '<div class="seo-status-card">';
     echo '<h2>' . esc_html__( 'Rendimiento de consultas MySQL', 'taxocommerce-system-check' ) . '</h2>';
-    echo '<p>Micro-batería de SELECTs de solo lectura ejecutada con la misma conexión que usa WordPress. Mide la latencia de este momento; no activa <code>SAVEQUERIES</code>, no guarda el SQL y no modifica datos.</p>';
+    echo '<p>Micro-batería de SELECTs de solo lectura ejecutada con la misma conexión que usa WordPress. Mide la latencia en el momento del chequeo; no activa <code>SAVEQUERIES</code>, no guarda el SQL y no modifica datos.</p>';
+    if ($generated_at > 0) {
+        echo '<p class="description">' . esc_html__( 'Último chequeo', 'taxocommerce-system-check' ) . ': ' . esc_html(date_i18n('Y-m-d H:i:s', $generated_at)) . '</p>';
+    }
     echo '<div class="seo-mysql-query-kpis">';
     echo '<div class="seo-mysql-query-kpi"><strong>Tiempo de respuesta</strong><div class="seo-mysql-query-kpi-value">' . ($response_ms === null ? 'N/D' : esc_html(number_format_i18n($response_ms, 2)) . ' ms') . '</div><span class="seo-muted">SELECT 1</span></div>';
     echo '<div class="seo-mysql-query-kpi"><strong>Tiempo medio</strong><div class="seo-mysql-query-kpi-value">' . esc_html(number_format_i18n($average_ms, 2)) . ' ms</div><span class="seo-muted">' . esc_html(number_format_i18n((int) ($profile['sample_count'] ?? 0))) . ' muestras</span></div>';
@@ -2779,9 +2787,12 @@ function seo_server_status_render_mysql_tab() {
     echo '<p>' . esc_html__( 'Configuracion, estadisticas, recursos observables y rendimiento de consultas de la base de datos actual.', 'taxocommerce-system-check' ) . '</p>';
 
     $resource_metrics = seo_server_status_runtime_resource_metrics();
-    $query_profile = seo_server_status_mysql_query_benchmark();
+    // Viewing a report must not run a fresh SQL benchmark.
+    $audit = function_exists('seo_system_mysql_audit_load_snapshot') ? seo_system_mysql_audit_load_snapshot() : array();
     seo_server_status_render_mysql_resource_charts($resource_metrics);
-    seo_server_status_render_mysql_query_profile($query_profile);
+    if (!empty($audit['query_profile'])) {
+        seo_server_status_render_mysql_query_profile($audit['query_profile'], (int) $audit['generated_at']);
+    }
 
     $db_name = DB_NAME;
     $mysql_version = seo_server_status_get_mysql_version();
@@ -2870,7 +2881,7 @@ function seo_server_status_render_mysql_tab() {
     seo_server_status_render_largest_tables_section();
 
     if (function_exists('seo_system_mysql_audit_render')) {
-        seo_system_mysql_audit_render();
+        seo_system_mysql_audit_render($audit);
     }
 }
 

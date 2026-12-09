@@ -8,8 +8,6 @@ final class SEO_Ingeniero_Process implements SEO_Managed_Service_Process {
     const EDITORIAL_REFRESH_HOOK = 'seo_ingeniero_editorial_refresh';
     const EDITORIAL_REFRESH_STEP_HOOK = 'seo_ingeniero_editorial_refresh_step';
     public static function init() {
-        add_filter('seo_process_supervisor_has_pending_work', array(__CLASS__, 'filter_pending_work'), 30, 1);
-        add_filter('seo_process_supervisor_manager_targets', array(__CLASS__, 'filter_manager_targets'), 30, 3);
         add_filter('seo_processes_monitor_items', array(__CLASS__, 'filter_monitor_items'), 30, 1);
         add_action('seo_ingeniero_worker_tick', array(__CLASS__, 'fallback_tick'));
         add_action('init', array(__CLASS__, 'schedule_editorial_refresh'), 22);
@@ -24,6 +22,7 @@ final class SEO_Ingeniero_Process implements SEO_Managed_Service_Process {
     }
 
     public static function kick_editorial_refresh() {
+        if (get_option('seo_ingeniero_editorial_process_paused')) return;
         if (!wp_next_scheduled(self::EDITORIAL_REFRESH_STEP_HOOK)) {
             wp_schedule_single_event(time() + 10, self::EDITORIAL_REFRESH_STEP_HOOK);
         }
@@ -55,14 +54,7 @@ final class SEO_Ingeniero_Process implements SEO_Managed_Service_Process {
     }
 
     public static function editorial_refresh() {
-        if (function_exists('seo_process_supervisor_settings')) {
-            $manager=(array)seo_process_supervisor_settings();
-            if (!empty($manager['enabled']) && !empty($manager['ingeniero'])) {
-                if (function_exists('seo_process_supervisor_nudge')) seo_process_supervisor_nudge(0,'ingeniero_editorial');
-                if (function_exists('seo_process_supervisor_schedule_backup')) seo_process_supervisor_schedule_backup();
-                return;
-            }
-        }
+        if (get_option('seo_ingeniero_editorial_process_paused')) return;
 
         $lock_key='seo_ingeniero_editorial_refresh_lock';
         if (get_transient($lock_key)) return;
@@ -123,35 +115,6 @@ final class SEO_Ingeniero_Process implements SEO_Managed_Service_Process {
         }
     }
 
-    public static function filter_pending_work($pending) {
-        $settings = function_exists('seo_process_supervisor_settings') ? (array) seo_process_supervisor_settings() : array('ingeniero'=>1);
-        return $pending || (!empty($settings['ingeniero']) && self::has_pending());
-    }
-
-    public static function filter_manager_targets($targets, $settings, $source) {
-        if (empty($settings['ingeniero'])) return $targets;
-
-        if (SEO_Ingeniero::is_pending()) {
-            $targets[] = array(
-                'type'=>'ingeniero',
-                'data'=>array(),
-                'callback'=>array(__CLASS__, 'manager_target_callback'),
-            );
-        }
-        if (self::editorial_has_pending()) {
-            $targets[] = array(
-                'type'=>'ingeniero_editorial',
-                'data'=>array(),
-                'callback'=>array(__CLASS__, 'editorial_manager_target_callback'),
-            );
-        }
-        return $targets;
-    }
-
-    public static function manager_target_callback($budget, $source, $target) {
-        return self::process_slice(max(5, absint($budget)), sanitize_key((string) $source));
-    }
-
     private static function editorial_has_pending() {
         if (get_option('seo_ingeniero_editorial_process_paused')) return false;
         $ids=self::editorial_term_ids();
@@ -198,70 +161,15 @@ final class SEO_Ingeniero_Process implements SEO_Managed_Service_Process {
 
     public static function pause() {
         update_option('seo_ingeniero_editorial_process_paused',1,false);
-        SEO_Ingeniero::save_state(array('enabled'=>0,'status'=>'stopped','last_message'=>'Ingeniero pausado desde el Gestor de procesos.'));
+        SEO_Ingeniero::save_state(array('enabled'=>0,'status'=>'stopped','last_message'=>__( 'Ingeniero paused.', 'taxocommerce-scrappers' )));
         return true;
     }
 
     public static function resume() {
         delete_option('seo_ingeniero_editorial_process_paused');
         if (SEO_Ingeniero::is_pending()) SEO_Ingeniero::dispatch(0);
-        if (function_exists('seo_process_supervisor_nudge')) seo_process_supervisor_nudge(0,'ingeniero');
+        self::kick_editorial_refresh();
         return true;
-    }
-
-    public static function editorial_manager_target_callback($budget,$source,$target) {
-        return self::process_editorial_slice($budget,$source);
-    }
-
-    private static function process_editorial_slice($budget,$source='process_manager') {
-        $budget=max(5,min(55,absint($budget)));
-        if (!self::editorial_has_pending()) return false;
-        $lock_key='seo_ingeniero_editorial_refresh_lock';
-        if (get_transient($lock_key)) return false;
-        set_transient($lock_key,1,$budget+30);
-        $started=microtime(true);
-        $worked=false;
-        try {
-            SEO_Ingeniero_DB::maybe_install();
-            $state=get_option(self::EDITORIAL_STATE_OPTION,array());
-            if (!is_array($state)
-                || !$state
-                || (string)($state['contract_version'] ?? '') !== 'full-category-dossier-v1') {
-                $state=self::fresh_editorial_state();
-            }
-
-            if (!empty($state['complete'])) {
-                $completed=!empty($state['completed_at']) ? strtotime((string)$state['completed_at']) : 0;
-                if ($completed && (time()-$completed)<6*HOUR_IN_SECONDS) return false;
-                $state=self::fresh_editorial_state();
-            }
-
-            $ids=self::editorial_term_ids();
-            if (!$ids) return false;
-            if (empty($state['coverage_rebuilt']) && class_exists('SEO_Editorial_Coverage')) {
-                SEO_Editorial_Coverage::rebuild_index(7000);
-                $state['coverage_rebuilt']=true;
-            }
-
-            $cursor=max(0,absint($state['cursor'] ?? 0));
-            while ($cursor<count($ids) && (microtime(true)-$started)<max(2,$budget-2)) {
-                $result=SEO_Ingeniero::refresh_editorial_category(absint($ids[$cursor]),false);
-                $state['processed']=absint($state['processed'] ?? 0)+1;
-                if (is_wp_error($result)) $state['errors']=absint($state['errors'] ?? 0)+1;
-                $cursor++;
-                $state['cursor']=$cursor;
-                $state['updated_at']=current_time('mysql');
-                $worked=true;
-            }
-            if ($cursor>=count($ids)) {
-                $state['complete']=true;
-                $state['completed_at']=current_time('mysql');
-            }
-            update_option(self::EDITORIAL_STATE_OPTION,$state,false);
-            return $worked;
-        } finally {
-            delete_transient($lock_key);
-        }
     }
 
     public static function fallback_tick() {
@@ -387,20 +295,6 @@ final class SEO_Ingeniero_Process implements SEO_Managed_Service_Process {
             }
         }
         SEO_Ingeniero::save_state($changes);
-
-        if (function_exists('seo_process_supervisor_managed_update')) {
-            $progress = SEO_Ingeniero::progress();
-            seo_process_supervisor_managed_update('ingeniero', array(
-                'name'=>'Ingeniero',
-                'pending'=>SEO_Ingeniero::is_pending()?1:0,
-                'healthy'=>1,
-                'last_checked'=>time(),
-                'last_attempt_at'=>time(),
-                'last_result'=>$processed_now?'processed':'waiting',
-                'last_error'=>(string) (SEO_Ingeniero::state()['last_error'] ?? ''),
-                'detail'=>number_format_i18n($progress['processed']) . '/' . number_format_i18n($progress['total']) . ' categorías · 1 categoría por ciclo.',
-            ));
-        }
 
         self::release_lock();
         return $processed_now > 0;

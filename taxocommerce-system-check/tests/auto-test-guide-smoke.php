@@ -103,7 +103,8 @@ tcs_smoke_expect( 'skip' === $indexed['external_monitor']['status'], 'Unconfigur
 tcs_smoke_expect( 'skip' === $indexed['server_snapshot']['status'], 'Missing server snapshot must be skipped.' );
 tcs_smoke_expect( 'pass' === $indexed['report_json']['status'], 'Actual JSON exporter and serialization must work.' );
 tcs_smoke_expect( 'pass' === $indexed['native_php']['status'] && $indexed['native_php']['evidence']['checks'] >= 10, 'Native PHP result data must be validated, not merely checked for class existence.' );
-tcs_smoke_expect( 'pass' === $indexed['modules']['status'] && 'pass' === $indexed['url_hooks']['status'], 'Modules and HTTP schedule callbacks must be checked.' );
+tcs_smoke_expect( 'pass' === $indexed['modules']['status'] && 'pass' === $indexed['url_hooks']['status'], 'Modules and manually initiated HTTP callbacks must be checked.' );
+tcs_smoke_expect( false === has_action( TaxoCommerce_System_Check_URL_Audit::RESUME_HOOK ), 'Permanent watchdog must not be registered.' );
 $GLOBALS['tcs_server_snapshot'] = array(
     'generated_at' => time(),
     'checks' => array(

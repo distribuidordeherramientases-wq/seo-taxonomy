@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-scrappers 0.1.23\n"
+"Project-Id-Version: taxocommerce-scrappers 0.1.25\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taxocommerce-scrappers\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1307,4 +1307,16 @@ msgstr ""
 
 #: taxocommerce-scrappers.php
 msgid "Autocheck"
+msgstr ""
+
+#: includes/ingeniero/class-seo-ingeniero.php
+msgid "Research started. The scheduled worker will continue category by category."
+msgstr ""
+
+#: includes/ingeniero/class-seo-ingeniero-process.php
+msgid "Ingeniero paused."
+msgstr ""
+
+#: includes/class-taxocommerce-scrappers-manual.php
+msgid "Ojeador and Ingeniero use their own scheduled workers. WordPress Cron or Action Scheduler continues queued work; each service retains its own locks and progress. Do not run duplicate legacy and standalone engines."
 msgstr ""

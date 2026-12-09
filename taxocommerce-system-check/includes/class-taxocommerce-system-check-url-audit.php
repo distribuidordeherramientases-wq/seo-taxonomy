@@ -21,48 +21,6 @@ final class TaxoCommerce_System_Check_URL_Audit {
         add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle_action' ) );
         add_action( 'admin_post_taxocommerce_system_check_http_json', array( __CLASS__, 'download_json' ) );
         add_action( self::HOOK, array( __CLASS__, 'process_batch' ), 10, 1 );
-        add_action( self::RESUME_HOOK, array( __CLASS__, 'watchdog' ) );
-        add_action( 'init', array( __CLASS__, 'maybe_schedule_watchdog' ) );
-        add_filter( 'cron_schedules', array( __CLASS__, 'cron_intervals' ) );
-    }
-
-    /**
-     * The periodic watchdog resumes interrupted local scans without requiring
-     * the store owner to click a button after a PHP timeout.
-     */
-    public static function maybe_schedule_watchdog() {
-        if ( ! wp_next_scheduled( self::RESUME_HOOK ) ) {
-            wp_schedule_event( time() + 300, 'tcs_five_minutes', self::RESUME_HOOK );
-        }
-    }
-
-    public static function cron_intervals( $schedules ) {
-        $schedules['tcs_five_minutes'] = array(
-            'interval' => 300,
-            'display' => 'Cada cinco minutos (System Check)',
-        );
-        return $schedules;
-    }
-
-    public static function watchdog() {
-        if ( ! self::supported() ) {
-            return;
-        }
-        global $wpdb;
-        $table = self::table( 'runs' );
-        $stale = gmdate( 'Y-m-d H:i:s', time() - 90 );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- This diagnostic queries current site/database state; cached values would hide live server changes.
-        $ids = $wpdb->get_col(
-            $wpdb->prepare(
-                "SELECT id FROM %i WHERE mode='local' AND status IN ('queued','running')
-                 AND updated_at<=%s ORDER BY id ASC LIMIT 1",
-                 $table,
-                $stale
-            )
-        );
-        foreach ( (array) $ids as $id ) {
-            self::schedule( absint( $id ), 1 );
-        }
     }
 
     public static function deactivate() {
@@ -793,6 +751,10 @@ final class TaxoCommerce_System_Check_URL_Audit {
                     $wpdb->prepare( "UPDATE %i SET queued_scan_id=0,queued_at=NULL WHERE queued_scan_id=%d",
                  $items, $run_id )
                 );
+                wp_clear_scheduled_hook( self::HOOK, array( $run_id ) );
+                if ( function_exists( 'as_unschedule_all_actions' ) ) {
+                    as_unschedule_all_actions( self::HOOK, array( $run_id ), self::GROUP );
+                }
                 self::redirect_notice( $scope, 'Chequeo cancelado; los elementos pendientes han quedado liberados.' );
             }
             $ok = self::schedule( absint( $active['id'] ), 1 );

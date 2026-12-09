@@ -1,7 +1,5 @@
 name: System Check - external availability
 on:
-  schedule:
-    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       reset_slot:

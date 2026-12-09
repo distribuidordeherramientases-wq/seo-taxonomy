@@ -106,7 +106,7 @@ final class TaxoCommerce_System_Check_User_Guide {
                     'body'  => 'TaxoCommerce_System_Check_URL_Audit permite auditar páginas, entradas, imágenes y productos. Las ejecuciones se inician de forma expresa y utilizan tandas limitadas y trabajos programados cuando el entorno lo permite.',
                     'parts' => array(
                         array( 'Medidas de protección', 'Las URL se validan para impedir objetivos privados (SSRF), las redirecciones se limitan y las respuestas se leen de forma acotada. La auditoría local puede obtener fallos por restricciones de hosting que no afectan a visitantes externos.' ),
-                        array( 'Persistencia y seguimiento', 'Los resultados y el estado se asocian al inventario histórico seo_health_runs / seo_health_items. El motor dispone de bloqueo, cancelación, reanudación y vigilancia de ejecuciones interrumpidas.' ),
+                        array( 'Persistencia y seguimiento', __( 'Results and state are stored in the existing HTTP audit inventory. Interrupted jobs require manual resumption; no permanent watchdog is scheduled.', 'taxocommerce-system-check' ) ),
                         array( 'Dependencia operativa', 'WP-Cron o un cron real debe funcionar para que los lotes programados progresen sin visitas. Auto Test solo comprueba el registro de los hooks, no ejecuta el trabajo.' ),
                     ),
                 ),

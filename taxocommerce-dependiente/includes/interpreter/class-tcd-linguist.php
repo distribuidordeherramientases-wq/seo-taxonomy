@@ -5,8 +5,8 @@ defined('ABSPATH') || exit;
 /**
  * Lingüista: formación del Intérprete.
  *
- * Se inicia siempre de forma manual. Después, el Gestor de procesos le entrega
- * ventanas de trabajo mediante el worker/supervisor ya existente. No consulta
+ * Se inicia siempre de forma manual. Después, su worker autónomo procesa
+ * ventanas de trabajo programadas mediante WordPress Cron. No consulta
  * servicios externos durante una búsqueda de cliente: el aprendizaje se deja
  * preparado en la memoria local del Intérprete.
  */
@@ -268,8 +268,7 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
         $state['last_message'] = 'Lingüista preparado en L' . absint($target['order'] ?? ($target_index + 1)) . ': ' . sanitize_text_field((string) ($target['title'] ?? '')) . '. El worker continuará por lotes.';
         update_option(self::STATE_OPTION, $state, false);
 
-        self::notify_supervisor('started', 'Formación del Intérprete iniciada manualmente; el worker continuará por lotes.');
-        self::nudge_supervisor(0);
+        self::schedule_worker(0);
 
         return array('started' => true, 'message' => $state['last_message']);
     }
@@ -286,7 +285,6 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
             'last_activity_at' => time(),
             'last_message' => 'Formación pausada por el usuario. El worker no procesará más lotes hasta reanudar.',
         ));
-        self::notify_supervisor('paused', 'Formación Lingüista pausada por el usuario.');
         return array('paused' => true, 'message' => 'Lingüista pausado.');
     }
 
@@ -308,18 +306,6 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
             'last_error' => '',
             'last_message' => 'Formación detenida por el usuario. Se conserva el cursor, los resultados y la memoria ya aprendida; no se procesarán más lotes hasta reanudar.',
         ));
-        self::notify_supervisor('stopped', 'Formación Lingüista detenida por el usuario; se conserva el progreso.');
-        if (function_exists('tcd_original_linguista_unused_supervisor')) {
-            tcd_original_linguista_unused_supervisor('linguista', array(
-                'name' => 'Lingüista',
-                'pending' => 0,
-                'healthy' => 0,
-                'last_checked' => time(),
-                'last_result' => 'stopped',
-                'last_error' => '',
-                'detail' => 'Lingüista detenido manualmente; el progreso se conserva.',
-            ));
-        }
 
         return array('stopped' => true, 'message' => 'Lingüista detenido. El progreso se conserva.');
     }
@@ -344,8 +330,7 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
         $state['last_error'] = '';
         $state['last_message'] = 'Formación Lingüista reanudada. El worker continuará desde el último cursor guardado.';
         update_option(self::STATE_OPTION, $state, false);
-        self::notify_supervisor('resumed', 'Formación Lingüista reanudada; continuará desde el cursor guardado.');
-        self::nudge_supervisor(0);
+        self::schedule_worker(0);
         // If Academy M11 was marked error while the user paused/stopped
         // Linguist, resume Academy's progress watcher too; never reset L1-L10.
         if (class_exists('TaxoCommerce_Dependiente_Academy', false)) {
@@ -631,22 +616,7 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
         exit;
     }
 
-    private static function notify_supervisor($result, $detail) {
-        if (!function_exists('tcd_original_linguista_unused_supervisor')) {
-            return;
-        }
-        tcd_original_linguista_unused_supervisor('linguista', array(
-            'name' => 'Lingüista',
-            'pending' => self::is_pending() ? 1 : 0,
-            'healthy' => 1,
-            'last_checked' => time(),
-            'last_result' => sanitize_key((string) $result),
-            'last_error' => '',
-            'detail' => sanitize_text_field((string) $detail),
-        ));
-    }
-
-    private static function nudge_supervisor($delay = 0) {
+    private static function schedule_worker($delay = 0) {
         if (class_exists('TaxoCommerce_Dependiente_Academy')) {
             $academy = TaxoCommerce_Dependiente_Academy::state();
             if (11 === absint($academy['lesson'] ?? 0) && 'running' === (string)($academy['status'] ?? '')) {
@@ -674,7 +644,7 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
         $lock = 'tcd_original_linguista_worker_lock';
         if (!add_option($lock, time(), '', false)) {
             if (time() - absint(get_option($lock, 0)) < 90) {
-                self::nudge_supervisor(15);
+                self::schedule_worker(15);
                 return;
             }
             delete_option($lock);
@@ -800,7 +770,7 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
                 $rejected_window += absint($result['case_rejected'] ?? $rejected);
 
                 // Exam cases have already committed cursor and counters;
-                // refresh before the supervisor writes its own telemetry.
+                // refresh before persisting the current worker's counters.
                 $state = self::state();
                 $state = self::save_state(array(
                     'heartbeat_at'     => time(),
@@ -842,13 +812,6 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
                 'last_error' => sanitize_text_field($e->getMessage()),
                 'last_message' => 'Lingüista se ha detenido por un error.',
             ));
-            if (function_exists('tcd_original_linguista_unused_supervisor')) {
-                tcd_original_linguista_unused_supervisor('linguista', array(
-                    'name' => 'Lingüista', 'pending' => 0, 'healthy' => 0, 'last_checked' => time(),
-                    'last_result' => 'failed', 'last_error' => sanitize_text_field($e->getMessage()),
-                    'detail' => 'La formación del Intérprete se ha detenido por un error.',
-                ));
-            }
             return false;
         }
 
@@ -857,23 +820,9 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
         if (self::is_pending()) {
             $delay = max(1, absint($state['next_delay'] ?? 1));
             self::save_state(array('not_before' => time() + $delay));
-            self::nudge_supervisor($delay);
+            self::schedule_worker($delay);
         }
 
-        if (function_exists('tcd_original_linguista_unused_supervisor')) {
-            tcd_original_linguista_unused_supervisor('linguista', array(
-                'name' => 'Lingüista',
-                'pending' => self::is_pending() ? 1 : 0,
-                'healthy' => 1,
-                'last_checked' => time(),
-                'last_attempt_at' => time(),
-                'last_result' => $did_work ? 'processed' : 'waiting',
-                'last_error' => '',
-                'detail' => self::is_pending()
-                    ? 'Ventana Lingüista completada; el worker continuará la formación.'
-                    : 'Formación Lingüista terminada.',
-            ));
-        }
 
         return $did_work || $processed_window > 0 || $learned_window > 0 || $rejected_window > 0;
     }
@@ -2582,12 +2531,6 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
             'slow_delay_seconds' => 2,
             'critical_delay_seconds' => 5,
         );
-        if (function_exists('tcd_original_linguista_unused_control')) {
-            $stored = tcd_original_linguista_unused_control('linguista');
-            if (is_array($stored) && $stored) {
-                return wp_parse_args($stored, $defaults);
-            }
-        }
         return $defaults;
     }
 
@@ -2596,7 +2539,7 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
         $batch = max(absint($control['min_batch']), min(absint($control['max_batch']), absint($state['batch_size'] ?? $control['initial_batch'])));
         // M11 previously left large linguistic batches running for minutes,
         // outliving the request. Keep the same course and cursor, but process
-        // small resumable windows under the Academy supervisor.
+        // small resumable windows under the Academy worker.
         if (class_exists('TaxoCommerce_Dependiente_Academy', false)) {
             $academy = TaxoCommerce_Dependiente_Academy::state();
             if (11 === absint($academy['lesson'] ?? 0) && 'running' === (string)($academy['status'] ?? '')) {
@@ -2622,125 +2565,5 @@ final class TaxoCommerce_Dependiente_Original_Linguista {
             $next = min(absint($control['max_batch']), max($current + 1, (int) ceil($current * (float) $control['growth_factor'])));
         }
         self::save_state(array('batch_size' => $next, 'next_delay' => max(1, $delay)));
-    }
-
-    public static function supervisor_has_pending_work($pending) {
-        if ($pending) {
-            return true;
-        }
-        if (function_exists('tcd_original_linguista_unused_settings')) {
-            $settings = tcd_original_linguista_unused_settings();
-            if (empty($settings['linguista'])) {
-                return false;
-            }
-        }
-        return self::is_pending();
-    }
-
-    public static function supervisor_manager_targets($targets, $settings, $source) {
-        $targets = is_array($targets) ? $targets : array();
-        $settings = is_array($settings) ? $settings : array();
-        if (empty($settings['linguista']) || !self::is_pending()) {
-            return $targets;
-        }
-        $state = self::state();
-        $due = absint($state['not_before'] ?? 0);
-        if ($due && $due > time()) {
-            if (function_exists('tcd_original_linguista_unused_supervisor')) {
-                tcd_original_linguista_unused_supervisor('linguista', array(
-                    'name' => 'Lingüista', 'pending' => 1, 'healthy' => 1, 'last_checked' => time(),
-                    'last_result' => 'waiting', 'last_error' => '',
-                    'detail' => 'En pausa adaptativa; el gestor retomará la formación del Intérprete.',
-                ));
-            }
-            return $targets;
-        }
-        $targets[] = array(
-            'type' => 'linguista',
-            'data' => array(),
-            'callback' => array(__CLASS__, 'supervisor_target_callback'),
-        );
-        return $targets;
-    }
-
-    public static function supervisor_target_callback($budget, $source, $target) {
-        if (function_exists('tcd_original_linguista_unused_supervisor')) {
-            tcd_original_linguista_unused_supervisor('linguista', array(
-                'name' => 'Lingüista', 'pending' => 1, 'healthy' => 1, 'last_checked' => time(),
-                'last_attempt_at' => time(), 'last_result' => 'running', 'last_error' => '',
-                'detail' => 'El gestor está ejecutando una ventana de formación Lingüista.',
-            ));
-        }
-        if (function_exists('tcd_original_linguista_unused_log')) {
-            tcd_original_linguista_unused_log('info', 'process_window_started', 'Lingüista entra en una ventana del gestor.', 'Lingüista', array('seconds' => absint($budget)));
-        }
-        return self::process_manager_slice($budget, $source);
-    }
-
-    public static function processes_monitor_items($items) {
-        if (!function_exists('tcd_original_linguista_unused_state')) {
-            return $items;
-        }
-        $payload = self::process_monitor_payload();
-        $state = $payload['state'];
-        $running = !empty($payload['running']);
-        $raw = sanitize_key((string) ($state['status'] ?? 'stopped'));
-        if ('error' === $raw) {
-            $view_state = tcd_original_linguista_unused_state('error', 'Error', 'error');
-        } elseif ($running && absint($state['not_before'] ?? 0) > time()) {
-            $view_state = tcd_original_linguista_unused_state('waiting', 'En espera controlada', 'waiting');
-        } elseif ($running) {
-            $view_state = tcd_original_linguista_unused_state('running', 'En formación', 'running');
-        } elseif ('completed' === $raw) {
-            $view_state = tcd_original_linguista_unused_state('completed', 'Parado · completado', 'completed');
-        } else {
-            $view_state = tcd_original_linguista_unused_state('stopped', 'Parado', 'stopped');
-        }
-
-        $duration = max(0.0, (float) ($state['last_duration'] ?? 0));
-        $processed = absint($state['last_processed'] ?? 0);
-        $rate = ($duration > 0 && $processed > 0) ? (($processed / $duration) * 60) : 0;
-        $lesson_index = absint($state['lesson_index'] ?? 0);
-        $lesson_count = max(1, count(self::lessons()));
-        $lesson_total = absint($state['lesson_total'] ?? 0);
-        $lesson_processed = absint($state['lesson_processed'] ?? 0);
-        $fraction = $lesson_total > 0 ? min(1, $lesson_processed / $lesson_total) : 0;
-        $progress = min(100, (int) round((($lesson_index + $fraction) / $lesson_count) * 100));
-        if ('completed' === $raw) {
-            $progress = 100;
-        }
-        $lesson = isset($payload['current']) && is_array($payload['current']) ? $payload['current'] : array();
-        $detail = sanitize_text_field((string) ($state['last_error'] ?? ''));
-        if (!$detail) {
-            $detail = sanitize_text_field((string) ($state['last_message'] ?? ''));
-        }
-        if ($lesson) {
-            $detail .= ($detail ? ' ' : '') . 'Lección ' . absint($lesson['order'] ?? ($lesson_index + 1)) . ' · ' . sanitize_text_field((string) ($lesson['title'] ?? '')) . '.';
-        }
-        $age = function_exists('tcd_original_linguista_unused_age') ? tcd_original_linguista_unused_age(absint($state['last_activity_at'] ?? 0)) : null;
-        $speed = function_exists('tcd_original_linguista_unused_format_rate') ? tcd_original_linguista_unused_format_rate($rate, 'elementos') : number_format_i18n($rate, 1) . ' elementos/min';
-        $stats = isset($payload['stats']) && is_array($payload['stats']) ? $payload['stats'] : array();
-        $load = 'lote ' . number_format_i18n(absint($state['batch_size'] ?? 0))
-            . ' · léxico activo ' . number_format_i18n(absint($stats['active'] ?? 0))
-            . ' · evidencias ' . number_format_i18n(absint($stats['evidence'] ?? 0));
-
-        $items[] = array(
-            'id' => 'linguista',
-            'name' => 'Lingüista',
-            'kind' => 'Formación del Intérprete · Gestor de workers',
-            'state' => $view_state,
-            'speed' => $running ? $speed : '0 elementos/min',
-            'response' => $duration > 0 ? number_format_i18n($duration, 2) . ' s el último lote' : 'Sin lote medido',
-            'load' => $load,
-            'activity' => function_exists('tcd_original_linguista_unused_format_age') ? tcd_original_linguista_unused_format_age($age) : '—',
-            'activity_age' => $age,
-            'progress' => $progress,
-            'progress_text' => number_format_i18n($progress) . '%',
-            'detail' => $detail ?: 'Lingüista está preparado para enseñar al Intérprete a entender al cliente.',
-            'url' => add_query_arg(array('page' => 'taxocommerce-dependiente', 'tab' => 'interpreter'), admin_url('admin.php')),
-            'can_start' => !$running,
-            'start_label' => 'completed' === $raw ? 'Reentrenar' : 'Arrancar / reanudar',
-        );
-        return $items;
     }
 }

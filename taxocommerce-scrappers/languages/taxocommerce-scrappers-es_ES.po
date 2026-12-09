@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-scrappers 0.1.23\n"
+"Project-Id-Version: taxocommerce-scrappers 0.1.25\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1438,3 +1438,15 @@ msgstr "No se pudo generar el informe JSON."
 #: taxocommerce-scrappers.php
 msgid "Autocheck"
 msgstr "Autocheck"
+
+#: includes/ingeniero/class-seo-ingeniero.php
+msgid "Research started. The scheduled worker will continue category by category."
+msgstr "Investigación iniciada. El worker programado continuará por categorías."
+
+#: includes/ingeniero/class-seo-ingeniero-process.php
+msgid "Ingeniero paused."
+msgstr "Ingeniero pausado."
+
+#: includes/class-taxocommerce-scrappers-manual.php
+msgid "Ojeador and Ingeniero use their own scheduled workers. WordPress Cron or Action Scheduler continues queued work; each service retains its own locks and progress. Do not run duplicate legacy and standalone engines."
+msgstr "Ojeador e Ingeniero utilizan sus propios workers programados. WordPress Cron o Action Scheduler continúa los trabajos en cola; cada servicio conserva sus bloqueos y su progreso. No ejecutes simultáneamente los motores heredados y los independientes."

@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.56\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.61\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3736,3 +3736,177 @@ msgstr "Hooks de rotación no disponibles."
 
 msgid "Log rotation is off by default. In Storage enable it, choose 5, 10, 25 or 50 MiB and 0, 1, 3, 5 or 10 archives. Save settings, then check manually or hourly via WP-Cron. Only the known site debug log is moved; shared logs and multisite are excluded. Private same-device temporary storage must be available. Zero archives deletes historical content; retained copies still use space. Deactivation disables rotation."
 msgstr "La rotación está desactivada por defecto. Actívala en Almacenamiento y elige 5, 10, 25 o 50 MiB y 0, 1, 3, 5 o 10 copias. Guarda la configuración y comprueba manualmente o cada hora mediante WP-Cron. Solo se mueve el log de depuración conocido del sitio; quedan excluidos los logs compartidos y multisitio. Debe existir almacenamiento temporal privado en el mismo dispositivo. Cero copias elimina el contenido histórico; las copias conservadas ocupan espacio. La desactivación deshabilita la rotación."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:605
+msgid "Referenced"
+msgstr "Con referencias"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:606
+msgid "Possible references"
+msgstr "Posibles referencias"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:607
+msgid "Tests only"
+msgstr "Solo pruebas"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:608
+msgid "Existence checks only"
+msgstr "Solo comprobaciones de existencia"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:609
+msgid "No references found"
+msgstr "Sin referencias detectadas"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:636
+msgid "No analysis has been run."
+msgstr "Todavía no se ha ejecutado ningún análisis."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:639
+msgid "Declarations"
+msgstr "Declaraciones"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:639
+msgid "References"
+msgstr "Referencias"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:644
+#, php-format
+msgid "%1$s: %2$d / %3$d. Files: %4$d. Symbols: %5$d. Omissions: %6$d."
+msgstr "%1$s: %2$d / %3$d. Archivos: %4$d. Símbolos: %5$d. Omisiones: %6$d."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:669
+msgid "Another analysis request is running. Reload to continue."
+msgstr "Hay otra petición de análisis en ejecución. Recarga la página para continuar."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:699
+msgid "Unable to save or complete the analysis. Reload to review the last saved state."
+msgstr "No se ha podido guardar o completar el análisis. Recarga la página para consultar el último estado guardado."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:734
+msgid "Unused code"
+msgstr "Código sin uso"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:734
+msgid "Find functions and methods of installed TaxoCommerce plugins. Search references in WordPress core, all installed plugins, must-use plugins and the active and parent themes. Core is not required."
+msgstr "Localiza las funciones y métodos de los plugins TaxoCommerce instalados. Busca referencias en el núcleo de WordPress, todos los plugins instalados, los plugins de uso obligatorio (MU) y los temas activo y padre. No requiere TaxoCommerce Core."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:735
+msgid "Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis."
+msgstr "Análisis manual de solo lectura por lotes desde el navegador. Sin cron ni ejecución o eliminación de código. Mantén esta pestaña abierta; vuelve a abrirla para continuar un análisis en curso que se haya guardado."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:736
+msgid "Speed"
+msgstr "Velocidad"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:741
+msgid "Start analysis"
+msgstr "Iniciar análisis"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:742
+msgid "Pause"
+msgstr "Pausar"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:746
+msgid "JavaScript is required for the manual batch analysis."
+msgstr "Se necesita JavaScript para el análisis manual por lotes."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:757
+msgid "No detected reference is not proof of dead code. Dynamic calls, public APIs, snippets stored in the database, unscanned files and external consumers require manual verification. Counts are static reference locations, not executions."
+msgstr "La ausencia de referencias detectadas no demuestra que el código esté en desuso. Las llamadas dinámicas, las API públicas, los fragmentos guardados en la base de datos, los archivos no analizados y los consumidores externos requieren una verificación manual. Los recuentos corresponden a ubicaciones de referencias estáticas, no a ejecuciones."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:759
+msgid "Partial coverage: some files or symbols were omitted. Do not remove code on the basis of this report alone."
+msgstr "Cobertura parcial: se han omitido algunos archivos o símbolos. No elimines código basándote únicamente en este informe."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:766
+msgid "Analysis coverage"
+msgstr "Cobertura del análisis"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:768
+#, php-format
+msgid "Declaration files: %1$d / %2$d. Reference files: %3$d / %4$d."
+msgstr "Archivos de declaraciones: %1$d / %2$d. Archivos de referencias: %3$d / %4$d."
+
+#: includes/class-taxocommerce-system-check-unused-code.php:772
+msgid "Active"
+msgstr "Activo"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:772
+msgid "Inactive"
+msgstr "Inactivo"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:783
+msgid "Candidates for review"
+msgstr "Candidatos para revisión"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:783
+msgid "All symbols"
+msgstr "Todos los símbolos"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:799
+msgid "Symbol"
+msgstr "Símbolo"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:818
+msgid "Previous"
+msgstr "Anterior"
+
+#: includes/class-taxocommerce-system-check-unused-code.php:821
+msgid "Next"
+msgstr "Siguiente"
+
+#: includes/class-taxocommerce-system-check-user-guide.php:21 includes/class-taxocommerce-system-check-user-guide.php:139
+msgid "Reports are private to the administrator and site, expire after 24 hours, and contain relative source locations and counts, not source text. Download JSON for review."
+msgstr "Los informes son privados para el administrador y el sitio, caducan a las 24 horas y contienen ubicaciones relativas del código y recuentos, no el código fuente. Descarga el JSON para revisarlos."
+
+#: includes/system-check/seo-system-diagnostics-reporting.php
+msgid "Reports are sent only on explicit request; sending a report does not start another check."
+msgstr "Los informes solo se envían cuando se solicitan expresamente; enviarlos no inicia otro chequeo."
+
+#: includes/system-check/seo-system-diagnostics-reporting.php
+msgid "Manual diagnostic email is not authorized."
+msgstr "El envío manual de diagnósticos por correo no está autorizado."
+
+#: includes/system-check/seo-core-validation.php
+msgid "Manual diagnostic email authorized."
+msgstr "Envío manual de diagnósticos autorizado."
+
+#: includes/system-check/seo-core-validation.php
+msgid "Manual diagnostic email authorization disabled."
+msgstr "Autorización de envío manual de diagnósticos desactivada."
+
+#: includes/system-check/seo-core-validation.php
+msgid "Allow manual diagnostic email to the site administrator."
+msgstr "Permitir el envío manual de diagnósticos al administrador del sitio."
+
+#: includes/system-check/seo-core-validation.php
+msgid "Manual diagnostic email"
+msgstr "Envío manual de diagnósticos"
+
+#: includes/system-check/seo-core-validation.php
+msgid "Send saved report now"
+msgstr "Enviar ahora el informe guardado"
+
+#: includes/system-check/seo-core-validation.php
+msgid "Historical post-release check"
+msgstr "Chequeo histórico tras actualización"
+
+#: includes/class-taxocommerce-system-check-auto-test.php
+msgid "HTTP audit callbacks"
+msgstr "Callbacks de auditoría HTTP"
+
+#: includes/class-taxocommerce-system-check-auto-test.php
+msgid "An automatic HTTP watchdog is unexpectedly registered."
+msgstr "Hay un vigilante HTTP automático registrado inesperadamente."
+
+#: includes/class-taxocommerce-system-check-auto-test.php
+msgid "HTTP callbacks are registered; jobs require an explicit start or resume."
+msgstr "Los callbacks HTTP están registrados; los trabajos requieren iniciar o reanudar expresamente."
+
+#: includes/system-check/seo-system-server-status.php
+msgid "Run the external collector manually from GitHub Actions. No periodic measurements are scheduled."
+msgstr "Ejecuta el colector externo manualmente desde GitHub Actions. No hay mediciones periódicas programadas."
+
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Results and state are stored in the existing HTTP audit inventory. Interrupted jobs require manual resumption; no permanent watchdog is scheduled."
+msgstr "Los resultados y el estado se guardan en el inventario de auditorías HTTP existente. Los trabajos interrumpidos requieren reanudación manual; no se programa ningún vigilante permanente."

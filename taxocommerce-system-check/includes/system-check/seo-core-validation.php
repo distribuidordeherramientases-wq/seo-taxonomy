@@ -733,7 +733,7 @@ function seo_core_system_test_run_all(
 function seo_core_system_test_run_telemetry_suite($include_code_integrity = false, $live_external = false) {
     $started_at = time();
     $started_microtime = microtime(true);
-    $origin = $include_code_integrity ? 'plugin_update' : 'scheduled';
+    $origin = 'manual';
     $results = array();
 
     if ($include_code_integrity) {
@@ -7547,13 +7547,13 @@ function seo_core_system_test_render_services_connections($results) {
     echo '<h2>' . esc_html__( 'Servicios y conexiones', 'taxocommerce-system-check' ) . '</h2>';
     echo '<p>' . esc_html__( 'Cada fila representa el estado agregado de un servicio o conexión. Su puntuación forma parte del cálculo global de Plugin Validation.', 'taxocommerce-system-check' ) . '</p>';
 
-    if (function_exists('seo_core_service_release_summary')) {
+    if (function_exists('seo_core_service_release_summary') && !empty(seo_core_service_release_summary()['checked_at'])) {
         $release = seo_core_service_release_summary();
         $release_status = (string) ($release['status'] ?? 'unknown');
         $release_score = isset($release['score']) && $release['score'] !== null ? (int) $release['score'] . '%' : 'Pendiente';
         $release_class = $release_status === 'ok' ? 'ok' : ($release_status === 'pending' ? 'warning' : 'important');
         echo '<div class="seo-core-health-box seo-core-health-' . esc_attr($release_class) . '" style="margin:14px 0 20px;max-width:900px;">';
-        echo '<strong>' . esc_html__( 'Aceptación post-release', 'taxocommerce-system-check' ) . '</strong>';
+        echo '<strong>' . esc_html__( 'Historical post-release check', 'taxocommerce-system-check' ) . '</strong>';
         echo '<div class="seo-core-health-value">' . esc_html($release_score) . '</div>';
         echo '<span class="seo-core-test-muted">Versión actual: ' . esc_html((string) ($release['current_version'] ?? '—')) . ' · versión comprobada: ' . esc_html((string) ($release['checked_version'] ?? 'pendiente')) . '</span>';
         if (!empty($release['checked_at'])) {
@@ -8545,8 +8545,8 @@ function seo_core_system_test_handle_diagnostics_actions() {
         return array(
             'type' => 'success',
             'message' => $consent
-                ? 'Consentimiento guardado. A partir de ahora, cada ejecución completada del diagnóstico enviará automáticamente un resumen técnico.'
-                : 'Consentimiento desactivado. No se enviarán diagnósticos al administrador.',
+                ? __( 'Manual diagnostic email authorized.', 'taxocommerce-system-check' )
+                : __( 'Manual diagnostic email authorization disabled.', 'taxocommerce-system-check' ),
         );
     }
 
@@ -8564,7 +8564,7 @@ function seo_core_system_test_handle_diagnostics_actions() {
     }
 
     if (function_exists('seo_system_diagnostics_send_current_report')) {
-        $send_result = seo_system_diagnostics_send_current_report('manual_button', true);
+        $send_result = seo_system_diagnostics_send_current_report('manual_button', false);
         $sent = !empty($send_result['sent']);
     } else {
         $summary = seo_core_system_test_get_summary($results);
@@ -8609,13 +8609,13 @@ function seo_core_system_test_render_diagnostics_controls($results = null, $comp
         echo '<div class="seo-core-diagnostics-compact-body">';
     } else {
         echo '<section class="seo-core-diagnostics-consent" aria-labelledby="seo-core-diagnostics-title">';
-        echo '<h2 id="seo-core-diagnostics-title">' . esc_html__( 'Envío opcional de diagnósticos al desarrollador', 'taxocommerce-system-check' ) . '</h2>';
+        echo '<h2 id="seo-core-diagnostics-title">' . esc_html__( 'Manual diagnostic email', 'taxocommerce-system-check' ) . '</h2>';
     }
 
     echo '<p>' . esc_html__( 'Esta función es voluntaria y está desactivada hasta que un administrador del sitio la autoriza. Sirve únicamente para recibir información técnica que ayude a detectar errores, regresiones y problemas de compatibilidad de SEO System. Puedes desactivarla de nuevo en cualquier momento.', 'taxocommerce-system-check' ) . '</p>';
     echo '<form method="post">';
     wp_nonce_field('seo_core_system_test_diagnostics', 'seo_core_system_test_diagnostics_nonce');
-    echo '<label><input type="checkbox" name="seo_core_system_test_diagnostics_consent" value="1" ' . checked($consent, true, false) . '> <strong>Permitir el envío automático al desarrollador tras cada ejecución completada</strong></label>';
+    echo '<label><input type="checkbox" name="seo_core_system_test_diagnostics_consent" value="1" ' . checked($consent, true, false) . '> <strong>' . esc_html__( 'Allow manual diagnostic email to the site administrator.', 'taxocommerce-system-check' ) . '</strong></label>';
     if ($recipient !== '') {
         echo '<p class="seo-core-diagnostics-privacy"><strong>Destinatario técnico:</strong> ' . esc_html($recipient) . '.</p>';
     }
@@ -8623,7 +8623,7 @@ function seo_core_system_test_render_diagnostics_controls($results = null, $comp
     echo '<p class="seo-core-diagnostics-privacy">' . esc_html__( 'El correo de administración del propio sitio puede recibir una copia del mismo resumen para que el titular conserve visibilidad del envío.', 'taxocommerce-system-check' ) . '</p>';
     echo '<div class="seo-core-diagnostics-actions">';
     echo '<button type="submit" class="button button-primary" name="seo_core_system_test_diagnostics_action" value="save">' . esc_html__( 'Guardar autorización', 'taxocommerce-system-check' ) . '</button>';
-    echo '<button type="submit" class="button" name="seo_core_system_test_diagnostics_action" value="send" ' . disabled($has_results, false, false) . '>Enviar ahora el último diagnóstico</button>';
+    echo '<button type="submit" class="button" name="seo_core_system_test_diagnostics_action" value="send" ' . disabled($has_results, false, false) . '>' . esc_html__( 'Send saved report now', 'taxocommerce-system-check' ) . '</button>';
     if (!$has_results) {
         echo '<span class="description">' . esc_html__( 'Ejecuta primero la validación completa para generar el informe.', 'taxocommerce-system-check' ) . '</span>';
     }

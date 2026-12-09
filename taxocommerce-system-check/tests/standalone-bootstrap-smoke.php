@@ -85,3 +85,22 @@ if ( 0 !== $rotation_status ) exit( $rotation_status );
 $unused_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/unused-code-smoke.php' ), $unused_status );
 if ( 0 !== $unused_status ) exit( $unused_status );
+
+$unused_i18n_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/unused-code-i18n-smoke.php' ), $unused_i18n_status );
+if ( 0 !== $unused_i18n_status ) exit( $unused_i18n_status );
+
+// Exercise the plugin's own functionality and code-check engines as well.
+foreach ( array( 'manual-policy-smoke.php', 'auto-test-guide-smoke.php', 'code-check-smoke.php' ) as $tcs_test ) {
+    $tcs_status = 1;
+    passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/' . $tcs_test ), $tcs_status );
+    if ( 0 !== $tcs_status ) {
+        exit( $tcs_status );
+    }
+}
+
+foreach ( array( 'semantic-index-smoke.php', 'mysql-snapshot-smoke.php' ) as $tcs_test ) {
+    $tcs_status = 1;
+    passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/' . $tcs_test ), $tcs_status );
+    if ( 0 !== $tcs_status ) exit( $tcs_status );
+}
