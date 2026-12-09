@@ -11,6 +11,8 @@
 defined( 'ABSPATH' ) || exit;
 
 final class TCT_Style_Model {
+    private static $model_cache = null;
+
     const RELATIVE_PATH = '/taxocommerce-templates/styles/style-model.json';
 
     const TEXT_PROPERTIES = array(
@@ -217,16 +219,20 @@ final class TCT_Style_Model {
     }
 
     public static function read() {
+        // A public page can render several inherited text blocks on two devices.
+        // Read and decode the installation JSON only once per PHP request.
+        if ( null !== self::$model_cache ) {
+            return self::$model_cache;
+        }
         $path = self::file_path();
         if ( '' === $path || ! is_file( $path ) || ! is_readable( $path ) ) {
-            return self::defaults();
+            self::$model_cache = self::defaults();
+            return self::$model_cache;
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a small local configuration file, never a remote URL.
         $json = file_get_contents( $path, false, null, 0, 16384 );
-        if ( ! is_string( $json ) ) {
-            return self::defaults();
-        }
-        return self::normalize( json_decode( $json, true ) );
+        self::$model_cache = is_string( $json ) ? self::normalize( json_decode( $json, true ) ) : self::defaults();
+        return self::$model_cache;
     }
 
     /** Compatibility helper; the first phase exposes Text properties to all areas. */
@@ -273,6 +279,7 @@ final class TCT_Style_Model {
             $wp_filesystem->delete( $temp );
             return new WP_Error( 'tct_styles_write', __( 'No se ha podido guardar el archivo JSON de estilos.', 'taxocommerce-templates' ) );
         }
+        self::$model_cache = self::normalize( $model );
         return true;
     }
 
