@@ -85,3 +85,7 @@ if ( 0 !== $rotation_status ) exit( $rotation_status );
 $unused_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/unused-code-smoke.php' ), $unused_status );
 if ( 0 !== $unused_status ) exit( $unused_status );
+
+$unused_i18n_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/unused-code-i18n-smoke.php' ), $unused_i18n_status );
+if ( 0 !== $unused_i18n_status ) exit( $unused_i18n_status );
