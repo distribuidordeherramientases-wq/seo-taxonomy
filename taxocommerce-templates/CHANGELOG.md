@@ -1,3 +1,11 @@
+## [0.4.53] — 2026-12-09 — Motor de estilos atómicos de Texto (#3462)
+
+- El Gestor de Estilos define por **tipo de elemento** qué propiedades se pueden editar (primera fase: Texto, para título, subtítulo, texto libre, teléfono, correo y copyright), sin duplicar configuraciones por Cabecera/Pie.
+- Siete propiedades de Texto: color, tamaño, fuente, grosor, fondo, interlineado y alineación. Los ajustes generales se guardan en el modelo JSON único de la instalación; la herencia se selecciona propiedad por propiedad.
+- Cada bloque conserva su ID existente y sus valores individuales dentro del borrador y publicación correspondiente. El botón de tuerca abre el mismo formulario de estilo desde Cabecera y Pie; los cambios individuales siguen el flujo explícito de publicación con recuperación de la versión anterior.
+- Se migran los ajustes 0.4.52 de color sin borrar diseños previos. Los estilos guardados siguen renderizándose aunque el administrador desactive una propiedad del formulario. No se modifican Cuerpo ni otros plugins.
+- Validación de valores y CSS con lista permitida, estilos acotados al bloque, misma vista previa/auditoría HTML/JSON; pruebas de herencia, compatibilidad y regresiones.
+
 ## [0.4.52] — 2026-12-08 — Modelo de estilos JSON compartido en Cabecera y Pie (#3429)
 
 - Nueva pestaña **Estilos** para activar por separado los controles visuales de Cabecera y Pie. Primera propiedad: color de texto, desactivada por defecto.

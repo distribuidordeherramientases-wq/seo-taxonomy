@@ -114,15 +114,15 @@ expect_header( count( $embedded['blocks'] ) === 2, 'existing shortcode blocks ar
 expect_header( $embedded['blocks'][0]['text'] === '[taxocommerce_dependiente_moderno]', 'Dependiente shortcode survives save' );
 expect_header( $embedded['blocks'][1]['text'] === '[example_feature mode="compact"]', 'shortcode attributes survive save' );
 $style_model = TCT_Style_Model::defaults();
-expect_header( ! $style_model['parts']['header']['text_color'] && ! $style_model['parts']['footer']['text_color'], 'style controls default to off for both areas' );
+expect_header( ! $style_model['types']['text']['properties']['text_color'], 'style controls default off for shared Text type' );
 $style_model = TCT_Style_Model::normalize( array(
     'parts' => array(
         'header' => array( 'text_color' => true, 'unknown_property' => true ),
         'footer' => array( 'text_color' => false ),
     ),
 ) );
-expect_header( $style_model['parts']['header']['text_color'] && ! $style_model['parts']['footer']['text_color'], 'style controls can be enabled independently' );
-expect_header( ! isset( $style_model['parts']['header']['unknown_property'] ), 'unknown style controls never enter model' );
+expect_header( $style_model['types']['text']['properties']['text_color'], 'legacy per-area color control is upgraded to shared Text type' );
+expect_header( ! isset( $style_model['types']['text']['properties']['unknown_property'] ), 'unknown style controls never enter model' );
 $styled = TCT_Header_Editor::normalize( array(
     'blocks' => array(
         array( 'id' => 'styled', 'type' => 'title', 'text' => 'Título', 'style' => array( 'text_color' => '#123abc' ), 'enabled' => true ),
@@ -132,4 +132,54 @@ $styled = TCT_Header_Editor::normalize( array(
 expect_header( $styled['blocks'][0]['style']['text_color'] === '#123abc', 'valid block color survives draft normalization' );
 expect_header( $styled['blocks'][1]['style'] === array(), 'unsafe and unknown CSS cannot be stored' );
 expect_header( ! empty( TCT_Header_Editor::normalize( array( 'blocks' => array( array( 'id' => 'old', 'type' => 'title' ) ) ) )['blocks'] ), 'legacy drafts remain valid' );
+
+$model = TCT_Style_Model::defaults();
+expect_header( 2 === $model['version'], 'atomic text model schema version' );
+expect_header( ! $model['types']['text']['properties']['text_color'], 'new installations do not silently change text styling' );
+$legacy_model = TCT_Style_Model::normalize( array(
+    'parts' => array( 'header' => array( 'text_color' => true ), 'footer' => array( 'text_color' => false ) ),
+) );
+expect_header( $legacy_model['types']['text']['properties']['text_color'], 'v1 Header text color migrates to the shared Text model' );
+expect_header( ! $legacy_model['types']['text']['properties']['font_size'], 'new controls remain off on migration' );
+expect_header( TCT_Style_Model::type_for_block( 'title' ) === 'text', 'title uses shared text model' );
+expect_header( TCT_Style_Model::type_for_block( 'tagline' ) === 'text', 'subtitle uses shared text model' );
+expect_header( TCT_Style_Model::type_for_block( 'button' ) === '', 'button keeps existing behavior in text-only phase' );
+$styled = TCT_Header_Editor::normalize( array(
+    'blocks' => array(
+        array( 'id' => 'title-unique', 'type' => 'title', 'enabled' => true, 'style' => array( 'font_size' => 32, 'text_color' => '#123abc', 'font_family' => 'Georgia' ) ),
+        array( 'id' => 'subtitle-unique', 'type' => 'tagline', 'enabled' => true, 'style' => array( 'font_size' => 18, 'text_color' => '#abcdef' ) ),
+        array( 'id' => 'attack', 'type' => 'text', 'enabled' => true, 'style' => array( 'font_family' => 'url(javascript:evil)', 'font_size' => 9000, 'background_color' => 'expression(x)', 'css' => 'position:fixed' ) ),
+    ),
+) );
+expect_header( $styled['blocks'][0]['style']['font_size'] === 32, 'title retains per-ID size' );
+expect_header( $styled['blocks'][1]['style']['font_size'] === 18, 'subtitle retains independent size' );
+expect_header( $styled['blocks'][0]['style']['text_color'] === '#123abc' && $styled['blocks'][1]['style']['text_color'] === '#abcdef', 'distinct IDs retain distinct colors' );
+expect_header( $styled['blocks'][2]['style'] === array(), 'arbitrary and unsafe CSS are rejected' );
+$css = TCT_Style_Model::css_declarations( $styled['blocks'][0]['style'] );
+expect_header( false !== strpos( $css, '--tct-block-size:32px' ), 'size is rendered as bounded CSS variable' );
+expect_header( false !== strpos( $css, '--tct-block-family:Georgia, serif' ), 'font family is an allowlisted CSS value' );
+expect_header( null === TCT_Style_Model::sanitize_value( 'font_size', -10 ), 'negative sizes rejected' );
+expect_header( null === TCT_Style_Model::sanitize_value( 'text_color', 'red;background:url(javascript:evil)' ), 'CSS injection rejected' );
+
+// The global JSON is read only when a published block explicitly opts in.
+$GLOBALS['tct_test_style_uploads'] = sys_get_temp_dir() . '/tct-style-smoke-' . getmypid();
+function wp_upload_dir( $time = null, $create = true ) {
+    return array( 'basedir' => $GLOBALS['tct_test_style_uploads'], 'error' => false );
+}
+$directory = $GLOBALS['tct_test_style_uploads'] . '/taxocommerce-templates/styles';
+expect_header( mkdir( $directory, 0700, true ), 'isolated uploads directory for style test' );
+$globals = TCT_Style_Model::defaults();
+$globals['types']['text']['properties']['font_size'] = true;
+$globals['globals']['font_size'] = 22;
+$file = $directory . '/style-model.json';
+expect_header( false !== file_put_contents( $file, json_encode( $globals ) ), 'test JSON created' );
+$inherited_css = TCT_Style_Model::css_declarations( array( 'inherit' => array( 'font_size' ) ) );
+expect_header( false !== strpos( $inherited_css, '--tct-block-size:22px' ), 'explicit per-property inheritance resolves configured general value' );
+$overridden_css = TCT_Style_Model::css_declarations( array( 'inherit' => array( 'font_size' ), 'font_size' => 30 ) );
+expect_header( false !== strpos( $overridden_css, '--tct-block-size:30px' ), 'ID override wins over inherited global' );
+expect_header( false === strpos( TCT_Style_Model::css_declarations( array() ), '--tct-block-size' ), 'global defaults do not alter unmodified blocks' );
+unlink( $file );
+rmdir( $directory );
+rmdir( dirname( $directory ) );
+rmdir( $GLOBALS['tct_test_style_uploads'] );
 echo "Header block editor schema: OK\n";
