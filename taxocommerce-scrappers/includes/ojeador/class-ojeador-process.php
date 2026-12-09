@@ -1,6 +1,6 @@
 <?php
 /**
- * Ojeador integration with TaxoCommerce SEO > Procesos.
+ * Read-only compatibility adapter for the historical process monitor.
  *
  * @package SEOSystem
  * @subpackage Ojeador
@@ -11,29 +11,7 @@ defined('ABSPATH') || exit;
 
 final class SEO_Ojeador_Process {
     public static function init() {
-        add_filter('seo_process_supervisor_has_pending_work', array(__CLASS__, 'filter_pending_work'));
-        add_filter('seo_process_supervisor_manager_targets', array(__CLASS__, 'filter_manager_targets'), 20, 3);
         add_filter('seo_processes_monitor_items', array(__CLASS__, 'filter_monitor_items'));
-    }
-
-    public static function filter_pending_work($pending) {
-        return $pending || SEO_Ojeador_Worker::is_pending();
-    }
-
-    public static function filter_manager_targets($targets, $settings, $source) {
-        if (!SEO_Ojeador_Worker::is_pending()) {
-            return $targets;
-        }
-        $targets[] = array(
-            'type' => 'ojeador_market',
-            'data' => array(),
-            'callback' => array(__CLASS__, 'manager_target_callback'),
-        );
-        return $targets;
-    }
-
-    public static function manager_target_callback($budget, $source, $target) {
-        return SEO_Ojeador_Worker::process_batch('process_manager');
     }
 
     public static function filter_monitor_items($items) {

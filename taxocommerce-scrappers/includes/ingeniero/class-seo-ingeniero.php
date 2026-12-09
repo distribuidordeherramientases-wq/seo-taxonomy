@@ -223,7 +223,7 @@ final class SEO_Ingeniero {
             'completed_at'=>0,
             'not_before'=>0,
             'last_error'=>'',
-            'last_message'=>'Investigación iniciada. El Gestor de procesos continuará por categorías.',
+            'last_message'=>__( 'Research started. The scheduled worker will continue category by category.', 'taxocommerce-scrappers' ),
         ));
         self::dispatch(0);
         return $state;
@@ -1705,15 +1705,6 @@ final class SEO_Ingeniero {
     public static function dispatch($delay = 0) {
         if (!self::is_pending()) return false;
         $delay = max(0, absint($delay));
-        if (function_exists('seo_process_supervisor_settings')) {
-            $manager = (array) seo_process_supervisor_settings();
-            if (!empty($manager['enabled']) && !empty($manager['ingeniero'])) {
-                self::clear_fallback();
-                if (function_exists('seo_process_supervisor_nudge')) seo_process_supervisor_nudge($delay, 'ingeniero');
-                if (function_exists('seo_process_supervisor_schedule_backup')) seo_process_supervisor_schedule_backup();
-                return true;
-            }
-        }
         return self::schedule_fallback(max(1, $delay));
     }
 

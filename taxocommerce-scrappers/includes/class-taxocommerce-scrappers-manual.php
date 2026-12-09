@@ -67,7 +67,7 @@ final class TaxoCommerce_Scrappers_Manual {
         echo '<p>Las claves SerpApi y ScraperAPI pueden proceder de las opciones o de las constantes <code>SEO_OJEADOR_SERPAPI_KEY</code> y <code>SEO_OJEADOR_SCRAPERAPI_KEY</code>. No incluyas claves reales en capturas, tickets, exportaciones ni registros.</p>';
 
         echo '<h3 id="tcs-manual-procesos">' . esc_html__( '8. Procesos programados y seguridad', 'taxocommerce-scrappers' ) . '</h3>';
-        echo '<p>Ojeador registra el hook <code>seo_ojeador_market_tick</code>, usa lotes de consultas y controles de bloqueo. Ingeniero registra su proceso editorial mediante <code>seo_ingeniero_editorial_refresh</code> y conserva interfaces compatibles con el supervisor anterior. No dupliques workers ni actives procesos simultáneos del monolito y del plugin independiente.</p>';
+        echo '<p>' . esc_html__( 'Ojeador and Ingeniero use their own scheduled workers. WordPress Cron or Action Scheduler continues queued work; each service retains its own locks and progress. Do not run duplicate legacy and standalone engines.', 'taxocommerce-scrappers' ) . ' <code>seo_ojeador_market_tick</code> · <code>seo_ingeniero_worker_tick</code> · <code>seo_ingeniero_editorial_refresh</code>.</p>';
         echo '<p>Las acciones administrativas existentes se gestionan con los handlers <code>admin_post_seo_ojeador_*</code> y <code>admin_post_seo_ingeniero_*</code>, verificando permisos y nonces. El Autotest es un formulario POST independiente con nonce y consultas de solo lectura; no repara tablas, no escribe opciones ni ejecuta el test de conexión de proveedores.</p>';
 
         echo '<h3 id="tcs-manual-qa">' . esc_html__( '9. Validación, despliegue y límites', 'taxocommerce-scrappers' ) . '</h3>';

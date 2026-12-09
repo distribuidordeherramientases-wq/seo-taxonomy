@@ -1,3 +1,7 @@
+## [0.1.25] — 2026-12-09 — Limpieza 3/6: workers independientes (#3391)
+
+- Cleanup 3/6 (#3391): remove central-supervisor scheduling, callbacks, telemetry bridge and duplicate editorial worker from Ojeador and Ingeniero. Use native WP-Cron/Action Scheduler; editorial pause prevents new batches and resume uses the existing native step. Retain native research, editorial state, provider settings, data, existing scheduling frequency and read-only compatibility monitor. Verify independent scheduling and pause/stop without external requests; execute functional Autocheck and Code Check in CI. Update administration text in five languages.
+
 ## [0.1.24] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
 
 - El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes.
