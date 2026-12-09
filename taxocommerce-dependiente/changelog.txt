@@ -1,3 +1,6 @@
+= 0.3.70 (2026-12-09) =
+* Cleanup 3/6 (#3391): retire the old central-supervisor registrations, callbacks, no-op compatibility branches and repeated manager-unavailable log warnings from Academy, M12 and Linguist. Keep native Cron, authenticated browser fallback, current worker locks, cooldowns, learning and checkpoints. Preserve the active Linguist worker and monitoring payload. Add independent-worker, functional Autocheck and Code Check regressions; update the administration guide in five languages.
+
 = 0.3.69 (2026-12-08) =
 * Add an administrator-only resource usage warning beside the learning priority control, translated into ES/EN/FR/DE/NL. Recommend priorities 1–2 and avoiding concurrent intensive jobs on shared hosting. No workload, scheduling or public storefront changes. Issue #3421.
 

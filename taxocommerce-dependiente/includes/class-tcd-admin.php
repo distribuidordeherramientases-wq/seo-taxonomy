@@ -286,7 +286,7 @@ final class TaxoCommerce_Dependiente_Admin {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- La pestaña GET solo selecciona una vista de lectura, con una lista blanca.
         $tab=isset($_GET['tab']) ? sanitize_key(wp_unslash((string)$_GET['tab'])) : 'overview';
         if(!in_array($tab,array('overview','knowledge','backup','learning-log','auto-test','user-guide'),true))$tab='overview';
-        // With no external process supervisor, an authorized view can advance
+        // An authorized administration view can advance
         // a handful of owner-locked Academy ticks when WP-Cron stalls.
         if ( 'overview' === $tab ) TaxoCommerce_Dependiente_Academy::admin_fallback_tick();
 

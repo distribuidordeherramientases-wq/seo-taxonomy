@@ -2,10 +2,10 @@
 Contributors: davidperezmartorell
 Tags: woocommerce, product-search, catalog, search, assistant
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.69
+Stable tag: 0.3.70
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,6 +70,9 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.70 =
+* Cleanup 3/6 (#3391): retire the old central-supervisor registrations, callbacks, no-op compatibility branches and repeated manager-unavailable log warnings from Academy, M12 and Linguist. Keep native Cron, authenticated browser fallback, current worker locks, cooldowns, learning and checkpoints. Preserve the active Linguist worker and monitoring payload. Add independent-worker, functional Autocheck and Code Check regressions; update the administration guide in five languages.
 
 = 0.3.69 =
 * Add an administrator-only resource usage warning beside the learning priority control, translated into ES/EN/FR/DE/NL. Recommend priorities 1–2 and avoiding concurrent intensive jobs on shared hosting. No workload, scheduling or public storefront changes. Issue #3421.

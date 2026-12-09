@@ -17,10 +17,14 @@ class TaxoCommerce_Dependiente_Original_Linguista {
 	public static function is_pending(){return false;}
 	public static function cron_batch(){}
 }
+class TaxoCommerce_Dependiente_Continuous_Training { const HOOK='tcd_continuous_training_tick'; }
 class TaxoCommerce_Dependiente_Maintenance {
+	const CRON_HOOK='tcd_maintenance_tick';
 	public static function state(){return $GLOBALS['m12_state'];}
 }
-function has_action($hook){return true;}
+function has_action($hook){return $hook!==($GLOBALS['missing_hook']??'');}
+function wp_next_scheduled($hook){return $GLOBALS['scheduled'][$hook]??false;}
+function __($message,$domain){return $message;}
 function absint($number){return abs((int)$number);}
 function current_time($format){return '2026-10-29 12:00:00';}
 function current_user_can($cap){return !empty($GLOBALS['allowed']);}
@@ -70,6 +74,17 @@ $report=TaxoCommerce_Dependiente_Auto_Test::run_suite('maintenance',array('maint
 test_assert($report['totals']['pass']===1 && $report['totals']['fail']===0,
 	'Historical M12 error is not conflated with missing functionality');
 
+$GLOBALS['academy_state']=array('status'=>'idle');
+$GLOBALS['m12_state']=array('status'=>'idle');
+$report=TaxoCommerce_Dependiente_Auto_Test::run_suite('maintenance',array('cron'=>$cases['cron']));
+test_assert($report['totals']['pass']===1,'All independent worker hooks registered; no schedule needed when idle');
+$GLOBALS['missing_hook']=TaxoCommerce_Dependiente_Continuous_Training::HOOK;
+$report=TaxoCommerce_Dependiente_Auto_Test::run_suite('maintenance',array('cron'=>$cases['cron']));
+test_assert($report['totals']['fail']===1,'Manual M12 native worker is required');
+unset($GLOBALS['missing_hook']);
+$GLOBALS['academy_state']['status']='running';
+$report=TaxoCommerce_Dependiente_Auto_Test::run_suite('maintenance',array('cron'=>$cases['cron']));
+test_assert($report['totals']['skip']===1 && $report['totals']['fail']===0,'Missing active schedule is explicitly reported, not attributed to supervisor');
 $GLOBALS['allowed']=false;
 try{TaxoCommerce_Dependiente_Auto_Test::handle_run();test_assert(false,'permissions');}
 catch(RuntimeException $e){test_assert(strpos($e->getMessage(),'permisos')!==false,'permission guard');}
