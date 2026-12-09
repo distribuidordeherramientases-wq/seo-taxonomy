@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-dependiente 0.3.69\n"
+"Project-Id-Version: taxocommerce-dependiente 0.3.70\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taxocommerce-dependiente\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1385,8 +1385,8 @@ msgstr ""
 msgid "Mantenimiento M12"
 msgstr ""
 
-#: includes/class-tcd-manual.php:376
-msgid "TaxoCommerce_Dependiente_Academy conserva un lock de ejecución y un watchdog que reprograma ticks desde administración si detecta inactividad. Cuando está disponible el supervisor de procesos, puede solicitarle trabajo; sin él utiliza la cola de WordPress. No presupongas que abrir o cerrar el navegador determina la ejecución."
+#: includes/class-tcd-manual.php
+msgid "Academy uses its own execution lock and a watchdog to repair inactive queues. Background batches use WordPress Cron; an authorized administration view can advance eligible work if Cron stalls. Opening or closing the browser does not determine background execution."
 msgstr ""
 
 #: includes/class-tcd-manual.php:377
@@ -2126,7 +2126,7 @@ msgid "Detailed diagnostics are refreshed when the page is reloaded."
 msgstr ""
 
 #: includes/class-tcd-continuous-training.php includes/class-tcd-manual.php
-msgid "While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron or the optional process supervisor."
+msgid "While this panel is open, it requests the next eligible batch. Background execution uses WP-Cron."
 msgstr ""
 
 #: includes/class-tcd-continuous-training.php
@@ -2184,4 +2184,8 @@ msgstr ""
 
 #: includes/class-tcd-admin.php:380
 msgid "El aprendizaje y el mantenimiento continuo pueden consumir bastante CPU y memoria, especialmente en catálogos grandes. En alojamientos compartidos, usa prioridad 1 o 2 y evita ejecutar otros trabajos intensivos al mismo tiempo. La autorregulación local no garantiza respetar el límite global del alojamiento."
+msgstr ""
+
+#: includes/class-tcd-auto-test.php
+msgid "Academy is running without a scheduled tick. Check WP-Cron and the last saved progress."
 msgstr ""
