@@ -18,7 +18,19 @@ function has_action( $hook, $callback = false ) { return ! empty( $GLOBALS['tcs_
 function get_option( $key, $default = false ) { return $GLOBALS['tcs_policy_options'][$key] ?? $default; }
 function get_transient( $key ) { return false; }
 function update_option( $key, $value, $autoload = false ) { ++$GLOBALS['tcs_policy_writes']; $GLOBALS['tcs_policy_options'][$key] = $value; return true; }
-function wp_clear_scheduled_hook( $hook, $args = array(), $wp_error = false ) { $GLOBALS['tcs_policy_cleared'][] = array( $hook, $args ); return 1; }
+function wp_get_scheduled_event( $hook, $args = array() ) {
+    $id = serialize( array( $hook, $args ) );
+    return isset( $GLOBALS['tcs_legacy_events'][ $id ] ) ? (object) array( 'hook' => $hook, 'args' => $args ) : false;
+}
+function wp_clear_scheduled_hook( $hook, $args = array(), $wp_error = false ) {
+    $GLOBALS['tcs_policy_cleared'][] = array( $hook, $args );
+    if ( ! isset( $GLOBALS['tcs_legacy_events'] ) ) { return 1; }
+    $id = serialize( array( $hook, $args ) );
+    if ( 'seo_ie_batch_cleanup_old_files_daily' === $hook ) { return false; }
+    $count = $GLOBALS['tcs_legacy_events'][ $id ] ?? 0;
+    unset( $GLOBALS['tcs_legacy_events'][ $id ] );
+    return $count;
+}
 function wp_normalize_path( $path ) { return $path; }
 function is_wp_error( $value ) { return false; }
 function plugin_dir_path( $file ) { return dirname( $file ) . '/'; }
@@ -80,4 +92,57 @@ tcs_policy_assert( 123 === seo_server_status_get_reporting_snapshot()['generated
 tcs_policy_assert( 75 === seo_core_system_test_get_semantic_snapshot()['score'], 'Saved semantic report retained' );
 tcs_policy_assert( 200 === seo_system_diagnostics_collect_sitemap_snapshot()[0]['http_code'], 'Saved external results retained' );
 tcs_policy_assert( $writes === $GLOBALS['tcs_policy_writes'], 'Passive reads do not write' );
-echo "PASS: manual diagnostic policy and passive snapshots.\n";
+// The orphan migration is a single, bounded attempt on the real Cron path.
+$key = 'taxocommerce_system_check_legacy_cron_migration_1';
+$known = array(
+    array( 'seo_comentarista_source_healthcheck', array() ),
+    array( 'seo_editorial_opportunities_sync_v1', array() ),
+    array( 'seo_editorial_opportunities_sync_v1', array( 'snapshot_update' ) ),
+    array( 'seo_solucionador_auto_refresh_step', array() ),
+    array( 'seo_comparador_auto_refresh', array() ),
+    array( 'seo_ie_batch_cleanup_old_files_daily', array() ),
+    array( 'seo_process_supervisor_backup_watchdog', array() ),
+);
+$protected = array(
+    array( 'seo_comparador_auto_refresh', array() ),
+    array( 'seo_ie_batch_cleanup_old_files_daily', array() ),
+    array( 'seo_editorial_opportunities_sync_v1', array( 'unknown_argument' ) ),
+    array( 'seo_ingeniero_editorial_refresh', array() ),
+    array( 'seo_ingeniero_external_radar_tick', array() ),
+    array( 'seo_google_trends_cron_sync_v2', array() ),
+    array( 'tcsup_stock_watchdog', array() ),
+    array( 'tcdist_process_watchdog', array() ),
+    array( 'wp_update_plugins', array() ),
+    array( 'action_scheduler_run_queue', array() ),
+    array( TaxoCommerce_System_Check_Log_Rotation::HOOK, array() ),
+);
+$GLOBALS['tcs_legacy_events'] = array();
+foreach ( array_merge( $known, $protected ) as $event ) {
+    $GLOBALS['tcs_legacy_events'][ serialize( $event ) ] = 2;
+}
+add_action( 'seo_comparador_auto_refresh', 'active_owner_callback' );
+$before = count( $GLOBALS['tcs_policy_cleared'] );
+$writes = $GLOBALS['tcs_policy_writes'];
+taxocommerce_system_check_retire_legacy_cron();
+tcs_policy_assert( $before === count( $GLOBALS['tcs_policy_cleared'] ) && $writes === $GLOBALS['tcs_policy_writes'], 'No orphan retirement on normal page requests' );
+define( 'DOING_CRON', true );
+taxocommerce_system_check_retire_legacy_cron();
+foreach ( $protected as $event ) {
+    tcs_policy_assert( isset( $GLOBALS['tcs_legacy_events'][ serialize( $event ) ] ), 'Protected event retained: ' . $event[0] );
+}
+$expected = array_values( array_filter( $known, static function ( $event ) { return 'seo_comparador_auto_refresh' !== $event[0]; } ) );
+tcs_policy_assert( $expected === array_slice( $GLOBALS['tcs_policy_cleared'], $before ), 'Only exact, present, unowned events are cleared' );
+foreach ( $expected as $event ) {
+    if ( 'seo_ie_batch_cleanup_old_files_daily' !== $event[0] ) {
+        tcs_policy_assert( ! isset( $GLOBALS['tcs_legacy_events'][ serialize( $event ) ] ), 'Obsolete event removed: ' . $event[0] );
+    }
+}
+$report = $GLOBALS['tcs_policy_options'][ $key ];
+tcs_policy_assert( 10 === count( $report['results'] ) && $writes + 1 === $GLOBALS['tcs_policy_writes'], 'Bounded migration evidence saved once' );
+$statuses = array_column( $report['results'], 'status' );
+tcs_policy_assert( 5 === count( array_keys( $statuses, 'removed', true ) ) && 1 === count( array_keys( $statuses, 'preserved', true ) ) && 1 === count( array_keys( $statuses, 'failed', true ) ), 'Report distinguishes verified removal, active callback and failed cancellation' );
+$before = count( $GLOBALS['tcs_policy_cleared'] );
+$writes = $GLOBALS['tcs_policy_writes'];
+taxocommerce_system_check_retire_legacy_cron();
+tcs_policy_assert( $before === count( $GLOBALS['tcs_policy_cleared'] ) && $writes === $GLOBALS['tcs_policy_writes'], 'Orphan migration does not repeat even after a failure' );
+echo "PASS: manual diagnostic policy, passive snapshots and exact orphan Cron retirement.\n";
