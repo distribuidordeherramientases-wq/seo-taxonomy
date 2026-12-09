@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.62
+ * Version: 0.2.63
  * Release Date: 2026-12-09
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.62' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.63' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -149,6 +149,9 @@ function taxocommerce_system_check_boot() {
 
     // Remove only retired events owned by this plugin; no diagnostic runs here.
     add_action( 'init', 'taxocommerce_system_check_retire_automatic_checks', 5 );
+    if ( ! $legacy_active && defined( 'DOING_CRON' ) && DOING_CRON ) {
+        add_action( 'wp_loaded', 'taxocommerce_system_check_retire_legacy_cron', PHP_INT_MAX );
+    }
 
     // Restore the existing signed endpoint when the standalone engine owns it.
     if ( function_exists( 'seo_server_status_register_external_monitor_route' ) && ! has_action( 'rest_api_init', 'seo_server_status_register_external_monitor_route' ) ) {
@@ -587,6 +590,62 @@ function taxocommerce_system_check_retire_automatic_checks() {
     if ( $previous !== $state ) {
         update_option( $key, $state, true );
     }
+}
+
+/**
+ * Retire only known orphaned WP-Cron events from the discontinued monolith.
+ *
+ * Run once per site in the actual Cron bootstrap, after plugin callbacks have
+ * registered. Never schedule a migration job, remove other arguments, touch
+ * Action Scheduler or inspect/cancel jobs owned by an active runtime.
+ */
+function taxocommerce_system_check_retire_legacy_cron() {
+    if ( ! defined( 'DOING_CRON' ) || ! DOING_CRON
+        || ! defined( 'SEO_SYSTEM_FILE' )
+        || wp_normalize_path( (string) SEO_SYSTEM_FILE ) !== wp_normalize_path( TAXOCOMMERCE_SYSTEM_CHECK_FILE ) ) {
+        return;
+    }
+
+    $key = 'taxocommerce_system_check_legacy_cron_migration_1';
+    $stored = get_option( $key, array() );
+    if ( is_array( $stored ) && isset( $stored['completed_at'] ) ) {
+        return;
+    }
+
+    // Exact historic hook/argument pairs; do not infer ownership by prefix.
+    $events = array(
+        array( 'seo_comentarista_source_healthcheck', array() ),
+        array( 'seo_editorial_opportunities_sync_v1', array() ),
+        array( 'seo_editorial_opportunities_sync_v1', array( 'snapshot_update' ) ),
+        array( 'seo_solucionador_auto_refresh', array() ),
+        array( 'seo_solucionador_auto_refresh_step', array() ),
+        array( 'seo_comparador_auto_refresh', array() ),
+        array( 'seo_comparador_auto_refresh_step', array() ),
+        array( 'seo_ie_batch_cleanup_old_files_daily', array() ),
+        array( 'seo_process_supervisor_backup_watchdog', array() ),
+        array( 'seo_process_supervisor_backup_watchdog_old', array() ),
+    );
+    $results = array();
+    foreach ( $events as $event ) {
+        list( $hook, $args ) = $event;
+        $entry = array( 'hook' => $hook, 'args' => $args, 'status' => 'absent', 'removed' => 0 );
+        if ( has_action( $hook ) ) {
+            $entry['status'] = 'preserved';
+        } elseif ( wp_get_scheduled_event( $hook, $args ) ) {
+            $removed = wp_clear_scheduled_hook( $hook, $args, true );
+            if ( false === $removed || is_wp_error( $removed ) || wp_get_scheduled_event( $hook, $args ) ) {
+                $entry['status'] = 'failed';
+            } else {
+                $entry['status'] = $removed > 0 ? 'removed' : 'absent';
+                $entry['removed'] = (int) $removed;
+            }
+        }
+        $results[] = $entry;
+    }
+
+    // Store bounded evidence of this attempt, including failures and protected
+    // callbacks. Do not retry failed cancellations indefinitely.
+    update_option( $key, array( 'completed_at' => time(), 'results' => $results ), false );
 }
 
 function taxocommerce_system_check_deactivate() {
