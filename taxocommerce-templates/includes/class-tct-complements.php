@@ -248,7 +248,7 @@ final class TCT_Complements {
                 $file = TCT_DIR . 'templates/template-amazon-category' . ( 'US' === $market ? '-us' : '' ) . '.php';
                 if ( ! is_readable( $file ) ) { return ''; }
                 require_once $file;
-                if ( ! function_exists( 'dht_render_amazon_category_block' ) ) { return ''; }
+                if ( ! function_exists( 'dht_render_amazon_category_block' ) || ! function_exists( 'dht_amazon_partner_tag' ) || '' === dht_amazon_partner_tag() ) { return ''; }
                 ob_start();
                 dht_render_amazon_category_block( $term, array( 'limit' => $block['collection_limit'], 'title' => $title, 'affiliate_only' => true, 'complement_limit' => $block['collection_limit'] ) );
                 self::$affiliate_cache[ $key ] = (string) ob_get_clean();
