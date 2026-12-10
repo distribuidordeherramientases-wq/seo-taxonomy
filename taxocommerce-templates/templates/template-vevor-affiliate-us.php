@@ -20,7 +20,7 @@ defined('ABSPATH') || exit;
 global $wpdb;
 
 $table = $wpdb->prefix . 'seo_proveedores_productos';
-$limit = 8;
+$limit = isset($dht_vevor_block_limit) ? max(1,min(24,absint($dht_vevor_block_limit))) : 8;
 $category_context = isset($dht_vevor_category_term) && $dht_vevor_category_term instanceof WP_Term
     ? $dht_vevor_category_term
     : null;
@@ -284,7 +284,7 @@ if (!$items) {
     <div class="dht-vevor-products__inner">
         <header class="dht-vevor-products__header">
             <span class="dht-vevor-products__kicker">More related options</span>
-            <h2 id="dht-vevor-products-title"><?php echo $category_context instanceof WP_Term ? 'Also on VEVOR: ' . esc_html($category_context->name) : 'Featured products on VEVOR'; ?></h2>
+            <h2 id="dht-vevor-products-title"><?php echo isset($dht_vevor_block_title) && is_string($dht_vevor_block_title) && '' !== $dht_vevor_block_title ? esc_html($dht_vevor_block_title) : ( $category_context instanceof WP_Term ? 'Also on VEVOR: ' . esc_html($category_context->name) : 'Featured products on VEVOR' ); ?></h2>
             <p><?php echo $category_context instanceof WP_Term ? 'VEVOR options selected for relevance to this category. Purchase is completed on VEVOR.' : 'A selection of products available on VEVOR.'; ?></p>
         </header>
 
