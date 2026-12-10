@@ -1,3 +1,9 @@
+## [0.4.57] — 2026-12-10 — Complementos comerciales reutilizables (#3474)
+
+- Nueva pestaña Complementos con el editor compartido de Cabecera/Pie, diseños independientes por tipo, mercado y dispositivo, borradores, estilos, publicación y restauración. Incluye preferencias, categorías generales y relacionadas, clústeres, hubs primarios/secundarios y bloques afiliados Amazon/VEVOR. Inserción explícita por shortcode; sin sustituir el cuerpo existente. Preferencias opcionales en localStorage, sin perfiles SQL, con autorización de política y consentimiento vigente. Issue #3474.
+- Listados por relaciones reales del catálogo con título, alcance, número de tarjetas, columnas e imagen/descripción; se reutilizan las fuentes de Front y los fragmentos afiliados existentes. Amazon usa enlaces de afiliación contextual sin nuevas llamadas a Creators API en el complemento; VEVOR filtra por mercado. Primera versión de afiliados ES/US; el resto no muestra contenido.
+- Vista previa contextual o de ejemplo identificada; estilos del contenedor, JSON/HTML y publicación por separado. Sin migración automática de las plantillas públicas.
+
 ## [0.4.56] — 2026-12-10 — Saneamiento de estilos generales para Plugin Check (#3466)
 
 - Los valores de formulario del catálogo de estilos se procesan con `wp_unslash()` y `map_deep(..., 'sanitize_text_field')` antes de consultar claves dinámicas. Se mantiene la validación específica y acotada de cada propiedad.
