@@ -203,7 +203,7 @@
 
             if (!allowed.length) {
                 styleDialog.appendChild(el('p', message('styleNoFields') || 'Habilita las propiedades en Estilos.', 'notice notice-warning inline'));
-                var link = el('a', 'Abrir Gestor de estilos');
+                var link = el('a', message('styleManageLink') || 'Abrir Gestor de estilos');
                 link.href = config.styleSettingsUrl || '#';
                 styleDialog.appendChild(link);
             }
@@ -257,8 +257,8 @@
                     var useGeneral = Array.isArray(working.inherit) && working.inherit.indexOf(name) >= 0 && !custom;
                     if (inheritToggle) { inheritToggle.checked = useGeneral; }
                     input.disabled = useGeneral;
-                    state.textContent = custom ? ' · Valor personalizado' :
-                        useGeneral ? ' · Valor general' : ' · Aspecto original';
+                    state.textContent = ' · ' + (custom ? (message('styleCustom') || 'Valor personalizado') :
+                        useGeneral ? (message('styleGeneral') || 'Valor general') : (message('styleNative') || 'Aspecto original'));
                 }
                 function withoutInheritance() {
                     working.inherit = (working.inherit || []).filter(function (key) { return key !== name; });
@@ -268,7 +268,7 @@
                     if (field.type === 'number' && (input.value.trim() === '' || !Number.isFinite(next) ||
                         next < field.min || next > field.max ||
                         (Number(field.step) === 1 && !Number.isInteger(next)))) {
-                        input.setCustomValidity('Valor fuera del intervalo permitido.');
+                        input.setCustomValidity(message('styleInvalid') || 'Valor fuera del intervalo permitido.');
                         input.reportValidity();
                         return;
                     }
