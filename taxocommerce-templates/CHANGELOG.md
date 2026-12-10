@@ -1,3 +1,8 @@
+## [0.4.56] — 2026-12-10 — Saneamiento de estilos generales para Plugin Check (#3466)
+
+- Los valores de formulario del catálogo de estilos se procesan con `wp_unslash()` y `map_deep(..., 'sanitize_text_field')` antes de consultar claves dinámicas. Se mantiene la validación específica y acotada de cada propiedad.
+- Elimina una advertencia nueva del Plugin Check introducida en 0.4.55 sin modificar valores, IDs, herencia, publicaciones ni vistas previas. Mantener aparte las incidencias heredadas de nomenclatura y de versión WordPress indicada en readme.
+
 ## [0.4.55] — 2026-12-10 — Gestor de estilos por tipo y configuración por ID (#3466)
 
 - Catálogo común de estilos v3 para Texto/enlaces/menús, Botones (incluye carrito/cuenta), Imágenes, Formularios e integraciones (buscador y contenedor de shortcodes) y Espaciadores. Las propiedades habilitables y los valores generales permanecen en un único JSON de la instalación, con migración no destructiva de los modelos v1/v2.
