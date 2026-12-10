@@ -250,7 +250,7 @@ final class TCT_Complements {
                 require_once $file;
                 if ( ! function_exists( 'dht_render_amazon_category_block' ) ) { return ''; }
                 ob_start();
-                dht_render_amazon_category_block( $term, array( 'limit' => $block['collection_limit'], 'title' => $title, 'affiliate_only' => true, 'complement_limit' => $block['collection_limit'] ) );
+                dht_render_amazon_category_block( $term, array( 'limit' => $block['collection_limit'], 'title' => $title, 'affiliate_only' => false, 'complement_limit' => $block['collection_limit'] ) );
                 self::$affiliate_cache[ $key ] = (string) ob_get_clean();
             } else {
                 global $wpdb;
@@ -305,6 +305,11 @@ final class TCT_Complements {
             : true === apply_filters( 'taxocommerce_templates_preferences_consent', false );
     }
 
+    private static function preferences_ready( $market ) {
+        $layouts = TCT_Header_Publication::active( $market, 'complement_preferences' );
+        return is_array( $layouts ) && true === ( $layouts['desktop']['preferences_approved'] ?? false ) && true === ( $layouts['mobile']['preferences_approved'] ?? false );
+    }
+
     public static function enqueue() {
         if ( ! TCT_Header_Frontend::is_frontend() ) { return; }
         $market = TCT_Header_Frontend::current_market();
@@ -313,7 +318,7 @@ final class TCT_Complements {
             if ( is_array( TCT_Header_Publication::active( $market, 'complement_' . $kind ) ) ) { $has = true; break; }
         }
         if ( $has ) { wp_enqueue_style( 'tct-header-public', TCT_URL . 'assets/header-public.css', array(), TCT_VERSION ); }
-        if ( ! is_array( TCT_Header_Publication::active( $market, 'complement_preferences' ) ) ) { return; }
+        if ( ! self::preferences_ready( $market ) ) { return; }
         // Consent is checked again by the non-cacheable endpoint, never taken from cached HTML.
         wp_enqueue_script( 'tct-complement-preferences', TCT_URL . 'assets/complement-preferences.js', array(), TCT_VERSION, true );
         wp_add_inline_script( 'tct-complement-preferences', 'window.TCTComplementPreferences=' . wp_json_encode( array(
@@ -330,7 +335,7 @@ final class TCT_Complements {
         if ( ! TaxoCommerce_Templates::policies_enabled() || ! self::consent() ) { wp_send_json_success( array( 'allowed' => false, 'cards' => array() ) ); }
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Anonymous read-only public catalogue lookup. No mutations or personal account data; consent checked above.
         $market = isset( $_POST['market'] ) && is_string( $_POST['market'] ) ? sanitize_text_field( wp_unslash( $_POST['market'] ) ) : '';
-        if ( ! in_array( $market, TCT_Header_Editor::MARKETS, true ) || ! is_array( TCT_Header_Publication::active( $market, 'complement_preferences' ) ) ) { wp_send_json_success( array( 'allowed' => false, 'cards' => array() ) ); }
+        if ( ! in_array( $market, TCT_Header_Editor::MARKETS, true ) || ! self::preferences_ready( $market ) ) { wp_send_json_success( array( 'allowed' => false, 'cards' => array() ) ); }
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Bounded list of public category identifiers, never persisted.
         $raw = isset( $_POST['ids'] ) && is_string( $_POST['ids'] ) ? sanitize_text_field( wp_unslash( $_POST['ids'] ) ) : '';
         $ids = strlen( $raw ) <= 128 && preg_match( '/^[0-9,]+$/D', $raw ) ? array_slice( array_map( 'absint', explode( ',', $raw ) ), 0, 8 ) : array();
