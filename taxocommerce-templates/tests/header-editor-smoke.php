@@ -254,7 +254,7 @@ foreach ( TCT_Header_Editor::COMPLEMENT_TYPES as $kind ) {
     $part = 'complement_' . $kind;
     expect_header( TCT_Header_Editor::valid_part( $part ), 'recognized complement type' );
     expect_header( $part === TCT_Header_Editor::action_part( 'tct_' . $part . '_save', 'save' ), 'strict complement save action' );
-    $draft = TCT_Header_Editor::config( 'ES', 'desktop', $part );
+    $draft = TCT_Header_Editor::normalize( TCT_Header_Editor::defaults( $part ), $part );
     expect_header( 'collection' === $draft['blocks'][0]['type'], 'independent default collection' );
     $draft['blocks'][0]['collection_limit'] = 999;
     $draft['blocks'][0]['collection_columns'] = 999;
