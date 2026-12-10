@@ -50,6 +50,7 @@ final class TCT_Header_Renderer {
         $html   = '<div class="tct-header-layout tct-header-layout--' . esc_attr( $device ) . '" style="' . esc_attr( $style ) . '">';
         $has_collection = false;
         $has_data = false;
+        $has_content = false;
         $rows   = array( $layout['columns'] );
         if ( $layout['second_row'] ) {
             $rows[] = $layout['second_columns'];
@@ -75,6 +76,7 @@ final class TCT_Header_Renderer {
                         $content = self::block( $block, $market, $prefix );
                     }
                     if ( '' !== $content ) {
+                        $has_content = true;
                         $declarations = TCT_Style_Model::css_declarations( $block['style'] ?? array(), $block['type'] );
                         $style_attr = '' !== $declarations ? ' style="' . esc_attr( $declarations ) . '"' : '';
                         $html .= '<div class="tct-header-item tct-header-item--' . esc_attr( $block['type'] ) . '" data-block="' . esc_attr( $block['id'] ) . '"' . $style_attr . '>' . $content . '</div>';
@@ -84,7 +86,7 @@ final class TCT_Header_Renderer {
             }
             $html .= '</div>';
         }
-        if ( TCT_Header_Editor::is_complement( $part ) && $has_collection && ! $has_data ) { return ''; }
+        if ( TCT_Header_Editor::is_complement( $part ) && ( ! $has_content || ( $has_collection && ! $has_data ) ) ) { return ''; }
         return $html . '</div>';
     }
 
