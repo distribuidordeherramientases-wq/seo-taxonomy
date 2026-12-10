@@ -12,7 +12,6 @@ if (!class_exists('TaxoCommerce_Logistica_Transporte_Costes')) {
     final class TaxoCommerce_Logistica_Transporte_Costes {
         const OPTION = 'seo_transporte_costes_settings';
         const PAGE        = 'taxocommerce-logistica';
-        const LEGACY_PAGE = 'seo-transporte';
 
         public static function init() {
             add_action('admin_post_taxocommerce_logistica_save', array(__CLASS__, 'save_settings'));
@@ -89,47 +88,6 @@ if (!class_exists('TaxoCommerce_Logistica_Transporte_Costes')) {
             $settings = wp_parse_args($stored, self::defaults());
             $settings['rules'] = isset($stored['rules']) && is_array($stored['rules']) ? $stored['rules'] : array();
             return $settings;
-        }
-
-        public static function register_legacy_page() {
-            $capability = class_exists('WooCommerce') ? 'manage_woocommerce' : 'manage_options';
-            add_submenu_page(
-                null,
-                __( 'Logistics', 'taxocommerce-logistica' ),
-                __( 'Logistics', 'taxocommerce-logistica' ),
-                $capability,
-                self::LEGACY_PAGE,
-                array(__CLASS__, 'redirect_legacy_page')
-            );
-        }
-
-        public static function redirect_legacy_page() {
-            wp_safe_redirect(admin_url('admin.php?page=' . self::PAGE));
-            exit;
-        }
-
-        private static function is_page() {
-            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only WordPress admin page routing; no form submission or state change.
-            if (!is_admin() || !isset($_GET['page']) || !is_string($_GET['page'])) {
-                return false;
-            }
-            $page = sanitize_key(wp_unslash($_GET['page']));
-            // phpcs:enable WordPress.Security.NonceVerification.Recommended
-            return in_array($page, array(self::PAGE, self::LEGACY_PAGE), true);
-        }
-
-        public static function admin_parent_file($parent_file) {
-            if (self::is_page() && function_exists('taxocommerce_core')) {
-                return 'taxocommerce-core';
-            }
-            return $parent_file;
-        }
-
-        public static function admin_submenu_file($submenu_file) {
-            if (self::is_page() && function_exists('taxocommerce_core')) {
-                return 'seo-logistica';
-            }
-            return $submenu_file;
         }
 
         private static function capability() {

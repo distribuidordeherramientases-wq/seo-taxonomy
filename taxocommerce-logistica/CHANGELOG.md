@@ -1,3 +1,7 @@
+## [0.2.23] — 2026-12-10 — Limpieza 6/6 (#3477)
+
+- Eliminados cinco métodos de navegación administrativa heredada sin consumidores y una constante obsoleta. Se conserva el menú independiente/con Core, los filtros activos, reglas de envío, checkout, compras, manuales y datos. Pruebas selectivas de menú, checkout, manuales y traducciones en STAGING.
+
 ## [0.2.22] — 2026-11-30 — Traducciones administrativas del chequeo de código (#3127)
 
 - Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 262 anteriores; 335 claves de interfaz por idioma.

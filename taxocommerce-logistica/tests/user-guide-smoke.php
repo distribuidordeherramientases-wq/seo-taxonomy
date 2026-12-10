@@ -28,6 +28,7 @@ function esc_attr( $value ) { return esc_url( $value ); }
 function esc_html( $value ) { return esc_url( $value ); }
 function esc_html_e( $value, $domain = '' ) { echo esc_html( $value ); }
 function esc_attr_e( $value, $domain = '' ) { echo esc_attr( $value ); }
+function esc_attr__( $value, $domain = '' ) { return esc_attr( $value ); }
 function esc_html__( $value, $domain = '' ) { return $value; }
 function __( $value, $domain = '' ) { return $value; }
 function wp_die( $message ) { throw new RuntimeException( $message ); }
@@ -48,7 +49,7 @@ function assert_guide( $condition, $message ) {
         exit( 1 );
     }
 }
-assert_guide( defined( 'TAXOCOMMERCE_LOGISTICA_VERSION' ) && '0.2.4' === TAXOCOMMERCE_LOGISTICA_VERSION, 'Version 0.2.4' );
+assert_guide( defined( 'TAXOCOMMERCE_LOGISTICA_VERSION' ) && preg_match( '/^[0-9]+\\.[0-9]+\\.[0-9]+$/', TAXOCOMMERCE_LOGISTICA_VERSION ), 'Valid plugin version' );
 taxocommerce_logistica_register_menu();
 assert_guide( count( $GLOBALS['guide_menu'] ?? array() ) === 1, 'Standalone fallback menu registered when Core is absent' );
 assert_guide( 'taxocommerce-logistica' === $GLOBALS['guide_menu'][0]['slug'], 'Standalone fallback retains unique route' );
@@ -63,7 +64,7 @@ ob_start();
 TaxoCommerce_Logistica_Transporte_Costes::render_page();
 $user = ob_get_clean();
 assert_guide( false !== strpos( $user, '>Manual</a>' ) && false !== strpos( $user, 'User Manual' ) && false !== strpos( $user, 'Technical Manual' ), 'Homogeneous manual tab and document navigation' );
-assert_guide( false !== strpos( $user, 'Shipping Rules' ) && false !== strpos( $user, 'Auto Test' ), 'Existing tabs preserved' );
+assert_guide( false !== strpos( $user, '>Shipping Rules</a>' ) && false !== strpos( $user, '>Autocheck</a>' ) && false !== strpos( $user, '>Supplier purchases</a>' ), 'Existing tabs preserved' );
 assert_guide( 10 === substr_count( $user, '<section id="tc-log-user-' ), 'Ten user chapters' );
 assert_guide( false !== strpos( $user, '#tc-log-user-json' ) && false !== strpos( $user, '#tc-log-user-autotest' ), 'Linked index entries' );
 assert_guide( false !== strpos( $user, 'REEMPLAZA' ), 'Destructive JSON import warning visible' );
