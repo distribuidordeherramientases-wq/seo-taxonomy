@@ -7,6 +7,7 @@
         var config = window.TCTHeaderEditor;
         var part = config.part === 'footer' ? 'footer' : (config.complement ? config.part : 'header');
         var market = document.getElementById('tct-header-market');
+        var preferencesApproved = document.getElementById('tct-preferences-approved');
         var columnsInput = document.getElementById('tct-header-columns');
         var secondRowInput = document.getElementById('tct-header-second-row');
         var secondColumnsInput = document.getElementById('tct-header-second-columns');
@@ -799,9 +800,11 @@
                 button.classList.toggle('button-primary', device === button.dataset.device);
                 button.setAttribute('aria-pressed', String(device === button.dataset.device));
             });
+            if (preferencesApproved) { preferencesApproved.checked = all[market.value].desktop.preferences_approved === true && all[market.value].mobile.preferences_approved === true; }
             renderWidths(); renderBlocks(); renderInspector(); drawPreview();
         }
         Object.keys(labels).forEach(function (type) { library.appendChild(btn('+ ' + labels[type], function () { add(type); })); });
+        if (preferencesApproved) { preferencesApproved.addEventListener('change', function () { all[market.value].desktop.preferences_approved = preferencesApproved.checked; all[market.value].mobile.preferences_approved = preferencesApproved.checked; changed(); }); }
         columnsInput.addEventListener('change', function () { setColumns(Number(columnsInput.value)); });
         secondRowInput.addEventListener('change', function () {
             if (!secondRowInput.checked && current().blocks.some(function (b) { return b.row === 1; })) {
