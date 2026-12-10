@@ -586,9 +586,33 @@ function tct_smoke_po_entries( $path ) {
 }
 $catalog_stem = TCT_DIR . 'languages/taxocommerce-templates';
 $catalog_pot = tct_smoke_po_entries( $catalog_stem . '.pot' );
-tct_assert( count( $catalog_pot ) >= 399, 'Administrative catalog must include all remaining manual translations.' );
+tct_assert( count( $catalog_pot ) >= 736, 'Administrative catalog must include all remaining manual translations.' );
 foreach ( array( 'Manual de usuario', 'Manual técnico', 'Índice de manuales', 'Diagnóstico y resolución de incidencias', 'Comprobación recomendada', 'La plantilla guardada no aparece en la web.', 'Guarda una copia de seguridad de los archivos personalizados, las tablas y las opciones del sitio.', 'No conviertas omitidos en correctos. Realiza la comprobación funcional manual que corresponda en STAGING y conserva su evidencia.' ) as $manual_key ) {
     tct_assert( array_key_exists( $manual_key, $catalog_pot ), 'Missing manual gettext key: ' . $manual_key );
+}
+// Check the actual administrative source, rather than only a fixed key count.
+$catalog_admin_files = array( 'taxocommerce-templates.php', 'includes/class-tct-header-editor.php', 'includes/class-tct-header-publication.php', 'includes/class-tct-header-renderer.php', 'includes/class-tct-header-shortcodes.php', 'includes/class-tct-header-frontend.php', 'includes/class-tct-footer-frontend.php', 'includes/class-tct-style-model.php', 'includes/class-tct-complements.php', 'includes/class-tct-manual.php', 'includes/class-tct-autocheck.php', 'includes/class-tct-request-admin.php', 'includes/class-tct-unified-manager.php', 'includes/class-tct-designs.php', 'includes/class-tct-routing-admin.php', 'includes/class-tct-front-composer.php', 'includes/class-tct-template-editor.php', 'includes/class-tct-association-audit.php', 'includes/admin-branding.php' );
+foreach ( $catalog_admin_files as $catalog_source_file ) {
+    $tokens = array_values( array_filter( token_get_all( file_get_contents( TCT_DIR . $catalog_source_file ) ), static function ( $token ) {
+        return ! is_array( $token ) || ! in_array( $token[0], array( T_WHITESPACE, T_COMMENT, T_DOC_COMMENT ), true );
+    } ) );
+    foreach ( $tokens as $i => $token ) {
+        if ( ! is_array( $token ) || T_STRING !== $token[0] || ! in_array( $token[1], array( '__', '_e', 'esc_html__', 'esc_html_e', 'esc_attr__', 'esc_attr_e' ), true ) || '(' !== ( $tokens[$i + 1] ?? null ) || ',' !== ( $tokens[$i + 3] ?? null ) ) {
+            continue;
+        }
+        $literal = $tokens[$i + 2] ?? null;
+        $domain = $tokens[$i + 4] ?? null;
+        if ( ! is_array( $literal ) || T_CONSTANT_ENCAPSED_STRING !== $literal[0] || ! is_array( $domain ) || T_CONSTANT_ENCAPSED_STRING !== $domain[0] || ! in_array( $domain[1], array( "'taxocommerce-templates'", '"taxocommerce-templates"' ), true ) ) {
+            continue;
+        }
+        $key = substr( $literal[1], 1, -1 );
+        if ( "'" === $literal[1][0] ) {
+            $key = str_replace( array( "\\\\", "\\'" ), array( "\\", "'" ), $key );
+        } else {
+            $key = stripcslashes( $key );
+        }
+        tct_assert( array_key_exists( $key, $catalog_pot ), 'Missing administrative gettext key in ' . $catalog_source_file . ': ' . $key );
+    }
 }
 foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $catalog_locale ) {
     $po = tct_smoke_po_entries( $catalog_stem . '-' . $catalog_locale . '.po' );
