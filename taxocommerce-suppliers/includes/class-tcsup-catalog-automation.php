@@ -308,7 +308,7 @@ final class TCSUP_Catalog_Automation {
 		$state = TCSUP_Stock_Job::state();
 		nocache_headers();
 		header( 'Content-Disposition: attachment; filename="suppliers-catalog-report.json"' );
-		wp_send_json( array( 'generated_at_utc' => gmdate( 'c' ), 'plans' => array_values( self::plans() ), 'active' => array_intersect_key( $state, array_flip( array( 'status', 'supplier', 'processed', 'total', 'started', 'due', 'counts', 'woo_counts', 'price_counts', 'discovery', 'last', 'error' ) ) ), 'completed_cycles' => $state['cycles'] ?? array(), 'recent_events' => $state['recent'] ?? array() ) );
+		wp_send_json( array( 'generated_at_utc' => gmdate( 'c' ), 'plans' => array_values( self::plans() ), 'active' => array_intersect_key( $state, array_flip( array( 'status', 'supplier', 'processed', 'total', 'started', 'due', 'level', 'effective', 'healthy_streak', 'batch_items', 'batch_seconds', 'counts', 'woo_counts', 'price_counts', 'discovery', 'last', 'error' ) ) ), 'completed_cycles' => $state['cycles'] ?? array(), 'recent_events' => $state['recent'] ?? array() ) );
 	}
 
 	private static function form( $plan ) {

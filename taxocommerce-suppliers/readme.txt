@@ -2,9 +2,9 @@
 Contributors: davidperez
 Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.48
+Stable tag: 0.2.49
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -24,7 +24,7 @@ TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalo
 * Bulk CSV import/export of private supplier contact profiles for imported and manually created suppliers, including providers with zero products, with CPU-batched processing and error reporting. Unknown CSV supplier names are not created automatically; deleting a private profile never removes catalogue products.
 * CSV supplier imports with an optional default market country for files without a country column, market-safe identity matching and country propagation to WooCommerce. Explicit manual product-source registration remains available.
 * User-initiated read-only URL observations using public structured product data.
-* Opt-in persistent supplier availability checks for accepted inventory, with five speed ceilings, pause/resume, provider backoff and optional repetition 24 hours after a completed cycle. Uses WordPress HTTP API to request existing supplier URLs with an identifiable user agent, Action Scheduler or WP-Cron. Only exact structured availability evidence updates the intermediate inventory; ambiguous results preserve the prior values. Direct availability checks use no additional external service or AI.
+* Opt-in persistent supplier availability checks for accepted inventory, with five adaptive speed ceilings, 60–120 second ordinary block rests, minimum spacing between requests, pause/resume, provider backoff and optional repetition 24 hours after a completed cycle. Uses WordPress HTTP API to request existing supplier URLs with an identifiable user agent, Action Scheduler or WP-Cron. Only exact structured availability evidence updates the intermediate inventory; ambiguous results preserve the prior values. Direct availability checks use no additional external service or AI.
 * Optional WooCommerce stock synchronization within the persistent availability worker: select a supplier and explicitly enable WooCommerce stock updates. Start with one inventory ID; leave it blank for the accepted catalogue of that supplier. Only HTTP 200 with exact identity and confirmed availability is eligible. Linked, published simple products with status-only stock can be marked available or unavailable; local quantity-managed stock, external/variable products, unknown alternative suppliers and uncertain links are not changed. The latest result is stored in availability diagnostics and JSON, with cycle counters. Existing jobs retain their checkpoints; new direct checks and updates share the same filters and worker. Indexed checks use the same local selection but remain provisional and explicit. This stock-only operation changes neither prices nor numeric WooCommerce quantities.
 * Read-only link checks use the same persistent worker and safe identity adapter; they also cover non-accepted rows and report observed prices without changing commercial fields. One direct job at a time; the last 30 completed cycle summaries and 100 recent events remain available in diagnostics.
 * Optional multi-source indexed availability (Google, Bing and Google Shopping via SerpApi; Google via ScraperAPI), up to five matching references per explicit administrator action, read-only provisional evidence. This diagnostic mode never changes prices or stock and is always manually initiated.
@@ -65,6 +65,9 @@ Separate optional automatic catalogue discovery uses the same SerpApi connection
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.49 =
+* Conservative adaptive supplier pacing: start at level two or below, recover one level after 15 consecutive verified fast same-host responses at a completed block boundary, never exceed the configured ceiling. Ordinary blocks rest 60–120 seconds, retain 2–5 seconds between direct requests and smaller request blocks; slow responses reduce speed. Preserve memory-pressure rests, honor Retry-After and existing long cooldowns, strengthen 429 and access-denied cooldowns, and apply pacing to direct discovery verification too. Add current effective speed and rest to existing JSON diagnostics. No parallel requests, new schedules, provider-specific logic, commercial rule or indexed-source changes. Issue #3378.
 
 = 0.2.48 =
 * Select a default market country for CSV rows without a country; preserve explicit markets, prevent new countryless references, match by market and propagate known market to WooCommerce without conflicting overwrites. (#3398)

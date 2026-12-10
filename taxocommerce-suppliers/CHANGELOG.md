@@ -1,3 +1,7 @@
+## [0.2.49] — 2026-12-10 — Conservative adaptive supplier pacing (#3378)
+
+- Conservative adaptive supplier pacing: start at level two or below, recover one level after 15 consecutive verified fast same-host responses at a completed block boundary, never exceed the configured ceiling. Ordinary blocks rest 60–120 seconds, retain 2–5 seconds between direct requests and smaller request blocks; slow responses reduce speed. Preserve memory-pressure rests, honor Retry-After and existing long cooldowns, strengthen 429 and access-denied cooldowns, and apply pacing to direct discovery verification too. Add current effective speed and rest to existing JSON diagnostics. No parallel requests, new schedules, provider-specific logic, commercial rule or indexed-source changes. Issue #3378.
+
 ## [0.2.48] — 2026-12-08 — CSV market country (#3398)
 
 - Select a default market country at CSV confirmation; preserve explicit CSV or regional feed country, validate against WooCommerce's country directory, skip new rows without a market, and keep existing markets on partial updates. Scope generic identity lookups by market and reject ambiguity. Transfer an explicit supplier market to WooCommerce on acceptance without overwriting conflicting country metadata. Price-only imports do not reassign the country. No database schema changes.
