@@ -778,7 +778,7 @@
             if (publishedMarket) { publishedMarket.value = market.value; }
             var status = document.getElementById('tct-header-publication-status');
             if (status) {
-                status.textContent = message(state.active ? (state.policiesEnabled ? 'publicationActive' : 'publicationSuspended') : 'publicationNone');
+                status.textContent = message(config.complement ? (state.active ? (state.policiesEnabled ? 'complementActive' : 'complementSuspended') : 'complementNone') : (state.active ? (state.policiesEnabled ? 'publicationActive' : 'publicationSuspended') : 'publicationNone'));
             }
             var restore = document.getElementById('tct-header-restore');
             var disable = document.getElementById('tct-header-disable');
