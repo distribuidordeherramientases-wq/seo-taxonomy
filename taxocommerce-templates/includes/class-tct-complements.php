@@ -104,7 +104,7 @@ final class TCT_Complements {
     private static function context() {
         $id = absint( get_queried_object_id() );
         if ( is_tax( 'product_cat' ) ) { return array( 'product_cat', $id ); }
-        if ( ! is_singular() || ! $id ) { return array( '', 0 ); }
+        if ( ! is_singular() || ! $id || is_preview() || 'publish' !== get_post_status( $id ) || '' !== (string) get_post_field( 'post_password', $id ) ) { return array( '', 0 ); }
         return array( self::type_of( $id ), $id );
     }
 
@@ -250,7 +250,7 @@ final class TCT_Complements {
                 require_once $file;
                 if ( ! function_exists( 'dht_render_amazon_category_block' ) ) { return ''; }
                 ob_start();
-                dht_render_amazon_category_block( $term, array( 'limit' => $block['collection_limit'], 'title' => $title, 'affiliate_only' => false, 'complement_limit' => $block['collection_limit'] ) );
+                dht_render_amazon_category_block( $term, array( 'limit' => $block['collection_limit'], 'title' => $title, 'affiliate_only' => true, 'complement_limit' => $block['collection_limit'] ) );
                 self::$affiliate_cache[ $key ] = (string) ob_get_clean();
             } else {
                 global $wpdb;
@@ -260,6 +260,9 @@ final class TCT_Complements {
                 if ( ! is_readable( $file ) ) { return ''; }
                 $dht_vevor_category_term = $term;
                 $dht_vevor_category_keywords = '';
+                $columns = (array) TCT_DB::get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ) );
+                if ( ! in_array( 'pais_origen', $columns, true ) ) { return ''; }
+                $dht_vevor_block_market = $market;
                 $dht_vevor_block_limit = $block['collection_limit'];
                 $dht_vevor_block_title = $title;
                 ob_start();
