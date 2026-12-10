@@ -168,10 +168,14 @@ final class TCT_Complements {
                 $context = array( self::type_of( $parent ), $parent );
             }
             list( $type, $id ) = $context;
+            if ( ! $type || ! $id || ! self::in_market( $id, $type, $market ) ) { return array(); }
             if ( 'product_cat' === $target ) {
                 if ( 'product_cat' === $type ) {
                     $ids = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $id, 'hide_empty' => true, 'fields' => 'ids', 'number' => $max ) );
                     return is_wp_error( $ids ) ? array() : self::public_categories( $ids, $market, $limit );
+                }
+                if ( in_array( $type, array( 'cluster', 'hub_primary', 'hub_secondary' ), true ) ) {
+                    return self::public_categories( self::children( $type, $id, 'product_cat', $max ), $market, $limit );
                 }
                 return array_slice( self::context_categories( $market, $context ), 0, $limit );
             }
@@ -204,7 +208,7 @@ final class TCT_Complements {
                 $image = dht_template_term_image_url( $id, 'medium_large', true );
                 $summary = wp_trim_words( wp_strip_all_tags( $term->description ), 20 );
             } else {
-                if ( 'page' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) || post_password_required( $id ) ) { continue; }
+                if ( 'page' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) || '' !== (string) get_post_field( 'post_password', $id ) ) { continue; }
                 $url = get_permalink( $id );
                 $title = get_the_title( $id );
                 $image = dht_template_node_image_url( $type, $id, 'medium_large' );
@@ -246,7 +250,7 @@ final class TCT_Complements {
                 require_once $file;
                 if ( ! function_exists( 'dht_render_amazon_category_block' ) ) { return ''; }
                 ob_start();
-                dht_render_amazon_category_block( $term, array( 'limit' => $block['collection_limit'], 'title' => $title, 'affiliate_only' => true ) );
+                dht_render_amazon_category_block( $term, array( 'limit' => $block['collection_limit'], 'title' => $title, 'affiliate_only' => true, 'complement_limit' => $block['collection_limit'] ) );
                 self::$affiliate_cache[ $key ] = (string) ob_get_clean();
             } else {
                 global $wpdb;
@@ -316,6 +320,7 @@ final class TCT_Complements {
             'market' => $market, 'context' => self::context_categories( $market ),
             'endpoint' => admin_url( 'admin-ajax.php' ),
             'insights' => function_exists( 'taxocommerce_insights_has_consent' ),
+            'integration' => (bool) has_filter( 'taxocommerce_templates_preferences_consent' ),
         ) ) . ';', 'before' );
     }
 
@@ -335,7 +340,7 @@ final class TCT_Complements {
             $ids = self::public_categories( $ids, $market, 8 );
             foreach ( dht_template_products_for_category_ids( $ids, 24 ) as $product ) {
                 $id = $product->get_id();
-                if ( ! self::in_market( $id, 'product', $market ) || post_password_required( $id ) ) { continue; }
+                if ( ! self::in_market( $id, 'product', $market ) || '' !== (string) get_post_field( 'post_password', $id ) ) { continue; }
                 $url = get_permalink( $id );
                 if ( ! $url ) { continue; }
                 $cards[] = array( 'title' => $product->get_name(), 'url' => esc_url_raw( $url ), 'image' => esc_url_raw( (string) wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_thumbnail' ) ) );
