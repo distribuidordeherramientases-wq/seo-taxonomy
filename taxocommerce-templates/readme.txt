@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.56
+Stable tag: 0.4.57
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,10 @@ Templates > Styles defines editable properties and optional global defaults for 
 Each Header or Footer block retains a stable individual ID, regardless of type or market/device variant. A visible gear button on every block opens a shared mobile-friendly style dialog. Only the enabled controls for that specific type are editable; when no property is enabled, the dialog links to the Styles master settings. Each property can keep the original theme value, inherit its explicit general default, or use an individual override. Cancel leaves the draft unchanged; Accept validates the values and writes the current market's normalized draft JSON via authenticated AJAX with nonce, capability checks, size limits and optimistic draft revision. Accept never publishes the header or footer; use the existing Publish action separately.
 
 A single per-installation JSON style model is stored outside the plugin at wp-content/uploads/taxocommerce-templates/styles/style-model.json (or the configured uploads directory). Style values for individual IDs are contained in the existing WordPress Header/Footer draft and publication JSON structures. This preserves published snapshots, per-market/device isolation and rollback. Updating the plugin does not overwrite styles, change public layouts or install dependencies. Legacy v1/v2 settings are upgraded on read, with previous individual values preserved. Shortcode styling is scoped to its surrounding element; the shortcode plugin retains ownership of its own form markup.
+
+= Reusable complements (0.4.57) =
+
+Use Complements to prepare separate responsive designs for visitor preferences, categories, related categories, clusters, primary/secondary hubs, Amazon and VEVOR. Reuse the Header/Footer editor, styles, publication and JSON/HTML audit. Insert a published design explicitly with [taxocommerce_complement type="hub_secondary"]. No existing template body is replaced automatically. Visitor interests stay in the browser, require an approved purpose and valid optional consent, and are not saved as individual records in WordPress. Affiliate fragments are initially ES/US only, with contextual Amazon affiliate links and market-filtered VEVOR data. Existing category affiliate blocks are unchanged by default.
 
 = Key Features =
 
@@ -76,6 +80,9 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.57 =
+* Reusable complement editor and scoped catalogue collections; optional local visitor preferences, no new visitor database. Issue #3474.
 
 = 0.4.51 =
 * Add an independent visual Footer tab with reusable blocks, public theme integrations, preview, publication/recovery and JSON/HTML audit. Issue #3415.

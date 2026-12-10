@@ -1,3 +1,6 @@
+= 0.4.57 (2026-12-10) =
+* Nueva pestaña Complementos con el editor compartido de Cabecera/Pie, diseños independientes por tipo, mercado y dispositivo, borradores, estilos, publicación y restauración. Incluye preferencias, categorías generales y relacionadas, clústeres, hubs primarios/secundarios y bloques afiliados Amazon/VEVOR. Inserción explícita por shortcode; sin sustituir el cuerpo existente. Preferencias opcionales en localStorage, sin perfiles SQL, con autorización de política y consentimiento vigente. Issue #3474.
+
 = 0.4.56 (2026-12-10) =
 * Sanitize and unslash the global style form values before dynamic catalog key lookup, resolving the new WordPress Plugin Check InputNotSanitized warning from 0.4.55 without altering styles, publishing or existing block IDs. Issue #3466.
 

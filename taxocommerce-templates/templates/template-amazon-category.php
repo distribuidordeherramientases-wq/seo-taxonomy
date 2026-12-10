@@ -463,9 +463,11 @@ if (!function_exists('dht_render_amazon_category_block')) {
             'limit' => 8,
             'title' => 'Productos que te pueden interesar',
             'affiliate_only' => false,
+            'complement_limit' => 0,
         ));
 
         $intents = dht_amazon_enriched_intents($term->name, dht_amazon_category_intents($term), 6);
+        if (!empty($args['complement_limit'])) { $intents = array_slice($intents, 0, max(1,min(24,absint($args['complement_limit'])))); }
         if (empty($intents)) {
             return;
         }

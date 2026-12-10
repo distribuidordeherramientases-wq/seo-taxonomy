@@ -11,9 +11,13 @@ final class TCT_Header_Publication {
     const FOOTER_OPTION_PREFIX = 'tct_footer_publication_v1_';
     const MAX_JSON_BYTES = 524288;
 
+    private static function prefix( $part ) {
+        return TCT_Header_Editor::is_complement( $part ) ? 'tct_' . $part . '_publication_v1_' : ( 'footer' === $part ? self::FOOTER_OPTION_PREFIX : self::OPTION_PREFIX );
+    }
+
     /** A separate option per market avoids overwriting another market's work. */
     public static function state( $market, $part = 'header' ) {
-        $prefix = 'footer' === $part ? self::FOOTER_OPTION_PREFIX : self::OPTION_PREFIX;
+        $prefix = self::prefix( $part );
         $stored = get_option( $prefix . strtolower( TCT_Header_Editor::market( $market ) ), array() );
         return self::normalize_state( $stored, $part );
     }
@@ -71,10 +75,10 @@ final class TCT_Header_Publication {
 
     /** All mutation callers have already verified their nonce and capability. */
     public static function change( $market, $operation, $layouts, $expected_revision, $part = 'header' ) {
-        if ( ! is_string( $market ) || ! in_array( $market, TCT_Header_Editor::MARKETS, true ) || ! in_array( $operation, array( 'publish', 'restore', 'disable' ), true ) ) {
+        if ( ! TCT_Header_Editor::valid_part( $part ) || ! is_string( $market ) || ! in_array( $market, TCT_Header_Editor::MARKETS, true ) || ! in_array( $operation, array( 'publish', 'restore', 'disable' ), true ) ) {
             return new WP_Error( 'tct_header_operation', __( 'La operación o el mercado de cabecera no son válidos.', 'taxocommerce-templates' ) );
         }
-        $option = ( 'footer' === $part ? self::FOOTER_OPTION_PREFIX : self::OPTION_PREFIX ) . strtolower( $market );
+        $option = self::prefix( $part ) . strtolower( $market );
         $stored = get_option( $option, false );
         $state = self::normalize_state( $stored, $part );
         if ( ! is_string( $expected_revision ) || ! hash_equals( $state['revision'], $expected_revision ) ) {
@@ -115,7 +119,7 @@ final class TCT_Header_Publication {
             return new WP_Error( 'tct_header_write', __( 'La publicación no se ha guardado: otra sesión puede haber actualizado la cabecera. Recarga el editor antes de continuar.', 'taxocommerce-templates' ) );
         }
         /** Let cache integrations invalidate public pages without hard dependencies. */
-        do_action( 'taxocommerce_templates_' . ( 'footer' === $part ? 'footer' : 'header' ) . '_publication_changed', $market, $operation );
+        do_action( 'taxocommerce_templates_' . $part . '_publication_changed', $market, $operation );
         return true;
     }
 
@@ -147,7 +151,8 @@ final class TCT_Header_Publication {
             wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-templates' ), '', array( 'response' => 403 ) );
         }
         $action = isset( $_POST['action'] ) && is_string( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
-        $part = 'tct_footer_publication' === $action ? 'footer' : 'header';
+        $part = TCT_Header_Editor::action_part( $action, 'publication' );
+        if ( ! $part ) { wp_die( esc_html__( 'Operación no válida.', 'taxocommerce-templates' ) ); }
         check_admin_referer( 'tct_' . $part . '_publication' );
         $market = isset( $_POST['market'] ) && is_string( $_POST['market'] ) ? sanitize_text_field( wp_unslash( $_POST['market'] ) ) : '';
         $operation = isset( $_POST['header_operation'] ) && is_string( $_POST['header_operation'] ) ? sanitize_key( wp_unslash( $_POST['header_operation'] ) ) : '';
@@ -159,7 +164,7 @@ final class TCT_Header_Publication {
         if ( is_wp_error( $result ) ) {
             wp_die( esc_html( $result->get_error_message() ), '', array( 'response' => 409, 'back_link' => true ) );
         }
-        wp_safe_redirect( add_query_arg( array( 'page' => 'taxocommerce-templates', 'tab' => $part, 'market' => $market, 'tct_' . $part . '_notice' => $operation ), admin_url( 'admin.php' ) ) );
+        wp_safe_redirect( add_query_arg( array_merge( TCT_Header_Editor::url_args( $part, $market ), array( 'tct_' . $part . '_notice' => $operation ) ), admin_url( 'admin.php' ) ) );
         exit;
     }
 
@@ -174,7 +179,7 @@ final class TCT_Header_Publication {
         $css = add_query_arg( 'ver', TCT_VERSION, TCT_URL . 'assets/header-public.css' );
         $definition = array(
             'schema_version' => 1,
-            'component' => 'footer' === $part ? 'footer' : 'header',
+            'component' => $part,
             'plugin_version' => TCT_VERSION,
             'scope' => 'draft',
             'market' => $market,
@@ -206,7 +211,8 @@ final class TCT_Header_Publication {
             wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'taxocommerce-templates' ) ), 403 );
         }
         $action = isset( $_POST['action'] ) && is_string( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
-        $part = 'tct_footer_audit' === $action ? 'footer' : 'header';
+        $part = TCT_Header_Editor::action_part( $action, 'audit' );
+        if ( ! $part ) { wp_send_json_error( array( 'message' => __( 'Operación no válida.', 'taxocommerce-templates' ) ), 400 ); }
         check_ajax_referer( 'tct_' . $part . '_audit', 'nonce' );
         $market = isset( $_POST['market'] ) && is_string( $_POST['market'] ) ? sanitize_text_field( wp_unslash( $_POST['market'] ) ) : '';
         if ( ! in_array( $market, TCT_Header_Editor::MARKETS, true ) ) {

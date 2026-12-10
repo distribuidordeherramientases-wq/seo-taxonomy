@@ -100,7 +100,7 @@ final class TCT_Style_Model {
             ),
             'form' => array(
                 'label' => __( 'Formularios e integraciones', 'taxocommerce-templates' ),
-                'blocks' => array( 'search', 'shortcode' ),
+                'blocks' => array( 'search', 'shortcode', 'collection' ),
                 'fields' => array( 'background_color', 'text_color', 'border_color', 'border_width', 'border_radius', 'padding_x', 'padding_y', 'input_background', 'input_border_color' ),
             ),
             'spacer' => array(
