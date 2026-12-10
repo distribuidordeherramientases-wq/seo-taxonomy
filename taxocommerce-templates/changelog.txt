@@ -1,3 +1,9 @@
+= 0.4.55 (2026-12-10) =
+* Shared v3 style manager with editable property templates for Text/links, Buttons, Images, Forms/shortcode containers and Spacers. Reuse existing block IDs; never change public styles without explicit publication.
+* Always show a gear on every Header/Footer block. A reusable responsive dialog edits only that block's allowed properties, can inherit general values, and offers Cancel or Accept. Accept safely persists the normalized JSON draft via authenticated AJAX with revision protection; it never publishes.
+* Add opt-in semantic H1/H2/H3/P/SPAN, italic and underlining for compatible Text blocks. Validate all style values and render only allowlisted per-block CSS variables. Migrate v1/v2 JSON without discarding existing user settings.
+* Keep all existing layouts, drafts, markets, mobile variants, audits and publication rollback. Tests and version history. Issue #3466.
+
 = 0.4.54 (2026-12-09) =
 * Unslash allowlisted global Text style fields before validation and sanitization; remove a new WordPress Plugin Check warning from 0.4.53. Preserve all styles, behavior and prior drafts. Issue #3462.
 

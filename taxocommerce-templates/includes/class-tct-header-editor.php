@@ -203,12 +203,15 @@ final class TCT_Header_Editor {
         $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin navigation.
         $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-        if ( 'taxocommerce-templates' !== $page || ! in_array( $tab, array( 'header', 'footer' ), true ) ) {
+        if ( 'taxocommerce-templates' !== $page || ! in_array( $tab, array( 'header', 'footer', 'styles' ), true ) ) {
+            return;
+        }
+        wp_enqueue_style( 'tct-header-editor', TCT_URL . 'assets/header-editor.css', array(), TCT_VERSION );
+        if ( 'styles' === $tab ) {
             return;
         }
         $part = 'footer' === $tab ? 'footer' : 'header';
         wp_enqueue_media();
-        wp_enqueue_style( 'tct-header-editor', TCT_URL . 'assets/header-editor.css', array(), TCT_VERSION );
         wp_enqueue_script( 'tct-header-editor', TCT_URL . 'assets/header-editor.js', array(), TCT_VERSION, true );
         $configs = array();
         $publications = array();
@@ -274,6 +277,11 @@ final class TCT_Header_Editor {
                 'styleOriginal' => __( 'Usar aspecto original', 'taxocommerce-templates' ),
                 'styleSaved' => __( 'Estilos guardados en el borrador; para aplicarlos a la web debes publicar.', 'taxocommerce-templates' ),
                 'styleSemantic' => __( 'H1, H2 y H3 modifican el HTML real del elemento. Utilízalos respetando la jerarquía de la página.', 'taxocommerce-templates' ),
+                'styleManageLink' => __( 'Abrir Gestor de estilos', 'taxocommerce-templates' ),
+                'styleCustom' => __( 'Valor personalizado', 'taxocommerce-templates' ),
+                'styleGeneral' => __( 'Valor general', 'taxocommerce-templates' ),
+                'styleNative' => __( 'Aspecto original', 'taxocommerce-templates' ),
+                'styleInvalid' => __( 'Valor fuera del intervalo permitido.', 'taxocommerce-templates' ),
                 'shortcodeLabel' => __( 'Shortcode externo', 'taxocommerce-templates' ),
                 'shortcodeField' => __( 'Shortcode registrado por otro plugin', 'taxocommerce-templates' ),
                 'shortcodeEmpty' => __( 'Introduce el shortcode exacto facilitado por su plugin.', 'taxocommerce-templates' ),

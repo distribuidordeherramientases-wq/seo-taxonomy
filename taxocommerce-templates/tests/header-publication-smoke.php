@@ -143,4 +143,44 @@ $_POST['header_revision'] = revision_for( 'ES' );
 expect_render( isset( header_response( array( 'TCT_Header_Editor', 'save' ) )['redirect'] ), 'real publish handler uses the submitted validated snapshot' );
 expect_render( 'Cabecera B' === TCT_Header_Publication::active( 'ES' )['mobile']['blocks'][0]['text'], 'real handler publishes mobile as well as desktop' );
 expect_render( true === header_response( array( 'TCT_Header_Publication', 'ajax_audit' ) )['success'], 'authorized AJAX audit responds successfully' );
+
+// Accepting a style saves a draft JSON only; publishing requires the separate action.
+$style_baseline = array(
+    'desktop' => TCT_Header_Editor::config( 'ES', 'desktop' ),
+    'mobile' => TCT_Header_Editor::config( 'ES', 'mobile' ),
+);
+$style_candidate = $style_baseline;
+$style_candidate['desktop']['blocks'][0]['style'] = array( 'font_size' => 28, 'text_color' => '#123abc' );
+$style_candidate['mobile']['blocks'][0]['style'] = array( 'font_size' => 18, 'text_color' => '#abcdef' );
+$style_public_before = serialize( TCT_Header_Publication::active( 'ES' ) );
+$style_post = array(
+    'part' => 'header',
+    'market' => 'ES',
+    'draft_revision' => hash( 'sha256', wp_json_encode( $style_baseline ) ),
+    'header_json' => wp_json_encode( $style_candidate ),
+);
+$_POST = $style_post;
+$GLOBALS['header_authorized'] = false;
+expect_render( 403 === header_response( array( 'TCT_Header_Editor', 'save_style_draft' ) )['status'], 'style acceptance requires manage_options' );
+$GLOBALS['header_authorized'] = true;
+$GLOBALS['header_nonce_valid'] = false;
+expect_render( 'nonce' === header_response( array( 'TCT_Header_Editor', 'save_style_draft' ) ), 'style acceptance verifies its AJAX nonce' );
+$GLOBALS['header_nonce_valid'] = true;
+$style_success = header_response( array( 'TCT_Header_Editor', 'save_style_draft' ) );
+expect_render( $style_success['success'], 'style Accept persists a validated JSON draft' );
+expect_render( 28 === TCT_Header_Editor::config( 'ES', 'desktop' )['blocks'][0]['style']['font_size'], 'desktop ID style is stored' );
+expect_render( 18 === TCT_Header_Editor::config( 'ES', 'mobile' )['blocks'][0]['style']['font_size'], 'mobile ID style is independent' );
+expect_render( $style_public_before === serialize( TCT_Header_Publication::active( 'ES' ) ), 'style Accept never changes a published header' );
+expect_render( $style_success['data']['revision'] === hash( 'sha256', wp_json_encode( array(
+    'desktop' => TCT_Header_Editor::config( 'ES', 'desktop' ),
+    'mobile' => TCT_Header_Editor::config( 'ES', 'mobile' ),
+) ) ), 'AJAX response exposes the next draft revision' );
+expect_render( 409 === header_response( array( 'TCT_Header_Editor', 'save_style_draft' ) )['status'], 'stale draft revision is rejected without overwriting newer style' );
+$_POST['draft_revision'] = $style_success['data']['revision'];
+$_POST['header_json'] = '{bad';
+expect_render( 400 === header_response( array( 'TCT_Header_Editor', 'save_style_draft' ) )['status'], 'invalid JSON cannot overwrite drafts' );
+$_POST['header_json'] = str_repeat( 'x', TCT_Header_Publication::MAX_JSON_BYTES + 1 );
+expect_render( 400 === header_response( array( 'TCT_Header_Editor', 'save_style_draft' ) )['status'], 'oversized draft rejected' );
+expect_render( $style_public_before === serialize( TCT_Header_Publication::active( 'ES' ) ), 'failed writes do not publish' );
+
 echo "Header publication: drafts, publish/restore/disable, markets, CAS races, export, capability and nonce PASS\n";

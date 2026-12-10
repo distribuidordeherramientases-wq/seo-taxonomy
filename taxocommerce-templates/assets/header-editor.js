@@ -40,7 +40,7 @@
             globe: 'Web', flag_es: 'España', flag_fr: 'Francia',
             flag_de: 'Alemania', flag_nl: 'Países Bajos', flag_us: 'Estados Unidos'
         };
-        var device = 'desktop', selected = '', styleOpenId = '', dirty = false;
+        var device = 'desktop', selected = '', dirty = false;
         var all = JSON.parse(JSON.stringify(config.configs));
         function current() { return all[market.value][device]; }
         function el(tag, text, className) {
@@ -73,7 +73,6 @@
             var id = type + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000);
             current().blocks.push({ id: id, type: type, row: 0, column: 0, text: '', url: '', image_id: 0, button_style: 'text', icon: 'phone', enabled: true });
             selected = id;
-            styleOpenId = '';
             changed();
             draw();
         }
@@ -94,7 +93,6 @@
             }
             rows.splice(before, 0, item);
             selected = id;
-            styleOpenId = '';
             changed();
             draw();
         }
@@ -118,7 +116,6 @@
         function switchDevice(next) {
             device = next;
             selected = '';
-            styleOpenId = '';
             draw();
         }
         function setColumns(count) {
@@ -203,7 +200,7 @@
 
             if (!allowed.length) {
                 styleDialog.appendChild(el('p', message('styleNoFields') || 'Habilita las propiedades en Estilos.', 'notice notice-warning inline'));
-                var link = el('a', 'Abrir Gestor de estilos');
+                var link = el('a', message('styleManageLink') || 'Abrir Gestor de estilos');
                 link.href = config.styleSettingsUrl || '#';
                 styleDialog.appendChild(link);
             }
@@ -257,8 +254,8 @@
                     var useGeneral = Array.isArray(working.inherit) && working.inherit.indexOf(name) >= 0 && !custom;
                     if (inheritToggle) { inheritToggle.checked = useGeneral; }
                     input.disabled = useGeneral;
-                    state.textContent = custom ? ' · Valor personalizado' :
-                        useGeneral ? ' · Valor general' : ' · Aspecto original';
+                    state.textContent = ' · ' + (custom ? (message('styleCustom') || 'Valor personalizado') :
+                        useGeneral ? (message('styleGeneral') || 'Valor general') : (message('styleNative') || 'Aspecto original'));
                 }
                 function withoutInheritance() {
                     working.inherit = (working.inherit || []).filter(function (key) { return key !== name; });
@@ -268,7 +265,7 @@
                     if (field.type === 'number' && (input.value.trim() === '' || !Number.isFinite(next) ||
                         next < field.min || next > field.max ||
                         (Number(field.step) === 1 && !Number.isInteger(next)))) {
-                        input.setCustomValidity('Valor fuera del intervalo permitido.');
+                        input.setCustomValidity(message('styleInvalid') || 'Valor fuera del intervalo permitido.');
                         input.reportValidity();
                         return;
                     }
@@ -586,7 +583,7 @@
                             event.dataTransfer.effectAllowed = 'move';
                         });
                         block.appendChild(el('span', '⠿', 'tct-header-grip'));
-                        block.appendChild(btn(labels[b.type], function () { selected = b.id; styleOpenId = ''; draw(); }, 'Editar ' + labels[b.type]));
+                        block.appendChild(btn(labels[b.type], function () { selected = b.id; draw(); }, 'Editar ' + labels[b.type]));
                         // Always offer the gear, even if the shop disabled all fields for this type.
                         var gear = btn('⚙', function () {
                             selected = b.id;

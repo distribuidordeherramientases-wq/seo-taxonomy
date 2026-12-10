@@ -170,4 +170,31 @@ expect_render( false !== strpos( $atomic_html, '--tct-block-family:Georgia, seri
 expect_render( false !== strpos( $atomic_html, '--tct-block-align:center' ), 'alignment reaches public and audit renderer' );
 expect_render( false === strpos( $atomic_html, 'javascript:' ) && false === strpos( $atomic_html, '<script>' ), 'unsafe CSS values never reach HTML' );
 expect_render( false === strpos( TCT_Header_Renderer::render( array( 'blocks' => array( render_block_fixture( 'no-style', 'title' ) ) ), 'ES', 'desktop' ), '--tct-block-size' ), 'legacy title stays visually unchanged without opt-in' );
+
+$family_layout = array( 'blocks' => array(
+    render_block_fixture( 'title-h1', 'title', array( 'text' => 'Tienda', 'style' => array( 'text_tag' => 'h1', 'font_style' => 'italic' ) ) ),
+    render_block_fixture( 'subtitle-h2', 'tagline', array( 'text' => 'Subtítulo', 'style' => array( 'text_tag' => 'h2' ) ) ),
+    render_block_fixture( 'phone-safe', 'phone', array( 'text' => '+34 900 000 000', 'style' => array( 'text_tag' => 'h1' ) ) ),
+    render_block_fixture( 'styled-button', 'button', array( 'text' => 'Comprar', 'style' => array(
+        'background_color' => '#012345', 'border_radius' => 12, 'padding_x' => 16, 'hover_background_color' => '#abcdef',
+    ) ) ),
+    render_block_fixture( 'styled-image', 'image', array( 'text' => 'Imagen local', 'image_id' => 45, 'style' => array(
+        'image_width' => 250, 'object_fit' => 'cover', 'border_radius' => 8,
+    ) ) ),
+    render_block_fixture( 'styled-form', 'search', array( 'style' => array( 'input_background' => '#aabbcc', 'padding_y' => 8 ) ) ),
+    render_block_fixture( 'styled-spacer', 'spacer', array( 'style' => array( 'spacer_width' => 42, 'spacer_height' => 12 ) ) ),
+) );
+$family_html = TCT_Header_Renderer::render( $family_layout, 'ES', 'desktop', 'footer' );
+expect_render( false !== strpos( $family_html, '<h1 class="tct-header-title">Tienda</h1>' ), 'only chosen title becomes real semantic H1' );
+expect_render( false !== strpos( $family_html, '<h2 class="tct-header-tagline">Subtítulo</h2>' ), 'subtitle ID can become semantic H2' );
+expect_render( false === strpos( $family_html, '<h1 class="tct-header-contact"' ), 'phone cannot be turned into H1' );
+expect_render( false !== strpos( $family_html, '--tct-block-font-style:italic' ), 'text italic style reaches renderer' );
+expect_render( false !== strpos( $family_html, '--tct-block-radius:12px' ), 'button radius reaches real public HTML' );
+expect_render( false !== strpos( $family_html, '--tct-block-hover-bg:#abcdef' ), 'button hover style reaches renderer' );
+expect_render( false !== strpos( $family_html, '--tct-block-image-width:250px' ), 'image size reaches renderer' );
+expect_render( false !== strpos( $family_html, '--tct-block-fit:cover' ), 'image fit reaches renderer' );
+expect_render( false !== strpos( $family_html, '--tct-block-input-background:#aabbcc' ), 'form field style reaches renderer' );
+expect_render( false !== strpos( $family_html, '--tct-block-spacer-width:42px' ), 'spacer style reaches renderer' );
+expect_render( false === strpos( $family_html, 'javascript:' ), 'custom CSS injection absent' );
+
 echo "Header renderer: security, responsive IDs, menus, contact, palettes and optional WooCommerce PASS\n";
