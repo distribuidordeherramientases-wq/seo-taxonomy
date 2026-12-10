@@ -990,7 +990,7 @@ final class TaxoCommerce_Dependiente_Sources {
             $value = $attribute['values'][0];
             if ( in_array( $key, array( 'modelo', 'model', 'modell', 'modele', 'modelnummer' ), true )
                 && preg_match( '/^(?=.*[a-z])(?=.*\d)[a-z0-9][a-z0-9\/._-]{2,39}$/i', $value )
-                && self::need_contains( $title, $value ) && 1 === count( $brands ) ) {
+                && self::need_contains( $title, $value ) && 1 === count( $brands ) && self::need_contains( $title, $brands[0] ) ) {
                 $model = array( 'kind'=>'model', 'field'=>$key, 'label'=>$attribute['label'], 'value'=>$value, 'evidence'=>'native_attribute+title' );
                 break;
             }
@@ -1185,7 +1185,7 @@ final class TaxoCommerce_Dependiente_Sources {
         $brands = self::l9_brand_names( $candidate );
         $attributes = self::l9_attributes( $candidate );
         $family = '';
-        foreach ( (array) ( $need['requirements'] ?? array() ) as $requirement ) {
+        foreach ( (array) ( $need['requirements'] ?? array() ) as $index => $requirement ) {
             $value = $requirement['value'];
             $kind = $requirement['kind'];
             $state = 'unknown';
@@ -1236,6 +1236,10 @@ final class TaxoCommerce_Dependiente_Sources {
                     $evidence = array( 'attribute'=>$attribute['label'], 'value'=>$actual );
                     if ( self::l9_value( $actual ) === self::l9_value( $value ) ) {
                         $state = 'matches';
+                        if ( 'model' === $kind && ! self::need_contains( $title, $value ) ) {
+                            $state = 'unknown';
+                            $evidence['reason'] = 'model_not_corroborated_by_title';
+                        }
                         if ( 'attribute' === $kind && $family && $title ) {
                             $specs = self::need_measurements( $title );
                             if ( 1 === count( $specs ) && self::l9_direct_measurement( trim( substr( $title, 0, $specs[0][1] ) ), $family, $brands )
@@ -1269,7 +1273,7 @@ final class TaxoCommerce_Dependiente_Sources {
                     } elseif ( self::l9_distinct_quantity( $actual, $value ) ) $state = 'does_not_match';
                 }
             }
-            $checks[] = array( 'requirement'=>$requirement, 'state'=>$state, 'evidence'=>$evidence );
+            $checks[] = array( 'requirement_index'=>$index, 'state'=>$state, 'evidence'=>$evidence );
         }
         $states = array_column( $checks, 'state' );
         $state = in_array( 'does_not_match', $states, true ) ? 'does_not_match' : ( $states && ! in_array( 'unknown', $states, true ) ? 'matches' : 'unknown' );
