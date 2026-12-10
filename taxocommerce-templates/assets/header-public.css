@@ -294,3 +294,62 @@ body.tct-footer-storefront #colophon.site-footer > .col-full {
 .tct-site-header .tct-header-item[style*="--tct-block-background"] {background-color:var(--tct-block-background)}
 .tct-site-header .tct-header-item[style*="--tct-block-line-height"] {line-height:var(--tct-block-line-height)}
 .tct-site-header .tct-header-item[style*="--tct-block-align"] {text-align:var(--tct-block-align)}
+
+/* Atomic per-ID style families (v3); no selector changes unconfigured blocks. */
+.tct-site-header .tct-header-item[style*="--tct-block-font-style"] {font-style:var(--tct-block-font-style)}
+.tct-site-header .tct-header-item[style*="--tct-block-decoration"],
+.tct-site-header .tct-header-item[style*="--tct-block-decoration"] a {text-decoration:var(--tct-block-decoration)}
+.tct-site-header .tct-header-item .tct-header-title:is(h1,h2,h3,p) {margin:0;font-size:1.3em;line-height:1.25;color:inherit}
+.tct-site-header .tct-header-item[style*="--tct-block-size"] .tct-header-title:is(h1,h2,h3,p) {font-size:1em}
+
+/* Buttons and WooCommerce action links share one style model, with no global theme override. */
+.tct-site-header .tct-header-item--button[style*="--tct-block-background"],
+.tct-site-header .tct-header-item--cart[style*="--tct-block-background"],
+.tct-site-header .tct-header-item--account[style*="--tct-block-background"] {background:transparent}
+.tct-site-header .tct-header-item--button[style*="--tct-block-background"] .tct-header-button,
+.tct-site-header .tct-header-item--cart[style*="--tct-block-background"] .tct-header-cart,
+.tct-site-header .tct-header-item--account[style*="--tct-block-background"] .tct-header-account {background-color:var(--tct-block-background)}
+.tct-site-header .tct-header-item[style*="--tct-block-border-color"] .tct-header-button,
+.tct-site-header .tct-header-item[style*="--tct-block-border-color"] .tct-header-cart,
+.tct-site-header .tct-header-item[style*="--tct-block-border-color"] .tct-header-account {border-color:var(--tct-block-border-color)}
+.tct-site-header .tct-header-item[style*="--tct-block-border-width"] .tct-header-button,
+.tct-site-header .tct-header-item[style*="--tct-block-border-width"] .tct-header-cart,
+.tct-site-header .tct-header-item[style*="--tct-block-border-width"] .tct-header-account {border-style:solid;border-width:var(--tct-block-border-width)}
+.tct-site-header .tct-header-item[style*="--tct-block-radius"] .tct-header-button,
+.tct-site-header .tct-header-item[style*="--tct-block-radius"] .tct-header-cart,
+.tct-site-header .tct-header-item[style*="--tct-block-radius"] .tct-header-account {border-radius:var(--tct-block-radius)}
+.tct-site-header .tct-header-item[style*="--tct-block-padding-x"] .tct-header-button,
+.tct-site-header .tct-header-item[style*="--tct-block-padding-x"] .tct-header-cart,
+.tct-site-header .tct-header-item[style*="--tct-block-padding-x"] .tct-header-account {padding-inline:var(--tct-block-padding-x)}
+.tct-site-header .tct-header-item[style*="--tct-block-padding-y"] .tct-header-button,
+.tct-site-header .tct-header-item[style*="--tct-block-padding-y"] .tct-header-cart,
+.tct-site-header .tct-header-item[style*="--tct-block-padding-y"] .tct-header-account {padding-block:var(--tct-block-padding-y)}
+.tct-site-header .tct-header-item[style*="--tct-block-hover-color"] :is(.tct-header-button,.tct-header-cart,.tct-header-account):hover {color:var(--tct-block-hover-color)}
+.tct-site-header .tct-header-item[style*="--tct-block-hover-bg"] :is(.tct-header-button,.tct-header-cart,.tct-header-account):hover {background-color:var(--tct-block-hover-bg)}
+
+/* Real image dimensions remain responsive and never affect Media or other blocks. */
+.tct-site-header .tct-header-item[style*="--tct-block-image-width"] :is(.tct-header-logo,.tct-header-image) {width:min(100%,var(--tct-block-image-width));max-height:none}
+.tct-site-header .tct-header-item[style*="--tct-block-image-height"] :is(.tct-header-logo,.tct-header-image) {height:var(--tct-block-image-height);max-height:none}
+.tct-site-header .tct-header-item[style*="--tct-block-fit"] :is(.tct-header-logo,.tct-header-image) {object-fit:var(--tct-block-fit)}
+.tct-site-header .tct-header-item[style*="--tct-block-radius"] :is(.tct-header-logo,.tct-header-image) {border-radius:var(--tct-block-radius)}
+.tct-site-header .tct-header-item[style*="--tct-block-border-color"] :is(.tct-header-logo,.tct-header-image) {border-color:var(--tct-block-border-color);border-style:solid}
+.tct-site-header .tct-header-item[style*="--tct-block-border-width"] :is(.tct-header-logo,.tct-header-image) {border-width:var(--tct-block-border-width);border-style:solid}
+.tct-site-header .tct-header-item[style*="--tct-block-opacity"] :is(.tct-header-logo,.tct-header-image) {opacity:var(--tct-block-opacity)}
+
+/* Forms: always style the outer element; only native search has known child fields. */
+.tct-site-header .tct-header-item--search[style*="--tct-block-border-color"],
+.tct-site-header .tct-header-item--shortcode[style*="--tct-block-border-color"] {border-color:var(--tct-block-border-color);border-style:solid}
+.tct-site-header .tct-header-item--search[style*="--tct-block-border-width"],
+.tct-site-header .tct-header-item--shortcode[style*="--tct-block-border-width"] {border-width:var(--tct-block-border-width);border-style:solid}
+.tct-site-header .tct-header-item--search[style*="--tct-block-radius"],
+.tct-site-header .tct-header-item--shortcode[style*="--tct-block-radius"] {border-radius:var(--tct-block-radius)}
+.tct-site-header .tct-header-item--search[style*="--tct-block-padding-x"],
+.tct-site-header .tct-header-item--shortcode[style*="--tct-block-padding-x"] {padding-inline:var(--tct-block-padding-x)}
+.tct-site-header .tct-header-item--search[style*="--tct-block-padding-y"],
+.tct-site-header .tct-header-item--shortcode[style*="--tct-block-padding-y"] {padding-block:var(--tct-block-padding-y)}
+.tct-site-header .tct-header-item--search[style*="--tct-block-input-background"] .tct-header-search input {background-color:var(--tct-block-input-background)}
+.tct-site-header .tct-header-item--search[style*="--tct-block-input-border"] .tct-header-search input {border-color:var(--tct-block-input-border)}
+
+/* Spacer width/height configured per block. */
+.tct-site-header .tct-header-item--spacer[style*="--tct-block-spacer-width"] .tct-header-spacer {width:var(--tct-block-spacer-width)}
+.tct-site-header .tct-header-item--spacer[style*="--tct-block-spacer-height"] .tct-header-spacer {height:var(--tct-block-spacer-height)}
