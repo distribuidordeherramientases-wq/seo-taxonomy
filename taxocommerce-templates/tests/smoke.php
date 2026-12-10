@@ -604,15 +604,18 @@ foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $catalog_local
 }
 tct_assert( false !== strpos( $entrypoint, 'determine_locale()' ), 'Use WordPress request locale, including administrator profile locale.' );
 
-$sync_src = file_get_contents( TCT_DIR . 'includes/class-tct-category-content-sync.php' );
-tct_assert( strpos( $sync_src, 'check_admin_referer( self::ACTION )' ) !== false,
-    'SEO content reconciliation requires nonce' );
-tct_assert( strpos( $sync_src, "current_user_can( 'manage_options' )" ) !== false,
-    'SEO content reconciliation requires administrator permissions' );
-tct_assert( strpos( $sync_src, 'hash_equals( self::fingerprint(' ) !== false,
-    'SEO content reconciliation rejects edits after preview' );
-tct_assert( strpos( $sync_src, "array( 'id' => absint( \$row['id'] ) )" ) !== false,
-    'SEO content reconciliation updates one precise legacy row, not a full category group' );
-tct_assert( strpos( $entrypoint, "TCT_Category_Content_Sync::render();" ) !== false,
-    'SEO content reconciliation stays inside Templates' );
+// Retired category reconciliation must not be loaded or accessible through the admin.
+tct_assert( ! file_exists( TCT_DIR . 'includes/class-tct-category-content-sync.php' ),
+    'obsolete category reconciliation implementation removed' );
+foreach ( array( 'category-sync', 'TCT_Category_Content_Sync', 'class-tct-category-content-sync.php', 'tct_sync_category_content' ) as $retired ) {
+    tct_assert( false === strpos( $entrypoint, $retired ), 'retired sync has no navigation, loader or endpoint: ' . $retired );
+}
+// Preserve the public description source and native fallback, not the manual copy tool.
+foreach ( array( 'desktop', 'mobile' ) as $device ) {
+    $category_src = file_get_contents( TCT_DIR . 'templates/template-category-' . $device . '.php' );
+    tct_assert( false !== strpos( $category_src, "seo_role = 'description'" ),
+        'existing SEO category description reader retained: ' . $device );
+    tct_assert( false !== strpos( $category_src, 'term_description($term->term_id)' ),
+        'native WooCommerce description fallback retained: ' . $device );
+}
 echo "OK: Smoke tests TaxoCommerce Templates\n";
