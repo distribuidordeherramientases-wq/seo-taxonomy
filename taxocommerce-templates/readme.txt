@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.54
+Stable tag: 0.4.55
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,13 +14,13 @@ Register WordPress and WooCommerce request templates, maintain SEO role assignme
 
 TaxoCommerce Templates is a standalone request-template routing and management plugin for WordPress and WooCommerce. It supports three areas:
 
-= Atomic Text Style Manager (0.4.53) =
+= Atomic Style Manager (0.4.55) =
 
-Templates > Styles configures which Text properties can be edited: text color, font size, font family, font weight, element background, line height and alignment. In this first phase, Text covers title, tagline, free text, phone, email and copyright blocks. Other kinds of block retain their existing behaviour and will gain their own models in later versions.
+Templates > Styles defines editable properties and optional global defaults for the following atomic style types: Text (including links and menus), Buttons (including cart/account links), Images (including the site logo), Forms (native search and the wrapper of shortcode integrations), and Spacers. Each type may enable only the properties that its administrators need, with strict bounded colors, numeric ranges and predefined select choices. The heading tag H1/H2/H3/P/SPAN is an optional semantic HTML element choice on title, tagline and free-text blocks only; it is never inherited globally. Multiple headings in a header can adversely affect page semantics, so editors must choose appropriate tags.
 
-Each Header/Footer block has a stable ID. A gear button beside eligible blocks opens the same atomic Style form with only the allowed properties. Every property may remain unmodified (original theme), use its own value, or inherit the global default by selecting "Use global value". Changes to one ID do not change another ID. The global model and defaults are stored as installation-local JSON under wp-content/uploads/taxocommerce-templates/styles/style-model.json (or the configured uploads directory). Each block's style values remain in its versioned draft and published layout, avoiding changes to public layouts until the corresponding Header or Footer is explicitly published. Global default changes affect only published blocks that opted into that property; disable a property to hide the editor control without erasing any existing value.
+Each Header or Footer block retains a stable individual ID, regardless of type or market/device variant. A visible gear button on every block opens a shared mobile-friendly style dialog. Only the enabled controls for that specific type are editable; when no property is enabled, the dialog links to the Styles master settings. Each property can keep the original theme value, inherit its explicit general default, or use an individual override. Cancel leaves the draft unchanged; Accept validates the values and writes the current market's normalized draft JSON via authenticated AJAX with nonce, capability checks, size limits and optimistic draft revision. Accept never publishes the header or footer; use the existing Publish action separately.
 
-Version 0.4.52's per-area Text color flags are migrated to a shared Text flag automatically when the JSON is read. No layout is migrated or republished during the upgrade.
+A single per-installation JSON style model is stored outside the plugin at wp-content/uploads/taxocommerce-templates/styles/style-model.json (or the configured uploads directory). Style values for individual IDs are contained in the existing WordPress Header/Footer draft and publication JSON structures. This preserves published snapshots, per-market/device isolation and rollback. Updating the plugin does not overwrite styles, change public layouts or install dependencies. Legacy v1/v2 settings are upgraded on read, with previous individual values preserved. Shortcode styling is scoped to its surrounding element; the shortcode plugin retains ownership of its own form markup.
 
 = Key Features =
 
