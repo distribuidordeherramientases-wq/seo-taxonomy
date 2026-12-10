@@ -40,7 +40,7 @@
             globe: 'Web', flag_es: 'España', flag_fr: 'Francia',
             flag_de: 'Alemania', flag_nl: 'Países Bajos', flag_us: 'Estados Unidos'
         };
-        var device = 'desktop', selected = '', styleOpenId = '', dirty = false;
+        var device = 'desktop', selected = '', dirty = false;
         var all = JSON.parse(JSON.stringify(config.configs));
         function current() { return all[market.value][device]; }
         function el(tag, text, className) {
@@ -73,7 +73,6 @@
             var id = type + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000);
             current().blocks.push({ id: id, type: type, row: 0, column: 0, text: '', url: '', image_id: 0, button_style: 'text', icon: 'phone', enabled: true });
             selected = id;
-            styleOpenId = '';
             changed();
             draw();
         }
@@ -94,7 +93,6 @@
             }
             rows.splice(before, 0, item);
             selected = id;
-            styleOpenId = '';
             changed();
             draw();
         }
@@ -118,7 +116,6 @@
         function switchDevice(next) {
             device = next;
             selected = '';
-            styleOpenId = '';
             draw();
         }
         function setColumns(count) {
@@ -586,7 +583,7 @@
                             event.dataTransfer.effectAllowed = 'move';
                         });
                         block.appendChild(el('span', '⠿', 'tct-header-grip'));
-                        block.appendChild(btn(labels[b.type], function () { selected = b.id; styleOpenId = ''; draw(); }, 'Editar ' + labels[b.type]));
+                        block.appendChild(btn(labels[b.type], function () { selected = b.id; draw(); }, 'Editar ' + labels[b.type]));
                         // Always offer the gear, even if the shop disabled all fields for this type.
                         var gear = btn('⚙', function () {
                             selected = b.id;
