@@ -108,6 +108,7 @@ final class TCT_Header_Editor {
                 $base['second_columns'] = $secondary;
             }
         }
+        if ( 'complement_preferences' === $part ) { $base['preferences_approved'] = true === ( $raw['preferences_approved'] ?? false ); }
         $base['blocks'] = array();
         $seen = array();
         $rows = isset( $raw['blocks'] ) && is_array( $raw['blocks'] ) ? array_slice( $raw['blocks'], 0, 40 ) : array();
@@ -421,6 +422,9 @@ final class TCT_Header_Editor {
                         <button class="button" type="button" data-device="mobile"><?php esc_html_e( 'Móvil', 'taxocommerce-templates' ); ?></button>
                     </div>
                 </div>
+                <?php if ( 'complement_preferences' === $part ) : ?>
+                    <p><label><input id="tct-preferences-approved" type="checkbox"> <?php esc_html_e( 'Activar memoria comercial: he actualizado la política de cookies y renovado el consentimiento de preferencias cuando corresponde.', 'taxocommerce-templates' ); ?></label></p>
+                <?php endif; ?>
                 <div class="tct-header-workspace">
                     <section class="tct-header-controls" aria-label="<?php esc_attr_e( 'Elementos y configuración', 'taxocommerce-templates' ); ?>">
                         <h3><?php esc_html_e( 'Estructura y colores', 'taxocommerce-templates' ); ?></h3>
