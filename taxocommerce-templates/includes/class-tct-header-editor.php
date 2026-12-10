@@ -299,6 +299,92 @@ final class TCT_Header_Editor {
             'complement' => self::is_complement( $part ),
             'collectionKind' => self::is_complement( $part ) ? substr( $part, 11 ) : '',
             'collectionLabel' => __( 'Listado dinámico', 'taxocommerce-templates' ),
+            'editorLabels' => array(
+                'Logotipo' => __( 'Logotipo', 'taxocommerce-templates' ),
+                'Título' => __( 'Título', 'taxocommerce-templates' ),
+                'Descripción' => __( 'Descripción', 'taxocommerce-templates' ),
+                'Menú' => __( 'Menú', 'taxocommerce-templates' ),
+                'Buscador' => __( 'Buscador', 'taxocommerce-templates' ),
+                'Imagen' => __( 'Imagen', 'taxocommerce-templates' ),
+                'Botón' => __( 'Botón', 'taxocommerce-templates' ),
+                'Enlace' => __( 'Enlace', 'taxocommerce-templates' ),
+                'Carrito' => __( 'Carrito', 'taxocommerce-templates' ),
+                'Mi cuenta' => __( 'Mi cuenta', 'taxocommerce-templates' ),
+                'Espaciador' => __( 'Espaciador', 'taxocommerce-templates' ),
+                'Texto libre' => __( 'Texto libre', 'taxocommerce-templates' ),
+                'Teléfono' => __( 'Teléfono', 'taxocommerce-templates' ),
+                'Correo electrónico' => __( 'Correo electrónico', 'taxocommerce-templates' ),
+                'Shortcode' => __( 'Shortcode', 'taxocommerce-templates' ),
+                'Derechos de autor' => __( 'Derechos de autor', 'taxocommerce-templates' ),
+                'Correo' => __( 'Correo', 'taxocommerce-templates' ),
+                'WhatsApp' => __( 'WhatsApp', 'taxocommerce-templates' ),
+                'Web' => __( 'Web', 'taxocommerce-templates' ),
+                'España' => __( 'España', 'taxocommerce-templates' ),
+                'Francia' => __( 'Francia', 'taxocommerce-templates' ),
+                'Alemania' => __( 'Alemania', 'taxocommerce-templates' ),
+                'Países Bajos' => __( 'Países Bajos', 'taxocommerce-templates' ),
+                'Estados Unidos' => __( 'Estados Unidos', 'taxocommerce-templates' ),
+                'Fila 1' => __( 'Fila 1', 'taxocommerce-templates' ),
+                'Fila 2' => __( 'Fila 2', 'taxocommerce-templates' ),
+                'Visible' => __( 'Visible', 'taxocommerce-templates' ),
+                'Fila' => __( 'Fila', 'taxocommerce-templates' ),
+                'Columna' => __( 'Columna', 'taxocommerce-templates' ),
+                'Texto' => __( 'Texto', 'taxocommerce-templates' ),
+                'Título del listado' => __( 'Título del listado', 'taxocommerce-templates' ),
+                'Máximo de elementos' => __( 'Máximo de elementos', 'taxocommerce-templates' ),
+                'Columnas de tarjetas' => __( 'Columnas de tarjetas', 'taxocommerce-templates' ),
+                'Origen del listado' => __( 'Origen del listado', 'taxocommerce-templates' ),
+                'Todos los del mercado' => __( 'Todos los del mercado', 'taxocommerce-templates' ),
+                'Relacionados con la página' => __( 'Relacionados con la página', 'taxocommerce-templates' ),
+                'Relacionados con un ID concreto' => __( 'Relacionados con un ID concreto', 'taxocommerce-templates' ),
+                'ID del elemento padre' => __( 'ID del elemento padre', 'taxocommerce-templates' ),
+                'Mostrar descripción' => __( 'Mostrar descripción', 'taxocommerce-templates' ),
+                'Si no hay datos válidos, el listado no se muestra en la web.' => __( 'Si no hay datos válidos, el listado no se muestra en la web.', 'taxocommerce-templates' ),
+                'Texto libre (varias líneas)' => __( 'Texto libre (varias líneas)', 'taxocommerce-templates' ),
+                'Enlace (URL)' => __( 'Enlace (URL)', 'taxocommerce-templates' ),
+                'Presentación del botón' => __( 'Presentación del botón', 'taxocommerce-templates' ),
+                'Solo icono' => __( 'Solo icono', 'taxocommerce-templates' ),
+                'Icono y texto' => __( 'Icono y texto', 'taxocommerce-templates' ),
+                'Solo imagen' => __( 'Solo imagen', 'taxocommerce-templates' ),
+                'Imagen y texto' => __( 'Imagen y texto', 'taxocommerce-templates' ),
+                'Icono del botón' => __( 'Icono del botón', 'taxocommerce-templates' ),
+                'Escribe el teléfono con prefijo, por ejemplo +34. El bloque no utiliza datos de ninguna tienda concreta.' => __( 'Escribe el teléfono con prefijo, por ejemplo +34. El bloque no utiliza datos de ninguna tienda concreta.', 'taxocommerce-templates' ),
+                'Introduce la dirección de correo electrónico que debe mostrarse.' => __( 'Introduce la dirección de correo electrónico que debe mostrarse.', 'taxocommerce-templates' ),
+                'Elige una imagen existente o súbela a la biblioteca de medios.' => __( 'Elige una imagen existente o súbela a la biblioteca de medios.', 'taxocommerce-templates' ),
+                'Seleccionar o subir imagen' => __( 'Seleccionar o subir imagen', 'taxocommerce-templates' ),
+                'No se ha podido abrir la biblioteca de medios. Recarga la página.' => __( 'No se ha podido abrir la biblioteca de medios. Recarga la página.', 'taxocommerce-templates' ),
+                'Logotipo e imágenes de cabecera' => __( 'Logotipo e imágenes de cabecera', 'taxocommerce-templates' ),
+                'Usar esta imagen' => __( 'Usar esta imagen', 'taxocommerce-templates' ),
+                'Quitar imagen' => __( 'Quitar imagen', 'taxocommerce-templates' ),
+                'Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda.' => __( 'Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda.', 'taxocommerce-templates' ),
+                'Sin imagen seleccionada.' => __( 'Sin imagen seleccionada.', 'taxocommerce-templates' ),
+                'Buscador básico (vista previa). La selección entre básico y Dependiente se configurará en otra fase.' => __( 'Buscador básico (vista previa). La selección entre básico y Dependiente se configurará en otra fase.', 'taxocommerce-templates' ),
+                'Menú de WordPress' => __( 'Menú de WordPress', 'taxocommerce-templates' ),
+                'Menú predeterminado' => __( 'Menú predeterminado', 'taxocommerce-templates' ),
+                'Eliminar bloque' => __( 'Eliminar bloque', 'taxocommerce-templates' ),
+                'Subir' => __( 'Subir', 'taxocommerce-templates' ),
+                'Bajar' => __( 'Bajar', 'taxocommerce-templates' ),
+                'Separador entre filas' => __( 'Separador entre filas', 'taxocommerce-templates' ),
+                'Los bloques de la segunda fila pasarán a la primera. ¿Continuar?' => __( 'Los bloques de la segunda fila pasarán a la primera. ¿Continuar?', 'taxocommerce-templates' ),
+                'Hay cambios sin guardar. ¿Descartarlos?' => __( 'Hay cambios sin guardar. ¿Descartarlos?', 'taxocommerce-templates' ),
+                'Selecciona un bloque para configurarlo.' => __( 'Selecciona un bloque para configurarlo.', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
+                '¿Eliminar el bloque «%s» del borrador?' => __( '¿Eliminar el bloque «%s» del borrador?', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
+                '%1$s · Columna %2$d (%%)' => __( '%1$s · Columna %2$d (%%)', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
+                'Fila %d' => __( 'Fila %d', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
+                'Imagen seleccionada (ID %d).' => __( 'Imagen seleccionada (ID %d).', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
+                'Columna %d · Arrastra bloques aquí' => __( 'Columna %d · Arrastra bloques aquí', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
+                '%s. Arrastra para mover entre filas y columnas o usa los selectores.' => __( '%s. Arrastra para mover entre filas y columnas o usa los selectores.', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
+                'Editar %s' => __( 'Editar %s', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
+                'Eliminar %s' => __( 'Eliminar %s', 'taxocommerce-templates' ),
+            ),
             'configs' => $configs,
             'styleModel' => TCT_Style_Model::read(),
             'styleSchema' => TCT_Style_Model::schema(),
@@ -415,7 +501,7 @@ final class TCT_Header_Editor {
                 <div class="tct-header-toolbar">
                     <label><?php esc_html_e( 'Mercado', 'taxocommerce-templates' ); ?>
                         <select id="tct-header-market" name="market">
-                            <?php foreach ( array( 'ES' => 'España', 'US' => 'Estados Unidos', 'DE' => 'Alemania', 'NL' => 'Países Bajos', 'FR' => 'Francia' ) as $code => $name ) : ?>
+                            <?php foreach ( array( 'ES' => __( 'España', 'taxocommerce-templates' ), 'US' => __( 'Estados Unidos', 'taxocommerce-templates' ), 'DE' => __( 'Alemania', 'taxocommerce-templates' ), 'NL' => __( 'Países Bajos', 'taxocommerce-templates' ), 'FR' => __( 'Francia', 'taxocommerce-templates' ) ) as $code => $name ) : ?>
                                 <option value="<?php echo esc_attr( $code ); ?>" <?php selected( $market, $code ); ?>><?php echo esc_html( $name ); ?></option>
                             <?php endforeach; ?>
                         </select>
@@ -449,9 +535,9 @@ final class TCT_Header_Editor {
                         </div>
                         <label><?php esc_html_e( 'Paleta', 'taxocommerce-templates' ); ?>
                             <select id="tct-header-palette">
-                                <option value="blue">Azul profesional</option><option value="red">Rojo comercial</option>
-                                <option value="green">Verde natural</option><option value="brown">Marrón cálido</option>
-                                <option value="neutral">Gris elegante</option><option value="violet">Violeta moderno</option><option value="white">Blanco limpio</option>
+                                <option value="blue"><?php esc_html_e( 'Azul profesional', 'taxocommerce-templates' ); ?></option><option value="red"><?php esc_html_e( 'Rojo comercial', 'taxocommerce-templates' ); ?></option>
+                                <option value="green"><?php esc_html_e( 'Verde natural', 'taxocommerce-templates' ); ?></option><option value="brown"><?php esc_html_e( 'Marrón cálido', 'taxocommerce-templates' ); ?></option>
+                                <option value="neutral"><?php esc_html_e( 'Gris elegante', 'taxocommerce-templates' ); ?></option><option value="violet"><?php esc_html_e( 'Violeta moderno', 'taxocommerce-templates' ); ?></option><option value="white"><?php esc_html_e( 'Blanco limpio', 'taxocommerce-templates' ); ?></option>
                             </select>
                         </label>
                         <h3><?php esc_html_e( 'Añadir bloques', 'taxocommerce-templates' ); ?></h3>

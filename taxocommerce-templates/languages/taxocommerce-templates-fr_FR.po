@@ -1,8 +1,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Templates 0.4.38\n"
+"Project-Id-Version: TaxoCommerce Templates 0.4.58\n"
 "Language: fr_FR\n"
+"PO-Revision-Date: 2026-12-10 00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -111,7 +112,7 @@ msgstr "E-mails WooCommerce de l’ancien gestionnaire"
 msgid "No existen asignaciones antiguas de correo en esta base de datos."
 msgstr "Il n’existe aucune ancienne association d’e-mail dans cette base de données."
 
-#: includes/class-tct-association-audit.php:511
+#: includes/class-tct-association-audit.php:511 includes/class-tct-header-editor.php:319
 msgid "Correo"
 msgstr "E-mail"
 
@@ -173,13 +174,11 @@ msgid ""
 "composición."
 msgstr "Enregistrez avant de changer de pays afin de conserver les modifications de cette composition."
 
-#: includes/class-tct-designs.php:300
-#: includes/class-tct-front-composer.php:224
+#: includes/class-tct-designs.php:300 includes/class-tct-front-composer.php:224 includes/class-tct-header-editor.php:510
 msgid "Ordenador"
 msgstr "Ordinateur"
 
-#: includes/class-tct-designs.php:301
-#: includes/class-tct-front-composer.php:225
+#: includes/class-tct-designs.php:301 includes/class-tct-front-composer.php:225 includes/class-tct-header-editor.php:511
 msgid "Móvil"
 msgstr "Mobile"
 
@@ -236,7 +235,7 @@ msgstr "Retirer"
 msgid "Configurar"
 msgstr "Configurer"
 
-#: includes/class-tct-front-composer.php:173
+#: includes/class-tct-front-composer.php:173 includes/class-tct-header-editor.php:329
 msgid "Visible"
 msgstr "Visible"
 
@@ -244,11 +243,11 @@ msgstr "Visible"
 msgid "Título opcional del módulo"
 msgstr "Titre facultatif du module"
 
-#: includes/class-tct-front-composer.php:175
+#: includes/class-tct-front-composer.php:175 includes/class-tct-header-editor.php:365
 msgid "Subir"
 msgstr "Monter"
 
-#: includes/class-tct-front-composer.php:176
+#: includes/class-tct-front-composer.php:176 includes/class-tct-header-editor.php:366
 msgid "Bajar"
 msgstr "Descendre"
 
@@ -256,10 +255,7 @@ msgstr "Descendre"
 msgid "Hay cambios sin guardar. ¿Cambiar de mercado y descartarlos?"
 msgstr "Des modifications ne sont pas enregistrées. Changer de marché et les abandonner ?"
 
-#: includes/class-tct-front-composer.php:184
-#: includes/class-tct-routing-admin.php:130
-#: includes/class-tct-routing-admin.php:209
-#: includes/class-tct-unified-manager.php:28 taxocommerce-templates.php:261
+#: includes/class-tct-front-composer.php:184 includes/class-tct-routing-admin.php:130 includes/class-tct-routing-admin.php:209 includes/class-tct-unified-manager.php:28 taxocommerce-templates.php:261 includes/class-tct-header-editor.php:467
 msgid "Acceso denegado."
 msgstr "Accès refusé."
 
@@ -277,11 +273,11 @@ msgstr "Test fonctionnel de l’éditeur. Enregistrez un brouillon par marché e
 msgid "Rol asignado"
 msgstr "Rôle attribué"
 
-#: includes/class-tct-front-composer.php:210
+#: includes/class-tct-front-composer.php:210 includes/class-tct-header-editor.php:502
 msgid "Mercado"
 msgstr "Marché"
 
-#: includes/class-tct-front-composer.php:223
+#: includes/class-tct-front-composer.php:223 includes/class-tct-header-editor.php:509
 msgid "Dispositivo"
 msgstr "Appareil"
 
@@ -1706,3 +1702,1359 @@ msgstr "Vérifiez le marché de la requête, le modèle PHP réellement exécut�
 #: includes/class-tct-manual.php:172
 msgid "No conviertas omitidos en correctos. Realiza la comprobación funcional manual que corresponda en STAGING y conserva su evidencia."
 msgstr "Ne transformez pas les contrôles ignorés en contrôles réussis. Effectuez le test fonctionnel manuel correspondant sur STAGING et conservez ses preuves."
+
+#: taxocommerce-templates.php:462
+msgid "Cabecera"
+msgstr "En-tête"
+
+#: taxocommerce-templates.php:463
+msgid "Pie de página"
+msgstr "Pied de page"
+
+#: taxocommerce-templates.php:464
+msgid "Complementos"
+msgstr "Compléments"
+
+#: taxocommerce-templates.php:465
+msgid "Estilos"
+msgstr "Styles"
+
+#: includes/class-tct-header-editor.php:169 includes/class-tct-header-editor.php:205
+msgid "Permisos insuficientes."
+msgstr "Autorisations insuffisantes."
+
+#: includes/class-tct-header-editor.php:173
+msgid "Operación no válida."
+msgstr "Opération non valide."
+
+#: includes/class-tct-header-editor.php:178
+msgid "Operación o mercado de cabecera no válido."
+msgstr "Opération ou marché de l’en-tête non valide."
+
+#: includes/class-tct-header-editor.php:214
+msgid "Mercado o sección no válidos."
+msgstr "Marché ou section non valide."
+
+#: includes/class-tct-header-editor.php:232
+msgid "Otro administrador ha modificado el borrador. Recarga el editor antes de guardar."
+msgstr "Un autre administrateur a modifié le brouillon. Rechargez l’éditeur avant d’enregistrer."
+
+#: includes/class-tct-header-editor.php:241
+msgid "Estilos guardados en el borrador. La publicación no ha cambiado."
+msgstr "Styles enregistrés dans le brouillon. La publication n’a pas changé."
+
+#: includes/class-tct-header-editor.php:301
+msgid "Listado dinámico"
+msgstr "Liste dynamique"
+
+#: includes/class-tct-header-editor.php:401
+msgid "Estilo"
+msgstr "Style"
+
+#: includes/class-tct-header-editor.php:402
+msgid "Editar estilo del elemento"
+msgstr "Modifier le style de l’élément"
+
+#: includes/class-tct-header-editor.php:403
+msgid "Elemento"
+msgstr "Élément"
+
+#: includes/class-tct-header-editor.php:404
+msgid "Usar valor general"
+msgstr "Utiliser la valeur générale"
+
+#: includes/class-tct-header-editor.php:405
+msgid "Sin personalizar: conserva el estilo original."
+msgstr "Sans personnalisation : conserver le style d’origine."
+
+#: includes/class-tct-header-editor.php:406
+msgid "Color del texto"
+msgstr "Couleur du texte"
+
+#: includes/class-tct-header-editor.php:407
+msgid "Quitar personalización"
+msgstr "Supprimer la personnalisation"
+
+#: includes/class-tct-header-editor.php:408
+msgid "Aceptar y guardar borrador"
+msgstr "Valider et enregistrer le brouillon"
+
+#: includes/class-tct-header-editor.php:409
+msgid "Cancelar"
+msgstr "Annuler"
+
+#: includes/class-tct-header-editor.php:410
+msgid "Guardando estilos…"
+msgstr "Enregistrement des styles…"
+
+#: includes/class-tct-header-editor.php:411
+msgid "No se pudieron guardar los estilos. El borrador no ha cambiado."
+msgstr "Impossible d’enregistrer les styles. Le brouillon n’a pas changé."
+
+#: includes/class-tct-header-editor.php:412
+msgid "Este tipo aún no tiene controles activados. Habilítalos en la pestaña Estilos."
+msgstr "Ce type ne dispose pas encore de contrôles activés. Activez-les dans l’onglet Styles."
+
+#: includes/class-tct-header-editor.php:413
+msgid "Usar aspecto original"
+msgstr "Utiliser l’apparence d’origine"
+
+#: includes/class-tct-header-editor.php:414
+msgid "Estilos guardados en el borrador; para aplicarlos a la web debes publicar."
+msgstr "Styles enregistrés dans le brouillon ; publiez-le pour les appliquer au site."
+
+#: includes/class-tct-header-editor.php:415
+msgid "H1, H2 y H3 modifican el HTML real del elemento. Utilízalos respetando la jerarquía de la página."
+msgstr "H1, H2 et H3 modifient le HTML réel de l’élément. Utilisez-les en respectant la hiérarchie de la page."
+
+#: includes/class-tct-header-editor.php:416
+msgid "Abrir Gestor de estilos"
+msgstr "Ouvrir le gestionnaire de styles"
+
+#: includes/class-tct-header-editor.php:417
+msgid "Valor personalizado"
+msgstr "Valeur personnalisée"
+
+#: includes/class-tct-header-editor.php:418
+msgid "Valor general"
+msgstr "Valeur générale"
+
+#: includes/class-tct-header-editor.php:419
+msgid "Aspecto original"
+msgstr "Apparence d’origine"
+
+#: includes/class-tct-header-editor.php:420
+msgid "Valor fuera del intervalo permitido."
+msgstr "Valeur hors de la plage autorisée."
+
+#: includes/class-tct-header-editor.php:421
+msgid "Shortcode externo"
+msgstr "Code court externe"
+
+#: includes/class-tct-header-editor.php:422
+msgid "Shortcode registrado por otro plugin"
+msgstr "Code court enregistré par une autre extension"
+
+#: includes/class-tct-header-editor.php:423
+msgid "Introduce el shortcode exacto facilitado por su plugin."
+msgstr "Saisissez le code court exact fourni par son extension."
+
+#: includes/class-tct-header-editor.php:424
+msgid "Solo se admite un shortcode simple; sin PHP, HTML ni shortcodes anidados."
+msgstr "Un seul code court simple est autorisé, sans PHP, HTML ni codes courts imbriqués."
+
+#: includes/class-tct-header-editor.php:426
+msgid "El shortcode %s no está registrado ahora. No se mostrará contenido hasta que el plugin correspondiente lo registre."
+msgstr "Le code court %s n’est pas actuellement enregistré. Aucun contenu ne sera affiché tant que l’extension concernée ne l’aura pas enregistré."
+
+#: includes/class-tct-header-editor.php:427
+msgid "Shortcode registrado. Se mostrará usando la función de su plugin."
+msgstr "Code court enregistré. Il sera affiché par la fonction de son extension."
+
+#: includes/class-tct-header-editor.php:428
+msgid "Ejemplo: [taxocommerce_snippet id=\"123\"] o [taxocommerce_dependiente_moderno], si el plugin está activo."
+msgstr "Exemple : [taxocommerce_snippet id=\"123\"] ou [taxocommerce_dependiente_moderno], si l’extension est active."
+
+#: includes/class-tct-header-editor.php:428
+msgid "Ejemplo de Dependiente: [taxocommerce_dependiente_moderno]. El bloque Buscador sigue disponible por separado."
+msgstr "Exemple Dependiente : [taxocommerce_dependiente_moderno]. Le bloc Recherche reste disponible séparément."
+
+#: includes/class-tct-header-editor.php:429
+msgid "Cambios pendientes de verificar. El JSON muestra el borrador local; se está generando el HTML."
+msgstr "Modifications en attente de vérification. Le JSON affiche le brouillon local ; le HTML est en cours de génération."
+
+#: includes/class-tct-header-editor.php:430
+msgid "JSON validado y HTML generado a partir del borrador actual. La vista previa utiliza ese mismo HTML."
+msgstr "JSON validé et HTML généré à partir du brouillon actuel. L’aperçu utilise ce même HTML."
+
+#: includes/class-tct-header-editor.php:431
+msgid "No se ha podido generar la vista previa y el HTML. El JSON local sigue disponible. Vuelve a intentarlo."
+msgstr "Impossible de générer l’aperçu et le HTML. Le JSON local reste disponible. Réessayez."
+
+#: includes/class-tct-header-editor.php:432
+msgid "Contenido copiado."
+msgstr "Contenu copié."
+
+#: includes/class-tct-header-editor.php:433
+msgid "Contenido seleccionado. Pulsa Ctrl+C o Cmd+C para copiarlo."
+msgstr "Contenu sélectionné. Appuyez sur Ctrl+C ou Cmd+C pour le copier."
+
+#: includes/class-tct-header-editor.php:434
+msgid "Descarga preparada."
+msgstr "Téléchargement prêt."
+
+#: includes/class-tct-header-editor.php:435
+msgid "Espera a que termine la generación del HTML."
+msgstr "Attendez la fin de la génération du HTML."
+
+#: includes/class-tct-header-editor.php:437
+msgid "¿Publicar este pie de página para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas."
+msgstr "Publier ce pied de page pour %s sur ordinateur et mobile ? La publication précédente sera conservée. Cela ne s’applique qu’à cette installation lorsque les règles Templates sont activées."
+
+#: includes/class-tct-header-editor.php:437
+msgid "¿Publicar esta cabecera para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas."
+msgstr "Publier cet en-tête pour %s sur ordinateur et mobile ? La publication précédente sera conservée. Cela ne s’applique qu’à cette installation lorsque les règles Templates sont activées."
+
+#: includes/class-tct-header-editor.php:439
+msgid "¿Publicar el complemento para %s? Solo se mostrará cuando esté insertado en una plantilla. Para preferencias, comprueba antes la finalidad informada y el consentimiento vigente."
+msgstr "Publier le complément pour %s ? Il ne sera affiché que s’il est inséré dans un modèle. Pour les préférences, vérifiez d’abord la finalité déclarée et le consentement valide."
+
+#: includes/class-tct-header-editor.php:440
+msgid "¿Recuperar la publicación anterior del complemento?"
+msgstr "Restaurer la publication précédente du complément ?"
+
+#: includes/class-tct-header-editor.php:441
+msgid "¿Desactivar este complemento publicado?"
+msgstr "Désactiver ce complément publié ?"
+
+#: includes/class-tct-header-editor.php:442
+msgid "Complemento publicado para este mercado. Guardar borrador no cambia la publicación."
+msgstr "Complément publié pour ce marché. Enregistrer un brouillon ne modifie pas la publication."
+
+#: includes/class-tct-header-editor.php:443
+msgid "Este complemento todavía no está publicado para este mercado."
+msgstr "Ce complément n’est pas encore publié pour ce marché."
+
+#: includes/class-tct-header-editor.php:444
+msgid "Complemento publicado, pero las políticas de Templates están suspendidas."
+msgstr "Complément publié, mais les règles Templates sont suspendues."
+
+#: includes/class-tct-header-editor.php:445
+msgid "Vista previa de ordenador"
+msgstr "Aperçu ordinateur"
+
+#: includes/class-tct-header-editor.php:446
+msgid "Vista previa de móvil"
+msgstr "Aperçu mobile"
+
+#: includes/class-tct-header-editor.php:447
+msgid "Hay un pie de página publicado para este mercado. Guardar borrador conserva la publicación actual."
+msgstr "Un pied de page est publié pour ce marché. Enregistrer un brouillon conserve la publication actuelle."
+
+#: includes/class-tct-header-editor.php:447
+msgid "Hay una cabecera publicada para este mercado. Guardar borrador conserva la publicación actual."
+msgstr "Un en-tête est publié pour ce marché. Enregistrer un brouillon conserve la publication actuelle."
+
+#: includes/class-tct-header-editor.php:448
+msgid "Este mercado utiliza su pie anterior. Publica el borrador para aplicar el nuevo diseño."
+msgstr "Ce marché utilise son pied de page précédent. Publiez le brouillon pour appliquer la nouvelle conception."
+
+#: includes/class-tct-header-editor.php:448
+msgid "Este mercado utiliza su cabecera anterior. Publica el borrador para aplicar el nuevo diseño."
+msgstr "Ce marché utilise son en-tête précédent. Publiez le brouillon pour appliquer la nouvelle conception."
+
+#: includes/class-tct-header-editor.php:449
+msgid "El pie está publicado, pero las políticas de Templates están suspendidas. Se aplicará al activarlas."
+msgstr "Le pied de page est publié, mais les règles Templates sont suspendues. Il sera appliqué à leur activation."
+
+#: includes/class-tct-header-editor.php:449
+msgid "La cabecera está publicada, pero las políticas de Templates están suspendidas. Se aplicará al activarlas."
+msgstr "L’en-tête est publié, mais les règles Templates sont suspendues. Il sera appliqué à leur activation."
+
+#: includes/class-tct-header-editor.php:450
+msgid "¿Recuperar el pie de página anterior de este mercado? El borrador guardado se conserva."
+msgstr "Restaurer le pied de page précédent de ce marché ? Le brouillon enregistré sera conservé."
+
+#: includes/class-tct-header-editor.php:450
+msgid "¿Recuperar la cabecera anterior de este mercado? El borrador guardado se conserva."
+msgstr "Restaurer l’en-tête précédent de ce marché ? Le brouillon enregistré sera conservé."
+
+#: includes/class-tct-header-editor.php:451
+msgid "¿Desactivar este pie y recuperar el pie original del tema? El borrador guardado se conserva."
+msgstr "Désactiver ce pied de page et restaurer celui du thème ? Le brouillon enregistré sera conservé."
+
+#: includes/class-tct-header-editor.php:451
+msgid "¿Desactivar esta cabecera y recuperar la cabecera del tema o de la plantilla anterior? El borrador guardado se conserva."
+msgstr "Désactiver cet en-tête et restaurer celui du thème ou du modèle précédent ? Le brouillon enregistré sera conservé."
+
+#: includes/class-tct-header-editor.php:452
+msgid "Hay cambios sin guardar en el borrador. Esta acción recargará el editor y los descartará."
+msgstr "Le brouillon contient des modifications non enregistrées. Cette action rechargera l’éditeur et les abandonnera."
+
+#: includes/class-tct-header-editor.php:476
+msgid "Borrador del pie de página guardado."
+msgstr "Brouillon du pied de page enregistré."
+
+#: includes/class-tct-header-editor.php:476
+msgid "Borrador de cabecera guardado."
+msgstr "Brouillon de l’en-tête enregistré."
+
+#: includes/class-tct-header-editor.php:477
+msgid "Pie de página publicado para este mercado. Se aplica con las políticas de Templates activadas."
+msgstr "Pied de page publié pour ce marché. S’applique lorsque les règles Templates sont activées."
+
+#: includes/class-tct-header-editor.php:477
+msgid "Cabecera publicada para este mercado. Se aplica con las políticas de Templates activadas."
+msgstr "En-tête publié pour ce marché. S’applique lorsque les règles Templates sont activées."
+
+#: includes/class-tct-header-editor.php:478
+msgid "Pie de página anterior recuperado. El borrador guardado se conserva."
+msgstr "Pied de page précédent restauré. Le brouillon enregistré est conservé."
+
+#: includes/class-tct-header-editor.php:478
+msgid "Cabecera anterior recuperada. El borrador guardado se conserva."
+msgstr "En-tête précédent restauré. Le brouillon enregistré est conservé."
+
+#: includes/class-tct-header-editor.php:479
+msgid "Pie de página desactivado. Se utiliza de nuevo el pie anterior de la web."
+msgstr "Pied de page désactivé. Le site utilise à nouveau son pied précédent."
+
+#: includes/class-tct-header-editor.php:479
+msgid "Publicación desactivada. Se utiliza de nuevo la cabecera anterior de la web."
+msgstr "Publication désactivée. Le site utilise à nouveau son en-tête précédent."
+
+#: includes/class-tct-header-editor.php:482
+msgid "Borrador guardado."
+msgstr "Brouillon enregistré."
+
+#: includes/class-tct-header-editor.php:482
+msgid "Complemento publicado."
+msgstr "Complément publié."
+
+#: includes/class-tct-header-editor.php:482
+msgid "Publicación anterior recuperada."
+msgstr "Publication précédente restaurée."
+
+#: includes/class-tct-header-editor.php:482
+msgid "Complemento desactivado."
+msgstr "Complément désactivé."
+
+#: includes/class-tct-header-editor.php:486
+msgid "Diseñador del pie de página"
+msgstr "Concepteur de pied de page"
+
+#: includes/class-tct-header-editor.php:486
+msgid "Diseñador de cabecera"
+msgstr "Concepteur d’en-tête"
+
+#: includes/class-tct-header-editor.php:487
+msgid "Diseña un complemento reutilizable. Publicar solo habilita su uso cuando se inserta en una plantilla."
+msgstr "Concevez un complément réutilisable. La publication permet uniquement son utilisation lorsqu’il est inséré dans un modèle."
+
+#: includes/class-tct-header-editor.php:487
+msgid "Diseña el pie de página con los mismos bloques que la cabecera. Guardar borrador no cambia el pie público hasta que pulses Publicar."
+msgstr "Concevez le pied de page avec les mêmes blocs que l’en-tête. Enregistrer un brouillon ne modifie pas le pied public avant la publication."
+
+#: includes/class-tct-header-editor.php:487
+msgid "Diseña la cabecera, revisa su vista previa y publica cuando esté preparada. Guardar borrador permite seguir editando sin cambiar la publicación actual."
+msgstr "Concevez l’en-tête, vérifiez l’aperçu et publiez-le lorsqu’il est prêt. Enregistrer un brouillon permet de poursuivre l’édition sans modifier la publication actuelle."
+
+#: includes/class-tct-header-editor.php:490
+msgid "Las políticas están suspendidas. Puedes preparar y publicar el pie, pero la web seguirá usando el anterior hasta activar Templates."
+msgstr "Les règles sont suspendues. Vous pouvez préparer et publier le pied de page, mais le site continuera d’utiliser le précédent jusqu’à l’activation de Templates."
+
+#: includes/class-tct-header-editor.php:490
+msgid "La aplicación de políticas está suspendida. Puedes preparar y publicar la composición, pero la web seguirá usando su cabecera anterior hasta activar el interruptor de Templates."
+msgstr "L’application des règles est suspendue. Vous pouvez préparer et publier la composition, mais le site utilisera son en-tête précédent jusqu’à l’activation de l’interrupteur Templates."
+
+#: includes/class-tct-header-editor.php:493
+msgid "En otros temas clásicos, coloca [taxocommerce_footer] en el área de pie de página del tema. GeneratePress, Storefront y las partes de pie de los temas de bloques disponen de integración automática."
+msgstr "Pour les autres thèmes classiques, placez [taxocommerce_footer] dans la zone de pied du thème. GeneratePress, Storefront et les parties de pied des thèmes de blocs s’intègrent automatiquement."
+
+#: includes/class-tct-header-editor.php:493
+msgid "La publicación se integra con las plantillas de Templates. En otros temas clásicos, coloca [taxocommerce_header] en el área de cabecera mediante las herramientas del tema. GeneratePress, Storefront y las partes de cabecera de los temas de bloques disponen de integración automática."
+msgstr "La publication s’intègre aux modèles Templates. Pour les autres thèmes classiques, placez [taxocommerce_header] dans la zone d’en-tête à l’aide des outils du thème. GeneratePress, Storefront et les parties d’en-tête des thèmes de blocs s’intègrent automatiquement."
+
+#: includes/class-tct-header-editor.php:515
+msgid "Activar memoria comercial: he actualizado la política de cookies y renovado el consentimiento de preferencias cuando corresponde."
+msgstr "Activer la mémoire commerciale : j’ai mis à jour la politique de cookies et renouvelé le consentement aux préférences lorsque nécessaire."
+
+#: includes/class-tct-header-editor.php:518
+msgid "Elementos y configuración"
+msgstr "Éléments et réglages"
+
+#: includes/class-tct-header-editor.php:519
+msgid "Estructura y colores"
+msgstr "Structure et couleurs"
+
+#: includes/class-tct-header-editor.php:520
+msgid "Número de columnas"
+msgstr "Nombre de colonnes"
+
+#: includes/class-tct-header-editor.php:524
+msgid "Segunda fila"
+msgstr "Deuxième ligne"
+
+#: includes/class-tct-header-editor.php:525
+msgid "Mostrar una segunda fila"
+msgstr "Afficher une deuxième ligne"
+
+#: includes/class-tct-header-editor.php:525
+msgid "Mostrar una segunda fila en el pie de página"
+msgstr "Afficher une deuxième ligne dans le pied de page"
+
+#: includes/class-tct-header-editor.php:525
+msgid "Mostrar una segunda fila bajo la cabecera"
+msgstr "Afficher une deuxième ligne sous l’en-tête"
+
+#: includes/class-tct-header-editor.php:527
+msgid "Columnas de la segunda fila"
+msgstr "Colonnes de la deuxième ligne"
+
+#: includes/class-tct-header-editor.php:531
+msgid "Mostrar separador horizontal entre filas"
+msgstr "Afficher un séparateur horizontal entre les lignes"
+
+#: includes/class-tct-header-editor.php:532
+msgid "Color del separador"
+msgstr "Couleur du séparateur"
+
+#: includes/class-tct-header-editor.php:536
+msgid "Paleta"
+msgstr "Palette"
+
+#: includes/class-tct-header-editor.php:543
+msgid "Añadir bloques"
+msgstr "Ajouter des blocs"
+
+#: includes/class-tct-header-editor.php:545
+msgid "Editar bloque"
+msgstr "Modifier le bloc"
+
+#: includes/class-tct-header-editor.php:370 includes/class-tct-header-editor.php:546
+msgid "Selecciona un bloque para configurarlo."
+msgstr "Sélectionnez un bloc pour le configurer."
+
+#: includes/class-tct-header-editor.php:549
+msgid "Composición"
+msgstr "Composition"
+
+#: includes/class-tct-header-editor.php:551
+msgid "Vista previa del borrador"
+msgstr "Aperçu du brouillon"
+
+#: includes/class-tct-header-editor.php:552
+msgid "Vista previa del complemento"
+msgstr "Aperçu du complément"
+
+#: includes/class-tct-header-editor.php:552
+msgid "Vista previa del pie de página"
+msgstr "Aperçu du pied de page"
+
+#: includes/class-tct-header-editor.php:552
+msgid "Vista previa de cabecera"
+msgstr "Aperçu de l’en-tête"
+
+#: includes/class-tct-header-editor.php:555
+msgid "Publicar aplica las variantes de ordenador y móvil del mercado seleccionado en esta instalación. Se conserva la publicación anterior para recuperarla. La vista previa muestra el diseño con los datos actuales del sitio; enlaces y formularios se prueban en la web."
+msgstr "La publication applique les compositions ordinateur et mobile du marché sélectionné sur cette installation. La publication précédente est conservée pour restauration. L’aperçu utilise les données actuelles du site ; testez les liens et formulaires sur le site."
+
+#: includes/class-tct-header-editor.php:557
+msgid "Guardar borrador"
+msgstr "Enregistrer le brouillon"
+
+#: includes/class-tct-header-editor.php:557
+msgid "Guardar borrador del pie"
+msgstr "Enregistrer le brouillon du pied"
+
+#: includes/class-tct-header-editor.php:557
+msgid "Guardar borrador de cabecera"
+msgstr "Enregistrer le brouillon de l’en-tête"
+
+#: includes/class-tct-header-editor.php:558
+msgid "Publicar complemento"
+msgstr "Publier le complément"
+
+#: includes/class-tct-header-editor.php:558
+msgid "Publicar pie de página"
+msgstr "Publier le pied de page"
+
+#: includes/class-tct-header-editor.php:558
+msgid "Publicar cabecera"
+msgstr "Publier l’en-tête"
+
+#: includes/class-tct-header-editor.php:566
+msgid "Recuperar complemento anterior"
+msgstr "Restaurer le complément précédent"
+
+#: includes/class-tct-header-editor.php:566
+msgid "Recuperar pie anterior"
+msgstr "Restaurer le pied précédent"
+
+#: includes/class-tct-header-editor.php:566
+msgid "Recuperar cabecera anterior"
+msgstr "Restaurer l’en-tête précédent"
+
+#: includes/class-tct-header-editor.php:567
+msgid "Desactivar complemento publicado"
+msgstr "Désactiver le complément publié"
+
+#: includes/class-tct-header-editor.php:567
+msgid "Desactivar pie publicado"
+msgstr "Désactiver le pied publié"
+
+#: includes/class-tct-header-editor.php:567
+msgid "Desactivar cabecera publicada"
+msgstr "Désactiver l’en-tête publié"
+
+#: includes/class-tct-header-editor.php:570
+msgid "Definición para auditoría externa"
+msgstr "Définition pour audit externe"
+
+#: includes/class-tct-header-editor.php:571
+msgid "El JSON describe el pie del borrador y el HTML corresponde al mismo renderizador que muestra el pie publicado. Puedes copiar o descargar ambos para una auditoría externa. No se envían a terceros."
+msgstr "Le JSON décrit le brouillon du pied et le HTML provient du même moteur que le pied publié. Copiez ou téléchargez les deux pour un audit externe. Rien n’est envoyé à des tiers."
+
+#: includes/class-tct-header-editor.php:571
+msgid "El JSON describe la estructura y configuración del borrador; el HTML muestra el resultado del mismo renderizador que utiliza la cabecera publicada. Puedes copiarlos o descargarlos para revisarlos fuera de WordPress. Estos campos son de solo lectura y no envían información a terceros."
+msgstr "Le JSON décrit la structure et les réglages du brouillon ; le HTML affiche le résultat du moteur utilisé par l’en-tête publié. Copiez ou téléchargez-les pour les examiner hors WordPress. Ces champs sont en lecture seule et n’envoient aucune information à des tiers."
+
+#: includes/class-tct-header-editor.php:573
+msgid "Actualizar vista previa y auditoría"
+msgstr "Actualiser l’aperçu et l’audit"
+
+#: includes/class-tct-header-editor.php:574
+msgid "JSON de la composición"
+msgstr "JSON de la composition"
+
+#: includes/class-tct-header-editor.php:576
+msgid "Copiar JSON"
+msgstr "Copier le JSON"
+
+#: includes/class-tct-header-editor.php:576
+msgid "Descargar JSON"
+msgstr "Télécharger le JSON"
+
+#: includes/class-tct-header-editor.php:577
+msgid "HTML generado"
+msgstr "HTML généré"
+
+#: includes/class-tct-header-editor.php:579
+msgid "Copiar HTML"
+msgstr "Copier le HTML"
+
+#: includes/class-tct-header-editor.php:579
+msgid "Descargar HTML"
+msgstr "Télécharger le HTML"
+
+#: includes/class-tct-header-publication.php:57
+msgid "La cabecera debe incluir las composiciones de ordenador y móvil."
+msgstr "L’en-tête doit inclure les compositions ordinateur et mobile."
+
+#: includes/class-tct-header-publication.php:67
+msgid "La definición de cabecera supera el tamaño permitido."
+msgstr "La définition de l’en-tête dépasse la taille autorisée."
+
+#: includes/class-tct-header-publication.php:71
+msgid "La definición de cabecera no contiene un JSON válido."
+msgstr "La définition de l’en-tête ne contient pas de JSON valide."
+
+#: includes/class-tct-header-publication.php:79
+msgid "La operación o el mercado de cabecera no son válidos."
+msgstr "Opération ou marché de l’en-tête non valide."
+
+#: includes/class-tct-header-publication.php:85
+msgid "La cabecera publicada ha cambiado en otra sesión. Recarga el editor antes de continuar."
+msgstr "L’en-tête publié a été modifié dans une autre session. Rechargez l’éditeur avant de poursuivre."
+
+#: includes/class-tct-header-publication.php:97
+msgid "Añade al menos un bloque visible en ordenador y en móvil antes de publicar."
+msgstr "Ajoutez au moins un bloc visible sur ordinateur et mobile avant la publication."
+
+#: includes/class-tct-header-publication.php:103
+msgid "Todavía no hay una cabecera anterior que recuperar."
+msgstr "Il n’existe pas encore d’en-tête précédent à restaurer."
+
+#: includes/class-tct-header-publication.php:119
+msgid "La publicación no se ha guardado: otra sesión puede haber actualizado la cabecera. Recarga el editor antes de continuar."
+msgstr "La publication n’a pas été enregistrée : une autre session a peut-être mis à jour l’en-tête. Rechargez l’éditeur avant de poursuivre."
+
+#: includes/class-tct-header-publication.php:161
+msgid "Operación de cabecera no válida."
+msgstr "Opération d’en-tête non valide."
+
+#: includes/class-tct-header-publication.php:199
+msgid "Auditoría del pie de página"
+msgstr "Audit du pied de page"
+
+#: includes/class-tct-header-publication.php:199
+msgid "Auditoría de cabecera"
+msgstr "Audit de l’en-tête"
+
+#: includes/class-tct-header-publication.php:219
+msgid "Mercado de cabecera no válido."
+msgstr "Marché de l’en-tête non valide."
+
+#: includes/class-tct-header-renderer.php:163 includes/class-tct-header-editor.php:311
+msgid "Carrito"
+msgstr "Panier"
+
+#: includes/class-tct-header-renderer.php:166 includes/class-tct-header-editor.php:312
+msgid "Mi cuenta"
+msgstr "Mon compte"
+
+#: includes/class-tct-header-renderer.php:250
+msgid "Navegación de la cabecera"
+msgstr "Navigation de l’en-tête"
+
+#: includes/class-tct-header-renderer.php:256
+msgid "Buscar productos"
+msgstr "Rechercher des produits"
+
+#: includes/class-tct-header-renderer.php:272 includes/class-tct-header-editor.php:315
+msgid "Teléfono"
+msgstr "Téléphone"
+
+#: includes/class-tct-header-renderer.php:273 includes/class-tct-header-editor.php:316
+msgid "Correo electrónico"
+msgstr "E-mail"
+
+#: includes/class-tct-header-renderer.php:274 includes/class-tct-header-editor.php:320
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+#: includes/class-tct-header-renderer.php:275 includes/class-tct-header-editor.php:321
+msgid "Web"
+msgstr "Site web"
+
+#: includes/class-tct-header-renderer.php:276 includes/class-tct-header-editor.php:322 includes/class-tct-header-editor.php:504
+msgid "España"
+msgstr "Espagne"
+
+#: includes/class-tct-header-renderer.php:277 includes/class-tct-header-editor.php:323 includes/class-tct-header-editor.php:504
+msgid "Francia"
+msgstr "France"
+
+#: includes/class-tct-header-renderer.php:278 includes/class-tct-header-editor.php:324 includes/class-tct-header-editor.php:504
+msgid "Alemania"
+msgstr "Allemagne"
+
+#: includes/class-tct-header-renderer.php:279 includes/class-tct-header-editor.php:325 includes/class-tct-header-editor.php:504
+msgid "Países Bajos"
+msgstr "Pays-Bas"
+
+#: includes/class-tct-header-renderer.php:280 includes/class-tct-header-editor.php:326 includes/class-tct-header-editor.php:504
+msgid "Estados Unidos"
+msgstr "États-Unis"
+
+#: includes/class-tct-header-renderer.php:282 includes/class-tct-header-editor.php:309
+msgid "Botón"
+msgstr "Bouton"
+
+#: includes/class-tct-style-model.php:27
+msgid "Tamaño del texto"
+msgstr "Taille du texte"
+
+#: includes/class-tct-style-model.php:29
+msgid "Tipo de letra"
+msgstr "Police de caractères"
+
+#: includes/class-tct-style-model.php:31
+msgid "Heredar del tema"
+msgstr "Hériter du thème"
+
+#: includes/class-tct-style-model.php:32
+msgid "Fuente del sistema"
+msgstr "Police système"
+
+#: includes/class-tct-style-model.php:37
+msgid "Grosor del texto"
+msgstr "Graisse du texte"
+
+#: includes/class-tct-style-model.php:38
+msgid "Normal"
+msgstr "Normal"
+
+#: includes/class-tct-style-model.php:38
+msgid "Negrita"
+msgstr "Gras"
+
+#: includes/class-tct-style-model.php:41
+msgid "Estilo del texto"
+msgstr "Style du texte"
+
+#: includes/class-tct-style-model.php:42
+msgid "Cursiva"
+msgstr "Italique"
+
+#: includes/class-tct-style-model.php:45
+msgid "Subrayado"
+msgstr "Souligné"
+
+#: includes/class-tct-style-model.php:46
+msgid "Sin subrayado"
+msgstr "Sans soulignement"
+
+#: includes/class-tct-style-model.php:48
+msgid "Color de fondo"
+msgstr "Couleur de fond"
+
+#: includes/class-tct-style-model.php:49
+msgid "Interlineado"
+msgstr "Interligne"
+
+#: includes/class-tct-style-model.php:51
+msgid "Alineación"
+msgstr "Alignement"
+
+#: includes/class-tct-style-model.php:53
+msgid "Izquierda"
+msgstr "Gauche"
+
+#: includes/class-tct-style-model.php:54
+msgid "Centro"
+msgstr "Centre"
+
+#: includes/class-tct-style-model.php:55
+msgid "Derecha"
+msgstr "Droite"
+
+#: includes/class-tct-style-model.php:60
+msgid "Etiqueta HTML (título)"
+msgstr "Balise HTML (titre)"
+
+#: includes/class-tct-style-model.php:63
+msgid "Mantener etiqueta original"
+msgstr "Conserver la balise d’origine"
+
+#: includes/class-tct-style-model.php:67
+msgid "Color del borde"
+msgstr "Couleur de bordure"
+
+#: includes/class-tct-style-model.php:68
+msgid "Grosor del borde"
+msgstr "Épaisseur de bordure"
+
+#: includes/class-tct-style-model.php:69
+msgid "Redondeo de esquinas"
+msgstr "Rayon des angles"
+
+#: includes/class-tct-style-model.php:70
+msgid "Espaciado horizontal"
+msgstr "Espacement horizontal"
+
+#: includes/class-tct-style-model.php:71
+msgid "Espaciado vertical"
+msgstr "Espacement vertical"
+
+#: includes/class-tct-style-model.php:72
+msgid "Texto al pasar el ratón"
+msgstr "Couleur du texte au survol"
+
+#: includes/class-tct-style-model.php:73
+msgid "Fondo al pasar el ratón"
+msgstr "Couleur de fond au survol"
+
+#: includes/class-tct-style-model.php:74
+msgid "Anchura de imagen"
+msgstr "Largeur de l’image"
+
+#: includes/class-tct-style-model.php:75
+msgid "Altura de imagen"
+msgstr "Hauteur de l’image"
+
+#: includes/class-tct-style-model.php:76
+msgid "Ajuste de imagen"
+msgstr "Ajustement de l’image"
+
+#: includes/class-tct-style-model.php:77
+msgid "Contener"
+msgstr "Contenir"
+
+#: includes/class-tct-style-model.php:77
+msgid "Recortar"
+msgstr "Recadrer"
+
+#: includes/class-tct-style-model.php:79
+msgid "Opacidad"
+msgstr "Opacité"
+
+#: includes/class-tct-style-model.php:80
+msgid "Fondo de campos"
+msgstr "Fond des champs"
+
+#: includes/class-tct-style-model.php:81
+msgid "Borde de campos"
+msgstr "Bordure des champs"
+
+#: includes/class-tct-style-model.php:82
+msgid "Anchura del espaciador"
+msgstr "Largeur de l’espaceur"
+
+#: includes/class-tct-style-model.php:83
+msgid "Altura del espaciador"
+msgstr "Hauteur de l’espaceur"
+
+#: includes/class-tct-style-model.php:87
+msgid "Texto y enlaces"
+msgstr "Texte et liens"
+
+#: includes/class-tct-style-model.php:92
+msgid "Botones"
+msgstr "Boutons"
+
+#: includes/class-tct-style-model.php:97
+msgid "Imágenes"
+msgstr "Images"
+
+#: includes/class-tct-style-model.php:102
+msgid "Formularios e integraciones"
+msgstr "Formulaires et intégrations"
+
+#: includes/class-tct-style-model.php:107
+msgid "Espaciadores"
+msgstr "Espaceurs"
+
+#: includes/class-tct-style-model.php:367
+msgid "No se encuentra la carpeta de subidas de WordPress."
+msgstr "Le dossier de téléversement WordPress est introuvable."
+
+#: includes/class-tct-style-model.php:371
+msgid "No se puede crear la carpeta de estilos."
+msgstr "Impossible de créer le dossier des styles."
+
+#: includes/class-tct-style-model.php:378
+msgid "WordPress no permite guardar el archivo de estilos."
+msgstr "WordPress n’autorise pas l’enregistrement du fichier de styles."
+
+#: includes/class-tct-style-model.php:381
+msgid "La carpeta de estilos no tiene permisos de escritura."
+msgstr "Le dossier des styles n’est pas accessible en écriture."
+
+#: includes/class-tct-style-model.php:389
+msgid "No se ha podido proteger el directorio de estilos."
+msgstr "Impossible de protéger le répertoire des styles."
+
+#: includes/class-tct-style-model.php:394
+msgid "No se ha podido generar el archivo JSON."
+msgstr "Impossible de générer le fichier JSON."
+
+#: includes/class-tct-style-model.php:399
+msgid "No se ha podido guardar el archivo JSON de estilos."
+msgstr "Impossible d’enregistrer le fichier JSON de styles."
+
+#: includes/class-tct-style-model.php:424
+msgid "Valor general de estilo no válido."
+msgstr "Valeur générale de style non valide."
+
+#: includes/class-tct-style-model.php:449
+msgid "Gestor de estilos de plantillas"
+msgstr "Gestionnaire de styles des modèles"
+
+#: includes/class-tct-style-model.php:450
+msgid "Cada tipo determina qué controles aparecen al pulsar la tuerca de un elemento. Los valores particulares se guardan por identificador en el borrador de Cabecera o Pie."
+msgstr "Chaque type définit les contrôles affichés en cliquant sur l’engrenage d’un élément. Les valeurs individuelles sont enregistrées par identifiant dans le brouillon d’en-tête ou de pied."
+
+#: includes/class-tct-style-model.php:453
+msgid "Modelo de estilos y valores generales guardados."
+msgstr "Modèle de styles et valeurs générales enregistrés."
+
+#: includes/class-tct-style-model.php:458
+msgid "1. Propiedades permitidas por tipo"
+msgstr "1. Propriétés autorisées par type"
+
+#: includes/class-tct-style-model.php:463
+msgid "Los shortcodes reciben estilos en su contenedor; el diseño interno depende del plugin que los genera."
+msgstr "Les codes courts reçoivent les styles du conteneur ; leur conception interne dépend de l’extension qui les génère."
+
+#: includes/class-tct-style-model.php:474
+msgid "2. Valores generales opcionales"
+msgstr "2. Valeurs générales facultatives"
+
+#: includes/class-tct-style-model.php:475
+msgid "Solo se aplicarán cuando el elemento marque «Usar valor general» en esa propiedad. La etiqueta H1/H2/H3 siempre es individual."
+msgstr "Elles ne s’appliquent que si l’élément sélectionne « Utiliser la valeur générale » pour cette propriété. La balise H1/H2/H3 est toujours individuelle."
+
+#: includes/class-tct-style-model.php:477
+msgid "Propiedad"
+msgstr "Propriété"
+
+#: includes/class-tct-style-model.php:478
+msgid "Valor predeterminado"
+msgstr "Valeur par défaut"
+
+#: includes/class-tct-style-model.php:512
+msgid "Desactivar una propiedad solo oculta el control; nunca borra estilos ya guardados. Las publicaciones existentes no cambian al personalizar un borrador."
+msgstr "Désactiver une propriété masque uniquement le contrôle ; les styles enregistrés ne sont jamais supprimés. Personnaliser un brouillon ne modifie pas les publications existantes."
+
+#: includes/class-tct-style-model.php:514
+msgid "Guardar modelos y valores generales"
+msgstr "Enregistrer les modèles et les valeurs générales"
+
+#: includes/class-tct-complements.php:16
+msgid "Preferencias del visitante"
+msgstr "Préférences du visiteur"
+
+#: includes/class-tct-complements.php:17
+msgid "Categorías"
+msgstr "Catégories"
+
+#: includes/class-tct-complements.php:18
+msgid "Clústeres"
+msgstr "Clusters"
+
+#: includes/class-tct-complements.php:19
+msgid "Hubs primarios"
+msgstr "Hubs primaires"
+
+#: includes/class-tct-complements.php:20
+msgid "Hubs secundarios"
+msgstr "Hubs secondaires"
+
+#: includes/class-tct-complements.php:21
+msgid "Categorías relacionadas"
+msgstr "Catégories associées"
+
+#: includes/class-tct-complements.php:48
+msgid "Complementos reutilizables"
+msgstr "Compléments réutilisables"
+
+#: includes/class-tct-complements.php:48
+msgid "Edita listados y secciones sin modificar la cabecera, el pie ni el cuerpo de las plantillas existentes."
+msgstr "Modifiez les listes et sections sans changer l’en-tête, le pied ni le corps des modèles existants."
+
+#: includes/class-tct-complements.php:55
+msgid "La memoria de preferencias se guarda únicamente en el navegador. Antes de publicar, informa de esta finalidad en la política de cookies y renueva el consentimiento correspondiente. Sin autorización vigente, no se registra ni se muestra contenido personalizado."
+msgstr "La mémoire des préférences est conservée uniquement dans le navigateur. Avant de publier, indiquez cette finalité dans la politique de cookies et renouvelez le consentement correspondant. Sans consentement valide, aucun contenu personnalisé n’est enregistré ni affiché."
+
+#: includes/class-tct-complements.php:300
+msgid "Elemento de ejemplo"
+msgstr "Élément d’exemple"
+
+#: includes/class-tct-complements.php:302
+msgid "Vista previa de estructura; el contenido real depende del contexto y de las fuentes disponibles."
+msgstr "Aperçu de la structure ; le contenu réel dépend du contexte et des sources disponibles."
+
+#: includes/class-tct-header-editor.php:303
+msgid "Logotipo"
+msgstr "Logo"
+
+#: includes/class-tct-header-editor.php:304
+msgid "Título"
+msgstr "Titre"
+
+#: includes/class-tct-header-editor.php:305
+msgid "Descripción"
+msgstr "Description"
+
+#: includes/class-tct-header-editor.php:306
+msgid "Menú"
+msgstr "Menu"
+
+#: includes/class-tct-header-editor.php:307
+msgid "Buscador"
+msgstr "Recherche"
+
+#: includes/class-tct-header-editor.php:308
+msgid "Imagen"
+msgstr "Image"
+
+#: includes/class-tct-header-editor.php:310
+msgid "Enlace"
+msgstr "Lien"
+
+#: includes/class-tct-header-editor.php:313
+msgid "Espaciador"
+msgstr "Espaceur"
+
+#: includes/class-tct-header-editor.php:314
+msgid "Texto libre"
+msgstr "Texte libre"
+
+#: includes/class-tct-header-editor.php:317
+msgid "Shortcode"
+msgstr "Code court"
+
+#: includes/class-tct-header-editor.php:318
+msgid "Derechos de autor"
+msgstr "Droits d’auteur"
+
+#: includes/class-tct-header-editor.php:327
+msgid "Fila 1"
+msgstr "Ligne 1"
+
+#: includes/class-tct-header-editor.php:328
+msgid "Fila 2"
+msgstr "Ligne 2"
+
+#: includes/class-tct-header-editor.php:330
+msgid "Fila"
+msgstr "Ligne"
+
+#: includes/class-tct-header-editor.php:331
+msgid "Columna"
+msgstr "Colonne"
+
+#: includes/class-tct-header-editor.php:332
+msgid "Texto"
+msgstr "Texte"
+
+#: includes/class-tct-header-editor.php:333
+msgid "Título del listado"
+msgstr "Titre de la liste"
+
+#: includes/class-tct-header-editor.php:334
+msgid "Máximo de elementos"
+msgstr "Nombre maximal d’éléments"
+
+#: includes/class-tct-header-editor.php:335
+msgid "Columnas de tarjetas"
+msgstr "Colonnes de cartes"
+
+#: includes/class-tct-header-editor.php:336
+msgid "Origen del listado"
+msgstr "Source de la liste"
+
+#: includes/class-tct-header-editor.php:337
+msgid "Todos los del mercado"
+msgstr "Tous les éléments du marché"
+
+#: includes/class-tct-header-editor.php:338
+msgid "Relacionados con la página"
+msgstr "Associés à la page"
+
+#: includes/class-tct-header-editor.php:339
+msgid "Relacionados con un ID concreto"
+msgstr "Associés à un ID précis"
+
+#: includes/class-tct-header-editor.php:340
+msgid "ID del elemento padre"
+msgstr "ID de l’élément parent"
+
+#: includes/class-tct-header-editor.php:341
+msgid "Mostrar descripción"
+msgstr "Afficher la description"
+
+#: includes/class-tct-header-editor.php:342
+msgid "Si no hay datos válidos, el listado no se muestra en la web."
+msgstr "En l’absence de données valides, la liste ne s’affiche pas sur le site."
+
+#: includes/class-tct-header-editor.php:343
+msgid "Texto libre (varias líneas)"
+msgstr "Texte libre (plusieurs lignes)"
+
+#: includes/class-tct-header-editor.php:344
+msgid "Enlace (URL)"
+msgstr "Lien (URL)"
+
+#: includes/class-tct-header-editor.php:345
+msgid "Presentación del botón"
+msgstr "Présentation du bouton"
+
+#: includes/class-tct-header-editor.php:346
+msgid "Solo icono"
+msgstr "Icône seule"
+
+#: includes/class-tct-header-editor.php:347
+msgid "Icono y texto"
+msgstr "Icône et texte"
+
+#: includes/class-tct-header-editor.php:348
+msgid "Solo imagen"
+msgstr "Image seule"
+
+#: includes/class-tct-header-editor.php:349
+msgid "Imagen y texto"
+msgstr "Image et texte"
+
+#: includes/class-tct-header-editor.php:350
+msgid "Icono del botón"
+msgstr "Icône du bouton"
+
+#: includes/class-tct-header-editor.php:351
+msgid "Escribe el teléfono con prefijo, por ejemplo +34. El bloque no utiliza datos de ninguna tienda concreta."
+msgstr "Saisissez le numéro de téléphone avec l’indicatif, par exemple +34. Le bloc n’utilise les données d’aucune boutique particulière."
+
+#: includes/class-tct-header-editor.php:352
+msgid "Introduce la dirección de correo electrónico que debe mostrarse."
+msgstr "Saisissez l’adresse e-mail à afficher."
+
+#: includes/class-tct-header-editor.php:353
+msgid "Elige una imagen existente o súbela a la biblioteca de medios."
+msgstr "Choisissez une image existante ou téléversez-la dans la médiathèque."
+
+#: includes/class-tct-header-editor.php:354
+msgid "Seleccionar o subir imagen"
+msgstr "Sélectionner ou téléverser une image"
+
+#: includes/class-tct-header-editor.php:355
+msgid "No se ha podido abrir la biblioteca de medios. Recarga la página."
+msgstr "Impossible d’ouvrir la médiathèque. Rechargez la page."
+
+#: includes/class-tct-header-editor.php:356
+msgid "Logotipo e imágenes de cabecera"
+msgstr "Logo et images d’en-tête"
+
+#: includes/class-tct-header-editor.php:357
+msgid "Usar esta imagen"
+msgstr "Utiliser cette image"
+
+#: includes/class-tct-header-editor.php:358
+msgid "Quitar imagen"
+msgstr "Retirer l’image"
+
+#: includes/class-tct-header-editor.php:359
+msgid "Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda."
+msgstr "Aucune image sélectionnée. Le logo affichera le nom de la boutique."
+
+#: includes/class-tct-header-editor.php:360
+msgid "Sin imagen seleccionada."
+msgstr "Aucune image sélectionnée."
+
+#: includes/class-tct-header-editor.php:361
+msgid "Buscador básico (vista previa). La selección entre básico y Dependiente se configurará en otra fase."
+msgstr "Recherche de base (aperçu). Le choix entre recherche de base et Dependiente sera configuré ultérieurement."
+
+#: includes/class-tct-header-editor.php:362
+msgid "Menú de WordPress"
+msgstr "Menu WordPress"
+
+#: includes/class-tct-header-editor.php:363
+msgid "Menú predeterminado"
+msgstr "Menu par défaut"
+
+#: includes/class-tct-header-editor.php:364
+msgid "Eliminar bloque"
+msgstr "Supprimer le bloc"
+
+#: includes/class-tct-header-editor.php:367
+msgid "Separador entre filas"
+msgstr "Séparateur de lignes"
+
+#: includes/class-tct-header-editor.php:368
+msgid "Los bloques de la segunda fila pasarán a la primera. ¿Continuar?"
+msgstr "Les blocs de la deuxième ligne passeront dans la première. Continuer ?"
+
+#: includes/class-tct-header-editor.php:369
+msgid "Hay cambios sin guardar. ¿Descartarlos?"
+msgstr "Des modifications ne sont pas enregistrées. Les abandonner ?"
+
+#: includes/class-tct-header-editor.php:372
+#, php-format
+msgid "¿Eliminar el bloque «%s» del borrador?"
+msgstr "Supprimer le bloc « %s » du brouillon ?"
+
+#: includes/class-tct-header-editor.php:374
+#, php-format
+msgid "%1$s · Columna %2$d (%%)"
+msgstr "%1$s · Colonne %2$d (%%)"
+
+#: includes/class-tct-header-editor.php:376
+#, php-format
+msgid "Fila %d"
+msgstr "Ligne %d"
+
+#: includes/class-tct-header-editor.php:378
+#, php-format
+msgid "Imagen seleccionada (ID %d)."
+msgstr "Image sélectionnée (ID %d)."
+
+#: includes/class-tct-header-editor.php:380
+#, php-format
+msgid "Columna %d · Arrastra bloques aquí"
+msgstr "Colonne %d · Glissez les blocs ici"
+
+#: includes/class-tct-header-editor.php:382
+#, php-format
+msgid "%s. Arrastra para mover entre filas y columnas o usa los selectores."
+msgstr "%s. Faites glisser pour déplacer entre lignes et colonnes ou utilisez les sélecteurs."
+
+#: includes/class-tct-header-editor.php:384
+#, php-format
+msgid "Editar %s"
+msgstr "Modifier %s"
+
+#: includes/class-tct-header-editor.php:386
+#, php-format
+msgid "Eliminar %s"
+msgstr "Supprimer %s"
+
+#: includes/class-tct-manual.php:38
+msgid "Accede a Templates desde el menú de TaxoCommerce Core si está disponible; en una instalación independiente utiliza el menú Templates de WordPress. Las pestañas principales son Enrutamiento, Diseñador de plantillas, Cabecera, Pie de página, Complementos, Estilos, Autocheck y Manual. Algunas direcciones antiguas abren directamente funciones avanzadas del mismo gestor."
+msgstr "Accédez à Templates depuis le menu TaxoCommerce Core si disponible ; sur une installation autonome, utilisez le menu Templates de WordPress. Les onglets principaux sont Routage, Concepteur de modèles, En-tête, Pied de page, Compléments, Styles, Autocheck et Manuel. Certaines anciennes adresses ouvrent directement des fonctions avancées du même gestionnaire."
+
+#: includes/class-tct-manual.php:41
+msgid "Templates presenta y enruta los contenidos existentes. La edición y mantenimiento de las descripciones de categorías se realiza fuera de Templates, en el gestor de contenidos correspondiente. Ya no existe la herramienta manual de sincronización de Contenido SEO."
+msgstr "Templates présente et route les contenus existants. La modification et la maintenance des descriptions de catégories se font hors de Templates, dans le gestionnaire de contenus approprié. L’outil manuel de synchronisation du contenu SEO a été supprimé."
+
+#: includes/class-tct-manual.php:68
+msgid "4.1 Diseñador y publicación de cabeceras"
+msgstr "4.1 Conception et publication des en-têtes"
+
+#: includes/class-tct-manual.php:69
+msgid "Abre Editar cabecera, elige el mercado y prepara las variantes de ordenador y móvil. Puedes organizar una o dos filas, ajustar columnas, mover o eliminar bloques, elegir imágenes de Medios, menús y botones con texto, iconos o imágenes. El teléfono y el correo los introduces en sus propios bloques."
+msgstr "Ouvrez Modifier l’en-tête, choisissez le marché et préparez les versions ordinateur et mobile. Organisez une ou deux lignes, ajustez les colonnes, déplacez ou supprimez les blocs, choisissez des images de la médiathèque, des menus et des boutons avec texte, icônes ou images. Renseignez le téléphone et l’e-mail dans leurs blocs respectifs."
+
+#: includes/class-tct-manual.php:71
+msgid "Guardar borrador conserva la composición sin cambiar la cabecera publicada. La vista previa muestra el resultado del renderizador público con los datos actuales del sitio."
+msgstr "Enregistrer un brouillon conserve la composition sans modifier l’en-tête publié. L’aperçu affiche le résultat du moteur public avec les données actuelles du site."
+
+#: includes/class-tct-manual.php:72
+msgid "Publicar cabecera guarda una copia independiente para el mercado seleccionado, con ordenador y móvil. Se aplica en esta instalación mientras Aplicación de políticas esté activada. Publicar en STAGING no publica en otra instalación."
+msgstr "Publier l’en-tête enregistre une copie indépendante pour le marché sélectionné, ordinateur et mobile. Elle s’applique à cette installation lorsque l’application des règles est activée. Publier sur STAGING ne publie pas sur une autre installation."
+
+#: includes/class-tct-manual.php:73
+msgid "Recuperar cabecera anterior vuelve a la publicación previa. Después de la primera publicación recupera la cabecera original. Desactivar cabecera publicada utiliza de nuevo la cabecera del tema o de la plantilla anterior. Ambas acciones conservan el borrador guardado."
+msgstr "Restaurer l’en-tête précédent revient à la publication antérieure. Après la première publication, l’en-tête d’origine est restauré. Désactiver l’en-tête publié rétablit celui du thème ou du modèle précédent. Les deux actions conservent le brouillon enregistré."
+
+#: includes/class-tct-manual.php:74
+msgid "Comprueba la página real en ordenador y móvil, incluidos el menú, el buscador y los enlaces. Si utilizas caché de páginas, vacíala cuando el sitio siga mostrando una publicación anterior."
+msgstr "Vérifiez la page réelle sur ordinateur et mobile, y compris le menu, la recherche et les liens. Si vous utilisez un cache de pages, videz-le lorsque le site affiche encore une ancienne publication."
+
+#: includes/class-tct-manual.php:76
+msgid "La integración automática cubre las plantillas de Templates, GeneratePress, Storefront y las partes de cabecera de temas de bloques. En otros temas clásicos, inserta [taxocommerce_header] en el área de cabecera mediante una integración explícita del tema. Colocarlo dentro del contenido de una página no sustituye la cabecera del tema."
+msgstr "L’intégration automatique couvre les modèles Templates, GeneratePress, Storefront et les parties d’en-tête des thèmes de blocs. Pour les autres thèmes classiques, intégrez explicitement [taxocommerce_header] dans la zone d’en-tête du thème. Le placer dans le contenu d’une page ne remplace pas l’en-tête du thème."
+
+#: includes/class-tct-manual.php:77
+msgid "4.2 Exportar la composición para auditoría"
+msgstr "4.2 Exporter la composition pour audit"
+
+#: includes/class-tct-manual.php:78
+msgid "Debajo del editor encontrarás el JSON de la composición y el HTML generado. Se actualizan al editar y puedes copiarlos o descargarlos. Mientras se valida el diseño, el JSON local está identificado como pendiente y el HTML anterior se retira para evitar confusiones."
+msgstr "Sous l’éditeur se trouvent le JSON de la composition et le HTML généré. Ils sont actualisés pendant l’édition et peuvent être copiés ou téléchargés. Pendant la validation, le JSON local est marqué en attente et l’ancien HTML est retiré pour éviter toute confusion."
+
+#: includes/class-tct-manual.php:79
+msgid "El JSON describe el borrador de ambos dispositivos y los identificadores locales de imágenes y menús. El HTML muestra el resultado actual y referencia la hoja de estilos del plugin. Son materiales para revisión externa; no importan configuraciones, no contienen PHP editable ni envían datos automáticamente a terceros."
+msgstr "Le JSON décrit le brouillon des deux appareils et les identifiants locaux des images et menus. Le HTML affiche le résultat actuel et référence la feuille de styles de l’extension. Ces éléments servent à la révision externe ; ils n’importent aucun réglage, ne contiennent pas de PHP modifiable et n’envoient pas automatiquement de données à des tiers."
+
+#: includes/class-tct-manual.php:81
+msgid "4.3 Diseñador del pie de página"
+msgstr "4.3 Concepteur de pied de page"
+
+#: includes/class-tct-manual.php:82
+msgid "Abre Pie de página. Añade bloques como logo, menú, texto, enlaces, contacto, imágenes, buscador y shortcode externo. Puedes moverlos entre una o dos filas y hasta cuatro columnas, y definir por separado ordenador y móvil. Un bloque de derechos de autor muestra el año y el nombre del sitio automáticamente."
+msgstr "Ouvrez Pied de page. Ajoutez des blocs tels que logo, menu, texte, liens, contact, images, recherche et code court externe. Déplacez-les sur une ou deux lignes et jusqu’à quatre colonnes ; configurez ordinateur et mobile séparément. Un bloc de droits d’auteur affiche automatiquement l’année et le nom du site."
+
+#: includes/class-tct-manual.php:83
+msgid "Guardar borrador no cambia la web. Publicar pie de página activa únicamente este mercado, con el interruptor de políticas de Templates habilitado. Recuperar pie anterior y Desactivar pie publicado permiten volver atrás sin eliminar el borrador ni modificar la cabecera."
+msgstr "Enregistrer un brouillon ne modifie pas le site. Publier le pied de page active uniquement ce marché, lorsque l’interrupteur de règles Templates est activé. Restaurer le pied précédent et Désactiver le pied publié permettent de revenir en arrière sans supprimer le brouillon ni modifier l’en-tête."
+
+#: includes/class-tct-manual.php:84
+msgid "Debajo del editor se pueden copiar o descargar JSON y HTML para auditoría externa. GeneratePress, Storefront y las partes de pie de temas de bloques disponen de integración automática. En otros temas, coloca [taxocommerce_footer] en el área de pie de página del tema; añadirlo en una página no sustituye el pie del tema."
+msgstr "Sous l’éditeur, copiez ou téléchargez le JSON et le HTML pour un audit externe. GeneratePress, Storefront et les parties de pied des thèmes de blocs s’intègrent automatiquement. Pour les autres thèmes, placez [taxocommerce_footer] dans la zone de pied du thème ; l’ajouter dans une page ne remplace pas le pied du thème."
+
+#: includes/class-tct-manual.php:85
+msgid "4.4 Complementos reutilizables"
+msgstr "4.4 Compléments réutilisables"
+
+#: includes/class-tct-manual.php:86
+msgid "Abre Complementos y elige preferencias, categorías, clústeres, hubs primarios, hubs secundarios, categorías relacionadas, Amazon o VEVOR. Selecciona mercado y dispositivo, mueve y configura los bloques con el editor compartido de cabecera y pie. En Listado dinámico ajusta título, cantidad, columnas, descripción y origen cuando esté disponible. Puedes listar todos los elementos del mercado, los relacionados con el contexto o los hijos de una página concreta."
+msgstr "Ouvrez Compléments et choisissez préférences, catégories, clusters, hubs primaires, hubs secondaires, catégories associées, Amazon ou VEVOR. Sélectionnez le marché et l’appareil, déplacez et configurez les blocs avec l’éditeur commun d’en-tête et de pied. Dans Liste dynamique, ajustez titre, quantité, colonnes, description et source si disponibles. Listez tous les éléments du marché, ceux liés au contexte ou les enfants d’une page précise."
+
+#: includes/class-tct-manual.php:87
+msgid "Guarda el borrador, revisa la vista previa y publica el complemento. Utiliza el shortcode mostrado encima del editor en la plantilla o en un bloque de shortcode. La publicación no reemplaza automáticamente ninguna plantilla anterior. Los ejemplos de vista previa se identifican como tales. Amazon y VEVOR reutilizan sus fragmentos comerciales en ES y US; su diseño interno se conserva y no se ejecutan consultas de afiliación durante la vista previa."
+msgstr "Enregistrez le brouillon, vérifiez l’aperçu et publiez le complément. Utilisez le code court affiché au-dessus de l’éditeur dans le modèle ou un bloc de code court. La publication ne remplace automatiquement aucun modèle précédent. Les aperçus d’exemple sont identifiés. Amazon et VEVOR réutilisent leurs fragments commerciaux en ES et US ; leur conception interne est conservée et aucune requête d’affiliation n’est exécutée pendant l’aperçu."
+
+#: includes/class-tct-manual.php:88
+msgid "Antes de activar la memoria de preferencias, informa de la finalidad y renueva el consentimiento si corresponde. Marca la autorización administrativa y publica. La primera visita con permiso guarda intereses del navegador sin mostrar recomendaciones. Sin permiso, sin datos o sin resultados, no se muestra el complemento. Puedes desactivarlo sin afectar a Customers ni a la navegación general."
+msgstr "Avant d’activer la mémoire des préférences, indiquez sa finalité et renouvelez le consentement si nécessaire. Cochez l’autorisation administrative et publiez. La première visite autorisée enregistre les intérêts dans le navigateur sans afficher de recommandations. Sans permission, données ou résultats, le complément est masqué. Vous pouvez le désactiver sans affecter Customers ni la navigation générale."
+
+#: includes/class-tct-manual.php:89
+msgid "4.5 Estilos generales y particulares"
+msgstr "4.5 Styles généraux et individuels"
+
+#: includes/class-tct-manual.php:90
+msgid "En Estilos, habilita las propiedades editables de texto y enlaces, botones, imágenes, formularios e integraciones y espaciadores. Define sus valores generales. Desactivar un control no elimina las configuraciones existentes."
+msgstr "Dans Styles, activez les propriétés modifiables du texte et des liens, boutons, images, formulaires et intégrations et espaceurs. Définissez leurs valeurs générales. Désactiver un contrôle ne supprime pas les réglages existants."
+
+#: includes/class-tct-manual.php:91
+msgid "En Cabecera, Pie de página o Complementos, pulsa el engranaje de un bloque. Cada propiedad puede conservar el aspecto original, usar un valor particular o heredar el valor general. Aceptar guarda el borrador del mercado y dispositivo; Cancelar descarta los cambios del diálogo. Publica el borrador para aplicar cambios particulares."
+msgstr "Dans En-tête, Pied de page ou Compléments, cliquez sur l’engrenage d’un bloc. Chaque propriété peut conserver son apparence d’origine, utiliser une valeur personnalisée ou hériter de la valeur générale. Valider enregistre le brouillon du marché et de l’appareil ; Annuler abandonne les changements du dialogue. Publiez le brouillon pour appliquer les changements individuels."
+
+#: includes/class-tct-manual.php:92
+msgid "Atención: cambiar un valor general puede modificar los bloques ya publicados que lo heredan. Comprueba el resultado en ordenador y móvil. Las etiquetas H1, H2 y H3 son semánticas y solo se configuran individualmente en los bloques de texto compatibles. Los shortcodes y listados permiten personalizar su contenedor; su contenido interno mantiene su propia presentación."
+msgstr "Attention : modifier une valeur générale peut affecter les blocs déjà publiés qui en héritent. Vérifiez le résultat sur ordinateur et mobile. Les balises H1, H2 et H3 sont sémantiques et ne se configurent individuellement que dans les blocs de texte compatibles. Les codes courts et listes permettent de personnaliser leur conteneur ; leur contenu interne conserve sa présentation."
+
+#: includes/class-tct-manual.php:128
+msgid "Publicación y auditoría de cabeceras"
+msgstr "Publication et audit des en-têtes"
+
+#: includes/class-tct-manual.php:129
+msgid "TCT_Header_Editor conserva los borradores en tct_header_drafts_v1. TCT_Header_Publication guarda current, previous y revision en una opción no autoload por mercado, con prefijo tct_header_publication_v1_. Publicar, restaurar y desactivar requieren manage_options, nonce y revisión vigente; la escritura condicional evita perder versiones ante solicitudes simultáneas."
+msgstr "TCT_Header_Editor conserve les brouillons dans tct_header_drafts_v1. TCT_Header_Publication stocke current, previous et revision dans une option sans autoload par marché, préfixée tct_header_publication_v1_. Publier, restaurer et désactiver exigent manage_options, un nonce et la révision courante ; l’écriture conditionnelle évite la perte de versions lors de requêtes simultanées."
+
+#: includes/class-tct-manual.php:130
+msgid "TCT_Header_Renderer genera el mismo HTML escapado para web, vista previa y auditoría. Los dos dispositivos están presentes y CSS decide cuál mostrar sin variar la respuesta por agente de usuario. TCT_Header_Frontend integra los hooks de GeneratePress y Storefront, render_block_core/template-part y el shortcode taxocommerce_header. Storefront conserva su masthead, contenedores, enlaces de salto y callbacks de terceros; la composición se inserta como div sin anidar cabeceras. Las políticas suspendidas y los contextos admin, REST, AJAX, cron, feed y correo conservan el comportamiento anterior."
+msgstr "TCT_Header_Renderer génère le même HTML échappé pour le site, l’aperçu et l’audit. Les deux versions sont présentes ; CSS choisit laquelle afficher sans faire varier la réponse selon l’agent utilisateur. TCT_Header_Frontend intègre les hooks GeneratePress et Storefront, render_block_core/template-part et le code court taxocommerce_header. Storefront conserve son masthead, ses conteneurs, liens d’évitement et callbacks tiers ; la composition est insérée dans un div sans en-têtes imbriqués. Les règles suspendues et les contextes admin, REST, AJAX, cron, flux et e-mail conservent le comportement précédent."
+
+#: includes/class-tct-manual.php:131
+msgid "El AJAX tct_header_audit es privado y de solo lectura: valida un máximo de 512 KiB, normaliza ambos dispositivos y devuelve JSON, HTML y el documento del iframe sandbox. La interfaz invalida respuestas obsoletas. Los filtros taxocommerce_templates_header_market y taxocommerce_templates_header_home_url permiten integrar mercados de otro proveedor; taxocommerce_templates_header_publication_changed permite invalidar cachés sin dependencias obligatorias."
+msgstr "L’action AJAX privée en lecture seule tct_header_audit valide jusqu’à 512 Kio, normalise les deux versions et renvoie JSON, HTML et le document iframe sandbox. L’interface invalide les réponses obsolètes. Les filtres taxocommerce_templates_header_market et taxocommerce_templates_header_home_url intègrent les marchés d’un autre fournisseur ; taxocommerce_templates_header_publication_changed permet d’invalider les caches sans dépendances obligatoires."
+
+#: includes/class-tct-manual.php:134
+msgid "Publicación y auditoría del pie de página"
+msgstr "Publication et audit du pied de page"
+
+#: includes/class-tct-manual.php:135
+msgid "El editor de bloques y su normalizador son compartidos, pero el pie utiliza tct_footer_drafts_v1. La publicación y el historial se almacenan independientemente en tct_footer_publication_v1_ por mercado. Ambos dispositivos se publican en una revisión atómica con nonce y permiso manage_options. La cabecera conserva todas sus opciones y su ciclo de publicación."
+msgstr "L’éditeur de blocs et son normaliseur sont communs, mais le pied utilise tct_footer_drafts_v1. La publication et l’historique sont stockés indépendamment par marché dans tct_footer_publication_v1_. Les deux appareils sont publiés dans une révision atomique avec nonce et autorisation manage_options. L’en-tête conserve ses options et son cycle de publication."
+
+#: includes/class-tct-manual.php:136
+msgid "TCT_Footer_Frontend integra get_footer, GeneratePress, Storefront, partes core/template-part de área footer y taxocommerce_footer. Los callbacks ajenos al contenido de pie se conservan; sin publicación o con políticas suspendidas se recupera el pie original. Los temas no reconocidos requieren integración explícita con el shortcode. El diseño no depende de TaxoCommerce Core ni de un tema concreto."
+msgstr "TCT_Footer_Frontend intègre get_footer, GeneratePress, Storefront, les zones de pied core/template-part et taxocommerce_footer. Les callbacks étrangers au contenu du pied sont conservés ; sans publication ou avec des règles suspendues, le pied original est restauré. Les thèmes non reconnus nécessitent une intégration explicite du code court. La conception ne dépend ni de TaxoCommerce Core ni d’un thème particulier."
+
+#: includes/class-tct-manual.php:137
+msgid "Las pruebas del pie comparten la suite de publicación y de renderizado de cabecera y comprueban independencia de opciones, mercados, dispositivos, HTML/JSON, permisos, no duplicación de callbacks y regresiones. El endpoint de auditoría tct_footer_audit es privado, con nonce específico, y no guarda el borrador."
+msgstr "Les tests du pied partagent la suite de publication et de rendu de l’en-tête et vérifient l’indépendance des options, marchés, appareils, HTML/JSON, autorisations, l’absence de callbacks dupliqués et les régressions. Le point d’accès tct_footer_audit est privé, exige son propre nonce et n’enregistre pas le brouillon."
+
+#: includes/class-tct-manual.php:138
+msgid "Complementos: persistencia, relaciones y privacidad"
+msgstr "Compléments : persistance, relations et confidentialité"
+
+#: includes/class-tct-manual.php:139
+msgid "TCT_Complements utiliza TCT_Header_Editor y TCT_Header_Publication con partes permitidas complement_* y opciones independientes tct_complement_*_drafts_v1 y tct_complement_*_publication_v1_{market}. Los listados consultan relaciones de seo_relations, taxonomías nativas y contenidos publicados del mercado; los resultados vacíos se ocultan. Los shortcodes tienen protección contra recursión y las publicaciones mantienen su revisión atómica. No hay migración automática de Cabecera, Pie, Front o cuerpos jerárquicos."
+msgstr "TCT_Complements utilise TCT_Header_Editor et TCT_Header_Publication avec les parties complement_* autorisées et les options indépendantes tct_complement_*_drafts_v1 et tct_complement_*_publication_v1_{market}. Les listes interrogent seo_relations, les taxonomies natives et les contenus publiés du marché ; les résultats vides sont masqués. Les codes courts sont protégés contre la récursion et les publications conservent leur révision atomique. Aucune migration automatique de l’en-tête, du pied, de Front ou des corps hiérarchiques."
+
+#: includes/class-tct-manual.php:140
+msgid "La memoria local tct-interests-v1-{market} guarda hasta doce identificadores de categoría y contadores acotados, con caducidad lógica de treinta días. El endpoint de lectura tct_complement_preferences comprueba consentimiento vigente mediante Insights o un filtro opcional que deniega por defecto. No escribe perfiles, identificadores, URLs visitadas, IP ni estadísticas de visitante en SQL. Las recomendaciones se consultan de forma asíncrona después de autorizar y se ocultan ante ausencia o retirada de permiso. No hay cron ni workers. El consentimiento debe cubrir expresamente la personalización."
+msgstr "La mémoire locale tct-interests-v1-{market} conserve jusqu’à douze identifiants de catégories et des compteurs bornés, avec une expiration logique de trente jours. Le point d’accès en lecture tct_complement_preferences vérifie le consentement valide via Insights ou un filtre facultatif refusant par défaut. Il n’écrit aucun profil, identifiant, URL visitée, IP ni statistique de visiteur dans SQL. Les recommandations sont demandées de manière asynchrone après autorisation et masquées en l’absence ou au retrait du consentement. Aucun cron ni worker. Le consentement doit couvrir expressément la personnalisation."
+
+#: includes/class-tct-manual.php:141
+msgid "Amazon usa enlaces afiliados relacionados sin nuevas consultas de Creators API desde Complementos; VEVOR conserva la selección contextual y añade filtro de país en el complemento. Los fragmentos anteriores conservan sus parámetros por defecto. Ejecuta las regresiones de Cabecera/Pie y Complementos antes de desplegar; verifica la integración real con consentimiento, caché y variantes de mercado en STAGING."
+msgstr "Amazon utilise des liens affiliés associés sans nouvelles requêtes Creators API depuis Compléments ; VEVOR conserve la sélection contextuelle et ajoute un filtre de pays dans le complément. Les fragments précédents conservent leurs paramètres par défaut. Exécutez les tests de régression En-tête/Pied et Compléments avant déploiement ; vérifiez l’intégration réelle du consentement, du cache et des marchés sur STAGING."
+
+#: includes/class-tct-manual.php:142
+msgid "Estilos: esquema, almacenamiento y resolución"
+msgstr "Styles : schéma, stockage et résolution"
+
+#: includes/class-tct-manual.php:143
+msgid "TCT_Style_Model conserva el esquema v3 en la carpeta de subidas, taxocommerce-templates/styles/style-model.json. Lee y normaliza una vez por petición, migra los modelos v1 y v2, y usa los valores predeterminados si falta el archivo. La escritura usa WP_Filesystem, un directorio protegido y un archivo temporal; requiere manage_options y nonce."
+msgstr "TCT_Style_Model conserve le schéma v3 dans le dossier de téléversement, taxocommerce-templates/styles/style-model.json. Il lit et normalise une fois par requête, migre les modèles v1 et v2 et utilise les valeurs par défaut si le fichier manque. L’écriture utilise WP_Filesystem, un répertoire protégé et un fichier temporaire ; elle exige manage_options et un nonce."
+
+#: includes/class-tct-manual.php:144
+msgid "Cada bloque mantiene su identificador y un objeto style en el JSON del borrador y de la publicación. Los valores particulares prevalecen; inherit enumera las propiedades que consultan los valores generales vigentes al renderizar. Sin configuración se conserva el estilo original. El esquema limita tipos, rangos, colores y etiquetas; solo se generan variables CSS permitidas. No se admite CSS arbitrario."
+msgstr "Chaque bloc conserve son identifiant et un objet style dans le JSON du brouillon et de la publication. Les valeurs individuelles priment ; inherit liste les propriétés qui consultent les valeurs générales courantes lors du rendu. Sans configuration, le style original est conservé. Le schéma limite types, plages, couleurs et balises ; seules les variables CSS autorisées sont générées. Le CSS arbitraire n’est pas accepté."
+
+#: includes/class-tct-manual.php:145
+msgid "El AJAX tct_style_draft_save verifica permisos, nonce y revisión del borrador antes de guardar. No publica. El cambio del modelo general se persiste mediante tct_style_model_save y puede afectar a las publicaciones que heredan valores. Incluye el archivo JSON de estilos y las opciones de borradores y publicaciones en las copias de seguridad."
+msgstr "L’AJAX tct_style_draft_save vérifie les autorisations, le nonce et la révision du brouillon avant d’enregistrer. Il ne publie pas. Les modifications du modèle général sont persistées via tct_style_model_save et peuvent affecter les publications qui héritent de valeurs. Incluez le fichier JSON de styles et les options de brouillons et publications dans les sauvegardes."
+
+#: includes/class-tct-manual.php:162
+msgid "Catálogo compartido de estilos, herencia, validación y persistencia JSON."
+msgstr "Catalogue partagé de styles, héritage, validation et persistance JSON."
+
+#: includes/class-tct-manual.php:163
+msgid "Complementos reutilizables, colecciones relacionadas y preferencias autorizadas."
+msgstr "Compléments réutilisables, collections associées et préférences autorisées."
+
+#: includes/class-tct-manual.php:174
+msgid "Desde 0.4.58 se elimina la clase de reconciliación de descripciones de categorías y su acción de escritura administrativa. No se ejecutan migraciones ni se eliminan registros. Las plantillas conservan el lector de descripciones de seo_nodes y el fallback de WooCommerce; no se altera su orden ni las relaciones SEO."
+msgstr "Depuis 0.4.58, la classe de rapprochement des descriptions de catégories et son action administrative d’écriture ont été supprimées. Aucune migration ni suppression de données n’est effectuée. Les modèles conservent le lecteur de descriptions seo_nodes et le repli WooCommerce ; leur ordre et les relations SEO restent inchangés."
+
+#: includes/class-tct-header-editor.php:538
+msgid "Azul profesional"
+msgstr "Bleu professionnel"
+
+#: includes/class-tct-header-editor.php:538
+msgid "Rojo comercial"
+msgstr "Rouge commercial"
+
+#: includes/class-tct-header-editor.php:539
+msgid "Verde natural"
+msgstr "Vert naturel"
+
+#: includes/class-tct-header-editor.php:539
+msgid "Marrón cálido"
+msgstr "Brun chaleureux"
+
+#: includes/class-tct-header-editor.php:540
+msgid "Gris elegante"
+msgstr "Gris élégant"
+
+#: includes/class-tct-header-editor.php:540
+msgid "Violeta moderno"
+msgstr "Violet moderne"
+
+#: includes/class-tct-header-editor.php:540
+msgid "Blanco limpio"
+msgstr "Blanc épuré"

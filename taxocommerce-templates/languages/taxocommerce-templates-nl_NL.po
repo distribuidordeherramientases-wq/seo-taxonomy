@@ -1,8 +1,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Templates 0.4.38\n"
+"Project-Id-Version: TaxoCommerce Templates 0.4.58\n"
 "Language: nl_NL\n"
+"PO-Revision-Date: 2026-12-10 00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -111,7 +112,7 @@ msgstr "WooCommerce-e-mails van de oude beheerder"
 msgid "No existen asignaciones antiguas de correo en esta base de datos."
 msgstr "Er zijn geen oude e-mailkoppelingen in deze database."
 
-#: includes/class-tct-association-audit.php:511
+#: includes/class-tct-association-audit.php:511 includes/class-tct-header-editor.php:319
 msgid "Correo"
 msgstr "E-mail"
 
@@ -173,13 +174,11 @@ msgid ""
 "composición."
 msgstr "Sla op voordat je van land wisselt om wijzigingen in deze samenstelling te behouden."
 
-#: includes/class-tct-designs.php:300
-#: includes/class-tct-front-composer.php:224
+#: includes/class-tct-designs.php:300 includes/class-tct-front-composer.php:224 includes/class-tct-header-editor.php:510
 msgid "Ordenador"
 msgstr "Desktop"
 
-#: includes/class-tct-designs.php:301
-#: includes/class-tct-front-composer.php:225
+#: includes/class-tct-designs.php:301 includes/class-tct-front-composer.php:225 includes/class-tct-header-editor.php:511
 msgid "Móvil"
 msgstr "Mobiel"
 
@@ -236,7 +235,7 @@ msgstr "Verwijderen"
 msgid "Configurar"
 msgstr "Configureren"
 
-#: includes/class-tct-front-composer.php:173
+#: includes/class-tct-front-composer.php:173 includes/class-tct-header-editor.php:329
 msgid "Visible"
 msgstr "Zichtbaar"
 
@@ -244,11 +243,11 @@ msgstr "Zichtbaar"
 msgid "Título opcional del módulo"
 msgstr "Optionele moduletitel"
 
-#: includes/class-tct-front-composer.php:175
+#: includes/class-tct-front-composer.php:175 includes/class-tct-header-editor.php:365
 msgid "Subir"
 msgstr "Omhoog"
 
-#: includes/class-tct-front-composer.php:176
+#: includes/class-tct-front-composer.php:176 includes/class-tct-header-editor.php:366
 msgid "Bajar"
 msgstr "Omlaag"
 
@@ -256,10 +255,7 @@ msgstr "Omlaag"
 msgid "Hay cambios sin guardar. ¿Cambiar de mercado y descartarlos?"
 msgstr "Er zijn niet-opgeslagen wijzigingen. Van markt wisselen en deze wijzigingen verwerpen?"
 
-#: includes/class-tct-front-composer.php:184
-#: includes/class-tct-routing-admin.php:130
-#: includes/class-tct-routing-admin.php:209
-#: includes/class-tct-unified-manager.php:28 taxocommerce-templates.php:261
+#: includes/class-tct-front-composer.php:184 includes/class-tct-routing-admin.php:130 includes/class-tct-routing-admin.php:209 includes/class-tct-unified-manager.php:28 taxocommerce-templates.php:261 includes/class-tct-header-editor.php:467
 msgid "Acceso denegado."
 msgstr "Toegang geweigerd."
 
@@ -277,11 +273,11 @@ msgstr "Functionele test van de editor. Sla per markt en apparaat een concept op
 msgid "Rol asignado"
 msgstr "Toegewezen rol"
 
-#: includes/class-tct-front-composer.php:210
+#: includes/class-tct-front-composer.php:210 includes/class-tct-header-editor.php:502
 msgid "Mercado"
 msgstr "Markt"
 
-#: includes/class-tct-front-composer.php:223
+#: includes/class-tct-front-composer.php:223 includes/class-tct-header-editor.php:509
 msgid "Dispositivo"
 msgstr "Apparaat"
 
@@ -1706,3 +1702,1359 @@ msgstr "Controleer de markt van de aanvraag, de werkelijk uitgevoerde PHP-templa
 #: includes/class-tct-manual.php:172
 msgid "No conviertas omitidos en correctos. Realiza la comprobación funcional manual que corresponda en STAGING y conserva su evidencia."
 msgstr "Zet overgeslagen controles niet om in geslaagde controles. Voer de bijbehorende handmatige functionele test in STAGING uit en bewaar het bewijs."
+
+#: taxocommerce-templates.php:462
+msgid "Cabecera"
+msgstr "Koptekst"
+
+#: taxocommerce-templates.php:463
+msgid "Pie de página"
+msgstr "Voettekst"
+
+#: taxocommerce-templates.php:464
+msgid "Complementos"
+msgstr "Aanvullingen"
+
+#: taxocommerce-templates.php:465
+msgid "Estilos"
+msgstr "Stijlen"
+
+#: includes/class-tct-header-editor.php:169 includes/class-tct-header-editor.php:205
+msgid "Permisos insuficientes."
+msgstr "Onvoldoende rechten."
+
+#: includes/class-tct-header-editor.php:173
+msgid "Operación no válida."
+msgstr "Ongeldige bewerking."
+
+#: includes/class-tct-header-editor.php:178
+msgid "Operación o mercado de cabecera no válido."
+msgstr "Ongeldige koptekstbewerking of markt."
+
+#: includes/class-tct-header-editor.php:214
+msgid "Mercado o sección no válidos."
+msgstr "Ongeldige markt of sectie."
+
+#: includes/class-tct-header-editor.php:232
+msgid "Otro administrador ha modificado el borrador. Recarga el editor antes de guardar."
+msgstr "Een andere beheerder heeft het concept gewijzigd. Laad de editor opnieuw voordat u opslaat."
+
+#: includes/class-tct-header-editor.php:241
+msgid "Estilos guardados en el borrador. La publicación no ha cambiado."
+msgstr "Stijlen opgeslagen in het concept. De publicatie is niet gewijzigd."
+
+#: includes/class-tct-header-editor.php:301
+msgid "Listado dinámico"
+msgstr "Dynamische lijst"
+
+#: includes/class-tct-header-editor.php:401
+msgid "Estilo"
+msgstr "Stijl"
+
+#: includes/class-tct-header-editor.php:402
+msgid "Editar estilo del elemento"
+msgstr "Elementstijl bewerken"
+
+#: includes/class-tct-header-editor.php:403
+msgid "Elemento"
+msgstr "Element"
+
+#: includes/class-tct-header-editor.php:404
+msgid "Usar valor general"
+msgstr "Algemene waarde gebruiken"
+
+#: includes/class-tct-header-editor.php:405
+msgid "Sin personalizar: conserva el estilo original."
+msgstr "Niet aangepast: oorspronkelijke stijl behouden."
+
+#: includes/class-tct-header-editor.php:406
+msgid "Color del texto"
+msgstr "Tekstkleur"
+
+#: includes/class-tct-header-editor.php:407
+msgid "Quitar personalización"
+msgstr "Aanpassing verwijderen"
+
+#: includes/class-tct-header-editor.php:408
+msgid "Aceptar y guardar borrador"
+msgstr "Bevestigen en concept opslaan"
+
+#: includes/class-tct-header-editor.php:409
+msgid "Cancelar"
+msgstr "Annuleren"
+
+#: includes/class-tct-header-editor.php:410
+msgid "Guardando estilos…"
+msgstr "Stijlen opslaan…"
+
+#: includes/class-tct-header-editor.php:411
+msgid "No se pudieron guardar los estilos. El borrador no ha cambiado."
+msgstr "De stijlen konden niet worden opgeslagen. Het concept is niet gewijzigd."
+
+#: includes/class-tct-header-editor.php:412
+msgid "Este tipo aún no tiene controles activados. Habilítalos en la pestaña Estilos."
+msgstr "Voor dit type zijn nog geen instellingen ingeschakeld. Schakel ze in op het tabblad Stijlen."
+
+#: includes/class-tct-header-editor.php:413
+msgid "Usar aspecto original"
+msgstr "Oorspronkelijke weergave gebruiken"
+
+#: includes/class-tct-header-editor.php:414
+msgid "Estilos guardados en el borrador; para aplicarlos a la web debes publicar."
+msgstr "Stijlen opgeslagen in het concept; publiceer het om ze op de website toe te passen."
+
+#: includes/class-tct-header-editor.php:415
+msgid "H1, H2 y H3 modifican el HTML real del elemento. Utilízalos respetando la jerarquía de la página."
+msgstr "H1, H2 en H3 wijzigen de werkelijke HTML van het element. Respecteer de paginahiërarchie."
+
+#: includes/class-tct-header-editor.php:416
+msgid "Abrir Gestor de estilos"
+msgstr "Stijlbeheer openen"
+
+#: includes/class-tct-header-editor.php:417
+msgid "Valor personalizado"
+msgstr "Aangepaste waarde"
+
+#: includes/class-tct-header-editor.php:418
+msgid "Valor general"
+msgstr "Algemene waarde"
+
+#: includes/class-tct-header-editor.php:419
+msgid "Aspecto original"
+msgstr "Oorspronkelijke weergave"
+
+#: includes/class-tct-header-editor.php:420
+msgid "Valor fuera del intervalo permitido."
+msgstr "Waarde buiten het toegestane bereik."
+
+#: includes/class-tct-header-editor.php:421
+msgid "Shortcode externo"
+msgstr "Externe shortcode"
+
+#: includes/class-tct-header-editor.php:422
+msgid "Shortcode registrado por otro plugin"
+msgstr "Shortcode geregistreerd door een andere plugin"
+
+#: includes/class-tct-header-editor.php:423
+msgid "Introduce el shortcode exacto facilitado por su plugin."
+msgstr "Voer de exacte shortcode van de betreffende plugin in."
+
+#: includes/class-tct-header-editor.php:424
+msgid "Solo se admite un shortcode simple; sin PHP, HTML ni shortcodes anidados."
+msgstr "Alleen één eenvoudige shortcode is toegestaan, zonder PHP, HTML of geneste shortcodes."
+
+#: includes/class-tct-header-editor.php:426
+msgid "El shortcode %s no está registrado ahora. No se mostrará contenido hasta que el plugin correspondiente lo registre."
+msgstr "Shortcode %s is momenteel niet geregistreerd. Er verschijnt geen inhoud totdat de betreffende plugin deze registreert."
+
+#: includes/class-tct-header-editor.php:427
+msgid "Shortcode registrado. Se mostrará usando la función de su plugin."
+msgstr "Shortcode geregistreerd. De functie van de bijbehorende plugin geeft deze weer."
+
+#: includes/class-tct-header-editor.php:428
+msgid "Ejemplo: [taxocommerce_snippet id=\"123\"] o [taxocommerce_dependiente_moderno], si el plugin está activo."
+msgstr "Voorbeeld: [taxocommerce_snippet id=\"123\"] of [taxocommerce_dependiente_moderno], als de plugin actief is."
+
+#: includes/class-tct-header-editor.php:428
+msgid "Ejemplo de Dependiente: [taxocommerce_dependiente_moderno]. El bloque Buscador sigue disponible por separado."
+msgstr "Voorbeeld Dependiente: [taxocommerce_dependiente_moderno]. Het zoekblok blijft afzonderlijk beschikbaar."
+
+#: includes/class-tct-header-editor.php:429
+msgid "Cambios pendientes de verificar. El JSON muestra el borrador local; se está generando el HTML."
+msgstr "Wijzigingen wachten op controle. JSON toont het lokale concept; HTML wordt gegenereerd."
+
+#: includes/class-tct-header-editor.php:430
+msgid "JSON validado y HTML generado a partir del borrador actual. La vista previa utiliza ese mismo HTML."
+msgstr "JSON gevalideerd en HTML gegenereerd vanuit het huidige concept. Het voorbeeld gebruikt dezelfde HTML."
+
+#: includes/class-tct-header-editor.php:431
+msgid "No se ha podido generar la vista previa y el HTML. El JSON local sigue disponible. Vuelve a intentarlo."
+msgstr "Het voorbeeld en de HTML konden niet worden gegenereerd. De lokale JSON blijft beschikbaar. Probeer het opnieuw."
+
+#: includes/class-tct-header-editor.php:432
+msgid "Contenido copiado."
+msgstr "Inhoud gekopieerd."
+
+#: includes/class-tct-header-editor.php:433
+msgid "Contenido seleccionado. Pulsa Ctrl+C o Cmd+C para copiarlo."
+msgstr "Inhoud geselecteerd. Druk op Ctrl+C of Cmd+C om te kopiëren."
+
+#: includes/class-tct-header-editor.php:434
+msgid "Descarga preparada."
+msgstr "Download gereed."
+
+#: includes/class-tct-header-editor.php:435
+msgid "Espera a que termine la generación del HTML."
+msgstr "Wacht totdat de HTML is gegenereerd."
+
+#: includes/class-tct-header-editor.php:437
+msgid "¿Publicar este pie de página para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas."
+msgstr "Deze voettekst voor %s publiceren op desktop en mobiel? De vorige publicatie blijft behouden. Dit geldt alleen voor deze installatie met ingeschakelde Templates-regels."
+
+#: includes/class-tct-header-editor.php:437
+msgid "¿Publicar esta cabecera para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas."
+msgstr "Deze koptekst voor %s publiceren op desktop en mobiel? De vorige publicatie blijft behouden. Dit geldt alleen voor deze installatie met ingeschakelde Templates-regels."
+
+#: includes/class-tct-header-editor.php:439
+msgid "¿Publicar el complemento para %s? Solo se mostrará cuando esté insertado en una plantilla. Para preferencias, comprueba antes la finalidad informada y el consentimiento vigente."
+msgstr "De aanvulling voor %s publiceren? Deze verschijnt alleen wanneer zij in een sjabloon is ingevoegd. Controleer bij voorkeuren eerst het vermelde doel en de geldige toestemming."
+
+#: includes/class-tct-header-editor.php:440
+msgid "¿Recuperar la publicación anterior del complemento?"
+msgstr "De vorige publicatie van de aanvulling herstellen?"
+
+#: includes/class-tct-header-editor.php:441
+msgid "¿Desactivar este complemento publicado?"
+msgstr "Deze gepubliceerde aanvulling uitschakelen?"
+
+#: includes/class-tct-header-editor.php:442
+msgid "Complemento publicado para este mercado. Guardar borrador no cambia la publicación."
+msgstr "Aanvulling gepubliceerd voor deze markt. Een concept opslaan wijzigt de publicatie niet."
+
+#: includes/class-tct-header-editor.php:443
+msgid "Este complemento todavía no está publicado para este mercado."
+msgstr "Deze aanvulling is nog niet gepubliceerd voor deze markt."
+
+#: includes/class-tct-header-editor.php:444
+msgid "Complemento publicado, pero las políticas de Templates están suspendidas."
+msgstr "Aanvulling gepubliceerd, maar de Templates-regels zijn opgeschort."
+
+#: includes/class-tct-header-editor.php:445
+msgid "Vista previa de ordenador"
+msgstr "Desktopvoorbeeld"
+
+#: includes/class-tct-header-editor.php:446
+msgid "Vista previa de móvil"
+msgstr "Mobiel voorbeeld"
+
+#: includes/class-tct-header-editor.php:447
+msgid "Hay un pie de página publicado para este mercado. Guardar borrador conserva la publicación actual."
+msgstr "Voor deze markt is een voettekst gepubliceerd. Een concept opslaan behoudt de huidige publicatie."
+
+#: includes/class-tct-header-editor.php:447
+msgid "Hay una cabecera publicada para este mercado. Guardar borrador conserva la publicación actual."
+msgstr "Voor deze markt is een koptekst gepubliceerd. Een concept opslaan behoudt de huidige publicatie."
+
+#: includes/class-tct-header-editor.php:448
+msgid "Este mercado utiliza su pie anterior. Publica el borrador para aplicar el nuevo diseño."
+msgstr "Deze markt gebruikt de vorige voettekst. Publiceer het concept om het nieuwe ontwerp toe te passen."
+
+#: includes/class-tct-header-editor.php:448
+msgid "Este mercado utiliza su cabecera anterior. Publica el borrador para aplicar el nuevo diseño."
+msgstr "Deze markt gebruikt de vorige koptekst. Publiceer het concept om het nieuwe ontwerp toe te passen."
+
+#: includes/class-tct-header-editor.php:449
+msgid "El pie está publicado, pero las políticas de Templates están suspendidas. Se aplicará al activarlas."
+msgstr "De voettekst is gepubliceerd, maar de Templates-regels zijn opgeschort. Deze wordt toegepast zodra ze worden ingeschakeld."
+
+#: includes/class-tct-header-editor.php:449
+msgid "La cabecera está publicada, pero las políticas de Templates están suspendidas. Se aplicará al activarlas."
+msgstr "De koptekst is gepubliceerd, maar de Templates-regels zijn opgeschort. Deze wordt toegepast zodra ze worden ingeschakeld."
+
+#: includes/class-tct-header-editor.php:450
+msgid "¿Recuperar el pie de página anterior de este mercado? El borrador guardado se conserva."
+msgstr "De vorige voettekst voor deze markt herstellen? Het opgeslagen concept blijft behouden."
+
+#: includes/class-tct-header-editor.php:450
+msgid "¿Recuperar la cabecera anterior de este mercado? El borrador guardado se conserva."
+msgstr "De vorige koptekst voor deze markt herstellen? Het opgeslagen concept blijft behouden."
+
+#: includes/class-tct-header-editor.php:451
+msgid "¿Desactivar este pie y recuperar el pie original del tema? El borrador guardado se conserva."
+msgstr "Deze voettekst uitschakelen en de oorspronkelijke voettekst van het thema herstellen? Het opgeslagen concept blijft behouden."
+
+#: includes/class-tct-header-editor.php:451
+msgid "¿Desactivar esta cabecera y recuperar la cabecera del tema o de la plantilla anterior? El borrador guardado se conserva."
+msgstr "Deze koptekst uitschakelen en de koptekst van het thema of vorige sjabloon herstellen? Het opgeslagen concept blijft behouden."
+
+#: includes/class-tct-header-editor.php:452
+msgid "Hay cambios sin guardar en el borrador. Esta acción recargará el editor y los descartará."
+msgstr "Het concept bevat niet-opgeslagen wijzigingen. Deze actie laadt de editor opnieuw en verwerpt ze."
+
+#: includes/class-tct-header-editor.php:476
+msgid "Borrador del pie de página guardado."
+msgstr "Voettekstconcept opgeslagen."
+
+#: includes/class-tct-header-editor.php:476
+msgid "Borrador de cabecera guardado."
+msgstr "Koptekstconcept opgeslagen."
+
+#: includes/class-tct-header-editor.php:477
+msgid "Pie de página publicado para este mercado. Se aplica con las políticas de Templates activadas."
+msgstr "Voettekst gepubliceerd voor deze markt. Geldt bij ingeschakelde Templates-regels."
+
+#: includes/class-tct-header-editor.php:477
+msgid "Cabecera publicada para este mercado. Se aplica con las políticas de Templates activadas."
+msgstr "Koptekst gepubliceerd voor deze markt. Geldt bij ingeschakelde Templates-regels."
+
+#: includes/class-tct-header-editor.php:478
+msgid "Pie de página anterior recuperado. El borrador guardado se conserva."
+msgstr "Vorige voettekst hersteld. Het opgeslagen concept blijft behouden."
+
+#: includes/class-tct-header-editor.php:478
+msgid "Cabecera anterior recuperada. El borrador guardado se conserva."
+msgstr "Vorige koptekst hersteld. Het opgeslagen concept blijft behouden."
+
+#: includes/class-tct-header-editor.php:479
+msgid "Pie de página desactivado. Se utiliza de nuevo el pie anterior de la web."
+msgstr "Voettekst uitgeschakeld. De website gebruikt weer de vorige voettekst."
+
+#: includes/class-tct-header-editor.php:479
+msgid "Publicación desactivada. Se utiliza de nuevo la cabecera anterior de la web."
+msgstr "Publicatie uitgeschakeld. De website gebruikt weer de vorige koptekst."
+
+#: includes/class-tct-header-editor.php:482
+msgid "Borrador guardado."
+msgstr "Concept opgeslagen."
+
+#: includes/class-tct-header-editor.php:482
+msgid "Complemento publicado."
+msgstr "Aanvulling gepubliceerd."
+
+#: includes/class-tct-header-editor.php:482
+msgid "Publicación anterior recuperada."
+msgstr "Vorige publicatie hersteld."
+
+#: includes/class-tct-header-editor.php:482
+msgid "Complemento desactivado."
+msgstr "Aanvulling uitgeschakeld."
+
+#: includes/class-tct-header-editor.php:486
+msgid "Diseñador del pie de página"
+msgstr "Voettekstontwerper"
+
+#: includes/class-tct-header-editor.php:486
+msgid "Diseñador de cabecera"
+msgstr "Koptekstontwerper"
+
+#: includes/class-tct-header-editor.php:487
+msgid "Diseña un complemento reutilizable. Publicar solo habilita su uso cuando se inserta en una plantilla."
+msgstr "Ontwerp een herbruikbare aanvulling. Publiceren maakt het gebruik ervan mogelijk wanneer deze in een sjabloon wordt ingevoegd."
+
+#: includes/class-tct-header-editor.php:487
+msgid "Diseña el pie de página con los mismos bloques que la cabecera. Guardar borrador no cambia el pie público hasta que pulses Publicar."
+msgstr "Ontwerp de voettekst met dezelfde blokken als de koptekst. Een concept opslaan wijzigt de openbare voettekst pas bij publicatie."
+
+#: includes/class-tct-header-editor.php:487
+msgid "Diseña la cabecera, revisa su vista previa y publica cuando esté preparada. Guardar borrador permite seguir editando sin cambiar la publicación actual."
+msgstr "Ontwerp de koptekst, bekijk het voorbeeld en publiceer wanneer deze klaar is. Sla een concept op om verder te werken zonder de huidige publicatie te wijzigen."
+
+#: includes/class-tct-header-editor.php:490
+msgid "Las políticas están suspendidas. Puedes preparar y publicar el pie, pero la web seguirá usando el anterior hasta activar Templates."
+msgstr "De regels zijn opgeschort. U kunt de voettekst voorbereiden en publiceren, maar de website gebruikt de vorige totdat Templates wordt ingeschakeld."
+
+#: includes/class-tct-header-editor.php:490
+msgid "La aplicación de políticas está suspendida. Puedes preparar y publicar la composición, pero la web seguirá usando su cabecera anterior hasta activar el interruptor de Templates."
+msgstr "De toepassing van regels is opgeschort. U kunt de indeling voorbereiden en publiceren, maar de website gebruikt de vorige koptekst totdat u de Templates-schakelaar inschakelt."
+
+#: includes/class-tct-header-editor.php:493
+msgid "En otros temas clásicos, coloca [taxocommerce_footer] en el área de pie de página del tema. GeneratePress, Storefront y las partes de pie de los temas de bloques disponen de integración automática."
+msgstr "Plaats bij andere klassieke thema’s [taxocommerce_footer] in het voettekstgebied. GeneratePress, Storefront en voettekstdelen van blokthema’s integreren automatisch."
+
+#: includes/class-tct-header-editor.php:493
+msgid "La publicación se integra con las plantillas de Templates. En otros temas clásicos, coloca [taxocommerce_header] en el área de cabecera mediante las herramientas del tema. GeneratePress, Storefront y las partes de cabecera de los temas de bloques disponen de integración automática."
+msgstr "De publicatie integreert met Templates-sjablonen. Plaats bij andere klassieke thema’s [taxocommerce_header] met de themagereedschappen in het koptekstgebied. GeneratePress, Storefront en koptekstdelen van blokthema’s integreren automatisch."
+
+#: includes/class-tct-header-editor.php:515
+msgid "Activar memoria comercial: he actualizado la política de cookies y renovado el consentimiento de preferencias cuando corresponde."
+msgstr "Commercieel geheugen inschakelen: ik heb het cookie beleid bijgewerkt en waar nodig de toestemming voor voorkeuren vernieuwd."
+
+#: includes/class-tct-header-editor.php:518
+msgid "Elementos y configuración"
+msgstr "Elementen en instellingen"
+
+#: includes/class-tct-header-editor.php:519
+msgid "Estructura y colores"
+msgstr "Structuur en kleuren"
+
+#: includes/class-tct-header-editor.php:520
+msgid "Número de columnas"
+msgstr "Aantal kolommen"
+
+#: includes/class-tct-header-editor.php:524
+msgid "Segunda fila"
+msgstr "Tweede rij"
+
+#: includes/class-tct-header-editor.php:525
+msgid "Mostrar una segunda fila"
+msgstr "Een tweede rij tonen"
+
+#: includes/class-tct-header-editor.php:525
+msgid "Mostrar una segunda fila en el pie de página"
+msgstr "Een tweede rij in de voettekst tonen"
+
+#: includes/class-tct-header-editor.php:525
+msgid "Mostrar una segunda fila bajo la cabecera"
+msgstr "Een tweede rij onder de koptekst tonen"
+
+#: includes/class-tct-header-editor.php:527
+msgid "Columnas de la segunda fila"
+msgstr "Kolommen van de tweede rij"
+
+#: includes/class-tct-header-editor.php:531
+msgid "Mostrar separador horizontal entre filas"
+msgstr "Horizontale scheidingslijn tussen rijen tonen"
+
+#: includes/class-tct-header-editor.php:532
+msgid "Color del separador"
+msgstr "Kleur van scheidingslijn"
+
+#: includes/class-tct-header-editor.php:536
+msgid "Paleta"
+msgstr "Palet"
+
+#: includes/class-tct-header-editor.php:543
+msgid "Añadir bloques"
+msgstr "Blokken toevoegen"
+
+#: includes/class-tct-header-editor.php:545
+msgid "Editar bloque"
+msgstr "Blok bewerken"
+
+#: includes/class-tct-header-editor.php:370 includes/class-tct-header-editor.php:546
+msgid "Selecciona un bloque para configurarlo."
+msgstr "Selecteer een blok om het te configureren."
+
+#: includes/class-tct-header-editor.php:549
+msgid "Composición"
+msgstr "Indeling"
+
+#: includes/class-tct-header-editor.php:551
+msgid "Vista previa del borrador"
+msgstr "Conceptvoorbeeld"
+
+#: includes/class-tct-header-editor.php:552
+msgid "Vista previa del complemento"
+msgstr "Voorbeeld van aanvulling"
+
+#: includes/class-tct-header-editor.php:552
+msgid "Vista previa del pie de página"
+msgstr "Voettekstvoorbeeld"
+
+#: includes/class-tct-header-editor.php:552
+msgid "Vista previa de cabecera"
+msgstr "Koptekstvoorbeeld"
+
+#: includes/class-tct-header-editor.php:555
+msgid "Publicar aplica las variantes de ordenador y móvil del mercado seleccionado en esta instalación. Se conserva la publicación anterior para recuperarla. La vista previa muestra el diseño con los datos actuales del sitio; enlaces y formularios se prueban en la web."
+msgstr "Publiceren past de desktop- en mobiele indeling van de geselecteerde markt toe op deze installatie. De vorige publicatie blijft beschikbaar voor herstel. Het voorbeeld gebruikt actuele sitegegevens; test links en formulieren op de website."
+
+#: includes/class-tct-header-editor.php:557
+msgid "Guardar borrador"
+msgstr "Concept opslaan"
+
+#: includes/class-tct-header-editor.php:557
+msgid "Guardar borrador del pie"
+msgstr "Voettekstconcept opslaan"
+
+#: includes/class-tct-header-editor.php:557
+msgid "Guardar borrador de cabecera"
+msgstr "Koptekstconcept opslaan"
+
+#: includes/class-tct-header-editor.php:558
+msgid "Publicar complemento"
+msgstr "Aanvulling publiceren"
+
+#: includes/class-tct-header-editor.php:558
+msgid "Publicar pie de página"
+msgstr "Voettekst publiceren"
+
+#: includes/class-tct-header-editor.php:558
+msgid "Publicar cabecera"
+msgstr "Koptekst publiceren"
+
+#: includes/class-tct-header-editor.php:566
+msgid "Recuperar complemento anterior"
+msgstr "Vorige aanvulling herstellen"
+
+#: includes/class-tct-header-editor.php:566
+msgid "Recuperar pie anterior"
+msgstr "Vorige voettekst herstellen"
+
+#: includes/class-tct-header-editor.php:566
+msgid "Recuperar cabecera anterior"
+msgstr "Vorige koptekst herstellen"
+
+#: includes/class-tct-header-editor.php:567
+msgid "Desactivar complemento publicado"
+msgstr "Gepubliceerde aanvulling uitschakelen"
+
+#: includes/class-tct-header-editor.php:567
+msgid "Desactivar pie publicado"
+msgstr "Gepubliceerde voettekst uitschakelen"
+
+#: includes/class-tct-header-editor.php:567
+msgid "Desactivar cabecera publicada"
+msgstr "Gepubliceerde koptekst uitschakelen"
+
+#: includes/class-tct-header-editor.php:570
+msgid "Definición para auditoría externa"
+msgstr "Definitie voor externe audit"
+
+#: includes/class-tct-header-editor.php:571
+msgid "El JSON describe el pie del borrador y el HTML corresponde al mismo renderizador que muestra el pie publicado. Puedes copiar o descargar ambos para una auditoría externa. No se envían a terceros."
+msgstr "JSON beschrijft het voettekstconcept; HTML komt van dezelfde renderer als de gepubliceerde voettekst. Kopieer of download beide voor een externe audit. Er wordt niets naar derden verzonden."
+
+#: includes/class-tct-header-editor.php:571
+msgid "El JSON describe la estructura y configuración del borrador; el HTML muestra el resultado del mismo renderizador que utiliza la cabecera publicada. Puedes copiarlos o descargarlos para revisarlos fuera de WordPress. Estos campos son de solo lectura y no envían información a terceros."
+msgstr "JSON beschrijft de structuur en instellingen van het concept; HTML toont de uitvoer van de renderer van de gepubliceerde koptekst. Kopieer of download beide voor controle buiten WordPress. Deze velden zijn alleen-lezen en sturen geen informatie naar derden."
+
+#: includes/class-tct-header-editor.php:573
+msgid "Actualizar vista previa y auditoría"
+msgstr "Voorbeeld en audit vernieuwen"
+
+#: includes/class-tct-header-editor.php:574
+msgid "JSON de la composición"
+msgstr "Indelings-JSON"
+
+#: includes/class-tct-header-editor.php:576
+msgid "Copiar JSON"
+msgstr "JSON kopiëren"
+
+#: includes/class-tct-header-editor.php:576
+msgid "Descargar JSON"
+msgstr "JSON downloaden"
+
+#: includes/class-tct-header-editor.php:577
+msgid "HTML generado"
+msgstr "Gegenereerde HTML"
+
+#: includes/class-tct-header-editor.php:579
+msgid "Copiar HTML"
+msgstr "HTML kopiëren"
+
+#: includes/class-tct-header-editor.php:579
+msgid "Descargar HTML"
+msgstr "HTML downloaden"
+
+#: includes/class-tct-header-publication.php:57
+msgid "La cabecera debe incluir las composiciones de ordenador y móvil."
+msgstr "De koptekst moet desktop- en mobiele indelingen bevatten."
+
+#: includes/class-tct-header-publication.php:67
+msgid "La definición de cabecera supera el tamaño permitido."
+msgstr "De koptekstdefinitie overschrijdt de toegestane grootte."
+
+#: includes/class-tct-header-publication.php:71
+msgid "La definición de cabecera no contiene un JSON válido."
+msgstr "De koptekstdefinitie bevat geen geldige JSON."
+
+#: includes/class-tct-header-publication.php:79
+msgid "La operación o el mercado de cabecera no son válidos."
+msgstr "Ongeldige koptekstbewerking of markt."
+
+#: includes/class-tct-header-publication.php:85
+msgid "La cabecera publicada ha cambiado en otra sesión. Recarga el editor antes de continuar."
+msgstr "De gepubliceerde koptekst is in een andere sessie gewijzigd. Laad de editor opnieuw voordat u doorgaat."
+
+#: includes/class-tct-header-publication.php:97
+msgid "Añade al menos un bloque visible en ordenador y en móvil antes de publicar."
+msgstr "Voeg vóór publicatie minstens één zichtbaar blok toe voor desktop en mobiel."
+
+#: includes/class-tct-header-publication.php:103
+msgid "Todavía no hay una cabecera anterior que recuperar."
+msgstr "Er is nog geen vorige koptekst om te herstellen."
+
+#: includes/class-tct-header-publication.php:119
+msgid "La publicación no se ha guardado: otra sesión puede haber actualizado la cabecera. Recarga el editor antes de continuar."
+msgstr "De publicatie is niet opgeslagen: mogelijk heeft een andere sessie de koptekst bijgewerkt. Laad de editor opnieuw voordat u doorgaat."
+
+#: includes/class-tct-header-publication.php:161
+msgid "Operación de cabecera no válida."
+msgstr "Ongeldige koptekstbewerking."
+
+#: includes/class-tct-header-publication.php:199
+msgid "Auditoría del pie de página"
+msgstr "Voettekstaudit"
+
+#: includes/class-tct-header-publication.php:199
+msgid "Auditoría de cabecera"
+msgstr "Koptekstaudit"
+
+#: includes/class-tct-header-publication.php:219
+msgid "Mercado de cabecera no válido."
+msgstr "Ongeldige koptekstmarkt."
+
+#: includes/class-tct-header-renderer.php:163 includes/class-tct-header-editor.php:311
+msgid "Carrito"
+msgstr "Winkelwagen"
+
+#: includes/class-tct-header-renderer.php:166 includes/class-tct-header-editor.php:312
+msgid "Mi cuenta"
+msgstr "Mijn account"
+
+#: includes/class-tct-header-renderer.php:250
+msgid "Navegación de la cabecera"
+msgstr "Koptekstnavigatie"
+
+#: includes/class-tct-header-renderer.php:256
+msgid "Buscar productos"
+msgstr "Producten zoeken"
+
+#: includes/class-tct-header-renderer.php:272 includes/class-tct-header-editor.php:315
+msgid "Teléfono"
+msgstr "Telefoon"
+
+#: includes/class-tct-header-renderer.php:273 includes/class-tct-header-editor.php:316
+msgid "Correo electrónico"
+msgstr "E-mail"
+
+#: includes/class-tct-header-renderer.php:274 includes/class-tct-header-editor.php:320
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+#: includes/class-tct-header-renderer.php:275 includes/class-tct-header-editor.php:321
+msgid "Web"
+msgstr "Website"
+
+#: includes/class-tct-header-renderer.php:276 includes/class-tct-header-editor.php:322 includes/class-tct-header-editor.php:504
+msgid "España"
+msgstr "Spanje"
+
+#: includes/class-tct-header-renderer.php:277 includes/class-tct-header-editor.php:323 includes/class-tct-header-editor.php:504
+msgid "Francia"
+msgstr "Frankrijk"
+
+#: includes/class-tct-header-renderer.php:278 includes/class-tct-header-editor.php:324 includes/class-tct-header-editor.php:504
+msgid "Alemania"
+msgstr "Duitsland"
+
+#: includes/class-tct-header-renderer.php:279 includes/class-tct-header-editor.php:325 includes/class-tct-header-editor.php:504
+msgid "Países Bajos"
+msgstr "Nederland"
+
+#: includes/class-tct-header-renderer.php:280 includes/class-tct-header-editor.php:326 includes/class-tct-header-editor.php:504
+msgid "Estados Unidos"
+msgstr "Verenigde Staten"
+
+#: includes/class-tct-header-renderer.php:282 includes/class-tct-header-editor.php:309
+msgid "Botón"
+msgstr "Knop"
+
+#: includes/class-tct-style-model.php:27
+msgid "Tamaño del texto"
+msgstr "Tekstgrootte"
+
+#: includes/class-tct-style-model.php:29
+msgid "Tipo de letra"
+msgstr "Lettertype"
+
+#: includes/class-tct-style-model.php:31
+msgid "Heredar del tema"
+msgstr "Overnemen van thema"
+
+#: includes/class-tct-style-model.php:32
+msgid "Fuente del sistema"
+msgstr "Systeemlettertype"
+
+#: includes/class-tct-style-model.php:37
+msgid "Grosor del texto"
+msgstr "Letterdikte"
+
+#: includes/class-tct-style-model.php:38
+msgid "Normal"
+msgstr "Normaal"
+
+#: includes/class-tct-style-model.php:38
+msgid "Negrita"
+msgstr "Vet"
+
+#: includes/class-tct-style-model.php:41
+msgid "Estilo del texto"
+msgstr "Tekststijl"
+
+#: includes/class-tct-style-model.php:42
+msgid "Cursiva"
+msgstr "Cursief"
+
+#: includes/class-tct-style-model.php:45
+msgid "Subrayado"
+msgstr "Onderstrepen"
+
+#: includes/class-tct-style-model.php:46
+msgid "Sin subrayado"
+msgstr "Niet onderstrepen"
+
+#: includes/class-tct-style-model.php:48
+msgid "Color de fondo"
+msgstr "Achtergrondkleur"
+
+#: includes/class-tct-style-model.php:49
+msgid "Interlineado"
+msgstr "Regelhoogte"
+
+#: includes/class-tct-style-model.php:51
+msgid "Alineación"
+msgstr "Uitlijning"
+
+#: includes/class-tct-style-model.php:53
+msgid "Izquierda"
+msgstr "Links"
+
+#: includes/class-tct-style-model.php:54
+msgid "Centro"
+msgstr "Midden"
+
+#: includes/class-tct-style-model.php:55
+msgid "Derecha"
+msgstr "Rechts"
+
+#: includes/class-tct-style-model.php:60
+msgid "Etiqueta HTML (título)"
+msgstr "HTML-tag (kop)"
+
+#: includes/class-tct-style-model.php:63
+msgid "Mantener etiqueta original"
+msgstr "Oorspronkelijke tag behouden"
+
+#: includes/class-tct-style-model.php:67
+msgid "Color del borde"
+msgstr "Randkleur"
+
+#: includes/class-tct-style-model.php:68
+msgid "Grosor del borde"
+msgstr "Randdikte"
+
+#: includes/class-tct-style-model.php:69
+msgid "Redondeo de esquinas"
+msgstr "Hoekradius"
+
+#: includes/class-tct-style-model.php:70
+msgid "Espaciado horizontal"
+msgstr "Horizontale binnenruimte"
+
+#: includes/class-tct-style-model.php:71
+msgid "Espaciado vertical"
+msgstr "Verticale binnenruimte"
+
+#: includes/class-tct-style-model.php:72
+msgid "Texto al pasar el ratón"
+msgstr "Tekstkleur bij aanwijzen"
+
+#: includes/class-tct-style-model.php:73
+msgid "Fondo al pasar el ratón"
+msgstr "Achtergrondkleur bij aanwijzen"
+
+#: includes/class-tct-style-model.php:74
+msgid "Anchura de imagen"
+msgstr "Afbeeldingsbreedte"
+
+#: includes/class-tct-style-model.php:75
+msgid "Altura de imagen"
+msgstr "Afbeeldingshoogte"
+
+#: includes/class-tct-style-model.php:76
+msgid "Ajuste de imagen"
+msgstr "Afbeeldingspassing"
+
+#: includes/class-tct-style-model.php:77
+msgid "Contener"
+msgstr "Passend maken"
+
+#: includes/class-tct-style-model.php:77
+msgid "Recortar"
+msgstr "Bijsnijden"
+
+#: includes/class-tct-style-model.php:79
+msgid "Opacidad"
+msgstr "Dekking"
+
+#: includes/class-tct-style-model.php:80
+msgid "Fondo de campos"
+msgstr "Veldachtergrond"
+
+#: includes/class-tct-style-model.php:81
+msgid "Borde de campos"
+msgstr "Veldrand"
+
+#: includes/class-tct-style-model.php:82
+msgid "Anchura del espaciador"
+msgstr "Breedte van afstandhouder"
+
+#: includes/class-tct-style-model.php:83
+msgid "Altura del espaciador"
+msgstr "Hoogte van afstandhouder"
+
+#: includes/class-tct-style-model.php:87
+msgid "Texto y enlaces"
+msgstr "Tekst en links"
+
+#: includes/class-tct-style-model.php:92
+msgid "Botones"
+msgstr "Knoppen"
+
+#: includes/class-tct-style-model.php:97
+msgid "Imágenes"
+msgstr "Afbeeldingen"
+
+#: includes/class-tct-style-model.php:102
+msgid "Formularios e integraciones"
+msgstr "Formulieren en integraties"
+
+#: includes/class-tct-style-model.php:107
+msgid "Espaciadores"
+msgstr "Afstandhouders"
+
+#: includes/class-tct-style-model.php:367
+msgid "No se encuentra la carpeta de subidas de WordPress."
+msgstr "De WordPress-uploadmap is niet gevonden."
+
+#: includes/class-tct-style-model.php:371
+msgid "No se puede crear la carpeta de estilos."
+msgstr "De stijlenmap kon niet worden gemaakt."
+
+#: includes/class-tct-style-model.php:378
+msgid "WordPress no permite guardar el archivo de estilos."
+msgstr "WordPress staat het opslaan van het stijlbestand niet toe."
+
+#: includes/class-tct-style-model.php:381
+msgid "La carpeta de estilos no tiene permisos de escritura."
+msgstr "De stijlenmap is niet schrijfbaar."
+
+#: includes/class-tct-style-model.php:389
+msgid "No se ha podido proteger el directorio de estilos."
+msgstr "De stijlenmap kon niet worden beveiligd."
+
+#: includes/class-tct-style-model.php:394
+msgid "No se ha podido generar el archivo JSON."
+msgstr "Het JSON-bestand kon niet worden gegenereerd."
+
+#: includes/class-tct-style-model.php:399
+msgid "No se ha podido guardar el archivo JSON de estilos."
+msgstr "Het JSON-stijlbestand kon niet worden opgeslagen."
+
+#: includes/class-tct-style-model.php:424
+msgid "Valor general de estilo no válido."
+msgstr "Ongeldige algemene stijlwaarde."
+
+#: includes/class-tct-style-model.php:449
+msgid "Gestor de estilos de plantillas"
+msgstr "Stijlbeheer voor sjablonen"
+
+#: includes/class-tct-style-model.php:450
+msgid "Cada tipo determina qué controles aparecen al pulsar la tuerca de un elemento. Los valores particulares se guardan por identificador en el borrador de Cabecera o Pie."
+msgstr "Elk type bepaalt welke instellingen verschijnen bij het tandwiel van een element. Individuele waarden worden per identificatie opgeslagen in het kop- of voettekstconcept."
+
+#: includes/class-tct-style-model.php:453
+msgid "Modelo de estilos y valores generales guardados."
+msgstr "Stijlmodel en algemene waarden opgeslagen."
+
+#: includes/class-tct-style-model.php:458
+msgid "1. Propiedades permitidas por tipo"
+msgstr "1. Toegestane eigenschappen per type"
+
+#: includes/class-tct-style-model.php:463
+msgid "Los shortcodes reciben estilos en su contenedor; el diseño interno depende del plugin que los genera."
+msgstr "Shortcodes krijgen containerstijlen; hun interne ontwerp hangt af van de plugin die ze genereert."
+
+#: includes/class-tct-style-model.php:474
+msgid "2. Valores generales opcionales"
+msgstr "2. Optionele algemene waarden"
+
+#: includes/class-tct-style-model.php:475
+msgid "Solo se aplicarán cuando el elemento marque «Usar valor general» en esa propiedad. La etiqueta H1/H2/H3 siempre es individual."
+msgstr "Ze gelden alleen als het element voor die eigenschap 'Algemene waarde gebruiken' kiest. De H1/H2/H3-tag is altijd individueel."
+
+#: includes/class-tct-style-model.php:477
+msgid "Propiedad"
+msgstr "Eigenschap"
+
+#: includes/class-tct-style-model.php:478
+msgid "Valor predeterminado"
+msgstr "Standaardwaarde"
+
+#: includes/class-tct-style-model.php:512
+msgid "Desactivar una propiedad solo oculta el control; nunca borra estilos ya guardados. Las publicaciones existentes no cambian al personalizar un borrador."
+msgstr "Een eigenschap uitschakelen verbergt alleen de instelling; opgeslagen stijlen blijven behouden. Een concept aanpassen wijzigt bestaande publicaties niet."
+
+#: includes/class-tct-style-model.php:514
+msgid "Guardar modelos y valores generales"
+msgstr "Modellen en algemene waarden opslaan"
+
+#: includes/class-tct-complements.php:16
+msgid "Preferencias del visitante"
+msgstr "Bezoekersvoorkeuren"
+
+#: includes/class-tct-complements.php:17
+msgid "Categorías"
+msgstr "Categorieën"
+
+#: includes/class-tct-complements.php:18
+msgid "Clústeres"
+msgstr "Clusters"
+
+#: includes/class-tct-complements.php:19
+msgid "Hubs primarios"
+msgstr "Primaire hubs"
+
+#: includes/class-tct-complements.php:20
+msgid "Hubs secundarios"
+msgstr "Secundaire hubs"
+
+#: includes/class-tct-complements.php:21
+msgid "Categorías relacionadas"
+msgstr "Gerelateerde categorieën"
+
+#: includes/class-tct-complements.php:48
+msgid "Complementos reutilizables"
+msgstr "Herbruikbare aanvullingen"
+
+#: includes/class-tct-complements.php:48
+msgid "Edita listados y secciones sin modificar la cabecera, el pie ni el cuerpo de las plantillas existentes."
+msgstr "Bewerk lijsten en secties zonder de koptekst, voettekst of hoofdinhoud van bestaande sjablonen te wijzigen."
+
+#: includes/class-tct-complements.php:55
+msgid "La memoria de preferencias se guarda únicamente en el navegador. Antes de publicar, informa de esta finalidad en la política de cookies y renueva el consentimiento correspondiente. Sin autorización vigente, no se registra ni se muestra contenido personalizado."
+msgstr "Het voorkeurengeheugen wordt uitsluitend in de browser opgeslagen. Vermeld vóór publicatie dit doel in het cookiebeleid en vernieuw de bijbehorende toestemming. Zonder geldige toestemming wordt geen gepersonaliseerde inhoud vastgelegd of getoond."
+
+#: includes/class-tct-complements.php:300
+msgid "Elemento de ejemplo"
+msgstr "Voorbeeldelement"
+
+#: includes/class-tct-complements.php:302
+msgid "Vista previa de estructura; el contenido real depende del contexto y de las fuentes disponibles."
+msgstr "Structuurvoorbeeld; de werkelijke inhoud hangt af van de context en beschikbare bronnen."
+
+#: includes/class-tct-header-editor.php:303
+msgid "Logotipo"
+msgstr "Logo"
+
+#: includes/class-tct-header-editor.php:304
+msgid "Título"
+msgstr "Titel"
+
+#: includes/class-tct-header-editor.php:305
+msgid "Descripción"
+msgstr "Beschrijving"
+
+#: includes/class-tct-header-editor.php:306
+msgid "Menú"
+msgstr "Menu"
+
+#: includes/class-tct-header-editor.php:307
+msgid "Buscador"
+msgstr "Zoeken"
+
+#: includes/class-tct-header-editor.php:308
+msgid "Imagen"
+msgstr "Afbeelding"
+
+#: includes/class-tct-header-editor.php:310
+msgid "Enlace"
+msgstr "Link"
+
+#: includes/class-tct-header-editor.php:313
+msgid "Espaciador"
+msgstr "Afstandhouder"
+
+#: includes/class-tct-header-editor.php:314
+msgid "Texto libre"
+msgstr "Vrije tekst"
+
+#: includes/class-tct-header-editor.php:317
+msgid "Shortcode"
+msgstr "Shortcode"
+
+#: includes/class-tct-header-editor.php:318
+msgid "Derechos de autor"
+msgstr "Auteursrecht"
+
+#: includes/class-tct-header-editor.php:327
+msgid "Fila 1"
+msgstr "Rij 1"
+
+#: includes/class-tct-header-editor.php:328
+msgid "Fila 2"
+msgstr "Rij 2"
+
+#: includes/class-tct-header-editor.php:330
+msgid "Fila"
+msgstr "Rij"
+
+#: includes/class-tct-header-editor.php:331
+msgid "Columna"
+msgstr "Kolom"
+
+#: includes/class-tct-header-editor.php:332
+msgid "Texto"
+msgstr "Tekst"
+
+#: includes/class-tct-header-editor.php:333
+msgid "Título del listado"
+msgstr "Lijsttitel"
+
+#: includes/class-tct-header-editor.php:334
+msgid "Máximo de elementos"
+msgstr "Maximaal aantal elementen"
+
+#: includes/class-tct-header-editor.php:335
+msgid "Columnas de tarjetas"
+msgstr "Kaartkolommen"
+
+#: includes/class-tct-header-editor.php:336
+msgid "Origen del listado"
+msgstr "Lijstbron"
+
+#: includes/class-tct-header-editor.php:337
+msgid "Todos los del mercado"
+msgstr "Alle in de markt"
+
+#: includes/class-tct-header-editor.php:338
+msgid "Relacionados con la página"
+msgstr "Gerelateerd aan de pagina"
+
+#: includes/class-tct-header-editor.php:339
+msgid "Relacionados con un ID concreto"
+msgstr "Gerelateerd aan een specifiek ID"
+
+#: includes/class-tct-header-editor.php:340
+msgid "ID del elemento padre"
+msgstr "ID van bovenliggend element"
+
+#: includes/class-tct-header-editor.php:341
+msgid "Mostrar descripción"
+msgstr "Beschrijving tonen"
+
+#: includes/class-tct-header-editor.php:342
+msgid "Si no hay datos válidos, el listado no se muestra en la web."
+msgstr "Zonder geldige gegevens wordt de lijst niet op de website getoond."
+
+#: includes/class-tct-header-editor.php:343
+msgid "Texto libre (varias líneas)"
+msgstr "Vrije tekst (meerdere regels)"
+
+#: includes/class-tct-header-editor.php:344
+msgid "Enlace (URL)"
+msgstr "Link (URL)"
+
+#: includes/class-tct-header-editor.php:345
+msgid "Presentación del botón"
+msgstr "Knopweergave"
+
+#: includes/class-tct-header-editor.php:346
+msgid "Solo icono"
+msgstr "Alleen pictogram"
+
+#: includes/class-tct-header-editor.php:347
+msgid "Icono y texto"
+msgstr "Pictogram en tekst"
+
+#: includes/class-tct-header-editor.php:348
+msgid "Solo imagen"
+msgstr "Alleen afbeelding"
+
+#: includes/class-tct-header-editor.php:349
+msgid "Imagen y texto"
+msgstr "Afbeelding en tekst"
+
+#: includes/class-tct-header-editor.php:350
+msgid "Icono del botón"
+msgstr "Knoppictogram"
+
+#: includes/class-tct-header-editor.php:351
+msgid "Escribe el teléfono con prefijo, por ejemplo +34. El bloque no utiliza datos de ninguna tienda concreta."
+msgstr "Voer het telefoonnummer met landcode in, bijvoorbeeld +34. Het blok gebruikt geen gegevens van een specifieke winkel."
+
+#: includes/class-tct-header-editor.php:352
+msgid "Introduce la dirección de correo electrónico que debe mostrarse."
+msgstr "Voer het weer te geven e-mailadres in."
+
+#: includes/class-tct-header-editor.php:353
+msgid "Elige una imagen existente o súbela a la biblioteca de medios."
+msgstr "Kies een bestaande afbeelding of upload deze naar de mediabibliotheek."
+
+#: includes/class-tct-header-editor.php:354
+msgid "Seleccionar o subir imagen"
+msgstr "Afbeelding selecteren of uploaden"
+
+#: includes/class-tct-header-editor.php:355
+msgid "No se ha podido abrir la biblioteca de medios. Recarga la página."
+msgstr "De mediabibliotheek kon niet worden geopend. Laad de pagina opnieuw."
+
+#: includes/class-tct-header-editor.php:356
+msgid "Logotipo e imágenes de cabecera"
+msgstr "Koptekstlogo en afbeeldingen"
+
+#: includes/class-tct-header-editor.php:357
+msgid "Usar esta imagen"
+msgstr "Deze afbeelding gebruiken"
+
+#: includes/class-tct-header-editor.php:358
+msgid "Quitar imagen"
+msgstr "Afbeelding verwijderen"
+
+#: includes/class-tct-header-editor.php:359
+msgid "Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda."
+msgstr "Geen afbeelding geselecteerd. Het logo toont de winkelnaam."
+
+#: includes/class-tct-header-editor.php:360
+msgid "Sin imagen seleccionada."
+msgstr "Geen afbeelding geselecteerd."
+
+#: includes/class-tct-header-editor.php:361
+msgid "Buscador básico (vista previa). La selección entre básico y Dependiente se configurará en otra fase."
+msgstr "Basiszoekfunctie (voorbeeld). De keuze tussen basiszoeken en Dependiente wordt later ingesteld."
+
+#: includes/class-tct-header-editor.php:362
+msgid "Menú de WordPress"
+msgstr "WordPress-menu"
+
+#: includes/class-tct-header-editor.php:363
+msgid "Menú predeterminado"
+msgstr "Standaardmenu"
+
+#: includes/class-tct-header-editor.php:364
+msgid "Eliminar bloque"
+msgstr "Blok verwijderen"
+
+#: includes/class-tct-header-editor.php:367
+msgid "Separador entre filas"
+msgstr "Rijscheiding"
+
+#: includes/class-tct-header-editor.php:368
+msgid "Los bloques de la segunda fila pasarán a la primera. ¿Continuar?"
+msgstr "Blokken van de tweede rij worden naar de eerste verplaatst. Doorgaan?"
+
+#: includes/class-tct-header-editor.php:369
+msgid "Hay cambios sin guardar. ¿Descartarlos?"
+msgstr "Er zijn niet-opgeslagen wijzigingen. Verwerpen?"
+
+#: includes/class-tct-header-editor.php:372
+#, php-format
+msgid "¿Eliminar el bloque «%s» del borrador?"
+msgstr "Het blok '%s' uit het concept verwijderen?"
+
+#: includes/class-tct-header-editor.php:374
+#, php-format
+msgid "%1$s · Columna %2$d (%%)"
+msgstr "%1$s · Kolom %2$d (%%)"
+
+#: includes/class-tct-header-editor.php:376
+#, php-format
+msgid "Fila %d"
+msgstr "Rij %d"
+
+#: includes/class-tct-header-editor.php:378
+#, php-format
+msgid "Imagen seleccionada (ID %d)."
+msgstr "Afbeelding geselecteerd (ID %d)."
+
+#: includes/class-tct-header-editor.php:380
+#, php-format
+msgid "Columna %d · Arrastra bloques aquí"
+msgstr "Kolom %d · Sleep blokken hierheen"
+
+#: includes/class-tct-header-editor.php:382
+#, php-format
+msgid "%s. Arrastra para mover entre filas y columnas o usa los selectores."
+msgstr "%s. Sleep om tussen rijen en kolommen te verplaatsen of gebruik de keuzelijsten."
+
+#: includes/class-tct-header-editor.php:384
+#, php-format
+msgid "Editar %s"
+msgstr "%s bewerken"
+
+#: includes/class-tct-header-editor.php:386
+#, php-format
+msgid "Eliminar %s"
+msgstr "%s verwijderen"
+
+#: includes/class-tct-manual.php:38
+msgid "Accede a Templates desde el menú de TaxoCommerce Core si está disponible; en una instalación independiente utiliza el menú Templates de WordPress. Las pestañas principales son Enrutamiento, Diseñador de plantillas, Cabecera, Pie de página, Complementos, Estilos, Autocheck y Manual. Algunas direcciones antiguas abren directamente funciones avanzadas del mismo gestor."
+msgstr "Open Templates vanuit het TaxoCommerce Core-menu indien beschikbaar; gebruik bij een zelfstandige installatie het WordPress-menu Templates. De hoofdtabbladen zijn Routering, Sjabloonontwerper, Koptekst, Voettekst, Aanvullingen, Stijlen, Autocheck en Handleiding. Sommige oude adressen openen rechtstreeks geavanceerde functies van hetzelfde beheer."
+
+#: includes/class-tct-manual.php:41
+msgid "Templates presenta y enruta los contenidos existentes. La edición y mantenimiento de las descripciones de categorías se realiza fuera de Templates, en el gestor de contenidos correspondiente. Ya no existe la herramienta manual de sincronización de Contenido SEO."
+msgstr "Templates toont en routeert bestaande inhoud. Categoriebeschrijvingen worden buiten Templates bewerkt en onderhouden in het betreffende inhoudsbeheer. Het handmatige synchronisatiegereedschap voor SEO-inhoud is verwijderd."
+
+#: includes/class-tct-manual.php:68
+msgid "4.1 Diseñador y publicación de cabeceras"
+msgstr "4.1 Kopteksten ontwerpen en publiceren"
+
+#: includes/class-tct-manual.php:69
+msgid "Abre Editar cabecera, elige el mercado y prepara las variantes de ordenador y móvil. Puedes organizar una o dos filas, ajustar columnas, mover o eliminar bloques, elegir imágenes de Medios, menús y botones con texto, iconos o imágenes. El teléfono y el correo los introduces en sus propios bloques."
+msgstr "Open Koptekst bewerken, kies de markt en maak desktop- en mobiele varianten. Organiseer een of twee rijen, pas kolommen aan, verplaats of verwijder blokken en kies afbeeldingen uit Media, menu’s en knoppen met tekst, pictogrammen of afbeeldingen. Vul telefoon en e-mail in hun eigen blokken in."
+
+#: includes/class-tct-manual.php:71
+msgid "Guardar borrador conserva la composición sin cambiar la cabecera publicada. La vista previa muestra el resultado del renderizador público con los datos actuales del sitio."
+msgstr "Een concept opslaan behoudt de indeling zonder de gepubliceerde koptekst te wijzigen. Het voorbeeld toont de uitvoer van de openbare renderer met actuele sitegegevens."
+
+#: includes/class-tct-manual.php:72
+msgid "Publicar cabecera guarda una copia independiente para el mercado seleccionado, con ordenador y móvil. Se aplica en esta instalación mientras Aplicación de políticas esté activada. Publicar en STAGING no publica en otra instalación."
+msgstr "Koptekst publiceren slaat een onafhankelijke kopie op voor de gekozen markt, voor desktop en mobiel. Deze geldt op deze installatie zolang de toepassing van regels is ingeschakeld. Publiceren op STAGING publiceert niet op een andere installatie."
+
+#: includes/class-tct-manual.php:73
+msgid "Recuperar cabecera anterior vuelve a la publicación previa. Después de la primera publicación recupera la cabecera original. Desactivar cabecera publicada utiliza de nuevo la cabecera del tema o de la plantilla anterior. Ambas acciones conservan el borrador guardado."
+msgstr "Vorige koptekst herstellen keert terug naar de vorige publicatie. Na de eerste publicatie wordt de oorspronkelijke koptekst hersteld. Gepubliceerde koptekst uitschakelen herstelt de koptekst van het thema of vorige sjabloon. Beide acties behouden het opgeslagen concept."
+
+#: includes/class-tct-manual.php:74
+msgid "Comprueba la página real en ordenador y móvil, incluidos el menú, el buscador y los enlaces. Si utilizas caché de páginas, vacíala cuando el sitio siga mostrando una publicación anterior."
+msgstr "Controleer de echte pagina op desktop en mobiel, inclusief menu, zoekfunctie en links. Leeg bij gebruik van paginacache deze als de site nog een oudere publicatie toont."
+
+#: includes/class-tct-manual.php:76
+msgid "La integración automática cubre las plantillas de Templates, GeneratePress, Storefront y las partes de cabecera de temas de bloques. En otros temas clásicos, inserta [taxocommerce_header] en el área de cabecera mediante una integración explícita del tema. Colocarlo dentro del contenido de una página no sustituye la cabecera del tema."
+msgstr "Automatische integratie omvat Templates-sjablonen, GeneratePress, Storefront en koptekstdelen van blokthema’s. Integreer bij andere klassieke thema’s [taxocommerce_header] expliciet in het koptekstgebied. Plaatsing in pagina-inhoud vervangt de themakoptekst niet."
+
+#: includes/class-tct-manual.php:77
+msgid "4.2 Exportar la composición para auditoría"
+msgstr "4.2 Indeling exporteren voor audit"
+
+#: includes/class-tct-manual.php:78
+msgid "Debajo del editor encontrarás el JSON de la composición y el HTML generado. Se actualizan al editar y puedes copiarlos o descargarlos. Mientras se valida el diseño, el JSON local está identificado como pendiente y el HTML anterior se retira para evitar confusiones."
+msgstr "Onder de editor vindt u de indelings-JSON en gegenereerde HTML. Ze worden tijdens het bewerken bijgewerkt en kunnen worden gekopieerd of gedownload. Tijdens validatie wordt de lokale JSON als in behandeling gemarkeerd en de vorige HTML verwijderd om verwarring te voorkomen."
+
+#: includes/class-tct-manual.php:79
+msgid "El JSON describe el borrador de ambos dispositivos y los identificadores locales de imágenes y menús. El HTML muestra el resultado actual y referencia la hoja de estilos del plugin. Son materiales para revisión externa; no importan configuraciones, no contienen PHP editable ni envían datos automáticamente a terceros."
+msgstr "JSON beschrijft het concept van beide apparaten en lokale afbeeldings- en menu-ID’s. HTML toont de huidige uitvoer en verwijst naar het stylesheet van de plugin. Deze materialen dienen voor externe controle; ze importeren geen instellingen, bevatten geen bewerkbare PHP en verzenden geen gegevens automatisch naar derden."
+
+#: includes/class-tct-manual.php:81
+msgid "4.3 Diseñador del pie de página"
+msgstr "4.3 Voettekstontwerper"
+
+#: includes/class-tct-manual.php:82
+msgid "Abre Pie de página. Añade bloques como logo, menú, texto, enlaces, contacto, imágenes, buscador y shortcode externo. Puedes moverlos entre una o dos filas y hasta cuatro columnas, y definir por separado ordenador y móvil. Un bloque de derechos de autor muestra el año y el nombre del sitio automáticamente."
+msgstr "Open Voettekst. Voeg blokken toe zoals logo, menu, tekst, links, contact, afbeeldingen, zoekfunctie en externe shortcode. Verplaats ze tussen een of twee rijen en maximaal vier kolommen; configureer desktop en mobiel afzonderlijk. Een auteursrechtblok toont automatisch het jaar en de sitenaam."
+
+#: includes/class-tct-manual.php:83
+msgid "Guardar borrador no cambia la web. Publicar pie de página activa únicamente este mercado, con el interruptor de políticas de Templates habilitado. Recuperar pie anterior y Desactivar pie publicado permiten volver atrás sin eliminar el borrador ni modificar la cabecera."
+msgstr "Een concept opslaan wijzigt de website niet. Voettekst publiceren activeert alleen deze markt bij ingeschakelde Templates-regels. Vorige voettekst herstellen en Gepubliceerde voettekst uitschakelen maken terugkeer mogelijk zonder het concept te verwijderen of de koptekst te wijzigen."
+
+#: includes/class-tct-manual.php:84
+msgid "Debajo del editor se pueden copiar o descargar JSON y HTML para auditoría externa. GeneratePress, Storefront y las partes de pie de temas de bloques disponen de integración automática. En otros temas, coloca [taxocommerce_footer] en el área de pie de página del tema; añadirlo en una página no sustituye el pie del tema."
+msgstr "Onder de editor kunt u JSON en HTML kopiëren of downloaden voor externe audit. GeneratePress, Storefront en voettekstdelen van blokthema’s integreren automatisch. Plaats bij andere thema’s [taxocommerce_footer] in het voettekstgebied; toevoegen in een pagina vervangt de themavoettekst niet."
+
+#: includes/class-tct-manual.php:85
+msgid "4.4 Complementos reutilizables"
+msgstr "4.4 Herbruikbare aanvullingen"
+
+#: includes/class-tct-manual.php:86
+msgid "Abre Complementos y elige preferencias, categorías, clústeres, hubs primarios, hubs secundarios, categorías relacionadas, Amazon o VEVOR. Selecciona mercado y dispositivo, mueve y configura los bloques con el editor compartido de cabecera y pie. En Listado dinámico ajusta título, cantidad, columnas, descripción y origen cuando esté disponible. Puedes listar todos los elementos del mercado, los relacionados con el contexto o los hijos de una página concreta."
+msgstr "Open Aanvullingen en kies voorkeuren, categorieën, clusters, primaire hubs, secundaire hubs, gerelateerde categorieën, Amazon of VEVOR. Selecteer markt en apparaat, verplaats en configureer blokken met de gedeelde kop- en voetteksteditor. Pas in Dynamische lijst titel, aantal, kolommen, beschrijving en bron aan indien beschikbaar. Toon alle elementen van de markt, contextgerelateerde elementen of onderliggende elementen van een specifieke pagina."
+
+#: includes/class-tct-manual.php:87
+msgid "Guarda el borrador, revisa la vista previa y publica el complemento. Utiliza el shortcode mostrado encima del editor en la plantilla o en un bloque de shortcode. La publicación no reemplaza automáticamente ninguna plantilla anterior. Los ejemplos de vista previa se identifican como tales. Amazon y VEVOR reutilizan sus fragmentos comerciales en ES y US; su diseño interno se conserva y no se ejecutan consultas de afiliación durante la vista previa."
+msgstr "Sla het concept op, bekijk het voorbeeld en publiceer de aanvulling. Gebruik de shortcode boven de editor in het sjabloon of een shortcodeblok. Publicatie vervangt geen eerder sjabloon automatisch. Voorbeeldgegevens zijn als zodanig gemarkeerd. Amazon en VEVOR hergebruiken hun commerciële fragmenten in ES en US; het interne ontwerp blijft behouden en tijdens de preview worden geen affiliatequery’s uitgevoerd."
+
+#: includes/class-tct-manual.php:88
+msgid "Antes de activar la memoria de preferencias, informa de la finalidad y renueva el consentimiento si corresponde. Marca la autorización administrativa y publica. La primera visita con permiso guarda intereses del navegador sin mostrar recomendaciones. Sin permiso, sin datos o sin resultados, no se muestra el complemento. Puedes desactivarlo sin afectar a Customers ni a la navegación general."
+msgstr "Vermeld vóór activering van het voorkeurengeheugen het doel en vernieuw indien nodig de toestemming. Vink de beheerdersgoedkeuring aan en publiceer. Het eerste toegestane bezoek slaat interesses op in de browser zonder aanbevelingen te tonen. Zonder toestemming, gegevens of resultaten wordt de aanvulling verborgen. U kunt deze uitschakelen zonder Customers of de algemene navigatie te beïnvloeden."
+
+#: includes/class-tct-manual.php:89
+msgid "4.5 Estilos generales y particulares"
+msgstr "4.5 Algemene en individuele stijlen"
+
+#: includes/class-tct-manual.php:90
+msgid "En Estilos, habilita las propiedades editables de texto y enlaces, botones, imágenes, formularios e integraciones y espaciadores. Define sus valores generales. Desactivar un control no elimina las configuraciones existentes."
+msgstr "Schakel in Stijlen de bewerkbare eigenschappen in voor tekst en links, knoppen, afbeeldingen, formulieren en integraties en afstandhouders. Definieer algemene waarden. Uitschakelen van een instelling verwijdert geen bestaande configuraties."
+
+#: includes/class-tct-manual.php:91
+msgid "En Cabecera, Pie de página o Complementos, pulsa el engranaje de un bloque. Cada propiedad puede conservar el aspecto original, usar un valor particular o heredar el valor general. Aceptar guarda el borrador del mercado y dispositivo; Cancelar descarta los cambios del diálogo. Publica el borrador para aplicar cambios particulares."
+msgstr "Klik in Koptekst, Voettekst of Aanvullingen op het tandwiel van een blok. Elke eigenschap kan de oorspronkelijke weergave behouden, een eigen waarde gebruiken of de algemene waarde overnemen. Bevestigen slaat het concept voor markt en apparaat op; Annuleren verwerpt de dialoogwijzigingen. Publiceer het concept om individuele wijzigingen toe te passen."
+
+#: includes/class-tct-manual.php:92
+msgid "Atención: cambiar un valor general puede modificar los bloques ya publicados que lo heredan. Comprueba el resultado en ordenador y móvil. Las etiquetas H1, H2 y H3 son semánticas y solo se configuran individualmente en los bloques de texto compatibles. Los shortcodes y listados permiten personalizar su contenedor; su contenido interno mantiene su propia presentación."
+msgstr "Let op: een algemene waarde wijzigen kan reeds gepubliceerde blokken beïnvloeden die deze overnemen. Controleer desktop en mobiel. H1, H2 en H3 zijn semantische tags die alleen individueel in compatibele tekstblokken worden ingesteld. Shortcodes en lijsten laten aanpassing van hun container toe; hun interne inhoud behoudt de eigen weergave."
+
+#: includes/class-tct-manual.php:128
+msgid "Publicación y auditoría de cabeceras"
+msgstr "Publicatie en audit van kopteksten"
+
+#: includes/class-tct-manual.php:129
+msgid "TCT_Header_Editor conserva los borradores en tct_header_drafts_v1. TCT_Header_Publication guarda current, previous y revision en una opción no autoload por mercado, con prefijo tct_header_publication_v1_. Publicar, restaurar y desactivar requieren manage_options, nonce y revisión vigente; la escritura condicional evita perder versiones ante solicitudes simultáneas."
+msgstr "TCT_Header_Editor bewaart concepten in tct_header_drafts_v1. TCT_Header_Publication bewaart current, previous en revision in een niet-autoloadoptie per markt met prefix tct_header_publication_v1_. Publiceren, herstellen en uitschakelen vereisen manage_options, een nonce en actuele revisie; voorwaardelijk schrijven voorkomt versie verlies bij gelijktijdige verzoeken."
+
+#: includes/class-tct-manual.php:130
+msgid "TCT_Header_Renderer genera el mismo HTML escapado para web, vista previa y auditoría. Los dos dispositivos están presentes y CSS decide cuál mostrar sin variar la respuesta por agente de usuario. TCT_Header_Frontend integra los hooks de GeneratePress y Storefront, render_block_core/template-part y el shortcode taxocommerce_header. Storefront conserva su masthead, contenedores, enlaces de salto y callbacks de terceros; la composición se inserta como div sin anidar cabeceras. Las políticas suspendidas y los contextos admin, REST, AJAX, cron, feed y correo conservan el comportamiento anterior."
+msgstr "TCT_Header_Renderer genereert dezelfde geëscapete HTML voor website, voorbeeld en audit. Beide apparaatindelingen zijn aanwezig; CSS bepaalt welke zichtbaar is zonder het antwoord per user agent te variëren. TCT_Header_Frontend integreert GeneratePress- en Storefront-hooks, render_block_core/template-part en de shortcode taxocommerce_header. Storefront behoudt masthead, containers, skiplinks en callbacks van derden; de indeling wordt als div ingevoegd zonder geneste kopteksten. Opgeschorte regels en admin-, REST-, AJAX-, cron-, feed- en e-mailcontext behouden het vorige gedrag."
+
+#: includes/class-tct-manual.php:131
+msgid "El AJAX tct_header_audit es privado y de solo lectura: valida un máximo de 512 KiB, normaliza ambos dispositivos y devuelve JSON, HTML y el documento del iframe sandbox. La interfaz invalida respuestas obsoletas. Los filtros taxocommerce_templates_header_market y taxocommerce_templates_header_home_url permiten integrar mercados de otro proveedor; taxocommerce_templates_header_publication_changed permite invalidar cachés sin dependencias obligatorias."
+msgstr "De private, alleen-lezen AJAX-actie tct_header_audit valideert maximaal 512 KiB, normaliseert beide apparaatindelingen en retourneert JSON, HTML en het sandbox-iframe-document. De interface verwerpt verouderde antwoorden. Filters taxocommerce_templates_header_market en taxocommerce_templates_header_home_url integreren markten van een andere aanbieder; taxocommerce_templates_header_publication_changed maakt cache-invalidatie mogelijk zonder verplichte afhankelijkheden."
+
+#: includes/class-tct-manual.php:134
+msgid "Publicación y auditoría del pie de página"
+msgstr "Publicatie en audit van de voettekst"
+
+#: includes/class-tct-manual.php:135
+msgid "El editor de bloques y su normalizador son compartidos, pero el pie utiliza tct_footer_drafts_v1. La publicación y el historial se almacenan independientemente en tct_footer_publication_v1_ por mercado. Ambos dispositivos se publican en una revisión atómica con nonce y permiso manage_options. La cabecera conserva todas sus opciones y su ciclo de publicación."
+msgstr "De blokeditor en normalisator worden gedeeld, maar de voettekst gebruikt tct_footer_drafts_v1. Publicatie en geschiedenis worden per markt afzonderlijk opgeslagen in tct_footer_publication_v1_. Beide apparaten worden in één atomaire revisie met nonce en manage_options-recht gepubliceerd. De koptekst behoudt alle opties en de publicatiecyclus."
+
+#: includes/class-tct-manual.php:136
+msgid "TCT_Footer_Frontend integra get_footer, GeneratePress, Storefront, partes core/template-part de área footer y taxocommerce_footer. Los callbacks ajenos al contenido de pie se conservan; sin publicación o con políticas suspendidas se recupera el pie original. Los temas no reconocidos requieren integración explícita con el shortcode. El diseño no depende de TaxoCommerce Core ni de un tema concreto."
+msgstr "TCT_Footer_Frontend integreert get_footer, GeneratePress, Storefront, core/template-part-voettekstgebieden en taxocommerce_footer. Callbacks buiten de voettekstinhoud blijven behouden; zonder publicatie of bij opgeschorte regels wordt de oorspronkelijke voettekst hersteld. Niet-herkende thema’s vereisen expliciete shortcode-integratie. Het ontwerp is niet afhankelijk van TaxoCommerce Core of een specifiek thema."
+
+#: includes/class-tct-manual.php:137
+msgid "Las pruebas del pie comparten la suite de publicación y de renderizado de cabecera y comprueban independencia de opciones, mercados, dispositivos, HTML/JSON, permisos, no duplicación de callbacks y regresiones. El endpoint de auditoría tct_footer_audit es privado, con nonce específico, y no guarda el borrador."
+msgstr "Voetteksttests delen de publicatie- en renderingsuite van de koptekst en controleren onafhankelijke opties, markten, apparaten, HTML/JSON, rechten, afwezigheid van dubbele callbacks en regressies. Het endpoint tct_footer_audit is privé, vereist een eigen nonce en slaat het concept niet op."
+
+#: includes/class-tct-manual.php:138
+msgid "Complementos: persistencia, relaciones y privacidad"
+msgstr "Aanvullingen: opslag, relaties en privacy"
+
+#: includes/class-tct-manual.php:139
+msgid "TCT_Complements utiliza TCT_Header_Editor y TCT_Header_Publication con partes permitidas complement_* y opciones independientes tct_complement_*_drafts_v1 y tct_complement_*_publication_v1_{market}. Los listados consultan relaciones de seo_relations, taxonomías nativas y contenidos publicados del mercado; los resultados vacíos se ocultan. Los shortcodes tienen protección contra recursión y las publicaciones mantienen su revisión atómica. No hay migración automática de Cabecera, Pie, Front o cuerpos jerárquicos."
+msgstr "TCT_Complements gebruikt TCT_Header_Editor en TCT_Header_Publication met toegestane complement_*-delen en afzonderlijke opties tct_complement_*_drafts_v1 en tct_complement_*_publication_v1_{market}. Lijsten raadplegen seo_relations, native taxonomieën en gepubliceerde marktinhoud; lege resultaten worden verborgen. Shortcodes zijn beschermd tegen recursie en publicaties behouden atomaire revisies. Er vindt geen automatische migratie plaats van koptekst, voettekst, Front of hiërarchische hoofdinhoud."
+
+#: includes/class-tct-manual.php:140
+msgid "La memoria local tct-interests-v1-{market} guarda hasta doce identificadores de categoría y contadores acotados, con caducidad lógica de treinta días. El endpoint de lectura tct_complement_preferences comprueba consentimiento vigente mediante Insights o un filtro opcional que deniega por defecto. No escribe perfiles, identificadores, URLs visitadas, IP ni estadísticas de visitante en SQL. Las recomendaciones se consultan de forma asíncrona después de autorizar y se ocultan ante ausencia o retirada de permiso. No hay cron ni workers. El consentimiento debe cubrir expresamente la personalización."
+msgstr "Lokaal geheugen tct-interests-v1-{market} bewaart maximaal twaalf categorie-ID’s en begrensde tellers met een logische vervaldatum van dertig dagen. Het leesendpoint tct_complement_preferences controleert geldige toestemming via Insights of een optioneel filter dat standaard weigert. Het schrijft geen bezoekersprofielen, identificaties, bezochte URL’s, IP-adressen of statistieken naar SQL. Aanbevelingen worden na toestemming asynchroon opgevraagd en verborgen bij afwezigheid of intrekking van toestemming. Geen cron of workers. Toestemming moet personalisatie uitdrukkelijk omvatten."
+
+#: includes/class-tct-manual.php:141
+msgid "Amazon usa enlaces afiliados relacionados sin nuevas consultas de Creators API desde Complementos; VEVOR conserva la selección contextual y añade filtro de país en el complemento. Los fragmentos anteriores conservan sus parámetros por defecto. Ejecuta las regresiones de Cabecera/Pie y Complementos antes de desplegar; verifica la integración real con consentimiento, caché y variantes de mercado en STAGING."
+msgstr "Amazon gebruikt gerelateerde affiliatelinks zonder nieuwe Creators API-query’s vanuit Aanvullingen; VEVOR behoudt de contextselectie en voegt een landfilter toe. Eerdere fragmenten behouden hun standaardparameters. Voer vóór uitrol regressietests voor kop-/voettekst en aanvullingen uit; controleer werkelijke toestemming, cache en marktintegratie op STAGING."
+
+#: includes/class-tct-manual.php:142
+msgid "Estilos: esquema, almacenamiento y resolución"
+msgstr "Stijlen: schema, opslag en resolutie"
+
+#: includes/class-tct-manual.php:143
+msgid "TCT_Style_Model conserva el esquema v3 en la carpeta de subidas, taxocommerce-templates/styles/style-model.json. Lee y normaliza una vez por petición, migra los modelos v1 y v2, y usa los valores predeterminados si falta el archivo. La escritura usa WP_Filesystem, un directorio protegido y un archivo temporal; requiere manage_options y nonce."
+msgstr "TCT_Style_Model bewaart het v3-schema in de uploadmap taxocommerce-templates/styles/style-model.json. Het leest en normaliseert eenmaal per verzoek, migreert v1- en v2-modellen en gebruikt standaardwaarden als het bestand ontbreekt. Schrijven gebruikt WP_Filesystem, een beveiligde map en tijdelijk bestand; manage_options en nonce zijn vereist."
+
+#: includes/class-tct-manual.php:144
+msgid "Cada bloque mantiene su identificador y un objeto style en el JSON del borrador y de la publicación. Los valores particulares prevalecen; inherit enumera las propiedades que consultan los valores generales vigentes al renderizar. Sin configuración se conserva el estilo original. El esquema limita tipos, rangos, colores y etiquetas; solo se generan variables CSS permitidas. No se admite CSS arbitrario."
+msgstr "Elk blok behoudt zijn ID en een style-object in concept- en publicatie-JSON. Individuele waarden hebben voorrang; inherit bevat eigenschappen die bij rendering actuele algemene waarden lezen. Zonder configuratie blijft de oorspronkelijke stijl behouden. Het schema beperkt typen, bereiken, kleuren en tags; alleen toegestane CSS-variabelen worden gegenereerd. Willekeurige CSS is niet toegestaan."
+
+#: includes/class-tct-manual.php:145
+msgid "El AJAX tct_style_draft_save verifica permisos, nonce y revisión del borrador antes de guardar. No publica. El cambio del modelo general se persiste mediante tct_style_model_save y puede afectar a las publicaciones que heredan valores. Incluye el archivo JSON de estilos y las opciones de borradores y publicaciones en las copias de seguridad."
+msgstr "AJAX tct_style_draft_save controleert rechten, nonce en conceptrevisie vóór opslaan. Het publiceert niet. Wijzigingen van het algemene model worden via tct_style_model_save opgeslagen en kunnen publicaties met overgenomen waarden beïnvloeden. Neem het stijl-JSON-bestand en concept- en publicatieopties op in back-ups."
+
+#: includes/class-tct-manual.php:162
+msgid "Catálogo compartido de estilos, herencia, validación y persistencia JSON."
+msgstr "Gedeelde stijlencatalogus, overerving, validatie en JSON-opslag."
+
+#: includes/class-tct-manual.php:163
+msgid "Complementos reutilizables, colecciones relacionadas y preferencias autorizadas."
+msgstr "Herbruikbare aanvullingen, gerelateerde collecties en toegestane voorkeuren."
+
+#: includes/class-tct-manual.php:174
+msgid "Desde 0.4.58 se elimina la clase de reconciliación de descripciones de categorías y su acción de escritura administrativa. No se ejecutan migraciones ni se eliminan registros. Las plantillas conservan el lector de descripciones de seo_nodes y el fallback de WooCommerce; no se altera su orden ni las relaciones SEO."
+msgstr "Sinds 0.4.58 zijn de afstemmingsklasse voor categoriebeschrijvingen en de administratieve schrijfactie verwijderd. Er worden geen migraties uitgevoerd of records verwijderd. Sjablonen behouden de seo_nodes-beschrijvingslezer en WooCommerce-fallback; hun volgorde en SEO-relaties blijven ongewijzigd."
+
+#: includes/class-tct-header-editor.php:538
+msgid "Azul profesional"
+msgstr "Professioneel blauw"
+
+#: includes/class-tct-header-editor.php:538
+msgid "Rojo comercial"
+msgstr "Commercieel rood"
+
+#: includes/class-tct-header-editor.php:539
+msgid "Verde natural"
+msgstr "Natuurlijk groen"
+
+#: includes/class-tct-header-editor.php:539
+msgid "Marrón cálido"
+msgstr "Warm bruin"
+
+#: includes/class-tct-header-editor.php:540
+msgid "Gris elegante"
+msgstr "Elegant grijs"
+
+#: includes/class-tct-header-editor.php:540
+msgid "Violeta moderno"
+msgstr "Modern violet"
+
+#: includes/class-tct-header-editor.php:540
+msgid "Blanco limpio"
+msgstr "Helder wit"

@@ -12,7 +12,7 @@ expect_render( null === TCT_Header_Publication::active( 'US', $part ), 'compleme
 expect_render( null === TCT_Header_Publication::active( 'ES', 'complement_categories' ), 'other complement is not published' );
 expect_render( $header_before === serialize( TCT_Header_Publication::active( 'ES' ) ), 'header is unchanged' );
 $ready = new ReflectionMethod( 'TCT_Complements', 'preferences_ready' );
-$ready->setAccessible( true );
+if ( PHP_VERSION_ID < 80100 ) { $ready->setAccessible( true ); }
 expect_render( false === $ready->invoke( null, 'ES' ), 'publication alone does not enable preference collection' );
 $pair['desktop']['preferences_approved'] = true;
 $pair['mobile']['preferences_approved'] = true;
@@ -20,7 +20,7 @@ $revision = TCT_Header_Publication::state( 'ES', $part )['revision'];
 expect_render( true === TCT_Header_Publication::change( 'ES', 'publish', $pair, $revision, $part ), 'approval publication succeeds' );
 expect_render( true === $ready->invoke( null, 'ES' ), 'both approved layouts enable the optional feature' );
 $consent = new ReflectionMethod( 'TCT_Complements', 'consent' );
-$consent->setAccessible( true );
+if ( PHP_VERSION_ID < 80100 ) { $consent->setAccessible( true ); }
 expect_render( false === $consent->invoke( null ), 'no consent provider defaults to denial' );
 $GLOBALS['complement_admin'] = false;
 $html = TCT_Header_Renderer::render_pair( $pair, 'ES', 'div', $part );

@@ -1,3 +1,10 @@
+## [0.4.58] — 2026-12-10 — Retirada de Contenido SEO (#3481)
+
+- Retirada de la pestaña Contenido SEO y de su clase de sincronización manual de descripciones. Eliminados el cargador, la ruta de administración y el endpoint de escritura. Sin cambios en descripciones, tablas, relaciones SEO ni plantillas públicas. Issue #3481.
+- Se mantiene la lectura de las descripciones existentes y el fallback nativo de WooCommerce. Regresión de ausencia del sincronizador y actualización de ambos manuales.
+
+- Completar los manuales de usuario y técnico (estilos por identificador, herencia de valores generales, persistencia, publicación y copias de seguridad); actualizar 337 claves nuevas por idioma en ES/EN/FR/DE/NL, 735 mensajes por catálogo, cinco PO/MO y POT 0.4.58. Localizar etiquetas y paletas del editor visual mediante gettext y preservar las traducciones anteriores. Añadir comprobaciones de cobertura y corregir fixtures de publicación compatibles con PHP 8.5.
+
 ## [0.4.57] — 2026-12-10 — Complementos comerciales reutilizables (#3474)
 
 - Nueva pestaña Complementos con el editor compartido de Cabecera/Pie, diseños independientes por tipo, mercado y dispositivo, borradores, estilos, publicación y restauración. Incluye preferencias, categorías generales y relacionadas, clústeres, hubs primarios/secundarios y bloques afiliados Amazon/VEVOR. Inserción explícita por shortcode; sin sustituir el cuerpo existente. Preferencias opcionales en localStorage, sin perfiles SQL, con autorización de política y consentimiento vigente. Issue #3474.
