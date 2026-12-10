@@ -112,7 +112,7 @@ msgstr "WooCommerce-E-Mails des alten Managers"
 msgid "No existen asignaciones antiguas de correo en esta base de datos."
 msgstr "In dieser Datenbank gibt es keine alten E-Mail-Zuordnungen."
 
-#: includes/class-tct-association-audit.php:511
+#: includes/class-tct-association-audit.php:511 includes/class-tct-header-editor.php:319
 msgid "Correo"
 msgstr "E-Mail"
 
@@ -174,13 +174,11 @@ msgid ""
 "composición."
 msgstr "Speichere vor dem Länderwechsel, damit die Änderungen an dieser Zusammenstellung erhalten bleiben."
 
-#: includes/class-tct-designs.php:300
-#: includes/class-tct-front-composer.php:224
+#: includes/class-tct-designs.php:300 includes/class-tct-front-composer.php:224 includes/class-tct-header-editor.php:510
 msgid "Ordenador"
 msgstr "Desktop"
 
-#: includes/class-tct-designs.php:301
-#: includes/class-tct-front-composer.php:225
+#: includes/class-tct-designs.php:301 includes/class-tct-front-composer.php:225 includes/class-tct-header-editor.php:511
 msgid "Móvil"
 msgstr "Mobilgerät"
 
@@ -237,7 +235,7 @@ msgstr "Entfernen"
 msgid "Configurar"
 msgstr "Konfigurieren"
 
-#: includes/class-tct-front-composer.php:173
+#: includes/class-tct-front-composer.php:173 includes/class-tct-header-editor.php:329
 msgid "Visible"
 msgstr "Sichtbar"
 
@@ -245,11 +243,11 @@ msgstr "Sichtbar"
 msgid "Título opcional del módulo"
 msgstr "Optionaler Modultitel"
 
-#: includes/class-tct-front-composer.php:175
+#: includes/class-tct-front-composer.php:175 includes/class-tct-header-editor.php:365
 msgid "Subir"
 msgstr "Nach oben"
 
-#: includes/class-tct-front-composer.php:176
+#: includes/class-tct-front-composer.php:176 includes/class-tct-header-editor.php:366
 msgid "Bajar"
 msgstr "Nach unten"
 
@@ -257,10 +255,7 @@ msgstr "Nach unten"
 msgid "Hay cambios sin guardar. ¿Cambiar de mercado y descartarlos?"
 msgstr "Es gibt ungespeicherte Änderungen. Markt wechseln und Änderungen verwerfen?"
 
-#: includes/class-tct-front-composer.php:184
-#: includes/class-tct-routing-admin.php:130
-#: includes/class-tct-routing-admin.php:209
-#: includes/class-tct-unified-manager.php:28 taxocommerce-templates.php:261
+#: includes/class-tct-front-composer.php:184 includes/class-tct-routing-admin.php:130 includes/class-tct-routing-admin.php:209 includes/class-tct-unified-manager.php:28 taxocommerce-templates.php:261 includes/class-tct-header-editor.php:467
 msgid "Acceso denegado."
 msgstr "Zugriff verweigert."
 
@@ -278,11 +273,11 @@ msgstr "Funktionstest des Editors. Speichere einen Entwurf je Markt und Gerät; 
 msgid "Rol asignado"
 msgstr "Zugewiesene Rolle"
 
-#: includes/class-tct-front-composer.php:210
+#: includes/class-tct-front-composer.php:210 includes/class-tct-header-editor.php:502
 msgid "Mercado"
 msgstr "Markt"
 
-#: includes/class-tct-front-composer.php:223
+#: includes/class-tct-front-composer.php:223 includes/class-tct-header-editor.php:509
 msgid "Dispositivo"
 msgstr "Gerät"
 
@@ -1724,7 +1719,7 @@ msgstr "Ergänzungen"
 msgid "Estilos"
 msgstr "Stile"
 
-#: includes/class-tct-header-editor.php:169
+#: includes/class-tct-header-editor.php:169 includes/class-tct-header-editor.php:205
 msgid "Permisos insuficientes."
 msgstr "Unzureichende Berechtigungen."
 
@@ -1752,483 +1747,483 @@ msgstr "Stile im Entwurf gespeichert. Die Veröffentlichung wurde nicht geänder
 msgid "Listado dinámico"
 msgstr "Dynamische Liste"
 
-#: includes/class-tct-header-editor.php:315
+#: includes/class-tct-header-editor.php:401
 msgid "Estilo"
 msgstr "Stil"
 
-#: includes/class-tct-header-editor.php:316
+#: includes/class-tct-header-editor.php:402
 msgid "Editar estilo del elemento"
 msgstr "Elementstil bearbeiten"
 
-#: includes/class-tct-header-editor.php:317
+#: includes/class-tct-header-editor.php:403
 msgid "Elemento"
 msgstr "Element"
 
-#: includes/class-tct-header-editor.php:318
+#: includes/class-tct-header-editor.php:404
 msgid "Usar valor general"
 msgstr "Globalen Wert verwenden"
 
-#: includes/class-tct-header-editor.php:319
+#: includes/class-tct-header-editor.php:405
 msgid "Sin personalizar: conserva el estilo original."
 msgstr "Nicht angepasst: Originalstil beibehalten."
 
-#: includes/class-tct-header-editor.php:320
+#: includes/class-tct-header-editor.php:406
 msgid "Color del texto"
 msgstr "Textfarbe"
 
-#: includes/class-tct-header-editor.php:321
+#: includes/class-tct-header-editor.php:407
 msgid "Quitar personalización"
 msgstr "Anpassung entfernen"
 
-#: includes/class-tct-header-editor.php:322
+#: includes/class-tct-header-editor.php:408
 msgid "Aceptar y guardar borrador"
 msgstr "Bestätigen und Entwurf speichern"
 
-#: includes/class-tct-header-editor.php:323
+#: includes/class-tct-header-editor.php:409
 msgid "Cancelar"
 msgstr "Abbrechen"
 
-#: includes/class-tct-header-editor.php:324
+#: includes/class-tct-header-editor.php:410
 msgid "Guardando estilos…"
 msgstr "Stile werden gespeichert…"
 
-#: includes/class-tct-header-editor.php:325
+#: includes/class-tct-header-editor.php:411
 msgid "No se pudieron guardar los estilos. El borrador no ha cambiado."
 msgstr "Die Stile konnten nicht gespeichert werden. Der Entwurf wurde nicht geändert."
 
-#: includes/class-tct-header-editor.php:326
+#: includes/class-tct-header-editor.php:412
 msgid "Este tipo aún no tiene controles activados. Habilítalos en la pestaña Estilos."
 msgstr "Für diesen Typ sind noch keine Steuerelemente aktiviert. Aktivieren Sie sie im Tab Stile."
 
-#: includes/class-tct-header-editor.php:327
+#: includes/class-tct-header-editor.php:413
 msgid "Usar aspecto original"
 msgstr "Originaldarstellung verwenden"
 
-#: includes/class-tct-header-editor.php:328
+#: includes/class-tct-header-editor.php:414
 msgid "Estilos guardados en el borrador; para aplicarlos a la web debes publicar."
 msgstr "Stile im Entwurf gespeichert; veröffentlichen Sie ihn, um sie auf der Website anzuwenden."
 
-#: includes/class-tct-header-editor.php:329
+#: includes/class-tct-header-editor.php:415
 msgid "H1, H2 y H3 modifican el HTML real del elemento. Utilízalos respetando la jerarquía de la página."
 msgstr "H1, H2 und H3 ändern das tatsächliche HTML des Elements. Beachten Sie die Seitenhierarchie."
 
-#: includes/class-tct-header-editor.php:330
+#: includes/class-tct-header-editor.php:416
 msgid "Abrir Gestor de estilos"
 msgstr "Stilverwaltung öffnen"
 
-#: includes/class-tct-header-editor.php:331
+#: includes/class-tct-header-editor.php:417
 msgid "Valor personalizado"
 msgstr "Individueller Wert"
 
-#: includes/class-tct-header-editor.php:332
+#: includes/class-tct-header-editor.php:418
 msgid "Valor general"
 msgstr "Globaler Wert"
 
-#: includes/class-tct-header-editor.php:333
+#: includes/class-tct-header-editor.php:419
 msgid "Aspecto original"
 msgstr "Originaldarstellung"
 
-#: includes/class-tct-header-editor.php:334
+#: includes/class-tct-header-editor.php:420
 msgid "Valor fuera del intervalo permitido."
 msgstr "Wert außerhalb des zulässigen Bereichs."
 
-#: includes/class-tct-header-editor.php:335
+#: includes/class-tct-header-editor.php:421
 msgid "Shortcode externo"
 msgstr "Externer Shortcode"
 
-#: includes/class-tct-header-editor.php:336
+#: includes/class-tct-header-editor.php:422
 msgid "Shortcode registrado por otro plugin"
 msgstr "Shortcode eines anderen Plugins"
 
-#: includes/class-tct-header-editor.php:337
+#: includes/class-tct-header-editor.php:423
 msgid "Introduce el shortcode exacto facilitado por su plugin."
 msgstr "Geben Sie den exakten Shortcode des jeweiligen Plugins ein."
 
-#: includes/class-tct-header-editor.php:338
+#: includes/class-tct-header-editor.php:424
 msgid "Solo se admite un shortcode simple; sin PHP, HTML ni shortcodes anidados."
 msgstr "Nur ein einfacher Shortcode ist erlaubt, ohne PHP, HTML oder verschachtelte Shortcodes."
 
-#: includes/class-tct-header-editor.php:340
+#: includes/class-tct-header-editor.php:426
 msgid "El shortcode %s no está registrado ahora. No se mostrará contenido hasta que el plugin correspondiente lo registre."
 msgstr "Der Shortcode %s ist derzeit nicht registriert. Es wird kein Inhalt angezeigt, bis das entsprechende Plugin ihn registriert."
 
-#: includes/class-tct-header-editor.php:341
+#: includes/class-tct-header-editor.php:427
 msgid "Shortcode registrado. Se mostrará usando la función de su plugin."
 msgstr "Shortcode registriert. Er wird mit der Funktion seines Plugins dargestellt."
 
-#: includes/class-tct-header-editor.php:342
+#: includes/class-tct-header-editor.php:428
 msgid "Ejemplo: [taxocommerce_snippet id=\"123\"] o [taxocommerce_dependiente_moderno], si el plugin está activo."
 msgstr "Beispiel: [taxocommerce_snippet id=\"123\"] oder [taxocommerce_dependiente_moderno], wenn das Plugin aktiv ist."
 
-#: includes/class-tct-header-editor.php:342
+#: includes/class-tct-header-editor.php:428
 msgid "Ejemplo de Dependiente: [taxocommerce_dependiente_moderno]. El bloque Buscador sigue disponible por separado."
 msgstr "Dependiente-Beispiel: [taxocommerce_dependiente_moderno]. Der Suchblock bleibt separat verfügbar."
 
-#: includes/class-tct-header-editor.php:343
+#: includes/class-tct-header-editor.php:429
 msgid "Cambios pendientes de verificar. El JSON muestra el borrador local; se está generando el HTML."
 msgstr "Änderungen werden noch geprüft. JSON zeigt den lokalen Entwurf; HTML wird generiert."
 
-#: includes/class-tct-header-editor.php:344
+#: includes/class-tct-header-editor.php:430
 msgid "JSON validado y HTML generado a partir del borrador actual. La vista previa utiliza ese mismo HTML."
 msgstr "JSON validiert und HTML aus dem aktuellen Entwurf generiert. Die Vorschau verwendet dasselbe HTML."
 
-#: includes/class-tct-header-editor.php:345
+#: includes/class-tct-header-editor.php:431
 msgid "No se ha podido generar la vista previa y el HTML. El JSON local sigue disponible. Vuelve a intentarlo."
 msgstr "Vorschau und HTML konnten nicht generiert werden. Das lokale JSON bleibt verfügbar. Versuchen Sie es erneut."
 
-#: includes/class-tct-header-editor.php:346
+#: includes/class-tct-header-editor.php:432
 msgid "Contenido copiado."
 msgstr "Inhalt kopiert."
 
-#: includes/class-tct-header-editor.php:347
+#: includes/class-tct-header-editor.php:433
 msgid "Contenido seleccionado. Pulsa Ctrl+C o Cmd+C para copiarlo."
 msgstr "Inhalt ausgewählt. Drücken Sie Strg+C oder Cmd+C zum Kopieren."
 
-#: includes/class-tct-header-editor.php:348
+#: includes/class-tct-header-editor.php:434
 msgid "Descarga preparada."
 msgstr "Download bereit."
 
-#: includes/class-tct-header-editor.php:349
+#: includes/class-tct-header-editor.php:435
 msgid "Espera a que termine la generación del HTML."
 msgstr "Warten Sie, bis die HTML-Generierung abgeschlossen ist."
 
-#: includes/class-tct-header-editor.php:351
+#: includes/class-tct-header-editor.php:437
 msgid "¿Publicar este pie de página para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas."
 msgstr "Diese Fußzeile für %s auf Desktop und Mobilgeräten veröffentlichen? Die vorherige Veröffentlichung bleibt erhalten. Dies gilt nur für diese Installation mit aktivierten Templates-Regeln."
 
-#: includes/class-tct-header-editor.php:351
+#: includes/class-tct-header-editor.php:437
 msgid "¿Publicar esta cabecera para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas."
 msgstr "Diese Kopfzeile für %s auf Desktop und Mobilgeräten veröffentlichen? Die vorherige Veröffentlichung bleibt erhalten. Dies gilt nur für diese Installation mit aktivierten Templates-Regeln."
 
-#: includes/class-tct-header-editor.php:353
+#: includes/class-tct-header-editor.php:439
 msgid "¿Publicar el complemento para %s? Solo se mostrará cuando esté insertado en una plantilla. Para preferencias, comprueba antes la finalidad informada y el consentimiento vigente."
 msgstr "Die Ergänzung für %s veröffentlichen? Sie wird nur angezeigt, wenn sie in eine Vorlage eingefügt ist. Prüfen Sie bei Präferenzen zunächst den angegebenen Zweck und die gültige Einwilligung."
 
-#: includes/class-tct-header-editor.php:354
+#: includes/class-tct-header-editor.php:440
 msgid "¿Recuperar la publicación anterior del complemento?"
 msgstr "Vorherige Veröffentlichung der Ergänzung wiederherstellen?"
 
-#: includes/class-tct-header-editor.php:355
+#: includes/class-tct-header-editor.php:441
 msgid "¿Desactivar este complemento publicado?"
 msgstr "Diese veröffentlichte Ergänzung deaktivieren?"
 
-#: includes/class-tct-header-editor.php:356
+#: includes/class-tct-header-editor.php:442
 msgid "Complemento publicado para este mercado. Guardar borrador no cambia la publicación."
 msgstr "Ergänzung für diesen Markt veröffentlicht. Das Speichern eines Entwurfs ändert die Veröffentlichung nicht."
 
-#: includes/class-tct-header-editor.php:357
+#: includes/class-tct-header-editor.php:443
 msgid "Este complemento todavía no está publicado para este mercado."
 msgstr "Diese Ergänzung wurde für diesen Markt noch nicht veröffentlicht."
 
-#: includes/class-tct-header-editor.php:358
+#: includes/class-tct-header-editor.php:444
 msgid "Complemento publicado, pero las políticas de Templates están suspendidas."
 msgstr "Ergänzung veröffentlicht, aber die Templates-Regeln sind ausgesetzt."
 
-#: includes/class-tct-header-editor.php:359
+#: includes/class-tct-header-editor.php:445
 msgid "Vista previa de ordenador"
 msgstr "Desktop-Vorschau"
 
-#: includes/class-tct-header-editor.php:360
+#: includes/class-tct-header-editor.php:446
 msgid "Vista previa de móvil"
 msgstr "Mobilvorschau"
 
-#: includes/class-tct-header-editor.php:361
+#: includes/class-tct-header-editor.php:447
 msgid "Hay un pie de página publicado para este mercado. Guardar borrador conserva la publicación actual."
 msgstr "Für diesen Markt ist eine Fußzeile veröffentlicht. Das Speichern eines Entwurfs erhält die aktuelle Veröffentlichung."
 
-#: includes/class-tct-header-editor.php:361
+#: includes/class-tct-header-editor.php:447
 msgid "Hay una cabecera publicada para este mercado. Guardar borrador conserva la publicación actual."
 msgstr "Für diesen Markt ist eine Kopfzeile veröffentlicht. Das Speichern eines Entwurfs erhält die aktuelle Veröffentlichung."
 
-#: includes/class-tct-header-editor.php:362
+#: includes/class-tct-header-editor.php:448
 msgid "Este mercado utiliza su pie anterior. Publica el borrador para aplicar el nuevo diseño."
 msgstr "Dieser Markt verwendet seine vorherige Fußzeile. Veröffentlichen Sie den Entwurf, um das neue Design anzuwenden."
 
-#: includes/class-tct-header-editor.php:362
+#: includes/class-tct-header-editor.php:448
 msgid "Este mercado utiliza su cabecera anterior. Publica el borrador para aplicar el nuevo diseño."
 msgstr "Dieser Markt verwendet seine vorherige Kopfzeile. Veröffentlichen Sie den Entwurf, um das neue Design anzuwenden."
 
-#: includes/class-tct-header-editor.php:363
+#: includes/class-tct-header-editor.php:449
 msgid "El pie está publicado, pero las políticas de Templates están suspendidas. Se aplicará al activarlas."
 msgstr "Die Fußzeile ist veröffentlicht, aber die Templates-Regeln sind ausgesetzt. Sie wird bei deren Aktivierung angewendet."
 
-#: includes/class-tct-header-editor.php:363
+#: includes/class-tct-header-editor.php:449
 msgid "La cabecera está publicada, pero las políticas de Templates están suspendidas. Se aplicará al activarlas."
 msgstr "Die Kopfzeile ist veröffentlicht, aber die Templates-Regeln sind ausgesetzt. Sie wird bei deren Aktivierung angewendet."
 
-#: includes/class-tct-header-editor.php:364
+#: includes/class-tct-header-editor.php:450
 msgid "¿Recuperar el pie de página anterior de este mercado? El borrador guardado se conserva."
 msgstr "Vorherige Fußzeile für diesen Markt wiederherstellen? Der gespeicherte Entwurf bleibt erhalten."
 
-#: includes/class-tct-header-editor.php:364
+#: includes/class-tct-header-editor.php:450
 msgid "¿Recuperar la cabecera anterior de este mercado? El borrador guardado se conserva."
 msgstr "Vorherige Kopfzeile für diesen Markt wiederherstellen? Der gespeicherte Entwurf bleibt erhalten."
 
-#: includes/class-tct-header-editor.php:365
+#: includes/class-tct-header-editor.php:451
 msgid "¿Desactivar este pie y recuperar el pie original del tema? El borrador guardado se conserva."
 msgstr "Diese Fußzeile deaktivieren und die ursprüngliche Theme-Fußzeile wiederherstellen? Der gespeicherte Entwurf bleibt erhalten."
 
-#: includes/class-tct-header-editor.php:365
+#: includes/class-tct-header-editor.php:451
 msgid "¿Desactivar esta cabecera y recuperar la cabecera del tema o de la plantilla anterior? El borrador guardado se conserva."
 msgstr "Diese Kopfzeile deaktivieren und die Kopfzeile des Themes oder der vorherigen Vorlage wiederherstellen? Der gespeicherte Entwurf bleibt erhalten."
 
-#: includes/class-tct-header-editor.php:366
+#: includes/class-tct-header-editor.php:452
 msgid "Hay cambios sin guardar en el borrador. Esta acción recargará el editor y los descartará."
 msgstr "Der Entwurf enthält ungespeicherte Änderungen. Dieser Vorgang lädt den Editor neu und verwirft sie."
 
-#: includes/class-tct-header-editor.php:390
+#: includes/class-tct-header-editor.php:476
 msgid "Borrador del pie de página guardado."
 msgstr "Fußzeilenentwurf gespeichert."
 
-#: includes/class-tct-header-editor.php:390
+#: includes/class-tct-header-editor.php:476
 msgid "Borrador de cabecera guardado."
 msgstr "Kopfzeilenentwurf gespeichert."
 
-#: includes/class-tct-header-editor.php:391
+#: includes/class-tct-header-editor.php:477
 msgid "Pie de página publicado para este mercado. Se aplica con las políticas de Templates activadas."
 msgstr "Fußzeile für diesen Markt veröffentlicht. Gilt bei aktivierten Templates-Regeln."
 
-#: includes/class-tct-header-editor.php:391
+#: includes/class-tct-header-editor.php:477
 msgid "Cabecera publicada para este mercado. Se aplica con las políticas de Templates activadas."
 msgstr "Kopfzeile für diesen Markt veröffentlicht. Gilt bei aktivierten Templates-Regeln."
 
-#: includes/class-tct-header-editor.php:392
+#: includes/class-tct-header-editor.php:478
 msgid "Pie de página anterior recuperado. El borrador guardado se conserva."
 msgstr "Vorherige Fußzeile wiederhergestellt. Der gespeicherte Entwurf bleibt erhalten."
 
-#: includes/class-tct-header-editor.php:392
+#: includes/class-tct-header-editor.php:478
 msgid "Cabecera anterior recuperada. El borrador guardado se conserva."
 msgstr "Vorherige Kopfzeile wiederhergestellt. Der gespeicherte Entwurf bleibt erhalten."
 
-#: includes/class-tct-header-editor.php:393
+#: includes/class-tct-header-editor.php:479
 msgid "Pie de página desactivado. Se utiliza de nuevo el pie anterior de la web."
 msgstr "Fußzeile deaktiviert. Die Website verwendet wieder ihre vorherige Fußzeile."
 
-#: includes/class-tct-header-editor.php:393
+#: includes/class-tct-header-editor.php:479
 msgid "Publicación desactivada. Se utiliza de nuevo la cabecera anterior de la web."
 msgstr "Veröffentlichung deaktiviert. Die Website verwendet wieder ihre vorherige Kopfzeile."
 
-#: includes/class-tct-header-editor.php:396
+#: includes/class-tct-header-editor.php:482
 msgid "Borrador guardado."
 msgstr "Entwurf gespeichert."
 
-#: includes/class-tct-header-editor.php:396
+#: includes/class-tct-header-editor.php:482
 msgid "Complemento publicado."
 msgstr "Ergänzung veröffentlicht."
 
-#: includes/class-tct-header-editor.php:396
+#: includes/class-tct-header-editor.php:482
 msgid "Publicación anterior recuperada."
 msgstr "Vorherige Veröffentlichung wiederhergestellt."
 
-#: includes/class-tct-header-editor.php:396
+#: includes/class-tct-header-editor.php:482
 msgid "Complemento desactivado."
 msgstr "Ergänzung deaktiviert."
 
-#: includes/class-tct-header-editor.php:400
+#: includes/class-tct-header-editor.php:486
 msgid "Diseñador del pie de página"
 msgstr "Fußzeileneditor"
 
-#: includes/class-tct-header-editor.php:400
+#: includes/class-tct-header-editor.php:486
 msgid "Diseñador de cabecera"
 msgstr "Kopfzeileneditor"
 
-#: includes/class-tct-header-editor.php:401
+#: includes/class-tct-header-editor.php:487
 msgid "Diseña un complemento reutilizable. Publicar solo habilita su uso cuando se inserta en una plantilla."
 msgstr "Gestalten Sie eine wiederverwendbare Ergänzung. Die Veröffentlichung ermöglicht ihre Verwendung erst beim Einfügen in eine Vorlage."
 
-#: includes/class-tct-header-editor.php:401
+#: includes/class-tct-header-editor.php:487
 msgid "Diseña el pie de página con los mismos bloques que la cabecera. Guardar borrador no cambia el pie público hasta que pulses Publicar."
 msgstr "Gestalten Sie die Fußzeile mit denselben Blöcken wie die Kopfzeile. Das Speichern des Entwurfs ändert die öffentliche Fußzeile erst bei Veröffentlichung."
 
-#: includes/class-tct-header-editor.php:401
+#: includes/class-tct-header-editor.php:487
 msgid "Diseña la cabecera, revisa su vista previa y publica cuando esté preparada. Guardar borrador permite seguir editando sin cambiar la publicación actual."
 msgstr "Gestalten Sie die Kopfzeile, prüfen Sie die Vorschau und veröffentlichen Sie sie, wenn sie fertig ist. Speichern Sie einen Entwurf, um ohne Änderung der aktuellen Veröffentlichung weiterzuarbeiten."
 
-#: includes/class-tct-header-editor.php:404
+#: includes/class-tct-header-editor.php:490
 msgid "Las políticas están suspendidas. Puedes preparar y publicar el pie, pero la web seguirá usando el anterior hasta activar Templates."
 msgstr "Die Regeln sind ausgesetzt. Sie können die Fußzeile vorbereiten und veröffentlichen, aber die Website verwendet die vorherige, bis Templates aktiviert wird."
 
-#: includes/class-tct-header-editor.php:404
+#: includes/class-tct-header-editor.php:490
 msgid "La aplicación de políticas está suspendida. Puedes preparar y publicar la composición, pero la web seguirá usando su cabecera anterior hasta activar el interruptor de Templates."
 msgstr "Die Regelanwendung ist ausgesetzt. Sie können die Komposition vorbereiten und veröffentlichen, aber die Website verwendet die vorherige Kopfzeile, bis der Templates-Schalter aktiviert wird."
 
-#: includes/class-tct-header-editor.php:407
+#: includes/class-tct-header-editor.php:493
 msgid "En otros temas clásicos, coloca [taxocommerce_footer] en el área de pie de página del tema. GeneratePress, Storefront y las partes de pie de los temas de bloques disponen de integración automática."
 msgstr "Platzieren Sie bei anderen klassischen Themes [taxocommerce_footer] im Fußzeilenbereich des Themes. GeneratePress, Storefront und Fußzeilenteile von Block-Themes werden automatisch integriert."
 
-#: includes/class-tct-header-editor.php:407
+#: includes/class-tct-header-editor.php:493
 msgid "La publicación se integra con las plantillas de Templates. En otros temas clásicos, coloca [taxocommerce_header] en el área de cabecera mediante las herramientas del tema. GeneratePress, Storefront y las partes de cabecera de los temas de bloques disponen de integración automática."
 msgstr "Die Veröffentlichung ist in Templates-Vorlagen integriert. Platzieren Sie bei anderen klassischen Themes [taxocommerce_header] mit den Theme-Werkzeugen im Kopfzeilenbereich. GeneratePress, Storefront und Kopfzeilenteile von Block-Themes werden automatisch integriert."
 
-#: includes/class-tct-header-editor.php:429
+#: includes/class-tct-header-editor.php:515
 msgid "Activar memoria comercial: he actualizado la política de cookies y renovado el consentimiento de preferencias cuando corresponde."
 msgstr "Kommerziellen Speicher aktivieren: Ich habe die Cookie-Richtlinie aktualisiert und die Einwilligung für Präferenzen bei Bedarf erneuert."
 
-#: includes/class-tct-header-editor.php:432
+#: includes/class-tct-header-editor.php:518
 msgid "Elementos y configuración"
 msgstr "Elemente und Einstellungen"
 
-#: includes/class-tct-header-editor.php:433
+#: includes/class-tct-header-editor.php:519
 msgid "Estructura y colores"
 msgstr "Struktur und Farben"
 
-#: includes/class-tct-header-editor.php:434
+#: includes/class-tct-header-editor.php:520
 msgid "Número de columnas"
 msgstr "Anzahl der Spalten"
 
-#: includes/class-tct-header-editor.php:438
+#: includes/class-tct-header-editor.php:524
 msgid "Segunda fila"
 msgstr "Zweite Zeile"
 
-#: includes/class-tct-header-editor.php:439
+#: includes/class-tct-header-editor.php:525
 msgid "Mostrar una segunda fila"
 msgstr "Zweite Zeile anzeigen"
 
-#: includes/class-tct-header-editor.php:439
+#: includes/class-tct-header-editor.php:525
 msgid "Mostrar una segunda fila en el pie de página"
 msgstr "Zweite Zeile in der Fußzeile anzeigen"
 
-#: includes/class-tct-header-editor.php:439
+#: includes/class-tct-header-editor.php:525
 msgid "Mostrar una segunda fila bajo la cabecera"
 msgstr "Zweite Zeile unter der Kopfzeile anzeigen"
 
-#: includes/class-tct-header-editor.php:441
+#: includes/class-tct-header-editor.php:527
 msgid "Columnas de la segunda fila"
 msgstr "Spalten der zweiten Zeile"
 
-#: includes/class-tct-header-editor.php:445
+#: includes/class-tct-header-editor.php:531
 msgid "Mostrar separador horizontal entre filas"
 msgstr "Horizontalen Trenner zwischen Zeilen anzeigen"
 
-#: includes/class-tct-header-editor.php:446
+#: includes/class-tct-header-editor.php:532
 msgid "Color del separador"
 msgstr "Trennlinienfarbe"
 
-#: includes/class-tct-header-editor.php:450
+#: includes/class-tct-header-editor.php:536
 msgid "Paleta"
 msgstr "Farbpalette"
 
-#: includes/class-tct-header-editor.php:457
+#: includes/class-tct-header-editor.php:543
 msgid "Añadir bloques"
 msgstr "Blöcke hinzufügen"
 
-#: includes/class-tct-header-editor.php:459
+#: includes/class-tct-header-editor.php:545
 msgid "Editar bloque"
 msgstr "Block bearbeiten"
 
-#: includes/class-tct-header-editor.php:460
+#: includes/class-tct-header-editor.php:370 includes/class-tct-header-editor.php:546
 msgid "Selecciona un bloque para configurarlo."
 msgstr "Wählen Sie einen Block zur Konfiguration aus."
 
-#: includes/class-tct-header-editor.php:463
+#: includes/class-tct-header-editor.php:549
 msgid "Composición"
 msgstr "Komposition"
 
-#: includes/class-tct-header-editor.php:465
+#: includes/class-tct-header-editor.php:551
 msgid "Vista previa del borrador"
 msgstr "Entwurfsvorschau"
 
-#: includes/class-tct-header-editor.php:466
+#: includes/class-tct-header-editor.php:552
 msgid "Vista previa del complemento"
 msgstr "Ergänzungsvorschau"
 
-#: includes/class-tct-header-editor.php:466
+#: includes/class-tct-header-editor.php:552
 msgid "Vista previa del pie de página"
 msgstr "Fußzeilenvorschau"
 
-#: includes/class-tct-header-editor.php:466
+#: includes/class-tct-header-editor.php:552
 msgid "Vista previa de cabecera"
 msgstr "Kopfzeilenvorschau"
 
-#: includes/class-tct-header-editor.php:469
+#: includes/class-tct-header-editor.php:555
 msgid "Publicar aplica las variantes de ordenador y móvil del mercado seleccionado en esta instalación. Se conserva la publicación anterior para recuperarla. La vista previa muestra el diseño con los datos actuales del sitio; enlaces y formularios se prueban en la web."
 msgstr "Die Veröffentlichung wendet Desktop- und Mobil-Layouts für den ausgewählten Markt in dieser Installation an. Die vorherige Veröffentlichung bleibt zur Wiederherstellung erhalten. Die Vorschau verwendet aktuelle Websitedaten; testen Sie Links und Formulare auf der Website."
 
-#: includes/class-tct-header-editor.php:471
+#: includes/class-tct-header-editor.php:557
 msgid "Guardar borrador"
 msgstr "Entwurf speichern"
 
-#: includes/class-tct-header-editor.php:471
+#: includes/class-tct-header-editor.php:557
 msgid "Guardar borrador del pie"
 msgstr "Fußzeilenentwurf speichern"
 
-#: includes/class-tct-header-editor.php:471
+#: includes/class-tct-header-editor.php:557
 msgid "Guardar borrador de cabecera"
 msgstr "Kopfzeilenentwurf speichern"
 
-#: includes/class-tct-header-editor.php:472
+#: includes/class-tct-header-editor.php:558
 msgid "Publicar complemento"
 msgstr "Ergänzung veröffentlichen"
 
-#: includes/class-tct-header-editor.php:472
+#: includes/class-tct-header-editor.php:558
 msgid "Publicar pie de página"
 msgstr "Fußzeile veröffentlichen"
 
-#: includes/class-tct-header-editor.php:472
+#: includes/class-tct-header-editor.php:558
 msgid "Publicar cabecera"
 msgstr "Kopfzeile veröffentlichen"
 
-#: includes/class-tct-header-editor.php:480
+#: includes/class-tct-header-editor.php:566
 msgid "Recuperar complemento anterior"
 msgstr "Vorherige Ergänzung wiederherstellen"
 
-#: includes/class-tct-header-editor.php:480
+#: includes/class-tct-header-editor.php:566
 msgid "Recuperar pie anterior"
 msgstr "Vorherige Fußzeile wiederherstellen"
 
-#: includes/class-tct-header-editor.php:480
+#: includes/class-tct-header-editor.php:566
 msgid "Recuperar cabecera anterior"
 msgstr "Vorherige Kopfzeile wiederherstellen"
 
-#: includes/class-tct-header-editor.php:481
+#: includes/class-tct-header-editor.php:567
 msgid "Desactivar complemento publicado"
 msgstr "Veröffentlichte Ergänzung deaktivieren"
 
-#: includes/class-tct-header-editor.php:481
+#: includes/class-tct-header-editor.php:567
 msgid "Desactivar pie publicado"
 msgstr "Veröffentlichte Fußzeile deaktivieren"
 
-#: includes/class-tct-header-editor.php:481
+#: includes/class-tct-header-editor.php:567
 msgid "Desactivar cabecera publicada"
 msgstr "Veröffentlichte Kopfzeile deaktivieren"
 
-#: includes/class-tct-header-editor.php:484
+#: includes/class-tct-header-editor.php:570
 msgid "Definición para auditoría externa"
 msgstr "Definition für externe Prüfung"
 
-#: includes/class-tct-header-editor.php:485
+#: includes/class-tct-header-editor.php:571
 msgid "El JSON describe el pie del borrador y el HTML corresponde al mismo renderizador que muestra el pie publicado. Puedes copiar o descargar ambos para una auditoría externa. No se envían a terceros."
 msgstr "JSON beschreibt den Fußzeilenentwurf; HTML stammt vom selben Renderer wie die veröffentlichte Fußzeile. Kopieren oder laden Sie beides für eine externe Prüfung herunter. Nichts wird an Dritte gesendet."
 
-#: includes/class-tct-header-editor.php:485
+#: includes/class-tct-header-editor.php:571
 msgid "El JSON describe la estructura y configuración del borrador; el HTML muestra el resultado del mismo renderizador que utiliza la cabecera publicada. Puedes copiarlos o descargarlos para revisarlos fuera de WordPress. Estos campos son de solo lectura y no envían información a terceros."
 msgstr "JSON beschreibt Struktur und Konfiguration des Entwurfs; HTML zeigt die Ausgabe des Renderers der veröffentlichten Kopfzeile. Kopieren oder laden Sie beide zur Prüfung außerhalb von WordPress herunter. Diese Felder sind schreibgeschützt und senden keine Informationen an Dritte."
 
-#: includes/class-tct-header-editor.php:487
+#: includes/class-tct-header-editor.php:573
 msgid "Actualizar vista previa y auditoría"
 msgstr "Vorschau und Prüfung aktualisieren"
 
-#: includes/class-tct-header-editor.php:488
+#: includes/class-tct-header-editor.php:574
 msgid "JSON de la composición"
 msgstr "Layout-JSON"
 
-#: includes/class-tct-header-editor.php:490
+#: includes/class-tct-header-editor.php:576
 msgid "Copiar JSON"
 msgstr "JSON kopieren"
 
-#: includes/class-tct-header-editor.php:490
+#: includes/class-tct-header-editor.php:576
 msgid "Descargar JSON"
 msgstr "JSON herunterladen"
 
-#: includes/class-tct-header-editor.php:491
+#: includes/class-tct-header-editor.php:577
 msgid "HTML generado"
 msgstr "Generiertes HTML"
 
-#: includes/class-tct-header-editor.php:493
+#: includes/class-tct-header-editor.php:579
 msgid "Copiar HTML"
 msgstr "HTML kopieren"
 
-#: includes/class-tct-header-editor.php:493
+#: includes/class-tct-header-editor.php:579
 msgid "Descargar HTML"
 msgstr "HTML herunterladen"
 
@@ -2280,11 +2275,11 @@ msgstr "Kopfzeilenprüfung"
 msgid "Mercado de cabecera no válido."
 msgstr "Ungültiger Kopfzeilenmarkt."
 
-#: includes/class-tct-header-renderer.php:163
+#: includes/class-tct-header-renderer.php:163 includes/class-tct-header-editor.php:311
 msgid "Carrito"
 msgstr "Warenkorb"
 
-#: includes/class-tct-header-renderer.php:166
+#: includes/class-tct-header-renderer.php:166 includes/class-tct-header-editor.php:312
 msgid "Mi cuenta"
 msgstr "Mein Konto"
 
@@ -2296,43 +2291,43 @@ msgstr "Kopfzeilennavigation"
 msgid "Buscar productos"
 msgstr "Produkte suchen"
 
-#: includes/class-tct-header-renderer.php:272
+#: includes/class-tct-header-renderer.php:272 includes/class-tct-header-editor.php:315
 msgid "Teléfono"
 msgstr "Telefon"
 
-#: includes/class-tct-header-renderer.php:273
+#: includes/class-tct-header-renderer.php:273 includes/class-tct-header-editor.php:316
 msgid "Correo electrónico"
 msgstr "E-Mail"
 
-#: includes/class-tct-header-renderer.php:274
+#: includes/class-tct-header-renderer.php:274 includes/class-tct-header-editor.php:320
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
-#: includes/class-tct-header-renderer.php:275
+#: includes/class-tct-header-renderer.php:275 includes/class-tct-header-editor.php:321
 msgid "Web"
 msgstr "Website"
 
-#: includes/class-tct-header-renderer.php:276
+#: includes/class-tct-header-renderer.php:276 includes/class-tct-header-editor.php:322 includes/class-tct-header-editor.php:504
 msgid "España"
 msgstr "Spanien"
 
-#: includes/class-tct-header-renderer.php:277
+#: includes/class-tct-header-renderer.php:277 includes/class-tct-header-editor.php:323 includes/class-tct-header-editor.php:504
 msgid "Francia"
 msgstr "Frankreich"
 
-#: includes/class-tct-header-renderer.php:278
+#: includes/class-tct-header-renderer.php:278 includes/class-tct-header-editor.php:324 includes/class-tct-header-editor.php:504
 msgid "Alemania"
 msgstr "Deutschland"
 
-#: includes/class-tct-header-renderer.php:279
+#: includes/class-tct-header-renderer.php:279 includes/class-tct-header-editor.php:325 includes/class-tct-header-editor.php:504
 msgid "Países Bajos"
 msgstr "Niederlande"
 
-#: includes/class-tct-header-renderer.php:280
+#: includes/class-tct-header-renderer.php:280 includes/class-tct-header-editor.php:326 includes/class-tct-header-editor.php:504
 msgid "Estados Unidos"
 msgstr "Vereinigte Staaten"
 
-#: includes/class-tct-header-renderer.php:282
+#: includes/class-tct-header-renderer.php:282 includes/class-tct-header-editor.php:309
 msgid "Botón"
 msgstr "Schaltfläche"
 
@@ -2824,42 +2819,42 @@ msgstr "Blöcke der zweiten Zeile werden in die erste verschoben. Fortfahren?"
 msgid "Hay cambios sin guardar. ¿Descartarlos?"
 msgstr "Es gibt ungespeicherte Änderungen. Verwerfen?"
 
-#: includes/class-tct-header-editor.php:371
+#: includes/class-tct-header-editor.php:372
 #, php-format
 msgid "¿Eliminar el bloque «%s» del borrador?"
 msgstr "Block „%s“ aus dem Entwurf entfernen?"
 
-#: includes/class-tct-header-editor.php:372
+#: includes/class-tct-header-editor.php:374
 #, php-format
 msgid "%s · Columna %d (%%)"
 msgstr "%s · Spalte %d (%%)"
 
-#: includes/class-tct-header-editor.php:373
+#: includes/class-tct-header-editor.php:376
 #, php-format
 msgid "Fila %d"
 msgstr "Zeile %d"
 
-#: includes/class-tct-header-editor.php:374
+#: includes/class-tct-header-editor.php:378
 #, php-format
 msgid "Imagen seleccionada (ID %d)."
 msgstr "Bild ausgewählt (ID %d)."
 
-#: includes/class-tct-header-editor.php:375
+#: includes/class-tct-header-editor.php:380
 #, php-format
 msgid "Columna %d · Arrastra bloques aquí"
 msgstr "Spalte %d · Blöcke hierher ziehen"
 
-#: includes/class-tct-header-editor.php:376
+#: includes/class-tct-header-editor.php:382
 #, php-format
 msgid "%s. Arrastra para mover entre filas y columnas o usa los selectores."
 msgstr "%s. Ziehen Sie zum Verschieben zwischen Zeilen und Spalten oder verwenden Sie die Auswahlfelder."
 
-#: includes/class-tct-header-editor.php:377
+#: includes/class-tct-header-editor.php:384
 #, php-format
 msgid "Editar %s"
 msgstr "%s bearbeiten"
 
-#: includes/class-tct-header-editor.php:378
+#: includes/class-tct-header-editor.php:386
 #, php-format
 msgid "Eliminar %s"
 msgstr "%s entfernen"
@@ -3035,3 +3030,31 @@ msgstr "Wiederverwendbare Ergänzungen, verwandte Sammlungen und autorisierte Pr
 #: includes/class-tct-manual.php:174
 msgid "Desde 0.4.58 se elimina la clase de reconciliación de descripciones de categorías y su acción de escritura administrativa. No se ejecutan migraciones ni se eliminan registros. Las plantillas conservan el lector de descripciones de seo_nodes y el fallback de WooCommerce; no se altera su orden ni las relaciones SEO."
 msgstr "Seit 0.4.58 sind die Abgleichklasse für Kategoriebeschreibungen und ihre administrative Schreibaktion entfernt. Es werden keine Migrationen durchgeführt oder Datensätze gelöscht. Vorlagen behalten den seo_nodes-Beschreibungsleser und den WooCommerce-Fallback; Reihenfolge und SEO-Beziehungen bleiben unverändert."
+
+#: includes/class-tct-header-editor.php:538
+msgid "Azul profesional"
+msgstr "Professionelles Blau"
+
+#: includes/class-tct-header-editor.php:538
+msgid "Rojo comercial"
+msgstr "Geschäftliches Rot"
+
+#: includes/class-tct-header-editor.php:539
+msgid "Verde natural"
+msgstr "Natürliches Grün"
+
+#: includes/class-tct-header-editor.php:539
+msgid "Marrón cálido"
+msgstr "Warmes Braun"
+
+#: includes/class-tct-header-editor.php:540
+msgid "Gris elegante"
+msgstr "Elegantes Grau"
+
+#: includes/class-tct-header-editor.php:540
+msgid "Violeta moderno"
+msgstr "Modernes Violett"
+
+#: includes/class-tct-header-editor.php:540
+msgid "Blanco limpio"
+msgstr "Klares Weiß"

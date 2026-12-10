@@ -368,13 +368,21 @@ final class TCT_Header_Editor {
                 'Los bloques de la segunda fila pasarán a la primera. ¿Continuar?' => __( 'Los bloques de la segunda fila pasarán a la primera. ¿Continuar?', 'taxocommerce-templates' ),
                 'Hay cambios sin guardar. ¿Descartarlos?' => __( 'Hay cambios sin guardar. ¿Descartarlos?', 'taxocommerce-templates' ),
                 'Selecciona un bloque para configurarlo.' => __( 'Selecciona un bloque para configurarlo.', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
                 '¿Eliminar el bloque «%s» del borrador?' => __( '¿Eliminar el bloque «%s» del borrador?', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
                 '%s · Columna %d (%%)' => __( '%s · Columna %d (%%)', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
                 'Fila %d' => __( 'Fila %d', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
                 'Imagen seleccionada (ID %d).' => __( 'Imagen seleccionada (ID %d).', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
                 'Columna %d · Arrastra bloques aquí' => __( 'Columna %d · Arrastra bloques aquí', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
                 '%s. Arrastra para mover entre filas y columnas o usa los selectores.' => __( '%s. Arrastra para mover entre filas y columnas o usa los selectores.', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
                 'Editar %s' => __( 'Editar %s', 'taxocommerce-templates' ),
+                /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
                 'Eliminar %s' => __( 'Eliminar %s', 'taxocommerce-templates' ),
             ),
             'configs' => $configs,
@@ -493,7 +501,7 @@ final class TCT_Header_Editor {
                 <div class="tct-header-toolbar">
                     <label><?php esc_html_e( 'Mercado', 'taxocommerce-templates' ); ?>
                         <select id="tct-header-market" name="market">
-                            <?php foreach ( array( 'ES' => 'España', 'US' => 'Estados Unidos', 'DE' => 'Alemania', 'NL' => 'Países Bajos', 'FR' => 'Francia' ) as $code => $name ) : ?>
+                            <?php foreach ( array( 'ES' => __( 'España', 'taxocommerce-templates' ), 'US' => __( 'Estados Unidos', 'taxocommerce-templates' ), 'DE' => __( 'Alemania', 'taxocommerce-templates' ), 'NL' => __( 'Países Bajos', 'taxocommerce-templates' ), 'FR' => __( 'Francia', 'taxocommerce-templates' ) ) as $code => $name ) : ?>
                                 <option value="<?php echo esc_attr( $code ); ?>" <?php selected( $market, $code ); ?>><?php echo esc_html( $name ); ?></option>
                             <?php endforeach; ?>
                         </select>
@@ -527,9 +535,9 @@ final class TCT_Header_Editor {
                         </div>
                         <label><?php esc_html_e( 'Paleta', 'taxocommerce-templates' ); ?>
                             <select id="tct-header-palette">
-                                <option value="blue">Azul profesional</option><option value="red">Rojo comercial</option>
-                                <option value="green">Verde natural</option><option value="brown">Marrón cálido</option>
-                                <option value="neutral">Gris elegante</option><option value="violet">Violeta moderno</option><option value="white">Blanco limpio</option>
+                                <option value="blue"><?php esc_html_e( 'Azul profesional', 'taxocommerce-templates' ); ?></option><option value="red"><?php esc_html_e( 'Rojo comercial', 'taxocommerce-templates' ); ?></option>
+                                <option value="green"><?php esc_html_e( 'Verde natural', 'taxocommerce-templates' ); ?></option><option value="brown"><?php esc_html_e( 'Marrón cálido', 'taxocommerce-templates' ); ?></option>
+                                <option value="neutral"><?php esc_html_e( 'Gris elegante', 'taxocommerce-templates' ); ?></option><option value="violet"><?php esc_html_e( 'Violeta moderno', 'taxocommerce-templates' ); ?></option><option value="white"><?php esc_html_e( 'Blanco limpio', 'taxocommerce-templates' ); ?></option>
                             </select>
                         </label>
                         <h3><?php esc_html_e( 'Añadir bloques', 'taxocommerce-templates' ); ?></h3>
