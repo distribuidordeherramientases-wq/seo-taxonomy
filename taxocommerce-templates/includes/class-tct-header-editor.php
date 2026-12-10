@@ -203,12 +203,15 @@ final class TCT_Header_Editor {
         $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin navigation.
         $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-        if ( 'taxocommerce-templates' !== $page || ! in_array( $tab, array( 'header', 'footer' ), true ) ) {
+        if ( 'taxocommerce-templates' !== $page || ! in_array( $tab, array( 'header', 'footer', 'styles' ), true ) ) {
+            return;
+        }
+        wp_enqueue_style( 'tct-header-editor', TCT_URL . 'assets/header-editor.css', array(), TCT_VERSION );
+        if ( 'styles' === $tab ) {
             return;
         }
         $part = 'footer' === $tab ? 'footer' : 'header';
         wp_enqueue_media();
-        wp_enqueue_style( 'tct-header-editor', TCT_URL . 'assets/header-editor.css', array(), TCT_VERSION );
         wp_enqueue_script( 'tct-header-editor', TCT_URL . 'assets/header-editor.js', array(), TCT_VERSION, true );
         $configs = array();
         $publications = array();
