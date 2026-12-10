@@ -1,8 +1,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Templates 0.4.38\n"
+"Project-Id-Version: TaxoCommerce Templates 0.4.58\n"
 "Language: de_DE\n"
+"PO-Revision-Date: 2026-12-10 00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
