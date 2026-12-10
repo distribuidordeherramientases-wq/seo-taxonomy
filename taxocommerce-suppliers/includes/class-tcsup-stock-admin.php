@@ -13,6 +13,27 @@ final class TCSUP_Stock_Admin {
 		add_action( 'admin_post_tcsup_stock_diagnostics', array( __CLASS__, 'download_diagnostics' ) );
 	}
 
+	/** Shared, read-only help for both forms and both manuals. */
+	public static function render_pacing_help() {
+		?>
+		<details class="tcsup-card">
+			<summary><?php esc_html_e( 'Speed levels and safety pauses', 'taxocommerce-suppliers' ); ?></summary>
+			<p><?php esc_html_e( 'Choose level 3 initially. The selected level is a ceiling, not a guaranteed rate. New scans start at level 2 or lower; after 15 consecutive verified HTTP 200 responses within 3 seconds from the same host, speed may increase one level at the end of a block. Slow or blocked responses reduce speed. Unverified results reset the success streak.', 'taxocommerce-suppliers' ); ?></p>
+			<table class="widefat striped">
+				<thead><tr><th scope="col"><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?></th><th scope="col"><?php esc_html_e( 'Requests per block (maximum)', 'taxocommerce-suppliers' ); ?></th><th scope="col"><?php esc_html_e( 'Minimum spacing (seconds)', 'taxocommerce-suppliers' ); ?></th><th scope="col"><?php esc_html_e( 'Block rest (seconds)', 'taxocommerce-suppliers' ); ?></th></tr></thead>
+				<tbody>
+				<?php foreach ( range( 1, 5 ) as $level ) : ?>
+					<?php $limits = TCSUP_Stock_Job::limits( $level ); ?>
+					<tr><th scope="row"><?php echo esc_html( (string) $level ); ?></th><td><?php echo esc_html( (string) $limits[0] ); ?></td><td><?php echo esc_html( (string) $limits[1] ); ?></td><td><?php echo esc_html( (string) $limits[3] ); ?></td></tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+			<p><?php esc_html_e( 'HTTP 202 and 429 defer the affected host for at least 5 minutes; HTTP 401 and 403 for at least 6 hours. Repeated restrictions or a longer Retry-After can extend the wait. HTTP 404 does not change stock. No access restriction is bypassed.', 'taxocommerce-suppliers' ); ?></p>
+			<p><?php esc_html_e( 'Only one synchronization runs at a time. Other schedules wait. These are minimum waits for direct HTTP checks, not completion-time estimates; scheduler delays, memory pressure and provider restrictions can extend them. Google and Bing discovery has separate search limits and direct verification still follows this pacing.', 'taxocommerce-suppliers' ); ?></p>
+		</details>
+		<?php
+	}
+
 	private static function url() {
 		return admin_url( 'admin.php?page=taxocommerce-suppliers&tab=sync' );
 	}
@@ -289,6 +310,7 @@ final class TCSUP_Stock_Admin {
 							<?php endfor; ?>
 						</select>
 					</p>
+					<?php self::render_pacing_help(); ?>
 					<?php if ( current_user_can( 'manage_woocommerce' ) ) : ?>
 						<p><label><input type="checkbox" name="woo" value="1" /> <?php esc_html_e( 'Update WooCommerce stock for the selected supplier', 'taxocommerce-suppliers' ); ?></label></p>
 						<p class="description"><?php esc_html_e( 'Only HTTP 200 with a verified product and explicit availability can change linked WooCommerce stock. Errors preserve stock. Simple published products with status-only stock are supported; quantity-managed products, unverified links and uncertain alternative suppliers are logged without changes.', 'taxocommerce-suppliers' ); ?></p>

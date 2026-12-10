@@ -86,6 +86,23 @@ function tcsup_stock_row( $id, $supplier, $sku, $url ) {
 		'stock_observation_http' => 0, 'stock_observation_error' => '', 'stock_failure_count' => 0, 'stock_job_marker' => '', 'stock_woo_result' => '', 'contexto_comercial' => '', 'precio_sin_iva' => null, 'precio_con_iva' => null, 'iva_porcentaje' => null, 'moneda' => 'EUR',
 	) );
 }
+// The forms and manuals share a closed disclosure generated from the real pacing limits.
+if ( ! function_exists( 'esc_html' ) ) { function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); } }
+if ( ! function_exists( 'esc_html_e' ) ) { function esc_html_e( $value, $domain = '' ) { echo esc_html( $value ); } }
+ob_start();
+TCSUP_Stock_Admin::render_pacing_help();
+$pacing_html = ob_get_clean();
+tcsup_assert( false !== strpos( $pacing_html, '<details class="tcsup-card">' ) && ! preg_match( '/<details[^>]*\bopen\b/', $pacing_html ), 'pacing disclosure closed by default' );
+foreach ( range( 1, 5 ) as $pacing_level ) {
+	$limits = TCSUP_Stock_Job::limits( $pacing_level );
+	$expected_row = '<tr><th scope="row">' . $pacing_level . '</th><td>' . $limits[0] . '</td><td>' . $limits[1] . '</td><td>' . $limits[3] . '</td></tr>';
+	tcsup_assert( false !== strpos( $pacing_html, $expected_row ), 'rendered help matches runtime limits at level ' . $pacing_level );
+}
+$catalog_ui = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-catalog-automation.php' );
+$stock_ui = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-stock-admin.php' );
+$manual_ui = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-manual.php' );
+tcsup_assert( 1 === substr_count( $catalog_ui, 'TCSUP_Stock_Admin::render_pacing_help();' ) && 1 === substr_count( $stock_ui, 'self::render_pacing_help();' ) && 2 === substr_count( $manual_ui, 'TCSUP_Stock_Admin::render_pacing_help();' ), 'shared help included in both synchronization forms and both manuals' );
+tcsup_assert( 1 === preg_match( '/<details class="tcsup-card">\s*<summary>[^\r\n]*How synchronization works/', $catalog_ui ), 'general synchronization guidance is collapsible and closed by default' );
 $adapter = new TCSUP_Stock_Adapter();
 $row = tcsup_stock_row( 1, 'A', 'SKU-1', 'https://a.example/1' );
 $available = $adapter->observe( tcsup_stock_html( tcsup_stock_product( 'SKU-1', 'InStock', 7 ) ), $row );

@@ -326,6 +326,7 @@ final class TCSUP_Catalog_Automation {
 			<p><label><?php esc_html_e( 'Schedule time (site timezone)', 'taxocommerce-suppliers' ); ?> <input name="hour" type="time" required value="<?php echo esc_attr( $plan['hour'] ); ?>"></label>
 				<label><?php esc_html_e( 'Interval (days)', 'taxocommerce-suppliers' ); ?> <input name="days" type="number" min="1" max="7" required value="<?php echo esc_attr( (string) $plan['days'] ); ?>"></label>
 				<label><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?> <select name="level"><?php foreach ( range( 1, 5 ) as $level ) : ?><option value="<?php echo esc_attr( (string) $level ); ?>" <?php selected( $plan['level'], $level ); ?>><?php echo esc_html( (string) $level ); ?></option><?php endforeach; ?></select></label></p>
+			<?php TCSUP_Stock_Admin::render_pacing_help(); ?>
 			<p><label><?php esc_html_e( 'Discovery source', 'taxocommerce-suppliers' ); ?> <select name="search">
 				<option value="" <?php selected( $plan['search'], '' ); ?>><?php esc_html_e( 'Use supplier preferences', 'taxocommerce-suppliers' ); ?></option>
 				<option value="none" <?php selected( $plan['search'], 'none' ); ?>><?php esc_html_e( 'Direct HTTP only (existing inventory)', 'taxocommerce-suppliers' ); ?></option>
@@ -371,11 +372,15 @@ final class TCSUP_Catalog_Automation {
 					<option value="<?php echo esc_attr( $supplier['proveedor'] ); ?>" data-scan-host="<?php echo esc_attr( TCSUP_Profiles::scan_host( $supplier['scan_url'] ?? '' ) ); ?>" data-scan-source="<?php echo esc_attr( $supplier['scan_source'] ?? '' ); ?>"></option>
 				<?php endforeach; ?>
 			</datalist>
-			<p class="description"><a href="<?php echo esc_url( admin_url( 'admin.php?page=taxocommerce-suppliers&tab=providers' ) ); ?>"><?php esc_html_e( 'Supplier management', 'taxocommerce-suppliers' ); ?></a> · <?php esc_html_e( 'Enter a public domain or full HTTP(S) URL. Only the domain is used for discovery; existing products use their own URLs. These preferences prefill new schedules without changing saved schedules or active scans.', 'taxocommerce-suppliers' ); ?></p>
-			<p><?php esc_html_e( 'One worker for all suppliers. Existing inventory uses direct HTTP; optional Google and Bing discovery uses up to one paid search per source and verifies up to 20 candidate URLs. New products are pending, never published. Selling prices are never changed.', 'taxocommerce-suppliers' ); ?></p>
-			<p><?php esc_html_e( 'Schedules use the WordPress timezone and queue behind running or paused jobs. A legacy repeating job must be stopped before the queue can advance.', 'taxocommerce-suppliers' ); ?></p>
-			<p><?php esc_html_e( 'Price updates require a verified offer, matching currency and known tax basis; otherwise existing prices are preserved.', 'taxocommerce-suppliers' ); ?></p>
-			<p><?php esc_html_e( 'Indexed searches are a limited discovery pilot, not a complete catalogue. Configure a public supplier domain and use only public search keywords. A SerpApi key is required; no search runs unless explicitly selected.', 'taxocommerce-suppliers' ); ?></p>
+			<p class="description"><a href="<?php echo esc_url( admin_url( 'admin.php?page=taxocommerce-suppliers&tab=providers' ) ); ?>"><?php esc_html_e( 'Supplier management', 'taxocommerce-suppliers' ); ?></a></p>
+			<details class="tcsup-card">
+				<summary><?php esc_html_e( 'How synchronization works', 'taxocommerce-suppliers' ); ?></summary>
+				<p class="description"><?php esc_html_e( 'Enter a public domain or full HTTP(S) URL. Only the domain is used for discovery; existing products use their own URLs. These preferences prefill new schedules without changing saved schedules or active scans.', 'taxocommerce-suppliers' ); ?></p>
+				<p><?php esc_html_e( 'One worker for all suppliers. Existing inventory uses direct HTTP; optional Google and Bing discovery uses up to one paid search per source and verifies up to 20 candidate URLs. New products are pending, never published. Selling prices are never changed.', 'taxocommerce-suppliers' ); ?></p>
+				<p><?php esc_html_e( 'Schedules use the WordPress timezone and queue behind running or paused jobs. A legacy repeating job must be stopped before the queue can advance.', 'taxocommerce-suppliers' ); ?></p>
+				<p><?php esc_html_e( 'Price updates require a verified offer, matching currency and known tax basis; otherwise existing prices are preserved.', 'taxocommerce-suppliers' ); ?></p>
+				<p><?php esc_html_e( 'Indexed searches are a limited discovery pilot, not a complete catalogue. Configure a public supplier domain and use only public search keywords. A SerpApi key is required; no search runs unless explicitly selected.', 'taxocommerce-suppliers' ); ?></p>
+			</details>
 			<?php
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice after authenticated POST.
 			$notice = isset( $_GET['catalog_notice'] ) && is_string( $_GET['catalog_notice'] ) ? sanitize_key( wp_unslash( $_GET['catalog_notice'] ) ) : '';
