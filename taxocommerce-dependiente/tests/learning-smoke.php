@@ -41,7 +41,7 @@ $checks=array(
     (strpos($academy,"if('completed'===\$status)")!==false && strpos($academy,"'lesson'=>12,'phase'=>'maintenance'")!==false && strpos($academy,"self::log('l11_completed'")!==false),
     strpos($intelligence,'const INTERPRETER_EVALUATOR_REVISION')!==false,
     strpos($intelligence,'const INTERPRETER_PROGRESS')!==false,
-    strpos($intelligence,'self::evaluate_row( 9, $row, \'\' )')!==false,
+    strpos($intelligence,'self::evaluate_row( 9, $row, \'\', true )')!==false,
     strpos($intelligence,'download_interpreter_audit_json')!==false,
     (strpos($admin,'Intérprete original v1.2.0')!==false && strpos($admin,'M11 · Intérprete original')!==false),
     strpos($academy,'TaxoCommerce_Dependiente_Maintenance::activate')!==false,
