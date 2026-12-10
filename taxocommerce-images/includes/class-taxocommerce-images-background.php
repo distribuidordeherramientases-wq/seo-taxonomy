@@ -211,6 +211,11 @@ final class TaxoCommerce_Images_Background {
 		$job['processed'] = absint( $scan['seen'] ?? 0 );
 		$job['total'] = absint( $scan['total'] ?? 0 );
 		$job['changed'] = absint( $scan['assigned'] ?? 0 );
+		// Older runs have no source breakdown; do not invent one.
+		if ( isset( $scan['assigned_media'], $scan['assigned_supplier'] ) ) {
+			$job['assigned_media'] = absint( $scan['assigned_media'] );
+			$job['assigned_supplier'] = absint( $scan['assigned_supplier'] );
+		}
 		$job['remaining'] = absint( $scan['remaining'] ?? 0 );
 		$job['cursor'] = absint( $scan['cursor'] ?? 0 );
 		return $job;

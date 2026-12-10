@@ -1,3 +1,9 @@
+## [0.2.34] — 2026-12-10 — Origen y trazabilidad de imágenes (#3472)
+
+- Inventario distingue ausencia de destacada local de galería externa potencial. Asignación muestra fuentes propias de Media, imagen externa registrada del producto exacto (sin presumir HTTP 200) o ausencia de origen registrado.
+- Añade contadores `assigned_media` y `assigned_supplier` por pasada, tanto en AJAX como en worker firmado y su estado de progreso. Estados antiguos sin detalle continúan siendo legibles. Sin modificar reglas de asignación, galerías remotas, imágenes existentes, borrados ni cursores.
+- Añade regresión de procedencia en el contrato de integración aislada. Issue #3472.
+
 ## [0.2.33] — 2026-12-09 — Borrado seguro de imágenes (#3457)
 
 - Borrado explícito y definitivo de candidatos sin uso y duplicados del último informe completo. Revalida referencias, huellas y archivos compartidos; protege originales y contenidos activos. Confirmación de copia de seguridad, permisos, lotes regulados, pausa/reanudación y registro de eliminadas, protegidas, errores y tamaño retirado. No elimina durante el análisis ni al abrir la pestaña. Issue #3457.

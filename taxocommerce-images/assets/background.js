@@ -54,6 +54,9 @@
             : 'Sin recuento disponible todavía';
         if (job.changed) { text += ' · modificadas/asignadas ' + job.changed; }
         if (typeof job.remaining !== 'undefined') { text += ' · pendientes ' + job.remaining; }
+        if (panel.getAttribute('data-tci-bg-mode') === 'assignment_product' && typeof job.assigned_media !== 'undefined' && typeof job.assigned_supplier !== 'undefined') {
+            text += ' · ' + (cfg.sourceMedia || 'Media') + ' ' + job.assigned_media + ' · ' + (cfg.sourceSupplier || 'Proveedor') + ' ' + job.assigned_supplier;
+        }
         if (job.last_batch) { text += ' · lote ' + (job.last_batch.items || 0) + ' · ' + (job.last_batch.elapsed || 0) + ' s · siguiente ' + (job.last_batch.next_batch || 0); }
         if (job.dispatch_error) { text += ' · ' + job.dispatch_error; }
         if (panel.getAttribute('data-tci-bg-mode').indexOf('assignment_') === 0 && panel.parentElement) {

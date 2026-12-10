@@ -786,6 +786,8 @@ final class TaxoCommerce_Images_Assignment {
 			remove_filter( 'terms_clauses', $term_filter, 10 );
 		}
 		$assigned = 0;
+		$assigned_media = 0;
+		$assigned_supplier = 0;
 		$seen = 0;
 		$priority = TaxoCommerce_Images_Load::priority( $process );
 		$budget = array( 1 => 3, 2 => 5, 3 => 6, 4 => 8, 5 => 11 )[ $priority ];
@@ -804,6 +806,7 @@ final class TaxoCommerce_Images_Assignment {
 			}
 			if ( $attachment && self::apply( $scope, $id, $attachment ) ) {
 				++$assigned;
+				if ( $candidates ) { ++$assigned_media; } else { ++$assigned_supplier; }
 				if ( 'product' === $scope ) { update_post_meta( $id, '_taxocommerce_images_supplier_assignment', array( 'status' => 'assigned', 'attachment_id' => $attachment, 'source' => $candidates ? 'media' : 'supplier', 'at' => current_time( 'mysql' ) ) ); }
 			} elseif ( $attachment && 'product' === $scope && ! self::has_image( $scope, $id ) ) {
 				update_post_meta( $id, '_taxocommerce_images_supplier_assignment', array( 'status' => 'pending', 'code' => 'tci_supplier_assign_failed', 'at' => current_time( 'mysql' ) ) );
@@ -812,7 +815,7 @@ final class TaxoCommerce_Images_Assignment {
 			$after_id = max( $after_id, $id );
 		}
 		$all = self::missing( $scope, 1, 1 );
-		return array( 'seen' => $seen, 'assigned' => $assigned, 'cursor' => $after_id, 'remaining' => $all['total'], 'done' => ( $seen === count( $report['items'] ) && $seen < $limit ) || 0 === $all['total'], 'batch' => $limit );
+		return array( 'seen' => $seen, 'assigned' => $assigned, 'assigned_media' => $assigned_media, 'assigned_supplier' => $assigned_supplier, 'cursor' => $after_id, 'remaining' => $all['total'], 'done' => ( $seen === count( $report['items'] ) && $seen < $limit ) || 0 === $all['total'], 'batch' => $limit );
 	}
 
 	/** Registered active URLs for this exact product; never infer identity by title. */
@@ -1003,6 +1006,8 @@ final class TaxoCommerce_Images_Assignment {
 					'total'        => absint( $initial['total'] ?? 0 ),
 					'seen'         => 0,
 					'assigned'     => 0,
+					'assigned_media' => 0,
+					'assigned_supplier' => 0,
 					'remaining'    => absint( $initial['total'] ?? 0 ),
 					'started_at'   => current_time( 'mysql' ),
 					'completed_at' => '',
@@ -1019,6 +1024,9 @@ final class TaxoCommerce_Images_Assignment {
 			$state['cursor']    = absint( $result['cursor'] ?? 0 );
 			$state['seen']      = absint( $state['seen'] ?? 0 ) + absint( $result['seen'] ?? 0 );
 			$state['assigned']  = absint( $state['assigned'] ?? 0 ) + absint( $result['assigned'] ?? 0 );
+			// Only successful assignments count; supplier URLs alone never count as imported.
+			$state['assigned_media'] = absint( $state['assigned_media'] ?? 0 ) + absint( $result['assigned_media'] ?? 0 );
+			$state['assigned_supplier'] = absint( $state['assigned_supplier'] ?? 0 ) + absint( $result['assigned_supplier'] ?? 0 );
 			$state['remaining'] = absint( $result['remaining'] ?? 0 );
 			$state['status']    = ! empty( $result['done'] ) ? 'complete' : 'running';
 			if ( 'complete' === $state['status'] ) {
@@ -1087,6 +1095,8 @@ final class TaxoCommerce_Images_Assignment {
 			$state['cursor'] = absint( $result['cursor'] ?? 0 );
 			$state['seen'] = absint( $state['seen'] ?? 0 ) + absint( $result['seen'] ?? 0 );
 			$state['assigned'] = absint( $state['assigned'] ?? 0 ) + absint( $result['assigned'] ?? 0 );
+			$state['assigned_media'] = absint( $state['assigned_media'] ?? 0 ) + absint( $result['assigned_media'] ?? 0 );
+			$state['assigned_supplier'] = absint( $state['assigned_supplier'] ?? 0 ) + absint( $result['assigned_supplier'] ?? 0 );
 			$state['remaining'] = absint( $result['remaining'] ?? 0 );
 			$state['status'] = ! empty( $result['done'] ) ? 'complete' : 'running';
 			if ( 'complete' === $state['status'] ) {
