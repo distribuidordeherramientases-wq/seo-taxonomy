@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.57
+Stable tag: 0.4.58
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,11 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.58 =
+* Remove the obsolete SEO content reconciliation tab and its write handler. Preserve existing descriptions, SEO relations and public template readers. Issue #3481.
+
+* Complete user and developer style documentation, localize editor controls and palettes, and synchronize 735 messages in each of the five PO/MO catalogs and the POT. Add coverage regression checks.
 
 = 0.4.57 =
 * Reusable complement editor and scoped catalogue collections; optional local visitor preferences, no new visitor database. Issue #3474.

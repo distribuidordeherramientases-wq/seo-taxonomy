@@ -124,17 +124,25 @@ $wpdb->before_query = static function () { $GLOBALS['header_options']['tct_heade
 expect_render( is_wp_error( TCT_Header_Publication::change( 'DE', 'publish', $a, '' ) ), 'simultaneous first publication cannot be overwritten by INSERT' );
 expect_render( 'first-winner' === revision_for( 'DE' ), 'atomic insertion preserves its winner' );
 
-$_POST = array( 'market' => 'ES', 'header_operation' => 'save', 'header_json' => json_encode( $b ) );
+$_POST = array( 'action' => 'tct_header_audit', 'market' => 'ES', 'header_operation' => 'save', 'header_json' => json_encode( $b ) );
 $GLOBALS['header_authorized'] = false;
 expect_render( 403 === header_response( array( 'TCT_Header_Publication', 'ajax_audit' ) )['status'], 'audit requires administrator capability' );
+$_POST['action'] = 'tct_header_publication';
 expect_render( 403 === header_response( array( 'TCT_Header_Publication', 'handle' ) )['status'], 'restore requires administrator capability' );
+$_POST['action'] = 'tct_header_save';
 expect_render( isset( header_response( array( 'TCT_Header_Editor', 'save' ) )['die'] ), 'save/publication requires administrator capability' );
 $GLOBALS['header_authorized'] = true;
 $GLOBALS['header_nonce_valid'] = false;
+$_POST['action'] = 'tct_header_audit';
 expect_render( 'nonce' === header_response( array( 'TCT_Header_Publication', 'ajax_audit' ) ), 'audit requires nonce' );
+$_POST['action'] = 'tct_header_save';
 expect_render( 'nonce' === header_response( array( 'TCT_Header_Editor', 'save' ) ), 'save/publication requires nonce' );
+$_POST['action'] = 'tct_header_publication';
 expect_render( 'nonce' === header_response( array( 'TCT_Header_Publication', 'handle' ) ), 'restore/disable requires nonce' );
 $GLOBALS['header_nonce_valid'] = true;
+$_POST['action'] = 'tct_invalid_audit';
+expect_render( 400 === header_response( array( 'TCT_Header_Publication', 'ajax_audit' ) )['status'], 'unknown audit action rejected' );
+$_POST['action'] = 'tct_header_save';
 $before_active = TCT_Header_Publication::active( 'ES' );
 expect_render( isset( header_response( array( 'TCT_Header_Editor', 'save' ) )['redirect'] ), 'real save handler redirects after persistence' );
 expect_render( $before_active === TCT_Header_Publication::active( 'ES' ), 'real save handler does not publish' );
@@ -142,6 +150,7 @@ $_POST['header_operation'] = 'publish';
 $_POST['header_revision'] = revision_for( 'ES' );
 expect_render( isset( header_response( array( 'TCT_Header_Editor', 'save' ) )['redirect'] ), 'real publish handler uses the submitted validated snapshot' );
 expect_render( 'Cabecera B' === TCT_Header_Publication::active( 'ES' )['mobile']['blocks'][0]['text'], 'real handler publishes mobile as well as desktop' );
+$_POST['action'] = 'tct_header_audit';
 expect_render( true === header_response( array( 'TCT_Header_Publication', 'ajax_audit' ) )['success'], 'authorized AJAX audit responds successfully' );
 
 // Accepting a style saves a draft JSON only; publishing requires the separate action.

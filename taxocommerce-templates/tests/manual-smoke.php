@@ -39,6 +39,13 @@ $html = ob_get_clean();
 foreach ( array(
     'Manual de usuario',
     'Manual técnico',
+    'Complementos',
+    '4.5 Estilos generales y particulares',
+    'Estilos: esquema, almacenamiento y resolución',
+    'tct_style_draft_save',
+    'style-model.json',
+    'Ya no existe la herramienta manual de sincronización de Contenido SEO.',
+    'Desde 0.4.58 se elimina la clase de reconciliación de descripciones de categorías',
     'Diagnóstico y resolución de incidencias',
     'Aplicación de políticas',
     'Enrutamiento',
