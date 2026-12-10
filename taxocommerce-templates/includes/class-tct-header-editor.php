@@ -47,7 +47,7 @@ final class TCT_Header_Editor {
             return array(
                 'palette' => 'white', 'columns' => array( 100 ), 'second_row' => false,
                 'second_columns' => array( 100 ), 'separator_enabled' => false, 'separator_color' => '#ffffff',
-                'blocks' => array( array( 'id' => 'collection-1', 'type' => 'collection', 'row' => 0, 'column' => 0, 'enabled' => true, 'collection_limit' => 8, 'collection_columns' => 3, 'collection_scope' => 'related' === substr( $part, 11, 7 ) ? 'related' : 'all', 'collection_parent' => 0, 'collection_summary' => true ) ),
+                'blocks' => array( array( 'id' => 'collection-1', 'type' => 'collection', 'row' => 0, 'column' => 0, 'enabled' => true, 'collection_limit' => 8, 'collection_columns' => 2, 'collection_scope' => 'related' === substr( $part, 11, 7 ) ? 'related' : 'all', 'collection_parent' => 0, 'collection_summary' => true ) ),
             );
         }
         if ( 'footer' === $part ) {
@@ -348,6 +348,10 @@ final class TCT_Header_Editor {
                 'auditUnavailable' => __( 'Espera a que termine la generación del HTML.', 'taxocommerce-templates' ),
                 /* translators: %s: selected market code. */
                 'publishConfirm' => ( 'footer' === $part ? __( '¿Publicar este pie de página para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas.', 'taxocommerce-templates' ) : __( '¿Publicar esta cabecera para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas.', 'taxocommerce-templates' ) ),
+                /* translators: %s: selected market name. */
+                'complementPublishConfirm' => __( '¿Publicar el complemento para %s? Solo se mostrará cuando esté insertado en una plantilla. Para preferencias, comprueba antes la finalidad informada y el consentimiento vigente.', 'taxocommerce-templates' ),
+                'complementRestoreConfirm' => __( '¿Recuperar la publicación anterior del complemento?', 'taxocommerce-templates' ),
+                'complementDisableConfirm' => __( '¿Desactivar este complemento publicado?', 'taxocommerce-templates' ),
                 'previewDesktop' => __( 'Vista previa de ordenador', 'taxocommerce-templates' ),
                 'previewMobile' => __( 'Vista previa de móvil', 'taxocommerce-templates' ),
                 'publicationActive' => ( 'footer' === $part ? __( 'Hay un pie de página publicado para este mercado. Guardar borrador conserva la publicación actual.', 'taxocommerce-templates' ) : __( 'Hay una cabecera publicada para este mercado. Guardar borrador conserva la publicación actual.', 'taxocommerce-templates' ) ),
