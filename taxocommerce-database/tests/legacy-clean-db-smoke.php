@@ -55,6 +55,11 @@ tcdb_legacy_assert( false !== strpos( $cleanup, 'seo_clean_db_analyze_relations(
 tcdb_legacy_assert( false !== strpos( $cleanup, 'seo_clean_db_render_bulk_accept_lock_section(' ), 'Supplier lock checks' );
 tcdb_legacy_assert( false !== strpos( $cleanup, 'seo_clean_db_get_multiple_ambito_products(' ), 'Multiple scope checks' );
 tcdb_legacy_assert( false !== strpos( $cleanup, 'seo_clean_db_get_broken_categories(' ), 'Broken category checks' );
+foreach ( array( 'seo_clean_db_render_tabs', 'seo_clean_db_reset_multiple_role_objects' ) as $retired ) {
+    tcdb_legacy_assert( ! function_exists( 'TCDB_Legacy\\' . $retired ), 'Unused helper retired: ' . $retired );
+}
+tcdb_legacy_assert( function_exists( 'TCDB_Legacy\\seo_clean_db_reset_registered_object' ), 'Individual object repair retained' );
+tcdb_legacy_assert( false !== strpos( $cleanup, 'case \'reset_registered_object\':' ), 'Individual repair action retained' );
 $one = \TCDB_Legacy\seo_clean_db_transactional_delete_ids( 'relations', range( 1, 1201 ) );
 tcdb_legacy_assert( 1201 === $one['deleted'], 'More than 100 IDs deleted in one operation' );
 tcdb_legacy_assert( 3 === count( array_filter( $wpdb->queries, static function ( $q ) { return false !== strpos( $q, 'DELETE FROM' ); } ) ), 'Three SQL batches 500+500+201' );

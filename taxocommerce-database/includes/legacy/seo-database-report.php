@@ -665,34 +665,6 @@ function seo_data_export_table_sql(): void
 
 
 /**
- * Centro global de operaciones, auditoría y rollback.
- */
-function seo_data_table_exists(string $table): bool
-{
-    global $wpdb;
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Administrative live database diagnosis; stale cached results would conceal changes.
-    return $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) === $table;
-}
-
-function seo_data_render_pagination(int $total, int $per_page, int $paged): void
-{
-    $pages = max(1, (int) ceil($total / $per_page));
-    if ($pages <= 1) {
-        return;
-    }
-    $links = paginate_links([
-        'base' => add_query_arg('paged', '%#%'),
-        'format' => '',
-        'current' => $paged,
-        'total' => $pages,
-        'type' => 'list',
-    ]);
-    if ($links) {
-        echo '<div class="tablenav"><div class="tablenav-pages">' . wp_kses_post($links) . '</div></div>';
-    }
-}
-
-/**
  * Exporta todas las tablas a un ZIP.
  */
 function seo_data_export_all(): void
