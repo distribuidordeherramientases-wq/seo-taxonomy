@@ -40,7 +40,7 @@
             globe: 'Web', flag_es: 'España', flag_fr: 'Francia',
             flag_de: 'Alemania', flag_nl: 'Países Bajos', flag_us: 'Estados Unidos'
         };
-        var device = 'desktop', selected = '', dirty = false;
+        var device = 'desktop', selected = '', styleOpenId = '', dirty = false;
         var all = JSON.parse(JSON.stringify(config.configs));
         function current() { return all[market.value][device]; }
         function el(tag, text, className) {
@@ -73,6 +73,7 @@
             var id = type + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000);
             current().blocks.push({ id: id, type: type, row: 0, column: 0, text: '', url: '', image_id: 0, button_style: 'text', icon: 'phone', enabled: true });
             selected = id;
+            styleOpenId = '';
             changed();
             draw();
         }
@@ -93,6 +94,7 @@
             }
             rows.splice(before, 0, item);
             selected = id;
+            styleOpenId = '';
             changed();
             draw();
         }
@@ -116,6 +118,7 @@
         function switchDevice(next) {
             device = next;
             selected = '';
+            styleOpenId = '';
             draw();
         }
         function setColumns(count) {
@@ -165,6 +168,210 @@
             renderWidthInputs(widths, 'columns', 'Fila 1');
             renderWidthInputs(secondWidths, 'second_columns', 'Fila 2');
         }
+        // Reused by all block types, both Header and Footer, desktop and mobile.
+        var styleDialog = el('dialog', null, 'tct-style-dialog');
+        styleDialog.setAttribute('aria-modal', 'true');
+        document.body.appendChild(styleDialog);
+        var styleStatus = null;
+        function closeStyleModal() {
+            if (typeof styleDialog.close === 'function' && styleDialog.open) { styleDialog.close(); }
+            else { styleDialog.removeAttribute('open'); }
+        }
+        function openStyleModal(block) {
+            var schema = config.styleSchema || {};
+            var typeName = Object.keys(schema).find(function (name) {
+                return (schema[name].blocks || []).indexOf(block.type) >= 0;
+            });
+            var definition = typeName ? schema[typeName] : null;
+            var toggles = typeName && config.styleModel.types ? config.styleModel.types[typeName] : null;
+            var properties = definition ? (definition.properties || {}) : {};
+            var allowed = Object.keys(properties).filter(function (name) {
+                var field = properties[name];
+                return toggles && toggles.properties && toggles.properties[name] === true &&
+                    (!field.blocks || field.blocks.indexOf(block.type) >= 0);
+            });
+            var working = JSON.parse(JSON.stringify(block.style || {}));
+            styleDialog.replaceChildren();
+            var heading = el('h2', (labels[block.type] || block.type) + ' · ' + block.id);
+            heading.id = 'tct-style-dialog-title';
+            styleDialog.setAttribute('aria-labelledby', heading.id);
+            styleDialog.appendChild(heading);
+            styleDialog.appendChild(el('p', (definition ? definition.label : block.type) + ' · ' +
+                (message('styleBlock') || 'Elemento') + ': ' + block.id, 'description'));
+            var alert = el('p', '', 'tct-style-feedback');
+            alert.setAttribute('role', 'alert');
+
+            if (!allowed.length) {
+                styleDialog.appendChild(el('p', message('styleNoFields') || 'Habilita las propiedades en Estilos.', 'notice notice-warning inline'));
+                var link = el('a', 'Abrir Gestor de estilos');
+                link.href = config.styleSettingsUrl || '#';
+                styleDialog.appendChild(link);
+            }
+
+            allowed.forEach(function (name) {
+                var field = properties[name];
+                var globals = (config.styleModel && config.styleModel.globals) || {};
+                var general = globals[name];
+                var individualized = working[name] !== undefined;
+                var inherited = !field.instance_only && Array.isArray(working.inherit) &&
+                    working.inherit.indexOf(name) >= 0 && !individualized;
+                var group = el('div', null, 'tct-style-property');
+                group.appendChild(el('strong', field.label));
+                var state = el('small', '', 'tct-style-state');
+                group.appendChild(state);
+                var inheritToggle = null;
+                if (!field.instance_only) {
+                    var inheritLabel = el('label', null, 'tct-style-inherit');
+                    inheritToggle = el('input');
+                    inheritToggle.type = 'checkbox';
+                    inheritToggle.checked = inherited;
+                    inheritLabel.appendChild(inheritToggle);
+                    inheritLabel.appendChild(el('span', message('styleInherit') || 'Usar valor general'));
+                    group.appendChild(inheritLabel);
+                }
+                var wrap = el('label', null, 'tct-header-field');
+                var input;
+                if (field.type === 'select') {
+                    input = el('select');
+                    Object.keys(field.options || {}).forEach(function (value) {
+                        var option = el('option', field.options[value]);
+                        option.value = value;
+                        input.appendChild(option);
+                    });
+                } else {
+                    input = el('input');
+                    input.type = field.type === 'color' ? 'color' : 'number';
+                    ['min', 'max', 'step'].forEach(function (limit) {
+                        if (field[limit] !== undefined) { input[limit] = String(field[limit]); }
+                    });
+                }
+                var initial = individualized ? working[name] : (field.instance_only ? 'default' : general);
+                input.value = String(initial);
+                input.disabled = inherited;
+                wrap.appendChild(input);
+                if (field.unit) { wrap.appendChild(el('span', field.unit)); }
+                group.appendChild(wrap);
+
+                function refreshState() {
+                    var custom = working[name] !== undefined;
+                    var useGeneral = Array.isArray(working.inherit) && working.inherit.indexOf(name) >= 0 && !custom;
+                    if (inheritToggle) { inheritToggle.checked = useGeneral; }
+                    input.disabled = useGeneral;
+                    state.textContent = custom ? ' · Valor personalizado' :
+                        useGeneral ? ' · Valor general' : ' · Aspecto original';
+                }
+                function withoutInheritance() {
+                    working.inherit = (working.inherit || []).filter(function (key) { return key !== name; });
+                }
+                input.addEventListener(field.type === 'color' ? 'input' : 'change', function () {
+                    var next = field.type === 'number' ? Number(input.value) : input.value;
+                    if (field.type === 'number' && (input.value.trim() === '' || !Number.isFinite(next) ||
+                        next < field.min || next > field.max ||
+                        (Number(field.step) === 1 && !Number.isInteger(next)))) {
+                        input.setCustomValidity('Valor fuera del intervalo permitido.');
+                        input.reportValidity();
+                        return;
+                    }
+                    input.setCustomValidity('');
+                    working[name] = next;
+                    withoutInheritance();
+                    refreshState();
+                });
+                if (inheritToggle) {
+                    inheritToggle.addEventListener('change', function () {
+                        if (inheritToggle.checked) {
+                            delete working[name];
+                            withoutInheritance();
+                            working.inherit.push(name);
+                        } else {
+                            withoutInheritance();
+                            working[name] = field.type === 'number' ? Number(general) : general;
+                            input.value = String(general);
+                        }
+                        refreshState();
+                    });
+                }
+                var reset = btn(message('styleReset') || 'Quitar personalización', function () {
+                    delete working[name];
+                    withoutInheritance();
+                    input.value = String(field.instance_only ? 'default' : general);
+                    input.setCustomValidity('');
+                    refreshState();
+                });
+                reset.classList.add('tct-style-reset');
+                group.appendChild(reset);
+                if (name === 'text_tag') {
+                    group.appendChild(el('p', message('styleSemantic') || 'H1, H2 y H3 modifican la etiqueta HTML real.', 'description'));
+                }
+                refreshState();
+                styleDialog.appendChild(group);
+            });
+
+            var actions = el('div', null, 'tct-style-actions');
+            var cancel = btn(message('styleCancel') || 'Cancelar', closeStyleModal);
+            actions.appendChild(cancel);
+            if (allowed.length) {
+                var accept = btn(message('styleAccept') || 'Aceptar y guardar borrador', function () {
+                    if (styleDialog.querySelector(':invalid')) {
+                        styleDialog.querySelector(':invalid').reportValidity();
+                        return;
+                    }
+                    var selectedMarket = market.value;
+                    var proposed = JSON.parse(JSON.stringify(all[selectedMarket]));
+                    var target = proposed[device].blocks.find(function (item) { return item.id === block.id; });
+                    if (!target || !config.styleSaveUrl || !config.styleSaveNonce) {
+                        alert.textContent = message('styleSaveFailed') || 'No se pudieron guardar los estilos.';
+                        return;
+                    }
+                    target.style = JSON.parse(JSON.stringify(working));
+                    var body = new URLSearchParams({
+                        action: 'tct_style_draft_save',
+                        nonce: config.styleSaveNonce,
+                        part: part,
+                        market: selectedMarket,
+                        draft_revision: (config.styleDraftRevisions || {})[selectedMarket] || '',
+                        header_json: JSON.stringify(proposed)
+                    });
+                    accept.disabled = true;
+                    cancel.disabled = true;
+                    alert.textContent = message('styleSaving') || 'Guardando estilos…';
+                    window.fetch(config.styleSaveUrl, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                        body: body.toString()
+                    }).then(function (response) {
+                        return response.json().then(function (data) {
+                            if (!response.ok || !data.success) {
+                                throw new Error(data.data && data.data.message ? data.data.message : (message('styleSaveFailed') || 'Error al guardar.'));
+                            }
+                            return data.data;
+                        });
+                    }).then(function (result) {
+                        all[selectedMarket] = proposed;
+                        config.configs[selectedMarket] = JSON.parse(JSON.stringify(proposed));
+                        config.styleDraftRevisions = config.styleDraftRevisions || {};
+                        config.styleDraftRevisions[selectedMarket] = result.revision;
+                        dirty = false;
+                        selected = block.id;
+                        styleStatus = { id: block.id, text: message('styleSaved') || result.message };
+                        closeStyleModal();
+                        draw();
+                    }).catch(function (error) {
+                        alert.textContent = error.message || (message('styleSaveFailed') || 'No se pudieron guardar los estilos.');
+                        accept.disabled = false;
+                        cancel.disabled = false;
+                    });
+                });
+                accept.classList.add('button-primary');
+                actions.appendChild(accept);
+            }
+            styleDialog.appendChild(alert);
+            styleDialog.appendChild(actions);
+            if (typeof styleDialog.showModal === 'function') { styleDialog.showModal(); }
+            else { styleDialog.setAttribute('open', ''); }
+        }
+
         function renderInspector() {
             inspector.replaceChildren();
             var b = current().blocks.find(function (item) { return item.id === selected; });
@@ -329,33 +536,15 @@
                 menuLabel.appendChild(menus); inspector.appendChild(menuLabel);
             }
 
-            // Shared, opt-in style form. Visibility is controlled centrally
-            // by the installation's JSON model, not duplicated in each editor.
-            var stylePart = config.styleModel && config.styleModel.parts ? config.styleModel.parts[part] : null;
-            if (stylePart && stylePart.text_color) {
-                var stylePanel = el('details', null, 'tct-style-panel');
-                stylePanel.appendChild(el('summary', message('styleLabel') || 'Estilo'));
-                var colorLabel = el('label', null, 'tct-header-field');
-                colorLabel.appendChild(el('span', message('styleColor') || 'Color del texto'));
-                var colorInput = el('input');
-                colorInput.type = 'color';
-                var hasColor = b.style && /^#[0-9a-f]{6}$/i.test(b.style.text_color || '');
-                colorInput.value = hasColor ? b.style.text_color : '#000000';
-                colorInput.addEventListener('input', function () {
-                    if (!b.style || typeof b.style !== 'object') { b.style = {}; }
-                    b.style.text_color = colorInput.value;
-                    changed();
-                });
-                colorLabel.appendChild(colorInput);
-                stylePanel.appendChild(colorLabel);
-                if (hasColor) {
-                    stylePanel.appendChild(btn(message('styleReset') || 'Restablecer color', function () {
-                        delete b.style.text_color;
-                        changed();
-                        draw();
-                    }));
-                }
-                inspector.appendChild(stylePanel);
+
+            // The inspector keeps content controls separate from the shared, ID-scoped style dialog.
+            var styleButton = btn('⚙ ' + (message('styleLabel') || 'Estilo'), function () {
+                openStyleModal(b);
+            }, message('styleGear') || 'Editar estilo del elemento');
+            styleButton.classList.add('tct-style-open');
+            inspector.appendChild(styleButton);
+            if (styleStatus && selected === styleStatus.id) {
+                inspector.appendChild(el('p', styleStatus.text, 'notice notice-success inline'));
             }
             inspector.appendChild(btn('Eliminar bloque', function () { removeBlock(b.id); }));
         }
@@ -397,7 +586,16 @@
                             event.dataTransfer.effectAllowed = 'move';
                         });
                         block.appendChild(el('span', '⠿', 'tct-header-grip'));
-                        block.appendChild(btn(labels[b.type], function () { selected = b.id; draw(); }, 'Editar ' + labels[b.type]));
+                        block.appendChild(btn(labels[b.type], function () { selected = b.id; styleOpenId = ''; draw(); }, 'Editar ' + labels[b.type]));
+                        // Always offer the gear, even if the shop disabled all fields for this type.
+                        var gear = btn('⚙', function () {
+                            selected = b.id;
+                            renderInspector();
+                            openStyleModal(b);
+                        }, message('styleGear') || 'Editar estilo del elemento');
+                        gear.classList.add('tct-style-gear');
+                        gear.setAttribute('aria-label', (message('styleGear') || 'Editar estilo del elemento') + ': ' + (labels[b.type] || b.type) + ' (' + b.id + ')');
+                        block.appendChild(gear);
                         block.appendChild(btn('↑', function () { move(b.id, -1); }, 'Subir'));
                         block.appendChild(btn('↓', function () { move(b.id, 1); }, 'Bajar'));
                         block.appendChild(btn('×', function () { removeBlock(b.id); }, 'Eliminar ' + labels[b.type]));

@@ -91,28 +91,33 @@ $product = wp_insert_post( array( 'post_type' => 'product', 'post_title' => 'Pro
 wp_set_object_terms( $product, array( (int) $cat ), 'product_cat' );
 
 // Exercise the optional supplier registry in this isolated WordPress test only.
-// Both supported ID columns must exclude actively imaged products from counts.
+// External-only products must remain pending until a local featured image exists.
 global $wpdb;
 $supplier_test_table = $wpdb->prefix . 'seo_supplier_images';
 $supplier_table_created = $wpdb->query( $wpdb->prepare(
-	'CREATE TABLE %i (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, product_id BIGINT UNSIGNED NULL, object_id BIGINT UNSIGNED NULL, status VARCHAR(20) NOT NULL, image_url TEXT NOT NULL)',
+	'CREATE TABLE %i (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, product_id BIGINT UNSIGNED NULL, object_id BIGINT UNSIGNED NULL, status VARCHAR(20) NOT NULL, image_url TEXT NOT NULL, is_primary TINYINT NOT NULL DEFAULT 0, position INT NOT NULL DEFAULT 0)',
 	$supplier_test_table
 ) );
 taxocommerce_images_test_assert( false !== $supplier_table_created, 'isolated optional supplier image table created' );
 $supplier_product = wp_insert_post( array( 'post_type' => 'product', 'post_title' => 'Producto con imagen de proveedor', 'post_status' => 'publish' ) );
 $supplier_object = wp_insert_post( array( 'post_type' => 'product', 'post_title' => 'Producto con imagen externa por object_id', 'post_status' => 'publish' ) );
-$wpdb->insert( $supplier_test_table, array( 'product_id' => $supplier_product, 'status' => 'active', 'image_url' => 'https://example.test/a.jpg' ) );
-$wpdb->insert( $supplier_test_table, array( 'object_id' => $supplier_object, 'status' => 'active', 'image_url' => 'https://example.test/b.jpg' ) );
+$primary_url = 'https://93.184.216.34/primary.png';
+$legacy_url = 'https://93.184.216.34/legacy.png';
+$wpdb->insert( $supplier_test_table, array( 'product_id' => $supplier_product, 'status' => 'active', 'image_url' => 'https://93.184.216.34/extra.png', 'position' => 1 ) );
+$wpdb->insert( $supplier_test_table, array( 'product_id' => $supplier_product, 'status' => 'active', 'image_url' => $primary_url, 'is_primary' => 1 ) );
+$wpdb->insert( $supplier_test_table, array( 'product_id' => $supplier_product, 'status' => 'inactive', 'image_url' => 'https://93.184.216.34/inactive.png', 'is_primary' => 1 ) );
+$wpdb->insert( $supplier_test_table, array( 'object_id' => $supplier_object, 'product_id' => $other, 'status' => 'active', 'image_url' => 'https://93.184.216.34/wrong.png', 'is_primary' => 1 ) );
+$wpdb->insert( $supplier_test_table, array( 'object_id' => $supplier_object, 'status' => 'active', 'image_url' => $legacy_url ) );
 $supplier_missing = TaxoCommerce_Images_Assignment::missing( 'product' );
 $supplier_missing_ids = wp_list_pluck( $supplier_missing['items'], 'id' );
 taxocommerce_images_test_assert(
 	in_array( $product, $supplier_missing_ids, true )
-	&& ! in_array( $supplier_product, $supplier_missing_ids, true )
-	&& ! in_array( $supplier_object, $supplier_missing_ids, true )
+	&& in_array( $supplier_product, $supplier_missing_ids, true )
+	&& in_array( $supplier_object, $supplier_missing_ids, true )
 	&& ! TaxoCommerce_Images_Assignment::has_image( 'product', $product )
-	&& TaxoCommerce_Images_Assignment::has_image( 'product', $supplier_product )
-	&& TaxoCommerce_Images_Assignment::has_image( 'product', $supplier_object ),
-	'live supplier images are excluded from missing-product report for both supported ID columns'
+	&& ! TaxoCommerce_Images_Assignment::has_image( 'product', $supplier_product )
+	&& ! TaxoCommerce_Images_Assignment::has_image( 'product', $supplier_object ),
+	'external-only products are included in the missing local featured image report'
 );
 taxocommerce_images_test_assert( array() === TaxoCommerce_Images_Assignment::candidates( 'product', $product ), 'a product cannot use a category or another product photograph' );
 update_post_meta( $product, '_product_image_gallery', (string) $own_image );
@@ -124,6 +129,50 @@ $manual_result = TaxoCommerce_Images_Assignment::assign_from_media( 'product', $
 taxocommerce_images_test_assert( true === $manual_result && $manual_image === (int) get_post_thumbnail_id( $product ), 'administrator can explicitly assign any valid existing Media image' );
 $manual_second = TaxoCommerce_Images_Assignment::assign_from_media( 'product', $product, $cat_image );
 taxocommerce_images_test_assert( is_wp_error( $manual_second ) && $manual_image === (int) get_post_thumbnail_id( $product ), 'manual Media assignment never overwrites an existing image' );
+
+// No live provider calls: use a real PNG fixture with a mocked HTTP response.
+taxocommerce_images_test_assert( array( $primary_url ) === TaxoCommerce_Images_Assignment::supplier_urls( $supplier_product ), 'first active primary URL is selected' );
+taxocommerce_images_test_assert( array( $legacy_url ) === TaxoCommerce_Images_Assignment::supplier_urls( $supplier_object ), 'legacy ID fallback cannot borrow a conflicting product_id' );
+$local_product = wp_insert_post( array( 'post_type' => 'product', 'post_title' => 'Galería propia', 'post_status' => 'publish' ) );
+update_post_meta( $local_product, '_product_image_gallery', (string) $own_image );
+$wpdb->insert( $supplier_test_table, array( 'product_id' => $local_product, 'status' => 'active', 'image_url' => 'https://93.184.216.34/not-needed.png' ) );
+$no_source = wp_insert_post( array( 'post_type' => 'product', 'post_title' => 'Sin fuente', 'post_status' => 'publish' ) );
+wp_set_object_terms( $no_source, array( (int) $cat ), 'product_cat' );
+$broken_source = wp_insert_post( array( 'post_type' => 'product', 'post_title' => 'Fuente no válida', 'post_status' => 'publish' ) );
+$wpdb->insert( $supplier_test_table, array( 'product_id' => $broken_source, 'status' => 'active', 'image_url' => 'https://93.184.216.34/broken.png' ) );
+$fixture = imagecreatetruecolor( 400, 300 );
+imagefill( $fixture, 0, 0, imagecolorallocate( $fixture, 23, 117, 184 ) );
+ob_start();
+imagepng( $fixture );
+$fixture_bytes = ob_get_clean();
+imagedestroy( $fixture );
+$calls = array();
+$mock = static function ( $preempt, $args, $url ) use ( &$calls, $fixture_bytes, $primary_url, $legacy_url ) {
+	$calls[] = $url;
+	if ( ! in_array( $url, array( $primary_url, $legacy_url ), true ) ) {
+		return new WP_Error( 'fixture_http', 'No fixture available' );
+	}
+	file_put_contents( $args['filename'], $fixture_bytes );
+	return array( 'headers' => array(), 'body' => '', 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => $args['filename'] );
+};
+add_filter( 'pre_http_request', $mock, 10, 3 );
+$cursor = 0;
+for ( $i = 0; $i < 25; ++$i ) {
+	$batch = TaxoCommerce_Images_Assignment::process_assignment_batch( 'product', $cursor );
+	taxocommerce_images_test_assert( ! is_wp_error( $batch ), 'product batch completes without a worker error' );
+	$cursor = $batch['cursor'];
+	if ( $batch['done'] ) { break; }
+}
+remove_filter( 'pre_http_request', $mock, 10 );
+$imported = (int) get_post_thumbnail_id( $supplier_product );
+taxocommerce_images_test_assert( $imported > 0 && wp_attachment_is_image( $imported ) && is_file( get_attached_file( $imported ) ), 'supplier image is a real local Media attachment' );
+taxocommerce_images_test_assert( $imported === (int) get_post_thumbnail_id( $supplier_object ), 'identical indexed downloaded bytes reuse the same Media attachment' );
+taxocommerce_images_test_assert( $own_image === (int) get_post_thumbnail_id( $local_product ), 'own gallery is preferred over provider downloads' );
+taxocommerce_images_test_assert( ! get_post_thumbnail_id( $no_source ) && ! get_post_thumbnail_id( $broken_source ), 'no source or HTTP failure stays pending rather than borrowing a category image' );
+taxocommerce_images_test_assert( array( $primary_url, $legacy_url, 'https://93.184.216.34/broken.png' ) === $calls, 'only eligible supplier images are downloaded and no whole gallery is copied' );
+taxocommerce_images_test_assert( $manual_image === (int) get_post_thumbnail_id( $product ) && $other_image === (int) get_post_thumbnail_id( $other ), 'existing images remain unchanged' );
+taxocommerce_images_test_assert( 3 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE product_id = %d', $supplier_test_table, $supplier_product ) ), 'external gallery is preserved' );
+taxocommerce_images_test_assert( 'pending' === get_post_meta( $no_source, '_taxocommerce_images_supplier_assignment', true )['status'], 'manual fallback has a persisted result' );
 
 $baseline = TaxoCommerce_Images_Assignment::missing( 'page', 1, 1 )['total'];
 $pages = array();

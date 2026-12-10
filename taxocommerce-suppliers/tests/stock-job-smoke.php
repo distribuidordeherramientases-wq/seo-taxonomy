@@ -86,6 +86,23 @@ function tcsup_stock_row( $id, $supplier, $sku, $url ) {
 		'stock_observation_http' => 0, 'stock_observation_error' => '', 'stock_failure_count' => 0, 'stock_job_marker' => '', 'stock_woo_result' => '', 'contexto_comercial' => '', 'precio_sin_iva' => null, 'precio_con_iva' => null, 'iva_porcentaje' => null, 'moneda' => 'EUR',
 	) );
 }
+// The forms and manuals share a closed disclosure generated from the real pacing limits.
+if ( ! function_exists( 'esc_html' ) ) { function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); } }
+if ( ! function_exists( 'esc_html_e' ) ) { function esc_html_e( $value, $domain = '' ) { echo esc_html( $value ); } }
+ob_start();
+TCSUP_Stock_Admin::render_pacing_help();
+$pacing_html = ob_get_clean();
+tcsup_assert( false !== strpos( $pacing_html, '<details class="tcsup-card">' ) && ! preg_match( '/<details[^>]*\bopen\b/', $pacing_html ), 'pacing disclosure closed by default' );
+foreach ( range( 1, 5 ) as $pacing_level ) {
+	$limits = TCSUP_Stock_Job::limits( $pacing_level );
+	$expected_row = '<tr><th scope="row">' . $pacing_level . '</th><td>' . $limits[0] . '</td><td>' . $limits[1] . '</td><td>' . $limits[3] . '</td></tr>';
+	tcsup_assert( false !== strpos( $pacing_html, $expected_row ), 'rendered help matches runtime limits at level ' . $pacing_level );
+}
+$catalog_ui = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-catalog-automation.php' );
+$stock_ui = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-stock-admin.php' );
+$manual_ui = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcsup-manual.php' );
+tcsup_assert( 1 === substr_count( $catalog_ui, 'TCSUP_Stock_Admin::render_pacing_help();' ) && 1 === substr_count( $stock_ui, 'self::render_pacing_help();' ) && 2 === substr_count( $manual_ui, 'TCSUP_Stock_Admin::render_pacing_help();' ), 'shared help included in both synchronization forms and both manuals' );
+tcsup_assert( 1 === preg_match( '/<details class="tcsup-card">\s*<summary>[^\r\n]*How synchronization works/', $catalog_ui ), 'general synchronization guidance is collapsible and closed by default' );
 $adapter = new TCSUP_Stock_Adapter();
 $row = tcsup_stock_row( 1, 'A', 'SKU-1', 'https://a.example/1' );
 $available = $adapter->observe( tcsup_stock_html( tcsup_stock_product( 'SKU-1', 'InStock', 7 ) ), $row );
@@ -399,6 +416,73 @@ tcsup_assert( 100 === count( $page['rows'] ) && null !== $page['next_after'], 'l
 $diag['after'] = $page['next_after'];
 $page = TCSUP_Stock_Store::diagnostics( $diag );
 tcsup_assert( 8 === count( $page['rows'] ) && null === $page['next_after'], 'subsequent report page includes legacy observations without rescan' );
+TCSUP_Stock_Job::command( 'stop' );
+
+// Adaptive direct pacing: exercise real worker checkpoints without waiting or making live HTTP requests.
+$db = new TCSUP_Stock_Test_DB();
+$GLOBALS['wpdb'] = $db;
+$GLOBALS['tcsup_smoke_options'] = array();
+$GLOBALS['tcsup_stock_http'] = array();
+$GLOBALS['tcsup_stock_responses'] = array();
+for ( $id = 1; $id <= 55; ++$id ) {
+	$url = 'https://pace.example/' . $id;
+	$db->rows[ $id ] = tcsup_stock_row( $id, 'Pace', 'PACE-' . $id, $url );
+	$GLOBALS['tcsup_stock_responses'][ $url ] = array( 'response' => array( 'code' => 200, 'body' => tcsup_stock_html( tcsup_stock_product( 'PACE-' . $id, 'InStock', 7 ) ) ) );
+}
+$GLOBALS['tcsup_stock_responses']['https://pace.example/1'] = array( 'response' => array( 'code' => 202 ) );
+$GLOBALS['tcsup_stock_responses']['https://pace.example/53'] = array( 'response' => array( 'code' => 404 ) );
+$GLOBALS['tcsup_stock_responses']['https://pace.example/54'] = array( 'response' => array( 'code' => 429, 'headers' => array( 'retry-after' => '900' ) ) );
+$GLOBALS['tcsup_stock_responses']['https://pace.example/55'] = array( 'response' => array( 'code' => 403 ) );
+$s = TCSUP_Stock_Job::command( 'start', array( 'supplier' => 'Pace', 'country' => 'ES', 'id' => 0, 'level' => 3, 'repeat' => false ) );
+tcsup_assert( 2 === $s['effective'] && 55 === $s['total'], 'starts below administrator ceiling' );
+$s = tcsup_stock_tick();
+tcsup_assert( 1 === $s['effective'] && $s['queue'][0]['until'] >= time() + 295 && 0 === $s['healthy_streak'], '202 reduces speed and retains five-minute host cooldown' );
+TCSUP_Stock_Job::tick( $s['token'], $s['step'] );
+tcsup_assert( 1 === count( $GLOBALS['tcsup_stock_http'] ), 'no request before persisted due time' );
+$s = tcsup_stock_tick();
+tcsup_assert( 1 === count( $GLOBALS['tcsup_stock_http'] ), 'even a forced early tick cannot bypass host cooldown' );
+// Simulate the end of the provider's cooldown, and a persisted pre-upgrade checkpoint.
+$s['queue'][0]['until'] = time() - 1;
+$s['hosts'] = array();
+unset( $s['pace_host'], $s['healthy_streak'] );
+update_option( TCSUP_Stock_Job::OPTION, $s, false );
+for ( $i = 1; $i <= 15; ++$i ) {
+	$s = tcsup_stock_tick();
+	tcsup_assert( $s['processed'] === $i + 1, 'one HTTP observation per tick during recovery' );
+	if ( 0 === $i % 5 ) {
+		tcsup_assert( $s['due'] >= time() + 119 && 120 === $s['last']['next_delay'], 'level one rests for two minutes at block boundary, including promotion' );
+	}
+	if ( $i < 15 ) {
+		tcsup_assert( 1 === $s['effective'], 'no early promotion' );
+	}
+}
+tcsup_assert( 2 === $s['effective'] && 0 === $s['healthy_streak'], '15 verified fast responses restore level two only after block rest' );
+for ( $i = 1; $i <= 16; ++$i ) {
+	$s = tcsup_stock_tick();
+	if ( 0 === $i % 8 ) {
+		tcsup_assert( $s['due'] >= time() + 89 && 90 === $s['last']['next_delay'], 'level two retains ninety-second rests' );
+	}
+}
+tcsup_assert( 3 === $s['effective'], 'next verified blocks recover to administrator level' );
+for ( $i = 1; $i <= 20; ++$i ) {
+	$s = tcsup_stock_tick();
+	tcsup_assert( 3 === $s['effective'], 'never exceeds configured ceiling' );
+	if ( 0 === $i % 10 ) {
+		tcsup_assert( $s['due'] >= time() + 59 && 60 === $s['last']['next_delay'], 'level three retains one-minute rests' );
+	}
+}
+$s = tcsup_stock_tick();
+tcsup_assert( 404 === $s['last']['http'] && 0 === $s['healthy_streak'] && 3 === $s['effective'] && '12.0000' === $db->rows[53]['stock_cantidad'], '404 clears success streak without changing stock' );
+$s = tcsup_stock_tick();
+tcsup_assert( 2 === $s['effective'] && $s['queue'][0]['until'] >= time() + 895 && '12.0000' === $db->rows[54]['stock_cantidad'], '429 reduces speed and respects a longer Retry-After' );
+$s = tcsup_stock_tick();
+tcsup_assert( 54 === count( $GLOBALS['tcsup_stock_http'] ), '429 cooldown blocks further requests' );
+$s['queue'][0]['until'] = time() - 1;
+$s['hosts'] = array();
+update_option( TCSUP_Stock_Job::OPTION, $s, false );
+$s = tcsup_stock_tick();
+tcsup_assert( 403 === $s['last']['http'] && $s['queue'][0]['until'] >= time() + 21595 && '12.0000' === $db->rows[55]['stock_cantidad'], 'access denied rests at least six hours and does not change stock' );
+tcsup_assert( 55 === count( $GLOBALS['tcsup_stock_http'] ), 'exactly one request per processed reference, no parallel or retry multiplication' );
 TCSUP_Stock_Job::command( 'stop' );
 
 // Scheduled catalogue pilot: one worker, civil-time appointments, exact prices and bounded indexed discovery.

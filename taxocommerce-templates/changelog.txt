@@ -1,3 +1,10 @@
+= 0.4.54 (2026-12-09) =
+* Unslash allowlisted global Text style fields before validation and sanitization; remove a new WordPress Plugin Check warning from 0.4.53. Preserve all styles, behavior and prior drafts. Issue #3462.
+
+= 0.4.53 (2026-12-09) =
+* Reorganize Styles into an atomic Text property catalog shared by Header and Footer: color, size, family, weight, background, line-height and alignment. Style gear for each eligible stable block ID; independent per-ID overrides and opt-in per-property global inheritance.
+* Keep the single installation JSON model in uploads and per-block values in existing versioned drafts/publications, with no silent public changes on upgrades. Preserve legacy v1 area colors and non-Text blocks. Security allowlists, CSS scoping and regression tests. Issue #3462.
+
 = 0.4.52 (2026-12-08) =
 * Add a shared, opt-in Styles tab for Header and Footer. Store one per-installation JSON style-control model under WordPress uploads, outside plugin updates. First optional control: per-block text color.
 * Keep all controls disabled by default; preserve previous drafts, publications and previews. Validate color values before public and audit rendering. Issue #3429.

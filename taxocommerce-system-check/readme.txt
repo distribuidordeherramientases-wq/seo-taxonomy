@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.62
+Stable tag: 0.2.63
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.63 =
+* Cleanup 4/6 (#3391): retire exact orphaned legacy WP-Cron hook/argument pairs only once per site, on the actual Cron bootstrap after callbacks are registered. Verify scheduled events, preserve registered callbacks and all unrelated arguments/jobs, record removal/absence/failure, and never retry indefinitely. No new schedule, no Action Scheduler or stored business-data changes. Preserve active standalone workers and log rotation.
 
 = 0.2.62 =
 * Cleanup 2/6 (#3426): build the semantic category variant index once per diagnostic, preserve matching scores, tokens and tie order, and avoid repeated exhaustive category normalization per product. Store the latest explicitly collected SQL audit without autoload, retain existing history, and render the benchmark and export from the saved audit. Basic database metadata remains readable. Add equivalence, operation-count and passive SQL regression tests.

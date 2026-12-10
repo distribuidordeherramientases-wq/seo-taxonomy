@@ -84,6 +84,11 @@ foreach ( $locales as $locale ) {
             tcsup_i18n_fail( $locale . ' missing visible UI translation: ' . $required_ui );
         }
     }
+    foreach ( array( 'How synchronization works', 'Speed levels and safety pauses', 'Requests per block (maximum)', 'Minimum spacing (seconds)', 'Block rest (seconds)', 'Choose level 3 initially. The selected level is a ceiling, not a guaranteed rate. New scans start at level 2 or lower; after 15 consecutive verified HTTP 200 responses within 3 seconds from the same host, speed may increase one level at the end of a block. Slow or blocked responses reduce speed. Unverified results reset the success streak.', 'HTTP 202 and 429 defer the affected host for at least 5 minutes; HTTP 401 and 403 for at least 6 hours. Repeated restrictions or a longer Retry-After can extend the wait. HTTP 404 does not change stock. No access restriction is bypassed.', 'Only one synchronization runs at a time. Other schedules wait. These are minimum waits for direct HTTP checks, not completion-time estimates; scheduler delays, memory pressure and provider restrictions can extend them. Google and Bing discovery has separate search limits and direct verification still follows this pacing.', 'Adaptive pacing and persistent worker', 'The worker uses TCSUP_Stock_Job::limits() for request ceilings, spacing, HTTP time budget, block rests and repeated-error cooldowns. Each invocation makes at most one network request. The persisted level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due and hosts fields preserve adaptive state and deferrals. The installation lock, token and step protect checkpoints; Action Scheduler or WP-Cron dispatches the next step without sleeping in PHP. The same limits table is rendered in the configuration help; the global JSON exposes the requested/effective level and recent pacing diagnostics.' ) as $pacing_key ) {
+        if ( empty( $po[ $pacing_key ] ) ) {
+            tcsup_i18n_fail( $locale . ' missing pacing help translation: ' . $pacing_key );
+        }
+    }
     if ( null === $key_sets ) {
         $key_sets = $keys;
     } elseif ( $keys !== $key_sets ) {

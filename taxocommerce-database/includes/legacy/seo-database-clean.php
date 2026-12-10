@@ -127,27 +127,6 @@ function seo_clean_db_get_active_tab() {
 }
 
 /**
- * Renderiza las pestañas superiores.
- */
-function seo_clean_db_render_tabs($active_tab) {
-    $tabs = array(
-        'data_errors' => 'Errores en datos',
-        'database_cleanup' => 'Limpieza BBDD',
-        'export' => 'Exportar BBDD',
-    );
-
-    echo '<nav class="nav-tab-wrapper seo-clean-db-tabs">';
-
-    foreach ($tabs as $tab_id => $label) {
-        $class = ($active_tab === $tab_id) ? ' nav-tab-active' : '';
-        $url = add_query_arg('seo_clean_db_tab', $tab_id);
-        echo '<a href="' . esc_url($url) . '" class="nav-tab' . esc_attr($class) . '">' . esc_html($label) . '</a>';
-    }
-
-    echo '</nav>';
-}
-
-/**
  * Carga CSS con la API de estilos de WordPress, solo en la página Clean Database.
  */
 function seo_clean_db_enqueue_styles() {
@@ -1175,35 +1154,6 @@ function seo_clean_db_delete_duplicate_node_rows($nodes_table) {
             ),
         )
     );
-}
-
-/**
- * Restablece objetos que tienen varios roles SEO simultáneamente.
- */
-
-function seo_clean_db_reset_multiple_role_objects($relations_table, $nodes_table, $objects, $node_roles) {
-    global $wpdb;
-    $node_ids = array();
-    $objects_by_role = array();
-    foreach ($objects as $object) {
-        $object_id = (int) $object->object_id;
-        $roles = array_values(array_unique(array_intersect(array_filter(array_map('trim', explode(',', (string) $object->roles))), $node_roles)));
-        if ($object_id <= 0 || !$roles) {
-            continue;
-        }
-        foreach ($roles as $role) {
-            $objects_by_role[$role][] = $object_id;
-        }
-        $holders = implode(', ', array_fill(0, count($roles), '%s'));
-        // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared -- Dynamic role count: one %s per supplied role; all values passed to prepare().
-        $sql = $wpdb->prepare('SELECT id FROM %i WHERE object_id=%d AND seo_role IN (' . $holders . ')', ...array_merge(array($nodes_table, $object_id), $roles));
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query is fully prepared on the preceding line.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Administrative live database diagnosis; stale cached results would conceal changes.
-    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared dynamic roles query, live IDs required for administrator repair.
-        $node_ids = array_merge($node_ids, array_map('absint', (array) $wpdb->get_col($sql)));
-    }
-    $relation_ids = seo_clean_db_get_relation_ids_for_objects($relations_table, $objects_by_role);
-    return seo_clean_db_delete_relation_node_ids($relation_ids, $node_ids);
 }
 
 function seo_clean_db_reset_registered_object($relations_table, $nodes_table, $seo_role, $object_id) {

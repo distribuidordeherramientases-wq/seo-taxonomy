@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.47\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.49\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2841,4 +2841,44 @@ msgstr "Pays de marché non valide."
 #: includes/class-tcsup-admin.php includes/class-tcsup-products.php
 msgid "The supplier market conflicts with the WooCommerce product country."
 msgstr "Le marché du fournisseur ne correspond pas au pays du produit WooCommerce."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "How synchronization works"
+msgstr "Fonctionnement de la synchronisation"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Speed levels and safety pauses"
+msgstr "Niveaux de vitesse et pauses de sécurité"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Requests per block (maximum)"
+msgstr "Requêtes par bloc (maximum)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Minimum spacing (seconds)"
+msgstr "Intervalle minimal (secondes)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Block rest (seconds)"
+msgstr "Pause entre les blocs (secondes)"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Choose level 3 initially. The selected level is a ceiling, not a guaranteed rate. New scans start at level 2 or lower; after 15 consecutive verified HTTP 200 responses within 3 seconds from the same host, speed may increase one level at the end of a block. Slow or blocked responses reduce speed. Unverified results reset the success streak."
+msgstr "Commencez au niveau 3. Le niveau choisi est un plafond, pas un débit garanti. Les nouvelles analyses démarrent au niveau 2 ou moins ; après 15 réponses HTTP 200 consécutives vérifiées en 3 secondes au plus du même hôte, la vitesse peut augmenter d'un niveau à la fin d'un bloc. Les réponses lentes ou bloquées réduisent la vitesse. Les résultats non vérifiés réinitialisent la série de succès."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "HTTP 202 and 429 defer the affected host for at least 5 minutes; HTTP 401 and 403 for at least 6 hours. Repeated restrictions or a longer Retry-After can extend the wait. HTTP 404 does not change stock. No access restriction is bypassed."
+msgstr "HTTP 202 et 429 reportent les requêtes vers l'hôte concerné d'au moins 5 minutes ; HTTP 401 et 403, d'au moins 6 heures. Des restrictions répétées ou un Retry-After plus long peuvent prolonger l'attente. HTTP 404 ne modifie pas le stock. Aucune restriction d'accès n'est contournée."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Only one synchronization runs at a time. Other schedules wait. These are minimum waits for direct HTTP checks, not completion-time estimates; scheduler delays, memory pressure and provider restrictions can extend them. Google and Bing discovery has separate search limits and direct verification still follows this pacing."
+msgstr "Une seule synchronisation s'exécute à la fois. Les autres restent en attente. Il s'agit de délais minimaux pour les vérifications HTTP directes, pas d'estimations de durée totale ; le planificateur, la pression mémoire et les restrictions du fournisseur peuvent les prolonger. La découverte via Google et Bing a ses propres limites de recherche et la vérification directe suit toujours ce rythme."
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "Adaptive pacing and persistent worker"
+msgstr "Régulation adaptative et processus persistant"
+
+#: includes/class-tcsup-stock-admin.php includes/class-tcsup-catalog-automation.php includes/class-tcsup-manual.php
+msgid "The worker uses TCSUP_Stock_Job::limits() for request ceilings, spacing, HTTP time budget, block rests and repeated-error cooldowns. Each invocation makes at most one network request. The persisted level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due and hosts fields preserve adaptive state and deferrals. The installation lock, token and step protect checkpoints; Action Scheduler or WP-Cron dispatches the next step without sleeping in PHP. The same limits table is rendered in the configuration help; the global JSON exposes the requested/effective level and recent pacing diagnostics."
+msgstr "Le processus utilise TCSUP_Stock_Job::limits() pour les plafonds de requêtes, les intervalles, le budget de temps HTTP, les pauses de bloc et les délais après erreurs répétées. Chaque invocation effectue au plus une requête réseau. Les champs persistants level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due et hosts conservent l'état adaptatif et les reports. Le verrou de l'installation, token et step protègent les points de reprise ; Action Scheduler ou WP-Cron programme l'étape suivante sans mettre PHP en veille. Le même tableau de limites apparaît dans l'aide de configuration ; le JSON global expose les niveaux demandé et effectif et les diagnostics récents de régulation."
 

@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.52
+Stable tag: 0.4.54
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,11 +14,13 @@ Register WordPress and WooCommerce request templates, maintain SEO role assignme
 
 TaxoCommerce Templates is a standalone request-template routing and management plugin for WordPress and WooCommerce. It supports three areas:
 
-= Style model (0.4.52) =
+= Atomic Text Style Manager (0.4.53) =
 
-The Styles tab defines which shared visual controls are exposed when editing Header and Footer blocks. The first optional control is Text color; both areas are disabled by default. Enabling a control displays a reusable Style section in the selected block inspector. Per-block color values are validated before saving and used only when the corresponding draft is explicitly published.
+Templates > Styles configures which Text properties can be edited: text color, font size, font family, font weight, element background, line height and alignment. In this first phase, Text covers title, tagline, free text, phone, email and copyright blocks. Other kinds of block retain their existing behaviour and will gain their own models in later versions.
 
-The control model is stored as a single installation-local JSON file in wp-content/uploads/taxocommerce-templates/styles/style-model.json (or the configured WordPress uploads directory). This file is outside the plugin and survives updates; the directory has Apache/IIS access-denial files. Saved block values remain inside normal header/footer drafts and publication records. Switching off a control hides it but does not erase previously saved values. Neither the Styles tab nor an update silently publishes a header or footer.
+Each Header/Footer block has a stable ID. A gear button beside eligible blocks opens the same atomic Style form with only the allowed properties. Every property may remain unmodified (original theme), use its own value, or inherit the global default by selecting "Use global value". Changes to one ID do not change another ID. The global model and defaults are stored as installation-local JSON under wp-content/uploads/taxocommerce-templates/styles/style-model.json (or the configured uploads directory). Each block's style values remain in its versioned draft and published layout, avoiding changes to public layouts until the corresponding Header or Footer is explicitly published. Global default changes affect only published blocks that opted into that property; disable a property to hide the editor control without erasing any existing value.
+
+Version 0.4.52's per-area Text color flags are migrated to a shared Text flag automatically when the JSON is read. No layout is migrated or republished during the upgrade.
 
 = Key Features =
 

@@ -26,9 +26,63 @@ final class TCSUP_Stock_Job {
 	}
 
 	public static function limits( $level ) {
-		// Subsecond delays are rounded up by the scheduler. No PHP worker sleeps.
-		$levels = array( 1 => array( 5, 3, 20, 600, 21600 ), 2 => array( 10, 2, 25, 300, 10800 ), 3 => array( 20, 1, 30, 180, 3600 ), 4 => array( 35, 1, 40, 120, 3600 ), 5 => array( 50, 1, 45, 60, 3600 ) );
+		// Requests per block, minimum spacing, HTTP time budget, block rest, repeated-error rest.
+		// These are ceilings, not a target request rate. No PHP worker sleeps.
+		$levels = array( 1 => array( 5, 5, 20, 120, 21600 ), 2 => array( 8, 4, 25, 90, 10800 ), 3 => array( 10, 3, 30, 60, 3600 ), 4 => array( 15, 3, 40, 60, 3600 ), 5 => array( 20, 2, 45, 60, 3600 ) );
 		return $levels[ max( 1, min( 5, (int) $level ) ) ];
+	}
+
+	/** Keep access-denied and rate-limit cooldowns separate from ordinary block rests. */
+	private static function cooldown( $code, $consecutive, $level ) {
+		$cooldown = in_array( $code, array( 401, 403 ), true ) ? 21600 : ( in_array( $code, array( 202, 429 ), true ) ? 300 : 60 );
+		if ( $consecutive >= 3 ) {
+			$cooldown = max( $cooldown, self::limits( $level )[4], in_array( $code, array( 202, 401, 403, 429 ), true ) ? 21600 : 0 );
+		}
+		return $cooldown;
+	}
+
+	/**
+	 * Adapt only to verified, fast responses from the same host. Increase at a
+	 * completed block boundary after 15 consecutive successes, never above the
+	 * administrator's ceiling. A missing page or uncertain observation resets
+	 * the streak, while throttling or slow transport reduces speed immediately.
+	 * The next request always respects a real scheduling delay.
+	 */
+	private static function pace( &$state, $host, $code, $seconds, $confirmed, $blocked ) {
+		$ceiling = max( 1, min( 5, (int) $state['level'] ) );
+		$state['effective'] = max( 1, min( $ceiling, (int) $state['effective'] ) );
+		$state['healthy_streak'] = max( 0, min( 15, (int) ( $state['healthy_streak'] ?? 0 ) ) );
+		if ( $host !== ( $state['pace_host'] ?? '' ) ) {
+			if ( ! empty( $state['pace_host'] ) ) {
+				$state['effective'] = min( $state['effective'], 2 );
+			}
+			$state['pace_host'] = $host;
+			$state['healthy_streak'] = 0;
+		}
+		$slow = $seconds >= 6;
+		if ( $blocked || $slow ) {
+			$state['effective'] = max( 1, min( 3, $state['effective'] - 1 ) );
+		}
+		if ( ! $blocked && ! $slow && 200 === $code && $confirmed && '' !== $host && $seconds <= 3 ) {
+			$state['healthy_streak'] = min( 15, $state['healthy_streak'] + 1 );
+		} else {
+			$state['healthy_streak'] = 0;
+		}
+
+		++$state['batch_items'];
+		$state['batch_seconds'] += $seconds;
+		$limits = self::limits( $state['effective'] );
+		if ( $blocked || $slow || $state['batch_items'] >= $limits[0] || $state['batch_seconds'] >= $limits[2] ) {
+			$state['batch_items'] = 0;
+			$state['batch_seconds'] = 0.0;
+			if ( $state['healthy_streak'] >= 15 && $state['effective'] < $ceiling ) {
+				++$state['effective'];
+				$state['healthy_streak'] = 0;
+			}
+			// A promotion applies to the NEXT block, never shortening this rest.
+			return $limits[3];
+		}
+		return $limits[1];
 	}
 
 	private static function lock_name() {
@@ -133,7 +187,9 @@ final class TCSUP_Stock_Job {
 		$state['position'] = 0;
 		$state['batch_items'] = 0;
 		$state['batch_seconds'] = 0.0;
-		$state['effective'] = $state['level'];
+		$state['effective'] = max( 1, min( 2, (int) $state['level'] ) );
+		$state['pace_host'] = '';
+		$state['healthy_streak'] = 0;
 		$state['pending'] = null;
 		$state['status'] = 'running';
 		$state['error'] = '';
@@ -322,7 +378,12 @@ final class TCSUP_Stock_Job {
 			}
 			if ( self::pressure() ) {
 				$state['effective'] = max( 1, $state['effective'] - 1 );
-				self::next( $state, self::limits( $state['effective'] )[3] );
+				$state['healthy_streak'] = 0;
+				$state['batch_items'] = 0;
+				$state['batch_seconds'] = 0.0;
+				// Memory pressure keeps the previous conservative rests, not the new ordinary pacing.
+				$rests = array( 1 => 600, 2 => 300, 3 => 180, 4 => 120, 5 => 60 );
+				self::next( $state, $rests[ $state['effective'] ] );
 				return;
 			}
 			$now = time();
@@ -441,12 +502,18 @@ final class TCSUP_Stock_Job {
 		$state['discovery'] = $discovery;
 		$state = self::save( $state );
 		$outcome = 'existing';
+		$delay = self::limits( $state['effective'] )[1];
 		if ( ! TCSUP_Catalog_Automation::known_url( $plan['supplier'], $url ) ) {
+			$begin = microtime( true );
 			$observed = self::observe( array( 'url_origen' => $url, 'url_canonica' => $url ), true );
+			$seconds = microtime( true ) - $begin;
 			$http = (int) $observed['result']['meta']['http_status'];
-			if ( in_array( $http, array( 202, 401, 403, 429 ), true ) || $http >= 500 || 0 === $http ) {
+			$blocked = in_array( $http, array( 202, 401, 403, 429 ), true ) || $http >= 500 || 0 === $http || (int) $observed['retry'] > time();
+			$confirmed = ! empty( $observed['candidate'] ) && TCSUP_Stock_Adapter::confirmed( $observed['result'] );
+			$delay = self::pace( $state, $host, $http, $seconds, $confirmed, $blocked );
+			if ( $blocked ) {
 				// Stop this discovery cycle after a blocked/failed direct request, and keep host backoff.
-				$until = max( time() + ( 202 === $http ? 300 : 60 ), (int) $observed['retry'] );
+				$until = max( time() + self::cooldown( $http, 1, $state['effective'] ), (int) $observed['retry'] );
 				$state['hosts'][ $host ] = $until;
 				$discovery['counts']['deferred'] = count( $discovery['urls'] ) - $discovery['cursor'];
 				$discovery['done'] = true;
@@ -462,7 +529,7 @@ final class TCSUP_Stock_Job {
 		$discovery['last'] = array( 'url' => $url, 'outcome' => $outcome, 'checked' => gmdate( 'c' ) );
 		$discovery['events'][] = $discovery['last'];
 		$state['discovery'] = $discovery;
-		self::next( $state, self::limits( $state['effective'] )[1] );
+		self::next( $state, $delay );
 	}
 
 	private static function finish_pending( $state ) {
@@ -508,18 +575,12 @@ final class TCSUP_Stock_Job {
 		$state['position'] = ( $index + 1 ) % count( $state['queue'] );
 		$state['hosts'] = array_filter( $state['hosts'], static function ( $until ) { return $until > time(); } );
 		$code = (int) $result['meta']['http_status'];
-		$blocked = in_array( $code, array( 202, 401, 403, 429 ), true ) || ( $code >= 500 && $code < 600 ) || ( $code >= 400 && $pending['retry'] > time() ) || ( 0 === $code && 'request_error' === $result['meta']['error_code'] );
+		$blocked = in_array( $code, array( 202, 401, 403, 429 ), true ) || ( $code >= 500 && $code < 600 ) || (int) $pending['retry'] > time() || ( 0 === $code && 'request_error' === $result['meta']['error_code'] );
 		$state['queue'][ $index ]['errors'] = $blocked ? $state['queue'][ $index ]['errors'] + 1 : 0;
-		$limits = self::limits( $state['effective'] );
-		if ( $blocked || $pending['seconds'] >= 6 ) {
-			$state['effective'] = max( 1, min( 3, $state['effective'] - 1 ) );
-		}
+		$previous_level = $state['effective'];
+		$delay = self::pace( $state, $pending['host'], $code, $pending['seconds'], $applied && TCSUP_Stock_Adapter::confirmed( $result ), $blocked );
 		if ( $blocked ) {
-			// A 202 is not product availability. Stop sending requests to this host for at least five minutes.
-			$cooldown = 202 === $code ? 300 : 60;
-			if ( $state['queue'][ $index ]['errors'] >= 3 ) {
-				$cooldown = max( $cooldown, $limits[4], 202 === $code ? 21600 : 0 );
-			}
+			$cooldown = max( self::cooldown( $code, $state['queue'][ $index ]['errors'], $previous_level ), self::cooldown( $code, $state['queue'][ $index ]['errors'], $state['effective'] ) );
 			$until = max( (int) $pending['retry'], time() + $cooldown );
 			$state['queue'][ $index ]['until'] = $until;
 			if ( '' !== $pending['host'] ) {
@@ -539,21 +600,14 @@ final class TCSUP_Stock_Job {
 			'product' => (string) ( $row['nombre'] ?? $row['sku'] ),
 			'preview' => $result['preview'] ?? array(),
 			'price_result' => $price_outcome,
+			'effective_level' => $state['effective'],
+			'next_delay' => $delay,
 		);
 		// Checkpoint replay commits the same event at most once. Do not retain response bodies, headers or URLs.
 		$recent = $state['recent'] ?? array();
 		$recent[] = $state['last'];
 		$state['recent'] = array_slice( $recent, -100 );
 		$state['pending'] = null;
-		++$state['batch_items'];
-		$state['batch_seconds'] += $pending['seconds'];
-		$limits = self::limits( $state['effective'] );
-		$delay = $limits[1];
-		if ( $state['batch_items'] >= $limits[0] || $state['batch_seconds'] >= $limits[2] ) {
-			$delay = $limits[3];
-			$state['batch_items'] = 0;
-			$state['batch_seconds'] = 0.0;
-		}
 		self::next( $state, $delay );
 	}
 }

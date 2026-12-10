@@ -148,4 +148,26 @@ $style_html = TCT_Header_Renderer::render( $style_layout, 'ES', 'desktop' );
 expect_render( false !== strpos( $style_html, 'style="--tct-block-color:#123abc"' ), 'validated text color applies to the specific block' );
 expect_render( false === strpos( $style_html, 'expression(' ), 'unsafe CSS is never rendered' );
 expect_render( false === strpos( TCT_Header_Renderer::render( array( 'blocks' => array( render_block_fixture( 'legacy', 'title' ) ) ), 'ES', 'desktop' ), '--tct-block-color:' ), 'legacy blocks are unchanged without a style value' );
+
+$atomic_layout = array(
+    'blocks' => array(
+        render_block_fixture( 'title-atomic', 'title', array(
+            'text' => 'Título azul',
+            'style' => array(
+                'text_color' => '#123abc', 'font_size' => 32, 'font_family' => 'Georgia',
+                'font_weight' => '600', 'background_color' => '#ffffff',
+                'line_height' => 1.4, 'text_align' => 'center',
+            ),
+        ) ),
+        render_block_fixture( 'subtitle-atomic', 'tagline', array( 'text' => 'Subtítulo', 'style' => array( 'font_size' => 18 ) ) ),
+        render_block_fixture( 'unsafe-atomic', 'text', array( 'text' => 'Seguro', 'style' => array( 'text_color' => '<script>', 'font_family' => 'url(javascript:evil)' ) ) ),
+    ),
+);
+$atomic_html = TCT_Header_Renderer::render( $atomic_layout, 'ES', 'desktop', 'footer' );
+expect_render( false !== strpos( $atomic_html, '--tct-block-size:32px' ), 'text ID carries its own size' );
+expect_render( false !== strpos( $atomic_html, '--tct-block-size:18px' ), 'subtitle ID carries a different size' );
+expect_render( false !== strpos( $atomic_html, '--tct-block-family:Georgia, serif' ), 'allowlisted font reaches isolated public HTML' );
+expect_render( false !== strpos( $atomic_html, '--tct-block-align:center' ), 'alignment reaches public and audit renderer' );
+expect_render( false === strpos( $atomic_html, 'javascript:' ) && false === strpos( $atomic_html, '<script>' ), 'unsafe CSS values never reach HTML' );
+expect_render( false === strpos( TCT_Header_Renderer::render( array( 'blocks' => array( render_block_fixture( 'no-style', 'title' ) ) ), 'ES', 'desktop' ), '--tct-block-size' ), 'legacy title stays visually unchanged without opt-in' );
 echo "Header renderer: security, responsive IDs, menus, contact, palettes and optional WooCommerce PASS\n";

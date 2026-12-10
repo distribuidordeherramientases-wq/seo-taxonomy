@@ -97,7 +97,7 @@ final class TCT_Header_Editor {
                 'url' => isset( $block['url'] ) && is_string( $block['url'] ) ? esc_url_raw( mb_substr( $block['url'], 0, 2048 ), array( 'http', 'https', 'mailto', 'tel' ) ) : '',
                 'image_id' => absint( $block['image_id'] ?? 0 ),
                 'button_style' => isset( $block['button_style'] ) && is_string( $block['button_style'] ) && in_array( sanitize_key( $block['button_style'] ), array( 'text', 'icon', 'image', 'icon_text', 'image_text' ), true ) ? sanitize_key( $block['button_style'] ) : 'text',
-                'style' => TCT_Style_Model::sanitize_block_style( $block['style'] ?? array() ),
+                'style' => TCT_Style_Model::sanitize_block_style( $block['style'] ?? array(), $type ),
                 'icon' => isset( $block['icon'] ) && is_string( $block['icon'] ) && in_array( sanitize_key( $block['icon'] ), array( 'phone', 'email', 'whatsapp', 'globe', 'flag_es', 'flag_fr', 'flag_de', 'flag_nl', 'flag_us' ), true ) ? sanitize_key( $block['icon'] ) : 'phone',
                 'enabled' => ! empty( $block['enabled'] ),
             );
@@ -152,6 +152,49 @@ final class TCT_Header_Editor {
         exit;
     }
 
+    /** Accept saves only an authenticated, validated draft; publication is always separate. */
+    public static function save_style_draft() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permisos insuficientes.', 'taxocommerce-templates' ) ), 403 );
+        }
+        check_ajax_referer( 'tct_style_draft_save', 'nonce' );
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- AJAX nonce checked above.
+        $part_raw = isset( $_POST['part'] ) && is_string( $_POST['part'] ) ? sanitize_key( wp_unslash( $_POST['part'] ) ) : '';
+        $part = in_array( $part_raw, array( 'header', 'footer' ), true ) ? $part_raw : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- AJAX nonce checked above.
+        $market = isset( $_POST['market'] ) && is_string( $_POST['market'] ) ? sanitize_text_field( wp_unslash( $_POST['market'] ) ) : '';
+        if ( ! $part || ! in_array( $market, self::MARKETS, true ) ) {
+            wp_send_json_error( array( 'message' => __( 'Mercado o sección no válidos.', 'taxocommerce-templates' ) ), 400 );
+        }
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON is fully decoded, size-limited and normalized.
+        $json = isset( $_POST['header_json'] ) && is_string( $_POST['header_json'] ) ? wp_unslash( $_POST['header_json'] ) : '';
+        $layouts = TCT_Header_Publication::decode( $json, $part );
+        if ( is_wp_error( $layouts ) ) {
+            wp_send_json_error( array( 'message' => $layouts->get_error_message() ), 400 );
+        }
+        // Protect against silently replacing another administrator's newer draft.
+        $current = array(
+            'desktop' => self::config( $market, 'desktop', $part ),
+            'mobile' => self::config( $market, 'mobile', $part ),
+        );
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- AJAX nonce checked above.
+        $expected = isset( $_POST['draft_revision'] ) && is_string( $_POST['draft_revision'] )
+            ? sanitize_text_field( wp_unslash( $_POST['draft_revision'] ) ) : '';
+        $revision = hash( 'sha256', wp_json_encode( $current ) );
+        if ( ! $expected || ! hash_equals( $revision, $expected ) ) {
+            wp_send_json_error( array( 'message' => __( 'Otro administrador ha modificado el borrador. Recarga el editor antes de guardar.', 'taxocommerce-templates' ) ), 409 );
+        }
+        $option = 'footer' === $part ? self::FOOTER_OPTION : self::OPTION;
+        $all = get_option( $option, array() );
+        $all = is_array( $all ) ? $all : array();
+        $all[ $market ] = $layouts;
+        update_option( $option, $all, false );
+        wp_send_json_success( array(
+            'revision' => hash( 'sha256', wp_json_encode( $layouts ) ),
+            'message' => __( 'Estilos guardados en el borrador. La publicación no ha cambiado.', 'taxocommerce-templates' ),
+        ) );
+    }
+
     public static function enqueue() {
         if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
             return;
@@ -169,8 +212,10 @@ final class TCT_Header_Editor {
         wp_enqueue_script( 'tct-header-editor', TCT_URL . 'assets/header-editor.js', array(), TCT_VERSION, true );
         $configs = array();
         $publications = array();
+        $draft_revisions = array();
         foreach ( self::MARKETS as $market ) {
             $configs[ $market ] = array( 'desktop' => self::config( $market, 'desktop', $part ), 'mobile' => self::config( $market, 'mobile', $part ) );
+            $draft_revisions[ $market ] = hash( 'sha256', wp_json_encode( $configs[ $market ] ) );
             $state = TCT_Header_Publication::state( $market, $part );
             $publications[ $market ] = array(
                 'revision' => $state['revision'],
@@ -203,6 +248,11 @@ final class TCT_Header_Editor {
             'part' => $part,
             'configs' => $configs,
             'styleModel' => TCT_Style_Model::read(),
+            'styleSchema' => TCT_Style_Model::schema(),
+            'styleDraftRevisions' => $draft_revisions,
+            'styleSaveUrl' => admin_url( 'admin-ajax.php' ),
+            'styleSettingsUrl' => add_query_arg( array( 'page' => 'taxocommerce-templates', 'tab' => 'styles' ), admin_url( 'admin.php' ) ),
+            'styleSaveNonce' => wp_create_nonce( 'tct_style_draft_save' ),
             'registeredShortcodes' => array_values( array_filter( array_keys( (array) ( $GLOBALS['shortcode_tags'] ?? array() ) ), 'is_string' ) ),
             'version' => TCT_VERSION,
             'publications' => $publications,
@@ -210,8 +260,20 @@ final class TCT_Header_Editor {
             'auditNonce' => wp_create_nonce( 'tct_' . $part . '_audit' ),
             'i18n' => array(
                 'styleLabel' => __( 'Estilo', 'taxocommerce-templates' ),
+                'styleGear' => __( 'Editar estilo del elemento', 'taxocommerce-templates' ),
+                'styleBlock' => __( 'Elemento', 'taxocommerce-templates' ),
+                'styleInherit' => __( 'Usar valor general', 'taxocommerce-templates' ),
+                'styleUnchanged' => __( 'Sin personalizar: conserva el estilo original.', 'taxocommerce-templates' ),
                 'styleColor' => __( 'Color del texto', 'taxocommerce-templates' ),
-                'styleReset' => __( 'Restablecer color', 'taxocommerce-templates' ),
+                'styleReset' => __( 'Quitar personalización', 'taxocommerce-templates' ),
+                'styleAccept' => __( 'Aceptar y guardar borrador', 'taxocommerce-templates' ),
+                'styleCancel' => __( 'Cancelar', 'taxocommerce-templates' ),
+                'styleSaving' => __( 'Guardando estilos…', 'taxocommerce-templates' ),
+                'styleSaveFailed' => __( 'No se pudieron guardar los estilos. El borrador no ha cambiado.', 'taxocommerce-templates' ),
+                'styleNoFields' => __( 'Este tipo aún no tiene controles activados. Habilítalos en la pestaña Estilos.', 'taxocommerce-templates' ),
+                'styleOriginal' => __( 'Usar aspecto original', 'taxocommerce-templates' ),
+                'styleSaved' => __( 'Estilos guardados en el borrador; para aplicarlos a la web debes publicar.', 'taxocommerce-templates' ),
+                'styleSemantic' => __( 'H1, H2 y H3 modifican el HTML real del elemento. Utilízalos respetando la jerarquía de la página.', 'taxocommerce-templates' ),
                 'shortcodeLabel' => __( 'Shortcode externo', 'taxocommerce-templates' ),
                 'shortcodeField' => __( 'Shortcode registrado por otro plugin', 'taxocommerce-templates' ),
                 'shortcodeEmpty' => __( 'Introduce el shortcode exacto facilitado por su plugin.', 'taxocommerce-templates' ),

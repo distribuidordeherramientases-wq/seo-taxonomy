@@ -4,7 +4,7 @@
  *
  * Uses WordPress terms, thumbnails and optional existing SEO relations. Automatic
  * suggestions stay category-related; administrators may also choose an existing
- * local image explicitly from WordPress Media. Supplier images are never imported.
+ * local image explicitly from WordPress Media. Only the explicit product assignment pass may import one registered supplier image.
  *
  * @package TaxoCommerceImages
  */
@@ -18,6 +18,7 @@ final class TaxoCommerce_Images_Assignment {
 
 	const PAGE_SIZE  = 25;
 	const BULK_LIMIT = 25;
+	const PRODUCT_ASSIGNMENT_POLICY = 2;
 
 	/**
 	 * Register explicit, authenticated administrator actions.
@@ -86,7 +87,7 @@ final class TaxoCommerce_Images_Assignment {
 		if ( ! $keys ) {
 			return null;
 		}
-		$schema = array( 'table' => $table, 'keys' => $keys );
+		$schema = array( 'table' => $table, 'keys' => $keys, 'columns' => $columns );
 		return $schema;
 	}
 
@@ -136,8 +137,7 @@ final class TaxoCommerce_Images_Assignment {
 		if ( in_array( $scope, array( 'product_cat', 'category' ), true ) ) {
 			return absint( get_term_meta( $id, 'thumbnail_id', true ) ) > 0;
 		}
-		return absint( get_post_thumbnail_id( $id ) ) > 0
-			|| ( 'product' === $scope && self::has_active_supplier_image( $id ) );
+		return absint( get_post_thumbnail_id( $id ) ) > 0;
 	}
 
 	/**
@@ -186,43 +186,8 @@ final class TaxoCommerce_Images_Assignment {
 		if ( ! post_type_exists( $scope ) ) {
 			return array( 'items' => array(), 'total' => 0, 'pages' => 0 );
 		}
-		// Exclude products already served by supplier images from the missing-image
-		// query itself, so pagination, totals and background cursors remain aligned.
-		$supplier_schema = 'product' === $scope ? self::supplier_image_schema() : null;
-		$supplier_filter = static function ( $where, $query ) use ( $supplier_schema ) {
-			if ( ! $supplier_schema || ! $query->get( 'taxocommerce_images_supplier_exclusion' ) ) {
-				return $where;
-			}
-			global $wpdb;
-			// The optional supplier table may expose product_id, object_id or both.
-			// Keep each SQL shape literal so WordPress prepares every identifier.
-			$by_product = in_array( 'product_id', $supplier_schema['keys'], true );
-			$by_object  = in_array( 'object_id', $supplier_schema['keys'], true );
-			if ( $by_product && $by_object ) {
-				$where .= $wpdb->prepare(
-					' AND NOT EXISTS (SELECT 1 FROM %i ext WHERE (ext.product_id = %i.ID OR ext.object_id = %i.ID) AND ext.status = %s AND ext.image_url REGEXP %s)',
-					$supplier_schema['table'], $wpdb->posts, $wpdb->posts, 'active', '^[[:space:]]*https?://'
-				);
-			} elseif ( $by_product ) {
-				$where .= $wpdb->prepare(
-					' AND NOT EXISTS (SELECT 1 FROM %i ext WHERE ext.product_id = %i.ID AND ext.status = %s AND ext.image_url REGEXP %s)',
-					$supplier_schema['table'], $wpdb->posts, 'active', '^[[:space:]]*https?://'
-				);
-			} elseif ( $by_object ) {
-				$where .= $wpdb->prepare(
-					' AND NOT EXISTS (SELECT 1 FROM %i ext WHERE ext.object_id = %i.ID AND ext.status = %s AND ext.image_url REGEXP %s)',
-					$supplier_schema['table'], $wpdb->posts, 'active', '^[[:space:]]*https?://'
-				);
-			}
-			return $where;
-		};
-		if ( $supplier_schema ) {
-			add_filter( 'posts_where', $supplier_filter, 20, 2 );
-		}
-		try {
 		$query = new WP_Query(
 			array(
-				'taxocommerce_images_supplier_exclusion' => (bool) $supplier_schema,
 				'post_type' => $scope,
 				'post_status' => array( 'publish', 'future', 'private', 'draft', 'pending' ),
 				'posts_per_page' => $limit,
@@ -243,11 +208,6 @@ final class TaxoCommerce_Images_Assignment {
 				),
 			)
 		);
-		} finally {
-			if ( $supplier_schema ) {
-				remove_filter( 'posts_where', $supplier_filter, 20 );
-			}
-		}
 		$items = array();
 		foreach ( (array) $query->posts as $id ) {
 			$items[] = array( 'id' => absint( $id ), 'title' => get_the_title( $id ) );
@@ -542,6 +502,15 @@ final class TaxoCommerce_Images_Assignment {
 					if ( count( $own ) >= $limit ) { break; }
 				}
 			}
+			if ( count( $own ) < $limit ) {
+				$attached = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_parent' => absint( $id ), 'post_mime_type' => 'image', 'fields' => 'ids', 'posts_per_page' => 12, 'orderby' => 'ID', 'order' => 'ASC', 'no_found_rows' => true ) );
+				foreach ( $attached as $image ) {
+					if ( ! in_array( (int) $image, array_column( $own, 'id' ), true ) && self::valid_media( $image ) ) {
+						$own[] = array( 'id' => (int) $image, 'label' => __( 'Imagen de este mismo producto', 'taxocommerce-images' ), 'term_id' => 0 );
+						if ( count( $own ) >= $limit ) { break; }
+					}
+				}
+			}
 			return $own;
 		}
 		$terms = self::related_terms( $scope, $id );
@@ -817,13 +786,160 @@ final class TaxoCommerce_Images_Assignment {
 			remove_filter( 'terms_clauses', $term_filter, 10 );
 		}
 		$assigned = 0;
+		$seen = 0;
+		$priority = TaxoCommerce_Images_Load::priority( $process );
+		$budget = array( 1 => 3, 2 => 5, 3 => 6, 4 => 8, 5 => 11 )[ $priority ];
+		$deadline = microtime( true ) + $budget;
 		foreach ( $report['items'] as $item ) {
-			$after_id = max( $after_id, absint( $item['id'] ) );
-			$candidates = self::candidates( $scope, $item['id'], 1 );
-			if ( $candidates && self::apply( $scope, $item['id'], $candidates[0]['id'] ) ) { ++$assigned; }
+			if ( $seen && 'product' === $scope && ( microtime( true ) >= $deadline || ( null !== TaxoCommerce_Images_Load::memory_percent() && TaxoCommerce_Images_Load::memory_percent() >= 75 ) ) ) { break; }
+			$id = absint( $item['id'] );
+			$candidates = self::candidates( $scope, $id, 1 );
+			$attachment = $candidates ? $candidates[0]['id'] : 0;
+			if ( ! $attachment && 'product' === $scope && self::editable_target( $scope, $id ) && ! self::has_image( $scope, $id ) ) {
+				$attachment = self::import_supplier_image( $id );
+				if ( is_wp_error( $attachment ) ) {
+					update_post_meta( $id, '_taxocommerce_images_supplier_assignment', array( 'status' => 'pending', 'code' => $attachment->get_error_code(), 'at' => current_time( 'mysql' ) ) );
+					$attachment = 0;
+				}
+			}
+			if ( $attachment && self::apply( $scope, $id, $attachment ) ) {
+				++$assigned;
+				if ( 'product' === $scope ) { update_post_meta( $id, '_taxocommerce_images_supplier_assignment', array( 'status' => 'assigned', 'attachment_id' => $attachment, 'source' => $candidates ? 'media' : 'supplier', 'at' => current_time( 'mysql' ) ) ); }
+			} elseif ( $attachment && 'product' === $scope && ! self::has_image( $scope, $id ) ) {
+				update_post_meta( $id, '_taxocommerce_images_supplier_assignment', array( 'status' => 'pending', 'code' => 'tci_supplier_assign_failed', 'at' => current_time( 'mysql' ) ) );
+			}
+			++$seen;
+			$after_id = max( $after_id, $id );
 		}
 		$all = self::missing( $scope, 1, 1 );
-		return array( 'seen' => count( $report['items'] ), 'assigned' => $assigned, 'cursor' => $after_id, 'remaining' => $all['total'], 'done' => count( $report['items'] ) < $limit || 0 === $all['total'], 'batch' => $limit );
+		return array( 'seen' => $seen, 'assigned' => $assigned, 'cursor' => $after_id, 'remaining' => $all['total'], 'done' => ( $seen === count( $report['items'] ) && $seen < $limit ) || 0 === $all['total'], 'batch' => $limit );
+	}
+
+	/** Registered active URLs for this exact product; never infer identity by title. */
+	public static function supplier_urls( $id ) {
+		$schema = self::supplier_image_schema();
+		if ( ! absint( $id ) ) { return array(); }
+		if ( ! $schema ) { return self::catalog_image_urls( $id ); }
+		global $wpdb;
+		$order = array();
+		foreach ( array( 'is_primary', 'position', 'id' ) as $column ) {
+			if ( in_array( $column, $schema['columns'], true ) ) {
+				$order[] = $column . ( 'is_primary' === $column ? ' DESC' : ' ASC' );
+			}
+		}
+		$order_sql = $order ? ' ORDER BY ' . implode( ', ', $order ) : ' ORDER BY image_url ASC';
+		$urls = array();
+		foreach ( $schema['keys'] as $key ) {
+			$legacy_guard = 'object_id' === $key && in_array( 'product_id', $schema['keys'], true ) ? ' AND (product_id IS NULL OR product_id = 0)' : '';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed optional clauses and allowlisted order; identifiers and input prepared.
+			$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s' . $legacy_guard . $order_sql . ' LIMIT 1', $schema['table'], $key, absint( $id ), 'active', '^[[:space:]]*https?://' ) );
+			foreach ( (array) $rows as $url ) {
+				$url = trim( (string) $url );
+				if ( preg_match( '#^https?://#i', $url ) && ! in_array( $url, $urls, true ) ) { $urls[] = $url; }
+			}
+			if ( $urls ) { break; }
+		}
+		return $urls ? $urls : self::catalog_image_urls( $id );
+	}
+
+	/** Fallback for imported, accepted inventory rows whose external gallery was not populated. */
+	private static function catalog_image_urls( $id ) {
+		global $wpdb;
+		static $available = null;
+		$table = $wpdb->prefix . 'seo_proveedores_productos';
+		if ( null === $available ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read optional inventory schema, no dependency on Suppliers.
+			$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+			$available = false;
+			if ( $exists === $table ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Compatibility with historical inventory schema.
+				$columns = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ) );
+				$available = ! $wpdb->last_error && ! array_diff( array( 'id', 'object_id', 'estado_seleccion', 'imagenes' ), $columns );
+			}
+		}
+		if ( ! $available ) { return array(); }
+		$selected = absint( get_post_meta( $id, '_seo_proveedor_catalogo_id', true ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Only accepted rows linked to this exact WooCommerce product; never guess by title or SKU.
+		$rows = $wpdb->get_col( $wpdb->prepare(
+			"SELECT imagenes FROM %i WHERE object_id=%d AND estado_seleccion IN ('aceptado','publicado','actualizar') AND imagenes IS NOT NULL AND imagenes<>'' ORDER BY (id=%d) DESC,id DESC LIMIT 1",
+			$table, absint( $id ), $selected
+		) );
+		if ( ! $rows || $wpdb->last_error ) { return array(); }
+		$value = trim( (string) $rows[0] );
+		$decoded = json_decode( $value, true );
+		$items = is_array( $decoded ) ? $decoded : preg_split( '/[\r\n|]+/', $value );
+		foreach ( $items as $item ) {
+			if ( ! is_string( $item ) ) { continue; }
+			$url = trim( $item );
+			if ( preg_match( '#^https?://#i', $url ) ) { return array( $url ); }
+		}
+		return array();
+	}
+
+	/** Reuse an indexed exact duplicate only after checking its actual bytes. */
+	private static function matching_media( $digest ) {
+		$ids = get_posts( array(
+			'post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => 'image',
+			'fields' => 'ids', 'posts_per_page' => 20, 'orderby' => 'ID', 'order' => 'ASC', 'no_found_rows' => true,
+			'meta_key' => '_taxocommerce_images_digest', 'meta_value' => $digest,
+		) );
+		foreach ( $ids as $id ) {
+			if ( self::valid_media( $id ) && hash_file( 'sha256', get_attached_file( $id ) ) === $digest ) { return absint( $id ); }
+		}
+		return 0;
+	}
+
+	/** Download at most one registered photo per product per pass, with bounded HTTP and bytes. */
+	private static function import_supplier_image( $id ) {
+		if ( ! self::editable_target( 'product', $id ) || ! current_user_can( 'upload_files' ) || self::has_image( 'product', $id ) ) {
+			return new WP_Error( 'tci_supplier_permission', 'No se puede importar la imagen de este producto.' );
+		}
+		$urls = self::supplier_urls( $id );
+		if ( ! $urls ) { return new WP_Error( 'tci_supplier_missing', 'Sin imagen activa del proveedor.' ); }
+		$url = $urls[0];
+		if ( ! wp_http_validate_url( $url ) ) { return new WP_Error( 'tci_supplier_url', 'URL del proveedor no válida.' ); }
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		$tmp = wp_tempnam( 'tci-product-image' );
+		if ( ! $tmp ) { return new WP_Error( 'tci_supplier_temp', 'No se pudo crear el archivo temporal.' ); }
+		try {
+			$max = min( 8 * 1024 * 1024, wp_max_upload_size() );
+			if ( $max < 1 ) { return new WP_Error( 'tci_supplier_upload_limit', 'No hay espacio de subida disponible.' ); }
+			$response = wp_safe_remote_get( $url, array( 'timeout' => 8, 'redirection' => 2, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => $max + 1 ) );
+			if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+				return new WP_Error( 'tci_supplier_http', 'No se pudo descargar la imagen del proveedor.' );
+			}
+			clearstatcache( true, $tmp );
+			$size = filesize( $tmp );
+			$info = $size && $size <= $max ? wp_getimagesize( $tmp ) : false;
+			$extensions = array( 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp' );
+			$mime = is_array( $info ) ? ( $info['mime'] ?? '' ) : '';
+			if ( ! $size || $size > $max || ! is_array( $info ) || ! isset( $extensions[ $mime ] ) || empty( $info[0] ) || empty( $info[1] ) || $info[0] * $info[1] > 16000000 ) {
+				return new WP_Error( 'tci_supplier_invalid', 'Imagen no válida o superior al límite permitido.' );
+			}
+			$digest = hash_file( 'sha256', $tmp );
+			if ( ! $digest ) { return new WP_Error( 'tci_supplier_hash', 'No se pudo calcular la huella de la imagen.' ); }
+			if ( ! TaxoCommerce_Images_Maintenance::lock( 'supplier_media_import' ) ) {
+				return new WP_Error( 'tci_supplier_busy', 'Otra importación de imagen está activa.' );
+			}
+			try {
+				if ( self::has_image( 'product', $id ) ) { return new WP_Error( 'tci_supplier_existing', 'El producto ya tiene imagen destacada.' ); }
+				$existing = self::matching_media( $digest );
+				if ( $existing ) { return $existing; }
+				$attachment = media_handle_sideload( array( 'name' => 'product-' . absint( $id ) . '-' . substr( $digest, 0, 12 ) . '.' . $extensions[ $mime ], 'tmp_name' => $tmp ), $id, get_the_title( $id ) );
+				if ( is_wp_error( $attachment ) ) { return $attachment; }
+				$file = get_attached_file( $attachment );
+				if ( $file && is_file( $file ) ) { update_post_meta( $attachment, '_taxocommerce_images_digest', hash_file( 'sha256', $file ) ); }
+				update_post_meta( $attachment, '_taxocommerce_images_supplier_source_digest', $digest );
+				if ( ! self::valid_media( $attachment ) ) { return new WP_Error( 'tci_supplier_media_invalid', 'La imagen importada no está disponible en Media.' ); }
+				return absint( $attachment );
+			} finally {
+				TaxoCommerce_Images_Maintenance::unlock( 'supplier_media_import' );
+			}
+		} finally {
+			if ( is_file( $tmp ) ) { wp_delete_file( $tmp ); }
+		}
 	}
 
 	private static function process_key( $scope ) {
@@ -840,7 +956,13 @@ final class TaxoCommerce_Images_Assignment {
 		}
 		if ( $fresh ) { wp_cache_delete( self::state_option( $scope ), 'options' ); }
 		$state = get_option( self::state_option( $scope ), array() );
-		return is_array( $state ) ? $state : array();
+		$state = is_array( $state ) ? $state : array();
+		if ( 'product' === $scope && $state && self::PRODUCT_ASSIGNMENT_POLICY !== (int) ( $state['policy'] ?? 0 ) ) {
+			// A legacy pass excluded supplier-only products. Do not silently resume it
+			// under the broader, downloading policy or skip previously excluded IDs.
+			$state['status'] = 'stopped';
+		}
+		return $state;
 	}
 
 	private static function save_assignment_state( $scope, $state ) {
@@ -870,11 +992,12 @@ final class TaxoCommerce_Images_Assignment {
 		$measurement = TaxoCommerce_Images_Load::begin();
 		try {
 			$state = self::assignment_state( $scope );
-			if ( 'start' === $operation || empty( $state ) || 'complete' === ( $state['status'] ?? '' ) ) {
+			if ( 'start' === $operation || empty( $state ) || in_array( ( $state['status'] ?? '' ), array( 'complete', 'stopped' ), true ) ) {
 				$initial = self::missing( $scope, 1, 1 );
 				$state = array(
 					'run'          => wp_generate_uuid4(),
 					'scope'        => $scope,
+					'policy'       => 'product' === $scope ? self::PRODUCT_ASSIGNMENT_POLICY : 1,
 					'status'       => 'running',
 					'cursor'       => 0,
 					'total'        => absint( $initial['total'] ?? 0 ),
@@ -909,11 +1032,11 @@ final class TaxoCommerce_Images_Assignment {
 				);
 			}
 			self::save_assignment_state( $scope, $state );
+			$sample = TaxoCommerce_Images_Load::finish( $process, $measurement, absint( $result['seen'] ?? 0 ) );
 			if ( 'running' === $state['status'] ) {
 				$background = TaxoCommerce_Images_Background::start( 'assignment_' . $scope, get_current_user_id() );
 				if ( is_wp_error( $background ) ) { throw new RuntimeException( $background->get_error_message() ); }
 			}
-			$sample = TaxoCommerce_Images_Load::finish( $process, $measurement, absint( $result['seen'] ?? 0 ) );
 
 			$response = array(
 				'done'  => 'complete' === $state['status'],
