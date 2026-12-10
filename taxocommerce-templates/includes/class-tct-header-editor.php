@@ -251,6 +251,7 @@ final class TCT_Header_Editor {
             'styleSchema' => TCT_Style_Model::schema(),
             'styleDraftRevisions' => $draft_revisions,
             'styleSaveUrl' => admin_url( 'admin-ajax.php' ),
+            'styleSettingsUrl' => add_query_arg( array( 'page' => 'taxocommerce-templates', 'tab' => 'styles' ), admin_url( 'admin.php' ) ),
             'styleSaveNonce' => wp_create_nonce( 'tct_style_draft_save' ),
             'registeredShortcodes' => array_values( array_filter( array_keys( (array) ( $GLOBALS['shortcode_tags'] ?? array() ) ), 'is_string' ) ),
             'version' => TCT_VERSION,
