@@ -144,7 +144,7 @@
                 container.replaceChildren();
                 current()[target].forEach(function (w, i) {
                     var wrap = el('label', null, 'tct-header-width');
-                    wrap.appendChild(el('span', ui('%s · Columna %d (%%)').replace('%s', rowLabel).replace('%d', i + 1).replace('%%', '%')));
+                    wrap.appendChild(el('span', ui('%1$s · Columna %2$d (%%)').replace('%1$s', rowLabel).replace('%2$d', i + 1).replace('%%', '%')));
                     var input = el('input');
                     input.type = 'number';
                     input.min = 10;

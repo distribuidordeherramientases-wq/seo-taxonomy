@@ -2826,8 +2826,8 @@ msgstr "Block „%s“ aus dem Entwurf entfernen?"
 
 #: includes/class-tct-header-editor.php:374
 #, php-format
-msgid "%s · Columna %d (%%)"
-msgstr "%s · Spalte %d (%%)"
+msgid "%1$s · Columna %2$d (%%)"
+msgstr "%1$s · Spalte %2$d (%%)"
 
 #: includes/class-tct-header-editor.php:376
 #, php-format

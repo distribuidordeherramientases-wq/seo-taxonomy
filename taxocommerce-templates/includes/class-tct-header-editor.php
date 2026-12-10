@@ -371,7 +371,7 @@ final class TCT_Header_Editor {
                 /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
                 '¿Eliminar el bloque «%s» del borrador?' => __( '¿Eliminar el bloque «%s» del borrador?', 'taxocommerce-templates' ),
                 /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
-                '%s · Columna %d (%%)' => __( '%s · Columna %d (%%)', 'taxocommerce-templates' ),
+                '%1$s · Columna %2$d (%%)' => __( '%1$s · Columna %2$d (%%)', 'taxocommerce-templates' ),
                 /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */
                 'Fila %d' => __( 'Fila %d', 'taxocommerce-templates' ),
                 /* translators: %s: block or row label; %d: row, column or attachment number; %%: literal percent. */

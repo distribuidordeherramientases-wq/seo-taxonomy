@@ -2826,8 +2826,8 @@ msgstr "¿Eliminar el bloque «%s» del borrador?"
 
 #: includes/class-tct-header-editor.php:374
 #, php-format
-msgid "%s · Columna %d (%%)"
-msgstr "%s · Columna %d (%%)"
+msgid "%1$s · Columna %2$d (%%)"
+msgstr "%1$s · Columna %2$d (%%)"
 
 #: includes/class-tct-header-editor.php:376
 #, php-format
