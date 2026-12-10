@@ -111,6 +111,10 @@ if ($category_context instanceof WP_Term && 'product_cat' === $category_context-
     }
 
     if (count($where) > 1) {
+        if (isset($dht_vevor_block_market) && in_array($dht_vevor_block_market, array('ES','US'), true)) {
+            $where[] = 'pais_origen = %s';
+            $args[] = $dht_vevor_block_market;
+        }
         $sql = "SELECT
                     id, proveedor_id_externo, sku, url_origen, url_canonica,
                     nombre, descripcion, categoria_proveedor, precio_con_iva,
