@@ -121,6 +121,7 @@ final class TaxoCommerce_Dependiente_M12_Diagnostics {
                 $message = __( 'The question could not be verified against source evidence; this is not a failed exam.', 'taxocommerce-dependiente' );
             } elseif ( 'source_invalid' === $reason ) {
                 $route = 'editor_review';
+                $editor = true;
                 $message = __( 'Source evidence is invalid; this is not a failed exam.', 'taxocommerce-dependiente' );
             } elseif ( 'evaluation_unverifiable' === $reason ) {
                 $route = 'examiner_review';
@@ -201,6 +202,8 @@ final class TaxoCommerce_Dependiente_M12_Diagnostics {
                     if ( $phase['reason'] ) echo '<p>' . esc_html( $phase['reason'] ) . '</p>';
                     foreach ( $phase['cases'] as $case ) {
                         echo '<p>' . esc_html( (string) ( $case['query'] ?? '' ) ) . ' <code>' . esc_html( (string) ( $case['need_scope'] ?? '' ) ) . '</code></p>';
+                        if ( ! empty( $case['exam_status'] ) ) echo '<p><code>' . esc_html( (string) $case['exam_status'] ) . '</code> · ' . esc_html( (string) ( $case['exam_contract']['reason'] ?? '' ) ) . '</p>';
+                        if ( ! empty( $case['exam_contract']['requirements'] ) ) echo '<p><code>' . esc_html( wp_json_encode( $case['exam_contract']['requirements'] ) ) . '</code></p>';
                         if ( isset( $case['rank'] ) ) echo '<p>' . esc_html__( 'Recorded rank (0 = not found)', 'taxocommerce-dependiente' ) . ': ' . esc_html( (string) $case['rank'] ) . '</p>';
                         foreach ( (array) ( $case['observed'] ?? array() ) as $match ) {
                             if ( is_array( $match ) ) echo '<div>#' . esc_html( (string) ( $match['id'] ?? '' ) ) . ' ' . esc_html( (string) ( $match['title'] ?? '' ) ) . '</div>';
