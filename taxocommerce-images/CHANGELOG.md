@@ -1,3 +1,9 @@
+## [0.2.32] — 2026-12-09 — Imagen principal de producto y asignación desatendida (#3448, #3444)
+
+- Imagen destacada local de productos: conservar la existente, reutilizar la galería propia o importar una única imagen activa del proveedor (principal/primera). Si no hay imagen válida, mantener pendiente para asignación manual. No cambiar las demás imágenes externas. Asignación por lotes adaptativos y worker firmado sin WP-Cron, con recuperación autenticada desde el navegador. Issues #3448 y #3444.
+- Contador de productos sin destacada local, mensajes específicos por grupo y registro de pendientes por producto. La pasada anterior debe reiniciarse al cambiar la política de selección.
+- Descarga HTTP acotada, validación de formato y tamaño, reutilización de duplicados exactos indexados. Sin cambios en las tablas de proveedores ni en otros plugins.
+
 ## [0.2.31] — 2026-11-30 — Traducciones administrativas del chequeo de código (#3123)
 
 - Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 257 anteriores; 330 claves de interfaz por idioma.
