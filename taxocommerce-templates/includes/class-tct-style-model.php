@@ -12,11 +12,16 @@ defined( 'ABSPATH' ) || exit;
 
 final class TCT_Style_Model {
     private static $model_cache = null;
+    private static $schema_cache = null;
+    private static $defaults_cache = null;
 
     const RELATIVE_PATH = '/taxocommerce-templates/styles/style-model.json';
 
     /** Categories describe editable properties, not one shared appearance for all IDs. */
     public static function schema() {
+        if ( null !== self::$schema_cache ) {
+            return self::$schema_cache;
+        }
         $catalog = array(
             'text_color' => array( 'label' => __( 'Color del texto', 'taxocommerce-templates' ), 'type' => 'color' ),
             'font_size' => array( 'label' => __( 'Tamaño del texto', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 10, 'max' => 96, 'step' => 1, 'unit' => 'px' ),
@@ -109,11 +114,15 @@ final class TCT_Style_Model {
             unset( $definition['fields'] );
         }
         unset( $definition );
-        return $types;
+        self::$schema_cache = $types;
+        return self::$schema_cache;
     }
 
     /** Old v2 text defaults are retained; all other types start with useful controls enabled. */
     public static function defaults() {
+        if ( null !== self::$defaults_cache ) {
+            return self::$defaults_cache;
+        }
         $types = array();
         foreach ( self::schema() as $name => $definition ) {
             $enabled = array();
@@ -126,7 +135,7 @@ final class TCT_Style_Model {
             }
             $types[ $name ] = array( 'properties' => $enabled );
         }
-        return array(
+        self::$defaults_cache = array(
             'version' => 3,
             'types' => $types,
             'globals' => array(
@@ -141,6 +150,7 @@ final class TCT_Style_Model {
                 'spacer_width' => 32, 'spacer_height' => 8,
             ),
         );
+        return self::$defaults_cache;
     }
 
     /** Semantic content type is a separate concept from its style family. */
@@ -392,17 +402,24 @@ final class TCT_Style_Model {
         return true;
     }
 
+    /** Store the reusable catalog in one protected JSON, independently of page drafts. */
     public static function save() {
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-templates' ) );
         }
         check_admin_referer( 'tct_style_model_save' );
-        $model = self::defaults();
-        foreach ( self::TEXT_PROPERTIES as $property ) {
-            $model['types']['text']['properties'][ $property ] = isset( $_POST[ 'enabled_' . $property ] );
-            // Dynamic property names come exclusively from the allowlisted Text catalog.
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Unslashed here, type checked and sanitized immediately below.
-            $posted = isset( $_POST[ 'global_' . $property ] ) ? wp_unslash( $_POST[ 'global_' . $property ] ) : null;
+        $model = self::read();
+        $schema = self::schema();
+        foreach ( $schema as $type => $definition ) {
+            foreach ( $definition['properties'] as $property => $field ) {
+                $model['types'][ $type ]['properties'][ $property ] =
+                    isset( $_POST[ 'enabled_' . $type . '_' . $property ] );
+            }
+        }
+        foreach ( $model['globals'] as $property => $unused ) {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Dynamic keys are from the fixed catalog; unslash and validate below.
+            $posted = isset( $_POST[ 'global_' . $property ] )
+                ? wp_unslash( $_POST[ 'global_' . $property ] ) : null;
             if ( ! is_string( $posted ) ) {
                 wp_die( esc_html__( 'Valor general de estilo no válido.', 'taxocommerce-templates' ), '', array( 'response' => 400 ) );
             }
@@ -416,55 +433,87 @@ final class TCT_Style_Model {
         if ( is_wp_error( $result ) ) {
             wp_die( esc_html( $result->get_error_message() ), '', array( 'back_link' => true ) );
         }
-        wp_safe_redirect( add_query_arg( array( 'page' => 'taxocommerce-templates', 'tab' => 'styles', 'tct_styles_saved' => 1 ), admin_url( 'admin.php' ) ) );
+        wp_safe_redirect(
+            add_query_arg( array( 'page' => 'taxocommerce-templates', 'tab' => 'styles', 'tct_styles_saved' => 1 ), admin_url( 'admin.php' ) )
+        );
         exit;
     }
 
+    /** The same master form defines controls for any future Header, Body or Footer designer. */
     public static function render() {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
         $model = self::read();
-        $properties = self::schema()['text']['properties'];
-        echo '<div class="wrap"><h2>' . esc_html__( 'Gestor de estilos · Texto', 'taxocommerce-templates' ) . '</h2>';
-        echo '<p>' . esc_html__( 'Elige qué propiedades de Texto estarán disponibles en la tuerca de cada título, subtítulo, teléfono o texto del pie. Cada bloque conserva su ID y sus valores individuales.', 'taxocommerce-templates' ) . '</p>';
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only success message, write protected by nonce.
+        $schema = self::schema();
+        echo '<div class="wrap tct-style-manager"><h2>' . esc_html__( 'Gestor de estilos de plantillas', 'taxocommerce-templates' ) . '</h2>';
+        echo '<p>' . esc_html__( 'Cada tipo determina qué controles aparecen al pulsar la tuerca de un elemento. Los valores particulares se guardan por identificador en el borrador de Cabecera o Pie.', 'taxocommerce-templates' ) . '</p>';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notification.
         if ( isset( $_GET['tct_styles_saved'] ) ) {
-            echo '<div class="notice notice-success inline"><p>' . esc_html__( 'Modelo de estilos actualizado.', 'taxocommerce-templates' ) . '</p></div>';
+            echo '<div class="notice notice-success inline"><p>' . esc_html__( 'Modelo de estilos y valores generales guardados.', 'taxocommerce-templates' ) . '</p></div>';
         }
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         echo '<input type="hidden" name="action" value="tct_style_model_save">';
         wp_nonce_field( 'tct_style_model_save' );
-        echo '<table class="widefat striped" style="max-width:920px"><thead><tr><th>' . esc_html__( 'Propiedad de Texto', 'taxocommerce-templates' ) . '</th><th>' . esc_html__( 'Permitir editar', 'taxocommerce-templates' ) . '</th><th>' . esc_html__( 'Valor general para heredar', 'taxocommerce-templates' ) . '</th></tr></thead><tbody>';
-        foreach ( $properties as $key => $property ) {
-            $name = 'enabled_' . $key;
-            $value = $model['globals'][ $key ];
-            echo '<tr><th scope="row">' . esc_html( $property['label'] ) . '</th><td><label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1" ' . checked( ! empty( $model['types']['text']['properties'][ $key ] ), true, false ) . '> ' . esc_html__( 'Habilitar', 'taxocommerce-templates' ) . '</label></td><td>';
-            if ( 'select' === $property['type'] ) {
-                echo '<select name="' . esc_attr( 'global_' . $key ) . '">';
-                foreach ( $property['options'] as $option => $label ) {
-                    echo '<option value="' . esc_attr( (string) $option ) . '" ' . selected( (string) $value, (string) $option, false ) . '>' . esc_html( $label ) . '</option>';
+        echo '<h3>' . esc_html__( '1. Propiedades permitidas por tipo', 'taxocommerce-templates' ) . '</h3>';
+        foreach ( $schema as $type => $definition ) {
+            echo '<details class="tct-style-type" open><summary><strong>' . esc_html( $definition['label'] ) . '</strong> — ';
+            echo esc_html( implode( ', ', $definition['blocks'] ) ) . '</summary>';
+            if ( 'form' === $type ) {
+                echo '<p class="description">' . esc_html__( 'Los shortcodes reciben estilos en su contenedor; el diseño interno depende del plugin que los genera.', 'taxocommerce-templates' ) . '</p>';
+            }
+            echo '<div class="tct-style-options">';
+            foreach ( $definition['properties'] as $property => $field ) {
+                $name = 'enabled_' . $type . '_' . $property;
+                echo '<label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1" ' .
+                    checked( ! empty( $model['types'][ $type ]['properties'][ $property ] ), true, false ) . '> ' .
+                    esc_html( $field['label'] ) . '</label>';
+            }
+            echo '</div></details>';
+        }
+        echo '<h3>' . esc_html__( '2. Valores generales opcionales', 'taxocommerce-templates' ) . '</h3>';
+        echo '<p class="description">' . esc_html__( 'Solo se aplicarán cuando el elemento marque «Usar valor general» en esa propiedad. La etiqueta H1/H2/H3 siempre es individual.', 'taxocommerce-templates' ) . '</p>';
+        echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>' .
+            esc_html__( 'Propiedad', 'taxocommerce-templates' ) . '</th><th>' .
+            esc_html__( 'Valor predeterminado', 'taxocommerce-templates' ) . '</th></tr></thead><tbody>';
+        $printed = array();
+        foreach ( $schema as $definition ) {
+            foreach ( $definition['properties'] as $property => $field ) {
+                if ( isset( $printed[ $property ] ) || ! array_key_exists( $property, $model['globals'] ) ) {
+                    continue;
                 }
-                echo '</select>';
-            } else {
-                echo '<input name="' . esc_attr( 'global_' . $key ) . '" type="' . esc_attr( $property['type'] ) . '" value="' . esc_attr( (string) $value ) . '"';
-                foreach ( array( 'min', 'max', 'step' ) as $attribute ) {
-                    if ( isset( $property[ $attribute ] ) ) {
-                        echo ' ' . esc_attr( $attribute ) . '="' . esc_attr( (string) $property[ $attribute ] ) . '"';
+                $printed[ $property ] = true;
+                $value = $model['globals'][ $property ];
+                echo '<tr><th scope="row">' . esc_html( $field['label'] ) . '</th><td>';
+                if ( 'select' === $field['type'] ) {
+                    echo '<select name="' . esc_attr( 'global_' . $property ) . '">';
+                    foreach ( $field['options'] as $option => $label ) {
+                        echo '<option value="' . esc_attr( (string) $option ) . '" ' .
+                            selected( (string) $value, (string) $option, false ) . '>' . esc_html( $label ) . '</option>';
+                    }
+                    echo '</select>';
+                } else {
+                    echo '<input name="' . esc_attr( 'global_' . $property ) . '" type="' .
+                        esc_attr( $field['type'] ) . '" value="' . esc_attr( (string) $value ) . '"';
+                    foreach ( array( 'min', 'max', 'step' ) as $attribute ) {
+                        if ( isset( $field[ $attribute ] ) ) {
+                            echo ' ' . esc_attr( $attribute ) . '="' . esc_attr( (string) $field[ $attribute ] ) . '"';
+                        }
+                    }
+                    echo '>';
+                    if ( isset( $field['unit'] ) ) {
+                        echo ' ' . esc_html( $field['unit'] );
                     }
                 }
-                echo '>';
-                if ( isset( $property['unit'] ) ) {
-                    echo ' ' . esc_html( $property['unit'] );
-                }
+                echo '</td></tr>';
             }
-            echo '</td></tr>';
         }
-        echo '</tbody></table><p class="description">';
-        echo esc_html__( 'Los valores generales solo se aplican a los bloques que marquen «Usar valor general» en esa propiedad. Desactivar un control no elimina los valores ya publicados. Los cambios individuales siguen necesitando Publicar Cabecera o Pie.', 'taxocommerce-templates' );
-        echo '</p>';
-        submit_button( __( 'Guardar modelo y valores generales', 'taxocommerce-templates' ) );
+        echo '</tbody></table><p class="description">' .
+            esc_html__( 'Desactivar una propiedad solo oculta el control; nunca borra estilos ya guardados. Las publicaciones existentes no cambian al personalizar un borrador.', 'taxocommerce-templates' ) .
+            '</p>';
+        submit_button( __( 'Guardar modelos y valores generales', 'taxocommerce-templates' ) );
         echo '</form></div>';
     }
+
 }
 
