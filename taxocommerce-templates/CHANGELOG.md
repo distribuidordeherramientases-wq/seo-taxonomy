@@ -1,3 +1,22 @@
+## [0.4.57] — 2026-12-10 — Complementos comerciales reutilizables (#3474)
+
+- Nueva pestaña Complementos con el editor compartido de Cabecera/Pie, diseños independientes por tipo, mercado y dispositivo, borradores, estilos, publicación y restauración. Incluye preferencias, categorías generales y relacionadas, clústeres, hubs primarios/secundarios y bloques afiliados Amazon/VEVOR. Inserción explícita por shortcode; sin sustituir el cuerpo existente. Preferencias opcionales en localStorage, sin perfiles SQL, con autorización de política y consentimiento vigente. Issue #3474.
+- Listados por relaciones reales del catálogo con título, alcance, número de tarjetas, columnas e imagen/descripción; se reutilizan las fuentes de Front y los fragmentos afiliados existentes. Amazon usa enlaces de afiliación contextual sin nuevas llamadas a Creators API en el complemento; VEVOR filtra por mercado. Primera versión de afiliados ES/US; el resto no muestra contenido.
+- Vista previa contextual o de ejemplo identificada; estilos del contenedor, JSON/HTML y publicación por separado. Sin migración automática de las plantillas públicas.
+
+## [0.4.56] — 2026-12-10 — Saneamiento de estilos generales para Plugin Check (#3466)
+
+- Los valores de formulario del catálogo de estilos se procesan con `wp_unslash()` y `map_deep(..., 'sanitize_text_field')` antes de consultar claves dinámicas. Se mantiene la validación específica y acotada de cada propiedad.
+- Elimina una advertencia nueva del Plugin Check introducida en 0.4.55 sin modificar valores, IDs, herencia, publicaciones ni vistas previas. Mantener aparte las incidencias heredadas de nomenclatura y de versión WordPress indicada en readme.
+
+## [0.4.55] — 2026-12-10 — Gestor de estilos por tipo y configuración por ID (#3466)
+
+- Catálogo común de estilos v3 para Texto/enlaces/menús, Botones (incluye carrito/cuenta), Imágenes, Formularios e integraciones (buscador y contenedor de shortcodes) y Espaciadores. Las propiedades habilitables y los valores generales permanecen en un único JSON de la instalación, con migración no destructiva de los modelos v1/v2.
+- Botón de tuerca visible **en cada elemento** de los editores de Cabecera y Pie, incluso sin controles activos. Formulario compartido según el tipo, valores propios de cada ID, herencia global opcional por propiedad, restaurar, Aceptar y Cancelar. Aceptar guarda mediante AJAX el JSON normalizado del borrador, sin publicar ni recargar; incluye permisos, nonce, límite de tamaño y control de revisiones de borrador.
+- Texto incorpora cursiva, subrayado y etiqueta HTML semántica (H1/H2/H3/P/SPAN) optativa por título, subtítulo o texto libre, nunca heredada globalmente. Botones, imágenes, formularios y espaciadores incluyen parámetros seguros y acotados, sin CSS arbitrario ni estilos entre bloques.
+- Se preservan IDs, diseños, borradores, variantes mercado/dispositivo, previsualización, auditoría y restauración de publicaciones. Un shortcode solo permite estilizar el contenedor (no sus controles internos).
+- Se conserva el bloqueo de despliegue a PRO. Validación con pruebas de migración, renderizado seguro, permisos y borradores; despliegue solo a STAGING y Asociación Focazul donde corresponda.
+
 ## [0.4.54] — 2026-12-09 — Ajuste Plugin Check de entrada global (#3462)
 
 - Normalizar con `wp_unslash()` el campo dinámico de valor general antes de sanearlo; elimina una advertencia introducida por el Gestor de Estilos en 0.4.53.

@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: woocommerce, logistics, shipping, weight, orders
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.22
+Stable tag: 0.2.23
 License: MIT
 
 Manage shipping costs, package weight and dimensions in WooCommerce with manual rules and shipment audits.
@@ -38,6 +38,9 @@ The WordPress administration locale automatically selects the gettext language. 
 3. When WooCommerce is active, use the order-weight audit and shipping-rate features as needed.
 
 == Changelog ==
+
+= 0.2.23 =
+* Remove five unused legacy administrative navigation methods and their unused route constant. Retain the single registered Logistics menu with or without Core, shipping settings and calculations, checkout nonce protection, purchase integration, guides and historical reports. Add targeted menu, checkout, guide and gettext regressions to STAGING CI. No commercial data or shipping rule changes. Issue #3477.
 
 = 0.2.22 =
 * Completed 73 administrative gettext keys per locale in five languages, including Code Check diagnostics and controls; preserved all prior translations. No order, shipping, purchasing or data changes. Issue #3127.

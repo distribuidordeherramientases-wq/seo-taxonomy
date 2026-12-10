@@ -157,13 +157,18 @@ $mock = static function ( $preempt, $args, $url ) use ( &$calls, $fixture_bytes,
 };
 add_filter( 'pre_http_request', $mock, 10, 3 );
 $cursor = 0;
+$assigned_by_origin = array( 'media' => 0, 'supplier' => 0 );
 for ( $i = 0; $i < 25; ++$i ) {
 	$batch = TaxoCommerce_Images_Assignment::process_assignment_batch( 'product', $cursor );
 	taxocommerce_images_test_assert( ! is_wp_error( $batch ), 'product batch completes without a worker error' );
 	$cursor = $batch['cursor'];
+	$assigned_by_origin['media'] += absint( $batch['assigned_media'] ?? 0 );
+	$assigned_by_origin['supplier'] += absint( $batch['assigned_supplier'] ?? 0 );
+	taxocommerce_images_test_assert( (int) $batch['assigned'] === (int) $batch['assigned_media'] + (int) $batch['assigned_supplier'], 'successful assignments have exactly one source' );
 	if ( $batch['done'] ) { break; }
 }
 remove_filter( 'pre_http_request', $mock, 10 );
+taxocommerce_images_test_assert( 1 === $assigned_by_origin['media'] && 2 === $assigned_by_origin['supplier'], 'one gallery reuse and two supplier-image assignments are reported separately' );
 $imported = (int) get_post_thumbnail_id( $supplier_product );
 taxocommerce_images_test_assert( $imported > 0 && wp_attachment_is_image( $imported ) && is_file( get_attached_file( $imported ) ), 'supplier image is a real local Media attachment' );
 taxocommerce_images_test_assert( $imported === (int) get_post_thumbnail_id( $supplier_object ), 'identical indexed downloaded bytes reuse the same Media attachment' );

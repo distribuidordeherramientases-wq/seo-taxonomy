@@ -103,6 +103,13 @@ jobs:
               php "$slug/tests/auto-test-smoke.php"
               php "$slug/tests/auto-test-results-smoke.php"
             fi
+            if [ "$slug" = "taxocommerce-logistica" ]; then
+              php "$slug/tests/smoke.php"
+              php "$slug/tests/auto-test-smoke.php"
+              php "$slug/tests/auto-test-smoke.php" alone
+              php "$slug/tests/checkout-nonce-smoke.php"
+              php "$slug/tests/user-guide-smoke.php"
+            fi
             if [ "$slug" = "taxocommerce-snippets" ]; then
               php "$slug/tests/custom-shortcodes-smoke.php"
             fi
@@ -120,9 +127,11 @@ jobs:
               php "$slug/tests/header-shortcodes-smoke.php"
               php "$slug/tests/header-renderer-smoke.php"
               php "$slug/tests/header-publication-smoke.php"
+              php "$slug/tests/complements-smoke.php"
               php "$slug/tests/footer-publication-smoke.php"
               php "$slug/tests/header-frontend-smoke.php"
               node --check "$slug/assets/header-editor.js"
+              node --check "$slug/assets/complement-preferences.js"
             fi
             if [ "$slug" = "taxocommerce-import-export" ]; then
               php -l "$slug/tests/basic-native-woocommerce-smoke.php"
@@ -133,6 +142,11 @@ jobs:
               php "$slug/tests/public-layout-smoke.php"
               php -l "$slug/tests/storefront-navigation-smoke.php"
               php "$slug/tests/storefront-navigation-smoke.php"
+              php -l "$slug/tests/l9-evidence-contract-smoke.php"
+              php "$slug/tests/l9-evidence-contract-smoke.php"
+              php "$slug/tests/l10-evaluator-provenance.php"
+              php "$slug/tests/m12-evaluator-smoke.php"
+              php "$slug/tests/m12-worker-smoke.php"
             fi
             if [ "$slug" = "taxocommerce-ticketing" ]; then
               php "$slug/tests/smoke.php"

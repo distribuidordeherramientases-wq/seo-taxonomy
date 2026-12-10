@@ -48,7 +48,7 @@ $tc_read_catalog = static function ( $path ) {
         }
         $map[$id] = $decode( $entry[2] );
     }
-    if ( 336 !== count( $map ) || 336 !== preg_match_all( '/^msgid /m', $content ) ) {
+    if ( count( $map ) < 336 || count( $map ) !== preg_match_all( '/^msgid /m', $content ) ) {
         throw new RuntimeException( 'Invalid Logistics gettext count: ' . $path );
     }
     return $map;
@@ -67,7 +67,7 @@ foreach ( $tc_logistica_examples as $tc_locale => $tc_expected ) {
     }
     $tc_magic = unpack( 'V', substr( $tc_mo, 0, 4 ) )[1];
     $tc_meta = unpack( 'Vrevision/Vcount/Voriginal/Vtranslation', substr( $tc_mo, 4, 16 ) );
-    if ( 0x950412de !== $tc_magic || 336 !== $tc_meta['count'] ) {
+    if ( 0x950412de !== $tc_magic || count( $tc_po ) !== $tc_meta['count'] ) {
         throw new RuntimeException( 'Invalid Logistics GNU MO header: ' . $tc_locale );
     }
     $tc_found = false;

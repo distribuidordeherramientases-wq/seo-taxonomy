@@ -104,8 +104,8 @@ final class TaxoCommerce_Dependiente_M12_Diagnostics {
             foreach ( (array) ( $phase['cases'] ?? array() ) as $case ) {
                 if ( ! is_array( $case ) || ! empty( $case['top8'] ) ) continue;
                 $cases[] = $case;
-                $ranking = true;
-                if ( 'product' === (string) ( $case['need_scope'] ?? '' ) ) $specific = true;
+                if ( ! array_key_exists( 'evaluable', $case ) || $case['evaluable'] ) $ranking = true;
+                if ( in_array( (string) ( $case['need_scope'] ?? '' ), array( 'product', 'identity' ), true ) ) $specific = true;
             }
             $phases[] = array(
                 'lesson' => absint( $lesson ), 'threshold' => $phase['threshold'] ?? null,
@@ -116,7 +116,19 @@ final class TaxoCommerce_Dependiente_M12_Diagnostics {
         $route = 'technical_review';
         if ( 'deferred' === $status ) {
             $route = 'deferred';
-            $message = __( 'The source changed during this run. Recheck it in the next M12 run; this is not a failed exam.', 'taxocommerce-dependiente' );
+            if ( 'question_invalid' === $reason ) {
+                $route = 'trainer_review';
+                $message = __( 'The question could not be verified against source evidence; this is not a failed exam.', 'taxocommerce-dependiente' );
+            } elseif ( 'source_invalid' === $reason ) {
+                $route = 'editor_review';
+                $editor = true;
+                $message = __( 'Source evidence is invalid; this is not a failed exam.', 'taxocommerce-dependiente' );
+            } elseif ( 'evaluation_unverifiable' === $reason ) {
+                $route = 'examiner_review';
+                $message = __( 'The returned products could not be conclusively verified; this is not a failed exam.', 'taxocommerce-dependiente' );
+            } else {
+                $message = __( 'The source changed during this run. Recheck it in the next M12 run; this is not a failed exam.', 'taxocommerce-dependiente' );
+            }
         } elseif ( $ranking ) {
             $route = $editor ? 'editor_and_technical_review' : 'technical_review';
             $message = $specific
@@ -190,6 +202,8 @@ final class TaxoCommerce_Dependiente_M12_Diagnostics {
                     if ( $phase['reason'] ) echo '<p>' . esc_html( $phase['reason'] ) . '</p>';
                     foreach ( $phase['cases'] as $case ) {
                         echo '<p>' . esc_html( (string) ( $case['query'] ?? '' ) ) . ' <code>' . esc_html( (string) ( $case['need_scope'] ?? '' ) ) . '</code></p>';
+                        if ( ! empty( $case['exam_status'] ) ) echo '<p><code>' . esc_html( (string) $case['exam_status'] ) . '</code> · ' . esc_html( (string) ( $case['exam_contract']['reason'] ?? '' ) ) . '</p>';
+                        if ( ! empty( $case['exam_contract']['requirements'] ) ) echo '<p><code>' . esc_html( wp_json_encode( $case['exam_contract']['requirements'] ) ) . '</code></p>';
                         if ( isset( $case['rank'] ) ) echo '<p>' . esc_html__( 'Recorded rank (0 = not found)', 'taxocommerce-dependiente' ) . ': ' . esc_html( (string) $case['rank'] ) . '</p>';
                         foreach ( (array) ( $case['observed'] ?? array() ) as $match ) {
                             if ( is_array( $match ) ) echo '<div>#' . esc_html( (string) ( $match['id'] ?? '' ) ) . ' ' . esc_html( (string) ( $match['title'] ?? '' ) ) . '</div>';

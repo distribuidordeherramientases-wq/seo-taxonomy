@@ -5,8 +5,9 @@
         var root = document.getElementById('tct-header-form');
         if (!root || !window.TCTHeaderEditor) { return; }
         var config = window.TCTHeaderEditor;
-        var part = config.part === 'footer' ? 'footer' : 'header';
+        var part = config.part === 'footer' ? 'footer' : (config.complement ? config.part : 'header');
         var market = document.getElementById('tct-header-market');
+        var preferencesApproved = document.getElementById('tct-preferences-approved');
         var columnsInput = document.getElementById('tct-header-columns');
         var secondRowInput = document.getElementById('tct-header-second-row');
         var secondColumnsInput = document.getElementById('tct-header-second-columns');
@@ -35,12 +36,13 @@
             links: 'Enlace', cart: 'Carrito', account: 'Mi cuenta', spacer: 'Espaciador',
             text: 'Texto libre', phone: 'Teléfono', email: 'Correo electrónico', shortcode: message('shortcodeLabel') || 'Shortcode', copyright: 'Derechos de autor'
         };
+        if (config.complement) { labels.collection = config.collectionLabel || 'Listado dinámico'; }
         var iconOptions = {
             phone: 'Teléfono', email: 'Correo', whatsapp: 'WhatsApp',
             globe: 'Web', flag_es: 'España', flag_fr: 'Francia',
             flag_de: 'Alemania', flag_nl: 'Países Bajos', flag_us: 'Estados Unidos'
         };
-        var device = 'desktop', selected = '', styleOpenId = '', dirty = false;
+        var device = 'desktop', selected = '', dirty = false;
         var all = JSON.parse(JSON.stringify(config.configs));
         function current() { return all[market.value][device]; }
         function el(tag, text, className) {
@@ -72,8 +74,8 @@
             if (current().blocks.length >= 40) { return; }
             var id = type + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000);
             current().blocks.push({ id: id, type: type, row: 0, column: 0, text: '', url: '', image_id: 0, button_style: 'text', icon: 'phone', enabled: true });
+            if (type === 'collection') { Object.assign(current().blocks[current().blocks.length - 1], {collection_limit:8,collection_columns:device === 'mobile' ? 2 : 3,collection_scope:config.collectionKind === 'related_categories' ? 'related' : 'all',collection_parent:0,collection_summary:true}); }
             selected = id;
-            styleOpenId = '';
             changed();
             draw();
         }
@@ -94,7 +96,6 @@
             }
             rows.splice(before, 0, item);
             selected = id;
-            styleOpenId = '';
             changed();
             draw();
         }
@@ -118,7 +119,6 @@
         function switchDevice(next) {
             device = next;
             selected = '';
-            styleOpenId = '';
             draw();
         }
         function setColumns(count) {
@@ -203,7 +203,7 @@
 
             if (!allowed.length) {
                 styleDialog.appendChild(el('p', message('styleNoFields') || 'Habilita las propiedades en Estilos.', 'notice notice-warning inline'));
-                var link = el('a', 'Abrir Gestor de estilos');
+                var link = el('a', message('styleManageLink') || 'Abrir Gestor de estilos');
                 link.href = config.styleSettingsUrl || '#';
                 styleDialog.appendChild(link);
             }
@@ -257,8 +257,8 @@
                     var useGeneral = Array.isArray(working.inherit) && working.inherit.indexOf(name) >= 0 && !custom;
                     if (inheritToggle) { inheritToggle.checked = useGeneral; }
                     input.disabled = useGeneral;
-                    state.textContent = custom ? ' · Valor personalizado' :
-                        useGeneral ? ' · Valor general' : ' · Aspecto original';
+                    state.textContent = ' · ' + (custom ? (message('styleCustom') || 'Valor personalizado') :
+                        useGeneral ? (message('styleGeneral') || 'Valor general') : (message('styleNative') || 'Aspecto original'));
                 }
                 function withoutInheritance() {
                     working.inherit = (working.inherit || []).filter(function (key) { return key !== name; });
@@ -268,7 +268,7 @@
                     if (field.type === 'number' && (input.value.trim() === '' || !Number.isFinite(next) ||
                         next < field.min || next > field.max ||
                         (Number(field.step) === 1 && !Number.isInteger(next)))) {
-                        input.setCustomValidity('Valor fuera del intervalo permitido.');
+                        input.setCustomValidity(message('styleInvalid') || 'Valor fuera del intervalo permitido.');
                         input.reportValidity();
                         return;
                     }
@@ -405,6 +405,31 @@
             col.appendChild(pick); inspector.appendChild(col);
             if (['title', 'tagline', 'button', 'links', 'phone', 'email'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field('Texto', b.text, function (v) { b.text = v; }));
+            }
+            if (b.type === 'collection') {
+                inspector.appendChild(field('Título del listado', b.text, function (v) { b.text = v; }));
+                function selectCollection(label, key, options, fallback) {
+                    var wrap = el('label', null, 'tct-header-field');
+                    wrap.appendChild(el('span', label));
+                    var input = el('select');
+                    options.forEach(function (item) { var option = el('option', item[1]); option.value = item[0]; option.selected = String(b[key] || fallback) === String(item[0]); input.appendChild(option); });
+                    input.addEventListener('change', function () { b[key] = typeof fallback === 'number' ? Number(input.value) : input.value; changed(); draw(); });
+                    wrap.appendChild(input);
+                    inspector.appendChild(wrap);
+                }
+                selectCollection('Máximo de elementos', 'collection_limit', [1,2,3,4,6,8,12,16,24].map(function (n) { return [n,String(n)]; }), 8);
+                selectCollection('Columnas de tarjetas', 'collection_columns', [1,2,3,4].map(function (n) { return [n,String(n)]; }), 3);
+                if (['preferences','amazon','vevor'].indexOf(config.collectionKind) < 0) {
+                    selectCollection('Origen del listado', 'collection_scope', [['all','Todos los del mercado'],['related','Relacionados con la página'],['parent','Relacionados con un ID concreto']], 'all');
+                    if (b.collection_scope === 'parent') { inspector.appendChild(field('ID del elemento padre', b.collection_parent, function (v) { b.collection_parent = Math.max(0, Number(v) || 0); }, 'number')); }
+                }
+                if (['amazon','vevor','preferences'].indexOf(config.collectionKind) < 0) {
+                    var summary = el('label', null, 'tct-header-check');
+                    var summaryInput = el('input'); summaryInput.type = 'checkbox'; summaryInput.checked = b.collection_summary !== false;
+                    summaryInput.addEventListener('change', function () { b.collection_summary = summaryInput.checked; changed(); });
+                    summary.appendChild(summaryInput); summary.appendChild(el('span','Mostrar descripción')); inspector.appendChild(summary);
+                }
+                inspector.appendChild(el('p', 'Si no hay datos válidos, el listado no se muestra en la web.', 'description'));
             }
             if (b.type === 'shortcode') {
                 var codeLabel = el('label', null, 'tct-header-field');
@@ -586,7 +611,7 @@
                             event.dataTransfer.effectAllowed = 'move';
                         });
                         block.appendChild(el('span', '⠿', 'tct-header-grip'));
-                        block.appendChild(btn(labels[b.type], function () { selected = b.id; styleOpenId = ''; draw(); }, 'Editar ' + labels[b.type]));
+                        block.appendChild(btn(labels[b.type], function () { selected = b.id; draw(); }, 'Editar ' + labels[b.type]));
                         // Always offer the gear, even if the shop disabled all fields for this type.
                         var gear = btn('⚙', function () {
                             selected = b.id;
@@ -753,7 +778,7 @@
             if (publishedMarket) { publishedMarket.value = market.value; }
             var status = document.getElementById('tct-header-publication-status');
             if (status) {
-                status.textContent = message(state.active ? (state.policiesEnabled ? 'publicationActive' : 'publicationSuspended') : 'publicationNone');
+                status.textContent = message(config.complement ? (state.active ? (state.policiesEnabled ? 'complementActive' : 'complementSuspended') : 'complementNone') : (state.active ? (state.policiesEnabled ? 'publicationActive' : 'publicationSuspended') : 'publicationNone'));
             }
             var restore = document.getElementById('tct-header-restore');
             var disable = document.getElementById('tct-header-disable');
@@ -775,9 +800,11 @@
                 button.classList.toggle('button-primary', device === button.dataset.device);
                 button.setAttribute('aria-pressed', String(device === button.dataset.device));
             });
+            if (preferencesApproved) { preferencesApproved.checked = all[market.value].desktop.preferences_approved === true && all[market.value].mobile.preferences_approved === true; }
             renderWidths(); renderBlocks(); renderInspector(); drawPreview();
         }
         Object.keys(labels).forEach(function (type) { library.appendChild(btn('+ ' + labels[type], function () { add(type); })); });
+        if (preferencesApproved) { preferencesApproved.addEventListener('change', function () { all[market.value].desktop.preferences_approved = preferencesApproved.checked; all[market.value].mobile.preferences_approved = preferencesApproved.checked; changed(); }); }
         columnsInput.addEventListener('change', function () { setColumns(Number(columnsInput.value)); });
         secondRowInput.addEventListener('change', function () {
             if (!secondRowInput.checked && current().blocks.some(function (b) { return b.row === 1; })) {
@@ -815,7 +842,7 @@
             var submitter = event.submitter;
             if (submitter && submitter.name === 'header_operation' && submitter.value === 'publish') {
                 var marketName = market.options[market.selectedIndex].text;
-                if (!window.confirm(message('publishConfirm').replace('%s', marketName))) {
+                if (!window.confirm(config.complement ? message('complementPublishConfirm').replace('%s', marketName) : message('publishConfirm').replace('%s', marketName))) {
                     event.preventDefault();
                     return;
                 }
@@ -830,7 +857,7 @@
                     event.preventDefault();
                     return;
                 }
-                var confirmation = message(operation === 'restore' ? 'restoreConfirm' : 'disableConfirm');
+                var confirmation = message(config.complement ? (operation === 'restore' ? 'complementRestoreConfirm' : 'complementDisableConfirm') : (operation === 'restore' ? 'restoreConfirm' : 'disableConfirm'));
                 if (dirty) { confirmation += '\n\n' + message('unsavedActionConfirm'); }
                 if (!window.confirm(confirmation)) { event.preventDefault(); }
             });

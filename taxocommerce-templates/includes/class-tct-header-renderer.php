@@ -21,13 +21,16 @@ final class TCT_Header_Renderer {
             return '';
         }
         $market = TCT_Header_Editor::market( $market );
-        $part = 'footer' === $part ? 'footer' : 'header';
-        $tag = 'div' === $wrapper ? 'div' : $part;
-        $class = 'footer' === $part ? 'tct-site-header tct-site-footer' : 'tct-site-header';
-        return '<' . $tag . ' class="' . $class . '" data-market="' . esc_attr( $market ) . '">'
-            . self::render( $layouts['desktop'], $market, 'desktop', $part )
-            . self::render( $layouts['mobile'], $market, 'mobile', $part )
-            . '</' . $tag . '>';
+        $part = TCT_Header_Editor::valid_part( $part ) ? $part : 'header';
+        $complement = TCT_Header_Editor::is_complement( $part );
+        $tag = $complement || 'div' === $wrapper ? 'div' : $part;
+        $class = $complement ? 'tct-site-header tct-site-complement' : ( 'footer' === $part ? 'tct-site-header tct-site-footer' : 'tct-site-header' );
+        $desktop = self::render( $layouts['desktop'], $market, 'desktop', $part );
+        $mobile = self::render( $layouts['mobile'], $market, 'mobile', $part );
+        if ( $complement && '' === $desktop && '' === $mobile ) { return ''; }
+        $hidden = 'complement_preferences' === $part && ! is_admin() ? ' hidden data-tct-preference-wrapper' : '';
+        return '<' . $tag . ' class="' . esc_attr( $class ) . '" data-market="' . esc_attr( $market ) . '"' . $hidden . '>'
+            . $desktop . $mobile . '</' . $tag . '>';
     }
 
     /**
@@ -45,6 +48,9 @@ final class TCT_Header_Renderer {
         $colors = self::palette( $layout['palette'] );
         $style  = '--tct-header-bg:' . $colors['background'] . ';--tct-header-fg:' . $colors['foreground'] . ';';
         $html   = '<div class="tct-header-layout tct-header-layout--' . esc_attr( $device ) . '" style="' . esc_attr( $style ) . '">';
+        $has_collection = false;
+        $has_data = false;
+        $has_content = false;
         $rows   = array( $layout['columns'] );
         if ( $layout['second_row'] ) {
             $rows[] = $layout['second_columns'];
@@ -61,9 +67,16 @@ final class TCT_Header_Renderer {
                         continue;
                     }
                     // The position avoids collisions even if legacy IDs truncate identically.
-                    $prefix  = 'tct-' . ( 'footer' === $part ? 'footer' : 'header' ) . '-' . strtolower( $market ) . '-' . $device . '-' . $index;
-                    $content = self::block( $block, $market, $prefix );
+                    $prefix  = 'tct-' . $part . '-' . strtolower( $market ) . '-' . $device . '-' . $index;
+                    if ( 'collection' === $block['type'] && TCT_Header_Editor::is_complement( $part ) ) {
+                        $has_collection = true;
+                        $content = TCT_Complements::collection( $part, $block, $market, $device );
+                        $has_data = $has_data || '' !== $content;
+                    } else {
+                        $content = self::block( $block, $market, $prefix );
+                    }
                     if ( '' !== $content ) {
+                        $has_content = true;
                         $declarations = TCT_Style_Model::css_declarations( $block['style'] ?? array(), $block['type'] );
                         $style_attr = '' !== $declarations ? ' style="' . esc_attr( $declarations ) . '"' : '';
                         $html .= '<div class="tct-header-item tct-header-item--' . esc_attr( $block['type'] ) . '" data-block="' . esc_attr( $block['id'] ) . '"' . $style_attr . '>' . $content . '</div>';
@@ -73,6 +86,7 @@ final class TCT_Header_Renderer {
             }
             $html .= '</div>';
         }
+        if ( TCT_Header_Editor::is_complement( $part ) && ( ! $has_content || ( $has_collection && ! $has_data ) ) ) { return ''; }
         return $html . '</div>';
     }
 

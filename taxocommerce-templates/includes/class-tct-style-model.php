@@ -100,7 +100,7 @@ final class TCT_Style_Model {
             ),
             'form' => array(
                 'label' => __( 'Formularios e integraciones', 'taxocommerce-templates' ),
-                'blocks' => array( 'search', 'shortcode' ),
+                'blocks' => array( 'search', 'shortcode', 'collection' ),
                 'fields' => array( 'background_color', 'text_color', 'border_color', 'border_width', 'border_radius', 'padding_x', 'padding_y', 'input_background', 'input_border_color' ),
             ),
             'spacer' => array(
@@ -416,14 +416,14 @@ final class TCT_Style_Model {
                     isset( $_POST[ 'enabled_' . $type . '_' . $property ] );
             }
         }
+        // Sanitize the submitted scalar values once, before reading dynamic catalog keys.
+        $submitted = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
         foreach ( $model['globals'] as $property => $unused ) {
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Dynamic keys are from the fixed catalog; unslash and validate below.
-            $posted = isset( $_POST[ 'global_' . $property ] )
-                ? wp_unslash( $_POST[ 'global_' . $property ] ) : null;
+            $posted = $submitted[ 'global_' . $property ] ?? null;
             if ( ! is_string( $posted ) ) {
                 wp_die( esc_html__( 'Valor general de estilo no válido.', 'taxocommerce-templates' ), '', array( 'response' => 400 ) );
             }
-            $value = self::sanitize_value( $property, sanitize_text_field( $posted ) );
+            $value = self::sanitize_value( $property, $posted );
             if ( null === $value ) {
                 wp_die( esc_html__( 'Valor general de estilo no válido.', 'taxocommerce-templates' ), '', array( 'response' => 400 ) );
             }

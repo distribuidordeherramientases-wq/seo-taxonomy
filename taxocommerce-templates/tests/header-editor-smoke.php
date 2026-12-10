@@ -249,3 +249,25 @@ rmdir( $directory );
 rmdir( dirname( $directory ) );
 rmdir( $GLOBALS['tct_test_style_uploads'] );
 echo "Header block editor schema: OK\n";
+
+foreach ( TCT_Header_Editor::COMPLEMENT_TYPES as $kind ) {
+    $part = 'complement_' . $kind;
+    expect_header( TCT_Header_Editor::valid_part( $part ), 'recognized complement type' );
+    expect_header( $part === TCT_Header_Editor::action_part( 'tct_' . $part . '_save', 'save' ), 'strict complement save action' );
+    $draft = TCT_Header_Editor::normalize( TCT_Header_Editor::defaults( $part ), $part );
+    expect_header( 'collection' === $draft['blocks'][0]['type'], 'independent default collection' );
+    $draft['blocks'][0]['collection_limit'] = 999;
+    $draft['blocks'][0]['collection_columns'] = 999;
+    $draft['blocks'][0]['collection_scope'] = 'unsafe';
+    $safe = TCT_Header_Editor::normalize( $draft, $part );
+    expect_header( 24 === $safe['blocks'][0]['collection_limit'] && 4 === $safe['blocks'][0]['collection_columns'], 'bounded catalogue request' );
+    expect_header( 'all' === $safe['blocks'][0]['collection_scope'], 'unknown scope normalized' );
+    expect_header( ! TCT_Header_Editor::normalize( $draft, 'header' )['blocks'], 'collection cannot silently enter the header schema' );
+}
+expect_header( ! TCT_Header_Editor::valid_part( 'complement_unknown' ), 'unknown complement rejected' );
+$preferences = TCT_Header_Editor::defaults( 'complement_preferences' );
+$preferences['preferences_approved'] = 'true';
+expect_header( false === TCT_Header_Editor::normalize( $preferences, 'complement_preferences' )['preferences_approved'], 'approval requires a real boolean' );
+$preferences['preferences_approved'] = true;
+expect_header( true === TCT_Header_Editor::normalize( $preferences, 'complement_preferences' )['preferences_approved'], 'explicit approval preserved' );
+echo "Complement schema and privacy defaults: OK\n";
