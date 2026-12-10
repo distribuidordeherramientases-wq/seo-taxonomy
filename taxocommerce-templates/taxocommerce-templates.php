@@ -4,7 +4,7 @@
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-templates/
  * Description: Standalone WordPress/WooCommerce request-template routing, SEO role assignments and migration audit.
  * Version: 0.4.55
- * Release Date: 2026-12-09
+ * Release Date: 2026-12-10
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: David Perez
