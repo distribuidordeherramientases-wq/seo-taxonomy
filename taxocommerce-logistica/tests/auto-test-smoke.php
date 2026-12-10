@@ -21,7 +21,9 @@ function add_submenu_page( $parent, $page_title, $menu_title, $capability, $menu
     $GLOBALS['test_submenu'][] = array( 'parent' => $parent, 'slug' => $menu_slug, 'title' => $menu_title, 'capability' => $capability, 'callback' => $callback );
     return 'taxocommerce-core_page_' . $menu_slug;
 }
-function taxocommerce_core() { return null; } // Simulates Core installed without loading its unrelated implementation.
+if ( 'alone' !== ( $argv[1] ?? '' ) ) {
+    function taxocommerce_core() { return null; } // Simulates the optional Core integration.
+}
 function has_action( $hook, $callback = false ) {
     $all = $GLOBALS['hooks']['action'][ $hook ] ?? array();
     if ( false === $callback ) { return $all ? 10 : false; }
@@ -85,12 +87,24 @@ function verify_log( $test, $message ) {
 $groups = TaxoCommerce_Logistica_Auto_Test::groups();
 $cases = TaxoCommerce_Logistica_Auto_Test::cases();
 taxocommerce_logistica_register_menu();
-verify_log( empty( $GLOBALS['test_menu'] ), 'Core mode must not register an independent top-level menu' );
-verify_log( 1 === count( $GLOBALS['test_submenu'] ?? array() ), 'Logistics registered once in TaxoCommerce Core family' );
-verify_log( 'taxocommerce-core' === $GLOBALS['test_submenu'][0]['parent'], 'Core is the parent of Logistics' );
-verify_log( 'taxocommerce-logistica' === $GLOBALS['test_submenu'][0]['slug'], 'Unique Logistics page slug retained' );
-verify_log( 'Logistics' === $GLOBALS['test_submenu'][0]['title'], 'English family navigation label' );
-verify_log( array( 'TaxoCommerce_Logistica_Transporte_Costes', 'render_page' ) === $GLOBALS['test_submenu'][0]['callback'], 'Core submenu calls the same Logistics screen' );
+if ( function_exists( 'taxocommerce_core' ) ) {
+    verify_log( empty( $GLOBALS['test_menu'] ), 'Core mode must not register an independent top-level menu' );
+    verify_log( 1 === count( $GLOBALS['test_submenu'] ?? array() ), 'Logistics registered once in TaxoCommerce Core family' );
+    verify_log( 'taxocommerce-core' === $GLOBALS['test_submenu'][0]['parent'], 'Core is the parent of Logistics' );
+    verify_log( 'Logistics' === $GLOBALS['test_submenu'][0]['title'], 'English family navigation label' );
+    $registered = $GLOBALS['test_submenu'][0];
+} else {
+    verify_log( empty( $GLOBALS['test_submenu'] ) && 1 === count( $GLOBALS['test_menu'] ?? array() ), 'Independent top-level menu without Core' );
+    $registered = $GLOBALS['test_menu'][0];
+}
+verify_log( 'taxocommerce-logistica' === $registered['slug'], 'Unique Logistics page slug retained' );
+verify_log( 'manage_woocommerce' === $registered['capability'], 'WooCommerce management capability preserved' );
+verify_log( array( 'TaxoCommerce_Logistica_Transporte_Costes', 'render_page' ) === $registered['callback'], 'Menu calls the same Logistics screen' );
+foreach ( array( 'register_legacy_page', 'redirect_legacy_page', 'is_page', 'admin_parent_file', 'admin_submenu_file' ) as $retired ) {
+    verify_log( ! method_exists( 'TaxoCommerce_Logistica_Transporte_Costes', $retired ), 'Unused menu helper removed: ' . $retired );
+}
+verify_log( ! defined( 'TaxoCommerce_Logistica_Transporte_Costes::LEGACY_PAGE' ), 'Obsolete route constant removed' );
+verify_log( false !== has_filter( 'woocommerce_package_rates', array( 'TaxoCommerce_Logistica_Transporte_Costes', 'filter_package_rates' ) ), 'Live shipping filter preserved' );
 verify_log( 'taxocommerce-logistica' === TaxoCommerce_Logistica_Transporte_Costes::PAGE, 'Shipping, Auto Test and Manual use same independent route' );
 verify_log( false === TaxoCommerce_Logistica_Transporte_Costes::force_wc_shipping_enabled( false ), 'Legacy engine remains authoritative for shipping enabled flag' );
 $legacy_packages = array( array( 'destination' => array( 'country' => 'ES', 'postcode' => '28001' ) ) );
@@ -107,7 +121,7 @@ foreach ( $cases as $id => $case ) {
 }
 $report = TaxoCommerce_Logistica_Auto_Test::run_suite();
 verify_log( 0 === $report['totals']['fail'], 'All deterministic shipping calculations pass: ' . implode( ', ', array_map( static function ( $row ) { return 'fail' === $row['status'] ? $row['id'] : ''; }, $report['rows'] ) ) );
-verify_log( $report['totals']['pass'] >= 27, 'Deterministic checks execute without fake success' );
+verify_log( $report['totals']['pass'] >= ( function_exists( 'taxocommerce_core' ) ? 27 : 26 ), 'Deterministic checks execute without fake success; optional Core can be skipped' );
 verify_log( $report['totals']['skip'] >= 5, 'Real checkout/import tests are deliberately skipped' );
 verify_log( 0 === $GLOBALS['writes'], 'Suite never writes configuration, orders or usermeta' );
 

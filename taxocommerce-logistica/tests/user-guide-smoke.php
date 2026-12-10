@@ -48,7 +48,7 @@ function assert_guide( $condition, $message ) {
         exit( 1 );
     }
 }
-assert_guide( defined( 'TAXOCOMMERCE_LOGISTICA_VERSION' ) && '0.2.4' === TAXOCOMMERCE_LOGISTICA_VERSION, 'Version 0.2.4' );
+assert_guide( defined( 'TAXOCOMMERCE_LOGISTICA_VERSION' ) && preg_match( '/^[0-9]+\\.[0-9]+\\.[0-9]+$/', TAXOCOMMERCE_LOGISTICA_VERSION ), 'Valid plugin version' );
 taxocommerce_logistica_register_menu();
 assert_guide( count( $GLOBALS['guide_menu'] ?? array() ) === 1, 'Standalone fallback menu registered when Core is absent' );
 assert_guide( 'taxocommerce-logistica' === $GLOBALS['guide_menu'][0]['slug'], 'Standalone fallback retains unique route' );

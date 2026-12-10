@@ -5,7 +5,7 @@ $main = file_get_contents( $root . '/taxocommerce-logistica.php' );
 $transport = file_get_contents( $root . '/includes/seo-transporte.php' );
 
 $checks = array(
-    strpos( $main, "Version: 0.2.4" ) !== false,
+    preg_match( '/^ \\* Version: ([0-9.]+)$/m', $main, $version ) && strpos( $main, "'TAXOCOMMERCE_LOGISTICA_VERSION', '" . $version[1] . "'" ) !== false,
     strpos( $main, "'taxocommerce-logistica'" ) !== false,
     strpos( $main, "TaxoCommerce_Logistica_Transporte_Costes" ) !== false,
     strpos( $main, "seo-logistica.php" ) === false,
@@ -14,7 +14,12 @@ $checks = array(
     strpos( $main, "function_exists( 'taxocommerce_core' )" ) !== false,
     strpos( $main, "taxocommerce_logistica_force_core_parent" ) === false,
     strpos( $transport, "const PAGE        = 'taxocommerce-logistica';" ) !== false,
-    strpos( $transport, "add_action('admin_menu', array(__CLASS__, 'register_legacy_page')" ) === false,
+    strpos( $transport, 'function register_legacy_page(' ) === false,
+    strpos( $transport, 'function redirect_legacy_page(' ) === false,
+    strpos( $transport, 'function is_page(' ) === false,
+    strpos( $transport, 'function admin_parent_file(' ) === false,
+    strpos( $transport, 'function admin_submenu_file(' ) === false,
+    strpos( $transport, 'LEGACY_PAGE' ) === false,
     strpos( $transport, 'seo_transporte_costes_settings' ) !== false,
     strpos( $transport, 'woocommerce_package_rates' ) !== false,
     strpos( $transport, 'package_metrics' ) !== false,

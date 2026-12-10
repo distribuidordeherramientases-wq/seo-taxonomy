@@ -103,6 +103,13 @@ jobs:
               php "$slug/tests/auto-test-smoke.php"
               php "$slug/tests/auto-test-results-smoke.php"
             fi
+            if [ "$slug" = "taxocommerce-logistica" ]; then
+              php "$slug/tests/smoke.php"
+              php "$slug/tests/auto-test-smoke.php"
+              php "$slug/tests/auto-test-smoke.php" alone
+              php "$slug/tests/checkout-nonce-smoke.php"
+              php "$slug/tests/user-guide-smoke.php"
+            fi
             if [ "$slug" = "taxocommerce-snippets" ]; then
               php "$slug/tests/custom-shortcodes-smoke.php"
             fi
