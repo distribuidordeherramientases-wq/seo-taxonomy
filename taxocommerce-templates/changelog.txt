@@ -1,3 +1,6 @@
+= 0.4.56 (2026-12-10) =
+* Sanitize and unslash the global style form values before dynamic catalog key lookup, resolving the new WordPress Plugin Check InputNotSanitized warning from 0.4.55 without altering styles, publishing or existing block IDs. Issue #3466.
+
 = 0.4.55 (2026-12-10) =
 * Shared v3 style manager with editable property templates for Text/links, Buttons, Images, Forms/shortcode containers and Spacers. Reuse existing block IDs; never change public styles without explicit publication.
 * Always show a gear on every Header/Footer block. A reusable responsive dialog edits only that block's allowed properties, can inherit general values, and offers Cancel or Accept. Accept safely persists the normalized JSON draft via authenticated AJAX with revision protection; it never publishes.
