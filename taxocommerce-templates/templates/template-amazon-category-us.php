@@ -446,19 +446,25 @@ if (!function_exists('dht_render_amazon_category_block')) {
         $args = wp_parse_args($args, array(
             'limit' => 8,
             'title' => 'Products you may be interested in',
+            'affiliate_only' => false,
+            'complement_limit' => 0,
         ));
 
         $intents = dht_amazon_enriched_intents($term->name, dht_amazon_category_intents($term), 6);
+        if (!empty($args['complement_limit'])) { $intents = array_slice($intents, 0, max(1,min(24,absint($args['complement_limit'])))); }
         if (empty($intents)) {
             return;
         }
 
         $primary_query = (string)($intents[0]['query'] ?? $term->name);
-        $result = dht_amazon_safe_results($primary_query, $args['limit'], array(
-            'type'      => 'category',
-            'object_id' => (int)$term->term_id,
-        ));
-        $products = (array)($result['products'] ?? array());
+        $products = array();
+        if (empty($args['affiliate_only'])) {
+            $result = dht_amazon_safe_results($primary_query, $args['limit'], array(
+                'type'      => 'category',
+                'object_id' => (int)$term->term_id,
+            ));
+            $products = (array)($result['products'] ?? array());
+        }
 
         dht_amazon_styles();
         ?>
