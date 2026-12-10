@@ -64,7 +64,7 @@ final class TCT_Header_Renderer {
                     $prefix  = 'tct-' . ( 'footer' === $part ? 'footer' : 'header' ) . '-' . strtolower( $market ) . '-' . $device . '-' . $index;
                     $content = self::block( $block, $market, $prefix );
                     if ( '' !== $content ) {
-                        $declarations = TCT_Style_Model::css_declarations( $block['style'] ?? array() );
+                        $declarations = TCT_Style_Model::css_declarations( $block['style'] ?? array(), $block['type'] );
                         $style_attr = '' !== $declarations ? ' style="' . esc_attr( $declarations ) . '"' : '';
                         $html .= '<div class="tct-header-item tct-header-item--' . esc_attr( $block['type'] ) . '" data-block="' . esc_attr( $block['id'] ) . '"' . $style_attr . '>' . $content . '</div>';
                     }
@@ -115,9 +115,11 @@ final class TCT_Header_Renderer {
                 $image = self::image( $id, $label, 'tct-header-logo' );
                 return self::link( $url ? $url : self::home( $market ), $image ? $image : '<strong>' . esc_html( $label ) . '</strong>', 'tct-header-brand' );
             case 'title':
-                return '<strong class="tct-header-title">' . esc_html( '' !== $text ? $text : get_bloginfo( 'name' ) ) . '</strong>';
+                $tag = self::semantic_tag( $block, 'strong' );
+                return '<' . $tag . ' class="tct-header-title">' . esc_html( '' !== $text ? $text : get_bloginfo( 'name' ) ) . '</' . $tag . '>';
             case 'tagline':
-                return '<span class="tct-header-tagline">' . esc_html( '' !== $text ? $text : get_bloginfo( 'description' ) ) . '</span>';
+                $tag = self::semantic_tag( $block, 'span' );
+                return '<' . $tag . ' class="tct-header-tagline">' . esc_html( '' !== $text ? $text : get_bloginfo( 'description' ) ) . '</' . $tag . '>';
             case 'image':
                 $image = self::image( $block['image_id'], $text, 'tct-header-image' );
                 return $image ? self::link( $url, $image, 'tct-header-image-link' ) : '';
@@ -132,8 +134,10 @@ final class TCT_Header_Renderer {
             case 'button':
                 return self::button( $block );
             case 'links':
-            case 'text':
                 return self::link( $url, '<span class="tct-header-text">' . esc_html( $text ) . '</span>', 'tct-header-text-link' );
+            case 'text':
+                $tag = self::semantic_tag( $block, 'span' );
+                return self::link( $url, '<' . $tag . ' class="tct-header-text">' . esc_html( $text ) . '</' . $tag . '>', 'tct-header-text-link' );
             case 'phone':
                 $number = preg_replace( '/[\s().\-]/u', '', $text );
                 $target = is_string( $number ) && preg_match( '/^\+?[0-9]{3,20}$/D', $number ) ? 'tel:' . $number : '';
@@ -150,6 +154,13 @@ final class TCT_Header_Renderer {
                 return '<span class="tct-header-spacer" aria-hidden="true"></span>';
         }
         return '';
+    }
+
+    /** Semantic headings are explicitly selected for this ID; never inferred from type. */
+    private static function semantic_tag( $block, $default ) {
+        $style = TCT_Style_Model::sanitize_block_style( $block['style'] ?? array(), $block['type'] );
+        $tag = $style['text_tag'] ?? 'default';
+        return in_array( $tag, array( 'h1', 'h2', 'h3', 'p', 'span' ), true ) ? $tag : $default;
     }
 
     /** Resolve a neutral home URL; multilingual plugins can filter their own route. */
