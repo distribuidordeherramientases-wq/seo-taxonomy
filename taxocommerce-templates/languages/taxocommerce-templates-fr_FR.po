@@ -2618,3 +2618,247 @@ msgstr "Élément d’exemple"
 #: includes/class-tct-complements.php:302
 msgid "Vista previa de estructura; el contenido real depende del contexto y de las fuentes disponibles."
 msgstr "Aperçu de la structure ; le contenu réel dépend du contexte et des sources disponibles."
+
+#: includes/class-tct-header-editor.php:303
+msgid "Logotipo"
+msgstr "Logo"
+
+#: includes/class-tct-header-editor.php:304
+msgid "Título"
+msgstr "Titre"
+
+#: includes/class-tct-header-editor.php:305
+msgid "Descripción"
+msgstr "Description"
+
+#: includes/class-tct-header-editor.php:306
+msgid "Menú"
+msgstr "Menu"
+
+#: includes/class-tct-header-editor.php:307
+msgid "Buscador"
+msgstr "Recherche"
+
+#: includes/class-tct-header-editor.php:308
+msgid "Imagen"
+msgstr "Image"
+
+#: includes/class-tct-header-editor.php:310
+msgid "Enlace"
+msgstr "Lien"
+
+#: includes/class-tct-header-editor.php:313
+msgid "Espaciador"
+msgstr "Espaceur"
+
+#: includes/class-tct-header-editor.php:314
+msgid "Texto libre"
+msgstr "Texte libre"
+
+#: includes/class-tct-header-editor.php:317
+msgid "Shortcode"
+msgstr "Code court"
+
+#: includes/class-tct-header-editor.php:318
+msgid "Derechos de autor"
+msgstr "Droits d’auteur"
+
+#: includes/class-tct-header-editor.php:327
+msgid "Fila 1"
+msgstr "Ligne 1"
+
+#: includes/class-tct-header-editor.php:328
+msgid "Fila 2"
+msgstr "Ligne 2"
+
+#: includes/class-tct-header-editor.php:330
+msgid "Fila"
+msgstr "Ligne"
+
+#: includes/class-tct-header-editor.php:331
+msgid "Columna"
+msgstr "Colonne"
+
+#: includes/class-tct-header-editor.php:332
+msgid "Texto"
+msgstr "Texte"
+
+#: includes/class-tct-header-editor.php:333
+msgid "Título del listado"
+msgstr "Titre de la liste"
+
+#: includes/class-tct-header-editor.php:334
+msgid "Máximo de elementos"
+msgstr "Nombre maximal d’éléments"
+
+#: includes/class-tct-header-editor.php:335
+msgid "Columnas de tarjetas"
+msgstr "Colonnes de cartes"
+
+#: includes/class-tct-header-editor.php:336
+msgid "Origen del listado"
+msgstr "Source de la liste"
+
+#: includes/class-tct-header-editor.php:337
+msgid "Todos los del mercado"
+msgstr "Tous les éléments du marché"
+
+#: includes/class-tct-header-editor.php:338
+msgid "Relacionados con la página"
+msgstr "Associés à la page"
+
+#: includes/class-tct-header-editor.php:339
+msgid "Relacionados con un ID concreto"
+msgstr "Associés à un ID précis"
+
+#: includes/class-tct-header-editor.php:340
+msgid "ID del elemento padre"
+msgstr "ID de l’élément parent"
+
+#: includes/class-tct-header-editor.php:341
+msgid "Mostrar descripción"
+msgstr "Afficher la description"
+
+#: includes/class-tct-header-editor.php:342
+msgid "Si no hay datos válidos, el listado no se muestra en la web."
+msgstr "En l’absence de données valides, la liste ne s’affiche pas sur le site."
+
+#: includes/class-tct-header-editor.php:343
+msgid "Texto libre (varias líneas)"
+msgstr "Texte libre (plusieurs lignes)"
+
+#: includes/class-tct-header-editor.php:344
+msgid "Enlace (URL)"
+msgstr "Lien (URL)"
+
+#: includes/class-tct-header-editor.php:345
+msgid "Presentación del botón"
+msgstr "Présentation du bouton"
+
+#: includes/class-tct-header-editor.php:346
+msgid "Solo icono"
+msgstr "Icône seule"
+
+#: includes/class-tct-header-editor.php:347
+msgid "Icono y texto"
+msgstr "Icône et texte"
+
+#: includes/class-tct-header-editor.php:348
+msgid "Solo imagen"
+msgstr "Image seule"
+
+#: includes/class-tct-header-editor.php:349
+msgid "Imagen y texto"
+msgstr "Image et texte"
+
+#: includes/class-tct-header-editor.php:350
+msgid "Icono del botón"
+msgstr "Icône du bouton"
+
+#: includes/class-tct-header-editor.php:351
+msgid "Escribe el teléfono con prefijo, por ejemplo +34. El bloque no utiliza datos de ninguna tienda concreta."
+msgstr "Saisissez le numéro de téléphone avec l’indicatif, par exemple +34. Le bloc n’utilise les données d’aucune boutique particulière."
+
+#: includes/class-tct-header-editor.php:352
+msgid "Introduce la dirección de correo electrónico que debe mostrarse."
+msgstr "Saisissez l’adresse e-mail à afficher."
+
+#: includes/class-tct-header-editor.php:353
+msgid "Elige una imagen existente o súbela a la biblioteca de medios."
+msgstr "Choisissez une image existante ou téléversez-la dans la médiathèque."
+
+#: includes/class-tct-header-editor.php:354
+msgid "Seleccionar o subir imagen"
+msgstr "Sélectionner ou téléverser une image"
+
+#: includes/class-tct-header-editor.php:355
+msgid "No se ha podido abrir la biblioteca de medios. Recarga la página."
+msgstr "Impossible d’ouvrir la médiathèque. Rechargez la page."
+
+#: includes/class-tct-header-editor.php:356
+msgid "Logotipo e imágenes de cabecera"
+msgstr "Logo et images d’en-tête"
+
+#: includes/class-tct-header-editor.php:357
+msgid "Usar esta imagen"
+msgstr "Utiliser cette image"
+
+#: includes/class-tct-header-editor.php:358
+msgid "Quitar imagen"
+msgstr "Retirer l’image"
+
+#: includes/class-tct-header-editor.php:359
+msgid "Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda."
+msgstr "Aucune image sélectionnée. Le logo affichera le nom de la boutique."
+
+#: includes/class-tct-header-editor.php:360
+msgid "Sin imagen seleccionada."
+msgstr "Aucune image sélectionnée."
+
+#: includes/class-tct-header-editor.php:361
+msgid "Buscador básico (vista previa). La selección entre básico y Dependiente se configurará en otra fase."
+msgstr "Recherche de base (aperçu). Le choix entre recherche de base et Dependiente sera configuré ultérieurement."
+
+#: includes/class-tct-header-editor.php:362
+msgid "Menú de WordPress"
+msgstr "Menu WordPress"
+
+#: includes/class-tct-header-editor.php:363
+msgid "Menú predeterminado"
+msgstr "Menu par défaut"
+
+#: includes/class-tct-header-editor.php:364
+msgid "Eliminar bloque"
+msgstr "Supprimer le bloc"
+
+#: includes/class-tct-header-editor.php:367
+msgid "Separador entre filas"
+msgstr "Séparateur de lignes"
+
+#: includes/class-tct-header-editor.php:368
+msgid "Los bloques de la segunda fila pasarán a la primera. ¿Continuar?"
+msgstr "Les blocs de la deuxième ligne passeront dans la première. Continuer ?"
+
+#: includes/class-tct-header-editor.php:369
+msgid "Hay cambios sin guardar. ¿Descartarlos?"
+msgstr "Des modifications ne sont pas enregistrées. Les abandonner ?"
+
+#: includes/class-tct-header-editor.php:371
+#, php-format
+msgid "¿Eliminar el bloque «%s» del borrador?"
+msgstr "Supprimer le bloc « %s » du brouillon ?"
+
+#: includes/class-tct-header-editor.php:372
+#, php-format
+msgid "%s · Columna %d (%%)"
+msgstr "%s · Colonne %d (%%)"
+
+#: includes/class-tct-header-editor.php:373
+#, php-format
+msgid "Fila %d"
+msgstr "Ligne %d"
+
+#: includes/class-tct-header-editor.php:374
+#, php-format
+msgid "Imagen seleccionada (ID %d)."
+msgstr "Image sélectionnée (ID %d)."
+
+#: includes/class-tct-header-editor.php:375
+#, php-format
+msgid "Columna %d · Arrastra bloques aquí"
+msgstr "Colonne %d · Glissez les blocs ici"
+
+#: includes/class-tct-header-editor.php:376
+#, php-format
+msgid "%s. Arrastra para mover entre filas y columnas o usa los selectores."
+msgstr "%s. Faites glisser pour déplacer entre lignes et colonnes ou utilisez les sélecteurs."
+
+#: includes/class-tct-header-editor.php:377
+#, php-format
+msgid "Editar %s"
+msgstr "Modifier %s"
+
+#: includes/class-tct-header-editor.php:378
+#, php-format
+msgid "Eliminar %s"
+msgstr "Supprimer %s"
