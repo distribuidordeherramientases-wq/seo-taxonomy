@@ -1706,3 +1706,359 @@ msgstr "Vérifiez le marché de la requête, le modèle PHP réellement exécut�
 #: includes/class-tct-manual.php:172
 msgid "No conviertas omitidos en correctos. Realiza la comprobación funcional manual que corresponda en STAGING y conserva su evidencia."
 msgstr "Ne transformez pas les contrôles ignorés en contrôles réussis. Effectuez le test fonctionnel manuel correspondant sur STAGING et conservez ses preuves."
+
+#: taxocommerce-templates.php:462
+msgid "Cabecera"
+msgstr "En-tête"
+
+#: taxocommerce-templates.php:463
+msgid "Pie de página"
+msgstr "Pied de page"
+
+#: taxocommerce-templates.php:464
+msgid "Complementos"
+msgstr "Compléments"
+
+#: taxocommerce-templates.php:465
+msgid "Estilos"
+msgstr "Styles"
+
+#: includes/class-tct-header-editor.php:169
+msgid "Permisos insuficientes."
+msgstr "Autorisations insuffisantes."
+
+#: includes/class-tct-header-editor.php:173
+msgid "Operación no válida."
+msgstr "Opération non valide."
+
+#: includes/class-tct-header-editor.php:178
+msgid "Operación o mercado de cabecera no válido."
+msgstr "Opération ou marché de l’en-tête non valide."
+
+#: includes/class-tct-header-editor.php:214
+msgid "Mercado o sección no válidos."
+msgstr "Marché ou section non valide."
+
+#: includes/class-tct-header-editor.php:232
+msgid "Otro administrador ha modificado el borrador. Recarga el editor antes de guardar."
+msgstr "Un autre administrateur a modifié le brouillon. Rechargez l’éditeur avant d’enregistrer."
+
+#: includes/class-tct-header-editor.php:241
+msgid "Estilos guardados en el borrador. La publicación no ha cambiado."
+msgstr "Styles enregistrés dans le brouillon. La publication n’a pas changé."
+
+#: includes/class-tct-header-editor.php:301
+msgid "Listado dinámico"
+msgstr "Liste dynamique"
+
+#: includes/class-tct-header-editor.php:315
+msgid "Estilo"
+msgstr "Style"
+
+#: includes/class-tct-header-editor.php:316
+msgid "Editar estilo del elemento"
+msgstr "Modifier le style de l’élément"
+
+#: includes/class-tct-header-editor.php:317
+msgid "Elemento"
+msgstr "Élément"
+
+#: includes/class-tct-header-editor.php:318
+msgid "Usar valor general"
+msgstr "Utiliser la valeur générale"
+
+#: includes/class-tct-header-editor.php:319
+msgid "Sin personalizar: conserva el estilo original."
+msgstr "Sans personnalisation : conserver le style d’origine."
+
+#: includes/class-tct-header-editor.php:320
+msgid "Color del texto"
+msgstr "Couleur du texte"
+
+#: includes/class-tct-header-editor.php:321
+msgid "Quitar personalización"
+msgstr "Supprimer la personnalisation"
+
+#: includes/class-tct-header-editor.php:322
+msgid "Aceptar y guardar borrador"
+msgstr "Valider et enregistrer le brouillon"
+
+#: includes/class-tct-header-editor.php:323
+msgid "Cancelar"
+msgstr "Annuler"
+
+#: includes/class-tct-header-editor.php:324
+msgid "Guardando estilos…"
+msgstr "Enregistrement des styles…"
+
+#: includes/class-tct-header-editor.php:325
+msgid "No se pudieron guardar los estilos. El borrador no ha cambiado."
+msgstr "Impossible d’enregistrer les styles. Le brouillon n’a pas changé."
+
+#: includes/class-tct-header-editor.php:326
+msgid "Este tipo aún no tiene controles activados. Habilítalos en la pestaña Estilos."
+msgstr "Ce type ne dispose pas encore de contrôles activés. Activez-les dans l’onglet Styles."
+
+#: includes/class-tct-header-editor.php:327
+msgid "Usar aspecto original"
+msgstr "Utiliser l’apparence d’origine"
+
+#: includes/class-tct-header-editor.php:328
+msgid "Estilos guardados en el borrador; para aplicarlos a la web debes publicar."
+msgstr "Styles enregistrés dans le brouillon ; publiez-le pour les appliquer au site."
+
+#: includes/class-tct-header-editor.php:329
+msgid "H1, H2 y H3 modifican el HTML real del elemento. Utilízalos respetando la jerarquía de la página."
+msgstr "H1, H2 et H3 modifient le HTML réel de l’élément. Utilisez-les en respectant la hiérarchie de la page."
+
+#: includes/class-tct-header-editor.php:330
+msgid "Abrir Gestor de estilos"
+msgstr "Ouvrir le gestionnaire de styles"
+
+#: includes/class-tct-header-editor.php:331
+msgid "Valor personalizado"
+msgstr "Valeur personnalisée"
+
+#: includes/class-tct-header-editor.php:332
+msgid "Valor general"
+msgstr "Valeur générale"
+
+#: includes/class-tct-header-editor.php:333
+msgid "Aspecto original"
+msgstr "Apparence d’origine"
+
+#: includes/class-tct-header-editor.php:334
+msgid "Valor fuera del intervalo permitido."
+msgstr "Valeur hors de la plage autorisée."
+
+#: includes/class-tct-header-editor.php:335
+msgid "Shortcode externo"
+msgstr "Code court externe"
+
+#: includes/class-tct-header-editor.php:336
+msgid "Shortcode registrado por otro plugin"
+msgstr "Code court enregistré par une autre extension"
+
+#: includes/class-tct-header-editor.php:337
+msgid "Introduce el shortcode exacto facilitado por su plugin."
+msgstr "Saisissez le code court exact fourni par son extension."
+
+#: includes/class-tct-header-editor.php:338
+msgid "Solo se admite un shortcode simple; sin PHP, HTML ni shortcodes anidados."
+msgstr "Un seul code court simple est autorisé, sans PHP, HTML ni codes courts imbriqués."
+
+#: includes/class-tct-header-editor.php:340
+msgid "El shortcode %s no está registrado ahora. No se mostrará contenido hasta que el plugin correspondiente lo registre."
+msgstr "Le code court %s n’est pas actuellement enregistré. Aucun contenu ne sera affiché tant que l’extension concernée ne l’aura pas enregistré."
+
+#: includes/class-tct-header-editor.php:341
+msgid "Shortcode registrado. Se mostrará usando la función de su plugin."
+msgstr "Code court enregistré. Il sera affiché par la fonction de son extension."
+
+#: includes/class-tct-header-editor.php:342
+msgid "Ejemplo: [taxocommerce_snippet id=\"123\"] o [taxocommerce_dependiente_moderno], si el plugin está activo."
+msgstr "Exemple : [taxocommerce_snippet id=\"123\"] ou [taxocommerce_dependiente_moderno], si l’extension est active."
+
+#: includes/class-tct-header-editor.php:342
+msgid "Ejemplo de Dependiente: [taxocommerce_dependiente_moderno]. El bloque Buscador sigue disponible por separado."
+msgstr "Exemple Dependiente : [taxocommerce_dependiente_moderno]. Le bloc Recherche reste disponible séparément."
+
+#: includes/class-tct-header-editor.php:343
+msgid "Cambios pendientes de verificar. El JSON muestra el borrador local; se está generando el HTML."
+msgstr "Modifications en attente de vérification. Le JSON affiche le brouillon local ; le HTML est en cours de génération."
+
+#: includes/class-tct-header-editor.php:344
+msgid "JSON validado y HTML generado a partir del borrador actual. La vista previa utiliza ese mismo HTML."
+msgstr "JSON validé et HTML généré à partir du brouillon actuel. L’aperçu utilise ce même HTML."
+
+#: includes/class-tct-header-editor.php:345
+msgid "No se ha podido generar la vista previa y el HTML. El JSON local sigue disponible. Vuelve a intentarlo."
+msgstr "Impossible de générer l’aperçu et le HTML. Le JSON local reste disponible. Réessayez."
+
+#: includes/class-tct-header-editor.php:346
+msgid "Contenido copiado."
+msgstr "Contenu copié."
+
+#: includes/class-tct-header-editor.php:347
+msgid "Contenido seleccionado. Pulsa Ctrl+C o Cmd+C para copiarlo."
+msgstr "Contenu sélectionné. Appuyez sur Ctrl+C ou Cmd+C pour le copier."
+
+#: includes/class-tct-header-editor.php:348
+msgid "Descarga preparada."
+msgstr "Téléchargement prêt."
+
+#: includes/class-tct-header-editor.php:349
+msgid "Espera a que termine la generación del HTML."
+msgstr "Attendez la fin de la génération du HTML."
+
+#: includes/class-tct-header-editor.php:351
+msgid "¿Publicar este pie de página para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas."
+msgstr "Publier ce pied de page pour %s sur ordinateur et mobile ? La publication précédente sera conservée. Cela ne s’applique qu’à cette installation lorsque les règles Templates sont activées."
+
+#: includes/class-tct-header-editor.php:351
+msgid "¿Publicar esta cabecera para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas."
+msgstr "Publier cet en-tête pour %s sur ordinateur et mobile ? La publication précédente sera conservée. Cela ne s’applique qu’à cette installation lorsque les règles Templates sont activées."
+
+#: includes/class-tct-header-editor.php:353
+msgid "¿Publicar el complemento para %s? Solo se mostrará cuando esté insertado en una plantilla. Para preferencias, comprueba antes la finalidad informada y el consentimiento vigente."
+msgstr "Publier le complément pour %s ? Il ne sera affiché que s’il est inséré dans un modèle. Pour les préférences, vérifiez d’abord la finalité déclarée et le consentement valide."
+
+#: includes/class-tct-header-editor.php:354
+msgid "¿Recuperar la publicación anterior del complemento?"
+msgstr "Restaurer la publication précédente du complément ?"
+
+#: includes/class-tct-header-editor.php:355
+msgid "¿Desactivar este complemento publicado?"
+msgstr "Désactiver ce complément publié ?"
+
+#: includes/class-tct-header-editor.php:356
+msgid "Complemento publicado para este mercado. Guardar borrador no cambia la publicación."
+msgstr "Complément publié pour ce marché. Enregistrer un brouillon ne modifie pas la publication."
+
+#: includes/class-tct-header-editor.php:357
+msgid "Este complemento todavía no está publicado para este mercado."
+msgstr "Ce complément n’est pas encore publié pour ce marché."
+
+#: includes/class-tct-header-editor.php:358
+msgid "Complemento publicado, pero las políticas de Templates están suspendidas."
+msgstr "Complément publié, mais les règles Templates sont suspendues."
+
+#: includes/class-tct-header-editor.php:359
+msgid "Vista previa de ordenador"
+msgstr "Aperçu ordinateur"
+
+#: includes/class-tct-header-editor.php:360
+msgid "Vista previa de móvil"
+msgstr "Aperçu mobile"
+
+#: includes/class-tct-header-editor.php:361
+msgid "Hay un pie de página publicado para este mercado. Guardar borrador conserva la publicación actual."
+msgstr "Un pied de page est publié pour ce marché. Enregistrer un brouillon conserve la publication actuelle."
+
+#: includes/class-tct-header-editor.php:361
+msgid "Hay una cabecera publicada para este mercado. Guardar borrador conserva la publicación actual."
+msgstr "Un en-tête est publié pour ce marché. Enregistrer un brouillon conserve la publication actuelle."
+
+#: includes/class-tct-header-editor.php:362
+msgid "Este mercado utiliza su pie anterior. Publica el borrador para aplicar el nuevo diseño."
+msgstr "Ce marché utilise son pied de page précédent. Publiez le brouillon pour appliquer la nouvelle conception."
+
+#: includes/class-tct-header-editor.php:362
+msgid "Este mercado utiliza su cabecera anterior. Publica el borrador para aplicar el nuevo diseño."
+msgstr "Ce marché utilise son en-tête précédent. Publiez le brouillon pour appliquer la nouvelle conception."
+
+#: includes/class-tct-header-editor.php:363
+msgid "El pie está publicado, pero las políticas de Templates están suspendidas. Se aplicará al activarlas."
+msgstr "Le pied de page est publié, mais les règles Templates sont suspendues. Il sera appliqué à leur activation."
+
+#: includes/class-tct-header-editor.php:363
+msgid "La cabecera está publicada, pero las políticas de Templates están suspendidas. Se aplicará al activarlas."
+msgstr "L’en-tête est publié, mais les règles Templates sont suspendues. Il sera appliqué à leur activation."
+
+#: includes/class-tct-header-editor.php:364
+msgid "¿Recuperar el pie de página anterior de este mercado? El borrador guardado se conserva."
+msgstr "Restaurer le pied de page précédent de ce marché ? Le brouillon enregistré sera conservé."
+
+#: includes/class-tct-header-editor.php:364
+msgid "¿Recuperar la cabecera anterior de este mercado? El borrador guardado se conserva."
+msgstr "Restaurer l’en-tête précédent de ce marché ? Le brouillon enregistré sera conservé."
+
+#: includes/class-tct-header-editor.php:365
+msgid "¿Desactivar este pie y recuperar el pie original del tema? El borrador guardado se conserva."
+msgstr "Désactiver ce pied de page et restaurer celui du thème ? Le brouillon enregistré sera conservé."
+
+#: includes/class-tct-header-editor.php:365
+msgid "¿Desactivar esta cabecera y recuperar la cabecera del tema o de la plantilla anterior? El borrador guardado se conserva."
+msgstr "Désactiver cet en-tête et restaurer celui du thème ou du modèle précédent ? Le brouillon enregistré sera conservé."
+
+#: includes/class-tct-header-editor.php:366
+msgid "Hay cambios sin guardar en el borrador. Esta acción recargará el editor y los descartará."
+msgstr "Le brouillon contient des modifications non enregistrées. Cette action rechargera l’éditeur et les abandonnera."
+
+#: includes/class-tct-header-editor.php:390
+msgid "Borrador del pie de página guardado."
+msgstr "Brouillon du pied de page enregistré."
+
+#: includes/class-tct-header-editor.php:390
+msgid "Borrador de cabecera guardado."
+msgstr "Brouillon de l’en-tête enregistré."
+
+#: includes/class-tct-header-editor.php:391
+msgid "Pie de página publicado para este mercado. Se aplica con las políticas de Templates activadas."
+msgstr "Pied de page publié pour ce marché. S’applique lorsque les règles Templates sont activées."
+
+#: includes/class-tct-header-editor.php:391
+msgid "Cabecera publicada para este mercado. Se aplica con las políticas de Templates activadas."
+msgstr "En-tête publié pour ce marché. S’applique lorsque les règles Templates sont activées."
+
+#: includes/class-tct-header-editor.php:392
+msgid "Pie de página anterior recuperado. El borrador guardado se conserva."
+msgstr "Pied de page précédent restauré. Le brouillon enregistré est conservé."
+
+#: includes/class-tct-header-editor.php:392
+msgid "Cabecera anterior recuperada. El borrador guardado se conserva."
+msgstr "En-tête précédent restauré. Le brouillon enregistré est conservé."
+
+#: includes/class-tct-header-editor.php:393
+msgid "Pie de página desactivado. Se utiliza de nuevo el pie anterior de la web."
+msgstr "Pied de page désactivé. Le site utilise à nouveau son pied précédent."
+
+#: includes/class-tct-header-editor.php:393
+msgid "Publicación desactivada. Se utiliza de nuevo la cabecera anterior de la web."
+msgstr "Publication désactivée. Le site utilise à nouveau son en-tête précédent."
+
+#: includes/class-tct-header-editor.php:396
+msgid "Borrador guardado."
+msgstr "Brouillon enregistré."
+
+#: includes/class-tct-header-editor.php:396
+msgid "Complemento publicado."
+msgstr "Complément publié."
+
+#: includes/class-tct-header-editor.php:396
+msgid "Publicación anterior recuperada."
+msgstr "Publication précédente restaurée."
+
+#: includes/class-tct-header-editor.php:396
+msgid "Complemento desactivado."
+msgstr "Complément désactivé."
+
+#: includes/class-tct-header-editor.php:400
+msgid "Diseñador del pie de página"
+msgstr "Concepteur de pied de page"
+
+#: includes/class-tct-header-editor.php:400
+msgid "Diseñador de cabecera"
+msgstr "Concepteur d’en-tête"
+
+#: includes/class-tct-header-editor.php:401
+msgid "Diseña un complemento reutilizable. Publicar solo habilita su uso cuando se inserta en una plantilla."
+msgstr "Concevez un complément réutilisable. La publication permet uniquement son utilisation lorsqu’il est inséré dans un modèle."
+
+#: includes/class-tct-header-editor.php:401
+msgid "Diseña el pie de página con los mismos bloques que la cabecera. Guardar borrador no cambia el pie público hasta que pulses Publicar."
+msgstr "Concevez le pied de page avec les mêmes blocs que l’en-tête. Enregistrer un brouillon ne modifie pas le pied public avant la publication."
+
+#: includes/class-tct-header-editor.php:401
+msgid "Diseña la cabecera, revisa su vista previa y publica cuando esté preparada. Guardar borrador permite seguir editando sin cambiar la publicación actual."
+msgstr "Concevez l’en-tête, vérifiez l’aperçu et publiez-le lorsqu’il est prêt. Enregistrer un brouillon permet de poursuivre l’édition sans modifier la publication actuelle."
+
+#: includes/class-tct-header-editor.php:404
+msgid "Las políticas están suspendidas. Puedes preparar y publicar el pie, pero la web seguirá usando el anterior hasta activar Templates."
+msgstr "Les règles sont suspendues. Vous pouvez préparer et publier le pied de page, mais le site continuera d’utiliser le précédent jusqu’à l’activation de Templates."
+
+#: includes/class-tct-header-editor.php:404
+msgid "La aplicación de políticas está suspendida. Puedes preparar y publicar la composición, pero la web seguirá usando su cabecera anterior hasta activar el interruptor de Templates."
+msgstr "L’application des règles est suspendue. Vous pouvez préparer et publier la composition, mais le site utilisera son en-tête précédent jusqu’à l’activation de l’interrupteur Templates."
+
+#: includes/class-tct-header-editor.php:407
+msgid "En otros temas clásicos, coloca [taxocommerce_footer] en el área de pie de página del tema. GeneratePress, Storefront y las partes de pie de los temas de bloques disponen de integración automática."
+msgstr "Pour les autres thèmes classiques, placez [taxocommerce_footer] dans la zone de pied du thème. GeneratePress, Storefront et les parties de pied des thèmes de blocs s’intègrent automatiquement."
+
+#: includes/class-tct-header-editor.php:407
+msgid "La publicación se integra con las plantillas de Templates. En otros temas clásicos, coloca [taxocommerce_header] en el área de cabecera mediante las herramientas del tema. GeneratePress, Storefront y las partes de cabecera de los temas de bloques disponen de integración automática."
+msgstr "La publication s’intègre aux modèles Templates. Pour les autres thèmes classiques, placez [taxocommerce_header] dans la zone d’en-tête à l’aide des outils du thème. GeneratePress, Storefront et les parties d’en-tête des thèmes de blocs s’intègrent automatiquement."
+
+#: includes/class-tct-header-editor.php:429
+msgid "Activar memoria comercial: he actualizado la política de cookies y renovado el consentimiento de preferencias cuando corresponde."
+msgstr "Activer la mémoire commerciale : j’ai mis à jour la politique de cookies et renouvelé le consentement aux préférences lorsque nécessaire."

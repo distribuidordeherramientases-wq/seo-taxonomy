@@ -1652,3 +1652,359 @@ msgstr ""
 #: includes/class-tct-manual.php:172
 msgid "No conviertas omitidos en correctos. Realiza la comprobación funcional manual que corresponda en STAGING y conserva su evidencia."
 msgstr ""
+
+#: taxocommerce-templates.php:462
+msgid "Cabecera"
+msgstr ""
+
+#: taxocommerce-templates.php:463
+msgid "Pie de página"
+msgstr ""
+
+#: taxocommerce-templates.php:464
+msgid "Complementos"
+msgstr ""
+
+#: taxocommerce-templates.php:465
+msgid "Estilos"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:169
+msgid "Permisos insuficientes."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:173
+msgid "Operación no válida."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:178
+msgid "Operación o mercado de cabecera no válido."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:214
+msgid "Mercado o sección no válidos."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:232
+msgid "Otro administrador ha modificado el borrador. Recarga el editor antes de guardar."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:241
+msgid "Estilos guardados en el borrador. La publicación no ha cambiado."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:301
+msgid "Listado dinámico"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:315
+msgid "Estilo"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:316
+msgid "Editar estilo del elemento"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:317
+msgid "Elemento"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:318
+msgid "Usar valor general"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:319
+msgid "Sin personalizar: conserva el estilo original."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:320
+msgid "Color del texto"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:321
+msgid "Quitar personalización"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:322
+msgid "Aceptar y guardar borrador"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:323
+msgid "Cancelar"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:324
+msgid "Guardando estilos…"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:325
+msgid "No se pudieron guardar los estilos. El borrador no ha cambiado."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:326
+msgid "Este tipo aún no tiene controles activados. Habilítalos en la pestaña Estilos."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:327
+msgid "Usar aspecto original"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:328
+msgid "Estilos guardados en el borrador; para aplicarlos a la web debes publicar."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:329
+msgid "H1, H2 y H3 modifican el HTML real del elemento. Utilízalos respetando la jerarquía de la página."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:330
+msgid "Abrir Gestor de estilos"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:331
+msgid "Valor personalizado"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:332
+msgid "Valor general"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:333
+msgid "Aspecto original"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:334
+msgid "Valor fuera del intervalo permitido."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:335
+msgid "Shortcode externo"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:336
+msgid "Shortcode registrado por otro plugin"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:337
+msgid "Introduce el shortcode exacto facilitado por su plugin."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:338
+msgid "Solo se admite un shortcode simple; sin PHP, HTML ni shortcodes anidados."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:340
+msgid "El shortcode %s no está registrado ahora. No se mostrará contenido hasta que el plugin correspondiente lo registre."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:341
+msgid "Shortcode registrado. Se mostrará usando la función de su plugin."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:342
+msgid "Ejemplo: [taxocommerce_snippet id=\"123\"] o [taxocommerce_dependiente_moderno], si el plugin está activo."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:342
+msgid "Ejemplo de Dependiente: [taxocommerce_dependiente_moderno]. El bloque Buscador sigue disponible por separado."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:343
+msgid "Cambios pendientes de verificar. El JSON muestra el borrador local; se está generando el HTML."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:344
+msgid "JSON validado y HTML generado a partir del borrador actual. La vista previa utiliza ese mismo HTML."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:345
+msgid "No se ha podido generar la vista previa y el HTML. El JSON local sigue disponible. Vuelve a intentarlo."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:346
+msgid "Contenido copiado."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:347
+msgid "Contenido seleccionado. Pulsa Ctrl+C o Cmd+C para copiarlo."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:348
+msgid "Descarga preparada."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:349
+msgid "Espera a que termine la generación del HTML."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:351
+msgid "¿Publicar este pie de página para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:351
+msgid "¿Publicar esta cabecera para %s, en ordenador y móvil? Se conservará la publicación anterior. Solo se aplica en esta instalación y con las políticas de Templates activadas."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:353
+msgid "¿Publicar el complemento para %s? Solo se mostrará cuando esté insertado en una plantilla. Para preferencias, comprueba antes la finalidad informada y el consentimiento vigente."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:354
+msgid "¿Recuperar la publicación anterior del complemento?"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:355
+msgid "¿Desactivar este complemento publicado?"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:356
+msgid "Complemento publicado para este mercado. Guardar borrador no cambia la publicación."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:357
+msgid "Este complemento todavía no está publicado para este mercado."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:358
+msgid "Complemento publicado, pero las políticas de Templates están suspendidas."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:359
+msgid "Vista previa de ordenador"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:360
+msgid "Vista previa de móvil"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:361
+msgid "Hay un pie de página publicado para este mercado. Guardar borrador conserva la publicación actual."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:361
+msgid "Hay una cabecera publicada para este mercado. Guardar borrador conserva la publicación actual."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:362
+msgid "Este mercado utiliza su pie anterior. Publica el borrador para aplicar el nuevo diseño."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:362
+msgid "Este mercado utiliza su cabecera anterior. Publica el borrador para aplicar el nuevo diseño."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:363
+msgid "El pie está publicado, pero las políticas de Templates están suspendidas. Se aplicará al activarlas."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:363
+msgid "La cabecera está publicada, pero las políticas de Templates están suspendidas. Se aplicará al activarlas."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:364
+msgid "¿Recuperar el pie de página anterior de este mercado? El borrador guardado se conserva."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:364
+msgid "¿Recuperar la cabecera anterior de este mercado? El borrador guardado se conserva."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:365
+msgid "¿Desactivar este pie y recuperar el pie original del tema? El borrador guardado se conserva."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:365
+msgid "¿Desactivar esta cabecera y recuperar la cabecera del tema o de la plantilla anterior? El borrador guardado se conserva."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:366
+msgid "Hay cambios sin guardar en el borrador. Esta acción recargará el editor y los descartará."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:390
+msgid "Borrador del pie de página guardado."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:390
+msgid "Borrador de cabecera guardado."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:391
+msgid "Pie de página publicado para este mercado. Se aplica con las políticas de Templates activadas."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:391
+msgid "Cabecera publicada para este mercado. Se aplica con las políticas de Templates activadas."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:392
+msgid "Pie de página anterior recuperado. El borrador guardado se conserva."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:392
+msgid "Cabecera anterior recuperada. El borrador guardado se conserva."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:393
+msgid "Pie de página desactivado. Se utiliza de nuevo el pie anterior de la web."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:393
+msgid "Publicación desactivada. Se utiliza de nuevo la cabecera anterior de la web."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:396
+msgid "Borrador guardado."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:396
+msgid "Complemento publicado."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:396
+msgid "Publicación anterior recuperada."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:396
+msgid "Complemento desactivado."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:400
+msgid "Diseñador del pie de página"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:400
+msgid "Diseñador de cabecera"
+msgstr ""
+
+#: includes/class-tct-header-editor.php:401
+msgid "Diseña un complemento reutilizable. Publicar solo habilita su uso cuando se inserta en una plantilla."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:401
+msgid "Diseña el pie de página con los mismos bloques que la cabecera. Guardar borrador no cambia el pie público hasta que pulses Publicar."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:401
+msgid "Diseña la cabecera, revisa su vista previa y publica cuando esté preparada. Guardar borrador permite seguir editando sin cambiar la publicación actual."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:404
+msgid "Las políticas están suspendidas. Puedes preparar y publicar el pie, pero la web seguirá usando el anterior hasta activar Templates."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:404
+msgid "La aplicación de políticas está suspendida. Puedes preparar y publicar la composición, pero la web seguirá usando su cabecera anterior hasta activar el interruptor de Templates."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:407
+msgid "En otros temas clásicos, coloca [taxocommerce_footer] en el área de pie de página del tema. GeneratePress, Storefront y las partes de pie de los temas de bloques disponen de integración automática."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:407
+msgid "La publicación se integra con las plantillas de Templates. En otros temas clásicos, coloca [taxocommerce_header] en el área de cabecera mediante las herramientas del tema. GeneratePress, Storefront y las partes de cabecera de los temas de bloques disponen de integración automática."
+msgstr ""
+
+#: includes/class-tct-header-editor.php:429
+msgid "Activar memoria comercial: he actualizado la política de cookies y renovado el consentimiento de preferencias cuando corresponde."
+msgstr ""
