@@ -875,14 +875,21 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             echo '</tr>';
         }
         echo '</tbody></table></div>';
-        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Lesson', 'taxocommerce-dependiente' ) . '</th><th>Top 1</th><th>Top 3</th><th>Top 8</th><th>' . esc_html__( 'Evaluated', 'taxocommerce-dependiente' ) . '</th><th>' . esc_html__( 'Failed units', 'taxocommerce-dependiente' ) . '</th></tr></thead><tbody>';
+        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Lesson', 'taxocommerce-dependiente' ) . '</th><th>Top 1</th><th>Top 3</th><th>Top 8</th><th>' . esc_html__( 'Evaluated', 'taxocommerce-dependiente' ) . '</th><th>' . esc_html__( 'Failed units', 'taxocommerce-dependiente' ) . '</th><th>' . esc_html__( 'Deferred', 'taxocommerce-dependiente' ) . '</th></tr></thead><tbody>';
         for ( $lesson = 1; $lesson <= 10; ++$lesson ) {
             $phase = $state['progress']['quality'][ $lesson ] ?? array();
             echo '<tr><th scope="row">L' . esc_html( (string) $lesson ) . '</th>';
-            foreach ( array( 'top1', 'top3', 'top8', 'evaluated', 'failed_units' ) as $key ) echo '<td>' . esc_html( isset( $phase[ $key ] ) ? number_format_i18n( $phase[ $key ] ) : '—' ) . '</td>';
+            foreach ( array( 'top1', 'top3', 'top8', 'evaluated', 'failed_units', 'pending_cases' ) as $key ) echo '<td>' . esc_html( isset( $phase[ $key ] ) ? number_format_i18n( $phase[ $key ] ) : '—' ) . '</td>';
             echo '</tr>';
         }
         echo '</tbody></table>';
+        $l9 = (array) ( $state['progress']['quality'][9] ?? array() );
+        if ( ! empty( $l9['l9_revisions'] ) ) {
+            echo '<p><strong>L9</strong> · <code>' . esc_html( wp_json_encode( $l9['l9_revisions'] ) ) . '</code></p>';
+            if ( isset( $l9['l9_precision_verified'], $l9['l9_candidate_coverage'] ) ) {
+                echo '<p><code>precision_verified</code>: ' . esc_html( number_format_i18n( 100 * $l9['l9_precision_verified'], 1 ) ) . '% · <code>candidate_coverage</code>: ' . esc_html( number_format_i18n( 100 * $l9['l9_candidate_coverage'], 1 ) ) . '%</p>';
+            }
+        }
     }
 
     public static function download() {
