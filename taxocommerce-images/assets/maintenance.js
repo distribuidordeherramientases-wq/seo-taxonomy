@@ -163,4 +163,109 @@
             });
         });
     });
+
+    // Destructive jobs only advance while an explicitly authorized admin tab
+    // remains open. Reloading the report never starts or resumes deletion.
+    document.querySelectorAll('[data-tci-delete-run]').forEach(function (panel) {
+        var run = panel.getAttribute('data-tci-delete-run');
+        var token = panel.getAttribute('data-tci-delete-token') || '';
+        var confirmation = panel.querySelector('[data-tci-delete-confirm]');
+        var progress = panel.querySelector('[data-tci-delete-progress]');
+        var start = panel.querySelector('[data-tci-delete-operation="start"]');
+        var resume = panel.querySelector('[data-tci-delete-operation="resume"]');
+        var pause = panel.querySelector('[data-tci-delete-pause]');
+        if (!run || !config.deleteNonce || !confirmation || !progress || !start || !resume || !pause) { return; }
+        var active = false;
+        var stopping = false;
+        function request(operation, confirmed) {
+            var body = new URLSearchParams();
+            body.set('action', 'taxocommerce_images_delete_candidates');
+            body.set('nonce', config.deleteNonce);
+            body.set('operation', operation);
+            body.set('run', run);
+            body.set('token', token);
+            body.set('confirmed', confirmed ? '1' : '0');
+            return window.fetch(config.url, { method: 'POST', credentials: 'same-origin', body: body })
+                .then(function (response) {
+                    return response.json().then(function (result) {
+                        if (!response.ok || !result.success) {
+                            var error = new Error(result.data && result.data.message ? result.data.message : 'Error de borrado.');
+                            error.retry = response.status === 409;
+                            throw error;
+                        }
+                        return result.data;
+                    });
+                });
+        }
+        function delay(ms) { return new Promise(function (resolve) { window.setTimeout(resolve, ms); }); }
+        function render(job) {
+            token = job.token || token;
+            var bytes = Number(job.saved_bytes || 0);
+            progress.textContent = 'Revisadas: ' + Number(job.reviewed || 0) + ' / ' + Number(job.total || 0)
+                + ' · eliminadas ' + Number(job.removed || 0)
+                + ' · protegidas ' + Number(job.protected || 0)
+                + ' · errores ' + Number(job.errors || 0)
+                + ' · archivos retirados ' + (bytes / (1024 * 1024)).toFixed(2) + ' MiB'
+                + (job.status === 'complete' ? ' · Borrado finalizado.' : job.status === 'paused' ? ' · Pausado.' : ' · En curso.');
+            if (job.load) { progress.textContent += ' Lote ' + Number(job.load.items || 0) + ' · siguiente ' + Number(job.load.next_batch || 0) + '.'; }
+            start.disabled = active || job.status === 'running' || job.status === 'paused';
+            resume.disabled = active || (job.status !== 'running' && job.status !== 'paused');
+            pause.disabled = job.status !== 'running';
+        }
+        async function launch(operation) {
+            if (active || !confirmation.checked) {
+                if (!active) { progress.textContent = 'Confirma la copia de seguridad antes de borrar.'; }
+                return;
+            }
+            if (!window.confirm('Se eliminarán definitivamente solo las imágenes revalidadas como seguras. ¿Continuar?')) { return; }
+            active = true;
+            stopping = false;
+            start.disabled = true;
+            resume.disabled = true;
+            pause.disabled = false;
+            var job = {};
+            var failures = 0;
+            try {
+                var response = await request(operation, true);
+                job = response.job || {};
+                render(job);
+                while (!stopping && job.status === 'running') {
+                    await delay(Math.max(1000, Number(response.delay) || 4000));
+                    if (stopping) { break; }
+                    try {
+                        response = await request('batch', false);
+                        job = response.job || {};
+                        render(job);
+                        if (job.busy) {
+                            if (++failures >= 5) { throw new Error('Otro proceso de imágenes sigue activo. Continúa más tarde.'); }
+                            await delay(4000);
+                        } else { failures = 0; }
+                    } catch (error) {
+                        if (!error.retry || ++failures >= 5) { throw error; }
+                        await delay(5000);
+                    }
+                }
+                if (stopping && job.status === 'running') {
+                    response = await request('pause', false);
+                    job = response.job || {};
+                    render(job);
+                }
+            } catch (error) {
+                progress.textContent += ' · ' + error.message + ' El cursor guardado permite continuar.';
+            } finally {
+                active = false;
+                var resumable = !!token && job.status !== 'complete';
+                start.disabled = resumable;
+                resume.disabled = !resumable;
+                pause.disabled = !resumable;
+            }
+        }
+        start.addEventListener('click', function () { launch('start'); });
+        resume.addEventListener('click', function () { launch('resume'); });
+        pause.addEventListener('click', function () {
+            if (active) { stopping = true; return; }
+            if (!token) { return; }
+            request('pause', false).then(function (response) { render(response.job || {}); }).catch(function (error) { progress.textContent += ' · ' + error.message; });
+        });
+    });
 }());

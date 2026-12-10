@@ -4,7 +4,7 @@ Tags: images, media, thumbnails, optimization, webp
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.32
+Stable tag: 0.2.33
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,9 @@ TaxoCommerce Images manages WordPress Media and WooCommerce product images, incl
 * The reported CPU percentage is limited to the PHP request; it is not the server-wide CPU utilization.
 
 == Changelog ==
+
+= 0.2.33 =
+* Explicit confirmed deletion of revalidated unused and duplicate Media candidates, with protected originals and active references, adaptive batches, resumable progress and verified file removal. No deletion on scan or page load. Issue #3457.
 
 = 0.2.32 =
 * Reuse a product's own local image or import one active supplier image as its featured image. Preserve external galleries, existing thumbnails and manual assignment. Signed adaptive assignment workers without WP-Cron. Issues #3448 and #3444.
