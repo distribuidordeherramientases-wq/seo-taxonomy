@@ -1,3 +1,6 @@
+= 0.2.34 (2026-12-10) =
+* Mejoras de interfaz para distinguir productos sin destacada local de galerías remotas, y resumen de asignaciones exitosas por origen Media/proveedor. Sin alterar archivos existentes ni lógica de selección; Issue #3472.
+
 = 0.2.33 (2026-12-09) =
 * Borrado explícito y definitivo de candidatos sin uso y duplicados del último informe completo. Revalida referencias, huellas y archivos compartidos; protege originales y contenidos activos. Confirmación de copia de seguridad, permisos, lotes regulados, pausa/reanudación y registro de eliminadas, protegidas, errores y tamaño retirado. No elimina durante el análisis ni al abrir la pestaña. Issue #3457.
 
