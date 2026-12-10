@@ -1,3 +1,7 @@
+= 0.2.49 (2026-12-10) =
+* Conservative adaptive supplier pacing: start at level two or below, recover one level after 15 consecutive verified fast same-host responses at a completed block boundary, never exceed the configured ceiling. Ordinary blocks rest 60–120 seconds, retain 2–5 seconds between direct requests and smaller request blocks; slow responses reduce speed. Preserve memory-pressure rests, honor Retry-After and existing long cooldowns, strengthen 429 and access-denied cooldowns, and apply pacing to direct discovery verification too. Add current effective speed and rest to existing JSON diagnostics. No parallel requests, new schedules, provider-specific logic, commercial rule or indexed-source changes. Issue #3378.
+* Add collapsed native speed/safety help beside both synchronization speed selectors, fold general schedule guidance, and document adaptive pacing in both manuals. One table is generated from the worker limits; all new text is translated in the five bundled languages, with render and catalogue parity regressions. No configuration or runtime changes in this follow-up.
+
 = 0.2.48 (2026-12-08) =
 * Select a default market country for CSV rows without a country; preserve explicit markets, prevent new countryless references, match by market and propagate known market to WooCommerce without conflicting overwrites. (#3398)
 
