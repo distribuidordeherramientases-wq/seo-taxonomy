@@ -1,7 +1,6 @@
 <?php
 /** Independent L9 exam contract regression, without WordPress, network or database. */
 if ( 'cli' !== PHP_SAPI ) exit( 1 );
-define( 'ABSPATH', __DIR__ . '/' );
 require __DIR__ . '/l9-query-regression.php';
 require dirname( __DIR__ ) . '/includes/class-tcd-intelligence.php';
 if ( ! function_exists( 'absint' ) ) {
