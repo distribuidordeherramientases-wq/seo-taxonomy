@@ -104,8 +104,8 @@ final class TaxoCommerce_Dependiente_M12_Diagnostics {
             foreach ( (array) ( $phase['cases'] ?? array() ) as $case ) {
                 if ( ! is_array( $case ) || ! empty( $case['top8'] ) ) continue;
                 $cases[] = $case;
-                $ranking = true;
-                if ( 'product' === (string) ( $case['need_scope'] ?? '' ) ) $specific = true;
+                if ( ! array_key_exists( 'evaluable', $case ) || $case['evaluable'] ) $ranking = true;
+                if ( in_array( (string) ( $case['need_scope'] ?? '' ), array( 'product', 'identity' ), true ) ) $specific = true;
             }
             $phases[] = array(
                 'lesson' => absint( $lesson ), 'threshold' => $phase['threshold'] ?? null,
@@ -116,7 +116,18 @@ final class TaxoCommerce_Dependiente_M12_Diagnostics {
         $route = 'technical_review';
         if ( 'deferred' === $status ) {
             $route = 'deferred';
-            $message = __( 'The source changed during this run. Recheck it in the next M12 run; this is not a failed exam.', 'taxocommerce-dependiente' );
+            if ( 'question_invalid' === $reason ) {
+                $route = 'trainer_review';
+                $message = __( 'The question could not be verified against source evidence; this is not a failed exam.', 'taxocommerce-dependiente' );
+            } elseif ( 'source_invalid' === $reason ) {
+                $route = 'editor_review';
+                $message = __( 'Source evidence is invalid; this is not a failed exam.', 'taxocommerce-dependiente' );
+            } elseif ( 'evaluation_unverifiable' === $reason ) {
+                $route = 'examiner_review';
+                $message = __( 'The returned products could not be conclusively verified; this is not a failed exam.', 'taxocommerce-dependiente' );
+            } else {
+                $message = __( 'The source changed during this run. Recheck it in the next M12 run; this is not a failed exam.', 'taxocommerce-dependiente' );
+            }
         } elseif ( $ranking ) {
             $route = $editor ? 'editor_and_technical_review' : 'technical_review';
             $message = $specific
