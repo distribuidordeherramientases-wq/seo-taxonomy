@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Templates
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-templates/
  * Description: Standalone WordPress/WooCommerce request-template routing, SEO role assignments and migration audit.
- * Version: 0.4.54
+ * Version: 0.4.55
  * Release Date: 2026-12-09
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Templates_Autotest_Code::boot();
-define('TCT_VERSION','0.4.54');
+define('TCT_VERSION','0.4.55');
 define('TCT_FILE',__FILE__);
 define('TCT_DIR',plugin_dir_path(__FILE__));
 define('TCT_URL',plugin_dir_url(__FILE__));
@@ -147,6 +147,7 @@ final class TaxoCommerce_Templates {
         add_action('admin_post_tct_header_save',array('TCT_Header_Editor','save'));
         add_action('admin_post_tct_footer_save',array('TCT_Header_Editor','save'));
         add_action('admin_post_tct_style_model_save',array('TCT_Style_Model','save'));
+        add_action('wp_ajax_tct_style_draft_save',array('TCT_Header_Editor','save_style_draft'));
         add_action('admin_post_tct_header_publication',array('TCT_Header_Publication','handle'));
         add_action('admin_post_tct_footer_publication',array('TCT_Header_Publication','handle'));
         add_action('wp_ajax_tct_header_audit',array('TCT_Header_Publication','ajax_audit'));
