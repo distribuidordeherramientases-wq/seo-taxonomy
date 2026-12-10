@@ -1085,6 +1085,15 @@ final class TaxoCommerce_Dependiente_Sources {
             return $out;
         }
         $out['query'] = sanitize_text_field( $out['query'] );
+        // Verify the originating product against the same independent native
+        // evidence rules that will be applied to every returned alternative.
+        $origin = $facts;
+        $origin['title'] = $title;
+        $out['source_check'] = self::l9_candidate_verdict( $out, $origin );
+        if ( 'matches' !== $out['source_check']['state'] ) {
+            $out['reason'] = 'source_requirements_not_verifiable';
+            return $out;
+        }
         $out['source_valid'] = true;
         $out['question_valid'] = true;
         $out['reason'] = '';
@@ -1227,6 +1236,15 @@ final class TaxoCommerce_Dependiente_Sources {
                     $evidence = array( 'attribute'=>$attribute['label'], 'value'=>$actual );
                     if ( self::l9_value( $actual ) === self::l9_value( $value ) ) {
                         $state = 'matches';
+                        if ( 'attribute' === $kind && $family && $title ) {
+                            $specs = self::need_measurements( $title );
+                            if ( 1 === count( $specs ) && self::l9_direct_measurement( trim( substr( $title, 0, $specs[0][1] ) ), $family, $brands )
+                                && self::l9_distinct_quantity( $actual, $specs[0][0] ) ) {
+                                $state = 'unknown';
+                                $evidence['title_measurement'] = $specs[0][0];
+                                $evidence['reason'] = 'measurement_roles_conflict_or_ambiguous';
+                            }
+                        }
                     } elseif ( 'model' === $kind || self::l9_distinct_quantity( $actual, $value ) ) {
                         $state = 'does_not_match';
                     }
@@ -1239,8 +1257,16 @@ final class TaxoCommerce_Dependiente_Sources {
                 if ( 1 === count( $specs ) && self::l9_direct_measurement( trim( substr( $title, 0, $specs[0][1] ) ), $family, $brands ) ) {
                     $actual = $specs[0][0];
                     $evidence = array( 'title_measurement'=>$actual );
-                    if ( self::l9_value( $actual ) === self::l9_value( $value ) ) $state = 'matches';
-                    elseif ( self::l9_distinct_quantity( $actual, $value ) ) $state = 'does_not_match';
+                    if ( self::l9_value( $actual ) === self::l9_value( $value ) ) {
+                        $state = 'matches';
+                        foreach ( $attributes as $attribute ) {
+                            if ( 1 === count( $attribute['values'] ) && self::l9_distinct_quantity( $attribute['values'][0], $actual ) ) {
+                                $state = 'unknown';
+                                $evidence['conflicting_or_other_role_attribute'] = $attribute;
+                                break;
+                            }
+                        }
+                    } elseif ( self::l9_distinct_quantity( $actual, $value ) ) $state = 'does_not_match';
                 }
             }
             $checks[] = array( 'requirement'=>$requirement, 'state'=>$state, 'evidence'=>$evidence );
