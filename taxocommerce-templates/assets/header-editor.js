@@ -30,17 +30,18 @@
         var auditTimer = null, auditController = null, auditSequence = 0, auditKey = '';
         var auditReady = false;
         function message(key) { return config.i18n && config.i18n[key] ? config.i18n[key] : ''; }
+        function ui(source) { return config.editorLabels && config.editorLabels[source] ? config.editorLabels[source] : source; }
         var labels = {
-            logo: 'Logotipo', title: 'Título', tagline: 'Descripción',
-            menu: 'Menú', search: 'Buscador', image: 'Imagen', button: 'Botón',
-            links: 'Enlace', cart: 'Carrito', account: 'Mi cuenta', spacer: 'Espaciador',
-            text: 'Texto libre', phone: 'Teléfono', email: 'Correo electrónico', shortcode: message('shortcodeLabel') || 'Shortcode', copyright: 'Derechos de autor'
+            logo: ui('Logotipo'), title: ui('Título'), tagline: ui('Descripción'),
+            menu: ui('Menú'), search: ui('Buscador'), image: ui('Imagen'), button: ui('Botón'),
+            links: ui('Enlace'), cart: ui('Carrito'), account: ui('Mi cuenta'), spacer: ui('Espaciador'),
+            text: ui('Texto libre'), phone: ui('Teléfono'), email: ui('Correo electrónico'), shortcode: message('shortcodeLabel') || ui('Shortcode'), copyright: ui('Derechos de autor')
         };
         if (config.complement) { labels.collection = config.collectionLabel || 'Listado dinámico'; }
         var iconOptions = {
-            phone: 'Teléfono', email: 'Correo', whatsapp: 'WhatsApp',
-            globe: 'Web', flag_es: 'España', flag_fr: 'Francia',
-            flag_de: 'Alemania', flag_nl: 'Países Bajos', flag_us: 'Estados Unidos'
+            phone: ui('Teléfono'), email: ui('Correo'), whatsapp: ui('WhatsApp'),
+            globe: ui('Web'), flag_es: ui('España'), flag_fr: ui('Francia'),
+            flag_de: ui('Alemania'), flag_nl: ui('Países Bajos'), flag_us: ui('Estados Unidos')
         };
         var device = 'desktop', selected = '', dirty = false;
         var all = JSON.parse(JSON.stringify(config.configs));
@@ -102,7 +103,7 @@
         function removeBlock(id) {
             var item = current().blocks.find(function (block) { return block.id === id; });
             if (!item) { return; }
-            if (!window.confirm('¿Eliminar el bloque «' + labels[item.type] + '» del borrador?')) { return; }
+            if (!window.confirm(ui('¿Eliminar el bloque «%s» del borrador?').replace('%s', function () { return labels[item.type]; }))) { return; }
             current().blocks = current().blocks.filter(function (block) { return block.id !== id; });
             if (selected === id) { selected = ''; }
             changed();
@@ -143,7 +144,7 @@
                 container.replaceChildren();
                 current()[target].forEach(function (w, i) {
                     var wrap = el('label', null, 'tct-header-width');
-                    wrap.appendChild(el('span', rowLabel + ' · Columna ' + (i + 1) + ' (%)'));
+                    wrap.appendChild(el('span', ui('%s · Columna %d (%%)').replace('%s', rowLabel).replace('%d', i + 1).replace('%%', '%')));
                     var input = el('input');
                     input.type = 'number';
                     input.min = 10;
@@ -165,8 +166,8 @@
                     container.appendChild(wrap);
                 });
             }
-            renderWidthInputs(widths, 'columns', 'Fila 1');
-            renderWidthInputs(secondWidths, 'second_columns', 'Fila 2');
+            renderWidthInputs(widths, 'columns', ui('Fila 1'));
+            renderWidthInputs(secondWidths, 'second_columns', ui('Fila 2'));
         }
         // Reused by all block types, both Header and Footer, desktop and mobile.
         var styleDialog = el('dialog', null, 'tct-style-dialog');
@@ -375,19 +376,19 @@
         function renderInspector() {
             inspector.replaceChildren();
             var b = current().blocks.find(function (item) { return item.id === selected; });
-            if (!b) { inspector.appendChild(el('p', 'Selecciona un bloque para configurarlo.')); return; }
+            if (!b) { inspector.appendChild(el('p', ui('Selecciona un bloque para configurarlo.'))); return; }
             inspector.appendChild(el('strong', labels[b.type]));
             var toggle = el('label', null, 'tct-header-field tct-header-check');
             var checked = el('input'); checked.type = 'checkbox'; checked.checked = b.enabled;
             checked.addEventListener('change', function () { b.enabled = checked.checked; changed(); draw(); });
-            toggle.appendChild(checked); toggle.appendChild(el('span', 'Visible'));
+            toggle.appendChild(checked); toggle.appendChild(el('span', ui('Visible')));
             inspector.appendChild(toggle);
             var rowLabel = el('label', null, 'tct-header-field');
-            rowLabel.appendChild(el('span', 'Fila'));
+            rowLabel.appendChild(el('span', ui('Fila')));
             var rowPick = el('select');
             [0, 1].forEach(function (r) {
                 if (r === 1 && !current().second_row) { return; }
-                var option = el('option', 'Fila ' + (r + 1));
+                var option = el('option', ui('Fila %d').replace('%d', r + 1));
                 option.value = r;
                 option.selected = r === (b.row || 0);
                 rowPick.appendChild(option);
@@ -396,7 +397,7 @@
             rowLabel.appendChild(rowPick);
             inspector.appendChild(rowLabel);
             var col = el('label', null, 'tct-header-field');
-            col.appendChild(el('span', 'Columna'));
+            col.appendChild(el('span', ui('Columna')));
             var pick = el('select');
             (b.row === 1 ? current().second_columns : current().columns).forEach(function (_w, i) {
                 var option = el('option', String(i + 1)); option.value = i; option.selected = i === b.column; pick.appendChild(option);
@@ -404,10 +405,10 @@
             pick.addEventListener('change', function () { relocate(b.id, b.row || 0, Number(pick.value), null); });
             col.appendChild(pick); inspector.appendChild(col);
             if (['title', 'tagline', 'button', 'links', 'phone', 'email'].indexOf(b.type) >= 0) {
-                inspector.appendChild(field('Texto', b.text, function (v) { b.text = v; }));
+                inspector.appendChild(field(ui('Texto'), b.text, function (v) { b.text = v; }));
             }
             if (b.type === 'collection') {
-                inspector.appendChild(field('Título del listado', b.text, function (v) { b.text = v; }));
+                inspector.appendChild(field(ui('Título del listado'), b.text, function (v) { b.text = v; }));
                 function selectCollection(label, key, options, fallback) {
                     var wrap = el('label', null, 'tct-header-field');
                     wrap.appendChild(el('span', label));
@@ -417,19 +418,19 @@
                     wrap.appendChild(input);
                     inspector.appendChild(wrap);
                 }
-                selectCollection('Máximo de elementos', 'collection_limit', [1,2,3,4,6,8,12,16,24].map(function (n) { return [n,String(n)]; }), 8);
-                selectCollection('Columnas de tarjetas', 'collection_columns', [1,2,3,4].map(function (n) { return [n,String(n)]; }), 3);
+                selectCollection(ui('Máximo de elementos'), 'collection_limit', [1,2,3,4,6,8,12,16,24].map(function (n) { return [n,String(n)]; }), 8);
+                selectCollection(ui('Columnas de tarjetas'), 'collection_columns', [1,2,3,4].map(function (n) { return [n,String(n)]; }), 3);
                 if (['preferences','amazon','vevor'].indexOf(config.collectionKind) < 0) {
-                    selectCollection('Origen del listado', 'collection_scope', [['all','Todos los del mercado'],['related','Relacionados con la página'],['parent','Relacionados con un ID concreto']], 'all');
-                    if (b.collection_scope === 'parent') { inspector.appendChild(field('ID del elemento padre', b.collection_parent, function (v) { b.collection_parent = Math.max(0, Number(v) || 0); }, 'number')); }
+                    selectCollection(ui('Origen del listado'), 'collection_scope', [['all',ui('Todos los del mercado')],['related',ui('Relacionados con la página')],['parent',ui('Relacionados con un ID concreto')]], 'all');
+                    if (b.collection_scope === 'parent') { inspector.appendChild(field(ui('ID del elemento padre'), b.collection_parent, function (v) { b.collection_parent = Math.max(0, Number(v) || 0); }, 'number')); }
                 }
                 if (['amazon','vevor','preferences'].indexOf(config.collectionKind) < 0) {
                     var summary = el('label', null, 'tct-header-check');
                     var summaryInput = el('input'); summaryInput.type = 'checkbox'; summaryInput.checked = b.collection_summary !== false;
                     summaryInput.addEventListener('change', function () { b.collection_summary = summaryInput.checked; changed(); });
-                    summary.appendChild(summaryInput); summary.appendChild(el('span','Mostrar descripción')); inspector.appendChild(summary);
+                    summary.appendChild(summaryInput); summary.appendChild(el('span',ui('Mostrar descripción'))); inspector.appendChild(summary);
                 }
-                inspector.appendChild(el('p', 'Si no hay datos válidos, el listado no se muestra en la web.', 'description'));
+                inspector.appendChild(el('p', ui('Si no hay datos válidos, el listado no se muestra en la web.'), 'description'));
             }
             if (b.type === 'shortcode') {
                 var codeLabel = el('label', null, 'tct-header-field');
@@ -466,7 +467,7 @@
             }
             if (b.type === 'text') {
                 var freeLabel = el('label', null, 'tct-header-field');
-                freeLabel.appendChild(el('span', 'Texto libre (varias líneas)'));
+                freeLabel.appendChild(el('span', ui('Texto libre (varias líneas)')));
                 var textarea = el('textarea');
                 textarea.rows = 4;
                 textarea.maxLength = 500;
@@ -476,15 +477,15 @@
                 inspector.appendChild(freeLabel);
             }
             if (['button', 'links', 'image', 'logo', 'text'].indexOf(b.type) >= 0) {
-                inspector.appendChild(field('Enlace (URL)', b.url, function (v) { b.url = v; }, 'url'));
+                inspector.appendChild(field(ui('Enlace (URL)'), b.url, function (v) { b.url = v; }, 'url'));
             }
             if (b.type === 'button') {
                 var styleLabel = el('label', null, 'tct-header-field');
-                styleLabel.appendChild(el('span', 'Presentación del botón'));
+                styleLabel.appendChild(el('span', ui('Presentación del botón')));
                 var styleSelect = el('select');
                 [
-                    ['text', 'Texto'], ['icon', 'Solo icono'], ['icon_text', 'Icono y texto'],
-                    ['image', 'Solo imagen'], ['image_text', 'Imagen y texto']
+                    ['text', ui('Texto')], ['icon', ui('Solo icono')], ['icon_text', ui('Icono y texto')],
+                    ['image', ui('Solo imagen')], ['image_text', ui('Imagen y texto')]
                 ].forEach(function (item) {
                     var option = el('option', item[1]); option.value = item[0];
                     option.selected = item[0] === (b.button_style || 'text');
@@ -495,7 +496,7 @@
                 inspector.appendChild(styleLabel);
                 if (['icon', 'icon_text'].indexOf(b.button_style) >= 0) {
                     var iconLabel = el('label', null, 'tct-header-field');
-                    iconLabel.appendChild(el('span', 'Icono del botón'));
+                    iconLabel.appendChild(el('span', ui('Icono del botón')));
                     var iconSelect = el('select');
                     Object.keys(iconOptions).forEach(function (key) {
                         var option = el('option', iconOptions[key]); option.value = key;
@@ -507,19 +508,19 @@
                     inspector.appendChild(iconLabel);
                 }
             }
-            if (b.type === 'phone') { inspector.appendChild(el('p', 'Escribe el teléfono con prefijo, por ejemplo +34. El bloque no utiliza datos de ninguna tienda concreta.')); }
-            if (b.type === 'email') { inspector.appendChild(el('p', 'Introduce la dirección de correo electrónico que debe mostrarse.')); }
+            if (b.type === 'phone') { inspector.appendChild(el('p', ui('Escribe el teléfono con prefijo, por ejemplo +34. El bloque no utiliza datos de ninguna tienda concreta.'))); }
+            if (b.type === 'email') { inspector.appendChild(el('p', ui('Introduce la dirección de correo electrónico que debe mostrarse.'))); }
             if (b.type === 'image' || b.type === 'logo' || (b.type === 'button' && ['image', 'image_text'].indexOf(b.button_style) >= 0)) {
-                var mediaHint = el('p', 'Elige una imagen existente o súbela a la biblioteca de medios.');
+                var mediaHint = el('p', ui('Elige una imagen existente o súbela a la biblioteca de medios.'));
                 inspector.appendChild(mediaHint);
-                var imageSelect = btn('Seleccionar o subir imagen', function () {
+                var imageSelect = btn(ui('Seleccionar o subir imagen'), function () {
                     if (!window.wp || !window.wp.media) {
-                        inspector.appendChild(el('p', 'No se ha podido abrir la biblioteca de medios. Recarga la página.', 'notice notice-error'));
+                        inspector.appendChild(el('p', ui('No se ha podido abrir la biblioteca de medios. Recarga la página.'), 'notice notice-error'));
                         return;
                     }
                     var frame = window.wp.media({
-                        title: 'Logotipo e imágenes de cabecera',
-                        button: { text: 'Usar esta imagen' },
+                        title: ui('Logotipo e imágenes de cabecera'),
+                        button: { text: ui('Usar esta imagen') },
                         multiple: false,
                         library: { type: 'image' }
                     });
@@ -539,21 +540,21 @@
                 });
                 inspector.appendChild(imageSelect);
                 if (b.image_id) {
-                    inspector.appendChild(el('p', 'Imagen seleccionada (ID ' + b.image_id + ').'));
-                    inspector.appendChild(btn('Quitar imagen', function () {
+                    inspector.appendChild(el('p', ui('Imagen seleccionada (ID %d).').replace('%d', b.image_id)));
+                    inspector.appendChild(btn(ui('Quitar imagen'), function () {
                         b.image_id = 0;
                         changed(); draw();
                     }));
                 } else {
-                    inspector.appendChild(el('p', b.type === 'logo' ? 'Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda.' : 'Sin imagen seleccionada.'));
+                    inspector.appendChild(el('p', b.type === 'logo' ? ui('Sin imagen seleccionada. El logotipo mostrará el nombre de la tienda.') : ui('Sin imagen seleccionada.')));
                 }
             }
-            if (b.type === 'search') { inspector.appendChild(el('p', 'Buscador básico (vista previa). La selección entre básico y Dependiente se configurará en otra fase.')); }
+            if (b.type === 'search') { inspector.appendChild(el('p', ui('Buscador básico (vista previa). La selección entre básico y Dependiente se configurará en otra fase.'))); }
             if (b.type === 'menu') {
                 var menuLabel = el('label', null, 'tct-header-field');
-                menuLabel.appendChild(el('span', 'Menú de WordPress'));
+                menuLabel.appendChild(el('span', ui('Menú de WordPress')));
                 var menus = el('select');
-                var none = el('option', 'Menú predeterminado'); none.value = ''; menus.appendChild(none);
+                var none = el('option', ui('Menú predeterminado')); none.value = ''; menus.appendChild(none);
                 (config.menus || []).forEach(function (m) {
                     var opt = el('option', m.name); opt.value = m.id; opt.selected = String(m.id) === b.text; menus.appendChild(opt);
                 });
@@ -571,18 +572,18 @@
             if (styleStatus && selected === styleStatus.id) {
                 inspector.appendChild(el('p', styleStatus.text, 'notice notice-success inline'));
             }
-            inspector.appendChild(btn('Eliminar bloque', function () { removeBlock(b.id); }));
+            inspector.appendChild(btn(ui('Eliminar bloque'), function () { removeBlock(b.id); }));
         }
         function renderBlocks() {
             blocks.replaceChildren();
             function makeRow(rowNumber, dimensions) {
                 var group = el('section', null, 'tct-header-editor-row');
-                group.appendChild(el('h4', 'Fila ' + (rowNumber + 1)));
+                group.appendChild(el('h4', ui('Fila %d').replace('%d', rowNumber + 1)));
                 var layout = el('div', null, 'tct-header-columns');
                 dimensions.forEach(function (width, index) {
                     var column = el('section', null, 'tct-header-column');
                     column.style.flex = width + ' 1 0';
-                    column.appendChild(el('h4', 'Columna ' + (index + 1) + ' · Arrastra bloques aquí'));
+                    column.appendChild(el('h4', ui('Columna %d · Arrastra bloques aquí').replace('%d', index + 1)));
                     column.dataset.column = String(index);
                     column.addEventListener('dragover', function (event) {
                         if (!event.dataTransfer || event.dataTransfer.types.indexOf('text/plain') < 0) { return; }
@@ -605,13 +606,13 @@
                         var block = el('div', null, 'tct-header-block' + (b.id === selected ? ' is-selected' : '') + (!b.enabled ? ' is-disabled' : ''));
                         block.dataset.block = b.id;
                         block.draggable = true;
-                        block.setAttribute('aria-label', labels[b.type] + '. Arrastra para mover entre filas y columnas o usa los selectores.');
+                        block.setAttribute('aria-label', ui('%s. Arrastra para mover entre filas y columnas o usa los selectores.').replace('%s', function () { return labels[b.type]; }));
                         block.addEventListener('dragstart', function (event) {
                             event.dataTransfer.setData('text/plain', b.id);
                             event.dataTransfer.effectAllowed = 'move';
                         });
                         block.appendChild(el('span', '⠿', 'tct-header-grip'));
-                        block.appendChild(btn(labels[b.type], function () { selected = b.id; draw(); }, 'Editar ' + labels[b.type]));
+                        block.appendChild(btn(labels[b.type], function () { selected = b.id; draw(); }, ui('Editar %s').replace('%s', function () { return labels[b.type]; })));
                         // Always offer the gear, even if the shop disabled all fields for this type.
                         var gear = btn('⚙', function () {
                             selected = b.id;
@@ -621,9 +622,9 @@
                         gear.classList.add('tct-style-gear');
                         gear.setAttribute('aria-label', (message('styleGear') || 'Editar estilo del elemento') + ': ' + (labels[b.type] || b.type) + ' (' + b.id + ')');
                         block.appendChild(gear);
-                        block.appendChild(btn('↑', function () { move(b.id, -1); }, 'Subir'));
-                        block.appendChild(btn('↓', function () { move(b.id, 1); }, 'Bajar'));
-                        block.appendChild(btn('×', function () { removeBlock(b.id); }, 'Eliminar ' + labels[b.type]));
+                        block.appendChild(btn('↑', function () { move(b.id, -1); }, ui('Subir')));
+                        block.appendChild(btn('↓', function () { move(b.id, 1); }, ui('Bajar')));
+                        block.appendChild(btn('×', function () { removeBlock(b.id); }, ui('Eliminar %s').replace('%s', function () { return labels[b.type]; })));
                         column.appendChild(block);
                     });
                     layout.appendChild(column);
@@ -636,7 +637,7 @@
                 if (current().separator_enabled) {
                     var divider = el('div', null, 'tct-header-divider');
                     divider.style.borderColor = current().separator_color || '#ffffff';
-                    divider.setAttribute('aria-label', 'Separador entre filas');
+                    divider.setAttribute('aria-label', ui('Separador entre filas'));
                     blocks.appendChild(divider);
                 }
                 blocks.appendChild(makeRow(1, current().second_columns));
@@ -808,7 +809,7 @@
         columnsInput.addEventListener('change', function () { setColumns(Number(columnsInput.value)); });
         secondRowInput.addEventListener('change', function () {
             if (!secondRowInput.checked && current().blocks.some(function (b) { return b.row === 1; })) {
-                if (!window.confirm('Los bloques de la segunda fila pasarán a la primera. ¿Continuar?')) {
+                if (!window.confirm(ui('Los bloques de la segunda fila pasarán a la primera. ¿Continuar?'))) {
                     secondRowInput.checked = true; return;
                 }
                 current().blocks.forEach(function (b) {
@@ -829,7 +830,7 @@
         market.addEventListener('change', function () {
             var previousMarket = market.dataset.previous || 'ES';
             if (dirty) {
-                if (!window.confirm('Hay cambios sin guardar. ¿Descartarlos?')) {
+                if (!window.confirm(ui('Hay cambios sin guardar. ¿Descartarlos?'))) {
                     market.value = previousMarket; return;
                 }
                 all[previousMarket] = JSON.parse(JSON.stringify(config.configs[previousMarket]));
