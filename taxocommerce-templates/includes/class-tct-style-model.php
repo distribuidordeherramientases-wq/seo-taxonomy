@@ -15,92 +15,168 @@ final class TCT_Style_Model {
 
     const RELATIVE_PATH = '/taxocommerce-templates/styles/style-model.json';
 
-    const TEXT_PROPERTIES = array(
-        'text_color', 'font_size', 'font_family', 'font_weight',
-        'background_color', 'line_height', 'text_align',
-    );
-
-    const TEXT_BLOCKS = array( 'title', 'tagline', 'text', 'phone', 'email', 'copyright' );
-
-    /** Central, extensible catalog. Each block instance keeps its existing stable ID. */
+    /** Categories describe editable properties, not one shared appearance for all IDs. */
     public static function schema() {
-        return array(
-            'text' => array(
-                'label' => __( 'Texto', 'taxocommerce-templates' ),
-                'blocks' => self::TEXT_BLOCKS,
-                'properties' => array(
-                    'text_color' => array( 'label' => __( 'Color del texto', 'taxocommerce-templates' ), 'type' => 'color' ),
-                    'font_size' => array( 'label' => __( 'Tamaño del texto', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 10, 'max' => 96, 'step' => 1, 'unit' => 'px' ),
-                    'font_family' => array(
-                        'label' => __( 'Tipo de letra', 'taxocommerce-templates' ),
-                        'type' => 'select',
-                        'options' => array(
-                            'inherit' => __( 'Heredar del tema', 'taxocommerce-templates' ),
-                            'system-ui' => __( 'Fuente del sistema', 'taxocommerce-templates' ),
-                            'Arial' => 'Arial', 'Georgia' => 'Georgia', 'Verdana' => 'Verdana',
-                        ),
-                    ),
-                    'font_weight' => array(
-                        'label' => __( 'Grosor del texto', 'taxocommerce-templates' ),
-                        'type' => 'select',
-                        'options' => array( '400' => __( 'Normal', 'taxocommerce-templates' ), '500' => '500', '600' => '600', '700' => __( 'Negrita', 'taxocommerce-templates' ) ),
-                    ),
-                    'background_color' => array( 'label' => __( 'Fondo del elemento', 'taxocommerce-templates' ), 'type' => 'color' ),
-                    'line_height' => array( 'label' => __( 'Interlineado', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 1, 'max' => 3, 'step' => 0.1 ),
-                    'text_align' => array(
-                        'label' => __( 'Alineación', 'taxocommerce-templates' ),
-                        'type' => 'select',
-                        'options' => array(
-                            'left' => __( 'Izquierda', 'taxocommerce-templates' ),
-                            'center' => __( 'Centro', 'taxocommerce-templates' ),
-                            'right' => __( 'Derecha', 'taxocommerce-templates' ),
-                        ),
-                    ),
+        $catalog = array(
+            'text_color' => array( 'label' => __( 'Color del texto', 'taxocommerce-templates' ), 'type' => 'color' ),
+            'font_size' => array( 'label' => __( 'Tamaño del texto', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 10, 'max' => 96, 'step' => 1, 'unit' => 'px' ),
+            'font_family' => array(
+                'label' => __( 'Tipo de letra', 'taxocommerce-templates' ), 'type' => 'select',
+                'options' => array(
+                    'inherit' => __( 'Heredar del tema', 'taxocommerce-templates' ),
+                    'system-ui' => __( 'Fuente del sistema', 'taxocommerce-templates' ),
+                    'Arial' => 'Arial', 'Georgia' => 'Georgia', 'Verdana' => 'Verdana',
                 ),
             ),
+            'font_weight' => array(
+                'label' => __( 'Grosor del texto', 'taxocommerce-templates' ), 'type' => 'select',
+                'options' => array( '400' => __( 'Normal', 'taxocommerce-templates' ), '500' => '500', '600' => '600', '700' => __( 'Negrita', 'taxocommerce-templates' ) ),
+            ),
+            'font_style' => array(
+                'label' => __( 'Estilo del texto', 'taxocommerce-templates' ), 'type' => 'select',
+                'options' => array( 'normal' => __( 'Normal', 'taxocommerce-templates' ), 'italic' => __( 'Cursiva', 'taxocommerce-templates' ) ),
+            ),
+            'text_decoration' => array(
+                'label' => __( 'Subrayado', 'taxocommerce-templates' ), 'type' => 'select',
+                'options' => array( 'none' => __( 'Sin subrayado', 'taxocommerce-templates' ), 'underline' => __( 'Subrayado', 'taxocommerce-templates' ) ),
+            ),
+            'background_color' => array( 'label' => __( 'Color de fondo', 'taxocommerce-templates' ), 'type' => 'color' ),
+            'line_height' => array( 'label' => __( 'Interlineado', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 1, 'max' => 3, 'step' => 0.1 ),
+            'text_align' => array(
+                'label' => __( 'Alineación', 'taxocommerce-templates' ), 'type' => 'select',
+                'options' => array(
+                    'left' => __( 'Izquierda', 'taxocommerce-templates' ),
+                    'center' => __( 'Centro', 'taxocommerce-templates' ),
+                    'right' => __( 'Derecha', 'taxocommerce-templates' ),
+                ),
+            ),
+            // An HTML heading is semantic markup: never inherit it globally.
+            'text_tag' => array(
+                'label' => __( 'Etiqueta HTML (título)', 'taxocommerce-templates' ), 'type' => 'select', 'instance_only' => true,
+                'blocks' => array( 'title', 'tagline', 'text' ),
+                'options' => array(
+                    'default' => __( 'Mantener etiqueta original', 'taxocommerce-templates' ),
+                    'h1' => 'H1', 'h2' => 'H2', 'h3' => 'H3', 'p' => 'P', 'span' => 'SPAN',
+                ),
+            ),
+            'border_color' => array( 'label' => __( 'Color del borde', 'taxocommerce-templates' ), 'type' => 'color' ),
+            'border_width' => array( 'label' => __( 'Grosor del borde', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 0, 'max' => 12, 'step' => 1, 'unit' => 'px' ),
+            'border_radius' => array( 'label' => __( 'Redondeo de esquinas', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 0, 'max' => 60, 'step' => 1, 'unit' => 'px' ),
+            'padding_x' => array( 'label' => __( 'Espaciado horizontal', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 0, 'max' => 64, 'step' => 1, 'unit' => 'px' ),
+            'padding_y' => array( 'label' => __( 'Espaciado vertical', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 0, 'max' => 64, 'step' => 1, 'unit' => 'px' ),
+            'hover_text_color' => array( 'label' => __( 'Texto al pasar el ratón', 'taxocommerce-templates' ), 'type' => 'color' ),
+            'hover_background_color' => array( 'label' => __( 'Fondo al pasar el ratón', 'taxocommerce-templates' ), 'type' => 'color' ),
+            'image_width' => array( 'label' => __( 'Anchura de imagen', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 24, 'max' => 1200, 'step' => 1, 'unit' => 'px' ),
+            'image_height' => array( 'label' => __( 'Altura de imagen', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 24, 'max' => 800, 'step' => 1, 'unit' => 'px' ),
+            'object_fit' => array( 'label' => __( 'Ajuste de imagen', 'taxocommerce-templates' ), 'type' => 'select', 'options' => array(
+                'contain' => __( 'Contener', 'taxocommerce-templates' ), 'cover' => __( 'Recortar', 'taxocommerce-templates' ),
+            ) ),
+            'opacity' => array( 'label' => __( 'Opacidad', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 0.1, 'max' => 1, 'step' => 0.1 ),
+            'input_background' => array( 'label' => __( 'Fondo de campos', 'taxocommerce-templates' ), 'type' => 'color' ),
+            'input_border_color' => array( 'label' => __( 'Borde de campos', 'taxocommerce-templates' ), 'type' => 'color' ),
+            'spacer_width' => array( 'label' => __( 'Anchura del espaciador', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 0, 'max' => 600, 'step' => 1, 'unit' => 'px' ),
+            'spacer_height' => array( 'label' => __( 'Altura del espaciador', 'taxocommerce-templates' ), 'type' => 'number', 'min' => 0, 'max' => 200, 'step' => 1, 'unit' => 'px' ),
         );
+        $types = array(
+            'text' => array(
+                'label' => __( 'Texto y enlaces', 'taxocommerce-templates' ),
+                'blocks' => array( 'title', 'tagline', 'text', 'phone', 'email', 'copyright', 'links', 'menu' ),
+                'fields' => array( 'text_color', 'font_size', 'font_family', 'font_weight', 'font_style', 'text_decoration', 'background_color', 'line_height', 'text_align', 'text_tag' ),
+            ),
+            'button' => array(
+                'label' => __( 'Botones', 'taxocommerce-templates' ),
+                'blocks' => array( 'button', 'cart', 'account' ),
+                'fields' => array( 'text_color', 'background_color', 'font_size', 'font_family', 'font_weight', 'border_color', 'border_width', 'border_radius', 'padding_x', 'padding_y', 'hover_text_color', 'hover_background_color' ),
+            ),
+            'image' => array(
+                'label' => __( 'Imágenes', 'taxocommerce-templates' ),
+                'blocks' => array( 'image', 'logo' ),
+                'fields' => array( 'image_width', 'image_height', 'object_fit', 'border_color', 'border_width', 'border_radius', 'opacity' ),
+            ),
+            'form' => array(
+                'label' => __( 'Formularios e integraciones', 'taxocommerce-templates' ),
+                'blocks' => array( 'search', 'shortcode' ),
+                'fields' => array( 'background_color', 'text_color', 'border_color', 'border_width', 'border_radius', 'padding_x', 'padding_y', 'input_background', 'input_border_color' ),
+            ),
+            'spacer' => array(
+                'label' => __( 'Espaciadores', 'taxocommerce-templates' ),
+                'blocks' => array( 'spacer' ),
+                'fields' => array( 'spacer_width', 'spacer_height' ),
+            ),
+        );
+        foreach ( $types as $name => &$definition ) {
+            $definition['properties'] = array_intersect_key( $catalog, array_fill_keys( $definition['fields'], true ) );
+            unset( $definition['fields'] );
+        }
+        unset( $definition );
+        return $types;
     }
 
-    /** Defaults are inert until a block explicitly opts in to a global property. */
+    /** Old v2 text defaults are retained; all other types start with useful controls enabled. */
     public static function defaults() {
+        $types = array();
+        foreach ( self::schema() as $name => $definition ) {
+            $enabled = array();
+            foreach ( $definition['properties'] as $property => $unused ) {
+                $enabled[ $property ] = 'text' !== $name && in_array(
+                    $property,
+                    array( 'text_color', 'background_color', 'border_radius', 'image_width', 'image_height', 'padding_x', 'padding_y', 'input_background', 'spacer_width', 'spacer_height' ),
+                    true
+                );
+            }
+            $types[ $name ] = array( 'properties' => $enabled );
+        }
         return array(
-            'version' => 2,
-            'types' => array(
-                'text' => array( 'properties' => array_fill_keys( self::TEXT_PROPERTIES, false ) ),
-            ),
+            'version' => 3,
+            'types' => $types,
             'globals' => array(
-                'text_color' => '#222222',
-                'font_size' => 16,
-                'font_family' => 'inherit',
-                'font_weight' => '400',
-                'background_color' => '#ffffff',
-                'line_height' => 1.5,
-                'text_align' => 'left',
+                'text_color' => '#222222', 'font_size' => 16, 'font_family' => 'inherit', 'font_weight' => '400',
+                'font_style' => 'normal', 'text_decoration' => 'none',
+                'background_color' => '#ffffff', 'line_height' => 1.5, 'text_align' => 'left',
+                'border_color' => '#667085', 'border_width' => 1, 'border_radius' => 5,
+                'padding_x' => 12, 'padding_y' => 8,
+                'hover_text_color' => '#ffffff', 'hover_background_color' => '#2459a6',
+                'image_width' => 180, 'image_height' => 100, 'object_fit' => 'contain', 'opacity' => 1,
+                'input_background' => '#ffffff', 'input_border_color' => '#667085',
+                'spacer_width' => 32, 'spacer_height' => 8,
             ),
         );
     }
 
+    /** Semantic content type is a separate concept from its style family. */
     public static function type_for_block( $block_type ) {
-        return in_array( $block_type, self::TEXT_BLOCKS, true ) ? 'text' : '';
+        foreach ( self::schema() as $name => $definition ) {
+            if ( in_array( $block_type, $definition['blocks'], true ) ) {
+                return $name;
+            }
+        }
+        return '';
     }
 
-    /** Upgrade v1 (per-area color toggle) without dropping pre-existing draft styles. */
+    /** Read version 1/2 JSON without overwriting existing Text selections or global values. */
     public static function normalize( $raw ) {
         $model = self::defaults();
         if ( ! is_array( $raw ) ) {
             return $model;
         }
-        if ( isset( $raw['types']['text']['properties'] ) && is_array( $raw['types']['text']['properties'] ) ) {
-            foreach ( self::TEXT_PROPERTIES as $property ) {
-                $model['types']['text']['properties'][ $property ] = true === ( $raw['types']['text']['properties'][ $property ] ?? false );
+        if ( isset( $raw['types'] ) && is_array( $raw['types'] ) ) {
+            foreach ( self::schema() as $name => $definition ) {
+                if ( ! isset( $raw['types'][ $name ]['properties'] ) || ! is_array( $raw['types'][ $name ]['properties'] ) ) {
+                    continue;
+                }
+                foreach ( $definition['properties'] as $property => $unused ) {
+                    if ( array_key_exists( $property, $raw['types'][ $name ]['properties'] ) ) {
+                        $model['types'][ $name ]['properties'][ $property ] = true === $raw['types'][ $name ]['properties'][ $property ];
+                    }
+                }
             }
         } elseif ( isset( $raw['parts'] ) && is_array( $raw['parts'] ) ) {
-            // The old checkbox was global to an area; the new definition is shared by type.
             $model['types']['text']['properties']['text_color'] =
                 ! empty( $raw['parts']['header']['text_color'] ) || ! empty( $raw['parts']['footer']['text_color'] );
         }
+        // The global v2 keys already have the same names as the v3 shared defaults.
         if ( isset( $raw['globals'] ) && is_array( $raw['globals'] ) ) {
-            foreach ( self::TEXT_PROPERTIES as $property ) {
+            foreach ( $model['globals'] as $property => $unused ) {
                 if ( array_key_exists( $property, $raw['globals'] ) ) {
                     $value = self::sanitize_value( $property, $raw['globals'][ $property ] );
                     if ( null !== $value ) {
@@ -112,62 +188,89 @@ final class TCT_Style_Model {
         return $model;
     }
 
-    /** Reject arbitrary CSS, unsafe fonts and values outside bounded ranges. */
+    /** Every public CSS value comes from this server-side validation allowlist. */
     public static function sanitize_value( $property, $value ) {
         if ( ! is_string( $property ) || ! is_scalar( $value ) ) {
             return null;
         }
-        if ( in_array( $property, array( 'text_color', 'background_color' ), true ) ) {
+        $color_fields = array(
+            'text_color', 'background_color', 'border_color', 'hover_text_color',
+            'hover_background_color', 'input_background', 'input_border_color',
+        );
+        if ( in_array( $property, $color_fields, true ) ) {
             return is_string( $value ) ? ( sanitize_hex_color( $value ) ?: null ) : null;
         }
-        if ( 'font_size' === $property && is_numeric( $value ) ) {
-            $number = (float) $value;
-            return $number >= 10 && $number <= 96 && floor( $number ) === $number ? (int) $number : null;
+        $ranges = array(
+            'font_size' => array( 10, 96, true ), 'line_height' => array( 1, 3, false ),
+            'border_radius' => array( 0, 60, true ), 'border_width' => array( 0, 12, true ),
+            'padding_x' => array( 0, 64, true ), 'padding_y' => array( 0, 64, true ),
+            'image_width' => array( 24, 1200, true ), 'image_height' => array( 24, 800, true ),
+            'opacity' => array( 0.1, 1, false ), 'spacer_width' => array( 0, 600, true ),
+            'spacer_height' => array( 0, 200, true ),
+        );
+        if ( isset( $ranges[ $property ] ) && is_numeric( $value ) ) {
+            $n = (float) $value;
+            $range = $ranges[ $property ];
+            if ( $n >= $range[0] && $n <= $range[1] && ( ! $range[2] || floor( $n ) === $n ) ) {
+                return $range[2] ? (int) $n : round( $n, 2 );
+            }
         }
-        if ( 'line_height' === $property && is_numeric( $value ) ) {
-            $number = (float) $value;
-            return $number >= 1 && $number <= 3 ? round( $number, 2 ) : null;
-        }
-        if ( 'font_family' === $property ) {
-            return in_array( $value, array( 'inherit', 'system-ui', 'Arial', 'Georgia', 'Verdana' ), true ) ? $value : null;
-        }
-        if ( 'font_weight' === $property ) {
-            return in_array( (string) $value, array( '400', '500', '600', '700' ), true ) ? (string) $value : null;
-        }
-        if ( 'text_align' === $property ) {
-            return in_array( $value, array( 'left', 'center', 'right' ), true ) ? $value : null;
+        $selections = array(
+            'font_family' => array( 'inherit', 'system-ui', 'Arial', 'Georgia', 'Verdana' ),
+            'font_weight' => array( '400', '500', '600', '700' ),
+            'font_style' => array( 'normal', 'italic' ),
+            'text_decoration' => array( 'none', 'underline' ),
+            'text_align' => array( 'left', 'center', 'right' ),
+            'text_tag' => array( 'default', 'h1', 'h2', 'h3', 'p', 'span' ),
+            'object_fit' => array( 'contain', 'cover' ),
+        );
+        if ( isset( $selections[ $property ] ) && in_array( (string) $value, $selections[ $property ], true ) ) {
+            return (string) $value;
         }
         return null;
     }
 
-    /** An ID's saved values are part of its draft/published layout, not shared across instances. */
-    public static function sanitize_block_style( $raw ) {
-        $clean = array();
+    /** Preserve legacy valid values while rejecting unknown attributes and unsafe CSS. */
+    public static function sanitize_block_style( $raw, $block_type = '' ) {
         if ( ! is_array( $raw ) ) {
-            return $clean;
+            return array();
         }
-        foreach ( self::TEXT_PROPERTIES as $property ) {
-            if ( array_key_exists( $property, $raw ) ) {
-                $value = self::sanitize_value( $property, $raw[ $property ] );
-                if ( null !== $value ) {
-                    $clean[ $property ] = $value;
-                }
+        $type = self::type_for_block( $block_type );
+        $fields = $type && isset( self::schema()[ $type ] )
+            ? array_keys( self::schema()[ $type ]['properties'] )
+            : array_keys( self::defaults()['globals'] );
+        // Existing v2 allowed a text color on all block types, not only Text.
+        $fields[] = 'text_color';
+        $fields[] = 'text_tag';
+        $clean = array();
+        foreach ( array_unique( $fields ) as $property ) {
+            if ( ! array_key_exists( $property, $raw ) ) {
+                continue;
+            }
+            // Only compatible text blocks may change their semantic HTML tag.
+            if ( 'text_tag' === $property && ! in_array( $block_type, array( 'title', 'tagline', 'text' ), true ) ) {
+                continue;
+            }
+            $value = self::sanitize_value( $property, $raw[ $property ] );
+            if ( null !== $value ) {
+                $clean[ $property ] = $value;
             }
         }
-        if ( ! empty( $raw['inherit'] ) && is_array( $raw['inherit'] ) ) {
+        if ( isset( $raw['inherit'] ) && is_array( $raw['inherit'] ) ) {
             $requested = array_filter( $raw['inherit'], 'is_string' );
-            $clean['inherit'] = array_values( array_unique( array_intersect( self::TEXT_PROPERTIES, $requested ) ) );
+            $allowed = array_keys( self::defaults()['globals'] );
+            $clean['inherit'] = array_values( array_unique( array_intersect( $allowed, $requested, $fields ) ) );
         }
         return $clean;
     }
 
-    /** Resolve explicit per-ID overrides before opt-in globals; no implicit changes to old blocks. */
-    public static function resolve_block_style( $raw ) {
-        $style = self::sanitize_block_style( $raw );
+    /** Explicit ID values take precedence. Globals apply only to listed inherited properties. */
+    public static function resolve_block_style( $raw, $block_type = '' ) {
+        $style = self::sanitize_block_style( $raw, $block_type );
         if ( ! empty( $style['inherit'] ) ) {
             $globals = self::read()['globals'];
             foreach ( $style['inherit'] as $property ) {
-                if ( ! array_key_exists( $property, $style ) ) {
+                if ( ! array_key_exists( $property, $style ) && isset( $globals[ $property ] ) ) {
                     $style[ $property ] = $globals[ $property ];
                 }
             }
@@ -176,30 +279,36 @@ final class TCT_Style_Model {
         return $style;
     }
 
-    /** Produce only known CSS custom properties with strictly validated values. */
-    public static function css_declarations( $raw ) {
-        $style = self::resolve_block_style( $raw );
+    /** Generate custom CSS values, never arbitrary selectors or styles from the visitor. */
+    public static function css_declarations( $raw, $block_type = '' ) {
+        $style = self::resolve_block_style( $raw, $block_type );
         $names = array(
-            'text_color' => '--tct-block-color',
-            'font_size' => '--tct-block-size',
-            'font_family' => '--tct-block-family',
-            'font_weight' => '--tct-block-weight',
-            'background_color' => '--tct-block-background',
-            'line_height' => '--tct-block-line-height',
-            'text_align' => '--tct-block-align',
+            'text_color' => '--tct-block-color', 'font_size' => '--tct-block-size',
+            'font_family' => '--tct-block-family', 'font_weight' => '--tct-block-weight',
+            'font_style' => '--tct-block-font-style', 'text_decoration' => '--tct-block-decoration',
+            'background_color' => '--tct-block-background', 'line_height' => '--tct-block-line-height',
+            'text_align' => '--tct-block-align', 'border_color' => '--tct-block-border-color',
+            'border_width' => '--tct-block-border-width', 'border_radius' => '--tct-block-radius',
+            'padding_x' => '--tct-block-padding-x', 'padding_y' => '--tct-block-padding-y',
+            'hover_text_color' => '--tct-block-hover-color', 'hover_background_color' => '--tct-block-hover-bg',
+            'image_width' => '--tct-block-image-width', 'image_height' => '--tct-block-image-height',
+            'object_fit' => '--tct-block-fit', 'opacity' => '--tct-block-opacity',
+            'input_background' => '--tct-block-input-background',
+            'input_border_color' => '--tct-block-input-border',
+            'spacer_width' => '--tct-block-spacer-width', 'spacer_height' => '--tct-block-spacer-height',
         );
         $fonts = array(
             'inherit' => 'inherit', 'system-ui' => 'system-ui, sans-serif',
-            'Arial' => 'Arial, sans-serif', 'Georgia' => 'Georgia, serif',
-            'Verdana' => 'Verdana, sans-serif',
+            'Arial' => 'Arial, sans-serif', 'Georgia' => 'Georgia, serif', 'Verdana' => 'Verdana, sans-serif',
         );
+        $units = array( 'font_size', 'border_width', 'border_radius', 'padding_x', 'padding_y', 'image_width', 'image_height', 'spacer_width', 'spacer_height' );
         $parts = array();
         foreach ( $names as $property => $css_name ) {
             if ( ! array_key_exists( $property, $style ) ) {
                 continue;
             }
             $value = $style[ $property ];
-            if ( 'font_size' === $property ) {
+            if ( in_array( $property, $units, true ) ) {
                 $value .= 'px';
             } elseif ( 'font_family' === $property ) {
                 $value = $fonts[ $value ];
