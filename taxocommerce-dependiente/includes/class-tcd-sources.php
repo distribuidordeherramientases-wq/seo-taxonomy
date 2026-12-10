@@ -939,6 +939,392 @@ final class TaxoCommerce_Dependiente_Sources {
         );
     }
 
+
+    /**
+     * Independent L9 exam contract. Do not alter archived signatures or M11
+     * linguistic questions. Only ask for conditions we can cite and verify.
+     */
+    public static function l9_exam_need( $facts, $title ) {
+        $facts = (array) $facts;
+        $title = self::need_plain_text( $title );
+        $out = array( 'query'=>'', 'scope'=>'family', 'requirements'=>array(), 'preferences'=>array(),
+            'source_valid'=>null, 'question_valid'=>false, 'reason'=>'family_not_verifiable',
+            'exam_revision'=>'l9-evidence-v1', 'omitted'=>array() );
+        if ( '' === $title ) {
+            $out['source_valid'] = false;
+            $out['reason'] = 'source_title_missing';
+            return $out;
+        }
+
+        $brands = self::l9_brand_names( $facts );
+        $labels = array();
+        foreach ( (array) ( $facts['categories_detail'] ?? array() ) as $term ) {
+            if ( is_array( $term ) && 'product_cat' === ( $term['taxonomy'] ?? 'product_cat' ) ) {
+                $labels[] = array( 'value'=>self::need_plain_text( $term['name'] ?? '' ), 'evidence'=>'category+title' );
+            }
+        }
+        foreach ( array( 'subtipo', 'tipo' ) as $group ) {
+            foreach ( (array) ( $facts['vocabulary'][ $group ] ?? array() ) as $term ) {
+                if ( is_array( $term ) ) $labels[] = array( 'value'=>self::need_plain_text( $term['label'] ?? $term['name'] ?? '' ), 'evidence'=>'vocabulary:' . $group . '+title' );
+            }
+        }
+        $family = null;
+        foreach ( $labels as $label ) {
+            $value = $label['value'];
+            if ( ! $value || in_array( sanitize_title( $value ), array( 'nuevos-productos', 'herramientas', 'tools', 'products', 'productos', 'accessories', 'accesorios', 'equipamiento', 'equipment' ), true ) ) continue;
+            if ( mb_strlen( $value ) > 80 || ! self::l9_title_family( $title, $value, $brands ) ) continue;
+            if ( null === $family || mb_strlen( $value ) > mb_strlen( $family['value'] ) ) $family = $label;
+        }
+        if ( null === $family ) return $out;
+        $family['kind'] = 'family';
+        $out['requirements'][] = $family;
+        $out['query'] = 'Busco ' . $family['value'];
+
+        // An explicitly named, single-valued native attribute is stronger
+        // evidence than a number taken out of its title context. Never choose
+        // an arbitrary option from a variable product's attribute list.
+        $attributes = self::l9_attributes( $facts );
+        $model = null;
+        foreach ( $attributes as $key => $attribute ) {
+            if ( 1 !== count( $attribute['values'] ) ) continue;
+            $value = $attribute['values'][0];
+            if ( in_array( $key, array( 'modelo', 'model', 'modell', 'modele', 'modelnummer' ), true )
+                && preg_match( '/^(?=.*[a-z])(?=.*\d)[a-z0-9][a-z0-9\/._-]{2,39}$/i', $value )
+                && self::need_contains( $title, $value ) && 1 === count( $brands ) && self::need_contains( $title, $brands[0] ) ) {
+                $model = array( 'kind'=>'model', 'field'=>$key, 'label'=>$attribute['label'], 'value'=>$value, 'evidence'=>'native_attribute+title' );
+                break;
+            }
+        }
+        if ( $model ) {
+            $out['query'] = 'Busco ' . $brands[0] . ' ' . $model['value'];
+            $out['scope'] = 'identity';
+            $out['requirements'] = array(
+                array( 'kind'=>'brand', 'value'=>$brands[0], 'evidence'=>'native_brand' ),
+                $model,
+            );
+        } else {
+            if ( 1 === count( $brands ) && self::need_contains( $title, $brands[0] ) ) {
+                $out['requirements'][] = array( 'kind'=>'brand', 'value'=>$brands[0], 'evidence'=>'native_brand+title' );
+                $out['query'] .= ', marca ' . $brands[0];
+            }
+            $selected = 0;
+            foreach ( $attributes as $key => $attribute ) {
+                if ( 1 !== count( $attribute['values'] ) ) {
+                    $out['omitted'][] = array( 'field'=>$key, 'reason'=>'multiple_values' );
+                    continue;
+                }
+                if ( $selected >= 4 ) {
+                    $out['omitted'][] = array( 'field'=>$key, 'reason'=>'bounded_attributes' );
+                    continue;
+                }
+                $value = $attribute['values'][0];
+                if ( in_array( $key, array( 'modelo', 'model', 'modell', 'modele', 'modelnummer', 'marca', 'brand', 'marque', 'marke', 'merk' ), true ) ) continue;
+                $part = $attribute['label'] . ' ' . $value;
+                if ( mb_strlen( $part ) > 65 || mb_strlen( $out['query'] . ', ' . $part ) > 180 ) {
+                    $out['omitted'][] = array( 'field'=>$key, 'value'=>$value, 'reason'=>'query_length' );
+                    continue;
+                }
+                $out['query'] .= ', ' . $part;
+                $out['requirements'][] = array( 'kind'=>'attribute', 'field'=>$key, 'label'=>$attribute['label'], 'value'=>$value, 'evidence'=>'native_attribute' );
+                ++$selected;
+            }
+            // Preserve a complete title measurement as a requirement only
+            // when its role is not ambiguous: the quantity follows the
+            // family name directly. Other title measurements are recorded,
+            // not silently reinterpreted as technical conditions.
+            $specs = self::need_measurements( $title );
+            $unresolved = false;
+            foreach ( $specs as $spec ) {
+                $value = $spec[0];
+                $covered = false;
+                foreach ( $out['requirements'] as $requirement ) {
+                    if ( 'attribute' === $requirement['kind'] && self::l9_value( $requirement['value'] ) === self::l9_value( $value ) ) {
+                        $covered = true;
+                        break;
+                    }
+                }
+                if ( $covered ) continue;
+                $prefix = trim( substr( $title, 0, $spec[1] ) );
+                if ( 1 === count( $specs ) && self::l9_direct_measurement( $prefix, $family['value'], $brands ) ) {
+                    foreach ( $out['requirements'] as $requirement ) {
+                        if ( 'attribute' === $requirement['kind'] && self::l9_distinct_quantity( $requirement['value'], $value ) ) {
+                            // Different quantities of the same unit can refer to
+                            // different roles. Do not assert a contradiction or
+                            // construct an ambiguous question without evidence.
+                            $out['reason'] = 'measurement_roles_conflict_or_ambiguous';
+                            return $out;
+                        }
+                    }
+                }
+                if ( 1 === count( $specs ) && self::l9_direct_measurement( $prefix, $family['value'], $brands )
+                    && mb_strlen( $out['query'] . ', ' . $value ) <= 180 ) {
+                    $out['query'] .= ', ' . $value;
+                    $out['requirements'][] = array( 'kind'=>'title_measurement', 'value'=>$value, 'evidence'=>'title:direct_family_quantity' );
+                } else {
+                    $out['omitted'][] = array( 'value'=>$value, 'reason'=>'measurement_role_not_verifiable' );
+                    $unresolved = true;
+                }
+            }
+            // Do not turn a poorly described technical product into an
+            // artificially easy family-only exam.
+            // Explicit exclusions must not be silently changed into positive
+            // requirements or dropped from a technical exam.
+            if ( preg_match( '/\b(?:sin|without|sans|ohne|zonder)\s+[\p{L}]/iu', $title ) ) {
+                $out['omitted'][] = array( 'reason'=>'negative_constraint_requires_review' );
+                $unresolved = true;
+            }
+            if ( $unresolved ) {
+                $out['reason'] = 'technical_requirements_not_verifiable';
+                return $out;
+            }
+            if ( count( $out['requirements'] ) > 1 ) $out['scope'] = 'requirements';
+        }
+
+        if ( mb_strlen( $out['query'] ) > 180 ) {
+            $out['reason'] = 'query_length';
+            return $out;
+        }
+        $out['query'] = sanitize_text_field( $out['query'] );
+        // Verify the originating product against the same independent native
+        // evidence rules that will be applied to every returned alternative.
+        $origin = $facts;
+        $origin['title'] = $title;
+        $out['source_check'] = self::l9_candidate_verdict( $out, $origin );
+        if ( 'matches' !== $out['source_check']['state'] ) {
+            $out['reason'] = 'source_requirements_not_verifiable';
+            return $out;
+        }
+        $out['source_valid'] = true;
+        $out['question_valid'] = true;
+        $out['reason'] = '';
+        return $out;
+    }
+
+    private static function l9_brand_names( $facts ) {
+        $names = array();
+        foreach ( (array) ( $facts['brands_detail'] ?? array() ) as $row ) {
+            if ( ! is_array( $row ) ) continue;
+            $name = self::need_plain_text( $row['name'] ?? '' );
+            if ( $name ) $names[] = $name;
+        }
+        return array_values( array_unique( $names ) );
+    }
+
+    private static function l9_attributes( $facts ) {
+        $out = array();
+        foreach ( array_slice( (array) ( $facts['features']['attribute_labels'] ?? array() ), 0, 24, true ) as $name => $values ) {
+            $label = self::need_plain_text( $name );
+            $key = sanitize_title( $label );
+            if ( ! $key || preg_match( '/(?:^|-)(?:id|sku|ean|gtin|upc|url|slug)(?:-|$)/i', $key ) ) continue;
+            $values = array_values( array_unique( array_filter( array_map( array( __CLASS__, 'need_plain_text' ), (array) $values ), 'strlen' ) ) );
+            if ( $values ) {
+                if ( isset( $out[ $key ] ) ) $values = array_values( array_unique( array_merge( $out[ $key ]['values'], $values ) ) );
+                $out[ $key ] = array( 'label'=>$label, 'values'=>$values );
+            }
+        }
+        return $out;
+    }
+
+    /** Normalize typography, not dimensions or decimal magnitude. */
+    private static function l9_value( $value ) {
+        $value = mb_strtolower( self::need_plain_text( $value ), 'UTF-8' );
+        $value = str_replace( array( '–', '—', '−', '×' ), array( '-', '-', '-', 'x' ), $value );
+        $value = preg_replace( '/(?<=\d),(?=\d)/u', '.', $value );
+        $value = preg_replace( '/(?<=\d)\s+(?=[\p{L}])/u', '', $value );
+        return trim( preg_replace( '/\s*([-x])\s*/u', '$1', $value ) );
+    }
+
+    private static function l9_family_tokens( $value ) {
+        $tokens = explode( '-', sanitize_title( $value ) );
+        return array_values( array_filter( array_map( static function ( $token ) {
+            // Conservative plural normalization; do not strip arbitrary stems.
+            return strlen( $token ) > 4 && 's' === substr( $token, -1 ) ? substr( $token, 0, -1 ) : $token;
+        }, $tokens ), 'strlen' ) );
+    }
+
+    private static function l9_without_brand( $text, $brands ) {
+        $text = sanitize_title( $text );
+        foreach ( $brands as $brand ) {
+            $brand = sanitize_title( $brand );
+            if ( $brand ) $text = trim( str_replace( '-' . $brand . '-', '-', '-' . $text . '-' ), '-' );
+        }
+        return $text;
+    }
+
+    /** A type mentioned only in a description or compatibility clause is not enough. */
+    private static function l9_title_family( $title, $family, $brands ) {
+        $expected = self::l9_family_tokens( $family );
+        $actual = self::l9_family_tokens( self::l9_without_brand( $title, $brands ) );
+        return $expected && $expected === array_slice( $actual, 0, count( $expected ) );
+    }
+
+    private static function l9_direct_measurement( $prefix, $family, $brands ) {
+        $actual = self::l9_family_tokens( self::l9_without_brand( $prefix, $brands ) );
+        $expected = self::l9_family_tokens( $family );
+        if ( $expected !== array_slice( $actual, 0, count( $expected ) ) ) return false;
+        $tail = array_slice( $actual, count( $expected ) );
+        return ! $tail || in_array( implode( '-', $tail ), array( 'de', 'con', 'with', 'mit', 'avec', 'met' ), true );
+    }
+
+    /** Current native facts for returned candidates; no Vocabulary or learning writes. */
+    public static function l9_candidate_facts( $id ) {
+        $product = function_exists( 'wc_get_product' ) ? wc_get_product( $id ) : false;
+        if ( ! $product || 'publish' !== $product->get_status() ) return array();
+        return array(
+            'title'=>$product->get_name(),
+            'brands_detail'=>self::object_term_details( $id, array( 'product_brand', 'pa_marca' ) ),
+            'features'=>self::product_features( $id, $product ),
+            'categories_detail'=>self::object_term_details( $id, array( 'product_cat' ) ),
+        );
+    }
+
+    /** Evaluate each expressed condition independently of rank, source ID and Vocabulary. */
+    public static function l9_candidate_verdict( $need, $candidate ) {
+        $checks = array();
+        $title = self::need_plain_text( $candidate['title'] ?? '' );
+        $brands = self::l9_brand_names( $candidate );
+        $attributes = self::l9_attributes( $candidate );
+        $family = '';
+        foreach ( (array) ( $need['requirements'] ?? array() ) as $index => $requirement ) {
+            $value = $requirement['value'];
+            $kind = $requirement['kind'];
+            $state = 'unknown';
+            $evidence = array();
+            if ( 'family' === $kind ) {
+                $family = $value;
+                // Absence of a lexical family match is not proof of a
+                // different function (synonyms and catalog languages exist).
+                if ( $title && self::l9_title_family( $title, $value, $brands ) ) {
+                    $evidence = array( 'title'=>$title );
+                    // Corroborate product role independently with native
+                    // categories or a native type attribute. A competing or
+                    // absent classification is unknown, never an automatic fail.
+                    foreach ( (array) ( $candidate['categories_detail'] ?? array() ) as $term ) {
+                        if ( ! is_array( $term ) ) continue;
+                        $label = self::need_plain_text( $term['name'] ?? '' );
+                        if ( ! $label ) continue;
+                        if ( self::l9_family_tokens( $label ) === self::l9_family_tokens( $value ) ) {
+                            $state = 'matches';
+                            $evidence['category'] = $label;
+                            break;
+                        }
+                    }
+                    if ( 'unknown' === $state ) {
+                        foreach ( array( 'tipo', 'type', 'typ', 'product-type', 'tipo-de-producto', 'type-de-produit', 'producttype' ) as $key ) {
+                            $attribute = $attributes[ $key ] ?? null;
+                            if ( $attribute && 1 === count( $attribute['values'] ) && self::l9_family_tokens( $attribute['values'][0] ) === self::l9_family_tokens( $value ) ) {
+                                $state = 'matches';
+                                $evidence['native_type'] = $attribute['values'][0];
+                                break;
+                            }
+                        }
+                    }
+                }
+            } elseif ( 'brand' === $kind && $brands ) {
+                $evidence = array( 'brands'=>$brands );
+                $normalized = array_map( array( __CLASS__, 'l9_value' ), $brands );
+                $state = in_array( self::l9_value( $value ), $normalized, true ) ? ( 1 === count( $brands ) ? 'matches' : 'unknown' ) : 'does_not_match';
+            } elseif ( in_array( $kind, array( 'attribute', 'model' ), true ) ) {
+                $attribute = $attributes[ $requirement['field'] ] ?? null;
+                if ( ! $attribute && 'model' === $kind ) {
+                    foreach ( array( 'modelo', 'model', 'modell', 'modele', 'modelnummer' ) as $key ) {
+                        if ( isset( $attributes[ $key ] ) ) { $attribute = $attributes[ $key ]; break; }
+                    }
+                }
+                if ( $attribute && 1 === count( $attribute['values'] ) ) {
+                    $actual = $attribute['values'][0];
+                    $evidence = array( 'attribute'=>$attribute['label'], 'value'=>$actual );
+                    if ( self::l9_value( $actual ) === self::l9_value( $value ) ) {
+                        $state = 'matches';
+                        if ( 'model' === $kind && ! self::need_contains( $title, $value ) ) {
+                            $state = 'unknown';
+                            $evidence['reason'] = 'model_not_corroborated_by_title';
+                        }
+                        if ( 'attribute' === $kind && $family && $title ) {
+                            $specs = self::need_measurements( $title );
+                            if ( 1 === count( $specs ) && self::l9_direct_measurement( trim( substr( $title, 0, $specs[0][1] ) ), $family, $brands )
+                                && self::l9_distinct_quantity( $actual, $specs[0][0] ) ) {
+                                $state = 'unknown';
+                                $evidence['title_measurement'] = $specs[0][0];
+                                $evidence['reason'] = 'measurement_roles_conflict_or_ambiguous';
+                            }
+                        }
+                    } elseif ( 'model' === $kind || self::l9_distinct_quantity( $actual, $value ) ) {
+                        $state = 'does_not_match';
+                    }
+                } elseif ( 'model' === $kind && $title && self::need_contains( $title, $value ) ) {
+                    // A mention alone could describe compatibility, not identity.
+                    $evidence = array( 'title'=>$title, 'reason'=>'model_mention_only' );
+                }
+            } elseif ( 'title_measurement' === $kind && $family && $title ) {
+                $specs = self::need_measurements( $title );
+                if ( 1 === count( $specs ) && self::l9_direct_measurement( trim( substr( $title, 0, $specs[0][1] ) ), $family, $brands ) ) {
+                    $actual = $specs[0][0];
+                    $evidence = array( 'title_measurement'=>$actual );
+                    if ( self::l9_value( $actual ) === self::l9_value( $value ) ) {
+                        $state = 'matches';
+                        foreach ( $attributes as $attribute ) {
+                            if ( 1 === count( $attribute['values'] ) && self::l9_distinct_quantity( $attribute['values'][0], $actual ) ) {
+                                $state = 'unknown';
+                                $evidence['conflicting_or_other_role_attribute'] = $attribute;
+                                break;
+                            }
+                        }
+                    } elseif ( self::l9_distinct_quantity( $actual, $value ) ) $state = 'does_not_match';
+                }
+            }
+            $checks[] = array( 'requirement_index'=>$index, 'state'=>$state, 'evidence'=>$evidence );
+        }
+        $states = array_column( $checks, 'state' );
+        $state = in_array( 'does_not_match', $states, true ) ? 'does_not_match' : ( $states && ! in_array( 'unknown', $states, true ) ? 'matches' : 'unknown' );
+        return array( 'state'=>$state, 'checks'=>$checks );
+    }
+
+    /** Only explicit unequal scalar quantities with the same unit disprove equality. */
+    private static function l9_distinct_quantity( $left, $right ) {
+        $pattern = '/^(\d+(?:\.\d+)?)([\p{L}]+)$/u';
+        return preg_match( $pattern, self::l9_value( $left ), $a )
+            && preg_match( $pattern, self::l9_value( $right ), $b )
+            && $a[2] === $b[2] && (float) $a[1] !== (float) $b[1];
+    }
+
+    /** Preserve confirmed ranks, and expose unknowns instead of counting them as failures. */
+    public static function l9_exam_result( $need, $verdicts ) {
+        $counts = array( 'matches'=>0, 'does_not_match'=>0, 'unknown'=>0 );
+        $rank = 0;
+        foreach ( array_values( $verdicts ) as $offset => $verdict ) {
+            $state = $verdict['state'] ?? 'unknown';
+            if ( ! isset( $counts[ $state ] ) ) $state = 'unknown';
+            ++$counts[ $state ];
+            if ( ! $rank && 'matches' === $state ) $rank = $offset + 1;
+        }
+        $verified = $counts['matches'] + $counts['does_not_match'];
+        $total = array_sum( $counts );
+        $status = empty( $need['question_valid'] ) ? 'question_invalid'
+            : ( $rank ? 'passed' : ( $counts['unknown'] ? 'evaluation_unverifiable' : 'retrieval_failed' ) );
+        if ( false === ( $need['source_valid'] ?? null ) ) $status = 'source_invalid';
+        return array(
+            'rank'=>$rank, 'exam_status'=>$status, 'exam_revision'=>$need['exam_revision'],
+            'evaluable'=>in_array( $status, array( 'passed', 'retrieval_failed' ), true ),
+            'top_status'=>array(
+                'top1'=>self::l9_top_status( $verdicts, 1, $status ),
+                'top3'=>self::l9_top_status( $verdicts, 3, $status ),
+                'top8'=>self::l9_top_status( $verdicts, 8, $status ),
+            ),
+            'candidate_counts'=>$counts,
+            'precision_verified'=>$verified ? $counts['matches'] / $verified : null,
+            'coverage'=>$total ? $verified / $total : null,
+            'top1'=>1 === $rank, 'top3'=>$rank > 0 && $rank <= 3, 'top8'=>$rank > 0 && $rank <= 8,
+        );
+    }
+
+    private static function l9_top_status( $verdicts, $limit, $status ) {
+        if ( in_array( $status, array( 'question_invalid', 'source_invalid' ), true ) ) return 'unknown';
+        $states = array_column( array_slice( array_values( $verdicts ), 0, $limit ), 'state' );
+        if ( in_array( 'matches', $states, true ) ) return 'matches';
+        return in_array( 'unknown', $states, true ) ? 'unknown' : 'does_not_match';
+    }
+
     private static function need_plain_text( $value ) {
         if ( ! is_scalar( $value ) ) return '';
         return trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( html_entity_decode( (string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) );

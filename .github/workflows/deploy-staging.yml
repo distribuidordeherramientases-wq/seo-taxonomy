@@ -140,6 +140,11 @@ jobs:
               php "$slug/tests/public-layout-smoke.php"
               php -l "$slug/tests/storefront-navigation-smoke.php"
               php "$slug/tests/storefront-navigation-smoke.php"
+              php -l "$slug/tests/l9-evidence-contract-smoke.php"
+              php "$slug/tests/l9-evidence-contract-smoke.php"
+              php "$slug/tests/l10-evaluator-provenance.php"
+              php "$slug/tests/m12-evaluator-smoke.php"
+              php "$slug/tests/m12-worker-smoke.php"
             fi
             if [ "$slug" = "taxocommerce-ticketing" ]; then
               php "$slug/tests/smoke.php"

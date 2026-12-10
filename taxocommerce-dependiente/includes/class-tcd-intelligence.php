@@ -17,7 +17,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
     const QUALITY_PROGRESS = 'tcd_quality_eval_progress';
     const QUALITY_THRESHOLDS_OPTION = 'tcd_quality_thresholds';
     const QUALITY_PROGRESS_VERSION = 5;
-    const QUALITY_EVALUATOR_REVISION = 'l9-snapshot-facts-v3';
+    const QUALITY_EVALUATOR_REVISION = 'l9-evidence-v1';
     const L2_IDENTITY_BACKFILL = 'tcd_l2_identity_backfill';
     const MAX_SIGNALS_PER_PRODUCT = 32;
 
@@ -645,7 +645,12 @@ final class TaxoCommerce_Dependiente_Intelligence {
         $report = self::evaluate_lesson( $lesson, $snapshot_id );
         $threshold = self::threshold( $lesson );
         $ratio = (float) ( $report['pass_any_ratio'] ?? 0 );
-        $passed = $ratio >= $threshold;
+        $evaluated = absint( $report['evaluated'] ?? 0 );
+        $pending = absint( $report['pending_count'] ?? 0 );
+        $report['exam_coverage'] = $evaluated + $pending ? $evaluated / ( $evaluated + $pending ) : 0;
+        // A non-evaluable question is not a failed answer, but inadequate
+        // coverage must not activate unvalidated staged knowledge.
+        $passed = $ratio >= $threshold && ( ! $pending || ( $evaluated > 0 && $report['exam_coverage'] >= $threshold ) );
         $report['threshold'] = $threshold;
         $report['passed'] = $passed;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
@@ -845,6 +850,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
             || absint( $state['version'] ?? 0 ) !== self::QUALITY_PROGRESS_VERSION
             || absint( $state['lesson'] ?? 0 ) !== $lesson
             || absint( $state['snapshot_id'] ?? 0 ) !== $snapshot_id
+            || ( in_array( $lesson, array( 9, 10 ), true ) && self::QUALITY_EVALUATOR_REVISION !== ( $state['report']['quality_engine_revision'] ?? '' ) )
         ) {
             $table = TaxoCommerce_Dependiente_Academy::knowledge_table();
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
@@ -939,6 +945,12 @@ final class TaxoCommerce_Dependiente_Intelligence {
                     $report['query_origins'][ $query_origin ] = absint( $report['query_origins'][ $query_origin ] ?? 0 ) + 1;
                 }
 
+                self::record_l9_exam_metrics( $report, $evaluation );
+                if ( self::exam_pending( $evaluation ) ) {
+                    $report['pending_count'] = absint( $report['pending_count'] ?? 0 ) + 1;
+                    $report['pending_cases'][] = $evaluation;
+                    continue;
+                }
                 $report['evaluated'] = absint( $report['evaluated'] ?? 0 ) + 1;
                 if ( ! empty( $evaluation['top1'] ) ) $report['pass_top1'] = absint( $report['pass_top1'] ?? 0 ) + 1;
                 if ( ! empty( $evaluation['top3'] ) ) $report['pass_top3'] = absint( $report['pass_top3'] ?? 0 ) + 1;
@@ -1069,6 +1081,12 @@ final class TaxoCommerce_Dependiente_Intelligence {
                 $query_origin = sanitize_key( (string) ( $evaluation['query_origin'] ?? 'unknown' ) );
                 $result['query_origins'][ $query_origin ] = absint( $result['query_origins'][ $query_origin ] ?? 0 ) + 1;
             }
+            self::record_l9_exam_metrics( $result, $evaluation );
+            if ( self::exam_pending( $evaluation ) ) {
+                $result['pending_count'] = absint( $result['pending_count'] ?? 0 ) + 1;
+                $result['pending_cases'][] = $evaluation;
+                continue;
+            }
             $result['evaluated']++;
             if ( ! empty( $evaluation['top1'] ) ) $result['pass_top1']++;
             if ( ! empty( $evaluation['top3'] ) ) $result['pass_top3']++;
@@ -1089,6 +1107,8 @@ final class TaxoCommerce_Dependiente_Intelligence {
         }
 
         $result['pass_any_ratio'] = $result['evaluated'] ? $result['pass_top8'] / $result['evaluated'] : 0;
+        $pending = absint( $result['pending_count'] ?? 0 );
+        $result['exam_coverage'] = $result['evaluated'] + $pending ? $result['evaluated'] / ( $result['evaluated'] + $pending ) : 0;
         $result['recommendations'] = self::quality_recommendations( $lesson, $result );
         return $result;
     }
@@ -1111,7 +1131,10 @@ final class TaxoCommerce_Dependiente_Intelligence {
         return $out;
     }
 
-    private static function evaluate_row( $lesson, $row, $stage ) {
+    private static function evaluate_row( $lesson, $row, $stage, $legacy_runtime_exam = false ) {
+        // Keep the historical M11 runtime regression stable. Academy L9/L10
+        // and M12 use the independent evidence-based contract.
+        if ( 9 === $lesson && ! $legacy_runtime_exam ) return self::evaluate_l9_contract( $row, $stage );
         $id = absint( $row['source_id'] ?? 0 );
         $title = trim( (string) ( $row['title'] ?? '' ) );
         $facts = json_decode( (string) ( $row['context_json'] ?? '' ), true );
@@ -1225,6 +1248,70 @@ final class TaxoCommerce_Dependiente_Intelligence {
         );
     }
 
+
+    /** L9 only: search receives text, while the independent grader sees the contract. */
+    private static function evaluate_l9_contract( $row, $stage ) {
+        $id = absint( $row['source_id'] ?? 0 );
+        $title = (string) ( $row['title'] ?? '' );
+        $facts = json_decode( (string) ( $row['context_json'] ?? '' ), true );
+        $need = TaxoCommerce_Dependiente_Sources::l9_exam_need( (array) $facts, $title );
+        $ids = array();
+        $evidence = array();
+        $verdicts = array();
+        $observed = array();
+        if ( ! empty( $need['question_valid'] ) ) {
+            foreach ( self::search_products( $need['query'], 8, $stage ) as $item ) {
+                $candidate_id = absint( $item['id'] ?? 0 );
+                if ( ! $candidate_id ) continue;
+                $ids[] = $candidate_id;
+                $candidate = TaxoCommerce_Dependiente_Sources::l9_candidate_facts( $candidate_id );
+                $verdict = TaxoCommerce_Dependiente_Sources::l9_candidate_verdict( $need, $candidate );
+                $verdicts[] = $verdict;
+                $observed[] = array( 'id'=>$candidate_id, 'title'=>(string) ( $candidate['title'] ?? '' ) );
+                $evidence[] = array(
+                    'id'=>$candidate_id, 'score'=>(float) ( $item['score'] ?? 0 ),
+                    'l9_strength'=>absint( $item['l9_strength'] ?? 0 ), 'l9_matched'=>absint( $item['l9_matched'] ?? 0 ),
+                    'semantic_groups'=>array_slice( (array) ( $item['semantic_groups'] ?? array() ), 0, 6 ),
+                    'sources'=>array_slice( (array) ( $item['sources'] ?? array() ), 0, 6 ),
+                    'verdict'=>$verdict,
+                );
+            }
+        }
+        $result = TaxoCommerce_Dependiente_Sources::l9_exam_result( $need, $verdicts );
+        $pos = array_search( $id, $ids, true );
+        return array_merge( $result, array(
+            'source_type'=>sanitize_key( (string) ( $row['source_type'] ?? '' ) ),
+            'source_id'=>$id, 'title'=>$title, 'query'=>$need['query'],
+            'exact_rank'=>false === $pos ? 0 : $pos + 1,
+            'family_rank'=>'family' === $need['scope'] ? $result['rank'] : 0,
+            'need_scope'=>$need['scope'], 'query_origin'=>'snapshot_facts',
+            'exam_contract'=>$need, 'observed_evidence'=>$evidence,
+            'observed_ids'=>$ids, 'observed'=>$observed,
+        ) );
+    }
+
+    /** Other lessons have no tri-state contract and retain their original semantics. */
+    private static function exam_pending( $case ) {
+        return array_key_exists( 'evaluable', $case ) && ! $case['evaluable'];
+    }
+
+    private static function record_l9_exam_metrics( &$report, $case ) {
+        if ( empty( $case['exam_revision'] ) ) return;
+        $status = (string) $case['exam_status'];
+        $report['l9_status_counts'][ $status ] = absint( $report['l9_status_counts'][ $status ] ?? 0 ) + 1;
+        $scope = (string) ( $case['need_scope'] ?? 'unknown' );
+        $report['l9_scope_counts'][ $scope ][ $status ] = absint( $report['l9_scope_counts'][ $scope ][ $status ] ?? 0 ) + 1;
+        foreach ( (array) ( $case['candidate_counts'] ?? array() ) as $key => $count ) {
+            $report['l9_candidate_counts'][ $key ] = absint( $report['l9_candidate_counts'][ $key ] ?? 0 ) + absint( $count );
+        }
+        $counts = (array) ( $report['l9_candidate_counts'] ?? array() );
+        $matches = absint( $counts['matches'] ?? 0 );
+        $verified = $matches + absint( $counts['does_not_match'] ?? 0 );
+        $total = $verified + absint( $counts['unknown'] ?? 0 );
+        $report['l9_precision_verified'] = $verified ? $matches / $verified : null;
+        $report['l9_candidate_coverage'] = $total ? $verified / $total : null;
+    }
+
     private static function l9_family_rank( $ids, $facts, $stage ) {
         $family = (array) ( $facts['vocabulary'] ?? array() );
         $groups = array();
@@ -1273,6 +1360,11 @@ final class TaxoCommerce_Dependiente_Intelligence {
         $source_type = sanitize_key( (string) ( $row['source_type'] ?? '' ) );
         $source_id = absint( $row['source_id'] ?? 0 );
         $title = trim( (string) ( $row['title'] ?? '' ) );
+        if ( self::exam_pending( $evaluation ) ) {
+            return array( 'origin'=>'sin_diagnostico', 'correctable'=>false,
+                'reason'=>(string) ( $evaluation['exam_status'] ?? 'evaluation_unverifiable' ),
+                'action'=>'Review the exam contract and native evidence before reinforcement.', 'data_issues'=>array() );
+        }
         $issues = self::data_issues_for_row( $lesson, $row );
 
         $origin = 'dependiente';
@@ -1979,6 +2071,11 @@ final class TaxoCommerce_Dependiente_Intelligence {
         $report = json_decode( (string) ( $quality['report_json'] ?? '' ), true );
         $report = is_array( $report ) ? $report : array();
 
+        if ( self::quality_report_is_stale( $lesson, $report ) ) {
+            // Do not turn old, invalid identity-based failures into training
+            // signals. The normal bounded quality step rebuilds the exam.
+            return array( 'refreshed'=>0, 'relearned'=>0, 'unavailable'=>0, 'failures'=>0 );
+        }
         if ( ! isset( $report['failures'] ) ) {
             $report = self::evaluate_lesson( $lesson, $snapshot_id );
         }
@@ -3421,7 +3518,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
                 if ( $row ) {
                     // Empty stage: this is a true production-facing runtime
                     // lookup, not an exam with staged/inactive test signals.
-                    $result = self::evaluate_row( 9, $row, '' );
+                    $result = self::evaluate_row( 9, $row, '', true );
                 } else {
                     $result = array(
                         'source_id'=>0,
@@ -3579,9 +3676,18 @@ final class TaxoCommerce_Dependiente_Intelligence {
             $reviews[] = self::continuous_review( $item );
         }
         $phases[10] = self::continuous_exam( 10, $reviews, $stage, $thresholds );
+        $pending_reason = '';
         foreach ( $phases as $phase ) {
-            if ( empty( $phase['passed'] ) ) return array( 'passed' => false, 'reason' => 'quality_gate_failed', 'phases' => $phases );
+            if ( ! empty( $phase['passed'] ) ) continue;
+            if ( ! empty( $phase['pending_count'] ) && empty( $phase['failed_count'] ) ) {
+                foreach ( (array) $phase['cases'] as $case ) {
+                    if ( self::exam_pending( $case ) && ! $pending_reason ) $pending_reason = (string) $case['exam_status'];
+                }
+                continue;
+            }
+            return array( 'passed' => false, 'reason' => 'quality_gate_failed', 'phases' => $phases );
         }
+        if ( $pending_reason ) return array( 'passed'=>false, 'deferred'=>true, 'reason'=>$pending_reason, 'phases'=>$phases );
         foreach ( $prepared as $lesson => $item ) {
             if ( ! TaxoCommerce_Dependiente_Academy::upsert_maintenance_item( $lesson, $item ) ) throw new RuntimeException( 'm12_knowledge_write_error' );
         }
@@ -3636,19 +3742,28 @@ final class TaxoCommerce_Dependiente_Intelligence {
         $report = array(
             'evaluated' => 0, 'top1' => 0, 'top3' => 0, 'top8' => 0,
             'threshold' => (float) ( $thresholds[ $lesson ] ?? self::default_quality_thresholds()[ $lesson ] ),
-            'cases' => array(),
+            'cases' => array(), 'pending_count'=>0, 'failed_count'=>0,
         );
         foreach ( $rows as $row ) {
             $case = self::evaluate_row( $lesson, $row, $stage );
             if ( $wpdb->last_error ) throw new RuntimeException( 'm12_exam_read_error' );
+            self::record_l9_exam_metrics( $report, $case );
+            if ( self::exam_pending( $case ) ) {
+                ++$report['pending_count'];
+                $report['cases'][] = $case;
+                continue;
+            }
             ++$report['evaluated'];
+            if ( empty( $case['top8'] ) ) ++$report['failed_count'];
             foreach ( array( 'top1', 'top3', 'top8' ) as $key ) {
                 if ( ! empty( $case[ $key ] ) ) ++$report[ $key ];
             }
             $report['cases'][] = $case;
         }
         $report['ratio'] = $report['evaluated'] ? 100 * $report['top8'] / $report['evaluated'] : null;
-        $report['passed'] = null !== $report['ratio'] && $report['ratio'] >= $report['threshold'];
+        $total = $report['evaluated'] + $report['pending_count'];
+        $report['exam_coverage'] = $total ? $report['evaluated'] / $total : null;
+        $report['passed'] = ! $report['pending_count'] && null !== $report['ratio'] && $report['ratio'] >= $report['threshold'];
         return $report;
     }
 

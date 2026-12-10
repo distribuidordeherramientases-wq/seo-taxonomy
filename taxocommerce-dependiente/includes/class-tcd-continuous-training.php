@@ -501,7 +501,36 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             foreach ( array( 'evaluated', 'top1', 'top3', 'top8' ) as $key ) {
                 $state['progress']['quality'][ $lesson ][ $key ] += absint( $phase[ $key ] ?? 0 );
             }
-            if ( empty( $phase['passed'] ) ) ++$state['progress']['quality'][ $lesson ]['failed_units'];
+            $quality = &$state['progress']['quality'][ $lesson ];
+            $pending = absint( $phase['pending_count'] ?? 0 );
+            $quality['pending_cases'] = absint( $quality['pending_cases'] ?? 0 ) + $pending;
+            if ( empty( $phase['passed'] ) ) {
+                if ( $pending && empty( $phase['failed_count'] ) ) {
+                    $quality['deferred_units'] = absint( $quality['deferred_units'] ?? 0 ) + 1;
+                } else {
+                    ++$quality['failed_units'];
+                }
+            }
+            foreach ( (array) ( $phase['cases'] ?? array() ) as $case ) {
+                if ( empty( $case['exam_revision'] ) ) continue;
+                $revision = (string) $case['exam_revision'];
+                $status = (string) $case['exam_status'];
+                $quality['l9_revisions'][ $revision ][ $status ] = absint( $quality['l9_revisions'][ $revision ][ $status ] ?? 0 ) + 1;
+                $scope = (string) ( $case['need_scope'] ?? 'unknown' );
+                $quality['l9_scope_counts'][ $scope ][ $status ] = absint( $quality['l9_scope_counts'][ $scope ][ $status ] ?? 0 ) + 1;
+                foreach ( (array) ( $case['candidate_counts'] ?? array() ) as $key => $count ) {
+                    $quality['l9_candidate_counts'][ $key ] = absint( $quality['l9_candidate_counts'][ $key ] ?? 0 ) + absint( $count );
+                }
+            }
+            $counts = (array) ( $quality['l9_candidate_counts'] ?? array() );
+            if ( $counts ) {
+                $matches = absint( $counts['matches'] ?? 0 );
+                $verified = $matches + absint( $counts['does_not_match'] ?? 0 );
+                $total = $verified + absint( $counts['unknown'] ?? 0 );
+                $quality['l9_precision_verified'] = $verified ? $matches / $verified : null;
+                $quality['l9_candidate_coverage'] = $total ? $verified / $total : null;
+            }
+            unset( $quality );
         }
         $payload['report'] = $report;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Preserve exact source material and evaluation evidence in its own M12 snapshot.
@@ -550,10 +579,10 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
                     $reason = 'source_unreadable';
                 } else {
                     $report = TaxoCommerce_Dependiente_Intelligence::train_continuous_source( $payload['items'], 'maintenance:m12:' . $state['id'] . ':' . $row['id'], $state['progress']['thresholds'] );
-                    $status = ! empty( $report['passed'] ) ? 'learned' : 'failed';
+                    $status = ! empty( $report['passed'] ) ? 'learned' : ( ! empty( $report['deferred'] ) ? 'deferred' : 'failed' );
                     $reason = (string) ( $report['reason'] ?? '' );
                 }
-                if ( 'failed' === $status ) {
+                if ( 'failed' === $status || ( 'deferred' === $status && ! empty( $report['deferred'] ) ) ) {
                     self::rollback();
                     self::begin();
                 }
@@ -846,14 +875,21 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             echo '</tr>';
         }
         echo '</tbody></table></div>';
-        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Lesson', 'taxocommerce-dependiente' ) . '</th><th>Top 1</th><th>Top 3</th><th>Top 8</th><th>' . esc_html__( 'Evaluated', 'taxocommerce-dependiente' ) . '</th><th>' . esc_html__( 'Failed units', 'taxocommerce-dependiente' ) . '</th></tr></thead><tbody>';
+        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Lesson', 'taxocommerce-dependiente' ) . '</th><th>Top 1</th><th>Top 3</th><th>Top 8</th><th>' . esc_html__( 'Evaluated', 'taxocommerce-dependiente' ) . '</th><th>' . esc_html__( 'Failed units', 'taxocommerce-dependiente' ) . '</th><th>' . esc_html__( 'Deferred', 'taxocommerce-dependiente' ) . '</th></tr></thead><tbody>';
         for ( $lesson = 1; $lesson <= 10; ++$lesson ) {
             $phase = $state['progress']['quality'][ $lesson ] ?? array();
             echo '<tr><th scope="row">L' . esc_html( (string) $lesson ) . '</th>';
-            foreach ( array( 'top1', 'top3', 'top8', 'evaluated', 'failed_units' ) as $key ) echo '<td>' . esc_html( isset( $phase[ $key ] ) ? number_format_i18n( $phase[ $key ] ) : '—' ) . '</td>';
+            foreach ( array( 'top1', 'top3', 'top8', 'evaluated', 'failed_units', 'pending_cases' ) as $key ) echo '<td>' . esc_html( isset( $phase[ $key ] ) ? number_format_i18n( $phase[ $key ] ) : '—' ) . '</td>';
             echo '</tr>';
         }
         echo '</tbody></table>';
+        $l9 = (array) ( $state['progress']['quality'][9] ?? array() );
+        if ( ! empty( $l9['l9_revisions'] ) ) {
+            echo '<p><strong>L9</strong> · <code>' . esc_html( wp_json_encode( $l9['l9_revisions'] ) ) . '</code></p>';
+            if ( isset( $l9['l9_precision_verified'], $l9['l9_candidate_coverage'] ) ) {
+                echo '<p><code>precision_verified</code>: ' . esc_html( number_format_i18n( 100 * $l9['l9_precision_verified'], 1 ) ) . '% · <code>candidate_coverage</code>: ' . esc_html( number_format_i18n( 100 * $l9['l9_candidate_coverage'], 1 ) ) . '%</p>';
+            }
+        }
     }
 
     public static function download() {

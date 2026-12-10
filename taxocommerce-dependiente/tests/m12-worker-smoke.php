@@ -64,6 +64,7 @@ class TaxoCommerce_Dependiente_Sources {
 }
 class TaxoCommerce_Dependiente_Intelligence {
     public static $failed = array( 'product:305' => true );
+    public static $deferred = array();
     public static $calls = array();
     public static function quality_thresholds() { return array_fill( 1, 10, 90 ); }
     public static function train_continuous_source( $items, $stage, $thresholds ) {
@@ -75,6 +76,15 @@ class TaxoCommerce_Dependiente_Intelligence {
         $phases = array();
         foreach ( $items as $item ) $phases[$item['lesson']] = array( 'evaluated' => 1, 'top1' => 1, 'top3' => 1, 'top8' => 1, 'passed' => true );
         $phases[8] = $phases[10] = array( 'evaluated' => 1, 'top1' => 1, 'top3' => 1, 'top8' => 1, 'passed' => true );
+        if ( isset( self::$deferred[$key] ) ) {
+            $pending = array( 'evaluated'=>0, 'top1'=>0, 'top3'=>0, 'top8'=>0, 'passed'=>false,
+                'pending_count'=>1, 'failed_count'=>0, 'cases'=>array( array(
+                    'exam_revision'=>'l9-evidence-v1', 'exam_status'=>'question_invalid',
+                    'need_scope'=>'requirements', 'candidate_counts'=>array(), 'evaluable'=>false,
+                ) ) );
+            $phases[9] = $phases[10] = $pending;
+            return array( 'passed'=>false, 'deferred'=>true, 'reason'=>'question_invalid', 'phases'=>$phases );
+        }
         if ( isset( self::$failed[$key] ) ) {
             $phases[10]['top8'] = 0;
             $phases[10]['passed'] = false;
@@ -360,6 +370,17 @@ try {
     check_m12( 'completed' === $state['status'] && 0 === $state['source_count'] && $calls === count( TaxoCommerce_Dependiente_Intelligence::$calls ), 'Zero changes means zero retraining' );
     $summary = TaxoCommerce_Dependiente_Continuous_Training::progress_summary( $state );
     check_m12( 100.0 === $summary['percent'] && 0 === $summary['resolved'] && 0 === $summary['pending'], 'Zero-change completed run has no pending work' );
+    TaxoCommerce_Dependiente_Sources::$live['product'][621] = 1;
+    TaxoCommerce_Dependiente_Intelligence::$deferred['product:621'] = true;
+    m12_start(); $state = m12_finish();
+    $summary = TaxoCommerce_Dependiente_Continuous_Training::progress_summary( $state );
+    check_m12( 1 === $summary['deferred'] && 0 === $summary['failed'], 'Invalid L9 question deferred, not failed' );
+    check_m12( ! isset( $db->knowledge['product:621'] ), 'Unverified learning transaction rolled back' );
+    check_m12( 1 === $state['progress']['quality'][9]['pending_cases'] && 0 === $state['progress']['quality'][9]['failed_units'], 'Pending case excluded from failed units' );
+    check_m12( 1 === $state['progress']['quality'][9]['l9_revisions']['l9-evidence-v1']['question_invalid'], 'Revision and cause retained' );
+    TaxoCommerce_Dependiente_Intelligence::$deferred = array();
+    m12_start(); $state = m12_finish();
+    check_m12( 'completed' === $state['status'] && 1 === $state['source_count'] && 1 === $db->knowledge['product:621'], 'Deferred source retried without losing earlier learning' );
     foreach ( $original_snapshots as $id => $snapshot ) check_m12( $snapshot === $db->snapshots[$id] && $original_items[$id] === $db->items[$id], 'Original course snapshots and material unchanged' );
     check_m12( 'original' === TaxoCommerce_Dependiente_Academy::state()['run_id'] && 'completed' === TaxoCommerce_Dependiente_Academy::state()['status'], 'Original course state unchanged' );
     echo "PASS: M12 worker with 620 product IDs, 321 FAQ IDs, independent categories/pages/posts, stop/resume, concurrency, rollback, retirement, retry and zero-change run; cron-free browser continuity, shared cooldown, stale snapshot, independent workers and watchdog recovery.\n";
