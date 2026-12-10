@@ -1009,7 +1009,14 @@ final class TaxoCommerce_Dependiente_Sources {
             }
             $selected = 0;
             foreach ( $attributes as $key => $attribute ) {
-                if ( 1 !== count( $attribute['values'] ) || $selected >= 4 ) continue;
+                if ( 1 !== count( $attribute['values'] ) ) {
+                    $out['omitted'][] = array( 'field'=>$key, 'reason'=>'multiple_values' );
+                    continue;
+                }
+                if ( $selected >= 4 ) {
+                    $out['omitted'][] = array( 'field'=>$key, 'reason'=>'bounded_attributes' );
+                    continue;
+                }
                 $value = $attribute['values'][0];
                 if ( in_array( $key, array( 'modelo', 'model', 'modell', 'modele', 'modelnummer', 'marca', 'brand', 'marque', 'marke', 'merk' ), true ) ) continue;
                 $part = $attribute['label'] . ' ' . $value;
@@ -1038,6 +1045,17 @@ final class TaxoCommerce_Dependiente_Sources {
                 }
                 if ( $covered ) continue;
                 $prefix = trim( substr( $title, 0, $spec[1] ) );
+                if ( 1 === count( $specs ) && self::l9_direct_measurement( $prefix, $family['value'], $brands ) ) {
+                    foreach ( $out['requirements'] as $requirement ) {
+                        if ( 'attribute' === $requirement['kind'] && self::l9_distinct_quantity( $requirement['value'], $value ) ) {
+                            // Different quantities of the same unit can refer to
+                            // different roles. Do not assert a contradiction or
+                            // construct an ambiguous question without evidence.
+                            $out['reason'] = 'measurement_roles_conflict_or_ambiguous';
+                            return $out;
+                        }
+                    }
+                }
                 if ( 1 === count( $specs ) && self::l9_direct_measurement( $prefix, $family['value'], $brands )
                     && mb_strlen( $out['query'] . ', ' . $value ) <= 180 ) {
                     $out['query'] .= ', ' . $value;
@@ -1049,6 +1067,12 @@ final class TaxoCommerce_Dependiente_Sources {
             }
             // Do not turn a poorly described technical product into an
             // artificially easy family-only exam.
+            // Explicit exclusions must not be silently changed into positive
+            // requirements or dropped from a technical exam.
+            if ( preg_match( '/\b(?:sin|without|sans|ohne|zonder)\s+[\p{L}]/iu', $title ) ) {
+                $out['omitted'][] = array( 'reason'=>'negative_constraint_requires_review' );
+                $unresolved = true;
+            }
             if ( $unresolved ) {
                 $out['reason'] = 'technical_requirements_not_verifiable';
                 return $out;
@@ -1141,6 +1165,7 @@ final class TaxoCommerce_Dependiente_Sources {
             'title'=>$product->get_name(),
             'brands_detail'=>self::object_term_details( $id, array( 'product_brand', 'pa_marca' ) ),
             'features'=>self::product_features( $id, $product ),
+            'categories_detail'=>self::object_term_details( $id, array( 'product_cat' ) ),
         );
     }
 
@@ -1161,8 +1186,30 @@ final class TaxoCommerce_Dependiente_Sources {
                 // Absence of a lexical family match is not proof of a
                 // different function (synonyms and catalog languages exist).
                 if ( $title && self::l9_title_family( $title, $value, $brands ) ) {
-                    $state = 'matches';
                     $evidence = array( 'title'=>$title );
+                    // Corroborate product role independently with native
+                    // categories or a native type attribute. A competing or
+                    // absent classification is unknown, never an automatic fail.
+                    foreach ( (array) ( $candidate['categories_detail'] ?? array() ) as $term ) {
+                        if ( ! is_array( $term ) ) continue;
+                        $label = self::need_plain_text( $term['name'] ?? '' );
+                        if ( ! $label ) continue;
+                        if ( self::l9_family_tokens( $label ) === self::l9_family_tokens( $value ) ) {
+                            $state = 'matches';
+                            $evidence['category'] = $label;
+                            break;
+                        }
+                    }
+                    if ( 'unknown' === $state ) {
+                        foreach ( array( 'tipo', 'type', 'typ', 'product-type', 'tipo-de-producto', 'type-de-produit', 'producttype' ) as $key ) {
+                            $attribute = $attributes[ $key ] ?? null;
+                            if ( $attribute && 1 === count( $attribute['values'] ) && self::l9_family_tokens( $attribute['values'][0] ) === self::l9_family_tokens( $value ) ) {
+                                $state = 'matches';
+                                $evidence['native_type'] = $attribute['values'][0];
+                                break;
+                            }
+                        }
+                    }
                 }
             } elseif ( 'brand' === $kind && $brands ) {
                 $evidence = array( 'brands'=>$brands );
@@ -1229,11 +1276,23 @@ final class TaxoCommerce_Dependiente_Sources {
         return array(
             'rank'=>$rank, 'exam_status'=>$status, 'exam_revision'=>$need['exam_revision'],
             'evaluable'=>in_array( $status, array( 'passed', 'retrieval_failed' ), true ),
+            'top_status'=>array(
+                'top1'=>self::l9_top_status( $verdicts, 1, $status ),
+                'top3'=>self::l9_top_status( $verdicts, 3, $status ),
+                'top8'=>self::l9_top_status( $verdicts, 8, $status ),
+            ),
             'candidate_counts'=>$counts,
             'precision_verified'=>$verified ? $counts['matches'] / $verified : null,
             'coverage'=>$total ? $verified / $total : null,
             'top1'=>1 === $rank, 'top3'=>$rank > 0 && $rank <= 3, 'top8'=>$rank > 0 && $rank <= 8,
         );
+    }
+
+    private static function l9_top_status( $verdicts, $limit, $status ) {
+        if ( in_array( $status, array( 'question_invalid', 'source_invalid' ), true ) ) return 'unknown';
+        $states = array_column( array_slice( array_values( $verdicts ), 0, $limit ), 'state' );
+        if ( in_array( 'matches', $states, true ) ) return 'matches';
+        return in_array( 'unknown', $states, true ) ? 'unknown' : 'does_not_match';
     }
 
     private static function need_plain_text( $value ) {
