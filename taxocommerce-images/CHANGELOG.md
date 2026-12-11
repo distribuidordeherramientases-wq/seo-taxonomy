@@ -1,3 +1,10 @@
+## [0.2.36] — 2026-12-11 — Alternativas de imágenes de proveedor (#3491)
+
+- Asignación automática de producto: si una imagen principal del proveedor falla por HTTP o por contenido no válido, prueba hasta dos URLs adicionales vinculadas al **mismo** producto. Máximo tres intentos HTTP por pasada, seis segundos por intento y límites existentes de archivo, MIME y dimensiones.
+- Consulta varias imágenes activas del registro y del catálogo de proveedor, incluidas galerías JSON y listas separadas por barras verticales o saltos de línea. Selección priorizada, acotada y sin relacionar productos por título/SKU; el inventario es opcional, sin dependencia obligatoria de otros plugins.
+- Conserva destacadas y galerías existentes, reutiliza Media local y asigna como máximo una nueva imagen local. Errores individuales registran código y número de intentos; los productos sin origen registrado siguen pendientes sin inventar fotografías.
+- Incrementa a política 3 para que ejecuciones anteriores no omitan productos al reanudar. Pruebas aisladas de recuperación desde URLs alternativas, JSON, límite de intentos, imagen ya existente y ausencia de fuentes.
+
 ## [0.2.35] — 2026-12-11 — Borrado desde el informe verificado (#3484)
 
 - La exploración verifica referencias nativas, proveedores, originales y archivos compartidos antes de presentar candidatos. Los duplicados referenciados se mantienen como usados; los candidatos con verificaciones fallidas pasan a revisión.
