@@ -1,3 +1,6 @@
+= 0.4.60 (2026-12-11) =
+* Add the complete routing catalogue to the designer, with existing design links and explicit draft creation. Preserve FRONT and public routing. Issue #3521.
+
 = 0.4.59 (2026-12-11) =
 * Las fichas externas vinculadas a Suppliers leen el precio con IVA del catálogo del proveedor sin recargo, seleccionando mercado y moneda sin confundir enlaces ES/FR/US. Móvil, escritorio e internacionales; precio JSON-LD coherente.
 * Evitar descuentos de WooCommerce ficticios y no presentar precios sin fuente fiable. Venta directa, catálogo y precios WooCommerce no se modifican. Regresiones offline. Prefijos de funciones nuevos correctos y readme Tested up to 7.2. Issue #3513.

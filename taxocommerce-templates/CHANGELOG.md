@@ -1,3 +1,7 @@
+## [0.4.60] — 2026-12-11 — Selector general del diseñador (#3521)
+
+- Mostrar todas las rutas del registro de Enrutamiento en el diseñador y reutilizar el editor de diseños por mercado y dispositivo. Acceso directo a diseños existentes; conservar el compositor FRONT y los archivos PHP. Sin activaciones automáticas ni cambios en el renderizado público.
+
 ## [0.4.59] — 2026-12-11 — Precio del catálogo del proveedor en fichas externas (#3513)
 
 - Las fichas de productos externos vinculados al catálogo de Suppliers muestran `precio_con_iva` del proveedor, sin margen comercial ni falso precio anterior/descuento. Se comprueba el identificador de producto, proveedor, mercado, dominio de destino y moneda, sin consultar VEVOR en cada visita.

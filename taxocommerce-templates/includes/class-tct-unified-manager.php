@@ -14,13 +14,48 @@ final class TCT_Unified_Manager {
         return array(
             'composer' => array(
                 'label' => 'Diseñar plantilla por módulos',
-                'help'  => 'Compositor FRONT: nombre, mercado, móvil y ordenador; las composiciones se guardan como borradores.',
+                'help'  => 'Selecciona cualquier petición o rol de Enrutamiento y configura sus diseños por mercado y dispositivo.',
             ),
             'editor' => array(
                 'label' => 'Biblioteca y archivos PHP',
                 'help'  => 'Crear, duplicar, descargar o editar archivos clásicos de plantilla.',
             ),
         );
+    }
+
+    /**
+     * Use the same complete registry as the routing screen, including
+     * WooCommerce fragments and existing custom assignments.
+     */
+    public static function render_design_selector() {
+        $items = TCT_Routing_Admin::items();
+        $designs = TCT_Designs::all();
+        echo '<h2>' . esc_html__( 'Seleccionar plantilla', 'taxocommerce-templates' ) . '</h2>';
+        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+        wp_nonce_field( 'tct_design_create' );
+        echo '<input type="hidden" name="action" value="tct_design_create">';
+        echo '<label for="tct-design-route">' . esc_html__( 'Petición / rol', 'taxocommerce-templates' ) . '</label> ';
+        echo '<select id="tct-design-route" name="route_key" required>';
+        foreach ( $items as $key => $item ) {
+            echo '<option value="' . esc_attr( $key ) . '">' .
+                esc_html( $item['group'] . ' / ' . $item['label'] . ' (' . $key . ')' ) . '</option>';
+        }
+        echo '</select> ';
+        submit_button( __( 'Crear plantilla', 'taxocommerce-templates' ), 'secondary', 'submit', false );
+        echo '</form>';
+        if ( $designs ) {
+            echo '<h3>' . esc_html__( 'Plantillas configuradas', 'taxocommerce-templates' ) . '</h3><ul>';
+            foreach ( $designs as $id => $design ) {
+                $route = (string) $design['route'];
+                $label = isset( $items[ $route ] ) ? $items[ $route ]['label'] : $route;
+                $url = TCT_Request_Admin::admin_url( 'designer', array( 'tct_design' => $id ) );
+                echo '<li><a href="' . esc_url( $url ) . '">' .
+                    esc_html( $label . ' — ' . $design['name'] . ' (' . implode( ', ', $design['countries'] ) . ')' ) .
+                    '</a> · ' . ( empty( $design['active'] ) ? esc_html__( 'Borrador', 'taxocommerce-templates' ) : esc_html__( 'Regla activada', 'taxocommerce-templates' ) ) . '</li>';
+            }
+            echo '</ul>';
+        }
+        echo '<h3>' . esc_html__( 'Compositor FRONT existente', 'taxocommerce-templates' ) . '</h3>';
     }
 
     public static function render( $focus = 'manager' ) {
@@ -52,7 +87,7 @@ final class TCT_Unified_Manager {
             }
         }
         echo '<div class="wrap tct-unified-manager">';
-        echo '<p class="description">Diseña una composición FRONT o trabaja con sus archivos PHP. Para decidir qué rol o petición utiliza cada plantilla, utiliza <a href="' . esc_url( TCT_Request_Admin::admin_url( 'routing' ) ) . '">Enrutamiento</a>.</p>';
+        echo '<p class="description">Selecciona una plantilla del catálogo de Enrutamiento o trabaja con sus archivos PHP. Para decidir qué rol o petición utiliza cada plantilla, utiliza <a href="' . esc_url( TCT_Request_Admin::admin_url( 'routing' ) ) . '">Enrutamiento</a>.</p>';
 
         if ( '' !== $front_file ) {
             echo '<div class="tct-manager-current">';
@@ -78,6 +113,7 @@ final class TCT_Unified_Manager {
             echo '<div class="tct-manager-section-content">';
             switch ( $key ) {
                 case 'composer':
+                    self::render_design_selector();
                     TCT_Front_Composer::render( true );
                     break;
                 case 'editor':
