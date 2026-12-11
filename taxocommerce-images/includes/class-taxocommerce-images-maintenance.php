@@ -128,6 +128,7 @@ final class TaxoCommerce_Images_Maintenance {
 			'counts'       => $counts,
 			'removed'      => 0,
 			'saved_bytes'  => 0,
+			'delete_policy' => 'cleanup' === $mode ? 2 : 0,
 			'started_at'   => current_time( 'mysql' ),
 			'completed_at' => '',
 			'message'      => 'cleanup' === $mode
@@ -253,14 +254,25 @@ final class TaxoCommerce_Images_Maintenance {
 							return $candidate_id !== absint( $id );
 						} ) );
 						update_post_meta( $id, '_taxocommerce_images_digest', $digest );
-						if ( $matches ) {
+						if ( $matches && 'unused' === $row['status'] ) {
 							$row['duplicate'] = absint( $matches[0] ); $row['status'] = 'duplicate';
 							$canonical = get_post_meta( $matches[0], self::row_key( 'cleanup' ), true );
 							if ( is_array( $canonical ) && 'unused' === $canonical['status'] ) { $canonical['status'] = 'keeper'; self::record( 'cleanup', $matches[0], $canonical ); }
 						}
 					}
 				}
+				// Eligibility is established during analysis, never during deletion.
+				// References, shared files, supplier files and keeper checks are
+				// evaluated before this row can be offered for deletion.
 				self::record( $mode, $id, $row );
+				if ( in_array( $row['status'], array( 'unused', 'duplicate' ), true ) ) {
+					$reason = TaxoCommerce_Images_Delete::scan_protection( $id, $state['run'], $usage );
+					if ( '' !== $reason ) {
+						$row['status'] = 'review';
+						$row['message'] = $reason;
+						self::record( $mode, $id, $row );
+					}
+				}
 			}
 			$state = self::state( $mode ); $state['last'] = $id; ++$state['scanned']; self::save_state( $mode, $state );
 		}
