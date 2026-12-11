@@ -100,6 +100,9 @@ tcsup_assert( $token === $duplicate['token'] && 1 === count( $GLOBALS['tcsup_job
 $job_db->rows = array( array( 'id' => '17', 'object_id' => '42', 'sku' => '00123', 'nombre' => '=DANGEROUS', 'descripcion' => "A, \"B\"\nC" ) );
 $first = tcsup_job_run_next();
 $job = get_option( 'tcsup_inventory_export_7' );
+// A job created before the new schema selector must retain the inventory format.
+unset( $job['format'] );
+update_option( 'tcsup_inventory_export_7', $job, false );
 tcsup_assert( 1 === $job['rows'] && 17 === $job['cursor'] && $job['offset'] > 0 && 'running' === $job['status'], 'background checkpoint after navigation' );
 tcsup_assert( 'Test' === $job_db->args[2] && 'ES' === $job_db->args[6] && 1 === $job_db->args[12], 'original filters persist outside browser' );
 $call_count = $job_db->calls;
@@ -143,6 +146,57 @@ $expired['updated'] = time() - TCSUP_Inventory_Export::TTL - 1;
 update_option( 'tcsup_inventory_export_7', $expired, false );
 TCSUP_Inventory_Export::cleanup( 7, $second['token'] );
 tcsup_assert( false === get_option( 'tcsup_inventory_export_7' ), 'expired private job state cleaned' );
+// Price exports reuse the persistent worker and never calculate proposed values.
+if ( ! function_exists( 'wc_get_product' ) ) {
+	function wc_get_product( $id ) {
+		return 42 === $id ? new TCSUP_Export_Test_Product( '14.16', '12.74', '12.74' ) : ( 43 === $id ? new TCSUP_Export_Test_Product( '0', '', '0' ) : false );
+	}
+}
+if ( ! function_exists( 'get_woocommerce_currency' ) ) {
+	function get_woocommerce_currency() { return 'EUR'; }
+}
+if ( ! function_exists( 'wc_prices_include_tax' ) ) {
+	function wc_prices_include_tax() { return true; }
+}
+final class TCSUP_Export_Test_Product {
+	private $prices;
+	public function __construct( $regular, $sale, $price ) { $this->prices = array( $regular, $sale, $price ); }
+	public function get_regular_price( $context ) { return $this->prices[0]; }
+	public function get_sale_price( $context ) { return $this->prices[1]; }
+	public function get_price( $context ) { return $this->prices[2]; }
+}
+tcsup_assert( 400 === tcsup_job_request( array( 'operation' => 'start', 'format' => 'bad' ) )->getCode(), 'unknown export format rejected' );
+$price_job = tcsup_job_request( array( 'operation' => 'start', 'format' => 'prices', 'supplier' => 'Other', 'selection' => 'aceptado', 'country' => 'ES', 's' => 'LED', 'batch_size' => '4' ) )->payload;
+tcsup_assert( 'prices' === $price_job['format'] && 'running' === $price_job['status'], 'price job format persisted' );
+$duplicate = tcsup_job_request( array( 'operation' => 'start', 'format' => 'inventory' ) )->payload;
+tcsup_assert( $price_job['token'] === $duplicate['token'] && 'prices' === $duplicate['format'], 'other tab cannot replace active export or change its schema' );
+$job_db->rows = array(
+	array( 'id' => '21', 'object_id' => '42', 'sku' => '00123', 'precio_con_iva' => '5.662800', 'nombre' => '=LED' ),
+	array( 'id' => '22', 'object_id' => '43', 'sku' => '00456', 'precio_con_iva' => '0.000000' ),
+	array( 'id' => '23', 'object_id' => '0', 'sku' => '00789' ),
+);
+tcsup_job_run_next();
+$done = tcsup_job_request( array( 'operation' => 'status' ) )->payload;
+tcsup_assert( 'done' === $done['status'] && 3 === $done['rows'] && 'prices' === $done['format'], 'price job finishes with all matching rows' );
+tcsup_assert( 'Other' === $job_db->args[2] && 'aceptado' === $job_db->args[4] && 'ES' === $job_db->args[6] && 'LED' === $job_db->args[8], 'price job preserves all selected filters' );
+$price_path = $spool . '/export-' . $price_job['token'] . '.csv';
+$handle = fopen( $price_path, 'rb' );
+tcsup_assert( "\xEF\xBB\xBF" === fread( $handle, 3 ), 'price CSV UTF-8 BOM' );
+$headers = fgetcsv( $handle, 0, ',', '"', '' );
+$price_row = array_combine( $headers, fgetcsv( $handle, 0, ',', '"', '' ) );
+$zero_row = array_combine( $headers, fgetcsv( $handle, 0, ',', '"', '' ) );
+$unlinked_row = array_combine( $headers, fgetcsv( $handle, 0, ',', '"', '' ) );
+tcsup_assert( 18 === count( $headers ) && '5.662800' === $price_row['precio_con_iva'] && '14.16' === $price_row['woo_regular_price'] && '12.74' === $price_row['woo_sale_price'] && '12.74' === $price_row['woo_price'], 'stored prices and costs exported independently' );
+tcsup_assert( 'EUR' === $price_row['woo_currency'] && '1' === $price_row['woo_prices_include_tax'] && "'=LED" === $price_row['nombre'], 'tax basis, currency and safe CSV fields' );
+tcsup_assert( '0' === $zero_row['woo_regular_price'] && '' === $zero_row['woo_sale_price'] && '0' === $zero_row['woo_price'], 'zero is not confused with missing sale price' );
+tcsup_assert( '' === $unlinked_row['woo_regular_price'] && '' === $unlinked_row['woo_sale_price'] && '' === $unlinked_row['woo_price'], 'unlinked price fields remain empty' );
+tcsup_assert( false === fgetcsv( $handle, 0, ',', '"', '' ), 'price CSV has no extra rows' );
+fclose( $handle );
+$expired = get_option( 'tcsup_inventory_export_7' );
+$expired['updated'] = time() - TCSUP_Inventory_Export::TTL - 1;
+update_option( 'tcsup_inventory_export_7', $expired, false );
+TCSUP_Inventory_Export::cleanup( 7, $price_job['token'] );
+tcsup_assert( ! file_exists( $price_path ), 'price export uses the same private expiry' );
 foreach ( array( 7, 8 ) as $owner ) {
 	$lock = $spool . '/owner-' . $owner . '.lock';
 	if ( is_file( $lock ) ) { unlink( $lock ); }
