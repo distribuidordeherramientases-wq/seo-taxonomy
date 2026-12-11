@@ -97,7 +97,7 @@ def changed_files(base, head, selected_slug=None):
 def last_successful_base(repo, head, token):
     if not token:
         raise ValueError("GITHUB_TOKEN is required to find a verified baseline")
-    url = f"https://api.github.com/repos/{repo}/actions/workflows/deploy-staging.yml/runs?branch=staging&event=push&status=success&per_page=100"
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/deploy-staging.yml/runs?branch=staging&status=success&per_page=100"
     request = urllib.request.Request(url, headers={
         "Authorization": "Bearer " + token,
         "Accept": "application/vnd.github+json",
@@ -106,9 +106,9 @@ def last_successful_base(repo, head, token):
     with urllib.request.urlopen(request, timeout=25) as response:
         payload = json.load(response)
     for run in payload.get("workflow_runs", []):
-        # A green pull-request run validates code but skips all FTPS jobs.
-        # Only a successful direct staging push can advance the delivery baseline.
-        if run.get("event") != "push" or run.get("head_branch") != "staging" or run.get("status") != "completed" or run.get("conclusion") != "success":
+        # Only a completed verified delivery, including explicitly approved
+        # manual dispatches, can advance the baseline. PR checks never do.
+        if run.get("event") not in ("workflow_dispatch", "push") or run.get("head_branch") != "staging" or run.get("status") != "completed" or run.get("conclusion") != "success":
             continue
         candidate = run.get("head_sha", "")
         if SHA.fullmatch(candidate) and subprocess.run(
@@ -218,9 +218,8 @@ def plan():
     head = git("rev-parse", "HEAD").decode().strip()
     base = last_successful_base(os.environ["GITHUB_REPOSITORY"], head, os.environ.get("GITHUB_TOKEN", ""))
     changes = changed_files(base, head)
-    # An ordinary push must deploy only plugin runtime files changed in Git.
-    # Updating a workflow, CI test or deployment script must NEVER initiate a
-    # family-wide reconciliation without an explicit manual operator request.
+    # Authorized manual dispatches select only changed plugin runtime files,
+    # or explicitly request a full reconciliation. A merge itself never deploys.
     sync = os.environ.get("TAXOCOMMERCE_FULL_SYNC", "0") == "1"
     target = os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")
     # Remote entrypoint parity is independent from GitHub's success marker.
