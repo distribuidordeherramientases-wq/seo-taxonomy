@@ -1,3 +1,6 @@
+= 0.4.62 (2026-12-11) =
+* Independent external-product route and explicit copying of saved desktop/mobile compositions across designs and markets. Preserve legacy fallback, files and activation. Issue #3520.
+
 = 0.4.60 (2026-12-11) =
 * Add the complete routing catalogue to the designer, with existing design links and explicit draft creation. Preserve FRONT and public routing. Issue #3521.
 
