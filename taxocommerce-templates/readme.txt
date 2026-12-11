@@ -4,13 +4,15 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.59
+Stable tag: 0.4.60
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Register WordPress and WooCommerce request templates, maintain SEO role assignments and audit existing PHP template associations.
 
 == Description ==
+
+The designer lists the complete routing registry, including WooCommerce fragments, and opens existing designs or creates independent drafts. Visual module drafts do not replace public PHP rendering automatically.
 
 TaxoCommerce Templates is a standalone request-template routing and management plugin for WordPress and WooCommerce. It supports three areas:
 
