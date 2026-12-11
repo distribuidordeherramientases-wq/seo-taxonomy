@@ -1,3 +1,9 @@
+## [0.2.35] — 2026-12-11 — Borrado desde el informe verificado (#3484)
+
+- La exploración verifica referencias nativas, proveedores, originales y archivos compartidos antes de presentar candidatos. Los duplicados referenciados se mantienen como usados; los candidatos con verificaciones fallidas pasan a revisión.
+- El borrado ya no ejecuta un análisis de referencias por lote ni repite comprobaciones de uso. Consume únicamente IDs aprobados por un escaneo completo de política 2, con permisos, confirmación, locks, lotes, pausa/reanudación y `wp_delete_attachment()`.
+- Se exige nuevo escaneo tras actualizar: informes anteriores no autorizan la eliminación simplificada. La interfaz advierte de cambios efectuados después del escaneo. Los errores de permisos se distinguen de las discrepancias del informe.
+
 ## [0.2.34] — 2026-12-10 — Origen y trazabilidad de imágenes (#3472)
 
 - Inventario distingue ausencia de destacada local de galería externa potencial. Asignación muestra fuentes propias de Media, imagen externa registrada del producto exacto (sin presumir HTTP 200) o ausencia de origen registrado.
