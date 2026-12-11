@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.58
+Stable tag: 0.4.59
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,8 @@ Register WordPress and WooCommerce request templates, maintain SEO role assignme
 == Description ==
 
 TaxoCommerce Templates is a standalone request-template routing and management plugin for WordPress and WooCommerce. It supports three areas:
+
+External products associated with the optional TaxoCommerce Suppliers catalogue display the supplier's stored tax-inclusive price without a merchant margin, and their template-generated structured offer uses the same price and currency. No WooCommerce product data is changed; supplier pricing is read only when rendering a product. Non-supplier products retain their native WooCommerce prices.
 
 = Atomic Style Manager (0.4.55) =
 

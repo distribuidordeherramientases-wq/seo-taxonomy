@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 # NEVER auto-run. Only a user-approved manual workflow_dispatch with deploy_pro=true may reach PRO.
-# Normal staging merges use deploy-staging.yml, never this three-stage workflow.
+# Staging merges NEVER deploy; this manual pipeline propagates explicit consent.
 # The shared FTPS delivery is serialized by the called deploy-staging.yml
 # workflow, NOT by this entire pipeline. Holding the global concurrency
 # lock during 20 Plugin Check jobs starved later STAGING/Focazul releases,
@@ -90,6 +90,7 @@ jobs:
     if: needs.preflight.outputs.current == 'true'
     uses: ./.github/workflows/deploy-staging.yml
     with:
+      approve_deploy: ${{ inputs.deploy_pro }}
       full_sync: ${{ inputs.full_sync || false }}
       target_plugin: ${{ inputs.target_plugin || '' }}
     secrets: inherit
@@ -164,7 +165,7 @@ jobs:
             echo '1. Inspect the failed job logs and identify the actual root cause.'
             echo '2. Correct the source or deployment configuration in a dedicated branch.'
             echo '3. Open a PR to staging, validate it, then merge.'
-            echo '4. Merge the fix into staging: the separate STAGING/Focazul-only workflow runs; PRO needs fresh explicit manual approval.'
+            echo '4. After the merge, request manual authorization for STAGING/Focazul; PRO needs fresh explicit manual approval.'
             echo
             echo '**Never force a production deployment past a failed gate.**'
           } > pipeline-failure.md

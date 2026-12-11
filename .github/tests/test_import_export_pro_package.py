@@ -87,7 +87,7 @@ class ImportExportProPackageTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/deploy-staging.yml").read_text()
         block = workflow.split("\n  import-export-pro-package:", 1)[1]
         self.assertIn("needs: [plan, verify, mail-pro-package]", block)
-        self.assertIn("github.event_name == 'push'", block)
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.approve_deploy == true", block)
         self.assertIn("needs.plan.outputs.base", block)
         self.assertIn("git diff --name-only", block)
         self.assertIn("publish_import_export_pro_package.py", block)

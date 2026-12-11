@@ -20,7 +20,7 @@ class GatedPipelineContract(unittest.TestCase):
         cls.check = CHECK.read_text(encoding="utf-8")
         cls.pro = PRO.read_text(encoding="utf-8")
 
-    def test_staging_automatic_and_three_phase_only_with_manual_pro_approval(self):
+    def test_staging_manual_only_and_three_phase_requires_manual_pro_approval(self):
         self.assertIn("workflow_dispatch:", self.pipeline)
         self.assertNotIn("  push:", self.pipeline)
         self.assertIn("inputs.deploy_pro == true", self.pipeline)
@@ -33,10 +33,15 @@ class GatedPipelineContract(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", self.staging)
         self.assertIn("git ls-remote origin refs/heads/staging", self.pipeline)
         self.assertIn("needs.preflight.outputs.current == 'true'", self.pipeline)
-        # The staging-only workflow owns all automatic merges.
-        self.assertIn("  push:", self.staging)
-        self.assertIn("branches: [staging]", self.staging)
+        # Neither a merge nor a PR can authorize deployment.
+        self.assertNotIn("\n  push:\n", self.staging)
+        self.assertNotIn("\n  pull_request:\n", self.staging)
         self.assertIn("workflow_call:", self.staging)
+        self.assertIn("workflow_dispatch:", self.staging)
+        self.assertIn("approve_deploy:", self.staging)
+        self.assertIn("    needs: authorization", self.staging)
+        self.assertIn("APPROVED: ${{ inputs.approve_deploy }}", self.staging)
+        self.assertIn("approve_deploy: ${{ inputs.deploy_pro }}", self.pipeline)
         self.assertNotIn("TAXOCOMMERCE_REMOTE_VERIFY: '1'", self.staging)
         self.assertIn("STAGING_FTP_PASSWORD:", self.staging)
         self.assertIn("TAXOCOMMERCE_TARGET_PLUGIN:", self.staging)
@@ -48,6 +53,18 @@ class GatedPipelineContract(unittest.TestCase):
         self.assertNotIn("remote_plugin_entrypoint_drift", self.staging)
 
 
+
+    def test_scoped_delivery_cannot_run_from_merge_or_unapproved_dispatch(self):
+        scoped = (ROOT / '.github/workflows/import-export-staging-delivery.yml').read_text(encoding='utf-8')
+        self.assertNotIn('\n  push:\n', scoped)
+        self.assertNotIn('\n  pull_request:\n', scoped)
+        self.assertIn('workflow_dispatch:', scoped)
+        self.assertIn('approve_deploy:', scoped)
+        self.assertIn('    needs: authorization', scoped)
+        self.assertIn("APPROVED: ${{ inputs.approve_deploy }}", scoped)
+        self.assertIn("if [ \"$SOURCE_EVENT\" != 'workflow_dispatch' ]", self.staging)
+        self.assertIn("if [ \"$APPROVED\" != 'true' ]", self.staging)
+        self.assertIn("refs/heads/staging", scoped)
 
     def test_plugin_check_does_not_monopolize_the_ftp_delivery_lock(self):
         # Only the STAGING/Focazul-only workflow serializes the shared FTPS

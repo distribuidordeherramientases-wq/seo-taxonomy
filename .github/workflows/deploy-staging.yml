@@ -3,6 +3,11 @@ name: STAGING + Focazul - actualizacion selectiva
 on:
   workflow_call:
     inputs:
+      approve_deploy:
+        description: 'Autorizo expresamente esta subida a STAGING y Focazul (nunca PRO)'
+        required: true
+        type: boolean
+        default: false
       full_sync:
         description: 'Allow a full reconciliation when called by the gated pipeline'
         required: false
@@ -15,6 +20,11 @@ on:
         default: ''
   workflow_dispatch:
     inputs:
+      approve_deploy:
+        description: 'Autorizo expresamente esta subida a STAGING y Focazul (nunca PRO)'
+        required: true
+        type: boolean
+        default: false
       full_sync:
         description: 'Reconciliar todos los plugins instalados (solo manual; normalmente NO)'
         required: false
@@ -25,47 +35,56 @@ on:
         required: false
         type: string
         default: ''
-  # A merge deploys ONLY to STAGING and Focazul. No PRO job is reachable here.
-  push:
-    branches: [staging]
-    paths:
-      - 'taxocommerce-*/**'
-      - '.github/scripts/deploy_staging_delta.py'
-      - '.github/workflows/deploy-staging.yml'
-      - '.github/scripts/publish_ticketing_package.py'
-      - '.github/scripts/publish_import_export_pro_package.py'
-      - '.github/scripts/publish_focazul_ticketing_page.py'
-      - 'docs/focazul-taxocommerce-ticketing.html'
-  pull_request:
-    paths:
-      - 'taxocommerce-*/**'
-      - '.github/scripts/deploy_staging_delta.py'
-      - '.github/tests/test_pro_historic_modular_workflow.py'
-      - '.github/workflows/despliege_de_main_a_pro.yml'
-      - '.github/tests/test_deploy_staging_delta.py'
-      - '.github/scripts/audit_core_dual_sites.py'
-      - '.github/tests/test_audit_core_dual_sites.py'
-      - '.github/tests/test_staging_check_subida_a_pro.py'
-      - '.github/workflows/deploy-staging.yml'
-      - '.github/workflows/staging_check_subida_a_pro.yml'
-      - '.github/scripts/publish_ticketing_package.py'
-      - '.github/scripts/publish_import_export_pro_package.py'
-      - '.github/scripts/publish_focazul_ticketing_page.py'
-      - '.github/tests/test_ticketing_delivery.py'
-      - '.github/tests/test_import_export_pro_package.py'
-      - '.github/tests/import-export-pro-core-discovery-smoke.php'
-      - 'docs/focazul-taxocommerce-ticketing.html'
+  # No push/pull_request trigger: merges and PRs cannot deploy.
+  # This is the exceptional, comprehensive, manually approved release path.
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('taxocommerce-pr-{0}', github.head_ref) || 'taxocommerce-site-delivery' }}
+  group: taxocommerce-site-delivery
   cancel-in-progress: false
 
 jobs:
+  authorization:
+    name: Require explicit human deployment approval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deny automatic calls, unapproved runs and non-staging revisions
+        env:
+          SOURCE_EVENT: ${{ github.event_name }}
+          SOURCE_REF: ${{ github.ref }}
+          APPROVED: ${{ inputs.approve_deploy }}
+          ACTOR: ${{ github.actor }}
+          TARGET_PLUGIN: ${{ inputs.target_plugin || '' }}
+          FULL_SYNC: ${{ inputs.full_sync || false }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$SOURCE_EVENT" != 'workflow_dispatch' ]; then
+            echo '::error::Automatic deployments are forbidden; use an authorized manual workflow_dispatch.'
+            exit 1
+          fi
+          if [ "$SOURCE_REF" != 'refs/heads/staging' ]; then
+            echo '::error::Only the staging branch may be deployed.'
+            exit 1
+          fi
+          if [ "$APPROVED" != 'true' ]; then
+            echo '::error::Explicit approve_deploy=true is mandatory.'
+            exit 1
+          fi
+          {
+            echo '## Manual approval of exceptional STAGING + Focazul deployment'
+            echo "Approved by: $ACTOR"
+            echo "Scope: ${TARGET_PLUGIN:-all pending changed plugins}"
+            echo "Full reconciliation: $FULL_SYNC"
+            echo "Source revision: $GITHUB_SHA"
+            echo 'Production: not authorized here'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   validate:
+    needs: authorization
     name: Validate only changed plugins (full family only by manual request)
     runs-on: ubuntu-latest
     steps:
@@ -158,6 +177,9 @@ jobs:
               php "$slug/tests/l10-evaluator-provenance.php"
               php "$slug/tests/m12-evaluator-smoke.php"
               php "$slug/tests/m12-worker-smoke.php"
+              php -l "$slug/tests/portable-export-smoke.php"
+              php "$slug/tests/portable-export-smoke.php"
+              node "$slug/tests/portable-export-browser-smoke.js"
             fi
             if [ "$slug" = "taxocommerce-ticketing" ]; then
               php "$slug/tests/smoke.php"
@@ -591,7 +613,7 @@ jobs:
   plan:
     name: Select changed deployable plugin files
     needs: validate
-    if: github.event_name != 'pull_request'
+    if: needs.validate.result == 'success'
     runs-on: ubuntu-latest
     outputs:
       base: ${{ steps.changed.outputs.base }}
@@ -613,8 +635,7 @@ jobs:
           STAGING_FTP_SERVER: ${{ secrets.STAGING_FTP_SERVER }}
           STAGING_FTP_USERNAME: ${{ secrets.STAGING_FTP_USERNAME }}
           STAGING_FTP_PASSWORD: ${{ secrets.STAGING_FTP_PASSWORD }}
-          # Called workflows inherit the caller's github event. Scope only a
-          # direct workflow push, not the standard gated reusable workflow.
+          # Only explicitly approved manual dispatches can reach this job.
           TAXOCOMMERCE_TARGET_PLUGIN: ${{ inputs.target_plugin || '' }}
         run: python3 .github/scripts/deploy_staging_delta.py plan
 
@@ -679,7 +700,7 @@ jobs:
   verify:
     name: Require successful delivery to every applicable site
     needs: [plan, deploy-staging, deploy-focazul]
-    if: always() && github.event_name != 'pull_request'
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Check results without accepting partial success
@@ -744,7 +765,7 @@ jobs:
   ticketing-package:
     name: Publish verified Ticketing ZIP to STAGING and Focazul package repositories
     needs: verify
-    if: github.event_name == 'push' && needs.verify.result == 'success'
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_deploy == true && needs.verify.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -771,7 +792,7 @@ jobs:
   ticketing-page:
     name: Publish editable Ticketing information page to Focazul only
     needs: [verify, ticketing-package]
-    if: github.event_name == 'push' && needs.verify.result == 'success' && needs.ticketing-package.result == 'success'
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_deploy == true && needs.verify.result == 'success' && needs.ticketing-package.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -794,7 +815,7 @@ jobs:
     name: Publish verified Mail ZIP to STAGING and Focazul package repositories
     # Serialize FTP operations with the existing Ticketing release jobs.
     needs: [verify, ticketing-page]
-    if: github.event_name == 'push' && needs.verify.result == 'success' && needs.ticketing-page.result == 'success'
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_deploy == true && needs.verify.result == 'success' && needs.ticketing-page.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -821,7 +842,7 @@ jobs:
   mail-pro-package:
     name: Publish independent Mail Pro ZIP to STAGING and Focazul package repositories
     needs: [verify, mail-package]
-    if: github.event_name == 'push' && needs.verify.result == 'success' && needs.mail-package.result == 'success'
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_deploy == true && needs.verify.result == 'success' && needs.mail-package.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -849,7 +870,7 @@ jobs:
     name: Publish verified Import-Export Pro ZIP to STAGING and Focazul package repositories
     # Serialize manifest writes with all existing package publishers.
     needs: [plan, verify, mail-pro-package]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/staging' && needs.verify.result == 'success' && needs.mail-pro-package.result == 'success'
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_deploy == true && github.ref == 'refs/heads/staging' && needs.verify.result == 'success' && needs.mail-pro-package.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -14,6 +14,13 @@ on:
       - '.github/workflows/pro-deploy-standalone-tests.yml'
       - '.github/tests/test_pro_historic_modular_workflow.py'
       - '.github/tests/test_pro_ftps_native.py'
+      - '.github/workflows/deploy-staging.yml'
+      - '.github/workflows/import-export-staging-delivery.yml'
+      - '.github/workflows/staging_check_subida_a_pro.yml'
+      - '.github/scripts/deploy_staging_delta.py'
+      - '.github/tests/test_deploy_staging_delta.py'
+      - '.github/tests/test_staging_check_subida_a_pro.py'
+      - '.github/tests/test_import_export_pro_package.py'
   push:
     branches:
       - staging
@@ -50,3 +57,5 @@ jobs:
           python3 -m unittest discover -s .github/tests -p test_select_pro_release_delta.py -v
           python3 -m unittest discover -s .github/tests -p test_pro_ftps_root_probe.py -v
           python3 -m unittest discover -s .github/tests -p test_staging_check_subida_a_pro.py -v
+          python3 -m unittest discover -s .github/tests -p test_deploy_staging_delta.py -v
+          python3 -m unittest discover -s .github/tests -p test_import_export_pro_package.py -v

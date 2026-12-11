@@ -8,6 +8,7 @@
 defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/template-helpers.php';
+require_once __DIR__ . '/template-supplier-price.php';
 require_once __DIR__ . '/template-product-stock-alert-us.php';
 
 $amazon_product_template = __DIR__ . '/template-amazon-product.php';
@@ -72,6 +73,8 @@ if (!$main_image_id && !empty($attachment_ids)) {
 }
 
 $product_id       = $product->get_id();
+$taxocommerce_templates_supplier_price_data = taxocommerce_templates_supplier_price( $product );
+$taxocommerce_templates_has_supplier_price_source = is_array( $taxocommerce_templates_supplier_price_data );
 $sku              = $product->get_sku();
 $rating_count     = $product->get_rating_count();
 $average_rating   = $product->get_average_rating();
@@ -712,9 +715,9 @@ if ($schema_breadcrumb_id !== '') {
 }
 
 /* Oferta actual: precio, moneda y disponibilidad deben coincidir con la ficha. */
-$schema_active_price = (float) $product->get_price();
+$schema_active_price = $taxocommerce_templates_has_supplier_price_source ? (float) ( $taxocommerce_templates_supplier_price_data['price'] ?? 0 ) : (float) $product->get_price();
 if ($schema_active_price > 0 && $product->is_purchasable()) {
-    $schema_currency = get_woocommerce_currency();
+    $schema_currency = $taxocommerce_templates_has_supplier_price_source ? (string) $taxocommerce_templates_supplier_price_data['currency'] : get_woocommerce_currency();
     $schema_stock_map = array(
         'instock'     => 'https://schema.org/InStock',
         'outofstock'  => 'https://schema.org/OutOfStock',
@@ -726,7 +729,7 @@ if ($schema_active_price > 0 && $product->is_purchasable()) {
 
     $schema_offer = array(
         '@type'         => 'Offer',
-        'url'           => $schema_product_url,
+        'url'           => $taxocommerce_templates_has_supplier_price_source ? esc_url_raw( $product->get_product_url() ) : $schema_product_url,
         'price'         => wc_format_decimal($schema_active_price, wc_get_price_decimals()),
         'priceCurrency' => $schema_currency,
     );
@@ -738,7 +741,7 @@ if ($schema_active_price > 0 && $product->is_purchasable()) {
      * Politicas Merchant globales. No duplicamos tarifas/plazos por producto:
      * cada Offer referencia la politica corporativa mediante @id.
      */
-    if (function_exists('dht_template_schema_offer_merchant_policies')) {
+    if (!$taxocommerce_templates_has_supplier_price_source && function_exists('dht_template_schema_offer_merchant_policies')) {
         $schema_offer = array_merge(
             $schema_offer,
             dht_template_schema_offer_merchant_policies()
@@ -746,7 +749,7 @@ if ($schema_active_price > 0 && $product->is_purchasable()) {
     }
 
     $schema_regular_price = (float) $product->get_regular_price();
-    if ($product->is_on_sale() && $schema_regular_price > $schema_active_price) {
+    if (!$taxocommerce_templates_has_supplier_price_source && $product->is_on_sale() && $schema_regular_price > $schema_active_price) {
         $schema_offer['priceSpecification'] = array(
             '@type'         => 'UnitPriceSpecification',
             'priceType'     => 'https://schema.org/StrikethroughPrice',
@@ -1015,7 +1018,16 @@ $schema_product_graph = array(
               $current = (float) $product->get_price();
               ?>
 
-              <?php if ($product->is_on_sale() && $sale > 0 && $regular > $sale) : ?>
+              <?php if ($taxocommerce_templates_has_supplier_price_source) : ?>
+                <?php if (null !== $taxocommerce_templates_supplier_price_data['price']) : ?>
+                  <div class="dh-price-current">
+                    <?php echo wp_kses_post(wc_price($taxocommerce_templates_supplier_price_data['price'], array('currency' => $taxocommerce_templates_supplier_price_data['currency']))); ?>
+                  </div>
+                  <div class="dh-tax-label">Supplier catalogue price</div>
+                <?php else : ?>
+                  <div class="dh-tax-label">Check price at supplier</div>
+                <?php endif; ?>
+              <?php elseif ($product->is_on_sale() && $sale > 0 && $regular > $sale) : ?>
 
                 <div class="dh-price-current">
                   <?php echo wp_kses_post(wc_price($sale)); ?>
@@ -1042,7 +1054,9 @@ $schema_product_graph = array(
 
               <?php endif; ?>
 
-              <div class="dh-tax-label">Taxes calculated at checkout</div>
+              <?php if (!$taxocommerce_templates_has_supplier_price_source) : ?>
+                <div class="dh-tax-label">Taxes calculated at checkout</div>
+              <?php endif; ?>
             </div>
           </div>
 

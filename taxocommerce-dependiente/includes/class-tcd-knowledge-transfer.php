@@ -28,6 +28,8 @@ final class TaxoCommerce_Dependiente_Knowledge_Transfer {
 	const LAST_EXPORT    = 'tcd_knowledge_last_export';
 	const MAX_BYTES      = 134217728; // 128 MiB, same ceiling as the historical tool.
 	const REPORT_PREFIX  = 'tcd_knowledge_report_';
+	const EXPORT_PREFIX  = 'tcd_portable_export_';
+	const EXPORT_BATCH_BYTES = 1048576; // Bounded raw JSON per request.
 
 	public static function rules_table() {
 		global $wpdb;
@@ -144,6 +146,7 @@ final class TaxoCommerce_Dependiente_Knowledge_Transfer {
 			self::install();
 		}
 		add_action( 'admin_post_tcd_knowledge_export', array( __CLASS__, 'export' ) );
+		add_action( 'wp_ajax_tcd_knowledge_export_batch', array( __CLASS__, 'export_ajax' ) );
 		add_action( 'admin_post_tcd_knowledge_analyze', array( __CLASS__, 'analyze_upload' ) );
 		add_action( 'admin_post_tcd_knowledge_import', array( __CLASS__, 'import_upload' ) );
 	}
@@ -315,10 +318,7 @@ final class TaxoCommerce_Dependiente_Knowledge_Transfer {
 				<div class="card" style="min-width:155px"><strong style="display:block;font-size:22px"><?php echo esc_html( number_format_i18n( $stats['legacy_lessons'] ) ); ?></strong><?php esc_html_e( 'Lecciones antiguas conservadas', 'taxocommerce-dependiente' ); ?></div>
 			</div>
 
-			<p>
-				<a class="button button-primary" href="<?php echo esc_url( self::export_url() ); ?>"><?php esc_html_e( 'Descargar todo el conocimiento portable', 'taxocommerce-dependiente' ); ?></a>
-				<span class="description"><?php echo esc_html( sprintf( 'Brain ID: %s', self::brain_id() ) ); ?></span>
-			</p>
+			<?php self::render_export_controls(); ?>
 
 			<h3><?php esc_html_e( 'Correspondencia antiguo → moderno', 'taxocommerce-dependiente' ); ?></h3>
 			<table class="widefat striped">
@@ -411,107 +411,190 @@ final class TaxoCommerce_Dependiente_Knowledge_Transfer {
 		<?php
 	}
 
+
+	/** Old bookmarked export links now open the bounded export panel. */
 	public static function export() {
 		if ( ! self::can_manage() ) {
-			wp_die( 'Permisos insuficientes.' );
+			wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-dependiente' ) );
 		}
 		check_admin_referer( 'tcd_knowledge_export' );
-		self::install();
-
-		$stats      = self::stats();
-		$checkpoint = wp_generate_uuid4();
-		$state      = TaxoCommerce_Dependiente_Academy::state();
-
-		update_option(
-			self::LAST_EXPORT,
-			array(
-				'checkpoint_id' => $checkpoint,
-				'exported_at'   => current_time( 'mysql' ),
-				'stats'         => $stats,
-			),
-			false
-		);
-
-		$filename = 'dependiente_conocimiento_' . gmdate( 'Ymd_His' ) . '.json';
-		nocache_headers();
-		header( 'Content-Type: application/json; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( $filename ) . '"' );
-
-		echo '{"schema":{"name":';
-		echo wp_json_encode( self::SCHEMA_NAME );
-		echo ',"version":';
-		echo wp_json_encode( absint( self::SCHEMA_VERSION ) );
-		echo '},';
-		echo '"generated_at":' . wp_json_encode( gmdate( 'c' ) ) . ',';
-		echo '"source":' . wp_json_encode(
-			array(
-				'home_url'            => home_url( '/' ),
-				'site_url'            => site_url( '/' ),
-				'brain_id'            => self::brain_id(),
-				'checkpoint_id'       => $checkpoint,
-				'dependiente_version' => TAXOCOMMERCE_DEPENDIENTE_VERSION,
-				'wordpress_version'   => get_bloginfo( 'version' ),
-			),
-			JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-		) . ',';
-		echo '"manifest":' . wp_json_encode( $stats, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . ',';
-		echo '"learning_state":' . wp_json_encode( $state, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . ',';
-
-		echo '"modern_knowledge":[';
-		self::stream_table(
-			TaxoCommerce_Dependiente_Academy::knowledge_table(),
-			static function ( $row ) {
-				$context = json_decode( (string) ( $row['context_json'] ?? '' ), true );
-				return array(
-					'lesson'      => absint( $row['lesson'] ?? 0 ),
-					'source_type' => sanitize_key( (string) ( $row['source_type'] ?? '' ) ),
-					'source_id'   => absint( $row['source_id'] ?? 0 ),
-					'signature'   => sanitize_text_field( (string) ( $row['signature'] ?? '' ) ),
-					'title'       => sanitize_text_field( (string) ( $row['title'] ?? '' ) ),
-					'context'     => is_array( $context ) ? $context : array(),
-					'status'      => sanitize_key( (string) ( $row['status'] ?? 'learned' ) ),
-					'reason'      => sanitize_textarea_field( (string) ( $row['reason'] ?? '' ) ),
-					'learned_at'  => (string) ( $row['learned_at'] ?? '' ),
-				);
-			}
-		);
-		echo '],"portable_rules":[';
-		self::stream_table( self::rules_table(), array( __CLASS__, 'portable_rule_for_export' ) );
-		echo '],"lesson9_memory":[';
-		self::stream_table( self::l9_table(), array( __CLASS__, 'l9_for_export' ) );
-		echo '],"legacy_completed_lessons":[';
-		self::stream_table( self::legacy_lessons_table(), array( __CLASS__, 'legacy_lesson_for_export' ) );
-		echo ']}';
-		exit;
+		self::redirect();
 	}
 
-	private static function stream_table( $table, $mapper ) {
+	private static function render_export_controls() {
+		wp_enqueue_script( 'tcd-portable-export', plugins_url( 'assets/portable-export.js', TAXOCOMMERCE_DEPENDIENTE_FILE ), array(), TAXOCOMMERCE_DEPENDIENTE_VERSION, true );
+		wp_localize_script( 'tcd-portable-export', 'tcdPortableExport', array(
+			'url' => admin_url( 'admin-ajax.php' ),
+			'nonce' => wp_create_nonce( 'tcd_knowledge_export_batch' ),
+			'preparing' => __( 'Preparando exportación…', 'taxocommerce-dependiente' ),
+			'paused' => __( 'Exportación pausada. Pulsa Reanudar para continuar.', 'taxocommerce-dependiente' ),
+			'failed' => __( 'Exportación interrumpida. Pulsa Reanudar para reintentar el bloque.', 'taxocommerce-dependiente' ),
+			'complete' => __( 'Exportación completada.', 'taxocommerce-dependiente' ),
+			'parts' => __( 'Descargar parte', 'taxocommerce-dependiente' ),
+			'changed' => __( 'El conocimiento ha cambiado durante la exportación. Inicia de nuevo con la formación detenida.', 'taxocommerce-dependiente' ),
+		) );
+		?>
+		<div id="tcd-portable-export">
+			<p class="description"><?php esc_html_e( 'Exportación por bloques. Mantén esta página abierta y detén la formación y otras actualizaciones de conocimiento para una exportación coherente. El archivo se construye en el navegador, sin crear archivos temporales públicos.', 'taxocommerce-dependiente' ); ?></p>
+			<p>
+				<label for="tcd-export-priority"><?php esc_html_e( 'Prioridad', 'taxocommerce-dependiente' ); ?></label>
+				<select id="tcd-export-priority">
+					<?php for ( $level = 1; $level <= 5; ++$level ) : ?>
+						<option value="<?php echo esc_attr( $level ); ?>" <?php selected( 2, $level ); ?>><?php echo esc_html( $level ); ?></option>
+					<?php endfor; ?>
+				</select>
+				<button type="button" class="button button-primary" id="tcd-export-start"><?php esc_html_e( 'Preparar exportación de conocimiento portable', 'taxocommerce-dependiente' ); ?></button>
+				<button type="button" class="button" id="tcd-export-pause" disabled><?php esc_html_e( 'Pausar', 'taxocommerce-dependiente' ); ?></button>
+				<button type="button" class="button" id="tcd-export-resume" disabled><?php esc_html_e( 'Reanudar', 'taxocommerce-dependiente' ); ?></button>
+				<span class="description"><?php echo esc_html( sprintf( 'Brain ID: %s', self::brain_id() ) ); ?></span>
+			</p>
+			<progress id="tcd-export-progress" max="1" value="0" style="width:100%"></progress>
+			<p id="tcd-export-status" role="status" aria-live="polite"></p>
+			<p><a id="tcd-export-download" class="button button-primary" hidden><?php esc_html_e( 'Descargar todo el conocimiento portable', 'taxocommerce-dependiente' ); ?></a></p>
+			<details id="tcd-export-parts" hidden>
+				<summary><?php esc_html_e( 'Descargar partes JSON para importar', 'taxocommerce-dependiente' ); ?></summary>
+				<p class="description"><?php esc_html_e( 'Cada parte es un archivo de conocimiento portable independiente. Importa las partes individualmente si el JSON completo supera el límite del importador o la memoria del servidor.', 'taxocommerce-dependiente' ); ?></p>
+				<ol id="tcd-export-part-list"></ol>
+			</details>
+		</div>
+		<?php
+	}
+
+	/** Fixed server-side table and mapper allowlist; never accept SQL names from the browser. */
+	private static function export_tables() {
+		return array(
+			'modern_knowledge' => array( TaxoCommerce_Dependiente_Academy::knowledge_table(), array( __CLASS__, 'modern_for_export' ) ),
+			'portable_rules' => array( self::rules_table(), array( __CLASS__, 'portable_rule_for_export' ) ),
+			'lesson9_memory' => array( self::l9_table(), array( __CLASS__, 'l9_for_export' ) ),
+			'legacy_completed_lessons' => array( self::legacy_lessons_table(), array( __CLASS__, 'legacy_lesson_for_export' ) ),
+		);
+	}
+
+	public static function modern_for_export( $row ) {
+		$context = json_decode( (string) ( $row['context_json'] ?? '' ), true );
+		return array(
+			'lesson' => absint( $row['lesson'] ?? 0 ),
+			'source_type' => sanitize_key( (string) ( $row['source_type'] ?? '' ) ),
+			'source_id' => absint( $row['source_id'] ?? 0 ),
+			'signature' => sanitize_text_field( (string) ( $row['signature'] ?? '' ) ),
+			'title' => sanitize_text_field( (string) ( $row['title'] ?? '' ) ),
+			'context' => is_array( $context ) ? $context : array(),
+			'status' => sanitize_key( (string) ( $row['status'] ?? 'learned' ) ),
+			'reason' => sanitize_textarea_field( (string) ( $row['reason'] ?? '' ) ),
+			'learned_at' => (string) ( $row['learned_at'] ?? '' ),
+		);
+	}
+
+	private static function export_priority( $priority ) {
+		return max( 1, min( 5, absint( $priority ) ) );
+	}
+
+	private static function export_start() {
 		global $wpdb;
-		$last  = 0;
-		$first = true;
-		do {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Knowledge transfer uses plugin-owned tables and atomic import transactions; caching would return stale progress or records.
-			$rows = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT * FROM %i WHERE id > %d ORDER BY id ASC LIMIT 250",
-					$table,
-					$last
-				),
-				ARRAY_A
-			);
-			foreach ( (array) $rows as $row ) {
-				$last = absint( $row['id'] ?? 0 );
-				$out  = call_user_func( $mapper, $row );
-				if ( ! is_array( $out ) ) {
-					continue;
-				}
-				if ( ! $first ) {
-					echo ',';
-				}
-				$first = false;
-				echo wp_json_encode( $out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+		$bounds = array();
+		foreach ( self::export_tables() as $key => $definition ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live bounded export high-water marks must not be cached.
+			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT COALESCE(MAX(id),0) AS upper_id, COUNT(*) AS row_count FROM %i', $definition[0] ), ARRAY_A );
+			if ( ! is_array( $row ) || ! isset( $row['upper_id'], $row['row_count'] ) || $wpdb->last_error ) {
+				throw new RuntimeException( 'export_database_error' );
 			}
-		} while ( count( (array) $rows ) === 250 );
+			$bounds[ $key ] = array( 'upper' => absint( $row['upper_id'] ), 'count' => absint( $row['row_count'] ) );
+		}
+		$checkpoint = wp_generate_uuid4();
+		$header = array(
+			'schema' => array( 'name' => self::SCHEMA_NAME, 'version' => self::SCHEMA_VERSION ),
+			'generated_at' => gmdate( 'c' ),
+			'source' => array(
+				'home_url' => home_url( '/' ), 'site_url' => site_url( '/' ),
+				'brain_id' => self::brain_id(), 'checkpoint_id' => $checkpoint,
+				'dependiente_version' => TAXOCOMMERCE_DEPENDIENTE_VERSION,
+				'wordpress_version' => get_bloginfo( 'version' ),
+			),
+			'manifest' => self::stats(),
+			'learning_state' => TaxoCommerce_Dependiente_Academy::state(),
+		);
+		$job = array( 'token' => $checkpoint, 'bounds' => $bounds, 'header' => $header );
+		if ( ! set_transient( self::EXPORT_PREFIX . get_current_user_id(), $job, DAY_IN_SECONDS ) ) {
+			throw new RuntimeException( 'export_checkpoint_error' );
+		}
+		return $job;
+	}
+
+	/** Read one bounded page. The caller advances only after accepting the entire response. */
+	public static function export_page( $key, $cursor, $upper, $priority ) {
+		global $wpdb;
+		$tables = self::export_tables();
+		if ( ! isset( $tables[ $key ] ) || $cursor > $upper ) {
+			throw new RuntimeException( 'export_invalid_cursor' );
+		}
+		$priority = self::export_priority( $priority );
+		$limits = array( 1 => 100, 2 => 250, 3 => 500, 4 => 750, 5 => 1000 );
+		$limit = $limits[ $priority ];
+		// Limit both rows fetched and encoded bytes. Smaller SQL pages keep
+		// modern knowledge contexts from exhausting PHP memory before encoding.
+		if ( 'modern_knowledge' === $key ) $limit = min( $limit, 50 );
+		$started = microtime( true );
+		$last = $cursor;
+		$json = array();
+		$bytes = 0;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read an immutable cursor range from live plugin tables.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE id > %d AND id <= %d ORDER BY id ASC LIMIT %d', $tables[ $key ][0], $cursor, $upper, $limit ), ARRAY_A );
+		if ( ! is_array( $rows ) || $wpdb->last_error ) {
+			throw new RuntimeException( 'export_database_error' );
+		}
+		foreach ( $rows as $row ) {
+			$encoded = wp_json_encode( call_user_func( $tables[ $key ][1], $row ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+			if ( false === $encoded ) throw new RuntimeException( 'export_json_error' );
+			$length = strlen( $encoded ) + 1;
+			if ( $length > self::EXPORT_BATCH_BYTES ) throw new RuntimeException( 'export_record_too_large' );
+			if ( $json && ( $bytes + $length > self::EXPORT_BATCH_BYTES || microtime( true ) - $started > 1.5 ) ) break;
+			$json[] = $encoded;
+			$bytes += $length;
+			$last = absint( $row['id'] );
+		}
+		$done = $last >= $upper || ( count( $json ) === count( $rows ) && count( $rows ) < $limit );
+		$elapsed = microtime( true ) - $started;
+		// A separate throttle does not modify the adaptive learning batch.
+		$delays = array( 1 => 1000, 2 => 500, 3 => 250, 4 => 125, 5 => 50 );
+		return array( 'cursor' => $last, 'done' => $done, 'count' => count( $json ), 'json' => implode( ',', $json ), 'delay' => max( $delays[ $priority ], min( 3000, (int) ( 1000 * $elapsed * ( 6 - $priority ) / $priority ) ) ) );
+	}
+
+	public static function export_ajax() {
+		if ( ! self::can_manage() ) wp_send_json_error( array( 'code' => 'export_forbidden' ), 403 );
+		check_ajax_referer( 'tcd_knowledge_export_batch', 'nonce' );
+		$mode = isset( $_POST['mode'] ) && is_string( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : '';
+		try {
+			if ( 'start' === $mode ) {
+				wp_send_json_success( self::export_start() );
+			}
+			$token = isset( $_POST['token'] ) && is_string( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+			$job = get_transient( self::EXPORT_PREFIX . get_current_user_id() );
+			if ( ! is_array( $job ) || ! hash_equals( $job['token'], $token ) ) {
+				wp_send_json_error( array( 'code' => 'export_checkpoint_expired' ), 409 );
+			}
+			if ( 'finish' === $mode ) {
+				// Detect insertions/deletions that changed the exported row count.
+				// In-place edits are not a transactional snapshot: training should be stopped.
+				global $wpdb;
+				foreach ( self::export_tables() as $key => $definition ) {
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify the same export boundary without using stale counts.
+					$count = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE id <= %d', $definition[0], $job['bounds'][ $key ]['upper'] ) );
+					if ( null === $count || $wpdb->last_error ) throw new RuntimeException( 'export_database_error' );
+					if ( absint( $count ) !== $job['bounds'][ $key ]['count'] ) throw new RuntimeException( 'export_count_changed' );
+				}
+				update_option( self::LAST_EXPORT, array( 'checkpoint_id' => $token, 'exported_at' => current_time( 'mysql' ), 'stats' => $job['header']['manifest'] ), false );
+				wp_send_json_success( array( 'complete' => true ) );
+			}
+			$key = isset( $_POST['section'] ) && is_string( $_POST['section'] ) ? sanitize_key( wp_unslash( $_POST['section'] ) ) : '';
+			if ( 'page' !== $mode || ! isset( $job['bounds'][ $key ] ) ) throw new RuntimeException( 'export_invalid_section' );
+			$cursor = isset( $_POST['cursor'] ) && is_scalar( $_POST['cursor'] ) ? absint( wp_unslash( $_POST['cursor'] ) ) : 0;
+			$priority = isset( $_POST['priority'] ) && is_scalar( $_POST['priority'] ) ? absint( wp_unslash( $_POST['priority'] ) ) : 2;
+			wp_send_json_success( self::export_page( $key, $cursor, $job['bounds'][ $key ]['upper'], $priority ) );
+		} catch ( Throwable $error ) {
+			// Only stable internal error codes, never database statements or paths.
+			$code = $error instanceof RuntimeException && preg_match( '/^export_[a-z_]+$/D', $error->getMessage() ) ? $error->getMessage() : 'export_failed';
+			wp_send_json_error( array( 'code' => $code ), 500 );
+		}
 	}
 
 	public static function portable_rule_for_export( $row ) {

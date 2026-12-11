@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.50
+Stable tag: 0.2.51
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -14,6 +14,8 @@ Supplier catalogue management and a private directory with manual supplier recor
 TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalogue workflow.
 
 = Key Features =
+
+* Price control: preview and explicitly confirm price-only updates for a selected supplier and applied filters, including other pages. Bounded browser-driven batches, no supplier-cost or stock changes, direct-sale products only; store tax-entry basis and current/proposed prices are displayed. Existing default margin settings remain separate.
 
 * Separate affiliate market contexts (for example ES-AF) from original supplier country codes. Explicit acceptance creates external, hidden WooCommerce drafts in the configured default category without direct-sale prices or stock; conflicts require review. Existing ordinary acceptance is preserved. No affiliate product is published automatically.
 
