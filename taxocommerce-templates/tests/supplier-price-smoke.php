@@ -103,6 +103,8 @@ $unknown = tct_template_supplier_price( new WC_Product( 9999, 'external', 'https
 tct_check( is_array( $unknown ) && null === $unknown['price'], 'No supplier price => never display stale WooCommerce markup.' );
 $missing = tct_template_supplier_price( new WC_Product( 9930, 'external', 'https://www.vevor.es/other' ) );
 tct_check( 35.4 === $missing['price'], 'Optional saved supplier price works for products missing a catalogue row.' );
+$unlinked_vevor = tct_template_supplier_price( new WC_Product( 9901, 'external', 'https://www.vevor.es/unlinked' ) );
+tct_check( is_array( $unlinked_vevor ) && null === $unlinked_vevor['price'], 'Unlinked VEVOR affiliate must not display a marked-up WooCommerce price.' );
 $unrelated = tct_template_supplier_price( new WC_Product( 9900, 'external', 'https://another-shop.example/item' ) );
 tct_check( null === $unrelated, 'Other WooCommerce affiliate merchants keep their native pricing.' );
 $ambiguous = tct_template_supplier_price( new WC_Product( 9910, 'external', 'https://www.vevor.fr/item' ) );
