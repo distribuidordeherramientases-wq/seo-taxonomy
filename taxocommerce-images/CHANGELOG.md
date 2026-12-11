@@ -3,6 +3,7 @@
 - La exploración verifica referencias nativas, proveedores, originales y archivos compartidos antes de presentar candidatos. Los duplicados referenciados se mantienen como usados; los candidatos con verificaciones fallidas pasan a revisión.
 - El borrado ya no ejecuta un análisis de referencias por lote ni repite comprobaciones de uso. Consume únicamente IDs aprobados por un escaneo completo de política 2, con permisos, confirmación, locks, lotes, pausa/reanudación y `wp_delete_attachment()`.
 - Se exige nuevo escaneo tras actualizar: informes anteriores no autorizan la eliminación simplificada. La interfaz advierte de cambios efectuados después del escaneo. Los errores de permisos se distinguen de las discrepancias del informe.
+- Preflight WordPress.org: consultas SQL preparadas sin fragmentos dinámicos, meta_query para digest, comentario de traducción y cabecera de compatibilidad WordPress 7.2.
 
 ## [0.2.34] — 2026-12-10 — Origen y trazabilidad de imágenes (#3472)
 
