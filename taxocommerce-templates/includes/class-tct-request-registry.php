@@ -36,6 +36,7 @@ final class TCT_Request_Registry {
             'shop'              => array('Archivo / tienda WooCommerce', 'WooCommerce - paginas', 'archive-product.php'),
             'taxonomy_product_cat' => array('Categoria de producto', 'WooCommerce - paginas', 'taxonomy-product_cat.php'),
             'taxonomy_product_tag' => array('Etiqueta de producto', 'WooCommerce - paginas', 'taxonomy-product_tag.php'),
+            'affiliate'         => array(__('Producto afiliado', 'taxocommerce-templates'), 'WooCommerce - paginas', 'single-product.php'),
             'single_product'    => array('Ficha de producto', 'WooCommerce - paginas', 'single-product.php'),
             'cart'              => array('Pagina carrito', 'WooCommerce - paginas', 'pagina del carrito'),
             'checkout'          => array('Pagina finalizar compra', 'WooCommerce - paginas', 'pagina de pago'),
@@ -271,9 +272,43 @@ final class TCT_Request_Registry {
         return !empty($plan['effective']) ? $plan['effective'] : '';
     }
 
+    public static function is_affiliate_request() {
+        if (!is_singular('product') || !function_exists('wc_get_product')) {
+            return false;
+        }
+        $product = wc_get_product(get_queried_object_id());
+        return $product && $product->is_type('external');
+    }
+
+    /** Explicit affiliate assignments win over the legacy provider pilot. */
+    private static function affiliate_override() {
+        $design = TCT_Designs::resolve(array('affiliate'));
+        if ('' !== $design) {
+            return $design;
+        }
+        global $wpdb;
+        $table = TaxoCommerce_Templates::templates();
+        $row = TCT_DB::get_row($wpdb->prepare(
+            "SELECT template_file,is_active,device_variants_enabled FROM %i WHERE template_key = %s AND is_active = 1 LIMIT 1",
+            $table, 'affiliate'
+        ));
+        $path = self::usable_plan($row);
+        if ('' !== $path) {
+            $GLOBALS['tct_template_route'] = 'affiliate';
+            $GLOBALS['tct_template_file'] = basename($path);
+        }
+        return $path;
+    }
+
     public static function resolve($original) {
         if (!TaxoCommerce_Templates::policies_enabled() || !TaxoCommerce_Templates::installed()) {
             return $original;
+        }
+        if (self::is_affiliate_request()) {
+            $affiliate = self::affiliate_override();
+            if ('' !== $affiliate) {
+                return $affiliate;
+            }
         }
         $legacy = basename((string)$original);
         if (in_array($legacy, array('template-pilot-vevor.php', 'template-category-fr.php', 'template-product-fr.php'), true)) {
