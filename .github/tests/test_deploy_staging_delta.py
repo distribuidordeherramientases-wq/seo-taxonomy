@@ -42,9 +42,22 @@ class DeltaTests(unittest.TestCase):
                 mock.Mock(returncode=1), mock.Mock(returncode=0),
             ]) as ancestry:
                 self.assertEqual(module.last_successful_base("owner/repo", head, "token"), valid)
-                self.assertIn("event=push", request.call_args.args[0].full_url)
+                self.assertIn("status=success", request.call_args.args[0].full_url)
+                self.assertNotIn("event=push", request.call_args.args[0].full_url)
                 self.assertEqual([call.args[0][-2] for call in ancestry.call_args_list], [nonancestor, valid])
 
+    def test_delivery_baseline_accepts_verified_manual_staging_dispatch(self):
+        import io
+        import json
+        manual_sha = 'f' * 40
+        payload = {'workflow_runs': [
+            {'head_sha': manual_sha, 'event': 'workflow_dispatch',
+             'head_branch': 'staging', 'status': 'completed', 'conclusion': 'success'},
+        ]}
+        with mock.patch.object(module.urllib.request, 'urlopen',
+                               return_value=io.BytesIO(json.dumps(payload).encode())):
+            with mock.patch.object(module.subprocess, 'run', return_value=mock.Mock(returncode=0)):
+                self.assertEqual(module.last_successful_base('owner/repo', 'a' * 40, 'token'), manual_sha)
     def test_delivery_baseline_rejects_pr_only_success(self):
         import io
         import json
