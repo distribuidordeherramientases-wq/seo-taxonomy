@@ -17,7 +17,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
     const QUALITY_PROGRESS = 'tcd_quality_eval_progress';
     const QUALITY_THRESHOLDS_OPTION = 'tcd_quality_thresholds';
     const QUALITY_PROGRESS_VERSION = 5;
-    const QUALITY_EVALUATOR_REVISION = 'l9-evidence-v1';
+    const QUALITY_EVALUATOR_REVISION = 'l9-evidence-v2';
     const L2_IDENTITY_BACKFILL = 'tcd_l2_identity_backfill';
     const MAX_SIGNALS_PER_PRODUCT = 32;
 
@@ -1299,6 +1299,8 @@ final class TaxoCommerce_Dependiente_Intelligence {
         if ( empty( $case['exam_revision'] ) ) return;
         $status = (string) $case['exam_status'];
         $report['l9_status_counts'][ $status ] = absint( $report['l9_status_counts'][ $status ] ?? 0 ) + 1;
+        $depth = (string) ( $case['exam_depth'] ?? 'full' );
+        $report['l9_depth_counts'][ $depth ][ $status ] = absint( $report['l9_depth_counts'][ $depth ][ $status ] ?? 0 ) + 1;
         $scope = (string) ( $case['need_scope'] ?? 'unknown' );
         $report['l9_scope_counts'][ $scope ][ $status ] = absint( $report['l9_scope_counts'][ $scope ][ $status ] ?? 0 ) + 1;
         foreach ( (array) ( $case['candidate_counts'] ?? array() ) as $key => $count ) {
