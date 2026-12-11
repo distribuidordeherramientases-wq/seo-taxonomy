@@ -60,6 +60,7 @@ final class TaxoCommerce_Dependiente_Maintenance {
     }
 
     private static function ready() {
+        if (TaxoCommerce_Dependiente_Academy::individual_active()) return false;
         // Original Linguist M11 is trained independently from product-ID ranking.
         // Maintenance must not depend on an obsolete search-retrieval exam.
         $linguist = TaxoCommerce_Dependiente_Original_Linguista::state();
