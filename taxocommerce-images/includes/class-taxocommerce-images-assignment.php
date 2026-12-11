@@ -833,9 +833,13 @@ final class TaxoCommerce_Images_Assignment {
 		$order_sql = $order ? ' ORDER BY ' . implode( ', ', $order ) : ' ORDER BY image_url ASC';
 		$urls = array();
 		foreach ( $schema['keys'] as $key ) {
-			$legacy_guard = 'object_id' === $key && in_array( 'product_id', $schema['keys'], true ) ? ' AND (product_id IS NULL OR product_id = 0)' : '';
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed optional clauses and allowlisted order; identifiers and input prepared.
-			$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s' . $legacy_guard . $order_sql . ' LIMIT 1', $schema['table'], $key, absint( $id ), 'active', '^[[:space:]]*https?://' ) );
+			if ( 'object_id' === $key && in_array( 'product_id', $schema['keys'], true ) ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Allowlisted order columns only; WPDB prepares all values.
+				$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s AND (product_id IS NULL OR product_id = 0)' . $order_sql . ' LIMIT 1', $schema['table'], $key, absint( $id ), 'active', '^[[:space:]]*https?://' ) );
+			} else {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Allowlisted order columns only; WPDB prepares all values.
+				$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s' . $order_sql . ' LIMIT 1', $schema['table'], $key, absint( $id ), 'active', '^[[:space:]]*https?://' ) );
+			}
 			foreach ( (array) $rows as $url ) {
 				$url = trim( (string) $url );
 				if ( preg_match( '#^https?://#i', $url ) && ! in_array( $url, $urls, true ) ) { $urls[] = $url; }
@@ -884,7 +888,8 @@ final class TaxoCommerce_Images_Assignment {
 		$ids = get_posts( array(
 			'post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => 'image',
 			'fields' => 'ids', 'posts_per_page' => 20, 'orderby' => 'ID', 'order' => 'ASC', 'no_found_rows' => true,
-			'meta_key' => '_taxocommerce_images_digest', 'meta_value' => $digest,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Exact SHA-256 lookup for bounded image reuse; no additional tables.
+			'meta_query' => array( array( 'key' => '_taxocommerce_images_digest', 'value' => $digest ) ),
 		) );
 		foreach ( $ids as $id ) {
 			if ( self::valid_media( $id ) && hash_file( 'sha256', get_attached_file( $id ) ) === $digest ) { return absint( $id ); }
@@ -1101,6 +1106,7 @@ final class TaxoCommerce_Images_Assignment {
 			$state['status'] = ! empty( $result['done'] ) ? 'complete' : 'running';
 			if ( 'complete' === $state['status'] ) {
 				$state['completed_at'] = current_time( 'mysql' );
+				/* translators: 1: reviewed items, 2: assigned images, 3: items without a valid image. */
 				$state['message'] = sprintf( __( 'Pasada completa: %1$d elementos revisados, %2$d imágenes asignadas y %3$d elementos permanecen sin candidato válido.', 'taxocommerce-images' ), $state['seen'], $state['assigned'], $state['remaining'] );
 			}
 			self::save_assignment_state( $scope, $state );
