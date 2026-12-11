@@ -1,3 +1,7 @@
+## [0.4.26] — 2026-12-11 — Inventario y exportación de tablas de familia (#3517)
+
+- Family table export (#3517): share the actual-site inventory across overview, explorer, individual CSV/SQL, ZIP and family SQL backup. Include standalone TaxoCommerce namespaces and Vocabulary attribute tables, preserve historical seo_ tables, exclude unrelated and nonexistent tables, keep WordPress full backup and cleanup unchanged. Names-only checks avoid repeated metadata scans for export authorization. Add regressions for modern/legacy namespaces and nonstandard site prefixes.
+
 ## [0.4.25] — 2026-12-09 — Limpieza de código 5/6 (#3458)
 
 - Se eliminan cuatro funciones internas heredadas sin consumidores: pestañas duplicadas, reparación múltiple no utilizada, verificación de existencia de tabla y paginación duplicada. Se conservan las 17 acciones manuales, reparación individual, paginación activa, exportaciones y pruebas. Sin cambios en datos ni Database Lite. Activación en WordPress 7.2 comprobada en preflight; pruebas de Database incorporadas al CI selectivo.
