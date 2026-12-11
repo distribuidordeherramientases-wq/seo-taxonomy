@@ -124,7 +124,7 @@ try {
 	check_delete( 'shared_files' === TaxoCommerce_Images_Delete::scan_protection( 106, 'report-1', array( 106 => 0 ) ), 'shared source files are rejected during analysis' );
 	check_delete( 'supplier_reference' === TaxoCommerce_Images_Delete::scan_protection( 109, 'report-1', array( 109 => 0 ) ), 'supplier reference is rejected during analysis' );
 	foreach ( range( 102, 109 ) as $id ) {
-		$GLOBALS['meta'][$id]['_taxocommerce_images_cleanup_result']['status'] = 'review';
+		$GLOBALS['meta'][$id]['_taxocommerce_images_cleanup_result']['status'] = 103 === $id ? 'duplicate' : 'review';
 	}
 	TaxoCommerce_Images_Maintenance::$report['delete_policy'] = 1;
 	$result = TaxoCommerce_Images_Delete::batch( $job );
