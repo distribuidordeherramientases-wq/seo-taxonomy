@@ -89,12 +89,6 @@ final class TaxoCommerce_Dependiente_Learning_Log {
         return $time ? gmdate( 'c', $time ) : '';
     }
 
-    public static function relative_path() {
-        $uploads = wp_upload_dir();
-        if ( ! empty( $uploads['error'] ) ) return self::DIR_NAME . '/' . self::FILE_NAME;
-        return trailingslashit( basename( (string) $uploads['basedir'] ) ) . self::DIR_NAME . '/' . self::FILE_NAME;
-    }
-
     public static function clear() {
         $path = self::path();
         if ( ! $path ) return false;

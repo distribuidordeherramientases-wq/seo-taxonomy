@@ -26,6 +26,32 @@ foreach ( $files as $file => $required ) {
         tcd_independent_expect( false !== strpos( $source, $needle ), $file . ': retained ' . $needle );
     }
 }
+
+$entry = file_get_contents( $root . '/taxocommerce-dependiente.php' );
+$cpu = file_get_contents( $root . '/includes/class-tcd-cpu.php' );
+$admin = file_get_contents( $root . '/includes/class-tcd-admin.php' );
+$interpreter = file_get_contents( $root . '/includes/interpreter/class-tcd-interpreter-legacy.php' );
+$log = file_get_contents( $root . '/includes/class-tcd-learning-log.php' );
+tcd_independent_expect( false === strpos( $entry, 'class-tcd-cpu.php' ) && ! preg_match( '/\\b(?:class|function)\\s+/', $cpu ), 'old host CPU module is inert and not loaded' );
+tcd_independent_expect( false !== strpos( $entry, 'includes/class-tcd-load.php' ), 'active adaptive load controller loaded' );
+tcd_independent_expect( false === strpos( $admin, 'function render_interpreter(' ) && false !== strpos( $admin, 'M11 · Intérprete original y M12 · Actualización' ), 'only integrated current M11/M12 view remains' );
+tcd_independent_expect( false === strpos( $interpreter, 'function render_tab(' ) && false !== strpos( $interpreter, 'function interpret(' ), 'retire only the old interpreter view' );
+tcd_independent_expect( false === strpos( $log, 'function relative_path(' ) && false !== strpos( $entry, 'TaxoCommerce_Dependiente_Learning_Log::boot()' ), 'learning log retained' );
+$pattern = '/\\b(?:TCD_CPU|render_interpreter)\\b|TaxoCommerce_Dependiente_Original_Interprete\\s*::\\s*render_tab\\b|TaxoCommerce_Dependiente_Learning_Log\\s*::\\s*relative_path\\b/';
+foreach ( glob( dirname( $root ) . '/taxocommerce-*', GLOB_ONLYDIR ) ?: array( $root ) as $module ) {
+    $filter = new RecursiveCallbackFilterIterator(
+        new RecursiveDirectoryIterator( $module, FilesystemIterator::SKIP_DOTS ),
+        static function ( $item ) {
+            return ! $item->isLink() && ( ! $item->isDir() || ! in_array( $item->getFilename(), array( 'tests', 'vendor', 'node_modules', '.git', '.github', 'languages' ), true ) );
+        }
+    );
+    foreach ( new RecursiveIteratorIterator( $filter ) as $item ) {
+        if ( ! $item->isFile() || ! in_array( strtolower( $item->getExtension() ), array( 'php', 'inc', 'js' ), true ) ) { continue; }
+        $contents = file_get_contents( $item->getPathname() );
+        tcd_independent_expect( false !== $contents && ! preg_match( $pattern, $contents ), 'retired code reference in ' . $item->getPathname() );
+    }
+}
+echo "PASS: seven retired methods, integrated M11/M12, adaptive load and family reference scan.\n";
 $counts = array( 'php' => array(), 'wordpress' => array(), 'security' => array() );
 $scanned = 0;
 foreach ( TaxoCommerce_Dependiente_Autotest_Code::files() as $file ) {

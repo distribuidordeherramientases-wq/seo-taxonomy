@@ -1,3 +1,7 @@
+## [0.3.73] — 2026-12-11 — Second cleanup 3/5 (#3497)
+
+- Second cleanup 3/5 (#3497): physically remove seven unused methods (314 definition lines), including the obsolete unreferenced host-wide CPU controller, two replaced interpreter administration views and a redundant log path helper. Retain the inert old CPU file only to overwrite installed copies; active load regulation, original interpretation, integrated M11/M12, current log, course, API/FAQ contracts and data remain unchanged. Preserve historical build_interpreter and audit contracts pending independent compatibility review. Extend independent-worker and family reference regressions; align the old parity assertion with the current integrated UI.
+
 ## [0.3.72] — 2026-12-11 — Cobertura L9 y persistencia M12 (#3487)
 
 - L9/M12 (#3487): correct the collision between queue status and internal exam verdict that corrupted M12 #22 status records and could exceed the varchar(20) column; validate canonical queue status and capture bounded database failure categories. Preserve the affected historical snapshot and start a fresh run when resuming an interrupted v1 exam. Improve family recognition with brand aliases, leading descriptors, and corroborated title/category phrases; use explicit title-backed technical tags, and record simplified exams separately from full exams. Retain tri-state grading and preserve public search, M11, catalog and source signatures.

@@ -255,31 +255,6 @@ final class TaxoCommerce_Dependiente_Admin {
         echo '</div>';
     }
 
-    private static function render_interpreter() {
-        $state=TaxoCommerce_Dependiente_Original_Linguista::state();
-        $stats=TaxoCommerce_Dependiente_Original_Interprete_DB::stats();
-        $progress=TaxoCommerce_Dependiente_Original_Linguista::course_progress();
-        $status=(string)($state['status']??'stopped');
-        echo '<h2>' . esc_html__( 'Intérprete original v1.2.0 · formación lingüística', 'taxocommerce-dependiente' ) . '</h2>';
-        echo '<p>' . esc_html__( 'Motor original: gramática, verbos, erratas, variantes, sinónimos, contexto, ambigüedad y evidencia validada. El Intérprete no busca productos ni pregunta: entrega una petición clara al Dependiente.', 'taxocommerce-dependiente' ) . '</p>';
-        echo '<p><strong>Estado:</strong> '.esc_html($status).' · <strong>Progreso:</strong> '.esc_html((string)$progress).'%';
-        echo ' · <strong>Memoria activa:</strong> '.esc_html(number_format_i18n(absint($stats['active']??0)));
-        echo ' · <strong>Evidencias:</strong> '.esc_html(number_format_i18n(absint($stats['evidence']??0))).'</p>';
-        echo '<progress max="100" value="'.esc_attr((string)$progress).'" style="width:min(100%,700px);height:22px"></progress>';
-        echo '<p>'.esc_html((string)($state['last_message']??'')).'</p>';
-        if(!empty($state['last_error']))echo '<div class="notice notice-error"><p>'.esc_html((string)$state['last_error']).'</p></div>';
-        echo '<p>' . esc_html__( 'Formación única con las fases internas y las reglas reales del Lingüista original. Trabajo por lotes en segundo plano, con avance y memoria persistente.', 'taxocommerce-dependiente' ) . '</p>';
-        foreach(array('start'=>'Iniciar / reanudar','pause'=>'Pausar','stop'=>'Detener','restart_course'=>'Reentrenar sin borrar memoria') as $cmd=>$label){
-            echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'" style="display:inline-block;margin:0 8px 10px 0">';
-            wp_nonce_field('tcd_original_linguista_control');
-            echo '<input type="hidden" name="action" value="tcd_original_linguista_control">';
-            echo '<input type="hidden" name="command" value="'.esc_attr($cmd).'">';
-            echo '<button class="button '.esc_attr('start'===$cmd?'button-primary':'').'" type="submit">'.esc_html($label).'</button></form>';
-        }
-        echo '<p><a class="button" href="'.esc_url(TaxoCommerce_Dependiente_Original_Linguista::export_url('course')).'">Exportar evolución y evidencias JSON</a></p>';
-        echo '<p>' . '<strong>' . 'M11:' . '</strong>' . ' ' . esc_html__( 'forma y comprueba comprensión lingüística; no suspende por no encontrar un ID de producto que el comprador nunca especificó.', 'taxocommerce-dependiente' ) . '</p>';
-    }
-
     public static function render(){
         if(!current_user_can('manage_woocommerce') && !current_user_can('manage_options'))wp_die('Sin permiso');
 
