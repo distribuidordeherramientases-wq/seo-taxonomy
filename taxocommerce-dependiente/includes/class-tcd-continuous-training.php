@@ -537,6 +537,8 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
                 $revision = (string) $case['exam_revision'];
                 $exam_status = (string) $case['exam_status'];
                 $quality['l9_revisions'][ $revision ][ $exam_status ] = absint( $quality['l9_revisions'][ $revision ][ $exam_status ] ?? 0 ) + 1;
+                $depth = (string) ( $case['exam_depth'] ?? 'full' );
+                $quality['l9_depth_counts'][ $depth ][ $exam_status ] = absint( $quality['l9_depth_counts'][ $depth ][ $exam_status ] ?? 0 ) + 1;
                 $scope = (string) ( $case['need_scope'] ?? 'unknown' );
                 $quality['l9_scope_counts'][ $scope ][ $exam_status ] = absint( $quality['l9_scope_counts'][ $scope ][ $exam_status ] ?? 0 ) + 1;
                 foreach ( (array) ( $case['candidate_counts'] ?? array() ) as $key => $count ) {
@@ -912,6 +914,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         $l9 = (array) ( $state['progress']['quality'][9] ?? array() );
         if ( ! empty( $l9['l9_revisions'] ) ) {
             echo '<p><strong>L9</strong> · <code>' . esc_html( wp_json_encode( $l9['l9_revisions'] ) ) . '</code></p>';
+            if ( ! empty( $l9['l9_depth_counts'] ) ) echo '<p><code>' . esc_html( wp_json_encode( $l9['l9_depth_counts'] ) ) . '</code></p>';
             if ( isset( $l9['l9_precision_verified'], $l9['l9_candidate_coverage'] ) ) {
                 echo '<p><code>precision_verified</code>: ' . esc_html( number_format_i18n( 100 * $l9['l9_precision_verified'], 1 ) ) . '% · <code>candidate_coverage</code>: ' . esc_html( number_format_i18n( 100 * $l9['l9_candidate_coverage'], 1 ) ) . '%</p>';
             }
