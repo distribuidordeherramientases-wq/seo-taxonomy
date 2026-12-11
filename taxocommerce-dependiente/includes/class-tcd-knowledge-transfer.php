@@ -495,7 +495,7 @@ final class TaxoCommerce_Dependiente_Knowledge_Transfer {
 		foreach ( self::export_tables() as $key => $definition ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live bounded export high-water marks must not be cached.
 			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT COALESCE(MAX(id),0) AS upper_id, COUNT(*) AS row_count FROM %i', $definition[0] ), ARRAY_A );
-			if ( ! is_array( $row ) || $wpdb->last_error ) {
+			if ( ! is_array( $row ) || ! isset( $row['upper_id'], $row['row_count'] ) || $wpdb->last_error ) {
 				throw new RuntimeException( 'export_database_error' );
 			}
 			$bounds[ $key ] = array( 'upper' => absint( $row['upper_id'] ), 'count' => absint( $row['row_count'] ) );
@@ -532,7 +532,7 @@ final class TaxoCommerce_Dependiente_Knowledge_Transfer {
 		$limit = $limits[ $priority ];
 		// Limit both rows fetched and encoded bytes. Smaller SQL pages keep
 		// modern knowledge contexts from exhausting PHP memory before encoding.
-		if ( 'modern_knowledge' === $key ) $limit = min( $limit, 100 );
+		if ( 'modern_knowledge' === $key ) $limit = min( $limit, 50 );
 		$started = microtime( true );
 		$last = $cursor;
 		$json = array();
@@ -562,24 +562,33 @@ final class TaxoCommerce_Dependiente_Knowledge_Transfer {
 	public static function export_ajax() {
 		if ( ! self::can_manage() ) wp_send_json_error( array( 'code' => 'export_forbidden' ), 403 );
 		check_ajax_referer( 'tcd_knowledge_export_batch', 'nonce' );
-		$mode = isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : '';
+		$mode = isset( $_POST['mode'] ) && is_string( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : '';
 		try {
 			if ( 'start' === $mode ) {
 				wp_send_json_success( self::export_start() );
 			}
-			$token = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+			$token = isset( $_POST['token'] ) && is_string( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
 			$job = get_transient( self::EXPORT_PREFIX . get_current_user_id() );
 			if ( ! is_array( $job ) || ! hash_equals( $job['token'], $token ) ) {
 				wp_send_json_error( array( 'code' => 'export_checkpoint_expired' ), 409 );
 			}
 			if ( 'finish' === $mode ) {
+				// Detect insertions/deletions that changed the exported row count.
+				// In-place edits are not a transactional snapshot: training should be stopped.
+				global $wpdb;
+				foreach ( self::export_tables() as $key => $definition ) {
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify the same export boundary without using stale counts.
+					$count = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE id <= %d', $definition[0], $job['bounds'][ $key ]['upper'] ) );
+					if ( null === $count || $wpdb->last_error ) throw new RuntimeException( 'export_database_error' );
+					if ( absint( $count ) !== $job['bounds'][ $key ]['count'] ) throw new RuntimeException( 'export_count_changed' );
+				}
 				update_option( self::LAST_EXPORT, array( 'checkpoint_id' => $token, 'exported_at' => current_time( 'mysql' ), 'stats' => $job['header']['manifest'] ), false );
 				wp_send_json_success( array( 'complete' => true ) );
 			}
-			$key = isset( $_POST['section'] ) ? sanitize_key( wp_unslash( $_POST['section'] ) ) : '';
+			$key = isset( $_POST['section'] ) && is_string( $_POST['section'] ) ? sanitize_key( wp_unslash( $_POST['section'] ) ) : '';
 			if ( 'page' !== $mode || ! isset( $job['bounds'][ $key ] ) ) throw new RuntimeException( 'export_invalid_section' );
-			$cursor = isset( $_POST['cursor'] ) ? absint( $_POST['cursor'] ) : 0;
-			$priority = isset( $_POST['priority'] ) ? absint( $_POST['priority'] ) : 2;
+			$cursor = isset( $_POST['cursor'] ) && is_scalar( $_POST['cursor'] ) ? absint( wp_unslash( $_POST['cursor'] ) ) : 0;
+			$priority = isset( $_POST['priority'] ) && is_scalar( $_POST['priority'] ) ? absint( wp_unslash( $_POST['priority'] ) ) : 2;
 			wp_send_json_success( self::export_page( $key, $cursor, $job['bounds'][ $key ]['upper'], $priority ) );
 		} catch ( Throwable $error ) {
 			// Only stable internal error codes, never database statements or paths.
