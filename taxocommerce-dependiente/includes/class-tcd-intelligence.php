@@ -1580,6 +1580,17 @@ final class TaxoCommerce_Dependiente_Intelligence {
                 'reason'=>(string) ( $evaluation['exam_status'] ?? 'evaluation_unverifiable' ),
                 'action'=>'Review the exam contract and native evidence before reinforcement.', 'data_issues'=>array() );
         }
+        if('l2_lexical_fields'===($evaluation['query_origin']??'')){
+            $status=(string)($evaluation['exam_status']??'unknown');
+            $reasons=array('passed'=>'Las pruebas textuales recuperaron el producto en los campos examinados.',
+                'l2_receipt_missing'=>'No se ha encontrado la huella de lectura de la foto fija en la memoria L2.',
+                'l2_text_missing'=>'La fuente contiene el término, pero el canal textual no recuperó o verificó el campo del producto.',
+                'l2_ranking_failed'=>'El producto y el campo se han recuperado, pero al menos una prueba queda fuera del Top8.');
+            return array('origin'=>'passed'===$status?'none':'dependiente','correctable'=>false,
+                'reason'=>$reasons[$status]??$status,
+                'action'=>'Revisar el detalle de las pruebas por campo, sin modificar datos válidos para forzar el examen.',
+                'data_issues'=>array());
+        }
         $issues = self::data_issues_for_row( $lesson, $row );
 
         $origin = 'dependiente';
@@ -2239,6 +2250,9 @@ final class TaxoCommerce_Dependiente_Intelligence {
                 'quality_engine_revision'=>(string) ( $report['quality_engine_revision'] ?? 'legacy_unknown' ),
                 'quality_engine_stale'=>self::quality_report_is_stale( $lesson, $report ),
                 'query_origins'=>(array) ( $report['query_origins'] ?? array() ),
+                'l2_fields'=>(array)($report['l2_fields']??array()),
+                'l2_status_counts'=>(array)($report['l2_status_counts']??array()),
+                'exam_coverage'=>isset($report['exam_coverage'])?(float)$report['exam_coverage']:null,
             ),
             'summary'=>array(
                 'failure_origins'=>(array) ( $report['failure_origins'] ?? array() ),
@@ -3218,7 +3232,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
             );
         }
         if ('l2_text'===$source && !empty($evidence['fields'])) {
-            $candidates[$id]['lexical_exact']=1;
+            $candidates[$id]['lexical_exact']=count((array)($evidence['terms']??array()))>=2 || !empty($evidence['fields']['sku']) ? 1 : 0;
             $candidates[$id]['lexical_evidence']=$evidence;
         }
         if ( 'identity_exact' === $source ) $candidates[ $id ]['identity_exact'] = 1;
