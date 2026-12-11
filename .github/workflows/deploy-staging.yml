@@ -159,6 +159,7 @@ jobs:
               php "$slug/tests/smoke.php"
             fi
             if [ "$slug" = "taxocommerce-google-bing" ]; then
+              php "$slug/tests/consent-ledger-smoke.php"
               php "$slug/tests/ecommerce-smoke.php"
               node "$slug/tests/ecommerce-event-contract-smoke.js"
               php "$slug/tests/chatgpt-search-smoke.php"

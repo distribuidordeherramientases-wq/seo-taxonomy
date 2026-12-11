@@ -1,6 +1,7 @@
 ## [1.1.110] — 2026-12-11 — Second cleanup 2/5 (#3495)
 
 - Second cleanup 2/5 (#3495): remove nine unused legacy report functions and private Trends helpers (333 definition lines), including the exclusive market-report helper chain. Stop loading the former market module and retain an inert file to overwrite installed historical copies through selective delivery. Keep all current report builders and stored JSON, active Trends RSS/explore, connections and stable legacy provider aliases. Verify the family source references, current Insights AJAX/JSON contracts and Trends rendering/parser. No external requests, scheduling, credentials, data or business-rule changes.
+- Resolve the official Plugin Check placeholder-count warning by binding the same 27 consent-ledger values explicitly in the existing atomic three-row insert; retain duplicate protection and all consent semantics. Run the ledger regression in selective CI.
 
 ## [1.1.109] — 2026-12-08 — Consentimiento no bloqueante (#3409)
 

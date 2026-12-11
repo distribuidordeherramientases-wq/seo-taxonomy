@@ -69,6 +69,7 @@ It is the continued plugin under the historical slug taxocommerce-google-bing, r
 
 = 1.1.110 =
 * Second cleanup 2/5 (#3495): remove nine unused legacy report functions and private Trends helpers (333 definition lines), including the exclusive market-report helper chain. Stop loading the former market module and retain an inert file to overwrite installed historical copies through selective delivery. Keep all current report builders and stored JSON, active Trends RSS/explore, connections and stable legacy provider aliases. Verify the family source references, current Insights AJAX/JSON contracts and Trends rendering/parser. No external requests, scheduling, credentials, data or business-rule changes.
+* Resolve the official Plugin Check placeholder-count warning by binding the same 27 consent-ledger values explicitly in the existing atomic three-row insert; retain duplicate protection and all consent semantics. Run the ledger regression in selective CI.
 
 = 1.1.109 =
 * Non-blocking cookie choices: immediate dismissal, a separate pending cookie, bounded asynchronous retries and no forced reload on initial acceptance or rejection. Durable SQL evidence is idempotent and existing evidence is preserved. Canonical GA4/Clarity tags can start after confirmation on the same page. Withdrawal of previously running tracking may reload a clean document. Mobile buttons have equal prominence and improved contrast. (#3409)
