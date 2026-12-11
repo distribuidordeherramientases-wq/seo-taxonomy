@@ -66,7 +66,7 @@ class FixtureDB {
 		if ( strpos( $query, 'SHOW TABLES' ) !== false ) { return 'wp_seo_supplier_images' === $args[0] ? $args[0] : null; }
 		if ( strpos( $query, "meta_key='_thumbnail_id'" ) !== false ) { return '105' === $args[1] ? 1 : null; }
 		if ( strpos( $query, "meta_key='thumbnail_id'" ) !== false ) { return null; }
-		if ( strpos( $query, 'SELECT 1 FROM %i WHERE (' ) !== false ) { return strpos( implode( ' ', $args ), 'image-109.png' ) !== false ? 1 : null; }
+		if ( strpos( $query, 'SELECT 1 FROM %i WHERE %i LIKE %s' ) !== false ) { return strpos( implode( ' ', $args ), 'image-109.png' ) !== false ? 1 : null; }
 		throw new RuntimeException( 'Unexpected get_var: ' . $query );
 	}
 }
