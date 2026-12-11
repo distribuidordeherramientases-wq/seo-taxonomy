@@ -1,4 +1,4 @@
-name: TaxoCommerce Templates Plugin Check
+name: Chequeo de plugion con WPCheck
 
 on:
   pull_request:
