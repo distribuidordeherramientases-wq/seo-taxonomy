@@ -9,6 +9,7 @@
 defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/template-pilot-market.php';
+require_once __DIR__ . '/template-supplier-price.php';
 require_once __DIR__ . '/template-pilot-navigation.php';
 require_once __DIR__ . '/template-pilot-country-switcher.php';
 require_once __DIR__ . '/template-cookie-footer.php';
@@ -81,6 +82,12 @@ if (!isset($markets[$market])) {
     return;
 }
 $t = $markets[$market];
+$supplier_price_labels = array(
+    'US' => 'Supplier catalogue price',
+    'FR' => 'Prix du catalogue fournisseur',
+    'DE' => 'Preis laut Lieferantenkatalog',
+    'NL' => 'Prijs leverancierscatalogus',
+);
 $GLOBALS['dht_pilot_market_active'] = $market;
 $GLOBALS['dht_frontend_language_tag'] = $t['lang'];
 $dht_current_url = (function_exists('is_product_category') && is_product_category())
@@ -103,6 +110,7 @@ if ($is_landing && !($landing_page instanceof WP_Post)) {
 if (!$is_category && !$is_landing && !($product instanceof WC_Product)) {
     return;
 }
+$supplier_price = $product instanceof WC_Product ? tct_template_supplier_price( $product ) : null;
 $landing_labels = array('US' => 'Project guide', 'DE' => 'Ratgeber', 'NL' => 'Keuzegids', 'FR' => 'Guide pratique');
 
 $affiliate_url = static function ($item) {
@@ -423,6 +431,9 @@ body.dht-pilot-body{margin:0;background:#f6f8fb;color:#172336;font-family:system
 .dht-pilot-rich{overflow-wrap:anywhere;color:#3e4d60}
 .dht-pilot-rich p{margin:0 0 14px}
 .dht-pilot-rich a{color:#0c51bc}
+.dht-pilot-supplier-price{margin:18px 0 12px;display:flex;flex-direction:column;gap:4px}
+.dht-pilot-supplier-price strong{font-size:clamp(23px,3vw,30px);color:#163f78}
+.dht-pilot-supplier-price span{font-size:12px;color:#65748a}
 .dht-pilot-media{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f4f7fb;border-radius:14px}
 .dht-pilot-media img{display:block;width:100%;height:100%;object-fit:contain}
 .dht-pilot-placeholder{font-size:14px;color:#8593a5;text-align:center;padding:16px}
@@ -530,6 +541,12 @@ unset( $taxocommerce_templates_published_header );
             </div>
             <?php if (!$is_category && !$is_landing) :
                 $link = $affiliate_url($product);
+                if (is_array($supplier_price) && null !== $supplier_price['price']) : ?>
+                    <p class="dht-pilot-supplier-price">
+                        <strong><?php echo wp_kses_post(wc_price($supplier_price['price'], array('currency' => $supplier_price['currency']))); ?></strong>
+                        <span><?php echo esc_html($supplier_price_labels[$market]); ?></span>
+                    </p>
+                <?php endif;
                 if ($link !== '') : ?>
                     <a class="dht-pilot-button" href="<?php echo esc_url($link); ?>" target="_blank" rel="sponsored noopener noreferrer"><?php echo esc_html($t['buy']); ?> &rarr;</a>
                 <?php endif;
