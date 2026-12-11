@@ -39,7 +39,7 @@ final class TaxoCommerce_Dependiente_Technical {
     }
 
     private static function quantity_pattern() {
-        return '(\d{1,8}(?:[.,]\d{1,6})?)\s*(mAh|Ah|kW|W|kV|mV|V|mA|A|N\s*[·.]?\s*m|MPa|kPa|bar|psi|r/?min|rpm|Hz|kg|g|mm|cm|m)(?![\p{L}\d])';
+        return '(\d{1,8}(?:[.,]\d{1,6})?)\s*(mAh|Ah|kW|W|kV|mV|V|mA|A|N\s*[·.]?\s*m|MPa|kPa|bar|psi|r\/?min|rpm|Hz|kg|g|mm|cm|m)(?![\p{L}\d])';
     }
 
     private static function quantity( $number, $unit, $field = '' ) {
