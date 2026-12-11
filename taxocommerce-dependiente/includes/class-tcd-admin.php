@@ -33,6 +33,16 @@ final class TaxoCommerce_Dependiente_Admin {
         echo '<button type="submit" class="'.esc_attr($class).'">'.esc_html($label).'</button></form>';
     }
 
+    private static function individual_button($lesson,$state){
+        if(!TaxoCommerce_Dependiente_Academy::can_start_individual($state))return;
+        echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'" style="margin-top:8px">';
+        wp_nonce_field('tcd_academy_control');
+        echo '<input type="hidden" name="action" value="tcd_academy_control"><input type="hidden" name="tcd_action" value="start_individual">';
+        echo '<input type="hidden" name="lesson" value="'.esc_attr((string)$lesson).'">';
+        echo '<button type="submit" class="button button-secondary">'.esc_html__( 'Iniciar o reanudar', 'taxocommerce-dependiente' ).' '.esc_html($lesson===11?'M11':'L'.$lesson).'</button>';
+        echo '</form>';
+    }
+
     private static function phase_label($state){
         if('completed'===(string)($state['status']??''))return 'Aprendido · mantenimiento activo';
         if('interpreter'===(string)($state['phase']??''))return 'M11 · Construyendo / validando Intérprete';
@@ -272,6 +282,10 @@ final class TaxoCommerce_Dependiente_Admin {
         $result=isset($_GET['tcd_result']) ? sanitize_key(wp_unslash($_GET['tcd_result'])) : '';
         $messages=array(
             'm12_busy'=>array('error',__( 'Stop M12 before restoring a backup or restarting the full course.', 'taxocommerce-dependiente' )),
+            'individual_started'=>array('success',__( 'Formación individual iniciada.', 'taxocommerce-dependiente' )),
+            'individual_busy'=>array('error',__( 'Detén la formación activa antes de iniciar otra lección.', 'taxocommerce-dependiente' )),
+            'individual_rejected'=>array('error',__( 'No se puede iniciar o finalizar esa lección en el estado actual.', 'taxocommerce-dependiente' )),
+            'individual_exited'=>array('success',__( 'Se conserva la auditoría individual. El curso general no se reinicia.', 'taxocommerce-dependiente' )),
             'thresholds_saved'=>array('success','Umbrales guardados. La puntuación de los exámenes anteriores no se ha modificado.'),
             'thresholds_invalid'=>array('error','No se han guardado los umbrales: indica diez valores entre 0 y 100, con un decimal como máximo.'),
             'quality_accepted'=>array('success','Lección aceptada expresamente con el umbral configurado. El examen y sus fallos permanecen registrados.'),
@@ -412,11 +426,16 @@ final class TaxoCommerce_Dependiente_Admin {
             );
         }
         self::control_button('stop','Detener aprendizaje');
-        if('running'!==(string)$state['status'])self::control_button('restart','Reiniciar aprendizaje completo');
+        if('running'!==(string)$state['status'] && empty($state['individual_parent']))self::control_button('restart','Reiniciar aprendizaje completo');
+        if(!empty($state['individual_parent'])){
+            echo '<p><strong>'.esc_html__( 'Formación individual', 'taxocommerce-dependiente' ).' · '.esc_html($module===11?'M11':'L'.$module).'</strong></p>';
+            if('running'!==(string)$state['status'])self::control_button('exit_individual',__( 'Volver al curso general (conservar auditoría)', 'taxocommerce-dependiente' ));
+        }
         echo '<p class="description">' . '<strong>' . esc_html__( 'Detener', 'taxocommerce-dependiente' ) . '</strong>' . ' ' . esc_html__( 'conserva la foto fija y el progreso. Si una lección falla calidad,', 'taxocommerce-dependiente' ) . ' ' . '<strong>' . esc_html__( 'Revisar correcciones y reevaluar', 'taxocommerce-dependiente' ) . '</strong>' . ' ' . esc_html__( 'vuelve a leer únicamente los casos fallidos y repite el examen, sin reiniciar L1-L10.', 'taxocommerce-dependiente' ) . ' ' . '<strong>' . esc_html__( 'Reiniciar', 'taxocommerce-dependiente' ) . '</strong>' . ' ' . esc_html__( 'borra únicamente las tablas de aprendizaje propias de Dependiente y crea un run nuevo; nunca modifica productos, categorías, FAQs o Vocabulary.', 'taxocommerce-dependiente' ) . '</p>';
         echo '</div>';
 
         echo '<h2>' . esc_html__( 'Las diez lecciones', 'taxocommerce-dependiente' ) . '</h2>';
+        echo '<p class="description">'.esc_html__( 'Cada botón inicia una foto fija nueva únicamente de esa lección. Al finalizar no se ejecuta la siguiente. Detén M12 y cualquier formación activa primero.', 'taxocommerce-dependiente' ).'</p>';
         echo '<table class="widefat striped">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Lección', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Qué aprende', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Foto fija / progreso', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Aprendidos', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'No aprendidos', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Calidad', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Auditoría', 'taxocommerce-dependiente' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
         foreach($syllabus as $no=>$lesson){
             $snapshot=TaxoCommerce_Dependiente_Academy::snapshot_for_lesson($no);
@@ -472,6 +491,8 @@ final class TaxoCommerce_Dependiente_Admin {
             if($quality){
                 $quality_report=self::quality_report($quality);
                 $passed='passed'===(string)($quality['status']??'');
+                $stale=TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale($no,$quality_report);
+                if($stale)echo '<div class="notice notice-warning inline"><p>'.esc_html__( 'Examen de una versión anterior. Repite esta lección.', 'taxocommerce-dependiente' ).'</p></div>';
                 if($identity_backfill_in_progress){
                     $identity_percent=$identity_backfill_total>0 ? (100*$identity_backfill_done/$identity_backfill_total) : 0;
                     echo '<strong>PREPARANDO IDENTIDAD · '.esc_html(number_format_i18n($identity_percent,1)).'%</strong>';
@@ -491,12 +512,16 @@ final class TaxoCommerce_Dependiente_Admin {
                     echo '<div class="description">Aceptada por el responsable con mínimo '.esc_html(number_format_i18n(100*(float)($owner_acceptance['configured_threshold']??0),1)).'% y '.esc_html(number_format_i18n(absint($quality['failed']??0))).' fallos registrados.</div>';
                 }
                 echo '<div class="description">Top1 '.esc_html(number_format_i18n(absint($quality['pass_top1']??0))).' · Top3 '.esc_html(number_format_i18n(absint($quality['pass_top3']??0))).' · Top8 '.esc_html(number_format_i18n(absint($quality['pass_top8']??0))).' · fallos '.esc_html(number_format_i18n(absint($quality['failed']??0))).' · evaluadas '.esc_html(number_format_i18n(absint($quality['evaluated']??0))).'</div>';
+                if(isset($quality_report['exam_coverage']))echo '<div class="description">'.esc_html__( 'Cobertura evaluable', 'taxocommerce-dependiente' ).': '.esc_html(number_format_i18n(100*(float)$quality_report['exam_coverage'],1)).'%</div>';
+                if(4===$no && isset($quality_report['l4_expected_features'])){
+                    echo '<div class="description">'.esc_html__( 'Características verificadas / esperadas', 'taxocommerce-dependiente' ).': '.esc_html(number_format_i18n(max(0,absint($quality_report['l4_expected_features'])-absint($quality_report['l4_missing_features']??0)))).' / '.esc_html(number_format_i18n(absint($quality_report['l4_expected_features']))).'</div>';
+                }
                 if(!$passed){
                     $origins=(array)($quality_report['failure_origins']??array());
                     echo '<div class="description">Datos '.esc_html(number_format_i18n(absint($origins['datos_fuente']??0))).' · ambigüedad '.esc_html(number_format_i18n(absint($origins['ambiguedad']??0))).' · Dependiente '.esc_html(number_format_i18n(absint($origins['dependiente']??0))).'</div>';
                 }
                 $can_accept=
-                    !$passed && $is_current
+                    !$passed && !$stale && $is_current
                     && in_array((string)($state['status']??''),array('error','stopped'),true)
                     && 'quality'===(string)($state['phase']??'')
                     && 'quality_failed'===(string)($snapshot['status']??'')
@@ -527,6 +552,7 @@ final class TaxoCommerce_Dependiente_Admin {
                 if($quality)echo '<a class="button button-small" href="'.esc_url(TaxoCommerce_Dependiente_Intelligence::quality_audit_json_url($no)).'">JSON auditoría</a> ';
                 echo '<a class="button button-small" href="'.esc_url(TaxoCommerce_Dependiente_Intelligence::quality_data_csv_url($no)).'">CSV datos</a>';
             }else echo '—';
+            self::individual_button($no,$state);
             echo '</td></tr>';
         }
         echo '</tbody></table>';
@@ -548,7 +574,9 @@ final class TaxoCommerce_Dependiente_Admin {
         echo esc_html((string)TaxoCommerce_Dependiente_Original_Linguista::course_progress()).'% curso lingüístico · ';
         echo esc_html(number_format_i18n(absint($lexicon['active']??0))).' expresiones activas · ';
         echo esc_html(number_format_i18n(absint($lexicon['evidence']??0))).' evidencias';
-        echo '<p class="description">' . esc_html__( 'El examen antiguo de 180 IDs era una prueba de búsqueda, no de interpretación lingüística, y ya no bloquea el curso.', 'taxocommerce-dependiente' ) . '</p>' . '</td>' . '</tr>';
+        echo '<p class="description">' . esc_html__( 'El examen antiguo de 180 IDs era una prueba de búsqueda, no de interpretación lingüística, y ya no bloquea el curso.', 'taxocommerce-dependiente' ) . '</p>';
+        self::individual_button(11,$state);
+        echo '</td></tr>';
         echo '<tr>' . '<td colspan="3">' . '<details>' . '<summary>' . '<strong>' . esc_html__( 'L11 · Fases de comprensión lingüística y evolución', 'taxocommerce-dependiente' ) . '</strong>' . '</summary>';
         echo '<p>' . esc_html__( 'Formación lingüística dentro de Dependiente. Prioridad de CPU compartida con L1–L10.', 'taxocommerce-dependiente' ) . '</p>';
         echo '<table class="widefat striped">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Fase', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Estado', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Progreso', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Aprendidas', 'taxocommerce-dependiente' ) . '</th>' . '<th>' . esc_html__( 'Rechazadas', 'taxocommerce-dependiente' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';

@@ -6,6 +6,7 @@
  * seo_faq / Vocabulary stores during the modular migration. No writes to source content.
  */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/class-tcd-technical.php';
 
 final class TaxoCommerce_Dependiente_Sources {
     const GROUP_TAXONOMIES = array( 'tc_tipo', 'tc_rol', 'tc_semantic_tag' );
@@ -30,8 +31,8 @@ final class TaxoCommerce_Dependiente_Sources {
             ),
             4 => array(
                 'key'=>'v2_l4_features','name'=>'Características y necesidades',
-                'source'=>'Productos + atributos + Vocabulary',
-                'objective'=>'Aplicaciones, plataformas, subtipos, atributos y etiquetas para resolver necesidades sin depender del nombre exacto.',
+                'source'=>'Productos + título, excerpt, descripción completa, atributos, etiquetas y Vocabulary',
+                'objective'=>'Aprender características técnicas con unidades y evidencia, aplicaciones, plataformas y subtipos; comprobar su presencia en la memoria del producto.',
             ),
             5 => array(
                 'key'=>'v2_l5_editorial','name'=>'Posts y páginas con Vocabulary común',
@@ -707,6 +708,7 @@ final class TaxoCommerce_Dependiente_Sources {
             $facts['vocabulary'] = self::vocabulary_for_object( 'product', $id );
             if ( in_array( $lesson, array( 4, 9 ), true ) ) {
                 $facts['features'] = self::product_features( $id, $product );
+                $facts['technical'] = TaxoCommerce_Dependiente_Technical::extract( $title, (string) $product->get_short_description(), (string) $post->post_content, $facts['features']['attribute_labels'] ?? array(), $facts['tags_detail'] );
             }
             if ( 9 === $lesson ) {
                 // Prefer the most specific assigned category. Never use the
@@ -1012,7 +1014,32 @@ final class TaxoCommerce_Dependiente_Sources {
                 break;
             }
         }
-        if ( $model ) {
+        $technical = (array) ( $facts['technical']['specs'] ?? array() );
+        $conflicts = (array) ( $facts['technical']['conflicts'] ?? array() );
+        if ( $technical ) {
+            // A technical need is a product family plus verified conditions,
+            // not an arbitrary source SKU or automatic brand preference.
+            $out['exam_revision'] = 'l9-technical-v3';
+            $priority = array( 'voltage','power','percussion','power_source','torque','pressure','battery_capacity','speed','current','frequency','diameter','length','width','height','weight' );
+            foreach ( $priority as $field ) {
+                if ( empty( $technical[$field]['value'] ) ) continue;
+                $spec = $technical[$field];
+                $part = TaxoCommerce_Dependiente_Technical::label( $field, $spec['value'] );
+                if ( count( $out['requirements'] ) >= 4 || mb_strlen( $out['query'] . ', ' . $part ) > 180 ) {
+                    $out['omitted'][] = array('field'=>$field,'reason'=>'bounded_technical_requirements');
+                    continue;
+                }
+                $out['query'] .= ', ' . $part;
+                $out['requirements'][] = array('kind'=>'technical','field'=>$field,'value'=>$spec['value'],'evidence'=>$spec['sources'] ?? array());
+            }
+            foreach ( $conflicts as $field=>$values ) $out['omitted'][] = array('field'=>$field,'reason'=>'conflicting_source_values','values'=>$values);
+            $out['scope'] = count($out['requirements']) > 1 ? 'requirements' : 'family';
+        } elseif ( $conflicts ) {
+            $out['reason'] = 'conflicting_technical_source_values';
+            $out['exam_revision'] = 'l9-technical-v3';
+            $out['omitted'] = $conflicts;
+            return $out;
+        } elseif ( $model ) {
             $out['query'] = 'Busco ' . $brands[0] . ' ' . $model['value'];
             $out['scope'] = 'identity';
             $out['requirements'] = array(
@@ -1278,12 +1305,27 @@ final class TaxoCommerce_Dependiente_Sources {
     public static function l9_candidate_facts( $id ) {
         $product = function_exists( 'wc_get_product' ) ? wc_get_product( $id ) : false;
         if ( ! $product || 'publish' !== $product->get_status() ) return array();
+        $features = self::product_features( $id, $product );
+        $tags = self::object_term_details( $id, array( 'product_tag' ) );
         return array(
             'title'=>$product->get_name(),
             'brands_detail'=>self::object_term_details( $id, array( 'product_brand', 'pa_marca' ) ),
-            'features'=>self::product_features( $id, $product ),
+            'features'=>$features,
             'categories_detail'=>self::object_term_details( $id, array( 'product_cat' ) ),
-            'tags_detail'=>self::object_term_details( $id, array( 'product_tag' ) ),
+            'tags_detail'=>$tags,
+            'technical'=>self::technical_product_facts( $product, $features, $tags ),
+        );
+    }
+
+    /** Read actual WooCommerce evidence; no learning writes or dependency on Vocabulary. */
+    public static function technical_product_facts( $product, $features = null, $tags = null ) {
+        if ( null === $features ) $features = self::product_features( $product->get_id(), $product );
+        if ( null === $tags ) $tags = self::object_term_details( $product->get_id(), array('product_tag') );
+        return TaxoCommerce_Dependiente_Technical::extract(
+            $product->get_name(),
+            method_exists($product,'get_short_description') ? $product->get_short_description() : '',
+            method_exists($product,'get_description') ? $product->get_description() : '',
+            $features['attribute_labels'] ?? array(), $tags
         );
     }
 
@@ -1328,6 +1370,16 @@ final class TaxoCommerce_Dependiente_Sources {
                             }
                         }
                     }
+                }
+            } elseif ( 'technical' === $kind ) {
+                $field = (string) ($requirement['field'] ?? '');
+                $actual = $candidate['technical']['specs'][$field] ?? null;
+                if ( isset($candidate['technical']['conflicts'][$field]) ) {
+                    $evidence = array('conflicting_values'=>$candidate['technical']['conflicts'][$field]);
+                } elseif ( is_array($actual) ) {
+                    $evidence = array('value'=>$actual['value'],'sources'=>$actual['sources'] ?? array());
+                    if ( (string)$actual['value'] === (string)$value ) $state = 'matches';
+                    elseif ( in_array($field,array('percussion','power_source'),true) || self::l9_distinct_quantity($actual['value'],$value) ) $state = 'does_not_match';
                 }
             } elseif ( 'brand' === $kind && $brands ) {
                 $evidence = array( 'brands'=>$brands );
@@ -1821,7 +1873,7 @@ final class TaxoCommerce_Dependiente_Sources {
         if(1===$lesson && empty($facts['taxonomy']))return 'Categoría sin taxonomía congelada.';
         if(2===$lesson && empty($facts['categories']['product_cat']) && empty($facts['categories']))return 'Producto sin categoría en la foto fija.';
         if(3===$lesson && (empty($facts['group']) || empty($facts['slug'])))return 'Vocabulary TIPO/ROL incompleto.';
-        if(4===$lesson && empty($facts['features']) && empty($facts['vocabulary']))return 'Producto sin características ni Vocabulary.';
+        if(4===$lesson && empty($facts['technical']['specs']) && empty($facts['features']) && empty($facts['vocabulary']))return 'Producto sin características ni Vocabulary.';
         if(5===$lesson && empty($facts['vocabulary']) && empty($facts['tags']))return 'Contenido editorial sin Vocabulary ni etiquetas.';
         if(6===$lesson){
             if(!in_array((string)($facts['owner_type']??''),array('product','product_cat'),true) || !absint($facts['owner_id']??0))return 'FAQ sin propietario canónico.';
