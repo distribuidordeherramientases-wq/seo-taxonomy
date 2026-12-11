@@ -4,7 +4,7 @@ Tags: woocommerce, mysql, database, backup, seo
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.25
+Stable tag: 0.4.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,6 +34,9 @@ The newer, additional MySQL diagnostics, replacement table explorer, optimizatio
 4. Download an SQL backup before any irreversible cleanup operation.
 
 == Changelog ==
+
+= 0.4.26 =
+* Family table export (#3517): share the actual-site inventory across overview, explorer, individual CSV/SQL, ZIP and family SQL backup. Include standalone TaxoCommerce namespaces and Vocabulary attribute tables, preserve historical seo_ tables, exclude unrelated and nonexistent tables, keep WordPress full backup and cleanup unchanged. Names-only checks avoid repeated metadata scans for export authorization. Add regressions for modern/legacy namespaces and nonstandard site prefixes.
 
 = 0.4.25 =
 * Remove four unreferenced internal legacy helpers while retaining the active menu, individual SEO repair, all 17 cleanup actions, table explorer pagination and export hooks. No data or Database Lite changes. WordPress 7.2 activation verified by the official preflight; run existing Database regressions in the selective STAGING validation. Issue #3458.
