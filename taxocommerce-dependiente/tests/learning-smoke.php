@@ -209,7 +209,7 @@ $checks=array(
     strpos($sources,'private static function live_source_item')!==false,
     strpos($sources,'attribute_labels')!==false,
     strpos($sources,'. \': \' . $title')===false,
-    strpos($sources,'TaxoCommerce FAQs no está disponible: falta la tabla seo_faq.')!==false,
+    strpos($sources,'FAQs is optional. No installed table means no training material')!==false,
     strpos($sources,"public static function faq_diagnostics()")!==false,
     strpos($sources,"SELECT * FROM %i WHERE id=%d AND active=1 LIMIT 1")!==false,
     strpos($sources,"SELECT * FROM %i WHERE active=1 ORDER BY id ASC LIMIT %d OFFSET %d")!==false,
