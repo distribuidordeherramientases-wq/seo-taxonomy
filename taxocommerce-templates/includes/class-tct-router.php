@@ -6,7 +6,7 @@
 defined('ABSPATH') || exit;
 
 final class TCT_Router {
-    const CATALOG_VERSION = '0.3.0';
+    const CATALOG_VERSION = '0.3.1';
 
     /**
      * Rutas confirmadas en template-loader.php / template-manager.php y en
@@ -34,6 +34,7 @@ final class TCT_Router {
             'search'               => array('Busqueda', 'search.php', 'system', 'automatic'),
             'taxonomy_product_cat' => array('Categoria de producto', 'template-category.php', 'taxonomy', 'automatic'),
             'single_post'          => array('Entrada individual', 'template-post.php', 'content', 'automatic'),
+            'affiliate'            => array('Producto afiliado', 'template-affiliate.php', 'content', 'automatic'),
             'single_product'       => array('Producto individual', 'template-product.php', 'content', 'automatic'),
             'myaccount'            => array('Mi cuenta', 'template-myaccount.php', 'system', 'automatic'),
             'error_404'            => array('Pagina 404', 'template-404.php', 'system', 'automatic'),
