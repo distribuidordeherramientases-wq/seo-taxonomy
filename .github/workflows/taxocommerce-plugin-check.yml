@@ -175,6 +175,12 @@ jobs:
             node --check "$PLUGIN/assets/maintenance.js"
             node "$PLUGIN/tests/cleanup-browser-smoke.js"
           fi
+          # Portable export must pass its bounded PHP and browser assembly regressions before merge.
+          if [ "$PLUGIN" = 'taxocommerce-dependiente' ]; then
+            php "$PLUGIN/tests/portable-export-smoke.php"
+            node --check "$PLUGIN/assets/portable-export.js"
+            node "$PLUGIN/tests/portable-export-browser-smoke.js"
+          fi
           python3 .github/scripts/taxocommerce_family_readme_check.py "$PLUGIN" "build/$TARGET_SLUG"
           ( cd build && zip -qr "../$PLUGIN-plugin-check.zip" "$TARGET_SLUG" )
           unzip -t "$PLUGIN-plugin-check.zip"
