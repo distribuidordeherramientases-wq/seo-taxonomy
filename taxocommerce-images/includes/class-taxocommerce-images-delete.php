@@ -1,6 +1,6 @@
 <?php
 /**
- * Explicit, resumable removal of revalidated Media cleanup candidates.
+ * Explicit, resumable removal of Media candidates approved by a complete scan.
  * No background endpoint, scan or page view is allowed to authorize deletion.
  *
  * @package TaxoCommerceImages
@@ -145,7 +145,7 @@ final class TaxoCommerce_Images_Delete {
 		return false;
 	}
 
-	/** Recheck direct references immediately before any write, even after the batch audit. */
+	/** Exact native reference inspection performed during the cleanup scan. */
 	private static function native_reference( $id ) {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Exact live reference guard; deliberately includes trash and revisions.
@@ -159,10 +159,10 @@ final class TaxoCommerce_Images_Delete {
 		return ! empty( $wpdb->last_error ) || null !== $ref;
 	}
 
-	/** Return a protection reason, or an empty string after every required check. */
+	/** Return a scan protection reason; never repeat this audit during deletion. */
 	private static function protection( $id, $run, $usage, $files ) {
 		$row = get_post_meta( $id, '_taxocommerce_images_cleanup_result', true );
-		if ( ! is_array( $row ) || $run !== ( $row['run'] ?? '' ) || ! in_array( $row['status'] ?? '', array( 'unused', 'duplicate' ), true ) || ! wp_attachment_is_image( $id ) || 'inherit' !== get_post_status( $id ) || ! current_user_can( 'delete_post', $id ) ) {
+		if ( ! is_array( $row ) || $run !== ( $row['run'] ?? '' ) || ! in_array( $row['status'] ?? '', array( 'unused', 'duplicate' ), true ) || ! wp_attachment_is_image( $id ) || 'inherit' !== get_post_status( $id ) ) {
 			return 'report_or_permissions';
 		}
 		if ( ! array_key_exists( $id, $usage ) || ! empty( $usage[ $id ] ) || self::native_reference( $id ) || apply_filters( 'taxocommerce_images_is_attachment_used', false, $id ) ) { return 'referenced'; }
@@ -194,6 +194,19 @@ final class TaxoCommerce_Images_Delete {
 		return $job;
 	}
 
+	/**
+	 * Inspect an image during the analysis phase, before it is shown as deletable.
+	 * This performs the expensive reference, duplicate keeper and file checks once.
+	 *
+	 * @param int    $id    Attachment ID.
+	 * @param string $run   Completed scan's UUID.
+	 * @param array  $usage Known references for the current scan window.
+	 * @return string Empty when eligible; otherwise a reason for review.
+	 */
+	public static function scan_protection( $id, $run, $usage ) {
+		return self::protection( $id, $run, $usage, self::current_files( $id ) );
+	}
+
 	/** Called only by the authenticated, explicitly confirmed browser job. */
 	public static function batch( $job ) {
 		if ( ! self::allowed() || 'running' !== ( $job['status'] ?? '' ) || get_current_user_id() !== (int) ( $job['actor'] ?? 0 ) ) {
@@ -203,7 +216,7 @@ final class TaxoCommerce_Images_Delete {
 		if ( is_wp_error( $held ) ) { return $held; }
 		try {
 			$report = self::report();
-			if ( 'complete' !== ( $report['status'] ?? '' ) || ( $report['run'] ?? '' ) !== ( $job['report_run'] ?? '' ) ) {
+			if ( 'complete' !== ( $report['status'] ?? '' ) || ( $report['run'] ?? '' ) !== ( $job['report_run'] ?? '' ) || 2 !== (int) ( $report['delete_policy'] ?? 0 ) ) {
 				return new WP_Error( 'tci_delete_stale', 'El informe ha cambiado. Inicia un borrado nuevo desde el informe completo.' );
 			}
 			$limit = min( 25, max( 1, TaxoCommerce_Images_Load::batch_size( 'cleanup' ) ) );
@@ -215,18 +228,21 @@ final class TaxoCommerce_Images_Delete {
 				self::save( $job );
 				return $job;
 			}
-			$posts = array_filter( array_map( 'get_post', $ids ) );
-			$usage = taxocommerce_images_refs_build_usage_report( $posts, true );
-			if ( ! is_array( $usage ) || count( $usage ) !== count( $ids ) ) {
-				return new WP_Error( 'tci_delete_references', 'No se pudieron comprobar todas las referencias. No se ha borrado este lote.' );
-			}
 			$priority = TaxoCommerce_Images_Load::priority( 'cleanup' );
 			$deadline = microtime( true ) + array( 1 => 3, 2 => 5, 3 => 6, 4 => 8, 5 => 11 )[ $priority ];
 			$processed = 0;
 			foreach ( $ids as $id ) {
 				if ( $processed && ( microtime( true ) >= $deadline || ( null !== TaxoCommerce_Images_Load::memory_percent() && TaxoCommerce_Images_Load::memory_percent() >= 75 ) ) ) { break; }
-				$files = self::current_files( $id );
-				$reason = self::protection( $id, $job['report_run'], $usage, $files );
+				// The scan already performed reference, keeper and filesystem checks.
+				// Only enforce the selected report identity and current WordPress permissions.
+				$row = get_post_meta( $id, '_taxocommerce_images_cleanup_result', true );
+				$reason = '';
+				if ( ! is_array( $row ) || $job['report_run'] !== ( $row['run'] ?? '' ) || ! in_array( $row['status'] ?? '', array( 'unused', 'duplicate' ), true ) || ! wp_attachment_is_image( $id ) || 'inherit' !== get_post_status( $id ) ) {
+					$reason = 'report_changed';
+				} elseif ( ! current_user_can( 'delete_post', $id ) ) {
+					$reason = 'permission_denied';
+				}
+				$files = '' === $reason ? self::current_files( $id ) : array();
 				if ( '' !== $reason ) {
 					++$job['protected'];
 					update_post_meta( $id, self::RESULT, array( 'report_run' => $job['report_run'], 'reason' => $reason, 'at' => current_time( 'mysql' ) ) );
@@ -278,8 +294,8 @@ final class TaxoCommerce_Images_Delete {
 			wp_cache_delete( self::OPTION, 'options' );
 			$job = self::state();
 			$report = self::report();
-			if ( '' === $run || 'complete' !== ( $report['status'] ?? '' ) || $run !== ( $report['run'] ?? '' ) ) {
-				throw new RuntimeException( 'Se requiere el informe completo y vigente.' );
+			if ( '' === $run || 'complete' !== ( $report['status'] ?? '' ) || $run !== ( $report['run'] ?? '' ) || 2 !== (int) ( $report['delete_policy'] ?? 0 ) ) {
+				throw new RuntimeException( 'Se requiere un escaneo completo nuevo con la política de borrado actual.' );
 			}
 			if ( 'start' === $operation ) {
 				if ( ! $confirmed ) { throw new RuntimeException( 'Confirma la copia de seguridad y el borrado definitivo.' ); }
@@ -319,13 +335,17 @@ final class TaxoCommerce_Images_Delete {
 
 	public static function render( $report ) {
 		if ( ! self::allowed() || 'complete' !== ( $report['status'] ?? '' ) || empty( $report['run'] ) ) { return; }
+		if ( 2 !== (int) ( $report['delete_policy'] ?? 0 ) ) {
+			echo '<p class="notice notice-warning inline">' . esc_html__( 'Para borrar imágenes, ejecuta un nuevo escaneo completo. Los informes anteriores no incluyen las verificaciones de seguridad previas al borrado.', 'taxocommerce-images' ) . '</p>';
+			return;
+		}
 		$job = self::state();
 		if ( ( $job['report_run'] ?? '' ) !== $report['run'] ) { $job = array(); }
 		$resumable = in_array( $job['status'] ?? '', array( 'running', 'paused' ), true );
 		?>
 		<div class="notice notice-warning inline" data-tci-delete-run="<?php echo esc_attr( $report['run'] ); ?>" data-tci-delete-token="<?php echo esc_attr( $job['token'] ?? '' ); ?>">
 			<p><strong><?php esc_html_e( 'Borrado definitivo de candidatos', 'taxocommerce-images' ); ?></strong></p>
-			<p><?php esc_html_e( 'Solo se eliminan imágenes del informe completo que siguen sin referencias verificadas. Se conservan las imágenes en uso, los originales de duplicados, los archivos compartidos y las imágenes propias de contenidos activos. Mantén esta pestaña abierta; si cierras, podrás continuar desde el último lote. Realiza una copia de seguridad de Media y de la base de datos antes de empezar.', 'taxocommerce-images' ); ?></p>
+			<p><?php esc_html_e( 'Solo se eliminan imágenes aprobadas en el último escaneo completo. El borrado no vuelve a analizar referencias: si has modificado imágenes, productos o contenidos desde el análisis, realiza otro escaneo antes de borrar. Se conservan los originales de duplicados y los archivos protegidos por el análisis. Mantén esta pestaña abierta; podrás continuar desde el último lote. Realiza una copia de seguridad de Media y de la base de datos.', 'taxocommerce-images' ); ?></p>
 			<p><label><input type="checkbox" data-tci-delete-confirm> <?php esc_html_e( 'Tengo una copia de seguridad y autorizo el borrado definitivo.', 'taxocommerce-images' ); ?></label></p>
 			<p>
 				<button type="button" class="button button-secondary" data-tci-delete-operation="start" <?php disabled( $resumable ); ?>><?php esc_html_e( 'Eliminar imágenes sin uso y duplicadas', 'taxocommerce-images' ); ?></button>
