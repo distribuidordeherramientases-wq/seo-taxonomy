@@ -26,6 +26,9 @@ function wp_remote_get() { throw new RuntimeException( 'Unexpected remote reques
 function wp_safe_remote_get() { throw new RuntimeException( 'Unexpected remote request' ); }
 
 require dirname( __DIR__ ) . '/includes/class-taxocommerce-google-bing-trends.php';
+foreach ( array( 'trending_url', 'explore_url' ) as $retired_method ) {
+    if ( method_exists( 'TaxoCommerce_Google_Bing_Trends', $retired_method ) ) { fwrite( STDERR, 'Retired Trends helper still present' . PHP_EOL ); exit( 1 ); }
+}
 foreach ( array( 'ES', 'DE', 'FR', 'NL', 'US' ) as $geo ) {
     $_GET = array( 'trends_geo' => $geo );
     ob_start();

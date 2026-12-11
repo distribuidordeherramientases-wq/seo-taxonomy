@@ -74,27 +74,10 @@ final class TaxoCommerce_Google_Bing_Trends {
         );
     }
 
-    private static function trending_url( $geo ) {
-        return add_query_arg(
-            array( 'geo' => self::valid_geo( $geo ) ),
-            'https://trends.google.com/trending'
-        );
-    }
-
     private static function rss_url( $geo ) {
         return add_query_arg(
             array( 'geo' => self::valid_geo( $geo ) ),
             'https://trends.google.com/trending/rss'
-        );
-    }
-
-    private static function explore_url( $term, $geo ) {
-        return add_query_arg(
-            array(
-                'q'   => (string) $term,
-                'geo' => self::valid_geo( $geo ),
-            ),
-            'https://trends.google.com/trends/explore'
         );
     }
 

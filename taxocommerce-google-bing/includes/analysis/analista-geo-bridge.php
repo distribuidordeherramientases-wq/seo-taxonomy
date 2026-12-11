@@ -6,7 +6,6 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-data-quality.php';
-require_once __DIR__ . '/analista-mercado-ejecutivo.php';
 require_once __DIR__ . '/analista-direccion.php';
 require_once __DIR__ . '/analista-contenido.php';
 require_once __DIR__ . '/analista-estructura.php';
@@ -327,92 +326,6 @@ function taxocommerce_insights_report_contract( $report, array $definition, $pay
     }
     return $contract;
 }
-
-/**
- * Preserve the original roadmap, validations, supplier indicators and search
- * gaps. $plan is computed once per combined AJAX request.
- *
- * @param int   $days Reporting period.
- * @param array $plan Already computed, validated decision plan.
- * @return void
- */
-function taxocommerce_google_bing_analysis_render_work( $days, array $plan ) {
-    echo '<section class="seo-analista-section">' . '<h2>' . esc_html__( 'Plan de acción', 'taxocommerce-google-bing' ) . '</h2>' . '<p>' . esc_html__( 'Cola validada: hacer ahora, hacer después e investigar cuando falta evidencia.', 'taxocommerce-google-bing' ) . '</p>' . '</section>';
-    $consistency = function_exists( 'seo_analista_plan_consistency_report' )
-        ? seo_analista_plan_consistency_report( $plan )
-        : array( 'ok' => true, 'issues' => array() );
-    if ( empty( $consistency['ok'] ) ) {
-        echo '<div class="notice notice-error inline"><p><strong>Plan de acción incoherente:</strong> '
-            . esc_html( number_format_i18n( count( (array) ( $consistency['issues'] ?? array() ) ) ) )
-            . ' discrepancias entre bucket, decisión o acción ejecutable. No debe darse por válido hasta resolverlas.</p></div>';
-    }
-    seo_analista_render_roadmap(
-        $plan,
-        seo_analista_plan_summary( $plan ),
-        seo_analista_supplier_snapshot( 40 ),
-        seo_analista_internal_search_snapshot( $days, 40 )
-    );
-}
-
-
-/**
- * JSON for the action plan already computed by the combined AJAX report.
- * No second decision-plan call, provider download or complete Insights export.
- *
- * @param array $plan The same validated plan rendered on screen.
- * @param int   $days Reporting window.
- * @return array
- */
-function taxocommerce_insights_action_plan_export( array $plan, $days ) {
-    $actions = array();
-    foreach ( $plan as $row ) {
-        if ( ! is_array( $row ) ) {
-            continue;
-        }
-        // Market opportunities are evidence, not legacy editorial validation tasks.
-        $contract = ! empty( $row['market_signal'] )
-            ? $row
-            : ( function_exists( 'seo_analista_task_contract' )
-                ? (array) seo_analista_task_contract( $row )
-                : array(
-                    'work_bucket'   => (string) ( $row['work_bucket'] ?? '' ),
-                    'primary_action'=> (array) ( $row['primary_action'] ?? array() ),
-                ) );
-        $actions[] = array_merge(
-            array(
-                'topic'               => (string) ( $row['topic'] ?? '' ),
-                'reason'              => (string) ( $row['reason'] ?? '' ),
-                'issues'              => (array) ( $row['issues'] ?? array() ),
-                'source'              => (string) ( $row['source'] ?? '' ),
-                'sources'             => (array) ( $row['sources'] ?? array() ),
-                'recommended_changes' => (array) ( $row['recommended_changes'] ?? array() ),
-            ),
-            $contract
-        );
-    }
-
-    $export = array(
-        'schema'       => array( 'name' => 'taxocommerce-insights-plan-accion', 'version' => 1 ),
-        'generated_at' => gmdate( 'c' ),
-        'period_days'  => absint( $days ),
-        'total'        => count( $actions ),
-        'summary'      => ( ! empty( $plan ) && ! empty( $plan[0]['market_signal'] ) )
-            ? array(
-                'total'         => count( $plan ),
-                'hacer_ahora'   => 0,
-                'hacer_despues' => count( array_filter( $plan, static function ( $row ) { return 'HACER_DESPUES' === ( $row['final_bucket'] ?? '' ); } ) ),
-                'investigar'    => count( array_filter( $plan, static function ( $row ) { return 'INVESTIGAR' === ( $row['final_bucket'] ?? '' ); } ) ),
-            )
-            : ( function_exists( 'seo_analista_plan_summary' ) ? seo_analista_plan_summary( $plan ) : array() ),
-        'plan_accion'  => $actions,
-    );
-
-    // Existing sanitized JSON contract also protects the lightweight export.
-    return function_exists( 'seo_analista_json_clean_value' )
-        ? seo_analista_json_clean_value( $export )
-        : $export;
-}
-
 
 /**
  * Latest completed, site-local action plan. Never regenerate reports on read.
