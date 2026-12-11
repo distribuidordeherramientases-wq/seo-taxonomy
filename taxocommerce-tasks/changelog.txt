@@ -1,3 +1,6 @@
+= 0.1.21 (2026-12-11) =
+* Second cleanup 5/5 (#3501): Remove unused translation-output helper; retain the translation API, tasks, categories and administration. Verify removed identifiers and run existing functional regressions.
+
 = 0.1.20 (2026-11-29) =
 * Added 82 administrative gettext keys in five locales (410 entries), preserving 132 existing keys. Translated Code Check, validation, header and functional-check summary; report IDs, JSON and task data unchanged. Issue #3100.
 

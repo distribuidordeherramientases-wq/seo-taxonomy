@@ -266,28 +266,6 @@ function tccampaigns_social_image_fit_font_size($image, $font_file, $text, $max_
 
 /**
  * @param resource|\GdImage $image
- * @param string            $font_file
- * @param int               $start_size
- * @param int               $x
- * @param int               $y
- * @param int               $line_height
- * @param int               $color
- * @param array<int,string> $lines
- * @return int
- */
-function tccampaigns_social_image_draw_multiline($image, $font_file, $start_size, $x, $y, $line_height, $color, $lines)
-{
-    $current_y = $y;
-    foreach ((array) $lines as $line) {
-        $size = tccampaigns_social_image_fit_font_size($image, $font_file, (string) $line, 540, $start_size, max(12, $start_size - 10));
-        tccampaigns_social_image_draw_text($image, $font_file, $size, $x, $current_y, $color, (string) $line);
-        $current_y += $line_height;
-    }
-    return $current_y;
-}
-
-/**
- * @param resource|\GdImage $image
  * @param int               $width
  * @param int               $height
  * @param string            $top_hex
