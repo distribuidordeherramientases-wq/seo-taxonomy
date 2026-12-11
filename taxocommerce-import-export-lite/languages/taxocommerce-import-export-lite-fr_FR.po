@@ -1,7 +1,7 @@
 # TaxoCommerce Import-Export Lite gettext catalog.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Import-Export Lite 0.1.11\n"
+"Project-Id-Version: TaxoCommerce Import-Export Lite 0.1.14\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-02 00:00+0000\n"
 "PO-Revision-Date: 2026-12-02 00:00+0000\n"
@@ -826,4 +826,24 @@ msgstr "Impossible d’enregistrer le pays."
 #: includes/class-native-fields.php includes/class-manual.php
 msgid "La columna country_code permite importar y exportar el país de páginas, entradas, productos y categorías. Usa códigos de dos letras; si falta la columna o la celda está vacía, se conserva el país existente. Es la única excepción de metadatos protegidos."
 msgstr "La colonne country_code importe et exporte le pays des pages, articles, produits et catégories. Utilisez des codes à deux lettres ; si la colonne est absente ou la cellule vide, le pays existant est conservé. C’est la seule exception aux métadonnées protégées."
+
+#: includes/class-csv.php
+msgid "URL del producto externo"
+msgstr "URL du produit externe"
+
+#: includes/class-csv.php
+msgid "Texto del botón externo"
+msgstr "Texte du bouton externe"
+
+#: includes/class-csv.php
+msgid "La URL del producto externo es obligatoria."
+msgstr "L'URL du produit externe est obligatoire."
+
+#: includes/class-csv.php
+msgid "La URL del producto externo debe ser HTTPS y tener un dominio válido."
+msgstr "L'URL du produit externe doit utiliser HTTPS et comporter un domaine valide."
+
+#: includes/class-manual.php
+msgid "El tipo base de WooCommerce se exporta en type (simple, variable, external o grouped). Virtual y descargable son indicadores independientes (yes/no). El filtro por estado incluye productos afiliados: aparecen en Borradores o Publicados según su estado. Para productos external, importa external_url (HTTPS) y button_text; solo se permite la conversión explícita simple a external."
+msgstr "Le type de produit WooCommerce est exporté dans type (simple, variable, external ou grouped). Virtual et downloadable sont des indicateurs indépendants (yes/no). Le filtre d'état inclut les produits affiliés dans les brouillons ou les publications selon leur état. Pour les produits external, importez external_url (HTTPS) et button_text ; seule la conversion explicite de simple vers external est autorisée."
 
