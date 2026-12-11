@@ -90,35 +90,35 @@ $GLOBALS['product_meta'] = array(
 require dirname( __DIR__ ) . '/templates/template-supplier-price.php';
 
 $simple_reads = TCT_DB::$reads;
-tct_check( null === tct_template_supplier_price( new WC_Product( 162337, 'simple', 'https://www.vevor.es/grifo' ) ), 'Direct-sale product is untouched.' );
+tct_check( null === taxocommerce_templates_supplier_price( new WC_Product( 162337, 'simple', 'https://www.vevor.es/grifo' ) ), 'Direct-sale product is untouched.' );
 tct_check( $simple_reads === TCT_DB::$reads, 'Simple products never query supplier catalogue.' );
 
-$es = tct_template_supplier_price( new WC_Product( 162337, 'external', 'https://www.vevor.es/grifo' ) );
+$es = taxocommerce_templates_supplier_price( new WC_Product( 162337, 'external', 'https://www.vevor.es/grifo' ) );
 tct_check( is_array( $es ) && 120.9 === $es['price'] && 'EUR' === $es['currency'], 'ES 162337 uses supplier 120.90, never marked-up Woo 145.08.' );
-$fr = tct_template_supplier_price( new WC_Product( 154401, 'external', 'https://www.vevor.fr/article?utm_medium=affiliate' ) );
+$fr = taxocommerce_templates_supplier_price( new WC_Product( 154401, 'external', 'https://www.vevor.fr/article?utm_medium=affiliate' ) );
 tct_check( 131.9 === $fr['price'] && 'EUR' === $fr['currency'], 'FR chooses FR row when a product is also linked to an ES record.' );
-$us = tct_template_supplier_price( new WC_Product( 145368, 'external', 'https://www.vevor.com/machine', 'vevor-us-row-45000' ) );
+$us = taxocommerce_templates_supplier_price( new WC_Product( 145368, 'external', 'https://www.vevor.com/machine', 'vevor-us-row-45000' ) );
 tct_check( 106.63 === $us['price'] && 'USD' === $us['currency'], 'US price has correct currency; no implicit EUR conversion.' );
-$unknown = tct_template_supplier_price( new WC_Product( 9999, 'external', 'https://www.vevor.es/stock' ) );
+$unknown = taxocommerce_templates_supplier_price( new WC_Product( 9999, 'external', 'https://www.vevor.es/stock' ) );
 tct_check( is_array( $unknown ) && null === $unknown['price'], 'No supplier price => never display stale WooCommerce markup.' );
-$missing = tct_template_supplier_price( new WC_Product( 9930, 'external', 'https://www.vevor.es/other' ) );
+$missing = taxocommerce_templates_supplier_price( new WC_Product( 9930, 'external', 'https://www.vevor.es/other' ) );
 tct_check( 35.4 === $missing['price'], 'Optional saved supplier price works for products missing a catalogue row.' );
-$unlinked_vevor = tct_template_supplier_price( new WC_Product( 9901, 'external', 'https://www.vevor.es/unlinked' ) );
+$unlinked_vevor = taxocommerce_templates_supplier_price( new WC_Product( 9901, 'external', 'https://www.vevor.es/unlinked' ) );
 tct_check( is_array( $unlinked_vevor ) && null === $unlinked_vevor['price'], 'Unlinked VEVOR affiliate must not display a marked-up WooCommerce price.' );
-$unrelated = tct_template_supplier_price( new WC_Product( 9900, 'external', 'https://another-shop.example/item' ) );
+$unrelated = taxocommerce_templates_supplier_price( new WC_Product( 9900, 'external', 'https://another-shop.example/item' ) );
 tct_check( null === $unrelated, 'Other WooCommerce affiliate merchants keep their native pricing.' );
-$ambiguous = tct_template_supplier_price( new WC_Product( 9910, 'external', 'https://www.vevor.fr/item' ) );
+$ambiguous = taxocommerce_templates_supplier_price( new WC_Product( 9910, 'external', 'https://www.vevor.fr/item' ) );
 tct_check( is_array( $ambiguous ) && null === $ambiguous['price'], 'Ambiguous rows never pick an arbitrary source price.' );
-$wrong_market = tct_template_supplier_price( new WC_Product( 9950, 'external', 'https://www.vevor.fr/item' ) );
+$wrong_market = taxocommerce_templates_supplier_price( new WC_Product( 9950, 'external', 'https://www.vevor.fr/item' ) );
 tct_check( is_array( $wrong_market ) && null === $wrong_market['price'], 'Country mismatch blocks foreign supplier price.' );
 
 foreach ( array( 'template-product-desktop.php', 'template-product-mobile.php', 'template-product-us-desktop.php', 'template-product-us-mobile.php' ) as $file ) {
 	$code = file_get_contents( dirname( __DIR__ ) . '/templates/' . $file );
-	tct_check( false !== strpos( $code, 'tct_template_supplier_price( $product )' ), $file . ': supplier source bound.' );
+	tct_check( false !== strpos( $code, 'taxocommerce_templates_supplier_price( $product )' ), $file . ': supplier source bound.' );
 	tct_check( false !== strpos( $code, '$schema_active_price = $has_supplier_price_source' ), $file . ': structured price uses same source.' );
 	tct_check( false !== strpos( $code, '<?php if ($has_supplier_price_source) : ?>' ), $file . ': rendered price uses same source.' );
 }
 $pilot = file_get_contents( dirname( __DIR__ ) . '/templates/template-pilot-vevor.php' );
-tct_check( false !== strpos( $pilot, 'tct_template_supplier_price( $product )' ), 'International pilot uses supplier price.' );
+tct_check( false !== strpos( $pilot, 'taxocommerce_templates_supplier_price( $product )' ), 'International pilot uses supplier price.' );
 
 echo 'PASS: ES/FR/US supplier prices, currency, ambiguity, no stock/price writes, direct sale and four templates.' . PHP_EOL;
