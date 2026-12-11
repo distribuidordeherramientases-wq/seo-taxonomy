@@ -1,3 +1,7 @@
+= 0.4.59 (2026-12-11) =
+* Las fichas externas vinculadas a Suppliers leen el precio con IVA del catálogo del proveedor sin recargo, seleccionando mercado y moneda sin confundir enlaces ES/FR/US. Móvil, escritorio e internacionales; precio JSON-LD coherente.
+* Evitar descuentos de WooCommerce ficticios y no presentar precios sin fuente fiable. Venta directa, catálogo y precios WooCommerce no se modifican. Regresiones offline. Prefijos de funciones nuevos correctos y readme Tested up to 7.2. Issue #3513.
+
 = 0.4.58 (2026-12-10) =
 * Retirada de la pestaña Contenido SEO y de su clase de sincronización manual de descripciones. Eliminados el cargador, la ruta de administración y el endpoint de escritura. Sin cambios en descripciones, tablas, relaciones SEO ni plantillas públicas. Issue #3481.
 

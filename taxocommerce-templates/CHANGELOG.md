@@ -1,3 +1,9 @@
+## [0.4.59] — 2026-12-11 — Precio del catálogo del proveedor en fichas externas (#3513)
+
+- Las fichas de productos externos vinculados al catálogo de Suppliers muestran `precio_con_iva` del proveedor, sin margen comercial ni falso precio anterior/descuento. Se comprueba el identificador de producto, proveedor, mercado, dominio de destino y moneda, sin consultar VEVOR en cada visita.
+- Escritorio y móvil ES y US, y plantilla piloto internacional US/FR/DE/NL. La oferta JSON-LD de las fichas personalizadas utiliza el mismo precio y omite políticas de nuestra tienda y precio tachado para la oferta externa. Si el catálogo es ambiguo o no aporta un precio válido, no se presenta el PVP incrementado.
+- Los productos de venta directa y los afiliados ajenos a Suppliers mantienen su precio WooCommerce. No se modifican precios guardados, existencias, productos ni tablas. Catálogo Suppliers opcional y consultas acotadas por índice; regresiones aisladas en `tests/supplier-price-smoke.php`. Se ajustan los prefijos de las funciones y variables nuevas y se actualiza `Tested up to` a WordPress 7.2 conforme al Plugin Check. Issue #3513.
+
 ## [0.4.58] — 2026-12-10 — Retirada de Contenido SEO (#3481)
 
 - Retirada de la pestaña Contenido SEO y de su clase de sincronización manual de descripciones. Eliminados el cargador, la ruta de administración y el endpoint de escritura. Sin cambios en descripciones, tablas, relaciones SEO ni plantillas públicas. Issue #3481.
