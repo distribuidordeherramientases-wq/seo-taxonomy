@@ -17,7 +17,7 @@ final class TaxoCommerce_System_Check_Unused_Code {
     const CHUNK_BYTES = 262144;
     const MAX_DIRS = 20000;
     const TTL = 86400;
-    const SCHEMA = 1;
+    const SCHEMA = 2;
 
     public static function boot() {
         add_action( 'wp_ajax_' . self::ACTION, array( __CLASS__, 'ajax' ) );
@@ -210,26 +210,30 @@ final class TaxoCommerce_System_Check_Unused_Code {
         }
     }
 
-    /** Target the installed family, but search all installed plugin code for consumers. */
+    /** Target the active family and search only active plugin roots for consumers. */
     public static function begin( $speed ) {
         if ( ! function_exists( 'get_plugins' ) ) {
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
         $state = array(
-            'schema' => self::SCHEMA, 'status' => 'running', 'phase' => 'inventory',
+            'schema' => self::SCHEMA, 'scope' => 'active_plugins_only', 'status' => 'running', 'phase' => 'inventory',
             'speed' => max( 1, min( 5, (int) $speed ) ), 'started_at' => gmdate( 'c' ),
             'roots' => array(), 'plugins' => array(), 'dirs' => array(), 'files' => array(), 'target_files' => array(),
             'symbols' => array(), 'short' => array(), 'omitted' => array(), 'omitted_examples' => array(),
-            'excluded_dirs' => 0, 'dir_count' => 0, 'cursor' => 0, 'definitions_read' => 0, 'references_read' => 0,
+            'excluded_dirs' => 0, 'inactive_plugins_excluded' => 0, 'dir_count' => 0, 'cursor' => 0, 'definitions_read' => 0, 'references_read' => 0,
             'file_total' => 0, 'target_total' => 0, 'runtime_callbacks' => 0,
         );
         $groups = array();
         foreach ( get_plugins() as $entry => $data ) {
+            if ( ! is_plugin_active( $entry ) ) {
+                ++$state['inactive_plugins_excluded'];
+                continue;
+            }
             $folder = dirname( $entry );
             $slug = '.' === $folder ? basename( $entry, '.php' ) : $folder;
             $name = (string) ( $data['Name'] ?? '' );
             $family = (bool) preg_match( '/^taxocommerce(?:[\s_-]|$)/i', $name ) || (bool) preg_match( '/^taxocommerce(?:[_-]|$)/i', $slug );
-            $active = is_plugin_active( $entry );
+            $active = true;
             $state['plugins'][] = array( 'entry' => $entry, 'name' => $name, 'version' => (string) ( $data['Version'] ?? '' ), 'family' => $family, 'active' => $active );
             $key = '.' === $folder ? $entry : $folder;
             if ( ! isset( $groups[ $key ] ) ) {
@@ -622,11 +626,11 @@ final class TaxoCommerce_System_Check_Unused_Code {
             return strcasecmp( $a['locations'][0]['file'] . ':' . $a['name'], $b['locations'][0]['file'] . ':' . $b['name'] );
         } );
         return array(
-            'schema' => self::SCHEMA, 'started_at' => $state['started_at'], 'completed_at' => $state['completed_at'],
+            'schema' => self::SCHEMA, 'scope' => $state['scope'], 'started_at' => $state['started_at'], 'completed_at' => $state['completed_at'],
             'partial' => $state['partial'], 'plugins' => $state['plugins'], 'roots' => $state['roots'],
-            'coverage' => array( 'files_discovered' => $state['file_total'], 'reference_files_read' => $state['references_read'], 'target_files' => $state['target_total'], 'declaration_files_read' => $state['definitions_read'], 'excluded_directories' => $state['excluded_dirs'], 'omitted' => $state['omitted'], 'omitted_examples' => $state['omitted_examples'], 'runtime_callbacks_observed' => $state['runtime_callbacks'] ),
+            'coverage' => array( 'files_discovered' => $state['file_total'], 'reference_files_read' => $state['references_read'], 'target_files' => $state['target_total'], 'declaration_files_read' => $state['definitions_read'], 'excluded_directories' => $state['excluded_dirs'], 'inactive_plugins_excluded' => $state['inactive_plugins_excluded'], 'omitted' => $state['omitted'], 'omitted_examples' => $state['omitted_examples'], 'runtime_callbacks_observed' => $state['runtime_callbacks'] ),
             'limits' => array( 'files' => self::MAX_FILES, 'symbols' => self::MAX_SYMBOLS, 'file_bytes' => self::MAX_FILE_BYTES, 'directories' => self::MAX_DIRS, 'state_bytes' => self::MAX_STATE_BYTES, 'excluded_directory_names' => array( '.git', '.github', '.svn', 'node_modules', 'cache', 'logs', 'tmp', 'backups', 'uploads' ) ),
-            'limitations' => array( 'static_php_reference_sites_not_execution', 'dynamic_names_database_snippets_and_external_consumers_not_resolved', 'method_receivers_and_literal_names_may_be_ambiguous', 'runtime_callbacks_admin_ajax_context_only', 'test_and_inactive_references_reported_separately', 'vendor_definitions_excluded', 'active_and_parent_themes_only', 'no_reachability_or_dead_cycle_proof', 'magic_methods_are_review_candidates', 'multisite_requires_network_plugin_management' ),
+            'limitations' => array( 'static_php_reference_sites_not_execution', 'dynamic_names_database_snippets_and_external_consumers_not_resolved', 'method_receivers_and_literal_names_may_be_ambiguous', 'runtime_callbacks_admin_ajax_context_only', 'test_references_reported_separately', 'inactive_plugins_not_scanned', 'vendor_definitions_excluded', 'active_and_parent_themes_only', 'no_reachability_or_dead_cycle_proof', 'magic_methods_are_review_candidates', 'multisite_requires_network_plugin_management' ),
             'summary' => $summary, 'symbols' => $rows,
         );
     }
@@ -731,7 +735,7 @@ final class TaxoCommerce_System_Check_Unused_Code {
         $progress = self::progress( $state );
         $speed = $state ? $state['speed'] : 3;
         echo '<section id="tcs-unused-code" data-url="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( self::ACTION ) ) . '" data-status="' . esc_attr( $progress['status'] ) . '" data-delay="' . esc_attr( (string) $progress['delay'] ) . '" data-error="' . esc_attr__( 'Unable to save or complete the analysis. Reload to review the last saved state.', 'taxocommerce-system-check' ) . '">';
-        echo '<h2>' . esc_html__( 'Unused code', 'taxocommerce-system-check' ) . '</h2><p>' . esc_html__( 'Find functions and methods of installed TaxoCommerce plugins. Search references in WordPress core, all installed plugins, must-use plugins and the active and parent themes. Core is not required.', 'taxocommerce-system-check' ) . '</p>';
+        echo '<h2>' . esc_html__( 'Unused code', 'taxocommerce-system-check' ) . '</h2><p>' . esc_html__( 'Find functions and methods of active TaxoCommerce plugins. Search references in WordPress core, active plugins, must-use plugins and the active and parent themes. Inactive plugins are not scanned. Core is not required.', 'taxocommerce-system-check' ) . '</p>';
         echo '<p class="description">' . esc_html__( 'Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis.', 'taxocommerce-system-check' ) . '</p>';
         echo '<p><label for="tcs-unused-speed">' . esc_html__( 'Speed', 'taxocommerce-system-check' ) . '</label> <select id="tcs-unused-speed">';
         foreach ( self::speeds() as $level => $config ) {
@@ -766,6 +770,9 @@ final class TaxoCommerce_System_Check_Unused_Code {
         echo '<details><summary>' . esc_html__( 'Analysis coverage', 'taxocommerce-system-check' ) . '</summary><p>';
         /* translators: 1: declarations read, 2: target files, 3: references read, 4: discovered files. */
         echo esc_html( sprintf( __( 'Declaration files: %1$d / %2$d. Reference files: %3$d / %4$d.', 'taxocommerce-system-check' ), $report['coverage']['declaration_files_read'], $report['coverage']['target_files'], $report['coverage']['reference_files_read'], $report['coverage']['files_discovered'] ) );
+        echo '</p><p>';
+        /* translators: %1$d: number of inactive plugins excluded from the scan. */
+        echo esc_html( sprintf( __( 'Inactive plugins excluded: %1$d.', 'taxocommerce-system-check' ), $report['coverage']['inactive_plugins_excluded'] ) );
         echo '</p><ul>';
         foreach ( $report['plugins'] as $plugin ) {
             if ( $plugin['family'] ) {

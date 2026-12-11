@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.61\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.64\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taxocommerce-system-check\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3604,7 +3604,7 @@ msgid "Unused code"
 msgstr ""
 
 #: includes/class-taxocommerce-system-check-unused-code.php:734
-msgid "Find functions and methods of installed TaxoCommerce plugins. Search references in WordPress core, all installed plugins, must-use plugins and the active and parent themes. Core is not required."
+msgid "Find functions and methods of active TaxoCommerce plugins. Search references in WordPress core, active plugins, must-use plugins and the active and parent themes. Inactive plugins are not scanned. Core is not required."
 msgstr ""
 
 #: includes/class-taxocommerce-system-check-unused-code.php:735
@@ -3726,4 +3726,9 @@ msgstr ""
 
 #: includes/class-taxocommerce-system-check-user-guide.php
 msgid "Results and state are stored in the existing HTTP audit inventory. Interrupted jobs require manual resumption; no permanent watchdog is scheduled."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-unused-code.php
+#. translators: %1$d: number of inactive plugins excluded from the scan.
+msgid "Inactive plugins excluded: %1$d."
 msgstr ""

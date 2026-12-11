@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.63
+Stable tag: 0.2.64
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ TaxoCommerce System Check helps administrators investigate their WordPress insta
 * Inspect WordPress, PHP, hosting and server configuration from the administration area.
 * Review WP-Cron and Action Scheduler application jobs, their available diagnostics and eligible cancellation controls; active PHP requests cannot be forcibly terminated.
 * Run System Check's own functionality and code checks, review findings and export JSON reports.
-* System > Unused code: manually audit functions and methods of the installed TaxoCommerce family (including inactive editions), searching PHP reference locations across WordPress core, installed plugins, MU-plugins and the active/parent themes. Five browser-driven speeds, pause/resume, paginated review candidates, explicit coverage and JSON. No automatic deletion or scheduling; no proof of dead code.
+* System > Unused code: manually audit functions and methods of the active TaxoCommerce family, searching PHP reference locations across WordPress core, active plugins, MU-plugins and the active/parent themes. Inactive plugins are excluded, with their count reported separately. Start a new scan after upgrading from an all-installed snapshot; downloaded historical JSON remains unchanged. Five browser-driven speeds, pause/resume, paginated review candidates, explicit coverage and JSON. No automatic deletion or scheduling; no proof of dead code.
 * Review storage use and explicitly delete only listed, known disposable JSON/JSONL and rotated diagnostic logs older than 30 days. The bounded analysis distinguishes protected files; multisite remains read-only. No automatic JSON cleanup. Optional debug-log rotation in Storage is off by default; configure the maximum size and retained copies, then run manually or hourly via WP-Cron. A verified private archive directory on the same filesystem is required. No changes to debug settings or shared logs.
 * Run optional, bounded HTTP URL audits only when explicitly started by an administrator.
 * Run a one-click sample of anonymous public navigation against configured language and native menus; optional market metadata enriches the sample. Advanced administrator-defined rules remain available. No other TaxoCommerce plugin is required.
@@ -65,6 +65,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.64 =
+* Limit manual unused-code reports to active TaxoCommerce definitions and active plugin reference roots; keep WordPress, MU-plugins and active/parent themes. Record the excluded inactive plugin count and explicit schema 2 scope; start a new analysis after upgrading instead of resuming an old all-installed snapshot. Static references are not execution measurements, and inactive consumers require separate review before code removal. Reuse the exact one-time WP-Cron migration to retire five historical empty-argument Scrappers hooks only when neither its owner nor a registered callback is active. Preserve Google Trends, all unrelated jobs, Action Scheduler, research data and optional log rotation. No new scheduled job or automatic diagnostic. Issue #3485.
 
 = 0.2.63 =
 * Cleanup 4/6 (#3391): retire exact orphaned legacy WP-Cron hook/argument pairs only once per site, on the actual Cron bootstrap after callbacks are registered. Verify scheduled events, preserve registered callbacks and all unrelated arguments/jobs, record removal/absence/failure, and never retry indefinitely. No new schedule, no Action Scheduler or stored business-data changes. Preserve active standalone workers and log rotation.
