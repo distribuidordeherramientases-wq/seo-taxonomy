@@ -119,6 +119,9 @@ final class TaxoCommerce_Dependiente_Academy {
             'load_last'=>array(),
             'identity_backfill_done'=>0,
             'identity_backfill_total'=>0,
+            'individual_parent'=>array(),
+            'individual_snapshots'=>array(),
+            'individual_linguist_started'=>false,
         );
     }
 
@@ -296,7 +299,12 @@ final class TaxoCommerce_Dependiente_Academy {
 
         // L1 learns categories even without products; later empty lessons
         // are recorded as skipped rather than blocking the whole curriculum.
-        if('thresholds'===$action){
+        if('start_individual'===$action){
+            $lesson=isset($_POST['lesson']) && is_scalar($_POST['lesson']) ? absint(wp_unslash($_POST['lesson'])) : 0;
+            $result=self::start_individual($lesson);
+        }elseif('exit_individual'===$action){
+            $result=self::exit_individual();
+        }elseif('thresholds'===$action){
             $values=isset($_POST['thresholds']) && is_array($_POST['thresholds'])
                 ? map_deep(wp_unslash($_POST['thresholds']),'sanitize_text_field')
                 : array();
@@ -360,6 +368,9 @@ final class TaxoCommerce_Dependiente_Academy {
                         delete_option('tcd_learning_stop');
                         delete_option(self::WATCHDOG);
                         $next=$lesson+1;
+                        if(!empty($state['individual_parent'])){
+                            self::finish_individual($state,$snapshot_id,true);
+                        }else{
                         self::save(array(
                             'lesson'=>$next,
                             'phase'=>$next<=10?'snapshot':'interpreter',
@@ -372,6 +383,7 @@ final class TaxoCommerce_Dependiente_Academy {
                             ),
                         ));
                         self::queue();
+                        }
                         self::log('quality_accepted_by_owner',array(
                             'user_id'=>get_current_user_id(),
                             'lesson'=>$lesson,'snapshot_id'=>$snapshot_id,
@@ -415,6 +427,7 @@ final class TaxoCommerce_Dependiente_Academy {
             $snapshot=$lesson?self::snapshot_for_lesson($lesson):array();
             if(
                 $snapshot
+                && absint($state['snapshot_id']??0)===absint($snapshot['id']??0)
                 && 'quality_failed'===(string)($snapshot['status']??'')
                 && class_exists('TaxoCommerce_Dependiente_Intelligence',false)
                 && method_exists('TaxoCommerce_Dependiente_Intelligence','prepare_quality_retry')
@@ -437,7 +450,7 @@ final class TaxoCommerce_Dependiente_Academy {
             self::save($changes);
             self::queue();
             self::log('started',array('lesson'=>$state['lesson'],'phase'=>$state['phase'],'run'=>$run,'quality_retry'=>$retry));
-        }elseif('restart'===$action && in_array($state['status'],array('idle','stopped','error','completed'),true)){
+        }elseif('restart'===$action && empty($state['individual_parent']) && in_array($state['status'],array('idle','stopped','error','completed'),true)){
             $m12_locked = false;
             try {
                 $m12_locked = ! class_exists( 'TaxoCommerce_Dependiente_Continuous_Training', false ) || TaxoCommerce_Dependiente_Continuous_Training::acquire();
@@ -461,6 +474,113 @@ final class TaxoCommerce_Dependiente_Academy {
         if($result)$redirect=add_query_arg('tcd_result',$result,$redirect);
         wp_safe_redirect($redirect);
         exit;
+    }
+
+    /** Individual lessons use a fresh run and preserve the original course
+     * cursor. A new snapshot is never a full-course reset. */
+    public static function individual_active() {
+        return !empty(self::state()['individual_parent']);
+    }
+
+    private static function individual_lock() {
+        $lock=(string)get_option(self::LOCK,'');
+        $started=absint(explode(':',$lock,2)[0]);
+        if($lock && (!$started || time()-$started>=self::LOCK_TTL)) self::release_lock_if_owned($lock);
+        $owner=time().':'.wp_generate_uuid4();
+        return add_option(self::LOCK,$owner,'',false)?$owner:'';
+    }
+
+    public static function can_start_individual($state=null) {
+        $state=is_array($state)?$state:self::state();
+        return empty($state['individual_parent']) && in_array((string)($state['status']??''),array('idle','stopped','error','completed','paused'),true);
+    }
+
+    public static function individual_state($state,$lesson,$run) {
+        $parent=$state;
+        $parent['individual_parent']=array();
+        // Preserve learned material even if the first action was an isolated
+        // lesson rather than the sequential course's Start button.
+        if(empty($parent['run_id']))$parent['run_id']=wp_generate_uuid4();
+        return array_merge(self::initial_state(),array(
+            'run_id'=>$run,'lesson'=>$lesson,'phase'=>11===$lesson?'interpreter':'snapshot',
+            'status'=>'running','individual_parent'=>$parent,
+            'individual_snapshots'=>(array)($parent['individual_snapshots']??array()),
+            'last_message'=>sprintf('L%d · formación individual. No se reinician las demás lecciones.',$lesson),
+        ));
+    }
+
+    public static function start_individual($lesson) {
+        $lesson=absint($lesson);
+        if($lesson<1 || $lesson>11)return 'individual_rejected';
+        $owner=self::individual_lock();
+        if(!$owner)return 'individual_busy';
+        $m12_locked=false;
+        try{
+            $state=self::state();
+            if(!self::can_start_individual($state))return 'individual_busy';
+            $m12_locked=!class_exists('TaxoCommerce_Dependiente_Continuous_Training',false)||TaxoCommerce_Dependiente_Continuous_Training::acquire();
+            if(!$m12_locked || (class_exists('TaxoCommerce_Dependiente_Continuous_Training',false)&&TaxoCommerce_Dependiente_Continuous_Training::busy()))return 'm12_busy';
+            if(class_exists('TaxoCommerce_Dependiente_Original_Linguista',false)&&'running'===(string)(TaxoCommerce_Dependiente_Original_Linguista::state()['status']??''))return 'individual_busy';
+            wp_clear_scheduled_hook(self::CRON_HOOK);
+            delete_option('tcd_learning_stop');
+            delete_option(self::WATCHDOG);
+            // The paused original quality checkpoint is deliberately rebuilt
+            // if resumed, because a selected lesson may change its evidence.
+            delete_option(TaxoCommerce_Dependiente_Intelligence::QUALITY_PROGRESS);
+            delete_option(TaxoCommerce_Dependiente_Intelligence::L2_IDENTITY_BACKFILL);
+            self::save(self::individual_state($state,$lesson,wp_generate_uuid4()));
+            self::queue(1);
+            self::log('individual_started',array('lesson'=>$lesson));
+            return 'individual_started';
+        }finally{
+            if($m12_locked&&class_exists('TaxoCommerce_Dependiente_Continuous_Training',false))TaxoCommerce_Dependiente_Continuous_Training::release();
+            self::release_lock_if_owned($owner);
+        }
+    }
+
+    /** Return to the preserved parent course after just the selected lesson. */
+    public static function individual_return_state($state,$snapshot_id,$completed) {
+        $parent=(array)($state['individual_parent']??array());
+        if(!$parent)return $state;
+        $lesson=absint($state['lesson']??0);
+        $map=(array)($parent['individual_snapshots']??array());
+        if($snapshot_id && $lesson<=10)$map[$lesson]=absint($snapshot_id);
+        $parent['individual_snapshots']=$map;
+        $parent['individual_parent']=array();
+        $parent['individual_linguist_started']=false;
+        // A stopped sequential course may have been blocked on precisely the
+        // lesson now completed independently. Advance its cursor, but do not
+        // launch another lesson automatically.
+        if($completed && in_array((string)($parent['status']??''),array('stopped','error','paused'),true) && $lesson===absint($parent['lesson']??0)){
+            $next=$lesson+1;
+            $parent=array_merge($parent,array('lesson'=>$next,'status'=>'stopped','phase'=>$next<=10?'snapshot':(11===$next?'interpreter':'maintenance'),'snapshot_id'=>0,'snapshot_cursor'=>0,'learning_cursor'=>0,'identity_backfill_done'=>0,'identity_backfill_total'=>0,'last_error'=>''));
+        }
+        $parent['last_message']=$completed
+            ?sprintf('L%d · formación individual finalizada. El resto del curso se conserva.',$lesson)
+            :sprintf('L%d · ejecución individual detenida; se conservan los registros y la auditoría sin aprobarla automáticamente.',$lesson);
+        return $parent;
+    }
+
+    private static function finish_individual($state,$snapshot_id,$completed) {
+        $parent=self::individual_return_state($state,$snapshot_id,$completed);
+        delete_option('tcd_learning_stop');
+        delete_option(self::WATCHDOG);
+        wp_clear_scheduled_hook(self::CRON_HOOK);
+        self::save($parent);
+        self::log($completed?'individual_completed':'individual_exited',array('lesson'=>$state['lesson'],'snapshot_id'=>$snapshot_id));
+    }
+
+    public static function exit_individual() {
+        $owner=self::individual_lock();
+        if(!$owner)return 'individual_busy';
+        try{
+            $state=self::state();
+            if(empty($state['individual_parent'])||'running'===(string)$state['status'])return 'individual_rejected';
+            self::finish_individual($state,absint($state['snapshot_id']??0),false);
+            return 'individual_exited';
+        }finally{
+            self::release_lock_if_owned($owner);
+        }
     }
 
     private static function clear_learning_tables(){
@@ -609,7 +729,8 @@ final class TaxoCommerce_Dependiente_Academy {
         self::trace('DEBUG','lock_acquired');
         update_option( self::LAST_TICK, time(), false );
         try{
-            self::run_one($state);
+            $current=self::state();
+            if('running'===(string)$current['status'] && $current['run_id']===$state['run_id'] && get_option('tcd_learning_stop','')!==$current['run_id']) self::run_one($current);
         }finally{
             if(self::release_lock_if_owned($owner))self::trace('DEBUG','lock_released');
             else self::trace('WARN','lock_ownership_changed');
@@ -637,9 +758,18 @@ final class TaxoCommerce_Dependiente_Academy {
             // L11 runs the original linguistic curriculum under the Academy
             // scheduler and the same five-level CPU load policy as L1-L10.
             try {
+                if(!empty($state['individual_parent']) && empty($state['individual_linguist_started'])){
+                    $started=TaxoCommerce_Dependiente_Original_Linguista::process_control_start_from('',true);
+                    if(is_wp_error($started))throw new RuntimeException($started->get_error_message());
+                    self::save(array('individual_linguist_started'=>true));
+                }
                 $ling=TaxoCommerce_Dependiente_Original_Linguista::state();
                 $status=(string)($ling['status']??'stopped');
                 if('completed'===$status){
+                    if(!empty($state['individual_parent'])){
+                        self::finish_individual(self::state(),0,true);
+                        return;
+                    }
                     self::save(array('lesson'=>12,'phase'=>'maintenance','status'=>'running',
                         'last_error'=>'','last_message'=>'L11 · Formación lingüística completada.'));
                     self::log('l11_completed',array('progress'=>100));
@@ -708,7 +838,7 @@ final class TaxoCommerce_Dependiente_Academy {
             'batch'=>TaxoCommerce_Dependiente_Load::batch_size(),
         ));
         try{
-            $backfill=TaxoCommerce_Dependiente_Intelligence::backfill_next_missing($lesson);
+            $backfill=empty($state['individual_parent'])?TaxoCommerce_Dependiente_Intelligence::backfill_next_missing($lesson):false;
             if(is_wp_error($backfill))throw new RuntimeException( esc_html( $backfill->get_error_message()) );
             if(is_array($backfill)){
                 $processed=absint($backfill['count']??0);
@@ -798,6 +928,11 @@ final class TaxoCommerce_Dependiente_Academy {
         ), array( 'id' => $snapshot_id ) ) ) {
             self::trace_db_error( 'snapshot_skip_empty', self::snapshots_table() );
             throw new RuntimeException( 'No se pudo registrar la omisión de la lección vacía.' );
+        }
+        if(!empty($state['individual_parent'])){
+            self::finish_individual($state,$snapshot_id,true);
+            self::log('lesson_skipped_empty',array('lesson'=>$lesson,'snapshot_id'=>$snapshot_id));
+            return 0;
         }
         $next = $lesson + 1;
         $next_label = $next <= 10 ? 'L' . $next : 'M11';
@@ -969,7 +1104,9 @@ final class TaxoCommerce_Dependiente_Academy {
                 'learned_at'=>current_time('mysql'),
             );
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Academy updates or inspects mutable plugin-owned lesson/snapshot tables; direct $wpdb is required and live state must not be cached.
-            if(false===$wpdb->replace(self::knowledge_table(),$knowledge)){
+            $individual=!empty($state['individual_parent']);
+            $written=$individual?self::upsert_maintenance_item($lesson,$item):$wpdb->replace(self::knowledge_table(),$knowledge);
+            if(false===$written){
                 self::trace_db_error('knowledge_write',self::knowledge_table());
                 throw new RuntimeException( esc_html( 'Error al guardar conocimiento de L'.$lesson.'.') );
             }
@@ -983,7 +1120,7 @@ final class TaxoCommerce_Dependiente_Academy {
                 self::trace('DEBUG','intelligence_learn_begin',array(
                     'lesson'=>$lesson,'source_type'=>$knowledge['source_type'],'source_id'=>$knowledge['source_id'],
                 ));
-                TaxoCommerce_Dependiente_Intelligence::learn_item($lesson,$item,$snapshot_id);
+                TaxoCommerce_Dependiente_Intelligence::learn_item($lesson,$item,$snapshot_id,$individual);
                 self::trace('DEBUG','intelligence_learn_end',array(
                     'lesson'=>$lesson,'source_type'=>$knowledge['source_type'],'source_id'=>$knowledge['source_id'],
                 ));
@@ -1115,6 +1252,11 @@ final class TaxoCommerce_Dependiente_Academy {
         $wpdb->update(self::snapshots_table(),array(
             'status'=>'completed','completed_at'=>current_time('mysql'),
         ),array('id'=>$snapshot_id));
+        if(!empty($state['individual_parent'])){
+            self::finish_individual($state,$snapshot_id,true);
+            self::log('lesson_completed',array('lesson'=>$lesson,'snapshot_id'=>$snapshot_id,'pass_any_ratio'=>(float)($quality['pass_any_ratio']??0)));
+            return max(1,absint($step['batch_evaluated']??1));
+        }
         $next=$lesson+1;
         self::save(array(
             'lesson'=>$next,'phase'=>$next<=10?'snapshot':'interpreter','snapshot_id'=>0,'snapshot_cursor'=>0,'learning_cursor'=>0,
@@ -1150,14 +1292,26 @@ final class TaxoCommerce_Dependiente_Academy {
 
     public static function snapshot_for_lesson($lesson){
         global $wpdb;
-        $run=(string)(self::state()['run_id']??'');
+        $state=self::state();
+        $lesson=absint($lesson);
+        $selected=!empty($state['individual_parent']) && $lesson===absint($state['lesson']??0);
+        $course=!empty($state['individual_parent']) && !$selected ? $state['individual_parent'] : $state;
+        $run=(string)($course['run_id']??'');
         if(!$run)return array();
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Academy updates or inspects mutable plugin-owned lesson/snapshot tables; direct $wpdb is required and live state must not be cached.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the selected run's real snapshot.
         $row=$wpdb->get_row($wpdb->prepare(
             'SELECT * FROM %i WHERE run_id=%s AND lesson=%d ORDER BY id DESC LIMIT 1',
-            self::snapshots_table(),$run,absint($lesson)
+            self::snapshots_table(),$run,$lesson
         ),ARRAY_A);
-        return is_array($row)?$row:array();
+        $row=is_array($row)?$row:array();
+        if($selected)return $row;
+        $override=absint($state['individual_snapshots'][$lesson]??0);
+        $current=absint($course['lesson']??0)===$lesson && absint($course['snapshot_id']??0)===absint($row['id']??0) && !empty($row);
+        if(!$current && $override>absint($row['id']??0)){
+            $new=self::snapshot($override);
+            if(absint($new['lesson']??0)===$lesson)return $new;
+        }
+        return $row;
     }
 
     public static function counts(){
