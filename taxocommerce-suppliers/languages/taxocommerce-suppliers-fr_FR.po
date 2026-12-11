@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.49\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.51\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2882,3 +2882,104 @@ msgstr "Régulation adaptative et processus persistant"
 msgid "The worker uses TCSUP_Stock_Job::limits() for request ceilings, spacing, HTTP time budget, block rests and repeated-error cooldowns. Each invocation makes at most one network request. The persisted level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due and hosts fields preserve adaptive state and deferrals. The installation lock, token and step protect checkpoints; Action Scheduler or WP-Cron dispatches the next step without sleeping in PHP. The same limits table is rendered in the configuration help; the global JSON exposes the requested/effective level and recent pacing diagnostics."
 msgstr "Le processus utilise TCSUP_Stock_Job::limits() pour les plafonds de requêtes, les intervalles, le budget de temps HTTP, les pauses de bloc et les délais après erreurs répétées. Chaque invocation effectue au plus une requête réseau. Les champs persistants level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due et hosts conservent l'état adaptatif et les reports. Le verrou de l'installation, token et step protègent les points de reprise ; Action Scheduler ou WP-Cron programme l'étape suivante sans mettre PHP en veille. Le même tableau de limites apparaît dans l'aide de configuration ; le JSON global expose les niveaux demandé et effectif et les diagnostics récents de régulation."
 
+msgid "Calculating proposed prices..."
+msgstr "Calcul des prix proposés…"
+
+msgid "Prices ready for confirmation:"
+msgstr "Prix prêts à être confirmés :"
+
+msgid "Apply all proposed price changes to the selected supplier? No supplier costs will be changed."
+msgstr "Appliquer toutes les modifications de prix proposées pour le fournisseur sélectionné ? Les coûts du fournisseur resteront inchangés."
+
+msgid "Prices include tax"
+msgstr "Prix TTC"
+
+msgid "Prices exclude tax"
+msgstr "Prix hors taxes"
+
+msgid "Ready"
+msgstr "Prêt"
+
+msgid "Applied"
+msgstr "Appliqué"
+
+msgid "Changed since preview; skipped"
+msgstr "Modifié depuis l’aperçu ; ignoré"
+
+msgid "Error; review the product"
+msgstr "Erreur ; vérifier le produit"
+
+msgid "Applied:"
+msgstr "Appliqués :"
+
+msgid "Skipped:"
+msgstr "Ignorés :"
+
+msgid "Errors:"
+msgstr "Erreurs :"
+
+msgid "Preview cancelled. No prices changed."
+msgstr "Aperçu annulé. Aucun prix modifié."
+
+msgid "Stopped. Completed price changes are retained."
+msgstr "Arrêté. Les modifications de prix déjà effectuées sont conservées."
+
+msgid "Recalculate to review any remaining changes."
+msgstr "Recalculer pour vérifier les modifications restantes."
+
+msgid "Recalculate prices"
+msgstr "Recalculer les prix"
+
+msgid "Save margins changes the defaults only. Recalculate previews prices for the selected supplier and applied filters, including other pages. It does not save margins or change products. Confirm the preview to change WooCommerce prices only. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Enregistrer les marges modifie uniquement les valeurs par défaut. Le recalcul affiche les prix du fournisseur sélectionné et des filtres appliqués, y compris les autres pages. Il n’enregistre pas les marges et ne modifie aucun produit. Confirmez pour modifier uniquement les prix WooCommerce. Vérifiez les règles applicables au prix antérieur avant d’annoncer une réduction."
+
+msgid "Proposed WooCommerce prices"
+msgstr "Prix WooCommerce proposés"
+
+msgid "Accept all price changes"
+msgstr "Accepter toutes les modifications de prix"
+
+msgid "Cancel / stop"
+msgstr "Annuler / arrêter"
+
+msgid "Keep this screen open while processing. Cancellation after confirmation stops future batches; completed changes are retained. External products, ambiguous links and invalid costs are excluded."
+msgstr "Gardez cet écran ouvert pendant le traitement. Une annulation après confirmation arrête les lots suivants ; les modifications effectuées sont conservées. Les produits externes, liens ambigus et coûts non valides sont exclus."
+
+msgid "Proposed regular price"
+msgstr "Prix normal proposé"
+
+msgid "Proposed sale price"
+msgstr "Prix promotionnel proposé"
+
+msgid "Select one supplier and enter valid margins."
+msgstr "Sélectionnez un fournisseur et saisissez des marges valides."
+
+msgid "No matching references, or more than 2,000 references. Narrow the filters and try again."
+msgstr "Aucune référence correspondante ou plus de 2 000 références. Affinez les filtres et réessayez."
+
+msgid "Not eligible for direct-sale repricing."
+msgstr "Non éligible au recalcul du prix de vente directe."
+
+msgid "Ambiguous supplier link."
+msgstr "Lien fournisseur ambigu."
+
+msgid "Scheduled sale; review manually."
+msgstr "Promotion programmée ; vérifier manuellement."
+
+msgid "Missing or invalid supplier cost."
+msgstr "Coût fournisseur manquant ou non valide."
+
+msgid "Preview expired. Recalculate before applying prices."
+msgstr "Aperçu expiré. Recalculez avant d’appliquer les prix."
+
+msgid "Store price settings changed. Recalculate before applying prices."
+msgstr "Les paramètres de prix de la boutique ont changé. Recalculez avant d’appliquer les prix."
+
+msgid "Invalid operation"
+msgstr "Opération non valide"
+
+msgid "Another price request is active. Try again."
+msgstr "Une autre demande de prix est en cours. Réessayez."
+
+msgid "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
+msgstr "Sélectionnez un fournisseur, appliquez les filtres, saisissez les marges et cliquez sur Recalculer les prix. Vérifiez les prix WooCommerce actuels et proposés, puis confirmez ou annulez. L’opération utilise la base fiscale de saisie des prix de la boutique ; elle n’enregistre pas les marges globales, ne valide pas l’inventaire et ne modifie ni les coûts ni le stock. Gardez l’écran ouvert pendant le traitement. Un arrêt après confirmation conserve les modifications effectuées."

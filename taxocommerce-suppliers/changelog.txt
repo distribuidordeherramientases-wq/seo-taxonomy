@@ -1,3 +1,6 @@
+= 0.2.51 (2026-12-11) =
+* Preview filtered supplier direct-sale prices in blocks of 15, using current entered margins and the WooCommerce tax-entry setting. Show current and proposed prices, require explicit confirmation before writing, skip invalid costs, affiliate/external products, ambiguous links and scheduled sales, and revalidate the preview before each write. Preserve supplier costs, stock, content, status and selection; use WooCommerce CRUD and existing price history. Browser-driven processing; stop retains completed batches. Global default margins remain a separate action. Issue #3515.
+
 = 0.2.50 (2026-12-11) =
 * Second cleanup 5/5 (#3501): Remove unused private CSV template mapping method; retain the active template import, validation and mapping engine. Verify removed identifiers and run existing functional regressions.
 

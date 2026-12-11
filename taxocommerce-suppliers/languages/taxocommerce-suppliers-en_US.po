@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.49\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.51\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2882,3 +2882,104 @@ msgstr "Adaptive pacing and persistent worker"
 msgid "The worker uses TCSUP_Stock_Job::limits() for request ceilings, spacing, HTTP time budget, block rests and repeated-error cooldowns. Each invocation makes at most one network request. The persisted level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due and hosts fields preserve adaptive state and deferrals. The installation lock, token and step protect checkpoints; Action Scheduler or WP-Cron dispatches the next step without sleeping in PHP. The same limits table is rendered in the configuration help; the global JSON exposes the requested/effective level and recent pacing diagnostics."
 msgstr "The worker uses TCSUP_Stock_Job::limits() for request ceilings, spacing, HTTP time budget, block rests and repeated-error cooldowns. Each invocation makes at most one network request. The persisted level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due and hosts fields preserve adaptive state and deferrals. The installation lock, token and step protect checkpoints; Action Scheduler or WP-Cron dispatches the next step without sleeping in PHP. The same limits table is rendered in the configuration help; the global JSON exposes the requested/effective level and recent pacing diagnostics."
 
+msgid "Calculating proposed prices..."
+msgstr "Calculating proposed prices..."
+
+msgid "Prices ready for confirmation:"
+msgstr "Prices ready for confirmation:"
+
+msgid "Apply all proposed price changes to the selected supplier? No supplier costs will be changed."
+msgstr "Apply all proposed price changes to the selected supplier? No supplier costs will be changed."
+
+msgid "Prices include tax"
+msgstr "Prices include tax"
+
+msgid "Prices exclude tax"
+msgstr "Prices exclude tax"
+
+msgid "Ready"
+msgstr "Ready"
+
+msgid "Applied"
+msgstr "Applied"
+
+msgid "Changed since preview; skipped"
+msgstr "Changed since preview; skipped"
+
+msgid "Error; review the product"
+msgstr "Error; review the product"
+
+msgid "Applied:"
+msgstr "Applied:"
+
+msgid "Skipped:"
+msgstr "Skipped:"
+
+msgid "Errors:"
+msgstr "Errors:"
+
+msgid "Preview cancelled. No prices changed."
+msgstr "Preview cancelled. No prices changed."
+
+msgid "Stopped. Completed price changes are retained."
+msgstr "Stopped. Completed price changes are retained."
+
+msgid "Recalculate to review any remaining changes."
+msgstr "Recalculate to review any remaining changes."
+
+msgid "Recalculate prices"
+msgstr "Recalculate prices"
+
+msgid "Save margins changes the defaults only. Recalculate previews prices for the selected supplier and applied filters, including other pages. It does not save margins or change products. Confirm the preview to change WooCommerce prices only. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Save margins changes the defaults only. Recalculate previews prices for the selected supplier and applied filters, including other pages. It does not save margins or change products. Confirm the preview to change WooCommerce prices only. Review applicable prior-price requirements before advertising a reduction."
+
+msgid "Proposed WooCommerce prices"
+msgstr "Proposed WooCommerce prices"
+
+msgid "Accept all price changes"
+msgstr "Accept all price changes"
+
+msgid "Cancel / stop"
+msgstr "Cancel / stop"
+
+msgid "Keep this screen open while processing. Cancellation after confirmation stops future batches; completed changes are retained. External products, ambiguous links and invalid costs are excluded."
+msgstr "Keep this screen open while processing. Cancellation after confirmation stops future batches; completed changes are retained. External products, ambiguous links and invalid costs are excluded."
+
+msgid "Proposed regular price"
+msgstr "Proposed regular price"
+
+msgid "Proposed sale price"
+msgstr "Proposed sale price"
+
+msgid "Select one supplier and enter valid margins."
+msgstr "Select one supplier and enter valid margins."
+
+msgid "No matching references, or more than 2,000 references. Narrow the filters and try again."
+msgstr "No matching references, or more than 2,000 references. Narrow the filters and try again."
+
+msgid "Not eligible for direct-sale repricing."
+msgstr "Not eligible for direct-sale repricing."
+
+msgid "Ambiguous supplier link."
+msgstr "Ambiguous supplier link."
+
+msgid "Scheduled sale; review manually."
+msgstr "Scheduled sale; review manually."
+
+msgid "Missing or invalid supplier cost."
+msgstr "Missing or invalid supplier cost."
+
+msgid "Preview expired. Recalculate before applying prices."
+msgstr "Preview expired. Recalculate before applying prices."
+
+msgid "Store price settings changed. Recalculate before applying prices."
+msgstr "Store price settings changed. Recalculate before applying prices."
+
+msgid "Invalid operation"
+msgstr "Invalid operation"
+
+msgid "Another price request is active. Try again."
+msgstr "Another price request is active. Try again."
+
+msgid "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
+msgstr "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."

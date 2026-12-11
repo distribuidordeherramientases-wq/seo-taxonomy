@@ -36,6 +36,7 @@ final class TCSUP_Admin {
 		add_action( 'wp_ajax_tcsup_inventory_export', array( __CLASS__, 'inventory_export_batch' ) );
 		TCSUP_Inventory_Export::boot();
 		TCSUP_Inventory_Acceptance::boot();
+		TCSUP_Price_Preview::boot();
 	}
 
 	/** Retain the bounded read-only AJAX API; the persistent worker shares its query. */
@@ -151,6 +152,32 @@ final class TCSUP_Admin {
 			wp_localize_script( 'tcsup-url-sync', 'tcsupSyncStrings', array(
 				'stopped' => __( 'Stopped', 'taxocommerce-suppliers' ),
 				'done' => __( 'Completed', 'taxocommerce-suppliers' ),
+				'error' => __( 'Server request failed.', 'taxocommerce-suppliers' ),
+			) );
+		}
+		if ( 'prices' === self::active_tab() ) {
+			wp_enqueue_script( 'taxocommerce-suppliers-price-preview', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/price-preview.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
+			wp_localize_script( 'taxocommerce-suppliers-price-preview', 'tcsupPricePreview', array(
+				'calculating' => __( 'Calculating proposed prices...', 'taxocommerce-suppliers' ),
+				'previewDone' => __( 'Prices ready for confirmation:', 'taxocommerce-suppliers' ),
+				'confirm' => __( 'Apply all proposed price changes to the selected supplier? No supplier costs will be changed.', 'taxocommerce-suppliers' ),
+				'includingTax' => __( 'Prices include tax', 'taxocommerce-suppliers' ),
+				'saleMargin' => __( 'Default sale margin %', 'taxocommerce-suppliers' ),
+				'regularMargin' => __( 'Default regular margin %', 'taxocommerce-suppliers' ),
+				'excludingTax' => __( 'Prices exclude tax', 'taxocommerce-suppliers' ),
+				'ready' => __( 'Ready', 'taxocommerce-suppliers' ),
+				'unchanged' => __( 'Unchanged', 'taxocommerce-suppliers' ),
+				'skip' => __( 'Skipped', 'taxocommerce-suppliers' ),
+				'applied' => __( 'Applied', 'taxocommerce-suppliers' ),
+				'skipped' => __( 'Changed since preview; skipped', 'taxocommerce-suppliers' ),
+				'errors' => __( 'Error; review the product', 'taxocommerce-suppliers' ),
+				'appliedCount' => __( 'Applied:', 'taxocommerce-suppliers' ),
+				'skippedCount' => __( 'Skipped:', 'taxocommerce-suppliers' ),
+				'errorCount' => __( 'Errors:', 'taxocommerce-suppliers' ),
+				'completed' => __( 'Completed', 'taxocommerce-suppliers' ),
+				'cancelled' => __( 'Preview cancelled. No prices changed.', 'taxocommerce-suppliers' ),
+				'stopped' => __( 'Stopped. Completed price changes are retained.', 'taxocommerce-suppliers' ),
+				'retry' => __( 'Recalculate to review any remaining changes.', 'taxocommerce-suppliers' ),
 				'error' => __( 'Server request failed.', 'taxocommerce-suppliers' ),
 			) );
 		}
@@ -953,8 +980,36 @@ final class TCSUP_Admin {
 				<label><?php esc_html_e( 'Default sale margin %', 'taxocommerce-suppliers' ); ?> <input type="number" step="0.01" name="sale_margin" value="<?php echo esc_attr( $sale_margin ); ?>"></label>
 				<label><?php esc_html_e( 'Default regular margin %', 'taxocommerce-suppliers' ); ?> <input type="number" step="0.01" name="regular_margin" value="<?php echo esc_attr( $regular_margin ); ?>"></label>
 				<button class="button"><?php esc_html_e( 'Save margins', 'taxocommerce-suppliers' ); ?></button>
+				<button type="button" class="button" id="tcsup-recalculate-prices"><?php esc_html_e( 'Recalculate prices', 'taxocommerce-suppliers' ); ?></button>
 			</form>
 			<?php self::filter_bar( 'prices', true ); ?>
+			<p class="description"><?php esc_html_e( 'Save margins changes the defaults only. Recalculate previews prices for the selected supplier and applied filters, including other pages. It does not save margins or change products. Confirm the preview to change WooCommerce prices only. Review applicable prior-price requirements before advertising a reduction.', 'taxocommerce-suppliers' ); ?></p>
+			<div id="tcsup-price-preview" hidden data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_price_preview' ) ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
+				<form>
+					<?php foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) : ?>
+						<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( self::request_filter( $key ) ); ?>">
+					<?php endforeach; ?>
+				</form>
+				<h3><?php esc_html_e( 'Proposed WooCommerce prices', 'taxocommerce-suppliers' ); ?></h3>
+				<p data-basis></p>
+				<p role="status" aria-live="polite"></p>
+				<p>
+					<button type="button" class="button button-primary" data-confirm disabled><?php esc_html_e( 'Accept all price changes', 'taxocommerce-suppliers' ); ?></button>
+					<button type="button" class="button" data-cancel><?php esc_html_e( 'Cancel / stop', 'taxocommerce-suppliers' ); ?></button>
+				</p>
+				<p class="description"><?php esc_html_e( 'Keep this screen open while processing. Cancellation after confirmation stops future batches; completed changes are retained. External products, ambiguous links and invalid costs are excluded.', 'taxocommerce-suppliers' ); ?></p>
+				<div class="tcsup-scroll"><table class="widefat striped">
+					<thead><tr>
+						<th><?php esc_html_e( 'Product', 'taxocommerce-suppliers' ); ?></th>
+						<th><?php esc_html_e( 'Supplier cost', 'taxocommerce-suppliers' ); ?></th>
+						<th><?php esc_html_e( 'Woo regular', 'taxocommerce-suppliers' ); ?></th>
+						<th><?php esc_html_e( 'Woo sale', 'taxocommerce-suppliers' ); ?></th>
+						<th><?php esc_html_e( 'Proposed regular price', 'taxocommerce-suppliers' ); ?></th>
+						<th><?php esc_html_e( 'Proposed sale price', 'taxocommerce-suppliers' ); ?></th>
+						<th><?php esc_html_e( 'Status', 'taxocommerce-suppliers' ); ?></th>
+					</tr></thead><tbody></tbody>
+				</table></div>
+			</div>
 			<div class="tcsup-price-list">
 			<?php foreach ( $rows as $row ) : ?>
 				<?php

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.49\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.51\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2882,3 +2882,104 @@ msgstr "Adaptive Taktung und persistenter Worker"
 msgid "The worker uses TCSUP_Stock_Job::limits() for request ceilings, spacing, HTTP time budget, block rests and repeated-error cooldowns. Each invocation makes at most one network request. The persisted level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due and hosts fields preserve adaptive state and deferrals. The installation lock, token and step protect checkpoints; Action Scheduler or WP-Cron dispatches the next step without sleeping in PHP. The same limits table is rendered in the configuration help; the global JSON exposes the requested/effective level and recent pacing diagnostics."
 msgstr "Der Worker verwendet TCSUP_Stock_Job::limits() für Anfrageobergrenzen, Abstände, HTTP-Zeitbudget, Blockpausen und Wartezeiten bei wiederholten Fehlern. Jeder Aufruf führt höchstens eine Netzwerkanfrage aus. Die persistenten Felder level, effective, pace_host, healthy_streak, batch_items, batch_seconds, due und hosts erhalten den adaptiven Zustand und Verschiebungen. Installationssperre, token und step schützen die Checkpoints; Action Scheduler oder WP-Cron plant den nächsten Schritt ohne PHP-Schlafpause. Dieselbe Grenzwerttabelle erscheint in der Konfigurationshilfe; das globale JSON enthält die angeforderte und effektive Stufe sowie aktuelle Taktungsdiagnosen."
 
+msgid "Calculating proposed prices..."
+msgstr "Vorgeschlagene Preise werden berechnet…"
+
+msgid "Prices ready for confirmation:"
+msgstr "Preise zur Bestätigung bereit:"
+
+msgid "Apply all proposed price changes to the selected supplier? No supplier costs will be changed."
+msgstr "Alle vorgeschlagenen Preisänderungen für den ausgewählten Lieferanten anwenden? Die Lieferantenkosten bleiben unverändert."
+
+msgid "Prices include tax"
+msgstr "Preise inklusive Steuer"
+
+msgid "Prices exclude tax"
+msgstr "Preise ohne Steuer"
+
+msgid "Ready"
+msgstr "Bereit"
+
+msgid "Applied"
+msgstr "Angewendet"
+
+msgid "Changed since preview; skipped"
+msgstr "Seit der Vorschau geändert; übersprungen"
+
+msgid "Error; review the product"
+msgstr "Fehler; Produkt prüfen"
+
+msgid "Applied:"
+msgstr "Angewendet:"
+
+msgid "Skipped:"
+msgstr "Übersprungen:"
+
+msgid "Errors:"
+msgstr "Fehler:"
+
+msgid "Preview cancelled. No prices changed."
+msgstr "Vorschau abgebrochen. Keine Preise geändert."
+
+msgid "Stopped. Completed price changes are retained."
+msgstr "Angehalten. Abgeschlossene Preisänderungen bleiben erhalten."
+
+msgid "Recalculate to review any remaining changes."
+msgstr "Neu berechnen, um verbleibende Änderungen zu prüfen."
+
+msgid "Recalculate prices"
+msgstr "Preise neu berechnen"
+
+msgid "Save margins changes the defaults only. Recalculate previews prices for the selected supplier and applied filters, including other pages. It does not save margins or change products. Confirm the preview to change WooCommerce prices only. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Margen speichern ändert nur die Standardwerte. Die Neuberechnung zeigt Preise für den ausgewählten Lieferanten und die angewendeten Filter einschließlich weiterer Seiten an. Sie speichert keine Margen und ändert keine Produkte. Erst die Bestätigung ändert ausschließlich WooCommerce-Preise. Prüfen Sie vor der Werbung mit einer Preisreduzierung die geltenden Anforderungen an den vorherigen Preis."
+
+msgid "Proposed WooCommerce prices"
+msgstr "Vorgeschlagene WooCommerce-Preise"
+
+msgid "Accept all price changes"
+msgstr "Alle Preisänderungen übernehmen"
+
+msgid "Cancel / stop"
+msgstr "Abbrechen / anhalten"
+
+msgid "Keep this screen open while processing. Cancellation after confirmation stops future batches; completed changes are retained. External products, ambiguous links and invalid costs are excluded."
+msgstr "Lassen Sie diesen Bildschirm während der Verarbeitung geöffnet. Abbrechen nach der Bestätigung stoppt weitere Blöcke; abgeschlossene Änderungen bleiben erhalten. Externe Produkte, mehrdeutige Zuordnungen und ungültige Kosten sind ausgeschlossen."
+
+msgid "Proposed regular price"
+msgstr "Vorgeschlagener regulärer Preis"
+
+msgid "Proposed sale price"
+msgstr "Vorgeschlagener Angebotspreis"
+
+msgid "Select one supplier and enter valid margins."
+msgstr "Wählen Sie einen Lieferanten und geben Sie gültige Margen ein."
+
+msgid "No matching references, or more than 2,000 references. Narrow the filters and try again."
+msgstr "Keine passenden Referenzen oder mehr als 2.000 Referenzen. Grenzen Sie die Filter ein und versuchen Sie es erneut."
+
+msgid "Not eligible for direct-sale repricing."
+msgstr "Nicht für die Neuberechnung von Direktverkaufspreisen geeignet."
+
+msgid "Ambiguous supplier link."
+msgstr "Mehrdeutige Lieferantenzuordnung."
+
+msgid "Scheduled sale; review manually."
+msgstr "Geplantes Angebot; manuell prüfen."
+
+msgid "Missing or invalid supplier cost."
+msgstr "Fehlende oder ungültige Lieferantenkosten."
+
+msgid "Preview expired. Recalculate before applying prices."
+msgstr "Vorschau abgelaufen. Vor dem Anwenden neu berechnen."
+
+msgid "Store price settings changed. Recalculate before applying prices."
+msgstr "Die Preiseinstellungen des Shops wurden geändert. Vor dem Anwenden neu berechnen."
+
+msgid "Invalid operation"
+msgstr "Ungültiger Vorgang"
+
+msgid "Another price request is active. Try again."
+msgstr "Eine andere Preisanfrage läuft. Versuchen Sie es erneut."
+
+msgid "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
+msgstr "Wählen Sie einen Lieferanten, wenden Sie die Filter an, geben Sie die Margen ein und klicken Sie auf Preise neu berechnen. Prüfen Sie aktuelle und vorgeschlagene WooCommerce-Preise, dann bestätigen oder abbrechen. Die Preisänderung verwendet die Steuereinstellung des Shops; sie speichert keine globalen Margen, übernimmt keinen Bestand und ändert keine Lieferantenkosten oder Lagerbestände. Lassen Sie den Bildschirm geöffnet. Beim Anhalten nach der Bestätigung bleiben abgeschlossene Änderungen erhalten."
