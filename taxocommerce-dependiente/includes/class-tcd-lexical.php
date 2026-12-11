@@ -45,7 +45,7 @@ final class TaxoCommerce_Dependiente_Lexical {
     public static function fields( $product ) {
         $id = $product->get_id();
         $attributes = array();
-        foreach ( (array) $product->get_attributes() as $attribute ) {
+        foreach ( (array) ( method_exists($product,'get_attributes') ? $product->get_attributes() : array() ) as $attribute ) {
             if ( ! is_object( $attribute ) || ! method_exists( $attribute, 'get_name' ) ) continue;
             $name = (string) $attribute->get_name();
             $label = function_exists( 'wc_attribute_label' ) ? wc_attribute_label( $name ) : $name;
@@ -102,7 +102,12 @@ final class TaxoCommerce_Dependiente_Lexical {
                 $distinct = array_values( array_filter( $words, static function($word)use($title_set){
                     return !isset($title_set[$word]) && (mb_strlen($word)>=4 || preg_match('/^\d+[a-z]+$/i',$word));
                 } ) );
+                // Voltage is a particularly useful independent probe when it is absent from identity.
                 foreach ( $distinct as $word ) {
+                    if ( preg_match( '/^\d+(?:\.\d+)?(?:v|kv|mv)$/i', $word ) ) { $probe=$word; break; }
+                }
+                foreach ( $distinct as $word ) {
+                    if ( $probe ) break;
                     if ( preg_match( '/^\d+(?:\.\d+)?(?:v|kv|w|kw|ah|mah|a|nm|bar|psi|rpm|hz|mm|cm|kg|l)$/i', $word ) ) {
                         $probe=$word;
                         break;
@@ -171,6 +176,11 @@ final class TaxoCommerce_Dependiente_Lexical {
         return array('fields'=>$matched,'terms'=>$terms,'score'=>$score);
     }
 
+    public static function field_matches( $probe, $field, $hit ) {
+        $terms=self::meaningful(self::normalize($probe));
+        return $terms && !array_diff($terms,(array)($hit['fields'][$field]??array()));
+    }
+
     private static function spaced( $text ) {
         return preg_replace('/(?<![\p{L}\d])(\d+(?:\.\d+)?)(kv|mv|v|kw|w|mah|ah|ma|a|nm|mpa|kpa|bar|psi|rpm|hz|kg|mm|cm|m|g|l)(?![\p{L}\d])/iu','$1 $2',$text);
     }
@@ -197,9 +207,11 @@ final class TaxoCommerce_Dependiente_Lexical {
         $limit=min(self::CANDIDATE_LIMIT,max(1,absint($limit)));
         $ids=array();
         $compact=implode(' ',$terms);
-        $variants=array_unique(array($compact,self::spaced($compact)));
+        $raw=trim(preg_replace('/^(?:busco|buscar|necesito|quiero|dame|muestra|show me|find me)\s+/iu','',sanitize_text_field((string)$query)));
+        $variants=array_values(array_unique(array_filter(array($raw,$compact,self::spaced($compact)))));
+        $text_limit=min($limit,count($variants)>2?30:50);
         foreach($variants as $variant){
-            self::add_posts($ids,array('s'=>$variant,'search_columns'=>array('post_title','post_excerpt','post_content')),$limit);
+            self::add_posts($ids,array('s'=>$variant,'search_columns'=>array('post_title','post_excerpt','post_content')),$text_limit);
         }
         // WooCommerce native SKU/custom attributes and public taxonomy terms.
         // Query at most two selective terms; verify ALL terms against live fields.
@@ -219,14 +231,14 @@ final class TaxoCommerce_Dependiente_Lexical {
                 $found=get_terms(array('taxonomy'=>$taxonomies,'name__like'=>self::spaced($term),'hide_empty'=>true,'number'=>40,'fields'=>'tt_ids'));
                 if(!is_wp_error($found))$term_ids=array_merge($term_ids,(array)$found);
             }
-            if($term_ids)self::add_posts($ids,array('tax_query'=>array(array('field'=>'term_taxonomy_id','terms'=>array_values(array_unique(array_map('absint',$term_ids)))))),$limit);
+            if($term_ids)self::add_posts($ids,array('tax_query'=>array(array('field'=>'term_taxonomy_id','terms'=>array_values(array_unique(array_map('absint',$term_ids)))))),min(30,$limit));
         }
         if($selective){
             $meta=array('relation'=>'OR');
             foreach($selective as $term)foreach(array_unique(array($term,self::spaced($term))) as $variant){
                 foreach(array('_sku','_product_attributes') as $key)$meta[]=array('key'=>$key,'value'=>$variant,'compare'=>'LIKE');
             }
-            self::add_posts($ids,array('meta_query'=>$meta),$limit);
+            self::add_posts($ids,array('meta_query'=>$meta),min(30,$limit));
         }
         $out=array();
         $checked=0;
