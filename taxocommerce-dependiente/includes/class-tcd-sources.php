@@ -985,7 +985,8 @@ final class TaxoCommerce_Dependiente_Sources {
                 $head = self::l9_family_head( $label['value'] );
                 if ( ! $head || in_array( sanitize_title( $head ), array( 'herramientas','herramienta','tools','tool','productos','products','equipos','equipamiento','equipment','accesorios','accessories','juegos','juego','sets','set','kits','kit','material','componentes','components','nuevos' ), true ) ) continue;
                 if ( ! self::l9_title_family( $title, $head, $brands ) ) continue;
-                $family = array( 'value'=>$head, 'evidence'=>'category_head+title' );
+                $phrase = self::l9_title_family_phrase( $title, $head, $brands );
+                $family = array( 'value'=>$phrase, 'evidence'=>'category_head+title', 'category_hint'=>$label['value'] );
                 $out['exam_depth'] = 'family_head_fallback';
                 $out['omitted'][] = array( 'value'=>$label['value'], 'reason'=>'unverified_family_qualifiers' );
                 break;
@@ -1097,11 +1098,13 @@ final class TaxoCommerce_Dependiente_Sources {
                     $out['reason'] = 'technical_requirements_not_verifiable';
                     return $out;
                 }
-                $out['exam_depth'] = 'partial_requirements';
+                $technical = array_filter( $out['requirements'], static function ( $requirement ) { return in_array( $requirement['kind'], array( 'attribute', 'title_measurement' ), true ); } );
+                $out['exam_depth'] = $technical ? 'partial_requirements' : 'family_only_fallback';
             }
             if ( count( $out['requirements'] ) > 1 ) $out['scope'] = 'requirements';
         }
 
+        if ( 'full' === $out['exam_depth'] && $out['omitted'] ) $out['exam_depth'] = 'partial_requirements';
         if ( mb_strlen( $out['query'] ) > 180 ) {
             $out['reason'] = 'query_length';
             return $out;
@@ -1197,6 +1200,31 @@ final class TaxoCommerce_Dependiente_Sources {
         return $text;
     }
 
+    /** Extract a short title phrase anchored by the corroborated category
+     * noun. Stop before numbers, measurements or compatibility clauses. */
+    private static function l9_title_family_phrase( $title, $head, $brands ) {
+        $parts = preg_split( '/[\s,;|()]+/u', $title, -1, PREG_SPLIT_NO_EMPTY );
+        $expected = self::l9_family_tokens( $head );
+        $phrase = array();
+        foreach ( array_slice( $parts, 0, 18 ) as $word ) {
+            $tokens = self::l9_family_tokens( $word );
+            if ( ! $phrase && $tokens !== $expected ) continue;
+            if ( preg_match( '/\d/u', $word ) || in_array( sanitize_title( $word ), array( 'para','for','pour','fur','voor','compatible','con','with','mit','avec','met','sin','without' ), true ) ) break;
+            // Do not turn a trailing brand into a technical family name.
+            $is_brand = false;
+            foreach ( $brands as $brand ) {
+                $alias = preg_replace( '/\.(?:[a-z]{2}|com|net|org)$/i', '', $brand );
+                if ( sanitize_title( $word ) === sanitize_title( $brand ) || sanitize_title( $word ) === sanitize_title( $alias ) ) { $is_brand = true; break; }
+            }
+            if ( $is_brand ) break;
+            $phrase[] = $word;
+            if ( count( $phrase ) >= 5 ) break;
+        }
+        while ( count( $phrase ) > 1 && in_array( sanitize_title( end( $phrase ) ), array( 'de','del','la','el','y','of','the','and','der','die','das','et','und','van' ), true ) ) array_pop( $phrase );
+        $text = implode( ' ', $phrase );
+        return $text && mb_strlen( $text ) <= 80 && self::l9_title_family( $title, $text, $brands ) ? $text : $head;
+    }
+
     private static function l9_family_head( $label ) {
         $words = preg_split( '/[\s\/,]+/u', self::need_plain_text( $label ), -1, PREG_SPLIT_NO_EMPTY );
         return $words[0] ?? '';
@@ -1284,7 +1312,7 @@ final class TaxoCommerce_Dependiente_Sources {
                         if ( ! is_array( $term ) ) continue;
                         $label = self::need_plain_text( $term['name'] ?? '' );
                         if ( ! $label ) continue;
-                        if ( self::l9_family_related( $label, $value ) ) {
+                        if ( self::l9_family_related( $label, $value ) || ( ! empty( $requirement['category_hint'] ) && self::l9_family_related( $label, $requirement['category_hint'] ) ) ) {
                             $state = 'matches';
                             $evidence['category'] = $label;
                             break;
@@ -1385,7 +1413,7 @@ final class TaxoCommerce_Dependiente_Sources {
             : ( $rank ? 'passed' : ( $counts['unknown'] ? 'evaluation_unverifiable' : 'retrieval_failed' ) );
         if ( false === ( $need['source_valid'] ?? null ) ) $status = 'source_invalid';
         return array(
-            'rank'=>$rank, 'exam_status'=>$status, 'exam_revision'=>$need['exam_revision'],
+            'rank'=>$rank, 'exam_status'=>$status, 'exam_revision'=>$need['exam_revision'], 'exam_depth'=>$need['exam_depth'] ?? 'full',
             'evaluable'=>in_array( $status, array( 'passed', 'retrieval_failed' ), true ),
             'top_status'=>array(
                 'top1'=>self::l9_top_status( $verdicts, 1, $status ),
