@@ -93,16 +93,17 @@ final class TaxoCommerce_Images_Delete {
 		global $wpdb;
 		$names = array_unique( array_map( 'wp_basename', array_keys( $files ) ) );
 		if ( ! $names || count( $names ) > 100 ) { return true; }
-		$parts = array();
-		$args = array( $wpdb->postmeta, $wpdb->posts, $id );
+		$others = array();
 		foreach ( $names as $name ) {
-			$parts[] = 'pm.meta_value LIKE %s';
-			$args[] = '%' . $wpdb->esc_like( $name ) . '%';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only attachment reference analysis; query identifiers and values are prepared.
+			$found = $wpdb->get_col( $wpdb->prepare(
+				"SELECT DISTINCT pm.post_id FROM %i pm INNER JOIN %i p ON p.ID=pm.post_id WHERE p.post_type='attachment' AND pm.post_id<>%d AND pm.meta_key IN ('_wp_attached_file','_wp_attachment_metadata','_wp_attachment_backup_sizes') AND pm.meta_value LIKE %s LIMIT 101",
+				$wpdb->postmeta, $wpdb->posts, $id, '%' . $wpdb->esc_like( $name ) . '%'
+			) );
+			if ( ! is_array( $found ) || ! empty( $wpdb->last_error ) ) { return true; }
+			$others = array_unique( array_merge( $others, $found ) );
+			if ( count( $others ) > 100 ) { return true; }
 		}
-		$sql = "SELECT DISTINCT pm.post_id FROM %i pm INNER JOIN %i p ON p.ID=pm.post_id WHERE p.post_type='attachment' AND pm.post_id<>%d AND pm.meta_key IN ('_wp_attached_file','_wp_attachment_metadata','_wp_attachment_backup_sizes') AND (" . implode( ' OR ', $parts ) . ') LIMIT 101';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed SQL and LIKE placeholders; no client-supplied SQL. A fresh check prevents deletion of shared files.
-		$others = $wpdb->get_col( $wpdb->prepare( $sql, $args ) );
-		if ( ! is_array( $others ) || ! empty( $wpdb->last_error ) || count( $others ) > 100 ) { return true; }
 		foreach ( $others as $other ) {
 			// Check paths, not just filenames; equal names in separate folders are common.
 			$other_files = self::current_files( absint( $other ) );
@@ -129,18 +130,17 @@ final class TaxoCommerce_Images_Delete {
 				$tables[ $table ] = $column;
 			}
 		}
+		$names = array_unique( array_map( 'wp_basename', array_keys( $files ) ) );
+		if ( ! $names ) { return true; }
 		foreach ( $tables as $table => $column ) {
-			$parts = array();
-			$args = array( $table );
-			foreach ( array_unique( array_map( 'wp_basename', array_keys( $files ) ) ) as $name ) {
-				$parts[] = '%i LIKE %s';
-				$args[] = $column;
-				$args[] = '%' . $wpdb->esc_like( $name ) . '%';
+			foreach ( $names as $name ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Optional supplier references checked using prepared identifiers and LIKE value.
+				$found = $wpdb->get_var( $wpdb->prepare(
+					'SELECT 1 FROM %i WHERE %i LIKE %s LIMIT 1',
+					$table, $column, '%' . $wpdb->esc_like( $name ) . '%'
+				) );
+				if ( ! empty( $wpdb->last_error ) || null !== $found ) { return true; }
 			}
-			if ( ! $parts ) { return true; }
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Identifiers and patterns prepared; conservative supplier reference protection.
-			$found = $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE (' . implode( ' OR ', $parts ) . ') LIMIT 1', $args ) );
-			if ( ! empty( $wpdb->last_error ) || null !== $found ) { return true; }
 		}
 		return false;
 	}
