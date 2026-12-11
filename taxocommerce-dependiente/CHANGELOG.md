@@ -1,3 +1,7 @@
+## [0.3.72] — 2026-12-11 — Cobertura L9 y persistencia M12 (#3487)
+
+- L9/M12 (#3487): correct the collision between queue status and internal exam verdict that corrupted M12 #22 status records and could exceed the varchar(20) column; validate canonical queue status and capture bounded database failure categories. Preserve the affected historical snapshot and start a fresh run when resuming an interrupted v1 exam. Improve family recognition with brand aliases, leading descriptors, and corroborated title/category phrases; use explicit title-backed technical tags, and record simplified exams separately from full exams. Retain tri-state grading and preserve public search, M11, catalog and source signatures.
+
 ## [0.3.71] — 2026-12-10 — Examen L9 verificable (#3476)
 
 - L9 evidence-backed exam (#3476): distinguish explicit model identity, family and verifiable requirements; classify each candidate as matches, does not match or unknown using native WooCommerce evidence. Retain complete ranges and avoid ambiguous source measurements. Report confirmed Top1/3/8, precision and coverage; M12 defers unverifiable units, preserving previous knowledge and original snapshots. Public search/ranking and historical M11 unchanged. Conservative first release: no inferred compatibility, cross-unit conversions or unsupported measurement roles.
