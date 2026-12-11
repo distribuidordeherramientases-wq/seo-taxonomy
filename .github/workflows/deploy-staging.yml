@@ -211,7 +211,19 @@ jobs:
               php -l "$slug/tests/classifier-cpu-smoke.php"
               php "$slug/tests/classifier-cpu-smoke.php"
             fi
+            if [ "$slug" = "taxocommerce-campaigns" ]; then
+              php "$slug/tests/i18n-catalogs-smoke.php"
+            fi
+            if [ "$slug" = "taxocommerce-tasks" ]; then
+              php "$slug/tests/calendar-duration-smoke.php"
+            fi
+            case "$slug" in
+              taxocommerce-campaigns|taxocommerce-suppliers|taxocommerce-tasks|taxocommerce-vocabulary-pro)
+                php .github/tests/legacy-pruning-5-smoke.php "$slug"
+                ;;
+            esac
             if [ "$slug" = "taxocommerce-suppliers" ]; then
+              php "$slug/tests/template-creation-smoke.php"
               php -l "$slug/tests/source-safety-smoke.php"
               php "$slug/tests/source-safety-smoke.php"
               php "$slug/tests/smoke.php"

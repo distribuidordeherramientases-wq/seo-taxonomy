@@ -200,11 +200,6 @@ final class TCV_Classifier {
     }
 
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    private static function score_term( $term, $ctx ) {
-        $matched = TCV_Extractor::score( $term, $ctx );
-        return (float) $matched['score'];
-    }
-
     // Classifier must read and update shared canonical vocabulary and proposal tables immediately; external writers cannot invalidate a local cache.
     // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     private static function vocabulary_candidates( $group, $ctx, $limit = 4, $readonly = false, $strict = false ) {

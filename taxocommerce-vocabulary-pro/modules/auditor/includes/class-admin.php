@@ -125,16 +125,6 @@ final class Admin {
         echo '</form></div>';
     }
 
-    private static function scope_tab_url( $scope ) {
-        return add_query_arg(
-            array(
-                'page'          => Plugin::MENU_SLUG,
-                'auditor_scope' => sanitize_key( (string) $scope ),
-            ),
-            admin_url( 'admin.php' )
-        );
-    }
-
     private static function render_scope_controls( $scope ) {
         $state  = Runner::state( $scope );
         $report = Runner::report( $scope );

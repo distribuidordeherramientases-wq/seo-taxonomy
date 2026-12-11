@@ -621,34 +621,6 @@ final class TCSUP_CSV {
 		exit;
 	}
 
-	private static function mapping_from_template( $template, $header ) {
-		$mode = (string) ( $template['mode'] ?? 'mapping' );
-		if ( 'canonical' === $mode ) {
-			$map = array();
-			foreach ( self::fields() as $field => $definition ) {
-				foreach ( $header as $index => $column ) {
-					if ( sanitize_key( $column ) === $field ) {
-						$map[ $field ] = $index;
-						break;
-					}
-				}
-			}
-			return $map;
-		}
-
-		$stored = (array) ( $template['mapping'] ?? array() );
-		$map    = array();
-		foreach ( $stored as $field => $source_name ) {
-			foreach ( $header as $index => $column ) {
-				if ( (string) $column === (string) $source_name || sanitize_key( $column ) === sanitize_key( $source_name ) ) {
-					$map[ sanitize_key( $field ) ] = $index;
-					break;
-				}
-			}
-		}
-		return $map;
-	}
-
 	private static function vevor_transform( $assoc ) {
 		$url = trim( (string) ( $assoc['URL to product'] ?? '' ) );
 		$marker = strrpos( $url, 'p_' );

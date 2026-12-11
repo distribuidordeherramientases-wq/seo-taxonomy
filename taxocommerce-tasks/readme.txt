@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: tasks, calendar, productivity, dashboard, admin
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.20
+Stable tag: 0.1.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,9 @@ No. It is standalone.
 When TaxoCommerce Core is active, Tasks appears within its administration submenu and its Extensions overview. Without Core, Tasks provides its own standalone administration menu. The private task tables and page slug remain unchanged.
 
 == Changelog ==
+
+= 0.1.21 =
+* Second cleanup 5/5 (#3501): Remove unused translation-output helper; retain the translation API, tasks, categories and administration. Verify removed identifiers and run existing functional regressions.
 
 = 0.1.20 =
 * Added 82 administrative gettext keys in five languages, including Code Check, validation messages, header and functional check summary. No task data or report format changes. Issue #3100.

@@ -61,13 +61,6 @@ final class Runner {
             : array();
     }
 
-    private static function persisted_decision_context( $scope ) {
-        // Optional integration; other services must pass an already-persisted
-        // snapshot. Never initiate remote queries from a content audit.
-        $context = apply_filters( 'taxocommerce_auditor_decision_context', null, $scope );
-        return is_array( $context ) && $context ? array_slice( $context, 0, 10, true ) : null;
-    }
-
     public static function register() {
         add_action( self::HOOK, array( __CLASS__, 'run_batch' ), 10, 1 );
         add_action( 'admin_init', array( __CLASS__, 'ensure_scheduled' ) );
