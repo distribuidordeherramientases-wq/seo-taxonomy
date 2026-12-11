@@ -36,7 +36,7 @@ final class TCT_Request_Registry {
             'shop'              => array('Archivo / tienda WooCommerce', 'WooCommerce - paginas', 'archive-product.php'),
             'taxonomy_product_cat' => array('Categoria de producto', 'WooCommerce - paginas', 'taxonomy-product_cat.php'),
             'taxonomy_product_tag' => array('Etiqueta de producto', 'WooCommerce - paginas', 'taxonomy-product_tag.php'),
-            'affiliate'         => array(__('Producto afiliado', 'taxocommerce-templates'), 'WooCommerce - paginas', 'single-product.php'),
+            'affiliate'         => array('Producto afiliado', 'WooCommerce - paginas', 'single-product.php'),
             'single_product'    => array('Ficha de producto', 'WooCommerce - paginas', 'single-product.php'),
             'cart'              => array('Pagina carrito', 'WooCommerce - paginas', 'pagina del carrito'),
             'checkout'          => array('Pagina finalizar compra', 'WooCommerce - paginas', 'pagina de pago'),
