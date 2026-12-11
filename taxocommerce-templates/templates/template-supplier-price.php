@@ -36,7 +36,8 @@ if ( ! function_exists( 'tct_template_supplier_price' ) ) {
 		$url_host = tct_template_supplier_price_host( $product->get_product_url() );
 		$sku = (string) $product->get_sku();
 		$is_supplier_product = $linked_id > 0 || '' !== $provider
-			|| 1 === preg_match( '/^vevor-[a-z]{2}-(?:row-|p_)/i', $sku );
+			|| 1 === preg_match( '/^vevor-[a-z]{2}-(?:row-|p_)/i', $sku )
+			|| 1 === preg_match( '/^vevor\.(?:es|fr|de|nl|com)$/D', $url_host );
 
 		$rows = array();
 		global $wpdb;
