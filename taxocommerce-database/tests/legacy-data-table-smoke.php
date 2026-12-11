@@ -22,10 +22,13 @@ function add_query_arg( $args, $url ) {
 function wp_nonce_url( $url, $action ) { return add_query_arg( array( '_wpnonce' => $action ), $url ); }
 class TCDB_Fake_DB {
     public $prefix = 'wp_';
+    public $names = array( 'wp_seo_nodes', 'wp_seo_relations' );
+    public $metadata_reads = 0;
     public function esc_like( $text ) { return str_replace( '_', '\\_', $text ); }
     public function prepare( $sql, $arg ) { return str_replace( '%s', "'" . addslashes( $arg ) . "'", $sql ); }
-    public function get_col( $sql ) { return array( 'wp_seo_nodes', 'wp_seo_relations' ); }
+    public function get_col( $sql ) { return $this->names; }
     public function get_row( $sql, $format = null ) {
+        ++$this->metadata_reads;
         return array( 'TABLE_ROWS' => 50, 'DATA_LENGTH' => 256, 'INDEX_LENGTH' => 128, 'ENGINE' => 'InnoDB', 'TABLE_COLLATION' => 'utf8mb4_unicode_ci' );
     }
 }
@@ -90,3 +93,60 @@ foreach ( array(
 }
 tcdb_assert( 3 === count( $GLOBALS['tcdb_hooks'] ), 'No duplicate or rollback hooks' );
 echo "SEO Data Table legacy tests OK: original inventory, explorer and CSV/SQL/ZIP export; no Data Layer.\n";
+
+
+// Verify modern and historical tables, with no other plugin loaded.
+// Both export engines must use the same site-local, existing-table scope.
+require dirname( __DIR__ ) . '/includes/legacy/seo-database-clean.php';
+$db = $GLOBALS['wpdb'];
+$owned = array(
+    'seo_nodes', 'seo_dependiente_l9_signals',
+    'tcd_knowledge', 'tcd_l9_memory', 'tcd_portable_rules', 'tcd_legacy_lessons',
+    'tcd_quality_checks', 'tcd_lesson_items', 'tcd_feedback_events',
+    'tctasks_tasks', 'tctasks_lite_tasks', 'tctk_tickets', 'tctkl_messages',
+    'tca_treasury_accounts', 'taxocommerce_accounting_entries',
+    'taxocommerce_customers', 'taxocommerce_customer_orders', 'taxocommerce_consent_events',
+    'taxocommerce_redirects_lite', 'sql_atributos', 'sql_atributos_terminos',
+    'sql_atributos_aliases', 'sql_product_atributos',
+    'tcd_future_table', 'taxocommerce_future_table',
+);
+foreach ( array( 'wp_', 'custom_7_' ) as $prefix ) {
+    $db->prefix = $prefix;
+    $expected = array_map( static function ( $name ) use ( $prefix ) { return $prefix . $name; }, $owned );
+    sort( $expected, SORT_NATURAL | SORT_FLAG_CASE );
+    $foreign = array(
+        $prefix . 'posts', $prefix . 'users', $prefix . 'options',
+        $prefix . 'wc_orders', $prefix . 'actionscheduler_actions',
+        $prefix . 'sql_unrelated', $prefix . 'sql_atributos_fake',
+        $prefix . 'tcd', $prefix . 'tcd_',
+        $prefix . '9_tcd_knowledge', 'other_tcd_knowledge', $prefix . 'tcd_bad-name',
+    );
+    $db->names = array_merge( array_reverse( $expected ), $foreign );
+    $inventory = \TCDB_Legacy\seo_data_get_tables();
+    tcdb_assert( $expected === array_keys( $inventory ), 'All known family namespaces, only existing current-site tables: ' . $prefix );
+    tcdb_assert( $expected === \TCDB_Legacy\seo_clean_db_get_export_tables( 'seo' ), 'Family SQL backup uses identical inventory' );
+    tcdb_assert( ! array_diff( $expected, \TCDB_Legacy\seo_clean_db_get_export_tables( 'full' ) ), 'Full WordPress backup retains family tables' );
+    tcdb_assert( array() === \TCDB_Legacy\seo_clean_db_get_export_tables( 'unknown' ), 'Unknown export scope denied' );
+    $reads = $db->metadata_reads;
+    foreach ( $expected as $name ) {
+        tcdb_assert( \TCDB_Legacy\seo_data_is_registered_table( $name ), 'Individual export authorizes ' . $name );
+    }
+    foreach ( array_merge( $foreign, array( $prefix . 'tcd_missing' ) ) as $name ) {
+        tcdb_assert( ! \TCDB_Legacy\seo_data_is_registered_table( $name ), 'Unrelated or nonexistent table not authorized: ' . $name );
+    }
+    tcdb_assert( $reads === $db->metadata_reads, 'Authorization needs names only, not a full metadata scan' );
+    ob_start();
+    \TCDB_Legacy\seo_data_render_export( $inventory );
+    $html = ob_get_clean();
+    foreach ( $expected as $name ) {
+        tcdb_assert( false !== strpos( $html, '<code>' . $name . '</code>' ), 'Family table visible: ' . $name );
+        foreach ( array( 'csv', 'sql' ) as $format ) {
+            $action = 'tcdb_legacy_data_export_table_' . $format;
+            tcdb_assert( false !== strpos( $html, '_wpnonce=' . $action . '_' . $name ), 'Nonce-bound download: ' . $name . ' ' . $format );
+        }
+    }
+}
+$db->names = array();
+tcdb_assert( array() === \TCDB_Legacy\seo_data_get_tables(), 'Empty installation has no invented tables' );
+tcdb_assert( array() === \TCDB_Legacy\seo_clean_db_get_export_tables( 'seo' ), 'Empty family backup scope' );
+echo "PASS: family inventory, custom site prefix, modern/legacy namespaces, CSV/SQL links, scope parity and exclusion of unrelated tables.\n";
