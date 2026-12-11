@@ -162,6 +162,15 @@ class WC_Product_Simple {
 	private $id = 0;
 	private $values = array( 'sku' => '', 'name' => '', 'slug' => '', 'status' => 'publish', 'downloadable' => false, 'virtual' => false, 'downloads' => array(), 'attributes' => array() );
 	private $metadata = array();
+	public function __construct( $id = 0 ) {
+		if ( $id && isset( $GLOBALS['products'][ $id ] ) ) {
+			$existing = $GLOBALS['products'][ $id ];
+			$this->id = (int) $id;
+			$this->values = $existing->values;
+			$this->metadata = $existing->metadata;
+		}
+	}
+	public function is_type( $type ) { return $type === $this->get_type(); }
 	public function __call( $name, $args ) {
 		if ( 0 === strpos( $name, 'set_' ) ) $this->values[ substr( $name, 4 ) ] = $args[0];
 		elseif ( 0 === strpos( $name, 'get_' ) ) return $this->values[ substr( $name, 4 ) ] ?? '';
@@ -181,7 +190,7 @@ class WC_Product_Simple {
 		return $this->id;
 	}
 }
-class WC_Product_External extends WC_Product_Simple {}
+class WC_Product_External extends WC_Product_Simple { public function get_type() { return 'external'; } }
 class WC_Product_Variable extends WC_Product_Simple {}
 class WC_Product_Grouped extends WC_Product_Simple {}
 function check_tciep( $value, $label ) {
@@ -752,6 +761,49 @@ foreach ( $expected as $locale => $label ) {
     check_tciep( false !== strpos( $format, '%1$s' ) && false !== strpos( $format, '%2$d' ), 'Upload error placeholders: ' . $locale );
 }
 echo "Import-Export Pro: five independent gettext catalogs OK\n";
+
+// Native product type conversion: preflight must not write, and CRUD must preserve records.
+$affiliate = new \WC_Product_Simple();
+$affiliate->set_sku( 'TC-AFFILIATE-CHECK' );
+$affiliate->set_slug( 'tc-affiliate-check' );
+$affiliate->set_status( 'draft' );
+$affiliate->set_regular_price( '42.00' );
+$affiliate->set_category_ids( array( 11, 12 ) );
+$affiliate_id = $affiliate->save();
+$affiliate_csv = array(
+	'sku'          => 'TC-AFFILIATE-CHECK',
+	'type'         => 'external',
+	'status'       => 'draft',
+	'external_url' => 'https://supplier.example/product/1',
+	'button_text'  => 'Comprar en proveedor',
+);
+$affiliate_map = CSV::automatic_mapping( 'product', array( 'sku', 'type', 'status', 'external_url', 'button_text' ) );
+check_tciep( ! is_wp_error( $affiliate_map ) && 5 === count( $affiliate_map['map'] ), 'Affiliate CSV maps all required columns' );
+$before_affiliate_count = count( $GLOBALS['products'] );
+check_tciep( true === CSV::precheck( 'product', $affiliate_csv, 'update' ), 'Affiliate conversion preflight passes' );
+check_tciep( 'simple' === wc_get_product( $affiliate_id )->get_type() && count( $GLOBALS['products'] ) === $before_affiliate_count, 'Preflight cannot change type or create products' );
+$bad_external = $affiliate_csv;
+unset( $bad_external['external_url'] );
+check_tciep( is_wp_error( CSV::precheck( 'product', $bad_external, 'update' ) ), 'Affiliate conversion needs URL' );
+$bad_external['external_url'] = 'http://supplier.example/product/1';
+check_tciep( is_wp_error( CSV::precheck( 'product', $bad_external, 'update' ) ), 'Affiliate conversion rejects non-HTTPS URL' );
+$bad_external = $affiliate_csv;
+$bad_external['type'] = 'variable';
+check_tciep( is_wp_error( CSV::precheck( 'product', $bad_external, 'update' ) ), 'Unsupported type transitions still blocked' );
+check_tciep( $affiliate_id === CSV::import( 'product', $affiliate_csv, 'update' ), 'Affiliate conversion updates same ID' );
+$updated_affiliate = wc_get_product( $affiliate_id );
+check_tciep( 'external' === $updated_affiliate->get_type(), 'Affiliate product converted to external' );
+check_tciep( 'https://supplier.example/product/1' === $updated_affiliate->get_product_url(), 'Affiliate URL preserved' );
+check_tciep( 'Comprar en proveedor' === $updated_affiliate->get_button_text(), 'Affiliate button text preserved' );
+check_tciep( 'draft' === $updated_affiliate->get_status(), 'Affiliate stays draft' );
+check_tciep( '42.00' === $updated_affiliate->get_regular_price(), 'Affiliate price retained' );
+check_tciep( array( 11, 12 ) === $updated_affiliate->get_category_ids(), 'Affiliate categories retained' );
+check_tciep( $before_affiliate_count === count( $GLOBALS['products'] ), 'Affiliate import creates no new products' );
+check_tciep( true === CSV::precheck( 'product', $affiliate_csv, 'update' ), 'External-to-external update accepted' );
+check_tciep( $affiliate_id === CSV::import( 'product', $affiliate_csv, 'update' ), 'External reimport is idempotent' );
+check_tciep( 'https://supplier.example/product/1' === CSV::export_value( 'product', $affiliate_id, 'external_url' ), 'Export includes affiliate URL' );
+check_tciep( 'Comprar en proveedor' === CSV::export_value( 'product', $affiliate_id, 'button_text' ), 'Export includes affiliate button' );
+echo "Import-Export Pro: affiliate product conversion and regression OK\n";
 
 // Run the actual multipart regression in the existing plugin CI entrypoint.
 require __DIR__ . '/upload-storage-smoke.php';
