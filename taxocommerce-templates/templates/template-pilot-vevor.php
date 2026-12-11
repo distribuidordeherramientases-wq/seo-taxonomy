@@ -110,7 +110,7 @@ if ($is_landing && !($landing_page instanceof WP_Post)) {
 if (!$is_category && !$is_landing && !($product instanceof WC_Product)) {
     return;
 }
-$supplier_price = $product instanceof WC_Product ? tct_template_supplier_price( $product ) : null;
+$supplier_price = $product instanceof WC_Product ? taxocommerce_templates_supplier_price( $product ) : null;
 $landing_labels = array('US' => 'Project guide', 'DE' => 'Ratgeber', 'NL' => 'Keuzegids', 'FR' => 'Guide pratique');
 
 $affiliate_url = static function ($item) {
