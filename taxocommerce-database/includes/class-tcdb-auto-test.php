@@ -28,9 +28,9 @@ final class TCDB_Auto_Test {
             'categories' => array( 'Errores en datos', 'Consulta de jerarquías' ),
             'cleanup' => array( 'Limpieza BBDD', 'Disponibilidad de las 17 operaciones' ),
             'cleanup_counts' => array( 'Limpieza BBDD', 'Lectura limitada de candidatos' ),
-            'full_export' => array( 'Exportar BBDD', 'Selección de tablas SQL completa y SEO' ),
-            'inventory' => array( 'Resumen tablas', 'Inventario de tablas SEO' ),
-            'columns' => array( 'Explorar tablas', 'Columnas de una tabla SEO' ),
+            'full_export' => array( 'Exportar BBDD', 'Selección de tablas SQL completa y TaxoCommerce' ),
+            'inventory' => array( 'Resumen tablas', 'Inventario de tablas TaxoCommerce' ),
+            'columns' => array( 'Explorar tablas', 'Columnas de una tabla TaxoCommerce' ),
             'exports' => array( 'Exportar BBDD', 'Preparación CSV, SQL y ZIP' ),
             'manual' => array( 'Manual', 'Documentación integrada' ),
             'destructive' => array( 'Operaciones de escritura', 'Limpieza, reparación y exportaciones reales' ),
@@ -140,20 +140,21 @@ final class TCDB_Auto_Test {
         $seo = \TCDB_Legacy\seo_clean_db_get_export_tables( 'seo' );
         if ( ! is_array( $full ) || ! is_array( $seo ) ) { return self::fail( 'Selección de tablas de backup inválida.' ); }
         if ( empty( $full ) ) { return self::fail( 'La selección del backup completo está vacía. No se puede validar una exportación sin tablas.' ); }
-        foreach ( $seo as $name ) { if ( ! in_array( $name, $full, true ) ) { return self::fail( 'Una tabla SEO no está incluida en el backup completo.' ); } }
-        if ( empty( $seo ) ) { return self::skip( 'Se detectan tablas WordPress, pero no hay tablas SEO para verificar el backup SEO.' ); }
-        return self::pass( count( $full ) . ' tablas elegibles para backup completo y ' . count( $seo ) . ' SEO; no se genera el archivo.' );
+        foreach ( $seo as $name ) { if ( ! in_array( $name, $full, true ) ) { return self::fail( 'Una tabla TaxoCommerce no está incluida en el backup completo.' ); } }
+        if ( empty( $seo ) ) { return self::skip( 'Se detectan tablas WordPress, pero no hay tablas TaxoCommerce para verificar el backup de la familia.' ); }
+        return self::pass( count( $full ) . ' tablas elegibles para backup completo y ' . count( $seo ) . ' TaxoCommerce; no se genera el archivo.' );
     }
     private static function test_inventory() {
         $tables = \TCDB_Legacy\seo_data_get_tables();
         if ( ! is_array( $tables ) ) { return self::fail( 'Inventario no válido.' ); }
-        if ( empty( $tables ) ) { return self::skip( 'No existen tablas SEO para validar el inventario.' ); }
+        if ( empty( $tables ) ) { return self::skip( 'No existen tablas TaxoCommerce para validar el inventario.' ); }
+        if ( array_keys( $tables ) !== \TCDB_Legacy\seo_clean_db_get_export_tables( 'seo' ) ) { return self::fail( 'Inventario y backup de familia no coinciden.' ); }
         foreach ( $tables as $name => $row ) { if ( ! \TCDB_Legacy\seo_data_is_valid_table_name( $name ) || ! isset( $row['name'], $row['rows'], $row['engine'] ) ) { return self::fail( 'Metadatos de tabla incorrectos.' ); } }
-        return self::pass( count( $tables ) . ' tablas SEO accesibles desde el inventario.' );
+        return self::pass( count( $tables ) . ' tablas TaxoCommerce accesibles desde el inventario.' );
     }
     private static function test_columns() {
         $tables = \TCDB_Legacy\seo_data_get_tables();
-        if ( ! $tables ) { return self::skip( 'No hay tablas SEO para explorar.' ); }
+        if ( ! $tables ) { return self::skip( 'No hay tablas TaxoCommerce para explorar.' ); }
         $name = (string) array_key_first( $tables );
         $columns = \TCDB_Legacy\seo_data_get_columns( $name );
         return is_array( $columns ) && ! empty( $columns ) ? self::pass( count( $columns ) . ' columnas leídas de ' . $name . '.' ) : self::fail( 'No se obtienen columnas de ' . $name . '.' );

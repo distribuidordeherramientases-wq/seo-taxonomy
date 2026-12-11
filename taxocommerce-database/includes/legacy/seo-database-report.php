@@ -5,10 +5,11 @@ use \ZipArchive;
  * SEO Data Explorer & Export
  *
  * Explorador administrativo de todas las tablas propias del plugin.
- * Detecta dinámicamente cualquier tabla con prefijo {$wpdb->prefix}seo_.
+ * Detecta las tablas propias de la familia TaxoCommerce del sitio actual.
  */
 
 defined('ABSPATH') || exit;
+require_once __DIR__ . '/family-tables.php';
 
 /**
  * Lee filtros y avisos GET de solo lectura del explorador de datos.
@@ -53,8 +54,8 @@ function seo_data_table_page(): void
     $base_url = admin_url('admin.php?page=taxocommerce-database&tcdb_screen=table');
 
     echo '<div class="wrap">';
-    echo '<h1>' . esc_html__( 'SEO Data Table', 'taxocommerce-database' ) . '</h1>';
-    echo '<p>' . esc_html__( 'Explorador y sistema de exportación de todas las tablas internas de TaxoCommerce SEO. Las tablas se detectan automáticamente, incluidas las que se añadan en futuras versiones.', 'taxocommerce-database' ) . '</p>';
+    echo '<h1>' . esc_html__( 'TaxoCommerce Database', 'taxocommerce-database' ) . '</h1>';
+    echo '<p>' . esc_html__( 'Inventario dinámico', 'taxocommerce-database' ) . ' · TaxoCommerce' . '</p>';
 
     seo_data_render_styles();
 
@@ -71,23 +72,13 @@ function seo_data_table_page(): void
 }
 
 /**
- * Detecta todas las tablas SEO del prefijo actual.
+ * Detecta todas las tablas de la familia del prefijo actual.
  */
 function seo_data_get_tables(): array
 {
     global $wpdb;
 
-    $pattern = $wpdb->esc_like($wpdb->prefix . 'seo_') . '%';
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Administrative live database diagnosis; stale cached results would conceal changes.
-    $names = $wpdb->get_col(
-        $wpdb->prepare('SHOW TABLES LIKE %s', $pattern)
-    );
-
-    if (!is_array($names)) {
-        return [];
-    }
-
-    sort($names, SORT_NATURAL | SORT_FLAG_CASE);
+    $names = tcdb_family_table_names();
 
     $tables = [];
 
@@ -127,7 +118,10 @@ function seo_data_table_label(string $table_name): string
 {
     global $wpdb;
 
-    $key = preg_replace('/^' . preg_quote($wpdb->prefix . 'seo_', '/') . '/', '', $table_name);
+    $key = preg_replace('/^' . preg_quote($wpdb->prefix, '/') . '/', '', $table_name);
+    if (0 === strpos($key, 'seo_')) {
+        $key = substr($key, 4);
+    }
 
     $labels = [
         'relations'             => __( 'Relaciones SEO', 'taxocommerce-database' ),
@@ -158,7 +152,10 @@ function seo_data_table_description(string $table_name): string
 {
     global $wpdb;
 
-    $key = preg_replace('/^' . preg_quote($wpdb->prefix . 'seo_', '/') . '/', '', $table_name);
+    $key = preg_replace('/^' . preg_quote($wpdb->prefix, '/') . '/', '', $table_name);
+    if (0 === strpos($key, 'seo_')) {
+        $key = substr($key, 4);
+    }
 
     $descriptions = [
         'relations'             => __( 'Relaciones entre clusters, hubs, categorías y otras entidades.', 'taxocommerce-database' ),
@@ -174,7 +171,7 @@ function seo_data_table_description(string $table_name): string
         'media_usos'            => __( 'Relación entre imágenes, adjuntos y entidades que las utilizan.', 'taxocommerce-database' ),
     ];
 
-    return $descriptions[$key] ?? __( 'Tabla interna detectada automáticamente por TaxoCommerce SEO.', 'taxocommerce-database' );
+    return $descriptions[$key] ?? __( 'Tabla', 'taxocommerce-database' ) . ' · TaxoCommerce';
 }
 
 /**
@@ -192,18 +189,18 @@ function seo_data_render_overview(array $tables): void
 
     echo '<div class="seo-data-cards">';
     seo_data_summary_card( __( 'Tablas detectadas', 'taxocommerce-database' ), count($tables), __( 'Inventario dinámico', 'taxocommerce-database' ) );
-    seo_data_summary_card( __( 'Filas aproximadas', 'taxocommerce-database' ), number_format_i18n($total_rows), __( 'Todas las tablas SEO', 'taxocommerce-database' ) );
+    seo_data_summary_card( __( 'Filas aproximadas', 'taxocommerce-database' ), number_format_i18n($total_rows), 'TaxoCommerce' );
     seo_data_summary_card('Tamaño total', size_format($total_bytes, 2), 'Datos e índices');
     seo_data_summary_card('Versión BBDD', (string) get_option('seo_system_db_version', 'No registrada'), 'TaxoCommerce SEO');
     echo '</div>';
 
     echo '<div class="seo-data-panel">';
-    echo '<h2>' . esc_html__( 'Inventario de tablas SEO', 'taxocommerce-database' ) . '</h2>';
+    echo '<h2>' . esc_html__( 'Tablas detectadas', 'taxocommerce-database' ) . ' · TaxoCommerce' . '</h2>';
     echo '<table class="widefat striped seo-data-table">';
     echo '<thead>' . '<tr>' . '<th>' . esc_html__( 'Tabla', 'taxocommerce-database' ) . '</th>' . '<th>' . esc_html__( 'Nombre físico', 'taxocommerce-database' ) . '</th>' . '<th>' . esc_html__( 'Descripción', 'taxocommerce-database' ) . '</th>' . '<th>' . esc_html__( 'Filas aprox.', 'taxocommerce-database' ) . '</th>' . '<th>' . esc_html__( 'Tamaño', 'taxocommerce-database' ) . '</th>' . '<th>' . esc_html__( 'Motor', 'taxocommerce-database' ) . '</th>' . '<th>' . esc_html__( 'Acciones', 'taxocommerce-database' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
 
     if (!$tables) {
-        echo '<tr>' . '<td colspan="7">' . esc_html__( 'No se han detectado tablas con el prefijo SEO.', 'taxocommerce-database' ) . '</td>' . '</tr>';
+        echo '<tr>' . '<td colspan="7">' . esc_html__( 'Tablas detectadas:', 'taxocommerce-database' ) . ' 0' . '</td>' . '</tr>';
     }
 
     foreach ($tables as $table) {
@@ -240,7 +237,7 @@ function seo_data_render_explorer(array $tables): void
     global $wpdb;
 
     if (!$tables) {
-        echo '<div class="notice notice-warning">' . '<p>' . esc_html__( 'No se han detectado tablas SEO.', 'taxocommerce-database' ) . '</p>' . '</div>';
+        echo '<div class="notice notice-warning">' . '<p>' . esc_html__( 'Tablas detectadas:', 'taxocommerce-database' ) . ' 0' . '</p>' . '</div>';
         return;
     }
 
@@ -422,7 +419,7 @@ function seo_data_render_explorer(array $tables): void
 function seo_data_render_export(array $tables): void
 {
     if (!$tables) {
-        echo '<div class="notice notice-warning">' . '<p>' . esc_html__( 'No se han detectado tablas SEO.', 'taxocommerce-database' ) . '</p>' . '</div>';
+        echo '<div class="notice notice-warning">' . '<p>' . esc_html__( 'Tablas detectadas:', 'taxocommerce-database' ) . ' 0' . '</p>' . '</div>';
         return;
     }
 
@@ -468,7 +465,7 @@ function seo_data_render_export(array $tables): void
         echo '<a class="button button-primary" style="margin-right:8px;" href="' . esc_url($url) . '">' . esc_html($label) . '</a>';
     }
 
-    echo '<p class="description" style="margin-top:12px;">' . esc_html__( 'El backup de tablas SEO no sustituye una copia completa de WordPress, archivos y base de datos, pero permite trasladar y analizar el estado interno del plugin.', 'taxocommerce-database' ) . '</p>';
+    echo '<p class="description" style="margin-top:12px;">' . esc_html__( 'Descarga un SQL antes de ejecutar limpiezas. En instalaciones grandes, el backup completo puede depender de límites del hosting.', 'taxocommerce-database' ) . '</p>';
     echo '</div>';
 }
 
@@ -493,8 +490,7 @@ function seo_data_is_valid_table_name(string $table_name): bool
 
 function seo_data_is_registered_table(string $table_name): bool
 {
-    $tables = seo_data_get_tables();
-    return isset($tables[$table_name]);
+    return seo_data_is_valid_table_name($table_name) && in_array($table_name, tcdb_family_table_names(), true);
 }
 
 function seo_data_format_cell($value): string
@@ -702,7 +698,8 @@ function seo_data_export_all(): void
     }
 
     $manifest = [
-        'plugin'           => 'TaxoCommerce SEO',
+        'plugin'           => 'TaxoCommerce SEO', // Historical manifest identifier retained for compatibility.
+        'scope'            => 'taxocommerce_family',
         'plugin_version'   => defined('TAXOCOMMERCE_DATABASE_VERSION') ? TAXOCOMMERCE_DATABASE_VERSION : '',
         'database_version' => (string) get_option('seo_system_db_version', ''),
         'site_url'         => home_url('/'),
