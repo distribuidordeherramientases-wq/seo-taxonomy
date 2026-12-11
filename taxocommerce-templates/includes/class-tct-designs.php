@@ -193,6 +193,17 @@ final class TCT_Designs {
      * Copy only normalized layouts, not identity, file, assignments or status.
      * Called only from the nonce/capability checked save handler.
      */
+    public static function with_copied_layout($target, $market, $config) {
+        if (!isset($target['layouts']) || !is_array($target['layouts'])) {
+            $target['layouts'] = array();
+        }
+        $target['layouts'][$market] = array(
+            'desktop' => TCT_Front_Composer::normalize_layout($config['desktop']),
+            'mobile' => TCT_Front_Composer::normalize_layout($config['mobile']),
+        );
+        return $target;
+    }
+
     private static function copy_layout($all, $id) {
         $source = isset($_POST['copy_source']) && is_string($_POST['copy_source'])
             ? sanitize_text_field(wp_unslash($_POST['copy_source'])) : '';
@@ -201,21 +212,16 @@ final class TCT_Designs {
         $parts = explode(':', $source, 2);
         $source_id = $parts[0];
         $source_market = isset($parts[1]) ? $parts[1] : '';
+        $front = 'front-composer' === $source_id;
         if (!in_array($market, self::countries($all[$id]['countries']), true)
             || !in_array($source_market, self::COUNTRIES, true)
-            || !isset($all[$source_id])
-            || !in_array($source_market, self::countries($all[$source_id]['countries']), true)
+            || (!$front && (!isset($all[$source_id])
+                || !in_array($source_market, self::countries($all[$source_id]['countries']), true)))
             || ($id === $source_id && $market === $source_market)) {
             self::redirect(__('Selecciona una composición de origen y un país de destino válidos.', 'taxocommerce-templates'), $id);
         }
-        $config = self::config($all[$source_id], $source_market);
-        if (!isset($all[$id]['layouts']) || !is_array($all[$id]['layouts'])) {
-            $all[$id]['layouts'] = array();
-        }
-        $all[$id]['layouts'][$market] = array(
-            'desktop' => TCT_Front_Composer::normalize_layout($config['desktop']),
-            'mobile' => TCT_Front_Composer::normalize_layout($config['mobile']),
-        );
+        $config = $front ? TCT_Front_Composer::config($source_market) : self::config($all[$source_id], $source_market);
+        $all[$id] = self::with_copied_layout($all[$id], $market, $config);
         $saved = update_option(self::OPTION, $all, false);
         self::redirect($saved
             ? __('Composición copiada. El archivo, los países y la activación no se han modificado.', 'taxocommerce-templates')
@@ -231,6 +237,9 @@ final class TCT_Designs {
         echo '<p>' . esc_html__('Copia los módulos de ordenador y móvil al país de destino, sustituyendo su composición guardada. No modifica el archivo PHP, el enrutamiento ni la activación. Guarda otros cambios antes de copiar.', 'taxocommerce-templates') . '</p>';
         echo '<label for="tct-copy-source">' . esc_html__('Plantilla y país de origen', 'taxocommerce-templates') . '</label> ';
         echo '<select name="copy_source" id="tct-copy-source" required><option value="">' . esc_html__('Seleccionar', 'taxocommerce-templates') . '</option>';
+        foreach (self::COUNTRIES as $country) {
+            echo '<option value="' . esc_attr('front-composer:' . $country) . '">' . esc_html('FRONT / ' . $country) . '</option>';
+        }
         foreach (self::all() as $source_id => $source) {
             foreach (self::countries($source['countries']) as $country) {
                 echo '<option value="' . esc_attr($source_id . ':' . $country) . '">' . esc_html($source['name'] . ' (' . $source['route'] . ' / ' . $country . ')') . '</option>';
