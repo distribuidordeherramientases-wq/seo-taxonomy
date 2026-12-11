@@ -115,8 +115,8 @@ tct_check( is_array( $wrong_market ) && null === $wrong_market['price'], 'Countr
 foreach ( array( 'template-product-desktop.php', 'template-product-mobile.php', 'template-product-us-desktop.php', 'template-product-us-mobile.php' ) as $file ) {
 	$code = file_get_contents( dirname( __DIR__ ) . '/templates/' . $file );
 	tct_check( false !== strpos( $code, 'taxocommerce_templates_supplier_price( $product )' ), $file . ': supplier source bound.' );
-	tct_check( false !== strpos( $code, '$schema_active_price = $has_supplier_price_source' ), $file . ': structured price uses same source.' );
-	tct_check( false !== strpos( $code, '<?php if ($has_supplier_price_source) : ?>' ), $file . ': rendered price uses same source.' );
+	tct_check( false !== strpos( $code, '$schema_active_price = $taxocommerce_templates_has_supplier_price_source' ), $file . ': structured price uses same source.' );
+	tct_check( false !== strpos( $code, '<?php if ($taxocommerce_templates_has_supplier_price_source) : ?>' ), $file . ': rendered price uses same source.' );
 }
 $pilot = file_get_contents( dirname( __DIR__ ) . '/templates/template-pilot-vevor.php' );
 tct_check( false !== strpos( $pilot, 'taxocommerce_templates_supplier_price( $product )' ), 'International pilot uses supplier price.' );
