@@ -2635,7 +2635,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
      */
     public static function quality_report_is_stale( $lesson, $report ) {
         $lesson = absint( $lesson );
-        if ( ! in_array( $lesson, array( 4, 8, 9, 10 ), true ) ) return false;
+        if ( ! in_array( $lesson, array( 4, 9, 10 ), true ) ) return false;
         $report = is_array( $report ) ? $report : array();
         return (string) ( $report['quality_engine_revision'] ?? '' ) !== self::QUALITY_EVALUATOR_REVISION;
     }
