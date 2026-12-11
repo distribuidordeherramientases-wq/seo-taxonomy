@@ -1,3 +1,7 @@
+## [0.1.26] — 2026-12-11 — Second cleanup 4/5 (#3499)
+
+- Second cleanup 4/5 (#3499): Remove the unused feed lock probe and superseded synchronous sitemap group writer. Keep lock acquisition/release, background jobs, checkpoint recovery, daily refresh and compatibility readers. Verify removed identifiers across family runtime sources and run functional regressions.
+
 ## [0.1.25] - 2026-12-01 - Affiliate commercial context (#3167)
 
 - Exclude products with explicit `_tcsup_commercial_context` from all direct-sale commercial feeds, before price/image processing. Separate exclusion counter; existing external products without that marker and other eligibility rules retain their behavior. Metadata read failures remain retryable. No mandatory Suppliers dependency, sitemap changes or automatic generation.

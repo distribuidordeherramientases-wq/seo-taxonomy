@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: social-media, scheduling, pinterest, publishing, calendar
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.29
+Stable tag: 0.1.30
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,9 @@ The plugin interacts with selected social network services when an administrator
 Social publishing sends authorized content and associated account data to the selected external social network. Store tokens securely, review provider policies and avoid including personal information in generated posts without permission. Disconnect accounts when the integration is not required.
 
 == Changelog ==
+
+= 0.1.30 =
+* Second cleanup 4/5 (#3499): Remove nine unregistered legacy handlers, obsolete admin views and their exclusive status badge, and the no-op campaign time reservation. Keep the current calendar, CSV, provider connections, delivery diagnostics and stored history. Verify removed identifiers across family runtime sources and run functional regressions.
 
 = 0.1.29 =
 * Fix LinkedIn OAuth scopes for Community Management and display the specific authorization error. Reconnect LinkedIn after updating if the previous access token was invalid. Existing schedules, templates and other networks are preserved. Issue #3374.

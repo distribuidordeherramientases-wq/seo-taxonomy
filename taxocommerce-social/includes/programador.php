@@ -128,22 +128,6 @@ function tcsocial_programador_mysql_from_timestamp($timestamp)
 
 
 /**
- * Comprueba si una fecha/hora cae en la franja reservada a campañas.
- *
- * Las 18:00 quedan reservadas para publicaciones de campaña. El programador
- * editorial debe usar cualquier otra hora para evitar colisiones y mantener
- * ambos calendarios independientes.
- *
- * @param int $timestamp
- * @return bool
- */
-function tcsocial_programador_is_campaign_reserved_time($timestamp)
-{
-    unset($timestamp);
-    return false;
-}
-
-/**
  * @param int $schedule_id
  * @return object|null
  */
