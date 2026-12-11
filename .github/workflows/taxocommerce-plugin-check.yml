@@ -175,6 +175,11 @@ jobs:
             node --check "$PLUGIN/assets/maintenance.js"
             node "$PLUGIN/tests/cleanup-browser-smoke.js"
           fi
+          # Price preview must never update a product before explicit confirmation.
+          if [ "$PLUGIN" = 'taxocommerce-suppliers' ]; then
+            php "$PLUGIN/tests/price-preview-smoke.php"
+            node --check "$PLUGIN/assets/price-preview.js"
+          fi
           # Supplier-linked affiliate templates must not expose WooCommerce merchant markups.
           if [ "$PLUGIN" = 'taxocommerce-templates' ]; then
             php "$PLUGIN/tests/supplier-price-smoke.php"

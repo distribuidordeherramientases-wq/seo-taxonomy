@@ -75,7 +75,7 @@
 			filters.regular_margin = settings.elements.regular_margin.value;
 			let result = await request('start', filters);
 			token = result.token;
-			panel.querySelector('[data-basis]').textContent = result.supplier + ' · ' + (result.including_tax ? labels.includingTax : labels.excludingTax);
+			panel.querySelector('[data-basis]').textContent = result.supplier + ' · ' + (result.including_tax ? labels.includingTax : labels.excludingTax) + ' · ' + labels.saleMargin + ' ' + result.sale_margin + '% · ' + labels.regularMargin + ' ' + result.regular_margin + '%';
 			while (result.phase === 'preview' && !stop) {
 				result = await request('preview');
 				result.rows.forEach(draw);

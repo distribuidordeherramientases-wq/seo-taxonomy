@@ -162,6 +162,8 @@ final class TCSUP_Admin {
 				'previewDone' => __( 'Prices ready for confirmation:', 'taxocommerce-suppliers' ),
 				'confirm' => __( 'Apply all proposed price changes to the selected supplier? No supplier costs will be changed.', 'taxocommerce-suppliers' ),
 				'includingTax' => __( 'Prices include tax', 'taxocommerce-suppliers' ),
+				'saleMargin' => __( 'Default sale margin %', 'taxocommerce-suppliers' ),
+				'regularMargin' => __( 'Default regular margin %', 'taxocommerce-suppliers' ),
 				'excludingTax' => __( 'Prices exclude tax', 'taxocommerce-suppliers' ),
 				'ready' => __( 'Ready', 'taxocommerce-suppliers' ),
 				'unchanged' => __( 'Unchanged', 'taxocommerce-suppliers' ),

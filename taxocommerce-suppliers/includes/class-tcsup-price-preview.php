@@ -118,7 +118,8 @@ final class TCSUP_Price_Preview {
 		$entry = array_merge( $entry, $prices );
 		$entry['product_id'] = $product_id;
 		$entry['fingerprint'] = hash( 'sha256', wp_json_encode( array( $row['proveedor'], $row['object_id'], $row['estado_seleccion'], $row['precio_sin_iva'], $row['precio_con_iva'], $row['iva_porcentaje'], $row['moneda'], $row['contexto_comercial'], $entry['old_regular'], $entry['old_sale'], $entry['old_price'] ) ) );
-		$entry['status'] = (float) $entry['old_regular'] === (float) $entry['regular'] && ( '' === $entry['old_sale'] ? '' === $entry['sale'] : '' !== $entry['sale'] && (float) $entry['old_sale'] === (float) $entry['sale'] ) ? 'unchanged' : 'ready';
+		$expected_price = '' !== $entry['sale'] ? $entry['sale'] : $entry['regular'];
+		$entry['status'] = (float) $entry['old_regular'] === (float) $entry['regular'] && (float) $entry['old_price'] === (float) $expected_price && ( '' === $entry['old_sale'] ? '' === $entry['sale'] : '' !== $entry['sale'] && (float) $entry['old_sale'] === (float) $entry['sale'] ) ? 'unchanged' : 'ready';
 		$entry['reason'] = '';
 		return $entry;
 	}
@@ -200,7 +201,7 @@ final class TCSUP_Price_Preview {
 			'token' => $plan['token'], 'phase' => $plan['phase'], 'position' => $plan['position'],
 			'total' => in_array( $plan['phase'], array( 'preview', 'confirm' ), true ) ? count( $plan['ids'] ) : count( $plan['entries'] ),
 			'ready' => count( $plan['entries'] ), 'applied' => $plan['applied'], 'skipped' => $plan['skipped'], 'errors' => $plan['errors'],
-			'rows' => $batch, 'including_tax' => $plan['including_tax'], 'supplier' => $plan['supplier'],
+			'rows' => $batch, 'including_tax' => $plan['including_tax'], 'supplier' => $plan['supplier'], 'sale_margin' => $plan['sale'], 'regular_margin' => $plan['regular'],
 		);
 	}
 
