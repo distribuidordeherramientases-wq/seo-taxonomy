@@ -2,10 +2,10 @@
 Contributors: davidperez
 Tags: import, export, csv, woocommerce, batch
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.9
+Stable tag: 0.1.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ TaxoCommerce Import-Export Pro includes its own native CSV engine derived from L
 * Filter product and page CSV exports by publication status. For pages, scheduled and trashed records can also be exported explicitly; the default scope remains published, draft, pending and private. The selector stays visible during and after a job; once completed, download the result and directly archive and generate another filtered CSV. Other content blocks remain unchanged.
 * One or multiple CSVs per fixed content block; explicit batch upload and selected-file summary, up to 20 per submission in natural filename order.
 * Automatic field recognition within the chosen fixed content type, create/update by native identity, read-only preflight of the entire queue and explicit write confirmation.
+* External/affiliate product CSV: explicit simple-to-external update with valid HTTPS external_url, optional button_text, native WooCommerce CRUD. Other type changes are not allowed; prices, categories, images and publication state remain unchanged unless mapped. Use update-only with sku (or slug).
 * Public scalar custom fields, compatible WooCommerce attributes, virtual/downloadable products, optional existing taxonomy and image relationships.
 * Resumable, bounded exports of the complete compatible schema of each content block, without field selection, with private output and authorized download.
 * Five adaptive workload profiles, local PHP CPU/memory/time measurements, one site-wide worker lock, pause/resume and explicit recovery after an interrupted chunk.
