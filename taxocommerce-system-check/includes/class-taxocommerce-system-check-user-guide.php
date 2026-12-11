@@ -14,7 +14,7 @@ final class TaxoCommerce_System_Check_User_Guide {
             return array(
                 'unused_code' => array(
                     'title' => __( 'Unused code', 'taxocommerce-system-check' ),
-                    'body' => __( 'Find functions and methods of installed TaxoCommerce plugins. Search references in WordPress core, all installed plugins, must-use plugins and the active and parent themes. Core is not required.', 'taxocommerce-system-check' ),
+                    'body' => __( 'Find functions and methods of active TaxoCommerce plugins. Search references in WordPress core, active plugins, must-use plugins and the active and parent themes. Inactive plugins are not scanned. Core is not required.', 'taxocommerce-system-check' ),
                     'parts' => array(
                         array( __( 'Start analysis', 'taxocommerce-system-check' ), __( 'Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis.', 'taxocommerce-system-check' ) ),
                         array( __( 'Candidates for review', 'taxocommerce-system-check' ), __( 'No detected reference is not proof of dead code. Dynamic calls, public APIs, snippets stored in the database, unscanned files and external consumers require manual verification. Counts are static reference locations, not executions.', 'taxocommerce-system-check' ) ),
@@ -132,7 +132,7 @@ final class TaxoCommerce_System_Check_User_Guide {
         return array(
             'unused_code' => array(
                     'title' => __( 'Unused code', 'taxocommerce-system-check' ),
-                    'body' => __( 'Find functions and methods of installed TaxoCommerce plugins. Search references in WordPress core, all installed plugins, must-use plugins and the active and parent themes. Core is not required.', 'taxocommerce-system-check' ),
+                    'body' => __( 'Find functions and methods of active TaxoCommerce plugins. Search references in WordPress core, active plugins, must-use plugins and the active and parent themes. Inactive plugins are not scanned. Core is not required.', 'taxocommerce-system-check' ),
                     'parts' => array(
                         array( __( 'Start analysis', 'taxocommerce-system-check' ), __( 'Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis.', 'taxocommerce-system-check' ) ),
                         array( __( 'Candidates for review', 'taxocommerce-system-check' ), __( 'No detected reference is not proof of dead code. Dynamic calls, public APIs, snippets stored in the database, unscanned files and external consumers require manual verification. Counts are static reference locations, not executions.', 'taxocommerce-system-check' ) ),

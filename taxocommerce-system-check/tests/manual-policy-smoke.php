@@ -17,6 +17,8 @@ function add_filter( $hook, $callback, $priority = 10, $args = 1 ) { add_action(
 function has_action( $hook, $callback = false ) { return ! empty( $GLOBALS['tcs_policy_hooks'][$hook] ) && ( false === $callback || in_array( $callback, $GLOBALS['tcs_policy_hooks'][$hook], true ) ); }
 function get_option( $key, $default = false ) { return $GLOBALS['tcs_policy_options'][$key] ?? $default; }
 function get_transient( $key ) { return false; }
+function is_multisite() { return ! empty( $GLOBALS['tcs_policy_multisite'] ); }
+function get_site_option( $key, $default = false ) { return $GLOBALS['tcs_policy_network'][ $key ] ?? $default; }
 function update_option( $key, $value, $autoload = false ) { ++$GLOBALS['tcs_policy_writes']; $GLOBALS['tcs_policy_options'][$key] = $value; return true; }
 function wp_get_scheduled_event( $hook, $args = array() ) {
     $id = serialize( array( $hook, $args ) );
@@ -124,6 +126,7 @@ add_action( 'seo_comparador_auto_refresh', 'active_owner_callback' );
 $before = count( $GLOBALS['tcs_policy_cleared'] );
 $writes = $GLOBALS['tcs_policy_writes'];
 taxocommerce_system_check_retire_legacy_cron();
+taxocommerce_system_check_retire_scrappers_cron();
 tcs_policy_assert( $before === count( $GLOBALS['tcs_policy_cleared'] ) && $writes === $GLOBALS['tcs_policy_writes'], 'No orphan retirement on normal page requests' );
 define( 'DOING_CRON', true );
 taxocommerce_system_check_retire_legacy_cron();
@@ -145,4 +148,47 @@ $before = count( $GLOBALS['tcs_policy_cleared'] );
 $writes = $GLOBALS['tcs_policy_writes'];
 taxocommerce_system_check_retire_legacy_cron();
 tcs_policy_assert( $before === count( $GLOBALS['tcs_policy_cleared'] ) && $writes === $GLOBALS['tcs_policy_writes'], 'Orphan migration does not repeat even after a failure' );
-echo "PASS: manual diagnostic policy, passive snapshots and exact orphan Cron retirement.\n";
+// The second migration is independent of the completed original migration.
+$scrappers_key = 'taxocommerce_system_check_scrappers_cron_migration_1';
+$scrappers = array(
+    array( 'seo_ojeador_market_tick', array() ),
+    array( 'seo_ingeniero_worker_tick', array() ),
+    array( 'seo_ingeniero_editorial_refresh', array() ),
+    array( 'seo_ingeniero_editorial_refresh_step', array() ),
+    array( 'seo_ingeniero_external_radar_tick', array() ),
+);
+$other_args = array( 'seo_ingeniero_editorial_refresh', array( 'unverified_argument' ) );
+$trends = array( 'seo_google_trends_cron_sync_v2', array() );
+foreach ( array_merge( $scrappers, array( $other_args, $trends ) ) as $event ) {
+    $GLOBALS['tcs_legacy_events'][ serialize( $event ) ] = 2;
+}
+$before = count( $GLOBALS['tcs_policy_cleared'] );
+$GLOBALS['tcs_policy_options']['active_plugins'] = array( 'taxocommerce-scrappers/taxocommerce-scrappers.php' );
+taxocommerce_system_check_retire_scrappers_cron();
+tcs_policy_assert( $before === count( $GLOBALS['tcs_policy_cleared'] ), 'An active Scrappers owner protects all exact hooks even before callbacks register' );
+tcs_policy_assert( array_fill( 0, 5, 'preserved' ) === array_column( $GLOBALS['tcs_policy_options'][ $scrappers_key ]['results'], 'status' ), 'Active-owner evidence recorded' );
+// Independently simulate a site with a network-active owner.
+unset( $GLOBALS['tcs_policy_options'][ $scrappers_key ] );
+$GLOBALS['tcs_policy_options']['active_plugins'] = array();
+$GLOBALS['tcs_policy_multisite'] = true;
+$GLOBALS['tcs_policy_network']['active_sitewide_plugins'] = array( 'seo-taxonomy/seo-taxonomy.php' => time() );
+taxocommerce_system_check_retire_scrappers_cron();
+tcs_policy_assert( $before === count( $GLOBALS['tcs_policy_cleared'] ), 'Network-active legacy owner protected' );
+// No research engine is active. One exact hook still has an independent owner.
+unset( $GLOBALS['tcs_policy_options'][ $scrappers_key ] );
+$GLOBALS['tcs_policy_multisite'] = false;
+add_action( 'seo_ingeniero_worker_tick', 'other_active_callback' );
+taxocommerce_system_check_retire_scrappers_cron();
+$expected = array_values( array_filter( $scrappers, static function ( $event ) { return 'seo_ingeniero_worker_tick' !== $event[0]; } ) );
+tcs_policy_assert( $expected === array_slice( $GLOBALS['tcs_policy_cleared'], $before ), 'Only the four unowned exact Scrappers pairs removed' );
+foreach ( $expected as $event ) {
+    tcs_policy_assert( ! isset( $GLOBALS['tcs_legacy_events'][ serialize( $event ) ] ), 'Scrappers orphan removed: ' . $event[0] );
+}
+foreach ( array( $scrappers[1], $other_args, $trends, array( 'tcsup_stock_watchdog', array() ), array( TaxoCommerce_System_Check_Log_Rotation::HOOK, array() ) ) as $event ) {
+    tcs_policy_assert( isset( $GLOBALS['tcs_legacy_events'][ serialize( $event ) ] ), 'Unrelated, active or unknown-argument event protected: ' . $event[0] );
+}
+$before = count( $GLOBALS['tcs_policy_cleared'] );
+$writes = $GLOBALS['tcs_policy_writes'];
+taxocommerce_system_check_retire_scrappers_cron();
+tcs_policy_assert( $before === count( $GLOBALS['tcs_policy_cleared'] ) && $writes === $GLOBALS['tcs_policy_writes'], 'Scrappers migration is one-time and does not repeat' );
+echo "PASS: manual diagnostic policy, passive snapshots and exact orphan Cron retirement, including disabled Scrappers.\n";

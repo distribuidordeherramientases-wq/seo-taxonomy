@@ -83,7 +83,7 @@ try {
     tcs_unused_write( 'plugins/taxocommerce-first/tests/fixture.php', '<?php function tcs_test_helper() {} tcs_test_only();' );
     tcs_unused_write( 'plugins/taxocommerce-first/vendor/third-party.php', '<?php function tcs_vendor_helper() {}' );
     tcs_unused_write( 'plugins/taxocommerce-second/second.php', '<?php function tcs_duplicate() {} function tcs_second_unused() {}' );
-    tcs_unused_write( 'plugins/renamed/custom.php', '<?php function tcs_renamed_unused() {}' );
+    tcs_unused_write( 'plugins/renamed/custom.php', '<?php function tcs_renamed_unused() {} function tcs_duplicate() {}' );
     tcs_unused_write( 'plugins/external/external.php', '<?php tcs_cross(); function external_function() {}' );
     tcs_unused_write( 'plugins/inactive/inactive.php', '<?php tcs_inactive_ref();' );
     tcs_unused_write( 'theme/functions.php', '<?php tcs_theme_ref();' );
@@ -115,24 +115,38 @@ try {
     foreach ( array( 'tcs_cross', 'tcs_theme_ref', 'tcs_core_ref', 'tcs_mu_ref', 'tcs_callback', 'tcs_runtime' ) as $name ) {
         tcs_unused_assert( 'referenced' === $rows[ $name ]['status'], 'Cross-scope callback or reference missed: ' . $name );
     }
-    foreach ( array( 'tcs_unused', 'tcs_recurse', 'tcs_second_unused', 'tcs_renamed_unused', 'TCS_Example::candidate_method' ) as $name ) {
+    foreach ( array( 'tcs_unused', 'tcs_recurse', 'tcs_renamed_unused', 'tcs_inactive_ref', 'TCS_Example::candidate_method' ) as $name ) {
         tcs_unused_assert( 'no_reference' === $rows[ $name ]['status'], 'False incoming reference: ' . $name );
     }
     tcs_unused_assert( 'guard_only' === $rows['tcs_guarded']['status'], 'Existence check is not execution.' );
     tcs_unused_assert( 'test_only' === $rows['tcs_test_only']['status'], 'Test references must be separated.' );
-    tcs_unused_assert( 'review' === $rows['tcs_inactive_ref']['status'], 'Inactive consumers must not be ignored or marked active.' );
+    tcs_unused_assert( ! isset( $rows['tcs_second_unused'] ), 'Inactive family definitions must be excluded.' );
+    tcs_unused_assert( 0 === $rows['tcs_inactive_ref']['counts']['inactive'], 'Inactive consumer files must not be scanned.' );
+    tcs_unused_assert( 2 === $report['schema'] && 'active_plugins_only' === $report['scope'], 'Explicit active-only schema and scope.' );
+    tcs_unused_assert( 2 === $report['coverage']['inactive_plugins_excluded'] && 3 === count( $report['plugins'] ), 'Only active plugin entries and separate excluded count.' );
+    foreach ( $report['plugins'] as $plugin ) {
+        tcs_unused_assert( true === $plugin['active'], 'Inactive plugin must not be listed.' );
+    }
+    foreach ( $report['roots'] as $root ) {
+        tcs_unused_assert( ! in_array( $root['label'], array( 'plugins/inactive', 'plugins/taxocommerce-second' ), true ), 'Inactive roots must not be inventoried.' );
+    }
+    tcs_unused_assert( in_array( 'inactive_plugins_not_scanned', $report['limitations'], true ), 'The scope limitation must be explicit.' );
     tcs_unused_assert( 'review' === $rows['tcs_duplicate']['status'] && 2 === count( $rows['tcs_duplicate']['locations'] ), 'Duplicate declarations must be retained.' );
     tcs_unused_assert( 'no_reference' !== $rows['TCS_Example::registered_method']['status'], 'Literal method callback was missed.' );
     tcs_unused_assert( 'review' === $rows['TCS_Example::__construct']['status'], 'Implicit language callbacks require review.' );
     tcs_unused_assert( ! isset( $rows['external_function'] ) && ! isset( $rows['tcs_test_helper'] ) && ! isset( $rows['tcs_vendor_helper'] ), 'Non-family/test/vendor definitions must not become targets.' );
     tcs_unused_assert( $report['coverage']['files_discovered'] === $report['coverage']['reference_files_read'], 'Reference coverage mismatch.' );
     tcs_unused_assert( false === strpos( json_encode( $report ), $fixture ), 'Absolute paths leaked in report.' );
+    $old_state = $state;
+    $old_state['schema'] = 1;
+    tcs_unused_assert( TaxoCommerce_System_Check_Unused_Code::save( $old_state ) && false === TaxoCommerce_System_Check_Unused_Code::state(), 'Old-scope snapshots must not be presented as active-only.' );
+    tcs_unused_assert( TaxoCommerce_System_Check_Unused_Code::save( $state ) && $state === TaxoCommerce_System_Check_Unused_Code::state(), 'Current scope still round-trips.' );
     $main = file_get_contents( $base . '/taxocommerce-system-check.php' );
     $server = file_get_contents( $base . '/includes/system-check/seo-system-server-status.php' );
     $source = file_get_contents( $base . '/includes/class-taxocommerce-system-check-unused-code.php' );
     tcs_unused_assert( false !== strpos( $server, "$" . "tabs['unused_code']" ) && false !== strpos( $main, 'assets/unused-code.js' ), 'Subtab or assets not connected.' );
     tcs_unused_assert( false === strpos( $source, 'wp_schedule_' ) && false === strpos( $source, 'as_schedule_' ), 'Do not add another permanent worker.' );
-    echo "Unused code: cross-plugin/core/theme/MU references, guard, test, recursion, inactive, duplicate, methods, coverage and routing OK.\n";
+    echo "Unused code: cross-plugin/core/theme/MU references, guard, test, recursion, active-only scope, duplicate, methods, coverage and routing OK.\n";
 } finally {
     $iterator = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $fixture, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
     foreach ( $iterator as $entry ) {
