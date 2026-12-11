@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.49
+Stable tag: 0.2.50
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -65,6 +65,9 @@ Separate optional automatic catalogue discovery uses the same SerpApi connection
 4. The plugin installs its own supplier price history table automatically; history starts at the first captured observation.
 
 == Changelog ==
+
+= 0.2.50 =
+* Second cleanup 5/5 (#3501): Remove unused private CSV template mapping method; retain the active template import, validation and mapping engine. Verify removed identifiers and run existing functional regressions.
 
 = 0.2.49 =
 * Conservative adaptive supplier pacing: start at level two or below, recover one level after 15 consecutive verified fast same-host responses at a completed block boundary, never exceed the configured ceiling. Ordinary blocks rest 60–120 seconds, retain 2–5 seconds between direct requests and smaller request blocks; slow responses reduce speed. Preserve memory-pressure rests, honor Retry-After and existing long cooldowns, strengthen 429 and access-denied cooldowns, and apply pacing to direct discovery verification too. Add current effective speed and rest to existing JSON diagnostics. No parallel requests, new schedules, provider-specific logic, commercial rule or indexed-source changes. Issue #3378.

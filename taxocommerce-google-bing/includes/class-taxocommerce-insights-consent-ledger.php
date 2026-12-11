@@ -148,16 +148,14 @@ UNIQUE KEY decision_purpose (decision_id,purpose)
         // One atomic multi-row statement replaces three individual inserts.
         // A unique decision/purpose key makes repeated and concurrent requests
         // idempotent. Never update historical evidence on a duplicate.
-        $values = array();
-        foreach ( $choices as $purpose => $decision ) {
-            array_push( $values, $hash, $purpose, $decision, $locale, $revision, $legal_hash, 'cookie_banner', $decision_id, $created_at );
-        }
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin-owned evidence table; all values are prepared.
         $saved = $wpdb->query( $wpdb->prepare(
             "INSERT INTO {$table} (subject_hash,purpose,decision,locale,legal_revision,legal_hash,source,decision_id,created_at)
              VALUES (%s,%s,%s,%s,%d,%s,%s,%s,%s),(%s,%s,%s,%s,%d,%s,%s,%s,%s),(%s,%s,%s,%s,%d,%s,%s,%s,%s)
              ON DUPLICATE KEY UPDATE id=id",
-            $values
+            $hash, 'statistics', $choices['statistics'], $locale, $revision, $legal_hash, 'cookie_banner', $decision_id, $created_at,
+            $hash, 'marketing', $choices['marketing'], $locale, $revision, $legal_hash, 'cookie_banner', $decision_id, $created_at,
+            $hash, 'preferences', $choices['preferences'], $locale, $revision, $legal_hash, 'cookie_banner', $decision_id, $created_at
         ) );
         if ( false === $saved ) {
             wp_send_json_error( array( 'message' => 'database_error' ), 500 );

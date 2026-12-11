@@ -1,3 +1,7 @@
+## [0.1.7] — 2026-12-11 — Second cleanup 5/5 (#3501)
+
+- Second cleanup 5/5 (#3501): Remove three unused private helpers in bundled Auditor and Vocabulary: obsolete scope URL, decision-context wrapper and term scoring wrapper. Retain the active classifier and audit, and standalone plugin copies. Verify removed identifiers and run existing functional regressions.
+
 ## [0.1.6] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
 
 - El registro técnico opcional en Core utiliza metadatos estáticos sin solicitar traducciones. Se conserva la traducción en la presentación administrativa y las funcionalidades existentes.

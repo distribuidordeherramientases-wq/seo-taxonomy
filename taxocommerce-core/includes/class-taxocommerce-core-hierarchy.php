@@ -501,58 +501,6 @@ final class TaxoCommerce_Core_Hierarchy {
 	}
 
 	/**
-	 * Relation forms.
-	 *
-	 * @return void
-	 */
-	private function render_relation_forms() {
-		$clusters    = $this->pages_by_role( 'cluster' );
-		$primaries   = $this->pages_by_role( 'hub_primary' );
-		$secondaries = $this->pages_by_role( 'hub_secondary' );
-		$categories  = get_terms(
-			array(
-				'taxonomy'   => 'product_cat',
-				'hide_empty' => false,
-				'orderby'    => 'name',
-			)
-		);
-		$categories = is_wp_error( $categories ) ? array() : $categories;
-		?>
-		<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;">
-			<?php $this->render_relation_card( __( 'Cluster → Hub primario', 'taxocommerce-core' ), 'cluster_to_primary', $clusters, $primaries, false ); ?>
-			<?php $this->render_relation_card( __( 'Hub primario → Hub secundario', 'taxocommerce-core' ), 'primary_to_secondary', $primaries, $secondaries, false ); ?>
-			<?php $this->render_relation_card( __( 'Hub secundario → Categoría', 'taxocommerce-core' ), 'secondary_to_category', $secondaries, $categories, true ); ?>
-		</div>
-		<?php
-	}
-
-	/**
-	 * One relation card.
-	 *
-	 * @param string $title       Title.
-	 * @param string $type        Type.
-	 * @param array  $sources     Sources.
-	 * @param array  $targets     Targets.
-	 * @param bool   $target_term Whether target is term.
-	 * @return void
-	 */
-	private function render_relation_card( $title, $type, $sources, $targets, $target_term ) {
-		?>
-		<div class="card" style="max-width:none;">
-			<h3><?php echo esc_html( $title ); ?></h3>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<input type="hidden" name="action" value="taxocommerce_core_add_hierarchy_relation">
-				<input type="hidden" name="relation_type" value="<?php echo esc_attr( $type ); ?>">
-				<?php wp_nonce_field( 'taxocommerce_core_add_hierarchy_relation', 'taxocommerce_core_nonce' ); ?>
-				<p><select name="source_id" style="width:100%;"><option value=""><?php echo esc_html__( 'Seleccionar origen', 'taxocommerce-core' ); ?></option><?php foreach ( $sources as $source ) : ?><option value="<?php echo esc_attr( (string) $source->ID ); ?>"><?php echo esc_html( get_the_title( $source ) ); ?></option><?php endforeach; ?></select></p>
-				<p><select name="target_id" style="width:100%;"><option value=""><?php echo esc_html__( 'Seleccionar destino', 'taxocommerce-core' ); ?></option><?php foreach ( $targets as $target ) : ?><?php $target_id = $target_term ? absint( $target->term_id ) : absint( $target->ID ); $target_name = $target_term ? $target->name : get_the_title( $target ); ?><option value="<?php echo esc_attr( (string) $target_id ); ?>"><?php echo esc_html( $target_name ); ?></option><?php endforeach; ?></select></p>
-				<p><button class="button button-primary"><?php echo esc_html__( 'Asociar', 'taxocommerce-core' ); ?></button></p>
-			</form>
-		</div>
-		<?php
-	}
-
-	/**
 	 * Tree rendering.
 	 *
 	 * @return void

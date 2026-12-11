@@ -288,23 +288,6 @@ function tcdist_feed_batch_lock_name( $run_id ) {
     return 'tcdist_feed_batch_lock_' . md5( (string) $run_id );
 }
 
-function tcdist_feed_batch_is_locked( $run_id ) {
-    // Keep a live lock from a previous revision during an incremental update.
-    $key = tcdist_feed_batch_lock_name( $run_id );
-    $started = absint( get_option( $key, 0 ) );
-    if ( $started && time() - $started <= 10 * MINUTE_IN_SECONDS ) {
-        return true;
-    }
-    if ( $started ) {
-        delete_option( $key );
-    }
-    if ( ! tcdist_feed_acquire_batch_lock( $run_id ) ) {
-        return true;
-    }
-    tcdist_feed_release_batch_lock( $run_id );
-    return false;
-}
-
 function tcdist_feed_acquire_batch_lock( $run_id ) {
     if ( is_resource( $GLOBALS['tcdist_feed_lock_stream'] ?? null ) ) {
         return false;

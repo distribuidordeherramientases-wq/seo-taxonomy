@@ -26,7 +26,7 @@ $checks = array(
     strpos( $channels, "catalogo-universal.json" ) !== false,
     strpos( $sitemaps, "seo-sitemaps/" ) !== false,
     strpos( $sitemaps, "sitemap.xml" ) !== false,
-    strpos( $sitemaps, "TCDIST_SITEMAP_BATCH_SIZE" ) !== false,
+    strpos( file_get_contents( $root . '/includes/sitemaps/batch-worker.php' ), "TCDIST_SITEMAP_ITEMS_PER_WINDOW" ) !== false,
     strpos( $sitemaps, "tcdist_sitemap_create_sitemaps" ) !== false,
     strpos( $sitemaps, "tcdist_sitemap_get_sitemap_report" ) !== false,
     strpos( $sitemaps, "tcdist_sitemap_publish_sitemap_file" ) !== false,

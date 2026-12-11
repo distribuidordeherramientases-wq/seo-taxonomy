@@ -1,3 +1,7 @@
+## [0.1.21] — 2026-12-11 — Second cleanup 5/5 (#3501)
+
+- Second cleanup 5/5 (#3501): Remove unused translation-output helper; retain the translation API, tasks, categories and administration. Verify removed identifiers and run existing functional regressions.
+
 ## [0.1.20] — 2026-11-29 — Traducciones administrativas y del chequeo de código (#3100)
 
 - Incorpora 82 claves gettext en ES/EN/FR/DE/NL (410 entradas); conserva las 132 anteriores. POT, PO y MO contienen 214 claves de interfaz por idioma.

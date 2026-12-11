@@ -1,3 +1,7 @@
+= 0.1.14 =
+* Include native WooCommerce affiliate fields `external_url` and `button_text` in Lite CSV import and export. Preserve `type`, `virtual`, `downloadable` and status-independent type selection.
+* Support explicit simple-to-external update with HTTPS URL validation, preserving status, prices and category references. Other type migrations remain blocked. Automated regression tests, language catalogs and manuals updated. Issue #3505.
+
 = 0.1.13 (2026-12-08) =
 * Add optional country_code to CSV import/export for pages, posts, products and both category types, using only the existing market metadata. Recognize pais_origen and country aliases, validate two-letter codes, preserve missing/blank cells, use native permissions and WooCommerce CRUD. Issue #3402.
 

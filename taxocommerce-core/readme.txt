@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: woocommerce, catalog, content, management, seo
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.89
+Stable tag: 0.4.90
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,9 @@ No. Editors and guidance preserve manual author control.
 Yes. Administrators may explicitly upload a verified module ZIP through Core's extension panel. Native WordPress installation APIs install the package after temporary validation.
 
 == Changelog ==
+
+= 0.4.90 =
+* Second cleanup 4/5 (#3499): Remove five private methods from the superseded content editor and hierarchy forms; preserve the active editor, CRUD, menu metadata and hierarchy tree. Verify removed identifiers across family runtime sources and run functional regressions.
 
 = 0.4.89 =
 * Extend the native country editor to products and blog categories. Resolve menus from explicit content country or unambiguous category inheritance, then Global or the configured store base for unassigned requests; never fall back to another managed market. Preserve manual menus and legacy Global storage. Issue #3402.

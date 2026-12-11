@@ -58,6 +58,45 @@ function tcs_unused_write( $relative, $source ) {
 try {
     require_once $base . '/includes/system-check/seo-core-validation.php';
     require_once $base . '/includes/class-taxocommerce-system-check-unused-code.php';
+    require_once $base . '/includes/system-check/seo-system-diagnostics-reporting.php';
+    // These are retired internal helpers and views, not dynamic Autotest methods.
+    $retired = array(
+        'seo_core_system_test_is_nonproduction',
+        'seo_core_system_test_render_business_report',
+        'seo_core_system_test_render_functional_business',
+        'seo_core_system_test_render_links_404',
+        'seo_core_system_test_render_styles',
+        'seo_core_system_test_response_contains_text',
+        'seo_core_system_test_text_contains_normalized',
+        'seo_system_diagnostics_build_recommendations',
+        'seo_system_diagnostics_core_active_tab',
+        'seo_system_diagnostics_pdf_line',
+        'seo_system_diagnostics_render_report_page',
+        'seo_system_diagnostics_score_or_null',
+    );
+    foreach ( $retired as $name ) {
+        tcs_unused_assert( ! function_exists( $name ), 'Retired function is still loaded: ' . $name );
+    }
+    foreach ( array( 'seo_core_system_test', 'seo_core_system_test_environment_type', 'seo_core_system_test_text_match_analysis', 'seo_core_system_test_parse_php_tokens', 'seo_system_diagnostics_build_recommendation_groups', 'seo_system_diagnostics_build_export_payload', 'seo_system_diagnostics_render_export_panel', 'seo_system_diagnostics_handle_download_json', 'seo_system_diagnostics_handle_download_pdf', 'seo_system_diagnostics_pdf_compile' ) as $name ) {
+        tcs_unused_assert( function_exists( $name ), 'Active or compatibility function missing: ' . $name );
+    }
+    // Scan the full family checkout (or just this plugin when run standalone).
+    // Do not inspect the independent historical monolith, vendor or test fixtures.
+    $pattern = '/\\b(?:' . implode( '|', array_map( static function ( $name ) { return preg_quote( $name, '/' ); }, $retired ) ) . ')\\b/';
+    foreach ( glob( dirname( $base ) . '/taxocommerce-*', GLOB_ONLYDIR ) ?: array( $base ) as $root ) {
+        $filter = new RecursiveCallbackFilterIterator(
+            new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS ),
+            static function ( $item ) {
+                return ! $item->isLink() && ( ! $item->isDir() || ! in_array( $item->getFilename(), array( 'tests', 'vendor', 'node_modules', '.git', '.github', 'languages' ), true ) );
+            }
+        );
+        foreach ( new RecursiveIteratorIterator( $filter ) as $item ) {
+            if ( ! $item->isFile() || ! in_array( strtolower( $item->getExtension() ), array( 'php', 'inc', 'js' ), true ) ) { continue; }
+            $contents = file_get_contents( $item->getPathname() );
+            tcs_unused_assert( false !== $contents && ! preg_match( $pattern, $contents ), 'Retired function still referenced in ' . $item->getPathname() );
+        }
+    }
+    echo "Legacy pruning: 12 removed functions, active contracts and family reference scan OK.\n";
     tcs_unused_write( 'plugins/taxocommerce-first/first.php', '<?php
         function tcs_cross() {}
         function tcs_unused() {}

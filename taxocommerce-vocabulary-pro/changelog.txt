@@ -1,0 +1,22 @@
+= 0.1.7 =
+* Second cleanup 5/5 (#3501): Remove three unused private helpers in bundled Auditor and Vocabulary: obsolete scope URL, decision-context wrapper and term scoring wrapper. Retain the active classifier and audit, and standalone plugin copies. Verify removed identifiers and run existing functional regressions.
+
+= 0.1.6 =
+* Remove unnecessary gettext from technical Core registration while preserving all administrative translations and existing behavior. Issue #3433.
+
+= 0.1.3 =
+* Escape database exception messages while preserving failed-import diagnostics.
+* Verify that database error text cannot introduce HTML into exception output.
+
+= 0.1.2 =
+* Stop portable imports on SQL failures, including failed transaction start or commit.
+* Report rollback failures and preserve the preview when applying an import fails.
+* Test false database returns across MERGE/MIRROR writes and accept zero affected rows.
+
+= 0.1.1 =
+* Fix portable import locking and validate product filters at their input boundary.
+* Unify translation domains and bundled catalogs; load translations at init.
+* Add regressions for import/write guards and translation loading.
+
+= 0.1.0 =
+* Initial integrated package; preserve the canonical data and compatibility interfaces.

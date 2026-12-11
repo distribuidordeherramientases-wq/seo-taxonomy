@@ -30,6 +30,8 @@ final class CSV {
 				'short_description' => __( 'Descripción corta', 'taxocommerce-import-export-pro' ),
 				'regular_price' => __( 'Precio normal', 'taxocommerce-import-export-pro' ),
 				'sale_price' => __( 'Precio rebajado', 'taxocommerce-import-export-pro' ),
+				'external_url' => __( 'URL del producto externo', 'taxocommerce-import-export-pro' ),
+				'button_text' => __( 'Texto del botón externo', 'taxocommerce-import-export-pro' ),
 				'virtual' => __( 'Virtual (yes/no)', 'taxocommerce-import-export-pro' ),
 				'downloadable' => __( 'Descargable (yes/no)', 'taxocommerce-import-export-pro' ),
 				'download_1_name' => __( 'Descarga 1: nombre', 'taxocommerce-import-export-pro' ),
@@ -98,7 +100,7 @@ final class CSV {
 			return 'country_code';
 		}
 		$aliases = array(
-			'product' => array( 'product_name' => 'name', 'nombre' => 'name', 'product_type' => 'type', 'published' => 'status', 'publicado' => 'status', 'precio' => 'regular_price', 'precio_normal' => 'regular_price', 'precio_rebajado' => 'sale_price', 'short_description' => 'short_description', 'descripcion' => 'description', 'descripcion_corta' => 'short_description', 'download_1_url' => 'download_1_url', 'download_1_name' => 'download_1_name', 'download_expiry_days' => 'download_expiry' ),
+			'product' => array( 'product_name' => 'name', 'nombre' => 'name', 'product_type' => 'type', 'published' => 'status', 'publicado' => 'status', 'precio' => 'regular_price', 'precio_normal' => 'regular_price', 'precio_rebajado' => 'sale_price', 'short_description' => 'short_description', 'descripcion' => 'description', 'descripcion_corta' => 'short_description', 'download_1_url' => 'download_1_url', 'download_1_name' => 'download_1_name', 'download_expiry_days' => 'download_expiry', 'product_url' => 'external_url', 'url_externa' => 'external_url', 'texto_boton' => 'button_text' ),
 			'page' => array( 'post_title' => 'title', 'post_content' => 'content', 'post_name' => 'slug', 'post_status' => 'status', 'post_excerpt' => 'excerpt', 'post_date' => 'date', 'titulo' => 'title', 'contenido' => 'content', 'estado' => 'status', 'extracto' => 'excerpt' ),
 			'post' => array( 'post_title' => 'title', 'post_content' => 'content', 'post_name' => 'slug', 'post_status' => 'status', 'post_excerpt' => 'excerpt', 'post_date' => 'date', 'titulo' => 'title', 'contenido' => 'content', 'estado' => 'status', 'extracto' => 'excerpt' ),
 		);
@@ -390,6 +392,39 @@ final class CSV {
 		return array( 'id' => $id, 'product' => $product );
 	}
 
+	/**
+	 * Validate type conversion and destination before preflight/import may write.
+	 * Only the explicit simple-to-external transition is supported for existing items.
+	 */
+	private static function validate_external_product( $data, $current, $requested_type ) {
+		$current_type = $current ? $current->get_type() : '';
+		$transition = '' !== $current_type && $current_type !== $requested_type;
+		if ( $transition && !( 'simple' === $current_type && 'external' === $requested_type ) ) {
+			return new \WP_Error( 'type_mismatch', __( 'El producto existente tiene otro tipo.', 'taxocommerce-import-export-pro' ) );
+		}
+		if ( 'external' !== $requested_type ) {
+			if ( isset( $data['external_url'] ) || isset( $data['button_text'] ) ) {
+				return new \WP_Error( 'external_type_required', __( 'Tipo de producto no compatible.', 'taxocommerce-import-export-pro' ) );
+			}
+			return true;
+		}
+		if ( ! $current || $transition ) {
+			if ( empty( $data['external_url'] ) ) {
+				return new \WP_Error( 'external_url_required', __( 'La URL del producto externo es obligatoria.', 'taxocommerce-import-export-pro' ) );
+			}
+		}
+		if ( isset( $data['external_url'] ) ) {
+			$raw = trim( (string) $data['external_url'] );
+			$url = esc_url_raw( $raw, array( 'https' ) );
+			$parts = wp_parse_url( $url, -1 );
+			if ( '' === $url || ! is_array( $parts ) || 'https' !== strtolower( (string) ( $parts['scheme'] ?? '' ) )
+				|| empty( $parts['host'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+				return new \WP_Error( 'external_url_invalid', __( 'La URL del producto externo debe ser HTTPS y tener un dominio válido.', 'taxocommerce-import-export-pro' ) );
+			}
+		}
+		return true;
+	}
+
 	private static function import_product( $data, $mode ) {
 		if ( ! function_exists( 'wc_get_product' ) || ! current_user_can( 'edit_products' ) ) {
 			return new \WP_Error( 'woocommerce', __( 'WooCommerce activo y permisos de productos requeridos.', 'taxocommerce-import-export-pro' ) );
@@ -401,14 +436,16 @@ final class CSV {
 		$id = $lookup['id'];
 		if ( ! $id && empty( $data['name'] ) ) return new \WP_Error( 'missing_name', __( 'Falta el nombre del producto.', 'taxocommerce-import-export-pro' ) );
 		if ( $id && ! current_user_can( 'edit_post', $id ) ) return new \WP_Error( 'forbidden', __( 'No puedes editar este producto.', 'taxocommerce-import-export-pro' ) );
-		$type = isset( $data['type'] ) ? strtolower( sanitize_key( $data['type'] ) ) : 'simple';
+		$current_product = $id ? $lookup['product'] : null;
+		$type = isset( $data['type'] ) ? strtolower( sanitize_key( $data['type'] ) ) : ( $current_product ? $current_product->get_type() : 'simple' );
 		$classes = array( 'simple' => '\\WC_Product_Simple', 'variable' => '\\WC_Product_Variable', 'external' => '\\WC_Product_External', 'grouped' => '\\WC_Product_Grouped' );
 		if ( ! isset( $classes[ $type ] ) ) return new \WP_Error( 'product_type', __( 'Tipo de producto no compatible con esta importación Pro.', 'taxocommerce-import-export-pro' ) );
-		$product = $id ? $lookup['product'] : new $classes[ $type ]();
+		$external_check = self::validate_external_product( $data, $current_product, $type );
+		if ( is_wp_error( $external_check ) ) return $external_check;
+		// WooCommerce CRUD preserves the product ID, prices, images and categories.
+		$convert = $id && 'external' === $type && 'simple' === $current_product->get_type();
+		$product = $convert ? new \WC_Product_External( $id ) : ( $id ? $current_product : new $classes[ $type ]() );
 		if ( ! $product ) return new \WP_Error( 'bad_product', __( 'No se pudo cargar el producto.', 'taxocommerce-import-export-pro' ) );
-		if ( $id && isset( $data['type'] ) && $product->get_type() !== $type ) {
-			return new \WP_Error( 'type_mismatch', __( 'El tipo existente no coincide; no se transforma automáticamente.', 'taxocommerce-import-export-pro' ) );
-		}
 		if ( ! $id ) $product->set_status( 'draft' );
 		if ( isset( $data['status'] ) && 'publish' === $data['status'] && ! current_user_can( 'publish_products' ) ) return new \WP_Error( 'publish_forbidden', __( 'Sin permiso para publicar productos.', 'taxocommerce-import-export-pro' ) );
 		$setters = array(
@@ -480,6 +517,10 @@ final class CSV {
 				$product->set_downloads( $downloads );
 				$product->set_downloadable( true );
 			}
+			if ( 'external' === $type ) {
+				if ( isset( $data['external_url'] ) ) $product->set_product_url( esc_url_raw( $data['external_url'], array( 'https' ) ) );
+				if ( isset( $data['button_text'] ) ) $product->set_button_text( sanitize_text_field( $data['button_text'] ) );
+			}
 			$attributes = NativeFields::prepare_attributes( $product, $data );
 			if ( is_wp_error( $attributes ) ) return $attributes;
 			if ( null !== $attributes ) $product->set_attributes( $attributes );
@@ -513,6 +554,8 @@ final class CSV {
 			if ( 'categories' === $field || 'tags' === $field ) return self::term_slugs( $id, 'categories' === $field ? 'product_cat' : 'product_tag' );
 			if ( 'featured_image' === $field ) return $p->get_image_id() ? wp_get_attachment_url( $p->get_image_id() ) : '';
 			if ( 'type' === $field ) return $p->get_type();
+			if ( 'external_url' === $field ) return $p->is_type( 'external' ) ? $p->get_product_url() : '';
+			if ( 'button_text' === $field ) return $p->is_type( 'external' ) ? $p->get_button_text() : '';
 			if ( preg_match( '/^download_([12])_(name|url)$/', $field, $match ) ) {
 				$downloads = array_values( $p->get_downloads() );
 				$index = (int) $match[1] - 1;
@@ -581,9 +624,10 @@ final class CSV {
 			$id = $lookup['id'];
 			$product = $lookup['product'];
 			if ( ! $id && empty( $data['name'] ) ) return new \WP_Error( 'name_missing', __( 'Falta el nombre del producto.', 'taxocommerce-import-export-pro' ) );
-			$type_value = isset( $data['type'] ) ? sanitize_key( $data['type'] ) : 'simple';
+			$type_value = isset( $data['type'] ) ? sanitize_key( $data['type'] ) : ( $product ? $product->get_type() : 'simple' );
 			if ( ! in_array( $type_value, array( 'simple', 'variable', 'external', 'grouped' ), true ) ) return new \WP_Error( 'unsupported_type', __( 'Tipo de producto no compatible.', 'taxocommerce-import-export-pro' ) );
-			if ( $product && isset( $data['type'] ) && $product->get_type() !== $type_value ) return new \WP_Error( 'type_mismatch', __( 'El producto existente tiene otro tipo.', 'taxocommerce-import-export-pro' ) );
+			$external_check = self::validate_external_product( $data, $product, $type_value );
+			if ( is_wp_error( $external_check ) ) return $external_check;
 			foreach ( array( 'virtual', 'downloadable', 'manage_stock', 'featured', 'sold_individually' ) as $key ) {
 				if ( isset( $data[ $key ] ) && is_wp_error( self::boolean( $data[ $key ] ) ) ) return new \WP_Error( 'invalid_boolean', __( 'Campo sí/no inválido.', 'taxocommerce-import-export-pro' ) );
 			}

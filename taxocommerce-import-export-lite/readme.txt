@@ -2,10 +2,10 @@
 Contributors: davidperezmartorell
 Tags: import, export, csv, woocommerce, products
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.13
+Stable tag: 0.1.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,8 @@ TaxoCommerce Import-Export Lite imports and exports CSV files for pages, posts, 
 * Filter page and product CSV exports by publication status (published, drafts, pending, private or all four); other content blocks remain unchanged.
 * Upload one CSV in its dedicated content block; headers are recognized automatically on the server.
 * Automatic create-or-update by SKU or slug, safe draft creation.
+* WooCommerce product type in `type` (`simple`, `variable`, `external`, `grouped`); independent `virtual` and `downloadable` flags (`yes`/`no`). The publication-status filter also includes external products.
+* External/affiliate product CSV roundtrip: `external_url` and `button_text`. Explicit `simple` to `external` conversion requires a valid HTTPS URL, preserves prices, images, categories and draft status; other existing-product type conversions remain blocked.
 * Download CSV directly from each content block; optional field selection remains available.
 * Include existing public, scalar WordPress/WooCommerce custom fields and product attributes from the current installation.
 * Validate the entire CSV without writing, review errors by row, then explicitly confirm import.

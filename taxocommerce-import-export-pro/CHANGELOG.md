@@ -1,3 +1,9 @@
+## [0.1.10] — 2026-12-11 — Conversión CSV a producto externo/afiliado (#3503)
+
+- Importación y exportación de `external_url` y `button_text` en productos WooCommerce; reconocer también los encabezados «External URL», «Button text» y «Product URL».
+- Autorizar exclusivamente la transición explícita `simple` → `external` de productos existentes, previa validación HTTPS de la URL; conservar ID, estado, precio, categorías, imágenes y metadatos mediante WooCommerce CRUD. Las demás transiciones siguen bloqueadas.
+- Prechequeo íntegramente de solo lectura y cobertura independiente de errores, datos conservados e idempotencia. Incidencia #3503.
+
 ## [0.1.9] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
 
 - El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes. No se precarga el catálogo MO propio durante la navegación pública normal; se conserva en administración y contextos de trabajo cron/CLI.

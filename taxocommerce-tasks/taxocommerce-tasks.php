@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Tasks Pro
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-tasks/
  * Description: Pro edition of the private, standalone WordPress task agenda with calendar and dashboard.
- * Version: 0.1.20
- * Release Date: 2026-11-29
+ * Version: 0.1.21
+ * Release Date: 2026-12-11
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Author: David Perez
@@ -15,8 +15,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAXOCOMMERCE_TASKS_VERSION', '0.1.20' );
-define( 'TAXOCOMMERCE_TASKS_RELEASE_DATE', '2026-11-29' );
+define( 'TAXOCOMMERCE_TASKS_VERSION', '0.1.21' );
+define( 'TAXOCOMMERCE_TASKS_RELEASE_DATE', '2026-12-11' );
 
 require_once __DIR__ . '/includes/class-tctasks-manuals.php';
 require_once __DIR__ . '/includes/class-tctasks-calendar.php';
@@ -228,9 +228,6 @@ add_action( 'init', static function () {
     }
 }, 1 );
 
-function tctasks_e( $source ) {
-    echo esc_html( tctasks_label( $source ) );
-}
 function tctasks_tables() {
     global $wpdb;
     return array( 'tasks' => $wpdb->prefix . 'tctasks_tasks', 'categories' => $wpdb->prefix . 'tctasks_categories' );

@@ -32,6 +32,8 @@ $context = TCV_Extractor::context( array(
 $drill = TCV_Extractor::score( 'taladro', $context );
 tcv_extract_assert( $drill['score'] > 0.85, 'title provides a strong semantic signal' );
 tcv_extract_assert( count( $drill['evidence'] ) > 0, 'each proposal retains source evidence' );
+$ranked = TCV_Extractor::rank( array( array( 'id' => 1, 'label' => 'amoladora' ), array( 'id' => 2, 'label' => 'taladro' ) ), $context, 1 );
+tcv_extract_assert( 1 === count( $ranked ) && 2 === $ranked[0]['id'] && ! empty( $ranked[0]['evidence'] ), 'live ranking retains strongest evidence within the limit' );
 tcv_extract_assert( TCV_Extractor::score( 'amoladora', $context )['score'] < 0.20, 'unrelated tool is not inferred' );
 tcv_extract_assert( TCV_Extractor::score( 'vehículo', $context )['score'] < 0.20, 'foreign vocabulary not inferred' );
 tcv_extract_assert( TCV_Extractor::score( 'bosch', $context )['score'] > 0.65, 'brand taxonomy is considered' );
@@ -101,6 +103,6 @@ $plugin = file_get_contents( dirname( __DIR__ ) . '/taxocommerce-vocabulary.php'
 $bridge = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcv-classifier.php' );
 tcv_extract_assert( false !== strpos( $plugin, "class-tcv-extractor.php" ), 'extractor is loaded independently' );
 tcv_extract_assert( false !== strpos( $bridge, 'TCV_Extractor::controlled(' ), 'attribute extraction integrated in live classifier' );
-tcv_extract_assert( false !== strpos( $bridge, 'TCV_Extractor::score(' ), 'evidence scoring integrated in live classifier' );
+tcv_extract_assert( false !== strpos( $bridge, 'TCV_Extractor::rank(' ), 'evidence ranking integrated in live classifier' );
 tcv_extract_assert( false === strpos( $bridge, 'seo_classifier_build_product_context(' ), 'no monolith coupling' );
 echo "Vocabulary classifier extraction smoke passed\n";

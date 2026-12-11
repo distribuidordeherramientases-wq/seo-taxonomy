@@ -1,3 +1,7 @@
+## [0.2.65] — 2026-12-11 — Second cleanup 1/5 (#3493)
+
+- Second cleanup 1/5 (#3493): physically remove 12 unreferenced legacy views and helpers (421 function-definition lines) from core validation and diagnostics reporting. Retain the historical validation entry point for compatibility, active validation and manual diagnostics, JSON/PDF exports, recommendation groups, text matching, PHP inventory, translations, scheduling and stored data. Add isolated bootstrap and family-wide source-reference regression; no new runtime work.
+
 ## [0.2.64] — 2026-12-11 — Active-only code audit and orphan Scrappers schedules (#3485)
 
 - Limit manual unused-code reports to active TaxoCommerce definitions and active plugin reference roots; keep WordPress, MU-plugins and active/parent themes. Record the excluded inactive plugin count and explicit schema 2 scope; start a new analysis after upgrading instead of resuming an old all-installed snapshot. Static references are not execution measurements, and inactive consumers require separate review before code removal. Reuse the exact one-time WP-Cron migration to retire five historical empty-argument Scrappers hooks only when neither its owner nor a registered callback is active. Preserve Google Trends, all unrelated jobs, Action Scheduler, research data and optional log rotation. No new scheduled job or automatic diagnostic. Issue #3485.

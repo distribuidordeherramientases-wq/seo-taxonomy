@@ -25,7 +25,7 @@ foreach ( $labels as $locale => $expected ) {
         exit( 1 );
     }
     $hdr = unpack( 'Vmagic/Vrevision/Vcount/Voriginal/Vtranslation/Vhash_size/Vhash_offset', substr( $bytes, 0, 28 ) );
-    if ( 0x950412de !== $hdr['magic'] || 224 !== $hdr['count'] ) {
+    if ( 0x950412de !== $hdr['magic'] || 225 !== $hdr['count'] ) {
         fwrite( STDERR, "FAIL: invalid MO header for $locale\n" );
         exit( 1 );
     }
@@ -53,7 +53,7 @@ foreach ( $labels as $locale => $expected ) {
         exit( 1 );
     }
     preg_match_all( '/^msgid ("(?:[^"\x5c]|\x5c.)*")\nmsgstr ("(?:[^"\x5c]|\x5c.)*")$/m', $po, $entries, PREG_SET_ORDER );
-    if ( 224 !== count( $entries ) || 224 !== count( $strings ) ) {
+    if ( 225 !== count( $entries ) || 225 !== count( $strings ) ) {
         fwrite( STDERR, "FAIL: Campaigns PO/MO count mismatch for $locale\n" );
         exit( 1 );
     }
@@ -73,7 +73,7 @@ foreach ( $labels as $locale => $expected ) {
     }
 }
 $pot = file_get_contents( $root . '/languages/taxocommerce-campaigns.pot' );
-if ( ! is_string( $pot ) || 224 !== preg_match_all( '/^msgid /m', $pot ) ) {
+if ( ! is_string( $pot ) || 225 !== preg_match_all( '/^msgid /m', $pot ) ) {
     fwrite( STDERR, "FAIL: Campaigns POT count mismatch\n" );
     exit( 1 );
 }

@@ -116,9 +116,19 @@ jobs:
             if [ "$slug" = "taxocommerce-social" ]; then
               php -l "$slug/tests/linkedin-oauth-smoke.php"
               php "$slug/tests/linkedin-oauth-smoke.php"
+              php "$slug/tests/calendar-edit-cancel-smoke.php"
+              php "$slug/tests/csv-cancel-smoke.php"
+              php .github/tests/legacy-pruning-4-smoke.php "$slug"
             fi
             if [ "$slug" = "taxocommerce-core" ]; then
               php .github/tests/taxocommerce-core/menu-page-countries-smoke.php
+              php .github/tests/legacy-pruning-4-smoke.php "$slug"
+            fi
+            if [ "$slug" = "taxocommerce-distribution" ]; then
+              php "$slug/tests/distribution-smoke.php"
+              php "$slug/tests/sitemap-publish-state-smoke.php"
+              php "$slug/tests/sitemap-daily-smoke.php"
+              php .github/tests/legacy-pruning-4-smoke.php "$slug"
             fi
             if [ "$slug" = "taxocommerce-templates" ]; then
               php "$slug/tests/market-routing-smoke.php"
@@ -159,6 +169,7 @@ jobs:
               php "$slug/tests/smoke.php"
             fi
             if [ "$slug" = "taxocommerce-google-bing" ]; then
+              php "$slug/tests/consent-ledger-smoke.php"
               php "$slug/tests/ecommerce-smoke.php"
               node "$slug/tests/ecommerce-event-contract-smoke.js"
               php "$slug/tests/chatgpt-search-smoke.php"
@@ -200,7 +211,19 @@ jobs:
               php -l "$slug/tests/classifier-cpu-smoke.php"
               php "$slug/tests/classifier-cpu-smoke.php"
             fi
+            if [ "$slug" = "taxocommerce-campaigns" ]; then
+              php "$slug/tests/i18n-catalogs-smoke.php"
+            fi
+            if [ "$slug" = "taxocommerce-tasks" ]; then
+              php "$slug/tests/calendar-duration-smoke.php"
+            fi
+            case "$slug" in
+              taxocommerce-campaigns|taxocommerce-suppliers|taxocommerce-tasks|taxocommerce-vocabulary-pro)
+                php .github/tests/legacy-pruning-5-smoke.php "$slug"
+                ;;
+            esac
             if [ "$slug" = "taxocommerce-suppliers" ]; then
+              php "$slug/tests/template-creation-smoke.php"
               php -l "$slug/tests/source-safety-smoke.php"
               php "$slug/tests/source-safety-smoke.php"
               php "$slug/tests/smoke.php"

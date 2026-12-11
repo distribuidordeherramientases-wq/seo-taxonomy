@@ -1,3 +1,7 @@
+## [0.1.17] — 2026-12-11 — Second cleanup 5/5 (#3501)
+
+- Second cleanup 5/5 (#3501): Remove one unused multiline image-drawing helper; preserve active creative generation and campaign publication. Verify removed identifiers and run existing functional regressions.
+
 ## [0.1.16] — 2026-11-29 — Traducciones administrativas del chequeo de código (#3104)
 
 - Añade 73 claves gettext en ES/EN/FR/DE/NL (365 entradas), manteniendo las 150 anteriores; 223 claves de interfaz por idioma.

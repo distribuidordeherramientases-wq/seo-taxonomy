@@ -153,6 +153,15 @@ class WC_Product_Simple {
 	private $id = 0;
 	private $values = array( 'sku' => '', 'name' => '', 'slug' => '', 'status' => 'publish', 'downloadable' => false, 'virtual' => false, 'downloads' => array(), 'attributes' => array() );
 	private $metadata = array();
+	public function __construct( $id = 0 ) {
+		if ( $id && isset( $GLOBALS['products'][ $id ] ) ) {
+			$existing = $GLOBALS['products'][ $id ];
+			$this->id = (int) $id;
+			$this->values = $existing->values;
+			$this->metadata = $existing->metadata;
+		}
+	}
+	public function is_type( $type ) { return $type === $this->get_type(); }
 	public function __call( $name, $args ) {
 		if ( 0 === strpos( $name, 'set_' ) ) $this->values[ substr( $name, 4 ) ] = $args[0];
 		elseif ( 0 === strpos( $name, 'get_' ) ) return $this->values[ substr( $name, 4 ) ] ?? '';
@@ -172,7 +181,7 @@ class WC_Product_Simple {
 		return $this->id;
 	}
 }
-class WC_Product_External extends WC_Product_Simple {}
+class WC_Product_External extends WC_Product_Simple { public function get_type() { return 'external'; } }
 class WC_Product_Variable extends WC_Product_Simple {}
 class WC_Product_Grouped extends WC_Product_Simple {}
 function check_tciel( $value, $label ) {
@@ -531,7 +540,7 @@ $language_path = dirname( __DIR__ ) . '/languages/taxocommerce-import-export-lit
 $pot = file_get_contents( $language_path . '.pot' );
 preg_match_all( '/^msgid (".*")$/m', $pot, $pot_matches );
 $required = array_map( static function ( $quoted ) { return json_decode( $quoted, true ); }, $pot_matches[1] );
-check_tciel( 199 === count( $required ) && 199 === count( array_unique( $required ) ), 'Current Lite gettext template' );
+check_tciel( 204 === count( $required ) && 204 === count( array_unique( $required ) ), 'Current Lite gettext template' );
 check_tciel( ! in_array( 'Manual técnico', $required, true ), 'Professional manual key absent from Lite' );
 foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
     $po = file_get_contents( $language_path . '-' . $locale . '.po' );
@@ -563,3 +572,46 @@ foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
     check_tciel( false !== strpos( $catalog['El atributo %1$s no tiene el valor %2$s; créalo en WooCommerce o excluye la columna.'], '%1$s' ) && false !== strpos( $catalog['El atributo %1$s no tiene el valor %2$s; créalo en WooCommerce o excluye la columna.'], '%2$s' ), 'Format placeholders retained: ' . $locale );
 }
 echo "Import-Export Lite: five complete current gettext catalogs OK\n";
+
+// External/affiliate CSV regression: explicit WooCommerce type and independent flags.
+$affiliate = new \WC_Product_Simple();
+$affiliate->set_sku( 'TC-LITE-AFFILIATE' );
+$affiliate->set_slug( 'tc-lite-affiliate' );
+$affiliate->set_regular_price( '179.86' );
+$affiliate->set_sale_price( '149.88' );
+$affiliate->set_status( 'draft' );
+$affiliate->set_category_ids( array( 11, 12 ) );
+$affiliate_id = $affiliate->save();
+$affiliate_csv = array(
+	'sku'          => 'TC-LITE-AFFILIATE',
+	'type'         => 'external',
+	'external_url' => 'https://supplier.example/product',
+	'button_text'  => 'Comprar al proveedor',
+);
+$affiliate_mapping = CSV::automatic_mapping( 'product', array( 'sku', 'type', 'external_url', 'button_text' ) );
+check_tciel( ! is_wp_error( $affiliate_mapping ) && 4 === count( $affiliate_mapping['map'] ), 'Affiliate headers detected' );
+check_tciel( 'external_url' === CSV::suggest( 'product', 'External URL' ), 'External URL alias' );
+check_tciel( 'button_text' === CSV::suggest( 'product', 'Button text' ), 'Affiliate button alias' );
+$count_before = count( $GLOBALS['products'] );
+check_tciel( true === CSV::precheck( 'product', $affiliate_csv, 'update' ), 'Affiliate preflight accepted' );
+check_tciel( $count_before === count( $GLOBALS['products'] ) && 'simple' === wc_get_product( $affiliate_id )->get_type(), 'Read-only preflight' );
+$invalid_affiliate = $affiliate_csv;
+unset( $invalid_affiliate['external_url'] );
+check_tciel( is_wp_error( CSV::precheck( 'product', $invalid_affiliate, 'update' ) ), 'Affiliate URL mandatory' );
+$invalid_affiliate['external_url'] = 'http://supplier.example/product';
+check_tciel( is_wp_error( CSV::precheck( 'product', $invalid_affiliate, 'update' ) ), 'Reject non-HTTPS URL' );
+$invalid_affiliate = $affiliate_csv;
+$invalid_affiliate['type'] = 'variable';
+check_tciel( is_wp_error( CSV::precheck( 'product', $invalid_affiliate, 'update' ) ), 'Disallow unrelated product type conversion' );
+check_tciel( $affiliate_id === CSV::import( 'product', $affiliate_csv, 'update' ), 'Convert in place, keep ID' );
+$actual_affiliate = wc_get_product( $affiliate_id );
+check_tciel( 'external' === $actual_affiliate->get_type(), 'External type persisted' );
+check_tciel( 'draft' === $actual_affiliate->get_status(), 'No implicit publication' );
+check_tciel( '179.86' === $actual_affiliate->get_regular_price() && '149.88' === $actual_affiliate->get_sale_price(), 'Preserve both prices' );
+check_tciel( array( 11, 12 ) === $actual_affiliate->get_category_ids(), 'Preserve categories' );
+check_tciel( 'https://supplier.example/product' === CSV::export_value( 'product', $affiliate_id, 'external_url' ), 'Affiliate URL exports' );
+check_tciel( 'Comprar al proveedor' === CSV::export_value( 'product', $affiliate_id, 'button_text' ), 'Affiliate button exports' );
+check_tciel( 'external' === CSV::export_value( 'product', $affiliate_id, 'type' ), 'Affiliate type exports' );
+check_tciel( $affiliate_id === CSV::import( 'product', $affiliate_csv, 'update' ) && $count_before === count( $GLOBALS['products'] ), 'Idempotent affiliate reimport' );
+check_tciel( in_array( $affiliate_id, CSV::export_ids( 'product', 1, 200, 'draft' ), true ), 'Draft filter includes affiliate products' );
+echo "Import-Export Lite: affiliate fields and import/export roundtrip OK\n";

@@ -2,10 +2,10 @@
 Contributors: davidperezmartorell
 Tags: woocommerce, merchant, sitemap, product-feed, bing
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.25
+Stable tag: 0.1.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,9 @@ English is the base source and UI language. Future localization should use stand
 6. Validate staging feeds before registering production URLs with Google, Microsoft or Pinterest.
 
 == Changelog ==
+
+= 0.1.26 =
+* Second cleanup 4/5 (#3499): Remove the unused feed lock probe and superseded synchronous sitemap group writer. Keep lock acquisition/release, background jobs, checkpoint recovery, daily refresh and compatibility readers. Verify removed identifiers across family runtime sources and run functional regressions.
 
 = 0.1.25 =
 * Exclude explicitly marked affiliate products from direct-sale commercial feeds (#3167).
