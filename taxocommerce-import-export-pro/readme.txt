@@ -2,7 +2,7 @@
 Contributors: davidperez
 Tags: import, export, csv, woocommerce, batch
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
 Stable tag: 0.1.10
