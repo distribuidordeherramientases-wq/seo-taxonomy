@@ -15,6 +15,7 @@ function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $a
 function esc_url( $v ) { return htmlspecialchars( $v, ENT_QUOTES, 'UTF-8' ); }
 function esc_html( $v ) { return htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $v ) { return esc_html( $v ); }
+function esc_html__( $v, $domain = '' ) { return esc_html( $v ); }
 function get_current_user_id() { return 7; }
 function get_transient( $key ) { return false; }
 function delete_transient( $key ) { return true; }
