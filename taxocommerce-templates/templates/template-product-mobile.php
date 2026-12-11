@@ -73,8 +73,8 @@ if (!$main_image_id && !empty($attachment_ids)) {
 }
 
 $product_id       = $product->get_id();
-$supplier_price = taxocommerce_templates_supplier_price( $product );
-$has_supplier_price_source = is_array( $supplier_price );
+$taxocommerce_templates_supplier_price_data = taxocommerce_templates_supplier_price( $product );
+$taxocommerce_templates_has_supplier_price_source = is_array( $taxocommerce_templates_supplier_price_data );
 $sku              = $product->get_sku();
 $rating_count     = $product->get_rating_count();
 $average_rating   = $product->get_average_rating();
@@ -677,9 +677,9 @@ if ($schema_breadcrumb_id !== '') {
 }
 
 /* Oferta actual: precio, moneda y disponibilidad deben coincidir con la ficha. */
-$schema_active_price = $has_supplier_price_source ? (float) ( $supplier_price['price'] ?? 0 ) : (float) $product->get_price();
+$schema_active_price = $taxocommerce_templates_has_supplier_price_source ? (float) ( $taxocommerce_templates_supplier_price_data['price'] ?? 0 ) : (float) $product->get_price();
 if ($schema_active_price > 0 && $product->is_purchasable()) {
-    $schema_currency = $has_supplier_price_source ? (string) $supplier_price['currency'] : get_woocommerce_currency();
+    $schema_currency = $taxocommerce_templates_has_supplier_price_source ? (string) $taxocommerce_templates_supplier_price_data['currency'] : get_woocommerce_currency();
     $schema_stock_map = array(
         'instock'     => 'https://schema.org/InStock',
         'outofstock'  => 'https://schema.org/OutOfStock',
@@ -691,7 +691,7 @@ if ($schema_active_price > 0 && $product->is_purchasable()) {
 
     $schema_offer = array(
         '@type'         => 'Offer',
-        'url'           => $has_supplier_price_source ? esc_url_raw( $product->get_product_url() ) : $schema_product_url,
+        'url'           => $taxocommerce_templates_has_supplier_price_source ? esc_url_raw( $product->get_product_url() ) : $schema_product_url,
         'price'         => wc_format_decimal($schema_active_price, wc_get_price_decimals()),
         'priceCurrency' => $schema_currency,
     );
@@ -703,7 +703,7 @@ if ($schema_active_price > 0 && $product->is_purchasable()) {
      * Politicas Merchant globales. No duplicamos tarifas/plazos por producto:
      * cada Offer referencia la politica corporativa mediante @id.
      */
-    if (!$has_supplier_price_source && function_exists('dht_template_schema_offer_merchant_policies')) {
+    if (!$taxocommerce_templates_has_supplier_price_source && function_exists('dht_template_schema_offer_merchant_policies')) {
         $schema_offer = array_merge(
             $schema_offer,
             dht_template_schema_offer_merchant_policies()
@@ -711,7 +711,7 @@ if ($schema_active_price > 0 && $product->is_purchasable()) {
     }
 
     $schema_regular_price = (float) $product->get_regular_price();
-    if (!$has_supplier_price_source && $product->is_on_sale() && $schema_regular_price > $schema_active_price) {
+    if (!$taxocommerce_templates_has_supplier_price_source && $product->is_on_sale() && $schema_regular_price > $schema_active_price) {
         $schema_offer['priceSpecification'] = array(
             '@type'         => 'UnitPriceSpecification',
             'priceType'     => 'https://schema.org/StrikethroughPrice',
@@ -981,10 +981,10 @@ $schema_product_graph = array(
               $current = (float) $product->get_price();
               ?>
 
-              <?php if ($has_supplier_price_source) : ?>
-                <?php if (null !== $supplier_price['price']) : ?>
+              <?php if ($taxocommerce_templates_has_supplier_price_source) : ?>
+                <?php if (null !== $taxocommerce_templates_supplier_price_data['price']) : ?>
                   <div class="dh-price-current">
-                    <?php echo wp_kses_post(wc_price($supplier_price['price'], array('currency' => $supplier_price['currency']))); ?>
+                    <?php echo wp_kses_post(wc_price($taxocommerce_templates_supplier_price_data['price'], array('currency' => $taxocommerce_templates_supplier_price_data['currency']))); ?>
                   </div>
                   <div class="dh-tax-label">Precio del proveedor (IVA incluido)</div>
                 <?php else : ?>
@@ -1017,7 +1017,7 @@ $schema_product_graph = array(
 
               <?php endif; ?>
 
-              <?php if (!$has_supplier_price_source) : ?>
+              <?php if (!$taxocommerce_templates_has_supplier_price_source) : ?>
                 <div class="dh-tax-label">IVA incluido</div>
               <?php endif; ?>
             </div>
