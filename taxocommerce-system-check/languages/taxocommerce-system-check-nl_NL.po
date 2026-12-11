@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce System Check 0.2.61\n"
+"Project-Id-Version: TaxoCommerce System Check 0.2.64\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3787,8 +3787,8 @@ msgid "Unused code"
 msgstr "Ongebruikte code"
 
 #: includes/class-taxocommerce-system-check-unused-code.php:734
-msgid "Find functions and methods of installed TaxoCommerce plugins. Search references in WordPress core, all installed plugins, must-use plugins and the active and parent themes. Core is not required."
-msgstr "Zoek functies en methoden van geïnstalleerde TaxoCommerce-plugins. Zoek naar verwijzingen in de WordPress-kern, alle geïnstalleerde plugins, must-use-plugins en het actieve thema en bovenliggende thema. TaxoCommerce Core is niet vereist."
+msgid "Find functions and methods of active TaxoCommerce plugins. Search references in WordPress core, active plugins, must-use plugins and the active and parent themes. Inactive plugins are not scanned. Core is not required."
+msgstr "Zoek functies en methoden van actieve TaxoCommerce-plugins. Zoek naar verwijzingen in de WordPress-kern, actieve plugins, must-use-plugins en het actieve thema en bovenliggende thema. Inactieve plugins worden niet gescand. TaxoCommerce Core is niet vereist."
 
 #: includes/class-taxocommerce-system-check-unused-code.php:735
 msgid "Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis."
@@ -3910,3 +3910,8 @@ msgstr "Voer de externe collector handmatig uit via GitHub Actions. Er zijn geen
 #: includes/class-taxocommerce-system-check-user-guide.php
 msgid "Results and state are stored in the existing HTTP audit inventory. Interrupted jobs require manual resumption; no permanent watchdog is scheduled."
 msgstr "Resultaten en status worden opgeslagen in de bestaande HTTP-auditinventaris. Onderbroken taken moeten handmatig worden hervat; er is geen permanente watchdog gepland."
+
+#: includes/class-taxocommerce-system-check-unused-code.php
+#. translators: %1$d: number of inactive plugins excluded from the scan.
+msgid "Inactive plugins excluded: %1$d."
+msgstr "Uitgesloten inactieve plugins: %1$d."

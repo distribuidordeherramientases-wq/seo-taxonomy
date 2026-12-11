@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.63
- * Release Date: 2026-12-09
+ * Version: 0.2.64
+ * Release Date: 2026-12-11
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: David Perez
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.63' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.64' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -151,6 +151,7 @@ function taxocommerce_system_check_boot() {
     add_action( 'init', 'taxocommerce_system_check_retire_automatic_checks', 5 );
     if ( ! $legacy_active && defined( 'DOING_CRON' ) && DOING_CRON ) {
         add_action( 'wp_loaded', 'taxocommerce_system_check_retire_legacy_cron', PHP_INT_MAX );
+        add_action( 'wp_loaded', 'taxocommerce_system_check_retire_scrappers_cron', PHP_INT_MAX );
     }
 
     // Restore the existing signed endpoint when the standalone engine owns it.
@@ -600,18 +601,6 @@ function taxocommerce_system_check_retire_automatic_checks() {
  * Action Scheduler or inspect/cancel jobs owned by an active runtime.
  */
 function taxocommerce_system_check_retire_legacy_cron() {
-    if ( ! defined( 'DOING_CRON' ) || ! DOING_CRON
-        || ! defined( 'SEO_SYSTEM_FILE' )
-        || wp_normalize_path( (string) SEO_SYSTEM_FILE ) !== wp_normalize_path( TAXOCOMMERCE_SYSTEM_CHECK_FILE ) ) {
-        return;
-    }
-
-    $key = 'taxocommerce_system_check_legacy_cron_migration_1';
-    $stored = get_option( $key, array() );
-    if ( is_array( $stored ) && isset( $stored['completed_at'] ) ) {
-        return;
-    }
-
     // Exact historic hook/argument pairs; do not infer ownership by prefix.
     $events = array(
         array( 'seo_comentarista_source_healthcheck', array() ),
@@ -625,11 +614,66 @@ function taxocommerce_system_check_retire_legacy_cron() {
         array( 'seo_process_supervisor_backup_watchdog', array() ),
         array( 'seo_process_supervisor_backup_watchdog_old', array() ),
     );
+    taxocommerce_system_check_retire_cron_events( 'taxocommerce_system_check_legacy_cron_migration_1', $events );
+}
+
+/**
+ * Clean up schedules left by older versions of a disabled research engine.
+ * Keep all research data and never interfere with a loaded or active owner.
+ */
+function taxocommerce_system_check_retire_scrappers_cron() {
+    if ( ! defined( 'DOING_CRON' ) || ! DOING_CRON
+        || ! defined( 'SEO_SYSTEM_FILE' )
+        || wp_normalize_path( (string) SEO_SYSTEM_FILE ) !== wp_normalize_path( TAXOCOMMERCE_SYSTEM_CHECK_FILE ) ) {
+        return;
+    }
+
+    $key = 'taxocommerce_system_check_scrappers_cron_migration_1';
+    $stored = get_option( $key, array() );
+    if ( is_array( $stored ) && isset( $stored['completed_at'] ) ) {
+        return;
+    }
+
+    $owners = array( 'taxocommerce-scrappers/taxocommerce-scrappers.php', 'seo-taxonomy/seo-taxonomy.php' );
+    $active = (array) get_option( 'active_plugins', array() );
+    $network_active = is_multisite() ? array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) : array();
+    $owner_active = (bool) array_intersect( $owners, $active )
+        || (bool) array_intersect( $owners, $network_active )
+        || defined( 'TAXOCOMMERCE_SCRAPPERS_VERSION' )
+        || class_exists( 'SEO_Ingeniero', false )
+        || class_exists( 'SEO_Ingeniero_Process', false )
+        || class_exists( 'SEO_Ingeniero_Radar', false )
+        || class_exists( 'SEO_Ojeador_Admin', false );
+
+    // Same exact empty-argument WP-Cron pairs as Scrappers' deactivation.
+    $events = array(
+        array( 'seo_ojeador_market_tick', array() ),
+        array( 'seo_ingeniero_worker_tick', array() ),
+        array( 'seo_ingeniero_editorial_refresh', array() ),
+        array( 'seo_ingeniero_editorial_refresh_step', array() ),
+        array( 'seo_ingeniero_external_radar_tick', array() ),
+    );
+    taxocommerce_system_check_retire_cron_events( $key, $events, $owner_active );
+}
+
+/** Perform a bounded, one-time migration of explicit WP-Cron pairs only. */
+function taxocommerce_system_check_retire_cron_events( $key, $events, $owner_active = false ) {
+    if ( ! defined( 'DOING_CRON' ) || ! DOING_CRON
+        || ! defined( 'SEO_SYSTEM_FILE' )
+        || wp_normalize_path( (string) SEO_SYSTEM_FILE ) !== wp_normalize_path( TAXOCOMMERCE_SYSTEM_CHECK_FILE ) ) {
+        return;
+    }
+
+    $stored = get_option( $key, array() );
+    if ( is_array( $stored ) && isset( $stored['completed_at'] ) ) {
+        return;
+    }
+
     $results = array();
     foreach ( $events as $event ) {
         list( $hook, $args ) = $event;
         $entry = array( 'hook' => $hook, 'args' => $args, 'status' => 'absent', 'removed' => 0 );
-        if ( has_action( $hook ) ) {
+        if ( $owner_active || has_action( $hook ) ) {
             $entry['status'] = 'preserved';
         } elseif ( wp_get_scheduled_event( $hook, $args ) ) {
             $removed = wp_clear_scheduled_hook( $hook, $args, true );

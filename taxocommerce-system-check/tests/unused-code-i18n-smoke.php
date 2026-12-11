@@ -25,7 +25,7 @@ $required = array(
     'Another analysis request is running. Reload to continue.',
     'Unable to save or complete the analysis. Reload to review the last saved state.',
     'Unused code',
-    'Find functions and methods of installed TaxoCommerce plugins. Search references in WordPress core, all installed plugins, must-use plugins and the active and parent themes. Core is not required.',
+    'Find functions and methods of active TaxoCommerce plugins. Search references in WordPress core, active plugins, must-use plugins and the active and parent themes. Inactive plugins are not scanned. Core is not required.',
     'Read-only, manual analysis in browser-driven batches. No cron, no code execution or deletion. Keep this tab open; reopen it to continue a saved running analysis.',
     'Speed',
     'Start analysis',
@@ -36,6 +36,7 @@ $required = array(
     'Partial coverage: some files or symbols were omitted. Do not remove code on the basis of this report alone.',
     'Download JSON',
     'Analysis coverage',
+    'Inactive plugins excluded: %1$d.',
     'Declaration files: %1$d / %2$d. Reference files: %3$d / %4$d.',
     'Active',
     'Inactive',
@@ -98,4 +99,4 @@ foreach ( $expected_titles as $locale => $title ) {
     }
     tcs_unused_i18n_assert( $title === $entries['Unused code'], 'Localized tab title: ' . $locale );
 }
-echo "System Check unused-code i18n: 39 keys in five locales OK.\n";
+echo "System Check unused-code i18n: 40 keys in five locales OK.\n";

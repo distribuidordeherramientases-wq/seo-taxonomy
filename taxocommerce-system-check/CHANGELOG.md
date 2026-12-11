@@ -1,3 +1,7 @@
+## [0.2.64] — 2026-12-11 — Active-only code audit and orphan Scrappers schedules (#3485)
+
+- Limit manual unused-code reports to active TaxoCommerce definitions and active plugin reference roots; keep WordPress, MU-plugins and active/parent themes. Record the excluded inactive plugin count and explicit schema 2 scope; start a new analysis after upgrading instead of resuming an old all-installed snapshot. Static references are not execution measurements, and inactive consumers require separate review before code removal. Reuse the exact one-time WP-Cron migration to retire five historical empty-argument Scrappers hooks only when neither its owner nor a registered callback is active. Preserve Google Trends, all unrelated jobs, Action Scheduler, research data and optional log rotation. No new scheduled job or automatic diagnostic. Issue #3485.
+
 ## [0.2.63] — 2026-12-09 — Limpieza 4/6: Cron heredado (#3391)
 
 - Cleanup 4/6 (#3391): retire exact orphaned legacy WP-Cron hook/argument pairs only once per site, on the actual Cron bootstrap after callbacks are registered. Verify scheduled events, preserve registered callbacks and all unrelated arguments/jobs, record removal/absence/failure, and never retry indefinitely. No new schedule, no Action Scheduler or stored business-data changes. Preserve active standalone workers and log rotation.

@@ -69,8 +69,25 @@ try {
     exam_expect( $range['question_valid'] && false !== strpos( $range['query'], '10–24 mm' ), 'Full range preserved without splitting or truncation' );
     exam_expect( 'matches' === exam_grade( $range, exam_facts( 'Llave de 10-24mm', 'Llaves' ) )['state'], 'Equivalent range typography accepted' );
     $ambiguous = exam_need( exam_facts( 'Llave de 10–24 mm con mango de 120 mm', 'Llaves' ) );
-    exam_expect( ! $ambiguous['question_valid'], 'Unlabelled multiple measurements are not invented' );
+    exam_expect( $ambiguous['question_valid'] && 'family_only_fallback' === $ambiguous['exam_depth'] && 1 === count( $ambiguous['requirements'] ), 'Unlabelled multiple measurements are omitted explicitly, not invented' );
 
+    // Real M12 #22 examples, reduced to their native source facts.
+    $polipasto = exam_facts( 'VEVOR Mini Polipasto Manual de Palanca 0,5 T Polipasto de Cadena', 'Polipastos de palanca', 'VEVOR.ES', array(), 'Polipasto' );
+    $polipasto['tags_detail'] = array( array( 'name'=>'carga máxima 0.5 T' ) );
+    $p = exam_need( $polipasto );
+    exam_expect( $p['question_valid'] && 'requirements' === $p['scope'] && false !== strpos( $p['query'], '0.5 T' ), 'Country-domain brand, prefix and corroborated load tag from #22' );
+    $other = $polipasto;
+    $other['title'] = 'VEVOR Polipasto Manual de Palanca 1 T';
+    $other['tags_detail'] = array( array( 'name'=>'carga máxima 1 T' ) );
+    exam_expect( 'does_not_match' === exam_grade( $p, $other )['state'], 'Different confirmed load fails technical question' );
+    $vasos = exam_facts( 'VEVOR Juego de Vasos de Impacto 9,5 mm Juego de Vasos de Impacto Métricos 15 piezas 10-24 mm', 'Juego de Dados de Impacto', 'VEVOR.ES', array(), 'Juego de vasos de impacto' );
+    $v_need = exam_need( $vasos );
+    exam_expect( $v_need['question_valid'] && 'family_only_fallback' === $v_need['exam_depth'], 'Native category and title-backed Vocabulary synonym, #22' );
+    $torno = exam_facts( 'Torno de Cerámica Eléctrico 280 mm 450W | Máquina de Alfarería Profesional con LCD', 'Tornos de alfarería y cerámica', '', array(), 'Tornos de alfarería y cerámica' );
+    $t_need = exam_need( $torno );
+    exam_expect( $t_need['question_valid'] && false !== strpos( $t_need['query'], 'Cerámica' ), 'Coordinated category preserves distinguishing title phrase, #22' );
+    $gato = exam_need( exam_facts( 'Gato hidráulico de carretilla 2 toneladas para coche', 'Gato de Piso', 'TSX TOOL', array(), 'Gato para vehículo' ) );
+    exam_expect( $gato['question_valid'] && 'matches' !== exam_grade( $gato, exam_facts( 'Gato para levantar estructuras', 'Gatos para estructuras' ) )['state'], 'Fallback does not equate unrelated product applications, #22' );
     $identity = exam_need( exam_facts( 'Taladro Makita DHP482Z', 'Taladros', 'Makita', array( 'Modelo'=>array( 'DHP482Z' ) ) ) );
     exam_expect( $identity['question_valid'] && 'identity' === $identity['scope'], 'Explicit corroborated model and brand create identity exam' );
     exam_expect( 'matches' === exam_grade( $identity, exam_facts( 'Taladro Makita DHP482Z', 'Taladros', 'Makita', array( 'Modelo'=>array( 'DHP482Z' ) ) ) )['state'], 'Same model verified without database ID' );
