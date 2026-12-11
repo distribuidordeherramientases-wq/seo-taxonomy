@@ -426,34 +426,34 @@ final class TaxoCommerce_Dependiente_Knowledge_Transfer {
 		wp_localize_script( 'tcd-portable-export', 'tcdPortableExport', array(
 			'url' => admin_url( 'admin-ajax.php' ),
 			'nonce' => wp_create_nonce( 'tcd_knowledge_export_batch' ),
-			'preparing' => __( 'Preparing export…', 'taxocommerce-dependiente' ),
-			'paused' => __( 'Paused. Resume to continue.', 'taxocommerce-dependiente' ),
-			'failed' => __( 'Export interrupted. Resume to retry the same batch.', 'taxocommerce-dependiente' ),
-			'complete' => __( 'Export completed.', 'taxocommerce-dependiente' ),
-			'parts' => __( 'Download part', 'taxocommerce-dependiente' ),
-			'changed' => __( 'The knowledge changed during export. Start again with training stopped.', 'taxocommerce-dependiente' ),
+			'preparing' => __( 'Preparando exportación…', 'taxocommerce-dependiente' ),
+			'paused' => __( 'Exportación pausada. Pulsa Reanudar para continuar.', 'taxocommerce-dependiente' ),
+			'failed' => __( 'Exportación interrumpida. Pulsa Reanudar para reintentar el bloque.', 'taxocommerce-dependiente' ),
+			'complete' => __( 'Exportación completada.', 'taxocommerce-dependiente' ),
+			'parts' => __( 'Descargar parte', 'taxocommerce-dependiente' ),
+			'changed' => __( 'El conocimiento ha cambiado durante la exportación. Inicia de nuevo con la formación detenida.', 'taxocommerce-dependiente' ),
 		) );
 		?>
 		<div id="tcd-portable-export">
-			<p class="description"><?php esc_html_e( 'Export in bounded batches. Keep this page open. Stop training and other knowledge updates for a consistent export. The file is assembled in your browser; no public temporary file is created.', 'taxocommerce-dependiente' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Exportación por bloques. Mantén esta página abierta y detén la formación y otras actualizaciones de conocimiento para una exportación coherente. El archivo se construye en el navegador, sin crear archivos temporales públicos.', 'taxocommerce-dependiente' ); ?></p>
 			<p>
-				<label for="tcd-export-priority"><?php esc_html_e( 'Priority', 'taxocommerce-dependiente' ); ?></label>
+				<label for="tcd-export-priority"><?php esc_html_e( 'Prioridad', 'taxocommerce-dependiente' ); ?></label>
 				<select id="tcd-export-priority">
 					<?php for ( $level = 1; $level <= 5; ++$level ) : ?>
 						<option value="<?php echo esc_attr( $level ); ?>" <?php selected( 2, $level ); ?>><?php echo esc_html( $level ); ?></option>
 					<?php endfor; ?>
 				</select>
-				<button type="button" class="button button-primary" id="tcd-export-start"><?php esc_html_e( 'Prepare portable knowledge export', 'taxocommerce-dependiente' ); ?></button>
-				<button type="button" class="button" id="tcd-export-pause" disabled><?php esc_html_e( 'Pause', 'taxocommerce-dependiente' ); ?></button>
-				<button type="button" class="button" id="tcd-export-resume" disabled><?php esc_html_e( 'Resume', 'taxocommerce-dependiente' ); ?></button>
+				<button type="button" class="button button-primary" id="tcd-export-start"><?php esc_html_e( 'Preparar exportación de conocimiento portable', 'taxocommerce-dependiente' ); ?></button>
+				<button type="button" class="button" id="tcd-export-pause" disabled><?php esc_html_e( 'Pausar', 'taxocommerce-dependiente' ); ?></button>
+				<button type="button" class="button" id="tcd-export-resume" disabled><?php esc_html_e( 'Reanudar', 'taxocommerce-dependiente' ); ?></button>
 				<span class="description"><?php echo esc_html( sprintf( 'Brain ID: %s', self::brain_id() ) ); ?></span>
 			</p>
 			<progress id="tcd-export-progress" max="1" value="0" style="width:100%"></progress>
 			<p id="tcd-export-status" role="status" aria-live="polite"></p>
 			<p><a id="tcd-export-download" class="button button-primary" hidden><?php esc_html_e( 'Descargar todo el conocimiento portable', 'taxocommerce-dependiente' ); ?></a></p>
 			<details id="tcd-export-parts" hidden>
-				<summary><?php esc_html_e( 'Download smaller JSON parts for import', 'taxocommerce-dependiente' ); ?></summary>
-				<p class="description"><?php esc_html_e( 'Each part is a standalone portable knowledge file. Import the parts individually if the full JSON exceeds the importer or server memory limit.', 'taxocommerce-dependiente' ); ?></p>
+				<summary><?php esc_html_e( 'Descargar partes JSON para importar', 'taxocommerce-dependiente' ); ?></summary>
+				<p class="description"><?php esc_html_e( 'Cada parte es un archivo de conocimiento portable independiente. Importa las partes individualmente si el JSON completo supera el límite del importador o la memoria del servidor.', 'taxocommerce-dependiente' ); ?></p>
 				<ol id="tcd-export-part-list"></ol>
 			</details>
 		</div>
