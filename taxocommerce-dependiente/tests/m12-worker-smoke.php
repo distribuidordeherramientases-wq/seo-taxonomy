@@ -79,11 +79,11 @@ class TaxoCommerce_Dependiente_Intelligence {
         if ( isset( self::$deferred[$key] ) ) {
             $pending = array( 'evaluated'=>0, 'top1'=>0, 'top3'=>0, 'top8'=>0, 'passed'=>false,
                 'pending_count'=>1, 'failed_count'=>0, 'cases'=>array( array(
-                    'exam_revision'=>'l9-evidence-v1', 'exam_status'=>'question_invalid',
+                    'exam_revision'=>'l9-evidence-v2', 'exam_status'=>'evaluation_unverifiable',
                     'need_scope'=>'requirements', 'candidate_counts'=>array(), 'evaluable'=>false,
                 ) ) );
             $phases[9] = $phases[10] = $pending;
-            return array( 'passed'=>false, 'deferred'=>true, 'reason'=>'question_invalid', 'phases'=>$phases );
+            return array( 'passed'=>false, 'deferred'=>true, 'reason'=>'evaluation_unverifiable', 'phases'=>$phases );
         }
         if ( isset( self::$failed[$key] ) ) {
             $phases[10]['top8'] = 0;
@@ -149,6 +149,7 @@ class M12_Fixture_DB {
         foreach ( $this->items[$s] as $kind => $rows ) foreach ( $rows as $id => $row ) {
             if ( $row['id'] !== $where['id'] ) continue;
             if ( $id === $this->fail_record_id && 'product' === $kind ) { $this->fail_record_id = 0; $this->last_error = 'injected checkpoint failure'; return false; }
+            check_m12( ! isset( $data['status'] ) || in_array( $data['status'], array( 'learned', 'retired', 'deferred', 'failed' ), true ), 'Real schema: only canonical queue statuses, at most 20 characters' );
             $this->items[$s][$kind][$id] = array_replace( $row, $data );
             return 1;
         }
@@ -348,6 +349,7 @@ try {
     $GLOBALS['scheduled'] = false;
     $state = m12_finish( true );
     check_m12( 'error' === $state['status'] && ! isset( $db->knowledge['product:307'] ), 'Failed checkpoint rolls back learning' );
+    check_m12( 'record_learning_unit' === ( $state['progress']['database_failure']['operation'] ?? '' ), 'Database failure operation retained after rollback' );
     m12_start();
     check_m12( $run_id === TaxoCommerce_Dependiente_Continuous_Training::state()['id'], 'Resume failed checkpoint' );
     $state = m12_finish( true );
@@ -376,8 +378,10 @@ try {
     $summary = TaxoCommerce_Dependiente_Continuous_Training::progress_summary( $state );
     check_m12( 1 === $summary['deferred'] && 0 === $summary['failed'], 'Invalid L9 question deferred, not failed' );
     check_m12( ! isset( $db->knowledge['product:621'] ), 'Unverified learning transaction rolled back' );
+    $unit = $db->items[$state['id']]['product'][621] ?? array();
+    check_m12( 'deferred' === ( $unit['status'] ?? '' ) && 'evaluation_unverifiable' === ( $unit['reason'] ?? '' ), 'Queue status never overwritten by long internal exam verdict' );
     check_m12( 1 === $state['progress']['quality'][9]['pending_cases'] && 0 === $state['progress']['quality'][9]['failed_units'], 'Pending case excluded from failed units' );
-    check_m12( 1 === $state['progress']['quality'][9]['l9_revisions']['l9-evidence-v1']['question_invalid'], 'Revision and cause retained' );
+    check_m12( 1 === $state['progress']['quality'][9]['l9_revisions']['l9-evidence-v2']['evaluation_unverifiable'], 'Revision and cause retained' );
     TaxoCommerce_Dependiente_Intelligence::$deferred = array();
     m12_start(); $state = m12_finish();
     check_m12( 'completed' === $state['status'] && 1 === $state['source_count'] && 1 === $db->knowledge['product:621'], 'Deferred source retried without losing earlier learning' );

@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.71
+Stable tag: 0.3.72
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,6 +70,9 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.72 =
+* L9/M12 (#3487): correct the collision between queue status and internal exam verdict that corrupted M12 #22 status records and could exceed the varchar(20) column; validate canonical queue status and capture bounded database failure categories. Preserve the affected historical snapshot and start a fresh run when resuming an interrupted v1 exam. Improve family recognition with brand aliases, leading descriptors, and corroborated title/category phrases; use explicit title-backed technical tags, and record simplified exams separately from full exams. Retain tri-state grading and preserve public search, M11, catalog and source signatures.
 
 = 0.3.71 =
 * L9 evidence-backed exam (#3476): distinguish explicit model identity, family and verifiable requirements; classify each candidate as matches, does not match or unknown using native WooCommerce evidence. Retain complete ranges and avoid ambiguous source measurements. Report confirmed Top1/3/8, precision and coverage; M12 defers unverifiable units, preserving previous knowledge and original snapshots. Public search/ranking and historical M11 unchanged. Conservative first release: no inferred compatibility, cross-unit conversions or unsupported measurement roles.

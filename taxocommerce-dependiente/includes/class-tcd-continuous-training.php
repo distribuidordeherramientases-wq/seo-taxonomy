@@ -47,9 +47,22 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         }
     }
 
-    private static function checked( $result ) {
+    private static $database_failure = array();
+
+    private static function checked( $result, $operation = 'database_operation' ) {
         global $wpdb;
         if ( false === $result || '' !== (string) $wpdb->last_error ) {
+            // wpdb may return false before issuing SQL (for example a
+            // value exceeding a varchar). Never expose a raw SQL statement.
+            $message = (string) $wpdb->last_error;
+            $kind = 'write_or_query_failed';
+            if ( preg_match( '/data too long|value too long|truncat/i', $message ) ) $kind = 'value_length';
+            elseif ( preg_match( '/deadlock|lock wait timeout/i', $message ) ) $kind = 'transaction_contention';
+            elseif ( preg_match( '/server has gone away|lost connection|max_allowed_packet/i', $message ) ) $kind = 'connection_or_packet';
+            elseif ( preg_match( '/duplicate entry/i', $message ) ) $kind = 'duplicate_key';
+            elseif ( preg_match( '/unknown column|doesn.t exist/i', $message ) ) $kind = 'schema';
+            elseif ( '' === $message ) $kind = 'wpdb_rejected_or_no_error_detail';
+            self::$database_failure = array( 'operation'=>$operation, 'kind'=>$kind );
             throw new RuntimeException( 'm12_database_error' );
         }
         return $result;
@@ -87,13 +100,13 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
     private static function begin() {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic unit of learning and checkpoint.
-        self::checked( $wpdb->query( 'START TRANSACTION' ) );
+        self::checked( $wpdb->query( 'START TRANSACTION' ), 'begin_transaction' );
     }
 
     private static function commit() {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Commit only verified learning and its checkpoint together.
-        self::checked( $wpdb->query( 'COMMIT' ) );
+        self::checked( $wpdb->query( 'COMMIT' ), 'commit_transaction' );
     }
 
     private static function rollback() {
@@ -154,7 +167,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             $data['completed_at'] = $state['completed_at'] = current_time( 'mysql' );
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Persistent M12 checkpoint, not a transient or original-course update.
-        self::checked( $wpdb->update( TaxoCommerce_Dependiente_Academy::snapshots_table(), $data, array( 'id' => absint( $state['id'] ), 'lesson' => self::LESSON ) ) );
+        self::checked( $wpdb->update( TaxoCommerce_Dependiente_Academy::snapshots_table(), $data, array( 'id' => absint( $state['id'] ), 'lesson' => self::LESSON ) ), 'save_checkpoint' );
     }
 
     private static function start() {
@@ -164,8 +177,13 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             return;
         }
         $course = (string) TaxoCommerce_Dependiente_Academy::state()['run_id'];
-        if ( in_array( (string) ( $state['status'] ?? '' ), array( 'stopped', 'error' ), true ) && $course === $state['progress']['course'] ) {
+        // A v1 exam could store its verdict in the queue status column.
+        // Preserve the damaged run for diagnosis; a fresh snapshot uses only
+        // previously certified baselines, not those malformed statuses.
+        $legacy_exam = ! empty( $state['progress']['quality'][9]['l9_revisions']['l9-evidence-v1'] );
+        if ( ! $legacy_exam && in_array( (string) ( $state['status'] ?? '' ), array( 'stopped', 'error' ), true ) && $course === $state['progress']['course'] ) {
             $state['progress']['error'] = '';
+            unset( $state['progress']['database_failure'] );
             $state['progress']['attempts'] = 0;
             $state['progress']['next_batch_at'] = 0;
             self::save( $state, 'scan' === $state['progress']['phase'] ? 'building' : 'learning' );
@@ -489,6 +507,9 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
 
     private static function record( &$state, $row, $payload, $status, $report, $reason = '' ) {
         global $wpdb;
+        if ( ! in_array( $status, array( 'learned', 'retired', 'deferred', 'failed' ), true ) ) {
+            throw new RuntimeException( 'm12_invalid_queue_status' );
+        }
         $kind = $row['source_type'];
         $field = in_array( $status, array( 'learned', 'retired' ), true ) ? 'processed' : ( 'deferred' === $status ? 'deferred' : 'failed' );
         ++$state['progress']['counts'][ $kind ][ $field ];
@@ -514,10 +535,12 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             foreach ( (array) ( $phase['cases'] ?? array() ) as $case ) {
                 if ( empty( $case['exam_revision'] ) ) continue;
                 $revision = (string) $case['exam_revision'];
-                $status = (string) $case['exam_status'];
-                $quality['l9_revisions'][ $revision ][ $status ] = absint( $quality['l9_revisions'][ $revision ][ $status ] ?? 0 ) + 1;
+                $exam_status = (string) $case['exam_status'];
+                $quality['l9_revisions'][ $revision ][ $exam_status ] = absint( $quality['l9_revisions'][ $revision ][ $exam_status ] ?? 0 ) + 1;
+                $depth = (string) ( $case['exam_depth'] ?? 'full' );
+                $quality['l9_depth_counts'][ $depth ][ $exam_status ] = absint( $quality['l9_depth_counts'][ $depth ][ $exam_status ] ?? 0 ) + 1;
                 $scope = (string) ( $case['need_scope'] ?? 'unknown' );
-                $quality['l9_scope_counts'][ $scope ][ $status ] = absint( $quality['l9_scope_counts'][ $scope ][ $status ] ?? 0 ) + 1;
+                $quality['l9_scope_counts'][ $scope ][ $exam_status ] = absint( $quality['l9_scope_counts'][ $scope ][ $exam_status ] ?? 0 ) + 1;
                 foreach ( (array) ( $case['candidate_counts'] ?? array() ) as $key => $count ) {
                     $quality['l9_candidate_counts'][ $key ] = absint( $quality['l9_candidate_counts'][ $key ] ?? 0 ) + absint( $count );
                 }
@@ -533,12 +556,14 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             unset( $quality );
         }
         $payload['report'] = $report;
+        $json = wp_json_encode( $payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE );
+        if ( false === $json ) throw new RuntimeException( 'm12_payload_encoding_error' );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Preserve exact source material and evaluation evidence in its own M12 snapshot.
         self::checked( $wpdb->update( TaxoCommerce_Dependiente_Academy::items_table(), array(
             'status' => $status, 'reason' => $reason,
-            'payload_json' => wp_json_encode( $payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
+            'payload_json' => $json,
             'learned_at' => current_time( 'mysql' ),
-        ), array( 'id' => absint( $row['id'] ), 'snapshot_id' => absint( $state['id'] ) ) ) );
+        ), array( 'id' => absint( $row['id'] ), 'snapshot_id' => absint( $state['id'] ) ) ), 'record_learning_unit' );
         self::save( $state, 'learning' );
     }
 
@@ -607,6 +632,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
      * Never run another snapshot requested by an old administrator tab.
      */
     private static function run_batch( $snapshot_id = 0, $budget = 5 ) {
+        self::$database_failure = array();
         $locked = false;
         $state = array();
         $worked = false;
@@ -649,17 +675,19 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
             $worked = true;
         } catch ( Throwable $error ) {
             $next_delay = null;
+            $database_failure = self::$database_failure;
             if ( $locked && ! empty( $state['id'] ) ) {
                 try {
                     $state = self::state();
                     $state['progress']['error'] = sanitize_text_field( $error->getMessage() );
+                    if ( $database_failure ) $state['progress']['database_failure'] = $database_failure;
                     $state['progress']['next_batch_at'] = 0;
                     self::save( $state, 'error' );
                 } catch ( Throwable $ignored ) {
                     // Preserve last committed database checkpoint.
                 }
             }
-            TaxoCommerce_Dependiente_Academy::log( 'm12_training_error', array( 'code' => $error->getMessage() ) );
+            TaxoCommerce_Dependiente_Academy::log( 'm12_training_error', array( 'code' => $error->getMessage(), 'database_failure'=>$database_failure ) );
             if ( $locked ) wp_clear_scheduled_hook( self::HOOK );
         } finally {
             if ( $locked ) self::release();
@@ -886,6 +914,7 @@ final class TaxoCommerce_Dependiente_Continuous_Training {
         $l9 = (array) ( $state['progress']['quality'][9] ?? array() );
         if ( ! empty( $l9['l9_revisions'] ) ) {
             echo '<p><strong>L9</strong> · <code>' . esc_html( wp_json_encode( $l9['l9_revisions'] ) ) . '</code></p>';
+            if ( ! empty( $l9['l9_depth_counts'] ) ) echo '<p><code>' . esc_html( wp_json_encode( $l9['l9_depth_counts'] ) ) . '</code></p>';
             if ( isset( $l9['l9_precision_verified'], $l9['l9_candidate_coverage'] ) ) {
                 echo '<p><code>precision_verified</code>: ' . esc_html( number_format_i18n( 100 * $l9['l9_precision_verified'], 1 ) ) . '% · <code>candidate_coverage</code>: ' . esc_html( number_format_i18n( 100 * $l9['l9_candidate_coverage'], 1 ) ) . '%</p>';
             }
