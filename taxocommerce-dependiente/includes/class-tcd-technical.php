@@ -39,14 +39,14 @@ final class TaxoCommerce_Dependiente_Technical {
     }
 
     private static function quantity_pattern() {
-        return '(\d{1,8}(?:[.,]\d{1,6})?)\s*(mAh|Ah|kW|W|mV|V|mA|A|N\s*[·.]?\s*m|MPa|kPa|bar|psi|r/?min|rpm|Hz|kg|g|mm|cm|m)(?![\p{L}\d])';
+        return '(\d{1,8}(?:[.,]\d{1,6})?)\s*(mAh|Ah|kW|W|kV|mV|V|mA|A|N\s*[·.]?\s*m|MPa|kPa|bar|psi|r/?min|rpm|Hz|kg|g|mm|cm|m)(?![\p{L}\d])';
     }
 
     private static function quantity( $number, $unit, $field = '' ) {
         $unit = strtolower( preg_replace( '/[\s·.]+/u', '', $unit ) );
         $number = (float) str_replace( ',', '.', $number );
         $map = array(
-            'v'=>array('voltage','V',1), 'mv'=>array('voltage','V',0.001),
+            'v'=>array('voltage','V',1), 'kv'=>array('voltage','V',1000), 'mv'=>array('voltage','V',0.001),
             'w'=>array('power','W',1), 'kw'=>array('power','W',1000),
             'ah'=>array('battery_capacity','Ah',1), 'mah'=>array('battery_capacity','Ah',0.001),
             'a'=>array('current','A',1), 'ma'=>array('current','A',0.001),
@@ -83,6 +83,9 @@ final class TaxoCommerce_Dependiente_Technical {
                 if ( preg_match( '/^\s*(?:[-–—\/]|a\b|to\b|o\b|or\b)\s*\d/u', $tail ) ) continue;
                 self::add( $found, self::quantity( $match[1][0], $match[2][0], $field ), $source . ':label' );
             }
+        }
+        if ( preg_match_all( '/(?:^|[\s;|])(?:percusion|percussion|schlagfunktion)\s*[:=]\s*(si|yes|oui|ja|no|non|nein|nee)(?![\p{L}])/iu', $text, $m, PREG_SET_ORDER ) ) {
+            foreach ( $m as $match ) self::add( $found, array('field'=>'percussion','value'=>preg_match('/^(?:si|yes|oui|ja)$/i',$match[1])?'yes':'no'), $source . ':label' );
         }
         if ( preg_match_all( '/(?:fuente de alimentacion|alimentacion|power source|stromversorgung|alimentation|voeding)\s*[:=]?\s*(bateria|battery|akku|batterie|accu|red electrica|cable|mains|corded|netzbetrieb|secteur|netstroom)(?![\p{L}])/iu', $text, $matches, PREG_SET_ORDER ) ) {
             foreach ( $matches as $match ) self::add( $found, array('field'=>'power_source','value'=>self::power_value($match[1])), $source . ':label' );
