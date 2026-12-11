@@ -96,10 +96,6 @@ function seo_core_system_test_environment_type() {
     return 'production';
 }
 
-function seo_core_system_test_is_nonproduction() {
-    return seo_core_system_test_environment_type() !== 'production';
-}
-
 /**
  * Returns every published WooCommerce product whose native short description
  * (wp_posts.post_excerpt) is empty. This is intentionally queried on demand so
@@ -639,10 +635,6 @@ function seo_core_system_test_render_tabs($active_tab) {
 }
 
 
-
-function seo_core_system_test_render_styles() {
-    // Styles are loaded via admin_enqueue_scripts.
-}
 
 function seo_core_system_test_render_intro() {
     echo '<h2>' . esc_html__( 'Validación pendiente', 'taxocommerce-system-check' ) . '</h2>';
@@ -5365,14 +5357,6 @@ function seo_core_system_test_html_element_texts($html, $tag) {
     return $texts;
 }
 
-function seo_core_system_test_text_contains_normalized($haystack, $needle) {
-    $threshold = function_exists('seo_core_validation_get_setting')
-        ? (int) seo_core_validation_get_setting('h1_match_percent', 60)
-        : 60;
-    $analysis = seo_core_system_test_text_match_analysis($haystack, $needle, $threshold);
-    return !empty($analysis['passed']);
-}
-
 function seo_core_system_test_extract_link_rel_urls($html, $relation, $base_url) {
     $urls = array();
     if (!preg_match_all('/<link\b[^>]*>/i', (string) $html, $matches)) {
@@ -6191,11 +6175,6 @@ function seo_core_system_test_text_match_analysis($haystack, $needle, $threshold
         'threshold' => $threshold,
         'exact' => false,
     );
-}
-
-function seo_core_system_test_response_contains_text($body, $expected_text) {
-    $analysis = seo_core_system_test_text_match_analysis($body, $expected_text);
-    return !empty($analysis['passed']);
 }
 
 function seo_core_system_test_get_representative_product() {
@@ -7714,87 +7693,6 @@ function seo_core_system_test_render_links_404_items($group_results) {
 
 
 
-function seo_core_system_test_render_functional_business($results) {
-    $functional_results = array_values(array_filter(
-        $results,
-        static function ($result) {
-            return isset($result['group']) && $result['group'] === 'functional';
-        }
-    ));
-
-    $counts = array('ok' => 0, 'warning' => 0, 'ko' => 0, 'info' => 0);
-    foreach ($functional_results as $result) {
-        $severity = isset($result['severity']) ? $result['severity'] : 'info';
-        if (!isset($counts[$severity])) {
-            $severity = 'info';
-        }
-        $counts[$severity]++;
-    }
-
-    echo '<h2>' . esc_html__( 'Funcionalidad del negocio', 'taxocommerce-system-check' ) . '</h2>';
-    echo '<p>' . esc_html__( 'Simulación de navegación pública, calidad HTML/SEO, recursos, redirecciones y salud comercial sobre elementos representativos.', 'taxocommerce-system-check' ) . '</p>';
-
-    echo '<div class="seo-core-test-grid">';
-    seo_core_system_test_summary_card('Pruebas funcionales', count($functional_results), 'info');
-    seo_core_system_test_summary_card('OK', $counts['ok'], 'ok');
-    seo_core_system_test_summary_card('Avisos', $counts['warning'], 'warning');
-    seo_core_system_test_summary_card('KO', $counts['ko'], 'ko');
-    echo '</div>';
-
-    echo '<div class="seo-core-test-note">';
-    echo '<strong>' . esc_html__( 'Modo seguro:', 'taxocommerce-system-check' ) . '</strong>' . ' ' . esc_html__( 'las solicitudes son GET y el test no añade productos al carrito, no crea pedidos, no procesa pagos y no modifica registros. La validación general no ejecuta la auditoría 404 completa; esa comprobación se lanza desde la sección Enlaces y 404 de Chequeos avanzados. Las páginas de verificación del firewall o antibot se clasifican como aviso no concluyente; un error HTTP real sin firma de protección continúa siendo KO.', 'taxocommerce-system-check' );
-    echo '</div>';
-
-    seo_core_system_test_render_group($results, 'functional', false);
-}
-
-
-function seo_core_system_test_render_links_404($results) {
-    $group_results = array_values(array_filter(
-        $results,
-        static function ($result) {
-            return isset($result['group']) && $result['group'] === 'links_404';
-        }
-    ));
-    $counts = array('ok' => 0, 'warning' => 0, 'ko' => 0, 'info' => 0);
-    foreach ($group_results as $result) {
-        $severity = isset($result['severity']) && isset($counts[$result['severity']]) ? $result['severity'] : 'info';
-        $counts[$severity]++;
-    }
-
-    echo '<h2>' . esc_html__( 'Enlaces y errores 404', 'taxocommerce-system-check' ) . '</h2>';
-    echo '<p>' . esc_html__( 'Auditoría de enlaces internos, URLs publicadas en sitemap, reglas de redirección, imágenes y recursos locales. Cada incidencia conserva uno o varios orígenes para facilitar su reparación.', 'taxocommerce-system-check' ) . '</p>';
-    echo '<div class="seo-core-test-grid">';
-    seo_core_system_test_summary_card('Pruebas de enlaces', count($group_results), 'info');
-    seo_core_system_test_summary_card('OK', $counts['ok'], 'ok');
-    seo_core_system_test_summary_card('Avisos', $counts['warning'], 'warning');
-    seo_core_system_test_summary_card('KO', $counts['ko'], 'ko');
-    echo '</div>';
-    echo '<div class="seo-core-test-note">' . '<strong>' . esc_html__( 'Modo seguro:', 'taxocommerce-system-check' ) . '</strong>' . ' ' . esc_html__( 'no corrige ni crea redirecciones automáticamente. Omite enlaces de cierre de sesión, acciones de carrito, nonces y otras URLs GET que podrían alterar una sesión. Cada bloque tiene un límite estricto, se guarda por separado y puede repetirse. Una comprobación pendiente se muestra como Info, no como Aviso ni como falso OK.', 'taxocommerce-system-check' ) . '</div>';
-
-    seo_core_system_test_render_group($results, 'links_404', false);
-
-    foreach ($group_results as $result) {
-        if (empty($result['items']) || !is_array($result['items'])) {
-            continue;
-        }
-        echo '<details class="seo-core-test-details">';
-        echo '<summary>' . esc_html($result['label']) . ': detalle de incidencias (' . esc_html(number_format_i18n(count($result['items']))) . ')</summary>';
-        echo '<div class="seo-core-test-details-content"><div class="seo-core-test-table-wrap">';
-        echo '<table class="seo-core-test-table">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Prioridad', 'taxocommerce-system-check' ) . '</th>' . '<th>' . esc_html__( 'Estado', 'taxocommerce-system-check' ) . '</th>' . '<th>' . esc_html__( 'URL', 'taxocommerce-system-check' ) . '</th>' . '<th>' . esc_html__( 'Origen', 'taxocommerce-system-check' ) . '</th>' . '<th>' . esc_html__( 'Detalle', 'taxocommerce-system-check' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
-        foreach ($result['items'] as $item) {
-            echo '<tr>';
-            echo '<td><strong>' . esc_html(ucfirst((string) (isset($item['priority']) ? $item['priority'] : 'baja'))) . '</strong></td>';
-            echo '<td>' . esc_html((string) (isset($item['status']) ? $item['status'] : '')) . '</td>';
-            echo '<td class="seo-core-test-path"><code>' . esc_html((string) (isset($item['url']) ? $item['url'] : '')) . '</code></td>';
-            echo '<td>' . esc_html((string) (isset($item['origin']) ? $item['origin'] : '')) . '</td>';
-            echo '<td class="seo-core-test-muted">' . esc_html((string) (isset($item['detail']) ? $item['detail'] : '')) . '</td>';
-            echo '</tr>';
-        }
-        echo '</tbody></table></div></div></details>';
-    }
-}
-
 function seo_core_system_test_render_code_integrity($results) {
     $inventory = seo_core_system_test_get_code_inventory();
 
@@ -8131,215 +8029,6 @@ function seo_core_system_test_summary_card($title, $value, $severity) {
     echo '<div class="seo-core-test-kpi">' . esc_html((string) $value) . '</div>';
     echo wp_kses_post(seo_core_system_test_badge($severity));
     echo '</div>';
-}
-
-function seo_core_system_test_render_business_report($results) {
-    $structure = array(
-        'code_integrity' => array(
-            'title' => '0. Integridad del código',
-            'items' => array(
-                '0.1 Ruta del código detectada',
-                '0.2 Archivos PHP inventariados',
-                '0.3 Archivos PHP legibles',
-                '0.4 Sintaxis PHP analizable',
-                '0.5 Etiquetas PHP cortas',
-                '0.6 Funciones globales inventariadas',
-                '0.7 Funciones globales duplicadas',
-                '0.8 Tipos inventariados',
-                '0.9 Clases, interfaces, traits o enums duplicados',
-                '0.10 Métodos inventariados',
-                '0.11 Métodos duplicados dentro del mismo tipo',
-                '0.12 Hooks literales inventariados',
-                '0.13 Callbacks literales resolubles',
-                '0.14 Acciones AJAX literales inventariadas',
-                '0.15 Archivos omitidos durante el análisis',
-                '0.16 Llamadas directas a funciones inventariadas',
-                '0.17 Referencias de callback inventariadas',
-                '0.18 Funciones sin referencias entrantes',
-                '0.19 Puntos de entrada inventariados',
-                '0.20 Excepciones manuales de puntos de entrada',
-                '0.21 Rutas REST literales inventariadas',
-                '0.22 Registros Cron literales inventariados',
-            ),
-        ),
-        'system' => array(
-            'title' => '1. Sistema general',
-            'items' => array(
-                '1.1 Ruta base del plugin detectada',
-                '1.2 Directorio includes disponible',
-                '1.3 Directorio de plantillas disponible',
-                '1.4 Archivos de funciones disponibles',
-                '1.5 Plantillas disponibles',
-                '1.6 WooCommerce activo',
-                '1.7 Subsistema Importar/Exportar cargado',
-                '1.8 Importador de proveedores disponible',
-                '1.9 Catalogo de proveedores disponible',
-                '1.10 Acciones administrativas de proveedores registradas',
-                '1.11 Importacion por lotes disponible',
-                '1.12 Importador Amazon disponible',
-                '1.13 Conexiones con proveedores disponibles',
-                '1.14 Sincronizacion de proveedores integrada',
-                '1.15 Dependencias del motor de proveedores disponibles',
-                '1.16 Herramienta Conexión con proveedores disponible',
-            ),
-        ),
-        'templates' => array(
-            'title' => '2. Carga de plantillas',
-            'items' => array(
-                '2.1 Plantilla cluster disponible',
-                '2.2 Plantilla hub primario disponible',
-                '2.3 Plantilla hub secundario disponible',
-                '2.4 Plantilla categoría disponible',
-                '2.5 Plantilla producto disponible',
-                '2.6 Plantilla búsqueda disponible',
-                '2.7 Plantilla carrito disponible',
-                '2.8 Plantilla checkout disponible',
-                '2.9 Plantilla 404 disponible',
-                '2.10 CSS de plantillas disponible',
-            ),
-        ),
-        'catalog' => array(
-            'title' => '3. Catálogo',
-            'items' => array(
-                '3.1 Productos publicados disponibles',
-                '3.2 Categorías de producto disponibles',
-                '3.3 Páginas publicadas disponibles',
-                '3.4 Clusters registrados',
-                '3.5 Hubs primarios registrados',
-                '3.6 Hubs secundarios registrados',
-            ),
-        ),
-        'checkout' => array(
-            'title' => '4. Compra',
-            'items' => array(
-                '4.1 Página de tienda disponible',
-                '4.2 Carrito disponible',
-                '4.3 Checkout disponible',
-                '4.4 Métodos de pago activos',
-                '4.5 Métodos de envío detectados',
-                '4.6 Prueba real de compra',
-            ),
-        ),
-        'emails' => array(
-            'title' => '5. Correos',
-            'items' => array(
-                '5.1 Email processing disponible',
-                '5.2 Email completed disponible',
-                '5.3 Email cancelled disponible',
-                '5.4 Email refunded disponible',
-            ),
-        ),
-        'seo_system' => array(
-            'title' => '6. SEO System',
-            'items' => array(
-                '6.1 Tabla seo_nodes',
-                '6.2 Tabla seo_relations',
-                '6.3 Tabla seo_faq',
-                '6.4 Tabla seo_redirects',
-                '6.5 Tabla seo_proveedores_productos',
-            ),
-        ),
-        'technical' => array(
-            'title' => '7. Técnico',
-            'items' => array(
-                '7.1 WordPress cargado',
-                '7.2 Uploads accesible',
-                '7.3 WP-Cron sin retrasos importantes',
-                '7.4 WP_DEBUG controlado',
-                '7.5 Autoload razonable',
-                '7.6 PHP compatible',
-                '7.7 Action Scheduler disponible',
-                '7.8 Action Scheduler pendientes controlados',
-                '7.9 Action Scheduler sin fallos',
-            ),
-        ),
-        'functional' => array(
-            'title' => '8. Simulación funcional del negocio',
-            'items' => array(
-                '8.1 Portada navegable',
-                '8.2 Tienda navegable',
-                '8.3 Categoría representativa navegable',
-                '8.4 Producto representativo navegable',
-                '8.5 Buscador interno localiza un producto publicado',
-                '8.6 Página de resultados de búsqueda navegable',
-                '8.7 Plantilla de producto renderiza contenido',
-                '8.8 Plantilla de categoría renderiza contenido',
-                '8.9 Carrito navegable',
-                '8.10 Checkout navegable',
-                '8.11 Correos WooCommerce registrados',
-                '8.12 Plantillas de correo resolubles',
-                '8.13 Recorrido funcional básico del cliente',
-                '8.14 Página 404 real',
-                '8.15 Búsqueda sin resultados',
-                '8.16 Títulos HTML válidos',
-                '8.17 Canonical coherente',
-                '8.18 Política meta robots',
-                '8.19 Encabezados H1 de plantillas',
-                '8.20 Datos estructurados JSON-LD',
-                '8.20B Google Merchant: devoluciones y envío en Offer',
-                '8.21 Sitemap público',
-                '8.22 Imagen principal del producto',
-                '8.23 Recursos CSS y JavaScript esenciales',
-                '8.24 Producto representativo vendible',
-                '8.25 Enlaces internos esenciales',
-                '8.26 Redirecciones registradas',
-                '8.27 Rendimiento HTTP básico',
-                '8.28 Respuestas sin errores PHP o SQL visibles',
-                '8.29 Salud funcional ampliada',
-            ),
-        ),
-        'links_404' => array(
-            'title' => '9. Enlaces y errores 404',
-            'items' => array(
-                '9.1 Modo y límites de auditoría',
-                '9.2 Fuentes públicas rastreadas',
-                '9.3 Cobertura de enlaces internos',
-                '9.4 Enlaces internos rotos',
-                '9.5 Cadenas y bucles de redirección',
-                '9.6 Posibles soft-404',
-                '9.7 URLs publicadas en sitemap',
-                '9.8 Redirecciones registradas',
-                '9.9 Imágenes internas',
-                '9.10 CSS y JavaScript locales',
-                '9.11 Prioridad de reparación',
-                '9.12 Salud de enlaces y 404',
-            ),
-        ),
-        'visual' => array(
-            'title' => '10. Responsive y calidad visual',
-            'items' => array(
-                '10.1 Navegador remoto configurado',
-                '10.2 Ultima auditoria visual',
-                '10.3 Cobertura movil, tablet y escritorio',
-                '10.4 Viewport movil correctamente declarado',
-                '10.5 Sin desbordamiento horizontal',
-                '10.6 Elementos esenciales dentro de pantalla',
-                '10.7 Texto visible sin recortes anormales',
-                '10.8 Sin solapamientos anormales',
-                '10.9 Imagenes visibles renderizadas',
-                '10.10 Consola del navegador sin errores relevantes',
-                '10.11 Salud visual responsive',
-            ),
-        ),
-    );
-
-    foreach ($structure as $group => $section) {
-        echo '<div class="seo-core-test-section">';
-        echo '<h2>' . esc_html($section['title']) . '</h2>';
-
-        foreach ($section['items'] as $item_label) {
-            $result = seo_core_system_test_find_result_by_label($results, $item_label);
-            echo '<h3>' . esc_html($item_label) . '</h3>';
-
-            if ($result) {
-                echo '<p>' . wp_kses_post(seo_core_system_test_result_badge($result)) . ' <span class="seo-core-test-muted">' . esc_html((string) $result['detail']) . '</span></p>';
-            } else {
-                echo '<p>' . wp_kses_post(seo_core_system_test_badge('info')) . ' <span class="seo-core-test-muted">Pendiente de implementar.</span></p>';
-            }
-        }
-
-        echo '</div>';
-    }
 }
 
 function seo_core_system_test_find_result_by_label($results, $label) {

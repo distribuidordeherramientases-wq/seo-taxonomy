@@ -678,12 +678,6 @@ function seo_system_diagnostics_is_core_validation_screen() {
         || (bool) preg_match('/core.*(?:validation|test)|plugin.*validation|system[-_]?test/', $page);
 }
 
-function seo_system_diagnostics_core_active_tab() {
-    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only validation tab selector.
-    $tab = isset($_GET['seo_core_test_tab']) && is_string($_GET['seo_core_test_tab']) ? sanitize_key(wp_unslash($_GET['seo_core_test_tab'])) : 'summary';
-    return $tab !== '' ? $tab : 'summary';
-}
-
 function seo_system_diagnostics_maybe_render_export_panel() {
     if (!seo_system_diagnostics_is_reporting_screen()) {
         return;
@@ -959,10 +953,6 @@ function seo_system_diagnostics_owner_for_incident($incident) {
     return 'WP';
 }
 
-function seo_system_diagnostics_score_or_null($value) {
-    return $value === null ? null : max(0, min(100, (int) $value));
-}
-
 function seo_system_diagnostics_build_root_causes(&$incidents, $sitemaps) {
     $causes = array();
 
@@ -1150,11 +1140,6 @@ function seo_system_diagnostics_collect_full_incidents($server, $core) {
 
     $incidents = seo_system_diagnostics_compact_email_incidents($incidents);
     return array_map('seo_system_diagnostics_sanitize_incident', array_slice($incidents, 0, 1000));
-}
-
-
-function seo_system_diagnostics_build_recommendations($payload) {
-    return seo_system_diagnostics_build_recommendation_groups($payload);
 }
 
 
@@ -1753,105 +1738,6 @@ function seo_system_diagnostics_render_semantic_alignment($semantic) {
     echo '</div>';
 }
 
-function seo_system_diagnostics_render_report_page() {
-    if (!current_user_can('manage_options')) {
-        return;
-    }
-
-    $payload = seo_system_diagnostics_build_export_payload('ai', false);
-    $summary = (array) ($payload['summary'] ?? array());
-    $semantic = (array) ($payload['semantic_health'] ?? array());
-    $incidents = (array) ($payload['incidents'] ?? array());
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only status message after redirect; no state is modified.
-    $message = isset($_GET['seo_report_msg']) && is_string($_GET['seo_report_msg']) ? sanitize_key(wp_unslash($_GET['seo_report_msg'])) : '';
-    // phpcs:enable WordPress.Security.NonceVerification.Recommended
-
-    $refresh_url = wp_nonce_url(
-        admin_url('admin-post.php?action=seo_system_diagnostics_refresh_report'),
-        'seo_system_diagnostics_refresh_report'
-    );
-    $pdf_url = wp_nonce_url(
-        admin_url('admin-post.php?action=seo_system_diagnostics_download_pdf'),
-        'seo_system_diagnostics_download_pdf'
-    );
-    $json_url = wp_nonce_url(
-        admin_url('admin-post.php?action=seo_system_diagnostics_download_json'),
-        'seo_system_diagnostics_download_json'
-    );
-    $server_json_url = wp_nonce_url(
-        admin_url('admin-post.php?action=seo_system_diagnostics_download_server_json'),
-        'seo_system_diagnostics_download_server_json'
-    );
-    $validation_json_url = wp_nonce_url(
-        admin_url('admin-post.php?action=seo_system_diagnostics_download_validation_json'),
-        'seo_system_diagnostics_download_validation_json'
-    );
-
-    echo '<div class="wrap seo-system-quality-report">';
-    echo '<h1>' . esc_html__( 'Informe completo TaxoCommerce System Check', 'taxocommerce-system-check' ) . '</h1>';
-    echo '<p>' . esc_html__( 'Auditoría técnica, funcional, comercial, SEO y semántica preparada para revisión interna, un analista externo o una IA.', 'taxocommerce-system-check' ) . '</p>';
-
-    if ('updated' === $message) {
-        echo '<div class="notice notice-success is-dismissible">' . '<p>' . esc_html__( 'Auditoría actualizada correctamente.', 'taxocommerce-system-check' ) . '</p>' . '</div>';
-    } elseif ('refresh_error' === $message) {
-        echo '<div class="notice notice-error is-dismissible">' . '<p>' . esc_html__( 'No se pudo completar la actualización. Revisa el registro de errores.', 'taxocommerce-system-check' ) . '</p>' . '</div>';
-    }
-
-    echo '<style>
-        .seo-report-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
-        .seo-report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0 22px}
-        .seo-report-score{background:#fff;border:1px solid #dcdcde;border-radius:9px;padding:17px;box-shadow:0 3px 12px rgba(0,0,0,.035)}
-        .seo-report-score strong,.seo-report-score small{display:block}.seo-report-score span{display:block;font-size:32px;font-weight:800;line-height:1.2;margin:8px 0 3px}.seo-report-score small{color:#646970}
-        .seo-report-card{background:#fff;border:1px solid #dcdcde;border-radius:9px;padding:20px;margin:0 0 18px}
-        .seo-report-card h2{margin-top:0}.seo-report-table{width:100%;border-collapse:collapse}.seo-report-table th,.seo-report-table td{padding:10px 9px;border-bottom:1px solid #e7e7e7;text-align:left;vertical-align:top}.seo-report-table th{background:#f6f7f7}.seo-report-table td.num{text-align:center;white-space:nowrap}.seo-report-muted{color:#646970}.seo-report-badge{display:inline-block;padding:3px 8px;border-radius:999px;background:#f0f0f1;font-weight:700;font-size:12px}.seo-report-incident{padding:12px 0;border-bottom:1px solid #eee}.seo-report-incident:last-child{border-bottom:0}.seo-report-incident code{font-size:11px}
-        @media(max-width:780px){.seo-report-table{display:block;overflow:auto;white-space:nowrap}}
-    </style>';
-
-    echo '<div class="seo-report-actions">';
-    echo '<a class="button button-primary" href="' . esc_url($refresh_url) . '">Actualizar auditoría</a>';
-    echo '<a class="button" href="' . esc_url($pdf_url) . '">Descargar PDF completo</a>';
-    echo '<a class="button" href="' . esc_url($server_json_url) . '">JSON servidor</a>';
-    echo '<a class="button" href="' . esc_url($validation_json_url) . '">JSON Plugin Validation</a>';
-    echo '<a class="button" href="' . esc_url($json_url) . '">JSON completo para IA</a>';
-    echo '</div>';
-
-    echo '<div class="seo-report-card">';
-    echo '<h2>' . esc_html__( 'Resumen ejecutivo', 'taxocommerce-system-check' ) . '</h2>';
-    echo '<p><strong>Estado general:</strong> <span class="seo-report-badge">' . esc_html(seo_system_diagnostics_report_status_label((string) ($summary['overall'] ?? 'info'))) . '</span></p>';
-    echo '<div class="seo-report-grid">';
-    seo_system_diagnostics_render_score_card('Servidor', $summary['server_health']['score'] ?? null);
-    seo_system_diagnostics_render_score_card('Funcionamiento', $summary['core_health']['score'] ?? null);
-    seo_system_diagnostics_render_score_card('Contenido y FAQs', array_key_exists('score', $semantic) ? $semantic['score'] : null, 'Productos, categorías y FAQs');
-    echo '</div>';
-    echo '<p class="seo-report-muted">Incidencias: ' . esc_html((string) ($summary['incidents']['error'] ?? 0)) . ' críticas, ' . esc_html((string) ($summary['incidents']['important'] ?? 0)) . ' importantes y ' . esc_html((string) ($summary['incidents']['warning'] ?? 0)) . ' avisos.</p>';
-    echo '</div>';
-
-    seo_system_diagnostics_render_semantic_alignment($semantic);
-
-    echo '<div class="seo-report-card">';
-    echo '<h2>' . esc_html__( 'Incidencias principales', 'taxocommerce-system-check' ) . '</h2>';
-    if (empty($incidents)) {
-        echo '<p>' . esc_html__( 'No hay incidencias en los chequeos disponibles.', 'taxocommerce-system-check' ) . '</p>';
-    } else {
-        foreach (array_slice($incidents, 0, 30) as $incident) {
-            echo '<div class="seo-report-incident">';
-            echo '<p><code>' . esc_html((string) ($incident['id'] ?? '')) . '</code> <strong>' . esc_html((string) ($incident['label'] ?? '')) . '</strong></p>';
-            echo '<p>' . esc_html((string) ($incident['detail'] ?? '')) . '</p>';
-            if (!empty($incident['url'])) {
-                echo '<p><a href="' . esc_url((string) $incident['url']) . '" target="_blank" rel="noopener noreferrer">' . esc_html((string) $incident['url']) . '</a></p>';
-            }
-            echo '</div>';
-        }
-    }
-    echo '</div>';
-
-    echo '<div class="seo-report-card">' . '<h2>' . esc_html__( 'Interpretación', 'taxocommerce-system-check' ) . '</h2>';
-    echo '<p>' . esc_html__( 'Las puntuaciones resumen señales técnicas, funcionales y semánticas. Sirven para localizar incidencias y ordenar el trabajo, pero requieren interpretación antes de aplicar cambios.', 'taxocommerce-system-check' ) . '</p>';
-    echo '<p>' . esc_html__( 'El PDF es adecuado para lectura y comunicación. El JSON conserva la estructura completa y es el formato recomendado para facilitar una segunda revisión por una IA.', 'taxocommerce-system-check' ) . '</p>';
-    echo '</div>';
-    echo '</div>';
-}
-
 function seo_system_diagnostics_handle_refresh_report() {
     if (!current_user_can('manage_options')) {
         wp_die(esc_html__('No tienes permisos para actualizar este informe.', 'taxocommerce-system-check'));
@@ -2039,16 +1925,6 @@ function seo_system_diagnostics_pdf_rect(&$doc, $x, $top, $width, $height, $fill
     seo_system_diagnostics_pdf_add_command(
         $doc,
         sprintf('q %.3F %.3F %.3F rg %.2F %.2F %.2F %.2F re f Q', $rgb[0], $rgb[1], $rgb[2], $x, $pdf_y, $width, $height)
-    );
-}
-
-function seo_system_diagnostics_pdf_line(&$doc, $x1, $top1, $x2, $top2, $stroke, $line_width = 0.7) {
-    $rgb = seo_system_diagnostics_pdf_color($stroke);
-    $y1 = $doc['height'] - $top1;
-    $y2 = $doc['height'] - $top2;
-    seo_system_diagnostics_pdf_add_command(
-        $doc,
-        sprintf('q %.3F %.3F %.3F RG %.2F w %.2F %.2F m %.2F %.2F l S Q', $rgb[0], $rgb[1], $rgb[2], $line_width, $x1, $y1, $x2, $y2)
     );
 }
 
