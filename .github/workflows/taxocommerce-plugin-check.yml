@@ -175,6 +175,10 @@ jobs:
             node --check "$PLUGIN/assets/maintenance.js"
             node "$PLUGIN/tests/cleanup-browser-smoke.js"
           fi
+          # Supplier-linked affiliate templates must not expose WooCommerce merchant markups.
+          if [ "$PLUGIN" = 'taxocommerce-templates' ]; then
+            php "$PLUGIN/tests/supplier-price-smoke.php"
+          fi
           # Portable export must pass its bounded PHP and browser assembly regressions before merge.
           if [ "$PLUGIN" = 'taxocommerce-dependiente' ]; then
             php "$PLUGIN/tests/portable-export-smoke.php"
