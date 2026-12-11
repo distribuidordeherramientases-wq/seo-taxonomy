@@ -708,7 +708,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
         $report['exam_coverage'] = $evaluated + $pending ? $evaluated / ( $evaluated + $pending ) : 0;
         // A non-evaluable question is not a failed answer, but inadequate
         // coverage must not activate unvalidated staged knowledge.
-        $passed = $ratio >= $threshold && ( ! $pending || ( $evaluated > 0 && $report['exam_coverage'] >= $threshold ) );
+        $passed = $evaluated > 0 && $ratio >= $threshold && ( ! $pending || $report['exam_coverage'] >= $threshold );
         $report['threshold'] = $threshold;
         $report['passed'] = $passed;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
@@ -815,6 +815,9 @@ final class TaxoCommerce_Dependiente_Intelligence {
         if ( ! is_array( $report ) || ! isset( $report['failures'], $report['evaluated'] ) ) {
             return new WP_Error( 'tcd_quality_accept_report', 'No hay una auditoría completa que permita aceptar esta evaluación.' );
         }
+        if (self::quality_report_is_stale($lesson,$report)) return new WP_Error('tcd_quality_accept_stale','El examen pertenece a una revisión anterior. Repite la lección.');
+        $pending=absint($report['pending_count']??0);
+        if($pending && (float)($report['exam_coverage']??0)<$threshold) return new WP_Error('tcd_quality_accept_coverage','La cobertura evaluable sigue por debajo del umbral configurado.');
         $previous_threshold = (float) ( $quality['threshold'] ?? 0 );
         $report['threshold'] = $threshold;
         $report['passed'] = true;
@@ -912,10 +915,19 @@ final class TaxoCommerce_Dependiente_Intelligence {
         ) {
             $table = TaxoCommerce_Dependiente_Academy::knowledge_table();
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Interpreter learning and M11 assessment require exact live plugin-table reads and writes; results must not be cached.
-            $all_ids = array_map( 'absint', (array) $wpdb->get_col( $wpdb->prepare(
-                "SELECT id FROM %i WHERE lesson=%d AND status='learned' ORDER BY source_type ASC,source_id ASC",
-                $table, $lesson
-            ) ) );
+            if (method_exists('TaxoCommerce_Dependiente_Academy','individual_active') && TaxoCommerce_Dependiente_Academy::individual_active()) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Assess only the selected run's sealed, learned source population, not retired historical rows.
+                $all_ids=array_map('absint',(array)$wpdb->get_col($wpdb->prepare(
+                    "SELECT k.id FROM %i k INNER JOIN %i i ON i.lesson=k.lesson AND i.source_type=k.source_type AND i.source_id=k.source_id WHERE i.snapshot_id=%d AND k.lesson=%d AND i.status='learned' AND k.status='learned' ORDER BY k.source_type ASC,k.source_id ASC",
+                    $table,TaxoCommerce_Dependiente_Academy::items_table(),$snapshot_id,$lesson
+                )));
+            } else {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Existing sequential lesson population.
+                $all_ids = array_map( 'absint', (array) $wpdb->get_col( $wpdb->prepare(
+                    "SELECT id FROM %i WHERE lesson=%d AND status='learned' ORDER BY source_type ASC,source_id ASC",
+                    $table, $lesson
+                ) ) );
+            }
             if ( ! $all_ids ) {
                 return new WP_Error( 'tcd_quality_progress_empty', 'La lección no tiene casos aprendidos para evaluar.' );
             }
@@ -1388,6 +1400,16 @@ final class TaxoCommerce_Dependiente_Intelligence {
     }
 
     private static function record_l9_exam_metrics( &$report, $case ) {
+        if ('l4_feature_evidence'===($case['query_origin']??'')) {
+            $status=(string)($case['exam_status']??'unknown');
+            $report['l4_status_counts'][$status]=absint($report['l4_status_counts'][$status]??0)+1;
+            $expected=(array)($case['expected_features']??array());
+            $report['l4_expected_features']=absint($report['l4_expected_features']??0)+count($expected);
+            $report['l4_missing_features']=absint($report['l4_missing_features']??0)+count((array)($case['missing_features']??array()));
+            if(array_filter($expected,static function($signal){return 0===strpos($signal['signal_type'],'technical_');})) $report['l4_technical_cases']=absint($report['l4_technical_cases']??0)+1;
+            if(!empty($case['technical_conflicts'])) $report['l4_conflict_cases']=absint($report['l4_conflict_cases']??0)+1;
+            return;
+        }
         if ( empty( $case['exam_revision'] ) ) return;
         $status = (string) $case['exam_status'];
         $report['l9_status_counts'][ $status ] = absint( $report['l9_status_counts'][ $status ] ?? 0 ) + 1;
@@ -3381,6 +3403,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
             if (isset($technical_terms[$signal_type]) && $technical_terms[$signal_type]===$signal_normalized) $products[$id]['technical_fields'][$signal_type]=true;
             elseif (0!==strpos($signal_type,'technical_') && !in_array($signal_normalized,$technical_terms,true)) $products[$id]['nontechnical_match']=true;
             $lesson_key = sanitize_key( (string) ( $row['lesson_key'] ?? '' ) );
+            if ('v3_l4_features'===$lesson_key && 0!==strpos($signal_type,'technical_')) continue;
             if ( in_array( $signal_type, array( 'identity_title','identity_sku','quality_repair_identity' ), true )
                 && $signal_normalized === $normalized ) {
                 $products[ $id ]['identity_exact'] = true;
