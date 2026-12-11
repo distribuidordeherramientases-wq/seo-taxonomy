@@ -540,7 +540,7 @@ $language_path = dirname( __DIR__ ) . '/languages/taxocommerce-import-export-lit
 $pot = file_get_contents( $language_path . '.pot' );
 preg_match_all( '/^msgid (".*")$/m', $pot, $pot_matches );
 $required = array_map( static function ( $quoted ) { return json_decode( $quoted, true ); }, $pot_matches[1] );
-check_tciel( 199 === count( $required ) && 199 === count( array_unique( $required ) ), 'Current Lite gettext template' );
+check_tciel( 204 === count( $required ) && 204 === count( array_unique( $required ) ), 'Current Lite gettext template' );
 check_tciel( ! in_array( 'Manual técnico', $required, true ), 'Professional manual key absent from Lite' );
 foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
     $po = file_get_contents( $language_path . '-' . $locale . '.po' );
