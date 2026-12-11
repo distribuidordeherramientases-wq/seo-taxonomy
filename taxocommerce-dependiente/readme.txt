@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.73
+Stable tag: 0.3.74
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,6 +70,9 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.74 =
+* Portable knowledge export (#3511): replace the single long PHP download with authenticated cursor-based requests bounded by rows, encoded bytes and processing time; independent CPU priority 1–5 with adaptive delays, progress, pause/resume and same-page retry. Browser assembles compatible complete v1 JSON and smaller standalone import parts. Preserve all original fields and inactive rows, detect count changes and SQL failures, no public temporary files. Requires the export page to remain open; stop learning during export for consistency. Import and full backup formats are unchanged.
 
 = 0.3.73 =
 * Second cleanup 3/5 (#3497): physically remove seven unused methods (314 definition lines), including the obsolete unreferenced host-wide CPU controller, two replaced interpreter administration views and a redundant log path helper. Retain the inert old CPU file only to overwrite installed copies; active load regulation, original interpretation, integrated M11/M12, current log, course, API/FAQ contracts and data remain unchanged. Preserve historical build_interpreter and audit contracts pending independent compatibility review. Extend independent-worker and family reference regressions; align the old parity assertion with the current integrated UI.

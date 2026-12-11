@@ -177,6 +177,9 @@ jobs:
               php "$slug/tests/l10-evaluator-provenance.php"
               php "$slug/tests/m12-evaluator-smoke.php"
               php "$slug/tests/m12-worker-smoke.php"
+              php -l "$slug/tests/portable-export-smoke.php"
+              php "$slug/tests/portable-export-smoke.php"
+              node "$slug/tests/portable-export-browser-smoke.js"
             fi
             if [ "$slug" = "taxocommerce-ticketing" ]; then
               php "$slug/tests/smoke.php"
