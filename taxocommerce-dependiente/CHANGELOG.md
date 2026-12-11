@@ -1,3 +1,7 @@
+## [0.3.74] — 2026-12-11 — Exportación portable por bloques (#3511)
+
+- Portable knowledge export (#3511): replace the single long PHP download with authenticated cursor-based requests bounded by rows, encoded bytes and processing time; independent CPU priority 1–5 with adaptive delays, progress, pause/resume and same-page retry. Browser assembles compatible complete v1 JSON and smaller standalone import parts. Preserve all original fields and inactive rows, detect count changes and SQL failures, no public temporary files. Requires the export page to remain open; stop learning during export for consistency. Import and full backup formats are unchanged.
+
 ## [0.3.73] — 2026-12-11 — Second cleanup 3/5 (#3497)
 
 - Second cleanup 3/5 (#3497): physically remove seven unused methods (314 definition lines), including the obsolete unreferenced host-wide CPU controller, two replaced interpreter administration views and a redundant log path helper. Retain the inert old CPU file only to overwrite installed copies; active load regulation, original interpretation, integrated M11/M12, current log, course, API/FAQ contracts and data remain unchanged. Preserve historical build_interpreter and audit contracts pending independent compatibility review. Extend independent-worker and family reference regressions; align the old parity assertion with the current integrated UI.
