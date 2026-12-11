@@ -111,6 +111,11 @@ try {
 	file_put_contents( $GLOBALS['files'][108], 'changed-after-report' );
 	$job = array( 'status' => 'running', 'actor' => 7, 'report_run' => 'report-1', 'cursor' => 0, 'reviewed' => 0, 'removed' => 0, 'protected' => 0, 'errors' => 0, 'saved_bytes' => 0, 'recent' => array() );
 	$GLOBALS['fail_references'] = true;
+	// Evaluate analysis against provisional candidate rows, then restore the
+	// finalized statuses that the deletion cursor is allowed to consume.
+	foreach ( range( 102, 109 ) as $id ) {
+		$GLOBALS['meta'][$id]['_taxocommerce_images_cleanup_result']['status'] = 104 === $id ? 'duplicate' : 'unused';
+	}
 	check_delete( 'referenced' === TaxoCommerce_Images_Delete::scan_protection( 105, 'report-1', array( 105 => 0 ) ), 'native thumbnail reference is rejected during analysis' );
 	check_delete( 'referenced' === TaxoCommerce_Images_Delete::scan_protection( 102, 'report-1', array( 102 => 1 ) ), 'used duplicate is rejected during analysis' );
 	check_delete( 'active_parent' === TaxoCommerce_Images_Delete::scan_protection( 107, 'report-1', array( 107 => 0 ) ), 'active parent is rejected during analysis' );
@@ -118,6 +123,9 @@ try {
 	check_delete( 'keeper_not_verified' === TaxoCommerce_Images_Delete::scan_protection( 104, 'report-1', array( 104 => 0 ) ), 'missing duplicate keeper is rejected during analysis' );
 	check_delete( 'shared_files' === TaxoCommerce_Images_Delete::scan_protection( 106, 'report-1', array( 106 => 0 ) ), 'shared source files are rejected during analysis' );
 	check_delete( 'supplier_reference' === TaxoCommerce_Images_Delete::scan_protection( 109, 'report-1', array( 109 => 0 ) ), 'supplier reference is rejected during analysis' );
+	foreach ( range( 102, 109 ) as $id ) {
+		$GLOBALS['meta'][$id]['_taxocommerce_images_cleanup_result']['status'] = 'review';
+	}
 	TaxoCommerce_Images_Maintenance::$report['delete_policy'] = 1;
 	$result = TaxoCommerce_Images_Delete::batch( $job );
 	check_delete( is_wp_error( $result ) && ! $GLOBALS['deleted'], 'old policy cannot authorize deletion' );
