@@ -82,7 +82,7 @@ if (!isset($markets[$market])) {
     return;
 }
 $t = $markets[$market];
-$supplier_price_labels = array(
+$taxocommerce_templates_supplier_price_labels = array(
     'US' => 'Supplier catalogue price',
     'FR' => 'Prix du catalogue fournisseur',
     'DE' => 'Preis laut Lieferantenkatalog',
@@ -110,7 +110,7 @@ if ($is_landing && !($landing_page instanceof WP_Post)) {
 if (!$is_category && !$is_landing && !($product instanceof WC_Product)) {
     return;
 }
-$supplier_price = $product instanceof WC_Product ? taxocommerce_templates_supplier_price( $product ) : null;
+$taxocommerce_templates_supplier_price_data = $product instanceof WC_Product ? taxocommerce_templates_supplier_price( $product ) : null;
 $landing_labels = array('US' => 'Project guide', 'DE' => 'Ratgeber', 'NL' => 'Keuzegids', 'FR' => 'Guide pratique');
 
 $affiliate_url = static function ($item) {
@@ -541,10 +541,10 @@ unset( $taxocommerce_templates_published_header );
             </div>
             <?php if (!$is_category && !$is_landing) :
                 $link = $affiliate_url($product);
-                if (is_array($supplier_price) && null !== $supplier_price['price']) : ?>
+                if (is_array($taxocommerce_templates_supplier_price_data) && null !== $taxocommerce_templates_supplier_price_data['price']) : ?>
                     <p class="dht-pilot-supplier-price">
-                        <strong><?php echo wp_kses_post(wc_price($supplier_price['price'], array('currency' => $supplier_price['currency']))); ?></strong>
-                        <span><?php echo esc_html($supplier_price_labels[$market]); ?></span>
+                        <strong><?php echo wp_kses_post(wc_price($taxocommerce_templates_supplier_price_data['price'], array('currency' => $taxocommerce_templates_supplier_price_data['currency']))); ?></strong>
+                        <span><?php echo esc_html($taxocommerce_templates_supplier_price_labels[$market]); ?></span>
                     </p>
                 <?php endif;
                 if ($link !== '') : ?>
