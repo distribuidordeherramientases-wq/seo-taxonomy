@@ -13,6 +13,7 @@ class WP_Error {
 }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function absint( $value ) { return abs( (int) $value ); }
+function __( $message, $domain = '' ) { return $message; }
 function taxonomy_exists( $scope ) { return 'product_cat' === $scope; }
 function current_user_can( $cap, $id = 0 ) { return true; }
 function get_post_type( $id ) { return isset( $GLOBALS['products'][ $id ] ) ? 'product' : false; }
