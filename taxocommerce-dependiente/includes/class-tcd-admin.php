@@ -513,6 +513,13 @@ final class TaxoCommerce_Dependiente_Admin {
                 }
                 echo '<div class="description">Top1 '.esc_html(number_format_i18n(absint($quality['pass_top1']??0))).' · Top3 '.esc_html(number_format_i18n(absint($quality['pass_top3']??0))).' · Top8 '.esc_html(number_format_i18n(absint($quality['pass_top8']??0))).' · fallos '.esc_html(number_format_i18n(absint($quality['failed']??0))).' · evaluadas '.esc_html(number_format_i18n(absint($quality['evaluated']??0))).'</div>';
                 if(isset($quality_report['exam_coverage']))echo '<div class="description">'.esc_html__( 'Cobertura evaluable', 'taxocommerce-dependiente' ).': '.esc_html(number_format_i18n(100*(float)$quality_report['exam_coverage'],1)).'%</div>';
+                if(2===$no && !empty($quality_report['l2_fields'])){
+                    echo '<div class="description"><strong>'.esc_html__( 'L2: recuperación por campo (recuperados / examinados)', 'taxocommerce-dependiente' ).'</strong></div>';
+                    $labels=array('title'=>__('Title','taxocommerce-dependiente'),'excerpt'=>__('Excerpt','taxocommerce-dependiente'),'description'=>__('Description','taxocommerce-dependiente'),'sku'=>'SKU','tags'=>__('Tags','taxocommerce-dependiente'),'attributes'=>__('Attributes','taxocommerce-dependiente'),'categories'=>__('Categories','taxocommerce-dependiente'),'brands'=>__('Brands','taxocommerce-dependiente'));
+                    foreach((array)$quality_report['l2_fields'] as $field=>$metric){
+                        echo '<div class="description">'.esc_html($labels[$field]??$field).': '.esc_html(number_format_i18n(absint($metric['recovered']??0))).' / '.esc_html(number_format_i18n(absint($metric['tested']??0))).'</div>';
+                    }
+                }
                 if(4===$no && isset($quality_report['l4_expected_features'])){
                     echo '<div class="description">'.esc_html__( 'Características verificadas / esperadas', 'taxocommerce-dependiente' ).': '.esc_html(number_format_i18n(max(0,absint($quality_report['l4_expected_features'])-absint($quality_report['l4_missing_features']??0)))).' / '.esc_html(number_format_i18n(absint($quality_report['l4_expected_features']))).'</div>';
                 }
