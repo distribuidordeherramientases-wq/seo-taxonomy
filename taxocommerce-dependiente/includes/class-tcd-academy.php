@@ -413,7 +413,7 @@ final class TaxoCommerce_Dependiente_Academy {
             }
             wp_clear_scheduled_hook(self::CRON_HOOK);
             self::log('stopped',array('lesson'=>$state['lesson'],'phase'=>$state['phase']));
-        }elseif('start'===$action && in_array($state['status'],array('idle','stopped','error'),true)){
+        }elseif('start'===$action && in_array($state['status'],array('idle','stopped','error','paused'),true)){
             $run=(string)($state['run_id']??'');
             if(!$run){
                 self::clear_learning_tables();
@@ -576,6 +576,7 @@ final class TaxoCommerce_Dependiente_Academy {
         try{
             $state=self::state();
             if(empty($state['individual_parent'])||'running'===(string)$state['status'])return 'individual_rejected';
+            if(11===absint($state['lesson']??0)&&class_exists('TaxoCommerce_Dependiente_Original_Linguista',false))TaxoCommerce_Dependiente_Original_Linguista::process_control_stop();
             self::finish_individual($state,absint($state['snapshot_id']??0),false);
             return 'individual_exited';
         }finally{
