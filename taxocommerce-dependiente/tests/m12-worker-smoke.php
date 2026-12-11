@@ -79,11 +79,11 @@ class TaxoCommerce_Dependiente_Intelligence {
         if ( isset( self::$deferred[$key] ) ) {
             $pending = array( 'evaluated'=>0, 'top1'=>0, 'top3'=>0, 'top8'=>0, 'passed'=>false,
                 'pending_count'=>1, 'failed_count'=>0, 'cases'=>array( array(
-                    'exam_revision'=>'l9-evidence-v1', 'exam_status'=>'question_invalid',
+                    'exam_revision'=>'l9-evidence-v2', 'exam_status'=>'evaluation_unverifiable',
                     'need_scope'=>'requirements', 'candidate_counts'=>array(), 'evaluable'=>false,
                 ) ) );
             $phases[9] = $phases[10] = $pending;
-            return array( 'passed'=>false, 'deferred'=>true, 'reason'=>'question_invalid', 'phases'=>$phases );
+            return array( 'passed'=>false, 'deferred'=>true, 'reason'=>'evaluation_unverifiable', 'phases'=>$phases );
         }
         if ( isset( self::$failed[$key] ) ) {
             $phases[10]['top8'] = 0;
@@ -376,8 +376,10 @@ try {
     $summary = TaxoCommerce_Dependiente_Continuous_Training::progress_summary( $state );
     check_m12( 1 === $summary['deferred'] && 0 === $summary['failed'], 'Invalid L9 question deferred, not failed' );
     check_m12( ! isset( $db->knowledge['product:621'] ), 'Unverified learning transaction rolled back' );
+    $units = array_values( array_filter( $db->items, static function ( $row ) use ( $state ) { return (int) $row['snapshot_id'] === (int) $state['id'] && 621 === (int) $row['source_id']; } ) );
+    check_m12( 1 === count( $units ) && 'deferred' === $units[0]['status'] && 'evaluation_unverifiable' === $units[0]['reason'], 'Queue status never overwritten by long internal exam verdict' );
     check_m12( 1 === $state['progress']['quality'][9]['pending_cases'] && 0 === $state['progress']['quality'][9]['failed_units'], 'Pending case excluded from failed units' );
-    check_m12( 1 === $state['progress']['quality'][9]['l9_revisions']['l9-evidence-v1']['question_invalid'], 'Revision and cause retained' );
+    check_m12( 1 === $state['progress']['quality'][9]['l9_revisions']['l9-evidence-v2']['evaluation_unverifiable'], 'Revision and cause retained' );
     TaxoCommerce_Dependiente_Intelligence::$deferred = array();
     m12_start(); $state = m12_finish();
     check_m12( 'completed' === $state['status'] && 1 === $state['source_count'] && 1 === $db->knowledge['product:621'], 'Deferred source retried without losing earlier learning' );
