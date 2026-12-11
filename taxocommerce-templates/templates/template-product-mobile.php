@@ -73,7 +73,7 @@ if (!$main_image_id && !empty($attachment_ids)) {
 }
 
 $product_id       = $product->get_id();
-$supplier_price = tct_template_supplier_price( $product );
+$supplier_price = taxocommerce_templates_supplier_price( $product );
 $has_supplier_price_source = is_array( $supplier_price );
 $sku              = $product->get_sku();
 $rating_count     = $product->get_rating_count();
