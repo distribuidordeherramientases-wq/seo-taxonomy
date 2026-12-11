@@ -15,6 +15,7 @@ function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $a
 function esc_url( $v ) { return htmlspecialchars( $v, ENT_QUOTES, 'UTF-8' ); }
 function esc_html( $v ) { return htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $v ) { return esc_html( $v ); }
+function esc_html__( $v, $domain = '' ) { return esc_html( $v ); }
 function get_current_user_id() { return 7; }
 function get_transient( $key ) { return false; }
 function delete_transient( $key ) { return true; }
@@ -26,6 +27,9 @@ function wp_remote_get() { throw new RuntimeException( 'Unexpected remote reques
 function wp_safe_remote_get() { throw new RuntimeException( 'Unexpected remote request' ); }
 
 require dirname( __DIR__ ) . '/includes/class-taxocommerce-google-bing-trends.php';
+foreach ( array( 'trending_url', 'explore_url' ) as $retired_method ) {
+    if ( method_exists( 'TaxoCommerce_Google_Bing_Trends', $retired_method ) ) { fwrite( STDERR, 'Retired Trends helper still present' . PHP_EOL ); exit( 1 ); }
+}
 foreach ( array( 'ES', 'DE', 'FR', 'NL', 'US' ) as $geo ) {
     $_GET = array( 'trends_geo' => $geo );
     ob_start();
