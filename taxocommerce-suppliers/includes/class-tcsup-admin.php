@@ -72,7 +72,7 @@ final class TCSUP_Admin {
 	}
 
 	/** Fixed schema and stable cursor, without depending on the HTTP request. */
-	public static function inventory_export_data( $filters, $cursor, $linked, $limit ) {
+	public static function inventory_export_data( $filters, $cursor, $linked, $limit, $format = 'inventory' ) {
 		global $wpdb;
 		$country = strtoupper( $filters['country'] );
 		$search = $filters['s'];
@@ -87,9 +87,22 @@ final class TCSUP_Admin {
 		if ( ! is_array( $rows ) || $wpdb->last_error ) {
 			return false;
 		}
+		if ( 'prices' === $format ) {
+			$headers = array( 'id', 'object_id', 'proveedor', 'proveedor_id_externo', 'sku', 'nombre', 'marca', 'pais_origen', 'precio_sin_iva', 'precio_con_iva', 'iva_porcentaje', 'moneda', 'estado_seleccion', 'woo_regular_price', 'woo_sale_price', 'woo_price', 'woo_currency', 'woo_prices_include_tax' );
+		}
 		$payload = array();
 		foreach ( $rows as $row ) {
 			$cursor = (int) $row['id'];
+			if ( 'prices' === $format ) {
+				$product = ! empty( $row['object_id'] ) && function_exists( 'wc_get_product' ) ? wc_get_product( absint( $row['object_id'] ) ) : false;
+				if ( $product ) {
+					$row['woo_regular_price'] = $product->get_regular_price( 'edit' );
+					$row['woo_sale_price'] = $product->get_sale_price( 'edit' );
+					$row['woo_price'] = $product->get_price( 'edit' );
+					$row['woo_currency'] = get_woocommerce_currency();
+					$row['woo_prices_include_tax'] = wc_prices_include_tax() ? '1' : '0';
+				}
+			}
 			$line = array();
 			foreach ( $headers as $key ) {
 				$line[] = (string) ( $row[ $key ] ?? '' );
@@ -137,8 +150,12 @@ final class TCSUP_Admin {
 		if ( 'inventory' === self::active_tab() ) {
 			wp_enqueue_script( 'tcsup-inventory-acceptance', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/inventory-acceptance.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
 			wp_localize_script( 'tcsup-inventory-acceptance', 'tcsupAcceptance', TCSUP_Inventory_Acceptance::labels() );
+		}
+		if ( in_array( self::active_tab(), array( 'inventory', 'prices' ), true ) ) {
 			wp_enqueue_script( 'tcsup-inventory-export', TAXOCOMMERCE_SUPPLIERS_URL . 'assets/inventory-export.js', array(), TAXOCOMMERCE_SUPPLIERS_VERSION, true );
 			wp_localize_script( 'tcsup-inventory-export', 'tcsupInventoryExport', array(
+				'inventory' => __( 'Inventory', 'taxocommerce-suppliers' ),
+				'prices' => __( 'Prices', 'taxocommerce-suppliers' ),
 				'done' => __( 'CSV exported. Rows: ', 'taxocommerce-suppliers' ),
 				'error' => __( 'Server request failed.', 'taxocommerce-suppliers' ),
 				'stop' => __( 'Inventory export cancelled.', 'taxocommerce-suppliers' ),
@@ -823,27 +840,7 @@ final class TCSUP_Admin {
 			}
 			TCSUP_Inventory_Acceptance::render( $applied_filters, $result['total'] );
 			?>
-			<div id="tcsup-inventory-export" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_inventory_export' ) ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
-				<?php foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) : ?>
-					<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( self::request_filter( $key ) ); ?>">
-				<?php endforeach; ?>
-				<p class="description"><?php esc_html_e( 'Export all matching inventory rows using the applied filters, not just the current page. No product data is changed.', 'taxocommerce-suppliers' ); ?></p>
-				<p><button type="button" class="button button-primary" id="tcsup-export-start"><?php esc_html_e( 'Export inventory CSV', 'taxocommerce-suppliers' ); ?></button>
-				<label><input type="checkbox" id="tcsup-export-linked"> <?php esc_html_e( 'Only linked products', 'taxocommerce-suppliers' ); ?></label>
-				<label><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?> <select id="tcsup-export-speed">
-					<?php foreach ( array( 25 => '1', 50 => '2', 100 => '3', 150 => '4', 200 => '5' ) as $size => $label ) : ?><option value="<?php echo esc_attr( $size ); ?>" <?php selected( $size, 100 ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?>
-				</select></label>
-				<button type="button" class="button" id="tcsup-export-stop" disabled><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
-				<button type="button" class="button" id="tcsup-export-resume" hidden><?php esc_html_e( 'Resume', 'taxocommerce-suppliers' ); ?></button>
-				<span id="tcsup-export-status" role="status" aria-live="polite"></span></p>
-				<p class="description"><?php esc_html_e( 'You can leave this screen while the server exports. Return to Inventory to download the CSV.', 'taxocommerce-suppliers' ); ?></p>
-				<form id="tcsup-export-download" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
-					<input type="hidden" name="action" value="tcsup_inventory_download">
-					<input type="hidden" name="token" value="">
-					<?php wp_nonce_field( 'tcsup_inventory_download' ); ?>
-					<button type="submit" class="button button-primary"><?php esc_html_e( 'Download CSV', 'taxocommerce-suppliers' ); ?></button>
-				</form>
-			</div>
+			<?php self::render_inventory_export(); ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="tcsup_bulk_action">
 				<?php wp_nonce_field( 'tcsup_bulk_action' ); ?>
@@ -964,6 +961,33 @@ final class TCSUP_Admin {
 		<?php
 	}
 
+	/** Shared private export controls; the CSV schema is selected when the job starts. */
+	private static function render_inventory_export( $prices = false ) {
+		?>
+			<div id="tcsup-inventory-export" data-format="<?php echo esc_attr( $prices ? 'prices' : 'inventory' ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_inventory_export' ) ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
+				<?php foreach ( array( 'supplier', 'selection', 'country', 's' ) as $key ) : ?>
+					<input type="hidden" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( self::request_filter( $key ) ); ?>">
+				<?php endforeach; ?>
+				<p class="description"><?php esc_html_e( 'Export all matching inventory rows using the applied filters, not just the current page. No product data is changed.', 'taxocommerce-suppliers' ); ?></p>
+				<p><button type="button" class="button button-primary" id="tcsup-export-start"><?php if ( $prices ) { echo esc_html( __( 'Download CSV', 'taxocommerce-suppliers' ) . ' — ' . __( 'Prices', 'taxocommerce-suppliers' ) ); } else { esc_html_e( 'Export inventory CSV', 'taxocommerce-suppliers' ); } ?></button>
+				<label><input type="checkbox" id="tcsup-export-linked"> <?php esc_html_e( 'Only linked products', 'taxocommerce-suppliers' ); ?></label>
+				<label><?php esc_html_e( 'Processing speed', 'taxocommerce-suppliers' ); ?> <select id="tcsup-export-speed">
+					<?php foreach ( array( 25 => '1', 50 => '2', 100 => '3', 150 => '4', 200 => '5' ) as $size => $label ) : ?><option value="<?php echo esc_attr( $size ); ?>" <?php selected( $size, 100 ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?>
+				</select></label>
+				<button type="button" class="button" id="tcsup-export-stop" disabled><?php esc_html_e( 'Stop', 'taxocommerce-suppliers' ); ?></button>
+				<button type="button" class="button" id="tcsup-export-resume" hidden><?php esc_html_e( 'Resume', 'taxocommerce-suppliers' ); ?></button>
+				<span id="tcsup-export-status" role="status" aria-live="polite"></span></p>
+				<p class="description"><?php if ( $prices ) { esc_html_e( 'The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB.', 'taxocommerce-suppliers' ); } else { esc_html_e( 'You can leave this screen while the server exports. Return to Inventory to download the CSV.', 'taxocommerce-suppliers' ); } ?></p>
+				<form id="tcsup-export-download" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+					<input type="hidden" name="action" value="tcsup_inventory_download">
+					<input type="hidden" name="token" value="">
+					<?php wp_nonce_field( 'tcsup_inventory_download' ); ?>
+					<button type="submit" class="button button-primary"><?php esc_html_e( 'Download CSV', 'taxocommerce-suppliers' ); ?></button>
+				</form>
+			</div>
+		<?php
+	}
+
 	private static function render_prices() {
 		$result = self::catalogue_query( 40, false );
 		$rows = $result['rows'];
@@ -983,6 +1007,7 @@ final class TCSUP_Admin {
 				<button type="button" class="button" id="tcsup-recalculate-prices"><?php esc_html_e( 'Recalculate prices', 'taxocommerce-suppliers' ); ?></button>
 			</form>
 			<?php self::filter_bar( 'prices', true ); ?>
+			<?php self::render_inventory_export( true ); ?>
 			<p class="description"><?php esc_html_e( 'Save margins changes the defaults only. Recalculate previews prices for the selected supplier and applied filters, including other pages. It does not save margins or change products. Confirm the preview to change WooCommerce prices only. Review applicable prior-price requirements before advertising a reduction.', 'taxocommerce-suppliers' ); ?></p>
 			<div id="tcsup-price-preview" hidden data-nonce="<?php echo esc_attr( wp_create_nonce( 'tcsup_price_preview' ) ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
 				<form>
