@@ -33,19 +33,24 @@ final class TaxoCommerce_Dependiente_Lexical {
     }
 
     private static function names( $id, $taxonomies ) {
-        if ( ! function_exists( 'wp_get_object_terms' ) ) return array();
-        $taxonomies = array_values( array_filter( $taxonomies, 'taxonomy_exists' ) );
-        if ( ! $taxonomies ) return array();
-        $terms = wp_get_object_terms( $id, $taxonomies, array( 'fields'=>'names' ) );
-        if ( is_wp_error( $terms ) ) throw new RuntimeException( 'l2_source_terms_error' );
-        return array_values( array_filter( (array) $terms, 'is_string' ) );
+        if ( ! function_exists( 'get_the_terms' ) ) return array();
+        $names=array();
+        foreach (array_filter($taxonomies,'taxonomy_exists') as $taxonomy) {
+            // WP_Query primes the standard post/term caches for its candidates.
+            $terms=get_the_terms($id,$taxonomy);
+            if(is_wp_error($terms))throw new RuntimeException('l2_source_terms_error');
+            foreach((array)$terms as $term)if($term instanceof WP_Term)$names[]=(string)$term->name;
+        }
+        $names=array_values(array_unique($names));
+        sort($names,SORT_STRING);
+        return $names;
     }
 
     /** Read the original Woo product without the 1,700-character lesson preview. */
     public static function fields( $product ) {
         $id = $product->get_id();
         $attributes = array();
-        foreach ( (array) ( method_exists($product,'get_attributes') ? $product->get_attributes() : array() ) as $attribute ) {
+        foreach ( (array) ( method_exists($product,'get_attributes') ? $product->get_attributes('edit') : array() ) as $attribute ) {
             if ( ! is_object( $attribute ) || ! method_exists( $attribute, 'get_name' ) ) continue;
             $name = (string) $attribute->get_name();
             $label = function_exists( 'wc_attribute_label' ) ? wc_attribute_label( $name ) : $name;
@@ -56,7 +61,7 @@ final class TaxoCommerce_Dependiente_Lexical {
             $attributes[] = trim( (string) $label . ' ' . implode( ' ', array_filter( $values, 'is_scalar' ) ) );
         }
         $get = static function( $method ) use ( $product ) {
-            return method_exists( $product, $method ) ? (string) $product->$method() : '';
+            return method_exists( $product, $method ) ? (string) $product->$method('edit') : '';
         };
         $description = $get( 'get_description' );
         $excerpt = $get( 'get_short_description' );
@@ -95,9 +100,11 @@ final class TaxoCommerce_Dependiente_Lexical {
             $probe = '';
             if ( 'sku' === $field ) {
                 // Invalid imported placeholders do not become exam questions.
-                if ( ! preg_match('/^(?:#?valor|error|n\/a|none|null|sin sku|0)$/i',trim((string)$text)) ) $probe = $normalized;
+                if ( ! preg_match('/^(?:valor|error|n a|none|null|sin sku|0)$/i',$normalized) ) $probe = $normalized;
             } elseif ( 'title' === $field ) {
-                $probe = implode( ' ', array_slice( $words, 0, 4 ) );
+                $identity_words=$words;
+                usort($identity_words,static function($a,$b){$n=(int)preg_match('/[a-z]\d|\d[a-z]/i',$b)<=>(int)preg_match('/[a-z]\d|\d[a-z]/i',$a);return $n?:mb_strlen($b)<=>mb_strlen($a);});
+                $probe = implode(' ',array_unique(array_merge(array_slice($words,0,2),array_slice($identity_words,0,2))));
             } else {
                 $distinct = array_values( array_filter( $words, static function($word)use($title_set){
                     return !isset($title_set[$word]) && (mb_strlen($word)>=4 || preg_match('/^\d+[a-z]+$/i',$word));
@@ -187,7 +194,8 @@ final class TaxoCommerce_Dependiente_Lexical {
 
     private static function add_posts( &$ids, $args, $limit ) {
         $base=array('post_type'=>'product','post_status'=>'publish','has_password'=>false,
-            'posts_per_page'=>$limit,'fields'=>'ids','no_found_rows'=>true,'ignore_sticky_posts'=>true,'suppress_filters'=>false);
+            'posts_per_page'=>$limit,'no_found_rows'=>true,'ignore_sticky_posts'=>true,'suppress_filters'=>false,
+            'update_post_meta_cache'=>true,'update_post_term_cache'=>true);
         foreach((array)get_posts(array_merge($base,$args)) as $post){
             $id=absint(is_object($post)?($post->ID??0):$post);
             if($id&&!isset($ids[$id]))$ids[$id]=count($ids);
