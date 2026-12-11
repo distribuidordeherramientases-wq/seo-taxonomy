@@ -131,7 +131,7 @@ $manual_second = TaxoCommerce_Images_Assignment::assign_from_media( 'product', $
 taxocommerce_images_test_assert( is_wp_error( $manual_second ) && $manual_image === (int) get_post_thumbnail_id( $product ), 'manual Media assignment never overwrites an existing image' );
 
 // No live provider calls: use a real PNG fixture with a mocked HTTP response.
-taxocommerce_images_test_assert( array( $primary_url ) === TaxoCommerce_Images_Assignment::supplier_urls( $supplier_product ), 'first active primary URL is selected' );
+taxocommerce_images_test_assert( array( $primary_url, 'https://93.184.216.34/extra.png' ) === TaxoCommerce_Images_Assignment::supplier_urls( $supplier_product ), 'first active primary URL precedes bounded registry alternatives' );
 taxocommerce_images_test_assert( array( $legacy_url ) === TaxoCommerce_Images_Assignment::supplier_urls( $supplier_object ), 'legacy ID fallback cannot borrow a conflicting product_id' );
 $local_product = wp_insert_post( array( 'post_type' => 'product', 'post_title' => 'Galería propia', 'post_status' => 'publish' ) );
 update_post_meta( $local_product, '_product_image_gallery', (string) $own_image );

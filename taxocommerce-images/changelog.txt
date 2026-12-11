@@ -1,3 +1,6 @@
+= 0.2.36 (2026-12-11) =
+* Asignación de productos: URLs alternativas de registro activo y catálogo aceptado (JSON o listas), tres intentos HTTP acotados, fallos registrados por código e intentos. No altera imágenes existentes ni galerías remotas; nueva política de pasada. Pruebas de recuperación sin red. Issue #3491.
+
 = 0.2.35 (2026-12-11) =
 * La verificación exhaustiva de candidatos se realiza durante el escaneo. Borrado de los IDs aprobados sin analizar referencias otra vez; evita candidatos duplicados en uso, separa errores de permisos y exige nuevo escaneo tras actualizar. Incluye adecuaciones de Plugin Check (SQL, i18n y compatibilidad WordPress 7.2). Issue #3484.
 
