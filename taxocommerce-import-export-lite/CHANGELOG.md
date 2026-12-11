@@ -1,3 +1,9 @@
+## [0.1.14] — 2026-12-11 — Campos completos para productos afiliados (#3505)
+
+- La exportación de productos mantiene `type` (`simple`, `variable`, `external`, `grouped`) y los indicadores independientes `virtual` y `downloadable`; el filtro por borradores/publicados continúa independiente del tipo.
+- Añadir `external_url` y `button_text` a importación, exportación y mapeo de Lite (paridad con Pro 0.1.10). Permitir la conversión explícita `simple` → `external` con URL HTTPS válida y WooCommerce CRUD, sin alterar precio, estado ni relaciones no solicitadas. Otras conversiones permanecen bloqueadas.
+- Pruebas independientes de inclusión de afiliados en borradores, validación, conservación de precios y reimportación idempotente. Traducciones y documentación actualizadas. Issue #3505.
+
 ## [0.1.13] — 2026-12-08 — Content market field (#3402)
 
 - Add optional country_code to CSV import/export for pages, posts, products and both category types, using only the existing market metadata. Recognize pais_origen and country aliases, validate two-letter codes, preserve missing/blank cells, use native permissions and WooCommerce CRUD. Issue #3402.
