@@ -1,7 +1,7 @@
 # TaxoCommerce Import-Export Lite gettext catalog.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Import-Export Lite 0.1.11\n"
+"Project-Id-Version: TaxoCommerce Import-Export Lite 0.1.14\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-02 00:00+0000\n"
 "PO-Revision-Date: 2026-12-02 00:00+0000\n"
@@ -826,4 +826,24 @@ msgstr "The country could not be saved."
 #: includes/class-native-fields.php includes/class-manual.php
 msgid "La columna country_code permite importar y exportar el país de páginas, entradas, productos y categorías. Usa códigos de dos letras; si falta la columna o la celda está vacía, se conserva el país existente. Es la única excepción de metadatos protegidos."
 msgstr "The country_code column imports and exports the country for pages, posts, products and categories. Use two-letter codes; if the column is missing or the cell is blank, the existing country is preserved. This is the only protected metadata exception."
+
+#: includes/class-csv.php
+msgid "URL del producto externo"
+msgstr "External product URL"
+
+#: includes/class-csv.php
+msgid "Texto del botón externo"
+msgstr "External button text"
+
+#: includes/class-csv.php
+msgid "La URL del producto externo es obligatoria."
+msgstr "An external product URL is required."
+
+#: includes/class-csv.php
+msgid "La URL del producto externo debe ser HTTPS y tener un dominio válido."
+msgstr "The external product URL must use HTTPS and a valid domain."
+
+#: includes/class-manual.php
+msgid "El tipo base de WooCommerce se exporta en type (simple, variable, external o grouped). Virtual y descargable son indicadores independientes (yes/no). El filtro por estado incluye productos afiliados: aparecen en Borradores o Publicados según su estado. Para productos external, importa external_url (HTTPS) y button_text; solo se permite la conversión explícita simple a external."
+msgstr "WooCommerce's base product type is exported in type (simple, variable, external or grouped). Virtual and downloadable are independent yes/no flags. The status filter includes affiliate products: they appear under Drafts or Published depending on their status. For external products, import external_url (HTTPS) and button_text; only an explicit simple-to-external conversion is allowed."
 
