@@ -301,7 +301,8 @@ final class TaxoCommerce_Dependiente_Search {
         $interpreted_query = trim( (string) ( $linguistic['dependiente_query'] ?? '' ) );
         if ( '' === $interpreted_query ) $interpreted_query = $effective_query;
         $interpretation = TaxoCommerce_Dependiente_Intelligence::interpret( $interpreted_query, '', $runtime_hints );
-        $ranked = TaxoCommerce_Dependiente_Intelligence::search_products( $interpreted_query, 24, '', $runtime_hints );
+        $interpretation['technical_requirements'] = TaxoCommerce_Dependiente_Technical::requirements( $effective_query );
+        $ranked = TaxoCommerce_Dependiente_Intelligence::search_products( $interpreted_query, 24, '', $runtime_hints, $effective_query );
         $decision = TaxoCommerce_Dependiente_Intelligence::decision( $interpreted_query, $interpretation, $ranked );
         $suggestions = TaxoCommerce_Dependiente_Intelligence::suggestions_from_products( $ranked, 8 );
 
