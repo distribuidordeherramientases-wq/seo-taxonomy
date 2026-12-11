@@ -8,6 +8,7 @@ use \Throwable;
 if (!defined('ABSPATH')) {
     exit;
 }
+require_once __DIR__ . '/family-tables.php';
 
 /**
  * TaxoCommerce SEO - Clean Database
@@ -297,17 +298,17 @@ function seo_clean_db_stream_sql_export($type) {
 function seo_clean_db_get_export_tables($type) {
     global $wpdb;
 
+    // Keep the existing 'seo' route and nonce for bookmarked URLs.
+    if ($type === 'seo') {
+        return tcdb_family_table_names();
+    }
+    if ($type !== 'full') {
+        return array();
+    }
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Administrative live database diagnosis; stale cached results would conceal changes.
     $all_tables = $wpdb->get_col('SHOW TABLES');
-
-    if ($type === 'full') {
-        return array_values(array_filter($all_tables, function ($table) use ($wpdb) {
-            return strpos($table, $wpdb->prefix) === 0;
-        }));
-    }
-
-    return array_values(array_filter($all_tables, function ($table) use ($wpdb) {
-        return strpos($table, $wpdb->prefix . 'seo_') === 0;
+    return array_values(array_filter((array) $all_tables, function ($table) use ($wpdb) {
+        return is_string($table) && preg_match('/^[A-Za-z0-9_]+$/D', $table) && strpos($table, $wpdb->prefix) === 0;
     }));
 }
 
@@ -1981,7 +1982,7 @@ function seo_clean_db_render_database_cleanup_tab() {
     echo '<p>' . esc_html__( 'Limpiezas manuales de residuos técnicos habituales de WordPress y WooCommerce.', 'taxocommerce-database' ) . '</p>';
     echo '<div class="seo-clean-warning-box">' . '<strong>' . esc_html__( 'Recomendación:', 'taxocommerce-database' ) . '</strong>' . ' ' . esc_html__( 'antes de ejecutar acciones destructivas, descarga un backup SQL. No es obligatorio, pero está a un clic para evitar sustos.', 'taxocommerce-database' ) . '</div>';
     echo '<p><a class="button button-primary" href="' . esc_url(seo_clean_db_export_url('full')) . '">' . esc_html__( 'Descargar backup SQL completo', 'taxocommerce-database' ) . '</a> ';
-    echo '<a class="button" href="' . esc_url(seo_clean_db_export_url('seo')) . '">' . esc_html__( 'Descargar solo tablas TaxoCommerce SEO', 'taxocommerce-database' ) . '</a></p>';
+    echo '<a class="button" href="' . esc_url(seo_clean_db_export_url('seo')) . '">' . esc_html__( 'Descargar SQL', 'taxocommerce-database' ) . ' · TaxoCommerce' . '</a></p>';
 
     echo '<div class="seo-clean-grid">';
     foreach ($stats as $key => $value) {
@@ -2081,14 +2082,15 @@ function seo_clean_db_render_export_tab() {
     echo '</div>';
 
     echo '<div class="seo-clean-card">';
-    echo '<h2>' . esc_html__( 'Backup solo TaxoCommerce SEO', 'taxocommerce-database' ) . '</h2>';
-    echo '<p>' . esc_html__( 'Incluye únicamente tablas internas cuyo nombre empieza por', 'taxocommerce-database' ) . ' <code>' . esc_html($GLOBALS['wpdb']->prefix . 'seo_') . '</code>.</p>';
+    echo '<h2>' . esc_html__( 'Backup completo', 'taxocommerce-database' ) . ' · TaxoCommerce' . '</h2>';
+    echo '<p>' . esc_html__( 'Incluye únicamente tablas internas cuyo nombre empieza por', 'taxocommerce-database' ) . ' <code>' . esc_html(implode(', ', array_map(static function ($namespace) { return $GLOBALS['wpdb']->prefix . $namespace . '*'; }, tcdb_family_table_prefixes()))) . '</code>.</p>';
+    echo '<p><code>' . esc_html(implode(', ', array_map(static function ($suffix) { return $GLOBALS['wpdb']->prefix . $suffix; }, tcdb_family_table_suffixes()))) . '</code></p>';
     echo '<p>' . esc_html__( 'Tablas detectadas:', 'taxocommerce-database' ) . ' <strong>' . esc_html(number_format_i18n(count($seo_tables))) . '</strong></p>';
     echo '<p><a class="button" href="' . esc_url(seo_clean_db_export_url('seo')) . '">' . esc_html__( 'Descargar solo tablas TaxoCommerce SEO', 'taxocommerce-database' ) . '</a></p>';
     echo '</div>';
 
     if (!empty($seo_tables)) {
-        echo '<div class="seo-clean-card">' . '<h2>' . esc_html__( 'Tablas SEO detectadas', 'taxocommerce-database' ) . '</h2>' . '<ul>';
+        echo '<div class="seo-clean-card">' . '<h2>' . esc_html__( 'Tablas detectadas', 'taxocommerce-database' ) . ' · TaxoCommerce' . '</h2>' . '<ul>';
         foreach ($seo_tables as $table) {
             echo '<li><code>' . esc_html($table) . '</code></li>';
         }
