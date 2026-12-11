@@ -76,7 +76,7 @@ tcc_assert( ! isset( $result['other_company'] ), 'Non-family ZIP must be exclude
 tcc_assert( count( $result ) === count( array_unique( array_column( $result, 'org_slug' ) ) ), 'No duplicate family package slugs' );
 
 $source = file_get_contents( dirname( __DIR__ ) . '/includes/class-taxocommerce-core.php' );
-tcc_assert( false !== strpos( $source, "'activate-plugin_' . $plugin_file" ), 'Inactive plugins use protected native WP activation' );
+tcc_assert( false !== strpos( $source, "'activate-plugin_' . \$plugin_file" ), 'Inactive plugins use protected native WP activation' );
 tcc_assert( false !== strpos( $source, "admin_url( 'plugin-install.php?tab=upload' )" ), 'ZIP installation uses native WordPress upload screen' );
 tcc_assert( false !== strpos( $source, "'taxocommerce_core_download_extension'" ), 'Family ZIPs can be downloaded from the Core card' );
 tcc_assert( false === strpos( $source, 'new Plugin_Upgrader(' ), 'No custom installer is reintroduced after WordPress.org review' );

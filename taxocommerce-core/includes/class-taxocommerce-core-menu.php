@@ -686,17 +686,6 @@ final class TaxoCommerce_Core_Menu {
 	}
 
 	/**
-	 * Numeric post-meta values.
-	 *
-	 * @param int    $post_id Post ID.
-	 * @param string $key     Meta key.
-	 * @return int[]
-	 */
-	private function post_meta_ids( $post_id, $key ) {
-		return array_values( array_unique( array_filter( array_map( 'absint', get_post_meta( absint( $post_id ), $key, false ) ) ) ) );
-	}
-
-	/**
 	 * Numeric term-meta values.
 	 *
 	 * @param int    $term_id Term ID.

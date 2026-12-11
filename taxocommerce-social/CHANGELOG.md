@@ -1,3 +1,7 @@
+## [0.1.30] — 2026-12-11 — Second cleanup 4/5 (#3499)
+
+- Second cleanup 4/5 (#3499): Remove nine unregistered legacy handlers, obsolete admin views and their exclusive status badge, and the no-op campaign time reservation. Keep the current calendar, CSV, provider connections, delivery diagnostics and stored history. Verify removed identifiers across family runtime sources and run functional regressions.
+
 ## [0.1.29] — 2026-12-07 — Autorización de LinkedIn y detalle de errores (#3374)
 
 - Solicita `rw_organization_admin` y `w_organization_social`, compatibles con los permisos de Community Management, para autorizar la gestión de páginas y la publicación como empresa.

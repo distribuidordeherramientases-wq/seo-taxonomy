@@ -595,19 +595,6 @@ final class TaxoCommerce_Core_Content_Manager {
     }
 
 	/**
-	 * Editor header.
-	 *
-	 * @param string $content_type Type.
-	 * @param int    $item_id      ID.
-	 * @param string $title        Title.
-	 * @param int    $score        KPI.
-	 * @return void
-	 */
-    private function render_editor_header( $content_type, $item_id, $title, $score ) {
-        // Editor header is rendered by TaxoCommerce_Core_Editor_UI.
-    }
-
-	/**
 	 * Saves WooCommerce product through CRUD.
 	 *
 	 * @param int $item_id Product ID.
@@ -954,22 +941,6 @@ final class TaxoCommerce_Core_Content_Manager {
 			'private' => __( 'Privado', 'taxocommerce-core' ),
 			'trash'   => __( 'Papelera', 'taxocommerce-core' ),
 		);
-	}
-
-	/**
-	 * Status selector.
-	 *
-	 * @param string $current Current status.
-	 * @return void
-	 */
-	private function render_status_select( $current ) {
-		?>
-		<select id="tc-status" name="status">
-			<?php foreach ( $this->editable_statuses() as $status => $label ) : ?>
-				<option value="<?php echo esc_attr( $status ); ?>" <?php selected( $current, $status ); ?>><?php echo esc_html( $label ); ?></option>
-			<?php endforeach; ?>
-		</select>
-		<?php
 	}
 
 	/**

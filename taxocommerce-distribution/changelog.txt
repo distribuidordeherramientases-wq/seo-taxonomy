@@ -1,3 +1,6 @@
+= 0.1.26 (2026-12-11) =
+* Second cleanup 4/5 (#3499): Remove the unused feed lock probe and superseded synchronous sitemap group writer. Keep lock acquisition/release, background jobs, checkpoint recovery, daily refresh and compatibility readers. Verify removed identifiers across family runtime sources and run functional regressions.
+
 = 0.1.25 (2026-12-01) =
 * Exclude explicitly marked affiliate products from commercial feeds without changing sitemaps or existing unmarked products. Issue #3167.
 

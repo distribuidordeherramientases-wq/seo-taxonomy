@@ -1177,55 +1177,6 @@ function tcdist_sitemap_filter_generic_page_ids_for_sitemap($ids)
 }
 
 /**
- * Creates one or more files for a group while respecting the batch size.
- *
- * @param string $build_dir
- * @param string $group_slug
- * @param array  $urls
- * @param array  $files
- * @param array  $errors
- */
-function tcdist_sitemap_create_sitemap_group($build_dir, $group_slug, $urls, &$files, &$errors)
-{
-    $urls = tcdist_sitemap_prepare_sitemap_urls($urls);
-    if (empty($urls)) {
-        return;
-    }
-
-    $batch_size = (int) apply_filters(
-        'tcdist_sitemap_sitemap_batch_size',
-        TCDIST_SITEMAP_BATCH_SIZE,
-        $group_slug
-    );
-    $batch_size = max(100, min(50000, $batch_size));
-    $chunks     = array_chunk($urls, $batch_size);
-    $generated  = gmdate('c');
-
-    foreach ($chunks as $index => $chunk) {
-        $filename = 'sitemap-' . sanitize_title($group_slug) . '-' . ($index + 1) . '.xml';
-        $xml      = tcdist_sitemap_build_urlset_xml($chunk);
-        $written  = tcdist_sitemap_write_validated_xml(
-            $build_dir . $filename,
-            $xml,
-            'urlset'
-        );
-
-        if (is_wp_error($written)) {
-            $errors[] = $filename . ': ' . $written->get_error_message();
-            continue;
-        }
-
-        $files[] = array(
-            'filename'  => $filename,
-            'url_count' => (int) $written['count'],
-            'bytes'     => (int) $written['bytes'],
-            'lastmod'   => $generated,
-            'group'     => $group_slug,
-        );
-    }
-}
-
-/**
  * Writes an administrative manifest without exposing sensitive data.
  *
  * @param string $dir

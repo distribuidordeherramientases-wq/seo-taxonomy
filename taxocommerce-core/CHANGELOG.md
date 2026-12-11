@@ -1,3 +1,7 @@
+## [0.4.90] — 2026-12-11 — Second cleanup 4/5 (#3499)
+
+- Second cleanup 4/5 (#3499): Remove five private methods from the superseded content editor and hierarchy forms; preserve the active editor, CRUD, menu metadata and hierarchy tree. Verify removed identifiers across family runtime sources and run functional regressions.
+
 ## [0.4.89] — 2026-12-08 — Content market consistency (#3402)
 
 - Extend the native country editor to products and blog categories. Resolve menus from explicit content country or unambiguous category inheritance, then Global or the configured store base for unassigned requests; never fall back to another managed market. Preserve manual menus and legacy Global storage. Issue #3402.
