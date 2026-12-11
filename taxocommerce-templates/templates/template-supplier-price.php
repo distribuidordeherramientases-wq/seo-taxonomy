@@ -10,12 +10,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! function_exists( 'tct_template_supplier_price' ) ) {
+if ( ! function_exists( 'taxocommerce_templates_supplier_price' ) ) {
 	/**
 	 * @return array|null Null for unrelated external products; otherwise price
 	 *                    (float|null) and its three-letter supplier currency.
 	 */
-	function tct_template_supplier_price( $product ) {
+	function taxocommerce_templates_supplier_price( $product ) {
 		if ( ! $product instanceof WC_Product || ! $product->is_type( 'external' ) ) {
 			return null;
 		}
@@ -33,7 +33,7 @@ if ( ! function_exists( 'tct_template_supplier_price' ) ) {
 		$linked_id = absint( get_post_meta( $id, '_seo_proveedor_catalogo_id', true ) );
 		$provider = trim( (string) get_post_meta( $id, '_seo_proveedor', true ) );
 		$market = strtoupper( trim( (string) get_post_meta( $id, '_seo_pais_origen', true ) ) );
-		$url_host = tct_template_supplier_price_host( $product->get_product_url() );
+		$url_host = taxocommerce_templates_supplier_price_host( $product->get_product_url() );
 		$sku = (string) $product->get_sku();
 		$is_supplier_product = $linked_id > 0 || '' !== $provider
 			|| 1 === preg_match( '/^vevor-[a-z]{2}-(?:row-|p_)/i', $sku )
@@ -75,8 +75,8 @@ if ( ! function_exists( 'tct_template_supplier_price' ) ) {
 			}
 			$row_hosts = array_filter(
 				array(
-					tct_template_supplier_price_host( $row['url_origen'] ?? '' ),
-					tct_template_supplier_price_host( $row['url_canonica'] ?? '' ),
+					taxocommerce_templates_supplier_price_host( $row['url_origen'] ?? '' ),
+					taxocommerce_templates_supplier_price_host( $row['url_canonica'] ?? '' ),
 				)
 			);
 			if ( '' !== $url_host && $row_hosts && ! in_array( $url_host, $row_hosts, true ) ) {
@@ -126,9 +126,9 @@ if ( ! function_exists( 'tct_template_supplier_price' ) ) {
 	}
 }
 
-if ( ! function_exists( 'tct_template_supplier_price_host' ) ) {
+if ( ! function_exists( 'taxocommerce_templates_supplier_price_host' ) ) {
 	/** Compare hosts rather than variable affiliate query parameters. */
-	function tct_template_supplier_price_host( $url ) {
+	function taxocommerce_templates_supplier_price_host( $url ) {
 		$host = wp_parse_url( trim( (string) $url ), PHP_URL_HOST );
 		return is_string( $host ) ? preg_replace( '/^www\./', '', strtolower( $host ) ) : '';
 	}
