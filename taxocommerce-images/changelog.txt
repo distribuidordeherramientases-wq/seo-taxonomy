@@ -1,3 +1,6 @@
+= 0.2.35 (2026-12-11) =
+* La verificación exhaustiva de candidatos se realiza durante el escaneo. Borrado de los IDs aprobados sin analizar referencias otra vez; evita candidatos duplicados en uso, separa errores de permisos y exige nuevo escaneo tras actualizar. Issue #3484.
+
 = 0.2.34 (2026-12-10) =
 * Mejoras de interfaz para distinguir productos sin destacada local de galerías remotas, y resumen de asignaciones exitosas por origen Media/proveedor. Sin alterar archivos existentes ni lógica de selección; Issue #3472.
 
