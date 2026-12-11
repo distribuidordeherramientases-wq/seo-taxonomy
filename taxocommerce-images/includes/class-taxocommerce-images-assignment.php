@@ -830,7 +830,8 @@ final class TaxoCommerce_Images_Assignment {
 				$order[] = $column . ( 'is_primary' === $column ? ' DESC' : ' ASC' );
 			}
 		}
-		$order_sql = $order ? ' ORDER BY ' . implode( ', ', $order ) : ' ORDER BY image_url ASC';
+		// Columns are drawn exclusively from the inspected, fixed allowlist above.
+		$order_sql = esc_sql( $order ? ' ORDER BY ' . implode( ', ', $order ) : ' ORDER BY image_url ASC' );
 		$urls = array();
 		foreach ( $schema['keys'] as $key ) {
 			if ( 'object_id' === $key && in_array( 'product_id', $schema['keys'], true ) ) {
