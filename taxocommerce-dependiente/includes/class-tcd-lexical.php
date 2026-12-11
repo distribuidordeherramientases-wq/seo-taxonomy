@@ -236,7 +236,8 @@ final class TaxoCommerce_Dependiente_Lexical {
             }));
             $term_ids=array();
             if($taxonomies)foreach($selective as $term){
-                $found=get_terms(array('taxonomy'=>$taxonomies,'name__like'=>self::spaced($term),'hide_empty'=>true,'number'=>40,'fields'=>'tt_ids'));
+                $lookup=preg_match('/^(\d+(?:\.\d+)?)[a-z]+$/i',$term,$numeric)?$numeric[1]:$term;
+                $found=get_terms(array('taxonomy'=>$taxonomies,'name__like'=>$lookup,'hide_empty'=>true,'number'=>40,'fields'=>'tt_ids'));
                 if(!is_wp_error($found))$term_ids=array_merge($term_ids,(array)$found);
             }
             if($term_ids)self::add_posts($ids,array('tax_query'=>array(array('field'=>'term_taxonomy_id','terms'=>array_values(array_unique(array_map('absint',$term_ids)))))),min(30,$limit));
