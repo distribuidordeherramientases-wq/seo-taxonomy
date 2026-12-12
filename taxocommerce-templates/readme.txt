@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.64
+Stable tag: 0.4.66
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Register WordPress and WooCommerce request templates, maintain SEO role assignme
 
 The affiliate route accepts explicit external-product template assignments independently of the direct-sale route. Existing unassigned affiliate requests retain their previous rendering. Saved desktop and mobile layouts can be copied between designs and markets without changing routing or activation. Shared product and category contexts reduce duplicate code while preserving the existing market and device presentations.
 
-The routing screen is the single inventory, including WooCommerce fragments and the affiliate route even before assignment. Open existing designs or create independent drafts directly from a route. The Designer retains the FRONT composer and PHP library. Visual module drafts do not replace public PHP rendering automatically.
+The routing screen is the single inventory, including WooCommerce fragments and the affiliate route even before assignment. Open existing designs or create independent drafts directly from a route. The Designer retains the FRONT composer and PHP library. Visual module drafts do not replace public PHP rendering automatically. For affiliate designs using template-affiliate.php, administrators may explicitly publish the order and visibility of the supported product body blocks for the selected market and device. The product hero, navigation, footer and legal disclosures remain intact. Disable or restore a publication without deleting the draft. Existing international pilot views currently support description and technical specifications. Other visual routes remain drafts.
 
 TaxoCommerce Templates is a standalone request-template routing and management plugin for WordPress and WooCommerce. It supports three areas:
 
@@ -86,6 +86,12 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.66 =
+* Publish affiliate product body layouts by market/device with original rendering fallback, independent drafts and restoration. Issue #3559.
+
+= 0.4.65 =
+* Prefix the new affiliate market recovery variable without changing routing. Issue #3554.
 
 = 0.4.64 =
 * Direct affiliate routing and editing links, persistent PHP copies with preserved dependencies, no automatic activation. Issue #3554.

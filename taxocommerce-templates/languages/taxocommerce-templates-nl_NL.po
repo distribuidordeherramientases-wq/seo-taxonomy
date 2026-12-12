@@ -3058,3 +3058,103 @@ msgstr "Modern violet"
 #: includes/class-tct-header-editor.php:540
 msgid "Blanco limpio"
 msgstr "Helder wit"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Asistente de compra"
+msgstr "Winkelassistent"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Descripción del producto"
+msgstr "Productbeschrijving"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Especificaciones técnicas"
+msgstr "Technische specificaties"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Categorías, etiquetas y navegación relacionada"
+msgstr "Categorieën, tags en gerelateerde navigatie"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Información complementaria y preguntas frecuentes"
+msgstr "Aanvullende informatie en veelgestelde vragen"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Opiniones de clientes"
+msgstr "Klantbeoordelingen"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Productos relacionados"
+msgstr "Gerelateerde producten"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Ofertas relacionadas del proveedor"
+msgstr "Gerelateerde leveranciersaanbiedingen"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Composición de afiliación publicada para este mercado."
+msgstr "Affiliate-indeling gepubliceerd voor deze markt."
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Composición sin publicar: se utiliza el renderizado original."
+msgstr "Indeling niet gepubliceerd: de oorspronkelijke weergave wordt gebruikt."
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "No se pudo guardar la configuración."
+msgstr "De configuratie kon niet worden opgeslagen."
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Composición desactivada. Se utiliza el renderizado original."
+msgstr "Indeling uitgeschakeld. De oorspronkelijke weergave wordt gebruikt."
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Para publicar esta composición, selecciona template-affiliate.php."
+msgstr "Selecteer template-affiliate.php om deze indeling te publiceren."
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Composición publicada. Se aplica con la regla activa y las políticas habilitadas."
+msgstr "Indeling gepubliceerd. Deze geldt wanneer de regel en het beleid actief zijn."
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "La copia solo se admite entre composiciones compatibles."
+msgstr "Kopiëren is alleen mogelijk tussen compatibele indelingen."
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Cabecera, menú, ficha principal (imagen, título, extracto, precio y compra) y pie se conservan. Los módulos se muestran solo si el renderizador y los datos del producto los admiten."
+msgstr "Header, menu, hoofdproductsectie (afbeelding, titel, samenvatting, prijs en aankoop) en footer blijven behouden. Modules verschijnen alleen als de weergave en productgegevens ze ondersteunen."
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Guarda el borrador o publica expresamente la composición de ordenador y móvil del país seleccionado."
+msgstr "Sla het concept op of publiceer uitdrukkelijk de desktop- en mobiele indeling van het geselecteerde land."
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Publicar composición"
+msgstr "Indeling publiceren"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Desactivar composición publicada"
+msgstr "Gepubliceerde indeling uitschakelen"
+
+#. Affiliate product layout
+#: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
+msgid "Recuperar composición anterior"
+msgstr "Vorige indeling herstellen"

@@ -429,15 +429,6 @@ final class TCT_Routing_Admin {
                 TCT_Designs::create_form( $key, 'pending' === $view ? 'Crear plantilla' : 'Editar');
             }
             echo '<p><a href="' . esc_url( $editor_url ) . '">' . esc_html__( 'Ver archivo PHP', 'taxocommerce-templates' ) . '</a></p>';
-            if ( 'affiliate' === $key ) {
-                echo '<details><summary>' . esc_html__( 'Ver archivo PHP', 'taxocommerce-templates' ) . ' (ES / US / DE / NL / FR)</summary>';
-                foreach ( self::affiliate_renderers() as $renderer ) {
-                    if ( TCT_Router::path( $renderer ) ) {
-                        echo '<p><a href="' . esc_url( TCT_Request_Admin::admin_url( 'editor', array( 'tct_source' => $renderer ) ) ) . '"><code>' . esc_html( $renderer ) . '</code></a></p>';
-                    }
-                }
-                echo '</details>';
-            }
             echo '</td></tr>';
         }
         echo '</tbody></table></div>';

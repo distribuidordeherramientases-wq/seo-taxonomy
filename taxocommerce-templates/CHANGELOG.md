@@ -1,3 +1,14 @@
+## [0.4.66] — 2026-12-12 — Composición pública de fichas de afiliación (#3559)
+
+- Catálogo específico de afiliación: asistente, descripción, especificaciones, categorías/etiquetas, información complementaria/FAQ, opiniones, relacionados y ofertas externas. Los bloques disponibles dependen del renderizador y los datos. Mantener cabecera, navegación, bloque principal con imagen/título/extracto/precio/compra, pie y avisos legales.
+- Publicación explícita de orden, visibilidad y títulos compatibles por país y dispositivo; borrador, publicación y recuperación independientes. Mantener las configuraciones FRONT anteriores en almacenamiento sin aplicarlas automáticamente. Copiar borradores entre diseños de afiliación compatibles, sin sustituir la publicación activa.
+- Integrar las cuatro vistas producto ES/US y la rama de producto internacional, conservando el renderizado original cuando no se ha publicado una composición, si las políticas están suspendidas o si no se utiliza la ruta/diseño de afiliación compatible. No se modifican venta directa, categorías, landings ni datos del catálogo. Los módulos del piloto internacional actuales se limitan a descripción y especificaciones.
+- Diferenciar la regla activa de la composición publicada; retirar la lista técnica duplicada del enrutador, conservar los enlaces PHP dentro del editor y biblioteca. 20 cadenas nuevas en ES/EN/FR/DE/NL, POT/PO/MO y pruebas de publicación, aislamiento y orden. Issue #3559; incluye la corrección 0.4.65 del aviso nuevo del piloto (#3554). Sin PRO.
+
+## [0.4.65] — 2026-12-12 — Corrección de nomenclatura en afiliación (#3554)
+
+- Usar una variable con prefijo del plugin para recuperar el mercado de la plantilla internacional cuando se selecciona una copia explícita. Conservar la variable de contexto heredada y el respaldo de producto; sin cambios de comportamiento, asignaciones ni activaciones. Corrige el aviso nuevo introducido en 0.4.64; los avisos heredados siguen en #3389.
+
 ## [0.4.64] — 2026-12-12 — Edición de plantillas de afiliación desde Enrutamiento (#3554)
 
 - Mostrar `affiliate` en Mis plantillas aunque no exista asignación activa, con estado pendiente, archivo común `template-affiliate.php` y acceso a los renderizadores de respaldo ES/US/DE/NL/FR. La búsqueda reconoce el archivo común. Sin activaciones ni migraciones automáticas.
