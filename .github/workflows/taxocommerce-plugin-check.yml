@@ -150,6 +150,13 @@ jobs:
           if [ -f "$PLUGIN/tests/standalone-bootstrap-smoke.php" ]; then
             php "$PLUGIN/tests/standalone-bootstrap-smoke.php"
           fi
+          # System Check process ownership must remain read-only and preserve
+          # the existing protected queue cancellation behaviour.
+          if [ "$PLUGIN" = 'taxocommerce-system-check' ]; then
+            php "$PLUGIN/tests/processes-smoke.php"
+            php "$PLUGIN/tests/process-details-smoke.php"
+            php "$PLUGIN/tests/queue-health-smoke.php"
+          fi
           # Consent configuration JSON is part of Insights' public runtime:
           # test full export/restore and five published-country gates on every PR.
           if [ "$PLUGIN" = 'taxocommerce-google-bing' ]; then
