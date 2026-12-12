@@ -616,6 +616,9 @@ final class TCT_Template_Editor {
         $filename = $target;
         if (!$filename) {
             $filename = $bundled ? ('custom-' . $source) : $source;
+            if ($bundled && in_array($source, TCT_Routing_Admin::affiliate_renderers(), true) && preg_match('/-(desktop|mobile)\\.php$/', $source)) {
+                $filename = substr($filename, 0, -4) . '-copy.php';
+            }
         }
         if (!$filename && $assign && $original_path) {
             $filename = 'custom-' . sanitize_file_name($assign) . '.php';
