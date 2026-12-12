@@ -156,6 +156,7 @@ jobs:
             php "$PLUGIN/tests/processes-smoke.php"
             php "$PLUGIN/tests/process-details-smoke.php"
             php "$PLUGIN/tests/queue-health-smoke.php"
+            python3 -m unittest discover -s .github/tests -p test_deploy_staging_delta.py -v
           fi
           # Consent configuration JSON is part of Insights' public runtime:
           # test full export/restore and five published-country gates on every PR.
