@@ -1,3 +1,7 @@
+## [0.1.9] — 2026-12-12 — Revisión editorial incremental con IA (#3549)
+
+* Add an optional incremental editorial AI review for products with applied, still-current classifier assignments. Read complete original title/excerpt/description and canonical attributes/concepts, verify evidence against stored values, show the proposal and original, and save a per-product fingerprint to avoid paying twice for identical data. No automatic product text or classification writes. The existing diagnostic review and generic AI engine remain unchanged. Issue #3549.
+
 ## [0.1.8] — 2026-12-12 — Aprobación por bloques (#3548)
 
 - Complete the 15 new approval strings in ES, EN, FR, DE and NL and regenerate the MO catalogs, preserving existing translations. Issue #3548.

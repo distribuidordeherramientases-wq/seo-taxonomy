@@ -27,6 +27,7 @@ final class TCV_Pro_Admin {
         $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
         if ( 'semantic-ai' === $tab ) {
             self::navigation( 'pro', 'semantic-ai' );
+            TCV_Pro_AI_Editorial::render();
             TCV_Pro_AI_Review::render();
         } else {
             \TaxoCommerce\Auditor\Admin::render();

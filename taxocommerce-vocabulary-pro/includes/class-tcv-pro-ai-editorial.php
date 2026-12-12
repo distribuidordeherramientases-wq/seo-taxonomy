@@ -160,7 +160,7 @@ final class TCV_Pro_AI_Editorial {
             return $diagnostic;
         }
         $tags = wp_get_post_terms( $product_id, 'product_tag', array( 'fields' => 'names' ) );
-        if ( is_wp_error( $tags ) ) {
+        if ( is_wp_error( $tags ) || ! is_array( $tags ) ) {
             return self::error( 'tcv_editorial_tags' );
         }
         sort( $tags, SORT_STRING );
@@ -263,6 +263,9 @@ final class TCV_Pro_AI_Editorial {
         echo '<section class="wrap"><h2>' . esc_html__( 'Revisión editorial tras Clasificador', 'taxocommerce-vocabulary-pro' ) . '</h2>';
         echo '<p>' . esc_html__( 'Solo propuestas aplicadas y vigentes. La IA propone textos sin modificar el producto.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<p><a class="button" href="' . esc_url( self::url( array( 'editorial_after' => 0 ) ) ) . '">' . esc_html__( 'Productos modificados por el Clasificador', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
+        echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><input type="hidden" name="page" value="taxocommerce-vocabulary-pro"><input type="hidden" name="tab" value="semantic-ai"><label>' . esc_html__( 'ID del producto', 'taxocommerce-vocabulary-pro' ) . ' <input type="number" name="editorial_product" min="1" required></label> ';
+        submit_button( __( 'Consultar producto', 'taxocommerce-vocabulary-pro' ), 'secondary', 'submit', false );
+        echo '</form>';
         $notice_key = 'tcv_editorial_notice_' . get_current_user_id();
         $notice = get_transient( $notice_key );
         if ( $notice ) {
@@ -278,6 +281,9 @@ final class TCV_Pro_AI_Editorial {
             if ( is_wp_error( $ids ) ) {
                 echo '<p>' . esc_html( $ids->get_error_message() ) . '</p>';
             } else {
+                if ( ! $ids ) {
+                    echo '<p>' . esc_html__( 'No hay productos pendientes en la selección.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                }
                 echo '<ul>';
                 foreach ( array_slice( $ids, 0, self::PAGE_SIZE ) as $product_id ) {
                     $json = self::prepare( $product_id );
@@ -305,7 +311,8 @@ final class TCV_Pro_AI_Editorial {
                 $saved = self::saved( $id, $json );
                 if ( $saved ) {
                     echo '<h4>' . esc_html__( 'Revisión editorial registrada', 'taxocommerce-vocabulary-pro' ) . '</h4>';
-                    echo '<p>' . esc_html( $saved['result']['status'] . ' — ' . $saved['result']['reason'] ) . '</p>';
+                    $statuses = array( 'proposal' => __( 'Propuesta', 'taxocommerce-vocabulary-pro' ), 'unchanged' => __( 'Sin cambios', 'taxocommerce-vocabulary-pro' ), 'needs_review' => __( 'Requiere revisión', 'taxocommerce-vocabulary-pro' ) );
+                    echo '<p>' . esc_html( $statuses[ $saved['result']['status'] ] . ' — ' . $saved['result']['reason'] ) . '</p>';
                     $original = json_decode( $json, true )['original'];
                     foreach ( array( 'title' => __( 'Título', 'taxocommerce-vocabulary-pro' ), 'excerpt' => __( 'Extracto', 'taxocommerce-vocabulary-pro' ), 'description' => __( 'Descripción', 'taxocommerce-vocabulary-pro' ) ) as $key => $label ) {
                         if ( '' !== $saved['result'][ $key ] ) {
@@ -321,8 +328,14 @@ final class TCV_Pro_AI_Editorial {
                             wp_nonce_field( 'tcv_editorial_' . $id );
                             submit_button( __( 'Generar propuesta editorial con IA', 'taxocommerce-vocabulary-pro' ) );
                             echo '</form>';
+                        } else {
+                            echo '<p>' . esc_html__( 'La consulta real no está preparada: revisa clave, autorización, configuración y presupuesto.', 'taxocommerce-vocabulary-pro' ) . '</p>';
                         }
+                    } else {
+                        echo '<p>' . esc_html( $estimate->get_error_message() ) . '</p>';
                     }
+                } else {
+                    echo '<p>' . esc_html__( 'Activa y autoriza Vocabulary Pro en TaxoCommerce AI para realizar consultas. La simulación funciona sin conexión.', 'taxocommerce-vocabulary-pro' ) . '</p>';
                 }
             }
         }

@@ -28,6 +28,10 @@ jobs:
           php taxocommerce-vocabulary-pro/tests/integration-smoke.php conflict
           php taxocommerce-vocabulary-pro/tests/integration-smoke.php network-conflict
           php taxocommerce-vocabulary-pro/tests/localization-bootstrap-smoke.php
+      - name: Semantic and editorial AI review regressions
+        run: |
+          php taxocommerce-vocabulary-pro/tests/semantic-ai-review-smoke.php
+          php taxocommerce-vocabulary-pro/tests/editorial-ai-review-smoke.php
       - name: Portable import and canonical write guards
         run: |
           php taxocommerce-vocabulary-pro/tests/portable-write-guard-smoke.php
