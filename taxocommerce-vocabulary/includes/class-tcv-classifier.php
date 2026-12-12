@@ -959,6 +959,15 @@ final class TCV_Classifier {
         return true;
     }
 
+    /** Snapshot of original product fields to reject stale bulk approvals. */
+    public static function source_fingerprint( $product_id ) {
+        $post = get_post( $product_id );
+        if ( ! $post || 'product' !== $post->post_type ) {
+            return '';
+        }
+        return hash( 'sha256', (string) wp_json_encode( array( $post->post_title, $post->post_excerpt, $post->post_content, $post->post_modified_gmt ) ) );
+    }
+
     public static function analyze_filtered_products( $filters ) {
         $filters = self::sanitize_filters( $filters );
         $query_args = array(
@@ -995,10 +1004,12 @@ final class TCV_Classifier {
             if ( ! self::product_matches_filters( $product_id, $filters ) ) {
                 continue;
             }
+            $fingerprint = self::source_fingerprint( $product_id );
             $analysis = self::analyze_product( $product_id );
             if ( is_wp_error( $analysis ) ) {
                 $results[] = array( 'product_id'=>$product_id, 'error'=>$analysis->get_error_message() );
             } else {
+                $analysis['source_fingerprint'] = hash_equals( $fingerprint, self::source_fingerprint( $product_id ) ) ? $fingerprint : '';
                 $results[] = $analysis;
             }
             if ( count( $results ) >= $filters['rows'] ) {

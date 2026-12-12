@@ -146,6 +146,14 @@ jobs:
           fi
           find "build/$TARGET_SLUG" -type f -name '*.php' -print0 |
             xargs -0 -r -n1 php -l
+          if [ "$PLUGIN" = 'taxocommerce-vocabulary' ] || [ "$PLUGIN" = 'taxocommerce-vocabulary-pro' ]; then
+            php "$PLUGIN/tests/classifier-bulk-smoke.php"
+            if [ "$PLUGIN" = 'taxocommerce-vocabulary-pro' ]; then
+              node --check "$PLUGIN/modules/vocabulary/assets/classifier-bulk.js"
+            else
+              node --check "$PLUGIN/assets/classifier-bulk.js"
+            fi
+          fi
           # Optional, read-only plugin-specific boot regression (not packed in ZIP).
           if [ -f "$PLUGIN/tests/standalone-bootstrap-smoke.php" ]; then
             php "$PLUGIN/tests/standalone-bootstrap-smoke.php"

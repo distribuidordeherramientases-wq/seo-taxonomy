@@ -1,0 +1,105 @@
+<?php
+// CLI regression: no WordPress boot, catalogue writes are in-memory fixtures.
+if ( PHP_SAPI !== 'cli' ) { exit; }
+define( 'ABSPATH', __DIR__ );
+define( 'ARRAY_A', 'ARRAY_A' );
+function absint( $v ) { return abs( (int) $v ); }
+function wp_json_encode( $v, $flags = 0 ) { return json_encode( $v, $flags ); }
+function sanitize_text_field( $v ) { return trim( strip_tags( (string) $v ) ); }
+function current_user_can( $cap, $id = 0 ) { return 100 === $id; }
+function get_post_status( $id ) { return 'publish'; }
+function is_wp_error( $v ) { return $v instanceof WP_Error; }
+function current_time( $type, $gmt ) { return '2026-12-12 12:00:00'; }
+function __( $s, $domain ) { return $s; }
+function get_post( $id ) {
+    return $GLOBALS['posts'][ $id ] ?? null;
+}
+class WP_Error {
+    public function __construct( $code, $message ) {}
+}
+class TCV_Schema {
+    public static function tables() {
+        return array( 'proposals' => 'proposals', 'attributes' => 'attributes', 'product_att' => 'product_att' );
+    }
+}
+class TestDB {
+    public $rows = array();
+    public $stored = array();
+    public $last_error = '';
+    public function prepare( $query, ...$args ) { return array( $query, $args ); }
+    public function get_row( $q, $format ) {
+        list( $sql, $args ) = $q;
+        if ( 'attributes' === $args[0] ) {
+            return array( 'id' => 60, 'tipo' => 'numero', 'unidad_base' => 'V', 'multiple' => 0 );
+        }
+        foreach ( $this->rows as $row ) {
+            if ( false !== strpos( $sql, 'semantic_group=%s' ) ) {
+                if ( $row['product_id'] === $args[1] && $row['semantic_group'] === $args[2] ) return $row;
+            } elseif ( $row['id'] === $args[1] ) {
+                return $row;
+            }
+        }
+        return null;
+    }
+    public function get_var( $q ) {
+        list( $sql, $args ) = $q;
+        if ( 'product_att' === $args[0] ) return isset( $this->stored[ $args[1] ] ) ? 1 : null;
+        return $this->rows[ $args[1] ]['state'] ?? null;
+    }
+    public function insert( $table, $data, $formats ) {
+        $this->stored[ $data['product_id'] ] = $data;
+        return 1;
+    }
+    public function update( $table, $data, $where, $formats, $where_formats ) {
+        $this->rows[ $where['id'] ]['state'] = $data['state'];
+        return 1;
+    }
+}
+$root = dirname( __DIR__ );
+if ( is_dir( $root . '/modules/vocabulary' ) ) $root .= '/modules/vocabulary';
+require $root . '/includes/class-tcv-classifier.php';
+require $root . '/includes/class-tcv-classifier-bulk.php';
+function expect( $condition, $message ) {
+    if ( ! $condition ) { fwrite( STDERR, "FAIL: $message\n" ); exit( 1 ); }
+}
+$GLOBALS['posts'] = array(
+    100 => (object) array( 'post_type' => 'product', 'post_title' => 'Taladro 18 V', 'post_excerpt' => 'Taladro', 'post_content' => 'Tensión: 18 V', 'post_modified_gmt' => '2026-12-12 11:00:00' ),
+    101 => (object) array( 'post_type' => 'product', 'post_title' => 'Otro producto', 'post_excerpt' => '', 'post_content' => 'Tensión: 18 V', 'post_modified_gmt' => '2026-12-12 11:00:00' ),
+);
+$attr = array( 'attribute_id' => 60, 'attribute' => 'Tensión', 'value' => '18', 'unit' => 'V', 'confidence' => 0.95, 'source' => 'title' );
+$item = array(
+    'product_id' => 100, 'source_fingerprint' => TCV_Classifier::source_fingerprint( 100 ),
+    'attributes' => array( $attr ),
+    'labels' => array(
+        array( 'group' => 'tipo', 'label' => 'Unknown', 'vocabulary_id' => 0, 'state' => 'review' ),
+        array( 'group' => 'aplicacion', 'label' => 'Conflict', 'vocabulary_id' => 2, 'state' => 'review', 'evidence' => array( 'reason' => 'conflicts_with_existing_value' ) ),
+    ),
+);
+$expected = TCV_Classifier_Bulk::expected( $item );
+expect( array_keys( $expected ) === array( 'attribute:60' ), 'exclude unresolved and conflicting labels' );
+$proposal = $expected['attribute:60'];
+$row = array( 'id' => 1, 'product_id' => 100, 'semantic_group' => 'attribute:60', 'active' => 1, 'state' => 'review', 'vocabulary_id' => 0, 'label' => 'Tensión: 18', 'payload_json' => wp_json_encode( $proposal ), 'confidence' => 0.95 );
+expect( TCV_Classifier_Bulk::matches( $row, 100, 'attribute:60', $proposal ), 'exact report match' );
+$changed = $row;
+$changed['payload_json'] = str_replace( '"18"', '"12"', $changed['payload_json'] );
+expect( ! TCV_Classifier_Bulk::matches( $changed, 100, 'attribute:60', $proposal ), 'changed evidence rejected' );
+expect( ! TCV_Classifier_Bulk::matches( $row, 101, 'attribute:60', $proposal ), 'other product rejected' );
+$wpdb = new TestDB();
+$wpdb->rows[1] = $row;
+$wpdb->rows[2] = array_merge( $row, array( 'id' => 2, 'product_id' => 101 ) );
+$wpdb->rows[3] = array_merge( $row, array( 'id' => 3, 'semantic_group' => 'attribute:99' ) );
+$old = $GLOBALS['posts'][100]->post_content;
+$GLOBALS['posts'][100]->post_content = 'Tensión: 12 V';
+expect( TCV_Classifier_Bulk::apply_product( $item )['skipped'] === 1 && ! $wpdb->stored, 'stale source skipped without writes' );
+$GLOBALS['posts'][100]->post_content = $old;
+$unauthorized = $item;
+$unauthorized['product_id'] = 101;
+$unauthorized['source_fingerprint'] = TCV_Classifier::source_fingerprint( 101 );
+expect( TCV_Classifier_Bulk::apply_product( $unauthorized )['skipped'] === 1 && ! $wpdb->stored, 'per-product permission enforced' );
+expect( TCV_Classifier_Bulk::apply_product( $item ) === array( 'applied' => 1, 'skipped' => 0, 'failed' => 0 ), 'canonical writer applies exact attribute' );
+expect( 18.0 === $wpdb->stored[100]['valor_numero'] && 'V' === $wpdb->stored[100]['unidad'], 'canonical numeric value and unit preserved' );
+expect( 'review' === $wpdb->rows[2]['state'] && 'review' === $wpdb->rows[3]['state'], 'outside report rows untouched' );
+expect( TCV_Classifier_Bulk::apply_product( $item )['skipped'] === 1, 'idempotent retry' );
+expect( $GLOBALS['posts'][100]->post_content === $old, 'original content untouched' );
+expect( TCV_Classifier_Bulk::report_key( array( 1 ) ) !== TCV_Classifier_Bulk::report_key( array( 2 ) ), 'report nonce scope changes' );
+echo "PASS: scoped bulk proposal approval, permissions, stale evidence, canonical writer, retry and unchanged content.\n";
