@@ -66,6 +66,7 @@ final class TCV_Pro {
             add_action( 'admin_notices', array( __CLASS__, 'conflict_notice' ) );
             return;
         }
+        require_once __DIR__ . '/class-tcv-pro-product-queue.php';
         require_once dirname( __DIR__ ) . '/modules/vocabulary/taxocommerce-vocabulary.php';
         require_once dirname( __DIR__ ) . '/modules/auditor/taxocommerce-auditor.php';
         require_once __DIR__ . '/class-tcv-pro-admin.php';
