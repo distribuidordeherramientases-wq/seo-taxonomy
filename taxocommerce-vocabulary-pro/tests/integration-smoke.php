@@ -82,7 +82,7 @@ tcvp_assert( array('taxocommerce-vocabulary-pro','taxocommerce-vocabulary','taxo
 ob_start();
 TCV_Pro_Admin::navigation('audit','products');
 $html = ob_get_clean();
-tcvp_assert( false !== strpos($html,'Productos') && false !== strpos($html,'Atributos') && false !== strpos($html,'FAQs') && 1 === substr_count($html,'nav-tab-active'), 'shared navigation includes both modules with one selected tab' );
+tcvp_assert( false !== strpos($html,'Productos') && false !== strpos($html,'Atributos') && false !== strpos($html,'Clasificador') && false === strpos($html,'Revisar propuestas') && false !== strpos($html,'FAQs') && 1 === substr_count($html,'nav-tab-active'), 'shared navigation includes both modules with one selected tab' );
 TCV_Pro::activate();
 tcvp_assert( 0 === $GLOBALS['tcvp_writes'], 'existing schema version activates without changing data' );
 $GLOBALS['tcvp_options']['tcv_classifier_catalogue_job'] = array('id'=>'fixture','status'=>'running','cursor'=>25,'total'=>50);

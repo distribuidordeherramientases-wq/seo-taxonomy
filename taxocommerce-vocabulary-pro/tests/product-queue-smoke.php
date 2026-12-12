@@ -20,8 +20,8 @@ function update_post_meta( $id, $k, $v ) {
     if ( get_post_meta( $id, $k ) === $v ) { return false; }
     $GLOBALS['meta'][$id][$k] = $v; return true;
 }
-function add_filter( $tag, $callback, $priority, $accepted ) { $GLOBALS['filters'][$tag] = $callback; }
-function remove_filter( $tag, $callback, $priority ) { unset( $GLOBALS['filters'][$tag] ); }
+function add_filter( $tag, $callback, $priority, $accepted ) { $GLOBALS['queue_filter_hooks'][$tag] = $callback; }
+function remove_filter( $tag, $callback, $priority ) { unset( $GLOBALS['queue_filter_hooks'][$tag] ); }
 class FakeDB {
     public $posts = 'wp_posts';
     public $postmeta = 'wp_postmeta';
@@ -36,7 +36,7 @@ class WP_Query {
         ++$GLOBALS['queries'];
         $this->args = $args;
         $GLOBALS['query'] = $args;
-        $GLOBALS['clauses'] = call_user_func( $GLOBALS['filters']['posts_clauses'], array( 'join'=>'', 'where'=>'', 'groupby'=>'', 'orderby'=>'' ), $this );
+        $GLOBALS['clauses'] = call_user_func( $GLOBALS['queue_filter_hooks']['posts_clauses'], array( 'join'=>'', 'where'=>'', 'groupby'=>'', 'orderby'=>'' ), $this );
         $order = $args['tcvp_product_queue_order'];
         $ids = $GLOBALS['ids'];
         if ( isset( $args['p'] ) ) { $ids = array_values( array_intersect( $ids, array( $args['p'] ) ) ); }
@@ -60,7 +60,7 @@ class WP_Query {
     }
 }
 $GLOBALS['wpdb'] = new FakeDB();
-$GLOBALS['opts'] = $GLOBALS['meta'] = $GLOBALS['filters'] = array();
+$GLOBALS['opts'] = $GLOBALS['meta'] = $GLOBALS['queue_filter_hooks'] = array();
 $GLOBALS['uuid'] = $GLOBALS['queries'] = 0;
 $GLOBALS['ids'] = array(10,20,30,40,50);
 require dirname( __DIR__ ) . '/includes/class-tcv-pro-product-queue.php';
@@ -73,7 +73,7 @@ foreach ( array(10=>80,20=>50,30=>70,40=>20) as $id=>$score ) {
 }
 $filters = array( 'mode'=>'full','search'=>'ignored','category_id'=>2,'plan'=>array('order'=>'quality_asc','block'=>2,'continuity'=>'single') );
 verify( array(40,20,30,10,50) === TCV_Pro_Product_Queue::select_ids($filters), 'lowest quality first; unknown scores last' );
-verify( ! isset($GLOBALS['query']['tax_query']) && ! isset($GLOBALS['query']['s']) && empty($GLOBALS['filters']), 'full scope ignores filters; scoped callback removed' );
+verify( ! isset($GLOBALS['query']['tax_query']) && ! isset($GLOBALS['query']['s']) && empty($GLOBALS['queue_filter_hooks']), 'full scope ignores filters; scoped callback removed' );
 verify( false !== strpos($GLOBALS['clauses']['orderby'],'AS UNSIGNED)) ASC') && false !== strpos($GLOBALS['clauses']['join'],'LEFT JOIN'), 'numeric SQL ordering includes unscored products' );
 $desc=$filters; $desc['plan']['order']='quality_desc';
 verify( array(10,30,20,40,50) === TCV_Pro_Product_Queue::select_ids($desc) && false !== strpos($GLOBALS['clauses']['orderby'],'AS UNSIGNED)) DESC'), 'highest quality first' );

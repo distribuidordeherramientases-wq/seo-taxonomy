@@ -1,6 +1,7 @@
 ## [0.1.10] — 2026-12-12 — Bloques progresivos y ordenación por calidad (#3566)
 
 * Products: separate catalogue/filter scope, logical block (1–250) and single/continuous execution from the adaptive PHP workload. Order by last stored local audit quality, modification date, oldest audit, never audited or ID. Persist quality score and last successful audit date as private product metadata; no product content, commercial date or canonical assignments changed by read-only audits. Snapshot IDs once per audit/improvement cycle, persist its position, continue without repeated IDs, and require explicit restart for exhausted cycles. Preserve legacy entry points and current scoring rules. Unknown scores are last in quality ordering; oldest audit puts unknown first. Issue #3566.
+* Rename the integrated Review proposals tab to Classifier; preserve the existing classifier route, filtered analysis and approval workflow. Reuse the existing translated Classifier label. Issue #3566.
 
 ## [0.1.9] — 2026-12-12 — Revisión editorial incremental con IA (#3549)
 
