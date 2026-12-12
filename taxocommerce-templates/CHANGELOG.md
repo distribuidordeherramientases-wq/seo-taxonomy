@@ -1,3 +1,10 @@
+## [0.4.64] — 2026-12-12 — Edición de plantillas de afiliación desde Enrutamiento (#3554)
+
+- Mostrar `affiliate` en Mis plantillas aunque no exista asignación activa, con estado pendiente, archivo común `template-affiliate.php` y acceso a los renderizadores de respaldo ES/US/DE/NL/FR. La búsqueda reconoce el archivo común. Sin activaciones ni migraciones automáticas.
+- Centralizar el catálogo en Enrutamiento; eliminar su tabla duplicada del Diseñador y conservar FRONT, instancias, copia de composición y biblioteca PHP. Los nuevos diseños de afiliación son borradores y permiten seleccionar los cinco mercados.
+- Abrir y guardar copias persistentes de los renderizadores afiliados sin asignación automática desde sus enlaces; conservar las dependencias del plugin al trasladar código a la biblioteca mediante sustitución del token PHP `__DIR__`. Los renderizadores integrados siguen siendo de solo lectura. El piloto recupera su contexto de mercado si se selecciona una copia explícita en una ficha.
+- Pruebas de visibilidad, sintaxis de las copias y ausencia de la tabla duplicada. La composición visual sigue siendo un borrador, no un renderizador público. Sin cambios en PRO.
+
 ## [0.4.63] — 2026-12-12 — Optimización de contextos y renderizado compartido (#3389)
 
 - Compartir el contexto de imágenes, atributos y especificaciones de las cuatro fichas de producto ES/US; compartir consultas SEO, datos estructurados y descripciones de las cuatro fichas de categoría. Conservar diseño, etiquetas, precio, stock y consultas; preparar tres identificadores SQL heredados de categoría US. Compartir la franja de campañas y la consulta de disponibilidad del proveedor entre variantes. Eliminar más de 2.000 líneas duplicadas adicionales; actualizar pruebas de integración. Issue #3389.
