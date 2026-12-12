@@ -14,14 +14,15 @@ require_once __DIR__ . '/template-pilot-navigation.php';
 require_once __DIR__ . '/template-pilot-country-switcher.php';
 require_once __DIR__ . '/template-cookie-footer.php';
 
-$market = isset($dht_pilot_market) ? strtoupper((string) $dht_pilot_market) : strtoupper((string) ($GLOBALS['dht_pilot_market'] ?? ''));
-if ('' === $market && is_singular('product')) {
-    $market = TCT_Pilot_Router::market_for_request();
-    if ('' === $market) {
+$taxocommerce_templates_pilot_market = isset($dht_pilot_market) ? strtoupper((string) $dht_pilot_market) : strtoupper((string) ($GLOBALS['dht_pilot_market'] ?? ''));
+if ('' === $taxocommerce_templates_pilot_market && is_singular('product')) {
+    $taxocommerce_templates_pilot_market = TCT_Pilot_Router::market_for_request();
+    if ('' === $taxocommerce_templates_pilot_market) {
         require TCT_DIR . 'templates/template-product.php';
         return;
     }
 }
+$market = $taxocommerce_templates_pilot_market;
 $markets = array(
     'US' => array(
         'lang' => 'en-US', 'country' => 'United States', 'support' => 'https://www.vevor.com/pages/contact-us',
