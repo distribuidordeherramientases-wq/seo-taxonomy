@@ -513,8 +513,18 @@ final class TCT_Designs {
                 ( $design['active']
                     ? ( TaxoCommerce_Templates::policies_enabled()
                         ? 'Regla activada' : 'Activada; enrutador global desactivado' )
-                    : 'Borrador / sin activar' ) .
-                '</td><td><a class="button button-secondary" href="' . esc_url( $link ) . '">Editar</a></td></tr>';
+                    : 'Borrador / sin activar' );
+            if ('affiliate' === $design['route']) {
+                $published_markets = array_intersect(self::countries($design['countries']), array_keys((array) ($design[TaxoCommerce_Templates_Affiliate_Layout::LIVE] ?? array())));
+                if ('template-affiliate.php' !== $design['file']) {
+                    echo '<br><small>' . esc_html__('Para publicar esta composición, selecciona template-affiliate.php.', 'taxocommerce-templates') . '</small>';
+                } elseif (!$published_markets) {
+                    echo '<br><small>' . esc_html__('Composición sin publicar: se utiliza el renderizado original.', 'taxocommerce-templates') . '</small>';
+                } else {
+                    echo '<br><small>' . esc_html__('Composición de afiliación publicada para este mercado.', 'taxocommerce-templates') . ' <code>' . esc_html(implode(' · ', $published_markets)) . '</code></small>';
+                }
+            }
+            echo '</td><td><a class="button button-secondary" href="' . esc_url( $link ) . '">Editar</a></td></tr>';
         }
         echo '</tbody></table>';
     }
