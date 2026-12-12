@@ -188,6 +188,46 @@ final class TaxoCommerce_System_Check_Active_Jobs {
                 $rows[] = $row;
             }
         }
+        // Suppliers' inventory export has one private checkpoint per owner.
+        // Discover owners from its bounded native queue; never enumerate users.
+        if ( class_exists( 'TCSUP_Inventory_Export', false )
+            && class_exists( 'ActionScheduler', false ) && function_exists( 'as_get_scheduled_actions' ) ) {
+            try {
+                $ids = as_get_scheduled_actions( array(
+                    'hook' => 'tcsup_inventory_export_tick', 'status' => 'pending',
+                    'per_page' => 20, 'orderby' => 'date', 'order' => 'ASC',
+                ), 'ids' );
+                $seen = array();
+                foreach ( (array) $ids as $id ) {
+                    $action = ActionScheduler::store()->fetch_action( absint( $id ) );
+                    if ( ! is_object( $action ) || ! is_callable( array( $action, 'get_args' ) ) ) {
+                        continue;
+                    }
+                    $args = $action->get_args();
+                    $owner = absint( $args[0] ?? 0 );
+                    $token = (string) ( $args[1] ?? '' );
+                    if ( ! $owner || ! preg_match( '/^[a-f0-9]{32}$/D', $token ) || isset( $seen[ $owner ] ) ) {
+                        continue;
+                    }
+                    $seen[ $owner ] = true;
+                    $state = get_option( 'tcsup_inventory_export_' . $owner, array() );
+                    if ( ! is_array( $state ) || ! hash_equals( $token, (string) ( $state['token'] ?? '' ) ) ) {
+                        continue;
+                    }
+                    $row = self::state_row(
+                        'suppliers-export:' . $owner . ':' . $token,
+                        __( 'Exportación de inventario del proveedor', 'taxocommerce-system-check' ),
+                        $state, 'taxocommerce-suppliers', false,
+                        $state['rows'] ?? 0, $state['total'] ?? 0
+                    );
+                    if ( $row ) {
+                        $rows[] = $row;
+                    }
+                }
+            } catch ( Throwable $error ) {
+                // Optional Action Scheduler cannot make the admin page fatal.
+            }
+        }
         if ( class_exists( 'TaxoCommerce_Images_Background', false )
             && is_callable( array( 'TaxoCommerce_Images_Background', 'modes' ) )
             && is_callable( array( 'TaxoCommerce_Images_Background', 'state' ) ) ) {
