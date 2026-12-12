@@ -77,6 +77,18 @@ final class TCV_Pro_Classifier_Run {
         return array_slice( $snapshot['ids'], absint( $job['processed'] ), max( 1, absint( $budget ) ) );
     }
 
+    /** Adapt the next request to observed elapsed time and PHP CPU; never exceed the selected level. */
+    public static function effective_rows( $job, $budget ) {
+        $last = $job['last_block'] ?? array();
+        $max = absint( $budget['rows'] );
+        $done = absint( $last['processed'] ?? 0 );
+        if ( ! $done || (int) ( $last['budget']['max_rows'] ?? 0 ) !== $max ) {
+            return $max;
+        }
+        $seconds = max( 0.001, (float) ( $last['seconds'] ?? 0 ), (float) ( $last['php_cpu_seconds'] ?? 0 ) );
+        return max( 1, min( $max, $done * 2, (int) floor( $done * 0.8 * $budget['seconds'] / $seconds ) ) );
+    }
+
     public static function history() {
         return (array) get_option( self::HISTORY, array() );
     }
@@ -109,11 +121,14 @@ final class TCV_Pro_Classifier_Run {
             $row = json_decode( (string) $previous, true );
             return is_array( $row ) && isset( $row['result'] ) ? $row : self::storage_error();
         }
-        if ( 'publish' !== get_post_status( $id ) || 'product' !== get_post_type( $id ) ||
-            ! TCV_Classifier::product_matches_filters( $id, $job['filters'] ) ) {
-            if ( ! empty( $wpdb->last_error ) ) {
-                return self::storage_error();
-            }
+        if ( 'publish' !== get_post_status( $id ) || 'product' !== get_post_type( $id ) ) {
+            return array( 'status' => 'excluded' );
+        }
+        $matches = TCV_Classifier::product_matches_filters( $id, $job['filters'] );
+        if ( ! empty( $wpdb->last_error ) ) {
+            return self::storage_error();
+        }
+        if ( ! $matches ) {
             return array( 'status' => 'excluded' );
         }
         $fingerprint = TCV_Classifier::source_fingerprint( $id );
