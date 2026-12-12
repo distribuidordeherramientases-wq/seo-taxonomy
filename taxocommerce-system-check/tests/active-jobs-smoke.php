@@ -85,7 +85,7 @@ $_SERVER['SCRIPT_NAME'] = '/wp-admin/admin-ajax.php';
 $_REQUEST['action'] = 'tcsup_inventory_job';
 $class::watch_admin_request();
 $live = $class::live();
-tcs_active_assert( 1 === count( $live ) && 'http' === $live[0]['kind']
+tcs_active_assert( 1 === count( $live ) && 'ajax' === $live[0]['kind']
     && 'tcsup_inventory_job' === $live[0]['hook'], 'An active AJAX request is visible by name without its arguments.' );
 
 $_REQUEST['action'] = 'woocommerce_checkout';
