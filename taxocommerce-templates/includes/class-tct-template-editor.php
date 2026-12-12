@@ -578,6 +578,17 @@ final class TCT_Template_Editor {
         echo '</form></section>';
     }
 
+    /** Preserve bundled dependency paths when a renderer is copied to uploads. */
+    public static function affiliate_copy_source($code) {
+        $result = '';
+        foreach (token_get_all($code) as $token) {
+            $result .= is_array($token)
+                ? (T_DIR === $token[0] ? "(TCT_DIR . 'templates')" : $token[1])
+                : $token;
+        }
+        return $result;
+    }
+
     public static function render($embedded = false) {
         if (!current_user_can('manage_options')) {
             wp_die('Acceso denegado.');
@@ -599,6 +610,9 @@ final class TCT_Template_Editor {
         }
 
         $bundled = $path && 0 === strpos($path, trailingslashit(TCT_DIR . 'templates'));
+        if ($bundled && in_array($source, TCT_Routing_Admin::affiliate_renderers(), true)) {
+            $code = self::affiliate_copy_source($code);
+        }
         $filename = $target;
         if (!$filename) {
             $filename = $bundled ? ('custom-' . $source) : $source;
