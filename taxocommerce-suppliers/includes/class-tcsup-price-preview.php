@@ -1,18 +1,27 @@
 <?php
 /**
- * Explicit price-only preview and application of supplier margins.
+ * Persistent, explicitly confirmed selling-price updates.
  *
  * @package TaxoCommerceSuppliers
  */
 defined( 'ABSPATH' ) || exit;
 
-// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Existing plugin namespace.
+require_once __DIR__ . '/class-tcsup-acceptance-load.php';
+
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Established TCSUP_ plugin namespace.
 final class TCSUP_Price_Preview {
-	const MAX_ROWS = 2000;
-	const BATCH = 15;
+	const MAX_ROWS = 100000;
+	const CHUNK = 100;
+	const OPTION = 'tcsup_price_update_job';
+	const IDS = 'tcsup_price_update_ids';
+	const HISTORY = 'tcsup_price_update_history';
+	const HOOK = 'tcsup_price_update_tick';
+	const GROUP = 'taxocommerce-suppliers-prices';
 
 	public static function boot() {
 		add_action( 'wp_ajax_tcsup_price_preview', array( __CLASS__, 'ajax' ) );
+		add_action( 'admin_post_tcsup_price_update_report', array( __CLASS__, 'download' ) );
+		add_action( self::HOOK, array( __CLASS__, 'tick' ), 10, 2 );
 	}
 
 	public static function margins( $sale, $regular ) {
@@ -36,8 +45,9 @@ final class TCSUP_Price_Preview {
 		return array( 'regular' => wc_format_decimal( $normal, $decimals ), 'sale' => $offer < $normal ? wc_format_decimal( $offer, $decimals ) : '' );
 	}
 
-	private static function key() {
-		return 'tcsup_price_preview_' . get_current_user_id();
+
+	private static function allowed() {
+		return ( current_user_can( 'manage_woocommerce' ) || current_user_can( 'manage_options' ) ) && current_user_can( 'edit_products' ) && class_exists( 'WooCommerce' );
 	}
 
 	private static function fail( $message ) {
@@ -45,36 +55,161 @@ final class TCSUP_Price_Preview {
 	}
 
 	private static function field( $key ) {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Called exclusively by the authenticated AJAX handler after nonce verification.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Called exclusively after authenticated AJAX nonce verification.
 		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
 	}
 
-	private static function start() {
+	private static function lock_name() {
 		global $wpdb;
-		$supplier = self::field( 'supplier' );
+		return 'tcsup_price_' . substr( hash( 'sha256', DB_NAME . '|' . $wpdb->prefix ), 0, 40 );
+	}
+
+	private static function locked( $callback ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Session-local advisory lock, shared by every price request and worker.
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s,0)', self::lock_name() ) ) ) {
+			return self::fail( __( 'Another price request is active. Try again.', 'taxocommerce-suppliers' ) );
+		}
+		try {
+			foreach ( array( self::OPTION, self::IDS, self::HISTORY, 'notoptions' ) as $key ) {
+				wp_cache_delete( $key, 'options' );
+			}
+			return $callback();
+		} catch ( Throwable $exception ) {
+			return self::fail( __( 'Server request failed.', 'taxocommerce-suppliers' ) );
+		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Release this connection's lock.
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name() ) );
+		}
+	}
+
+	private static function persist( $key, $value ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Never checkpoint after losing the session lock.
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT IS_USED_LOCK(%s)=CONNECTION_ID()', self::lock_name() ) ) || ( ! update_option( $key, $value, false ) && get_option( $key ) !== $value ) ) {
+			throw new RuntimeException( 'Price update checkpoint failed.' );
+		}
+	}
+
+	private static function save( $plan ) {
+		$plan['updated'] = time();
+		self::persist( self::OPTION, $plan );
+		return $plan;
+	}
+
+	private static function state() {
+		$plan = get_option( self::OPTION, array() );
+		return is_array( $plan ) && isset( $plan['token'], $plan['owner'], $plan['phase'] ) ? $plan : array();
+	}
+
+	private static function chunk_key( $token, $index ) {
+		return 'tcsup_price_rows_' . $token . '_' . (int) $index;
+	}
+
+	private static function chunk( $plan, $position ) {
+		$key = self::chunk_key( $plan['token'], intdiv( $position, self::CHUNK ) );
+		$rows = get_option( $key, array() );
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	private static function record( $plan, $position, $entry ) {
+		$key = self::chunk_key( $plan['token'], intdiv( $position, self::CHUNK ) );
+		$rows = self::chunk( $plan, $position );
+		$rows[ $position % self::CHUNK ] = $entry;
+		self::persist( $key, $rows );
+	}
+
+	private static function forget_report( $plan ) {
+		for ( $i = 0; $i * self::CHUNK < (int) $plan['total']; ++$i ) {
+			delete_option( self::chunk_key( $plan['token'], $i ) );
+		}
+	}
+
+	private static function history() {
+		$history = get_option( self::HISTORY, array() );
+		return is_array( $history ) ? $history : array();
+	}
+
+	private static function terminal( $plan ) {
+		return in_array( $plan['phase'] ?? '', array( 'done', 'stopped' ), true );
+	}
+
+	private static function suppliers() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The AJAX handler has checked the price nonce; decode only a bounded string and sanitize each member below.
+		$raw = isset( $_POST['suppliers'] ) && is_string( $_POST['suppliers'] ) ? wp_unslash( $_POST['suppliers'] ) : '';
+		$values = '' === $raw ? array( self::field( 'supplier' ) ) : json_decode( $raw, true );
+		if ( ! is_array( $values ) || count( $values ) > 200 ) {
+			return array();
+		}
+		$suppliers = array();
+		foreach ( $values as $value ) {
+			if ( ! is_string( $value ) || strlen( $value ) > 255 || '' === sanitize_text_field( $value ) ) {
+				return array();
+			}
+			$suppliers[] = sanitize_text_field( $value );
+		}
+		return array_values( array_unique( $suppliers ) );
+	}
+
+	private static function start( $old ) {
+		global $wpdb;
+		if ( $old && ! self::terminal( $old ) ) {
+			return self::fail( __( 'A price update is already active. Stop or complete it first.', 'taxocommerce-suppliers' ) );
+		}
+		$suppliers = self::suppliers();
 		$sale = self::field( 'sale_margin' );
 		$regular = self::field( 'regular_margin' );
-		if ( '' === $supplier || ! is_numeric( $sale ) || ! is_numeric( $regular ) || ! is_finite( (float) $sale ) || ! is_finite( (float) $regular ) || (float) $sale < -99 || (float) $regular < (float) $sale || (float) $regular > 1000 ) {
-			return self::fail( __( 'Select one supplier and enter valid margins.', 'taxocommerce-suppliers' ) );
+		if ( ! $suppliers || ! is_numeric( $sale ) || ! is_numeric( $regular ) || ! is_finite( (float) $sale ) || ! is_finite( (float) $regular ) || (float) $sale < -99 || (float) $regular < (float) $sale || (float) $regular > 1000 ) {
+			return self::fail( __( 'Select one or more suppliers and enter valid margins.', 'taxocommerce-suppliers' ) );
 		}
 		$selection = self::field( 'selection' );
 		$country = strtoupper( self::field( 'country' ) );
 		$search = self::field( 's' );
 		$like = '%' . $wpdb->esc_like( $search ) . '%';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Snapshot the current filtered identities, never product content.
-		$ids = $wpdb->get_col( $wpdb->prepare(
-			"SELECT id FROM %i WHERE proveedor=%s AND (%s='' OR estado_seleccion=%s) AND (%s='' OR COALESCE(NULLIF(contexto_comercial,''),pais_origen)=%s) AND (%s='' OR nombre LIKE %s OR sku LIKE %s OR proveedor_id_externo LIKE %s) ORDER BY id ASC LIMIT %d",
-			TCSUP_Schema::catalog_table(), $supplier, $selection, $selection, $country, $country, $search, $like, $like, $like, self::MAX_ROWS + 1
-		) );
-		if ( $wpdb->last_error || ! is_array( $ids ) || ! $ids || count( $ids ) > self::MAX_ROWS ) {
-			return self::fail( __( 'No matching references, or more than 2,000 references. Narrow the filters and try again.', 'taxocommerce-suppliers' ) );
+		$ids = array();
+		foreach ( $suppliers as $supplier ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Snapshot only filtered identities, never product contents.
+			$matches = $wpdb->get_col( $wpdb->prepare(
+				"SELECT id FROM %i WHERE proveedor=%s AND (%s='' OR estado_seleccion=%s) AND (%s='' OR COALESCE(NULLIF(contexto_comercial,''),pais_origen)=%s) AND (%s='' OR nombre LIKE %s OR sku LIKE %s OR proveedor_id_externo LIKE %s) ORDER BY id ASC LIMIT %d",
+				TCSUP_Schema::catalog_table(), $supplier, $selection, $selection, $country, $country, $search, $like, $like, $like, self::MAX_ROWS - count( $ids ) + 1
+			) );
+			if ( $wpdb->last_error || ! is_array( $matches ) ) {
+				return self::fail( __( 'Server request failed.', 'taxocommerce-suppliers' ) );
+			}
+			$ids = array_merge( $ids, array_map( 'absint', $matches ) );
+			if ( count( $ids ) > self::MAX_ROWS ) {
+				return self::fail( __( 'More than 100,000 references. Narrow the filters and try again.', 'taxocommerce-suppliers' ) );
+			}
 		}
-		return array(
-			'token' => wp_generate_uuid4(), 'supplier' => $supplier, 'ids' => array_map( 'absint', $ids ),
-			'entries' => array(), 'position' => 0, 'applied' => 0, 'skipped' => 0, 'errors' => 0, 'phase' => 'preview',
+		$ids = array_values( array_unique( $ids ) );
+		sort( $ids, SORT_NUMERIC );
+		if ( ! $ids ) {
+			return self::fail( __( 'No supplier rows match the current filters.', 'taxocommerce-suppliers' ) );
+		}
+		$token = bin2hex( random_bytes( 16 ) );
+		$plan = array(
+			'token' => $token, 'owner' => get_current_user_id(), 'suppliers' => $suppliers,
+			'filters' => array( 'selection' => $selection, 'country' => $country, 's' => $search ),
+			'created' => time(), 'phase' => 'preview', 'paused' => false, 'total' => count( $ids ),
+			'position' => 0, 'previewed' => 0, 'ready' => 0, 'unchanged' => 0, 'excluded' => 0,
+			'applied' => 0, 'skipped' => 0, 'errors' => 0, 'inflight' => null,
 			'sale' => (float) $sale, 'regular' => (float) $regular, 'including_tax' => wc_prices_include_tax(),
 			'decimals' => wc_get_price_decimals(), 'currency' => get_woocommerce_currency(),
+			'level' => max( 1, min( 5, (int) ( self::field( 'speed' ) ?: 2 ) ) ),
+			'load' => array(), 'generation' => 0, 'due' => 0, 'message' => '', 'empty_batches' => 0,
 		);
+		if ( $old ) {
+			$history = self::history();
+			$summary = self::summary( $old );
+			$history[ $old['token'] ] = $summary;
+			self::persist( self::HISTORY, array_slice( $history, -20, null, true ) );
+		}
+		self::persist( self::IDS, array( 'token' => $token, 'ids' => $ids ) );
+		$plan = self::save( $plan );
+		if ( $old ) {
+			self::forget_report( $old );
+		}
+		return self::arm( $plan );
 	}
 
 	/** Resolve only unambiguous linked direct-sale products; never accept inventory. */
@@ -82,15 +217,19 @@ final class TCSUP_Price_Preview {
 		global $wpdb;
 		$row = TCSUP_Products::row( $id );
 		$entry = array(
-			'id' => $id, 'name' => (string) ( $row['nombre'] ?? '' ), 'sku' => (string) ( $row['sku'] ?? '' ),
+			'id' => $id, 'supplier' => (string) ( $row['proveedor'] ?? '' ), 'name' => (string) ( $row['nombre'] ?? '' ), 'sku' => (string) ( $row['sku'] ?? '' ),
 			'cost' => (string) ( $row[ $plan['including_tax'] ? 'precio_con_iva' : 'precio_sin_iva' ] ?? '' ),
 			'old_regular' => '', 'old_sale' => '', 'old_price' => '', 'regular' => '', 'sale' => '',
 			'status' => 'skip', 'reason' => __( 'Not eligible for direct-sale repricing.', 'taxocommerce-suppliers' ),
 		);
-		if ( ! $row || $plan['supplier'] !== (string) $row['proveedor'] || ! empty( $row['contexto_comercial'] ) || ! in_array( $row['estado_seleccion'], array( 'aceptado', 'publicado', 'actualizar' ), true ) || $plan['currency'] !== strtoupper( (string) $row['moneda'] ) ) {
+		if ( ! $row || ! in_array( (string) $row['proveedor'], $plan['suppliers'], true ) || ! empty( $row['contexto_comercial'] ) || ! in_array( $row['estado_seleccion'], array( 'aceptado', 'publicado', 'actualizar' ), true ) || $plan['currency'] !== strtoupper( (string) $row['moneda'] ) ) {
 			return $entry;
 		}
 		$product_id = absint( $row['object_id'] ?? 0 );
+		if ( ! $product_id ) {
+			$entry['reason'] = __( 'No linked WooCommerce product.', 'taxocommerce-suppliers' );
+			return $entry;
+		}
 		$product = $product_id && current_user_can( 'edit_post', $product_id ) ? wc_get_product( $product_id ) : false;
 		if ( ! $product || ! $product->is_type( 'simple' ) || 'trash' === $product->get_status() || get_post_meta( $product_id, '_tcsup_commercial_context', true ) ) {
 			return $entry;
@@ -99,7 +238,7 @@ final class TCSUP_Price_Preview {
 		$count = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE object_id=%d', TCSUP_Schema::catalog_table(), $product_id ) );
 		$linked = absint( get_post_meta( $product_id, '_seo_proveedor_catalogo_id', true ) );
 		$provider = (string) get_post_meta( $product_id, '_seo_proveedor', true );
-		if ( $wpdb->last_error || 1 !== (int) $count || ( $linked && $linked !== $id ) || ( '' !== $provider && 0 !== strcasecmp( $provider, $plan['supplier'] ) ) ) {
+		if ( $wpdb->last_error || 1 !== (int) $count || ( $linked && $linked !== $id ) || ( '' !== $provider && 0 !== strcasecmp( $provider, (string) $row['proveedor'] ) ) ) {
 			$entry['reason'] = __( 'Ambiguous supplier link.', 'taxocommerce-suppliers' );
 			return $entry;
 		}
@@ -117,7 +256,7 @@ final class TCSUP_Price_Preview {
 		}
 		$entry = array_merge( $entry, $prices );
 		$entry['product_id'] = $product_id;
-		$entry['fingerprint'] = hash( 'sha256', wp_json_encode( array( $row['proveedor'], $row['object_id'], $row['estado_seleccion'], $row['precio_sin_iva'], $row['precio_con_iva'], $row['iva_porcentaje'], $row['moneda'], $row['contexto_comercial'], $entry['old_regular'], $entry['old_sale'], $entry['old_price'] ) ) );
+		$entry['fingerprint'] = hash( 'sha256', wp_json_encode( array( $row['proveedor'], $row['object_id'], $row['estado_seleccion'], $row['precio_sin_iva'], $row['precio_con_iva'], $row['iva_porcentaje'], $row['moneda'], $row['contexto_comercial'], $row['pais_origen'] ?? '', $entry['old_regular'], $entry['old_sale'], $entry['old_price'] ) ) );
 		$expected_price = '' !== $entry['sale'] ? $entry['sale'] : $entry['regular'];
 		$entry['status'] = (float) $entry['old_regular'] === (float) $entry['regular'] && (float) $entry['old_price'] === (float) $expected_price && ( '' === $entry['old_sale'] ? '' === $entry['sale'] : '' !== $entry['sale'] && (float) $entry['old_sale'] === (float) $entry['sale'] ) ? 'unchanged' : 'ready';
 		$entry['reason'] = '';
@@ -146,87 +285,272 @@ final class TCSUP_Price_Preview {
 		}
 	}
 
-	private static function command( $operation ) {
-		if ( 'start' === $operation ) {
-			$plan = self::start();
-			if ( is_wp_error( $plan ) ) {
-				return $plan;
-			}
-		} else {
-			$plan = get_transient( self::key() );
-			if ( ! is_array( $plan ) || ! hash_equals( $plan['token'], self::field( 'token' ) ) ) {
-				return self::fail( __( 'Preview expired. Recalculate before applying prices.', 'taxocommerce-suppliers' ) );
-			}
+
+	private static function schedule( $plan ) {
+		$args = array( $plan['token'], (int) $plan['generation'] );
+		$due = max( time() + 1, (int) $plan['due'] );
+		if ( function_exists( 'as_schedule_single_action' ) && as_schedule_single_action( $due, self::HOOK, $args, self::GROUP, true ) ) {
+			return true;
 		}
-		$batch = array();
-		if ( 'cancel' === $operation ) {
-			delete_transient( self::key() );
-			return array( 'phase' => 'cancelled' );
+		return (bool) wp_next_scheduled( self::HOOK, $args ) || true === wp_schedule_single_event( $due, self::HOOK, $args );
+	}
+
+	private static function arm( $plan, $delay = 0 ) {
+		++$plan['generation'];
+		$plan['due'] = time() + max( 0, (int) $delay );
+		$plan['message'] = '';
+		$plan = self::save( $plan );
+		if ( ! self::schedule( $plan ) ) {
+			$plan['paused'] = true;
+			$plan['message'] = __( 'The background scheduler is unavailable.', 'taxocommerce-suppliers' );
+			$plan = self::save( $plan );
 		}
-		if ( 'preview' === $operation && 'preview' === $plan['phase'] ) {
-			foreach ( array_slice( $plan['ids'], $plan['position'], self::BATCH ) as $id ) {
-				$entry = self::entry( $id, $plan );
-				$batch[] = $entry;
-				if ( 'ready' === $entry['status'] ) {
-					$plan['entries'][] = $entry;
+		return $plan;
+	}
+
+	private static function active( $plan ) {
+		return in_array( $plan['phase'] ?? '', array( 'preview', 'apply' ), true ) && empty( $plan['paused'] );
+	}
+
+	private static function interrupted( $plan ) {
+		if ( null === $plan['inflight'] ) {
+			return $plan;
+		}
+		$position = (int) $plan['inflight'];
+		$rows = self::chunk( $plan, $position );
+		$entry = $rows[ $position % self::CHUNK ] ?? array();
+		// A persisted completed row is trustworthy; an uncertain write must never be replayed.
+		if ( ! in_array( $entry['result'] ?? '', array( 'applied', 'skipped', 'errors' ), true ) ) {
+			$entry['result'] = 'errors';
+			$entry['reason'] = __( 'Interrupted price write; review actual WooCommerce prices.', 'taxocommerce-suppliers' );
+			self::record( $plan, $position, $entry );
+		}
+		++$plan[ $entry['result'] ];
+		$plan['position'] = $position + 1;
+		$plan['inflight'] = null;
+		return self::save( $plan );
+	}
+
+	private static function step( $plan ) {
+		if ( null !== $plan['inflight'] ) {
+			$plan['paused'] = true;
+			$plan['message'] = __( 'Interrupted price write; review actual WooCommerce prices.', 'taxocommerce-suppliers' );
+			return self::save( $plan );
+		}
+		if ( $plan['including_tax'] !== wc_prices_include_tax() || $plan['decimals'] !== wc_get_price_decimals() || $plan['currency'] !== get_woocommerce_currency() ) {
+			$plan['paused'] = true;
+			$plan['message'] = __( 'Store price settings changed. Recalculate before applying prices.', 'taxocommerce-suppliers' );
+			return self::save( $plan );
+		}
+		$snapshot = get_option( self::IDS, array() );
+		if ( ( $snapshot['token'] ?? '' ) !== $plan['token'] || count( $snapshot['ids'] ?? array() ) !== $plan['total'] ) {
+			$plan['paused'] = true;
+			$plan['message'] = __( 'The price update is unavailable or has changed.', 'taxocommerce-suppliers' );
+			return self::save( $plan );
+		}
+		$window = TCSUP_Acceptance_Load::begin( $plan['level'], $plan['load'] );
+		$processed = 0;
+		$initial_errors = $plan['errors'];
+		while ( $plan['position'] < $plan['total'] && TCSUP_Acceptance_Load::can_continue( $window, $processed ) ) {
+			$position = $plan['position'];
+			if ( 'preview' === $plan['phase'] ) {
+				$entry = self::entry( $snapshot['ids'][ $position ], $plan );
+				self::record( $plan, $position, $entry );
+				++$plan[ 'skip' === $entry['status'] ? 'excluded' : $entry['status'] ];
+				++$plan['previewed'];
+			} else {
+				$rows = self::chunk( $plan, $position );
+				$entry = $rows[ $position % self::CHUNK ] ?? array();
+				if ( (int) ( $entry['id'] ?? 0 ) !== (int) $snapshot['ids'][ $position ] ) {
+					$plan['paused'] = true;
+					$plan['message'] = __( 'The price update is unavailable or has changed.', 'taxocommerce-suppliers' );
+					return self::save( $plan );
 				}
-				++$plan['position'];
+				if ( 'ready' === $entry['status'] ) {
+					$plan['inflight'] = $position;
+					$plan = self::save( $plan );
+					$result = self::apply_entry( $entry, $plan );
+					$entry['result'] = $result;
+					self::record( $plan, $position, $entry );
+					++$plan[ $result ];
+					$plan['inflight'] = null;
+				}
 			}
-			if ( $plan['position'] >= count( $plan['ids'] ) ) {
-				$plan['phase'] = 'confirm';
+			++$plan['position'];
+			++$processed;
+			$plan = self::save( $plan );
+		}
+		$plan['load'] = TCSUP_Acceptance_Load::finish( $window, $processed, $plan['errors'] - $initial_errors );
+		$plan['empty_batches'] = $processed ? 0 : $plan['empty_batches'] + 1;
+		if ( $plan['position'] >= $plan['total'] ) {
+			$plan['phase'] = 'preview' === $plan['phase'] ? 'confirm' : 'done';
+			$plan['message'] = '';
+		} elseif ( $plan['empty_batches'] >= 5 ) {
+			$plan['paused'] = true;
+			$plan['message'] = __( 'Paused due to memory pressure.', 'taxocommerce-suppliers' );
+		}
+		return self::save( $plan );
+	}
+
+	public static function tick( $token, $generation ) {
+		self::locked( static function () use ( $token, $generation ) {
+			$plan = self::state();
+			if ( ! self::active( $plan ) || $plan['token'] !== $token || (int) $plan['generation'] !== (int) $generation || $plan['due'] > time() ) {
+				return;
 			}
-		} elseif ( 'confirm' === $operation && 'confirm' === $plan['phase'] ) {
+			$previous = get_current_user_id();
+			wp_set_current_user( (int) $plan['owner'] );
+			try {
+				if ( get_current_user_id() !== (int) $plan['owner'] || ! self::allowed() ) {
+					$plan['paused'] = true;
+					$plan['message'] = __( 'You do not have permission to manage supplier products.', 'taxocommerce-suppliers' );
+					self::save( $plan );
+					return;
+				}
+				$plan = self::step( $plan );
+				if ( self::active( $plan ) ) {
+					self::arm( $plan, $plan['load']['delay'] ?? 0 );
+				}
+			} finally {
+				wp_set_current_user( $previous );
+			}
+		} );
+	}
+
+	public static function deactivate() {
+		self::locked( static function () {
+			$plan = self::state();
+			if ( self::active( $plan ) ) {
+				$plan['paused'] = true;
+				self::save( $plan );
+			}
+			wp_unschedule_hook( self::HOOK );
+			if ( function_exists( 'as_unschedule_all_actions' ) ) {
+				as_unschedule_all_actions( self::HOOK, array(), self::GROUP );
+			}
+		} );
+	}
+
+	private static function summary( $plan ) {
+		$keys = array( 'owner', 'suppliers', 'filters', 'created', 'updated', 'phase', 'paused', 'total', 'position', 'previewed', 'ready', 'unchanged', 'excluded', 'applied', 'skipped', 'errors', 'sale', 'regular', 'including_tax', 'currency', 'level', 'message' );
+		return array_intersect_key( $plan, array_fill_keys( $keys, true ) );
+	}
+
+	private static function view( $plan ) {
+		$history = array_values( array_reverse( array_filter( self::history(), static function ( $summary ) {
+			return (int) $summary['owner'] === get_current_user_id();
+		} ) ) );
+		if ( ! $plan || (int) $plan['owner'] !== get_current_user_id() ) {
+			return array( 'phase' => $plan && ! self::terminal( $plan ) ? 'busy' : 'idle', 'history' => $history );
+		}
+		$position = min( $plan['previewed'], $plan['position'] );
+		$rows = $position > 0 ? array_slice( self::chunk( $plan, $position - 1 ), -20 ) : array();
+		foreach ( $rows as &$row ) {
+			unset( $row['fingerprint'] );
+		}
+		unset( $row );
+		return array_merge( self::summary( $plan ), array(
+			'token' => $plan['token'], 'rows' => $rows, 'history' => $history,
+			'delayed' => self::active( $plan ) && time() > max( $plan['updated'], $plan['due'] ) + 120,
+			'report' => $plan['previewed'] > 0 && in_array( $plan['phase'], array( 'confirm', 'done', 'stopped' ), true ),
+		) );
+	}
+
+	private static function command( $operation ) {
+		$plan = self::state();
+		if ( 'status' === $operation ) {
+			return self::view( $plan );
+		}
+		if ( 'start' === $operation ) {
+			$plan = self::start( $plan );
+			return is_wp_error( $plan ) ? $plan : self::view( $plan );
+		}
+		if ( ! $plan || (int) $plan['owner'] !== get_current_user_id() || ! hash_equals( $plan['token'], self::field( 'token' ) ) || self::terminal( $plan ) ) {
+			return self::fail( __( 'The price update is unavailable or has changed.', 'taxocommerce-suppliers' ) );
+		}
+		if ( 'confirm' === $operation && 'confirm' === $plan['phase'] && $plan['ready'] > 0 ) {
 			$plan['phase'] = 'apply';
 			$plan['position'] = 0;
-		} elseif ( 'apply' === $operation && 'apply' === $plan['phase'] ) {
-			if ( $plan['including_tax'] !== wc_prices_include_tax() || $plan['decimals'] !== wc_get_price_decimals() || $plan['currency'] !== get_woocommerce_currency() ) {
-				return self::fail( __( 'Store price settings changed. Recalculate before applying prices.', 'taxocommerce-suppliers' ) );
-			}
-			foreach ( array_slice( $plan['entries'], $plan['position'], self::BATCH ) as $entry ) {
-				$result = self::apply_entry( $entry, $plan );
-				++$plan[ $result ];
-				$batch[] = array( 'id' => $entry['id'], 'status' => $result );
-				++$plan['position'];
-			}
-			if ( $plan['position'] >= count( $plan['entries'] ) ) {
-				$plan['phase'] = 'done';
-			}
-		} elseif ( 'start' !== $operation ) {
+			$plan['load'] = array();
+			$plan['empty_batches'] = 0;
+			$plan = self::arm( $plan );
+		} elseif ( 'pause' === $operation && self::active( $plan ) ) {
+			$plan['paused'] = true;
+			$plan = self::save( $plan );
+		} elseif ( 'resume' === $operation && in_array( $plan['phase'], array( 'preview', 'apply' ), true ) ) {
+			$plan = self::interrupted( $plan );
+			$plan['paused'] = false;
+			$plan['empty_batches'] = 0;
+			$plan = self::arm( $plan );
+		} elseif ( 'speed' === $operation ) {
+			$plan['level'] = max( 1, min( 5, (int) self::field( 'speed' ) ) );
+			$plan['load'] = array();
+			$plan = self::save( $plan );
+		} elseif ( 'cancel' === $operation ) {
+			$plan = self::interrupted( $plan );
+			$plan['phase'] = 'stopped';
+			$plan['paused'] = false;
+			$plan = self::save( $plan );
+		} else {
 			return self::fail( __( 'Invalid operation', 'taxocommerce-suppliers' ) );
 		}
-		if ( ! set_transient( self::key(), $plan, HOUR_IN_SECONDS ) && get_transient( self::key() ) !== $plan ) {
-			return self::fail( __( 'Server request failed.', 'taxocommerce-suppliers' ) );
-		}
-		return array(
-			'token' => $plan['token'], 'phase' => $plan['phase'], 'position' => $plan['position'],
-			'total' => in_array( $plan['phase'], array( 'preview', 'confirm' ), true ) ? count( $plan['ids'] ) : count( $plan['entries'] ),
-			'ready' => count( $plan['entries'] ), 'applied' => $plan['applied'], 'skipped' => $plan['skipped'], 'errors' => $plan['errors'],
-			'rows' => $batch, 'including_tax' => $plan['including_tax'], 'supplier' => $plan['supplier'], 'sale_margin' => $plan['sale'], 'regular_margin' => $plan['regular'],
-		);
+		return self::view( $plan );
 	}
 
 	public static function ajax() {
-		if ( ! ( current_user_can( 'manage_woocommerce' ) || current_user_can( 'manage_options' ) ) || ! current_user_can( 'edit_products' ) || ! class_exists( 'WooCommerce' ) ) {
+		if ( ! self::allowed() ) {
 			wp_send_json_error( array( 'message' => __( 'You do not have permission to manage supplier products.', 'taxocommerce-suppliers' ) ), 403 );
 		}
 		check_ajax_referer( 'tcsup_price_preview' );
-		global $wpdb;
-		$lock = 'tcsup_price_' . substr( hash( 'sha256', DB_NAME . '|' . $wpdb->prefix ), 0, 40 );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Serialize price preview requests and batch writes on this site.
-		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s,0)', $lock ) ) ) {
-			wp_send_json_error( array( 'message' => __( 'Another price request is active. Try again.', 'taxocommerce-suppliers' ) ), 409 );
-		}
-		try {
-			$result = self::command( self::field( 'operation' ) );
-		} catch ( Throwable $exception ) {
-			$result = self::fail( __( 'Server request failed.', 'taxocommerce-suppliers' ) );
-		} finally {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Release the session lock before sending JSON.
-			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
-		}
+		$result = self::locked( static function () {
+			return self::command( self::field( 'operation' ) );
+		} );
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
 		}
 		wp_send_json_success( $result );
+	}
+
+	public static function download() {
+		if ( ! self::allowed() ) {
+			wp_die( esc_html__( 'Access denied.', 'taxocommerce-suppliers' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'tcsup_price_update_report' );
+		$token = self::field( 'token' );
+		$result = self::locked( static function () use ( $token ) {
+			$plan = self::state();
+			if ( ! $plan || (int) $plan['owner'] !== get_current_user_id() || ! hash_equals( $plan['token'], $token ) || ! in_array( $plan['phase'], array( 'confirm', 'done', 'stopped' ), true ) ) {
+				return false;
+			}
+			$headers = array( 'id', 'supplier', 'sku', 'name', 'cost', 'old_regular', 'old_sale', 'old_price', 'regular', 'sale', 'status', 'result', 'reason', 'sale_margin', 'regular_margin', 'currency', 'including_tax' );
+			$handle = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Authenticated CSV response stream.
+			if ( ! $handle ) {
+				return false;
+			}
+			nocache_headers();
+			header( 'Content-Type: text/csv; charset=utf-8' );
+			header( 'Content-Disposition: attachment; filename="taxocommerce-price-update-' . gmdate( 'Y-m-d', $plan['created'] ) . '.csv"' );
+			fputcsv( $handle, $headers, ',', '"', '' );
+			for ( $i = 0; $i < $plan['previewed']; $i += self::CHUNK ) {
+				foreach ( self::chunk( $plan, $i ) as $entry ) {
+					$entry['sale_margin'] = $plan['sale'];
+					$entry['regular_margin'] = $plan['regular'];
+					$entry['currency'] = $plan['currency'];
+					$entry['including_tax'] = $plan['including_tax'] ? '1' : '0';
+					$line = array();
+					foreach ( $headers as $key ) {
+						$line[] = TCSUP_Inventory_Export::csv_cell( $entry[ $key ] ?? '' );
+					}
+					fputcsv( $handle, $line, ',', '"', '' );
+				}
+				wp_cache_delete( self::chunk_key( $plan['token'], intdiv( $i, self::CHUNK ) ), 'options' );
+			}
+			fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- End authenticated CSV response.
+			return true;
+		} );
+		if ( true !== $result ) {
+			wp_die( esc_html__( 'Server request failed.', 'taxocommerce-suppliers' ), '', array( 'response' => 400 ) );
+		}
+		exit;
 	}
 }
