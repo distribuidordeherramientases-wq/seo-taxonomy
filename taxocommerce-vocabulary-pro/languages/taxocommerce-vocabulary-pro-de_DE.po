@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.5\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.10\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4726,3 +4726,19 @@ msgstr "Keine Änderungen"
 #: includes/class-tcv-pro-ai-editorial.php
 msgid "Requiere revisión"
 msgstr "Prüfung erforderlich"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Exportar inventario de Vocabulary"
+msgstr "Vocabulary-Inventar exportieren"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Inventario de solo lectura: utiliza el ámbito, búsqueda, categoría y máximo de selección. Incluye los productos sin atributos o etiquetas. No ejecuta la auditoría ni usa IA."
+msgstr "Schreibgeschütztes Inventar: verwendet Umfang, Suche, Kategorie und Auswahlmaximum. Enthält Produkte ohne Attribute oder Schlagwörter. Führt weder eine Prüfung durch noch nutzt es KI."
+
+#: modules/vocabulary/includes/class-tcv-product-inventory.php
+msgid "No se pudo leer la selección de productos para el inventario."
+msgstr "Die Produktauswahl für das Inventar konnte nicht gelesen werden."
+
+#: modules/vocabulary/includes/class-tcv-manual.php
+msgid "En Productos, usa Exportar inventario de Vocabulary para descargar los atributos y etiquetas canónicos asignados a los productos publicados seleccionados. Respeta la categoría (incluidas las subcategorías), búsqueda y máximo; el catálogo completo ignora los filtros. Comprueba complete y los recuentos del JSON. El archivo es informativo y no se importa como catálogo portable."
+msgstr "Unter Produkte können Sie mit Vocabulary-Inventar exportieren die kanonischen Attribute und Schlagwörter der ausgewählten veröffentlichten Produkte herunterladen. Kategorie (einschließlich Unterkategorien), Suche und Maximum werden berücksichtigt; der Gesamtkatalog ignoriert die Filter. Prüfen Sie complete und die JSON-Zähler. Die Datei dient der Information und wird nicht als portabler Katalog importiert."
