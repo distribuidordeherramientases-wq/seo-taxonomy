@@ -2,6 +2,8 @@
 
 - Classifier bulk approval (#3548): review all proposals from the exact latest filtered analysis (up to 100 products) and apply them in small authenticated requests with progress and applied/skipped/error counts. Revalidate product text fingerprint, permissions, current proposal payload and state; skip stale, conflicting and already applied proposals. Keep individual approval and existing guarded writer. No deletion of product text; relocation requires separate evidence and verification (#3549).
 
+- Preflight: validate the existing local filter parser nonce at the point of use; run the official check against WordPress 7.2.
+
 ## [0.3.32] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
 
 - El registro técnico opcional en Core utiliza metadatos estáticos, sin gettext ni callbacks de traducción diferidos a init. Se conservan las traducciones administrativas y los procesos existentes.
