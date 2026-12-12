@@ -4599,3 +4599,163 @@ msgstr "Proceso interrumpido. Recarga y vuelve a iniciar; no se repiten las prop
 #: modules/vocabulary/includes/class-tcv-classifier-bulk.php
 msgid "No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión."
 msgstr "No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial tras Clasificador"
+msgstr "Revisión editorial tras Clasificador"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "No hay datos suficientes o vigentes para la revisión editorial."
+msgstr "No hay datos suficientes o vigentes para la revisión editorial."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Solo propuestas aplicadas y vigentes. La IA propone textos sin modificar el producto."
+msgstr "Solo propuestas aplicadas y vigentes. La IA propone textos sin modificar el producto."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Productos modificados por el Clasificador"
+msgstr "Productos modificados por el Clasificador"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial registrada"
+msgstr "Revisión editorial registrada"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Pendiente de revisión editorial"
+msgstr "Pendiente de revisión editorial"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Siguiente"
+msgstr "Siguiente"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Extracto"
+msgstr "Extracto"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Descripción"
+msgstr "Descripción"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Original"
+msgstr "Original"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Generar propuesta editorial con IA"
+msgstr "Generar propuesta editorial con IA"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "ID del producto"
+msgstr "ID del producto"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Consultar producto"
+msgstr "Consultar producto"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Sin cambios"
+msgstr "Sin cambios"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Requiere revisión"
+msgstr "Requiere revisión"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "No se pudo preparar el ciclo de productos."
+msgstr "No se pudo preparar el ciclo de productos."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "La selección supera 100.000 productos. Reduce el ámbito del ciclo."
+msgstr "La selección supera 100.000 productos. Reduce el ámbito del ciclo."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "No quedan productos en este ciclo. Reinicia el ciclo o cambia los filtros."
+msgstr "No quedan productos en este ciclo. Reinicia el ciclo o cambia los filtros."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "No se pudo guardar el índice de calidad del producto."
+msgstr "No se pudo guardar el índice de calidad del producto."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Productos que cumplen los filtros"
+msgstr "Productos que cumplen los filtros"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Productos por bloque de trabajo"
+msgstr "Productos por bloque de trabajo"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Orden de procesamiento"
+msgstr "Orden de procesamiento"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Calidad: de menor a mayor"
+msgstr "Calidad: de menor a mayor"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Calidad: de mayor a menor"
+msgstr "Calidad: de mayor a menor"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Última modificación: más recientes"
+msgstr "Última modificación: más recientes"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Última modificación: más antiguos"
+msgstr "Última modificación: más antiguos"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Último análisis: más antiguos primero"
+msgstr "Último análisis: más antiguos primero"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Nunca analizados"
+msgstr "Nunca analizados"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "ID ascendente"
+msgstr "ID ascendente"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Continuidad del procesamiento"
+msgstr "Continuidad del procesamiento"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Procesar un único bloque"
+msgstr "Procesar un único bloque"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Procesar todos los bloques hasta finalizar"
+msgstr "Procesar todos los bloques hasta finalizar"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Reiniciar ciclo de selección"
+msgstr "Reiniciar ciclo de selección"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "El bloque limita una ejecución o agrupa el recorrido completo; la velocidad regula los lotes PHP. El mismo ámbito y orden continúan el ciclo; cambiar filtros u orden prepara otro ciclo. Todos los productos ignora los filtros, no el tamaño del bloque."
+msgstr "El bloque limita una ejecución o agrupa el recorrido completo; la velocidad regula los lotes PHP. El mismo ámbito y orden continúan el ciclo; cambiar filtros u orden prepara otro ciclo. Todos los productos ignora los filtros, no el tamaño del bloque."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Calidad usa la última puntuación local de Auditor; los productos sin puntuación quedan al final. Último análisis prioriza los nunca analizados; Nunca analizados los selecciona exclusivamente."
+msgstr "Calidad usa la última puntuación local de Auditor; los productos sin puntuación quedan al final. Último análisis prioriza los nunca analizados; Nunca analizados los selecciona exclusivamente."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Ciclo de solo auditoría"
+msgstr "Ciclo de solo auditoría"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Ciclo de auditoría y mejora"
+msgstr "Ciclo de auditoría y mejora"
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasifica los productos seleccionados y propone atributos y etiquetas para Vocabulary. No modifica los datos hasta aprobar las propuestas."
+msgstr "Clasifica los productos seleccionados y propone atributos y etiquetas para Vocabulary. No modifica los datos hasta aprobar las propuestas."
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasificar productos"
+msgstr "Clasificar productos"
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Máximo de productos por ejecución"
+msgstr "Máximo de productos por ejecución"

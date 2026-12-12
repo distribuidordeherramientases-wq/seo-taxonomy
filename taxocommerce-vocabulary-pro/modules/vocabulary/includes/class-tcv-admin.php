@@ -133,9 +133,7 @@ final class TCV_Admin {
 
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     private static function classifier() {
-        // The integrated Products screen is the only bulk launch surface.
-        // Keep the old queue, individual reviews and filtered proposal list.
-        echo '<p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-auditor&auditor_scope=products' ) ) . '">' . esc_html__( 'Auditar y mejorar productos', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
+        // This screen only prepares and reviews classification proposals.
         // GET controls only which results are displayed; POST analysis is nonce-protected.
         // phpcs:disable WordPress.Security.NonceVerification.Recommended
         $filters = TCV_Classifier::sanitize_filters(
@@ -153,7 +151,7 @@ final class TCV_Admin {
             $categories = array();
         }
 
-        echo '<div class="tcv-panel">' . '<h2>' . esc_html__( 'Clasificador', 'taxocommerce-vocabulary-pro' ) . '</h2>' . '<p>' . esc_html__( 'El análisis filtrado prepara propuestas para revisión. La auditoría y mejora masiva se ejecutan desde Productos.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        echo '<div class="tcv-panel">' . '<h2>' . esc_html__( 'Clasificador', 'taxocommerce-vocabulary-pro' ) . '</h2>' . '<p>' . esc_html__( 'Clasifica los productos seleccionados y propone atributos y etiquetas para Vocabulary. No modifica los datos hasta aprobar las propuestas.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="tcv-filter">';
         echo '<input type="hidden" name="action" value="tcv_analyze_filtered">';
         wp_nonce_field( 'tcv_analyze_filtered' );
@@ -183,12 +181,12 @@ final class TCV_Admin {
             echo '<option value="' . esc_attr( $value ) . '" ' . selected( $filters['priority'], $value, false ) . '>' . esc_html( $label ) . '</option>';
         }
         echo '</select></label>';
-        echo '<label>' . esc_html__( 'Filas', 'taxocommerce-vocabulary-pro' ) . '<select name="rows">';
+        echo '<label>' . esc_html__( 'Máximo de productos por ejecución', 'taxocommerce-vocabulary-pro' ) . '<select name="rows">';
         foreach ( array(10,25,50,100) as $n ) {
             echo '<option value="' . esc_attr( $n ) . '" ' . selected( $filters['rows'], $n, false ) . '>' . esc_html( $n ) . '</option>';
         }
         echo '</select></label>';
-        echo '<div class="tcv-filter-actions">' . '<button class="button button-primary">' . esc_html__( 'Analizar filtro', 'taxocommerce-vocabulary-pro' ) . '</button>' . '</div>';
+        echo '<div class="tcv-filter-actions">' . '<button class="button button-primary">' . esc_html__( 'Clasificar productos', 'taxocommerce-vocabulary-pro' ) . '</button>' . '</div>';
         echo '</form></div>';
 
         $report = TCV_Classifier::last_report();

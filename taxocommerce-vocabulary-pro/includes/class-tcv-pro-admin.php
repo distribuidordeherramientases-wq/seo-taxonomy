@@ -27,6 +27,7 @@ final class TCV_Pro_Admin {
         $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
         if ( 'semantic-ai' === $tab ) {
             self::navigation( 'pro', 'semantic-ai' );
+            TCV_Pro_AI_Editorial::render();
             TCV_Pro_AI_Review::render();
         } else {
             \TaxoCommerce\Auditor\Admin::render();
@@ -50,7 +51,7 @@ final class TCV_Pro_Admin {
             array( 'audit', 'pages', __( 'Páginas', 'taxocommerce-vocabulary-pro' ) ),
             array( 'audit', 'posts', __( 'Posts', 'taxocommerce-vocabulary-pro' ) ),
             array( 'audit', 'faqs', 'FAQs' ),
-            array( 'vocabulary', 'classifier', __( 'Revisar propuestas', 'taxocommerce-vocabulary-pro' ) ),
+            array( 'vocabulary', 'classifier', __( 'Clasificador', 'taxocommerce-vocabulary-pro' ) ),
             array( 'vocabulary', 'io', __( 'Importar / Exportar', 'taxocommerce-vocabulary-pro' ) ),
             array( 'vocabulary', 'control', __( 'Control', 'taxocommerce-vocabulary-pro' ) ),
             array( 'vocabulary', 'auto-test', __( 'Autocheck de Vocabulary', 'taxocommerce-vocabulary-pro' ) ),
