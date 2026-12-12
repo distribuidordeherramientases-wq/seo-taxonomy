@@ -900,7 +900,7 @@ final class TCV_Classifier {
 
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     public static function sanitize_filters( $filters ) {
-        $coverage_allowed = array( 'missing_any','without_any','without_type','without_role','without_application','without_platform','without_subtype' );
+        $coverage_allowed = array( 'all','missing_any','without_any','without_type','without_role','without_application','without_platform','without_subtype' );
         $priority_allowed = array( 'all','p1','p2','p3','p4','p5' );
         $coverage = sanitize_key( (string) ( $filters['coverage'] ?? 'missing_any' ) );
         $priority = sanitize_key( (string) ( $filters['priority'] ?? 'all' ) );
@@ -928,7 +928,10 @@ final class TCV_Classifier {
         return $missing;
     }
 
-    private static function product_matches_filters( $product_id, $filters ) {
+    public static function product_matches_filters( $product_id, $filters ) {
+        if ( 'all' === $filters['coverage'] && 'all' === $filters['priority'] ) {
+            return true;
+        }
         $missing = self::missing_groups_for_product( $product_id );
         $coverage = $filters['coverage'];
         if ( 'missing_any' === $coverage && ! $missing ) {

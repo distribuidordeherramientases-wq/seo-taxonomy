@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.11\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.5\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4827,18 +4827,70 @@ msgstr "Produkte klassifizieren"
 msgid "Máximo de productos por ejecución"
 msgstr "Maximale Produkte pro Durchlauf"
 
-#: modules/vocabulary/includes/class-tcv-local-enrichment.php
-msgid "Exportar inventario de Vocabulary"
-msgstr "Vocabulary-Inventar exportieren"
+#: includes/class-tcv-pro-classifier-run.php
+msgid "No se pudo guardar o recuperar el informe del Clasificador."
+msgstr "Der Klassifizierungsbericht konnte nicht gespeichert oder abgerufen werden."
 
-#: modules/vocabulary/includes/class-tcv-local-enrichment.php
-msgid "Inventario de solo lectura: utiliza el ámbito, búsqueda, categoría y orden. Un bloque exporta los primeros productos del orden elegido; el modo continuo exporta toda la selección. No avanza ni reinicia los ciclos de auditoría o mejora. Incluye productos sin atributos o etiquetas. No utiliza IA."
-msgstr "Schreibgeschütztes Inventar: verwendet Umfang, Suche, Kategorie und Reihenfolge. Ein einzelner Block exportiert die ersten Produkte in der gewählten Reihenfolge; der kontinuierliche Modus exportiert die gesamte Auswahl. Prüf- oder Verbesserungszyklen werden weder fortgesetzt noch zurückgesetzt. Enthält Produkte ohne Attribute oder Schlagwörter. Nutzt keine KI."
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Bloques de revisión del Clasificador"
+msgstr "Prüfblöcke der Klassifizierung"
 
-#: modules/vocabulary/includes/class-tcv-product-inventory.php
-msgid "No se pudo leer la selección de productos para el inventario."
-msgstr "Die Produktauswahl für das Inventar konnte nicht gelesen werden."
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Los bloques de revisión se conservan; puedes cargar y aprobar cualquiera de los últimos 20 recorridos. Pausa el proceso o espera a que termine antes de aprobar."
+msgstr "Die Prüfblöcke bleiben erhalten. Sie können Blöcke der letzten 20 Durchläufe laden und genehmigen. Pausieren Sie den Prozess oder warten Sie auf seinen Abschluss."
 
-#: modules/vocabulary/includes/class-tcv-manual.php
-msgid "En Productos, usa Exportar inventario de Vocabulary para descargar los atributos y etiquetas canónicos asignados a los productos publicados. Respeta categoría (incluidas las subcategorías), búsqueda y orden. En modo de bloque único exporta el primer bloque; en modo continuo, toda la selección. No modifica los ciclos de auditoría o mejora. Comprueba complete y los recuentos del JSON. El archivo es informativo y no se importa como catálogo portable."
-msgstr "Unter Produkte können Sie mit Vocabulary-Inventar exportieren die kanonischen Attribute und Schlagwörter der veröffentlichten Produkte herunterladen. Kategorie (einschließlich Unterkategorien), Suche und Reihenfolge werden berücksichtigt. Der Einzelblockmodus exportiert den ersten Block; der kontinuierliche Modus die gesamte Auswahl. Prüf- und Verbesserungszyklen bleiben unverändert. Prüfen Sie complete und die JSON-Zähler. Die Datei dient der Information und wird nicht als portabler Katalog importiert."
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Bloque de revisión"
+msgstr "Prüfblock"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Cargar bloque de propuestas"
+msgstr "Vorschlagsblock laden"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Estado del Clasificador"
+msgstr "Klassifizierungsstatus"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificados:"
+msgstr "Klassifiziert:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Etiquetas propuestas:"
+msgstr "Vorgeschlagene Schlagwörter:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Atributos propuestos:"
+msgstr "Vorgeschlagene Attribute:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Omitidos:"
+msgstr "Übersprungen:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Último lote PHP:"
+msgstr "Letzter PHP-Batch:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificar todo el catálogo"
+msgstr "Gesamten Katalog klassifizieren"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Sin restricción de cobertura semántica"
+msgstr "Ohne Einschränkung der semantischen Abdeckung"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Productos por bloque de revisión"
+msgstr "Produkte pro Prüfblock"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificar todo ignora los filtros. Se recorren todos los productos del ámbito y se proponen etiquetas y atributos. El bloque de revisión agrupa propuestas; los lotes PHP se ajustan a la velocidad, duración y recursos disponibles. No hay un límite de productos por ejecución."
+msgstr "Die vollständige Klassifizierung ignoriert Filter. Alle Produkte im Umfang werden durchlaufen und Schlagwörter und Attribute vorgeschlagen. Prüfblöcke gruppieren Vorschläge; PHP-Batches passen sich Geschwindigkeit, Dauer und verfügbaren Ressourcen an. Es gibt kein Produktlimit pro Durchlauf."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Hay una auditoría o mejora en curso. Finalízala o cancélala desde Productos antes de iniciar la clasificación."
+msgstr "Eine Prüfung oder Verbesserung läuft. Beenden oder stornieren Sie diese unter Produkte, bevor Sie die Klassifizierung starten."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificación en curso. Gestiona este recorrido desde Clasificador."
+msgstr "Klassifizierung läuft. Verwalten Sie diesen Durchlauf unter Klassifizierung."

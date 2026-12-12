@@ -859,6 +859,7 @@ final class TCV_Local_Enrichment {
         $category = absint( $filters['category_id'] ?? 0 );
         $rows = min( 250, max( 1, absint( $filters['rows'] ?? 10 ) ?: 25 ) );
         $busy = in_array( $job['status'] ?? '', array( 'running', 'paused' ), true );
+        $classifier_review = class_exists( 'TCV_Pro_Classifier_Run', false ) && TCV_Pro_Classifier_Run::is_review( $job );
         $level = min( 5, max( 1, absint( $job['level'] ?? $audit_speed ) ) );
         $combined = $dashboard && has_filter( 'taxocommerce_auditor_inspect_product_for_enrichment' );
         $unified = $combined && self::unified_controls();
@@ -872,7 +873,9 @@ final class TCV_Local_Enrichment {
         if ( $dashboard && $audit_busy ) {
             echo '<p class="description">' . esc_html__( 'La auditoría de solo lectura está activa. Puede continuar mientras se ejecutan las mejoras; su informe representa lo leído en cada momento.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
-        if ( $busy && empty( $job['local_actions'] ) ) {
+        if ( $busy && $classifier_review ) {
+            echo '<p>' . esc_html__( 'Clasificación en curso. Gestiona este recorrido desde Clasificador.', 'taxocommerce-vocabulary-pro' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-vocabulary&tab=classifier' ) ) . '">' . esc_html__( 'Clasificador', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
+        } elseif ( $busy && empty( $job['local_actions'] ) ) {
             echo '<p><strong>' . esc_html__( 'Clasificación anterior:', 'taxocommerce-vocabulary-pro' ) . '</strong> ' .
                 esc_html( (string) ( $job['status'] ?? '' ) . ' · ' . absint( $job['processed'] ?? 0 ) . '/' . absint( $job['total'] ?? 0 ) ) . '</p>';
             echo '<p class="description">' . esc_html__( 'Cancela el recorrido anterior para iniciar una auditoría y mejora. Se conservan sus datos y resultados.', 'taxocommerce-vocabulary-pro' ) . '</p>';
@@ -973,7 +976,7 @@ final class TCV_Local_Enrichment {
         if ( $unified && $audit_busy ) {
             echo ' <button class="button" name="operation" value="audit_speed">' . esc_html__( 'Guardar velocidad de auditoría', 'taxocommerce-vocabulary-pro' ) . '</button>';
         }
-        if ( ! empty( $job['local_actions'] ) || in_array( $job['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ) {
+        if ( ! $classifier_review && ( ! empty( $job['local_actions'] ) || in_array( $job['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ) ) {
             $controls = array();
             $status = $job['status'] ?? '';
             if ( 'running' === $status && 'audit_improve' === ( $job['workflow'] ?? '' ) ) {

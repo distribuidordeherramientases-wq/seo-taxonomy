@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.11
+Stable tag: 0.1.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,6 +26,7 @@ and unchanged. Only the integrated package OR the two originals may be active.
   Canonical writers use a non-blocking MySQL/MariaDB session advisory lock.
   The database must support GET_LOCK/RELEASE_LOCK; unsupported writes fail closed.
 * Native read-only content audit of products, categories, posts, pages and FAQs.
+* Classifier: choose all published products or filtered scope, then choose review block size and speed. Classification continues in dynamic PHP batches until complete. Pause or finish before loading a review block and explicitly approving it. Proposals and product texts remain unchanged until authorized approval of assignments.
 * Progressive Products selection: choose scope, block size, ordering and single or continuous mode. Both audit and improvement have their own durable cycle. Changing scope/order or explicitly restarting rebuilds the selection (at most 100,000 IDs). An exhausted cycle never silently repeats. Scores reflect the existing local quality index; they populate progressively on successful audits, not from historical sample reports.
 * Optional editorial AI proposals after approved classification: in Semantic AI review, select changed products or enter an ID; preview original data and budget, explicitly request a proposal, then compare the replacement fields with the original. Results are private product metadata, not content edits.
 * No external requests or automatic AI calls. Existing optional integrations
@@ -49,8 +50,11 @@ This is a test candidate, not an automatic production upgrade.
 
 == Changelog ==
 
-= 0.1.11 =
+= 0.1.12 =
 * Export a read-only canonical product inventory from Products, respecting scope, category (including descendants), search, order and single/continuous selection. A single block starts at the beginning of a fresh selection; continuous exports all selected products. Never advances or resets audit/improvement cycles. JSON includes ID/SKU, canonical attributes and semantic assignments, classification state, empty records and completeness counters. No audit, AI, writes or dependency on Import-Export Pro. Issue #3564.
+
+= 0.1.11 =
+* Classifier catalogue or filtered traversal (#3568): remove the per-run row limit; prepare semantic and technical-attribute proposals for all published products or the selected search/category/coverage/priority. Unrestricted coverage includes products with complete semantic labels. Reuse the shared WP-Cron worker, five workload levels, adaptive batch size based on observed elapsed/PHP CPU time, memory protection, pause/resume/cancel and progress counters. Retain the report for every processed product in the existing run log; choose 10/25/50/100 products per review block, access the last 20 runs and approve only explicit, verified proposals through the existing guarded approval workflow. No automatic canonical assignments, product text edits or mandatory Auditor/AI dependency. Full scope uses the indexed ID cursor; filtered scope freezes up to 100,000 candidate IDs with explicit error above that safety ceiling. Preserve the legacy filtered request.
 
 = 0.1.10 =
 * Products: separate catalogue/filter scope, logical block (1–250) and single/continuous execution from the adaptive PHP workload. Order by last stored local audit quality, modification date, oldest audit, never audited or ID. Persist quality score and last successful audit date as private product metadata; no product content, commercial date or canonical assignments changed by read-only audits. Snapshot IDs once per audit/improvement cycle, persist its position, continue without repeated IDs, and require explicit restart for exhausted cycles. Preserve legacy entry points and current scoring rules. Unknown scores are last in quality ordering; oldest audit puts unknown first. Issue #3566.
