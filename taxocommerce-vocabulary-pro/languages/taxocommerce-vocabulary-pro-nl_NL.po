@@ -4790,3 +4790,71 @@ msgstr "Producten classificeren"
 #: modules/vocabulary/includes/class-tcv-admin.php
 msgid "Máximo de productos por ejecución"
 msgstr "Maximumaantal producten per uitvoering"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "No se pudo guardar o recuperar el informe del Clasificador."
+msgstr "Het classificatierapport kon niet worden opgeslagen of opgehaald."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Bloques de revisión del Clasificador"
+msgstr "Beoordelingsblokken van de classificatie"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Los bloques de revisión se conservan; puedes cargar y aprobar cualquiera de los últimos 20 recorridos. Pausa el proceso o espera a que termine antes de aprobar."
+msgstr "Beoordelingsblokken blijven behouden; u kunt blokken van de laatste 20 uitvoeringen laden en goedkeuren. Pauzeer het proces of wacht tot het voltooid is."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Bloque de revisión"
+msgstr "Beoordelingsblok"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Cargar bloque de propuestas"
+msgstr "Voorstelblok laden"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Estado del Clasificador"
+msgstr "Classificatiestatus"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificados:"
+msgstr "Geclassificeerd:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Etiquetas propuestas:"
+msgstr "Voorgestelde tags:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Atributos propuestos:"
+msgstr "Voorgestelde attributen:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Omitidos:"
+msgstr "Overgeslagen:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Último lote PHP:"
+msgstr "Laatste PHP-batch:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificar todo el catálogo"
+msgstr "De hele catalogus classificeren"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Sin restricción de cobertura semántica"
+msgstr "Zonder beperking van semantische dekking"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Productos por bloque de revisión"
+msgstr "Producten per beoordelingsblok"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificar todo ignora los filtros. Se recorren todos los productos del ámbito y se proponen etiquetas y atributos. El bloque de revisión agrupa propuestas; los lotes PHP se ajustan a la velocidad, duración y recursos disponibles. No hay un límite de productos por ejecución."
+msgstr "Alles classificeren negeert de filters. Alle producten binnen het bereik worden verwerkt en tags en attributen worden voorgesteld. Beoordelingsblokken groeperen voorstellen; PHP-batches passen zich aan de snelheid, duur en beschikbare middelen aan. Er is geen productlimiet per uitvoering."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Hay una auditoría o mejora en curso. Finalízala o cancélala desde Productos antes de iniciar la clasificación."
+msgstr "Er loopt een audit of verbetering. Voltooi of annuleer deze bij Producten voordat u de classificatie start."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificación en curso. Gestiona este recorrido desde Clasificador."
+msgstr "Classificatie in uitvoering. Beheer deze uitvoering vanuit Classificatie."
