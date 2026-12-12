@@ -83,6 +83,11 @@ final class TCT_Routing_Admin {
         return $items;
     }
 
+    /** Existing renderer sources for explicit, non-activating affiliate copies. */
+    public static function affiliate_renderers() {
+        return array('template-affiliate.php', 'template-product.php', 'template-product-desktop.php', 'template-product-mobile.php', 'template-pilot-vevor.php', 'template-product-us-desktop.php', 'template-product-us-mobile.php');
+    }
+
     public static function managed( $row ) {
         return is_object( $row )
             && ! empty( $row->is_active )
@@ -359,7 +364,7 @@ final class TCT_Routing_Admin {
                 'tct_source' => $editor_file,
                 // The code editor auto-associates only registered request
                 // keys. SEO page roles are assigned in this routing table.
-                'tct_assign' => isset( $request_defs[ $key ] ) ? $key : '',
+                'tct_assign' => 'affiliate' !== $key && isset( $request_defs[ $key ] ) ? $key : '',
             ) );
             echo '<tr><td><strong>' . esc_html( $item['label'] ) . '</strong>';
             echo '<br><code>' . esc_html( $key ) . '</code><br><small>' . esc_html( $item['group'] ) . '</small>';
@@ -393,8 +398,8 @@ final class TCT_Routing_Admin {
             submit_button( __( 'Guardar', 'taxocommerce-templates' ), 'secondary', 'submit', false, $installed ? array() : array( 'disabled' => 'disabled' ) );
             echo '</form></td><td>';
             if ( 'affiliate' === $key && ( ! $active || '' === $selected ) ) {
-                echo '<strong>' . esc_html__( 'WordPress / Tema (sin asignación)', 'taxocommerce-templates' ) . '</strong>'; 
-                echo '<br><code>template-product.php</code> / <code>template-pilot-vevor.php</code>';
+                echo '<strong>' . esc_html__( 'Por configurar', 'taxocommerce-templates' ) . '</strong>';
+                echo '<br><code>template-affiliate.php</code> &larr; <code>template-product.php</code> / <code>template-pilot-vevor.php</code>';
             } elseif ( ! $active || '' === $selected ) {
                 echo '' !== $selected
                     ? '<strong>Sin activar; archivo guardado</strong>'
@@ -425,11 +430,13 @@ final class TCT_Routing_Admin {
             }
             echo '<p><a href="' . esc_url( $editor_url ) . '">' . esc_html__( 'Ver archivo PHP', 'taxocommerce-templates' ) . '</a></p>';
             if ( 'affiliate' === $key ) {
-                foreach ( array( 'template-product.php', 'template-product-desktop.php', 'template-product-mobile.php', 'template-pilot-vevor.php', 'template-product-us-desktop.php', 'template-product-us-mobile.php' ) as $renderer ) {
+                echo '<details><summary>' . esc_html__( 'Ver archivo PHP', 'taxocommerce-templates' ) . ' (ES / US / DE / NL / FR)</summary>';
+                foreach ( self::affiliate_renderers() as $renderer ) {
                     if ( TCT_Router::path( $renderer ) ) {
                         echo '<p><a href="' . esc_url( TCT_Request_Admin::admin_url( 'editor', array( 'tct_source' => $renderer ) ) ) . '"><code>' . esc_html( $renderer ) . '</code></a></p>';
                     }
                 }
+                echo '</details>';
             }
             echo '</td></tr>';
         }
