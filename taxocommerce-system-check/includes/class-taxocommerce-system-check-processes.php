@@ -363,6 +363,11 @@ final class TaxoCommerce_System_Check_Processes {
 			}
 		}
 		$workers = self::workers();
+		// Active work first; leave paused/waiting jobs visible for recovery.
+		usort( $workers, static function ( $a, $b ) {
+			$priority = array( 'running' => 0, 'processing' => 0, 'waiting' => 1, 'paused' => 2 );
+			return ( $priority[ $a['status'] ?? '' ] ?? 3 ) <=> ( $priority[ $b['status'] ?? '' ] ?? 3 );
+		} );
 		$actions = self::actions();
 		$crons   = self::cron();
 		echo '<div class="wrap"><h2>' . esc_html__( 'Procesos de WordPress y WooCommerce', 'taxocommerce-system-check' ) . '</h2>';
@@ -391,7 +396,34 @@ final class TaxoCommerce_System_Check_Processes {
 			/* translators: %d: Number of jobs whose cancellation was requested or completed. */
 			echo '<p role="status">' . esc_html( sprintf( __( 'Operaciones de detención solicitadas o completadas: %d.', 'taxocommerce-system-check' ), $stopped ) ) . '</p>';
 		}
-		echo '<h3>' . esc_html__( 'Procesos de larga duración', 'taxocommerce-system-check' ) . '</h3>';
+
+		if ( class_exists( 'TaxoCommerce_System_Check_Active_Jobs', false ) ) {
+			echo '<h3>' . esc_html__( 'Ejecuciones PHP observadas ahora', 'taxocommerce-system-check' ) . '</h3>';
+			echo '<p class="description">' . esc_html__( 'Peticiones AJAX, acciones programadas y Cron observadas dentro de WordPress. Una petición aún listada tras una interrupción puede no seguir ejecutándose; estos registros no son procesos Linux ni permiten matar PHP. No se muestran argumentos ni credenciales.', 'taxocommerce-system-check' ) . '</p>';
+			$live = TaxoCommerce_System_Check_Active_Jobs::live();
+			echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Acción', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Responsable', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Origen', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Inicio UTC', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Observación', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
+			foreach ( $live as $entry ) {
+				$hook = (string) $entry['hook'];
+				$kind = (string) $entry['kind'];
+				$callback_hook = 'http' === $kind ? 'wp_ajax_' . $hook : $hook;
+				echo '<tr><td><code>' . esc_html( $hook ) . '</code></td><td>';
+				if ( $owner_available ) {
+					TaxoCommerce_System_Check_Process_Owner::render( TaxoCommerce_System_Check_Process_Owner::identify( $callback_hook ) );
+				}
+				echo '</td><td>' . esc_html( $kind ) . '</td><td>' . esc_html( gmdate( 'Y-m-d H:i:s', $entry['started'] ) ) . '</td><td>';
+				echo ! empty( $entry['stale'] )
+					? esc_html__( 'Sin cierre observado: verificar', 'taxocommerce-system-check' )
+					: esc_html__( 'Solicitud iniciada; finalización no confirmada', 'taxocommerce-system-check' );
+				echo '</td></tr>';
+			}
+			if ( ! $live ) {
+				echo '<tr><td colspan="5">' . esc_html__( 'Ninguna ejecución PHP observada en este instante.', 'taxocommerce-system-check' ) . '</td></tr>';
+			}
+			echo '</tbody></table>';
+		}
+		echo '<h3>' . esc_html__( 'Trabajos y escaneos registrados', 'taxocommerce-system-check' ) . '</h3>';
+		echo '<p class="description">' . esc_html__( 'Los estados running o waiting se leen de cada plugin y no confirman por sí solos que PHP esté ejecutándose. Detener solicita la parada compatible del plugin: no interrumpe una petición PHP ya iniciada.', 'taxocommerce-system-check' ) . '</p>';
+
 		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Trabajo', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Estado', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Detalle', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Responsable', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Acción', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Diagnóstico', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody>';
 		foreach ( $workers as $worker ) {
 			echo '<tr><td>' . esc_html( $worker['label'] ) . '</td><td>' . esc_html( $worker['status'] ) . '</td><td>' . esc_html( $worker['detail'] ?? '' ) . '</td><td>';
