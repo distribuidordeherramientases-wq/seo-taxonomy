@@ -83,6 +83,11 @@ final class TCT_Routing_Admin {
         return $items;
     }
 
+    /** Existing renderer sources for explicit, non-activating affiliate copies. */
+    public static function affiliate_renderers() {
+        return array('template-affiliate.php', 'template-product.php', 'template-product-desktop.php', 'template-product-mobile.php', 'template-pilot-vevor.php', 'template-product-us-desktop.php', 'template-product-us-mobile.php');
+    }
+
     public static function managed( $row ) {
         return is_object( $row )
             && ! empty( $row->is_active )
@@ -107,7 +112,7 @@ final class TCT_Routing_Admin {
         $visible = array();
         foreach ( $items as $key => $item ) {
             $managed = self::managed( isset( $mapping[ $key ] ) ? $mapping[ $key ] : null );
-            if ( 'managed' === $view && ! $managed ) {
+            if ( 'managed' === $view && ! $managed && 'affiliate' !== $key ) {
                 continue;
             }
             if ( 'pending' === $view && ( $managed || self::advanced( $item ) ) ) {
@@ -118,7 +123,7 @@ final class TCT_Routing_Admin {
             }
             if ( '' !== $search && false === stripos(
                 $key . ' ' . $item['label'] . ' ' . $item['group'] . ' ' . $item['native'] .
-                ' ' . ( isset( $mapping[ $key ] ) ? $mapping[ $key ]->template_file : '' ), $search
+                ' ' . ( isset( $mapping[ $key ] ) ? $mapping[ $key ]->template_file : '' ) . ( 'affiliate' === $key ? ' template-affiliate.php template-pilot-vevor.php' : '' ), $search
             ) ) {
                 continue;
             }
@@ -303,7 +308,7 @@ final class TCT_Routing_Admin {
         }
         echo '</nav>';
         echo '<p class="description">' . esc_html( 'managed' === $view
-            ? __( 'Solo aparecen relaciones con un archivo asignado y activo, incluso si el archivo falta. El catálogo completo permanece disponible.', 'taxocommerce-templates' )
+            ? __( 'Archivo asignado / respaldo', 'taxocommerce-templates' ) . ' · ' . __( 'Inventario completo, incluidos archivos internos WooCommerce y rutas todavía no configuradas.', 'taxocommerce-templates' )
             : ( 'pending' === $view
                 ? __( 'Tipos principales que aún no tienen una plantilla activa. Los fragmentos internos de WooCommerce están en «Todas».', 'taxocommerce-templates' )
                 : __( 'Inventario completo, incluidos archivos internos WooCommerce y rutas todavía no configuradas.', 'taxocommerce-templates' ) ) ) . '</p>';
@@ -354,11 +359,12 @@ final class TCT_Routing_Admin {
             $selected = $row ? (string) $row->template_file : '';
             $valid = '' !== $selected && (bool) TCT_Router::path( $selected );
             $active = $row && (int) $row->is_active;
-            $editor_url = TCT_Request_Admin::admin_url( 'designer', array(
-                'tct_source' => $valid ? $selected : '',
+            $editor_file = $valid ? $selected : ( 'affiliate' === $key && TCT_Router::path( 'template-affiliate.php' ) ? 'template-affiliate.php' : '' );
+            $editor_url = TCT_Request_Admin::admin_url( 'editor', array(
+                'tct_source' => $editor_file,
                 // The code editor auto-associates only registered request
                 // keys. SEO page roles are assigned in this routing table.
-                'tct_assign' => isset( $request_defs[ $key ] ) ? $key : '',
+                'tct_assign' => 'affiliate' !== $key && isset( $request_defs[ $key ] ) ? $key : '',
             ) );
             echo '<tr><td><strong>' . esc_html( $item['label'] ) . '</strong>';
             echo '<br><code>' . esc_html( $key ) . '</code><br><small>' . esc_html( $item['group'] ) . '</small>';
@@ -391,7 +397,10 @@ final class TCT_Routing_Admin {
             echo '</select> ';
             submit_button( __( 'Guardar', 'taxocommerce-templates' ), 'secondary', 'submit', false, $installed ? array() : array( 'disabled' => 'disabled' ) );
             echo '</form></td><td>';
-            if ( ! $active || '' === $selected ) {
+            if ( 'affiliate' === $key && ( ! $active || '' === $selected ) ) {
+                echo '<strong>' . esc_html__( 'Por configurar', 'taxocommerce-templates' ) . '</strong>';
+                echo '<br><code>template-affiliate.php</code><br><small>' . esc_html__( 'Archivo asignado / respaldo', 'taxocommerce-templates' ) . ': <code>template-product.php</code> / <code>template-pilot-vevor.php</code></small>';
+            } elseif ( ! $active || '' === $selected ) {
                 echo '' !== $selected
                     ? '<strong>Sin activar; archivo guardado</strong>'
                     : '<strong>Sin asignar: WordPress / Tema</strong>';
@@ -402,7 +411,7 @@ final class TCT_Routing_Admin {
             } else {
                 echo '<strong>' . esc_html__( 'Asignación activa', 'taxocommerce-templates' ) . '</strong>';
             }
-            if ( in_array( $key, array( 'taxonomy_product_cat', 'single_product', 'landing' ), true ) ) {
+            if ( in_array( $key, array( 'taxonomy_product_cat', 'single_product', 'landing', 'affiliate' ), true ) ) {
                 echo '<br>' . '<small>' . esc_html__( 'VEVOR US/DE/NL/FR: ruta especializada con prioridad.', 'taxocommerce-templates' ) . '</small>';
             }
             echo '</td><td>';
@@ -420,6 +429,15 @@ final class TCT_Routing_Admin {
                 TCT_Designs::create_form( $key, 'pending' === $view ? 'Crear plantilla' : 'Editar');
             }
             echo '<p><a href="' . esc_url( $editor_url ) . '">' . esc_html__( 'Ver archivo PHP', 'taxocommerce-templates' ) . '</a></p>';
+            if ( 'affiliate' === $key ) {
+                echo '<details><summary>' . esc_html__( 'Ver archivo PHP', 'taxocommerce-templates' ) . ' (ES / US / DE / NL / FR)</summary>';
+                foreach ( self::affiliate_renderers() as $renderer ) {
+                    if ( TCT_Router::path( $renderer ) ) {
+                        echo '<p><a href="' . esc_url( TCT_Request_Admin::admin_url( 'editor', array( 'tct_source' => $renderer ) ) ) . '"><code>' . esc_html( $renderer ) . '</code></a></p>';
+                    }
+                }
+                echo '</details>';
+            }
             echo '</td></tr>';
         }
         echo '</tbody></table></div>';

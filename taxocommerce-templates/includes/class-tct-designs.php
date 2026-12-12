@@ -93,12 +93,13 @@ final class TCT_Designs {
         if ('' === $file && 'affiliate' === $key && TCT_Router::path('template-affiliate.php')) {
             $file = 'template-affiliate.php';
         }
+        $countries = 'affiliate' === $key ? self::COUNTRIES : array('ES');
         $id = wp_generate_uuid4();
         $all[ $id ] = array(
             'id' => $id,
             'route' => $key,
-            'name' => self::name_for( $items[ $key ]['label'], array( 'ES' ), count( $all ) + 1 ),
-            'countries' => array( 'ES' ),
+            'name' => self::name_for( $items[ $key ]['label'], $countries, count( $all ) + 1 ),
+            'countries' => $countries,
             'file' => $file,
             'active' => false,
             'layouts' => array(),
@@ -377,6 +378,15 @@ final class TCT_Designs {
         echo '<button class="button" type="button" data-tct-device="mobile" aria-pressed="false">' . esc_html__( 'Móvil', 'taxocommerce-templates' ) . '</button>' . '</div>';
         echo '<div class="tct-front-columns">' . '<section class="tct-front-panel">' . '<h3>' . esc_html__( 'Módulos disponibles', 'taxocommerce-templates' ) . '</h3>' . '<ul id="tct-front-available-list" class="tct-front-list">' . '</ul>' . '</section>';
         echo '<section class="tct-front-panel">' . '<h3>' . esc_html__( 'Composición de la plantilla', 'taxocommerce-templates' ) . '</h3>' . '<ul id="tct-front-selected-list" class="tct-front-list">' . '</ul>' . '</section>' . '</div>';
+        if ('affiliate' === $design['route']) {
+            echo '<details><summary>' . esc_html__( 'Ver archivo PHP', 'taxocommerce-templates' ) . ' (ES / US / DE / NL / FR)</summary>';
+            foreach (TCT_Routing_Admin::affiliate_renderers() as $renderer) {
+                if (TCT_Router::path($renderer)) {
+                    echo '<p><a href="' . esc_url(TCT_Request_Admin::admin_url('editor', array('tct_source' => $renderer))) . '"><code>' . esc_html($renderer) . '</code></a></p>';
+                }
+            }
+            echo '</details>';
+        }
         if ( $design['file'] && TCT_Router::path( $design['file'] ) ) {
             echo '<p><a href="' . esc_url( TCT_Request_Admin::admin_url( 'editor', array(
                 'tct_source' => $design['file'],
