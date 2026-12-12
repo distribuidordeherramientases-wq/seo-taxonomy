@@ -7,6 +7,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/class-tcd-technical.php';
+require_once __DIR__ . '/class-tcd-lexical.php';
 
 final class TaxoCommerce_Dependiente_Sources {
     const GROUP_TAXONOMIES = array( 'tc_tipo', 'tc_rol', 'tc_semantic_tag' );
@@ -21,8 +22,8 @@ final class TaxoCommerce_Dependiente_Sources {
             ),
             2 => array(
                 'key'=>'v2_l2_inventory','name'=>'Inventario y producto',
-                'source'=>'Productos publicados',
-                'objective'=>'Aprender qué es cada producto, su identidad, marca, categorías y clasificación semántica.',
+                'source'=>'Productos publicados: título, excerpt, descripción completa, SKU, etiquetas, atributos, marcas y categorías',
+                'objective'=>'Conocer la identidad y garantizar la recuperación textual de los campos del catálogo antes del aprendizaje semántico. Registrar huellas por campo y examinar términos de la fuente, no solo el título.',
             ),
             3 => array(
                 'key'=>'v2_l3_type_role','name'=>'TIPO y ROL',
@@ -706,6 +707,11 @@ final class TaxoCommerce_Dependiente_Sources {
             $facts['tags_detail'] = self::object_term_details( $id, array( 'product_tag' ) );
             $facts['short_description'] = wp_strip_all_tags( (string) $product->get_short_description() );
             $facts['vocabulary'] = self::vocabulary_for_object( 'product', $id );
+            if ( 2 === $lesson ) {
+                // Record complete native sources before the legacy preview is truncated.
+                // The catalogue is the lexical corpus; do not duplicate its descriptions.
+                $facts['lexical'] = TaxoCommerce_Dependiente_Lexical::snapshot( TaxoCommerce_Dependiente_Lexical::fields( $product ) );
+            }
             if ( in_array( $lesson, array( 4, 9 ), true ) ) {
                 $facts['features'] = self::product_features( $id, $product );
                 $facts['technical'] = TaxoCommerce_Dependiente_Technical::extract( $title, (string) $product->get_short_description(), (string) $post->post_content, $facts['features']['attribute_labels'] ?? array(), $facts['tags_detail'] );

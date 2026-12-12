@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.75
+Stable tag: 0.3.76
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ TaxoCommerce Assistant builds searchable product knowledge from the site's WooCo
 
 = Key Features =
 
-* L1-L10: bounded, auditable learning steps with source snapshots and quality checks. Run any lesson individually; M11 can also be started independently. L4 and L9 learn and verify source-backed technical specifications.
+* L1-L10: bounded, auditable learning steps with source snapshots and quality checks. L2 verifies textual recovery against complete native product fields without copying the entire catalogue. Run any lesson individually; M11 can also be started independently. L4 and L9 learn and verify source-backed technical specifications.
 * M11: semantic interpretation and relevance evaluation; uncertain matches can ask for clarification.
 * M12: automatic incremental maintenance and a manual continuous-training control. Re-examine changed products, product categories, pages, posts and available semantic sources with independent progress and audit records.
 * Search shortcode: [taxocommerce_dependiente_moderno].
@@ -70,6 +70,9 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.76 =
+* L2 native textual recovery (#3532): read full title, excerpt, product description, SKU, native tags, attributes, categories and brands before preview truncation. Keep the original WooCommerce catalogue as the lexical corpus, with compact source-field fingerprints and a single portable receipt per learned product revision, not duplicated descriptions. Retrieve original customer words independently of semantic rewriting, verify terms across native fields and preserve L4/L9 technical constraints. L2 samples up to three independent source-field probes per product; report receipt failures, changed sources, bounded candidate retrieval and source rank separately. M12 and individual product refresh use the same material. Only previous L2 reports are invalidated; no other lesson is reset or automatically launched. Native query pools and candidate checks are bounded; production-scale latency and coverage require validation on staging.
 
 = 0.3.75 =
 * Technical learning and individual lessons (#3525): freeze source-backed typed specifications from title, excerpt, complete product description, native attributes and labelled tags before the legacy preview truncation; normalize units and report contradictions. L4 stores and examines product feature signals rather than title identity, reports coverage and missing evidence; L9 reserves typed signals and evaluates family plus verified conditions without forcing the original SKU. Explicit exact technical requests exclude incompatible or unverified live candidates; broad requests retain prior ranking. Individual L1-L10 and M11 runs preserve the original course, use existing CPU limits and new snapshots, stop at the selected lesson and retain other lessons, active identical memory and audit history. M12 uses the same extractor; no automatic full reset or catalog writes. Re-run L4 and L9, and optionally L8/L10 for fresh regression reports.
