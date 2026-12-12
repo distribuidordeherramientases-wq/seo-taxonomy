@@ -139,7 +139,7 @@ dht_template_render_header();
 <?php echo wp_json_encode(array('@context' => 'https://schema.org', '@graph' => $json_graph), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>
 </script>
 
-<main class="hub-page cluster-page dht-desktop-template">
+<main class="hub-page cluster-page <?php echo esc_attr( ! empty( $taxocommerce_templates_structure_mobile ) ? 'dht-mobile-template' : 'dht-desktop-template' ); ?>">
 <?php while (have_posts()) : the_post(); ?>
     <header class="hub-hero">
         <div class="hub-container hub-hero-grid<?php echo $hero_image ? '' : ' hub-hero-grid--text-only'; ?>">
@@ -195,7 +195,7 @@ dht_template_render_header();
                     <p>Accede a las páginas especializadas y continúa hacia categorías concretas del catálogo.</p>
                 </div>
 
-                <div class="hub-grid dht-desktop-grid">
+                <div class="hub-grid <?php echo esc_attr( ! empty( $taxocommerce_templates_structure_mobile ) ? 'dht-mobile-rail' : 'dht-desktop-grid' ); ?>">
                     <?php foreach ($hub_ids as $hub_id) : ?>
                         <?php
                         $title   = get_the_title($hub_id);
@@ -236,7 +236,7 @@ dht_template_render_header();
                     <h2>Categorías destacadas</h2>
                 </div>
 
-                <div class="hub-grid hub-category-grid dht-desktop-category-grid">
+                <div class="hub-grid hub-category-grid <?php echo esc_attr( ! empty( $taxocommerce_templates_structure_mobile ) ? 'dht-mobile-category-grid' : 'dht-desktop-category-grid' ); ?>">
                     <?php foreach ($category_ids as $category_id) : ?>
                         <?php
                         $term = get_term($category_id, 'product_cat');
