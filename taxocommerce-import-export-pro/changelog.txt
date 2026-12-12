@@ -1,3 +1,9 @@
+= 0.1.11 (2026-12-12) =
+* Filter both product CSV exports by exact category and status; detailed export adds a read-only JSON snapshot of all native attributes, including local attributes outside the sampled schema. Preserve resumable jobs and original CSV. Issue #3553.
+
+= 0.1.10 (2026-12-11) =
+* Support external product URLs, button text and validated simple-to-external conversion. Issue #3503.
+
 = 0.1.9 (2026-12-08) =
 * Remove unnecessary gettext and deferred translation callbacks from technical Core registration; retain admin translations and plugin functions. Issue #3433. Skip local MO preload on ordinary public requests.
 

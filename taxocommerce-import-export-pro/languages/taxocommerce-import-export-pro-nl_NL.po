@@ -1,7 +1,7 @@
 # TaxoCommerce Import-Export Pro gettext catalog.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.6\n"
+"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.11\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-03 00:00+0000\n"
 "PO-Revision-Date: 2026-12-03 00:00+0000\n"
@@ -1332,3 +1332,27 @@ msgstr "Het land kon niet worden opgeslagen."
 msgid "La columna country_code permite importar y exportar el país de páginas, entradas, productos y categorías. Usa códigos de dos letras; si falta la columna o la celda está vacía, se conserva el país existente. Es la única excepción de metadatos protegidos."
 msgstr "De kolom country_code importeert en exporteert het land voor pagina’s, berichten, producten en categorieën. Gebruik tweelettercodes; ontbreekt de kolom of is de cel leeg, dan blijft het bestaande land behouden. Dit is de enige uitzondering voor beschermde metadata."
 
+
+#: includes/class-admin.php
+msgid "Categoría"
+msgstr "Categorie"
+
+#: includes/class-admin.php
+msgid "Todas las categorías"
+msgstr "Alle categorieën"
+
+#: includes/class-admin.php
+msgid "Generar CSV detallado (atributos)"
+msgstr "Gedetailleerde CSV genereren (attributen)"
+
+#: includes/class-admin.php
+msgid "CSV detallado (atributos)"
+msgstr "Gedetailleerde CSV (attributen)"
+
+#: includes/class-csv.php
+msgid "Categoría de producto no válida."
+msgstr "Ongeldige productcategorie."
+
+#: includes/class-manual.php
+msgid "En Productos WooCommerce, combina estado y categoría exacta (sin subcategorías). El CSV detallado añade attributes_detail_json con todos los atributos reales; esta columna es informativa y no se importa automáticamente. Descarga el archivo anterior antes de generar otro."
+msgstr "Combineer bij WooCommerce-producten de status en exacte categorie (zonder subcategorieën). De gedetailleerde CSV voegt attributes_detail_json toe met alle werkelijke attributen; deze kolom is informatief en wordt niet automatisch geïmporteerd. Download het vorige bestand voordat u een nieuw bestand genereert."

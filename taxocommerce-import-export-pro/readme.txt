@@ -5,7 +5,7 @@ Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.10
+Stable tag: 0.1.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,7 @@ Independent CSV batch import and export for WordPress and WooCommerce.
 TaxoCommerce Import-Export Pro includes its own native CSV engine derived from Lite. Lite, Core and the original Import-Export plugin are not required. Each direction has separate blocks for pages, products, WordPress categories, posts, product categories, post tags and product tags.
 
 = Features =
+* Product exports share an exact category filter and publication status. The detailed CSV adds `attributes_detail_json` (all local/global attributes and actual values, read-only analysis column); standard CSV retains the existing schema. Download the previous CSV before replacing either mode.
 * Filter product and page CSV exports by publication status. For pages, scheduled and trashed records can also be exported explicitly; the default scope remains published, draft, pending and private. The selector stays visible during and after a job; once completed, download the result and directly archive and generate another filtered CSV. Other content blocks remain unchanged.
 * One or multiple CSVs per fixed content block; explicit batch upload and selected-file summary, up to 20 per submission in natural filename order.
 * Automatic field recognition within the chosen fixed content type, create/update by native identity, read-only preflight of the entire queue and explicit write confirmation.
@@ -52,6 +53,10 @@ No. It adapts row batches and pacing to the PHP worker's CPU, memory and time.
 No. It performs bounded local static checks and reports findings. Official Plugin Check and real functional testing remain necessary.
 
 == Changelog ==
+
+= 0.1.11 =
+* Category filtering for both product export modes and complete attribute detail. Issue #3553.
+
 
 = 0.1.9 =
 * Register technical Core metadata without gettext; skip bundled translation preload on ordinary storefront requests. Preserve admin menus, CSV jobs and existing catalogs. Issue #3433.

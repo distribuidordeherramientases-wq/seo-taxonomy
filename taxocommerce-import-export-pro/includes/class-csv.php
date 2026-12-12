@@ -544,6 +544,9 @@ final class CSV {
 	}
 
 	public static function export_value( $type, $id, $field ) {
+		if ( 'product' === $type && 'attributes_detail_json' === $field ) {
+			return NativeFields::export_attributes_detail( wc_get_product( $id ) );
+		}
 		if ( 'country_code' === $field || 0 === strpos( $field, 'meta:' ) || 0 === strpos( $field, 'attr:' ) ) {
 			$product = 'product' === $type ? wc_get_product( $id ) : null;
 			return NativeFields::export( $type, $id, $field, $product );
@@ -695,12 +698,33 @@ final class CSV {
 		return $labels;
 	}
 
+	/** Validate the exact product category; zero is the legacy unfiltered scope. */
+	public static function product_export_category( $category ) {
+		if ( is_int( $category ) && 0 === $category ) {
+			return 0;
+		}
+		$term = is_int( $category ) && $category > 0 ? get_term( $category, 'product_cat' ) : false;
+		return $term && ! is_wp_error( $term ) ? $category : new \WP_Error( 'category_invalid', __( 'Categoría de producto no válida.', 'taxocommerce-import-export-pro' ) );
+	}
+
 	/** Batch IDs from standard APIs; no SEO tables, custom taxonomies or direct SQL. */
-	public static function export_ids( $type, $page, $per_page = 200, $product_status = 'all' ) {
+	public static function export_ids( $type, $page, $per_page = 200, $product_status = 'all', $category = 0 ) {
 		if ( 'product' === $type ) {
 			$statuses = self::product_export_statuses( $product_status );
 			if ( is_wp_error( $statuses ) ) {
 				return $statuses;
+			}
+			$category = self::product_export_category( $category );
+			if ( is_wp_error( $category ) ) {
+				return $category;
+			}
+			if ( $category ) {
+				return get_posts( array(
+					'post_type' => 'product', 'post_status' => $statuses, 'numberposts' => $per_page,
+					'offset' => ( $page - 1 ) * $per_page, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids',
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Exact native category scope, bounded ID pages.
+					'tax_query' => array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array( $category ), 'include_children' => false ) ),
+				) );
 			}
 			return wc_get_products( array( 'limit' => $per_page, 'page' => $page, 'status' => $statuses, 'return' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) );
 		}

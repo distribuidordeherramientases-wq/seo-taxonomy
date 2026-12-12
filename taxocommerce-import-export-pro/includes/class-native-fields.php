@@ -300,6 +300,40 @@ final class NativeFields {
 	}
 
 	/** Export only scalar values; never serialize arrays or internal WC metadata. */
+	/** Complete read-only snapshot, including local attributes outside the sampled schema. */
+	public static function export_attributes_detail( $product ) {
+		$rows = array();
+		if ( $product ) {
+			foreach ( (array) $product->get_attributes() as $attribute ) {
+				if ( ! $attribute instanceof \WC_Product_Attribute ) {
+					continue;
+				}
+				$name = $attribute->get_name();
+				$global = $attribute->is_taxonomy();
+				$values = array();
+				foreach ( $attribute->get_options() as $option ) {
+					if ( $global ) {
+						// get_terms() on WC_Product_Attribute may create missing terms; read IDs only.
+						$term = is_numeric( $option ) ? get_term( (int) $option, $name ) : false;
+						$values[] = $term && ! is_wp_error( $term ) ? array( 'id' => (int) $term->term_id, 'slug' => $term->slug, 'name' => $term->name ) : array( 'unresolved' => $option );
+					} else {
+						$values[] = (string) $option;
+					}
+				}
+				$rows[] = array(
+					'name' => $name, 'label' => $global && function_exists( 'wc_attribute_label' ) ? wc_attribute_label( $name ) : $name,
+					'global' => $global, 'values' => $values, 'visible' => $attribute->get_visible(),
+					'variation' => $attribute->get_variation(), 'position' => $attribute->get_position(),
+				);
+			}
+		}
+		$json = wp_json_encode( $rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+		if ( false === $json ) {
+			throw new \RuntimeException( 'Attribute snapshot encoding failed.' );
+		}
+		return $json;
+	}
+
 	public static function export( $type, $id, $field, $product = null ) {
 		if ( 'country_code' === $field && self::supports_country( $type ) ) {
 			$term = in_array( $type, array( 'product_cat', 'category' ), true );

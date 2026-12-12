@@ -1,7 +1,7 @@
 # TaxoCommerce Import-Export Pro gettext catalog.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.6\n"
+"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.11\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-03 00:00+0000\n"
 "PO-Revision-Date: 2026-12-03 00:00+0000\n"
@@ -1332,3 +1332,27 @@ msgstr "Das Land konnte nicht gespeichert werden."
 msgid "La columna country_code permite importar y exportar el país de páginas, entradas, productos y categorías. Usa códigos de dos letras; si falta la columna o la celda está vacía, se conserva el país existente. Es la única excepción de metadatos protegidos."
 msgstr "Die Spalte country_code importiert und exportiert das Land von Seiten, Beiträgen, Produkten und Kategorien. Verwenden Sie zweistellige Codes; fehlt die Spalte oder ist die Zelle leer, bleibt das vorhandene Land erhalten. Dies ist die einzige Ausnahme für geschützte Metadaten."
 
+
+#: includes/class-admin.php
+msgid "Categoría"
+msgstr "Kategorie"
+
+#: includes/class-admin.php
+msgid "Todas las categorías"
+msgstr "Alle Kategorien"
+
+#: includes/class-admin.php
+msgid "Generar CSV detallado (atributos)"
+msgstr "Detaillierte CSV erstellen (Attribute)"
+
+#: includes/class-admin.php
+msgid "CSV detallado (atributos)"
+msgstr "Detaillierte CSV (Attribute)"
+
+#: includes/class-csv.php
+msgid "Categoría de producto no válida."
+msgstr "Ungültige Produktkategorie."
+
+#: includes/class-manual.php
+msgid "En Productos WooCommerce, combina estado y categoría exacta (sin subcategorías). El CSV detallado añade attributes_detail_json con todos los atributos reales; esta columna es informativa y no se importa automáticamente. Descarga el archivo anterior antes de generar otro."
+msgstr "Unter WooCommerce-Produkte lassen sich Status und genaue Kategorie (ohne Unterkategorien) kombinieren. Die detaillierte CSV ergänzt attributes_detail_json mit allen tatsächlichen Attributen; diese Spalte dient der Information und wird nicht automatisch importiert. Laden Sie die vorherige Datei herunter, bevor Sie eine neue erstellen."

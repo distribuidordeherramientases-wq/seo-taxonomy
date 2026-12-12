@@ -15,6 +15,7 @@ final class Manual {
 			__( 'Pausa, cambia la velocidad o reanuda desde el punto de control. Si hay una interrupción, revisa los registros guardados antes de reanudar. Los errores de escritura detienen el lote: los cambios ya realizados no se deshacen automáticamente.', 'taxocommerce-import-export-pro' ),
 			__( 'En Exportar CSV genera un archivo por tipo mediante bloques. Se incluyen automáticamente todos los campos compatibles del bloque; descarga el CSV cuando termine. Archivar y limpiar conserva los últimos cinco informes por bloque y elimina únicamente sus archivos temporales.', 'taxocommerce-import-export-pro' ),
 			__( 'En Exportar CSV, el selector de estado de los productos siempre está visible. Todos los estados incluye publicados, borradores, pendientes y privados. Durante un trabajo activo o pausado el filtro está bloqueado. Al finalizar, descarga el CSV y elige otro estado; Archivar y generar nuevo CSV conserva el informe anterior y sustituye su archivo temporal.', 'taxocommerce-import-export-pro' ),
+			__( 'En Productos WooCommerce, combina estado y categoría exacta (sin subcategorías). El CSV detallado añade attributes_detail_json con todos los atributos reales; esta columna es informativa y no se importa automáticamente. Descarga el archivo anterior antes de generar otro.', 'taxocommerce-import-export-pro' ),
 		) as $item ) {
 			echo '<li>' . esc_html( $item ) . '</li>';
 		}
