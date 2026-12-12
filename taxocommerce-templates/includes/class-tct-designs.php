@@ -141,7 +141,11 @@ final class TCT_Designs {
         if ( ! isset( $all[ $id ] ) ) { self::redirect( 'Plantilla desconocida.' ); }
         $design = $all[ $id ];
         if (isset($_POST['copy_layout'])) {
-            self::copy_layout($all, $id);
+            $source = isset($_POST['copy_source']) && is_string($_POST['copy_source'])
+                ? sanitize_text_field(wp_unslash($_POST['copy_source'])) : '';
+            $market = isset($_POST['copy_market']) && is_string($_POST['copy_market'])
+                ? strtoupper(sanitize_text_field(wp_unslash($_POST['copy_market']))) : '';
+            self::copy_layout($all, $id, $source, $market);
             return;
         }
         $name = isset( $_POST['template_name'] ) && is_string( $_POST['template_name'] )
@@ -204,11 +208,7 @@ final class TCT_Designs {
         return $target;
     }
 
-    private static function copy_layout($all, $id) {
-        $source = isset($_POST['copy_source']) && is_string($_POST['copy_source'])
-            ? sanitize_text_field(wp_unslash($_POST['copy_source'])) : '';
-        $market = isset($_POST['copy_market']) && is_string($_POST['copy_market'])
-            ? strtoupper(sanitize_text_field(wp_unslash($_POST['copy_market']))) : '';
+    private static function copy_layout($all, $id, $source, $market) {
         $parts = explode(':', $source, 2);
         $source_id = $parts[0];
         $source_market = isset($parts[1]) ? $parts[1] : '';
