@@ -180,7 +180,7 @@ final class TaxoCommerce_System_Check_Process_Owner {
 
     /** Logical worker origins are explicit adapters, not inferred hooks. */
     public static function worker( $id ) {
-        if ( 'supplier-stock' === $id || 0 === strpos( $id, 'suppliers-export:' ) ) {
+        if ( 0 === strpos( $id, 'supplier-stock:' ) || 0 === strpos( $id, 'suppliers-export:' ) ) {
             $slug = 'taxocommerce-suppliers';
         } elseif ( 0 === strpos( $id, 'images:' ) ) {
             $slug = 'taxocommerce-images';
