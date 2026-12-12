@@ -9,6 +9,7 @@
 
 define( 'ABSPATH', '/' );
 define( 'WP_PLUGIN_DIR', dirname( __DIR__, 2 ) );
+define( 'WP_CONTENT_DIR', WP_PLUGIN_DIR . '/wp-content' );
 $GLOBALS['tcs_process_actions'] = array();
 $GLOBALS['tcs_process_cron'] = array();
 $GLOBALS['tcs_process_options'] = array();
@@ -114,6 +115,12 @@ tcs_assert( 'unknown' === $owner['source'] && ! $owner['registered'],
 tcs_assert( 'woocommerce-gateway-stripe' === TaxoCommerce_System_Check_Process_Owner::file_owner(
     WP_PLUGIN_DIR . '/woocommerce-gateway-stripe/includes/schedule.php'
 ), 'Plugin directory must identify a callback origin without a directory scan.' );
+tcs_assert( 'theme/custom-theme' === TaxoCommerce_System_Check_Process_Owner::file_owner(
+    WP_CONTENT_DIR . '/themes/custom-theme/functions.php'
+), 'Theme hooks must not be misattributed to WordPress core.' );
+tcs_assert( '' === TaxoCommerce_System_Check_Process_Owner::file_owner(
+    WP_CONTENT_DIR . '/uploads/custom-hook.php'
+), 'Arbitrary content PHP must remain unidentified.' );
 tcs_assert( 'taxocommerce-dependiente' === TaxoCommerce_System_Check_Process_Owner::worker( 'dependiente' )['slugs'],
     'A logical worker uses its explicit adapter origin.' );
 tcs_assert( 'taxocommerce-import-export-pro' === TaxoCommerce_System_Check_Process_Owner::worker( 'export:1:test' )['slugs'],
