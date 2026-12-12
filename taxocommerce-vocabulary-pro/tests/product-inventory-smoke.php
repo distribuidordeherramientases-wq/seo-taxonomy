@@ -99,6 +99,7 @@ $wpdb->fail_at = 3;
 $report = inventory_json( $full, $full_ids );
 inventory_assert( ! $report['complete'] && 100 === $report['exported_products'] && 'inventory_attribute_read_failed' === $report['error'], 'Database error produces explicit partial result, never false empty inventory' );
 $wpdb->fail_at = 0;
+$wpdb->last_error = ''; // New request: the preceding controlled error is not reused.
 $GLOBALS['denied_id'] = 79292;
 $report = inventory_json( $filters, $ids );
 inventory_assert( ! $report['complete'] && 0 === $report['exported_products'] && 'inventory_product_access_denied' === $report['error'], 'Record access denied without exporting batch' );
