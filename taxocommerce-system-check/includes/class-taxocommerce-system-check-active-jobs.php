@@ -157,7 +157,11 @@ final class TaxoCommerce_System_Check_Active_Jobs {
         $updated = absint( $state['updated'] ?? $state['last_tick'] ?? $state['updated_at'] ?? 0 );
         $detail = absint( $processed ) . '/' . absint( $total );
         if ( $updated ) {
-            $detail .= ' · ' . sprintf( __( 'Última actividad: %s UTC', 'taxocommerce-system-check' ), gmdate( 'Y-m-d H:i:s', $updated ) );
+            $detail .= ' · ' . sprintf(
+                // translators: %s: the last recorded activity timestamp in UTC.
+                __( 'Última actividad: %s UTC', 'taxocommerce-system-check' ),
+                gmdate( 'Y-m-d H:i:s', $updated )
+            );
             if ( 'running' === $status && time() - $updated > 300 ) {
                 $detail .= ' · ' . __( 'Sin actividad reciente; comprobar el ejecutor', 'taxocommerce-system-check' );
             }
@@ -240,7 +244,11 @@ final class TaxoCommerce_System_Check_Active_Jobs {
                 }
                 $row = self::state_row(
                     'images:' . $mode . ':' . $run,
-                    sprintf( __( 'Imágenes: %s', 'taxocommerce-system-check' ), str_replace( '_', ' ', $mode ) ),
+                    sprintf(
+                        // translators: %s: the image processing mode, such as audit or assignment.
+                        __( 'Imágenes: %s', 'taxocommerce-system-check' ),
+                        str_replace( '_', ' ', $mode )
+                    ),
                     $state, 'taxocommerce-images',
                     in_array( $state['status'] ?? '', array( 'running', 'paused' ), true ),
                     $state['processed'] ?? 0, $state['total'] ?? 0
