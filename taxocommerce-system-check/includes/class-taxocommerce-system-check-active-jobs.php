@@ -215,7 +215,7 @@ final class TaxoCommerce_System_Check_Active_Jobs {
                         continue;
                     }
                     $row = self::state_row(
-                        'suppliers-export:' . $owner . ':' . $token,
+                        'suppliers-export:' . $owner,
                         __( 'Exportación de inventario del proveedor', 'taxocommerce-system-check' ),
                         $state, 'taxocommerce-suppliers', false,
                         $state['rows'] ?? 0, $state['total'] ?? 0
