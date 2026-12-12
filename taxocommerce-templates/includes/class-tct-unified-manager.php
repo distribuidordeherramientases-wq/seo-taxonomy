@@ -30,7 +30,7 @@ final class TCT_Unified_Manager {
     public static function render_design_selector() {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only inventory view.
         $view = isset( $_GET['tct_design_view'] ) && is_string( $_GET['tct_design_view'] )
-            ? sanitize_key( wp_unslash( $_GET['tct_design_view'] ) ) : 'managed';
+            ? sanitize_key( wp_unslash( $_GET['tct_design_view'] ) ) : 'managed'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only sanitized navigation, no state changes.
         if ( ! in_array( $view, array( 'managed', 'pending', 'all' ), true ) ) {
             $view = 'managed';
         }
@@ -52,16 +52,16 @@ final class TCT_Unified_Manager {
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only family filter.
         $group = isset( $_GET['tct_design_group'] ) && is_string( $_GET['tct_design_group'] )
-            ? sanitize_text_field( wp_unslash( $_GET['tct_design_group'] ) ) : 'all';
+            ? sanitize_text_field( wp_unslash( $_GET['tct_design_group'] ) ) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only sanitized navigation, no state changes.
         if ( ! isset( $groups[ $group ] ) ) {
             $group = 'all';
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search.
         $search = isset( $_GET['tct_design_search'] ) && is_string( $_GET['tct_design_search'] )
-            ? substr( sanitize_text_field( wp_unslash( $_GET['tct_design_search'] ) ), 0, 120 ) : '';
+            ? substr( sanitize_text_field( wp_unslash( $_GET['tct_design_search'] ) ), 0, 120 ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only sanitized navigation, no state changes.
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
         $page = isset( $_GET['tct_design_page'] ) && is_scalar( $_GET['tct_design_page'] )
-            ? max( 1, absint( $_GET['tct_design_page'] ) ) : 1;
+            ? max( 1, absint( $_GET['tct_design_page'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only sanitized navigation, no state changes.
 
         $by_route = array();
         foreach ( $designs as $id => $design ) {
@@ -201,7 +201,7 @@ final class TCT_Unified_Manager {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only design selection, no state change.
         $design_id = isset( $_GET['tct_design'] ) && is_string( $_GET['tct_design'] )
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter parameter; writes use separate nonce-protected handlers.
-            ? sanitize_text_field( wp_unslash( $_GET['tct_design'] ) ) : '';
+            ? sanitize_text_field( wp_unslash( $_GET['tct_design'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only sanitized navigation, no state changes.
         if ( '' !== $design_id ) {
             TCT_Designs::render( $design_id );
             return;
