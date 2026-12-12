@@ -110,6 +110,7 @@ final class TaxoCommerce_Templates_Affiliate_Layout {
 
     public static function selected($design, $market, $device) {
         if (empty($design['active']) || 'affiliate' !== ($design['route'] ?? '')
+            || 'template-affiliate.php' !== ($design['file'] ?? '')
             || !in_array($market, (array) ($design['countries'] ?? array()), true)
             || !in_array($device, array('desktop', 'mobile'), true)) {
             return null;
