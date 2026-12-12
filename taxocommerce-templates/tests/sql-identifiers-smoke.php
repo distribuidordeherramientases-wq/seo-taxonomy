@@ -34,6 +34,12 @@ if ( array_sum( $files ) !== 32 || count( $files ) !== 16 ) {
 foreach ( $files as $relative => $findings ) {
     $path = $root . $relative;
     $php = file_get_contents( $path );
+    // Retain every original baseline assertion even when a template delegates its SQL.
+    foreach ( array('product-details-context.php', 'category-details-context.php') as $context ) {
+        if ( false !== strpos( $php, "require dirname(__DIR__) . '/includes/" . $context . "';" ) ) {
+            $php .= file_get_contents( $root . 'includes/' . $context );
+        }
+    }
     if ( false === $php ) {
         fwrite( STDERR, "FAIL: Cannot read $relative\n" );
         exit( 1 );

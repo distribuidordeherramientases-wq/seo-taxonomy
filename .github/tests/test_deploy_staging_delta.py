@@ -733,6 +733,51 @@ class DeltaTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-dependiente", full=True)
 
+    def test_scoped_system_check_isolated_and_never_touches_other_plugins(self):
+        import json
+        import os
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output"
+            with mock.patch.dict(os.environ, {
+                "GITHUB_REPOSITORY": "shop/test",
+                "GITHUB_TOKEN": "fake",
+                "GITHUB_OUTPUT": str(output),
+                "TAXOCOMMERCE_FULL_SYNC": "0",
+                "TAXOCOMMERCE_TARGET_PLUGIN": "taxocommerce-system-check",
+            }):
+                with mock.patch.object(module, "git", return_value=b"a" * 40):
+                    with mock.patch.object(module, "last_successful_base", return_value="a" * 40):
+                        with mock.patch.object(module, "changed_files", return_value={
+                            "taxocommerce-core": ["taxocommerce-core.php"],
+                            "taxocommerce-social": ["taxocommerce-social.php"],
+                        }):
+                            module.plan()
+            data = dict(line.split("=", 1) for line in output.read_text().strip().splitlines())
+            self.assertEqual(json.loads(data["slugs"]), ["taxocommerce-system-check"])
+            self.assertEqual(data["count"], "1")
+            self.assertEqual(data["sync"], "false")
+            self.assertEqual(data["core"], "false")
+
+        files = [
+            "taxocommerce-system-check.php",
+            "includes/class-taxocommerce-system-check-process-owner.php",
+            "includes/class-taxocommerce-system-check-processes.php",
+            "readme.txt",
+        ]
+        with mock.patch.dict(os.environ, {"TAXOCOMMERCE_TARGET_PLUGIN": "taxocommerce-system-check"}):
+            with mock.patch.object(module, "plugin_source_files", return_value=files) as manifest:
+                with mock.patch.object(module, "changed_files", side_effect=AssertionError("Must reconcile System Check only")):
+                    self.assertEqual(
+                        module.selected_deploy_files("a" * 40, "a" * 40, "taxocommerce-system-check"),
+                        files,
+                    )
+            manifest.assert_called_once_with("taxocommerce-system-check")
+            with self.assertRaises(ValueError):
+                module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-core")
+            with self.assertRaises(ValueError):
+                module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-system-check", full=True)
+
     def test_scoped_core_delivery_isolated_even_when_git_baseline_equals_head(self):
         import json
         import os

@@ -1,3 +1,10 @@
+## [0.2.66] — 2026-12-12 — Responsables de procesos (#3537)
+
+- Añadir columna «Responsable» a procesos lógicos, Action Scheduler y WP-Cron: determinar plugin o WordPress por el archivo real del callback registrado mediante Reflection, sin ejecutar tareas, cargar plugins ni recorrer archivos. Si no puede determinarse, mostrar el propietario inferido por hook/grupo o «Sin identificar».
+- Separar expresamente confirmado/inferido y avisar cuando no hay callback registrado en la petición actual, sin confundirlo con una tarea huérfana demostrada. Mantener intactos el listado, los estados y las cancelaciones protegidas, y admitir actualización FTPS incremental.
+- Ampliar regresiones de propiedad por callback, inferencia, origen desconocido y tres tablas. Sin cambios en los procesos programados ni en producción. Issue #3537.
+- Habilitar despliegue manual selectivo de System Check en el workflow existente sin permitir sincronización general, conservar la comprobación de instalación remota y verificar que no selecciona otros plugins. El envío exige `approve_deploy=true` en STAGING; PRO excluido.
+
 ## [0.2.65] — 2026-12-11 — Second cleanup 1/5 (#3493)
 
 - Second cleanup 1/5 (#3493): physically remove 12 unreferenced legacy views and helpers (421 function-definition lines) from core validation and diagnostics reporting. Retain the historical validation entry point for compatibility, active validation and manual diagnostics, JSON/PDF exports, recommendation groups, text matching, PHP inventory, translations, scheduling and stored data. Add isolated bootstrap and family-wide source-reference regression; no new runtime work.

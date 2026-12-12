@@ -1,3 +1,8 @@
+## [0.4.63] — 2026-12-12 — Optimización de contextos y renderizado compartido (#3389)
+
+- Compartir el contexto de imágenes, atributos y especificaciones de las cuatro fichas de producto ES/US; compartir consultas SEO, datos estructurados y descripciones de las cuatro fichas de categoría. Conservar diseño, etiquetas, precio, stock y consultas; preparar tres identificadores SQL heredados de categoría US. Compartir la franja de campañas y la consulta de disponibilidad del proveedor entre variantes. Eliminar más de 2.000 líneas duplicadas adicionales; actualizar pruebas de integración. Issue #3389.
+- Actualizar las pruebas de navegación contextual de los clústeres y hubs para comprobar el código común de 0.4.62.
+
 ## [0.4.62] — 2026-12-11 — Ruta de afiliación y copia de composición (#3520)
 
 - Registrar `affiliate` como ruta independiente para productos externos WooCommerce, con prioridad de asignación explícita sobre el piloto legado. Si no está configurada, conservar la presentación anterior. Entrada única de afiliación con adaptadores existentes para evitar regresiones; todavía no se retiran los renderizadores antiguos.
