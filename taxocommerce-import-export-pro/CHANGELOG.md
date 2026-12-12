@@ -1,3 +1,8 @@
+## [0.1.11] — 2026-12-12 — Exportación por categoría y atributos detallados (#3553)
+
+- Dos botones de exportación de productos con filtros combinables de estado y categoría exacta, conservados en el trabajo, reanudación e historial.
+- CSV habitual sin cambios; CSV detallado añade `attributes_detail_json` con atributos globales y locales reales, valores, términos, visibilidad, variación y posición. Columna informativa, sin importación automática. No depende de Vocabulary ni modifica productos.
+
 ## [0.1.10] — 2026-12-11 — Conversión CSV a producto externo/afiliado (#3503)
 
 - Importación y exportación de `external_url` y `button_text` en productos WooCommerce; reconocer también los encabezados «External URL», «Button text» y «Product URL».

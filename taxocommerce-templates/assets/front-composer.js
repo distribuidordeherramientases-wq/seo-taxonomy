@@ -1,4 +1,4 @@
-/* FRONT composer pilot. Administrative draft only, never edits frontend templates. */
+/* Market/device layout editor; affiliate publication is handled by the secured PHP action. */
 (function ($) {
     'use strict';
     $(function () {
@@ -10,6 +10,8 @@
         var keys = Object.keys(catalog);
         var configs = source.configs || {};
         var labels = source.labels || {};
+        var titleModules = Array.isArray(source.titleModules) ? source.titleModules : null;
+        var publicationStatus = document.getElementById('tct-affiliate-publication-status');
         var form = document.getElementById('tct-front-composer-form');
         var marketInput = document.getElementById('tct-front-market');
         var nameInput = document.getElementById('tct-front-name');
@@ -35,6 +37,13 @@
             state.desktop = copyItems(config.desktop);
             state.mobile = copyItems(config.mobile);
             dirty = false;
+            if (publicationStatus) {
+                publicationStatus.textContent = config.publicationLabel || '';
+                var disableButton = document.getElementById('affiliate_unpublish');
+                var restoreButton = document.getElementById('affiliate_restore');
+                if (disableButton) { disableButton.disabled = !config.published; }
+                if (restoreButton) { restoreButton.disabled = !config.previous; }
+            }
             draw();
         }
         function node(tag, className, value) {
@@ -118,6 +127,7 @@
                 toggleLabel.appendChild(visible);
                 toggleLabel.appendChild(document.createTextNode(' ' + (labels.visible || 'Visible')));
                 details.appendChild(toggleLabel);
+                if (!titleModules || titleModules.indexOf(item.id) >= 0) {
                 var textLabel = node('label', 'tct-front-title-label', labels.title || 'Título opcional del módulo');
                 var title = node('input');
                 title.type = 'text';
@@ -126,6 +136,7 @@
                 title.addEventListener('input', function () { item.title = title.value; dirty = true; });
                 textLabel.appendChild(title);
                 details.appendChild(textLabel);
+                }
                 li.appendChild(details);
                 selected.appendChild(li);
             });

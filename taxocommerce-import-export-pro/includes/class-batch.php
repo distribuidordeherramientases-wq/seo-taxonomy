@@ -338,19 +338,27 @@ final class Batch {
 		} );
 	}
 
-	public static function create_export( $type, $speed, $product_status = 'all', $replace_token = '' ) {
+	public static function create_export( $type, $speed, $product_status = 'all', $replace_token = '', $category = 0, $detail = false ) {
 		$product_status = in_array( $type, array( 'product', 'page' ), true ) ? $product_status : 'all';
 		$statuses = 'page' === $type ? CSV::page_export_statuses( $product_status ) : CSV::product_export_statuses( $product_status );
 		if ( is_wp_error( $statuses ) ) {
 			return $statuses;
 		}
-		return self::locked( static function () use ( $type, $speed, $product_status, $replace_token ) {
+		$category = 'product' === $type ? CSV::product_export_category( $category ) : 0;
+		if ( is_wp_error( $category ) ) {
+			return $category;
+		}
+		$detail = 'product' === $type && $detail;
+		return self::locked( static function () use ( $type, $speed, $product_status, $replace_token, $category, $detail ) {
 			$old = '' !== $replace_token ? self::state( get_current_user_id(), 'export', $type ) : false;
 			$state = self::initial( 'export', $type, $speed, $replace_token );
 			if ( is_wp_error( $state ) ) {
 				return $state;
 			}
 			$fields = array_keys( CSV::fields( $type ) );
+			if ( $detail ) {
+				$fields[] = 'attributes_detail_json';
+			}
 			if ( ! $fields || count( $fields ) > self::MAX_COLUMNS ) {
 				self::clean( $state );
 				return self::error( 'fields', __( 'El esquema de exportación supera el límite de columnas.', 'taxocommerce-import-export-pro' ) );
@@ -367,7 +375,7 @@ final class Batch {
 				self::clean( $state );
 				return self::error( 'export', __( 'No se pudo escribir la cabecera.', 'taxocommerce-import-export-pro' ) );
 			}
-			$state['export'] = array( 'fields' => $fields, 'product_status' => 'product' === $type ? $product_status : 'all', 'page_status' => 'page' === $type ? $product_status : 'all', 'page' => 1, 'ids' => array(), 'index' => 0, 'offset' => $offset, 'rows' => 0 );
+			$state['export'] = array( 'fields' => $fields, 'product_status' => 'product' === $type ? $product_status : 'all', 'page_status' => 'page' === $type ? $product_status : 'all', 'product_category' => $category, 'product_detail' => $detail, 'page' => 1, 'ids' => array(), 'index' => 0, 'offset' => $offset, 'rows' => 0 );
 			// Publish the new valid checkpoint before removing the explicitly replaced CSV.
 			// Validation and initialization failures leave the previous result downloadable.
 			try {
@@ -483,6 +491,10 @@ final class Batch {
 		// Legacy jobs did not store a status; keep their original export scope.
 		$type = $state['type'];
 		$export_status = $out[ $type . '_status' ] ?? 'all';
+		$category = 'product' === $type ? CSV::product_export_category( $out['product_category'] ?? 0 ) : 0;
+		if ( is_wp_error( $category ) ) {
+			throw new \RuntimeException( 'Export category unavailable.' );
+		}
 		$statuses = 'page' === $type ? CSV::page_export_statuses( $export_status ) : CSV::product_export_statuses( $export_status );
 		if ( is_wp_error( $statuses ) ) {
 			throw new \RuntimeException( 'Invalid export status.' );
@@ -504,7 +516,7 @@ final class Batch {
 			}
 			while ( Load::can_continue( $window, $rows ) ) {
 				if ( ! $out['ids'] ) {
-					$ids = CSV::export_ids( $state['type'], $out['page'], self::EXPORT_PAGE, $export_status );
+					$ids = CSV::export_ids( $state['type'], $out['page'], self::EXPORT_PAGE, $export_status, $category );
 					if ( is_wp_error( $ids ) || ! is_array( $ids ) ) {
 						throw new \RuntimeException( 'Export query failed.' );
 					}
@@ -520,7 +532,7 @@ final class Batch {
 					throw new \RuntimeException( 'Record access denied.' );
 				}
 				// Cached page IDs may have changed status while a job was paused.
-				if ( ! in_array( $type, array( 'product', 'page' ), true ) || 'all' === $export_status || get_post_status( $id ) === $export_status ) {
+				if ( ( ! in_array( $type, array( 'product', 'page' ), true ) || 'all' === $export_status || get_post_status( $id ) === $export_status ) && ( ! $category || has_term( $category, 'product_cat', $id ) ) ) {
 					$row = array();
 					foreach ( $out['fields'] as $field ) {
 						$row[] = CSV::csv_safe( CSV::export_value( $state['type'], $id, $field ) );
@@ -690,6 +702,7 @@ final class Batch {
 			'paused' => $state['paused'], 'active' => self::active( $state ), 'speed' => $state['speed'], 'sample' => $state['sample'],
 			'files' => $files, 'notices' => array_slice( $state['notices'], -10 ), 'rows' => (int) ( $state['export']['rows'] ?? 0 ),
 			'product_status' => $state['export']['product_status'] ?? 'all', 'page_status' => $state['export']['page_status'] ?? 'all',
+			'product_category' => $state['export']['product_category'] ?? 0, 'product_detail' => $state['export']['product_detail'] ?? false,
 			'started' => $state['started'], 'updated' => $state['updated'] ?? $state['started'],
 		);
 	}
