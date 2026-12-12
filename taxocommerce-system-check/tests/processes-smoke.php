@@ -9,7 +9,7 @@
 
 define( 'ABSPATH', '/' );
 define( 'WP_PLUGIN_DIR', dirname( __DIR__, 2 ) );
-define( 'WP_CONTENT_DIR', WP_PLUGIN_DIR . '/wp-content' );
+define( 'WP_CONTENT_DIR', dirname( WP_PLUGIN_DIR ) . '/wp-content-fixture' );
 $GLOBALS['tcs_process_actions'] = array();
 $GLOBALS['tcs_process_cron'] = array();
 $GLOBALS['tcs_process_options'] = array();
