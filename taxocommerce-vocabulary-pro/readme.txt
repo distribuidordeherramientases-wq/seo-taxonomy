@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.7
+Stable tag: 0.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,6 +45,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.8 =
+* Classifier bulk approval (#3548): review all proposals from the exact latest filtered analysis (up to 100 products) and apply them in small authenticated requests with progress and applied/skipped/error counts. Revalidate product text fingerprint, permissions, current proposal payload and state; skip stale, conflicting and already applied proposals. Keep individual approval and existing guarded writer. No deletion of product text; relocation requires separate evidence and verification (#3549).
 
 = 0.1.7 =
 * Second cleanup 5/5 (#3501): Remove three unused private helpers in bundled Auditor and Vocabulary: obsolete scope URL, decision-context wrapper and term scoring wrapper. Retain the active classifier and audit, and standalone plugin copies. Verify removed identifiers and run existing functional regressions.

@@ -1,5 +1,5 @@
 <?php
-/** Internal Vocabulary module. Version: 0.3.31
+/** Internal Vocabulary module. Version: 0.3.33
  * Loaded exclusively by Vocabulary Pro. Canonical services and legacy public
  * interfaces retain their identifiers for existing installations.
  */
@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Vocabulary_Autotest_Code::boot();
 
-define( 'TAXOCOMMERCE_VOCABULARY_VERSION', '0.3.31' );
+define( 'TAXOCOMMERCE_VOCABULARY_VERSION', '0.3.33' );
 define( 'TAXOCOMMERCE_VOCABULARY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_VOCABULARY_URL', plugin_dir_url( __FILE__ ) );
 

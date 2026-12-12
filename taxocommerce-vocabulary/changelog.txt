@@ -1,5 +1,10 @@
+= 0.3.33 (2026-12-12) =
+* Classifier bulk approval (#3548): review all proposals from the exact latest filtered analysis (up to 100 products) and apply them in small authenticated requests with progress and applied/skipped/error counts. Revalidate product text fingerprint, permissions, current proposal payload and state; skip stale, conflicting and already applied proposals. Keep individual approval and existing guarded writer. No deletion of product text; relocation requires separate evidence and verification (#3549).
+
 = 0.3.32 (2026-12-08) =
 * Remove unnecessary gettext and deferred translation callbacks from technical Core registration; retain admin translations and plugin functions. Issue #3433.
+
+* Preflight: verify the local filter parser nonce and check WordPress 7.2 compatibility.
 
 = 0.3.26 (2026-12-03) =
 * Complete 13 administrative gettext keys per locale (65 entries in ES, EN, FR, DE and NL): review and normalization of proposed terms, approval controls and explanatory messages. Preserve 206 existing keys, rebuild the five MO files and extend the catalog regression. 219 keys per locale with no empty entries. No classifier, assignment or data changes. Issue #3230.
