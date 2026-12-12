@@ -4,13 +4,15 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.60
+Stable tag: 0.4.62
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Register WordPress and WooCommerce request templates, maintain SEO role assignments and audit existing PHP template associations.
 
 == Description ==
+
+The affiliate route accepts explicit external-product template assignments independently of the direct-sale route. Existing unassigned affiliate requests retain their previous rendering. Saved desktop and mobile layouts can be copied between designs and markets without changing routing or activation.
 
 The designer lists the complete routing registry, including WooCommerce fragments, and opens existing designs or creates independent drafts. Visual module drafts do not replace public PHP rendering automatically.
 

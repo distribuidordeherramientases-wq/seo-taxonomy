@@ -39,7 +39,12 @@ function is_category() { return $GLOBALS['scenario'] === 'category'; }
 function is_tag() { return false; }
 function is_tax() { return false; }
 function is_attachment() { return false; }
-function is_singular() { return false; }
+function is_singular($type = '') { return 'product' === $type && 'external_test' === ($GLOBALS['scenario'] ?? ''); }
+function wc_get_product($id) {
+    return new class {
+        public function is_type($type) { return $type === ($GLOBALS['test_product_type'] ?? 'simple'); }
+    };
+}
 function is_author() { return false; }
 function is_date() { return false; }
 function is_post_type_archive() { return false; }
@@ -94,6 +99,15 @@ tct_assert(TCT_Template_Editor::source('../evil.php') === '', 'Bloquear traversa
 tct_assert(in_array('template-product-mobile.php', TCT_Router::available_files(true), true), 'La biblioteca completa debe incluir variantes.');
 
 $defs = TCT_Request_Registry::definitions(false);
+tct_assert(isset($defs['affiliate']) && TCT_Router::catalog()['affiliate'][1] === 'template-affiliate.php', 'Dedicated affiliate route exists in both registries.');
+tct_assert(TCT_Router::path('template-affiliate.php') !== '', 'Affiliate entry point is available.');
+$GLOBALS['scenario'] = 'external_test';
+$GLOBALS['test_product_type'] = 'external';
+tct_assert(TCT_Request_Registry::is_affiliate_request(), 'External product must qualify for affiliate route.');
+$GLOBALS['test_product_type'] = 'simple';
+tct_assert(!TCT_Request_Registry::is_affiliate_request(), 'Direct sale must not qualify for affiliate route.');
+$GLOBALS['scenario'] = 'not_found';
+tct_assert(!TCT_Request_Registry::is_affiliate_request(), 'Non-product request must not qualify.');
 foreach (array('front_page','blog_index','single_post','page','taxonomy_category','comments',
                'error_404','archive','single_product','checkout','thankyou','index') as $key) {
     tct_assert(isset($defs[$key]), 'Catalogo no contiene ' . $key);
@@ -223,6 +237,10 @@ tct_assert( strpos( $cluster_view, 'wp_footer();' ) !== false
     'International clusters must retain WordPress frontend hooks.' );
 foreach ( array( 'desktop', 'mobile' ) as $device ) {
     $variant = file_get_contents( TCT_DIR . 'templates/template-cluster-' . $device . '.php' );
+    if ('mobile' === $device) {
+        tct_assert(false !== strpos($variant, "require __DIR__ . '/template-cluster-desktop.php';"), 'Mobile cluster delegates to the shared layout.');
+        $variant = file_get_contents(TCT_DIR . 'templates/template-cluster-desktop.php');
+    }
     tct_assert( strpos( $variant, "require __DIR__ . '/template-cluster-international.php';" ) !== false,
         'Both cluster variants must route international pages.' );
     tct_assert( strpos( $variant, 'dht_template_render_header();' ) !== false,
@@ -248,6 +266,10 @@ tct_assert( 3 === substr_count( $structure_context, 'FROM %i' ), 'All structural
 foreach ( array( 'primary', 'secondary' ) as $role ) {
     foreach ( array( 'desktop', 'mobile' ) as $device ) {
         $variant = file_get_contents( TCT_DIR . 'templates/template-hub-' . $role . '-' . $device . '.php' );
+        if ('mobile' === $device) {
+            tct_assert(false !== strpos($variant, "require __DIR__ . '/template-hub-" . $role . "-desktop.php';"), 'Mobile hub delegates to the shared layout.');
+            $variant = file_get_contents(TCT_DIR . 'templates/template-hub-' . $role . '-desktop.php');
+        }
         tct_assert( false !== strpos( $variant, "require __DIR__ . '/template-cluster-international.php';" )
             && false !== strpos( $variant, '$taxocommerce_templates_structure_role = ' ), 'International hubs use the shared market shell.' );
         tct_assert( false !== strpos( $variant, 'dht_template_render_header();' ), 'Spanish hub rendering remains available.' );
@@ -381,6 +403,11 @@ $design = array(
     )),
 );
 $es_design = TCT_Designs::config($design, 'ES');
+$copy_target = array('id'=>'destination','route'=>'affiliate','file'=>'template-affiliate.php','active'=>true,'countries'=>array('ES','FR'),'layouts'=>array('ES'=>array('desktop'=>array(),'mobile'=>array())));
+$copy_result = TCT_Designs::with_copied_layout($copy_target, 'FR', $es_design);
+tct_assert($copy_result['layouts']['FR']['desktop'] === $es_design['desktop'] && $copy_result['layouts']['FR']['mobile'] === $es_design['mobile'], 'Copy both device compositions.');
+unset($copy_result['layouts']['FR']);
+tct_assert($copy_result === $copy_target, 'Copy preserves route, identity, status, files and other countries.');
 $fr_design = TCT_Designs::config($design, 'FR');
 tct_assert($es_design['desktop'][0]['id'] === 'header'
     && count($es_design['desktop']) > 1
