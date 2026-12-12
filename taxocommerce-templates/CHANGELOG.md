@@ -1,6 +1,7 @@
 ## [0.4.62] — 2026-12-11 — Ruta de afiliación y copia de composición (#3520)
 
 - Registrar `affiliate` como ruta independiente para productos externos WooCommerce, con prioridad de asignación explícita sobre el piloto legado. Si no está configurada, conservar la presentación anterior. Entrada única de afiliación con adaptadores existentes para evitar regresiones; todavía no se retiran los renderizadores antiguos.
+- Compartir las implementaciones de clúster, hub primario y secundario entre escritorio y móvil; conservar archivos de entrada y clases CSS, consultas y comportamiento por mercado. Eliminar aproximadamente 900 líneas duplicadas. Revalidar los filtros administrativos de solo lectura y las pruebas SQL. Issue #3389.
 - Copiar módulos guardados de otro diseño y mercado a un país de destino, en ordenador y móvil, sin modificar archivo PHP, países, rol ni activación. Sin cambios automáticos del escaparate.
 
 ## [0.4.60] — 2026-12-11 — Selector general del diseñador (#3521)
