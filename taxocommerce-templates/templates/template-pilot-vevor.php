@@ -624,13 +624,17 @@ unset( $taxocommerce_templates_published_header );
             <p class="dht-pilot-note"><?php echo esc_html($t['source']); ?></p>
         </section>
     <?php else : ?>
+        <?php $taxocommerce_templates_affiliate_layout = TaxoCommerce_Templates_Affiliate_Layout::for_request(); ?>
+        <?php if ($taxocommerce_templates_affiliate_layout->begin('description')) : ?>
         <?php if (trim(wp_strip_all_tags($product->get_description())) !== '') : ?>
         <section class="dht-pilot-section" aria-labelledby="dht-pilot-product-description">
-            <h2 id="dht-pilot-product-description"><?php echo esc_html($t['product']); ?></h2>
+            <h2 id="dht-pilot-product-description"><?php echo esc_html($taxocommerce_templates_affiliate_layout->heading('description', $t['product'])); ?></h2>
             <div class="dht-pilot-rich"><?php echo wp_kses_post(wpautop($product->get_description())); ?></div>
         </section>
         <?php endif; ?>
 
+        <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+        <?php if ($taxocommerce_templates_affiliate_layout->begin('specifications')) : ?>
         <?php
         $attributes = $product->get_attributes();
         $specs = array();
@@ -646,7 +650,7 @@ unset( $taxocommerce_templates_published_header );
         ?>
         <?php if ($specs || $product->get_sku()) : ?>
         <section class="dht-pilot-section" aria-labelledby="dht-pilot-specs">
-            <h2 id="dht-pilot-specs"><?php echo esc_html($t['details']); ?></h2>
+            <h2 id="dht-pilot-specs"><?php echo esc_html($taxocommerce_templates_affiliate_layout->heading('specifications', $t['details'])); ?></h2>
             <dl class="dht-pilot-specs">
                 <?php if ($product->get_sku()) : ?>
                     <dt><?php echo esc_html($t['sku']); ?></dt><dd><?php echo esc_html($product->get_sku()); ?></dd>
@@ -657,6 +661,8 @@ unset( $taxocommerce_templates_published_header );
             </dl>
         </section>
         <?php endif; ?>
+        <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+        <?php $taxocommerce_templates_affiliate_layout->output(); ?>
         <p class="dht-pilot-note"><?php echo esc_html($t['source']); ?></p>
     <?php endif; ?>
 </main>
