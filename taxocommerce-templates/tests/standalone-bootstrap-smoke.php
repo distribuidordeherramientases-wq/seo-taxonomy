@@ -120,3 +120,23 @@ foreach ( array( 'cluster', 'hub-primary', 'hub-secondary', 'category', 'product
     }
 }
 echo "PASS: contextual navigation bootstrap, bounded links, exclusions, markets and ten integrations.\n";
+
+ // Affiliate inventory and PHP copy checks also run in the official preflight.
+require_once dirname(__DIR__) . '/includes/class-tct-routing-admin.php';
+require_once dirname(__DIR__) . '/includes/class-tct-template-editor.php';
+$affiliate_item = array('affiliate'=>array('label'=>'Producto afiliado','group'=>'WooCommerce - paginas','native'=>'single-product.php','role'=>''));
+check(isset(TCT_Routing_Admin::visible($affiliate_item, array(), 'managed', 'all', 'template-affiliate.php')['affiliate']), 'affiliate entry and default filename are visible without activation');
+check(isset(TCT_Routing_Admin::visible($affiliate_item, array(), 'pending')['affiliate']), 'unassigned affiliate remains pending');
+check(!TCT_Routing_Admin::managed(null), 'visibility must not activate a mapping');
+foreach (TCT_Routing_Admin::affiliate_renderers() as $renderer) {
+    $source_path = dirname(__DIR__) . '/templates/' . $renderer;
+    check(is_readable($source_path), 'affiliate source exists: ' . $renderer);
+    $copy = TCT_Template_Editor::affiliate_copy_source(file_get_contents($source_path));
+    check(is_array(token_get_all($copy, TOKEN_PARSE)), 'valid PHP for persistent affiliate copy: ' . $renderer);
+    foreach (token_get_all($copy) as $token) {
+        check(!is_array($token) || T_DIR !== $token[0], 'copied dependency paths remain valid in library: ' . $renderer);
+    }
+}
+check(strpos(TCT_Template_Editor::affiliate_copy_source('<?php echo "__DIR__";'), 'echo "__DIR__"') !== false, 'literal strings are not altered');
+check(false === strpos(file_get_contents(dirname(__DIR__) . '/includes/class-tct-unified-manager.php'), 'render_design_selector'), 'one routing inventory');
+echo "PASS: affiliate inventory, inactive state, source copy syntax and single routing inventory.\n";
