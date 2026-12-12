@@ -2,8 +2,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/class-tcv-classifier-bulk.php';
+
 final class TCV_Admin {
     public static function boot() {
+        TCV_Classifier_Bulk::boot();
         add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
         add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
         add_action( 'admin_post_tcv_analyze_product', array( __CLASS__, 'analyze_product' ) );
@@ -42,6 +45,7 @@ final class TCV_Admin {
             return;
         }
         wp_enqueue_style( 'tcv-admin', TAXOCOMMERCE_VOCABULARY_URL . 'assets/admin.css', array(), TAXOCOMMERCE_VOCABULARY_VERSION );
+        wp_enqueue_script( 'tcv-classifier-bulk', TAXOCOMMERCE_VOCABULARY_URL . 'assets/classifier-bulk.js', array(), TAXOCOMMERCE_VOCABULARY_VERSION, true );
     }
 
     private static function tab() {
@@ -222,7 +226,9 @@ final class TCV_Admin {
             $export = wp_nonce_url( admin_url( 'admin-post.php?action=tcv_export_classifier_json' ), 'tcv_export_classifier_json' );
             echo '<div class="tcv-panel"><h2>' . esc_html__( 'Último análisis filtrado', 'taxocommerce-vocabulary' ) . '</h2><p>' . esc_html__( 'Procesados:', 'taxocommerce-vocabulary' ) . ' <strong>' . esc_html( absint( $report['processed'] ?? 0 ) ) . '</strong> · ' . esc_html__( 'Generado:', 'taxocommerce-vocabulary' ) . ' ' . esc_html( (string) ( $report['generated_gmt'] ?? '' ) ) . ' UTC.</p>';
             echo '<p><a class="button" href="' . esc_url( $export ) . '" >' . esc_html__( 'Exportar JSON del análisis', 'taxocommerce-vocabulary' ) . '</a></p>';
-            echo '<pre class="tcv-json">' . esc_html( wp_json_encode( (array) ( $report['filters'] ?? array() ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre></div>';
+            echo '<pre class="tcv-json">' . esc_html( wp_json_encode( (array) ( $report['filters'] ?? array() ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre>';
+            TCV_Classifier_Bulk::render( $report );
+            echo '</div>';
         }
 
         $rows = TCV_Classifier::recent_proposals( 100 );
