@@ -68,7 +68,7 @@ final class TaxoCommerce_System_Check_Active_Jobs {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only instrumentation of an operation name; it does not invoke it.
         $action = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
         if ( '' !== $action ) {
-            self::begin( 'http', $action );
+            self::begin( 'admin-ajax.php' === $script ? 'ajax' : 'post', $action );
         }
     }
 
