@@ -95,12 +95,12 @@ $GLOBALS['tcs_active_denied'] = true;
 tcs_active_assert( ! $class::live(), 'Non-administrators cannot view active request details.' );
 $GLOBALS['tcs_active_denied'] = false;
 
-update_option( 'stock', array( 'status' => 'running', 'processed' => 24, 'total' => 100, 'updated' => time() - 15 ) );
+update_option( 'stock', array( 'status' => 'running', 'token' => '11111111-1111-4111-8111-111111111111', 'processed' => 24, 'total' => 100, 'updated' => time() - 15 ) );
 $run = 'abcdef12-1234-4123-8123-123456789012';
 update_option( 'image_audit', array( 'status' => 'running', 'run' => $run, 'processed' => 4, 'total' => 10, 'last_tick' => time() - 10 ) );
 update_option( 'image_assignment_product', array( 'status' => 'completed', 'run' => $run ) );
 $rows = $class::process_rows( array() );
-tcs_active_assert( 2 === count( $rows ) && 'supplier-stock' === $rows[0]['id']
+tcs_active_assert( 2 === count( $rows ) && 'supplier-stock:11111111-1111-4111-8111-111111111111' === $rows[0]['id']
     && 'images:audit:' . $run === $rows[1]['id'], 'Only live logical states are listed, with progress and run identity.' );
 tcs_active_assert( $class::process_stop( false, $rows[0]['id'] ) && 'stopped' === TCSUP_Stock_Job::state()['status'],
     'Stock stop goes through the owning plugin, not direct option mutation.' );
@@ -110,7 +110,7 @@ tcs_active_assert( $class::process_stop( false, $rows[1]['id'] )
     && 'stopped' === TaxoCommerce_Images_Background::state( 'audit' )['status'],
     'Image stop uses its published native API.' );
 $GLOBALS['tcs_active_denied'] = true;
-tcs_active_assert( ! $class::process_stop( false, 'supplier-stock' ), 'Unauthorized stop blocked.' );
+tcs_active_assert( ! $class::process_stop( false, 'supplier-stock:11111111-1111-4111-8111-111111111111' ), 'Unauthorized stop blocked.' );
 $GLOBALS['tcs_active_denied'] = false;
 tcs_active_assert( ! $class::process_stop( false, 'woocommerce_checkout' ), 'Core and payment operations have no generic kill path.' );
 echo "System Check active jobs regression: PASS\n";
