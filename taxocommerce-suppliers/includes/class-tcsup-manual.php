@@ -171,6 +171,8 @@ final class TCSUP_Manual {
 				<p><?php echo wp_kses_post( __( 'La lista de 40 filas por página permite modificar <strong>Excl. tax</strong>, <strong>Incl. tax</strong>, <strong>Tax %</strong> y <strong>Currency</strong>. Pulsar <strong>Save</strong> actualiza los datos de proveedor y sus metadatos asociados cuando existe un producto vinculado; no requiere volver a importar el CSV.', 'taxocommerce-suppliers' ) ); ?></p>
 				<h3><?php esc_html_e( '6.3 Aplicar precios a WooCommerce', 'taxocommerce-suppliers' ); ?></h3>
 				<p><?php echo wp_kses_post( __( 'Los campos <strong>Woo regular</strong> y <strong>Woo sale</strong> están habilitados únicamente para productos vinculados. Marca explícitamente <strong>Apply Woo prices</strong> para modificar los precios del producto WooCommerce. Si no lo marcas, solo se actualizan los datos de coste/metadatos del proveedor. Revisa moneda, impuestos y descuentos antes de guardar.', 'taxocommerce-suppliers' ) ); ?></p>
+				<p><strong><?php echo esc_html( __( 'Download CSV', 'taxocommerce-suppliers' ) . ' — ' . __( 'Prices', 'taxocommerce-suppliers' ) ); ?></strong> · <?php esc_html_e( 'Woo regular', 'taxocommerce-suppliers' ); ?> · <?php esc_html_e( 'Woo sale', 'taxocommerce-suppliers' ); ?>. <?php esc_html_e( 'Export all matching inventory rows using the applied filters, not just the current page. No product data is changed.', 'taxocommerce-suppliers' ); ?></p>
+				<p><?php esc_html_e( 'The export requires a working scheduler. Private files expire after 48 hours of inactivity; the file limit is 512 MiB.', 'taxocommerce-suppliers' ); ?></p>
 			</section>
 
 			<section id="tcsup-user-images" class="tcsup-manual-section">

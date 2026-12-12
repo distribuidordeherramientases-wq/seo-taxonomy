@@ -135,7 +135,7 @@ final class TCSUP_Inventory_Export {
 	}
 
 	/** Save the initial job before dispatch; never replace an active export. */
-	private static function start( $owner, $root, $old, $filters, $linked, $limit ) {
+	private static function start( $owner, $root, $old, $filters, $linked, $limit, $format ) {
 		if ( $old && 'running' === $old['status'] ) {
 			return $old;
 		}
@@ -153,7 +153,7 @@ final class TCSUP_Inventory_Export {
 		}
 		try {
 			$state = self::save( array(
-				'owner' => (int) $owner, 'token' => $token, 'filters' => $filters, 'linked' => $linked,
+				'owner' => (int) $owner, 'token' => $token, 'filters' => $filters, 'linked' => $linked, 'format' => $format,
 				'limit' => max( 1, min( 200, $limit ) ), 'step' => 0, 'cursor' => 0,
 				'offset' => 0, 'rows' => 0, 'status' => 'running',
 			) );
@@ -230,7 +230,7 @@ final class TCSUP_Inventory_Export {
 				return self::save( $state );
 			}
 			try {
-				$data = TCSUP_Admin::inventory_export_data( $state['filters'], $state['cursor'], $state['linked'], $state['limit'] );
+				$data = TCSUP_Admin::inventory_export_data( $state['filters'], $state['cursor'], $state['linked'], $state['limit'], $state['format'] ?? 'inventory' );
 				if ( false === $data || ( ! $data['done'] && (int) $data['cursor'] <= $state['cursor'] ) ) {
 					throw new RuntimeException( 'Inventory query failed.' );
 				}
@@ -262,7 +262,7 @@ final class TCSUP_Inventory_Export {
 			return array( 'status' => 'idle', 'rows' => 0, 'stale' => false, 'token' => '' );
 		}
 		return array(
-			'status' => $state['status'], 'rows' => (int) $state['rows'], 'token' => $state['token'],
+			'status' => $state['status'], 'rows' => (int) $state['rows'], 'token' => $state['token'], 'format' => $state['format'] ?? 'inventory',
 			'stale' => 'running' === $state['status'] && time() - (int) $state['updated'] > 90,
 		);
 	}
@@ -272,7 +272,7 @@ final class TCSUP_Inventory_Export {
 			wp_send_json_error( array(), 403 );
 		}
 		check_ajax_referer( 'tcsup_inventory_export' );
-		foreach ( array( 'operation', 'token', 'supplier', 'selection', 'country', 's', 'linked', 'batch_size' ) as $key ) {
+		foreach ( array( 'operation', 'token', 'supplier', 'selection', 'country', 's', 'linked', 'batch_size', 'format' ) as $key ) {
 			if ( isset( $_POST[ $key ] ) && ! is_string( $_POST[ $key ] ) ) {
 				wp_send_json_error( array(), 400 );
 			}
@@ -289,10 +289,14 @@ final class TCSUP_Inventory_Export {
 		$filters = TCSUP_Admin::inventory_export_filters();
 		$linked = empty( $_POST['linked'] ) ? 0 : 1;
 		$limit = isset( $_POST['batch_size'] ) ? absint( $_POST['batch_size'] ) : 100;
-		$result = self::locked( $owner, static function ( $root ) use ( $owner, $operation, $token, $filters, $linked, $limit ) {
+		$format = isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : 'inventory';
+		if ( ! in_array( $format, array( 'inventory', 'prices' ), true ) ) {
+			wp_send_json_error( array(), 400 );
+		}
+		$result = self::locked( $owner, static function ( $root ) use ( $owner, $operation, $token, $filters, $linked, $limit, $format ) {
 			$state = self::state( $owner );
 			if ( 'start' === $operation ) {
-				return self::start( $owner, $root, $state, $filters, $linked, $limit );
+				return self::start( $owner, $root, $state, $filters, $linked, $limit, $format );
 			}
 			if ( ! $state || ! self::valid_token( $token ) || ! hash_equals( $state['token'], $token ) ) {
 				return new WP_Error( 'job_changed' );
@@ -360,17 +364,19 @@ final class TCSUP_Inventory_Export {
 			if ( is_link( $path ) || ! is_file( $path ) || filesize( $path ) !== $state['offset'] ) {
 				return false;
 			}
-			return fopen( $path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Authenticated private CSV download.
+			$handle = fopen( $path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Authenticated private CSV download.
+			return is_resource( $handle ) ? array( 'handle' => $handle, 'format' => $state['format'] ?? 'inventory' ) : false;
 		} );
-		if ( ! is_resource( $result ) ) {
+		if ( ! is_array( $result ) || ! is_resource( $result['handle'] ) ) {
 			wp_die( esc_html__( 'Server request failed.', 'taxocommerce-suppliers' ), '', array( 'response' => 404 ) );
 		}
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="taxocommerce-supplier-inventory-' . gmdate( 'Y-m-d' ) . '.csv"' );
+		$filename = 'prices' === $result['format'] ? 'taxocommerce-supplier-prices-' : 'taxocommerce-supplier-inventory-';
+		header( 'Content-Disposition: attachment; filename="' . $filename . gmdate( 'Y-m-d' ) . '.csv"' );
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Authorized CSV stream, not HTML.
-		fpassthru( $result );
-		fclose( $result ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- End download stream.
+		fpassthru( $result['handle'] );
+		fclose( $result['handle'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- End download stream.
 		exit;
 	}
 }

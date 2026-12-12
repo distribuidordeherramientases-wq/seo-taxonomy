@@ -10,6 +10,7 @@
 	const linked = document.getElementById('tcsup-export-linked');
 	const speed = document.getElementById('tcsup-export-speed');
 	const strings = window.tcsupInventoryExport || {};
+	const format = root.dataset.format === 'prices' ? 'prices' : 'inventory';
 	let state = {status:'idle',rows:0,token:''};
 	let timer = null;
 	let busy = false;
@@ -31,24 +32,26 @@
 
 	function render() {
 		const running = state.status === 'running';
+		const sameFormat = (state.format || 'inventory') === format;
+		const label = (strings[state.format || 'inventory'] || '') + ' — ';
 		start.disabled = linked.disabled = speed.disabled = busy || running;
-		stop.disabled = busy || !(running || state.status === 'failed');
-		resume.hidden = !(state.status === 'failed' || (running && state.stale));
+		stop.disabled = busy || !sameFormat || !(running || state.status === 'failed');
+		resume.hidden = !sameFormat || !(state.status === 'failed' || (running && state.stale));
 		resume.disabled = busy;
-		download.hidden = state.status !== 'done';
+		download.hidden = state.status !== 'done' || !sameFormat;
 		download.querySelector('[name="token"]').value = state.token || '';
 		if (running) {
-			status.textContent = strings.running + state.rows + (state.stale ? ' — ' + strings.waiting : '');
+			status.textContent = label + strings.running + state.rows + (state.stale ? ' — ' + strings.waiting : '');
 		} else if (state.status === 'done') {
-			status.textContent = strings.done + state.rows;
-			if (autoDownload) {
+			status.textContent = label + strings.done + state.rows;
+			if (autoDownload && sameFormat) {
 				autoDownload = false;
 				download.submit();
 			}
 		} else if (state.status === 'cancelled') {
-			status.textContent = strings.stop;
+			status.textContent = label + strings.stop;
 		} else if (state.status === 'failed') {
-			status.textContent = strings.failed;
+			status.textContent = label + strings.failed;
 		} else {
 			status.textContent = '';
 		}
@@ -82,7 +85,7 @@
 			for (let attempt = 0; ; attempt++) {
 				try {
 					state = await request(operation, fields);
-					if (operation === 'start') autoDownload = true;
+					if (operation === 'start') autoDownload = (state.format || 'inventory') === format;
 					break;
 				} catch (error) {
 					if (!error.retryable || attempt >= 5) throw error;
@@ -100,7 +103,7 @@
 		}
 	}
 	start.addEventListener('click', function () {
-		const filters = {linked:linked.checked?'1':'0',batch_size:speed.value};
+		const filters = {linked:linked.checked?'1':'0',batch_size:speed.value,format:format};
 		['supplier','selection','country','s'].forEach(function(key) {
 			filters[key] = root.querySelector('[name="'+key+'"]').value;
 		});
