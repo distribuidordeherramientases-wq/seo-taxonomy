@@ -154,6 +154,8 @@ jobs:
           # the existing protected queue cancellation behaviour.
           if [ "$PLUGIN" = 'taxocommerce-system-check' ]; then
             php "$PLUGIN/tests/processes-smoke.php"
+            php "$PLUGIN/tests/active-jobs-smoke.php"
+            php "$PLUGIN/tests/unused-code-smoke.php"
             php "$PLUGIN/tests/process-details-smoke.php"
             php "$PLUGIN/tests/queue-health-smoke.php"
             python3 -m unittest discover -s .github/tests -p test_deploy_staging_delta.py -v
