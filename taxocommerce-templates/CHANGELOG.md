@@ -1,3 +1,7 @@
+## [0.4.65] — 2026-12-12 — Corrección de nomenclatura en afiliación (#3554)
+
+- Usar una variable con prefijo del plugin para recuperar el mercado de la plantilla internacional cuando se selecciona una copia explícita. Conservar la variable de contexto heredada y el respaldo de producto; sin cambios de comportamiento, asignaciones ni activaciones. Corrige el aviso nuevo introducido en 0.4.64; los avisos heredados siguen en #3389.
+
 ## [0.4.64] — 2026-12-12 — Edición de plantillas de afiliación desde Enrutamiento (#3554)
 
 - Mostrar `affiliate` en Mis plantillas aunque no exista asignación activa, con estado pendiente, archivo común `template-affiliate.php` y acceso a los renderizadores de respaldo ES/US/DE/NL/FR. La búsqueda reconoce el archivo común. Sin activaciones ni migraciones automáticas.
