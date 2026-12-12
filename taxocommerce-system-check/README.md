@@ -24,6 +24,12 @@ La pestaña Procesos incorpora un cuadro diagnóstico **de solo lectura** que mu
 
 La pestaña **Procesos** muestra el inventario acotado de Action Scheduler y WP-Cron y el estado lógico de workers compatibles, sin permisos shell y sin depender de Core. Las acciones requieren `manage_options`, nonce y revisión del estado. Solo se ofrece cancelación de tareas de aplicación consideradas no críticas. Para detener trabajos largos, la detención es cooperativa: se impiden nuevos lotes pero **no** se mata una petición PHP ya ejecutándose. El botón global no borra pagos, tareas internas de WooCommerce ni trabajos del sistema operativo.
 
+Desde la versión 0.2.67, **Ejecuciones PHP observadas** muestra, con un marcador ligero por solicitud, trabajos TaxoCommerce de AJAX/admin-post, Action Scheduler y WP-Cron que han entrado en su callback y no han registrado su final. Esto no es una lista de PIDs del alojamiento ni un medidor de CPU; un marcador sin cierre tras una interrupción puede ser obsoleto. Los registros no incluyen argumentos, URLs, respuestas ni credenciales. Se consultan de forma acotada al abrir Procesos.
+
+**Trabajos y escaneos registrados** sigue siendo una vista distinta de estados lógicos: incorpora sincronizaciones Suppliers, trabajos de Images y la auditoría de código sin uso, además de los adaptadores anteriores. `running` guardado por el plugin no prueba que exista un PHP ejecutándose. Para Suppliers e Images se usa el contrato nativo de parada del módulo, con comprobación de identidad del trabajo. Los escaneos de código sin uso se pausan mediante su siguiente checkpoint. Los trabajos sin API de cancelación segura aparecen en modo solo lectura; cancelar una acción pendiente no garantiza detener el proceso propietario.
+
+La parada de emergencia en un alojamiento sin SSH **no mata solicitudes PHP arbitrarias**: impide la continuación cuando el módulo respeta su estado de parada. Los plugins deben proporcionar adaptadores nativos para una cancelación más fuerte y segura; no se modifican pagos ni tareas críticas de WordPress/WooCommerce.
+
 La lista de tareas está acotada para evitar costes excesivos. Los filtros `taxocommerce_system_check_process_workers`, `taxocommerce_system_check_stop_worker` y `taxocommerce_system_check_can_cancel_action` permiten integrar trabajos de terceros sin dependencia comercial ni técnica obligatoria.
 
 

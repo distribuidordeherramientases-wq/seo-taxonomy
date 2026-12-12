@@ -1,3 +1,11 @@
+## [0.2.67] — 2026-12-12 — Ejecuciones y trabajos activos en Procesos (#3543)
+
+- Diferenciar las peticiones PHP efectivamente observadas (AJAX/admin-post, WP-Cron y Action Scheduler de la familia) de los estados lógicos guardados de los plugins y de las colas simplemente programadas. El observador registra un pequeño marcador temporal por ejecución; no registra argumentos ni credenciales y solo consulta los registros al abrir la pestaña administrativa. El cierre normal o de PHP elimina el marcador.
+- Mostrar sincronizaciones de stock de Suppliers y trabajos de Images (auditoría, asignación, optimización, limpieza y WebP) con progreso y último avance; permitir parada conservadora mediante sus APIs, ligada a la generación del trabajo. Mantener sin cambios los workers existentes. Una parada no interrumpe PHP en ejecución.
+- Incorporar el auditor AJAX de código sin uso a la lista con estado ligero, y permitir pausa desde Procesos con marcador de detención resistente al final de un lote que ya estaba en marcha.
+- Añadir la validación familiar (piloto Core) como trabajo visible y pausado de forma segura desde Procesos, sin reiniciar chequeos ni modificar resultados.
+- Validar independencia, permisos, no interferencia en WooCommerce y ausencia de kill indiscriminado mediante pruebas aisladas. Sin cambios en los otros plugins de la familia y sin despliegue en producción. Issue #3543.
+
 ## [0.2.66] — 2026-12-12 — Responsables de procesos (#3537)
 
 - Añadir columna «Responsable» a procesos lógicos, Action Scheduler y WP-Cron: determinar plugin o WordPress por el archivo real del callback registrado mediante Reflection, sin ejecutar tareas, cargar plugins ni recorrer archivos. Si no puede determinarse, mostrar el propietario inferido por hook/grupo o «Sin identificar».

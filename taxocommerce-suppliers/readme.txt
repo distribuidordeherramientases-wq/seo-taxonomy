@@ -4,7 +4,7 @@ Tags: woocommerce, suppliers, csv, inventory, prices
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.52
+Stable tag: 0.2.53
 License: GPLv2 or later
 
 Supplier catalogue management and a private directory with manual supplier records, even without imported products.
@@ -14,6 +14,8 @@ Supplier catalogue management and a private directory with manual supplier recor
 TaxoCommerce Suppliers owns the supplier intake and intermediate supplier catalogue workflow.
 
 = Key Features =
+
+* Bulk selling-price updates: explicit multi-supplier scope, persistent preview and confirmation, adaptive scheduled batches, progress, pause/resume/stop, CSV results and bounded run history. The read-only price export and individual price edits are separate controls.
 
 * Prices CSV: download all matching filtered references, supplier costs and actual stored WooCommerce regular, sale and effective prices, with currency and tax-entry basis. Private persistent bounded export; the existing inventory CSV is unchanged. No recalculation or product changes.
 

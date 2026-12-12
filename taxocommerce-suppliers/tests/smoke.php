@@ -133,4 +133,7 @@ tcsup_assert( 0 === $woo_stock_exit, 'verified WooCommerce availability regressi
 $market_exit = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/market-country-smoke.php' ), $market_exit );
 tcsup_assert( 0 === $market_exit, 'market country CSV regression' );
+$price_exit = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/price-preview-smoke.php' ), $price_exit );
+tcsup_assert( 0 === $price_exit, 'persistent price update regression' );
 echo "OK\n";

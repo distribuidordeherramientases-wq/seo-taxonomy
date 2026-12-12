@@ -2,146 +2,196 @@
 (function () {
 	'use strict';
 	const panel = document.getElementById('tcsup-price-preview');
+	if (!panel) return;
+	const settings = panel.querySelector('[data-settings]');
+	const filters = panel.querySelector('[data-filters]');
 	const start = document.getElementById('tcsup-recalculate-prices');
-	if (!panel || !start) {
-		return;
-	}
-	const settings = start.closest('form');
-	const table = panel.querySelector('tbody');
-	const status = panel.querySelector('[role="status"]');
 	const confirm = panel.querySelector('[data-confirm]');
+	const pause = panel.querySelector('[data-pause]');
+	const resume = panel.querySelector('[data-resume]');
 	const cancel = panel.querySelector('[data-cancel]');
-	const rows = new Map();
+	const speed = panel.querySelector('[data-speed]');
+	const selectAll = panel.querySelector('[data-select-all]');
+	const selectNone = panel.querySelector('[data-select-none]');
+	const choices = Array.from(filters.querySelectorAll('input[name="suppliers[]"]'));
+	const progressPanel = panel.querySelector('[data-progress-panel]');
+	const status = panel.querySelector('[role="status"]');
+	const progress = panel.querySelector('[data-progress]');
+	const report = panel.querySelector('[data-report]');
+	const sample = panel.querySelector('[data-sample]');
+	const history = panel.querySelector('[data-history]');
+	const historyRows = panel.querySelector('[data-history-rows]');
 	const labels = tcsupPricePreview;
-	let token = '';
-	let running = false;
-	let stop = false;
-	let applying = false;
-	let ready = false;
+	let state = {phase:'idle', history:[]};
+	let timer = null;
+	let busy = false;
+	let loaded = false;
+	let errorMessage = '';
 	const label = (name) => labels[name] || name;
+	const chosen = () => choices.filter((input) => input.checked).map((input) => input.value);
+	const active = () => ['preview','confirm','apply'].includes(state.phase);
+	const number = (value) => Number(value || 0);
+	const date = (value) => value ? new Date(value * 1000).toLocaleString(document.documentElement.lang || undefined) : '—';
+
 	async function request(operation, fields = {}) {
 		const body = new URLSearchParams(Object.assign({
-			action: 'tcsup_price_preview',
-			_ajax_nonce: panel.dataset.nonce,
-			operation: operation,
-			token: token
+			action:'tcsup_price_preview',
+			_ajax_nonce:panel.dataset.nonce,
+			operation:operation,
+			token:state.token || ''
 		}, fields));
-		const response = await fetch(panel.dataset.ajax, {method: 'POST', credentials: 'same-origin', body: body});
+		const response = await fetch(panel.dataset.ajax, {method:'POST', credentials:'same-origin', cache:'no-store', body:body});
 		const result = await response.json();
-		if (!response.ok || !result.success) {
+		if (!response.ok || !result.success || !result.data) {
 			throw new Error(result.data && result.data.message ? result.data.message : labels.error);
 		}
 		return result.data;
 	}
-	function draw(entry) {
+	function phaseLabel(job) {
+		if (job.paused) return labels.paused;
+		const phases = {
+			preview:labels.calculating, confirm:labels.previewDone, apply:labels.applying,
+			done:labels.completed, stopped:labels.stopped, idle:labels.idle, busy:labels.busy
+		};
+		return phases[job.phase] || labels.error;
+	}
+	function appendRow(body, values) {
 		const row = document.createElement('tr');
-		const values = [entry.name + ' · ' + entry.sku, entry.cost, entry.old_regular, entry.old_sale, entry.regular, entry.sale, entry.reason || label(entry.status)];
 		values.forEach((value) => {
 			const cell = document.createElement('td');
-			cell.textContent = value === '' ? '—' : value;
+			cell.textContent = value === '' || value === null || typeof value === 'undefined' ? '—' : String(value);
 			row.appendChild(cell);
 		});
-		rows.set(entry.id, row.lastElementChild);
-		table.appendChild(row);
+		body.appendChild(row);
+	}
+	function scope(job) {
+		return (job.suppliers || []).join(' · ');
+	}
+	function margins(job) {
+		return labels.saleMargin + ' ' + job.sale + '% · ' + labels.regularMargin + ' ' + job.regular + '%';
 	}
 	function buttons() {
-		start.disabled = running;
-		confirm.disabled = running || !ready || applying;
-		cancel.disabled = !token && !running;
+		const locked = !loaded || busy || active() || state.phase === 'busy';
+		start.disabled = locked || !chosen().length;
+		choices.forEach((input) => { input.disabled = locked; });
+		selectAll.disabled = selectNone.disabled = locked;
+		Array.from(settings.elements).forEach((input) => { input.disabled = locked; });
+		confirm.disabled = busy || !loaded || state.phase !== 'confirm' || !state.ready;
+		pause.disabled = busy || !['preview','apply'].includes(state.phase) || state.paused;
+		resume.disabled = busy || !['preview','apply'].includes(state.phase) || !(state.paused || state.delayed);
+		cancel.disabled = busy || !active();
+		speed.disabled = busy || !loaded || state.phase === 'busy';
 	}
-	async function clearPlan() {
-		if (token) {
-			await request('cancel');
-		}
-		token = '';
-		ready = false;
-	}
-	start.addEventListener('click', async () => {
-		if (running) {
-			return;
-		}
-		panel.hidden = false;
-		table.replaceChildren();
-		rows.clear();
-		running = true;
-		stop = false;
-		applying = false;
-		ready = false;
+	function render() {
 		buttons();
-		status.textContent = labels.calculating;
+		progressPanel.hidden = false;
+		const hasJob = !!state.token;
+		const total = number(state.total);
+		const position = number(state.position);
+		const percent = total ? Math.min(100, 100 * position / total) : 0;
+		const pending = state.phase === 'preview' || number(state.previewed) < total ?
+			Math.max(0, total - number(state.previewed)) :
+			Math.max(0, number(state.ready) - number(state.applied) - number(state.skipped) - number(state.errors));
+		panel.querySelector('[data-basis]').textContent = hasJob ?
+			scope(state) + ' · ' + margins(state) + ' · ' + (state.including_tax ? labels.includingTax : labels.excludingTax) : '';
+		const filterValues = Object.values(state.filters || {}).filter((value) => value !== '');
+		panel.querySelector('[data-job-filters]').textContent = filterValues.join(' · ');
+		panel.querySelector('[data-job-date]').textContent = hasJob ? date(state.created) + ' — ' + date(state.updated) : '';
+		status.textContent = [phaseLabel(state), state.message, state.delayed ? labels.delayed : '', errorMessage].filter(Boolean).join(' · ');
+		progress.value = percent;
+		panel.querySelector('[data-position]').textContent = hasJob ? position + ' / ' + total + ' · ' + percent.toFixed(1) + '%' : '';
+		['ready','unchanged','excluded','applied','skipped','errors'].forEach((key) => {
+			panel.querySelector('[data-count="' + key + '"]').textContent = number(state[key]);
+		});
+		panel.querySelector('[data-count="pending"]').textContent = pending;
+		if (active() && state.level) speed.value = String(state.level);
+		report.hidden = !state.report || busy;
+		report.elements.token.value = state.token || '';
+		sample.replaceChildren();
+		(state.rows || []).forEach((entry) => {
+			appendRow(sample, [
+				entry.supplier + ' · ' + entry.name + ' · ' + entry.sku, entry.cost, entry.old_regular,
+				entry.old_sale, entry.regular, entry.sale, entry.reason || label(entry.result || entry.status)
+			]);
+		});
+		historyRows.replaceChildren();
+		(state.history || []).forEach((job) => {
+			appendRow(historyRows, [
+				date(job.updated), scope(job), margins(job), phaseLabel(job), job.position + ' / ' + job.total,
+				number(job.applied), number(job.unchanged), number(job.excluded) + number(job.skipped), number(job.errors)
+			]);
+		});
+		history.hidden = !(state.history || []).length;
+	}
+	function poll(delay = 3000) {
+		clearTimeout(timer);
+		timer = setTimeout(refresh, delay);
+	}
+	async function refresh() {
+		if (busy) return poll();
+		busy = true;
 		try {
-			const filters = Object.fromEntries(new FormData(panel.querySelector('form')));
-			filters.sale_margin = settings.elements.sale_margin.value;
-			filters.regular_margin = settings.elements.regular_margin.value;
-			let result = await request('start', filters);
-			token = result.token;
-			panel.querySelector('[data-basis]').textContent = result.supplier + ' · ' + (result.including_tax ? labels.includingTax : labels.excludingTax) + ' · ' + labels.saleMargin + ' ' + result.sale_margin + '% · ' + labels.regularMargin + ' ' + result.regular_margin + '%';
-			while (result.phase === 'preview' && !stop) {
-				result = await request('preview');
-				result.rows.forEach(draw);
-				status.textContent = labels.calculating + ' ' + result.position + ' / ' + result.total;
-			}
-			if (stop) {
-				await clearPlan();
-				status.textContent = labels.cancelled;
-			} else {
-				ready = result.phase === 'confirm' && result.ready > 0;
-				status.textContent = labels.previewDone + ' ' + result.ready + ' / ' + result.total;
-			}
+			state = await request('status');
+			loaded = true;
+			errorMessage = '';
 		} catch (error) {
-			status.textContent = error.message || labels.error;
+			errorMessage = error.message || labels.error;
 		} finally {
-			running = false;
-			buttons();
+			busy = false;
+			render();
+			// A paused or terminal job remains visible after a page reload.
+			poll(active() && !state.paused ? 2500 : 8000);
+		}
+	}
+	async function command(operation, fields = {}) {
+		if (busy || !loaded) return;
+		clearTimeout(timer);
+		busy = true;
+		buttons();
+		try {
+			state = await request(operation, fields);
+			errorMessage = '';
+		} catch (error) {
+			errorMessage = error.message || labels.error;
+		} finally {
+			busy = false;
+			render();
+			poll(1500);
+		}
+	}
+	selectAll.addEventListener('click', () => {
+		choices.forEach((input) => { input.checked = true; });
+		buttons();
+	});
+	selectNone.addEventListener('click', () => {
+		choices.forEach((input) => { input.checked = false; });
+		buttons();
+	});
+	choices.forEach((input) => input.addEventListener('change', buttons));
+	filters.addEventListener('submit', (event) => event.preventDefault());
+	start.addEventListener('click', () => {
+		if (!chosen().length) return;
+		const values = Object.fromEntries(new FormData(filters));
+		delete values['suppliers[]'];
+		values.suppliers = JSON.stringify(chosen());
+		values.sale_margin = settings.elements.sale_margin.value;
+		values.regular_margin = settings.elements.regular_margin.value;
+		values.speed = speed.value;
+		command('start', values);
+	});
+	confirm.addEventListener('click', () => {
+		if (state.phase === 'confirm' && window.confirm(labels.confirm + '\n' + scope(state) + '\n' + margins(state) + '\n' + labels.previewDone + ' ' + state.ready)) {
+			command('confirm');
 		}
 	});
-	confirm.addEventListener('click', async () => {
-		if (running || !ready || !window.confirm(labels.confirm)) {
-			return;
-		}
-		running = true;
-		ready = false;
-		applying = true;
-		stop = false;
-		buttons();
-		try {
-			let result = await request('confirm');
-			while (result.phase === 'apply' && !stop) {
-				result = await request('apply');
-				result.rows.forEach((entry) => {
-					if (rows.has(entry.id)) {
-						rows.get(entry.id).textContent = label(entry.status);
-					}
-				});
-				status.textContent = labels.appliedCount + ' ' + result.applied + ' / ' + result.total + ' · ' + labels.skippedCount + ' ' + result.skipped + ' · ' + labels.errorCount + ' ' + result.errors;
-			}
-			if (stop) {
-				await clearPlan();
-				status.textContent += ' · ' + labels.stopped;
-			} else {
-				status.textContent += ' · ' + labels.completed;
-				await clearPlan();
-			}
-		} catch (error) {
-			status.textContent += ' · ' + (error.message || labels.error) + ' · ' + labels.retry;
-		} finally {
-			running = false;
-			buttons();
-		}
+	pause.addEventListener('click', () => command('pause'));
+	resume.addEventListener('click', () => command('resume'));
+	cancel.addEventListener('click', () => {
+		if (window.confirm(labels.stopConfirm)) command('cancel');
 	});
-	cancel.addEventListener('click', async () => {
-		stop = true;
-		if (running) {
-			cancel.disabled = true;
-			return;
-		}
-		try {
-			await clearPlan();
-			status.textContent = applying ? labels.stopped : labels.cancelled;
-		} catch (error) {
-			status.textContent = error.message || labels.error;
-		}
-		buttons();
+	speed.addEventListener('change', () => {
+		if (active()) command('speed', {speed:speed.value});
 	});
 	buttons();
+	refresh();
 }());

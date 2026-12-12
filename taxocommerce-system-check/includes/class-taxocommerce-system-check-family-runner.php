@@ -13,6 +13,8 @@ final class TaxoCommerce_System_Check_Family_Runner {
 
     public static function boot() {
         add_action( 'wp_ajax_' . self::ACTION, array( __CLASS__, 'ajax' ) );
+        add_filter( 'taxocommerce_system_check_process_workers', array( __CLASS__, 'process_rows' ) );
+        add_filter( 'taxocommerce_system_check_stop_worker', array( __CLASS__, 'process_stop' ), 10, 2 );
     }
 
     private static function key() {
@@ -22,6 +24,45 @@ final class TaxoCommerce_System_Check_Family_Runner {
     private static function state() {
         $state = get_transient( self::key() );
         return is_array( $state ) && isset( $state['phase'], $state['status'] ) ? $state : false;
+    }
+
+    /** Existing per-administrator pilot also appears in System Check > Processes. */
+    public static function process_rows( $rows ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return $rows;
+        }
+        $state = self::state();
+        if ( ! $state || ! in_array( (string) $state['status'], array( 'running', 'paused' ), true ) ) {
+            return $rows;
+        }
+        $rows[] = array(
+            'id' => 'family-check',
+            'label' => __( 'Validación familiar: piloto Core', 'taxocommerce-system-check' ),
+            'status' => sanitize_key( $state['status'] ),
+            'detail' => sprintf(
+                // translators: 1: phase, 2: functional cases, 3: total functional cases.
+                __( 'Fase: %1$s · Funcional: %2$d/%3$d', 'taxocommerce-system-check' ),
+                sanitize_key( (string) $state['phase'] ),
+                absint( $state['functional_cursor'] ?? 0 ),
+                count( $state['cases'] ?? array() )
+            ),
+            'can_stop' => 'running' === $state['status'],
+        );
+        return $rows;
+    }
+
+    /** Pause the same in-progress pilot; another administrator is unaffected. */
+    public static function process_stop( $stopped, $id ) {
+        if ( $stopped || 'family-check' !== $id || ! current_user_can( 'manage_options' ) ) {
+            return $stopped;
+        }
+        $state = self::state();
+        if ( ! $state || 'running' !== $state['status'] ) {
+            return false;
+        }
+        $state['status'] = 'paused';
+        set_transient( self::key(), $state, self::TTL );
+        return true;
     }
 
     private static function available() {
@@ -53,7 +94,7 @@ final class TaxoCommerce_System_Check_Family_Runner {
             return new WP_Error( 'tcs_empty_inventory', __( 'No hay pruebas o archivos suficientes para ejecutar el piloto.', 'taxocommerce-system-check' ) );
         }
         return array(
-            'schema' => 1, 'status' => 'running', 'phase' => 'functional',
+            'schema' => 1, 'run_id' => wp_generate_uuid4(), 'status' => 'running', 'phase' => 'functional',
             'speed' => $speed, 'batch_size' => self::speeds()[ $speed ]['size'],
             'updated_at' => gmdate( 'c' ), 'cases' => $cases, 'functional_cursor' => 0,
             'functional_rows' => array(), 'functional_totals' => array( 'pass' => 0, 'fail' => 0, 'skip' => 0 ),
@@ -187,6 +228,11 @@ final class TaxoCommerce_System_Check_Family_Runner {
         } elseif ( 'step' === $op && $state && 'running' === $state['status'] ) {
             try {
                 $state = self::advance( $state );
+                $latest = self::state();
+                if ( $latest && 'paused' === ( $latest['status'] ?? '' )
+                    && ( $latest['run_id'] ?? '' ) === ( $state['run_id'] ?? '' ) ) {
+                    $state['status'] = 'paused';
+                }
             } catch ( Throwable $error ) {
                 $state['status'] = 'paused';
                 $state['error'] = sanitize_text_field( $error->getMessage() );
