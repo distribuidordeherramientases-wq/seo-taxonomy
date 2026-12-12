@@ -106,6 +106,13 @@ function taxocommerce_system_check_boot() {
     }
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-processes.php';
     TaxoCommerce_System_Check_Processes::boot();
+    // Optional live-job inventory. An incomplete FTPS update keeps the
+    // existing Processes screen and stop controls fully operational.
+    $active_jobs_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-active-jobs.php';
+    if ( is_readable( $active_jobs_file ) ) {
+        require_once $active_jobs_file;
+        TaxoCommerce_System_Check_Active_Jobs::boot();
+    }
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-php.php';
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-auto-test.php';
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-code-rules.php';
