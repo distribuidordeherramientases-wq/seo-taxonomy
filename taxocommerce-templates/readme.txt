@@ -12,7 +12,7 @@ Register WordPress and WooCommerce request templates, maintain SEO role assignme
 
 == Description ==
 
-The affiliate route accepts explicit external-product template assignments independently of the direct-sale route. Existing unassigned affiliate requests retain their previous rendering. Saved desktop and mobile layouts can be copied between designs and markets without changing routing or activation.
+The affiliate route accepts explicit external-product template assignments independently of the direct-sale route. Existing unassigned affiliate requests retain their previous rendering. Saved desktop and mobile layouts can be copied between designs and markets without changing routing or activation. Shared product and category contexts reduce duplicate code while preserving the existing market and device presentations.
 
 The designer lists the complete routing registry, including WooCommerce fragments, and opens existing designs or creates independent drafts. Visual module drafts do not replace public PHP rendering automatically.
 
