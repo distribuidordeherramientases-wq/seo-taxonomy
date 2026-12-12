@@ -4421,3 +4421,15 @@ msgstr ""
 #: includes/class-tcv-pro-product-queue.php
 msgid "Ciclo de auditoría y mejora"
 msgstr ""
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasifica los productos seleccionados y propone atributos y etiquetas para Vocabulary. No modifica los datos hasta aprobar las propuestas."
+msgstr ""
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasificar productos"
+msgstr ""
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Máximo de productos por ejecución"
+msgstr ""

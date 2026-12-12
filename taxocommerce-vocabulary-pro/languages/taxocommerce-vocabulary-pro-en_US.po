@@ -4697,3 +4697,15 @@ msgstr "Audit-only cycle"
 #: includes/class-tcv-pro-product-queue.php
 msgid "Ciclo de auditoría y mejora"
 msgstr "Audit and improvement cycle"
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasifica los productos seleccionados y propone atributos y etiquetas para Vocabulary. No modifica los datos hasta aprobar las propuestas."
+msgstr "Classify the selected products and propose attributes and tags for Vocabulary. Data remains unchanged until proposals are approved."
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasificar productos"
+msgstr "Classify products"
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Máximo de productos por ejecución"
+msgstr "Maximum products per run"

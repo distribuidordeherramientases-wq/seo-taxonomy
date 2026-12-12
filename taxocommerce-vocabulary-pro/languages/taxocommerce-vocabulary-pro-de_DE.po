@@ -4814,3 +4814,15 @@ msgstr "Reiner Prüfzyklus"
 #: includes/class-tcv-pro-product-queue.php
 msgid "Ciclo de auditoría y mejora"
 msgstr "Prüf- und Verbesserungszyklus"
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasifica los productos seleccionados y propone atributos y etiquetas para Vocabulary. No modifica los datos hasta aprobar las propuestas."
+msgstr "Klassifiziert die ausgewählten Produkte und schlägt Attribute und Schlagwörter für Vocabulary vor. Daten werden erst nach Genehmigung der Vorschläge geändert."
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasificar productos"
+msgstr "Produkte klassifizieren"
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Máximo de productos por ejecución"
+msgstr "Maximale Produkte pro Durchlauf"

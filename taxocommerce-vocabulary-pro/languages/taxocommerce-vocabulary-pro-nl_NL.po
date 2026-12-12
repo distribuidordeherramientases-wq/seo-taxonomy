@@ -4778,3 +4778,15 @@ msgstr "Cyclus alleen audit"
 #: includes/class-tcv-pro-product-queue.php
 msgid "Ciclo de auditoría y mejora"
 msgstr "Audit- en verbetercyclus"
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasifica los productos seleccionados y propone atributos y etiquetas para Vocabulary. No modifica los datos hasta aprobar las propuestas."
+msgstr "Classificeert de geselecteerde producten en stelt attributen en tags voor Vocabulary voor. Gegevens blijven ongewijzigd totdat de voorstellen zijn goedgekeurd."
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasificar productos"
+msgstr "Producten classificeren"
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Máximo de productos por ejecución"
+msgstr "Maximumaantal producten per uitvoering"
