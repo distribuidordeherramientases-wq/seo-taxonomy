@@ -4666,3 +4666,63 @@ msgstr "Vorgang unterbrochen. Laden Sie die Seite neu und starten Sie erneut; be
 #: modules/vocabulary/includes/class-tcv-classifier-bulk.php
 msgid "No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión."
 msgstr "Diese Analyse enthält keine überprüfbaren Vorschläge. Führen Sie die gefilterte Analyse erneut aus, wenn sie älter als diese Version ist."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial tras Clasificador"
+msgstr "Redaktionelle Prüfung nach Klassifizierung"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "No hay datos suficientes o vigentes para la revisión editorial."
+msgstr "Für die redaktionelle Prüfung fehlen aktuelle oder ausreichende Daten."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Solo propuestas aplicadas y vigentes. La IA propone textos sin modificar el producto."
+msgstr "Nur angewandte und aktuelle Vorschläge. Die KI schlägt Texte vor, ohne das Produkt zu ändern."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Productos modificados por el Clasificador"
+msgstr "Vom Klassifikator geänderte Produkte"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial registrada"
+msgstr "Redaktionelle Prüfung gespeichert"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Pendiente de revisión editorial"
+msgstr "Redaktionelle Prüfung ausstehend"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Siguiente"
+msgstr "Weiter"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Extracto"
+msgstr "Kurzbeschreibung"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Descripción"
+msgstr "Beschreibung"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Original"
+msgstr "Original"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Generar propuesta editorial con IA"
+msgstr "Redaktionellen Vorschlag mit KI erstellen"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "ID del producto"
+msgstr "Produkt-ID"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Consultar producto"
+msgstr "Produkt ansehen"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Sin cambios"
+msgstr "Keine Änderungen"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Requiere revisión"
+msgstr "Prüfung erforderlich"

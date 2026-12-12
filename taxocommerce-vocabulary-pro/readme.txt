@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.8
+Stable tag: 0.1.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,7 @@ and unchanged. Only the integrated package OR the two originals may be active.
   Canonical writers use a non-blocking MySQL/MariaDB session advisory lock.
   The database must support GET_LOCK/RELEASE_LOCK; unsupported writes fail closed.
 * Native read-only content audit of products, categories, posts, pages and FAQs.
+* Optional editorial AI proposals after approved classification: in Semantic AI review, select changed products or enter an ID; preview original data and budget, explicitly request a proposal, then compare the replacement fields with the original. Results are private product metadata, not content edits.
 * No external requests or automatic AI calls. Existing optional integrations
   remain hook-based. New Analyst prioritisation is not part of this candidate.
 * Preserve legacy table, option, route, report and hook identifiers.
@@ -45,6 +46,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.9 =
+* Add an optional incremental editorial AI review for products with applied, still-current classifier assignments. Read complete original title/excerpt/description and canonical attributes/concepts, verify evidence against stored values, show the proposal and original, and save a per-product fingerprint to avoid paying twice for identical data. No automatic product text or classification writes. The existing diagnostic review and generic AI engine remain unchanged. Issue #3549.
 
 = 0.1.8 =
 * Complete the 15 new approval strings in ES, EN, FR, DE and NL and regenerate the MO catalogs, preserving existing translations. Issue #3548.

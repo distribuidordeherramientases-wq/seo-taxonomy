@@ -4599,3 +4599,63 @@ msgstr "Proceso interrumpido. Recarga y vuelve a iniciar; no se repiten las prop
 #: modules/vocabulary/includes/class-tcv-classifier-bulk.php
 msgid "No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión."
 msgstr "No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial tras Clasificador"
+msgstr "Revisión editorial tras Clasificador"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "No hay datos suficientes o vigentes para la revisión editorial."
+msgstr "No hay datos suficientes o vigentes para la revisión editorial."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Solo propuestas aplicadas y vigentes. La IA propone textos sin modificar el producto."
+msgstr "Solo propuestas aplicadas y vigentes. La IA propone textos sin modificar el producto."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Productos modificados por el Clasificador"
+msgstr "Productos modificados por el Clasificador"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial registrada"
+msgstr "Revisión editorial registrada"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Pendiente de revisión editorial"
+msgstr "Pendiente de revisión editorial"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Siguiente"
+msgstr "Siguiente"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Extracto"
+msgstr "Extracto"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Descripción"
+msgstr "Descripción"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Original"
+msgstr "Original"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Generar propuesta editorial con IA"
+msgstr "Generar propuesta editorial con IA"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "ID del producto"
+msgstr "ID del producto"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Consultar producto"
+msgstr "Consultar producto"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Sin cambios"
+msgstr "Sin cambios"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Requiere revisión"
+msgstr "Requiere revisión"

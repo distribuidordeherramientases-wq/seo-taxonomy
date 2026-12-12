@@ -4630,3 +4630,63 @@ msgstr "Proces onderbroken. Laad opnieuw en start opnieuw; toegepaste voorstelle
 #: modules/vocabulary/includes/class-tcv-classifier-bulk.php
 msgid "No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión."
 msgstr "Deze analyse bevat geen verifieerbare voorstellen. Voer de gefilterde analyse opnieuw uit als deze van vóór deze versie dateert."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial tras Clasificador"
+msgstr "Redactionele beoordeling na classificatie"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "No hay datos suficientes o vigentes para la revisión editorial."
+msgstr "Er zijn onvoldoende of verouderde gegevens voor redactionele beoordeling."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Solo propuestas aplicadas y vigentes. La IA propone textos sin modificar el producto."
+msgstr "Alleen toegepaste en actuele voorstellen. AI stelt teksten voor zonder het product te wijzigen."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Productos modificados por el Clasificador"
+msgstr "Door de classificatie gewijzigde producten"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial registrada"
+msgstr "Redactionele beoordeling opgeslagen"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Pendiente de revisión editorial"
+msgstr "Redactionele beoordeling in behandeling"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Siguiente"
+msgstr "Volgende"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Extracto"
+msgstr "Samenvatting"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Descripción"
+msgstr "Beschrijving"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Original"
+msgstr "Origineel"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Generar propuesta editorial con IA"
+msgstr "Redactioneel voorstel met AI genereren"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "ID del producto"
+msgstr "Product-ID"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Consultar producto"
+msgstr "Product bekijken"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Sin cambios"
+msgstr "Geen wijzigingen"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Requiere revisión"
+msgstr "Beoordeling vereist"
