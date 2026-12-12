@@ -138,9 +138,10 @@ final class TCV_Classifier_Bulk {
             $changed = ! hash_equals( $key, self::report_key( TCV_Classifier::last_report() ) );
             if ( ! $busy && ! $changed ) {
                 $start = microtime( true );
+                $begin = $cursor;
                 $end = min( count( $items ), $cursor + 3 );
                 while ( $cursor < $end ) {
-                    if ( microtime( true ) - $start >= 3 && $cursor > $end - 3 ) {
+                    if ( microtime( true ) - $start >= 3 && $cursor > $begin ) {
                         break;
                     }
                     $counts = self::apply_product( $items[ $cursor ] );
