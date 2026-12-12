@@ -895,7 +895,7 @@ final class TCV_Local_Enrichment {
             echo '<div class="tcv-scope-fields">';
             echo '<label>' . esc_html__( 'Ámbito', 'taxocommerce-vocabulary-pro' ) . ' <select name="local_scope">';
             $full_scope = $unified && 'full' === ( $filters['mode'] ?? '' );
-            echo '<option value="filtered"' . selected( $full_scope, false, false ) . '>' . esc_html__( 'Selección de productos', 'taxocommerce-vocabulary-pro' ) . '</option>';
+            echo '<option value="filtered"' . selected( $full_scope, false, false ) . '>' . esc_html( $planned ? __( 'Productos que cumplen los filtros', 'taxocommerce-vocabulary-pro' ) : __( 'Selección de productos', 'taxocommerce-vocabulary-pro' ) ) . '</option>';
             echo '<option value="full"' . selected( $full_scope, true, false ) . '>' . esc_html__( 'Todos los productos publicados', 'taxocommerce-vocabulary-pro' ) . '</option></select></label>';
             echo '<label>' . esc_html__( 'Producto o ID', 'taxocommerce-vocabulary-pro' ) . ' <input name="local_search" type="text" value="' . esc_attr( $search ) . '"></label>';
             $categories = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'fields' => 'id=>name', 'orderby' => 'name', 'order' => 'ASC' ) );

@@ -301,7 +301,7 @@ final class Runner {
             'excluded'         => 0,
             'total'            => $expected,
             'filters'          => $filters,
-            'run_mode'         => $full && ( ! $selection_plan || ( 0 === $selection_plan['start'] && $selection_plan['length'] === $selection_plan['total'] ) ) ? 'full' : 'filtered',
+            'run_mode'         => $full && ( ! $selection_plan || ( 'never' !== $filters['plan']['order'] && 0 === $selection_plan['start'] && $selection_plan['length'] === $selection_plan['total'] ) ) ? 'full' : 'filtered',
             'run_file'         => $run_file,
             'cursor'           => 0,
             'finding_count'    => 0,
