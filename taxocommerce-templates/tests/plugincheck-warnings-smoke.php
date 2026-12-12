@@ -78,11 +78,8 @@ foreach ( $cases as $relative => $expected ) {
 // This catches accidental reintroduction of interpolated custom-table SQL.
 $prepared_templates = array(
     'template-cluster-desktop.php' => 2,
-    'template-cluster-mobile.php' => 2,
     'template-hub-primary-desktop.php' => 3,
-    'template-hub-primary-mobile.php' => 3,
     'template-hub-secondary-desktop.php' => 3,
-    'template-hub-secondary-mobile.php' => 3,
     'template-product-stock-alert.php' => 1,
     'template-product-stock-alert-us.php' => 1,
     'template-category-comparison.php' => 1,
@@ -98,6 +95,13 @@ $prepared_templates = array(
     'template-vevor-affiliate-us.php' => 2,
     'template-helpers.php' => 1,
 );
+foreach (array('cluster','hub-primary','hub-secondary') as $role) {
+    $source = file_get_contents($root . '/templates/template-' . $role . '-mobile.php');
+    if (false === strpos($source, "require __DIR__ . '/template-" . $role . "-desktop.php';")) {
+        fwrite(STDERR, "FAIL mobile route no longer uses the checked shared template\n");
+        exit(1);
+    }
+}
 foreach ( $prepared_templates as $template => $minimum ) {
     $source = file_get_contents( $root . '/templates/' . $template );
     if ( false === $source || substr_count( $source, 'FROM %i' ) < $minimum ) {
