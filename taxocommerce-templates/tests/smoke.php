@@ -237,6 +237,10 @@ tct_assert( strpos( $cluster_view, 'wp_footer();' ) !== false
     'International clusters must retain WordPress frontend hooks.' );
 foreach ( array( 'desktop', 'mobile' ) as $device ) {
     $variant = file_get_contents( TCT_DIR . 'templates/template-cluster-' . $device . '.php' );
+    if ('mobile' === $device) {
+        tct_assert(false !== strpos($variant, "require __DIR__ . '/template-cluster-desktop.php';"), 'Mobile cluster delegates to the shared layout.');
+        $variant = file_get_contents(TCT_DIR . 'templates/template-cluster-desktop.php');
+    }
     tct_assert( strpos( $variant, "require __DIR__ . '/template-cluster-international.php';" ) !== false,
         'Both cluster variants must route international pages.' );
     tct_assert( strpos( $variant, 'dht_template_render_header();' ) !== false,
@@ -262,6 +266,10 @@ tct_assert( 3 === substr_count( $structure_context, 'FROM %i' ), 'All structural
 foreach ( array( 'primary', 'secondary' ) as $role ) {
     foreach ( array( 'desktop', 'mobile' ) as $device ) {
         $variant = file_get_contents( TCT_DIR . 'templates/template-hub-' . $role . '-' . $device . '.php' );
+        if ('mobile' === $device) {
+            tct_assert(false !== strpos($variant, "require __DIR__ . '/template-hub-" . $role . "-desktop.php';"), 'Mobile hub delegates to the shared layout.');
+            $variant = file_get_contents(TCT_DIR . 'templates/template-hub-' . $role . '-desktop.php');
+        }
         tct_assert( false !== strpos( $variant, "require __DIR__ . '/template-cluster-international.php';" )
             && false !== strpos( $variant, '$taxocommerce_templates_structure_role = ' ), 'International hubs use the shared market shell.' );
         tct_assert( false !== strpos( $variant, 'dht_template_render_header();' ), 'Spanish hub rendering remains available.' );
