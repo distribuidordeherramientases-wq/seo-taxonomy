@@ -862,6 +862,8 @@ final class TCV_Local_Enrichment {
         $level = min( 5, max( 1, absint( $job['level'] ?? $audit_speed ) ) );
         $combined = $dashboard && has_filter( 'taxocommerce_auditor_inspect_product_for_enrichment' );
         $unified = $combined && self::unified_controls();
+        $planned = $unified && class_exists( 'TCV_Pro_Product_Queue', false );
+        $plan = $planned ? TCV_Pro_Product_Queue::settings( $filters['plan'] ?? array() ) : array();
         if ( $unified && ! $busy ) {
             $level = min( 5, max( 1, absint( $audit_speed ) ) );
         }
@@ -910,8 +912,38 @@ final class TCV_Local_Enrichment {
             } else {
                 echo ' <input type="number" min="0" name="local_category" value="' . esc_attr( (string) $category ) . '">';
             }
-            echo '</label><label>' . esc_html__( 'Máximo de la selección', 'taxocommerce-vocabulary-pro' ) . ' <input name="local_rows" type="number" min="1" max="250" value="' . esc_attr( (string) $rows ) . '"></label></div>';
-            echo '<p class="description">' . esc_html__( 'Al elegir todos los productos se ignoran los filtros y el máximo de la selección.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+            echo '</label>';
+            if ( $planned ) {
+                echo '<label>' . esc_html__( 'Productos por bloque de trabajo', 'taxocommerce-vocabulary-pro' ) . ' <input name="local_block" type="number" min="1" max="250" value="' . esc_attr( (string) $plan['block'] ) . '"></label></div>';
+                echo '<p><label>' . esc_html__( 'Orden de procesamiento', 'taxocommerce-vocabulary-pro' ) . ' <select name="local_order">';
+                $orders = array(
+                    'quality_asc' => __( 'Calidad: de menor a mayor', 'taxocommerce-vocabulary-pro' ),
+                    'quality_desc' => __( 'Calidad: de mayor a menor', 'taxocommerce-vocabulary-pro' ),
+                    'modified_desc' => __( 'Última modificación: más recientes', 'taxocommerce-vocabulary-pro' ),
+                    'modified_asc' => __( 'Última modificación: más antiguos', 'taxocommerce-vocabulary-pro' ),
+                    'audit_asc' => __( 'Último análisis: más antiguos primero', 'taxocommerce-vocabulary-pro' ),
+                    'never' => __( 'Nunca analizados', 'taxocommerce-vocabulary-pro' ),
+                    'id' => __( 'ID ascendente', 'taxocommerce-vocabulary-pro' ),
+                );
+                foreach ( $orders as $key => $label ) {
+                    echo '<option value="' . esc_attr( $key ) . '"' . selected( $plan['order'], $key, false ) . '>' . esc_html( $label ) . '</option>';
+                }
+                echo '</select></label> <label>' . esc_html__( 'Continuidad del procesamiento', 'taxocommerce-vocabulary-pro' ) . ' <select name="local_continuity">';
+                echo '<option value="single"' . selected( $plan['continuity'], 'single', false ) . '>' . esc_html__( 'Procesar un único bloque', 'taxocommerce-vocabulary-pro' ) . '</option>';
+                echo '<option value="continuous"' . selected( $plan['continuity'], 'continuous', false ) . '>' . esc_html__( 'Procesar todos los bloques hasta finalizar', 'taxocommerce-vocabulary-pro' ) . '</option></select></label></p>';
+                echo '<p><label><input type="checkbox" name="local_reset" value="1"> ' . esc_html__( 'Reiniciar ciclo de selección', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
+                echo '<p class="description">' . esc_html__( 'El bloque limita una ejecución o agrupa el recorrido completo; la velocidad regula los lotes PHP. El mismo ámbito y orden continúan el ciclo; cambiar filtros u orden prepara otro ciclo. Todos los productos ignora los filtros, no el tamaño del bloque.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                echo '<p class="description">' . esc_html__( 'Calidad usa la última puntuación local de Auditor; los productos sin puntuación quedan al final. Último análisis prioriza los nunca analizados; Nunca analizados los selecciona exclusivamente.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                foreach ( array( 'audit' => __( 'Ciclo de solo auditoría', 'taxocommerce-vocabulary-pro' ), 'improve' => __( 'Ciclo de auditoría y mejora', 'taxocommerce-vocabulary-pro' ) ) as $kind => $label ) {
+                    $progress = TCV_Pro_Product_Queue::progress( $kind );
+                    if ( $progress ) {
+                        echo '<p><strong>' . esc_html( $label ) . ':</strong> ' . esc_html( (string) $progress['processed'] . ' / ' . (string) $progress['total'] ) . '</p>';
+                    }
+                }
+            } else {
+                echo '<label>' . esc_html__( 'Máximo de la selección', 'taxocommerce-vocabulary-pro' ) . ' <input name="local_rows" type="number" min="1" max="250" value="' . esc_attr( (string) $rows ) . '"></label></div>';
+                echo '<p class="description">' . esc_html__( 'Al elegir todos los productos se ignoran los filtros y el máximo de la selección.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+            }
         } else {
             echo '<label>' . esc_html__( 'Producto o ID', 'taxocommerce-vocabulary-pro' ) . ' <input name="local_search" type="text"></label> ';
             echo '<label>' . esc_html__( 'Máximo', 'taxocommerce-vocabulary-pro' ) . ' <input name="local_rows" type="number" min="1" max="250" value="10"></label> ';

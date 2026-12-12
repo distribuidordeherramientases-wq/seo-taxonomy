@@ -139,7 +139,7 @@ final class TCV_Pro_Product_Queue {
     }
 
     /** Same filters/order resume; changing the order or explicitly resetting starts a new cycle. */
-    public static function begin( $kind, $filters ) {
+    public static function begin( $kind, $filters, $previous = array() ) {
         $key = self::key( $kind );
         $settings = self::settings( $filters['plan'] ?? array() );
         $signature = self::signature( $filters );
@@ -154,6 +154,11 @@ final class TCV_Pro_Product_Queue {
             if ( ! update_option( $key, $queue, false ) ) {
                 return new WP_Error( 'tcvp_queue_storage', __( 'No se pudo preparar el ciclo de productos.', 'taxocommerce-vocabulary-pro' ) );
             }
+        }
+        // Recover the durable run cursor if the small position write was interrupted.
+        if ( ( $previous['selection_plan']['token'] ?? '' ) === $queue['token'] &&
+                ! self::advance( $kind, $previous['selection_plan'], $previous['processed'] ?? 0 ) ) {
+            return new WP_Error( 'tcvp_queue_storage', __( 'No se pudo preparar el ciclo de productos.', 'taxocommerce-vocabulary-pro' ) );
         }
         $progress = self::progress( $kind );
         $offset = $progress['processed'] ?? 0;
@@ -190,6 +195,10 @@ final class TCV_Pro_Product_Queue {
             return false;
         }
         $offset = absint( $plan['start'] ) + min( absint( $plan['length'] ), absint( $processed ) );
+        $current = get_option( $key . '_position', array() );
+        if ( ( $current['token'] ?? '' ) === $plan['token'] ) {
+            $offset = max( $offset, absint( $current['offset'] ?? 0 ) );
+        }
         $position = array( 'token' => $plan['token'], 'offset' => $offset );
         return update_option( $key . '_position', $position, false ) ||
             $position === get_option( $key . '_position', array() );

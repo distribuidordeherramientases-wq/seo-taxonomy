@@ -171,12 +171,16 @@ final class Runner {
         } elseif ( 'products' === $scope ? ( $rows < 1 || $rows > 250 ) : ! in_array( $rows, array( 10,25,50,100,250 ), true ) ) {
             $rows = 25;
         }
-        return array(
+        $clean = array(
             'mode'        => $mode,
             'search'      => 'full' === $mode ? '' : sanitize_text_field( (string) ( $filters['search'] ?? '' ) ),
             'category_id' => 'full' === $mode ? 0 : ( 'products' === $scope ? absint( $filters['category_id'] ?? 0 ) : 0 ),
             'rows'        => $rows,
         );
+        if ( 'products' === $scope && isset( $filters['plan'] ) && is_array( $filters['plan'] ) && class_exists( '\TCV_Pro_Product_Queue', false ) ) {
+            $clean['plan'] = \TCV_Pro_Product_Queue::settings( $filters['plan'] );
+        }
+        return $clean;
     }
 
     private static function count_objects( $scope ) {
@@ -236,6 +240,29 @@ final class Runner {
     }
 
     public static function start( $scope, $filters = array() ) {
+        if ( 'products' !== $scope || ! isset( $filters['plan'] ) || ! class_exists( '\TCV_Pro_Product_Queue', false ) ) {
+            return self::start_run( $scope, $filters );
+        }
+        // Serialize preparation of a product selection without locking the canonical writer.
+        $lock = 'tcvp_auditor_selection_start';
+        if ( ! add_option( $lock, time(), '', false ) ) {
+            $since = absint( get_option( $lock, 0 ) );
+            if ( ! $since || time() - $since < 300 ) {
+                return false;
+            }
+            delete_option( $lock );
+            if ( ! add_option( $lock, time(), '', false ) ) {
+                return false;
+            }
+        }
+        try {
+            return self::start_run( $scope, $filters );
+        } finally {
+            delete_option( $lock );
+        }
+    }
+
+    private static function start_run( $scope, $filters ) {
         if ( ! self::valid_scope( $scope ) ) {
             return false;
         }
@@ -250,11 +277,19 @@ final class Runner {
         $filters = self::sanitize_filters( $scope, $filters );
         $unavailable = self::unavailable_reason( $scope );
         $full = 'full' === (string) $filters['mode'];
+        $selection_plan = null;
+        if ( ! $unavailable && isset( $filters['plan'] ) ) {
+            $selection_plan = \TCV_Pro_Product_Queue::begin( 'audit', $filters, $existing );
+            if ( is_wp_error( $selection_plan ) ) {
+                return $selection_plan;
+            }
+            $filters['plan']['reset'] = false;
+        }
         $run_file = $unavailable ? '' : Export_Store::begin( $scope );
         if ( ! $unavailable && '' === $run_file ) {
             $unavailable = 'No se pudo preparar el archivo completo de auditoría en uploads/taxocommerce-auditor/.';
         }
-        $expected = $unavailable ? null : ( $full ? self::count_objects( $scope ) : $filters['rows'] );
+        $expected = $unavailable ? null : ( $selection_plan ? $selection_plan['length'] : ( $full ? self::count_objects( $scope ) : $filters['rows'] ) );
         $state = array(
             'status'           => $unavailable ? 'unavailable' : 'queued',
             'reason'           => $unavailable,
@@ -266,7 +301,7 @@ final class Runner {
             'excluded'         => 0,
             'total'            => $expected,
             'filters'          => $filters,
-            'run_mode'         => $full ? 'full' : 'filtered',
+            'run_mode'         => $full && ( ! $selection_plan || ( 0 === $selection_plan['start'] && $selection_plan['length'] === $selection_plan['total'] ) ) ? 'full' : 'filtered',
             'run_file'         => $run_file,
             'cursor'           => 0,
             'finding_count'    => 0,
@@ -300,12 +335,15 @@ final class Runner {
             'notes'            => array(
                 'Auditoria de solo lectura: no altera contenido, terminos ni relaciones.',
                 'La puntuacion de calidad es interna, no una metrica ni una prediccion de Google.',
-                $full
-                    ? 'Auditoria completa: recorre todo el universo publicado del bloque en lotes acotados.'
-                    : 'Auditoria filtrada: limitada al numero maximo de entidades elegido.',
+                $selection_plan
+                    ? 'Ciclo de productos ordenado: el bloque lógico es independiente de los lotes adaptativos; la puntuación persistida es la base local por producto.'
+                    : ( $full ? 'Auditoria completa: recorre todo el universo publicado del bloque en lotes acotados.' : 'Auditoria filtrada: limitada al numero maximo de entidades elegido.' ),
                 'La interfaz conserva una muestra acotada; el JSON completo se genera desde uploads sin truncar la cola.',
             ),
         );
+        if ( $selection_plan ) {
+            $state['selection_plan'] = $selection_plan;
+        }
         if ( ! empty( $state['editorial_map']['partial'] ) ) {
             $state['notes'][] = 'El mapa editorial se ha limitado a ' . Editorial_Specialist::MAP_LIMIT . ' objetos; la cobertura comparativa es parcial.';
         }
@@ -832,8 +870,9 @@ final class Runner {
             wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
             self::load_indexes( $state );
             $state['status'] = 'running';
-            $full = 'full' === (string) ( $state['filters']['mode'] ?? 'filtered' );
-            $limit = $full ? 0 : absint( $state['filters']['rows'] ?? 25 );
+            $planned = 'products' === $scope && isset( $state['selection_plan'] ) && class_exists( '\TCV_Pro_Product_Queue', false );
+            $full = ! $planned && 'full' === (string) ( $state['filters']['mode'] ?? 'filtered' );
+            $limit = $planned ? absint( $state['selection_plan']['length'] ) : ( $full ? 0 : absint( $state['filters']['rows'] ?? 25 ) );
             $remaining = $full ? null : max( 0, $limit - absint( $state['processed'] ) );
             if ( ! $full && 0 === $remaining ) {
                 self::complete( $scope, $state );
@@ -845,11 +884,31 @@ final class Runner {
             // when measuring load and enforcing the existing time budget.
             $batch_cpu_started = Workload::process_cpu_ms();
             $batch_started = microtime( true );
-            $objects = self::batch( $scope, absint( $state['cursor'] ), (array) ( $state['filters'] ?? array() ), $remaining, $requested_batch );
+            if ( $planned ) {
+                $ids = \TCV_Pro_Product_Queue::slice( 'audit', $state['selection_plan'], $state['processed'], $requested_batch );
+                $requested_batch = count( $ids );
+                // Keep placeholders for deleted products so the ordered cursor never skips the next item.
+                $objects = array_map( 'get_post', $ids );
+            } else {
+                $objects = self::batch( $scope, absint( $state['cursor'] ), (array) ( $state['filters'] ?? array() ), $remaining, $requested_batch );
+            }
             $processed_batch = 0;
             $fetched_batch = count( $objects );
             foreach ( $objects as $object ) {
+                if ( $planned && ( ! $object instanceof \WP_Post || 'product' !== $object->post_type || 'publish' !== $object->post_status ) ) {
+                    ++$state['processed'];
+                    ++$state['excluded'];
+                    ++$processed_batch;
+                    if ( microtime( true ) - $batch_started >= Workload::budget_seconds( $scope ) ) {
+                        break;
+                    }
+                    continue;
+                }
                 $analysis = Rules::inspect( $scope, $object );
+                if ( 'products' === $scope && class_exists( '\TCV_Pro_Product_Queue', false ) && empty( $analysis['excluded'] ) &&
+                        is_array( $analysis['quality'] ?? null ) && ! \TCV_Pro_Product_Queue::record_quality( $object->ID, $analysis['quality'] ) ) {
+                    throw new \RuntimeException( esc_html__( 'No se pudo guardar el índice de calidad del producto.', 'taxocommerce-vocabulary-pro' ) );
+                }
                 $state['processed']++;
                 $processed_batch++;
                 $id = $object instanceof \WP_Term ? absint( $object->term_id ) : absint( $object->ID );
@@ -1061,19 +1120,25 @@ final class Runner {
                 $state['last_batch_cpu_ms']
             );
             self::trim_samples( $state );
-            $full = 'full' === (string) ( $state['filters']['mode'] ?? 'filtered' );
-            $limit_reached = ! $full && absint( $state['processed'] ) >= absint( $state['filters']['rows'] ?? 25 );
+            $limit_reached = ! $full && absint( $state['processed'] ) >= $limit;
             // The threshold is captured at query time, even if another admin
             // changes speed during the worker request.
             $effective_batch = $requested_batch;
             // A time-budgeted loop may have fetched more rows than it processed.
             // Do not mark such a run complete or skip category offsets.
-            if ( $limit_reached || ( $processed_batch === $fetched_batch && $fetched_batch < $effective_batch ) ) {
+            if ( $limit_reached || ( ! $planned && $processed_batch === $fetched_batch && $fetched_batch < $effective_batch ) ) {
                 self::complete( $scope, $state );
             } else {
                 self::save_indexes( $state );
                 update_option( self::option( $scope, 'state' ), $state, false );
                 self::enqueue( $scope );
+            }
+            if ( $planned ) {
+                $persisted = self::state( $scope );
+                if ( ( $persisted['selection_plan']['token'] ?? '' ) === $state['selection_plan']['token'] &&
+                        (int) $persisted['processed'] === (int) $state['processed'] ) {
+                    \TCV_Pro_Product_Queue::advance( 'audit', $state['selection_plan'], $state['processed'] );
+                }
             }
         } catch ( \Throwable $e ) {
             $state['status'] = 'error';
