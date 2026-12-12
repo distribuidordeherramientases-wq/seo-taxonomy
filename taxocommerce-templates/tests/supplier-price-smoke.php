@@ -114,7 +114,9 @@ tct_check( is_array( $wrong_market ) && null === $wrong_market['price'], 'Countr
 
 foreach ( array( 'template-product-desktop.php', 'template-product-mobile.php', 'template-product-us-desktop.php', 'template-product-us-mobile.php' ) as $file ) {
 	$code = file_get_contents( dirname( __DIR__ ) . '/templates/' . $file );
-	tct_check( false !== strpos( $code, 'taxocommerce_templates_supplier_price( $product )' ), $file . ': supplier source bound.' );
+	tct_check( false !== strpos( $code, "require dirname(__DIR__) . '/includes/product-details-context.php';" ), $file . ': shared product context loaded.' );
+	$context = file_get_contents( dirname( __DIR__ ) . '/includes/product-details-context.php' );
+	tct_check( false !== strpos( $context, 'taxocommerce_templates_supplier_price( $product )' ), $file . ': supplier source bound.' );
 	tct_check( false !== strpos( $code, '$schema_active_price = $taxocommerce_templates_has_supplier_price_source' ), $file . ': structured price uses same source.' );
 	tct_check( false !== strpos( $code, '<?php if ($taxocommerce_templates_has_supplier_price_source) : ?>' ), $file . ': rendered price uses same source.' );
 }

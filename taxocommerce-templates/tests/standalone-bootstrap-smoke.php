@@ -112,6 +112,10 @@ check( '' === capture( static function () { TCT_Discovery_Links::category( new W
 foreach ( array( 'cluster', 'hub-primary', 'hub-secondary', 'category', 'product' ) as $kind ) {
     foreach ( array( 'desktop', 'mobile' ) as $device ) {
         $source = file_get_contents( dirname( __DIR__ ) . '/templates/template-' . $kind . '-' . $device . '.php' );
+        if ('mobile' === $device && in_array($kind, array('cluster','hub-primary','hub-secondary'), true)) {
+            check(false !== strpos($source, "require __DIR__ . '/template-" . $kind . "-desktop.php';"), 'Mobile route delegates to shared layout: ' . $kind);
+            $source = file_get_contents(dirname(__DIR__) . '/templates/template-' . $kind . '-desktop.php');
+        }
         check( 1 === substr_count( $source, 'TCT_Discovery_Links::' ), 'one shared block call in ' . $kind . ' ' . $device );
     }
 }

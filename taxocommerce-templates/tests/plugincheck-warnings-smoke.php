@@ -104,6 +104,11 @@ foreach (array('cluster','hub-primary','hub-secondary') as $role) {
 }
 foreach ( $prepared_templates as $template => $minimum ) {
     $source = file_get_contents( $root . '/templates/' . $template );
+    foreach ( array('supplier-stock-state.php', 'product-details-context.php', 'category-details-context.php') as $context ) {
+        if ( false !== strpos( $source, "dirname(__DIR__) . '/includes/" . $context . "';" ) ) {
+            $source .= file_get_contents( $root . '/includes/' . $context );
+        }
+    }
     if ( false === $source || substr_count( $source, 'FROM %i' ) < $minimum ) {
         fwrite( STDERR, "FAIL $template has fewer than $minimum prepared table identifiers\\n" );
         exit( 1 );

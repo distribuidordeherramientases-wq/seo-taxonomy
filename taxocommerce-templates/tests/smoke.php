@@ -664,6 +664,8 @@ foreach ( array( 'category-sync', 'TCT_Category_Content_Sync', 'class-tct-catego
 // Preserve the public description source and native fallback, not the manual copy tool.
 foreach ( array( 'desktop', 'mobile' ) as $device ) {
     $category_src = file_get_contents( TCT_DIR . 'templates/template-category-' . $device . '.php' );
+    tct_assert( false !== strpos( $category_src, "require dirname(__DIR__) . '/includes/category-details-context.php';" ), 'Shared category context: ' . $device );
+    $category_src = file_get_contents( TCT_DIR . 'includes/category-details-context.php' );
     tct_assert( false !== strpos( $category_src, "seo_role = 'description'" ),
         'existing SEO category description reader retained: ' . $device );
     tct_assert( false !== strpos( $category_src, 'term_description($term->term_id)' ),
