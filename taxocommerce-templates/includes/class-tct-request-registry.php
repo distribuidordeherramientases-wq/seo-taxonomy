@@ -294,10 +294,14 @@ final class TCT_Request_Registry {
         ));
         $path = self::usable_plan($row);
         if ('' !== $path) {
-            $GLOBALS['tct_template_route'] = 'affiliate';
-            $GLOBALS['tct_template_file'] = basename($path);
+            self::record_route('affiliate', $path);
         }
         return $path;
+    }
+
+    private static function record_route($key, $path) {
+        $GLOBALS['tct_template_route'] = $key;
+        $GLOBALS['tct_template_file'] = basename($path);
     }
 
     public static function resolve($original) {
@@ -352,8 +356,7 @@ final class TCT_Request_Registry {
             }
             $path = self::usable_plan($by_key[$key]);
             if ($path !== '') {
-                $GLOBALS['tct_template_route'] = $key;
-                $GLOBALS['tct_template_file'] = basename($path);
+                self::record_route($key, $path);
                 return $path;
             }
         }
