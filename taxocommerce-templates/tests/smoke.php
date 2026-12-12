@@ -354,6 +354,27 @@ tct_assert(count(TCT_Routing_Admin::visible($sample, $sample_map, 'pending')) ==
     'A disabled saved mapping is available to configure again.');
 tct_assert(count(TCT_Routing_Admin::visible($sample, $sample_map, 'managed', 'WordPress', 'front')) === 1,
     'The view preserves family/search filtering.');
+$affiliate_items = array('affiliate'=>array('label'=>'Producto afiliado','group'=>'WooCommerce - paginas','native'=>'single-product.php','role'=>''));
+tct_assert(isset(TCT_Routing_Admin::visible($affiliate_items, array(), 'managed')['affiliate']),
+    'Affiliate is accessible in the main routing view before assignment.');
+tct_assert(isset(TCT_Routing_Admin::visible($affiliate_items, array(), 'pending')['affiliate']),
+    'Unassigned affiliate is still pending; visible does not mean active.');
+tct_assert(!TCT_Routing_Admin::managed(null), 'No assignment must not be reported active.');
+tct_assert(isset(TCT_Routing_Admin::visible($affiliate_items, array(), 'managed', 'all', 'template-affiliate.php')['affiliate']),
+    'Find the default affiliate file even without a saved mapping.');
+foreach (TCT_Routing_Admin::affiliate_renderers() as $renderer) {
+    $source_path = TCT_Router::path($renderer);
+    tct_assert('' !== $source_path, 'Affiliate renderer is available: ' . $renderer);
+    $copy = TCT_Template_Editor::affiliate_copy_source(file_get_contents($source_path));
+    tct_assert(is_array(token_get_all($copy, TOKEN_PARSE)), 'Persistent affiliate copy retains valid PHP: ' . $renderer);
+    foreach (token_get_all($copy) as $token) {
+        tct_assert(!is_array($token) || T_DIR !== $token[0], 'No library-relative bundled dependencies: ' . $renderer);
+    }
+}
+$copy_fixture = '<?php require __DIR__ . "/helper.php"; echo "__DIR__";';
+tct_assert(strpos(TCT_Template_Editor::affiliate_copy_source($copy_fixture), "(TCT_DIR . 'templates')") !== false
+    && strpos(TCT_Template_Editor::affiliate_copy_source($copy_fixture), 'echo "__DIR__"') !== false,
+    'Rewrite only the magic directory token, not literal strings.');
 $seed_source = file_get_contents(TCT_DIR . 'includes/class-tct-router.php');
 tct_assert(strpos($seed_source, "'template_file'           => ''") !== false
     && strpos($seed_source, "'is_active'              => 0") !== false
@@ -382,6 +403,7 @@ tct_assert(strpos($manager_view, 'TCT_Front_Composer::render( true )') !== false
     && strpos($manager_view, 'TCT_Template_Editor::render( true )') !== false
     && strpos($manager_view, "TCT_Request_Admin::admin_url( 'routing' )") !== false,
     'Designer must link back to routing and reuse the existing editor.');
+tct_assert(false === strpos($manager_view, 'render_design_selector'), 'Do not duplicate the routing inventory in the Designer.');
 $front_composer_class = file_get_contents(TCT_DIR . 'includes/class-tct-front-composer.php');
 tct_assert(strpos($front_composer_class, "'designer', 'manager', 'composer', 'editor'") !== false,
     'Composer scripts must load in the Designer tab.');
