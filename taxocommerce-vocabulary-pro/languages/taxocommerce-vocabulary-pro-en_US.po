@@ -4549,3 +4549,63 @@ msgstr "Process interrupted. Reload and start again; applied proposals will not 
 #: modules/vocabulary/includes/class-tcv-classifier-bulk.php
 msgid "No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión."
 msgstr "There are no verifiable proposals in this analysis. Run the filtered analysis again if it predates this version."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial tras Clasificador"
+msgstr "Editorial review after Classifier"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "No hay datos suficientes o vigentes para la revisión editorial."
+msgstr "There is insufficient or outdated data for editorial review."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Solo propuestas aplicadas y vigentes. La IA propone textos sin modificar el producto."
+msgstr "Only applied and current proposals. AI suggests text without modifying the product."
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Productos modificados por el Clasificador"
+msgstr "Products modified by Classifier"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial registrada"
+msgstr "Editorial review recorded"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Pendiente de revisión editorial"
+msgstr "Pending editorial review"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Siguiente"
+msgstr "Next"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Extracto"
+msgstr "Excerpt"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Descripción"
+msgstr "Description"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Original"
+msgstr "Original"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Generar propuesta editorial con IA"
+msgstr "Generate editorial proposal with AI"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "ID del producto"
+msgstr "Product ID"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Consultar producto"
+msgstr "View product"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Sin cambios"
+msgstr "No changes"
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Requiere revisión"
+msgstr "Requires review"

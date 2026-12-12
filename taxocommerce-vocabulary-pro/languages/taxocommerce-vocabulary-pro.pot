@@ -4273,3 +4273,63 @@ msgstr ""
 #: modules/vocabulary/includes/class-tcv-classifier-bulk.php
 msgid "No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión."
 msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial tras Clasificador"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "No hay datos suficientes o vigentes para la revisión editorial."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Solo propuestas aplicadas y vigentes. La IA propone textos sin modificar el producto."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Productos modificados por el Clasificador"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Revisión editorial registrada"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Pendiente de revisión editorial"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Siguiente"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Extracto"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Descripción"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Original"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Generar propuesta editorial con IA"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "ID del producto"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Consultar producto"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Sin cambios"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-editorial.php
+msgid "Requiere revisión"
+msgstr ""
