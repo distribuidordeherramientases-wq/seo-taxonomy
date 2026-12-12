@@ -25,6 +25,9 @@ final class TaxoCommerce_System_Check_Process_Owner {
             'woocommerce-payments'            => 'WooPayments',
             'woo-update-manager'              => 'WooCommerce.com Update Manager',
         );
+        if ( 0 === strpos( $slug, 'theme/' ) ) {
+            return __( 'Tema', 'taxocommerce-system-check' ) . ': ' . substr( $slug, 6 );
+        }
         return isset( $names[ $slug ] ) ? $names[ $slug ] : $slug;
     }
 
@@ -51,6 +54,19 @@ final class TaxoCommerce_System_Check_Process_Owner {
                 return '';
             }
             return 1 === $index ? 'mu-plugins/' . $slug : $slug;
+        }
+        // Theme, uploads and arbitrary wp-content callbacks are not core.
+        $content_dir = defined( 'WP_CONTENT_DIR' ) ? str_replace( '\\', '/', WP_CONTENT_DIR ) : '';
+        if ( '' !== $content_dir ) {
+            $content_prefix = rtrim( $content_dir, '/' ) . '/';
+            if ( 0 === strpos( $file, $content_prefix ) ) {
+                $relative = substr( $file, strlen( $content_prefix ) );
+                if ( 0 === strpos( $relative, 'themes/' ) ) {
+                    $parts = explode( '/', substr( $relative, 7 ) );
+                    return ! empty( $parts[0] ) ? 'theme/' . $parts[0] : '';
+                }
+                return '';
+            }
         }
         $core = defined( 'ABSPATH' ) ? str_replace( '\\', '/', ABSPATH ) : '';
         if ( '' !== $core && 0 === strpos( $file, rtrim( $core, '/' ) . '/' ) ) {
