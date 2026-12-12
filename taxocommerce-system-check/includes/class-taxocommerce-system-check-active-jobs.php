@@ -179,7 +179,7 @@ final class TaxoCommerce_System_Check_Active_Jobs {
         if ( class_exists( 'TCSUP_Stock_Job', false ) && is_callable( array( 'TCSUP_Stock_Job', 'state' ) ) ) {
             $state = TCSUP_Stock_Job::state();
             $row = self::state_row(
-                'supplier-stock', __( 'Sincronización de stock de proveedores', 'taxocommerce-system-check' ),
+                'supplier-stock:' . sanitize_text_field( (string) ( $state['token'] ?? '' ) ), __( 'Sincronización de stock de proveedores', 'taxocommerce-system-check' ),
                 $state, 'taxocommerce-suppliers',
                 in_array( $state['status'] ?? '', array( 'running', 'waiting', 'paused' ), true ),
                 $state['processed'] ?? 0, $state['total'] ?? 0
@@ -218,10 +218,12 @@ final class TaxoCommerce_System_Check_Active_Jobs {
         if ( $stopped || ! current_user_can( 'manage_options' ) || ! is_string( $id ) ) {
             return $stopped;
         }
-        if ( 'supplier-stock' === $id && class_exists( 'TCSUP_Stock_Job', false )
+        if ( 0 === strpos( $id, 'supplier-stock:' ) && class_exists( 'TCSUP_Stock_Job', false )
             && is_callable( array( 'TCSUP_Stock_Job', 'command' ) ) ) {
             $state = TCSUP_Stock_Job::state();
-            if ( ! in_array( $state['status'] ?? '', array( 'running', 'waiting', 'paused' ), true ) ) {
+            if ( ! in_array( $state['status'] ?? '', array( 'running', 'waiting', 'paused' ), true )
+                || '' === (string) ( $state['token'] ?? '' )
+                || ! hash_equals( 'supplier-stock:' . (string) $state['token'], $id ) ) {
                 return false;
             }
             $result = TCSUP_Stock_Job::command( 'stop' );
