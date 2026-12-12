@@ -1,3 +1,6 @@
+= 0.2.66 (2026-12-12) =
+* Procesos: columna Responsable en workers, Action Scheduler y WP-Cron, resuelta por archivo de callback con Reflection; fallback inferido por hook/grupo claramente identificado. Aviso de callback ausente solo en esta petición. Ninguna tarea se ejecuta, detiene, cancela o reprograma automáticamente. Regresiones y despliegue exclusivo STAGING. Issue #3537.
+
 = 0.2.65 (2026-12-11) =
 * Second cleanup 1/5 (#3493): physically remove 12 unreferenced legacy views and helpers (421 function-definition lines) from core validation and diagnostics reporting. Retain the historical validation entry point for compatibility, active validation and manual diagnostics, JSON/PDF exports, recommendation groups, text matching, PHP inventory, translations, scheduling and stored data. Add isolated bootstrap and family-wide source-reference regression; no new runtime work.
 
