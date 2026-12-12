@@ -308,7 +308,7 @@ final class TCT_Routing_Admin {
         }
         echo '</nav>';
         echo '<p class="description">' . esc_html( 'managed' === $view
-            ? __( 'Solo aparecen relaciones con un archivo asignado y activo, incluso si el archivo falta. El catálogo completo permanece disponible.', 'taxocommerce-templates' ) . ' · affiliate: template-affiliate.php'
+            ? __( 'Archivo asignado / respaldo', 'taxocommerce-templates' ) . ' · ' . __( 'Inventario completo, incluidos archivos internos WooCommerce y rutas todavía no configuradas.', 'taxocommerce-templates' )
             : ( 'pending' === $view
                 ? __( 'Tipos principales que aún no tienen una plantilla activa. Los fragmentos internos de WooCommerce están en «Todas».', 'taxocommerce-templates' )
                 : __( 'Inventario completo, incluidos archivos internos WooCommerce y rutas todavía no configuradas.', 'taxocommerce-templates' ) ) ) . '</p>';
@@ -399,7 +399,7 @@ final class TCT_Routing_Admin {
             echo '</form></td><td>';
             if ( 'affiliate' === $key && ( ! $active || '' === $selected ) ) {
                 echo '<strong>' . esc_html__( 'Por configurar', 'taxocommerce-templates' ) . '</strong>';
-                echo '<br><code>template-affiliate.php</code> &larr; <code>template-product.php</code> / <code>template-pilot-vevor.php</code>';
+                echo '<br><code>template-affiliate.php</code><br><small>' . esc_html__( 'Archivo asignado / respaldo', 'taxocommerce-templates' ) . ': <code>template-product.php</code> / <code>template-pilot-vevor.php</code></small>';
             } elseif ( ! $active || '' === $selected ) {
                 echo '' !== $selected
                     ? '<strong>Sin activar; archivo guardado</strong>'
@@ -411,7 +411,7 @@ final class TCT_Routing_Admin {
             } else {
                 echo '<strong>' . esc_html__( 'Asignación activa', 'taxocommerce-templates' ) . '</strong>';
             }
-            if ( in_array( $key, array( 'taxonomy_product_cat', 'single_product', 'landing' ), true ) ) {
+            if ( in_array( $key, array( 'taxonomy_product_cat', 'single_product', 'landing', 'affiliate' ), true ) ) {
                 echo '<br>' . '<small>' . esc_html__( 'VEVOR US/DE/NL/FR: ruta especializada con prioridad.', 'taxocommerce-templates' ) . '</small>';
             }
             echo '</td><td>';
