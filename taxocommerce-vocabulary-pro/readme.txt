@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.9
+Stable tag: 0.1.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,7 @@ Vocabulary Pro is a private integration candidate of TaxoCommerce Vocabulary
 0.3.31 and TaxoCommerce Auditor 0.3.34. The original plugins remain independent
 and unchanged. Only the integrated package OR the two originals may be active.
 
+* Read-only product inventory JSON from the Products dashboard: selected published products, canonical attribute values/units, semantic assignments, classification state and products without associations. The selected category includes descendants and respects the selection maximum; full catalogue ignores filters. The file is for analysis, not portable import. Check `complete` and counts before use.
 * Existing canonical semantic groups, technical attributes, typed relations,
   proposal queue and portable import/export.
 * Product audit and safe local improvement with shared selection and one bulk
@@ -46,6 +47,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.10 =
+* Canonical product inventory export with existing dashboard filters. Issue #3564.
 
 = 0.1.9 =
 * Add an optional incremental editorial AI review for products with applied, still-current classifier assignments. Read complete original title/excerpt/description and canonical attributes/concepts, verify evidence against stored values, show the proposal and original, and save a per-product fingerprint to avoid paying twice for identical data. No automatic product text or classification writes. The existing diagnostic review and generic AI engine remain unchanged. Issue #3549.

@@ -180,6 +180,11 @@ final class TCV_Classifier_Batch {
         check_admin_referer( 'tcv_classifier_job' );
         $operation = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
         $level = isset( $_POST['cpu_level'] ) && is_scalar( $_POST['cpu_level'] ) ? min( 5, max( 1, absint( wp_unslash( $_POST['cpu_level'] ) ) ) ) : 2;
+        if ( 'export_inventory' === $operation ) {
+            // Read-only download: no job lookup, lock, audit, inference or writes.
+            TCV_Product_Inventory::download( self::requested_local_filters() );
+            return;
+        }
         if ( 'audit_speed' === $operation ) {
             if ( ! current_user_can( 'manage_options' ) || ! apply_filters( 'taxocommerce_auditor_set_product_audit_speed', false, $level ) ) {
                 wp_die( esc_html__( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary-pro' ) );

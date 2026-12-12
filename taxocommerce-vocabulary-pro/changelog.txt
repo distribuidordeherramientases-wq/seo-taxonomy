@@ -1,3 +1,6 @@
+= 0.1.10 (2026-12-12) =
+* Export a read-only canonical product inventory from Products, respecting the existing dashboard selection. JSON includes ID/SKU, all assigned canonical values and semantic associations, classification status, empty records and completion counters. No audit, AI, writes or dependency on Import-Export Pro. Issue #3564.
+
 = 0.1.9 (2026-12-12) =
 * Add an optional incremental editorial AI review for products with applied, still-current classifier assignments. Read complete original title/excerpt/description and canonical attributes/concepts, verify evidence against stored values, show the proposal and original, and save a per-product fingerprint to avoid paying twice for identical data. No automatic product text or classification writes. The existing diagnostic review and generic AI engine remain unchanged. Issue #3549.
 

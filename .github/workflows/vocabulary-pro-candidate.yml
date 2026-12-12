@@ -43,6 +43,7 @@ jobs:
           php taxocommerce-vocabulary-pro/modules/vocabulary/tests/classifier-extraction-smoke.php
           php taxocommerce-vocabulary-pro/modules/vocabulary/tests/classifier-cpu-smoke.php
           php taxocommerce-vocabulary-pro/modules/vocabulary/tests/local-enrichment-smoke.php
+          php taxocommerce-vocabulary-pro/tests/product-inventory-smoke.php
           php taxocommerce-vocabulary-pro/modules/vocabulary/tests/auto-test-manual-smoke.php
       - name: Native Auditor scope and AJAX regressions
         run: |
