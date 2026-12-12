@@ -45,7 +45,7 @@ final class TCT_Designs {
     }
 
     public static function config( $design, $country ) {
-        if ('affiliate' === $design['route']) {
+        if ('affiliate' === ($design['route'] ?? '')) {
             $config = TaxoCommerce_Templates_Affiliate_Layout::config($design, $country);
             $config['published'] = isset($design[TaxoCommerce_Templates_Affiliate_Layout::LIVE][$country]);
             $config['previous'] = isset($design[TaxoCommerce_Templates_Affiliate_Layout::PREVIOUS][$country]);
