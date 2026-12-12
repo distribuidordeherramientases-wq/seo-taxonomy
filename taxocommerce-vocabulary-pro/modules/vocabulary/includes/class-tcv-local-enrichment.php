@@ -934,6 +934,10 @@ final class TCV_Local_Enrichment {
             echo '<button type="submit" class="button" name="operation" value="start_audit" ' . disabled( $audit_busy, true, false ) . '>' . esc_html__( 'Solo auditar', 'taxocommerce-vocabulary-pro' ) . '</button> ';
         }
         echo '<button class="button button-primary" name="operation" value="start_local" ' . disabled( $busy, true, false ) . '>' . esc_html( $dashboard ? $launch_label : __( 'Ejecutar enriquecimiento local', 'taxocommerce-vocabulary-pro' ) ) . '</button>';
+        if ( $dashboard ) {
+            echo ' <button type="submit" class="button button-secondary" name="operation" value="export_inventory">' . esc_html__( 'Exportar inventario de Vocabulary', 'taxocommerce-vocabulary-pro' ) . '</button>';
+            echo '<p class="description">' . esc_html__( 'Inventario de solo lectura: utiliza el ámbito, búsqueda, categoría y máximo de selección. Incluye los productos sin atributos o etiquetas. No ejecuta la auditoría ni usa IA.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        }
         if ( $unified && $audit_busy ) {
             echo ' <button class="button" name="operation" value="audit_speed">' . esc_html__( 'Guardar velocidad de auditoría', 'taxocommerce-vocabulary-pro' ) . '</button>';
         }

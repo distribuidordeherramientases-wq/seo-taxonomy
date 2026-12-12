@@ -1,3 +1,8 @@
+## [0.1.10] — 2026-12-12 — Inventario canónico de productos (#3564)
+
+- Nuevo botón Exportar inventario de Vocabulary en Productos: mismo ámbito, búsqueda/ID, categoría y máximo de selección que la auditoría. Publicados, subcategorías incluidas; el catálogo completo ignora los filtros.
+- JSON de solo lectura con ID, SKU, título, atributos y términos canónicos, valores y unidades, asociaciones semánticas y estado de clasificación. Incluye productos sin conocimiento; distingue asignaciones inactivas o referencias ausentes. Lectura en bloques de 100; recuentos y marca de completitud. No ejecuta auditoría, IA ni escrituras. No cambia el JSON portable ni otras ediciones.
+
 ## [0.1.9] — 2026-12-12 — Revisión editorial incremental con IA (#3549)
 
 * Add an optional incremental editorial AI review for products with applied, still-current classifier assignments. Read complete original title/excerpt/description and canonical attributes/concepts, verify evidence against stored values, show the proposal and original, and save a per-product fingerprint to avoid paying twice for identical data. No automatic product text or classification writes. The existing diagnostic review and generic AI engine remain unchanged. Issue #3549.

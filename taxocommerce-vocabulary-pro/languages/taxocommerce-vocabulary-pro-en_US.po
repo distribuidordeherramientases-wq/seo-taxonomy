@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.5\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.10\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4609,3 +4609,19 @@ msgstr "No changes"
 #: includes/class-tcv-pro-ai-editorial.php
 msgid "Requiere revisión"
 msgstr "Requires review"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Exportar inventario de Vocabulary"
+msgstr "Export Vocabulary inventory"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Inventario de solo lectura: utiliza el ámbito, búsqueda, categoría y máximo de selección. Incluye los productos sin atributos o etiquetas. No ejecuta la auditoría ni usa IA."
+msgstr "Read-only inventory: uses the scope, search, category and selection maximum. Includes products without attributes or labels. Does not run the audit or use AI."
+
+#: modules/vocabulary/includes/class-tcv-product-inventory.php
+msgid "No se pudo leer la selección de productos para el inventario."
+msgstr "Could not read the product selection for the inventory."
+
+#: modules/vocabulary/includes/class-tcv-manual.php
+msgid "En Productos, usa Exportar inventario de Vocabulary para descargar los atributos y etiquetas canónicos asignados a los productos publicados seleccionados. Respeta la categoría (incluidas las subcategorías), búsqueda y máximo; el catálogo completo ignora los filtros. Comprueba complete y los recuentos del JSON. El archivo es informativo y no se importa como catálogo portable."
+msgstr "Under Products, use Export Vocabulary inventory to download the canonical attributes and labels assigned to the selected published products. It respects category (including subcategories), search and maximum; the full catalogue ignores filters. Check complete and the JSON counts. The file is for information and is not imported as a portable catalogue."

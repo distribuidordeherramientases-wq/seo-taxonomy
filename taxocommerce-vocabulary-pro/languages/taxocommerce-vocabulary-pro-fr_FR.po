@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.5\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.10\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4723,3 +4723,19 @@ msgstr "Aucun changement"
 #: includes/class-tcv-pro-ai-editorial.php
 msgid "Requiere revisión"
 msgstr "Révision nécessaire"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Exportar inventario de Vocabulary"
+msgstr "Exporter l’inventaire de Vocabulary"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Inventario de solo lectura: utiliza el ámbito, búsqueda, categoría y máximo de selección. Incluye los productos sin atributos o etiquetas. No ejecuta la auditoría ni usa IA."
+msgstr "Inventaire en lecture seule : utilise le périmètre, la recherche, la catégorie et le maximum de sélection. Inclut les produits sans attributs ni étiquettes. Ne lance pas l’audit et n’utilise pas d’IA."
+
+#: modules/vocabulary/includes/class-tcv-product-inventory.php
+msgid "No se pudo leer la selección de productos para el inventario."
+msgstr "Impossible de lire la sélection de produits pour l’inventaire."
+
+#: modules/vocabulary/includes/class-tcv-manual.php
+msgid "En Productos, usa Exportar inventario de Vocabulary para descargar los atributos y etiquetas canónicos asignados a los productos publicados seleccionados. Respeta la categoría (incluidas las subcategorías), búsqueda y máximo; el catálogo completo ignora los filtros. Comprueba complete y los recuentos del JSON. El archivo es informativo y no se importa como catálogo portable."
+msgstr "Dans Produits, utilisez Exporter l’inventaire de Vocabulary pour télécharger les attributs et étiquettes canoniques attribués aux produits publiés sélectionnés. La catégorie (y compris les sous-catégories), la recherche et le maximum sont respectés ; le catalogue complet ignore les filtres. Vérifiez complete et les compteurs du JSON. Le fichier est informatif et ne s’importe pas comme catalogue portable."
