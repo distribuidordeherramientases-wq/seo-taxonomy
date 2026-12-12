@@ -67,7 +67,18 @@ function wp_insert_post( $args, $return_error = true ) {
 	$GLOBALS['posts'][ $id ] = (object) array_merge( $defaults, $old, $args );
 	return $id;
 }
+function get_terms( $args ) { return array_values( $GLOBALS['terms'][ $args['taxonomy'] ] ?? array() ); }
+function has_term( $term, $tax, $id ) { return in_array( $term, $GLOBALS['export_category_fixture'][ $id ] ?? array(), true ); }
 function get_posts( $query ) {
+	if ( 'product' === $query['post_type'] && isset( $query['tax_query'] ) ) {
+		$filter = $query['tax_query'][0];
+		if ( false !== $filter['include_children'] ) throw new RuntimeException( 'Expected exact category filter' );
+		$ids = array_keys( array_filter( $GLOBALS['products'], static function ( $product ) use ( $query, $filter ) {
+			return in_array( $product->get_status(), $query['post_status'], true ) && has_term( $filter['terms'][0], 'product_cat', $product->get_id() );
+		} ) );
+		sort( $ids, SORT_NUMERIC );
+		return array_slice( $ids, $query['offset'], $query['numberposts'] );
+	}
 	$ids = array_keys( array_filter( $GLOBALS['posts'], static function ( $post ) use ( $query ) {
 		return $post->post_type === $query['post_type'] && in_array( $post->post_status, (array) $query['post_status'], true );
 	} ) );
@@ -620,6 +631,35 @@ check_tciep( ! Batch::state( 1, 'export', 'product' ), 'Ordinary clear still sup
 $js = file_get_contents( dirname( __DIR__ ) . '/assets/admin.js' );
 check_tciep( false !== strpos( $js, "next.disabled = s.phase !== 'done'" ), 'UI enables new selector on completion without reload' );
 echo "Product status export filter: visible idle/active/paused/completed, direct replacement, stale tokens, checkpoint failure and filtered CSV PASS\n";
+
+// Category and detailed export share the existing job lifecycle.
+$cat = wp_insert_term( 'Export category', 'product_cat' )['term_id'];
+$child = wp_insert_term( 'Export child', 'product_cat', array( 'parent' => $cat ) )['term_id'];
+$ids = CSV::export_ids( 'product', 1, 1000, 'draft' );
+$GLOBALS['export_category_fixture'][ $ids[0] ] = array( $cat );
+$GLOBALS['export_category_fixture'][ $ids[1] ] = array( $cat );
+$GLOBALS['export_category_fixture'][ $ids[2] ] = array( $child );
+$rare = new WC_Product_Attribute();
+$rare->set_name( 'Rare unsampled attribute' );
+$rare->set_options( array( 'A|B', 'C' ) );
+$fixture_product = wc_get_product( $ids[0] );
+$fixture_product->set_attributes( array_merge( $fixture_product->get_attributes(), array( 'rare' => $rare ) ) );
+$fixture_product->save();
+check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'draft', '', -1, true ) ), 'Invalid category rejected' );
+check_tciep( array_slice( $ids, 0, 2 ) === CSV::export_ids( 'product', 1, 100, 'draft', $cat ), 'Exact category excludes child' );
+$normal = Batch::create_export( 'product', 1, 'draft', '', $cat );
+$normal = run_until( $normal, 'exporting' );
+check_tciep( 'done' === $normal['phase'] && 2 === $normal['export']['rows'] && ! in_array( 'attributes_detail_json', $normal['export']['fields'], true ), 'Standard category export unchanged' );
+$detailed = Batch::create_export( 'product', 1, 'draft', $normal['token'], $cat, true );
+check_tciep( $detailed['export']['product_detail'] && $cat === $detailed['export']['product_category'], 'Detail and category checkpoint' );
+$detailed = command_job( $detailed, 'pause' );
+$detailed = command_job( $detailed, 'resume' );
+$detailed = run_until( $detailed, 'exporting' );
+check_tciep( 'done' === $detailed['phase'] && 2 === $detailed['export']['rows'], 'Detailed category export after resume' );
+$detail_json = json_decode( CSV::export_value( 'product', $ids[0], 'attributes_detail_json' ), true );
+check_tciep( in_array( array( 'A|B', 'C' ), array_column( $detail_json, 'values' ), true ), 'Unsampled local attribute preserves exact options' );
+check_tciep( $cat === Batch::history( 1, 'export', 'product' )[0]['product_category'], 'Category in archive' );
+command_job( $detailed, 'clear' );
 
 // Page scope is independent of product scope and survives checkpoints.
 for ( $i = 0; $i < Batch::EXPORT_PAGE + 3; ++$i ) {

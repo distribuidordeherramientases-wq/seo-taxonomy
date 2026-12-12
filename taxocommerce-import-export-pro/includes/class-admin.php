@@ -155,8 +155,19 @@ final class Admin {
 			echo '<option value="' . esc_attr( $value ) . '">' . esc_html( $label ) . '</option>';
 		}
 		echo '</select> ';
+		if ( 'product' === $type ) {
+			echo '<label for="tciep-product-export-category">' . esc_html__( 'Categoría', 'taxocommerce-import-export-pro' ) . '</label> <select id="tciep-product-export-category" name="product_category"><option value="0">' . esc_html__( 'Todas las categorías', 'taxocommerce-import-export-pro' ) . '</option>';
+			$categories = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'orderby' => 'name' ) );
+			foreach ( is_wp_error( $categories ) ? array() : $categories as $category ) {
+				echo '<option value="' . esc_attr( (string) $category->term_id ) . '"' . selected( $state['export']['product_category'] ?? 0, $category->term_id, false ) . '>' . esc_html( $category->name . ' (' . $category->slug . ')' ) . '</option>';
+			}
+			echo '</select> ';
+		}
 		self::speeds( 'tciep-speed-export-' . $type, $state['speed'] ?? 3 );
 		submit_button( $has_job ? __( 'Archivar y generar nuevo CSV', 'taxocommerce-import-export-pro' ) : __( 'Generar CSV por lotes', 'taxocommerce-import-export-pro' ), 'primary', 'submit', false );
+		if ( 'product' === $type ) {
+			echo ' <button type="submit" class="button button-secondary" name="product_detail" value="1">' . esc_html__( 'Generar CSV detallado (atributos)', 'taxocommerce-import-export-pro' ) . '</button>';
+		}
 		echo '</fieldset>';
 		if ( $has_job ) {
 			echo '<p class="description">' . esc_html__( 'Elige otro estado cuando termine la exportación actual. Descarga el CSV anterior antes de generar otro: se archivará el informe y se eliminará su archivo temporal.', 'taxocommerce-import-export-pro' ) . '</p>';
@@ -194,6 +205,9 @@ final class Admin {
 					$status = $state['export'][ $type . '_status' ] ?? 'all';
 					echo '<p>' . esc_html__( 'Estado de la exportación actual', 'taxocommerce-import-export-pro' ) . ': ' . esc_html( $labels[ $status ] ?? $status ) . '</p>';
 				}
+				if ( 'export' === $kind && 'product' === $type ) {
+					echo '<p>' . esc_html( self::product_export_scope( $state['export'] ) ) . '</p>';
+				}
 				$view = Batch::view( $state );
 				echo '<div class="tciep-job" data-job="' . esc_attr( wp_json_encode( $view ) ) . '">';
 				echo '<p class="tciep-progress" role="status" aria-live="polite">' . esc_html( self::labels()[ $state['phase'] ] ?? $state['phase'] ) . '</p><p class="tciep-telemetry"></p><div class="tciep-files"></div><div class="tciep-notices"></div><div class="tciep-controls">';
@@ -221,6 +235,9 @@ final class Admin {
 						$status = $entry[ $type . '_status' ] ?? 'all';
 						echo ' · ' . esc_html( $labels[ $status ] ?? $status );
 					}
+					if ( 'export' === $kind && 'product' === $type ) {
+						echo ' · ' . esc_html( self::product_export_scope( $entry ) );
+					}
 					foreach ( $entry['files'] as $file ) {
 						echo '<p>' . esc_html( (string) $file['name'] . ' · ' . ( self::labels()[ $file['phase'] ] ?? $file['phase'] ) . ' · ' . (int) $file['saved'] . ' ' . __( 'guardadas', 'taxocommerce-import-export-pro' ) . ' · ' . (int) $file['errors'] . ' ' . __( 'errores', 'taxocommerce-import-export-pro' ) ) . '</p>';
 						foreach ( $file['notices'] as $notice ) {
@@ -233,6 +250,13 @@ final class Admin {
 			}
 			echo '</section>';
 		}
+	}
+
+	private static function product_export_scope( $scope ) {
+		$category = absint( $scope['product_category'] ?? 0 );
+		$term = $category ? get_term( $category, 'product_cat' ) : null;
+		$label = $category ? ( $term && ! is_wp_error( $term ) ? $term->name : '#' . $category ) : __( 'Todas las categorías', 'taxocommerce-import-export-pro' );
+		return __( 'Categoría', 'taxocommerce-import-export-pro' ) . ': ' . $label . ' · ' . ( ! empty( $scope['product_detail'] ) ? __( 'CSV detallado (atributos)', 'taxocommerce-import-export-pro' ) : 'CSV' );
 	}
 
 	private static function redirect( $kind, $type, $result ) {
@@ -280,7 +304,16 @@ final class Admin {
 				wp_die( esc_html__( 'El trabajo ha cambiado. Recarga la página.', 'taxocommerce-import-export-pro' ), '', array( 'back_link' => true ) );
 			}
 		}
-		self::redirect( 'export', $type, Batch::create_export( $type, $speed, $export_status, $replace_token ) );
+		$category = 0;
+		$detail = false;
+		if ( 'product' === $type ) {
+			if ( isset( $_POST['product_category'] ) ) {
+				$raw_category = is_string( $_POST['product_category'] ) ? sanitize_text_field( wp_unslash( $_POST['product_category'] ) ) : '';
+				$category = ctype_digit( $raw_category ) ? (int) $raw_category : -1;
+			}
+			$detail = isset( $_POST['product_detail'] ) && is_string( $_POST['product_detail'] ) && '1' === sanitize_key( wp_unslash( $_POST['product_detail'] ) );
+		}
+		self::redirect( 'export', $type, Batch::create_export( $type, $speed, $export_status, $replace_token, $category, $detail ) );
 	}
 
 	public static function command() {
