@@ -1,6 +1,6 @@
 <?php
 /**
- * Franja publica de campanas - escritorio.
+ * Franja publica de campanas compartida por dispositivo.
  *
  * Personalizacion rapida: modifica las variables de color del bloque
  * .dht-campaigns-shell para mantener el formato comun cambiando la identidad.
@@ -9,6 +9,8 @@
 defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/template-helpers.php';
+
+$taxocommerce_templates_campaign_device = !empty($taxocommerce_templates_campaign_mobile) ? 'mobile' : 'desktop';
 
 if (!function_exists('seo_marketing_campaigns_get_public_active')) {
     return;
@@ -20,31 +22,31 @@ if (!$dht_campaigns) {
 }
 
 wp_enqueue_style(
-    'dht-campaign-desktop',
-    TCT_URL . 'templates/assets/campaign-desktop.css',
+    'dht-campaign-' . $taxocommerce_templates_campaign_device,
+    TCT_URL . 'templates/assets/campaign-' . $taxocommerce_templates_campaign_device . '.css',
     array(),
     TCT_VERSION
 );
 wp_enqueue_script(
-    'dht-campaign-desktop',
-    TCT_URL . 'templates/assets/campaign-desktop.js',
+    'dht-campaign-' . $taxocommerce_templates_campaign_device,
+    TCT_URL . 'templates/assets/campaign-' . $taxocommerce_templates_campaign_device . '.js',
     array(),
     TCT_VERSION,
     true
 );
 if (did_action('wp_head')) {
-    wp_print_styles('dht-campaign-desktop');
+    wp_print_styles('dht-campaign-' . $taxocommerce_templates_campaign_device);
 }
 ?>
 
 
-<section class="dht-campaigns-shell dht-campaigns-shell--desktop" aria-label="Campañas promocionales activas">
+<section class="dht-campaigns-shell dht-campaigns-shell--<?php echo esc_attr($taxocommerce_templates_campaign_device); ?>" aria-label="Campañas promocionales activas">
     <div class="dht-campaigns-inner">
         <?php foreach ($dht_campaigns as $dht_campaign_item) :
             $dht_campaign = $dht_campaign_item['campaign'];
             $dht_products = $dht_campaign_item['products'];
             $dht_series_class = $dht_campaign->series_key !== '' ? ' dht-campaign--' . sanitize_html_class($dht_campaign->series_key) : '';
-            $dht_needs_nav = count($dht_products) > 4;
+            $dht_needs_nav = count($dht_products) > (!empty($taxocommerce_templates_campaign_mobile) ? 1 : 4);
         ?>
             <div class="dht-campaign-block<?php echo esc_attr($dht_series_class); ?>" data-campaign-id="<?php echo esc_attr((string) $dht_campaign->id); ?>">
                 <div class="dht-campaign-head">
