@@ -1,4 +1,5 @@
 = 0.4.62 (2026-12-11) =
+* Share cluster and primary/secondary hub layouts between devices, retaining compatibility entry points and CSS classes. Issue #3389.
 * Independent external-product route and explicit copying of saved desktop/mobile compositions across designs and markets. Preserve legacy fallback, files and activation. Issue #3520.
 
 = 0.4.60 (2026-12-11) =
