@@ -1,7 +1,7 @@
 # TaxoCommerce Import-Export Pro gettext catalog.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.6\n"
+"Project-Id-Version: TaxoCommerce Import-Export Pro 0.1.11\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-03 00:00+0000\n"
 "PO-Revision-Date: 2026-12-03 00:00+0000\n"
@@ -1332,3 +1332,27 @@ msgstr "Impossible d’enregistrer le pays."
 msgid "La columna country_code permite importar y exportar el país de páginas, entradas, productos y categorías. Usa códigos de dos letras; si falta la columna o la celda está vacía, se conserva el país existente. Es la única excepción de metadatos protegidos."
 msgstr "La colonne country_code importe et exporte le pays des pages, articles, produits et catégories. Utilisez des codes à deux lettres ; si la colonne est absente ou la cellule vide, le pays existant est conservé. C’est la seule exception aux métadonnées protégées."
 
+
+#: includes/class-admin.php
+msgid "Categoría"
+msgstr "Catégorie"
+
+#: includes/class-admin.php
+msgid "Todas las categorías"
+msgstr "Toutes les catégories"
+
+#: includes/class-admin.php
+msgid "Generar CSV detallado (atributos)"
+msgstr "Générer le CSV détaillé (attributs)"
+
+#: includes/class-admin.php
+msgid "CSV detallado (atributos)"
+msgstr "CSV détaillé (attributs)"
+
+#: includes/class-csv.php
+msgid "Categoría de producto no válida."
+msgstr "Catégorie de produit non valide."
+
+#: includes/class-manual.php
+msgid "En Productos WooCommerce, combina estado y categoría exacta (sin subcategorías). El CSV detallado añade attributes_detail_json con todos los atributos reales; esta columna es informativa y no se importa automáticamente. Descarga el archivo anterior antes de generar otro."
+msgstr "Dans Produits WooCommerce, combinez le statut et la catégorie exacte (sans sous-catégories). Le CSV détaillé ajoute attributes_detail_json avec tous les attributs réels ; cette colonne est informative et n’est pas importée automatiquement. Téléchargez le fichier précédent avant d’en générer un autre."

@@ -1,3 +1,10 @@
+= 0.4.66 (2026-12-12) =
+* Affiliate-specific product body composition: publish, disable, restore and copy compatible drafts per market/device; existing PHP output is preserved until explicit publication. Keep the product hero, navigation, footer and legal disclosures.
+* Connect existing ES/US product views and international product description/specification blocks; retain direct-sale and category/landing behavior. Clarify routing state and simplify technical links. Five locale catalogs and offline regression coverage. Issue #3559.
+
+= 0.4.65 (2026-12-12) =
+* Prefix the new international affiliate market recovery variable; preserve the existing renderer context and fallback. Issue #3554.
+
 = 0.4.64 (2026-12-12) =
 * Expose the affiliate route and its existing renderer files from the primary routing inventory, even before assignment. Keep explicit activation and legacy fallback.
 * Remove the duplicate Designer inventory; preserve FRONT, existing drafts, country/device layouts and PHP library. Prepare persistent affiliate renderer copies with correct bundled dependency paths. Issue #3554.

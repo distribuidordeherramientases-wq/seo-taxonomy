@@ -140,3 +140,82 @@ foreach (TCT_Routing_Admin::affiliate_renderers() as $renderer) {
 check(strpos(TCT_Template_Editor::affiliate_copy_source('<?php echo "__DIR__";'), 'echo "__DIR__"') !== false, 'literal strings are not altered');
 check(false === strpos(file_get_contents(dirname(__DIR__) . '/includes/class-tct-unified-manager.php'), 'render_design_selector'), 'one routing inventory');
 echo "PASS: affiliate inventory, inactive state, source copy syntax and single routing inventory.\n";
+
+require_once dirname(__DIR__) . '/includes/class-taxocommerce-templates-affiliate-layout.php';
+function sanitize_text_field($value) { return trim(strip_tags((string) $value)); }
+function wp_is_mobile() { return !empty($GLOBALS['affiliate_test_mobile']); }
+class TaxoCommerce_Templates {
+    public static function policies_enabled() { return !empty($GLOBALS['affiliate_test_enabled']); }
+}
+class TCT_Request_Registry {
+    public static function is_affiliate_request() { return !empty($GLOBALS['affiliate_test_external']); }
+}
+class TCT_Designs {
+    public static function get($id) { return 'test-affiliate' === $id ? $GLOBALS['affiliate_test_design'] : null; }
+}
+$layout_class = TaxoCommerce_Templates_Affiliate_Layout::class;
+$design = array('route'=>'affiliate', 'file'=>'template-affiliate.php', 'name'=>'Affiliate', 'active'=>true, 'countries'=>array('ES','FR'), 'layouts'=>array('ES'=>array('desktop'=>array('legacy'))));
+$original = $design;
+check(null === $layout_class::selected($design, 'ES', 'desktop'), 'legacy active rule without publication preserves original rendering');
+$desktop = array(
+    array('id'=>'reviews','enabled'=>true,'title'=>'<b>Reviews</b>'),
+    array('id'=>'description','enabled'=>true,'title'=>'Details'),
+    array('id'=>'assistant','enabled'=>false,'title'=>'Not supported'),
+    array('id'=>'unknown','enabled'=>true),
+    array('id'=>'reviews','enabled'=>true,'title'=>'Duplicate'),
+);
+$mobile = array(array('id'=>'specifications','enabled'=>true,'title'=>'Specs'));
+$design = $layout_class::with_draft($design, 'ES', array('desktop'=>$desktop,'mobile'=>$mobile));
+check($original['layouts'] === $design['layouts'], 'legacy drafts are retained');
+check(null === $layout_class::selected($design, 'ES', 'desktop'), 'saving draft does not publish');
+$design = $layout_class::publish($design, 'ES');
+check(array('reviews','description','assistant') === array_column($layout_class::selected($design, 'ES','desktop'),'id'), 'normalize published order and reject unknown and duplicate IDs');
+check(array('specifications') === array_column($layout_class::selected($design,'ES','mobile'),'id'), 'device compositions independent');
+check(null === $layout_class::selected($design,'FR','desktop'), 'other market unchanged');
+$inactive = $design; $inactive['active'] = false;
+check(null === $layout_class::selected($inactive,'ES','desktop'), 'inactive rule ignored');
+$direct = $design; $direct['route'] = 'single_product';
+check(null === $layout_class::selected($direct,'ES','desktop'), 'direct products unaffected');
+$custom = $design; $custom['file'] = 'custom-product.php';
+check(null === $layout_class::selected($custom,'ES','desktop'), 'unsupported PHP file preserves original output');
+$changed = $layout_class::with_draft($design,'ES',array('desktop'=>$mobile,'mobile'=>$desktop));
+check($layout_class::selected($changed,'ES','desktop') === $layout_class::selected($design,'ES','desktop'), 'draft changes do not replace published snapshot');
+$changed = $layout_class::publish($changed,'ES');
+$changed = $layout_class::restore($changed,'ES');
+check($layout_class::selected($changed,'ES','desktop') === $layout_class::selected($design,'ES','desktop'), 'restore previous publication');
+$changed = $layout_class::unpublish($changed,'ES');
+check(null === $layout_class::selected($changed,'ES','desktop'), 'disable returns original rendering');
+$GLOBALS['affiliate_test_design'] = $design;
+$GLOBALS['affiliate_test_enabled'] = true;
+$GLOBALS['affiliate_test_external'] = true;
+$GLOBALS['tct_template_route'] = 'affiliate';
+$GLOBALS['tct_template_design_id'] = 'test-affiliate';
+$GLOBALS['tct_template_country'] = 'ES';
+$GLOBALS['affiliate_test_mobile'] = false;
+$renderer = $layout_class::for_request();
+check('Reviews' === $renderer->heading('reviews','Original'), 'sanitized custom title');
+check('Original' === $renderer->heading('assistant','Original'), 'unsupported title ignored');
+ob_start();
+foreach (array('assistant'=>'ASSISTANT','description'=>'DESCRIPTION','reviews'=>'REVIEWS') as $key=>$value) {
+    if ($renderer->begin($key)) { echo $value; $renderer->end(); }
+}
+$renderer->output();
+check('REVIEWSDESCRIPTION' === ob_get_clean(), 'body reorders and hides blocks without executing hidden output');
+$GLOBALS['affiliate_test_enabled'] = false;
+$fallback = $layout_class::for_request();
+ob_start();
+foreach (array('assistant'=>'ASSISTANT','description'=>'DESCRIPTION','reviews'=>'REVIEWS') as $key=>$value) {
+    if ($fallback->begin($key)) { echo $value; $fallback->end(); }
+}
+$fallback->output();
+check('ASSISTANTDESCRIPTIONREVIEWS' === ob_get_clean(), 'suspended policies preserve original block order');
+foreach (array('template-product-desktop.php','template-product-mobile.php','template-product-us-desktop.php','template-product-us-mobile.php') as $file) {
+    $source = file_get_contents(dirname(__DIR__) . '/templates/' . $file);
+    foreach ($layout_class::KEYS as $key) {
+        check(1 === substr_count($source, "->begin('" . $key . "')"), 'each supported body block captured exactly once: ' . $file . ' ' . $key);
+    }
+    check(1 === substr_count($source, '->output();'), 'one body output: ' . $file);
+}
+$pilot_source = file_get_contents(dirname(__DIR__) . '/templates/template-pilot-vevor.php');
+check(1 === substr_count($pilot_source, "->begin('description')") && 1 === substr_count($pilot_source, "->begin('specifications')"), 'pilot product body connected');
+echo "PASS: affiliate publication isolation, order, visibility, title, restoration and five renderer integrations.\n";

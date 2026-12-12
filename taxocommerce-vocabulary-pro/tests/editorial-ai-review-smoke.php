@@ -135,10 +135,10 @@ check( ! is_wp_error( $r ) && $GLOBALS['calls'] === 1 && serialize( $GLOBALS['po
 check( TCV_Pro_AI_Editorial::saved( 79266, $json ) === $r && TCV_Pro_AI_Editorial::review( 79266, $fp ) === $r &&
     $GLOBALS['calls'] === 1, 'persistent product fingerprint prevents duplicate request' );
 
-$applied = $GLOBALS['applied'];
+$saved_applied_fixture = $GLOBALS['applied'];
 $GLOBALS['applied'] = array();
 check( is_wp_error( TCV_Pro_AI_Editorial::prepare( 79266 ) ), 'no applied proposal excluded' );
-$GLOBALS['applied'] = $applied;
+$GLOBALS['applied'] = $saved_applied_fixture;
 $GLOBALS['attrs'][0]['valor_numero'] = '2.000000';
 check( is_wp_error( TCV_Pro_AI_Editorial::prepare( 79266 ) ), 'changed stored value invalidates applied evidence' );
 $GLOBALS['attrs'][0]['valor_numero'] = '4.000000';

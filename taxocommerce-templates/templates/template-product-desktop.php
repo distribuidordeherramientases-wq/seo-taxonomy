@@ -661,6 +661,8 @@ $schema_product_graph = array(
 
   </div>
 
+  <?php $taxocommerce_templates_affiliate_layout = TaxoCommerce_Templates_Affiliate_Layout::for_request(); ?>
+  <?php if ($taxocommerce_templates_affiliate_layout->begin('assistant')) : ?>
   <section class="dh-product-decision-assistant" aria-label="Comprobar si este producto encaja">
     <?php
     if (function_exists('dht_template_render_dependiente_cta')) {
@@ -669,21 +671,25 @@ $schema_product_graph = array(
     ?>
   </section>
 
+  <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+  <?php if ($taxocommerce_templates_affiliate_layout->begin('description')) : ?>
   <section id="dh-product-description" class="dh-product-description dh-product-description--full">
     <div class="dh-product-section-heading">
       <span>Información del producto</span>
-      <h2>Descripción</h2>
+      <h2><?php echo esc_html($taxocommerce_templates_affiliate_layout->heading('description', 'Descripción')); ?></h2>
     </div>
     <div class="dh-product-description-content">
       <?php the_content(); ?>
     </div>
   </section>
 
+  <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+  <?php if ($taxocommerce_templates_affiliate_layout->begin('specifications')) : ?>
   <?php if (!empty($product_specifications)) : ?>
     <section class="dh-product-specifications dh-product-specifications--full" aria-labelledby="dh-product-specifications-title">
       <div class="dh-product-section-heading">
         <span>Datos técnicos</span>
-        <h2 id="dh-product-specifications-title">Especificaciones técnicas</h2>
+        <h2 id="dh-product-specifications-title"><?php echo esc_html($taxocommerce_templates_affiliate_layout->heading('specifications', 'Especificaciones técnicas')); ?></h2>
       </div>
       <dl class="dh-product-specifications-list">
         <?php foreach ($product_specifications as $specification) : ?>
@@ -696,6 +702,8 @@ $schema_product_graph = array(
     </section>
   <?php endif; ?>
 
+  <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+  <?php if ($taxocommerce_templates_affiliate_layout->begin('classification')) : ?>
   <?php if (!empty($classification_category_terms) || !empty($technical_tags)) : ?>
     <section class="dh-product-classification-section dh-product-classification-section--secondary" aria-label="Categorías y usos relacionados">
       <div class="dh-product-classification">
@@ -719,10 +727,12 @@ $schema_product_graph = array(
   TCT_Discovery_Links::product($product_id, $product_category_terms, $classification_category_terms);
   ?>
 
+  <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+  <?php if ($taxocommerce_templates_affiliate_layout->begin('complementary')) : ?>
   <div class="dh-product-complementary">
     <header class="dh-product-complementary__header">
       <span>Información complementaria</span>
-      <h2>Más información sobre este producto</h2>
+      <h2><?php echo esc_html($taxocommerce_templates_affiliate_layout->heading('complementary', 'Más información sobre este producto')); ?></h2>
       <p>Comparativas, guías, contenido técnico y experiencias externas para profundizar después de la decisión de compra.</p>
     </header>
 
@@ -767,13 +777,17 @@ $schema_product_graph = array(
 
   </div>
 
+  <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+  <?php if ($taxocommerce_templates_affiliate_layout->begin('reviews')) : ?>
   <section id="reviews" class="dh-product-reviews dh-product-customer-reviews">
-    <h2>Opiniones de clientes</h2>
+    <h2><?php echo esc_html($taxocommerce_templates_affiliate_layout->heading('reviews', 'Opiniones de clientes')); ?></h2>
     <?php comments_template(); ?>
   </section>
 
+  <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+  <?php if ($taxocommerce_templates_affiliate_layout->begin('related')) : ?>
   <section class="dh-related-products">
-    <h2>Productos relacionados</h2>
+    <h2><?php echo esc_html($taxocommerce_templates_affiliate_layout->heading('related', 'Productos relacionados')); ?></h2>
     <?php
     $related_ids = function_exists('wc_get_related_products')
         ? wc_get_related_products($product_id, 4, array($product_id))
@@ -793,6 +807,8 @@ $schema_product_graph = array(
     ?>
   </section>
 
+  <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+  <?php if ($taxocommerce_templates_affiliate_layout->begin('amazon')) : ?>
   <?php
   if (function_exists('dht_render_amazon_product_block')) {
       dht_render_amazon_product_block($product, array(
@@ -803,6 +819,8 @@ $schema_product_graph = array(
   }
   ?>
 
+  <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+  <?php if ($taxocommerce_templates_affiliate_layout->begin('supplier')) : ?>
   <?php
   // VEVOR afiliado: productos descartados + ignorados, renderizados al final de la ficha.
   $vevor_template = __DIR__ . '/template-vevor-affiliate.php';
@@ -810,6 +828,8 @@ $schema_product_graph = array(
       include $vevor_template;
   }
   ?>
+  <?php $taxocommerce_templates_affiliate_layout->end(); endif; ?>
+  <?php $taxocommerce_templates_affiliate_layout->output(); ?>
 
 </div>
 

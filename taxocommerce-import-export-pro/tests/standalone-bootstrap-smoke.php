@@ -59,7 +59,7 @@ function wp_update_term( $id, $tax, $args ) {
 	foreach ( $args as $key => $value ) $GLOBALS['terms'][ $tax ][ $id ]->$key = $value;
 	return array( 'term_id' => $id );
 }
-function get_term( $id, $tax ) { return $GLOBALS['terms'][ $tax ][ $id ] ?? false; }
+function get_term( $id, $tax ) { if ( 'pa_color' === $tax && in_array( $id, array( 10, 11 ), true ) ) return (object) array( 'term_id' => $id, 'slug' => 10 === $id ? 'red' : 'blue', 'name' => 10 === $id ? 'Red' : 'Blue' ); return $GLOBALS['terms'][ $tax ][ $id ] ?? false; }
 function wp_insert_post( $args, $return_error = true ) {
 	$id = isset( $args['ID'] ) ? (int) $args['ID'] : ++$GLOBALS['last_id'];
 	$defaults = array( 'ID' => $id, 'post_type' => 'post', 'post_title' => '', 'post_name' => '', 'post_status' => 'draft', 'post_content' => '', 'post_excerpt' => '', 'post_date' => '', 'menu_order' => 0 );
@@ -67,7 +67,18 @@ function wp_insert_post( $args, $return_error = true ) {
 	$GLOBALS['posts'][ $id ] = (object) array_merge( $defaults, $old, $args );
 	return $id;
 }
+function get_terms( $args ) { return array_values( $GLOBALS['terms'][ $args['taxonomy'] ] ?? array() ); }
+function has_term( $term, $tax, $id ) { return in_array( $term, $GLOBALS['export_category_fixture'][ $id ] ?? array(), true ); }
 function get_posts( $query ) {
+	if ( 'product' === $query['post_type'] && isset( $query['tax_query'] ) ) {
+		$filter = $query['tax_query'][0];
+		if ( false !== $filter['include_children'] ) throw new RuntimeException( 'Expected exact category filter' );
+		$ids = array_keys( array_filter( $GLOBALS['products'], static function ( $product ) use ( $query, $filter ) {
+			return in_array( $product->get_status(), $query['post_status'], true ) && has_term( $filter['terms'][0], 'product_cat', $product->get_id() );
+		} ) );
+		sort( $ids, SORT_NUMERIC );
+		return array_slice( $ids, $query['offset'], $query['numberposts'] );
+	}
 	$ids = array_keys( array_filter( $GLOBALS['posts'], static function ( $post ) use ( $query ) {
 		return $post->post_type === $query['post_type'] && in_array( $post->post_status, (array) $query['post_status'], true );
 	} ) );
@@ -621,6 +632,45 @@ $js = file_get_contents( dirname( __DIR__ ) . '/assets/admin.js' );
 check_tciep( false !== strpos( $js, "next.disabled = s.phase !== 'done'" ), 'UI enables new selector on completion without reload' );
 echo "Product status export filter: visible idle/active/paused/completed, direct replacement, stale tokens, checkpoint failure and filtered CSV PASS\n";
 
+// Category and detailed export share the existing job lifecycle.
+$cat = wp_insert_term( 'Export category', 'product_cat' )['term_id'];
+$child = wp_insert_term( 'Export child', 'product_cat', array( 'parent' => $cat ) )['term_id'];
+$ids = CSV::export_ids( 'product', 1, 1000, 'draft' );
+$GLOBALS['export_category_fixture'][ $ids[0] ] = array( $cat );
+$GLOBALS['export_category_fixture'][ $ids[1] ] = array( $cat );
+$GLOBALS['export_category_fixture'][ $ids[2] ] = array( $child );
+$rare = new WC_Product_Attribute();
+$rare->set_name( 'Rare unsampled attribute' );
+$rare->set_options( array( 'A|B', 'C' ) );
+$global = new WC_Product_Attribute();
+$global->set_id( 3 );
+$global->set_name( 'pa_color' );
+$global->set_options( array( 10, 11 ) );
+$fixture_product = wc_get_product( $ids[0] );
+$fixture_product->set_attributes( array_merge( $fixture_product->get_attributes(), array( 'rare' => $rare, 'pa_color' => $global ) ) );
+$fixture_product->save();
+check_tciep( is_wp_error( Batch::create_export( 'product', 1, 'draft', '', -1, true ) ), 'Invalid category rejected' );
+check_tciep( array_slice( $ids, 0, 2 ) === CSV::export_ids( 'product', 1, 100, 'draft', $cat ), 'Exact category excludes child' );
+$normal = Batch::create_export( 'product', 1, 'draft', '', $cat );
+$normal = run_until( $normal, 'exporting' );
+check_tciep( 'done' === $normal['phase'] && 2 === $normal['export']['rows'] && ! in_array( 'attributes_detail_json', $normal['export']['fields'], true ), 'Standard category export unchanged' );
+$detailed = Batch::create_export( 'product', 1, 'draft', $normal['token'], $cat, true );
+check_tciep( $detailed['export']['product_detail'] && $cat === $detailed['export']['product_category'], 'Detail and category checkpoint' );
+$detailed = command_job( $detailed, 'pause' );
+$detailed = command_job( $detailed, 'resume' );
+$detailed = run_until( $detailed, 'exporting' );
+check_tciep( 'done' === $detailed['phase'] && 2 === $detailed['export']['rows'], 'Detailed category export after resume' );
+$detail_json = json_decode( CSV::export_value( 'product', $ids[0], 'attributes_detail_json' ), true );
+check_tciep( in_array( array( 'A|B', 'C' ), array_column( $detail_json, 'values' ), true ), 'Unsampled local attribute preserves exact options' );
+$detail_handle = fopen( Batch::download_path( $detailed ), 'rb' );
+$detail_header = fgetcsv( $detail_handle, 0, ',', '"', '' );
+$detail_row = fgetcsv( $detail_handle, 0, ',', '"', '' );
+fclose( $detail_handle );
+check_tciep( $detail_json === json_decode( $detail_row[ array_search( 'attributes_detail_json', $detail_header, true ) ], true ), 'CSV contains exact detail JSON' );
+check_tciep( in_array( array( array( 'id' => 10, 'slug' => 'red', 'name' => 'Red' ), array( 'id' => 11, 'slug' => 'blue', 'name' => 'Blue' ) ), array_column( $detail_json, 'values' ), true ), 'Global attribute term IDs, names and slugs exported' );
+check_tciep( $cat === Batch::history( 1, 'export', 'product' )[0]['product_category'], 'Category in archive' );
+command_job( $detailed, 'clear' );
+
 // Page scope is independent of product scope and survives checkpoints.
 for ( $i = 0; $i < Batch::EXPORT_PAGE + 3; ++$i ) {
     wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_name' => 'page-filter-' . $i, 'post_title' => 'Page ' . $i ) );
@@ -709,7 +759,7 @@ $language_path = dirname( __DIR__ ) . '/languages/taxocommerce-import-export-pro
 $pot = file_get_contents( $language_path . '.pot' );
 preg_match_all( '/^msgid (".*")$/m', $pot, $pot_matches );
 $required = array_map( static function ( $quoted ) { return json_decode( $quoted, true ); }, $pot_matches[1] );
-check_tciep( 324 === count( $required ) && count( $required ) === count( array_unique( $required ) ), 'Pro gettext template' );
+check_tciep( 330 === count( $required ) && count( $required ) === count( array_unique( $required ) ), 'Pro gettext template' );
 $expected = array(
     'es_ES' => 'Cargar lote y comprobar CSV',
     'en_US' => 'Upload batch and check CSV files',
@@ -729,7 +779,7 @@ foreach ( $expected as $locale => $label ) {
     $mo = file_get_contents( $language_path . '-' . $locale . '.mo' );
     check_tciep( $po && $mo && strlen( $mo ) >= 28, 'Bundled Pro catalogs: ' . $locale );
     $h = unpack( 'Vmagic/Vrevision/Vcount/Vorig/Vtrans', substr( $mo, 0, 20 ) );
-    check_tciep( 0x950412de === $h['magic'] && 324 === $h['count'] && $h['orig'] + 8 * $h['count'] <= strlen( $mo ) && $h['trans'] + 8 * $h['count'] <= strlen( $mo ), 'MO header: ' . $locale );
+    check_tciep( 0x950412de === $h['magic'] && 330 === $h['count'] && $h['orig'] + 8 * $h['count'] <= strlen( $mo ) && $h['trans'] + 8 * $h['count'] <= strlen( $mo ), 'MO header: ' . $locale );
     $translations = array();
     $previous = null;
     for ( $index = 0; $index < $h['count']; ++$index ) {
@@ -753,7 +803,7 @@ foreach ( $expected as $locale => $label ) {
             ++$count;
         }
     }
-    check_tciep( 323 === $count, 'Translated Pro entries: ' . $locale );
+    check_tciep( 329 === $count, 'Translated Pro entries: ' . $locale );
     check_tciep( $label === ( $translations['Cargar lote y comprobar CSV'] ?? '' ) && ! empty( $translations['Manual técnico'] ) && ! empty( $translations['Run Code Check'] ), 'Pro-specific controls and professional tabs: ' . $locale );
     check_tciep( $manual_headings[$locale][0] === ( $translations['Campos y relaciones'] ?? '' ) && $manual_headings[$locale][1] === ( $translations['Velocidad y continuidad'] ?? '' ), 'Translated user manual headings: ' . $locale );
     check_tciep( ! empty( $translations['Arquitectura: TaxoCommerce Import-Export Pro es un plugin autónomo con el motor CSV de Lite incorporado en su propio namespace. WordPress 6.7+, PHP 7.4+ y WooCommerce; no requiere Lite, Core ni el Import-Export original.'] ), 'Translated version-independent technical manual: ' . $locale );
