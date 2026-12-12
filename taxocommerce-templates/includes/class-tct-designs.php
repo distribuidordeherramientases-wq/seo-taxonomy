@@ -90,6 +90,9 @@ final class TCT_Designs {
                 }
             }
         }
+        if ('' === $file && 'affiliate' === $key && TCT_Router::path('template-affiliate.php')) {
+            $file = 'template-affiliate.php';
+        }
         $id = wp_generate_uuid4();
         $all[ $id ] = array(
             'id' => $id,
@@ -137,6 +140,14 @@ final class TCT_Designs {
         $all = self::all();
         if ( ! isset( $all[ $id ] ) ) { self::redirect( 'Plantilla desconocida.' ); }
         $design = $all[ $id ];
+        if (isset($_POST['copy_layout'])) {
+            $source = isset($_POST['copy_source']) && is_string($_POST['copy_source'])
+                ? sanitize_text_field(wp_unslash($_POST['copy_source'])) : '';
+            $market = isset($_POST['copy_market']) && is_string($_POST['copy_market'])
+                ? strtoupper(sanitize_text_field(wp_unslash($_POST['copy_market']))) : '';
+            self::copy_layout($all, $id, $source, $market);
+            return;
+        }
         $name = isset( $_POST['template_name'] ) && is_string( $_POST['template_name'] )
             ? substr( sanitize_text_field( wp_unslash( $_POST['template_name'] ) ), 0, 100 ) : '';
         $raw_countries = isset( $_POST['countries'] ) && is_array( $_POST['countries'] )
@@ -180,6 +191,68 @@ final class TCT_Designs {
         self::redirect( $active
             ? 'Plantilla guardada y activada. Comprueba su ruta en STAGING.'
             : 'Configuración guardada como borrador, sin modificar la página pública.', $id, $market );
+    }
+
+    /**
+     * Copy only normalized layouts, not identity, file, assignments or status.
+     * Called only from the nonce/capability checked save handler.
+     */
+    public static function with_copied_layout($target, $market, $config) {
+        if (!isset($target['layouts']) || !is_array($target['layouts'])) {
+            $target['layouts'] = array();
+        }
+        $target['layouts'][$market] = array(
+            'desktop' => TCT_Front_Composer::normalize_layout($config['desktop']),
+            'mobile' => TCT_Front_Composer::normalize_layout($config['mobile']),
+        );
+        return $target;
+    }
+
+    private static function copy_layout($all, $id, $source, $market) {
+        $parts = explode(':', $source, 2);
+        $source_id = $parts[0];
+        $source_market = isset($parts[1]) ? $parts[1] : '';
+        $front = 'front-composer' === $source_id;
+        if (!in_array($market, self::countries($all[$id]['countries']), true)
+            || !in_array($source_market, self::COUNTRIES, true)
+            || (!$front && (!isset($all[$source_id])
+                || !in_array($source_market, self::countries($all[$source_id]['countries']), true)))
+            || ($id === $source_id && $market === $source_market)) {
+            self::redirect(__('Selecciona una composición de origen y un país de destino válidos.', 'taxocommerce-templates'), $id);
+        }
+        $config = $front ? TCT_Front_Composer::config($source_market) : self::config($all[$source_id], $source_market);
+        $all[$id] = self::with_copied_layout($all[$id], $market, $config);
+        $saved = update_option(self::OPTION, $all, false);
+        self::redirect($saved
+            ? __('Composición copiada. El archivo, los países y la activación no se han modificado.', 'taxocommerce-templates')
+            : __('No se ha cambiado la composición guardada.', 'taxocommerce-templates'), $id, $market);
+    }
+
+    private static function render_copy_form($id, $design) {
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        wp_nonce_field('tct_design_save');
+        echo '<input type="hidden" name="action" value="tct_design_save">';
+        echo '<input type="hidden" name="design_id" value="' . esc_attr($id) . '">';
+        echo '<h3>' . esc_html__('Copiar configuración de otra plantilla', 'taxocommerce-templates') . '</h3>';
+        echo '<p>' . esc_html__('Copia los módulos de ordenador y móvil al país de destino, sustituyendo su composición guardada. No modifica el archivo PHP, el enrutamiento ni la activación. Guarda otros cambios antes de copiar.', 'taxocommerce-templates') . '</p>';
+        echo '<label for="tct-copy-source">' . esc_html__('Plantilla y país de origen', 'taxocommerce-templates') . '</label> ';
+        echo '<select name="copy_source" id="tct-copy-source" required><option value="">' . esc_html__('Seleccionar', 'taxocommerce-templates') . '</option>';
+        foreach (self::COUNTRIES as $country) {
+            echo '<option value="' . esc_attr('front-composer:' . $country) . '">' . esc_html('FRONT / ' . $country) . '</option>';
+        }
+        foreach (self::all() as $source_id => $source) {
+            foreach (self::countries($source['countries']) as $country) {
+                echo '<option value="' . esc_attr($source_id . ':' . $country) . '">' . esc_html($source['name'] . ' (' . $source['route'] . ' / ' . $country . ')') . '</option>';
+            }
+        }
+        echo '</select> <label for="tct-copy-market">' . esc_html__('País de destino', 'taxocommerce-templates') . '</label> ';
+        echo '<select name="copy_market" id="tct-copy-market" required>';
+        foreach (self::countries($design['countries']) as $country) {
+            echo '<option value="' . esc_attr($country) . '">' . esc_html($country) . '</option>';
+        }
+        echo '</select> ';
+        submit_button(__('Copiar configuración', 'taxocommerce-templates'), 'secondary', 'copy_layout', false);
+        echo '</form>';
     }
 
     public static function market_for_request() {
@@ -313,7 +386,9 @@ final class TCT_Designs {
             checked( ! empty( $design['active'] ), true, false ) . '> Activar esta ruta para los países seleccionados</label></p>';
         echo '<p class="description">' . esc_html__( 'Solo se puede activar con archivo PHP existente y sin países solapados con otra plantilla activa del mismo rol. Requiere además el enrutador general habilitado. Los módulos visuales no modifican todavía el PHP.', 'taxocommerce-templates' ) . '</p>';
         submit_button( 'Guardar configuración de esta plantilla' );
-        echo '</form></div>';
+        echo '</form>';
+        self::render_copy_form($id, $design);
+        echo '</div>';
     }
 
     public static function create_form( $route, $label = 'Crear plantilla' ) {
