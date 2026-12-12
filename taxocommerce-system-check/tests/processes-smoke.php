@@ -8,6 +8,7 @@
  */
 
 define( 'ABSPATH', '/' );
+define( 'WP_PLUGIN_DIR', dirname( __DIR__, 2 ) );
 $GLOBALS['tcs_process_actions'] = array();
 $GLOBALS['tcs_process_cron'] = array();
 $GLOBALS['tcs_process_options'] = array();
@@ -89,6 +90,39 @@ class TaxoCommerce_Import_Export_Batch {}
 
 require dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-process-details.php';
 require dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-processes.php';
+require dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-process-owner.php';
+
+// Callback paths take precedence over misleading hook names or groups.
+$GLOBALS['wp_filter'] = array(
+    'tcsup_stock_tick' => (object) array(
+        'callbacks' => array(
+            10 => array( 'system_check_callback' => array( 'function' => array( 'TaxoCommerce_System_Check_Processes', 'actions' ) ) ),
+        ),
+    ),
+);
+$owner = TaxoCommerce_System_Check_Process_Owner::identify( 'tcsup_stock_tick', 'taxocommerce-suppliers-stock' );
+tcs_assert( 'confirmed' === $owner['source'] && $owner['registered']
+    && 'taxocommerce-system-check' === $owner['slugs'],
+    'An actual callback file overrides inferred hook ownership.' );
+$owner = TaxoCommerce_System_Check_Process_Owner::identify( 'tcsup_inventory_export_cleanup', 'taxocommerce-suppliers-export' );
+tcs_assert( 'inferred' === $owner['source'] && ! $owner['registered']
+    && 'taxocommerce-suppliers' === $owner['slugs'],
+    'A hook without registered callbacks is a labelled estimate, not verified ownership.' );
+$owner = TaxoCommerce_System_Check_Process_Owner::identify( 'seo_old_unknown_hook' );
+tcs_assert( 'unknown' === $owner['source'] && ! $owner['registered'],
+    'Unknown legacy seo hooks must not be attributed to an installed plugin.' );
+tcs_assert( 'woocommerce-gateway-stripe' === TaxoCommerce_System_Check_Process_Owner::file_owner(
+    WP_PLUGIN_DIR . '/woocommerce-gateway-stripe/includes/schedule.php'
+), 'Plugin directory must identify a callback origin without a directory scan.' );
+tcs_assert( 'taxocommerce-dependiente' === TaxoCommerce_System_Check_Process_Owner::worker( 'dependiente' )['slugs'],
+    'A logical worker uses its explicit adapter origin.' );
+tcs_assert( 'taxocommerce-import-export-pro' === TaxoCommerce_System_Check_Process_Owner::worker( 'export:1:test' )['slugs'],
+    'Export worker origin is not inferred from a cron hook.' );
+ob_start();
+TaxoCommerce_System_Check_Process_Owner::render( $owner, true );
+$unknown_html = ob_get_clean();
+tcs_assert( false !== strpos( $unknown_html, 'Sin callback registrado' ),
+    'Missing callbacks show a cautionary review hint, not an automatic deletion.' );
 
 $GLOBALS['tcs_process_actions'] = array(
 	10 => array( 'hook' => 'taxocommerce_import_job', 'group' => 'taxocommerce-import-export', 'status' => 'pending' ),
@@ -133,6 +167,11 @@ ob_start();
 TaxoCommerce_System_Check_Processes::render();
 $html = ob_get_clean();
 tcs_assert( false !== strpos( $html, 'Action Scheduler' ) && false !== strpos( $html, 'WP-Cron' ), 'The process screen must render.' );
+tcs_assert( substr_count( $html, '>Responsable</th>' ) === 3,
+    'Workers, Action Scheduler and WP-Cron must all display owners.' );
+tcs_assert( false !== strpos( $html, 'TaxoCommerce Dependiente' )
+    && false !== strpos( $html, 'Confirmado por callback' ),
+    'Owner diagnostics are visible without running queued actions.' );
 tcs_assert( false !== strpos( $html, 'Ver log / diagnóstico' ) && false !== strpos( $html, 'Ver detalles' ), 'Each queue exposes read-only details.' );
 tcs_assert( false === strpos( $html, 'serialize(' ), 'Cron signature is JSON-compatible, not serialized.' );
 $cancel_cron = new ReflectionMethod( 'TaxoCommerce_System_Check_Processes', 'cancel_cron' );
