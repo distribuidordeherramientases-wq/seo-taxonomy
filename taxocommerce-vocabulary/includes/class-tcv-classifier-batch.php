@@ -111,6 +111,8 @@ final class TCV_Classifier_Batch {
 
     /** Shared input parser for both product operations. */
     private static function requested_local_filters() {
+        // Verify the form where its fields are read, as well as in handle().
+        check_admin_referer( 'tcv_classifier_job' );
         $scope = isset( $_POST['local_scope'] ) && is_string( $_POST['local_scope'] ) && 'full' === sanitize_key( wp_unslash( $_POST['local_scope'] ) ) ? 'full' : 'filtered';
         return TCV_Local_Enrichment::scope_filters(
             $scope,
