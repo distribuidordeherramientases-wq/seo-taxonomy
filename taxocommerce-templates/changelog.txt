@@ -1,3 +1,7 @@
+= 0.4.64 (2026-12-12) =
+* Expose the affiliate route and its existing renderer files from the primary routing inventory, even before assignment. Keep explicit activation and legacy fallback.
+* Remove the duplicate Designer inventory; preserve FRONT, existing drafts, country/device layouts and PHP library. Prepare persistent affiliate renderer copies with correct bundled dependency paths. Issue #3554.
+
 = 0.4.63 (2026-12-12) =
 * Share product gallery/specification context and category SEO context across four variants; retain device and market views. Reuse campaign markup and supplier stock-state query; prepare legacy US category table identifiers. Issue #3389.
 * Check discovery links in shared cluster/hub layouts.

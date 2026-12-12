@@ -871,3 +871,63 @@ msgstr "Execution date:"
 
 msgid "Las tablas vacías no son errores técnicos. Autocheck no garantiza la calidad del catálogo ni prueba importaciones/restauraciones reales."
 msgstr "Empty tables are not technical errors. Autocheck does not guarantee catalog quality or test actual imports or restores."
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "No hay un análisis filtrado válido."
+msgstr "There is no valid filtered analysis."
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "Hay otra escritura en curso. Vuelve a intentarlo."
+msgstr "Another write is in progress. Please try again."
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "Aplicadas:"
+msgstr "Applied:"
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "Omitidas:"
+msgstr "Skipped:"
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "Revisar propuestas del bloque"
+msgstr "Review batch proposals"
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "El análisis ha cambiado o hay otra escritura en curso. Recarga la página."
+msgstr "The analysis has changed or another write is in progress. Reload the page."
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "El análisis ha cambiado o ha caducado. Recarga la página."
+msgstr "The analysis has changed or expired. Reload the page."
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "Detén la clasificación en curso antes de aprobar el bloque."
+msgstr "Stop the ongoing classification before approving the batch."
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "Errores:"
+msgstr "Errors:"
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "Aprobar y aplicar todo el bloque"
+msgstr "Approve and apply the entire batch"
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "Solo aplica las propuestas de este análisis que sigan vigentes. No modifica título, resumen ni descripción. Las propuestas cambiadas, ya aplicadas o conflictivas se omiten."
+msgstr "Only proposals from this analysis that are still valid are applied. The title, summary and description are not changed. Changed, already applied or conflicting proposals are skipped."
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "Bloque terminado. Recarga para ver las propuestas actualizadas."
+msgstr "Batch finished. Reload to see the updated proposals."
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "¿Aprobar las propuestas revisables de todos los productos de este análisis? Comprueba los valores antes de continuar."
+msgstr "Approve the reviewable proposals for all products in this analysis? Check the values before continuing."
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "Proceso interrumpido. Recarga y vuelve a iniciar; no se repiten las propuestas aplicadas."
+msgstr "Process interrupted. Reload and start again; applied proposals will not be repeated."
+
+#: includes/class-tcv-classifier-bulk.php
+msgid "No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión."
+msgstr "There are no verifiable proposals in this analysis. Run the filtered analysis again if it predates this version."
