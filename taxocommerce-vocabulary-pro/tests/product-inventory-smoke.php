@@ -11,6 +11,8 @@ class WP_Error {
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function absint( $v ) { return abs( (int) $v ); }
 function wp_json_encode( $v, $flags = 0 ) { return json_encode( $v, $flags ); }
+function add_filter( $tag, $callback, $priority, $accepted ) { $GLOBALS['inventory_hooks'][$tag] = $callback; }
+function remove_filter( $tag, $callback, $priority ) { unset( $GLOBALS['inventory_hooks'][$tag] ); }
 function get_term( $id, $tax ) { return 47808 === $id && 'product_cat' === $tax ? (object) array( 'term_id' => $id ) : false; }
 function current_user_can( $cap, $id = 0 ) { return $id !== ( $GLOBALS['denied_id'] ?? -1 ); }
 function get_post_meta( $id, $key, $single ) { return 'SKU-' . $id; }
@@ -67,6 +69,7 @@ class Inventory_DB {
 require dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-schema.php';
 require dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-local-enrichment.php';
 require dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-product-inventory.php';
+require dirname( __DIR__ ) . '/includes/class-tcv-pro-product-queue.php';
 function inventory_assert( $ok, $message ) {
     if ( ! $ok ) { fwrite( STDERR, 'FAIL: ' . $message . PHP_EOL ); exit( 1 ); }
 }
@@ -107,6 +110,16 @@ unset( $GLOBALS['denied_id'] );
 $GLOBALS['changed_status_id'] = 79292;
 $report = inventory_json( $filters, $ids );
 inventory_assert( ! $report['complete'] && 0 === $report['exported_products'], 'Product no longer published fails closed' );
+unset( $GLOBALS['changed_status_id'] );
+$ordered = $filters;
+$ordered['plan'] = array( 'order' => 'modified_desc', 'block' => 1, 'continuity' => 'single', 'reset' => true );
+inventory_assert( array( 79292 ) === TCV_Product_Inventory::select_ids( $ordered ), 'Single inventory block uses the first freshly ordered ID' );
+inventory_assert( array( 'modified' => 'DESC', 'ID' => 'ASC' ) === WP_Query::$last['orderby'] && array( 47808 ) === WP_Query::$last['tax_query'][0]['terms'], 'New selection order and category passed through' );
+inventory_assert( empty( $GLOBALS['inventory_hooks'] ), 'Selection hook is removed; no cycle APIs invoked' );
+$ordered['plan']['continuity'] = 'continuous';
+inventory_assert( array( 79292, 79266 ) === TCV_Product_Inventory::select_ids( $ordered ), 'Continuous inventory includes all selected products in order' );
+$report = inventory_json( $ordered, array( 79292, 79266 ) );
+inventory_assert( $report['complete'] && 79292 === $report['products'][0]['product_id'] && false === $report['advances_audit_cycle'], 'JSON preserves selection order and identifies independent export' );
 $handler = file_get_contents( dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-classifier-batch.php' );
 $ui = file_get_contents( dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-local-enrichment.php' );
 inventory_assert( strpos( $handler, "'export_inventory' === \$operation" ) < strpos( $handler, "\$job = self::status();", strpos( $handler, 'public static function handle()' ) ), 'Read-only handler precedes job lookup' );

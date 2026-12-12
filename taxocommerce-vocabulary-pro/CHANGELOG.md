@@ -1,7 +1,13 @@
-## [0.1.10] — 2026-12-12 — Inventario canónico de productos (#3564)
+## [0.1.11] — 2026-12-12 — Inventario canónico de productos (#3564)
 
-- Nuevo botón Exportar inventario de Vocabulary en Productos: mismo ámbito, búsqueda/ID, categoría y máximo de selección que la auditoría. Publicados, subcategorías incluidas; el catálogo completo ignora los filtros.
-- JSON de solo lectura con ID, SKU, título, atributos y términos canónicos, valores y unidades, asociaciones semánticas y estado de clasificación. Incluye productos sin conocimiento; distingue asignaciones inactivas o referencias ausentes. Lectura en bloques de 100; recuentos y marca de completitud. No ejecuta auditoría, IA ni escrituras. No cambia el JSON portable ni otras ediciones.
+- Export a read-only canonical product inventory from Products, respecting scope, category (including descendants), search, order and single/continuous selection. A single block starts at the beginning of a fresh selection; continuous exports all selected products. Never advances or resets audit/improvement cycles. JSON includes ID/SKU, canonical attributes and semantic assignments, classification state, empty records and completeness counters. No audit, AI, writes or dependency on Import-Export Pro. Issue #3564.
+- Integrate with the existing progressive selection from #3566; preserve its independent cycles and prior release. Prepared SQL uses generated ID placeholders and the documented array argument.
+
+## [0.1.10] — 2026-12-12 — Bloques progresivos y ordenación por calidad (#3566)
+
+* Products: separate catalogue/filter scope, logical block (1–250) and single/continuous execution from the adaptive PHP workload. Order by last stored local audit quality, modification date, oldest audit, never audited or ID. Persist quality score and last successful audit date as private product metadata; no product content, commercial date or canonical assignments changed by read-only audits. Snapshot IDs once per audit/improvement cycle, persist its position, continue without repeated IDs, and require explicit restart for exhausted cycles. Preserve legacy entry points and current scoring rules. Unknown scores are last in quality ordering; oldest audit puts unknown first. Issue #3566.
+* Rename the integrated Review proposals tab to Classifier; preserve the existing classifier route, filtered analysis and approval workflow. Reuse the existing translated Classifier label. Issue #3566.
+* Keep the Classifier screen focused on proposals: remove its shortcut to product auditing, rename the analysis action to Classify products, and clarify the per-run maximum. Existing proposal generation and approval behavior remains unchanged. Issue #3566.
 
 ## [0.1.9] — 2026-12-12 — Revisión editorial incremental con IA (#3549)
 

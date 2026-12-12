@@ -20,6 +20,16 @@ final class TCV_Product_Inventory {
                 return new WP_Error( 'inventory_category_invalid' );
             }
         }
+        // Reuse only the read-only selection contract, never begin/advance a cycle.
+        if ( isset( $filters['plan'] ) && class_exists( 'TCV_Pro_Product_Queue', false ) ) {
+            $plan = TCV_Pro_Product_Queue::settings( $filters['plan'] );
+            $ids = TCV_Pro_Product_Queue::select_ids( $filters );
+            if ( is_wp_error( $ids ) ) {
+                return $ids;
+            }
+            $ids = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
+            return 'single' === $plan['continuity'] ? array_slice( $ids, 0, $plan['block'] ) : $ids;
+        }
         if ( 'full' === ( $filters['mode'] ?? '' ) ) {
             $query = new WP_Query( array(
                 'post_type' => 'product', 'post_status' => 'publish', 'fields' => 'ids',
@@ -81,6 +91,7 @@ final class TCV_Product_Inventory {
         // Generated exclusively from the size of the normalized, bounded ID list.
         $placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the live canonical assignments of the selected products only.
+        // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- wpdb::prepare supports a single array of arguments; its length is three fixed values plus one per generated ID placeholder (regression tested).
         $attributes = $wpdb->get_results( $wpdb->prepare(
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only generated %d placeholders; all IDs and table identifiers are bound below.
             "SELECT pa.product_id,pa.atributo_id AS attribute_id,a.slug AS attribute_slug,a.nombre AS attribute_name,a.grupo AS attribute_group,a.tipo AS attribute_type,a.unidad_base AS unit_base,a.visible,a.activo AS attribute_active,pa.termino_id AS term_id,t.slug AS term_slug,t.nombre AS term_name,t.activo AS term_active,pa.valor_texto,pa.valor_numero,pa.valor_numero_max,pa.unidad,pa.valor_original,pa.orden FROM %i pa LEFT JOIN %i a ON a.id=pa.atributo_id LEFT JOIN %i t ON t.id=pa.termino_id AND t.atributo_id=pa.atributo_id WHERE pa.product_id IN ($placeholders) ORDER BY pa.product_id,pa.orden,pa.id",
@@ -89,6 +100,7 @@ final class TCV_Product_Inventory {
         if ( ! is_array( $attributes ) || ! empty( $wpdb->last_error ) ) {
             return new WP_Error( 'inventory_attribute_read_failed' );
         }
+        // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Same supported array form; three fixed values plus one per generated ID placeholder.
         $semantic = $wpdb->get_results( $wpdb->prepare(
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only generated %d placeholders; all table identifiers and IDs are prepared.
             "SELECT ov.object_id AS product_id,ov.vocabulary_id,v.semantic_group,v.slug,v.label,v.active AS concept_active,ov.status AS assignment_status,ov.source,ov.confidence FROM %i ov LEFT JOIN %i v ON v.id=ov.vocabulary_id WHERE ov.object_type=%s AND ov.object_id IN ($placeholders) ORDER BY ov.object_id,v.semantic_group,v.slug,ov.id",
@@ -149,6 +161,8 @@ final class TCV_Product_Inventory {
             'schema' => 'tcv-product-inventory-v1',
             'generated_at_utc' => gmdate( 'c' ),
             'filters' => $filters,
+            'selection_mode' => isset( $filters['plan'] ) ? 'fresh_ordered_selection' : 'legacy_selection',
+            'advances_audit_cycle' => false,
             'includes_subcategories' => ! empty( $filters['category_id'] ),
             'selected_products' => count( $ids ),
         ), $flags );

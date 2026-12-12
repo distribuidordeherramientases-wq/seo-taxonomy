@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.10\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.5\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4691,18 +4691,102 @@ msgstr "Geen wijzigingen"
 msgid "Requiere revisión"
 msgstr "Beoordeling vereist"
 
-#: modules/vocabulary/includes/class-tcv-local-enrichment.php
-msgid "Exportar inventario de Vocabulary"
-msgstr "Vocabulary-inventaris exporteren"
+#: includes/class-tcv-pro-product-queue.php
+msgid "No se pudo preparar el ciclo de productos."
+msgstr "De productcyclus kon niet worden voorbereid."
 
-#: modules/vocabulary/includes/class-tcv-local-enrichment.php
-msgid "Inventario de solo lectura: utiliza el ámbito, búsqueda, categoría y máximo de selección. Incluye los productos sin atributos o etiquetas. No ejecuta la auditoría ni usa IA."
-msgstr "Alleen-lezen-inventaris: gebruikt het bereik, de zoekopdracht, categorie en het selectiemaximum. Omvat producten zonder attributen of labels. Voert geen audit uit en gebruikt geen AI."
+#: includes/class-tcv-pro-product-queue.php
+msgid "La selección supera 100.000 productos. Reduce el ámbito del ciclo."
+msgstr "De selectie bevat meer dan 100.000 producten. Beperk het bereik van de cyclus."
 
-#: modules/vocabulary/includes/class-tcv-product-inventory.php
-msgid "No se pudo leer la selección de productos para el inventario."
-msgstr "De productselectie voor de inventaris kon niet worden gelezen."
+#: includes/class-tcv-pro-product-queue.php
+msgid "No quedan productos en este ciclo. Reinicia el ciclo o cambia los filtros."
+msgstr "Er zijn geen producten meer in deze cyclus. Herstart de cyclus of wijzig de filters."
 
-#: modules/vocabulary/includes/class-tcv-manual.php
-msgid "En Productos, usa Exportar inventario de Vocabulary para descargar los atributos y etiquetas canónicos asignados a los productos publicados seleccionados. Respeta la categoría (incluidas las subcategorías), búsqueda y máximo; el catálogo completo ignora los filtros. Comprueba complete y los recuentos del JSON. El archivo es informativo y no se importa como catálogo portable."
-msgstr "Gebruik onder Producten Vocabulary-inventaris exporteren om de canonieke attributen en labels van de geselecteerde gepubliceerde producten te downloaden. Categorie (inclusief subcategorieën), zoekopdracht en maximum worden gerespecteerd; de volledige catalogus negeert de filters. Controleer complete en de JSON-tellers. Het bestand is informatief en wordt niet als draagbare catalogus geïmporteerd."
+#: includes/class-tcv-pro-product-queue.php
+msgid "No se pudo guardar el índice de calidad del producto."
+msgstr "De productkwaliteitsindex kon niet worden opgeslagen."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Productos que cumplen los filtros"
+msgstr "Producten die aan de filters voldoen"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Productos por bloque de trabajo"
+msgstr "Producten per werkblok"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Orden de procesamiento"
+msgstr "Verwerkingsvolgorde"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Calidad: de menor a mayor"
+msgstr "Kwaliteit: laag naar hoog"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Calidad: de mayor a menor"
+msgstr "Kwaliteit: hoog naar laag"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Última modificación: más recientes"
+msgstr "Laatst gewijzigd: nieuwste eerst"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Última modificación: más antiguos"
+msgstr "Laatst gewijzigd: oudste eerst"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Último análisis: más antiguos primero"
+msgstr "Laatste audit: oudste eerst"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Nunca analizados"
+msgstr "Nooit geaudit"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "ID ascendente"
+msgstr "ID oplopend"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Continuidad del procesamiento"
+msgstr "Voortzetting van verwerking"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Procesar un único bloque"
+msgstr "Eén blok verwerken"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Procesar todos los bloques hasta finalizar"
+msgstr "Alle blokken verwerken tot voltooiing"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Reiniciar ciclo de selección"
+msgstr "Selectiecyclus herstarten"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "El bloque limita una ejecución o agrupa el recorrido completo; la velocidad regula los lotes PHP. El mismo ámbito y orden continúan el ciclo; cambiar filtros u orden prepara otro ciclo. Todos los productos ignora los filtros, no el tamaño del bloque."
+msgstr "Het blok begrenst een uitvoering of groepeert de volledige verwerking; de snelheid regelt PHP-batches. Hetzelfde bereik en dezelfde volgorde vervolgen de cyclus; andere filters of volgorde bereiden een nieuwe cyclus voor. Alle producten negeert filters, niet de blokgrootte."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Calidad usa la última puntuación local de Auditor; los productos sin puntuación quedan al final. Último análisis prioriza los nunca analizados; Nunca analizados los selecciona exclusivamente."
+msgstr "Kwaliteit gebruikt de laatste lokale score van Auditor; producten zonder score komen achteraan. Laatste audit geeft voorrang aan nooit geaudite producten; Nooit geaudit selecteert alleen die producten."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Ciclo de solo auditoría"
+msgstr "Cyclus alleen audit"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Ciclo de auditoría y mejora"
+msgstr "Audit- en verbetercyclus"
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasifica los productos seleccionados y propone atributos y etiquetas para Vocabulary. No modifica los datos hasta aprobar las propuestas."
+msgstr "Classificeert de geselecteerde producten en stelt attributen en tags voor Vocabulary voor. Gegevens blijven ongewijzigd totdat de voorstellen zijn goedgekeurd."
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Clasificar productos"
+msgstr "Producten classificeren"
+
+#: modules/vocabulary/includes/class-tcv-admin.php
+msgid "Máximo de productos por ejecución"
+msgstr "Maximumaantal producten per uitvoering"
