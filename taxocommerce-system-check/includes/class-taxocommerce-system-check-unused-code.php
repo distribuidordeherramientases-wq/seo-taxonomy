@@ -22,10 +22,54 @@ final class TaxoCommerce_System_Check_Unused_Code {
     public static function boot() {
         add_action( 'wp_ajax_' . self::ACTION, array( __CLASS__, 'ajax' ) );
         add_action( 'admin_post_' . self::EXPORT, array( __CLASS__, 'export' ) );
+        add_filter( 'taxocommerce_system_check_process_workers', array( __CLASS__, 'process_rows' ) );
+        add_filter( 'taxocommerce_system_check_stop_worker', array( __CLASS__, 'process_stop' ), 10, 2 );
     }
 
     private static function key() {
         return 'tcs_unused_' . get_current_blog_id() . '_' . get_current_user_id();
+    }
+
+    private static function monitor_key() {
+        return 'tcs_unused_monitor_' . get_current_blog_id() . '_' . get_current_user_id();
+    }
+
+    /** Light progress metadata: never load the large JSON analysis on Processes. */
+    public static function process_rows( $rows ) {
+        if ( ! self::allowed() ) {
+            return $rows;
+        }
+        $info = get_transient( self::monitor_key() );
+        if ( is_array( $info ) && in_array( (string) ( $info['status'] ?? '' ), array( 'running', 'paused' ), true ) ) {
+            $rows[] = array(
+                'id' => 'unused-code',
+                'label' => __( 'Auditoría de código sin uso', 'taxocommerce-system-check' ),
+                'status' => sanitize_key( $info['status'] ),
+                'detail' => sprintf(
+                    // translators: 1: phase, 2: last activity UTC.
+                    __( 'Fase: %1$s · Último bloque: %2$s UTC. Depende de la pestaña del navegador.', 'taxocommerce-system-check' ),
+                    sanitize_key( (string) ( $info['phase'] ?? '' ) ),
+                    gmdate( 'Y-m-d H:i:s', absint( $info['updated'] ?? 0 ) )
+                ),
+                'can_stop' => 'running' === $info['status'],
+            );
+        }
+        return $rows;
+    }
+
+    /** Fences the next checkpoint of this administrator's current scan only. */
+    public static function process_stop( $stopped, $id ) {
+        if ( $stopped || 'unused-code' !== $id || ! self::allowed() ) {
+            return $stopped;
+        }
+        $info = get_transient( self::monitor_key() );
+        if ( ! is_array( $info ) || 'running' !== ( $info['status'] ?? '' ) || empty( $info['started_at'] ) ) {
+            return false;
+        }
+        set_transient( self::monitor_key() . '_stop', (string) $info['started_at'], self::TTL );
+        $info['status'] = 'paused';
+        set_transient( self::monitor_key(), $info, self::TTL );
+        return true;
     }
 
     private static function allowed() {
@@ -677,19 +721,34 @@ final class TaxoCommerce_System_Check_Unused_Code {
         try {
             $state = self::state();
             if ( 'start' === $operation && ( ! $state || 'running' !== $state['status'] ) ) {
+                delete_transient( self::monitor_key() . '_stop' );
                 $state = self::begin( $speed );
             } elseif ( $state && 'pause' === $operation && 'running' === $state['status'] ) {
                 $state['status'] = 'paused';
             } elseif ( $state && 'resume' === $operation && 'paused' === $state['status'] ) {
+                delete_transient( self::monitor_key() . '_stop' );
                 $state['status'] = 'running';
                 $state['speed'] = max( 1, min( 5, $speed ) );
             } elseif ( $state && 'step' === $operation ) {
                 $state = self::advance( $state );
             }
             if ( $state ) {
+                // A concurrent stop from Processes must survive an in-flight batch.
+                $stop = get_transient( self::monitor_key() . '_stop' );
+                if ( 'running' === ( $state['status'] ?? '' ) && is_string( $stop )
+                    && hash_equals( $stop, (string) ( $state['started_at'] ?? '' ) ) ) {
+                    $state['status'] = 'paused';
+                }
                 $state['updated_at'] = microtime( true );
                 if ( ! self::save( $state ) ) {
                     $error = true;
+                } else {
+                    set_transient( self::monitor_key(), array(
+                        'status' => $state['status'],
+                        'phase' => $state['phase'],
+                        'started_at' => $state['started_at'],
+                        'updated' => time(),
+                    ), self::TTL );
                 }
             }
         } catch ( Throwable $exception ) {

@@ -1,3 +1,6 @@
+= 0.2.67 (2026-12-12) =
+* Procesos: observación ligera de ejecuciones PHP y separación de los trabajos activos y los eventos solo programados. Estado y control cooperativo de Suppliers Stock, Images y análisis de código sin uso. Sin PHP kill, sin cambios en datos WooCommerce ni en plugins ajenos. Issue #3543.
+
 = 0.2.66 (2026-12-12) =
 * Procesos: columna Responsable en workers, Action Scheduler y WP-Cron, resuelta por archivo de callback con Reflection; fallback inferido por hook/grupo claramente identificado. Aviso de callback ausente solo en esta petición. Ninguna tarea se ejecuta, detiene, cancela o reprograma automáticamente. Regresiones y despliegue exclusivo STAGING. Issue #3537.
 

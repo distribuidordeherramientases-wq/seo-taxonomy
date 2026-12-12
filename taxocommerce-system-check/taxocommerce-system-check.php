@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.66
+ * Version: 0.2.67
  * Release Date: 2026-12-12
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.66' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.67' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -106,6 +106,13 @@ function taxocommerce_system_check_boot() {
     }
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-processes.php';
     TaxoCommerce_System_Check_Processes::boot();
+    // Optional live-job inventory. An incomplete FTPS update keeps the
+    // existing Processes screen and stop controls fully operational.
+    $active_jobs_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-active-jobs.php';
+    if ( is_readable( $active_jobs_file ) ) {
+        require_once $active_jobs_file;
+        TaxoCommerce_System_Check_Active_Jobs::boot();
+    }
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-php.php';
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-auto-test.php';
     require_once TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-code-rules.php';

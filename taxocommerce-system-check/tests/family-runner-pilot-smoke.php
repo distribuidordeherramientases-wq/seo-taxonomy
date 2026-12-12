@@ -10,6 +10,8 @@ $GLOBALS['tcs_family_storage'] = array();
 $GLOBALS['tcs_family_allowed'] = true;
 $GLOBALS['tcs_family_nonce'] = true;
 function add_action( $name, $callback ) { $GLOBALS['tcs_family_hooks'][ $name ] = $callback; }
+function add_filter( $name, $callback ) { $GLOBALS['tcs_family_hooks'][ $name ] = $callback; }
+function wp_generate_uuid4() { return '11111111-1111-4111-8111-111111111111'; }
 function current_user_can( $cap ) { return $GLOBALS['tcs_family_allowed'] && 'manage_options' === $cap; }
 function check_ajax_referer( $action, $field ) { if ( ! $GLOBALS['tcs_family_nonce'] || 'tcs_family_validation' !== $action ) { throw new RuntimeException( 'nonce' ); } }
 function get_current_blog_id() { return 1; }
@@ -60,6 +62,9 @@ TaxoCommerce_System_Check_Family_Runner::boot();
 check( isset( $GLOBALS['tcs_family_hooks']['wp_ajax_tcs_family_validation'] ), 'AJAX endpoint missing' );
 $start = run_op( 'start', 5 );
 check( 'functional' === $start['phase'] && 2 === $start['functional']['total'], 'Must start with read-only functionality checks' );
+$registered = TaxoCommerce_System_Check_Family_Runner::process_rows( array() );
+check( 1 === count( $registered ) && 'family-check' === $registered[0]['id']
+    && $registered[0]['can_stop'], 'Active family validation appears in Processes.' );
 $step = run_op( 'step' );
 check( 'code' === $step['phase'] && 2 === $step['functional']['done'], 'Must complete functional checks first' );
 $step = run_op( 'step' );
