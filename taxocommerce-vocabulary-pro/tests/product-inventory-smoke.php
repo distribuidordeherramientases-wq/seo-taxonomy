@@ -19,7 +19,7 @@ function get_posts( $args ) {
         throw new RuntimeException( 'Invalid bounded post query' );
     }
     return array_map( static function ( $id ) {
-        return (object) array( 'ID' => $id, 'post_title' => 'Batería ' . $id );
+        return (object) array( 'ID' => $id, 'post_title' => 'Batería ' . $id, 'post_type' => 'product', 'post_status' => ( $id === ( $GLOBALS['changed_status_id'] ?? -1 ) ? 'draft' : 'publish' ) );
     }, $args['post__in'] );
 }
 class WP_Query {
@@ -103,6 +103,10 @@ $wpdb->last_error = ''; // New request: the preceding controlled error is not re
 $GLOBALS['denied_id'] = 79292;
 $report = inventory_json( $filters, $ids );
 inventory_assert( ! $report['complete'] && 0 === $report['exported_products'] && 'inventory_product_access_denied' === $report['error'], 'Record access denied without exporting batch' );
+unset( $GLOBALS['denied_id'] );
+$GLOBALS['changed_status_id'] = 79292;
+$report = inventory_json( $filters, $ids );
+inventory_assert( ! $report['complete'] && 0 === $report['exported_products'], 'Product no longer published fails closed' );
 $handler = file_get_contents( dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-classifier-batch.php' );
 $ui = file_get_contents( dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-local-enrichment.php' );
 inventory_assert( strpos( $handler, "'export_inventory' === \$operation" ) < strpos( $handler, "\$job = self::status();", strpos( $handler, 'public static function handle()' ) ), 'Read-only handler precedes job lookup' );

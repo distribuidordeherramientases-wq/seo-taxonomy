@@ -59,12 +59,16 @@ final class TCV_Product_Inventory {
         $rows = array();
         foreach ( $posts as $post ) {
             $id = (int) $post->ID;
-            if ( ! in_array( $id, $ids, true ) || ! current_user_can( 'read_post', $id ) ) {
+            if ( ! in_array( $id, $ids, true ) || 'product' !== $post->post_type || 'publish' !== $post->post_status || ! current_user_can( 'read_post', $id ) ) {
                 return new WP_Error( 'inventory_product_access_denied' );
+            }
+            $sku = get_post_meta( $id, '_sku', true );
+            if ( ! empty( $wpdb->last_error ) || ! is_scalar( $sku ) ) {
+                return new WP_Error( 'inventory_product_read_failed' );
             }
             $rows[ $id ] = array(
                 'product_id' => $id,
-                'sku' => (string) get_post_meta( $id, '_sku', true ),
+                'sku' => (string) $sku,
                 'title' => (string) $post->post_title,
                 'attributes' => array(),
                 'semantic' => array(),
@@ -77,16 +81,16 @@ final class TCV_Product_Inventory {
         // Generated exclusively from the size of the normalized, bounded ID list.
         $placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the live canonical assignments of the selected products only.
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The interpolated string consists only of generated %d placeholders; all IDs and table identifiers are bound below.
         $attributes = $wpdb->get_results( $wpdb->prepare(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only generated %d placeholders; all IDs and table identifiers are bound below.
             "SELECT pa.product_id,pa.atributo_id AS attribute_id,a.slug AS attribute_slug,a.nombre AS attribute_name,a.grupo AS attribute_group,a.tipo AS attribute_type,a.unidad_base AS unit_base,a.visible,a.activo AS attribute_active,pa.termino_id AS term_id,t.slug AS term_slug,t.nombre AS term_name,t.activo AS term_active,pa.valor_texto,pa.valor_numero,pa.valor_numero_max,pa.unidad,pa.valor_original,pa.orden FROM %i pa LEFT JOIN %i a ON a.id=pa.atributo_id LEFT JOIN %i t ON t.id=pa.termino_id AND t.atributo_id=pa.atributo_id WHERE pa.product_id IN ($placeholders) ORDER BY pa.product_id,pa.orden,pa.id",
             array_merge( array( $t['product_att'], $t['attributes'], $t['terms'] ), $ids )
         ), ARRAY_A );
         if ( ! is_array( $attributes ) || ! empty( $wpdb->last_error ) ) {
             return new WP_Error( 'inventory_attribute_read_failed' );
         }
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only generated %d placeholders; all table identifiers and IDs are prepared.
         $semantic = $wpdb->get_results( $wpdb->prepare(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only generated %d placeholders; all table identifiers and IDs are prepared.
             "SELECT ov.object_id AS product_id,ov.vocabulary_id,v.semantic_group,v.slug,v.label,v.active AS concept_active,ov.status AS assignment_status,ov.source,ov.confidence FROM %i ov LEFT JOIN %i v ON v.id=ov.vocabulary_id WHERE ov.object_type=%s AND ov.object_id IN ($placeholders) ORDER BY ov.object_id,v.semantic_group,v.slug,ov.id",
             array_merge( array( $t['objects'], $t['vocabulary'], 'product' ), $ids )
         ), ARRAY_A );
