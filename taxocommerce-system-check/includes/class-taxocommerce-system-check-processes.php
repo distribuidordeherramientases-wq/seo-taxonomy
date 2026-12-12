@@ -405,10 +405,14 @@ final class TaxoCommerce_System_Check_Processes {
 			foreach ( $live as $entry ) {
 				$hook = (string) $entry['hook'];
 				$kind = (string) $entry['kind'];
-				$callback_hook = 'http' === $kind ? 'wp_ajax_' . $hook : $hook;
+				$callback_hook = 'ajax' === $kind ? 'wp_ajax_' . $hook : ( 'post' === $kind ? 'admin_post_' . $hook : $hook );
 				echo '<tr><td><code>' . esc_html( $hook ) . '</code></td><td>';
 				if ( $owner_available ) {
-					TaxoCommerce_System_Check_Process_Owner::render( TaxoCommerce_System_Check_Process_Owner::identify( $callback_hook ) );
+					$owner = TaxoCommerce_System_Check_Process_Owner::identify( $callback_hook );
+					if ( 'unknown' === $owner['source'] && $callback_hook !== $hook ) {
+						$owner = TaxoCommerce_System_Check_Process_Owner::identify( $hook );
+					}
+					TaxoCommerce_System_Check_Process_Owner::render( $owner );
 				}
 				echo '</td><td>' . esc_html( $kind ) . '</td><td>' . esc_html( gmdate( 'Y-m-d H:i:s', $entry['started'] ) ) . '</td><td>';
 				echo ! empty( $entry['stale'] )
