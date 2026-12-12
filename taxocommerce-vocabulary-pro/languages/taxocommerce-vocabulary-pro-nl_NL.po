@@ -4690,3 +4690,91 @@ msgstr "Geen wijzigingen"
 #: includes/class-tcv-pro-ai-editorial.php
 msgid "Requiere revisión"
 msgstr "Beoordeling vereist"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "No se pudo preparar el ciclo de productos."
+msgstr "De productcyclus kon niet worden voorbereid."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "La selección supera 100.000 productos. Reduce el ámbito del ciclo."
+msgstr "De selectie bevat meer dan 100.000 producten. Beperk het bereik van de cyclus."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "No quedan productos en este ciclo. Reinicia el ciclo o cambia los filtros."
+msgstr "Er zijn geen producten meer in deze cyclus. Herstart de cyclus of wijzig de filters."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "No se pudo guardar el índice de calidad del producto."
+msgstr "De productkwaliteitsindex kon niet worden opgeslagen."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Productos que cumplen los filtros"
+msgstr "Producten die aan de filters voldoen"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Productos por bloque de trabajo"
+msgstr "Producten per werkblok"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Orden de procesamiento"
+msgstr "Verwerkingsvolgorde"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Calidad: de menor a mayor"
+msgstr "Kwaliteit: laag naar hoog"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Calidad: de mayor a menor"
+msgstr "Kwaliteit: hoog naar laag"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Última modificación: más recientes"
+msgstr "Laatst gewijzigd: nieuwste eerst"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Última modificación: más antiguos"
+msgstr "Laatst gewijzigd: oudste eerst"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Último análisis: más antiguos primero"
+msgstr "Laatste audit: oudste eerst"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Nunca analizados"
+msgstr "Nooit geaudit"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "ID ascendente"
+msgstr "ID oplopend"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Continuidad del procesamiento"
+msgstr "Voortzetting van verwerking"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Procesar un único bloque"
+msgstr "Eén blok verwerken"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Procesar todos los bloques hasta finalizar"
+msgstr "Alle blokken verwerken tot voltooiing"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Reiniciar ciclo de selección"
+msgstr "Selectiecyclus herstarten"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "El bloque limita una ejecución o agrupa el recorrido completo; la velocidad regula los lotes PHP. El mismo ámbito y orden continúan el ciclo; cambiar filtros u orden prepara otro ciclo. Todos los productos ignora los filtros, no el tamaño del bloque."
+msgstr "Het blok begrenst een uitvoering of groepeert de volledige verwerking; de snelheid regelt PHP-batches. Hetzelfde bereik en dezelfde volgorde vervolgen de cyclus; andere filters of volgorde bereiden een nieuwe cyclus voor. Alle producten negeert filters, niet de blokgrootte."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Calidad usa la última puntuación local de Auditor; los productos sin puntuación quedan al final. Último análisis prioriza los nunca analizados; Nunca analizados los selecciona exclusivamente."
+msgstr "Kwaliteit gebruikt de laatste lokale score van Auditor; producten zonder score komen achteraan. Laatste audit geeft voorrang aan nooit geaudite producten; Nooit geaudit selecteert alleen die producten."
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Ciclo de solo auditoría"
+msgstr "Cyclus alleen audit"
+
+#: includes/class-tcv-pro-product-queue.php
+msgid "Ciclo de auditoría y mejora"
+msgstr "Audit- en verbetercyclus"
