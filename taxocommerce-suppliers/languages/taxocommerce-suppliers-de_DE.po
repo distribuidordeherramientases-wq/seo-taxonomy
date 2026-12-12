@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.51\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.53\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2983,3 +2983,84 @@ msgstr "Eine andere Preisanfrage läuft. Versuchen Sie es erneut."
 
 msgid "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
 msgstr "Wählen Sie einen Lieferanten, wenden Sie die Filter an, geben Sie die Margen ein und klicken Sie auf Preise neu berechnen. Prüfen Sie aktuelle und vorgeschlagene WooCommerce-Preise, dann bestätigen oder abbrechen. Die Preisänderung verwendet die Steuereinstellung des Shops; sie speichert keine globalen Margen, übernimmt keinen Bestand und ändert keine Lieferantenkosten oder Lagerbestände. Lassen Sie den Bildschirm geöffnet. Beim Anhalten nach der Bestätigung bleiben abgeschlossene Änderungen erhalten."
+
+msgid "A price update is already active. Stop or complete it first."
+msgstr "Eine Preisaktualisierung ist bereits aktiv. Beenden oder stoppen Sie sie zuerst."
+
+msgid "Select one or more suppliers and enter valid margins."
+msgstr "Wählen Sie einen oder mehrere Lieferanten und geben Sie gültige Aufschläge ein."
+
+msgid "More than 100,000 references. Narrow the filters and try again."
+msgstr "Mehr als 100.000 Referenzen. Schränken Sie die Filter ein und versuchen Sie es erneut."
+
+msgid "No linked WooCommerce product."
+msgstr "Kein gültiges verknüpftes WooCommerce-Produkt."
+
+msgid "Price update scheduler recovery"
+msgstr "Wiederherstellung der Preisplanung"
+
+msgid "Interrupted price write; review actual WooCommerce prices."
+msgstr "Preisänderung unterbrochen; prüfen Sie die tatsächlichen WooCommerce-Preise."
+
+msgid "The price update is unavailable or has changed."
+msgstr "Die Preisaktualisierung ist nicht verfügbar oder wurde geändert."
+
+msgid "Updating WooCommerce selling prices..."
+msgstr "WooCommerce-Verkaufspreise werden aktualisiert…"
+
+msgid "No price update has been started."
+msgstr "Es wurde keine Preisaktualisierung gestartet."
+
+msgid "Stop this price update? Completed changes are retained."
+msgstr "Diese Preisaktualisierung stoppen? Abgeschlossene Änderungen bleiben erhalten."
+
+msgid "Excluded from preview"
+msgstr "Von der Vorschau ausgeschlossen"
+
+msgid "Apply all proposed price changes to the selected suppliers? No supplier costs will be changed."
+msgstr "Alle vorgeschlagenen Preisänderungen für die ausgewählten Lieferanten anwenden? Lieferantenkosten werden nicht geändert."
+
+msgid "Bulk WooCommerce selling price update"
+msgstr "Massenaktualisierung der WooCommerce-Verkaufspreise"
+
+msgid "Select the suppliers to update. Other applied filters are retained. Preview first; no product changes until you confirm. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Wählen Sie die zu aktualisierenden Lieferanten. Andere angewandte Filter bleiben erhalten. Prüfen Sie zuerst die Vorschau; Produkte werden erst nach Bestätigung geändert. Beachten Sie die Vorschriften zum vorherigen Preis vor Ankündigung einer Ermäßigung."
+
+msgid "Saving margins only changes the defaults, not existing selling prices."
+msgstr "Das Speichern der Aufschläge ändert nur die Standardwerte, nicht bestehende Verkaufspreise."
+
+msgid "Suppliers to update"
+msgstr "Zu aktualisierende Lieferanten"
+
+msgid "Select all suppliers"
+msgstr "Alle Lieferanten auswählen"
+
+msgid "Clear selection"
+msgstr "Auswahl aufheben"
+
+msgid "Price updates use the server scheduler and can continue after closing this screen. The preview excludes external products, ambiguous links and invalid costs. Stopping retains completed changes. Download the latest detailed report before starting another run."
+msgstr "Die Preisaktualisierung verwendet den Serverplaner und kann nach Schließen dieser Ansicht weiterlaufen. Die Vorschau schließt externe Produkte, mehrdeutige Verknüpfungen und ungültige Kosten aus. Beim Stoppen bleiben abgeschlossene Änderungen erhalten. Laden Sie den letzten Detailbericht vor einem neuen Lauf herunter."
+
+msgid "Download price update report (CSV)"
+msgstr "Preisaktualisierungsbericht herunterladen (CSV)"
+
+msgid "Price preview sample (up to 20 references)"
+msgstr "Preisvorschau (bis zu 20 Referenzen)"
+
+msgid "Recent price update runs (last 20)"
+msgstr "Letzte Preisaktualisierungen (bis zu 20)"
+
+msgid "Read-only price CSV export"
+msgstr "Preis-CSV-Export (schreibgeschützt)"
+
+msgid "Individual price editing"
+msgstr "Einzelne Preise bearbeiten"
+
+msgid "Affiliate or external product; selling price unchanged."
+msgstr "Affiliate- oder externes Produkt; Verkaufspreis unverändert."
+
+msgid "Supplier reference is not eligible under the applied filters."
+msgstr "Lieferantenreferenz gemäß den angewandten Filtern nicht zulässig."
+
+msgid "Supplier and store currencies do not match."
+msgstr "Lieferanten- und Shopwährung stimmen nicht überein."

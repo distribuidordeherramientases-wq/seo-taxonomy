@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.51\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.53\n"
 "Language: nl_NL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2982,3 +2982,84 @@ msgstr "Er is een andere prijsaanvraag actief. Probeer het opnieuw."
 
 msgid "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
 msgstr "Selecteer een leverancier, pas de filters toe, voer de marges in en klik op Prijzen herberekenen. Controleer de huidige en voorgestelde WooCommerce-prijzen en bevestig of annuleer. De bewerking gebruikt de btw-instelling voor prijsinvoer van de winkel; zij slaat geen globale marges op, accepteert geen inventaris en wijzigt geen leverancierskosten of voorraad. Houd het scherm open tijdens de batches. Stoppen na bevestiging behoudt voltooide wijzigingen."
+
+msgid "A price update is already active. Stop or complete it first."
+msgstr "Er is al een prijsupdate actief. Stop of voltooi deze eerst."
+
+msgid "Select one or more suppliers and enter valid margins."
+msgstr "Selecteer een of meer leveranciers en voer geldige marges in."
+
+msgid "More than 100,000 references. Narrow the filters and try again."
+msgstr "Meer dan 100.000 referenties. Beperk de filters en probeer het opnieuw."
+
+msgid "No linked WooCommerce product."
+msgstr "Geen geldig gekoppeld WooCommerce-product."
+
+msgid "Price update scheduler recovery"
+msgstr "Herstel van prijsplanner"
+
+msgid "Interrupted price write; review actual WooCommerce prices."
+msgstr "Prijsschrijfopdracht onderbroken; controleer de werkelijke WooCommerce-prijzen."
+
+msgid "The price update is unavailable or has changed."
+msgstr "De prijsupdate is niet beschikbaar of is gewijzigd."
+
+msgid "Updating WooCommerce selling prices..."
+msgstr "WooCommerce-verkoopprijzen worden bijgewerkt…"
+
+msgid "No price update has been started."
+msgstr "Er is geen prijsupdate gestart."
+
+msgid "Stop this price update? Completed changes are retained."
+msgstr "Deze prijsupdate stoppen? Voltooide wijzigingen blijven behouden."
+
+msgid "Excluded from preview"
+msgstr "Uitgesloten van voorbeeld"
+
+msgid "Apply all proposed price changes to the selected suppliers? No supplier costs will be changed."
+msgstr "Alle voorgestelde prijswijzigingen toepassen op de geselecteerde leveranciers? Leverancierskosten worden niet gewijzigd."
+
+msgid "Bulk WooCommerce selling price update"
+msgstr "Bulkupdate van WooCommerce-verkoopprijzen"
+
+msgid "Select the suppliers to update. Other applied filters are retained. Preview first; no product changes until you confirm. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Selecteer de leveranciers die u wilt bijwerken. Andere toegepaste filters blijven behouden. Bekijk eerst het voorbeeld; producten wijzigen pas na bevestiging. Controleer de regels voor de vorige prijs voordat u een korting aankondigt."
+
+msgid "Saving margins only changes the defaults, not existing selling prices."
+msgstr "Marges opslaan wijzigt alleen de standaardwaarden, niet de bestaande verkoopprijzen."
+
+msgid "Suppliers to update"
+msgstr "Bij te werken leveranciers"
+
+msgid "Select all suppliers"
+msgstr "Alle leveranciers selecteren"
+
+msgid "Clear selection"
+msgstr "Selectie wissen"
+
+msgid "Price updates use the server scheduler and can continue after closing this screen. The preview excludes external products, ambiguous links and invalid costs. Stopping retains completed changes. Download the latest detailed report before starting another run."
+msgstr "De prijsupdate gebruikt de serverplanner en kan doorgaan nadat dit scherm is gesloten. Het voorbeeld sluit externe producten, onduidelijke koppelingen en ongeldige kosten uit. Bij stoppen blijven voltooide wijzigingen behouden. Download het laatste detailrapport voordat u een nieuwe uitvoering start."
+
+msgid "Download price update report (CSV)"
+msgstr "Prijsupdaterapport downloaden (CSV)"
+
+msgid "Price preview sample (up to 20 references)"
+msgstr "Prijsvoorbeeld (tot 20 referenties)"
+
+msgid "Recent price update runs (last 20)"
+msgstr "Recente prijsupdates (laatste 20)"
+
+msgid "Read-only price CSV export"
+msgstr "Alleen-lezen prijs-CSV-export"
+
+msgid "Individual price editing"
+msgstr "Individuele prijzen bewerken"
+
+msgid "Affiliate or external product; selling price unchanged."
+msgstr "Affiliate- of extern product; verkoopprijs ongewijzigd."
+
+msgid "Supplier reference is not eligible under the applied filters."
+msgstr "Leveranciersreferentie komt niet in aanmerking onder de toegepaste filters."
+
+msgid "Supplier and store currencies do not match."
+msgstr "De valuta van de leverancier en winkel komen niet overeen."

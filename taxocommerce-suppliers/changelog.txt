@@ -1,3 +1,6 @@
+= 0.2.53 (2026-12-12) =
+* Separate bulk WooCommerce selling-price updates, read-only CSV export and individual price editing. Explicit multiple-supplier selection and applied filters, up to 100,000 references, persisted preview and confirmation, scheduled adaptive batches (speed 1–5), progress, pause/resume/stop, latest detailed CSV and last 20 run summaries. Store bounded preview chunks and checkpoint price writes; revalidate owner, tax settings, supplier costs and links; interrupted uncertain writes are flagged rather than replayed. Exclude affiliates, unlinked or ambiguous products, invalid costs/currency and scheduled sales. Existing supplier costs, stock, contents, decisions, inventory export and price history remain unchanged. Issue #3540.
+
 = 0.2.52 (2026-12-11) =
 * Add a compact read-only CSV export under Prices using the applied supplier, decision, market and search filters across all pages. Include supplier costs, tax and currency, linked WooCommerce regular, sale and effective stored prices, store currency and tax-entry basis. Reuse the private bounded export worker; distinguish price and inventory files, preserve legacy 29-column inventory exports and pending jobs. Missing linked prices remain empty; zero is preserved. No changes to prices or catalogue. Issue #3527.
 

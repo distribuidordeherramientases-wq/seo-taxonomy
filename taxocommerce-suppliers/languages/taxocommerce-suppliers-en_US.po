@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Suppliers 0.2.51\n"
+"Project-Id-Version: TaxoCommerce Suppliers 0.2.53\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2983,3 +2983,84 @@ msgstr "Another price request is active. Try again."
 
 msgid "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
 msgstr "Select a supplier, apply the filters, enter the margins and click Recalculate prices. Review the current and proposed WooCommerce prices, then confirm or cancel. The price-only operation uses the store tax-entry basis; it does not save global margins, accept inventory, or change supplier costs or stock. Keep the screen open during batches. Stopping after confirmation retains completed changes."
+
+msgid "A price update is already active. Stop or complete it first."
+msgstr "A price update is already active. Stop or complete it first."
+
+msgid "Select one or more suppliers and enter valid margins."
+msgstr "Select one or more suppliers and enter valid margins."
+
+msgid "More than 100,000 references. Narrow the filters and try again."
+msgstr "More than 100,000 references. Narrow the filters and try again."
+
+msgid "No linked WooCommerce product."
+msgstr "No linked WooCommerce product."
+
+msgid "Price update scheduler recovery"
+msgstr "Price update scheduler recovery"
+
+msgid "Interrupted price write; review actual WooCommerce prices."
+msgstr "Interrupted price write; review actual WooCommerce prices."
+
+msgid "The price update is unavailable or has changed."
+msgstr "The price update is unavailable or has changed."
+
+msgid "Updating WooCommerce selling prices..."
+msgstr "Updating WooCommerce selling prices..."
+
+msgid "No price update has been started."
+msgstr "No price update has been started."
+
+msgid "Stop this price update? Completed changes are retained."
+msgstr "Stop this price update? Completed changes are retained."
+
+msgid "Excluded from preview"
+msgstr "Excluded from preview"
+
+msgid "Apply all proposed price changes to the selected suppliers? No supplier costs will be changed."
+msgstr "Apply all proposed price changes to the selected suppliers? No supplier costs will be changed."
+
+msgid "Bulk WooCommerce selling price update"
+msgstr "Bulk WooCommerce selling price update"
+
+msgid "Select the suppliers to update. Other applied filters are retained. Preview first; no product changes until you confirm. Review applicable prior-price requirements before advertising a reduction."
+msgstr "Select the suppliers to update. Other applied filters are retained. Preview first; no product changes until you confirm. Review applicable prior-price requirements before advertising a reduction."
+
+msgid "Saving margins only changes the defaults, not existing selling prices."
+msgstr "Saving margins only changes the defaults, not existing selling prices."
+
+msgid "Suppliers to update"
+msgstr "Suppliers to update"
+
+msgid "Select all suppliers"
+msgstr "Select all suppliers"
+
+msgid "Clear selection"
+msgstr "Clear selection"
+
+msgid "Price updates use the server scheduler and can continue after closing this screen. The preview excludes external products, ambiguous links and invalid costs. Stopping retains completed changes. Download the latest detailed report before starting another run."
+msgstr "Price updates use the server scheduler and can continue after closing this screen. The preview excludes external products, ambiguous links and invalid costs. Stopping retains completed changes. Download the latest detailed report before starting another run."
+
+msgid "Download price update report (CSV)"
+msgstr "Download price update report (CSV)"
+
+msgid "Price preview sample (up to 20 references)"
+msgstr "Price preview sample (up to 20 references)"
+
+msgid "Recent price update runs (last 20)"
+msgstr "Recent price update runs (last 20)"
+
+msgid "Read-only price CSV export"
+msgstr "Read-only price CSV export"
+
+msgid "Individual price editing"
+msgstr "Individual price editing"
+
+msgid "Affiliate or external product; selling price unchanged."
+msgstr "Affiliate or external product; selling price unchanged."
+
+msgid "Supplier reference is not eligible under the applied filters."
+msgstr "Supplier reference is not eligible under the applied filters."
+
+msgid "Supplier and store currencies do not match."
+msgstr "Supplier and store currencies do not match."
