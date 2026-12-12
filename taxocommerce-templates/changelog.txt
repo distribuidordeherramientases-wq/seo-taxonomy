@@ -1,3 +1,6 @@
+= 0.4.65 (2026-12-12) =
+* Prefix the new international affiliate market recovery variable; preserve the existing renderer context and fallback. Issue #3554.
+
 = 0.4.64 (2026-12-12) =
 * Expose the affiliate route and its existing renderer files from the primary routing inventory, even before assignment. Keep explicit activation and legacy fallback.
 * Remove the duplicate Designer inventory; preserve FRONT, existing drafts, country/device layouts and PHP library. Prepare persistent affiliate renderer copies with correct bundled dependency paths. Issue #3554.
