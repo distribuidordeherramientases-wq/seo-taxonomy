@@ -248,7 +248,7 @@
             var properties = definition ? (definition.properties || {}) : {};
             var allowed = Object.keys(properties).filter(function (name) {
                 var field = properties[name];
-                return toggles && toggles.properties && toggles.properties[name] === true &&
+                return (config.body || (toggles && toggles.properties && toggles.properties[name] === true)) &&
                     (!field.blocks || field.blocks.indexOf(styleType) >= 0);
             });
             var working = JSON.parse(JSON.stringify(block.style || {}));
@@ -361,7 +361,7 @@
                 });
                 reset.classList.add('tct-style-reset');
                 group.appendChild(reset);
-                if (name === 'text_tag') {
+                if (name === 'text_tag' && !config.body) {
                     group.appendChild(el('p', message('styleSemantic') || 'H1, H2 y H3 modifican la etiqueta HTML real.', 'description'));
                 }
                 refreshState();
