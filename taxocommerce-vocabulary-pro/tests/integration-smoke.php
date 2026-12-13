@@ -73,7 +73,7 @@ if ( 'clean' !== $scenario ) {
 do_action('plugins_loaded');
 tcvp_assert( array() === $GLOBALS['tcvp_translations'], 'internal services trigger no translations before init' );
 tcvp_assert( class_exists('TCV_Classifier') && class_exists('TaxoCommerce\\Auditor\\Rules'), 'both native modules loaded from the integrated package' );
-tcvp_assert( has_action('admin_post_tcv_classifier_load_review') && class_exists('TCV_Pro_Classifier_Run'), 'adaptive classifier registers review loader without another worker' );
+tcvp_assert( has_action('admin_post_tcv_classifier_load_review') && has_action('wp_ajax_tcv_classifier_run_approve') && has_action('wp_ajax_tcv_classifier_run_tick') && class_exists('TCV_Pro_Classifier_Run'), 'adaptive classifier registers review loader without another worker' );
 tcvp_assert( 1 === count($GLOBALS['tcvp_hooks']['tcv_classifier_catalogue_step']) && 1 === count($GLOBALS['tcvp_hooks']['taxocommerce_auditor_process_batch']), 'exactly one callback per worker' );
 tcvp_assert( has_filter('taxocommerce_vocabulary_linguistic_relations') && has_filter('taxocommerce_auditor_inspect_product_for_enrichment'), 'existing consumer hooks preserved' );
 tcvp_assert( ! has_filter('taxocommerce_auditor_product_audit_busy'), 'no cross-reader blocker registered' );

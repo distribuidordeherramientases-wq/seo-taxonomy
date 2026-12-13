@@ -3,10 +3,13 @@
 if ( PHP_SAPI !== 'cli' ) { exit; }
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'DB_NAME', 'tcvp_classifier_fixture' );
+define( 'ARRAY_A', 'ARRAY_A' );
 class WP_Error {
     private $message;
-    public function __construct( $code, $message ) { $this->message = $message; }
+    private $code;
+    public function __construct( $code, $message ) { $this->message = $message; $this->code = $code; }
     public function get_error_message() { return $this->message; }
+    public function get_error_code() { return $this->code; }
 }
 function is_wp_error( $v ) { return $v instanceof WP_Error; }
 function __( $v, $domain = '' ) { return $v; }
@@ -24,7 +27,17 @@ function add_option( $k, $v, $deprecated = '', $autoload = false ) {
 function delete_option( $k ) { unset( $GLOBALS['fixture_options'][$k] ); }
 function wp_generate_uuid4() { return 'token-' . ++$GLOBALS['fixture_uuid']; }
 function wp_next_scheduled( $hook ) { return $GLOBALS['fixture_event'] ?: false; }
-function wp_schedule_single_event( $when, $hook, $args = array(), $error = false ) { $GLOBALS['fixture_event'] = $when; return true; }
+function wp_schedule_single_event( $when, $hook, $args = array(), $error = false ) {
+    ++$GLOBALS['fixture_schedule_calls'];
+    if ( 'could_not_set' === $GLOBALS['fixture_schedule_error'] ) {
+        return new WP_Error( 'could_not_set', 'Cannot save cron events' );
+    }
+    $GLOBALS['fixture_event'] = $when;
+    if ( 'duplicate_event' === $GLOBALS['fixture_schedule_error'] ) {
+        return new WP_Error( 'duplicate_event', 'Concurrent scheduling' );
+    }
+    return true;
+}
 function wp_clear_scheduled_hook( $hook ) { $GLOBALS['fixture_event'] = 0; }
 function current_time( $type, $gmt = false ) { return '2026-12-12 18:00:00'; }
 function has_filter( $hook ) { return false; }
@@ -57,6 +70,19 @@ class TCV_Classifier {
         );
     }
 }
+class TCV_Classifier_Bulk {
+    public static function apply_product( $item ) {
+        $id = $item['product_id'];
+        if ( isset( $GLOBALS['fixture_applied'][$id] ) ) {
+            return array( 'applied' => 0, 'skipped' => 2, 'failed' => 0 );
+        }
+        if ( $id === $GLOBALS['fixture_approval_failure'] ) {
+            return array( 'applied' => 0, 'skipped' => 0, 'failed' => 2 );
+        }
+        $GLOBALS['fixture_applied'][$id] = true;
+        return array( 'applied' => 2, 'skipped' => 0, 'failed' => 0 );
+    }
+}
 class Fixture_DB {
     public $posts = 'wp_posts';
     public $prefix = 'wp_';
@@ -80,6 +106,16 @@ class Fixture_DB {
         }
         throw new RuntimeException( 'Unexpected SQL' );
     }
+    public function get_results( $q, $format ) {
+        list( $sql, $args ) = $q;
+        $out = array();
+        foreach ( $this->records[$args[1]] ?? array() as $id => $payload ) {
+            if ( $id > $args[2] ) {
+                $out[] = array( 'id' => $id, 'payload' => $payload );
+            }
+        }
+        return array_slice( $out, 0, $args[3] );
+    }
     public function insert( $table, $data, $formats ) {
         if ( $this->fail_insert || isset( $this->records[$data['run_id']][$data['product_id']] ) ) { return false; }
         $this->records[$data['run_id']][$data['product_id']] = $data['payload'];
@@ -88,6 +124,9 @@ class Fixture_DB {
 }
 $GLOBALS['fixture_options'] = array();
 $GLOBALS['fixture_uuid'] = $GLOBALS['fixture_event'] = 0;
+$GLOBALS['fixture_schedule_calls'] = $GLOBALS['fixture_approval_failure'] = 0;
+$GLOBALS['fixture_schedule_error'] = '';
+$GLOBALS['fixture_applied'] = array();
 $GLOBALS['fixture_calls'] = array();
 $GLOBALS['wpdb'] = new Fixture_DB();
 require dirname( __DIR__ ) . '/includes/class-tcv-pro-classifier-run.php';
@@ -151,7 +190,50 @@ verify( 2 === count( TCV_Pro_Classifier_Run::history() ) && 25 === TCV_Pro_Class
 $slow = array( 'last_block' => array( 'processed'=>10,'seconds'=>12,'php_cpu_seconds'=>11,'budget'=>array('max_rows'=>35) ) );
 $fast = array( 'last_block' => array( 'processed'=>10,'seconds'=>1,'php_cpu_seconds'=>0.5,'budget'=>array('max_rows'=>35) ) );
 verify( 8 === TCV_Pro_Classifier_Run::effective_rows( $slow, array('rows'=>35,'seconds'=>12) ) && 20 === TCV_Pro_Classifier_Run::effective_rows( $fast, array('rows'=>35,'seconds'=>12) ), 'next block adapts to measured time and CPU' );
-verify( 5 === TCV_Pro_Classifier_Run::effective_rows( $slow, array('rows'=>5,'seconds'=>3) ), 'changed speed applies immediately' );
+verify( 2 === TCV_Pro_Classifier_Run::effective_rows( $slow, array('rows'=>5,'seconds'=>3) ), 'changed speed and measured duration apply immediately' );
+verify( 200 === TCV_Pro_Classifier_Run::budget(5)['rows'] && 35 === TCV_Classifier_Batch::budget(5)['rows'], 'larger adaptive ceiling only for classifier; Auditor unchanged' );
+$old_batch = array( 'last_block' => array( 'processed'=>35,'seconds'=>1.86,'php_cpu_seconds'=>1.46,'budget'=>array('max_rows'=>35) ) );
+verify( 70 === TCV_Pro_Classifier_Run::effective_rows( $old_batch, TCV_Pro_Classifier_Run::budget(5) ), 'existing interrupted run ramps up gradually' );
+
+$approval = TCV_Pro_Classifier_Run::approve_batch( $done, 519 );
+verify( ! is_wp_error( $approval ) && 50 === $approval['processed'] && 100 === $approval['applied'], 'single action begins bounded approval for entire historical run' );
+verify( $approval === TCV_Pro_Classifier_Run::approval_state( $done['id'] ), 'approval cursor saved on server' );
+verify( is_wp_error( TCV_Pro_Classifier_Run::approve_batch( $done, 518 ) ), 'changed report size rejected' );
+$GLOBALS['fixture_approval_failure'] = 200;
+for ( $i = 0; $i < 20 && $approval['processed'] < 519; ++$i ) {
+    $approval = TCV_Pro_Classifier_Run::approve_batch( $done, 519 );
+}
+verify( 519 === $approval['processed'] && 1036 === $approval['applied'] && 2 === $approval['failed'], 'all 519 report rows approved without loading pages, failures visible' );
+$GLOBALS['fixture_approval_failure'] = 0;
+$approval = TCV_Pro_Classifier_Run::approve_batch( $done, 519, true );
+for ( $i = 0; $i < 20 && $approval['processed'] < 519; ++$i ) {
+    $approval = TCV_Pro_Classifier_Run::approve_batch( $done, 519 );
+}
+verify( 519 === $approval['processed'] && 2 === $approval['applied'] && 1036 === $approval['skipped'] && 0 === $approval['failed'], 'explicit retry skips already applied proposals and applies prior failure' );
+verify( 519 === count( $GLOBALS['fixture_applied'] ) && 0 === TCV_Pro_Classifier_Run::approval_state( $filtered_done['id'] )['processed'], 'approval isolated to selected run' );
+
+$cron_job = job( 'cron-retry', $full );
+update_option( TCV_Classifier_Batch::OPTION, $cron_job, false );
+$GLOBALS['fixture_event'] = 0;
+$GLOBALS['fixture_schedule_error'] = 'could_not_set';
+$interrupted = run_step();
+verify( 'running' === $interrupted['status'] && $interrupted['processed'] > 0 && $interrupted['cron_retry_at'] > time() && 0 === $interrupted['failures'], 'transient cron error preserves cursor and running state' );
+verify( is_wp_error( TCV_Pro_Classifier_Run::approve_batch( $done, 519 ) ), 'approval blocked while scan active' );
+$schedule_calls = $GLOBALS['fixture_schedule_calls'];
+TCV_Classifier_Batch::watchdog();
+verify( $schedule_calls === $GLOBALS['fixture_schedule_calls'], 'watchdog throttles transient scheduling retries' );
+$interrupted['cron_retry_at'] = time() - 1;
+update_option( TCV_Classifier_Batch::OPTION, $interrupted, false );
+$GLOBALS['fixture_schedule_error'] = '';
+TCV_Classifier_Batch::watchdog();
+verify( false !== wp_next_scheduled( TCV_Classifier_Batch::HOOK ), 'watchdog recovers after transient cron error' );
+$continued = run_step();
+verify( $continued['processed'] > $interrupted['processed'] && ! isset( $continued['cron_retry_at'] ), 'successful worker continues same cursor and clears retry flag' );
+$GLOBALS['fixture_event'] = 0;
+$GLOBALS['fixture_schedule_error'] = 'duplicate_event';
+$duplicate = run_step();
+verify( 'running' === $duplicate['status'] && ! isset( $duplicate['cron_retry_at'] ) && $duplicate['processed'] > $continued['processed'], 'concurrent valid cron event does not stop scan' );
+$GLOBALS['fixture_schedule_error'] = '';
 $GLOBALS['wpdb']->fail_insert = true;
 verify( is_wp_error( TCV_Pro_Classifier_Run::process( 1, job( 'storage-failure', $full ) ) ), 'failed durable report write fails closed' );
 echo "Adaptive classifier worker and review pages: PASS\n";
