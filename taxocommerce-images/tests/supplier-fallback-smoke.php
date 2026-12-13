@@ -23,6 +23,7 @@ function get_post_type( $id ) { return isset( $GLOBALS['products'][ $id ] ) ? 'p
 function get_post_thumbnail_id( $id ) { return $GLOBALS['thumbnails'][ $id ] ?? 0; }
 function get_post_meta( $id, $key, $single = false ) { return $GLOBALS['meta'][ $id ][ $key ] ?? ''; }
 function update_post_meta( $id, $key, $value ) { $GLOBALS['meta'][ $id ][ $key ] = $value; }
+function current_time( $type ) { return '2026-12-13 12:00:00'; }
 function get_the_title( $id ) { return 'Test product ' . $id; }
 function wp_http_validate_url( $url ) { return 1 === preg_match( '#^https://example[.]test/[^ ]+$#', $url ); }
 function wp_max_upload_size() { return 8000000; }
