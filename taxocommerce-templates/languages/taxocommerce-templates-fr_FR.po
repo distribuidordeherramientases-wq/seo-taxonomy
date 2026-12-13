@@ -3158,3 +3158,148 @@ msgstr "Désactiver la composition publiée"
 #: includes/class-taxocommerce-templates-affiliate-layout.php includes/class-tct-designs.php
 msgid "Recuperar composición anterior"
 msgstr "Restaurer la composition précédente"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Imagen destacada"
+msgstr "Image mise en avant"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Extracto"
+msgstr "Extrait"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Galería del producto"
+msgstr "Galerie du produit"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Precio del producto"
+msgstr "Prix du produit"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Botón de compra"
+msgstr "Bouton d’achat"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Subcategorías"
+msgstr "Sous-catégories"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Listado de productos"
+msgstr "Liste de produits"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Listado de entradas"
+msgstr "Liste d’articles"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Contenidos relacionados"
+msgstr "Contenus associés"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Fecha de publicación"
+msgstr "Date de publication"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Autor"
+msgstr "Auteur"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Aceptar"
+msgstr "Accepter"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Guarda el borrador para conservar los cambios."
+msgstr "Enregistrez le brouillon pour conserver les modifications."
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Añadir fila"
+msgstr "Ajouter une ligne"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Eliminar fila"
+msgstr "Supprimer la ligne"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Número de filas"
+msgstr "Nombre de lignes"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Los bloques de la fila eliminada pasarán a la anterior. ¿Continuar?"
+msgstr "Les blocs de la ligne supprimée seront déplacés vers la précédente. Continuer ?"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Cuerpo de la plantilla"
+msgstr "Corps du modèle"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Piloto: edita un cuerpo independiente por plantilla, país y dispositivo. El borrador no modifica la web."
+msgstr "Pilote : modifiez un corps indépendant par modèle, pays et appareil. Le brouillon ne modifie pas le site."
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Selecciona una composición de origen y un país de destino válidos."
+msgstr "Sélectionnez une composition source et un pays de destination valides."
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Composición copiada. El archivo, los países y la activación no se han modificado."
+msgstr "Composition copiée. Le fichier, les pays et l’activation restent inchangés."
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "No se ha cambiado la composición guardada."
+msgstr "La composition enregistrée n’a pas changé."
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Copiar configuración de otra plantilla"
+msgstr "Copier la configuration d’un autre modèle"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Copia los módulos de ordenador y móvil al país de destino, sustituyendo su composición guardada. No modifica el archivo PHP, el enrutamiento ni la activación. Guarda otros cambios antes de copiar."
+msgstr "Copiez les modules ordinateur et mobile vers le pays de destination en remplaçant sa composition enregistrée. Le fichier PHP, le routage et l’activation ne changent pas. Enregistrez les autres modifications avant la copie."
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Plantilla y país de origen"
+msgstr "Modèle et pays source"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Seleccionar"
+msgstr "Sélectionner"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "País de destino"
+msgstr "Pays de destination"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Copiar configuración"
+msgstr "Copier la configuration"
+
+#. Body editor pilot
+#: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
+msgid "Editar cuerpo"
+msgstr "Modifier le corps"
