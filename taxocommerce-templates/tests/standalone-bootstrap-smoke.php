@@ -219,3 +219,38 @@ foreach (array('template-product-desktop.php','template-product-mobile.php','tem
 $pilot_source = file_get_contents(dirname(__DIR__) . '/templates/template-pilot-vevor.php');
 check(1 === substr_count($pilot_source, "->begin('description')") && 1 === substr_count($pilot_source, "->begin('specifications')"), 'pilot product body connected');
 echo "PASS: affiliate publication isolation, order, visibility, title, restoration and five renderer integrations.\n";
+
+require_once dirname(__DIR__) . '/includes/class-tct-header-editor.php';
+function sanitize_key($value) { return preg_replace('/[^a-z0-9_-]/','',strtolower((string)$value)); }
+function sanitize_textarea_field($value) { return strip_tags((string)$value); }
+function sanitize_hex_color($value) { return preg_match('/^#[a-fA-F0-9]{6}$/',$value) ? $value : null; }
+function esc_url_raw($value,$protocols=array()) { return preg_match('~^https?://~',$value) ? $value : ''; }
+function get_option($key,$default=false) { return $GLOBALS['body_test_options'][$key] ?? $default; }
+$body_class = TaxoCommerce_Templates_Body_Editor::class;
+$body_product = $body_class::normalize(null,'affiliate','desktop');
+$body_page = $body_class::normalize(null,'corporate_page','desktop');
+$body_mobile = $body_class::normalize(null,'affiliate','mobile');
+check(array(40,60) === $body_product['columns'] && array(100) === $body_mobile['columns'], 'responsive body defaults');
+check(in_array('body_purchase',array_column($body_product['blocks'],'type'),true) && !in_array('body_purchase',array_column($body_page['blocks'],'type'),true), 'role-specific dynamic blocks');
+check('h1' === $body_product['blocks'][1]['style']['text_tag'], 'default title semantic style');
+check(isset($body_class::types('taxonomy_product_cat')['body_products']) && !isset($body_class::types('single_post')['body_price']), 'category/post catalog isolation');
+$raw_body = $body_product;
+$raw_body['columns'] = array(20,20);
+$raw_body['extra_rows'] = array_fill(0,8,array(100));
+$raw_body['blocks'][] = array('id'=>'bad','type'=>'unknown','row'=>8,'column'=>0,'enabled'=>true);
+$raw_body['blocks'][] = array('id'=>'safe','type'=>'body_title','row'=>100,'column'=>100,'enabled'=>true,'style'=>array('font_size'=>999,'text_color'=>'#123456'));
+$raw_body['blocks'][] = array('id'=>'safe','type'=>'body_title','enabled'=>true);
+$normalized_body = $body_class::normalize($raw_body,'affiliate','desktop');
+check(array(40,60) === $normalized_body['columns'] && 4 === count($normalized_body['extra_rows']), 'invalid widths and row count bounded');
+$last_body = end($normalized_body['blocks']);
+check('safe' === $last_body['id'] && 5 === $last_body['row'] && 0 === $last_body['column'], 'block location clamped and duplicate rejected');
+check(!isset($last_body['style']['font_size']) && '#123456' === $last_body['style']['text_color'], 'shared style validation');
+$design_a = array('id'=>'design-a','route'=>'affiliate');
+$design_b = array('id'=>'design-b','route'=>'affiliate');
+$GLOBALS['body_test_options'] = array($body_class::option_key('design-a','ES')=>array('desktop'=>$normalized_body,'mobile'=>$body_mobile));
+check($normalized_body === $body_class::config($design_a,'ES','desktop'), 'saved body reloaded');
+check($body_product === $body_class::config($design_a,'FR','desktop') && $body_product === $body_class::config($design_b,'ES','desktop'), 'design and country isolation');
+check($body_mobile === $body_class::config($design_a,'ES','mobile'), 'device isolation');
+check('header' !== $body_class::option_key('design-a','ES') && TCT_Header_Editor::OPTION !== $body_class::option_key('design-a','ES'), 'body never writes global header option');
+check(false === TCT_Header_Editor::valid_part('body'), 'body cannot enter shared publication endpoint');
+echo "PASS: independent body drafts, default layouts, catalogs, rows, styles and isolation.\n";
