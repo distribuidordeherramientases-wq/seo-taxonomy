@@ -1,0 +1,40 @@
+TAXOCOMMERCE BOOKINGS PRO — MANUAL TÉCNICO
+0.1.0 | 13/12/2026 | Issue #3583
+
+Arquitectura
+- Bootstrap independiente, registro opcional Core, dominio taxocommerce-bookings-pro.
+- TCBP_Schedule: cálculo local de jornada, pausas, antelación y bloqueos; límites UTC.
+- TCBP_Store: almacenamiento y control atómico de ocupación.
+- TCBP_App: campos WC CRUD, menú, acciones POST con capacidades/nonces, shortcode.
+- Cabecera de familia, versionado, catálogos gettext y logs nativos WC.
+
+Datos
+Metadatos WC: _tcbp_enabled, _tcbp_duration, _tcbp_pre, _tcbp_post, _tcbp_demo.
+Opciones no autoload: tcbp_settings, tcbp_pilot_page.
+Tabla propia {prefix}tcbp_bookings: cabecera por reserva y claves UTC de ocupación
+cada 300 segundos. Índice UNIQUE slot_utc, motor InnoDB obligatorio.
+La cabecera y las claves se insertan en una única sentencia atómica. La cancelación
+pone las claves a NULL y conserva el historial. No se utiliza cron ni un bloqueo
+en memoria; los conflictos se rechazan. El almacenamiento debe verificarse antes
+de mostrar o reservar; errores SQL nunca se devuelven al cliente.
+La zona horaria es wp_timezone(); se cierran días de transición DST.
+Los cambios de jornada no alteran reservas ya confirmadas.
+
+Seguridad y privacidad
+Pruebas privadas, usuarios autenticados, capacidades de gestión WooCommerce y
+lista explícita de IDs. El generador exige capacidades de publicación de páginas
+y productos. Los productos demo no pueden comprarse. Nonces y revalidación servidor.
+Datos personales: ID usuario y producto en reserva; no dirección, tarjeta ni email.
+Logs: códigos fijos sin datos personales. No borrar datos al desactivar.
+Antes de uso comercial, definir retención, borrado/exportación RGPD, autorización
+de clientes, pagos, pedidos, notificaciones, bloqueo temporal y reglas de cancelación.
+No activar en red multisite: instalación por sitio.
+
+Pruebas
+php tests/standalone-bootstrap-smoke.php ejecuta regresiones offline del cálculo y
+arranque; preflight aplica PHP lint, readme y Plugin Check oficial al paquete.
+Autotest local es lectura de configuración/índice y análisis sintáctico; no ejecuta
+transacciones de prueba ni verifica un test concurrente real.
+Verificar en Focazul: crear datos privados, reservar simultáneamente desde dos
+sesiones, comprobar rechazo del segundo intento, cancelar, validar productos
+normales y acceso no autorizado; no usar pasarelas de pago reales.

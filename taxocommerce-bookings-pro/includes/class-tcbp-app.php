@@ -94,7 +94,7 @@ final class TCBP_App {
             return;
         }
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Own nonce verified above.
-        $enabled = isset( $_POST['_tcbp_enabled'] ) && 'yes' === sanitize_text_field( wp_unslash( $_POST['_tcbp_enabled'] ) );
+        $enabled = isset( $_POST['_tcbp_enabled'] ) && is_string( $_POST['_tcbp_enabled'] ) && 'yes' === sanitize_text_field( wp_unslash( $_POST['_tcbp_enabled'] ) );
         if ( ! $enabled ) {
             $product->delete_meta_data( '_tcbp_enabled' );
             return;
@@ -144,6 +144,9 @@ final class TCBP_App {
 
     public static function seed() {
         self::admin_guard( 'tcbp_seed' );
+        if ( ! current_user_can( 'edit_products' ) || ! current_user_can( 'publish_products' ) || ! current_user_can( 'edit_pages' ) || ! current_user_can( 'publish_pages' ) ) {
+            wp_die( esc_html__( 'Permission denied.', 'taxocommerce-bookings-pro' ), '', array( 'response' => 403 ) );
+        }
         $examples = array(
             array( 'consultation', __( 'Pilot — Initial consultation', 'taxocommerce-bookings-pro' ), 0, 15, 0 ),
             array( 'diagnosis', __( 'Pilot — Technical diagnosis', 'taxocommerce-bookings-pro' ), 20, 45, 30 ),
@@ -262,6 +265,10 @@ final class TCBP_App {
         if ( ! self::allowed() ) {
             return '';
         }
+        $post = get_queried_object();
+        if ( ! $post instanceof WP_Post || ( 'private' !== $post->post_status && ( '' === $post->post_password || post_password_required( $post ) ) ) ) {
+            return '';
+        }
         $services = TCBP_Store::services();
         $product = absint( self::text_query( 'tcbp_product' ) );
         $date = self::text_query( 'tcbp_date', wp_date( 'Y-m-d' ) );
@@ -344,7 +351,7 @@ final class TCBP_App {
                 break;
             default:
                 $lang = 'es' === substr( determine_locale(), 0, 2 ) ? 'es' : 'en';
-                $file = TCBOOKPRO_PATH . 'docs/' . ( 'manual' === $tab ? 'user-' : 'technical-' ) . $lang . '.md';
+                $file = TCBOOKPRO_PATH . 'docs/' . ( 'manual' === $tab ? 'user-' : 'technical-' ) . $lang . '.txt';
                 echo '<pre style="white-space:pre-wrap;max-width:1000px">' . esc_html( is_readable( $file ) ? file_get_contents( $file ) : '' ) . '</pre>';
         }
         echo '</div>';

@@ -1,0 +1,24 @@
+TAXOCOMMERCE BOOKINGS PRO — TECHNICAL MANUAL
+0.1.0 | 2026-12-13 | Issue #3583
+
+Independent bootstrap; optional Core registry; domain taxocommerce-bookings-pro.
+TCBP_Schedule computes local schedules and UTC occupied intervals.
+TCBP_Store persists reservations; TCBP_App owns authorized forms and Woo fields.
+Native WooCommerce CRUD metadata: _tcbp_enabled, _tcbp_duration, _tcbp_pre,
+_tcbp_post, _tcbp_demo. Non-autoload options: tcbp_settings, tcbp_pilot_page.
+Own table {prefix}tcbp_bookings uses InnoDB, unique slot_utc at 300-second
+intervals. A single atomic INSERT creates the header and occupancy keys.
+Cancellation releases keys by setting NULL and retains historical rows.
+No WP-Cron or external requests. Fail closed if unique storage cannot be verified.
+Use WordPress timezone; close DST transition days.
+Logged-in allowed users only; admin POST checks capability and nonce. Seed
+requires product/page publication capabilities. Pilot checkout blocked.
+Only product/user IDs stored; fixed non-personal WooCommerce log codes.
+No uninstall deletion; data retained. Privacy export/erasure, retention,
+public checkout, payments, orders, notifications and hold policy must be
+implemented and validated before commercial use. No network-wide activation.
+Run php tests/standalone-bootstrap-smoke.php; preflight runs lint and official
+Plugin Check. Internal Autotest is read-only and not an official audit.
+Focazul validation: seed, book from two test sessions concurrently, verify
+one fails, cancel and retry, check anonymous access denied and regular
+WooCommerce products unchanged. No real payment gateways.

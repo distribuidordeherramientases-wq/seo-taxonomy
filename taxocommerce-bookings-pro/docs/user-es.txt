@@ -1,0 +1,45 @@
+TAXOCOMMERCE BOOKINGS PRO — MANUAL DE USUARIO
+Versión 0.1.0 | 13/12/2026 | Piloto privado
+
+1. Requisitos
+WordPress 6.7+, PHP 7.4+, WooCommerce activo, base de datos InnoDB.
+No se necesita Core, Vocabulary ni ninguna versión Lite.
+Este piloto no realiza pedidos, cobros, correos ni citas reales.
+
+2. Configurar la disponibilidad
+En Reservas y citas Pro > Disponibilidad, introduce la jornada por día:
+09:00-14:00,16:00-19:00. Deja vacío para días cerrados.
+Las horas deben ser múltiplos de cinco minutos.
+Bloqueos: una fecha AAAA-MM-DD por línea o AAAA-MM-DD HH:MM-HH:MM.
+Configura intervalos, antelación y horizonte. Los cambios no cancelan citas existentes.
+Comprueba la zona horaria en Ajustes > Generales de WordPress.
+
+3. Crear los servicios ficticios
+En Servicios, pulsa Crear piloto privado. Se crean cinco productos privados,
+virtuales y simples, y una página privada de reserva. No se modifican productos existentes.
+En la ficha de producto, Datos del producto > General, encontrarás Bookings Pro:
+activa el servicio reservable y configura duración, preparación previa y tiempo posterior.
+Consulta 0 €/15 min; diagnóstico 20 €/45 min; grifo 50 €/60 min;
+lavabo 90 €/120 min; ducha 200 €/180 min. El precio es ilustrativo.
+
+4. Probar como cliente
+Pulsa Abrir piloto de reservas. Selecciona servicio, fecha y hora disponible.
+Confirma la cita de prueba. Verás únicamente horarios que encajan en la jornada
+con márgenes y sin solaparse con otras citas o bloqueos.
+No se crea un pedido, no se cobra y no se envía correo.
+El piloto requiere sesión iniciada y acceso a una página privada o protegida.
+No publiques el formulario en una página sin protección ni concedas acceso general
+a páginas privadas para habilitar a un usuario de prueba.
+
+5. Administrar
+Agenda y Reservas: selecciona fecha y vista diaria, semanal o mensual.
+Cancela una cita para liberar la franja. El registro histórico se conserva.
+Autotest: consulta el estado de almacenamiento, configuración y sintaxis;
+descarga JSON. Los logs se consultan en WooCommerce > Estado > Registros,
+origen taxocommerce-bookings-pro. Autotest no equivale a Plugin Check oficial.
+
+6. Límites
+Una agenda compartida, servicios de 5 a 720 min, márgenes de 0 a 180 min,
+hasta 90 días de antelación. Se excluyen días de cambio de hora.
+Selector: 100 primeros productos simples privados; agenda: 500 citas por periodo.
+No es una versión comercial ni está autorizada para cobros o citas reales.

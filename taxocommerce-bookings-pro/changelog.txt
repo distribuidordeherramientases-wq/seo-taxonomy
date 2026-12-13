@@ -1,0 +1,4 @@
+= 0.1.0 (2026-12-13) =
+* Independent Pro pilot: native WooCommerce service metadata, work schedule, date/time selection, atomic InnoDB occupancy and cancellation.
+* Five optional private fictional services, private test page, admin calendar, logs, internal functionality/code checks, manuals and translations.
+* No orders, payments, real appointments or production use. Issue #3583.
