@@ -29,6 +29,7 @@ final class TCV_Pro_Admin {
             echo '<div class="wrap">';
             self::header();
             self::navigation( 'pro', 'semantic-ai' );
+            TCV_Pro_AI_Request::render_status();
             TCV_Pro_AI_Editorial::render();
             TCV_Pro_AI_Review::render();
             echo '</div>';

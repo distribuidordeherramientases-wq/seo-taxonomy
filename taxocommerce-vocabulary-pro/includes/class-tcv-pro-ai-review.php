@@ -13,6 +13,7 @@ final class TCV_Pro_AI_Review {
     const OWNER = 'taxocommerce-vocabulary-pro/taxocommerce-vocabulary-pro.php';
     const OPERATION = 'product_semantic_review';
     const CONTRACT_VERSION = '2';
+    const SCORE_WEIGHTS = array( 'identity' => 30, 'specifications' => 25, 'classification' => 20, 'content' => 15, 'completeness' => 10 );
     const JOB = 'tcv_pro_ai_review_job';
     const REVIEWS = 'tcv_pro_ai_review_results';
     const LOCK = 'tcv_pro_ai_review_step_lock';
@@ -149,7 +150,7 @@ final class TCV_Pro_AI_Review {
 
     /** Weighted editorial score, not a model confidence/probability. */
     public static function score( $scores ) {
-        $weights = array( 'identity' => 30, 'specifications' => 25, 'classification' => 20, 'content' => 15, 'completeness' => 10 );
+        $weights = self::SCORE_WEIGHTS;
         $total = 0;
         foreach ( $weights as $key => $weight ) {
             $total += $weight * (int) ( $scores[ $key ] ?? 0 );
@@ -523,8 +524,7 @@ final class TCV_Pro_AI_Review {
                 $next_id = absint( $job['ids'][ absint( $job['cursor'] ?? 0 ) ] ?? 0 );
                 $preview = $next_id ? self::prepare( $next_id ) : null;
                 if ( is_array( $preview ) ) {
-                    echo '<details><summary>' . esc_html__( 'Previsualizar JSON de entrada (sin coste)', 'taxocommerce-vocabulary-pro' ) . '</summary><pre style="white-space:pre-wrap;max-width:950px">' .
-                        esc_html( wp_json_encode( $preview, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '</pre></details>';
+                    TCV_Pro_AI_Request::render_bundle( self::OPERATION, $next_id, wp_json_encode( $preview, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
                 }
                 self::form_begin( 'simulate' );
                 submit_button( __( 'Simular revisión (sin API ni coste)', 'taxocommerce-vocabulary-pro' ), 'secondary' );

@@ -307,7 +307,7 @@ final class TCV_Pro_AI_Editorial {
                 echo '<p>' . esc_html( $json->get_error_message() ) . '</p>';
             } else {
                 echo '<h3>#' . esc_html( (string) $id . ' ' . get_the_title( $id ) ) . '</h3>';
-                echo '<details><summary>' . esc_html__( 'Previsualizar JSON de entrada (sin coste)', 'taxocommerce-vocabulary-pro' ) . '</summary><pre style="white-space:pre-wrap">' . esc_html( wp_json_encode( json_decode( $json, true ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '</pre></details>';
+                TCV_Pro_AI_Request::render_bundle( self::OPERATION, $id, $json );
                 $saved = self::saved( $id, $json );
                 if ( $saved ) {
                     echo '<h4>' . esc_html__( 'Revisión editorial registrada', 'taxocommerce-vocabulary-pro' ) . '</h4>';
