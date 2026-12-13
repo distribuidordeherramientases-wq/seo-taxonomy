@@ -122,7 +122,7 @@ final class TCV_Pro_AI_Request {
             return false;
         }
         $settings = self::engine_available() ? TCAI_Engine::settings() : array();
-        return array(
+        $bundle = array(
             'format' => 'taxocommerce-ai-manual-request-v1',
             'operation' => $operation,
             'contract_version' => $version,
@@ -137,6 +137,14 @@ final class TCV_Pro_AI_Request {
             'score_weights' => $weights,
             'response_template_not_an_answer' => $template,
         );
+        if ( TCV_Pro_AI_Review::OPERATION === $operation ) {
+            $bundle['manual_response_envelope'] = array(
+                'format' => 'taxocommerce-semantic-response-v1', 'operation' => $operation,
+                'contract_version' => $version, 'product_id' => $product_id,
+                'request_digest' => TCV_Pro_AI_Review::request_digest( $input ), 'response' => $template,
+            );
+        }
+        return $bundle;
     }
 
     public static function fingerprint( $operation, $product_id, $json ) {

@@ -43,7 +43,7 @@ final class TCV_Pro_Product_Queue {
     /** Scoped SQL ordering keeps products without a quality record in the selection. */
     public static function order_clauses( $clauses, $query ) {
         $order = $query->get( 'tcvp_product_queue_order' );
-        if ( ! in_array( $order, array( 'quality_asc', 'quality_desc', 'audit_asc', 'never' ), true ) ) {
+        if ( ! in_array( $order, array( 'quality_asc', 'quality_desc', 'audit_asc', 'never', 'ai_quality_asc' ), true ) ) {
             return $clauses;
         }
         global $wpdb;
@@ -62,7 +62,7 @@ final class TCV_Pro_Product_Queue {
         } else {
             $clauses['join'] .= $wpdb->prepare(
                 " LEFT JOIN %i tcvp_quality ON (tcvp_quality.post_id = {$wpdb->posts}.ID AND tcvp_quality.meta_key = %s)",
-                $wpdb->postmeta, self::SCORE
+                $wpdb->postmeta, 'ai_quality_asc' === $order ? TCV_Pro_AI_Review::LATEST_SCORE : self::SCORE
             );
             $direction = 'quality_desc' === $order ? 'DESC' : 'ASC';
             $clauses['orderby'] = "CASE WHEN MAX(tcvp_quality.meta_id) IS NULL THEN 1 ELSE 0 END ASC, MAX(CAST(tcvp_quality.meta_value AS UNSIGNED)) {$direction}, {$date_order}, {$wpdb->posts}.ID ASC";
