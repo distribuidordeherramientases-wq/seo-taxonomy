@@ -129,10 +129,13 @@ final class TaxoCommerce_Templates_Body_Editor {
     public static function normalize( $raw, $route, $device ) {
         $defaults = self::defaults($route,$device);
         if (!is_array($raw)) {
-            return $defaults;
+            $raw = $defaults;
         }
         // Reuse the header editor's validated palette and two-row structure.
-        $base = TCT_Header_Editor::normalize(array_merge($defaults,$raw,array('blocks'=>array())), 'header');
+        $structure = array_intersect_key($raw,array_flip(array('palette','second_row','separator_enabled','separator_color')));
+        $structure['columns'] = self::normalize_columns($raw['columns'] ?? null,$defaults['columns']);
+        $structure['second_columns'] = self::normalize_columns($raw['second_columns'] ?? null,array(100));
+        $base = TCT_Header_Editor::normalize(array_merge($defaults,$structure,array('blocks'=>array())), 'header');
         $base['columns'] = self::normalize_columns($raw['columns'] ?? null, $defaults['columns']);
         $base['second_columns'] = self::normalize_columns($raw['second_columns'] ?? null, array(100));
         $base['extra_rows'] = array();
@@ -207,7 +210,7 @@ final class TaxoCommerce_Templates_Body_Editor {
         $id = isset($_POST['design_id']) && is_string($_POST['design_id']) ? sanitize_text_field(wp_unslash($_POST['design_id'])) : '';
         $design = TCT_Designs::get($id);
         $market = isset($_POST['market']) && is_string($_POST['market']) ? strtoupper(sanitize_text_field(wp_unslash($_POST['market']))) : '';
-        if (!$design || !in_array($market,TCT_Designs::countries($design['countries']),true)) {
+        if (!$design || ($design['id'] ?? '') !== $id || !in_array($market,TCT_Designs::countries($design['countries']),true)) {
             wp_die(esc_html__('Mercado o sección no válidos.','taxocommerce-templates'),'',array('response'=>400));
         }
         $revision = isset($_POST['header_revision']) && is_string($_POST['header_revision']) ? sanitize_text_field(wp_unslash($_POST['header_revision'])) : '';
@@ -217,7 +220,7 @@ final class TaxoCommerce_Templates_Body_Editor {
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON is bounded, decoded and every property is normalized below.
         $json = isset($_POST['header_json']) && is_string($_POST['header_json']) ? wp_unslash($_POST['header_json']) : '';
         $raw = strlen($json) <= 524288 ? json_decode($json,true,32) : null;
-        if (!is_array($raw) || !isset($raw['desktop'],$raw['mobile']) || !is_array($raw['desktop']) || !is_array($raw['mobile'])) {
+        if (!is_array($raw) || !isset($raw['desktop'],$raw['mobile']) || !is_array($raw['desktop']) || !is_array($raw['mobile']) || JSON_ERROR_NONE !== json_last_error()) {
             wp_die(esc_html__('Operación no válida.','taxocommerce-templates'),'',array('response'=>400,'back_link'=>true));
         }
         $pair = array('desktop'=>self::normalize($raw['desktop'],$design['route'],'desktop'),
