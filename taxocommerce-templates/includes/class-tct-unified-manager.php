@@ -33,7 +33,12 @@ final class TCT_Unified_Manager {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter parameter; writes use separate nonce-protected handlers.
             ? sanitize_text_field( wp_unslash( $_GET['tct_design'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only sanitized navigation, no state changes.
         if ( '' !== $design_id ) {
-            TCT_Designs::render( $design_id );
+            $body_design = TaxoCommerce_Templates_Body_Editor::selected_design();
+            if ($body_design) {
+                TCT_Header_Editor::render('body', $body_design);
+            } else {
+                TCT_Designs::render( $design_id );
+            }
             return;
         }
         $sections = self::sections();
