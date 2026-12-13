@@ -684,6 +684,11 @@ final class Runner {
                 self::kpi_row( 'attribute_conflicts', __( 'Conflictos de atributos', 'taxocommerce-vocabulary-pro' ), self::rule_total( $rules, array( 'product_attribute_title_conflict', 'attribute_value_malformed', 'attribute_without_name', 'attribute_without_value' ) ), '', __( 'Atributos que requieren validación o normalización.', 'taxocommerce-vocabulary-pro' ), 'warn' ),
                 self::kpi_row( 'unstable_sku', 'SKU no estable', absint( $rules['product_no_stable_sku'] ?? 0 ), '', 'Productos sin identificador SKU estable.', absint( $rules['product_no_stable_sku'] ?? 0 ) ? 'warn' : 'good' ),
             );
+            foreach ( array( 'product_peer_attribute_missing', 'product_peer_attribute_rare', 'product_peer_label_rare', 'product_peer_comparison_unavailable' ) as $code ) {
+                if ( array_key_exists( $code, $rules ) ) {
+                    $specific[] = self::kpi_row( $code, $code, absint( $rules[ $code ] ), '', __( 'Comparación estadística local; no demuestra un error.', 'taxocommerce-vocabulary-pro' ), 'warn' );
+                }
+            }
         } elseif ( 'categories' === $scope ) {
             $rebalance = (array) ( $report['category_rebalance']['summary'] ?? array() );
             $specific = array(
