@@ -1,3 +1,6 @@
+= 0.2.38 (2026-12-13) =
+* Visualización y selección explícita de imágenes del proveedor, importación local autorizada y diagnóstico HTTP/transporte. Conserva las galerías externas y las destacadas. Issue #3609.
+
 = 0.2.37 (2026-12-13) =
 * Recuperación por relaciones exactas de catálogo, galerías JSON anidadas y continuación de alternativas en lotes de tres. Conserva destacadas y galerías externas. Issue #3491.
 
