@@ -7,6 +7,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/class-tct-style-model.php';
+require_once __DIR__ . '/class-taxocommerce-templates-body-editor.php';
 
 final class TCT_Header_Editor {
     const OPTION = 'tct_header_drafts_v1';
@@ -307,6 +308,8 @@ final class TCT_Header_Editor {
             'bodyLabels' => $body_design ? TaxoCommerce_Templates_Body_Editor::catalog($body_design['route']) : array(),
             'bodyTypes' => $body_design ? TaxoCommerce_Templates_Body_Editor::types($body_design['route']) : array(),
             'bodyMaxRows' => TaxoCommerce_Templates_Body_Editor::MAX_ROWS,
+            'bodyAcceptStyle' => __('Aceptar', 'taxocommerce-templates'),
+            'bodyStylePending' => __('Guarda el borrador para conservar los cambios.', 'taxocommerce-templates'),
             'bodyAddRow' => __('Añadir fila', 'taxocommerce-templates'),
             'bodyRemoveRow' => __('Eliminar fila', 'taxocommerce-templates'),
             'bodyRowCount' => __('Número de filas', 'taxocommerce-templates'),
