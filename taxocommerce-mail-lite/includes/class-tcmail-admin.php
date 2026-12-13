@@ -41,12 +41,28 @@ final class TCMAIL_Admin {
         check_admin_referer( $nonce );
     }
 
+    /** Build an authenticated navigation URL (raw, escape only at output). */
+    public static function read_url( $args ) {
+        $args['_wpnonce'] = wp_create_nonce( 'tcmail_read' );
+        return add_query_arg( $args, admin_url( 'admin.php' ) );
+    }
+
+    /** Verify permission and the GET nonce before accessing private mailbox data. */
+    public static function require_read() {
+        if ( ! current_user_can( self::CAP ) ) {
+            wp_die( esc_html__( 'Permission denied.', 'taxocommerce-mail-lite' ), '', array( 'response' => 403 ) );
+        }
+        if ( ! isset( $_GET['_wpnonce'] ) || ! is_string( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'tcmail_read' ) ) {
+            wp_die( esc_html__( 'Permission denied.', 'taxocommerce-mail-lite' ), '', array( 'response' => 403 ) );
+        }
+    }
+
     private static function location( $tab = 'accounts', $notice = '' ) {
         $args = array( 'page' => 'taxocommerce-mail', 'tab' => $tab );
         if ( $notice ) {
             $args['tcmail_notice'] = $notice;
         }
-        wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
+        wp_safe_redirect( self::read_url( $args ) );
         exit;
     }
 
@@ -110,6 +126,7 @@ final class TCMAIL_Admin {
         $accounts = TCMAIL_Accounts::public_list();
         echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '">';
         echo '<input type="hidden" name="page" value="taxocommerce-mail"><input type="hidden" name="tab" value="' . esc_attr( $tab ) . '">';
+        wp_nonce_field( 'tcmail_read', '_wpnonce', false );
         echo '<label for="tcmail_active">' . esc_html__( 'Mailbox', 'taxocommerce-mail-lite' ) . '</label> ';
         echo '<select id="tcmail_active" name="account">';
         foreach ( $accounts as $account ) {
@@ -121,7 +138,8 @@ final class TCMAIL_Admin {
     }
 
     private static function selected_account() {
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only account selector.
+        self::require_read();
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- GET nonce and capability verified immediately above.
         $id = isset( $_GET['account'] ) && is_string( $_GET['account'] ) ? sanitize_text_field( wp_unslash( $_GET['account'] ) ) : '';
         $list = TCMAIL_Accounts::public_list();
         if ( ! $id && $list ) {
@@ -137,8 +155,8 @@ final class TCMAIL_Admin {
         echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Name', 'taxocommerce-mail-lite' ) . '</th><th>' . esc_html__( 'Address', 'taxocommerce-mail-lite' ) . '</th><th>' . esc_html__( 'IMAP server', 'taxocommerce-mail-lite' ) . '</th><th>' . esc_html__( 'SMTP server', 'taxocommerce-mail-lite' ) . '</th><th>' . esc_html__( 'Actions', 'taxocommerce-mail-lite' ) . '</th></tr></thead><tbody>';
         foreach ( $accounts as $item ) {
             echo '<tr><td>' . esc_html( $item['name'] ) . '</td><td>' . esc_html( $item['email'] ) . '</td><td>' . esc_html( $item['imap_host'] ) . ':993</td><td>' . esc_html( $item['smtp_host'] ) . ':' . esc_html( (string) $item['smtp_port'] ) . '</td><td>';
-            echo '<a class="button button-small" href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'accounts', 'edit' => $item['id'] ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Edit', 'taxocommerce-mail-lite' ) . '</a> ';
-            echo '<a class="button button-small" href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $item['id'] ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Inbox', 'taxocommerce-mail-lite' ) . '</a> ';
+            echo '<a class="button button-small" href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => 'accounts', 'edit' => $item['id'] ) ) ) . '">' . esc_html__( 'Edit', 'taxocommerce-mail-lite' ) . '</a> ';
+            echo '<a class="button button-small" href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $item['id'] ) ) ) . '">' . esc_html__( 'Inbox', 'taxocommerce-mail-lite' ) . '</a> ';
             echo '<form method="post" style="display:inline" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tcmail_test"><input type="hidden" name="id" value="' . esc_attr( $item['id'] ) . '">';
             wp_nonce_field( 'tcmail_test' );
             echo '<button class="button button-small" type="submit">' . esc_html__( 'Test IMAP', 'taxocommerce-mail-lite' ) . '</button></form> ';
@@ -151,7 +169,11 @@ final class TCMAIL_Admin {
             echo '<tr><td colspan="5">' . esc_html__( 'No mailboxes configured.', 'taxocommerce-mail-lite' ) . '</td></tr>';
         }
         echo '</tbody></table>';
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only edit selector.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Presence check only; the edit request is verified before reading its value.
+        if ( isset( $_GET['edit'] ) ) {
+            self::require_read();
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Edit request nonce verified when supplied.
         $edit = isset( $_GET['edit'] ) && is_string( $_GET['edit'] ) ? sanitize_text_field( wp_unslash( $_GET['edit'] ) ) : '';
         $selected = array();
         foreach ( $accounts as $item ) {
@@ -195,6 +217,7 @@ final class TCMAIL_Admin {
     }
 
     private static function inbox() {
+        self::require_read();
         $account = self::selected_account();
         if ( ! $account ) {
             echo '<p>' . esc_html__( 'Add and select a mailbox first.', 'taxocommerce-mail-lite' ) . '</p>';
@@ -206,27 +229,27 @@ final class TCMAIL_Admin {
         $imap = new TCMAIL_IMAP();
         try {
             $imap->connect( $account );
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only message UID, no mutations.
-            $uid = isset( $_GET['uid'] ) ? absint( $_GET['uid'] ) : 0;
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- GET nonce and capability verified at the start of inbox().
+            $uid = isset( $_GET['uid'] ) && is_string( $_GET['uid'] ) ? absint( wp_unslash( $_GET['uid'] ) ) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- GET nonce and capability verified at the start of inbox().
             $page = isset( $_GET['mail_page'] ) && is_string( $_GET['mail_page'] ) ? max( 1, absint( wp_unslash( $_GET['mail_page'] ) ) ) : 1;
             $pages = $imap->inbox_page_count();
             $page = min( $page, $pages );
             if ( $uid ) {
                 $message = $imap->message( $uid );
-                echo '<p><a href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'], 'mail_page' => $page ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Back to inbox', 'taxocommerce-mail-lite' ) . '</a></p>';
+                echo '<p><a href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'], 'mail_page' => $page ) ) ) . '">' . esc_html__( 'Back to inbox', 'taxocommerce-mail-lite' ) . '</a></p>';
                 echo '<h3>' . esc_html( $message['subject'] ) . '</h3>';
                 echo '<p><strong>' . esc_html__( 'From', 'taxocommerce-mail-lite' ) . ':</strong> ' . esc_html( $message['from'] ) . ' · ' . esc_html( $message['date'] ) . '</p>';
                 echo '<div style="max-width:900px;white-space:pre-wrap;word-wrap:break-word;background:white;padding:18px;border:1px solid #ccc">' . esc_html( $message['body'] ) . '</div>';
                 $reply = self::address_from_header( $message['reply_to'] );
                 if ( $reply ) {
-                    echo '<p><a class="button button-primary" href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'compose', 'account' => $account['id'], 'to' => $reply, 're' => $message['subject'] ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Reply', 'taxocommerce-mail-lite' ) . '</a></p>';
+                    echo '<p><a class="button button-primary" href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => 'compose', 'account' => $account['id'], 'to' => $reply, 're' => $message['subject'] ) ) ) . '">' . esc_html__( 'Reply', 'taxocommerce-mail-lite' ) . '</a></p>';
                 }
             } else {
                 $messages = $imap->inbox( $page );
                 echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'From', 'taxocommerce-mail-lite' ) . '</th><th>' . esc_html__( 'Subject', 'taxocommerce-mail-lite' ) . '</th><th>' . esc_html__( 'Date', 'taxocommerce-mail-lite' ) . '</th></tr></thead><tbody>';
                 foreach ( $messages as $row ) {
-                    $link = add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'], 'uid' => $row['uid'], 'mail_page' => $page ), admin_url( 'admin.php' ) );
+                    $link = self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'], 'uid' => $row['uid'], 'mail_page' => $page ) );
                     echo '<tr><td>' . esc_html( $row['from'] ) . '</td><td><a href="' . esc_url( $link ) . '">' . esc_html( $row['subject'] ) . '</a></td><td>' . esc_html( $row['date'] ) . '</td></tr>';
                 }
                 if ( ! $messages ) {
@@ -234,7 +257,7 @@ final class TCMAIL_Admin {
                 }
                 echo '</tbody></table>';
                 if ( $pages > 1 ) {
-                    $base = add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'], 'mail_page' => 999999999 ), admin_url( 'admin.php' ) );
+                    $base = self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => 'inbox', 'account' => $account['id'], 'mail_page' => 999999999 ) );
                     $links = paginate_links( array(
                         'base' => str_replace( '999999999', '%#%', $base ),
                         'format' => '',
@@ -261,13 +284,14 @@ final class TCMAIL_Admin {
     }
 
     private static function compose() {
+        self::require_read();
         $account = self::selected_account();
         if ( ! $account ) {
             echo '<p>' . esc_html__( 'Add and select a mailbox first.', 'taxocommerce-mail-lite' ) . '</p>';
             return;
         }
         self::account_selector( 'compose', $account['id'] );
-        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Prefill from a GET link only; values are escaped in the HTML form.
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- GET nonce and capability verified at the start of compose().
         $to = isset( $_GET['to'] ) && is_string( $_GET['to'] ) ? sanitize_email( wp_unslash( $_GET['to'] ) ) : '';
         $subject = isset( $_GET['re'] ) && is_string( $_GET['re'] ) ? sanitize_text_field( wp_unslash( $_GET['re'] ) ) : '';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -298,7 +322,7 @@ final class TCMAIL_Admin {
         $included = __( 'Included', 'taxocommerce-mail-lite' );
         $not_included = __( 'Not included', 'taxocommerce-mail-lite' );
         $rows = array(
-            array( __( 'Up to 20 mailboxes, secure reading, sending and replies', 'taxocommerce-mail-lite' ), $included, $included ),
+            array( __( 'Mail accounts', 'taxocommerce-mail-lite' ), $included, $included ),
             array( __( 'Inbox navigation', 'taxocommerce-mail-lite' ), __( '20 messages per page', 'taxocommerce-mail-lite' ), __( '20 messages per page', 'taxocommerce-mail-lite' ) ),
             array( __( 'Sent messages and server-side folders', 'taxocommerce-mail-lite' ), $not_included, $included ),
             array( __( 'Search messages on the mail server', 'taxocommerce-mail-lite' ), $not_included, $included ),
@@ -328,12 +352,24 @@ final class TCMAIL_Admin {
         $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'inbox';
         $notice = isset( $_GET['tcmail_notice'] ) && is_string( $_GET['tcmail_notice'] ) ? sanitize_key( wp_unslash( $_GET['tcmail_notice'] ) ) : '';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
+        // A bare menu visit must not retrieve private mail. Offer a signed link;
+        // never mint a fresh nonce for caller-supplied mailbox parameters.
+        $private_tab = ! in_array( $tab, array( 'accounts', 'autocheck', 'manual', 'technical', 'pro' ), true ) || 'compose' === $tab;
+        if ( $private_tab ) {
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Presence checks only; no private data is accessed here.
+            if ( ! isset( $_GET['_wpnonce'] ) && ! isset( $_GET['account'] ) && ! isset( $_GET['uid'] ) && ! isset( $_GET['mail_page'] ) && ! isset( $_GET['folder'] ) && ! isset( $_GET['search'] ) && ! isset( $_GET['to'] ) && ! isset( $_GET['re'] ) ) {
+                echo '<div class="wrap"><p><a class="button button-primary" href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => $tab ) ) ) . '">' . esc_html__( 'Open', 'taxocommerce-mail-lite' ) . '</a></p><p><a href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => 'accounts' ) ) ) . '">' . esc_html__( 'Accounts', 'taxocommerce-mail-lite' ) . '</a></p></div>';
+                return;
+            }
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended
+            self::require_read();
+        }
         // The standalone three-zone family header already renders the full Lite name.
         echo '<div class="wrap">';
         $tabs = array( 'inbox' => __( 'Inbox', 'taxocommerce-mail-lite' ), 'compose' => __( 'Compose', 'taxocommerce-mail-lite' ), 'accounts' => __( 'Accounts', 'taxocommerce-mail-lite' ), 'autocheck' => __( 'Autocheck', 'taxocommerce-mail-lite' ), 'manual' => __( 'User manual', 'taxocommerce-mail-lite' ), 'pro' => 'Pro' );
         echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Mail sections', 'taxocommerce-mail-lite' ) . '">';
         foreach ( $tabs as $key => $label ) {
-            echo '<a href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-mail', 'tab' => $key ), admin_url( 'admin.php' ) ) ) . '" class="nav-tab' . ( $key === $tab ? ' nav-tab-active' : '' ) . '">' . esc_html( $label ) . '</a>';
+            echo '<a href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => $key ) ) ) . '" class="nav-tab' . ( $key === $tab ? ' nav-tab-active' : '' ) . '">' . esc_html( $label ) . '</a>';
         }
         echo '</nav>';
         $notices = array(
