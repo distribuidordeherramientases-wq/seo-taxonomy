@@ -735,11 +735,12 @@
                     current().blocks.filter(function (block) { return block.enabled && (block.row || 0) === rowIndex && block.column === index; }).forEach(function (block) {
                         var family = config.bodyTypes[block.type], style = Object.assign({},block.style || {});
                         (style.inherit || []).forEach(function (key) { if (style[key] === undefined) { style[key] = (config.styleModel.globals || {})[key]; } });
-                        var node = el('div',block.text || labels[block.type],'tct-body-preview-block tct-body-preview-' + family);
+                        var node = el('div',block.text || labels[block.type],'tct-body-preview-block tct-body-preview-' + (family === 'collection' ? 'form' : family));
                         Object.keys(css).forEach(function (key) {
                             if (style[key] !== undefined) { node.style[css[key]] = String(style[key]) + (pixels.indexOf(key) >= 0 ? 'px' : ''); }
                         });
                         if (style.border_width > 0) { node.style.borderStyle = 'solid'; }
+                        if (family === 'spacer') { node.style.visibility = 'hidden'; }
                         column.appendChild(node);
                     });
                     row.appendChild(column);
