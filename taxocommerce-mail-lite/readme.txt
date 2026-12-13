@@ -4,7 +4,7 @@ Tags: email, imap, smtp, webmail, multiple-accounts
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.9
+Stable tag: 0.1.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ Lite is free and includes all existing mailbox configuration, inbox reading, rep
 
 * Configure separate mailboxes from your hosting provider using IMAPS with certificate verification.
 * Read and reply to messages in the inbox; send plain-text email using authenticated SMTP with TLS.
-* Each account keeps its own inbox; unlimited accounts are not claimed (maximum 20).
+* Each account keeps its own inbox. No plugin-imposed account quota.
 * Credentials are encrypted at rest using AES-256-GCM and key material derived from WordPress authentication salts.
 * Access is restricted to WordPress administrators in this release.
 * Read-only IMAP operations do not mark emails as read, move or delete them.
@@ -61,6 +61,9 @@ No. SMTP configured for a mailbox in this plugin is used only by this plugin, no
 No. In this initial version, only administrators can access mail and manage accounts.
 
 == Changelog ==
+
+= 0.1.10 =
+* Remove the artificial account quota and require administrator permissions plus valid GET nonces before opening private mailbox data, including message navigation and reply forms. Preserve mail settings and functionality.
 
 = 0.1.9 =
 * Remove the inbox message cap; navigate all messages in pages of 20 without changing read status. Issue #3322.
