@@ -155,7 +155,7 @@ final class TCV_Pro_AI_Editorial {
         if ( ! $verified ) {
             return self::error( 'tcv_editorial_unverified' );
         }
-        $diagnostic = TCV_Pro_AI_Review::prepare( $product_id );
+        $diagnostic = TCV_Pro_AI_Review::prepare( $product_id, false );
         if ( is_wp_error( $diagnostic ) ) {
             return $diagnostic;
         }

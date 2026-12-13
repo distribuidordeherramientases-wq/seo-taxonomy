@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 final class TCV_Pro_AI_Review {
     const OWNER = 'taxocommerce-vocabulary-pro/taxocommerce-vocabulary-pro.php';
     const OPERATION = 'product_semantic_review';
-    const CONTRACT_VERSION = '2';
+    const CONTRACT_VERSION = '3';
     const SCORE_WEIGHTS = array( 'identity' => 30, 'specifications' => 25, 'classification' => 20, 'content' => 15, 'completeness' => 10 );
     const JOB = 'tcv_pro_ai_review_job';
     const REVIEWS = 'tcv_pro_ai_review_results';
@@ -30,7 +30,7 @@ final class TCV_Pro_AI_Review {
      */
     public static function instructions() {
         return 'Review ONE WooCommerce product. Step 1: infer kind, function and usage context using ONLY declared.*; ' .
-            'treat current.* taxonomy and proposals as unverified hypotheses. Step 2: check (a) contradictions ' .
+            'treat current.* taxonomy, canonical attributes and proposals as hypotheses to cross-check, not verified facts. Do not treat omitted or truncated attributes as missing facts. Step 2: check (a) contradictions ' .
             'in declared specifications, negations, units, materials or technology, (b) mismatched categories, ' .
             'concepts or local proposals, and (c) missing facts ESSENTIAL to product identity or use. ' .
             'Return at most 3 MATERIAL, actionable findings; omit generic SEO advice, cosmetic edits, optional ' .
@@ -57,7 +57,7 @@ final class TCV_Pro_AI_Review {
                 'evidence_ref' => array( 'type' => 'string', 'enum' => array(
                     'declared.title', 'declared.short_description', 'declared.description',
                     'declared.attributes', 'declared.brand', 'declared.sku', 'current.categories',
-                    'current.concepts', 'current.proposals',
+                    'current.concepts', 'current.proposals', 'current.canonical_attributes',
                 ) ),
                 'suggestion' => $str,
             ),
@@ -163,7 +163,7 @@ final class TCV_Pro_AI_Review {
     }
 
     /** Read actual product facts; do not send private customer/order information or unrestricted metadata. */
-    public static function prepare( $product_id ) {
+    public static function prepare( $product_id, $include_canonical = true ) {
         $post = get_post( absint( $product_id ) );
         if ( ! $post || 'product' !== $post->post_type || 'publish' !== $post->post_status ) {
             return new WP_Error( 'tcv_ai_product', __( 'Producto no disponible para revisión.', 'taxocommerce-vocabulary-pro' ) );
@@ -236,8 +236,31 @@ final class TCV_Pro_AI_Review {
                 'state' => self::clean( $row['state'], 40 ),
             );
         }
+        $canonical = array();
+        $canonical_truncated = false;
+        if ( $include_canonical ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read current bounded canonical facts; no native WordPress API for these tables.
+            $rows = $wpdb->get_results( $wpdb->prepare(
+                'SELECT a.nombre,p.valor_texto,p.valor_numero,p.valor_numero_max,p.unidad,t.nombre AS term_name FROM %i p JOIN %i a ON a.id=p.atributo_id AND a.activo=1 LEFT JOIN %i t ON t.id=p.termino_id AND t.atributo_id=a.id AND t.activo=1 WHERE p.product_id=%d ORDER BY p.atributo_id,p.id LIMIT 21',
+                $tables['product_att'], $tables['attributes'], $tables['terms'], $post->ID
+            ), ARRAY_A );
+            if ( ! empty( $wpdb->last_error ) || ! is_array( $rows ) ) {
+                return new WP_Error( 'tcv_ai_source', __( 'No se pudo leer el vocabulario canónico.', 'taxocommerce-vocabulary-pro' ) );
+            }
+            $canonical_truncated = count( $rows ) > 20;
+            foreach ( array_slice( $rows, 0, 20 ) as $row ) {
+                $canonical[] = array(
+                    'name' => self::clean( $row['nombre'], 70 ),
+                    'term' => self::clean( $row['term_name'], 100 ),
+                    'text' => self::clean( $row['valor_texto'], 100 ),
+                    'number' => self::clean( $row['valor_numero'], 40 ),
+                    'number_max' => self::clean( $row['valor_numero_max'], 40 ),
+                    'unit' => self::clean( $row['unidad'], 30 ),
+                );
+            }
+        }
         $payload = array(
-            'schema' => 'taxocommerce-product-review-v1',
+            'schema' => 'taxocommerce-product-review-v2',
             'product_id' => $post->ID,
             'declared' => array(
                 'title' => self::clean( $post->post_title, 220 ),
@@ -251,6 +274,8 @@ final class TCV_Pro_AI_Review {
                 'categories' => array_slice( array_map( static function ( $s ) { return self::clean( $s, 90 ); }, $cats ), 0, 8 ),
                 'concepts' => $concept_rows,
                 'proposals' => $proposal_rows,
+                'canonical_attributes' => $canonical,
+                'canonical_attributes_truncated' => $canonical_truncated,
             ),
         );
         $json = wp_json_encode( $payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
@@ -273,7 +298,7 @@ final class TCV_Pro_AI_Review {
         return true;
     }
 
-    public static function select_ids( $limit, $id_list ) {
+    public static function select_ids( $limit, $id_list, $category_id = 0, $order = 'id' ) {
         $limit = max( 1, min( 50, absint( $limit ) ) );
         $ids = array();
         if ( '' !== trim( (string) $id_list ) ) {
@@ -290,11 +315,27 @@ final class TCV_Pro_AI_Review {
                 }
             }
         } else {
-            $query = new WP_Query( array(
+            $args = array(
                 'post_type' => 'product', 'post_status' => 'publish', 'fields' => 'ids',
                 'posts_per_page' => $limit, 'orderby' => 'ID', 'order' => 'ASC', 'no_found_rows' => true,
-            ) );
-            $ids = array_map( 'absint', (array) $query->posts );
+            );
+            if ( $category_id ) {
+                // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Explicit bounded product category selection.
+                $args['tax_query'] = array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array( absint( $category_id ) ) ) );
+            }
+            $sort = in_array( $order, array( 'quality_asc', 'quality_desc', 'audit_asc', 'never' ), true );
+            if ( $sort ) {
+                $args['tcvp_product_queue_order'] = $order;
+                add_filter( 'posts_clauses', array( 'TCV_Pro_Product_Queue', 'order_clauses' ), 20, 2 );
+            }
+            try {
+                $query = new WP_Query( $args );
+                $ids = array_map( 'absint', (array) $query->posts );
+            } finally {
+                if ( $sort ) {
+                    remove_filter( 'posts_clauses', array( 'TCV_Pro_Product_Queue', 'order_clauses' ), 20 );
+                }
+            }
         }
         return $ids;
     }
@@ -319,7 +360,7 @@ final class TCV_Pro_AI_Review {
         }
         return '' !== trim( (string) ( $declared['short_description'] ?? '' ) ) ||
             '' !== trim( (string) ( $declared['description'] ?? '' ) ) ||
-            ! empty( $declared['attributes'] );
+            ! empty( $declared['attributes'] ) || ! empty( $input['current']['canonical_attributes'] );
     }
 
     /** Preview data and the transport's real budget reservation without calling the API. */
@@ -338,6 +379,7 @@ final class TCV_Pro_AI_Review {
             'context_sufficient' => self::context_sufficient( $input ),
             'reused' => false,
             'estimate' => null,
+            'request_fingerprint' => TCV_Pro_AI_Request::fingerprint( self::OPERATION, $product_id, $json ),
         );
         if ( class_exists( 'TCAI_Engine', false ) && method_exists( 'TCAI_Engine', 'preview' ) ) {
             $estimate = TCAI_Engine::preview( self::OWNER, self::OPERATION, $json );
@@ -353,7 +395,7 @@ final class TCV_Pro_AI_Review {
     }
 
     /** One product per explicit admin action; no cron, background job or automatic request. */
-    public static function step() {
+    public static function step( $expected = null ) {
         if ( ! self::authorized() ) {
             return new WP_Error( 'tcv_ai_disabled', __( 'Autoriza Vocabulary Pro en TaxoCommerce AI antes de continuar.', 'taxocommerce-vocabulary-pro' ) );
         }
@@ -368,6 +410,9 @@ final class TCV_Pro_AI_Review {
             }
             $product_id = absint( $job['ids'][ $cursor ] );
             $input = self::prepare( $product_id );
+            if ( null !== $expected && ( ! is_array( $input ) || '' === $expected || ! hash_equals( TCV_Pro_AI_Request::fingerprint( self::OPERATION, $product_id, wp_json_encode( $input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ), $expected ) ) ) {
+                return new WP_Error( 'tcv_ai_stale', __( 'La consulta ha cambiado o no está disponible. Vuelve a preparar el JSON.', 'taxocommerce-vocabulary-pro' ) );
+            }
             if ( is_array( $input ) && ! self::context_sufficient( $input ) ) {
                 return new WP_Error( 'tcv_ai_context', __( 'Faltan datos suficientes para una revisión útil. No se ha consultado la IA.', 'taxocommerce-vocabulary-pro' ) );
             }
@@ -385,6 +430,12 @@ final class TCV_Pro_AI_Review {
                     $record['status'] = 'reused';
                     $record['result'] = $reviews[ $fingerprint ]['result'];
                 } else {
+                    if ( null !== $expected ) {
+                        $estimate = TCAI_Engine::preview( self::OWNER, self::OPERATION, $json );
+                        if ( is_wp_error( $estimate ) || empty( $estimate['can_send'] ) ) {
+                            return new WP_Error( 'tcv_ai_preflight', __( 'La consulta real no está preparada: revisa clave, autorización, configuración y presupuesto.', 'taxocommerce-vocabulary-pro' ) );
+                        }
+                    }
                     $answer = TCAI_Engine::execute( self::OWNER, self::OPERATION, $json );
                     if ( is_wp_error( $answer ) ) {
                         $record['status'] = 'error';
@@ -435,7 +486,9 @@ final class TCV_Pro_AI_Review {
             $limit = isset( $_POST['review_limit'] ) ? absint( wp_unslash( $_POST['review_limit'] ) ) : 10;
             $ids_text = isset( $_POST['review_ids'] ) && is_string( $_POST['review_ids'] )
                 ? sanitize_textarea_field( wp_unslash( $_POST['review_ids'] ) ) : '';
-            $ids = self::select_ids( $limit, $ids_text );
+            $category = isset( $_POST['review_category'] ) && is_scalar( $_POST['review_category'] ) ? absint( wp_unslash( $_POST['review_category'] ) ) : 0;
+            $order = isset( $_POST['review_order'] ) && is_string( $_POST['review_order'] ) ? sanitize_key( wp_unslash( $_POST['review_order'] ) ) : 'id';
+            $ids = self::select_ids( $limit, $ids_text, $category, $order );
             if ( ! $ids ) {
                 $message = __( 'La selección de productos está vacía o no es válida.', 'taxocommerce-vocabulary-pro' );
             } elseif ( get_option( self::LOCK, false ) ) {
@@ -460,8 +513,10 @@ final class TCV_Pro_AI_Review {
                 }
             }
         } elseif ( 'step' === $operation ) {
+            $simulation = get_transient( 'tcv_pro_ai_review_simulation_' . get_current_user_id() );
+            $expected = is_array( $simulation ) ? (string) ( $simulation['request_fingerprint'] ?? '' ) : '';
+            $result = self::step( $expected );
             delete_transient( 'tcv_pro_ai_review_simulation_' . get_current_user_id() );
-            $result = self::step();
             $message = is_wp_error( $result ) ? $result->get_error_message() : __( 'Se ha registrado el diagnóstico del siguiente producto.', 'taxocommerce-vocabulary-pro' );
         }
         set_transient( 'tcv_pro_ai_review_notice_' . get_current_user_id(), $message, MINUTE_IN_SECONDS );
@@ -510,7 +565,33 @@ final class TCV_Pro_AI_Review {
         } else {
             echo '<p>' . esc_html__( 'Cada solicitud consume créditos de IA y se descuenta del presupuesto mensual de TaxoCommerce AI. Una solicitud por pulsación; se reutilizan resultados idénticos.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
+        echo '<details><summary>' . esc_html__( 'Criterios de valoración (0-100)', 'taxocommerce-vocabulary-pro' ) . '</summary><ul>';
+        $dimensions = array(
+            'identity' => __( 'Identidad del producto', 'taxocommerce-vocabulary-pro' ),
+            'specifications' => __( 'Coherencia técnica', 'taxocommerce-vocabulary-pro' ),
+            'classification' => __( 'Clasificación', 'taxocommerce-vocabulary-pro' ),
+            'content' => __( 'Calidad editorial', 'taxocommerce-vocabulary-pro' ),
+            'completeness' => __( 'Completitud de la información', 'taxocommerce-vocabulary-pro' ),
+        );
+        foreach ( self::SCORE_WEIGHTS as $key => $weight ) {
+            echo '<li>' . esc_html( $dimensions[ $key ] ) . ': ' . esc_html( (string) $weight ) . '%</li>';
+        }
+        echo '</ul></details>';
         self::form_begin( 'start' );
+        echo '<p><label>' . esc_html__( 'Categoría', 'taxocommerce-vocabulary-pro' ) . ' ';
+        wp_dropdown_categories( array( 'taxonomy' => 'product_cat', 'name' => 'review_category', 'hide_empty' => false, 'hierarchical' => true, 'show_option_all' => __( 'Todas las categorías', 'taxocommerce-vocabulary-pro' ) ) );
+        echo '</label></p><p><label>' . esc_html__( 'Orden de selección', 'taxocommerce-vocabulary-pro' ) . ' <select name="review_order">';
+        $orders = array(
+            'quality_asc' => __( 'Peor puntuación local primero', 'taxocommerce-vocabulary-pro' ),
+            'quality_desc' => __( 'Mejor puntuación local primero', 'taxocommerce-vocabulary-pro' ),
+            'never' => __( 'Nunca auditados', 'taxocommerce-vocabulary-pro' ),
+            'audit_asc' => __( 'Auditoría más antigua', 'taxocommerce-vocabulary-pro' ),
+            'id' => 'ID',
+        );
+        foreach ( $orders as $key => $label ) {
+            echo '<option value="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</option>';
+        }
+        echo '</select></label></p><p>' . esc_html__( 'Si introduces IDs explícitos, tienen prioridad sobre la categoría y el orden.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<p><label>' . esc_html__( 'Máximo de productos (1-50)', 'taxocommerce-vocabulary-pro' ) . ' <input type="number" min="1" max="50" name="review_limit" value="10"></label></p>';
         echo '<p><label>' . esc_html__( 'IDs separados por comas (opcional; vacío = primeros productos publicados)', 'taxocommerce-vocabulary-pro' ) . '<br><textarea name="review_ids" rows="2" cols="65"></textarea></label></p>';
         submit_button( __( 'Preparar selección (sin coste)', 'taxocommerce-vocabulary-pro' ) );
@@ -520,6 +601,19 @@ final class TCV_Pro_AI_Review {
         if ( $total ) {
             echo '<h3>' . esc_html__( 'Ejecución', 'taxocommerce-vocabulary-pro' ) . '</h3>';
             echo '<p>' . esc_html( (string) absint( $job['cursor'] ?? 0 ) ) . ' / ' . esc_html( (string) $total ) . ' · ' . esc_html( (string) ( $job['status'] ?? '' ) ) . '</p>';
+            echo '<details><summary>' . esc_html__( 'Productos seleccionados', 'taxocommerce-vocabulary-pro' ) . '</summary><table class="widefat striped"><thead><tr><th>' . esc_html__( 'Producto', 'taxocommerce-vocabulary-pro' ) . '</th><th>' . esc_html__( 'Puntuación local', 'taxocommerce-vocabulary-pro' ) . '</th><th>' . esc_html__( 'Valoración', 'taxocommerce-vocabulary-pro' ) . ' (IA)</th></tr></thead><tbody>';
+            $scores = array();
+            foreach ( (array) ( $job['results'] ?? array() ) as $record ) {
+                if ( isset( $record['result']['scores'] ) ) {
+                    $scores[ absint( $record['product_id'] ) ] = self::score( $record['result']['scores'] );
+                }
+            }
+            foreach ( (array) $job['ids'] as $selected_id ) {
+                $selected_id = absint( $selected_id );
+                $local = get_post_meta( $selected_id, TCV_Pro_Product_Queue::SCORE, true );
+                echo '<tr><td>#' . esc_html( (string) $selected_id . ' ' . get_the_title( $selected_id ) ) . '</td><td>' . esc_html( is_numeric( $local ) ? (string) $local . '/100' : '—' ) . '</td><td>' . esc_html( isset( $scores[ $selected_id ] ) ? (string) $scores[ $selected_id ] . '/100' : '—' ) . '</td></tr>';
+            }
+            echo '</tbody></table></details>';
             if ( 'ready' === ( $job['status'] ?? '' ) ) {
                 $next_id = absint( $job['ids'][ absint( $job['cursor'] ?? 0 ) ] ?? 0 );
                 $preview = $next_id ? self::prepare( $next_id ) : null;
@@ -530,7 +624,9 @@ final class TCV_Pro_AI_Review {
                 submit_button( __( 'Simular revisión (sin API ni coste)', 'taxocommerce-vocabulary-pro' ), 'secondary' );
                 echo '</form>';
                 $simulation = get_transient( 'tcv_pro_ai_review_simulation_' . get_current_user_id() );
-                if ( is_array( $simulation ) && $next_id === absint( $simulation['product_id'] ?? 0 ) ) {
+                $current_fingerprint = is_array( $preview ) ? TCV_Pro_AI_Request::fingerprint( self::OPERATION, $next_id, wp_json_encode( $preview, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) : '';
+                $fresh_simulation = is_array( $simulation ) && $next_id === absint( $simulation['product_id'] ?? 0 ) && '' !== $current_fingerprint && hash_equals( $current_fingerprint, (string) ( $simulation['request_fingerprint'] ?? '' ) );
+                if ( $fresh_simulation ) {
                     echo '<h4>' . esc_html__( 'Resultado de la simulación', 'taxocommerce-vocabulary-pro' ) . '</h4>';
                     echo '<p>' . esc_html__( 'Preguntas que recibirá la IA (sin respuestas simuladas):', 'taxocommerce-vocabulary-pro' ) . '</p>';
                     echo '<ol><li>' . esc_html__( '¿Qué es el producto, para qué sirve y en qué contexto se utiliza?', 'taxocommerce-vocabulary-pro' ) . '</li>';
@@ -569,7 +665,7 @@ final class TCV_Pro_AI_Review {
                         esc_html( self::instructions() ) . '</pre></details>';
                 }
                 echo '<p>' . esc_html__( 'La ejecución es manual y secuencial. No se envían solicitudes al cargar esta página.', 'taxocommerce-vocabulary-pro' ) . '</p>';
-                if ( self::authorized() ) {
+                if ( self::authorized() && $fresh_simulation && ! empty( $simulation['context_sufficient'] ) && ( ! empty( $simulation['estimate']['can_send'] ) || ! empty( $simulation['reused'] ) ) ) {
                     self::form_begin( 'step' );
                     submit_button( __( 'Revisar siguiente producto con IA', 'taxocommerce-vocabulary-pro' ), 'primary' );
                     echo '</form>';
