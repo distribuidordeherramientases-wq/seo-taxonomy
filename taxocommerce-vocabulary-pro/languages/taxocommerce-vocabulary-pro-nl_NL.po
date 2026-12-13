@@ -5118,3 +5118,47 @@ msgstr "Twee onafhankelijke beoordelingen van 0 tot 100. Dit zijn indicatieve be
 #: includes/class-tcv-pro-ai-review.php
 msgid "¿Qué atributos, valores o etiquetas resultan impropios del tipo de producto?"
 msgstr "Welke attributen, waarden of tags passen niet bij het producttype?"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "No hay una referencia comparable suficiente."
+msgstr "Er is onvoldoende vergelijkbaar bewijs."
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Contrastar con la ficha original. Una excepción estadística no demuestra un error."
+msgstr "Vergelijk met het oorspronkelijke productblad. Een statistische uitzondering bewijst geen fout."
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Descargar JSON de esta vista"
+msgstr "JSON van deze weergave downloaden"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Comparación estadística local; no demuestra un error."
+msgstr "Lokale statistische vergelijking; bewijst geen fout."
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Atributos habituales ausentes"
+msgstr "Ontbrekende gebruikelijke attributen"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Atributos atípicos"
+msgstr "Ongebruikelijke attributen"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Etiquetas atípicas"
+msgstr "Ongebruikelijke tags"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Sin referencia comparable"
+msgstr "Geen vergelijkbare referentie"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Calidad del dato"
+msgstr "Datakwaliteit"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Coherencia comparativa"
+msgstr "Vergelijkende consistentie"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "La puntuación histórica no certifica la exactitud de los atributos. Consulta las excepciones comparativas en Hallazgos."
+msgstr "De historische score bevestigt de juistheid van attributen niet. Bekijk vergelijkende uitzonderingen bij Bevindingen."
