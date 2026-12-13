@@ -48,6 +48,11 @@ final class TCV_Pro_Admin {
         $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
         if ( in_array( $page, array( TCV_Pro::SLUG, 'taxocommerce-vocabulary', 'taxocommerce-auditor' ), true ) || false !== strpos( (string) $hook, 'taxocommerce-vocabulary' ) || false !== strpos( (string) $hook, 'taxocommerce-auditor' ) ) {
             wp_enqueue_style( 'tcv-pro-family-header', plugin_dir_url( TAXOCOMMERCE_VOCABULARY_PRO_FILE ) . 'assets/family-header.css', array(), TAXOCOMMERCE_VOCABULARY_PRO_VERSION );
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab navigation.
+            $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+            if ( TCV_Pro::SLUG === $page && 'semantic-ai' === $tab ) {
+                wp_enqueue_script( 'tcvp-ai-response', plugin_dir_url( TAXOCOMMERCE_VOCABULARY_PRO_FILE ) . 'assets/ai-response.js', array(), TAXOCOMMERCE_VOCABULARY_PRO_VERSION, true );
+            }
         }
     }
 

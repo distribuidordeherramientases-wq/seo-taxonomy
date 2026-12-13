@@ -5,6 +5,7 @@
  */
 define( 'ABSPATH', __DIR__ . '/' );
 $GLOBALS['opts'] = array();
+$GLOBALS['meta'] = array();
 $GLOBALS['api_calls'] = 0;
 $GLOBALS['authorized'] = true;
 $GLOBALS['preview_calls'] = 0;
@@ -28,7 +29,11 @@ function add_action( ...$args ) {}
 function absint( $v ) { return abs( (int) $v ); }
 function wp_strip_all_tags( $v ) { return strip_tags( $v ); }
 function wp_json_encode( $v, $flags = 0 ) { return json_encode( $v, $flags ); }
-function get_post_meta( $id, $key, $single ) { return $key === '_sku' ? 'BAT-AGM' : ''; }
+function get_post_meta( $id, $key, $single ) { return $key === '_sku' ? 'BAT-AGM' : ( $GLOBALS['meta'][$id][$key] ?? '' ); }
+function update_post_meta( $id, $key, $value ) { $GLOBALS['meta'][$id][$key] = $value; return true; }
+function wp_slash( $value ) { return $value; }
+function current_user_can( ...$args ) { return $GLOBALS['permitted'] ?? true; }
+function get_locale() { return 'es_ES'; }
 function get_post( $id ) { return $GLOBALS['products'][ $id ] ?? null; }
 function wc_get_product( $id ) { return false; }
 function wp_get_post_terms( $id, $tax, $args ) { return 'product_cat' === $tax ? array( 'Baterias para moto' ) : array(); }
@@ -47,9 +52,9 @@ class FakeDB {
     public function get_results( $query, $format ) {
         if ( false !== strpos( $query, 'SELECT a.nombre' ) ) {
             if ( in_array( 7777, $GLOBALS['sql_args'], true ) ) { return array(); }
-            return array( array( 'nombre' => 'Capacidad', 'valor_texto' => null, 'valor_numero' => '4', 'valor_numero_max' => null, 'unidad' => 'Ah', 'term_name' => null ) );
+            return array( array( 'id' => 51, 'atributo_id' => 9, 'termino_id' => null, 'nombre' => 'Capacidad', 'valor_texto' => null, 'valor_numero' => '4', 'valor_numero_max' => null, 'unidad' => 'Ah', 'term_name' => null ) );
         }
-        return array( array( 'semantic_group' => 'quimica_bateria', 'label' => 'Litio', 'state' => 'pending', 'payload_json' => '{}' ) );
+        return array( array( 'id' => 21, 'vocabulary_id' => null, 'semantic_group' => 'quimica_bateria', 'label' => 'Litio', 'state' => 'pending', 'payload_json' => '{}' ) );
     }
 }
 $GLOBALS['wpdb'] = new FakeDB();
@@ -90,7 +95,7 @@ class TCAI_Engine {
             'status' => 'inconsistent', 'evidence_sufficiency' => 'adequate',
             'scores' => array( 'identity' => 90, 'specifications' => 60, 'classification' => 50, 'content' => 90, 'completeness' => 70 ),
             'findings' => array( array( 'field' => 'chemistry', 'verdict' => 'incorrect', 'severity' => 'high',
-                'reason' => 'AGM no es litio', 'evidence_ref' => 'declared.description', 'suggestion' => 'Revisar' ) ),
+                'reason' => 'AGM no es litio', 'evidence_ref' => 'declared.description', 'evidence_id' => 0, 'suggestion' => 'Revisar' ) ),
             'summary' => 'Contradiccion tecnica',
         );
     }
@@ -102,7 +107,7 @@ function check( $ok, $label ) {
 require dirname( __DIR__ ) . '/includes/class-tcv-pro-ai-review.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-pro-ai-request.php';
 TCV_Pro_AI_Review::register_operation();
-check( is_array( TCAI_Engine::$contract ) && '3' === TCAI_Engine::$contract['version'], 'registered operation contract' );
+check( is_array( TCAI_Engine::$contract ) && '4' === TCAI_Engine::$contract['version'], 'registered operation contract' );
 $input = TCV_Pro_AI_Review::prepare( 5106 );
 check( is_array( $input ) && $input['declared']['title'] === 'Bateria AGM 12 V 4 Ah', 'read-only product identity extraction' );
 check( $input['current']['proposals'][0]['label'] === 'Litio', 'local hypotheses separate from declared facts' );
@@ -119,6 +124,9 @@ foreach ( array( 'authorized' => 'unauthorized', 'ai_allowed' => 'wp_disabled', 
     check( $state === TCV_Pro_AI_Request::state( true, true, true, array_merge( $ready, array( $field => false ) ) ), 'status ' . $state );
 }
 check( 'missing' === TCV_Pro_AI_Request::state( false, false, false, null ) && 'inactive' === TCV_Pro_AI_Request::state( true, false, false, null ) && 'incompatible' === TCV_Pro_AI_Request::state( true, true, false, null ) && 'ready' === TCV_Pro_AI_Request::state( true, true, true, $ready ), 'installation and readiness states' );
+$dedup = TCV_Pro_AI_Review::editorial_input( 'Compresor', 'Una frase extensa y exacta del extracto de producto.', 'Una frase extensa y exacta del extracto de producto. Datos adicionales.' );
+check( 'Datos adicionales.' === $dedup['description'] && $dedup['checks']['description_excerpt_prefix_removed'], 'exact duplicated excerpt removed only in diagnostic input' );
+check( $bundle['manual_response_envelope']['request_digest'] === TCV_Pro_AI_Review::request_digest( $input ), 'export binds manual response to exact evidence' );
 $before = serialize( $GLOBALS['opts'] );
 $preview = TCV_Pro_AI_Review::simulate( 5106 );
 check( is_array( $preview ) && $preview['json_bytes'] > 0 && $preview['estimate']['input_tokens_approx'] === 240, 'free simulation reads actual JSON and estimated tokens' );
@@ -147,6 +155,21 @@ $invalid = $valid;
 $invalid['scores']['identity'] = 101;
 check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'out-of-range score rejected' );
 $invalid = $valid;
+$invalid['scores']['identity'] = 95;
+check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'rubric requires steps of ten' );
+$invalid = $valid;
+$invalid['extra'] = 'unexpected';
+check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'unknown response fields rejected' );
+$invalid = $valid;
+$invalid['status'] = 'invented';
+check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'invalid enum rejected' );
+$precise = $valid;
+$precise['findings'][0]['evidence_ref'] = 'current.proposals';
+$precise['findings'][0]['evidence_id'] = 21;
+check( TCV_Pro_AI_Review::evidence_exists( $precise, $input ), 'precise proposal ID verified' );
+$precise['findings'][0]['evidence_id'] = 999;
+check( ! TCV_Pro_AI_Review::evidence_exists( $precise, $input ), 'fabricated proposal ID rejected' );
+$invalid = $valid;
 $invalid['findings'] = array_fill( 0, 4, $valid['findings'][0] );
 check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'excessive findings rejected' );
 update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0, 'ids' => array( 5106, 5106 ), 'results' => array() ) );
@@ -165,4 +188,22 @@ check( is_wp_error( $blocked ) && 'tcv_ai_context' === $blocked->get_error_code(
     TCV_Pro_AI_Review::job()['cursor'] === 0, 'insufficient evidence prevents a paid request' );
 $GLOBALS['authorized'] = false;
 check( is_wp_error( TCV_Pro_AI_Review::step() ) && $GLOBALS['api_calls'] === 1, 'authorization required' );
+check( count( TCV_Pro_AI_Review::history( 5106 ) ) === 1 && 'provider' === TCV_Pro_AI_Review::history( 5106 )[0]['source'], 'paid and reused responses store one historical record' );
+update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0, 'ids' => array( 5106 ), 'results' => array() ) );
+$envelope = $bundle['manual_response_envelope'];
+$envelope['response'] = $valid;
+$stale = $envelope;
+$stale['request_digest'] = str_repeat( '0', 64 );
+check( is_wp_error( TCV_Pro_AI_Review::import_response( $stale ) ) && 0 === TCV_Pro_AI_Review::job()['cursor'], 'stale manual answer rejected without advancing' );
+$wrong = $envelope;
+$wrong['product_id'] = 2886;
+check( is_wp_error( TCV_Pro_AI_Review::import_response( $wrong ) ), 'wrong product rejected' );
+$GLOBALS['permitted'] = false;
+check( is_wp_error( TCV_Pro_AI_Review::import_response( $envelope ) ), 'permission required for manual import' );
+$GLOBALS['permitted'] = true;
+$source_before = serialize( $GLOBALS['products'] );
+$manual = TCV_Pro_AI_Review::import_response( $envelope );
+check( ! is_wp_error( $manual ) && 'manual' === $manual['source'] && 0 === $manual['cost_micro_usd'] && 1 === $GLOBALS['api_calls'], 'manual answer independent from authorization and costs' );
+check( 'completed' === TCV_Pro_AI_Review::job()['status'] && 2 === count( TCV_Pro_AI_Review::history( 5106 ) ) && 73 === get_post_meta( 5106, TCV_Pro_AI_Review::LATEST_SCORE, true ) && $source_before === serialize( $GLOBALS['products'] ), 'manual diagnosis advances selection and stores private score only' );
+check( is_wp_error( TCV_Pro_AI_Review::import_response( $envelope ) ), 'completed selection cannot be replayed' );
 echo "Semantic AI review smoke OK\n";

@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.15
+Stable tag: 0.1.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.16 =
+* Semantic review v4 (#3588): deterministic five-check scoring rubric, strict provider/manual validation and row-level evidence identifiers. Local exact excerpt-prefix deduplication and content checks, a bounded three-product category sample for naming context (never factual evidence about the target), and original-language instructions. Import a response envelope via pasted JSON or a locally read file with a current product/contract/evidence digest; no API call or content changes. Retain up to 20 private historical evaluations per product, source and current-contract score index; order by the lowest historical AI score. Preserve the existing paid cache and separate editorial operation. Older results remain in their original records and are not rescored. No changes applied automatically.
 
 = 0.1.15 =
 * AI integration and free request preparation (#3574, #3581): show local availability and authorization per operation, including missing/inactive AI, WordPress opt-out, incomplete configuration and insufficient estimated budget. Export the exact operation instructions, input, response schema, parameters and a blank manual response template; no provider request or product changes. Semantic review includes bounded canonical attributes, category and local-quality sorting (explicit IDs override), selection scores, weighted rating criteria, and a fresh simulation before paid execution. Preserve editorial and semantic contracts separately; no manual response import, automatic requests or text writes.
