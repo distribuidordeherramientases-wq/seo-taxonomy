@@ -89,9 +89,11 @@
                         panel.dataset.cursor = String(cursor);
                         panel.querySelector('[data-approve-progress]').value = cursor;
                         status.textContent = cursor + ' / ' + data.total;
-                        ['applied', 'skipped', 'failed'].forEach(function (key) {
-                            panel.querySelector('[data-approve-' + key + ']').textContent = String(data[key]);
+                        ['applied', 'skipped', 'failed', 'excluded'].forEach(function (key) {
+                            panel.querySelector('[data-approve-' + key + ']').textContent = String(data[key] || 0);
                         });
+                        const remainder = panel.querySelector('[data-approve-unreconciled]');
+                        remainder.textContent = String(Math.max(0, Number(remainder.dataset.generated) - Number(data.applied || 0) - Number(data.skipped || 0) - Number(data.failed || 0) - Number(data.excluded || 0)));
                         if (cursor >= data.total) break;
                         await wait(600);
                     }

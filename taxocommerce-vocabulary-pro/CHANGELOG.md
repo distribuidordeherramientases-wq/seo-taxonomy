@@ -1,3 +1,7 @@
+## [0.1.20] — 2026-12-13 — Contabilización del Clasificador (#3614)
+
+* Classifier approval (#3614): distinguish reviewed products from proposal results, count candidates excluded by existing eligibility rules, and show unreconciled historical totals without resetting approval progress or claiming they are pending. Preserve canonical writes and safety guards.
+
 ## [0.1.19] — 2026-12-13 — Consistencia de revisión IA v5 (#3607)
 
 * Semantic review v5 consistency (#3607): clarify that homogeneity means semantic compatibility with the actual product type, not similarity or frequency; rare valid variants are not defects. For clear incorrect findings, reject contradictory correctness scores above 80 (high severity), 90 (medium) or 95 (low). The most restrictive ceiling applies, without forcing a homogeneity penalty or treating doubtful findings as proven errors. Keep v5 response fields, null ratings, earlier histories, manual/API validation, fingerprints and all existing local classification and audit features. No automatic product writes or new tables. Tests cover boundary scores, uncertainty, unusual valid variants and rejection on both response paths. Fresh exports are required after the prompt changes.

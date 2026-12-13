@@ -273,7 +273,7 @@ final class TCV_Pro_Classifier_Run {
     }
 
     private static function initial_approval() {
-        return array( 'cursor' => 0, 'processed' => 0, 'total' => 0, 'applied' => 0, 'skipped' => 0, 'failed' => 0 );
+        return array( 'cursor' => 0, 'processed' => 0, 'total' => 0, 'applied' => 0, 'skipped' => 0, 'failed' => 0, 'excluded' => 0 );
     }
 
     public static function approval_state( $run ) {
@@ -336,6 +336,9 @@ final class TCV_Pro_Classifier_Run {
                 if ( ! is_array( $row['result'] ?? null ) || self::WORKFLOW !== ( $row['workflow'] ?? '' ) || absint( $raw['id'] ) <= $state['cursor'] ) {
                     return self::storage_error();
                 }
+                $generated = count( (array) ( $row['result']['labels'] ?? array() ) ) + count( (array) ( $row['result']['attributes'] ?? array() ) );
+                $eligible = count( TCV_Classifier_Bulk::expected( $row['result'] ) );
+                $state['excluded'] += max( 0, $generated - $eligible );
                 $counts = TCV_Classifier_Bulk::apply_product( $row['result'] );
                 foreach ( array( 'applied', 'skipped', 'failed' ) as $key ) {
                     $state[ $key ] += absint( $counts[ $key ] ?? 0 );
@@ -426,8 +429,13 @@ final class TCV_Pro_Classifier_Run {
             echo ' <button type="button" class="button" data-approve-retry' . disabled( $busy, true, false ) . '>' . esc_html__( 'Reintentar aprobación', 'taxocommerce-vocabulary-pro' ) . '</button>';
         }
         echo '</p><progress data-approve-progress max="' . esc_attr( $total ) . '" value="' . esc_attr( min( $total, $state['processed'] ) ) . '"></progress>';
+        echo '<p>' . esc_html__( 'Productos revisados:', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<p data-approve-status role="status">' . esc_html( $state['processed'] . ' / ' . $total ) . '</p>';
-        echo '<p>' . esc_html__( 'Aplicadas:', 'taxocommerce-vocabulary-pro' ) . ' <span data-approve-applied>' . esc_html( $state['applied'] ) . '</span> · ' . esc_html__( 'Omitidas:', 'taxocommerce-vocabulary-pro' ) . ' <span data-approve-skipped>' . esc_html( $state['skipped'] ) . '</span> · ' . esc_html__( 'Errores:', 'taxocommerce-vocabulary-pro' ) . ' <span data-approve-failed>' . esc_html( $state['failed'] ) . '</span></p></div>';
+        echo '<p>' . esc_html__( 'Aplicadas:', 'taxocommerce-vocabulary-pro' ) . ' <span data-approve-applied>' . esc_html( $state['applied'] ) . '</span> · ' . esc_html__( 'Omitidas:', 'taxocommerce-vocabulary-pro' ) . ' <span data-approve-skipped>' . esc_html( $state['skipped'] ) . '</span> · ' . esc_html__( 'Errores:', 'taxocommerce-vocabulary-pro' ) . ' <span data-approve-failed>' . esc_html( $state['failed'] ) . '</span></p>';
+        $generated = absint( $job['label_proposals'] ?? 0 ) + absint( $job['attribute_proposals'] ?? 0 );
+        $unreconciled = max( 0, $generated - $state['applied'] - $state['skipped'] - $state['failed'] - $state['excluded'] );
+        echo '<p>' . esc_html__( 'Excluidas antes de aplicar:', 'taxocommerce-vocabulary-pro' ) . ' <span data-approve-excluded>' . esc_html( $state['excluded'] ) . '</span> · ' . esc_html__( 'Sin contabilizar en los resultados:', 'taxocommerce-vocabulary-pro' ) . ' <span data-approve-unreconciled data-generated="' . esc_attr( $generated ) . '">' . esc_html( $unreconciled ) . '</span></p>';
+        echo '<p>' . esc_html__( 'El progreso mide productos recorridos, no propuestas aceptadas. Las exclusiones incluyen conceptos sin normalizar, conflictos y límites de elegibilidad. Los recorridos antiguos pueden carecer de este desglose; la diferencia no equivale a propuestas pendientes.', 'taxocommerce-vocabulary-pro' ) . '</p></div>';
     }
 
     public static function render_review_controls( $active_job ) {
