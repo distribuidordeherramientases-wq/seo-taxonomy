@@ -13,6 +13,8 @@ class WP_Error {
 	public function get_error_data() { return $this->data; }
 }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
+function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\\-]/', '', strtolower( $value ) ); }
+function set_post_thumbnail( $id, $attachment ) { $GLOBALS['thumbnails'][ $id ] = $attachment; return true; }
 function absint( $value ) { return abs( (int) $value ); }
 function __( $message, $domain = '' ) { return $message; }
 function taxonomy_exists( $scope ) { return 'product_cat' === $scope; }
@@ -33,6 +35,7 @@ function wp_attachment_is_image( $id ) { return isset( $GLOBALS['attachments'][ 
 function get_attached_file( $id ) { return $GLOBALS['attachments'][ $id ] ?? ''; }
 function wp_safe_remote_get( $url, $args ) {
 	$GLOBALS['calls'][] = $url;
+	if ( false !== strpos( $url, 'forbidden' ) ) { return array( 'response' => array( 'code' => 403 ) ); }
 	if ( false !== strpos( $url, 'blocked' ) ) { return new WP_Error( 'http_error', 'Blocked' ); }
 	file_put_contents( $args['filename'], false !== strpos( $url, 'html' ) ? '<html>Not an image</html>' : base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==' ) );
 	return array( 'response' => array( 'code' => 200 ) );
@@ -125,6 +128,17 @@ try {
 	verify_supplier( is_wp_error( $failed ) && 'tci_supplier_http' === $failed->get_error_code() && 4 === ( $failed->get_error_data()['attempts'] ?? 0 ), 'next batch tries fourth URL and only then finishes' );
 	verify_supplier( 9 === count( $GLOBALS['calls'] ), 'no unrelated URL or repeated HTTP downloads' );
 	verify_supplier( array( 'https://example.test/forward.png' ) === TaxoCommerce_Images_Assignment::supplier_urls( 106 ), 'exact forward catalog link and nested JSON gallery are supported' );
+	verify_supplier( 'http_error' === ( $failed->get_error_data()['transport_code'] ?? '' ), 'transport error code survives gallery continuation' );
+	$GLOBALS['registered'][106] = array( 'https://example.test/forbidden.png' );
+	$count = count( $GLOBALS['calls'] );
+	$foreign = TaxoCommerce_Images_Assignment::assign_from_supplier( 106, hash( 'sha256', 'https://example.test/good-registry.png' ) );
+	verify_supplier( is_wp_error( $foreign ) && count( $GLOBALS['calls'] ) === $count, 'manual selection cannot import another product URL' );
+	$denied = TaxoCommerce_Images_Assignment::assign_from_supplier( 106, hash( 'sha256', 'https://example.test/forbidden.png' ) );
+	verify_supplier( is_wp_error( $denied ) && 403 === ( $denied->get_error_data()['http_status'] ?? 0 ) && count( $GLOBALS['calls'] ) === $count + 1, 'manual selection attempts only selected URL and exposes HTTP 403' );
+	$selected = TaxoCommerce_Images_Assignment::assign_from_supplier( 106, hash( 'sha256', 'https://example.test/forward.png' ) );
+	verify_supplier( true === $selected && ! empty( $GLOBALS['thumbnails'][106] ) && count( $GLOBALS['calls'] ) === $count + 2, 'selected alternate is assigned locally without retrying blocked URL' );
+	$existing = TaxoCommerce_Images_Assignment::assign_from_supplier( 106, hash( 'sha256', 'https://example.test/forward.png' ) );
+	verify_supplier( is_wp_error( $existing ) && count( $GLOBALS['calls'] ) === $count + 2, 'manual selection never replaces existing featured image' );
 } finally {
 	foreach ( glob( ABSPATH . '*' ) as $item ) {
 		if ( is_dir( $item ) ) {
