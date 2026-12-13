@@ -58,6 +58,16 @@ function add_menu_page( $title, $label, $cap, $slug, $callback, ...$rest ) { $GL
 function add_submenu_page( $parent, $title, $label, $cap, $slug, $callback ) { $GLOBALS['tcvp_menus'][$slug] = $callback; }
 function wp_clear_scheduled_hook( $hook, $args = array() ) { $GLOBALS['tcvp_cleared'][] = array( $hook, $args ); return 1; }
 function current_time( $type, $gmt = false ) { return '2026-12-07 10:00:00'; }
+function get_file_data( $file, $fields ) {
+    preg_match( '/^ \* Release Date: (.+)$/m', file_get_contents( $file ), $match );
+    return array( 'released' => $match[1] ?? '' );
+}
+function sanitize_key( $value ) { return strtolower( preg_replace( '/[^a-z0-9_-]/i', '', $value ) ); }
+function wp_unslash( $value ) { return $value; }
+function wp_enqueue_style( $handle, $src = '', $deps = array(), $ver = false ) { $GLOBALS['tcvp_assets'][$handle] = $ver; }
+function wp_enqueue_script( $handle, $src = '', $deps = array(), $ver = false, $footer = false ) { $GLOBALS['tcvp_assets'][$handle] = array( $ver, $footer ); }
+function wp_register_style( ...$args ) {}
+function wp_add_inline_style( ...$args ) {}
 function wp_die( $message ) { throw new RuntimeException( $message ); }
 require dirname( __DIR__ ) . '/taxocommerce-vocabulary-pro.php';
 tcvp_assert( array() === $GLOBALS['tcvp_translations'], 'bootstrap triggers no early translations' );
@@ -84,6 +94,16 @@ ob_start();
 TCV_Pro_Admin::navigation('audit','products');
 $html = ob_get_clean();
 tcvp_assert( false !== strpos($html,'Productos') && false !== strpos($html,'Atributos') && false !== strpos($html,'Clasificador') && false === strpos($html,'Revisar propuestas') && false !== strpos($html,'FAQs') && 1 === substr_count($html,'nav-tab-active'), 'shared navigation includes both modules with one selected tab' );
+ob_start();
+TCV_Pro_Admin::header();
+$header = ob_get_clean();
+tcvp_assert( false !== strpos( $header, 'tc-family-hero' ) && false !== strpos( $header, 'v' . TAXOCOMMERCE_VOCABULARY_PRO_VERSION ) && false !== strpos( $header, '2026-12-13' ) && false !== strpos( $header, 'Historial' ), 'common header exposes actual version, release date and changelog' );
+$GLOBALS['tcvp_assets'] = array();
+$_GET['page'] = 'taxocommerce-vocabulary';
+TCV_Admin::assets( 'custom-host-screen' );
+TCV_Pro_Admin::assets( 'custom-host-screen' );
+tcvp_assert( array( TAXOCOMMERCE_VOCABULARY_PRO_VERSION, true ) === $GLOBALS['tcvp_assets']['tcv-classifier-bulk'] && TAXOCOMMERCE_VOCABULARY_PRO_VERSION === $GLOBALS['tcvp_assets']['tcv-pro-family-header'], 'custom host loads worker and header with actual package version' );
+unset( $_GET['page'] );
 $classifier_admin = file_get_contents( dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-admin.php' );
 $classifier_screen = substr( $classifier_admin, strpos( $classifier_admin, 'private static function classifier()' ), strpos( $classifier_admin, 'public static function analyze_filtered()' ) - strpos( $classifier_admin, 'private static function classifier()' ) );
 tcvp_assert( false === strpos( $classifier_screen, 'Auditar y mejorar productos' ) && false !== strpos( $classifier_screen, 'Clasificar productos' ) && false !== strpos( $classifier_screen, '1. Proponer mejoras' ) && false !== strpos( $classifier_screen, 'start_classifier' ) && false !== strpos( $classifier_screen, 'tcv_analyze_filtered' ), 'Classifier UI is separate from product auditing and retains its proposal action' );

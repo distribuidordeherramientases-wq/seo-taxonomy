@@ -16,11 +16,19 @@ final class TCV_Admin {
     }
 
     public static function assets( $hook ) {
-        if ( false === strpos( $hook, 'taxocommerce-vocabulary' ) ) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin route.
+        $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+        if ( false === strpos( (string) $hook, 'taxocommerce-vocabulary' ) && 'taxocommerce-vocabulary' !== $page ) {
             return;
         }
-        wp_enqueue_style( 'tcv-admin', TAXOCOMMERCE_VOCABULARY_URL . 'assets/admin.css', array(), TAXOCOMMERCE_VOCABULARY_VERSION );
-        wp_enqueue_script( 'tcv-classifier-bulk', TAXOCOMMERCE_VOCABULARY_URL . 'assets/classifier-bulk.js', array(), TAXOCOMMERCE_VOCABULARY_VERSION, true );
+        wp_enqueue_style( 'tcv-admin', TAXOCOMMERCE_VOCABULARY_URL . 'assets/admin.css', array(), TAXOCOMMERCE_VOCABULARY_PRO_VERSION );
+        self::enqueue_classifier();
+    }
+
+    private static function enqueue_classifier() {
+        // A package update must invalidate the browser's cached worker, even
+        // when the embedded Vocabulary service version has not changed.
+        wp_enqueue_script( 'tcv-classifier-bulk', TAXOCOMMERCE_VOCABULARY_URL . 'assets/classifier-bulk.js', array(), TAXOCOMMERCE_VOCABULARY_PRO_VERSION, true );
     }
 
     private static function tab() {
@@ -36,7 +44,12 @@ final class TCV_Admin {
             return;
         }
         $tab = self::tab();
-        echo '<div class="wrap tcv-wrap"><h1>' . esc_html( 'TaxoCommerce Vocabulary Pro' ) . ' <small>v' . esc_html( TAXOCOMMERCE_VOCABULARY_PRO_VERSION ) . '</small></h1><p class="description">' . esc_html__( 'Vocabulario canónico y atributos técnicos compartidos. Clasificador propone; Vocabulary conserva el dato canónico.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        if ( 'classifier' === $tab ) {
+            // Footer script fallback for custom admin-menu hosts.
+            self::enqueue_classifier();
+        }
+        echo '<div class="wrap tcv-wrap">';
+        TCV_Pro_Admin::header();
         // These GET parameters display an escaped notice; no state changes.
         // phpcs:disable WordPress.Security.NonceVerification.Recommended
         if ( ! empty( $_GET['tcv_message'] ) ) {

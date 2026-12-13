@@ -1,3 +1,8 @@
+## [0.1.14] — 2026-12-13 — Carga del Clasificador y cabecera homogénea (#3577)
+
+* Classifier admin reliability (#3577): version the browser worker and stylesheet with the actual Vocabulary Pro release; enqueue the footer worker from the real screen as well as the admin hook, initialize even after DOM ready, retry transient transport/HTTP failures up to five times, and refresh next Cron event and last PHP batch with live progress. Existing job IDs, cursors, approvals, cooldown and classification rules unchanged.
+* Use a common TaxoCommerce family header in Vocabulary, Auditor and semantic AI views: visible package version, release date and expandable changelog, no Core dependency. Existing routes and content retained.
+
 ## [0.1.13] — 2026-12-13 — Clasificador en dos pasos y recuperación de Cron (#3572)
 
 * Classifier in two steps (#3572): propose labels/attributes for the selected catalogue, then approve all still-valid proposals of the explicitly chosen stopped run from one button. Optional sample review, individual approval, legacy report/export and up to 20 historical runs are retained. The complete approval uses the existing fingerprint-checked canonical writer and its applied state (used by the editorial AI queue), with a server-owned persistent cursor and bounded authenticated requests; closing the page stops browser requests, and a subsequent click continues the stored position. Failed applications can be retried explicitly; applied/stale/conflicting proposals are skipped. No product text changes.

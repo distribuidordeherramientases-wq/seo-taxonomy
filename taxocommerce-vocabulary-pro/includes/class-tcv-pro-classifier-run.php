@@ -230,6 +230,19 @@ final class TCV_Pro_Classifier_Run {
         exit;
     }
 
+    private static function last_batch_label( $job ) {
+        $block = $job['last_block'] ?? array();
+        if ( ! $block ) {
+            return '—';
+        }
+        return absint( $block['processed'] ?? 0 ) . ' · ' . ( $block['seconds'] ?? 0 ) . ' s · CPU ' . ( $block['php_cpu_seconds'] ?? 'N/D' ) . ' s · ' . round( ( $block['php_peak_memory_bytes'] ?? 0 ) / 1048576, 1 ) . ' MiB';
+    }
+
+    private static function next_event_label() {
+        $next = wp_next_scheduled( TCV_Classifier_Batch::HOOK );
+        return $next ? gmdate( 'Y-m-d H:i:s', $next ) . ' UTC' : '—';
+    }
+
     /** Authenticated fallback while the Classifier screen is open. The same worker and cooldown apply. */
     public static function tick() {
         if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_woocommerce' ) ) {
@@ -254,6 +267,7 @@ final class TCV_Pro_Classifier_Run {
             'labels' => absint( $job['label_proposals'] ?? 0 ), 'attributes' => absint( $job['attribute_proposals'] ?? 0 ),
             'excluded' => absint( $job['products_excluded'] ?? 0 ), 'failed' => absint( $job['failures'] ?? 0 ),
             'message' => (string) ( $job['message'] ?? '' ),
+            'next' => self::next_event_label(), 'last' => self::last_batch_label( $job ),
             'delay' => max( 5, min( 30, TCV_Classifier_Batch::cooldown( $job, time() ) ) ),
         ) );
     }
@@ -450,14 +464,8 @@ final class TCV_Pro_Classifier_Run {
         if ( isset( $job['cron_retry_at'] ) ) {
             echo '<p>' . esc_html__( 'Reintento automático de programación WP-Cron.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
-        $next = wp_next_scheduled( TCV_Classifier_Batch::HOOK );
-        if ( $next ) {
-            echo '<p>' . esc_html__( 'Próximo evento WP-Cron:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( gmdate( 'Y-m-d H:i:s', $next ) . ' UTC' ) . '</p>';
-        }
-        if ( ! empty( $job['last_block'] ) ) {
-            $block = $job['last_block'];
-            echo '<p>' . esc_html__( 'Último lote PHP:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( absint( $block['processed'] ) . ' · ' . $block['seconds'] . ' s · CPU ' . ( $block['php_cpu_seconds'] ?? 'N/D' ) . ' s · ' . round( $block['php_peak_memory_bytes'] / 1048576, 1 ) . ' MiB' ) . '</p>';
-        }
+        echo '<p>' . esc_html__( 'Próximo evento WP-Cron:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-next>' . esc_html( self::next_event_label() ) . '</span></p>';
+        echo '<p>' . esc_html__( 'Último lote PHP:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-last>' . esc_html( self::last_batch_label( $job ) ) . '</span></p>';
         if ( in_array( $job['status'], array( 'running', 'paused', 'error' ), true ) ) {
             echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
             wp_nonce_field( 'tcv_classifier_job' );

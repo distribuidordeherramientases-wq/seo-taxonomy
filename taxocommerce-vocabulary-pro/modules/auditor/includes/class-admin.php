@@ -242,7 +242,8 @@ final class Admin {
             $selected = 'products';
         }
 
-        echo '<div class="wrap"><h1> ' . esc_html( 'TaxoCommerce Vocabulary Pro' ) . ' <small>v' . esc_html( TAXOCOMMERCE_VOCABULARY_PRO_VERSION ) . '</small></h1>';
+        echo '<div class="wrap">';
+        \TCV_Pro_Admin::header();
         echo '<p>' . esc_html__( 'Auditoría de calidad y coherencia de contenidos. La mejora de productos es opcional, local y limitada a cambios semánticos respaldados por evidencia.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<p>' . '<strong>' . esc_html__( 'Fuentes:', 'taxocommerce-vocabulary-pro' ) . '</strong>' . ' ' . esc_html__( 'WordPress/WooCommerce nativo, Vocabulary, TaxoCommerce FAQs y contexto local persistido de otros módulos cuando existe. No ejecuta APIs externas durante la auditoría.', 'taxocommerce-vocabulary-pro' ) . '</p>';
 
