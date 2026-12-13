@@ -288,7 +288,7 @@ class DeltaTests(unittest.TestCase):
             finally:
                 os.chdir(previous)
 
-    def test_bookings_explicit_focazul_scope_and_first_install(self):
+    def test_bookings_explicit_site_scope_and_first_install(self):
         import hashlib
         import os
         import json
@@ -325,32 +325,40 @@ class DeltaTests(unittest.TestCase):
                             with mock.patch.object(module.ftplib, "FTP_TLS") as connect:
                                 module.deploy("a" * 40, "staging", slug)
                                 connect.assert_not_called()
-                    blocked = mock.Mock()
-                    module.upload_plugin(blocked, "staging", slug, list(contents), required=True)
-                    blocked.cwd.assert_not_called()
-                    blocked.mkd.assert_not_called()
-                    ftp = mock.Mock()
-                    ftp.pwd.return_value = "/authorized/focazul/wp-content/plugins/" + slug
-                    first = [True]
-                    def cwd(path):
-                        if first[0]:
-                            first[0] = False
-                            raise module.ftplib.error_perm("550 absent")
-                    ftp.cwd.side_effect = cwd
-                    probes = {}
-                    def remote_hash(instance, name):
-                        probes[name] = probes.get(name, 0) + 1
-                        return None if probes[name] == 1 else hashlib.sha256(contents[name]).hexdigest()
-                    with mock.patch.object(module, "plugin_source_files", return_value=list(contents)) as manifest:
-                        with mock.patch.object(module, "existing_file_hash", side_effect=remote_hash):
-                            module.upload_plugin(ftp, "focazul", slug, ["readme.txt"], required=True)
-                    ftp.mkd.assert_called_once_with(slug)
-                    manifest.assert_called_once_with(slug)
-                    self.assertEqual(ftp.storbinary.call_count, 2)
-                    with self.assertRaises(ValueError):
-                        module.remote_plugin_dir("production", slug)
+                    for scope, site, other in ((slug, "focazul", "staging"), (module.BOOKINGS_STAGING, "staging", "focazul")):
+                        with mock.patch.dict(os.environ, {"TAXOCOMMERCE_TARGET_PLUGIN": scope}):
+                            with mock.patch.object(module, "plugin_source_files", return_value=list(contents)):
+                                self.assertEqual(module.selected_deploy_files("a" * 40, "a" * 40, slug), list(contents))
+                                with mock.patch.object(module.ftplib, "FTP_TLS") as connect:
+                                    module.deploy("a" * 40, other, slug)
+                                    connect.assert_not_called()
+                            blocked = mock.Mock()
+                            module.upload_plugin(blocked, other, slug, list(contents), required=True)
+                            blocked.cwd.assert_not_called()
+                            blocked.mkd.assert_not_called()
+                            ftp = mock.Mock()
+                            ftp.pwd.return_value = "/authorized/" + site + "/wp-content/plugins/" + slug
+                            first = [True]
+                            def cwd(path):
+                                if first[0]:
+                                    first[0] = False
+                                    raise module.ftplib.error_perm("550 absent")
+                            ftp.cwd.side_effect = cwd
+                            probes = {}
+                            def remote_hash(instance, name):
+                                probes[name] = probes.get(name, 0) + 1
+                                return None if probes[name] == 1 else hashlib.sha256(contents[name]).hexdigest()
+                            with mock.patch.object(module, "plugin_source_files", return_value=list(contents)) as manifest:
+                                with mock.patch.object(module, "existing_file_hash", side_effect=remote_hash):
+                                    module.upload_plugin(ftp, site, slug, ["readme.txt"], required=True)
+                            ftp.mkd.assert_called_once_with(slug)
+                            manifest.assert_called_once_with(slug)
+                            self.assertEqual(ftp.storbinary.call_count, 2)
+                            with self.assertRaises(ValueError):
+                                module.remote_plugin_dir("production", slug)
                 with mock.patch.dict(os.environ, {"TAXOCOMMERCE_TARGET_PLUGIN": ""}):
                     blocked = mock.Mock()
+                    module.upload_plugin(blocked, "staging", slug, list(contents), required=False)
                     module.upload_plugin(blocked, "focazul", slug, list(contents), required=False)
                     blocked.cwd.assert_not_called()
                     blocked.storbinary.assert_not_called()

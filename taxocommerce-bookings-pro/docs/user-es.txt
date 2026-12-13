@@ -1,5 +1,5 @@
 TAXOCOMMERCE BOOKINGS PRO — MANUAL DE USUARIO
-Versión 0.1.0 | 13/12/2026 | Piloto privado
+Versión 0.1.1 | 13/12/2026 | Piloto privado
 
 1. Requisitos
 WordPress 6.7+, PHP 7.4+, WooCommerce activo, base de datos InnoDB.

@@ -24,7 +24,7 @@ function check( $condition, $message ) {
     }
 }
 require dirname( __DIR__ ) . '/taxocommerce-bookings-pro.php';
-check( '0.1.0' === TCBOOKPRO_VERSION, 'Version mismatch.' );
+check( '0.1.1' === TAXOCOMMERCE_BOOKINGS_PRO_VERSION, 'Version mismatch.' );
 TCBP_App::boot();
 check( isset( $hooks['admin_notices'] ) && ! isset( $hooks['admin_post_tcbp_reserve'] ), 'Missing-WooCommerce bootstrap is not isolated.' );
 $tz = new DateTimeZone( 'Europe/Madrid' );

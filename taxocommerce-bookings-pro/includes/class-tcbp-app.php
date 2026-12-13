@@ -26,7 +26,7 @@ final class TCBP_App {
         add_action( 'admin_post_tcbp_reserve', array( __CLASS__, 'reserve' ) );
         add_action( 'admin_post_tcbp_cancel', array( __CLASS__, 'cancel' ) );
         add_action( 'admin_post_tcbp_report', array( __CLASS__, 'export_report' ) );
-        add_filter( 'plugin_action_links_' . plugin_basename( TCBOOKPRO_PATH . self::SLUG . '.php' ), array( __CLASS__, 'links' ) );
+        add_filter( 'plugin_action_links_' . plugin_basename( TAXOCOMMERCE_BOOKINGS_PRO_PATH . self::SLUG . '.php' ), array( __CLASS__, 'links' ) );
     }
 
     public static function missing_wc() {
@@ -351,7 +351,7 @@ final class TCBP_App {
                 break;
             default:
                 $lang = 'es' === substr( determine_locale(), 0, 2 ) ? 'es' : 'en';
-                $file = TCBOOKPRO_PATH . 'docs/' . ( 'manual' === $tab ? 'user-' : 'technical-' ) . $lang . '.txt';
+                $file = TAXOCOMMERCE_BOOKINGS_PRO_PATH . 'docs/' . ( 'manual' === $tab ? 'user-' : 'technical-' ) . $lang . '.txt';
                 echo '<pre style="white-space:pre-wrap;max-width:1000px">' . esc_html( is_readable( $file ) ? file_get_contents( $file ) : '' ) . '</pre>';
         }
         echo '</div>';
@@ -457,7 +457,7 @@ final class TCBP_App {
         $code = array();
         foreach ( array( 'taxocommerce-bookings-pro.php', 'includes/class-tcbp-schedule.php', 'includes/class-tcbp-store.php', 'includes/class-tcbp-app.php', 'includes/admin-branding.php', 'includes/official-excerpt.php', 'includes/i18n.php' ) as $path ) {
             try {
-                $source = is_readable( TCBOOKPRO_PATH . $path ) ? file_get_contents( TCBOOKPRO_PATH . $path ) : false;
+                $source = is_readable( TAXOCOMMERCE_BOOKINGS_PRO_PATH . $path ) ? file_get_contents( TAXOCOMMERCE_BOOKINGS_PRO_PATH . $path ) : false;
                 if ( false === $source ) {
                     $code[$path] = false;
                     continue;
@@ -468,7 +468,7 @@ final class TCBP_App {
                 $code[$path] = false;
             }
         }
-        return array( 'plugin' => self::SLUG, 'version' => TCBOOKPRO_VERSION, 'executed_at' => gmdate( 'c' ), 'functionality' => $rows, 'code' => $code, 'official_plugin_check' => 'not_run_by_this_report', 'concurrent_live_checkout' => 'not_tested', 'real_payments' => 'disabled' );
+        return array( 'plugin' => self::SLUG, 'version' => TAXOCOMMERCE_BOOKINGS_PRO_VERSION, 'executed_at' => gmdate( 'c' ), 'functionality' => $rows, 'code' => $code, 'official_plugin_check' => 'not_run_by_this_report', 'concurrent_live_checkout' => 'not_tested', 'real_payments' => 'disabled' );
     }
 
     private static function autotest_view() {

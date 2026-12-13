@@ -1,5 +1,5 @@
 TAXOCOMMERCE BOOKINGS PRO — MANUAL TÉCNICO
-0.1.0 | 13/12/2026 | Issue #3583
+0.1.1 | 13/12/2026 | Issue #3583
 
 Arquitectura
 - Bootstrap independiente, registro opcional Core, dominio taxocommerce-bookings-pro.
@@ -35,6 +35,6 @@ php tests/standalone-bootstrap-smoke.php ejecuta regresiones offline del cálcul
 arranque; preflight aplica PHP lint, readme y Plugin Check oficial al paquete.
 Autotest local es lectura de configuración/índice y análisis sintáctico; no ejecuta
 transacciones de prueba ni verifica un test concurrente real.
-Verificar en Focazul: crear datos privados, reservar simultáneamente desde dos
+Verificar en STAGING / Focazul: crear datos privados, reservar simultáneamente desde dos
 sesiones, comprobar rechazo del segundo intento, cancelar, validar productos
 normales y acceso no autorizado; no usar pasarelas de pago reales.

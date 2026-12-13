@@ -1,5 +1,5 @@
 TAXOCOMMERCE BOOKINGS PRO — USER MANUAL
-0.1.0 | 2026-12-13 | Private pilot
+0.1.1 | 2026-12-13 | Private pilot
 
 Requires WordPress 6.7+, PHP 7.4+, WooCommerce, InnoDB. No Core or Lite needed.
 Open Bookings Pro > Availability. Enter split shifts such as

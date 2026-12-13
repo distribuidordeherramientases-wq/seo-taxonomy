@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.1] — 2026-12-13 — WordPress compatibility and STAGING pilot (#3583)
+
+- Correct global constant prefixes for WordPress Plugin Check; preserve booking data, private access, and functionality. Authorized manual installation in STAGING via a separate target, without installing on Focazul or production in that run (#3583).
+
 ## [0.1.0] — 2026-12-13 — Private pilot (#3583)
 
 - Initial independent TaxoCommerce Bookings Pro edition; native WooCommerce product metadata for duration, preparation and travel buffers.

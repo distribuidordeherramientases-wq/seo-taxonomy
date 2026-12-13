@@ -21,6 +21,8 @@ SHA = re.compile(r"^[0-9a-f]{40}$")
 EXCLUDE_PARTS = {"tests", "node_modules", "uploads", "__pycache__"}
 EXCLUDE_SUFFIXES = (".bak", ".md", ".pot", ".log", ".pyc")
 BOOKINGS_PILOT = "taxocommerce-bookings-pro"
+BOOKINGS_STAGING = "taxocommerce-bookings-pro-staging"
+BOOKINGS_TARGETS = {BOOKINGS_PILOT: "focazul", BOOKINGS_STAGING: "staging"}
 
 # Both WordPress installations are siblings beneath the FTP account's
 # new /home/hosting160568eu/public_html root. Never deploy to the root itself.
@@ -231,9 +233,9 @@ def plan():
         # Explicit scoped releases support Core, Tasks, Dependiente and System Check.
         # The automatic "auto" mode still only selects Core/Tasks. FTP
         # checks remote installation and uploads only changed SHA-256 files.
-        if target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check", BOOKINGS_PILOT, "auto") or sync:
-            raise ValueError("Targeted deployment permits only Core, Tasks, Dependiente, System Check or Bookings Pro (Focazul only)")
-        slugs = scoped_push_plugins() if target == "auto" else [target]
+        if target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check", BOOKINGS_PILOT, BOOKINGS_STAGING, "auto") or sync:
+            raise ValueError("Targeted deployment permits only Core, Tasks, Dependiente, System Check or Bookings Pro (explicit test site)")
+        slugs = scoped_push_plugins() if target == "auto" else [BOOKINGS_PILOT if target in BOOKINGS_TARGETS else target]
     elif sync:
         slugs = sorted(
             d.name for d in Path(".").glob("taxocommerce-*")
@@ -249,7 +251,7 @@ def plan():
             sync = True
             print(f"Recovering {len(drift)} remote module(s) skipped by partial deployment")
     # Bookings Pro is an explicitly scoped first-install pilot, not a family rollout.
-    if target != BOOKINGS_PILOT:
+    if target not in BOOKINGS_TARGETS:
         slugs = [slug for slug in slugs if slug != BOOKINGS_PILOT]
     core = "taxocommerce-core" in slugs
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
@@ -279,8 +281,8 @@ def existing_file_hash(ftp, name):
 
 
 def upload_plugin(ftp, target, slug, files, required):
-    if slug == BOOKINGS_PILOT and (target != "focazul" or os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN") != BOOKINGS_PILOT):
-        print(f"SKIP {target}/{slug}: private pilot requires explicit Focazul scope (#3583)")
+    if slug == BOOKINGS_PILOT and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
+        print(f"SKIP {target}/{slug}: private pilot requires explicit matching test site (#3583)")
         return
     # Issues #2290, #2644, #2651, #2870, #2880, #2944 and #2952 authorize first installation only
     # to their named test sites. Never create an absent plugin in production.
@@ -302,7 +304,7 @@ def upload_plugin(ftp, target, slug, files, required):
             ftp.cwd(slug)
             new_plugin_install = True
             print(f"STAGE {target}/{slug}: #2984 replacement; legacy preserved")
-        elif slug == BOOKINGS_PILOT and target == "focazul":
+        elif slug == BOOKINGS_PILOT and target in ("staging", "focazul"):
             plugin_parent = remote_plugin_dir(target, slug).rsplit(slug + "/", 1)[0]
             ftp.cwd(plugin_parent)
             ftp.mkd(slug)
@@ -457,7 +459,10 @@ def selected_deploy_files(base, head, slug, full=False):
         if target == "auto":
             if slug not in ("taxocommerce-tasks", "taxocommerce-core") or full:
                 raise ValueError("Scoped reconciliation is restricted to Core or Tasks")
-        elif target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check", BOOKINGS_PILOT) or slug != target or full:
+        elif target in BOOKINGS_TARGETS:
+            if slug != BOOKINGS_PILOT or full:
+                raise ValueError("Bookings pilot must be explicitly scoped without full sync")
+        elif target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check") or slug != target or full:
             raise ValueError("Targeted reconciliation is restricted to Core, Tasks, Dependiente, System Check or Bookings Pro")
         return plugin_source_files(slug)
     if full:
@@ -480,8 +485,8 @@ def deploy(base, target, slug, full=False):
     # One FTPS login shared by both clients; each site has an isolated path.
     # Validate the destination before connecting to the server.
     remote_plugin_dir(target, slug)
-    if slug == BOOKINGS_PILOT and (target != "focazul" or os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN") != BOOKINGS_PILOT):
-        print(f"SKIP {target}/{slug}: only Focazul pilot is authorized (#3583)")
+    if slug == BOOKINGS_PILOT and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
+        print(f"SKIP {target}/{slug}: only the explicitly selected test site is authorized (#3583)")
         return
     env_prefix = "STAGING"
     host = os.environ[env_prefix + "_FTP_SERVER"]

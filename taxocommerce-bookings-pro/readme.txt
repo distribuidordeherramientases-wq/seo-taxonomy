@@ -5,7 +5,7 @@ Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,9 @@ In native WooCommerce product metadata using the WooCommerce CRUD API.
 The server recalculates availability. A single atomic InnoDB insert reserves unique five-minute UTC occupancy keys covering preparation, service and travel. Conflicting inserts fail rather than creating duplicate reservations.
 
 == Changelog ==
+
+= 0.1.1 =
+- Correct global constant prefixes for WordPress Plugin Check; preserve booking data, private access, and functionality. Authorized manual installation in STAGING via a separate target, without installing on Focazul or production in that run (#3583).
 
 = 0.1.0 =
 * Initial private Pro pilot, native service metadata, working hours, atomic reservations, administrative calendar, logs, internal checks, manuals and translations. Issue #3583.

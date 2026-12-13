@@ -1,5 +1,5 @@
 TAXOCOMMERCE BOOKINGS PRO — TECHNICAL MANUAL
-0.1.0 | 2026-12-13 | Issue #3583
+0.1.1 | 2026-12-13 | Issue #3583
 
 Independent bootstrap; optional Core registry; domain taxocommerce-bookings-pro.
 TCBP_Schedule computes local schedules and UTC occupied intervals.
@@ -19,6 +19,6 @@ public checkout, payments, orders, notifications and hold policy must be
 implemented and validated before commercial use. No network-wide activation.
 Run php tests/standalone-bootstrap-smoke.php; preflight runs lint and official
 Plugin Check. Internal Autotest is read-only and not an official audit.
-Focazul validation: seed, book from two test sessions concurrently, verify
+STAGING / Focazul validation: seed, book from two test sessions concurrently, verify
 one fails, cancel and retry, check anonymous access denied and regular
 WooCommerce products unchanged. No real payment gateways.
