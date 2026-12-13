@@ -133,6 +133,11 @@ jobs:
             find "build/$TARGET_SLUG/languages" -maxdepth 1 -type f \
               -name 'taxocommerce-core-catalog-content-management-for-woocommerce-*' -delete
             php "$PLUGIN/tests/slug-compatibility-smoke.php"
+            php .github/tests/taxocommerce-core/menu-editor-smoke.php
+            php .github/tests/taxocommerce-core/block-navigation-smoke.php
+            php .github/tests/taxocommerce-core/block-navigation-editor-ui-smoke.php
+            node --check "$PLUGIN/assets/menu-editor.js"
+            node .github/tests/taxocommerce-core/menu-reorder-browser-smoke.js
             python3 -m unittest discover -s .github/tests -p test_package_core_wordpress_org.py -v
             python3 .github/scripts/package_core_wordpress_org.py "build/$TARGET_SLUG"
           fi

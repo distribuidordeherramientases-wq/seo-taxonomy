@@ -337,6 +337,14 @@ final class TaxoCommerce_Core_Menu_Editor {
         echo '</section>';
     }
 
+    /** Shared, keyboard-operable controls for the native menu save form. */
+    public static function reorder_buttons( $title ) {
+        echo '<div class="tc-menu-reorder-controls">';
+        echo '<button type="button" class="button button-small" data-tc-menu-move="-1" aria-label="' . esc_attr( __( 'Subir', 'taxocommerce-core' ) . ': ' . $title ) . '" disabled>↑ ' . esc_html__( 'Subir', 'taxocommerce-core' ) . '</button>';
+        echo '<button type="button" class="button button-small" data-tc-menu-move="1" aria-label="' . esc_attr( __( 'Bajar', 'taxocommerce-core' ) . ': ' . $title ) . '" disabled>↓ ' . esc_html__( 'Bajar', 'taxocommerce-core' ) . '</button>';
+        echo '</div>';
+    }
+
     public static function render( $menu_id ) {
         $items = $menu_id ? (array) wp_get_nav_menu_items( $menu_id, array( 'post_status' => 'publish,draft' ) ) : array();
         $map = array(); $generated = 0;
@@ -353,12 +361,16 @@ final class TaxoCommerce_Core_Menu_Editor {
             count( $items ) - $generated
         ) ) . '</p></div>';
         if ( ! $items ) { echo '<p>' . esc_html( self::is_wordpress_tab() ? __( 'Este menú está vacío. Añade páginas, entradas, categorías o enlaces desde el panel izquierdo.', 'taxocommerce-core' ) : __( 'Todavía no hay elementos guardados. Añade elementos a la izquierda o crea el menú desde la jerarquía.', 'taxocommerce-core' ) ) . '</p>'; }
-        echo '<ul class="tc-menu-items">';
+        $reorder = $menu_id && self::is_wordpress_tab() && ! self::protected_menu( $menu_id );
+        if ( $reorder && $items ) {
+            echo '<p class="description">' . esc_html__( 'Usa Subir y Bajar para cambiar el orden de elementos del mismo nivel; sus submenús se mueven con ellos. Pulsa Guardar menú para aplicar el nuevo orden.', 'taxocommerce-core' ) . '</p>';
+        }
+        echo '<ul class="tc-menu-items"' . ( $reorder ? ' data-tc-menu-reorder="classic"' : '' ) . '>';
         foreach ( $items as $item ) {
             $depth = 0; $parent = (int) $item->menu_item_parent; $seen = array( (int) $item->ID => true );
             while ( $parent && isset( $map[ $parent ] ) && ! isset( $seen[ $parent ] ) && $depth < 4 ) { $seen[ $parent ] = true; $depth++; $parent = (int) $map[ $parent ]->menu_item_parent; }
             $automatic = self::generated( $item->ID );
-            echo '<li class="tc-menu-depth-' . absint( $depth ) . '"><details class="tc-menu-item"><summary><strong>' . esc_html( $item->title ) . '</strong><span>' . esc_html( $automatic ? __( 'Automático', 'taxocommerce-core' ) : __( 'Manual', 'taxocommerce-core' ) ) . '</span></summary><div class="tc-menu-item-content">';
+            echo '<li class="tc-menu-depth-' . absint( $depth ) . '" data-tc-menu-id="' . absint( $item->ID ) . '"><details class="tc-menu-item"><summary><strong>' . esc_html( $item->title ) . '</strong><span>' . esc_html( $automatic ? __( 'Automático', 'taxocommerce-core' ) : __( 'Manual', 'taxocommerce-core' ) ) . '</span></summary><div class="tc-menu-item-content">';
             echo '<p><a href="' . esc_url( $item->url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $item->url ) . '</a></p>';
             if ( $automatic ) {
                 echo '<p>' . esc_html__( 'Modifica este elemento en la Jerarquía SEO y sincroniza la propuesta.', 'taxocommerce-core' ) . '</p>';
@@ -377,14 +389,14 @@ final class TaxoCommerce_Core_Menu_Editor {
                 if ( 'custom' === (string) ( $item->type ?? '' ) ) {
                     echo '<p><label>URL <input type="text" name="' . esc_attr( $batch ? $prefix . '[url]' : 'item_url' ) . '"' . ( $batch ? ' form="' . esc_attr( $form_attr ) . '"' : '' ) . ' value="' . esc_attr( $item->url ) . '" required></label></p>';
                 }
-                echo '<p><label>' . esc_html__( 'Elemento superior', 'taxocommerce-core' ) . ' <select name="' . esc_attr( $batch ? $prefix . '[parent]' : 'item_parent' ) . '"' . ( $batch ? ' form="' . esc_attr( $form_attr ) . '"' : '' ) . '>';
+                echo '<p><label>' . esc_html__( 'Elemento superior', 'taxocommerce-core' ) . ' <select data-tc-menu-parent name="' . esc_attr( $batch ? $prefix . '[parent]' : 'item_parent' ) . '"' . ( $batch ? ' form="' . esc_attr( $form_attr ) . '"' : '' ) . '>';
                 echo '<option value="0">' . esc_html__( 'Nivel principal', 'taxocommerce-core' ) . '</option>';
                 foreach ( $items as $possible ) {
                     if ( (int) $possible->ID === (int) $item->ID ) { continue; }
                     echo '<option value="' . absint( $possible->ID ) . '"' . selected( absint( $item->menu_item_parent ), absint( $possible->ID ), false ) . '>' . esc_html( $possible->title ) . '</option>';
                 }
                 echo '</select></label></p>';
-                echo '<p><label>' . esc_html__( 'Posición', 'taxocommerce-core' ) . ' <input type="number" name="' . esc_attr( $batch ? $prefix . '[position]' : 'item_position' ) . '"' . ( $batch ? ' form="' . esc_attr( $form_attr ) . '"' : '' ) . ' min="1" max="100000" value="' . absint( $item->menu_order ?? 1 ) . '"></label></p>';
+                echo '<p><label>' . esc_html__( 'Posición', 'taxocommerce-core' ) . ' <input data-tc-menu-order type="number" name="' . esc_attr( $batch ? $prefix . '[position]' : 'item_position' ) . '"' . ( $batch ? ' form="' . esc_attr( $form_attr ) . '"' : '' ) . ' min="1" max="100000" value="' . absint( $item->menu_order ?? 1 ) . '"></label></p>';
                 if ( $batch ) {
                     echo '<p class="description">' . esc_html__( 'Pulsa Guardar menú para aplicar estos cambios.', 'taxocommerce-core' ) . '</p></div>';
                 } else {
@@ -394,7 +406,9 @@ final class TaxoCommerce_Core_Menu_Editor {
                 self::manual_fields( 'remove' );
                 echo '<input type="hidden" name="menu_item_id" value="' . absint( $item->ID ) . '"><button type="submit" class="button-link-delete">' . esc_html__( 'Eliminar del menú', 'taxocommerce-core' ) . '</button></form>';
             }
-            echo '</div></details></li>';
+            echo '</div></details>';
+            if ( $reorder && ! $automatic ) { self::reorder_buttons( $item->title ); }
+            echo '</li>';
         }
         echo '</ul></div></section></div>';
     }

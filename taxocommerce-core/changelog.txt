@@ -1,3 +1,6 @@
+= 0.4.91 (2026-12-13) =
+* Add keyboard-accessible Up/Down controls for sibling items in native classic and block menus, with whole-submenu moves, visible pending changes and explicit Save Menu. Preserve parent relations, link identity, protected SEO menus and unsupported navigation blocks; validate block sibling permutations and retain backward-compatible forms. Issue #3599.
+
 = 0.4.90 (2026-12-11) =
 * Second cleanup 4/5 (#3499): Remove five private methods from the superseded content editor and hierarchy forms; preserve the active editor, CRUD, menu metadata and hierarchy tree. Verify removed identifiers across family runtime sources and run functional regressions.
 
