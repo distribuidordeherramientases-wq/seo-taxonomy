@@ -251,7 +251,7 @@ final class TCT_Header_Editor {
         $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin navigation.
         $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-        $body_design = 'designer' === $tab ? TaxoCommerce_Templates_Body_Editor::selected_design() : null;
+        $body_design = 'taxocommerce-templates' === $page && 'designer' === $tab ? TaxoCommerce_Templates_Body_Editor::selected_design() : null;
         if ( 'taxocommerce-templates' !== $page || ( ! $body_design && ! in_array( $tab, array( 'header', 'footer', 'styles', 'complements' ), true ) ) ) {
             return;
         }
@@ -470,12 +470,12 @@ final class TCT_Header_Editor {
                 'disableConfirm' => ( 'footer' === $part ? __( '¿Desactivar este pie y recuperar el pie original del tema? El borrador guardado se conserva.', 'taxocommerce-templates' ) : __( '¿Desactivar esta cabecera y recuperar la cabecera del tema o de la plantilla anterior? El borrador guardado se conserva.', 'taxocommerce-templates' ) ),
                 'unsavedActionConfirm' => __( 'Hay cambios sin guardar en el borrador. Esta acción recargará el editor y los descartará.', 'taxocommerce-templates' ),
             ),
-            'siteName' => get_bloginfo( 'name' ),
-            'siteDescription' => get_bloginfo( 'description' ),
-            'logoUrl' => (int) get_theme_mod( 'custom_logo' ) ? wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) : get_site_icon_url( 96 ),
+            'siteName' => $body_design ? '' : get_bloginfo( 'name' ),
+            'siteDescription' => $body_design ? '' : get_bloginfo( 'description' ),
+            'logoUrl' => $body_design ? '' : ( (int) get_theme_mod( 'custom_logo' ) ? wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) : get_site_icon_url( 96 ) ),
             'menus' => array_map( static function ( $menu ) {
                 return array( 'id' => $menu->term_id, 'name' => $menu->name );
-            }, wp_get_nav_menus() ),
+            }, $body_design ? array() : wp_get_nav_menus() ),
         ) ) . ';', 'before' );
     }
 
@@ -558,7 +558,7 @@ final class TCT_Header_Editor {
                         </label>
                         <div id="tct-header-widths"></div>
                         <h3><?php esc_html_e( 'Segunda fila', 'taxocommerce-templates' ); ?></h3>
-                        <label class="tct-header-check"><input id="tct-header-second-row" type="checkbox"><?php echo esc_html( $complement ? __( 'Mostrar una segunda fila', 'taxocommerce-templates' ) : ( 'footer' === $part ? __( 'Mostrar una segunda fila en el pie de página', 'taxocommerce-templates' ) : __( 'Mostrar una segunda fila bajo la cabecera', 'taxocommerce-templates' ) ) ); ?></label>
+                        <label class="tct-header-check"><input id="tct-header-second-row" type="checkbox"><?php echo esc_html( ($complement || $body) ? __( 'Mostrar una segunda fila', 'taxocommerce-templates' ) : ( 'footer' === $part ? __( 'Mostrar una segunda fila en el pie de página', 'taxocommerce-templates' ) : __( 'Mostrar una segunda fila bajo la cabecera', 'taxocommerce-templates' ) ) ); ?></label>
                         <div id="tct-header-second-settings">
                             <label><?php esc_html_e( 'Columnas de la segunda fila', 'taxocommerce-templates' ); ?>
                                 <select id="tct-header-second-columns"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
