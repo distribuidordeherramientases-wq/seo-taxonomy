@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.16\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -5103,46 +5103,18 @@ msgstr "Is de inhoud specifiek, nuttig en consistent met de terminologie van de 
 msgid "No se pudo guardar el diagnóstico en el histórico; se conserva en esta selección."
 msgstr "De diagnose kon niet in de geschiedenis worden opgeslagen; deze blijft in deze selectie behouden."
 
-#: includes/class-tcv-pro-peer-audit.php
-msgid "No hay una referencia comparable suficiente."
-msgstr "Er is onvoldoende vergelijkbaar bewijs."
+#: includes/class-tcv-pro-ai-review.php
+msgid "Corrección semántica"
+msgstr "Semantische juistheid"
 
-#: includes/class-tcv-pro-peer-audit.php
-msgid "Contrastar con la ficha original. Una excepción estadística no demuestra un error."
-msgstr "Vergelijk met het oorspronkelijke productblad. Een statistische uitzondering bewijst geen fout."
+#: includes/class-tcv-pro-ai-review.php
+msgid "Homogeneidad con el tipo de producto"
+msgstr "Consistentie met het producttype"
 
-#: includes/class-tcv-pro-peer-audit.php
-msgid "Descargar JSON de esta vista"
-msgstr "JSON van deze weergave downloaden"
+#: includes/class-tcv-pro-ai-review.php
+msgid "Dos notas independientes de 0 a 100. Son valoraciones orientativas, no porcentajes de datos verificados. Los datos no evaluables no reciben una nota. El Auditor local conserva su propia valoración."
+msgstr "Twee onafhankelijke beoordelingen van 0 tot 100. Dit zijn indicatieve beoordelingen, geen percentages geverifieerde gegevens. Niet-beoordeelbare gegevens krijgen geen score. De lokale Auditor behoudt zijn eigen beoordeling."
 
-#: includes/class-tcv-pro-peer-audit.php
-msgid "Comparación estadística local; no demuestra un error."
-msgstr "Lokale statistische vergelijking; bewijst geen fout."
-
-#: includes/class-tcv-pro-peer-audit.php
-msgid "Atributos habituales ausentes"
-msgstr "Ontbrekende gebruikelijke attributen"
-
-#: includes/class-tcv-pro-peer-audit.php
-msgid "Atributos atípicos"
-msgstr "Ongebruikelijke attributen"
-
-#: includes/class-tcv-pro-peer-audit.php
-msgid "Etiquetas atípicas"
-msgstr "Ongebruikelijke tags"
-
-#: includes/class-tcv-pro-peer-audit.php
-msgid "Sin referencia comparable"
-msgstr "Geen vergelijkbare referentie"
-
-#: includes/class-tcv-pro-peer-audit.php
-msgid "Calidad del dato"
-msgstr "Datakwaliteit"
-
-#: includes/class-tcv-pro-peer-audit.php
-msgid "Coherencia comparativa"
-msgstr "Vergelijkende consistentie"
-
-#: includes/class-tcv-pro-peer-audit.php
-msgid "La puntuación histórica no certifica la exactitud de los atributos. Consulta las excepciones comparativas en Hallazgos."
-msgstr "De historische score bevestigt de juistheid van attributen niet. Bekijk vergelijkende uitzonderingen bij Bevindingen."
+#: includes/class-tcv-pro-ai-review.php
+msgid "¿Qué atributos, valores o etiquetas resultan impropios del tipo de producto?"
+msgstr "Welke attributen, waarden of tags passen niet bij het producttype?"

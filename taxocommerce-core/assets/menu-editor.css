@@ -59,3 +59,9 @@
 .tc-menu-delete-form .button-link-delete { color:#b32d2e; }
 .tc-menu-unsaved { border-left:4px solid #dba617; padding:8px 12px; background:#fff8e5; font-weight:600; }
 #tc-menu-save-name { min-width:260px; max-width:100%; }
+
+/* Keep reorder controls visible even with item details collapsed. */
+.tc-menu-items[data-tc-menu-reorder] > li { display:flex; align-items:flex-start; gap:8px; }
+.tc-menu-items[data-tc-menu-reorder] > li > .tc-menu-item { flex:1; min-width:0; }
+.tc-menu-reorder-controls { display:flex; flex-wrap:wrap; gap:4px; padding-top:5px; }
+@media(max-width:782px) { .tc-menu-reorder-controls { flex-direction:column; } }

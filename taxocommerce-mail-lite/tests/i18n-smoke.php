@@ -93,7 +93,11 @@ function load_textdomain( $domain, $catalog, $locale = null ) {
 $root = dirname( __DIR__ );
 $catalog_base = $root . '/languages/taxocommerce-mail-lite';
 $pot = tcmail_test_read_po( $catalog_base . '.pot' );
-assert_mail( count( $pot ) >= 149, 'Expected complete catalogue.' );
+// The catalogue size can change when obsolete strings are removed. Check the actual mailbox UI keys.
+foreach ( array( 'Multiple mailboxes, secure reading, sending and replies', '20 messages per page', 'Mailbox', 'Open', 'Inbox navigation', 'Permission denied.' ) as $required_key ) {
+    assert_mail( array_key_exists( $required_key, $pot ), 'Required mailbox catalogue key: ' . $required_key );
+}
+assert_mail( ! array_key_exists( 'Up to 20 mailboxes, secure reading, sending and replies', $pot ), 'Obsolete account quota wording must not remain.' );
 $expected = array(
     'es_ES' => array( 'Correo', 'Bandeja de entrada', 'Versión', 'Última actualización', 'Historial de versiones y mejoras', 'Página oficial del plugin' ),
     'en_US' => array( 'Mail', 'Inbox', 'Version', 'Last updated', 'Version history and improvements', 'Official plugin page' ),

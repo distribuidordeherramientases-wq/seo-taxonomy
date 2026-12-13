@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.10 — 2026-12-13 (#3594)
+- Remove the artificial account quota and require administrator permissions plus valid GET nonces before opening private mailbox data, including message navigation and reply forms. Preserve mail settings and functionality.
+
 ## 0.1.9 — 2026-12-06 (#3322)
 - Remove the total inbox message limit and add pagination of 20 messages per page, preserving read-only IMAP and message navigation.
 
