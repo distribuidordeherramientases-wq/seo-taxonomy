@@ -1,3 +1,9 @@
+## [0.2.37] — 2026-12-13 — Recuperación de galerías completas (#3491)
+
+- Busca imágenes de inventario por relación exacta de producto o identificador de catálogo, incluyendo registros de imágenes vinculados a la fila de importación sin vínculo a otro producto.
+- Lee galerías JSON anidadas y listas de URLs; continúa las descargas en lotes de tres hasta agotar las alternativas, conservando el cursor y sin modificar las galerías externas ni las destacadas existentes. Política 4.
+- Regresiones de enlace directo de catálogo y continuación tras los tres primeros fallos.
+
 ## [0.2.36] — 2026-12-11 — Alternativas de imágenes de proveedor (#3491)
 
 - Asignación automática de producto: si una imagen principal del proveedor falla por HTTP o por contenido no válido, prueba hasta dos URLs adicionales vinculadas al **mismo** producto. Máximo tres intentos HTTP por pasada, seis segundos por intento y límites existentes de archivo, MIME y dimensiones.
