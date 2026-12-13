@@ -139,3 +139,28 @@ $after_links = array();
 $refs->invokeArgs( null, array( $nested, &$after_links ) );
 ensure( count( $after_links ) === 2 && 1 === $after_links[1]['depth'], 'Flattened block hierarchy retains correct depth' );
 echo "Block navigation detection, objects and nested edit smoke passed.\n";
+
+
+// Reordering validates every sibling permutation, moves complete subtrees,
+// and preserves unsupported blocks and Gutenberg innerContent placeholders.
+$reorder = new ReflectionMethod( 'TaxoCommerce_Core_Block_Navigation', 'reorder_links' );
+$link = static function ( $label ) {
+    return array( 'blockName' => 'core/navigation-link', 'attrs' => array( 'label' => $label, 'url' => 'https://example.test/' . $label ), 'innerHTML' => '', 'innerBlocks' => array(), 'innerContent' => array() );
+};
+$search = array( 'blockName' => 'core/search', 'attrs' => array( 'label' => 'Keep' ), 'innerBlocks' => array(), 'innerContent' => array(), 'innerHTML' => '' );
+$sub = array( 'blockName' => 'core/navigation-submenu', 'attrs' => array( 'label' => 'Parent', 'className' => 'keep-class' ), 'innerHTML' => '', 'innerContent' => array( '', null, null, null, '' ), 'innerBlocks' => array( $link( 'ChildA' ), $search, $link( 'ChildB' ) ) );
+$original = array( $sub, $search, $link( 'Other' ) );
+$positions = array( array( 'position' => '1' ), array( 'position' => '1' ), array( 'position' => '0' ), array( 'position' => '0' ) );
+$candidate = $original; $idx = 0;
+ensure( true === $reorder->invokeArgs( null, array( &$candidate, $positions, &$idx ) ), 'Both root and nested sibling permutations valid' );
+ensure( 4 === $idx && 'Other' === $candidate[0]['attrs']['label'], 'Root sibling moved before complete submenu' );
+ensure( $candidate[1] === $search && $candidate[2]['attrs'] === $sub['attrs'], 'Opaque root block and parent attributes preserved' );
+ensure( 'ChildB' === $candidate[2]['innerBlocks'][0]['attrs']['label'] && 'ChildA' === $candidate[2]['innerBlocks'][2]['attrs']['label'], 'Nested siblings reorder independently' );
+ensure( $candidate[2]['innerContent'] === $sub['innerContent'] && $candidate[2]['innerBlocks'][1] === $search, 'Gutenberg fragments and opaque child unchanged' );
+foreach ( array( array( 0, '0' ), array( 0, '9' ), array( 1, '-1' ), array( 1, '1.2' ), array( 2, null ) ) as $bad ) {
+    $invalid = $positions;
+    $invalid[ $bad[0] ]['position'] = $bad[1];
+    $candidate = $original; $idx = 0;
+    ensure( is_wp_error( $reorder->invokeArgs( null, array( &$candidate, $invalid, &$idx ) ) ), 'Invalid, duplicate or incomplete sibling rank rejected before persistence' );
+}
+echo "PASS: native block sibling reorder, subtree preservation, invalid permutations.\n";

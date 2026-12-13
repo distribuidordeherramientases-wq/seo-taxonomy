@@ -1,3 +1,7 @@
+## 2026-12-13 - Core 0.4.91: reordenar menús nativos (#3599)
+
+- Controles Subir/Bajar por nivel en menús clásicos y de bloques, manteniendo submenús, identidad y guardado explícito. Validación de permutaciones de hermanos y conservación de bloques no gestionados; misma fuente para WordPress.org, STAGING y Focazul. Versionado, documentación, traducciones y pruebas de regresión; sin cambios de otros plugins ni producción.
+
 ## 2026-12-13 - Perfil operativo de servicios en STAGING (#3592)
 
 - Nueva operación administrativa manual, separada del despliegue. Inventario nativo de plugins WordPress antes/después, activación de WooCommerce, Core, Tasks Pro, Customers, Bookings Pro, Insights y System Check; desactivación exclusiva de otros TaxoCommerce. Sin desinstalar, instalar, modificar datos, FTP, Focazul ni PRO. Reutiliza credenciales existentes de STAGING y acciones con nonce, sin modificar seguridad del alojamiento. Pruebas offline y ejecución de escritura exclusivamente manual en rama staging.
