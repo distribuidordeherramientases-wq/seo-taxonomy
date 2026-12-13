@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.5\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.12\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4790,3 +4790,135 @@ msgstr "Producten classificeren"
 #: modules/vocabulary/includes/class-tcv-admin.php
 msgid "Máximo de productos por ejecución"
 msgstr "Maximumaantal producten per uitvoering"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "No se pudo guardar o recuperar el informe del Clasificador."
+msgstr "Het classificatierapport kon niet worden opgeslagen of opgehaald."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Bloques de revisión del Clasificador"
+msgstr "Beoordelingsblokken van de classificatie"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Los bloques de revisión se conservan; puedes cargar y aprobar cualquiera de los últimos 20 recorridos. Pausa el proceso o espera a que termine antes de aprobar."
+msgstr "Beoordelingsblokken blijven behouden; u kunt blokken van de laatste 20 uitvoeringen laden en goedkeuren. Pauzeer het proces of wacht tot het voltooid is."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Bloque de revisión"
+msgstr "Beoordelingsblok"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Cargar bloque de propuestas"
+msgstr "Voorstelblok laden"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Estado del Clasificador"
+msgstr "Classificatiestatus"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificados:"
+msgstr "Geclassificeerd:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Etiquetas propuestas:"
+msgstr "Voorgestelde tags:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Atributos propuestos:"
+msgstr "Voorgestelde attributen:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Omitidos:"
+msgstr "Overgeslagen:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Último lote PHP:"
+msgstr "Laatste PHP-batch:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificar todo el catálogo"
+msgstr "De hele catalogus classificeren"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Sin restricción de cobertura semántica"
+msgstr "Zonder beperking van semantische dekking"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Productos por bloque de revisión"
+msgstr "Producten per beoordelingsblok"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificar todo ignora los filtros. Se recorren todos los productos del ámbito y se proponen etiquetas y atributos. El bloque de revisión agrupa propuestas; los lotes PHP se ajustan a la velocidad, duración y recursos disponibles. No hay un límite de productos por ejecución."
+msgstr "Alles classificeren negeert de filters. Alle producten binnen het bereik worden verwerkt en tags en attributen worden voorgesteld. Beoordelingsblokken groeperen voorstellen; PHP-batches passen zich aan de snelheid, duur en beschikbare middelen aan. Er is geen productlimiet per uitvoering."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Hay una auditoría o mejora en curso. Finalízala o cancélala desde Productos antes de iniciar la clasificación."
+msgstr "Er loopt een audit of verbetering. Voltooi of annuleer deze bij Producten voordat u de classificatie start."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificación en curso. Gestiona este recorrido desde Clasificador."
+msgstr "Classificatie in uitvoering. Beheer deze uitvoering vanuit Classificatie."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Exportar inventario de Vocabulary"
+msgstr "Vocabulary-inventaris exporteren"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Inventario de solo lectura: utiliza el ámbito, búsqueda, categoría y orden. Un bloque exporta los primeros productos del orden elegido; el modo continuo exporta toda la selección. No avanza ni reinicia los ciclos de auditoría o mejora. Incluye productos sin atributos o etiquetas. No utiliza IA."
+msgstr "Alleen-lezen-inventaris: gebruikt bereik, zoekopdracht, categorie en volgorde. Eén blok exporteert de eerste producten in de gekozen volgorde; de continue modus exporteert de volledige selectie. Audit- en verbetercycli worden niet voortgezet of gereset. Omvat producten zonder attributen of labels. Gebruikt geen AI."
+
+#: modules/vocabulary/includes/class-tcv-product-inventory.php
+msgid "No se pudo leer la selección de productos para el inventario."
+msgstr "De productselectie voor de inventaris kon niet worden gelezen."
+
+#: modules/vocabulary/includes/class-tcv-manual.php
+msgid "En Productos, usa Exportar inventario de Vocabulary para descargar los atributos y etiquetas canónicos asignados a los productos publicados. Respeta categoría (incluidas las subcategorías), búsqueda y orden. En modo de bloque único exporta el primer bloque; en modo continuo, toda la selección. No modifica los ciclos de auditoría o mejora. Comprueba complete y los recuentos del JSON. El archivo es informativo y no se importa como catálogo portable."
+msgstr "Gebruik onder Producten Vocabulary-inventaris exporteren om de canonieke attributen en labels van gepubliceerde producten te downloaden. Categorie (inclusief subcategorieën), zoekopdracht en volgorde worden gerespecteerd. De enkelblokmodus exporteert het eerste blok; de continue modus exporteert de volledige selectie. Audit- en verbetercycli blijven ongewijzigd. Controleer complete en de JSON-tellers. Het bestand is informatief en wordt niet als draagbare catalogus geïmporteerd."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Revisar muestra de propuestas"
+msgstr "Een steekproef van voorstellen bekijken"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "¿Aprobar todas las propuestas vigentes de este recorrido? Comprueba la muestra antes de continuar."
+msgstr "Alle geldige voorstellen uit deze uitvoering goedkeuren? Controleer de steekproef voordat u doorgaat."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Aprobación del recorrido finalizada. Recarga para consultar el resultado."
+msgstr "Goedkeuring van de uitvoering voltooid. Herlaad om het resultaat te bekijken."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Aprobar y aplicar todas las propuestas pendientes"
+msgstr "Alle openstaande voorstellen goedkeuren en toepassen"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Reintentar aprobación"
+msgstr "Goedkeuring opnieuw proberen"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "2. Revisar y aprobar propuestas"
+msgstr "2. Voorstellen bekijken en goedkeuren"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Pausa el escaneo o espera a que termine. La aprobación recorre todas las propuestas del recorrido seleccionado; la muestra es opcional. Mantén esta pantalla abierta durante la aprobación. Si se interrumpe, el avance se conserva."
+msgstr "Pauzeer de scan of wacht tot deze klaar is. Goedkeuring verwerkt alle voorstellen in de geselecteerde uitvoering; de steekproef is optioneel. Houd dit scherm open tijdens de goedkeuring. Bij onderbreking blijft de voortgang behouden."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Reintento automático de programación WP-Cron."
+msgstr "Automatische nieuwe poging voor WP-Cron-planning."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Próximo evento WP-Cron:"
+msgstr "Volgende WP-Cron-gebeurtenis:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "1. Proponer mejoras"
+msgstr "1. Verbeteringen voorstellen"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificar todo ignora los filtros. Se proponen etiquetas y atributos en lotes adaptativos hasta finalizar. No se aplica ninguna propuesta automáticamente."
+msgstr "Alles classificeren negeert de filters. Tags en attributen worden in adaptieve batches voorgesteld totdat alles klaar is. Geen enkel voorstel wordt automatisch toegepast."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Revisión detallada y exportación (opcional)"
+msgstr "Gedetailleerde beoordeling en export (optioneel)"

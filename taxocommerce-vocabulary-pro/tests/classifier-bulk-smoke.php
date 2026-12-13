@@ -66,6 +66,9 @@ $GLOBALS['posts'] = array(
     100 => (object) array( 'post_type' => 'product', 'post_title' => 'Taladro 18 V', 'post_excerpt' => 'Taladro', 'post_content' => 'Tensión: 18 V', 'post_modified_gmt' => '2026-12-12 11:00:00' ),
     101 => (object) array( 'post_type' => 'product', 'post_title' => 'Otro producto', 'post_excerpt' => '', 'post_content' => 'Tensión: 18 V', 'post_modified_gmt' => '2026-12-12 11:00:00' ),
 );
+function sanitize_key( $v ) { return strtolower( preg_replace( '/[^a-z0-9_-]/i', '', (string) $v ) ); }
+expect( 'all' === TCV_Classifier::sanitize_filters( array( 'coverage' => 'all' ) )['coverage'], 'unrestricted semantic coverage accepted' );
+expect( TCV_Classifier::product_matches_filters( 100, array( 'coverage'=>'all','priority'=>'all' ) ), 'full classifier does not require missing semantic groups' );
 $attr = array( 'attribute_id' => 60, 'attribute' => 'Tensión', 'value' => '18', 'unit' => 'V', 'confidence' => 0.95, 'source' => 'title' );
 $item = array(
     'product_id' => 100, 'source_fingerprint' => TCV_Classifier::source_fingerprint( 100 ),

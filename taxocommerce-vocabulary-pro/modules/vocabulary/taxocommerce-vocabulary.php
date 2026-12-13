@@ -20,6 +20,7 @@ require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-classifier-batch
 TCV_Classifier_Batch::boot();
 require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-local-enrichment.php';
 TCV_Local_Enrichment::boot();
+require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-product-inventory.php';
 require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-io.php';
 require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-portable.php';
 require_once TAXOCOMMERCE_VOCABULARY_PATH . 'includes/class-tcv-admin.php';

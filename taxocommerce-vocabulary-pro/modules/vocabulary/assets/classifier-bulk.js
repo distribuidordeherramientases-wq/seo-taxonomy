@@ -2,13 +2,107 @@
 (function () {
     'use strict';
     document.addEventListener('DOMContentLoaded', function () {
+        const wait = function (ms) {
+            return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
+        };
+        async function request(panel, fields) {
+            const response = await fetch(panel.dataset.url, {
+                method: 'POST', credentials: 'same-origin',
+                body: new URLSearchParams(Object.assign({nonce: panel.dataset.nonce, run: panel.dataset.run}, fields))
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                const error = new Error(result.data && result.data.message || panel.dataset.error || 'HTTP ' + response.status);
+                error.retryable = !!(result.data && result.data.retryable);
+                throw error;
+            }
+            return result.data;
+        }
+
+        // The open screen can advance a due scan even if WP-Cron is late.
+        // The server's existing lock, memory budget and cooldown are authoritative.
+        const live = document.getElementById('tcv-classifier-live');
+        if (live && live.dataset.status === 'running') {
+            async function tick() {
+                try {
+                    const data = await request(live, {action: 'tcv_classifier_run_tick'});
+                    live.querySelector('[data-scan-status]').textContent = data.status + ' · ' + data.processed + ' / ' + data.total;
+                    live.querySelector('[data-scan-progress]').value = data.processed;
+                    ['classified', 'labels', 'attributes', 'excluded', 'failed', 'message'].forEach(function (key) {
+                        live.querySelector('[data-scan-' + key + ']').textContent = String(data[key]);
+                    });
+                    if (data.status !== 'running') {
+                        window.location.reload();
+                        return;
+                    }
+                    window.setTimeout(tick, 1000 * Math.max(5, Math.min(30, Number(data.delay) || 5)));
+                } catch (error) {
+                    live.querySelector('[data-scan-message]').textContent = error.message;
+                    // A request interrupted by the network is not an authorization to start a new run.
+                    // Retry only transient network failures, not stale nonces or a changed job.
+                    if (error instanceof TypeError) window.setTimeout(tick, 30000);
+                }
+            }
+            window.setTimeout(tick, 5000);
+        }
+
+        // One explicit confirmation, then the server-owned durable cursor traverses every row.
+        let approving = false;
+        document.querySelectorAll('[data-tcv-run-approval]').forEach(function (panel) {
+            const button = panel.querySelector('[data-approve-start]');
+            const retry = panel.querySelector('[data-approve-retry]');
+            const status = panel.querySelector('[data-approve-status]');
+            async function approve(retryErrors) {
+                if (approving || !window.confirm(panel.dataset.confirm)) return;
+                approving = true;
+                button.disabled = true;
+                if (retry) retry.disabled = true;
+                let cursor = retryErrors ? 0 : Number(panel.dataset.cursor);
+                let restart = retryErrors;
+                let attempts = 0;
+                try {
+                    for (;;) {
+                        let data;
+                        try {
+                            data = await request(panel, {action: 'tcv_classifier_run_approve', total: panel.dataset.total, retry: restart ? '1' : '0'});
+                            attempts = 0;
+                        } catch (error) {
+                            if (error.retryable && ++attempts <= 5) { await wait(3000); continue; }
+                            throw error;
+                        }
+                        restart = false;
+                        if (!Number.isInteger(data.processed) || data.total !== Number(panel.dataset.total) || data.processed > data.total ||
+                                (data.processed <= cursor && data.processed !== data.total)) throw new Error(panel.dataset.error);
+                        cursor = data.processed;
+                        panel.dataset.cursor = String(cursor);
+                        panel.querySelector('[data-approve-progress]').value = cursor;
+                        status.textContent = cursor + ' / ' + data.total;
+                        ['applied', 'skipped', 'failed'].forEach(function (key) {
+                            panel.querySelector('[data-approve-' + key + ']').textContent = String(data[key]);
+                        });
+                        if (cursor >= data.total) break;
+                        await wait(600);
+                    }
+                    status.textContent = panel.dataset.done;
+                } catch (error) {
+                    status.textContent = error.message + ' ' + panel.dataset.error;
+                    // Reload before continuing: the last response may have been lost after persistence.
+                } finally {
+                    approving = false;
+                }
+            }
+            button.addEventListener('click', function () { approve(false); });
+            if (retry) retry.addEventListener('click', function () { approve(true); });
+        });
+
         const panel = document.getElementById('tcv-bulk-approval');
         if (!panel) return;
         const button = document.getElementById('tcv-bulk-start');
         const progress = document.getElementById('tcv-bulk-progress');
         const status = document.getElementById('tcv-bulk-status');
         button.addEventListener('click', async function () {
-            if (!window.confirm(panel.dataset.confirm)) return;
+            if (approving || !window.confirm(panel.dataset.confirm)) return;
+            approving = true;
             button.disabled = true;
             status.textContent = '';
             const counts = {applied: 0, skipped: 0, failed: 0};
@@ -35,6 +129,8 @@
                 status.textContent = panel.dataset.done;
             } catch (error) {
                 status.textContent = error.message + ' ' + panel.dataset.error;
+            } finally {
+                approving = false;
             }
         });
     });
