@@ -1,0 +1,56 @@
+name: STAGING - perfil piloto servicios
+
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - '.github/workflows/staging-pilot-plugins.yml'
+      - '.github/scripts/configure_staging_pilot_plugins.py'
+      - '.github/tests/test_configure_staging_pilot_plugins.py'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Aplicar perfil acordado SOLO en STAGING; sin desinstalar. Desmarcado: inventario de solo lectura.'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s .github/tests -p test_configure_staging_pilot_plugins.py -v
+
+  staging-admin:
+    needs: offline
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: taxocommerce-site-delivery
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native WordPress plugin inventory or explicitly approved profile
+        env:
+          TC_STAGING_WP_USER: ${{ secrets.TC_STAGING_WP_USER }}
+          TC_STAGING_WP_PASSWORD: ${{ secrets.TC_STAGING_WP_PASSWORD }}
+          TC_APPLY: ${{ inputs.apply && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$TC_APPLY" = '1' ]; then
+            args+=(--apply)
+          fi
+          python3 -u .github/scripts/configure_staging_pilot_plugins.py "${args[@]}"
+      - name: Preserve verified before and after inventories
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-pilot-plugin-inventory-${{ github.run_id }}
+          path: staging-pilot-report/plugins.json
+          retention-days: 30
+          if-no-files-found: warn
