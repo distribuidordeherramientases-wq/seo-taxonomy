@@ -273,7 +273,7 @@ final class TCV_Pro_Classifier_Run {
     }
 
     private static function initial_approval() {
-        return array( 'cursor' => 0, 'processed' => 0, 'total' => 0, 'applied' => 0, 'skipped' => 0, 'failed' => 0, 'excluded' => 0, 'accounted' => 0 );
+        return array( 'cursor' => 0, 'processed' => 0, 'total' => 0, 'applied' => 0, 'skipped' => 0, 'failed' => 0, 'excluded' => 0 );
     }
 
     public static function approval_state( $run ) {
@@ -339,7 +339,6 @@ final class TCV_Pro_Classifier_Run {
                 $generated = count( (array) ( $row['result']['labels'] ?? array() ) ) + count( (array) ( $row['result']['attributes'] ?? array() ) );
                 $eligible = count( TCV_Classifier_Bulk::expected( $row['result'] ) );
                 $state['excluded'] += max( 0, $generated - $eligible );
-                $state['accounted'] += $generated;
                 $counts = TCV_Classifier_Bulk::apply_product( $row['result'] );
                 foreach ( array( 'applied', 'skipped', 'failed' ) as $key ) {
                     $state[ $key ] += absint( $counts[ $key ] ?? 0 );
