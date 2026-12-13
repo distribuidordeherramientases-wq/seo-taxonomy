@@ -29,6 +29,7 @@ final class TaxoCommerce_Images_Assignment {
 		add_action( 'admin_post_taxocommerce_images_assign_one', array( __CLASS__, 'handle_assign_one' ) );
 		add_action( 'admin_post_taxocommerce_images_assign_auto', array( __CLASS__, 'handle_assign_auto' ) );
 		add_action( 'admin_post_taxocommerce_images_assign_upload', array( __CLASS__, 'handle_assign_upload' ) );
+		add_action( 'admin_post_taxocommerce_images_assign_supplier', array( __CLASS__, 'handle_assign_supplier' ) );
 		add_action( 'admin_post_taxocommerce_images_assign_media', array( __CLASS__, 'handle_assign_media' ) );
 		add_action( 'wp_ajax_taxocommerce_images_assign_auto_batch', array( __CLASS__, 'ajax_assign_auto_batch' ) );
 	}
@@ -753,6 +754,64 @@ final class TaxoCommerce_Images_Assignment {
 	}
 
 	/**
+	 * Import only a current, explicitly selected candidate of this product.
+	 *
+	 * @param int    $id Product ID.
+	 * @param string $selection SHA-256 of the current registered URL.
+	 * @return true|WP_Error
+	 */
+	public static function assign_from_supplier( $id, $selection ) {
+		$id = absint( $id );
+		if ( ! self::editable_target( 'product', $id ) || ! current_user_can( 'upload_files' ) || self::has_image( 'product', $id ) ) {
+			return new WP_Error( 'tci_supplier_permission', __( 'No se puede importar la imagen de este producto.', 'taxocommerce-images' ) );
+		}
+		if ( ! is_string( $selection ) || ! preg_match( '/^[a-f0-9]{64}$/D', $selection ) ) {
+			return new WP_Error( 'tci_supplier_selection', __( 'Selecciona una imagen válida del proveedor.', 'taxocommerce-images' ) );
+		}
+		$attachment = self::import_supplier_image( $id, $selection );
+		if ( is_wp_error( $attachment ) ) {
+			$error = $attachment->get_error_data();
+			$error = is_array( $error ) ? $error : array();
+			// Preserve the automatic resume cursor; a manual attempt is separate.
+			update_post_meta( $id, '_taxocommerce_images_supplier_manual_result', array(
+				'code' => $attachment->get_error_code(),
+				'http_status' => absint( $error['http_status'] ?? 0 ),
+				'transport_code' => sanitize_key( $error['transport_code'] ?? '' ),
+				'at' => current_time( 'mysql' ),
+			) );
+			return $attachment;
+		}
+		if ( ! self::apply( 'product', $id, $attachment ) ) {
+			return new WP_Error( 'tci_supplier_assign_failed', __( 'La imagen está en Media, pero no se ha podido asignar.', 'taxocommerce-images' ) );
+		}
+		update_post_meta( $id, '_taxocommerce_images_supplier_assignment', array( 'status' => 'assigned', 'attachment_id' => $attachment, 'source' => 'supplier', 'at' => current_time( 'mysql' ) ) );
+		return true;
+	}
+
+	/** Handle an explicit, nonce-protected supplier image selection. */
+	public static function handle_assign_supplier() {
+		check_admin_referer( 'taxocommerce_images_assign_supplier', 'taxocommerce_images_nonce' );
+		$data = self::guard( 'taxocommerce_images_assign_supplier' );
+		if ( 'product' !== $data['scope'] || ! self::editable_target( 'product', $data['id'] ) || ! current_user_can( 'upload_files' ) ) {
+			self::redirect( 'product', 'error', __( 'No tienes permisos para importar esta imagen.', 'taxocommerce-images' ) );
+		}
+		$selection = isset( $_POST['supplier_selection'] ) && is_string( $_POST['supplier_selection'] ) ? sanitize_text_field( wp_unslash( $_POST['supplier_selection'] ) ) : '';
+		$authorized = isset( $_POST['supplier_authorized'] ) && is_string( $_POST['supplier_authorized'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['supplier_authorized'] ) );
+		if ( ! $authorized ) {
+			self::redirect( 'product', 'error', __( 'Confirma que puedes utilizar la imagen del proveedor.', 'taxocommerce-images' ) );
+		}
+		$result = self::assign_from_supplier( $data['id'], $selection );
+		if ( is_wp_error( $result ) ) {
+			$error = $result->get_error_data();
+			$http = is_array( $error ) ? absint( $error['http_status'] ?? 0 ) : 0;
+			$transport = is_array( $error ) ? sanitize_key( $error['transport_code'] ?? '' ) : '';
+			$detail = $http ? ' (HTTP ' . $http . ')' : ( $transport ? ' (' . $transport . ')' : '' );
+			self::redirect( 'product', 'error', $result->get_error_message() . $detail );
+		}
+		self::redirect( 'product', 'ok', __( 'Imagen del proveedor importada y asignada correctamente.', 'taxocommerce-images' ) );
+	}
+
+	/**
 	 * Assign at most 25 items per request, first eligible category candidate.
 	 *
 	 * @return void
@@ -808,6 +867,8 @@ final class TaxoCommerce_Images_Assignment {
 						'code' => $attachment->get_error_code(),
 						'attempts' => absint( $error_data['attempts'] ?? 0 ),
 						'candidates' => absint( $error_data['candidates'] ?? 0 ),
+						'http_status' => absint( $error_data['http_status'] ?? 0 ),
+						'transport_code' => sanitize_key( $error_data['transport_code'] ?? '' ),
 						'next_offset' => absint( $error_data['next_offset'] ?? 0 ),
 						'fingerprint' => (string) ( $error_data['fingerprint'] ?? '' ),
 						'policy' => self::PRODUCT_ASSIGNMENT_POLICY,
@@ -971,12 +1032,18 @@ final class TaxoCommerce_Images_Assignment {
 	 * Download at most ONE local image for the product. Three URL attempts
 	 * per batch, continuing until the exact product's sources are exhausted.
 	 */
-	private static function import_supplier_image( $id ) {
+	private static function import_supplier_image( $id, $selection = '' ) {
 		if ( ! self::editable_target( 'product', $id ) || ! current_user_can( 'upload_files' ) || self::has_image( 'product', $id ) ) {
 			return new WP_Error( 'tci_supplier_permission', 'No se puede importar la imagen de este producto.' );
 		}
 		$urls = self::supplier_urls( $id );
 		if ( ! $urls ) { return new WP_Error( 'tci_supplier_missing', 'Sin imagen activa del proveedor.' ); }
+		if ( '' !== $selection ) {
+			$urls = array_values( array_filter( $urls, static function ( $url ) use ( $selection ) {
+				return hash_equals( hash( 'sha256', $url ), $selection );
+			} ) );
+			if ( ! $urls ) { return new WP_Error( 'tci_supplier_selection', __( 'La imagen ya no está asociada a este producto.', 'taxocommerce-images' ) ); }
+		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -986,7 +1053,7 @@ final class TaxoCommerce_Images_Assignment {
 		// Resume the same gallery after each bounded slice.
 		$fingerprint = hash( 'sha256', implode( "\n", $urls ) );
 		$previous = get_post_meta( $id, '_taxocommerce_images_supplier_assignment', true );
-		$resume = is_array( $previous ) && 'searching' === ( $previous['status'] ?? '' ) && self::PRODUCT_ASSIGNMENT_POLICY === (int) ( $previous['policy'] ?? 0 ) && $fingerprint === ( $previous['fingerprint'] ?? '' );
+		$resume = '' === $selection && is_array( $previous ) && 'searching' === ( $previous['status'] ?? '' ) && self::PRODUCT_ASSIGNMENT_POLICY === (int) ( $previous['policy'] ?? 0 ) && $fingerprint === ( $previous['fingerprint'] ?? '' );
 		$offset = $resume ? min( count( $urls ) - 1, absint( $previous['next_offset'] ?? 0 ) ) : 0;
 		$attempts = $resume ? absint( $previous['attempts'] ?? 0 ) : 0;
 		$last_error = new WP_Error( 'tci_supplier_url', 'URL del proveedor no válida.' );
@@ -1000,7 +1067,10 @@ final class TaxoCommerce_Images_Assignment {
 				// file before attempting the next candidate from the same product.
 				$response = wp_safe_remote_get( $url, array( 'timeout' => 6, 'redirection' => 2, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => $max + 1 ) );
 				if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
-					$last_error = new WP_Error( 'tci_supplier_http', 'No se pudo descargar la imagen del proveedor.' );
+					$last_error = new WP_Error( 'tci_supplier_http', __( 'No se pudo descargar la imagen del proveedor.', 'taxocommerce-images' ), array(
+						'http_status' => is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response ),
+						'transport_code' => is_wp_error( $response ) ? sanitize_key( $response->get_error_code() ) : '',
+					) );
 					continue;
 				}
 				clearstatcache( true, $tmp );
@@ -1040,10 +1110,11 @@ final class TaxoCommerce_Images_Assignment {
 		// Return a stable error code plus attempts, without exposing supplier
 		// URLs or changing the product's external gallery.
 		$next_offset = $offset + 3;
+		$details = array_merge( (array) $last_error->get_error_data(), array( 'attempts' => $attempts, 'candidates' => count( $urls ) ) );
 		if ( $next_offset < count( $urls ) ) {
-			return new WP_Error( 'tci_supplier_more', $last_error->get_error_message(), array( 'attempts' => $attempts, 'candidates' => count( $urls ), 'next_offset' => $next_offset, 'fingerprint' => $fingerprint ) );
+			return new WP_Error( 'tci_supplier_more', $last_error->get_error_message(), array_merge( $details, array( 'next_offset' => $next_offset, 'fingerprint' => $fingerprint ) ) );
 		}
-		return new WP_Error( $last_error->get_error_code(), $last_error->get_error_message(), array( 'attempts' => $attempts, 'candidates' => count( $urls ) ) );
+		return new WP_Error( $last_error->get_error_code(), $last_error->get_error_message(), $details );
 	}
 
 	private static function process_key( $scope ) {
