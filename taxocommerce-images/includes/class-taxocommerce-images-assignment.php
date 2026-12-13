@@ -18,7 +18,7 @@ final class TaxoCommerce_Images_Assignment {
 
 	const PAGE_SIZE  = 25;
 	const BULK_LIMIT = 25;
-	const PRODUCT_ASSIGNMENT_POLICY = 3;
+	const PRODUCT_ASSIGNMENT_POLICY = 4;
 
 	/**
 	 * Register explicit, authenticated administrator actions.
@@ -801,7 +801,20 @@ final class TaxoCommerce_Images_Assignment {
 				$attachment = self::import_supplier_image( $id );
 				if ( is_wp_error( $attachment ) ) {
 					$error_data = $attachment->get_error_data();
-					update_post_meta( $id, '_taxocommerce_images_supplier_assignment', array( 'status' => 'pending', 'code' => $attachment->get_error_code(), 'attempts' => is_array( $error_data ) ? absint( $error_data['attempts'] ?? 0 ) : 0, 'at' => current_time( 'mysql' ) ) );
+					$error_data = is_array( $error_data ) ? $error_data : array();
+					$more = 'tci_supplier_more' === $attachment->get_error_code();
+					update_post_meta( $id, '_taxocommerce_images_supplier_assignment', array(
+						'status' => $more ? 'searching' : 'pending',
+						'code' => $attachment->get_error_code(),
+						'attempts' => absint( $error_data['attempts'] ?? 0 ),
+						'candidates' => absint( $error_data['candidates'] ?? 0 ),
+						'next_offset' => absint( $error_data['next_offset'] ?? 0 ),
+						'fingerprint' => (string) ( $error_data['fingerprint'] ?? '' ),
+						'policy' => self::PRODUCT_ASSIGNMENT_POLICY,
+						'at' => current_time( 'mysql' ),
+					) );
+					// Do not advance the product cursor before exhausting its gallery.
+					if ( $more ) { break; }
 					$attachment = 0;
 				}
 			}
@@ -825,13 +838,14 @@ final class TaxoCommerce_Images_Assignment {
 	 * from its own accepted inventory. Never guess by title, SKU or category.
 	 *
 	 * @param int $id WooCommerce product ID.
-	 * @return string[] Candidate URLs, ordered, deduplicated and bounded.
+	 * @return string[] Candidate URLs, ordered and deduplicated for the exact product.
 	 */
 	public static function supplier_urls( $id ) {
 		$id = absint( $id );
 		if ( ! $id ) { return array(); }
 		$schema = self::supplier_image_schema();
 		$registered = array();
+		$catalog_rows = self::catalog_image_rows( $id );
 		if ( $schema ) {
 			global $wpdb;
 			$order = array();
@@ -844,21 +858,35 @@ final class TaxoCommerce_Images_Assignment {
 			foreach ( $schema['keys'] as $key ) {
 				if ( 'object_id' === $key && in_array( 'product_id', $schema['keys'], true ) ) {
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed optional predicate and allowlisted SQL ordering; all input values are prepared.
-					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s AND (product_id IS NULL OR product_id = 0)' . $order_sql . ' LIMIT 6', $schema['table'], $key, $id, 'active', '^[[:space:]]*https?://' ) );
+					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s AND (product_id IS NULL OR product_id = 0)' . $order_sql, $schema['table'], $key, $id, 'active', '^[[:space:]]*https?://' ) );
 				} else {
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed schema-key identifier and allowlisted SQL ordering; all input values are prepared.
-					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s' . $order_sql . ' LIMIT 6', $schema['table'], $key, $id, 'active', '^[[:space:]]*https?://' ) );
+					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s' . $order_sql, $schema['table'], $key, $id, 'active', '^[[:space:]]*https?://' ) );
 				}
 				foreach ( (array) $rows as $url ) {
 					$url = trim( (string) $url );
 					if ( preg_match( '#^https?://#i', $url ) && ! in_array( $url, $registered, true ) ) { $registered[] = $url; }
 				}
-			// Product ID is authoritative. Legacy object_id applies only when no
-			// active product_id images were found for this product.
-				if ( $registered ) { break; }
+			}
+			// A verified inventory row can own images before product_id is populated.
+			if ( in_array( 'catalog_row_id', $schema['columns'], true ) && in_array( 'product_id', $schema['keys'], true ) ) {
+				foreach ( $catalog_rows as $row ) {
+					if ( in_array( 'object_id', $schema['keys'], true ) ) {
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed predicates and allowlisted SQL ordering; all values are prepared.
+						$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE catalog_row_id = %d AND (product_id IS NULL OR product_id = 0 OR product_id = %d) AND (object_id IS NULL OR object_id = 0 OR object_id = %d) AND status = %s AND image_url REGEXP %s' . $order_sql, $schema['table'], absint( $row['id'] ), $id, $id, 'active', '^[[:space:]]*https?://' ) );
+					} else {
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed predicates and allowlisted SQL ordering; all values are prepared.
+						$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE catalog_row_id = %d AND (product_id IS NULL OR product_id = 0 OR product_id = %d) AND status = %s AND image_url REGEXP %s' . $order_sql, $schema['table'], absint( $row['id'] ), $id, 'active', '^[[:space:]]*https?://' ) );
+					}
+					foreach ( (array) $rows as $url ) {
+						$url = trim( (string) $url );
+						if ( preg_match( '#^https?://#i', $url ) ) { $registered[] = $url; }
+					}
+				}
 			}
 		}
-		$catalog = self::catalog_image_urls( $id );
+		$registered = array_values( array_unique( $registered ) );
+		$catalog = self::catalog_image_urls( $catalog_rows );
 		// Try the primary registry image first, then inventory variants, then
 		// the remaining registry images. A registry failure must not mask
 		// valid images already linked to this exact WooCommerce product.
@@ -868,14 +896,14 @@ final class TaxoCommerce_Images_Assignment {
 			array_slice( $registered, 1 ),
 			array_slice( $catalog, 2 )
 		) );
-		return array_slice( array_values( $urls ), 0, 8 );
+		return array_values( $urls );
 	}
 
 	/**
-	 * Read a bounded set of URLs from accepted inventory linked to this product.
-	 * Supports JSON arrays, newline-separated lists and legacy pipe lists.
+	 * Read accepted inventory rows linked by either direction of the exact ID.
+	 * An explicit forward link must not override another product's ownership.
 	 */
-	private static function catalog_image_urls( $id ) {
+	private static function catalog_image_rows( $id ) {
 		global $wpdb;
 		static $available = null;
 		$table = $wpdb->prefix . 'seo_proveedores_productos';
@@ -891,25 +919,38 @@ final class TaxoCommerce_Images_Assignment {
 		}
 		if ( ! $available ) { return array(); }
 		$selected = absint( get_post_meta( $id, '_seo_proveedor_catalogo_id', true ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Only accepted inventory rows of this exact product, bounded to three records.
-		$rows = $wpdb->get_col( $wpdb->prepare(
-			"SELECT imagenes FROM %i WHERE object_id=%d AND estado_seleccion IN ('aceptado','publicado','actualizar') AND imagenes IS NOT NULL AND imagenes<>'' ORDER BY (id=%d) DESC,id DESC LIMIT 3",
-			$table, absint( $id ), $selected
-		) );
-		if ( ! is_array( $rows ) || $wpdb->last_error ) { return array(); }
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Exact indexed product/catalog relationship, never another product's row.
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT id, imagenes FROM %i WHERE (object_id = %d OR (id = %d AND (object_id IS NULL OR object_id = 0))) AND estado_seleccion IN ('aceptado','publicado','actualizar') ORDER BY (id = %d) DESC, id DESC",
+			$table, absint( $id ), $selected, $selected
+		), ARRAY_A );
+		return is_array( $rows ) && ! $wpdb->last_error ? $rows : array();
+	}
+
+	/** Read every URL in the exact product's imported gallery, preserving order. */
+	private static function catalog_image_urls( $rows ) {
 		$urls = array();
-		foreach ( $rows as $value ) {
-			$decoded = json_decode( trim( (string) $value ), true );
-			$items = is_array( $decoded ) ? $decoded : preg_split( '/[\\r\\n|]+/', (string) $value );
-			foreach ( (array) $items as $item ) {
-				if ( ! is_string( $item ) ) { continue; }
-				$url = trim( $item );
-				if ( preg_match( '#^https?://#i', $url ) && ! in_array( $url, $urls, true ) ) { $urls[] = $url; }
-				if ( count( $urls ) >= 8 ) { break 2; }
+		$add = static function ( $item ) use ( &$urls ) {
+			if ( ! is_string( $item ) ) { return; }
+			$url = trim( $item );
+			if ( preg_match( '#^https?://#i', $url ) ) { $urls[ $url ] = $url; }
+		};
+		foreach ( $rows as $row ) {
+			$value = trim( (string) ( $row['imagenes'] ?? '' ) );
+			$decoded = json_decode( $value, true );
+			if ( is_array( $decoded ) ) {
+				array_walk_recursive( $decoded, $add );
+			} elseif ( is_string( $decoded ) ) {
+				$add( $decoded );
+			} else {
+				foreach ( preg_split( '#(?:[\r\n|]+|[,;]\s*(?=https?://))#i', $value ) as $item ) {
+					$add( $item );
+				}
 			}
 		}
-		return $urls;
+		return array_values( $urls );
 	}
+
 
 	/** Reuse an indexed exact duplicate only after checking its actual bytes. */
 	private static function matching_media( $digest ) {
@@ -927,8 +968,8 @@ final class TaxoCommerce_Images_Assignment {
 
 
 	/**
-	 * Download at most ONE local image for the product. Three bounded URL
-	 * attempts let an alternate supplier image recover from a broken primary.
+	 * Download at most ONE local image for the product. Three URL attempts
+	 * per batch, continuing until the exact product's sources are exhausted.
 	 */
 	private static function import_supplier_image( $id ) {
 		if ( ! self::editable_target( 'product', $id ) || ! current_user_can( 'upload_files' ) || self::has_image( 'product', $id ) ) {
@@ -942,9 +983,14 @@ final class TaxoCommerce_Images_Assignment {
 		$max = min( 8 * 1024 * 1024, wp_max_upload_size() );
 		if ( $max < 1 ) { return new WP_Error( 'tci_supplier_upload_limit', 'No hay espacio de subida disponible.' ); }
 		$extensions = array( 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp' );
-		$attempts = 0;
+		// Resume the same gallery after each bounded slice.
+		$fingerprint = hash( 'sha256', implode( "\n", $urls ) );
+		$previous = get_post_meta( $id, '_taxocommerce_images_supplier_assignment', true );
+		$resume = is_array( $previous ) && 'searching' === ( $previous['status'] ?? '' ) && self::PRODUCT_ASSIGNMENT_POLICY === (int) ( $previous['policy'] ?? 0 ) && $fingerprint === ( $previous['fingerprint'] ?? '' );
+		$offset = $resume ? min( count( $urls ) - 1, absint( $previous['next_offset'] ?? 0 ) ) : 0;
+		$attempts = $resume ? absint( $previous['attempts'] ?? 0 ) : 0;
 		$last_error = new WP_Error( 'tci_supplier_url', 'URL del proveedor no válida.' );
-		foreach ( array_slice( $urls, 0, 3 ) as $url ) {
+		foreach ( array_slice( $urls, $offset, 3 ) as $url ) {
 			if ( ! wp_http_validate_url( $url ) ) { continue; }
 			++$attempts;
 			$tmp = wp_tempnam( 'tci-product-image' );
@@ -993,6 +1039,10 @@ final class TaxoCommerce_Images_Assignment {
 		}
 		// Return a stable error code plus attempts, without exposing supplier
 		// URLs or changing the product's external gallery.
+		$next_offset = $offset + 3;
+		if ( $next_offset < count( $urls ) ) {
+			return new WP_Error( 'tci_supplier_more', $last_error->get_error_message(), array( 'attempts' => $attempts, 'candidates' => count( $urls ), 'next_offset' => $next_offset, 'fingerprint' => $fingerprint ) );
+		}
 		return new WP_Error( $last_error->get_error_code(), $last_error->get_error_message(), array( 'attempts' => $attempts, 'candidates' => count( $urls ) ) );
 	}
 

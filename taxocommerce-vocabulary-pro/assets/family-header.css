@@ -1,0 +1,30 @@
+.tc-family-hero{position:relative;display:grid;grid-template-columns:74px minmax(220px,1.1fr) minmax(300px,1.65fr) max-content;gap:18px;align-items:center;min-height:155px;margin:18px 20px 17px 0;padding:26px 30px;overflow:hidden;box-sizing:border-box;color:#17243b;border:1px solid #dfe6ef;border-left:4px solid #1769de;border-radius:13px;background:linear-gradient(110deg,#fff 0%,#f7faff 70%,#e9f1ff 100%);box-shadow:0 3px 14px rgba(20,45,85,.055)}
+.tc-family-hero *{box-sizing:border-box}
+.tc-family-hero__emblem{z-index:1;display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#e7f0ff;color:#1769de}
+.tc-family-hero__emblem .dashicons{width:43px;height:43px;font-size:43px}
+.tc-family-hero__copy{position:relative;z-index:1;min-width:0}
+.tc-family-hero__eyebrow{margin:0 0 5px!important;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#7686a0}
+.tc-family-hero h1{margin:0 0 8px;font-size:29px;line-height:1.2;letter-spacing:-.035em;font-weight:750;color:#122038}
+.tc-family-hero__desc{margin:0!important;font-size:14px;line-height:1.6;color:#47576f}
+.tc-family-hero__link{display:inline-block;margin-top:9px;color:#145fc5;font-size:13px;line-height:1.5;text-decoration:underline;text-underline-offset:2px}
+.tc-family-hero__link:focus-visible{outline:2px solid #1769de;outline-offset:3px}
+.tc-family-hero__history-zone{position:relative;z-index:1;width:100%;min-width:0}
+.tc-family-history{width:100%;min-width:0;margin:0;border:1px solid #dfe6ef;border-radius:7px;background:#fff;color:#26354c}
+.tc-family-history summary{display:flex;align-items:center;min-height:44px;padding:11px 14px;cursor:pointer;font-size:13px;font-weight:600}
+.tc-family-history summary:focus-visible{outline:2px solid #1769de;outline-offset:2px}
+.tc-family-history__content{max-height:320px;overflow:auto;padding:14px;border-top:1px solid #e4e9f0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace}
+.tc-family-hero__meta{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:7px;justify-self:end;white-space:nowrap}
+.tc-family-hero__version,.tc-family-hero__updated{padding:5px 11px;border:1px solid #bdd4f5;border-radius:20px;background:#f1f6ff;color:#145fc5;font-size:12px;font-weight:700}
+.tc-family-hero__updated{border-color:#dfe6ef;background:#fff;color:#435369;font-weight:600}
+.tc-family-hero__art{position:absolute;right:45px;top:25px;width:150px;height:115px;transform:rotate(-30deg) skew(15deg);opacity:.16;pointer-events:none}
+.tc-family-hero__art i{position:absolute;display:block;width:68px;height:68px;border:2px solid #bbd5fc;background:#dae8ff;box-shadow:9px 11px 0 #e2ecff}
+.tc-family-hero__art i:nth-child(1){left:75px;top:0;background:#347ef0}
+.tc-family-hero__art i:nth-child(2){left:0;top:24px}
+.tc-family-hero__art i:nth-child(3){left:112px;top:77px}
+
+.wrap .tcv-pro-nav{display:flex;flex-wrap:wrap;gap:7px;border-bottom:1px solid #dfe6ef;padding:0 0 9px}
+.wrap .tcv-pro-nav .nav-tab{margin:0;background:#fff;border:1px solid #dfe6ef;border-radius:7px;padding:9px 14px;font-weight:650;color:#455572}
+.wrap .tcv-pro-nav .nav-tab-active{background:#e9f2ff;border-color:#b5d0f5;color:#115bc7}
+@media(max-width:1180px){.tc-family-hero{grid-template-columns:74px minmax(0,1fr) max-content}.tc-family-hero__copy{grid-column:2;grid-row:1}.tc-family-hero__meta{grid-column:3;grid-row:1}.tc-family-hero__history-zone{grid-column:2/4;grid-row:2}}
+@media(max-width:700px){.tc-family-hero{grid-template-columns:48px minmax(0,1fr);padding:20px 15px;gap:12px;margin-right:10px}.tc-family-hero__emblem{width:48px;height:48px;grid-column:1;grid-row:1}.tc-family-hero__emblem .dashicons{width:28px;height:28px;font-size:28px}.tc-family-hero h1{font-size:23px}.tc-family-hero__copy{grid-column:2;grid-row:1}.tc-family-hero__meta{grid-column:2;grid-row:2;justify-self:start;align-items:flex-start;white-space:normal}.tc-family-hero__history-zone{grid-column:1/-1;grid-row:3}.tc-family-hero__art{display:none}.tc-family-hero__updated{white-space:normal}}
+.tcv-wrap .tc-family-hero{margin-right:0}

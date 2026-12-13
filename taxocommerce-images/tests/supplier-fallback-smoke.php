@@ -1,5 +1,6 @@
 <?php
 /** Offline supplier fallback regression: no WordPress site or live HTTP calls. */
+define( 'ARRAY_A', 'ARRAY_A' );
 define( 'ABSPATH', sys_get_temp_dir() . '/tci-supplier-' . bin2hex( random_bytes( 6 ) ) . '/' );
 foreach ( array( ABSPATH, ABSPATH . 'wp-admin', ABSPATH . 'wp-admin/includes' ) as $dir ) { mkdir( $dir ); }
 foreach ( array( 'file.php', 'media.php', 'image.php' ) as $file ) { touch( ABSPATH . 'wp-admin/includes/' . $file ); }
@@ -58,6 +59,19 @@ class SupplierFixtureDB {
 		list( $query, $args ) = $prepared;
 		return 0 === strpos( $query, 'SHOW TABLES LIKE' ) && in_array( $args[0], array( 'wp_seo_supplier_images', 'wp_seo_proveedores_productos' ), true ) ? $args[0] : null;
 	}
+	public function get_results( $prepared, $format ) {
+		list( $query, $args ) = $prepared;
+		if ( false === strpos( $query, 'SELECT id, imagenes' ) ) { throw new RuntimeException( 'Unexpected SQL: ' . $query ); }
+		$result = array();
+		foreach ( $GLOBALS['catalog'] as $owner => $values ) {
+			foreach ( $values as $i => $value ) {
+				$row_id = $owner * 10 + $i;
+				if ( $owner === $args[1] || ( 0 === $owner && $row_id === $args[2] ) ) { $result[] = array( 'id' => $row_id, 'imagenes' => $value ); }
+			}
+		}
+		if ( 700 === $args[2] && false !== strpos( $query, 'object_id IS NULL OR object_id = 0' ) ) { $result[] = array( 'id' => 700, 'imagenes' => '{"gallery":[{"url":"https://example.test/forward.png"}]}' ); }
+		return $result;
+	}
 	public function get_col( $prepared ) {
 		list( $query, $args ) = $prepared;
 		if ( 0 === strpos( $query, 'SHOW COLUMNS' ) ) {
@@ -73,9 +87,9 @@ function verify_supplier( $condition, $message ) {
 	echo 'PASS: ' . $message . PHP_EOL;
 }
 $GLOBALS['wpdb'] = new SupplierFixtureDB();
-$GLOBALS['products'] = array_fill_keys( range( 101, 105 ), true );
+$GLOBALS['products'] = array_fill_keys( range( 101, 106 ), true );
 $GLOBALS['thumbnails'] = array( 103 => 777 );
-$GLOBALS['meta'] = array();
+$GLOBALS['meta'] = array( 106 => array( '_seo_proveedor_catalogo_id' => 700 ) );
 $GLOBALS['calls'] = array();
 $GLOBALS['attachments'] = array();
 $GLOBALS['registered'] = array(
@@ -104,8 +118,13 @@ try {
 	$none = $method->invoke( null, 104 );
 	verify_supplier( is_wp_error( $none ) && 'tci_supplier_missing' === $none->get_error_code(), 'product without any registered source remains pending' );
 	$failed = $method->invoke( null, 105 );
-	verify_supplier( is_wp_error( $failed ) && 3 === ( $failed->get_error_data()['attempts'] ?? 0 ), 'failed product is limited to three HTTP attempts' );
-	verify_supplier( 8 === count( $GLOBALS['calls'] ), 'no unrelated URL or additional image downloads' );
+	verify_supplier( is_wp_error( $failed ) && 'tci_supplier_more' === $failed->get_error_code() && 3 === ( $failed->get_error_data()['attempts'] ?? 0 ), 'first batch stops after three HTTP attempts without exhausting the gallery' );
+	$data = $failed->get_error_data();
+	$GLOBALS['meta'][105]['_taxocommerce_images_supplier_assignment'] = array_merge( $data, array( 'status' => 'searching', 'policy' => TaxoCommerce_Images_Assignment::PRODUCT_ASSIGNMENT_POLICY ) );
+	$failed = $method->invoke( null, 105 );
+	verify_supplier( is_wp_error( $failed ) && 'tci_supplier_http' === $failed->get_error_code() && 4 === ( $failed->get_error_data()['attempts'] ?? 0 ), 'next batch tries fourth URL and only then finishes' );
+	verify_supplier( 9 === count( $GLOBALS['calls'] ), 'no unrelated URL or repeated HTTP downloads' );
+	verify_supplier( array( 'https://example.test/forward.png' ) === TaxoCommerce_Images_Assignment::supplier_urls( 106 ), 'exact forward catalog link and nested JSON gallery are supported' );
 } finally {
 	foreach ( glob( ABSPATH . '*' ) as $item ) {
 		if ( is_dir( $item ) ) {
