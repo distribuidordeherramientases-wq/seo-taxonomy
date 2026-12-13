@@ -1,0 +1,7 @@
+= 0.1.1 (2026-12-13) =
+- Correct global constant prefixes for WordPress Plugin Check; preserve booking data, private access, and functionality. Authorized manual installation in STAGING via a separate target, without installing on Focazul or production in that run (#3583).
+
+= 0.1.0 (2026-12-13) =
+* Independent Pro pilot: native WooCommerce service metadata, work schedule, date/time selection, atomic InnoDB occupancy and cancellation.
+* Five optional private fictional services, private test page, admin calendar, logs, internal functionality/code checks, manuals and translations.
+* No orders, payments, real appointments or production use. Issue #3583.

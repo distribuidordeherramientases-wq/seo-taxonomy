@@ -1,0 +1,22 @@
+TAXOCOMMERCE BOOKINGS PRO — USER MANUAL
+0.1.1 | 2026-12-13 | Private pilot
+
+Requires WordPress 6.7+, PHP 7.4+, WooCommerce, InnoDB. No Core or Lite needed.
+Open Bookings Pro > Availability. Enter split shifts such as
+09:00-14:00,16:00-19:00; leave closed days empty. Use five-minute increments.
+Block dates or times with YYYY-MM-DD or YYYY-MM-DD HH:MM-HH:MM, one per line.
+Set notice and horizon; verify WordPress timezone. Existing reservations remain.
+In Services, click Create private pilot. Five private virtual simple products
+and a private page are created without editing existing products.
+In native WooCommerce General product data, enable reservable service and set
+duration, preparation and travel buffers. Prices are illustrative.
+Open customer booking pilot while logged in. Select service/date/time, then
+confirm. No order, payment, real appointment or email is created.
+Agenda/Reservations: day, week or month list; cancel a booking to release time.
+Autotest: read-only settings, storage and syntax checks; download JSON.
+WooCommerce > Status > Logs: source taxocommerce-bookings-pro.
+Use a private or password-protected test page; never grant blanket private page
+access merely to test. No public checkout. One shared resource, five-minute
+increments, 90-day maximum horizon, no DST transition days. Service selector
+limited to 100 private simple products; admin period list limited to 500 rows.
+Not for commercial use.
