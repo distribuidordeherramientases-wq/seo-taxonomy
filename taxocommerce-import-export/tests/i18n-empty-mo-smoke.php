@@ -21,11 +21,11 @@ foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
         throw new RuntimeException( 'Unexpected MO header in ' . $locale );
     }
     $count = $header['count'];
-    if ( 398 !== $count ) {
+    if ( 409 !== $count ) {
         throw new RuntimeException( 'Incomplete gettext catalog in ' . $locale );
     }
     $plural_keys = 0;
-    $required_translations = array( 'Páginas', 'Crear CSV por bloques', 'Detener importación actual', 'Descargar CSV terminado', 'No se pudo crear el CSV temporal.', 'Importar ZIP de Media', 'El ZIP no contiene media.csv.', 'Media · imágenes', 'Qué se transporta', 'Manual de usuario', 'Manual técnico', 'Code Check', 'Recommended action:' );
+    $required_translations = array( 'Páginas', 'Crear CSV por bloques', 'Detener importación actual', 'Descargar CSV terminado', 'No se pudo crear el CSV temporal.', 'Importar ZIP de Media', 'El ZIP no contiene media.csv.', 'Media · imágenes', 'Qué se transporta', 'Exportar CSV seleccionando campos', 'Importar CSV asignando columnas', 'Descargar CSV básico', 'Campos a exportar', 'Tipo de contenido', 'Leer columnas CSV', 'Imagen destacada (URL de Media)', 'Manual de usuario', 'Manual técnico', 'Code Check', 'Recommended action:' );
     $seen_translations = array();
     $expected_localizations = array(
         'es_ES' => 'El nombre del producto no puede quedar vacío.',
