@@ -71,16 +71,21 @@ class TCV_Classifier {
     }
 }
 class TCV_Classifier_Bulk {
+    public static function expected( $item ) {
+        // Product 1 has one candidate excluded by the fixture's eligibility rules.
+        return 1 === $item['product_id'] ? $item['labels'] : array_merge( $item['labels'], $item['attributes'] );
+    }
     public static function apply_product( $item ) {
         $id = $item['product_id'];
+        $eligible = count( self::expected( $item ) );
         if ( isset( $GLOBALS['fixture_applied'][$id] ) ) {
-            return array( 'applied' => 0, 'skipped' => 2, 'failed' => 0 );
+            return array( 'applied' => 0, 'skipped' => $eligible, 'failed' => 0 );
         }
         if ( $id === $GLOBALS['fixture_approval_failure'] ) {
-            return array( 'applied' => 0, 'skipped' => 0, 'failed' => 2 );
+            return array( 'applied' => 0, 'skipped' => 0, 'failed' => $eligible );
         }
         $GLOBALS['fixture_applied'][$id] = true;
-        return array( 'applied' => 2, 'skipped' => 0, 'failed' => 0 );
+        return array( 'applied' => $eligible, 'skipped' => 0, 'failed' => 0 );
     }
 }
 class Fixture_DB {
@@ -196,20 +201,20 @@ $old_batch = array( 'last_block' => array( 'processed'=>35,'seconds'=>1.86,'php_
 verify( 70 === TCV_Pro_Classifier_Run::effective_rows( $old_batch, TCV_Pro_Classifier_Run::budget(5) ), 'existing interrupted run ramps up gradually' );
 
 $approval = TCV_Pro_Classifier_Run::approve_batch( $done, 519 );
-verify( ! is_wp_error( $approval ) && 50 === $approval['processed'] && 100 === $approval['applied'], 'single action begins bounded approval for entire historical run' );
+verify( ! is_wp_error( $approval ) && 50 === $approval['processed'] && 99 === $approval['applied'] && 1 === $approval['excluded'], 'single action begins bounded approval for entire historical run' );
 verify( $approval === TCV_Pro_Classifier_Run::approval_state( $done['id'] ), 'approval cursor saved on server' );
 verify( is_wp_error( TCV_Pro_Classifier_Run::approve_batch( $done, 518 ) ), 'changed report size rejected' );
 $GLOBALS['fixture_approval_failure'] = 200;
 for ( $i = 0; $i < 20 && $approval['processed'] < 519; ++$i ) {
     $approval = TCV_Pro_Classifier_Run::approve_batch( $done, 519 );
 }
-verify( 519 === $approval['processed'] && 1036 === $approval['applied'] && 2 === $approval['failed'], 'all 519 report rows approved without loading pages, failures visible' );
+verify( 519 === $approval['processed'] && 1035 === $approval['applied'] && 2 === $approval['failed'] && 1 === $approval['excluded'], 'all 519 report rows approved without loading pages, failures visible' );
 $GLOBALS['fixture_approval_failure'] = 0;
 $approval = TCV_Pro_Classifier_Run::approve_batch( $done, 519, true );
 for ( $i = 0; $i < 20 && $approval['processed'] < 519; ++$i ) {
     $approval = TCV_Pro_Classifier_Run::approve_batch( $done, 519 );
 }
-verify( 519 === $approval['processed'] && 2 === $approval['applied'] && 1036 === $approval['skipped'] && 0 === $approval['failed'], 'explicit retry skips already applied proposals and applies prior failure' );
+verify( 519 === $approval['processed'] && 2 === $approval['applied'] && 1035 === $approval['skipped'] && 0 === $approval['failed'] && 1 === $approval['excluded'], 'explicit retry skips already applied proposals and applies prior failure' );
 verify( 519 === count( $GLOBALS['fixture_applied'] ) && 0 === TCV_Pro_Classifier_Run::approval_state( $filtered_done['id'] )['processed'], 'approval isolated to selected run' );
 
 $cron_job = job( 'cron-retry', $full );
