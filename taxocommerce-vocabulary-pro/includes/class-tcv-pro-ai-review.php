@@ -37,8 +37,8 @@ final class TCV_Pro_AI_Review {
             'Respond in the product language, using site_locale if unclear. Identify the product from declared data and cross-check stored attributes, categories, tags, concepts and proposals; never assume a proposal or assignment is true. ' .
             'Is the information internally correct and plausible? Does it fit the identified product type? Detect contradictions, irrelevant attributes, implausible values or units, negations, and facts wrongly attributed to accessories. ' .
             'Return two independent editorial ratings from 0 to 100: correctness (consistency and plausibility of supplied information) and homogeneity (fit with the product type and equivalent products). ' .
-            '100 means no material issue detected in adequate evidence; lower ratings reflect severity of detected issues, not the percentage of fields externally verified. Use null for a rating that cannot be assessed. ' .
-            'Category sample is optional naming context only, not a standard or source of target specifications. Products of the same type can differ; never require identical values or irrelevant attributes. Do not penalize absent, optional or truncated facts in these ratings; mark genuinely limited evidence as limited or insufficient. ' .
+            '100 means no material issue detected in adequate evidence; ratings are not percentages of externally verified facts. For a clear incorrect finding, correctness must not exceed 80 for high severity, 90 for medium, or 95 for low. Use the strictest applicable ceiling; a doubtful finding is not a proven error. Lower a rating only for issues relevant to that dimension. Use null when not assessable. ' .
+            'Homogeneity means semantic compatibility with the actual product type, NOT similarity or frequency in the category. A rare but valid variant, unusual voltage, special feature or distinct size is not an error merely because peers differ. A wrong numeric value can reduce correctness without proving the product is of another type. Category sample is optional naming context, never a standard or source of target specifications. Do not penalize absent, optional, inapplicable or truncated facts; mark genuinely limited evidence as limited or insufficient. ' .
             'Return up to five material anomalies, most serious first. Each must cite an allowed nonempty evidence_ref, exact row id for concepts/proposals/canonical_attributes/category_sample, otherwise 0; describe the precise issue and one feasible review action. ' .
             'Use incorrect for clear conflicts, doubtful for plausible concerns not proven; missing only for an essential fact needed to resolve a material ambiguity. Never invent a replacement value. If no material issue, findings=[]. ' .
             'coherent requires adequate evidence, two assessed ratings and no findings. insufficient evidence requires null ratings. ' .
@@ -141,6 +141,8 @@ final class TCV_Pro_AI_Review {
             return false;
         }
         $refs = self::schema()['properties']['findings']['items']['properties']['evidence_ref']['enum'];
+        $correctness_ceiling = 100;
+        $ceilings = array( 'high' => 80, 'medium' => 90, 'low' => 95 );
         foreach ( $value['findings'] as $finding ) {
             if ( ! self::has_keys( $finding, array( 'field', 'verdict', 'severity', 'reason', 'evidence_ref', 'evidence_id', 'suggestion' ) ) ||
                 ! in_array( $finding['verdict'], array( 'incorrect', 'doubtful', 'missing' ), true ) ||
@@ -152,8 +154,13 @@ final class TCV_Pro_AI_Review {
                 ! self::brief( $finding['suggestion'], 100 ) ) {
                 return false;
             }
+            // Enforce only consistency of clear errors with the supplied correctness rating.
+            // Do not turn uncertainty, rarity or a numeric error into a type mismatch.
+            if ( 'incorrect' === $finding['verdict'] ) {
+                $correctness_ceiling = min( $correctness_ceiling, $ceilings[ $finding['severity'] ] );
+            }
         }
-        return true;
+        return null === $value['scores']['correctness'] || $value['scores']['correctness'] <= $correctness_ceiling;
     }
 
     private static function has_keys( $value, $expected ) {
