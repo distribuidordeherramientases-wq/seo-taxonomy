@@ -63,6 +63,9 @@ final class TaxoCommerce_Templates_Body_Editor {
             'button'=>__( 'Botón', 'taxocommerce-templates' ),
             'spacer'=>__( 'Espaciador', 'taxocommerce-templates' ),
         );
+        if ('product' === self::family($route)) {
+            $labels['body_content'] = __('Descripción del producto', 'taxocommerce-templates');
+        }
         return array_intersect_key( $labels, self::types( $route ) );
     }
 
