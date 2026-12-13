@@ -4843,3 +4843,51 @@ msgstr "No se pudo leer la selección de productos para el inventario."
 #: modules/vocabulary/includes/class-tcv-manual.php
 msgid "En Productos, usa Exportar inventario de Vocabulary para descargar los atributos y etiquetas canónicos asignados a los productos publicados. Respeta categoría (incluidas las subcategorías), búsqueda y orden. En modo de bloque único exporta el primer bloque; en modo continuo, toda la selección. No modifica los ciclos de auditoría o mejora. Comprueba complete y los recuentos del JSON. El archivo es informativo y no se importa como catálogo portable."
 msgstr "En Productos, usa Exportar inventario de Vocabulary para descargar los atributos y etiquetas canónicos asignados a los productos publicados. Respeta categoría (incluidas las subcategorías), búsqueda y orden. En modo de bloque único exporta el primer bloque; en modo continuo, toda la selección. No modifica los ciclos de auditoría o mejora. Comprueba complete y los recuentos del JSON. El archivo es informativo y no se importa como catálogo portable."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Revisar muestra de propuestas"
+msgstr "Revisar muestra de propuestas"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "¿Aprobar todas las propuestas vigentes de este recorrido? Comprueba la muestra antes de continuar."
+msgstr "¿Aprobar todas las propuestas vigentes de este recorrido? Comprueba la muestra antes de continuar."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Aprobación del recorrido finalizada. Recarga para consultar el resultado."
+msgstr "Aprobación del recorrido finalizada. Recarga para consultar el resultado."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Aprobar y aplicar todas las propuestas pendientes"
+msgstr "Aprobar y aplicar todas las propuestas pendientes"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Reintentar aprobación"
+msgstr "Reintentar aprobación"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "2. Revisar y aprobar propuestas"
+msgstr "2. Revisar y aprobar propuestas"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Pausa el escaneo o espera a que termine. La aprobación recorre todas las propuestas del recorrido seleccionado; la muestra es opcional. Mantén esta pantalla abierta durante la aprobación. Si se interrumpe, el avance se conserva."
+msgstr "Pausa el escaneo o espera a que termine. La aprobación recorre todas las propuestas del recorrido seleccionado; la muestra es opcional. Mantén esta pantalla abierta durante la aprobación. Si se interrumpe, el avance se conserva."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Reintento automático de programación WP-Cron."
+msgstr "Reintento automático de programación WP-Cron."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Próximo evento WP-Cron:"
+msgstr "Próximo evento WP-Cron:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "1. Proponer mejoras"
+msgstr "1. Proponer mejoras"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Clasificar todo ignora los filtros. Se proponen etiquetas y atributos en lotes adaptativos hasta finalizar. No se aplica ninguna propuesta automáticamente."
+msgstr "Clasificar todo ignora los filtros. Se proponen etiquetas y atributos en lotes adaptativos hasta finalizar. No se aplica ninguna propuesta automáticamente."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Revisión detallada y exportación (opcional)"
+msgstr "Revisión detallada y exportación (opcional)"

@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.12
+Stable tag: 0.1.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,7 @@ and unchanged. Only the integrated package OR the two originals may be active.
   Canonical writers use a non-blocking MySQL/MariaDB session advisory lock.
   The database must support GET_LOCK/RELEASE_LOCK; unsupported writes fail closed.
 * Native read-only content audit of products, categories, posts, pages and FAQs.
-* Classifier: choose all published products or filtered scope, then choose review block size and speed. Classification continues in dynamic PHP batches until complete. Pause or finish before loading a review block and explicitly approving it. Proposals and product texts remain unchanged until authorized approval of assignments.
+* Classifier: two steps. Select all published products or filtered scope and speed to generate proposals. Once paused or finished, review an optional sample and approve all still-valid proposals of the chosen run in one action. Keep the screen open for approval; progress persists if interrupted. Scans use WP-Cron with an authenticated admin-screen fallback and adaptive batches. Existing report and individual approval remain available. No product texts are changed.
 * Progressive Products selection: choose scope, block size, ordering and single or continuous mode. Both audit and improvement have their own durable cycle. Changing scope/order or explicitly restarting rebuilds the selection (at most 100,000 IDs). An exhausted cycle never silently repeats. Scores reflect the existing local quality index; they populate progressively on successful audits, not from historical sample reports.
 * Optional editorial AI proposals after approved classification: in Semantic AI review, select changed products or enter an ID; preview original data and budget, explicitly request a proposal, then compare the replacement fields with the original. Results are private product metadata, not content edits.
 * No external requests or automatic AI calls. Existing optional integrations
@@ -49,6 +49,10 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.13 =
+* Classifier in two steps (#3572): propose labels/attributes for the selected catalogue, then approve all still-valid proposals of the explicitly chosen stopped run from one button. Optional sample review, individual approval, legacy report/export and up to 20 historical runs are retained. The complete approval uses the existing fingerprint-checked canonical writer and its applied state (used by the editorial AI queue), with a server-owned persistent cursor and bounded authenticated requests; closing the page stops browser requests, and a subsequent click continues the stored position. Failed applications can be retried explicitly; applied/stale/conflicting proposals are skipped. No product text changes.
+* Recover transient WP-Cron could_not_set/duplicate_event errors for classifier scans without discarding existing progress. Retry on subsequent site requests, recheck concurrent scheduling, and let the open admin screen advance the same worker when eligible. Preserve the existing lock, duration, cooldown and memory limits. Classifier-only adaptive row ceilings 4/12/30/80/200 at speeds 1–5, gradual growth after an existing run. Display next scheduled event; previous terminal scheduling errors can be resumed once after upgrade. Auditor workload and AI remain unchanged.
 
 = 0.1.12 =
 * Export a read-only canonical product inventory from Products, respecting scope, category (including descendants), search, order and single/continuous selection. A single block starts at the beginning of a fresh selection; continuous exports all selected products. Never advances or resets audit/improvement cycles. JSON includes ID/SKU, canonical attributes and semantic assignments, classification state, empty records and completeness counters. No audit, AI, writes or dependency on Import-Export Pro. Issue #3564.

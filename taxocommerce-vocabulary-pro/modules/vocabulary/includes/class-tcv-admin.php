@@ -158,7 +158,7 @@ final class TCV_Admin {
             $categories = array();
         }
 
-        echo '<div class="tcv-panel">' . '<h2>' . esc_html__( 'Clasificador', 'taxocommerce-vocabulary-pro' ) . '</h2>' . '<p>' . esc_html__( 'Clasifica los productos seleccionados y propone atributos y etiquetas para Vocabulary. No modifica los datos hasta aprobar las propuestas.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        echo '<div class="tcv-panel">' . '<h2>' . esc_html( $adaptive ? __( '1. Proponer mejoras', 'taxocommerce-vocabulary-pro' ) : __( 'Clasificador', 'taxocommerce-vocabulary-pro' ) ) . '</h2>' . '<p>' . esc_html__( 'Clasifica los productos seleccionados y propone atributos y etiquetas para Vocabulary. No modifica los datos hasta aprobar las propuestas.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="tcv-filter">';
         if ( $adaptive ) {
             echo '<input type="hidden" name="action" value="tcv_classifier_job"><input type="hidden" name="operation" value="start_classifier">';
@@ -198,11 +198,7 @@ final class TCV_Admin {
         }
         echo '</select></label>';
         if ( $adaptive ) {
-            echo '<label>' . esc_html__( 'Productos por bloque de revisión', 'taxocommerce-vocabulary-pro' ) . '<select name="review_size">';
-            foreach ( array( 10, 25, 50, 100 ) as $n ) {
-                echo '<option value="' . esc_attr( $n ) . '"' . selected( $filters['review_size'], $n, false ) . '>' . esc_html( $n ) . '</option>';
-            }
-            echo '</select></label><label>' . esc_html__( 'Velocidad', 'taxocommerce-vocabulary-pro' ) . '<select name="cpu_level">';
+            echo '<input type="hidden" name="review_size" value="' . esc_attr( $filters['review_size'] ) . '"><label>' . esc_html__( 'Velocidad', 'taxocommerce-vocabulary-pro' ) . '<select name="cpu_level">';
             for ( $level = 1; $level <= 5; ++$level ) {
                 echo '<option value="' . esc_attr( $level ) . '"' . selected( $job['level'] ?? 3, $level, false ) . '>' . esc_html( $level ) . '</option>';
             }
@@ -217,7 +213,7 @@ final class TCV_Admin {
         echo '<div class="tcv-filter-actions"><button class="button button-primary"' . disabled( $adaptive && $busy, true, false ) . '>' . esc_html__( 'Clasificar productos', 'taxocommerce-vocabulary-pro' ) . '</button></div>';
         echo '</form>';
         if ( $adaptive ) {
-            echo '<p class="description">' . esc_html__( 'Clasificar todo ignora los filtros. Se recorren todos los productos del ámbito y se proponen etiquetas y atributos. El bloque de revisión agrupa propuestas; los lotes PHP se ajustan a la velocidad, duración y recursos disponibles. No hay un límite de productos por ejecución.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+            echo '<p class="description">' . esc_html__( 'Clasificar todo ignora los filtros. Se proponen etiquetas y atributos en lotes adaptativos hasta finalizar. No se aplica ninguna propuesta automáticamente.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             if ( $busy && ! TCV_Pro_Classifier_Run::is_review( $job ) ) {
                 echo '<p>' . esc_html__( 'Hay una auditoría o mejora en curso. Finalízala o cancélala desde Productos antes de iniciar la clasificación.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             }
@@ -231,14 +227,15 @@ final class TCV_Admin {
         $report = TCV_Classifier::last_report();
         if ( $report ) {
             $export = wp_nonce_url( admin_url( 'admin-post.php?action=tcv_export_classifier_json' ), 'tcv_export_classifier_json' );
-            echo '<div class="tcv-panel"><h2>' . esc_html__( 'Último análisis filtrado', 'taxocommerce-vocabulary-pro' ) . '</h2><p>' . esc_html__( 'Procesados:', 'taxocommerce-vocabulary-pro' ) . ' <strong>' . esc_html( absint( $report['processed'] ?? 0 ) ) . '</strong> · ' . esc_html__( 'Generado:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) ( $report['generated_gmt'] ?? '' ) ) . ' UTC.</p>';
+            echo $adaptive ? '<details class="tcv-panel"><summary>' . esc_html__( 'Revisión detallada y exportación (opcional)', 'taxocommerce-vocabulary-pro' ) . '</summary>' : '<div class="tcv-panel"><h2>' . esc_html__( 'Último análisis filtrado', 'taxocommerce-vocabulary-pro' ) . '</h2>';
+            echo '<p>' . esc_html__( 'Procesados:', 'taxocommerce-vocabulary-pro' ) . ' <strong>' . esc_html( absint( $report['processed'] ?? 0 ) ) . '</strong> · ' . esc_html__( 'Generado:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) ( $report['generated_gmt'] ?? '' ) ) . ' UTC.</p>';
             echo '<p><a class="button" href="' . esc_url( $export ) . '" >' . esc_html__( 'Exportar JSON del análisis', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
             echo '<pre class="tcv-json">' . esc_html( wp_json_encode( (array) ( $report['filters'] ?? array() ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre>';
             if ( isset( $report['review_page'] ) ) {
                 echo '<p>' . esc_html__( 'Bloque de revisión', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( absint( $report['review_page'] ) . ' / ' . absint( $report['review_pages'] ) . ' · ' . $report['run_id'] ) . '</p>';
             }
             TCV_Classifier_Bulk::render( $report );
-            echo '</div>';
+            echo $adaptive ? '</details>' : '</div>';
         }
 
         $rows = TCV_Classifier::recent_proposals( 100 );
@@ -261,7 +258,8 @@ final class TCV_Admin {
                 $titles[ (int) $product->ID ] = (string) $product->post_title;
             }
         }
-        echo '<div class="tcv-panel">' . '<h2>' . esc_html__( 'Propuestas recientes', 'taxocommerce-vocabulary-pro' ) . '</h2>' . '<table class="widefat striped">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Producto', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Título', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Grupo', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Propuesta', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Estado', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Confianza', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Actualizado', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Revisión', 'taxocommerce-vocabulary-pro' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
+        echo $adaptive ? '<details class="tcv-panel"><summary>' . esc_html__( 'Propuestas recientes', 'taxocommerce-vocabulary-pro' ) . '</summary>' : '<div class="tcv-panel"><h2>' . esc_html__( 'Propuestas recientes', 'taxocommerce-vocabulary-pro' ) . '</h2>';
+        echo '<table class="widefat striped">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Producto', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Título', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Grupo', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Propuesta', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Estado', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Confianza', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Actualizado', 'taxocommerce-vocabulary-pro' ) . '</th>' . '<th>' . esc_html__( 'Revisión', 'taxocommerce-vocabulary-pro' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
         foreach ( $rows as $r ) {
             $product_id = absint( $r['product_id'] );
             $edit = get_edit_post_link( $product_id );
@@ -287,7 +285,7 @@ final class TCV_Admin {
             }
             echo '</td></tr>';
         }
-        echo '</tbody></table></div>';
+        echo '</tbody></table>' . ( $adaptive ? '</details>' : '</div>' );
 
         $novel = TCV_Classifier::unmapped_terms( 25 );
         if ( $novel ) {

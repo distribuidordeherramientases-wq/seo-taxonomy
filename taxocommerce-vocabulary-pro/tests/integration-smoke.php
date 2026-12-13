@@ -73,7 +73,7 @@ if ( 'clean' !== $scenario ) {
 do_action('plugins_loaded');
 tcvp_assert( array() === $GLOBALS['tcvp_translations'], 'internal services trigger no translations before init' );
 tcvp_assert( class_exists('TCV_Classifier') && class_exists('TaxoCommerce\\Auditor\\Rules'), 'both native modules loaded from the integrated package' );
-tcvp_assert( has_action('admin_post_tcv_classifier_load_review') && class_exists('TCV_Pro_Classifier_Run'), 'adaptive classifier registers review loader without another worker' );
+tcvp_assert( has_action('admin_post_tcv_classifier_load_review') && has_action('wp_ajax_tcv_classifier_run_approve') && has_action('wp_ajax_tcv_classifier_run_tick') && class_exists('TCV_Pro_Classifier_Run'), 'adaptive classifier registers review loader without another worker' );
 tcvp_assert( 1 === count($GLOBALS['tcvp_hooks']['tcv_classifier_catalogue_step']) && 1 === count($GLOBALS['tcvp_hooks']['taxocommerce_auditor_process_batch']), 'exactly one callback per worker' );
 tcvp_assert( has_filter('taxocommerce_vocabulary_linguistic_relations') && has_filter('taxocommerce_auditor_inspect_product_for_enrichment'), 'existing consumer hooks preserved' );
 tcvp_assert( ! has_filter('taxocommerce_auditor_product_audit_busy'), 'no cross-reader blocker registered' );
@@ -86,7 +86,7 @@ $html = ob_get_clean();
 tcvp_assert( false !== strpos($html,'Productos') && false !== strpos($html,'Atributos') && false !== strpos($html,'Clasificador') && false === strpos($html,'Revisar propuestas') && false !== strpos($html,'FAQs') && 1 === substr_count($html,'nav-tab-active'), 'shared navigation includes both modules with one selected tab' );
 $classifier_admin = file_get_contents( dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-admin.php' );
 $classifier_screen = substr( $classifier_admin, strpos( $classifier_admin, 'private static function classifier()' ), strpos( $classifier_admin, 'public static function analyze_filtered()' ) - strpos( $classifier_admin, 'private static function classifier()' ) );
-tcvp_assert( false === strpos( $classifier_screen, 'Auditar y mejorar productos' ) && false !== strpos( $classifier_screen, 'Clasificar productos' ) && false !== strpos( $classifier_screen, 'Productos por bloque de revisión' ) && false !== strpos( $classifier_screen, 'start_classifier' ) && false !== strpos( $classifier_screen, 'tcv_analyze_filtered' ), 'Classifier UI is separate from product auditing and retains its proposal action' );
+tcvp_assert( false === strpos( $classifier_screen, 'Auditar y mejorar productos' ) && false !== strpos( $classifier_screen, 'Clasificar productos' ) && false !== strpos( $classifier_screen, '1. Proponer mejoras' ) && false !== strpos( $classifier_screen, 'start_classifier' ) && false !== strpos( $classifier_screen, 'tcv_analyze_filtered' ), 'Classifier UI is separate from product auditing and retains its proposal action' );
 TCV_Pro::activate();
 tcvp_assert( 0 === $GLOBALS['tcvp_writes'], 'existing schema version activates without changing data' );
 $GLOBALS['tcvp_options']['tcv_classifier_catalogue_job'] = array('id'=>'fixture','status'=>'running','cursor'=>25,'total'=>50);
