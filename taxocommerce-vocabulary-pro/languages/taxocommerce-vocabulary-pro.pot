@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.15\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4676,4 +4676,72 @@ msgstr ""
 
 #: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
 msgid "Clasificación"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Respuesta JSON inválida o incompatible con el contrato actual."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No se pudo guardar el diagnóstico. Vuelve a intentarlo."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Respuesta manual registrada sin consumir créditos de IA."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Importar respuesta JSON sin IA"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Rellena response dentro de manual_response_envelope del JSON descargado. Conserva el identificador, la versión y la huella. Importa solo ese objeto, no toda la consulta. Solo se registra un diagnóstico."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Archivo JSON de respuesta (opcional)"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No se pudo leer el archivo JSON (máximo 16 KB)."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Importar y validar respuesta JSON"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Histórico de valoraciones del producto"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Respuesta manual"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Consulta IA"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Datos modificados durante la consulta"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Cada dimensión tiene cinco comprobaciones: 0 si falla, 10 si es parcial o incierta, 20 si es suficiente. La puntuación global es ponderada."
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Peor valoración histórica IA primero (contrato actual)"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Histórico"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "¿El contenido es específico, útil y coherente con la terminología de la categoría?"
+msgstr ""
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No se pudo guardar el diagnóstico en el histórico; se conserva en esta selección."
 msgstr ""

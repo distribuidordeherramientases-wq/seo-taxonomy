@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.15\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.16\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4953,3 +4953,71 @@ msgstr "All categories"
 #: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
 msgid "Clasificación"
 msgstr "Classification"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Respuesta JSON inválida o incompatible con el contrato actual."
+msgstr "Invalid JSON response or incompatible with the current contract."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No se pudo guardar el diagnóstico. Vuelve a intentarlo."
+msgstr "Could not save the diagnosis. Try again."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Respuesta manual registrada sin consumir créditos de IA."
+msgstr "Manual response recorded without consuming AI credits."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Importar respuesta JSON sin IA"
+msgstr "Import JSON response without AI"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Rellena response dentro de manual_response_envelope del JSON descargado. Conserva el identificador, la versión y la huella. Importa solo ese objeto, no toda la consulta. Solo se registra un diagnóstico."
+msgstr "Fill response inside manual_response_envelope in the downloaded JSON. Keep the ID, version and digest. Import only that object, not the entire request. Only a diagnosis is recorded."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Archivo JSON de respuesta (opcional)"
+msgstr "JSON response file (optional)"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No se pudo leer el archivo JSON (máximo 16 KB)."
+msgstr "Could not read the JSON file (maximum 16 KB)."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Importar y validar respuesta JSON"
+msgstr "Import and validate JSON response"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Histórico de valoraciones del producto"
+msgstr "Product rating history"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Respuesta manual"
+msgstr "Manual response"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Consulta IA"
+msgstr "AI request"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Datos modificados durante la consulta"
+msgstr "Data changed during the request"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Cada dimensión tiene cinco comprobaciones: 0 si falla, 10 si es parcial o incierta, 20 si es suficiente. La puntuación global es ponderada."
+msgstr "Each dimension has five checks: 0 for failure, 10 for partial or uncertain, 20 for sufficient. The overall score is weighted."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Peor valoración histórica IA primero (contrato actual)"
+msgstr "Lowest historical AI rating first (current contract)"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Histórico"
+msgstr "Historical"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "¿El contenido es específico, útil y coherente con la terminología de la categoría?"
+msgstr "Is the content specific, useful and consistent with category terminology?"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "No se pudo guardar el diagnóstico en el histórico; se conserva en esta selección."
+msgstr "Could not save the diagnosis in history; it is retained in this selection."
