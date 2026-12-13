@@ -36,7 +36,8 @@ function current_user_can( ...$args ) { return $GLOBALS['permitted'] ?? true; }
 function get_locale() { return 'es_ES'; }
 function get_post( $id ) { return $GLOBALS['products'][ $id ] ?? null; }
 function wc_get_product( $id ) { return false; }
-function wp_get_post_terms( $id, $tax, $args ) { return 'product_cat' === $tax ? array( 'Baterias para moto' ) : array(); }
+function wp_get_post_terms( $id, $tax, $args ) { return 'product_cat' === $tax ? ( 'ids' === ( $args['fields'] ?? '' ) ? array( 7 ) : array( 'Baterias para moto' ) ) : array(); }
+function get_ancestors( ...$args ) { return array(); }
 function taxonomy_exists( $tax ) { return false; }
 function get_option( $key, $default = false ) { return $GLOBALS['opts'][ $key ] ?? $default; }
 function update_option( $key, $value, $autoload = false ) { $GLOBALS['opts'][ $key ] = $value; return true; }
@@ -86,6 +87,9 @@ class TCAI_Engine {
     public static function ledger() { return array( 'history' => array( array( 'plugin' => TCV_Pro_AI_Review::OWNER, 'operation' => TCV_Pro_AI_Review::OPERATION, 'input' => 135, 'output' => 170, 'estimated' => 55 ) ) ); }
     public static function execute( $owner, $name, $input ) {
         ++$GLOBALS['api_calls'];
+        if ( ! empty( $GLOBALS['change_during_api'] ) ) {
+            $GLOBALS['products'][5106]->post_content .= ' Cambio concurrente.';
+        }
         $payload = json_decode( $input, true );
         if ( $payload['current']['proposals'][0]['label'] !== 'Litio' ) {
             return new WP_Error( 'unexpected' );
@@ -111,6 +115,7 @@ check( is_array( TCAI_Engine::$contract ) && '4' === TCAI_Engine::$contract['ver
 $input = TCV_Pro_AI_Review::prepare( 5106 );
 check( is_array( $input ) && $input['declared']['title'] === 'Bateria AGM 12 V 4 Ah', 'read-only product identity extraction' );
 check( $input['current']['proposals'][0]['label'] === 'Litio', 'local hypotheses separate from declared facts' );
+check( 7 === $input['current']['category_sample_term_id'] && 2886 === $input['current']['category_sample'][0]['id'] && ! isset( $input['current']['category_sample'][0]['description'] ), 'bounded title-only peer comparison excludes target' );
 check( ! isset( $input['declared']['customer'] ) && strlen( wp_json_encode( $input ) ) < 11000, 'compact allowed fields only' );
 check( TCV_Pro_AI_Review::context_sufficient( $input ), 'product has enough facts for a useful review' );
 check( ! TCV_Pro_AI_Review::context_sufficient( TCV_Pro_AI_Review::prepare( 7777 ) ), 'sparse product blocked before spending' );
@@ -206,4 +211,10 @@ $manual = TCV_Pro_AI_Review::import_response( $envelope );
 check( ! is_wp_error( $manual ) && 'manual' === $manual['source'] && 0 === $manual['cost_micro_usd'] && 1 === $GLOBALS['api_calls'], 'manual answer independent from authorization and costs' );
 check( 'completed' === TCV_Pro_AI_Review::job()['status'] && 2 === count( TCV_Pro_AI_Review::history( 5106 ) ) && 73 === get_post_meta( 5106, TCV_Pro_AI_Review::LATEST_SCORE, true ) && $source_before === serialize( $GLOBALS['products'] ), 'manual diagnosis advances selection and stores private score only' );
 check( is_wp_error( TCV_Pro_AI_Review::import_response( $envelope ) ), 'completed selection cannot be replayed' );
+$GLOBALS['authorized'] = true;
+$GLOBALS['products'][5106]->post_excerpt .= ' Revision de prueba.';
+update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0, 'ids' => array( 5106 ), 'results' => array() ) );
+$GLOBALS['change_during_api'] = true;
+$stale_paid = TCV_Pro_AI_Review::step( TCV_Pro_AI_Review::simulate( 5106 )['request_fingerprint'] );
+check( ! is_wp_error( $stale_paid ) && 'stale' === $stale_paid['status'] && $stale_paid['evidence_changed'] && 2 === $GLOBALS['api_calls'] && 73 === get_post_meta( 5106, TCV_Pro_AI_Review::LATEST_SCORE, true ), 'concurrent source changes mark paid evidence stale without overwriting score' );
 echo "Semantic AI review smoke OK\n";

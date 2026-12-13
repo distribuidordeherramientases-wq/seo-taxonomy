@@ -450,10 +450,11 @@ final class TCV_Pro_AI_Review {
             return false;
         }
         $history = self::history( $id );
-        $key = hash( 'sha256', (string) wp_json_encode( array( $record['request_digest'], $record['source'], $record['result'] ) ) );
+        $key = hash( 'sha256', (string) wp_json_encode( array( $record['request_digest'], $record['source'], $record['model'] ?? '', ! empty( $record['evidence_changed'] ), $record['result'] ) ) );
         foreach ( $history as $existing ) {
             if ( $key === ( $existing['history_key'] ?? '' ) ) {
-                return true;
+                // Repair a failed scalar index from the newest non-stale evaluation.
+                return self::index_history( $id, $history );
             }
         }
         $record['history_key'] = $key;
@@ -462,9 +463,20 @@ final class TCV_Pro_AI_Review {
         if ( ! update_post_meta( $id, self::HISTORY, wp_slash( $history ) ) && $history !== self::history( $id ) ) {
             return false;
         }
-        // Separate scalar index for the historical-score filter; only v4 results use this key.
-        $score = (int) $record['score'];
-        return (bool) update_post_meta( $id, self::LATEST_SCORE, $score ) || (string) $score === (string) get_post_meta( $id, self::LATEST_SCORE, true );
+        return self::index_history( $id, $history );
+    }
+
+    /** Separate scalar index for the historical-score filter; only v4 results use this key. */
+    private static function index_history( $id, $history ) {
+        foreach ( array_reverse( $history ) as $record ) {
+            if ( ! empty( $record['evidence_changed'] ) ) {
+                continue;
+            }
+            $score = (int) $record['score'];
+            return (bool) update_post_meta( $id, self::LATEST_SCORE, $score ) || (string) $score === (string) get_post_meta( $id, self::LATEST_SCORE, true );
+        }
+        // A stale-only history is valid but must not create a score index.
+        return true;
     }
 
     /** Import only an explicit response to the next pending product; no AI dependency. */
@@ -690,6 +702,12 @@ final class TCV_Pro_AI_Review {
                 }
             }
             if ( isset( $record['result'] ) ) {
+                // The provider may have taken time while the product or category changed.
+                $current = self::prepare( $product_id );
+                $record['evidence_changed'] = is_wp_error( $current ) || ! hash_equals( $record['request_digest'], self::request_digest( $current ) );
+                if ( $record['evidence_changed'] ) {
+                    $record['status'] = 'stale';
+                }
                 // A failed history index must not hide a paid result or trigger another charge.
                 $record['history_saved'] = self::store_history( $record );
             }
@@ -720,12 +738,20 @@ final class TCV_Pro_AI_Review {
             $ids = self::select_ids( $limit, $ids_text, $category, $order );
             if ( ! $ids ) {
                 $message = __( 'La selección de productos está vacía o no es válida.', 'taxocommerce-vocabulary-pro' );
-            } elseif ( get_option( self::LOCK, false ) ) {
+            } elseif ( ! add_option( self::LOCK, 'locked', '', false ) ) {
                 $message = __( 'Ya hay una revisión en curso.', 'taxocommerce-vocabulary-pro' );
             } else {
-                update_option( self::JOB, array( 'status' => 'ready', 'ids' => $ids, 'cursor' => 0, 'results' => array(), 'created_at' => gmdate( 'c' ) ), false );
-                delete_transient( 'tcv_pro_ai_review_simulation_' . get_current_user_id() );
-                $message = __( 'Selección preparada. No se ha realizado ninguna llamada a IA.', 'taxocommerce-vocabulary-pro' );
+                try {
+                    $job = array( 'status' => 'ready', 'ids' => $ids, 'cursor' => 0, 'results' => array(), 'created_at' => gmdate( 'c' ) );
+                    if ( update_option( self::JOB, $job, false ) || self::job() === $job ) {
+                        delete_transient( 'tcv_pro_ai_review_simulation_' . get_current_user_id() );
+                        $message = __( 'Selección preparada. No se ha realizado ninguna llamada a IA.', 'taxocommerce-vocabulary-pro' );
+                    } else {
+                        $message = __( 'No se pudo preparar el ciclo de productos.', 'taxocommerce-vocabulary-pro' );
+                    }
+                } finally {
+                    delete_option( self::LOCK );
+                }
             }
         } elseif ( 'simulate' === $operation ) {
             $job = self::job();
@@ -791,18 +817,25 @@ final class TCV_Pro_AI_Review {
             return;
         }
         echo '<details><summary>' . esc_html__( 'Importar respuesta JSON sin IA', 'taxocommerce-vocabulary-pro' ) . '</summary>';
-        echo '<p>' . esc_html__( 'Rellena el objeto response de la plantilla de importación descargada, conservando el identificador, la versión y la huella de la consulta. Pega el JSON completo o selecciona un archivo. Solo se registra un diagnóstico.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        echo '<p>' . esc_html__( 'Rellena response dentro de manual_response_envelope del JSON descargado. Conserva el identificador, la versión y la huella. Importa solo ese objeto, no toda la consulta. Solo se registra un diagnóstico.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         self::form_begin( 'import' );
         echo '<p><label>' . esc_html__( 'Archivo JSON de respuesta (opcional)', 'taxocommerce-vocabulary-pro' ) . ' <input type="file" id="tcvp-ai-response-file" accept=".json,application/json" data-error="' . esc_attr__( 'No se pudo leer el archivo JSON (máximo 16 KB).', 'taxocommerce-vocabulary-pro' ) . '"></label></p>';
         echo '<textarea class="large-text code" id="tcvp-ai-response-text" name="review_response" rows="8" maxlength="16384" required></textarea>';
         submit_button( __( 'Importar y validar respuesta JSON', 'taxocommerce-vocabulary-pro' ), 'secondary' );
         echo '</form></details>';
+    }
+
+    private static function render_history( $product_id ) {
+        if ( ! current_user_can( 'edit_post', $product_id ) ) {
+            return;
+        }
         $history = self::history( $product_id );
         if ( $history ) {
             echo '<details><summary>' . esc_html__( 'Histórico de valoraciones del producto', 'taxocommerce-vocabulary-pro' ) . '</summary><ul>';
             foreach ( array_reverse( $history ) as $record ) {
                 $source = 'manual' === ( $record['source'] ?? '' ) ? __( 'Respuesta manual', 'taxocommerce-vocabulary-pro' ) : __( 'Consulta IA', 'taxocommerce-vocabulary-pro' );
-                echo '<li>' . esc_html( (string) ( $record['at'] ?? '' ) . ' · ' . $source . ' · ' . (string) ( $record['score'] ?? '' ) . '/100 · ' . (string) ( $record['result']['summary'] ?? '' ) ) . '</li>';
+                $state = ! empty( $record['evidence_changed'] ) ? ' · ' . __( 'Datos modificados durante la consulta', 'taxocommerce-vocabulary-pro' ) : '';
+                echo '<li>' . esc_html( (string) ( $record['at'] ?? '' ) . ' · ' . $source . ' · ' . (string) ( $record['score'] ?? '' ) . '/100' . $state . ' · ' . (string) ( $record['result']['summary'] ?? '' ) ) . '</li>';
             }
             echo '</ul></details>';
         }
@@ -865,7 +898,7 @@ final class TCV_Pro_AI_Review {
             echo '<details><summary>' . esc_html__( 'Productos seleccionados', 'taxocommerce-vocabulary-pro' ) . '</summary><table class="widefat striped"><thead><tr><th>' . esc_html__( 'Producto', 'taxocommerce-vocabulary-pro' ) . '</th><th>' . esc_html__( 'Puntuación local', 'taxocommerce-vocabulary-pro' ) . '</th><th>' . esc_html__( 'Valoración', 'taxocommerce-vocabulary-pro' ) . ' (IA)</th></tr></thead><tbody>';
             $scores = array();
             foreach ( (array) ( $job['results'] ?? array() ) as $record ) {
-                if ( isset( $record['result']['scores'] ) ) {
+                if ( isset( $record['result']['scores'] ) && empty( $record['evidence_changed'] ) ) {
                     $scores[ absint( $record['product_id'] ) ] = self::score( $record['result']['scores'] );
                 }
             }
@@ -873,7 +906,9 @@ final class TCV_Pro_AI_Review {
                 $selected_id = absint( $selected_id );
                 $local = get_post_meta( $selected_id, TCV_Pro_Product_Queue::SCORE, true );
                 $historic = get_post_meta( $selected_id, self::LATEST_SCORE, true );
-                echo '<tr><td>#' . esc_html( (string) $selected_id . ' ' . get_the_title( $selected_id ) ) . '</td><td>' . esc_html( is_numeric( $local ) ? (string) $local . '/100' : '—' ) . '</td><td>' . esc_html( isset( $scores[ $selected_id ] ) ? (string) $scores[ $selected_id ] . '/100' : ( is_numeric( $historic ) ? (string) $historic . '/100 (' . __( 'Histórico', 'taxocommerce-vocabulary-pro' ) . ')' : '—' ) ) . '</td></tr>';
+                echo '<tr><td>#' . esc_html( (string) $selected_id . ' ' . get_the_title( $selected_id ) );
+                self::render_history( $selected_id );
+                echo '</td><td>' . esc_html( is_numeric( $local ) ? (string) $local . '/100' : '—' ) . '</td><td>' . esc_html( isset( $scores[ $selected_id ] ) ? (string) $scores[ $selected_id ] . '/100' : ( is_numeric( $historic ) ? (string) $historic . '/100 (' . __( 'Histórico', 'taxocommerce-vocabulary-pro' ) . ')' : '—' ) ) . '</td></tr>';
             }
             echo '</tbody></table></details>';
             if ( 'ready' === ( $job['status'] ?? '' ) ) {
@@ -943,7 +978,14 @@ final class TCV_Pro_AI_Review {
                     $result = $row['result'] ?? array();
                     echo '<tr><td>#' . esc_html( (string) absint( $row['product_id'] ?? 0 ) ) . '</td>';
                     $source = ( $row['source'] ?? '' ) === 'manual' ? __( 'Respuesta manual', 'taxocommerce-vocabulary-pro' ) : ( ( $row['source'] ?? '' ) === 'provider' ? __( 'Consulta IA', 'taxocommerce-vocabulary-pro' ) : '' );
-                    echo '<td>' . esc_html( (string) ( $row['status'] ?? '' ) ) . '<br><small>' . esc_html( $source ) . '</small></td>';
+                    echo '<td>' . esc_html( (string) ( $row['status'] ?? '' ) ) . '<br><small>' . esc_html( $source ) . '</small>';
+                    if ( ! empty( $row['evidence_changed'] ) ) {
+                        echo '<p>' . esc_html__( 'Datos modificados durante la consulta', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                    }
+                    if ( isset( $row['history_saved'] ) && ! $row['history_saved'] ) {
+                        echo '<p>' . esc_html__( 'No se pudo guardar el diagnóstico en el histórico; se conserva en esta selección.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                    }
+                    echo '</td>';
                     echo '<td>' . esc_html( isset( $result['scores'] ) ? self::score( $result['scores'] ) . '/100' : '—' );
                     if ( isset( $result['scores'] ) ) {
                         echo '<br><small>' . esc_html( implode( ' · ', array_map(

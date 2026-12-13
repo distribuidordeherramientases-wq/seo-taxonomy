@@ -12,6 +12,8 @@ Unified canonical product knowledge, content audit and local improvement.
 
 == Description ==
 
+Semantic review v4: select published products by category, local quality or the last historical v4 rating. Download the complete request before spending. To use an external or manual answer, retain manual_response_envelope from the request and fill only its response object, then import that envelope from a JSON file or text. The current product, contract and evidence digest must match; invalid IDs, scores or evidence are rejected. The result is a diagnostic only, never a catalogue edit. Up to 20 private historical evaluations per product distinguish provider and manual origin. The category sample contains at most three peer titles and is not an authoritative catalogue standard. Older contract scores remain in their original records and are not compared as v4 scores.
+
 Vocabulary Pro is a private integration candidate of TaxoCommerce Vocabulary
 0.3.31 and TaxoCommerce Auditor 0.3.34. The original plugins remain independent
 and unchanged. Only the integrated package OR the two originals may be active.
