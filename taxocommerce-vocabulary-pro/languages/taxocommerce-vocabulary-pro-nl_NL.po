@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.12\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.15\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4922,3 +4922,115 @@ msgstr "Alles classificeren negeert de filters. Tags en attributen worden in ada
 #: includes/class-tcv-pro-classifier-run.php
 msgid "Revisión detallada y exportación (opcional)"
 msgstr "Gedetailleerde beoordeling en export (optioneel)"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "TaxoCommerce AI no instalado. Instálalo y actívalo para realizar consultas externas."
+msgstr "TaxoCommerce AI is niet geïnstalleerd. Installeer en activeer het voor externe verzoeken."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "TaxoCommerce AI instalado pero desactivado. Actívalo para realizar consultas externas."
+msgstr "TaxoCommerce AI is geïnstalleerd maar inactief. Activeer het voor externe verzoeken."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Vocabulary Pro no está autorizado. Autorízalo desde TaxoCommerce AI."
+msgstr "Vocabulary Pro is niet geautoriseerd. Autoriseer het in TaxoCommerce AI."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "La IA está deshabilitada por la configuración de WordPress."
+msgstr "AI is uitgeschakeld door de WordPress-configuratie."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Configuración de IA incompleta: revisa clave, modelo, tarifas y presupuesto."
+msgstr "Onvolledige AI-configuratie: controleer sleutel, model, tarieven en budget."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Presupuesto de IA insuficiente para la consulta de comprobación."
+msgstr "Onvoldoende AI-budget voor de controleaanvraag."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "IA autorizada y preparada localmente. El coste real se comprueba por producto; no se ha probado la conexión externa."
+msgstr "AI geautoriseerd en lokaal gereed. De werkelijke kosten worden per product gecontroleerd; de externe verbinding is niet getest."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Integración de IA incompatible o no registrada. Revisa las versiones y la configuración."
+msgstr "AI-integratie incompatibel of niet geregistreerd. Controleer versies en configuratie."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "La preparación, visualización y descarga local del JSON no consume créditos ni requiere conexión con IA."
+msgstr "Lokaal voorbereiden, bekijken en downloaden van JSON kost geen credits en vereist geen AI-verbinding."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Previsualizar consulta JSON completa (sin coste)"
+msgstr "Volledig JSON-verzoek bekijken (gratis)"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Incluye instrucciones exactas, datos y esquema de respuesta. La plantilla contiene campos pendientes de rellenar, no una respuesta generada. El envoltorio es para revisión manual, no se envía al proveedor."
+msgstr "Bevat exacte instructies, gegevens en het antwoordschema. De sjabloon bevat in te vullen velden, geen gegenereerd antwoord. De omhulling dient voor handmatige beoordeling en wordt niet naar de aanbieder verzonden."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Descargar consulta JSON completa (sin coste)"
+msgstr "Volledig JSON-verzoek downloaden (gratis)"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "La consulta ha cambiado o no está disponible. Vuelve a preparar el JSON."
+msgstr "Het verzoek is gewijzigd of niet beschikbaar. Bereid de JSON opnieuw voor."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Criterios de valoración (0-100)"
+msgstr "Beoordelingscriteria (0-100)"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Identidad del producto"
+msgstr "Productidentiteit"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Coherencia técnica"
+msgstr "Technische consistentie"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Calidad editorial"
+msgstr "Redactionele kwaliteit"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Completitud de la información"
+msgstr "Volledigheid van informatie"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Orden de selección"
+msgstr "Selectievolgorde"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Peor puntuación local primero"
+msgstr "Laagste lokale score eerst"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Mejor puntuación local primero"
+msgstr "Hoogste lokale score eerst"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Nunca auditados"
+msgstr "Nooit geaudit"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Auditoría más antigua"
+msgstr "Oudste audit"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Si introduces IDs explícitos, tienen prioridad sobre la categoría y el orden."
+msgstr "Expliciete ID’s hebben voorrang op categorie en sortering."
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Productos seleccionados"
+msgstr "Geselecteerde producten"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Puntuación local"
+msgstr "Lokale score"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Todas las categorías"
+msgstr "Alle categorieën"
+
+#: includes/class-tcv-pro-ai-request.php includes/class-tcv-pro-ai-review.php
+msgid "Clasificación"
+msgstr "Classificatie"

@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.14
+Stable tag: 0.1.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,7 @@ and unchanged. Only the integrated package OR the two originals may be active.
 * Native read-only content audit of products, categories, posts, pages and FAQs.
 * Classifier: two steps. Select all published products or filtered scope and speed to generate proposals. Once paused or finished, review an optional sample and approve all still-valid proposals of the chosen run in one action. Keep the screen open for approval; progress persists if interrupted. Scans use WP-Cron with an authenticated admin-screen fallback and adaptive batches. Existing report and individual approval remain available. No product texts are changed.
 * Progressive Products selection: choose scope, block size, ordering and single or continuous mode. Both audit and improvement have their own durable cycle. Changing scope/order or explicitly restarting rebuilds the selection (at most 100,000 IDs). An exhausted cycle never silently repeats. Scores reflect the existing local quality index; they populate progressively on successful audits, not from historical sample reports.
+* AI preparation: in Semantic AI review, check the local integration status, select a category/IDs and local-quality order, prepare the selection, preview/download the complete JSON for manual review and simulate the next product before sending. The editorial product preview also exports its full contract. The download includes blank response fields, not fabricated results. A real request still requires authorization and budget; no content is changed.
 * Optional editorial AI proposals after approved classification: in Semantic AI review, select changed products or enter an ID; preview original data and budget, explicitly request a proposal, then compare the replacement fields with the original. Results are private product metadata, not content edits.
 * No external requests or automatic AI calls. Existing optional integrations
   remain hook-based. New Analyst prioritisation is not part of this candidate.
@@ -49,6 +50,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.15 =
+* AI integration and free request preparation (#3574, #3581): show local availability and authorization per operation, including missing/inactive AI, WordPress opt-out, incomplete configuration and insufficient estimated budget. Export the exact operation instructions, input, response schema, parameters and a blank manual response template; no provider request or product changes. Semantic review includes bounded canonical attributes, category and local-quality sorting (explicit IDs override), selection scores, weighted rating criteria, and a fresh simulation before paid execution. Preserve editorial and semantic contracts separately; no manual response import, automatic requests or text writes.
 
 = 0.1.14 =
 * Classifier admin reliability (#3577): version the browser worker and stylesheet with the actual Vocabulary Pro release; enqueue the footer worker from the real screen as well as the admin hook, initialize even after DOM ready, retry transient transport/HTTP failures up to five times, and refresh next Cron event and last PHP batch with live progress. Existing job IDs, cursors, approvals, cooldown and classification rules unchanged.

@@ -59,6 +59,7 @@ class TCV_Local_Enrichment {
 }
 class TCV_Pro_AI_Review {
     const OWNER = 'fixture';
+    const OPERATION = 'product_semantic_review';
     public static function authorized() { return $GLOBALS['authorized']; }
     public static function prepare( $id ) {
         return array( 'declared' => array( 'sku' => 'BAT-4AH', 'brand' => array( 'VEVOR' ), 'attributes' => array() ),
@@ -104,6 +105,7 @@ $GLOBALS['answer'] = array( 'status' => 'proposal', 'title' => '', 'excerpt' => 
     'description' => '<p>Repuesto. No incluye cargador.</p>', 'reason' => 'Capacidad ya estructurada; se mantiene la variante.' );
 
 require dirname( __DIR__ ) . '/includes/class-tcv-pro-ai-editorial.php';
+require dirname( __DIR__ ) . '/includes/class-tcv-pro-ai-request.php';
 TCV_Pro_AI_Editorial::register_operation();
 check( '1' === TCAI_Engine::$contract['version'], 'independent editorial contract registered' );
 $ids = TCV_Pro_AI_Editorial::candidate_ids( 79200 );
@@ -112,6 +114,8 @@ check( array( 79266, 79292 ) === $ids && in_array( 'applied', $GLOBALS['query'][
 
 $json = TCV_Pro_AI_Editorial::prepare( 79266 );
 $payload = json_decode( $json, true );
+$bundle = TCV_Pro_AI_Request::bundle( TCV_Pro_AI_Editorial::OPERATION, 79266, $json );
+check( $bundle['input'] === $payload && $bundle['instructions'] === TCAI_Engine::$contract['instructions'] && $bundle['response_schema'] === TCAI_Engine::$contract['schema'] && null === $bundle['response_template_not_an_answer']['status'], 'editorial manual bundle exact contract without AI' );
 check( count( $payload['verified_applied'] ) === 1 && '4.000000' === $payload['verified_applied'][0]['attribute']['valor_numero'], 'actual stored attribute matches applied evidence' );
 check( $payload['original']['description'] === $GLOBALS['posts'][79266]->post_content && $GLOBALS['calls'] === 0, 'full HTML source and zero-cost preparation' );
 check( TCV_Pro_AI_Editorial::validate_response( $GLOBALS['answer'] ), 'valid editorial proposal' );

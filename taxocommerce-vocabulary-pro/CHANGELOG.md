@@ -1,3 +1,7 @@
+## [0.1.15] — 2026-12-13 — Semáforo y preparación de consulta IA (#3574, #3581)
+
+* AI integration and free request preparation (#3574, #3581): show local availability and authorization per operation, including missing/inactive AI, WordPress opt-out, incomplete configuration and insufficient estimated budget. Export the exact operation instructions, input, response schema, parameters and a blank manual response template; no provider request or product changes. Semantic review includes bounded canonical attributes, category and local-quality sorting (explicit IDs override), selection scores, weighted rating criteria, and a fresh simulation before paid execution. Preserve editorial and semantic contracts separately; no manual response import, automatic requests or text writes.
+
 ## [0.1.14] — 2026-12-13 — Carga del Clasificador y cabecera homogénea (#3577)
 
 * Classifier admin reliability (#3577): version the browser worker and stylesheet with the actual Vocabulary Pro release; enqueue the footer worker from the real screen as well as the admin hook, initialize even after DOM ready, retry transient transport/HTTP failures up to five times, and refresh next Cron event and last PHP batch with live progress. Existing job IDs, cursors, approvals, cooldown and classification rules unchanged.
