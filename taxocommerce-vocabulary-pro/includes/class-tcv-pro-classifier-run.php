@@ -14,6 +14,8 @@ final class TCV_Pro_Classifier_Run {
 
     public static function boot() {
         add_action( 'admin_post_tcv_classifier_load_review', array( __CLASS__, 'load_review' ) );
+        add_action( 'wp_ajax_tcv_classifier_run_tick', array( __CLASS__, 'tick' ) );
+        add_action( 'wp_ajax_tcv_classifier_run_approve', array( __CLASS__, 'approve_run' ) );
     }
 
     /** The review size is not a limit on the catalogue or a PHP batch size. */
@@ -77,13 +79,22 @@ final class TCV_Pro_Classifier_Run {
         return array_slice( $snapshot['ids'], absint( $job['processed'] ), max( 1, absint( $budget ) ) );
     }
 
+    /** Classifier-only ceilings; the Auditor retains its existing workload levels. */
+    public static function budget( $level ) {
+        $level = min( 5, max( 1, absint( $level ) ) );
+        $budget = TCV_Classifier_Batch::budget( $level );
+        $ceilings = array( 1 => 4, 2 => 12, 3 => 30, 4 => 80, 5 => 200 );
+        $budget['rows'] = $ceilings[ $level ];
+        return $budget;
+    }
+
     /** Adapt the next request to observed elapsed time and PHP CPU; never exceed the selected level. */
     public static function effective_rows( $job, $budget ) {
         $last = $job['last_block'] ?? array();
         $max = absint( $budget['rows'] );
         $done = absint( $last['processed'] ?? 0 );
-        if ( ! $done || (int) ( $last['budget']['max_rows'] ?? 0 ) !== $max ) {
-            return $max;
+        if ( ! $done ) {
+            return min( $max, 35 );
         }
         $seconds = max( 0.001, (float) ( $last['seconds'] ?? 0 ), (float) ( $last['php_cpu_seconds'] ?? 0 ) );
         return max( 1, min( $max, $done * 2, (int) floor( $done * 0.8 * $budget['seconds'] / $seconds ) ) );

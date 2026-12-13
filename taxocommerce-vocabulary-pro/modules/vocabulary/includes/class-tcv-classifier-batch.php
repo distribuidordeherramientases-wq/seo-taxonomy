@@ -128,8 +128,30 @@ final class TCV_Classifier_Batch {
     }
 
     private static function record_schedule_error( $job, $error ) {
+        $message = is_wp_error( $error ) ? $error->get_error_message() : __( 'WordPress no pudo crear el siguiente evento WP-Cron.', 'taxocommerce-vocabulary-pro' );
+        if ( class_exists( 'TCV_Pro_Classifier_Run', false ) && TCV_Pro_Classifier_Run::is_review( $job ) ) {
+            // Another request may have scheduled the same event while WordPress
+            // was updating the shared cron option. Do not stop a valid run.
+            if ( wp_next_scheduled( self::HOOK ) ) {
+                return;
+            }
+            $live = self::status();
+            if ( ( $live['id'] ?? '' ) !== ( $job['id'] ?? '' ) || 'running' !== ( $live['status'] ?? '' ) ||
+                    absint( $live['processed'] ?? 0 ) !== absint( $job['processed'] ?? 0 ) ) {
+                return;
+            }
+            $code = is_wp_error( $error ) ? $error->get_error_code() : 'could_not_set';
+            if ( in_array( $code, array( 'could_not_set', 'duplicate_event' ), true ) ) {
+                $live['cron_retry_at'] = time() + 30;
+                $live['cron_retries'] = absint( $live['cron_retries'] ?? 0 ) + 1;
+                $live['message'] = $message;
+                self::save( $live );
+                return;
+            }
+            $job = $live;
+        }
         $job['status']  = 'error';
-        $job['message'] = is_wp_error( $error ) ? $error->get_error_message() : __( 'WordPress no pudo crear el siguiente evento WP-Cron.', 'taxocommerce-vocabulary-pro' );
+        $job['message'] = $message;
         self::save( $job );
     }
 
@@ -146,9 +168,29 @@ final class TCV_Classifier_Batch {
         if ( is_array( $lock ) && isset( $lock['at'] ) && time() - absint( $lock['at'] ) < 300 ) {
             return;
         }
-        $scheduled = self::schedule( max( 5, self::cooldown( $job, time() ) ) );
-        if ( is_wp_error( $scheduled ) || ! $scheduled ) {
-            self::record_schedule_error( $job, $scheduled );
+        $review = class_exists( 'TCV_Pro_Classifier_Run', false ) && TCV_Pro_Classifier_Run::is_review( $job );
+        if ( $review && absint( $job['cron_retry_at'] ?? 0 ) > time() ) {
+            return;
+        }
+        $guard = $review ? self::acquire_write_guard() : false;
+        if ( $review && ! $guard ) {
+            return;
+        }
+        try {
+            // Recheck after obtaining the writer guard; avoid stale watchdog writes.
+            $job = self::status();
+            if ( 'running' !== ( $job['status'] ?? '' ) || wp_next_scheduled( self::HOOK ) ||
+                    ( $review && absint( $job['cron_retry_at'] ?? 0 ) > time() ) ) {
+                return;
+            }
+            $scheduled = self::schedule( max( 5, self::cooldown( $job, time() ) ) );
+            if ( is_wp_error( $scheduled ) || ! $scheduled ) {
+                self::record_schedule_error( $job, $scheduled );
+            }
+        } finally {
+            if ( $guard ) {
+                self::release_write_guard( $guard );
+            }
         }
     }
 
@@ -369,6 +411,7 @@ final class TCV_Classifier_Batch {
         } elseif ( 'resume' === $operation && in_array( $job['status'] ?? '', array( 'paused', 'error' ), true ) ) {
             $job['status'] = 'running';
             $job['message'] = '';
+            unset( $job['cron_retry_at'] );
             $job['updated_at'] = current_time( 'mysql', true );
             self::save( $job );
             $scheduled = self::schedule( max( 5, self::cooldown( $job, time() ) ) );
@@ -473,10 +516,15 @@ final class TCV_Classifier_Batch {
                 }
                 return;
             }
-            // A manual first step may have a pending five-second event.
-            // Replace it with the minimum cooldown of the actual block.
-            wp_clear_scheduled_hook( self::HOOK );
-            $budget = self::budget( $job['level'] ?? 2 );
+            // Review scans do not clear a valid scheduled event on every step.
+            // An early event will respect cooldown and arrange the next one.
+            if ( ! $classifier_review ) {
+                wp_clear_scheduled_hook( self::HOOK );
+            } elseif ( isset( $job['cron_retry_at'] ) ) {
+                unset( $job['cron_retry_at'] );
+                $job['message'] = '';
+            }
+            $budget = $classifier_review ? TCV_Pro_Classifier_Run::budget( $job['level'] ?? 2 ) : self::budget( $job['level'] ?? 2 );
             if ( $classifier_review ) {
                 $budget['max_rows'] = $budget['rows'];
                 $budget['rows'] = TCV_Pro_Classifier_Run::effective_rows( $job, $budget );
@@ -517,7 +565,7 @@ final class TCV_Classifier_Batch {
                         $job['status'] = $live['status'] ?? 'paused';
                         break;
                     }
-                    $active_budget = self::budget( $live['level'] ?? $job['level'] );
+                    $active_budget = $classifier_review ? TCV_Pro_Classifier_Run::budget( $live['level'] ?? $job['level'] ) : self::budget( $live['level'] ?? $job['level'] );
                     if ( microtime( true ) - $start >= min( $budget['seconds'], $active_budget['seconds'] ) ||
                         absint( $job['processed'] ) - $processed_before >= min( $budget['rows'], $active_budget['rows'] ) ) {
                         break;
