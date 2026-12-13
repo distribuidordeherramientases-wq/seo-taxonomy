@@ -1,0 +1,263 @@
+msgid ""
+msgstr "Project-Id-Version: TaxoCommerce Bookings Pro 0.1.0\nPOT-Creation-Date: 2026-12-13 00:00+0000\nLanguage: \nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Action"
+msgstr ""
+
+msgid "Activate this pilot separately on each site."
+msgstr ""
+
+msgid "Administrators and shop managers can test by default. Other authorized users need access to a protected page containing the shortcode."
+msgstr ""
+
+msgid "Agenda"
+msgstr ""
+
+msgid "Appointment start interval (minutes)"
+msgstr ""
+
+msgid "Authorized test user IDs (comma-separated)"
+msgstr ""
+
+msgid "Autotest"
+msgstr ""
+
+msgid "Availability"
+msgstr ""
+
+msgid "Available times"
+msgstr ""
+
+msgid "Blocked dates and times"
+msgstr ""
+
+msgid "Book a service"
+msgstr ""
+
+msgid "Booking storage could not be verified. No reservations are enabled."
+msgstr ""
+
+msgid "Bookings Pro"
+msgstr ""
+
+msgid "Bookings Pro requires a private virtual simple product during the pilot."
+msgstr ""
+
+msgid "Bookings Pro — private pilot"
+msgstr ""
+
+msgid "Cancel appointment"
+msgstr ""
+
+msgid "Cancelled"
+msgstr ""
+
+msgid "Confirm test appointment"
+msgstr ""
+
+msgid "Confirmed"
+msgstr ""
+
+msgid "Create five fictional private WooCommerce products and a private page. Existing products are not edited."
+msgstr ""
+
+msgid "Create private pilot"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Day"
+msgstr ""
+
+msgid "Download JSON report"
+msgstr ""
+
+msgid "Duration (minutes)"
+msgstr ""
+
+msgid "Enter valid five-minute multiples for service duration and buffers."
+msgstr ""
+
+msgid "Fictional test service. No real purchase, charge or appointment."
+msgstr ""
+
+msgid "Friday"
+msgstr ""
+
+msgid "Internal checks are not a substitute for official Plugin Check or a concurrent live database test."
+msgstr ""
+
+msgid "Invalid settings. Previous settings preserved."
+msgstr ""
+
+msgid "Last updated"
+msgstr ""
+
+msgid "Maximum advance booking (days)"
+msgstr ""
+
+msgid "Minimum advance notice (minutes)"
+msgstr ""
+
+msgid "Monday"
+msgstr ""
+
+msgid "Month"
+msgstr ""
+
+msgid "No appointments in this period."
+msgstr ""
+
+msgid "No available appointments on this date."
+msgstr ""
+
+msgid "No reservable pilot services."
+msgstr ""
+
+msgid "Occupied time"
+msgstr ""
+
+msgid "Official plugin page"
+msgstr ""
+
+msgid "One per line: YYYY-MM-DD or YYYY-MM-DD HH:MM-HH:MM. Existing reservations are preserved."
+msgstr ""
+
+msgid "Only private virtual simple products can be booked in this pilot."
+msgstr ""
+
+msgid "Open customer booking pilot"
+msgstr ""
+
+msgid "Permission denied."
+msgstr ""
+
+msgid "Pilot SKU conflicts with an existing product. No existing product was modified."
+msgstr ""
+
+msgid "Pilot services"
+msgstr ""
+
+msgid "Pilot — Basin installation"
+msgstr ""
+
+msgid "Pilot — Initial consultation"
+msgstr ""
+
+msgid "Pilot — Shower installation"
+msgstr ""
+
+msgid "Pilot — Tap installation"
+msgstr ""
+
+msgid "Pilot — Technical diagnosis"
+msgstr ""
+
+msgid "Preparation before (minutes)"
+msgstr ""
+
+msgid "Private pilot products and test page are available."
+msgstr ""
+
+msgid "Private pilot — one shared professional calendar; no real checkout or notifications."
+msgstr ""
+
+msgid "Private simulation. No orders, charges or real appointments."
+msgstr ""
+
+msgid "Private test. Access denied."
+msgstr ""
+
+msgid "Read-only functionality and code checks"
+msgstr ""
+
+msgid "Reservable service"
+msgstr ""
+
+msgid "Reservations"
+msgstr ""
+
+msgid "Result limited to 500 appointments. Select a smaller date range."
+msgstr ""
+
+msgid "Saturday"
+msgstr ""
+
+msgid "Service"
+msgstr ""
+
+msgid "Services"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "Show available times"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Sunday"
+msgstr ""
+
+msgid "TaxoCommerce Bookings Pro requires WooCommerce."
+msgstr ""
+
+msgid "Technical manual"
+msgstr ""
+
+msgid "Test appointment cancelled. Time released."
+msgstr ""
+
+msgid "Test appointment confirmed. No payment or order was created."
+msgstr ""
+
+msgid "Test user"
+msgstr ""
+
+msgid "The appointment is no longer available or storage could not be verified."
+msgstr ""
+
+msgid "The operation failed. Review the WooCommerce log."
+msgstr ""
+
+msgid "Thursday"
+msgstr ""
+
+msgid "Travel / cleanup after (minutes)"
+msgstr ""
+
+msgid "Tuesday"
+msgstr ""
+
+msgid "Use HH:MM-HH:MM, comma-separated for split shifts. Leave empty for closed days. Five-minute multiples only."
+msgstr ""
+
+msgid "User manual"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Version history and improvements"
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "Wednesday"
+msgstr ""
+
+msgid "Week"
+msgstr ""
+
+msgid "WooCommerce logs — source: taxocommerce-bookings-pro"
+msgstr ""
+
+msgid "Working hours"
+msgstr ""
