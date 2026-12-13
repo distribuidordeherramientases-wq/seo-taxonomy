@@ -288,6 +288,75 @@ class DeltaTests(unittest.TestCase):
             finally:
                 os.chdir(previous)
 
+    def test_bookings_explicit_focazul_scope_and_first_install(self):
+        import hashlib
+        import os
+        import json
+        slug = module.BOOKINGS_PILOT
+        with tempfile.TemporaryDirectory() as temp:
+            previous = os.getcwd()
+            os.chdir(temp)
+            try:
+                output = Path(temp) / "output"
+                folder = Path(slug)
+                folder.mkdir()
+                contents = {slug + ".php": b"<?php", "readme.txt": b"pilot"}
+                for name, data in contents.items():
+                    (folder / name).write_bytes(data)
+                with mock.patch.dict(os.environ, {
+                    "GITHUB_REPOSITORY": "shop/test",
+                    "GITHUB_TOKEN": "fake",
+                    "GITHUB_OUTPUT": str(output),
+                    "TAXOCOMMERCE_FULL_SYNC": "0",
+                    "TAXOCOMMERCE_TARGET_PLUGIN": slug,
+                }):
+                    with mock.patch.object(module, "git", return_value=b"a" * 40):
+                        with mock.patch.object(module, "last_successful_base", return_value="a" * 40):
+                            with mock.patch.object(module, "changed_files", return_value={"taxocommerce-core": ["taxocommerce-core.php"]}):
+                                module.plan()
+                        data = dict(line.split("=", 1) for line in output.read_text().splitlines())
+                        self.assertEqual(json.loads(data["slugs"]), [slug])
+                        with mock.patch.object(module, "plugin_source_files", return_value=list(contents)):
+                            self.assertEqual(module.selected_deploy_files("a" * 40, "a" * 40, slug), list(contents))
+                            with self.assertRaises(ValueError):
+                                module.selected_deploy_files("a" * 40, "a" * 40, "taxocommerce-core")
+                            with self.assertRaises(ValueError):
+                                module.selected_deploy_files("a" * 40, "a" * 40, slug, full=True)
+                            with mock.patch.object(module.ftplib, "FTP_TLS") as connect:
+                                module.deploy("a" * 40, "staging", slug)
+                                connect.assert_not_called()
+                    blocked = mock.Mock()
+                    module.upload_plugin(blocked, "staging", slug, list(contents), required=True)
+                    blocked.cwd.assert_not_called()
+                    blocked.mkd.assert_not_called()
+                    ftp = mock.Mock()
+                    ftp.pwd.return_value = "/authorized/focazul/wp-content/plugins/" + slug
+                    first = [True]
+                    def cwd(path):
+                        if first[0]:
+                            first[0] = False
+                            raise module.ftplib.error_perm("550 absent")
+                    ftp.cwd.side_effect = cwd
+                    probes = {}
+                    def remote_hash(instance, name):
+                        probes[name] = probes.get(name, 0) + 1
+                        return None if probes[name] == 1 else hashlib.sha256(contents[name]).hexdigest()
+                    with mock.patch.object(module, "plugin_source_files", return_value=list(contents)) as manifest:
+                        with mock.patch.object(module, "existing_file_hash", side_effect=remote_hash):
+                            module.upload_plugin(ftp, "focazul", slug, ["readme.txt"], required=True)
+                    ftp.mkd.assert_called_once_with(slug)
+                    manifest.assert_called_once_with(slug)
+                    self.assertEqual(ftp.storbinary.call_count, 2)
+                    with self.assertRaises(ValueError):
+                        module.remote_plugin_dir("production", slug)
+                with mock.patch.dict(os.environ, {"TAXOCOMMERCE_TARGET_PLUGIN": ""}):
+                    blocked = mock.Mock()
+                    module.upload_plugin(blocked, "focazul", slug, list(contents), required=False)
+                    blocked.cwd.assert_not_called()
+                    blocked.storbinary.assert_not_called()
+            finally:
+                os.chdir(previous)
+
     def test_ai_first_install_only_on_staging(self):
         import hashlib
         import os

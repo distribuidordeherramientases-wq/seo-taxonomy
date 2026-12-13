@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       target_plugin:
-        description: 'Plugin selectivo permitido: Core, Tasks, Dependiente o System Check'
+        description: 'Plugin selectivo; taxocommerce-bookings-pro se entrega exclusivamente en Focazul'
         required: false
         type: string
         default: ''
@@ -31,7 +31,7 @@ on:
         type: boolean
         default: false
       target_plugin:
-        description: 'Plugin selectivo: taxocommerce-system-check (o Core, Tasks, Dependiente)'
+        description: 'Plugin selectivo; taxocommerce-bookings-pro se entrega exclusivamente en Focazul'
         required: false
         type: string
         default: ''
@@ -765,7 +765,7 @@ jobs:
   ticketing-package:
     name: Publish verified Ticketing ZIP to STAGING and Focazul package repositories
     needs: verify
-    if: github.event_name == 'workflow_dispatch' && inputs.approve_deploy == true && needs.verify.result == 'success'
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_deploy == true && needs.verify.result == 'success' && inputs.target_plugin != 'taxocommerce-bookings-pro'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
