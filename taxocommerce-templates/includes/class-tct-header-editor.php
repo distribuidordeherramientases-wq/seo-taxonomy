@@ -7,6 +7,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/class-tct-style-model.php';
+require_once __DIR__ . '/class-taxocommerce-templates-body-editor.php';
 
 final class TCT_Header_Editor {
     const OPTION = 'tct_header_drafts_v1';
@@ -250,22 +251,29 @@ final class TCT_Header_Editor {
         $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin navigation.
         $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-        if ( 'taxocommerce-templates' !== $page || ! in_array( $tab, array( 'header', 'footer', 'styles', 'complements' ), true ) ) {
+        $body_design = 'taxocommerce-templates' === $page && 'designer' === $tab ? TaxoCommerce_Templates_Body_Editor::selected_design() : null;
+        if ( 'taxocommerce-templates' !== $page || ( ! $body_design && ! in_array( $tab, array( 'header', 'footer', 'styles', 'complements' ), true ) ) ) {
             return;
         }
         wp_enqueue_style( 'tct-header-editor', TCT_URL . 'assets/header-editor.css', array(), TCT_VERSION );
         if ( 'styles' === $tab ) {
             return;
         }
-        $part = 'complements' === $tab ? TCT_Complements::selected_part() : ( 'footer' === $tab ? 'footer' : 'header' );
-        wp_enqueue_media();
+        $part = $body_design ? 'body' : ( 'complements' === $tab ? TCT_Complements::selected_part() : ( 'footer' === $tab ? 'footer' : 'header' ) );
+        if (!$body_design) { wp_enqueue_media(); }
         wp_enqueue_script( 'tct-header-editor', TCT_URL . 'assets/header-editor.js', array(), TCT_VERSION, true );
         $configs = array();
         $publications = array();
         $draft_revisions = array();
-        foreach ( self::MARKETS as $market ) {
-            $configs[ $market ] = array( 'desktop' => self::config( $market, 'desktop', $part ), 'mobile' => self::config( $market, 'mobile', $part ) );
+        $markets = $body_design ? TCT_Designs::countries($body_design['countries']) : self::MARKETS;
+        foreach ( $markets as $market ) {
+            $configs[ $market ] = $body_design ? TaxoCommerce_Templates_Body_Editor::pair($body_design,$market)
+                : array( 'desktop' => self::config( $market, 'desktop', $part ), 'mobile' => self::config( $market, 'mobile', $part ) );
             $draft_revisions[ $market ] = hash( 'sha256', wp_json_encode( $configs[ $market ] ) );
+            if ($body_design) {
+                $publications[$market] = array('revision'=>$draft_revisions[$market]);
+                continue;
+            }
             $state = TCT_Header_Publication::state( $market, $part );
             $publications[ $market ] = array(
                 'revision' => $state['revision'],
@@ -296,6 +304,17 @@ final class TCT_Header_Editor {
         wp_add_inline_script( 'tct-header-editor', 'window.TCTHeaderEditor = ' . wp_json_encode( array(
             'images' => $images,
             'part' => $part,
+            'body' => (bool) $body_design,
+            'bodyLabels' => $body_design ? TaxoCommerce_Templates_Body_Editor::catalog($body_design['route']) : array(),
+            'bodyTypes' => $body_design ? TaxoCommerce_Templates_Body_Editor::types($body_design['route']) : array(),
+            'bodyMaxRows' => TaxoCommerce_Templates_Body_Editor::MAX_ROWS,
+            'bodyAcceptStyle' => __('Aceptar', 'taxocommerce-templates'),
+            'bodyStylePending' => __('Guarda el borrador para conservar los cambios.', 'taxocommerce-templates'),
+            'bodyAddRow' => __('Añadir fila', 'taxocommerce-templates'),
+            'bodyRemoveRow' => __('Eliminar fila', 'taxocommerce-templates'),
+            'bodyRowCount' => __('Número de filas', 'taxocommerce-templates'),
+            'bodyRemoveConfirm' => __('Los bloques de la fila eliminada pasarán a la anterior. ¿Continuar?', 'taxocommerce-templates'),
+            'bodyPreviewLabel' => __('Vista previa de estructura; el contenido real depende del contexto y de las fuentes disponibles.', 'taxocommerce-templates'),
             'complement' => self::is_complement( $part ),
             'collectionKind' => self::is_complement( $part ) ? substr( $part, 11 ) : '',
             'collectionLabel' => __( 'Listado dinámico', 'taxocommerce-templates' ),
@@ -389,13 +408,13 @@ final class TCT_Header_Editor {
             'styleModel' => TCT_Style_Model::read(),
             'styleSchema' => TCT_Style_Model::schema(),
             'styleDraftRevisions' => $draft_revisions,
-            'styleSaveUrl' => admin_url( 'admin-ajax.php' ),
+            'styleSaveUrl' => $body_design ? '' : admin_url( 'admin-ajax.php' ),
             'styleSettingsUrl' => add_query_arg( array( 'page' => 'taxocommerce-templates', 'tab' => 'styles' ), admin_url( 'admin.php' ) ),
             'styleSaveNonce' => wp_create_nonce( 'tct_style_draft_save' ),
             'registeredShortcodes' => array_values( array_filter( array_keys( (array) ( $GLOBALS['shortcode_tags'] ?? array() ) ), 'is_string' ) ),
             'version' => TCT_VERSION,
             'publications' => $publications,
-            'auditUrl' => admin_url( 'admin-ajax.php' ),
+            'auditUrl' => $body_design ? '' : admin_url( 'admin-ajax.php' ),
             'auditNonce' => wp_create_nonce( 'tct_' . $part . '_audit' ),
             'i18n' => array(
                 'styleLabel' => __( 'Estilo', 'taxocommerce-templates' ),
@@ -451,25 +470,34 @@ final class TCT_Header_Editor {
                 'disableConfirm' => ( 'footer' === $part ? __( '¿Desactivar este pie y recuperar el pie original del tema? El borrador guardado se conserva.', 'taxocommerce-templates' ) : __( '¿Desactivar esta cabecera y recuperar la cabecera del tema o de la plantilla anterior? El borrador guardado se conserva.', 'taxocommerce-templates' ) ),
                 'unsavedActionConfirm' => __( 'Hay cambios sin guardar en el borrador. Esta acción recargará el editor y los descartará.', 'taxocommerce-templates' ),
             ),
-            'siteName' => get_bloginfo( 'name' ),
-            'siteDescription' => get_bloginfo( 'description' ),
-            'logoUrl' => (int) get_theme_mod( 'custom_logo' ) ? wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) : get_site_icon_url( 96 ),
+            'siteName' => $body_design ? '' : get_bloginfo( 'name' ),
+            'siteDescription' => $body_design ? '' : get_bloginfo( 'description' ),
+            'logoUrl' => $body_design ? '' : ( (int) get_theme_mod( 'custom_logo' ) ? wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) : get_site_icon_url( 96 ) ),
             'menus' => array_map( static function ( $menu ) {
                 return array( 'id' => $menu->term_id, 'name' => $menu->name );
-            }, wp_get_nav_menus() ),
+            }, $body_design ? array() : wp_get_nav_menus() ),
         ) ) . ';', 'before' );
     }
 
-    public static function render( $part = 'header' ) {
-        $part = self::valid_part( $part ) ? $part : 'header';
+    public static function render( $part = 'header', $body_design = null ) {
+        $body = is_array($body_design) && !empty($body_design['id']);
+        $part = $body ? 'body' : ( self::valid_part( $part ) ? $part : 'header' );
         $complement = self::is_complement( $part );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Acceso denegado.', 'taxocommerce-templates' ) );
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin view choice.
         $market = isset( $_GET['market'] ) && is_string( $_GET['market'] ) ? self::market( sanitize_text_field( wp_unslash( $_GET['market'] ) ) ) : 'ES';
-        $publication = TCT_Header_Publication::state( $market, $part );
-        $integration = $complement ? array( 'automatic_theme_header' => true ) : TCT_Header_Frontend::integration_status( $part );
+        if ($body) {
+            $markets = TCT_Designs::countries($body_design['countries']);
+            if (!$markets) { wp_die(esc_html__('Mercado o sección no válidos.', 'taxocommerce-templates')); }
+            $market = in_array($market,$markets,true) ? $market : $markets[0];
+            $publication = array('revision'=>hash('sha256',wp_json_encode(TaxoCommerce_Templates_Body_Editor::pair($body_design,$market))));
+            $integration = array('automatic_theme_header'=>true);
+        } else {
+            $publication = TCT_Header_Publication::state( $market, $part );
+            $integration = $complement ? array( 'automatic_theme_header' => true ) : TCT_Header_Frontend::integration_status( $part );
+        }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only result of the guarded POST operation.
         $notice = isset( $_GET['tct_' . $part . '_notice'] ) && is_string( $_GET['tct_' . $part . '_notice'] ) ? sanitize_key( wp_unslash( $_GET['tct_' . $part . '_notice'] ) ) : '';
         $notices = array(
@@ -483,6 +511,11 @@ final class TCT_Header_Editor {
         }
         ?>
         <div class="tct-header-editor wrap">
+            <?php if ($body) : ?>
+                <p><a href="<?php echo esc_url(TCT_Request_Admin::admin_url('designer',array('tct_design'=>$body_design['id'],'market'=>$market))); ?>">&larr; <?php esc_html_e('Diseñador de plantillas','taxocommerce-templates'); ?></a></p>
+                <h2><?php esc_html_e('Cuerpo de la plantilla','taxocommerce-templates'); ?> · <?php echo esc_html($body_design['name']); ?></h2>
+                <p><?php esc_html_e('Piloto: edita un cuerpo independiente por plantilla, país y dispositivo. El borrador no modifica la web.','taxocommerce-templates'); ?></p>
+            <?php else : ?>
             <h2><?php echo esc_html( $complement ? TCT_Complements::labels()[ substr( $part, 11 ) ] : ( 'footer' === $part ? __( 'Diseñador del pie de página', 'taxocommerce-templates' ) : __( 'Diseñador de cabecera', 'taxocommerce-templates' ) ) ); ?></h2>
             <p><?php echo esc_html( $complement ? __( 'Diseña un complemento reutilizable. Publicar solo habilita su uso cuando se inserta en una plantilla.', 'taxocommerce-templates' ) : ( 'footer' === $part ? __( 'Diseña el pie de página con los mismos bloques que la cabecera. Guardar borrador no cambia el pie público hasta que pulses Publicar.', 'taxocommerce-templates' ) : __( 'Diseña la cabecera, revisa su vista previa y publica cuando esté preparada. Guardar borrador permite seguir editando sin cambiar la publicación actual.', 'taxocommerce-templates' ) ) ); ?></p>
             <?php if ( isset( $notices[ $notice ] ) ) : ?><div class="notice notice-success inline"><p><?php echo esc_html( $notices[ $notice ] ); ?></p></div><?php endif; ?>
@@ -493,15 +526,18 @@ final class TCT_Header_Editor {
                 <p class="description"><?php echo esc_html( 'footer' === $part ? __( 'En otros temas clásicos, coloca [taxocommerce_footer] en el área de pie de página del tema. GeneratePress, Storefront y las partes de pie de los temas de bloques disponen de integración automática.', 'taxocommerce-templates' ) : __( 'La publicación se integra con las plantillas de Templates. En otros temas clásicos, coloca [taxocommerce_header] en el área de cabecera mediante las herramientas del tema. GeneratePress, Storefront y las partes de cabecera de los temas de bloques disponen de integración automática.', 'taxocommerce-templates' ) ); ?></p>
             <?php endif; ?>
             <p id="tct-header-publication-status" role="status" aria-live="polite"></p>
+            <?php endif; ?>
             <form id="tct-header-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                 <?php wp_nonce_field( 'tct_' . $part . '_save' ); ?>
                 <input type="hidden" name="action" value="<?php echo esc_attr( 'tct_' . $part . '_save' ); ?>">
+                <?php if ($body) : ?><input type="hidden" name="design_id" value="<?php echo esc_attr($body_design['id']); ?>"><?php endif; ?>
                 <input type="hidden" name="header_json" id="tct-header-json">
                 <input type="hidden" name="header_revision" id="tct-header-revision" value="<?php echo esc_attr( $publication['revision'] ); ?>">
                 <div class="tct-header-toolbar">
                     <label><?php esc_html_e( 'Mercado', 'taxocommerce-templates' ); ?>
                         <select id="tct-header-market" name="market">
                             <?php foreach ( array( 'ES' => __( 'España', 'taxocommerce-templates' ), 'US' => __( 'Estados Unidos', 'taxocommerce-templates' ), 'DE' => __( 'Alemania', 'taxocommerce-templates' ), 'NL' => __( 'Países Bajos', 'taxocommerce-templates' ), 'FR' => __( 'Francia', 'taxocommerce-templates' ) ) as $code => $name ) : ?>
+                                <?php if ($body && !in_array($code,$markets,true)) { continue; } ?>
                                 <option value="<?php echo esc_attr( $code ); ?>" <?php selected( $market, $code ); ?>><?php echo esc_html( $name ); ?></option>
                             <?php endforeach; ?>
                         </select>
@@ -522,7 +558,7 @@ final class TCT_Header_Editor {
                         </label>
                         <div id="tct-header-widths"></div>
                         <h3><?php esc_html_e( 'Segunda fila', 'taxocommerce-templates' ); ?></h3>
-                        <label class="tct-header-check"><input id="tct-header-second-row" type="checkbox"><?php echo esc_html( $complement ? __( 'Mostrar una segunda fila', 'taxocommerce-templates' ) : ( 'footer' === $part ? __( 'Mostrar una segunda fila en el pie de página', 'taxocommerce-templates' ) : __( 'Mostrar una segunda fila bajo la cabecera', 'taxocommerce-templates' ) ) ); ?></label>
+                        <label class="tct-header-check"><input id="tct-header-second-row" type="checkbox"><?php echo esc_html( ($complement || $body) ? __( 'Mostrar una segunda fila', 'taxocommerce-templates' ) : ( 'footer' === $part ? __( 'Mostrar una segunda fila en el pie de página', 'taxocommerce-templates' ) : __( 'Mostrar una segunda fila bajo la cabecera', 'taxocommerce-templates' ) ) ); ?></label>
                         <div id="tct-header-second-settings">
                             <label><?php esc_html_e( 'Columnas de la segunda fila', 'taxocommerce-templates' ); ?>
                                 <select id="tct-header-second-columns"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
@@ -533,6 +569,7 @@ final class TCT_Header_Editor {
                                 <input id="tct-header-separator-color" type="color" value="#ffffff">
                             </label>
                         </div>
+                        <?php if ($body) : ?><div id="tct-body-extra-rows"></div><?php endif; ?>
                         <label><?php esc_html_e( 'Paleta', 'taxocommerce-templates' ); ?>
                             <select id="tct-header-palette">
                                 <option value="blue"><?php esc_html_e( 'Azul profesional', 'taxocommerce-templates' ); ?></option><option value="red"><?php esc_html_e( 'Rojo comercial', 'taxocommerce-templates' ); ?></option>
@@ -549,15 +586,25 @@ final class TCT_Header_Editor {
                         <h3><?php esc_html_e( 'Composición', 'taxocommerce-templates' ); ?></h3>
                         <div id="tct-header-blocks"></div>
                         <h3><?php esc_html_e( 'Vista previa del borrador', 'taxocommerce-templates' ); ?></h3>
+                        <?php if ($body) : ?>
+                            <p class="description"><?php esc_html_e('Vista previa de estructura; el contenido real depende del contexto y de las fuentes disponibles.','taxocommerce-templates'); ?></p>
+                            <div id="tct-body-preview" class="tct-body-preview"></div>
+                        <?php else : ?>
                         <div id="tct-header-preview"><iframe id="tct-header-live-preview" sandbox="" title="<?php echo esc_attr( $complement ? __( 'Vista previa del complemento', 'taxocommerce-templates' ) : ( 'footer' === $part ? __( 'Vista previa del pie de página', 'taxocommerce-templates' ) : __( 'Vista previa de cabecera', 'taxocommerce-templates' ) ) ); ?>"></iframe></div>
+                        <?php endif; ?>
                     </section>
                 </div>
+                <?php if ($body) : ?>
+                    <p class="submit"><button class="button button-primary" type="submit" name="header_operation" value="save"><?php esc_html_e('Guardar borrador','taxocommerce-templates'); ?></button></p>
+                <?php else : ?>
                 <p class="tct-front-notice"><?php echo esc_html( __( 'Publicar aplica las variantes de ordenador y móvil del mercado seleccionado en esta instalación. Se conserva la publicación anterior para recuperarla. La vista previa muestra el diseño con los datos actuales del sitio; enlaces y formularios se prueban en la web.', 'taxocommerce-templates' ) ); ?></p>
                 <p class="submit">
                     <button class="button" type="submit" name="header_operation" value="save"><?php echo esc_html( $complement ? __( 'Guardar borrador', 'taxocommerce-templates' ) : ( 'footer' === $part ? __( 'Guardar borrador del pie', 'taxocommerce-templates' ) : __( 'Guardar borrador de cabecera', 'taxocommerce-templates' ) ) ); ?></button>
                     <button class="button button-primary" type="submit" name="header_operation" value="publish"><?php echo esc_html( $complement ? __( 'Publicar complemento', 'taxocommerce-templates' ) : ( 'footer' === $part ? __( 'Publicar pie de página', 'taxocommerce-templates' ) : __( 'Publicar cabecera', 'taxocommerce-templates' ) ) ); ?></button>
                 </p>
+                <?php endif; ?>
             </form>
+            <?php if (!$body) : ?>
             <form id="tct-header-publication-actions" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                 <?php wp_nonce_field( 'tct_' . $part . '_publication' ); ?>
                 <input type="hidden" name="action" value="<?php echo esc_attr( 'tct_' . $part . '_publication' ); ?>">
@@ -579,6 +626,7 @@ final class TCT_Header_Editor {
                 <p><button class="button" type="button" data-tct-audit-copy="html"><?php esc_html_e( 'Copiar HTML', 'taxocommerce-templates' ); ?></button> <button class="button" type="button" data-tct-audit-download="html"><?php esc_html_e( 'Descargar HTML', 'taxocommerce-templates' ); ?></button></p>
                 <p id="tct-header-audit-copy-status" role="status" aria-live="polite"></p>
             </section>
+            <?php endif; ?>
         </div>
         <?php
     }

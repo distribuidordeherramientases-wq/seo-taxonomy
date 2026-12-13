@@ -346,8 +346,8 @@ msgstr "Incluido"
 msgid "Not included"
 msgstr "No incluido"
 
-msgid "Up to 20 mailboxes, secure reading, sending and replies"
-msgstr "Hasta 20 buzones, lectura segura, envío y respuestas"
+msgid "Multiple mailboxes, secure reading, sending and replies"
+msgstr "Varios buzones, lectura segura, envío y respuestas"
 
 msgid "Inbox navigation"
 msgstr "Navegación por la bandeja de entrada"

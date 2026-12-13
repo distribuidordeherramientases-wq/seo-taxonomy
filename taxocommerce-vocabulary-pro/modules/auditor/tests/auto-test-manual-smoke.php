@@ -39,6 +39,7 @@ function get_transient( $name ) { return false; }
 function wp_next_scheduled( $hook, $args = array() ) { return false; }
 function get_current_user_id() { return 1; }
 function admin_url( $path ) { return '/wp-admin/' . $path; }
+function wp_nonce_url( $url, $action ) { return $url . '&_wpnonce=' . rawurlencode( $action ); }
 // Autotest's new read-only sub-tabs use standard WordPress URL helpers.
 function remove_query_arg( $key, $url = '/wp-admin/admin.php?page=taxocommerce-auditor' ) {
     return $url;
@@ -267,6 +268,8 @@ $render_fixture = static function ( $scope, $view ) use ( $render_report ) {
 $before = $GLOBALS['tca_options'];
 $writes = $GLOBALS['tca_written'];
 $native = $render_fixture( 'products', 'ai' );
+verify( false !== strpos( $native, 'view=summary' ) && false !== strpos( $native, 'taxocommerce_auditor_export_products_summary' ), 'native summary includes scoped nonce export' );
+verify( false !== strpos( $render_fixture( 'products', 'quality' ), 'taxocommerce_auditor_export_products_quality' ), 'quality view has its own nonce export' );
 verify( false === strpos( $native, 'auditor_view=ai' ) && false !== strpos( $native, 'Resumen del último análisis' ), 'Without AI, forged extension URL falls back to native summary' );
 verify( false !== strpos( $render_fixture( 'categories', 'summary' ), 'Reequilibrio' ), 'Category report views remain native' );
 add_filter( 'taxocommerce_auditor_report_views', static function ( $views, $scope ) {

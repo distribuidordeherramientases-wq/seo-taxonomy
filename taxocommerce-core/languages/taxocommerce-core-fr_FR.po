@@ -3890,3 +3890,21 @@ msgstr "Prix normal"
 #: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
 msgid "Precio de oferta"
 msgstr "Prix promotionnel"
+
+#: includes/class-taxocommerce-core-menu-editor.php
+msgid "Subir"
+msgstr "Monter"
+
+#: includes/class-taxocommerce-core-menu-editor.php
+msgid "Bajar"
+msgstr "Descendre"
+
+#: includes/class-taxocommerce-core-menu-editor.php
+#: includes/class-taxocommerce-core-block-navigation.php
+#: includes/class-taxocommerce-core-user-guide.php
+msgid "Usa Subir y Bajar para cambiar el orden de elementos del mismo nivel; sus submenús se mueven con ellos. Pulsa Guardar menú para aplicar el nuevo orden."
+msgstr "Utilisez Monter et Descendre pour réorganiser les éléments de même niveau ; leurs sous-menus se déplacent avec eux. Cliquez sur Enregistrer le menu pour appliquer le nouvel ordre."
+
+#: includes/class-taxocommerce-core-technical-guide.php
+msgid "El orden clásico se guarda en menu_order; la navegación de bloques valida una permutación de enlaces hermanos y conserva los bloques y atributos restantes."
+msgstr "L’ordre des menus classiques est enregistré dans menu_order ; la navigation par blocs valide une permutation des liens de même niveau et conserve les autres blocs et attributs."

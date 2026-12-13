@@ -80,6 +80,8 @@ final class TCV_Pro {
         TCV_Pro_AI_Editorial::boot();
         TCV_Pro_AI_Request::boot();
         TCV_Pro_Classifier_Run::boot();
+        require_once __DIR__ . '/class-tcv-pro-peer-audit.php';
+        TCV_Pro_Peer_Audit::boot();
         add_action( 'taxocommerce_core_register_modules', array( __CLASS__, 'register_core' ) );
         if ( function_exists( 'taxocommerce_core' ) && did_action( 'taxocommerce_core_loaded' ) ) {
             self::register_core( taxocommerce_core() );

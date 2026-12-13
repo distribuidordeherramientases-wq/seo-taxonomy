@@ -1,3 +1,10 @@
+## [0.4.67] — 2026-12-13 — Piloto de editor de cuerpos independiente por plantilla (#3603)
+
+- Acceso «Editar cuerpo» desde cada diseño del enrutador y desde la configuración de su módulo de contenido, sin modificar la asignación PHP ni la composición anterior.
+- Reutilizar la interfaz visual de cabecera/pie: hasta seis filas y cuatro columnas por fila, anchuras porcentuales, paleta, arrastre, orden, visibilidad y configuración de cada elemento mediante el gestor común de estilos. Vista previa estructural local sin ejecutar PHP, shortcodes o consultas de catálogo.
+- Catálogos y valores iniciales según el tipo de contenido: producto/afiliado, categoría/tienda, página, entrada, archivos y roles de estructura. Los bloques dinámicos representan fuentes de datos, no copias de un producto concreto. Guardado de borradores por ID de diseño, país y dispositivo en opciones no autoload, validación de JSON, límites, nonce, capacidad y comprobación de revisión.
+- Sin publicación del cuerpo ni cambios en el frontend, cabecera, pie, datos, rutas o composiciones de afiliación ya publicadas. El piloto conserva dos variantes independientes. Traducciones ES/EN/FR/DE/NL y pruebas de normalización y aislamiento. Issue #3603.
+
 ## [0.4.66] — 2026-12-12 — Composición pública de fichas de afiliación (#3559)
 
 - Catálogo específico de afiliación: asistente, descripción, especificaciones, categorías/etiquetas, información complementaria/FAQ, opiniones, relacionados y ofertas externas. Los bloques disponibles dependen del renderizador y los datos. Mantener cabecera, navegación, bloque principal con imagen/título/extracto/precio/compra, pie y avisos legales.

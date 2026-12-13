@@ -54,6 +54,7 @@ jobs:
           node taxocommerce-vocabulary-pro/tests/classifier-admin-automation-smoke.js
       - name: Native Auditor scope and AJAX regressions
         run: |
+          php taxocommerce-vocabulary-pro/tests/peer-audit-export-smoke.php
           php taxocommerce-vocabulary-pro/modules/auditor/tests/smoke.php
           php taxocommerce-vocabulary-pro/modules/auditor/tests/auto-test-manual-smoke.php
           php taxocommerce-vocabulary-pro/modules/auditor/tests/i18n-catalog-smoke.php

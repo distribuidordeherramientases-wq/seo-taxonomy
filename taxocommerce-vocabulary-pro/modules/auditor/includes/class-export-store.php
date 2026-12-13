@@ -127,6 +127,79 @@ final class Export_Store {
         echo ']';
     }
 
+    /** Export saved view data without rerunning the audit or loading the full queue into RAM. */
+    public static function view_data( $scope, $view, $report, $extra = array() ) {
+        $data = array(
+            'schema' => 'taxocommerce_auditor_view_v1', 'scope' => $scope, 'view' => $view,
+            'audit_version' => $report['version'] ?? null, 'completed_gmt' => $report['completed_gmt'] ?? null,
+            'processed' => $report['processed'] ?? null, 'filters' => $report['filters'] ?? array(),
+            'run_mode' => $report['run_mode'] ?? null, 'finding_count' => $report['finding_count'] ?? null,
+            'peer_comparison_policy' => $report['peer_comparison_policy'] ?? null,
+        );
+        switch ( $view ) {
+            case 'summary':
+                foreach ( array( 'inventory', 'severity_counts', 'rule_counts', 'priority_counts', 'scope_kpis', 'notes' ) as $key ) {
+                    $data[ $key ] = $report[ $key ] ?? null;
+                }
+                break;
+            case 'quality':
+                $data['quality'] = $report['quality'] ?? null;
+                $data['sample_only'] = true;
+                break;
+            case 'plan':
+            case 'findings':
+                foreach ( array( 'rule_counts', 'priority_counts', 'status_counts', 'action_class_counts' ) as $key ) {
+                    $data[ $key ] = $report[ $key ] ?? array();
+                }
+                break;
+            case 'context':
+                $data['decision_context'] = $report['decision_context'] ?? null;
+                $data['editorial_comparison'] = $report['editorial_comparison'] ?? null;
+                $data['source_model'] = $report['source_model'] ?? null;
+                break;
+            case 'history':
+                $data['history'] = $extra;
+                break;
+            case 'balance':
+                $data['category_rebalance'] = $report['category_rebalance'] ?? null;
+                break;
+            case 'ai':
+                $data['recommendations'] = $extra;
+                $data['source_sample'] = $report['findings_sample'] ?? array();
+                $data['sample_only'] = true;
+                $data['external_api_called'] = false;
+                break;
+            default:
+                $data['source_sample'] = $report['findings_sample'] ?? array();
+                $data['sample_only'] = true;
+                $data['extension_payload_available'] = false;
+                break;
+        }
+        return $data;
+    }
+
+    public static function stream_view( $scope, $view, $report, $extra = array() ) {
+        $data = self::view_data( $scope, $view, $report, $extra );
+        if ( ! in_array( $view, array( 'plan', 'findings' ), true ) ) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- application/json response.
+            echo self::encode( $data );
+            return;
+        }
+        $file = (string) ( $report['full_findings_file'] ?? '' );
+        $key = 'plan' === $view ? 'priority_queue' : 'findings';
+        $data['sample_only'] = ! self::exists( $file );
+        if ( $data['sample_only'] ) {
+            $data[ $key ] = $report['findings_sample'] ?? array();
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- application/json response.
+            echo self::encode( $data );
+            return;
+        }
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Stream JSON without loading all findings into memory.
+        echo rtrim( substr( self::encode( $data ), 0, -1 ) ) . ",\n" . self::encode( $key ) . ': ';
+        self::stream_rows( $file );
+        echo "\n}\n";
+    }
+
     public static function stream_report( $scope, $report ) {
         $report = is_array( $report ) ? $report : array();
         $file = (string) ( $report['full_findings_file'] ?? '' );
@@ -217,6 +290,7 @@ final class Export_Store {
 
         $extras = array(
             'quality'              => (array) ( $report['quality'] ?? array() ),
+            'peer_comparison_policy' => $report['peer_comparison_policy'] ?? null,
             'category_rebalance'   => $report['category_rebalance'] ?? null,
             'editorial_comparison' => $report['editorial_comparison'] ?? null,
             'decision_context'     => $report['decision_context'] ?? null,

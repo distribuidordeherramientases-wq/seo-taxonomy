@@ -93,8 +93,10 @@ final class TaxoCommerce_Core_Block_Navigation {
     }
 
     /** Only standard Navigation Link and Submenu blocks are edited; other blocks survive unchanged. */
-    private static function links( $blocks, &$links, $depth = 0 ) {
-        foreach ( $blocks as $block ) {
+    private static function links( $blocks, &$links, $depth = 0, $group = 'root' ) {
+        $order = 0;
+        foreach ( $blocks as $position => $block ) {
+            $path = $group . '/' . $position;
             $name = $block['blockName'] ?? '';
             if ( in_array( $name, array( 'core/navigation-link', 'core/navigation-submenu' ), true ) ) {
                 $attrs = $block['attrs'] ?? array();
@@ -104,10 +106,13 @@ final class TaxoCommerce_Core_Block_Navigation {
                     'custom' => empty( $attrs['id'] ),
                     'editable' => '' === trim( (string) ( $block['innerHTML'] ?? '' ) ),
                     'depth' => $depth,
+                    'path' => $path,
+                    'group' => $group,
+                    'position' => $order++,
                     'removable' => 'core/navigation-link' === $name && empty( $block['innerBlocks'] ) && '' === trim( (string) ( $block['innerHTML'] ?? '' ) ),
                 );
             }
-            if ( ! empty( $block['innerBlocks'] ) ) { self::links( $block['innerBlocks'], $links, $depth + ( 'core/navigation-submenu' === $name ? 1 : 0 ) ); }
+            if ( ! empty( $block['innerBlocks'] ) ) { self::links( $block['innerBlocks'], $links, $depth + ( 'core/navigation-submenu' === $name ? 1 : 0 ), $path ); }
         }
     }
 
@@ -192,15 +197,19 @@ final class TaxoCommerce_Core_Block_Navigation {
         if ( ! $links ) {
             echo '<p>' . esc_html__( 'Este menú está vacío. Añade páginas, entradas, categorías o enlaces desde el panel izquierdo.', 'taxocommerce-core' ) . '</p>';
         }
-        echo '<ul class="tc-menu-items">';
+        if ( $links ) {
+            echo '<p class="description">' . esc_html__( 'Usa Subir y Bajar para cambiar el orden de elementos del mismo nivel; sus submenús se mueven con ellos. Pulsa Guardar menú para aplicar el nuevo orden.', 'taxocommerce-core' ) . '</p>';
+        }
+        echo '<ul class="tc-menu-items" data-tc-menu-reorder="blocks">';
         foreach ( $links as $index => $link ) {
             $depth = min( 4, absint( $link['depth'] ) );
-            echo '<li class="tc-menu-depth-' . esc_attr( $depth ) . '"><details class="tc-menu-item"><summary><strong>' .
+            echo '<li class="tc-menu-depth-' . esc_attr( $depth ) . '" data-tc-menu-id="' . absint( $index ) . '" data-tc-menu-group="' . esc_attr( $link['group'] ) . '" data-tc-menu-path="' . esc_attr( $link['path'] ) . '"><details class="tc-menu-item"><summary><strong>' .
                 esc_html( $link['label'] ) . '</strong><span>' . esc_html__( 'Manual', 'taxocommerce-core' ) . '</span></summary>';
             echo '<div class="tc-menu-item-content">';
             if ( $link['url'] ) {
                 echo '<p><a href="' . esc_url( $link['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $link['url'] ) . '</a></p>';
             }
+            echo '<input type="hidden" form="tc-menu-save-form" data-tc-menu-order name="nav_links[' . absint( $index ) . '][position]" value="' . absint( $link['position'] ) . '">';
             echo '<div class="tc-menu-item-edit"><p><label>' . esc_html__( 'Texto del enlace', 'taxocommerce-core' ) . ' ';
             echo '<input form="tc-menu-save-form" type="text" name="nav_links[' . absint( $index ) . '][label]" value="' . esc_attr( $link['label'] ) . '" maxlength="200"' . ( $link['editable'] ? ' required' : ' readonly' ) . '></label></p>';
             if ( $link['custom'] ) {
@@ -221,7 +230,9 @@ final class TaxoCommerce_Core_Block_Navigation {
                 wp_nonce_field( self::REMOVE . '_' . $selected );
                 echo '<button type="submit" class="button-link-delete">' . esc_html__( 'Eliminar del menú', 'taxocommerce-core' ) . '</button></form>';
             }
-            echo '</div></details></li>';
+            echo '</div></details>';
+            TaxoCommerce_Core_Menu_Editor::reorder_buttons( $link['label'] );
+            echo '</li>';
         }
         echo '</ul></div></section></div>';
         self::publication_controls( $selected, $found, 'bottom' );
@@ -656,6 +667,47 @@ final class TaxoCommerce_Core_Block_Navigation {
         return true;
     }
 
+    /**
+     * Reorder only the existing navigation-link/submenu slots of each sibling
+     * list. Traverse the original indices before applying each permutation;
+     * entire subtrees, unsupported blocks and innerContent stay intact.
+     */
+    private static function reorder_links( &$blocks, $submitted, &$index ) {
+        $slots = array();
+        $ordered = array();
+        foreach ( $blocks as $position => &$block ) {
+            $is_link = in_array( $block['blockName'] ?? '', array( 'core/navigation-link', 'core/navigation-submenu' ), true );
+            $rank = null;
+            if ( $is_link ) {
+                $raw = $submitted[ $index ]['position'] ?? null;
+                if ( ! is_scalar( $raw ) || ! preg_match( '/^(0|[1-9][0-9]*)$/D', (string) $raw ) || strlen( (string) $raw ) > 6 ) {
+                    return new WP_Error( 'navigation_order', __( 'El número de enlaces no coincide. Recarga la página.', 'taxocommerce-core' ) );
+                }
+                $rank = (int) $raw;
+                if ( isset( $ordered[ $rank ] ) ) {
+                    return new WP_Error( 'navigation_order', __( 'El número de enlaces no coincide. Recarga la página.', 'taxocommerce-core' ) );
+                }
+                $slots[] = $position;
+                ++$index;
+            }
+            if ( ! empty( $block['innerBlocks'] ) ) {
+                $result = self::reorder_links( $block['innerBlocks'], $submitted, $index );
+                if ( is_wp_error( $result ) ) { return $result; }
+            }
+            if ( $is_link ) { $ordered[ $rank ] = $block; }
+        }
+        unset( $block );
+        if ( ! $slots ) { return true; }
+        ksort( $ordered, SORT_NUMERIC );
+        if ( array_keys( $ordered ) !== range( 0, count( $slots ) - 1 ) ) {
+            return new WP_Error( 'navigation_order', __( 'El número de enlaces no coincide. Recarga la página.', 'taxocommerce-core' ) );
+        }
+        foreach ( $slots as $rank => $position ) {
+            $blocks[ $position ] = $ordered[ $rank ];
+        }
+        return true;
+    }
+
     public static function save() {
         if ( ! current_user_can( 'edit_theme_options' ) ) { wp_die( esc_html__( 'No tienes permisos para editar la navegación.', 'taxocommerce-core' ) ); }
         $id = isset( $_POST['tc_nav_id'] ) ? absint( $_POST['tc_nav_id'] ) : 0;
@@ -681,6 +733,16 @@ final class TaxoCommerce_Core_Block_Navigation {
         $index = 0;
         $result = self::update_links( $blocks, $submitted, $index );
         if ( is_wp_error( $result ) ) { self::redirect( $id, 'error', $result->get_error_message() ); }
+        // Legacy forms without any order fields still edit attributes only.
+        $has_order = false;
+        foreach ( $submitted as $fields ) {
+            if ( is_array( $fields ) && array_key_exists( 'position', $fields ) ) { $has_order = true; break; }
+        }
+        if ( $has_order ) {
+            $index = 0;
+            $result = self::reorder_links( $blocks, $submitted, $index );
+            if ( is_wp_error( $result ) ) { self::redirect( $id, 'error', $result->get_error_message() ); }
+        }
         $new_content = serialize_blocks( $blocks );
         // The current unified form guards concurrent menu title edits too.
         // Legacy forms without this optional field remain supported.

@@ -369,13 +369,16 @@ final class TCT_Designs {
         $id = isset( $_GET['tct_design'] ) && is_string( $_GET['tct_design'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter, sanitized and without state-changing effects.
             ? sanitize_text_field( wp_unslash( $_GET['tct_design'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/filter, sanitized and without state-changing effects.
         $design = self::get( $id );
-        if ( ! $design ) { return; }
+        if ( ! $design || TaxoCommerce_Templates_Body_Editor::selected_design() ) { return; }
         $configs = array();
         foreach ( self::COUNTRIES as $country ) {
             $configs[ $country ] = self::config( $design, $country );
         }
         wp_localize_script( 'tct-front-composer', 'TCTDesignComposer', array(
             'catalog' => 'affiliate' === $design['route'] ? TaxoCommerce_Templates_Affiliate_Layout::catalog() : TCT_Front_Composer::catalog(),
+            'bodyEditorUrl' => TaxoCommerce_Templates_Body_Editor::url($id, $design['countries'][0]),
+            'bodyEditorLabel' => __('Editar cuerpo', 'taxocommerce-templates'),
+            'bodyEditorMarkets' => self::countries($design['countries']),
             'titleModules' => 'affiliate' === $design['route'] ? TaxoCommerce_Templates_Affiliate_Layout::TITLES : null,
             'configs' => $configs,
             'labels' => array(
@@ -436,6 +439,7 @@ final class TCT_Designs {
             echo '<option value="' . esc_attr( $code ) . '" ' . selected( $code, $market, false ) . '>' . esc_html( $code ) . '</option>';
         }
         echo '</select>' . ' ' . '<span class="description">' . esc_html__( 'Guarda antes de cambiar de país para conservar los cambios de esta composición.', 'taxocommerce-templates' ) . '</span>' . '</p>';
+        echo '<p><a id="tct-edit-body" class="button button-secondary" href="' . esc_url(TaxoCommerce_Templates_Body_Editor::url($id,$market)) . '">&#9881; ' . esc_html__('Editar cuerpo', 'taxocommerce-templates') . '</a></p>';
         echo '<div class="tct-front-device-tabs" role="group">';
         echo '<button class="button button-primary" type="button" data-tct-device="desktop" aria-pressed="true">' . esc_html__( 'Ordenador', 'taxocommerce-templates' ) . '</button>' . ' ';
         echo '<button class="button" type="button" data-tct-device="mobile" aria-pressed="false">' . esc_html__( 'Móvil', 'taxocommerce-templates' ) . '</button>' . '</div>';

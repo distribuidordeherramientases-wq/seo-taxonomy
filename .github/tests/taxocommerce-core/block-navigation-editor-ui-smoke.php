@@ -111,6 +111,10 @@ check( strpos( $html, 'value="taxocommerce_core_add_block_navigation_objects"' )
 check( strpos( $html, 'value="taxocommerce_core_add_block_navigation_link"' ) !== false, 'Custom links submitted to native block action' );
 check( strpos( $html, 'class="tc-menu-depth-1"' ) !== false, 'Submenu children visually nested' );
 check( strpos( $html, 'name="nav_links[1][label]"' ) !== false, 'Nested child editable in main save form' );
+check( strpos( $html, 'data-tc-menu-reorder="blocks"' ) !== false, 'Block order controls use the native menu form' );
+check( substr_count( $html, 'data-tc-menu-move="-1"' ) === 3 && substr_count( $html, 'data-tc-menu-move="1"' ) === 3, 'Up and Down controls rendered for each navigation item' );
+check( strpos( $html, 'name="nav_links[1][position]" value="0"' ) !== false, 'Child rank belongs to its own sibling list' );
+check( strpos( $html, 'name="nav_links[2][position]" value="1"' ) !== false, 'Root sibling order has a distinct rank' );
 check( strpos( $html, 'data-tc-menu-remove' ) !== false, 'Leaf link removal available' );
 check( strpos( $html, 'value="taxocommerce_core_remove_block_navigation_link"' ) !== false, 'Removal uses guarded block controller' );
 check( strpos( $html, 'value="taxocommerce_core_activate_block_navigation"' ) !== false, 'Activation offered for actual header templates' );

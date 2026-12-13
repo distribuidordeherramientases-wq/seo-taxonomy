@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Templates
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-templates/
  * Description: Standalone WordPress/WooCommerce request-template routing, SEO role assignments and migration audit.
- * Version: 0.4.66
- * Release Date: 2026-12-12
+ * Version: 0.4.67
+ * Release Date: 2026-12-13
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: David Perez
@@ -18,7 +18,7 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Templates_Autotest_Code::boot();
-define('TCT_VERSION','0.4.66');
+define('TCT_VERSION','0.4.67');
 define('TCT_FILE',__FILE__);
 define('TCT_DIR',plugin_dir_path(__FILE__));
 define('TCT_URL',plugin_dir_url(__FILE__));
@@ -157,6 +157,7 @@ final class TaxoCommerce_Templates {
         add_action('admin_enqueue_scripts',array('TCT_Designs','enqueue'));
         add_action('admin_post_tct_design_create',array('TCT_Designs','create'));
         add_action('admin_post_tct_design_save',array('TCT_Designs','save'));
+        add_action('admin_post_tct_body_save',array('TaxoCommerce_Templates_Body_Editor','save'));
         // Public routing and header adapters stay suspended with policies off.
         // The header shortcode remains registered but produces no public output.
         if (self::policies_enabled()) {
