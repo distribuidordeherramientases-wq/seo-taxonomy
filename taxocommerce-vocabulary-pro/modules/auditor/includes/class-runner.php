@@ -341,6 +341,9 @@ final class Runner {
                 'La interfaz conserva una muestra acotada; el JSON completo se genera desde uploads sin truncar la cola.',
             ),
         );
+        if ( 'products' === $scope && class_exists( '\TCV_Pro_Peer_Audit', false ) ) {
+            $state['peer_comparison_policy'] = array( 'version' => 1, 'minimum_peers' => \TCV_Pro_Peer_Audit::MIN_PEERS, 'common_percent' => \TCV_Pro_Peer_Audit::COMMON_PERCENT, 'rare_percent' => \TCV_Pro_Peer_Audit::RARE_PERCENT, 'cohort' => 'same_direct_category_and_canonical_type', 'reference' => 'live_per_request', 'automatic_corrections' => false );
+        }
         if ( $selection_plan ) {
             $state['selection_plan'] = $selection_plan;
         }
@@ -684,10 +687,15 @@ final class Runner {
                 self::kpi_row( 'attribute_conflicts', __( 'Conflictos de atributos', 'taxocommerce-vocabulary-pro' ), self::rule_total( $rules, array( 'product_attribute_title_conflict', 'attribute_value_malformed', 'attribute_without_name', 'attribute_without_value' ) ), '', __( 'Atributos que requieren validación o normalización.', 'taxocommerce-vocabulary-pro' ), 'warn' ),
                 self::kpi_row( 'unstable_sku', 'SKU no estable', absint( $rules['product_no_stable_sku'] ?? 0 ), '', 'Productos sin identificador SKU estable.', absint( $rules['product_no_stable_sku'] ?? 0 ) ? 'warn' : 'good' ),
             );
-            foreach ( array( 'product_peer_attribute_missing', 'product_peer_attribute_rare', 'product_peer_label_rare', 'product_peer_comparison_unavailable' ) as $code ) {
-                if ( array_key_exists( $code, $rules ) ) {
-                    $specific[] = self::kpi_row( $code, $code, absint( $rules[ $code ] ), '', __( 'Comparación estadística local; no demuestra un error.', 'taxocommerce-vocabulary-pro' ), 'warn' );
-                }
+            $peer_labels = array(
+                'product_peer_attribute_missing' => __( 'Atributos habituales ausentes', 'taxocommerce-vocabulary-pro' ),
+                'product_peer_attribute_rare' => __( 'Atributos atípicos', 'taxocommerce-vocabulary-pro' ),
+                'product_peer_label_rare' => __( 'Etiquetas atípicas', 'taxocommerce-vocabulary-pro' ),
+                'product_peer_comparison_unavailable' => __( 'Sin referencia comparable', 'taxocommerce-vocabulary-pro' ),
+            );
+            foreach ( $peer_labels as $code => $label ) {
+                $known = ! empty( $report['peer_comparison_policy'] ) || array_key_exists( $code, $rules );
+                $specific[] = self::kpi_row( $code, $label, $known ? absint( $rules[ $code ] ?? 0 ) : 'N/D', '', __( 'Comparación estadística local; no demuestra un error.', 'taxocommerce-vocabulary-pro' ), 'warn' );
             }
         } elseif ( 'categories' === $scope ) {
             $rebalance = (array) ( $report['category_rebalance']['summary'] ?? array() );
@@ -800,6 +808,7 @@ final class Runner {
                 'bands'  => $state['quality_bands'],
                 'lowest_scored_sample' => $state['quality_worst'],
             ),
+            'peer_comparison_policy' => $state['peer_comparison_policy'] ?? null,
             'findings_sample' => $state['findings'],
             'findings_sample_truncated' => $state['finding_count'] > count( $state['findings'] ),
             'notes' => $state['notes'],

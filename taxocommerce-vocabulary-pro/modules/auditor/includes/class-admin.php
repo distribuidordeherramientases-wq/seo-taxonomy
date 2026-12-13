@@ -353,7 +353,7 @@ final class Admin {
         $view = isset( $_GET['auditor_view'] ) && is_string( $_GET['auditor_view'] ) ? sanitize_key( wp_unslash( $_GET['auditor_view'] ) ) : 'summary';
         $views = array(
             'summary'  => __( 'Resumen', 'taxocommerce-vocabulary-pro' ),
-            'quality'  => __( 'Calidad interna', 'taxocommerce-vocabulary-pro' ),
+            'quality'  => 'products' === $scope ? __( 'Calidad del dato', 'taxocommerce-vocabulary-pro' ) : __( 'Calidad interna', 'taxocommerce-vocabulary-pro' ),
             'plan'     => __( 'Plan priorizado', 'taxocommerce-vocabulary-pro' ),
             'findings' => __( 'Hallazgos', 'taxocommerce-vocabulary-pro' ),
             'context'  => __( 'Contexto de decisión', 'taxocommerce-vocabulary-pro' ),
@@ -538,6 +538,9 @@ final class Admin {
     private static function render_quality( $report ) {
         $quality = (array) ( $report['quality'] ?? array() );
         echo '<h3>' . esc_html__( 'Puntuación interna de calidad', 'taxocommerce-vocabulary-pro' ) . '</h3>' . '<p>' . esc_html__( 'Se conservan las cinco dimensiones del Auditor anterior; es una señal de priorización propia, no el algoritmo de un buscador.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        if ( 'products' === ( $report['scope'] ?? '' ) ) {
+            echo '<p>' . esc_html__( 'La puntuación histórica no certifica la exactitud de los atributos. Consulta las excepciones comparativas en Hallazgos.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        }
         echo '<p>' . esc_html__( 'Entidades puntuadas:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) absint( $quality['scored'] ?? 0 ) );
         echo ' · ' . esc_html__( 'Media:', 'taxocommerce-vocabulary-pro' ) . ' <strong>' . esc_html( null === ( $quality['average'] ?? null ) ? __( 'No disponible', 'taxocommerce-vocabulary-pro' ) : (string) $quality['average'] . '/100' ) . '</strong>.</p>';
         $dimensions = array(
@@ -697,6 +700,11 @@ final class Admin {
         } else {
             echo '<p>' . esc_html__( 'Contexto leído exclusivamente de proveedores persistidos mediante el filtro de integración del nuevo Auditor.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             echo '<pre class="taxocommerce-auditor-json">' . esc_html( wp_json_encode( $context, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre>';
+        }
+        if ( ! empty( $report['peer_comparison_policy'] ) ) {
+            echo '<h4>' . esc_html__( 'Coherencia comparativa', 'taxocommerce-vocabulary-pro' ) . '</h4>';
+            echo '<p>' . esc_html__( 'Comparación estadística local; no demuestra un error.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+            echo '<pre class="taxocommerce-auditor-json">' . esc_html( wp_json_encode( $report['peer_comparison_policy'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre>';
         }
         if ( ! empty( $report['editorial_comparison'] ) ) {
             $map = (array) $report['editorial_comparison'];

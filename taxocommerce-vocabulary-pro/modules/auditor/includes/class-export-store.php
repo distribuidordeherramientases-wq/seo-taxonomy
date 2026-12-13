@@ -134,6 +134,7 @@ final class Export_Store {
             'audit_version' => $report['version'] ?? null, 'completed_gmt' => $report['completed_gmt'] ?? null,
             'processed' => $report['processed'] ?? null, 'filters' => $report['filters'] ?? array(),
             'run_mode' => $report['run_mode'] ?? null, 'finding_count' => $report['finding_count'] ?? null,
+            'peer_comparison_policy' => $report['peer_comparison_policy'] ?? null,
         );
         switch ( $view ) {
             case 'summary':
@@ -289,6 +290,7 @@ final class Export_Store {
 
         $extras = array(
             'quality'              => (array) ( $report['quality'] ?? array() ),
+            'peer_comparison_policy' => $report['peer_comparison_policy'] ?? null,
             'category_rebalance'   => $report['category_rebalance'] ?? null,
             'editorial_comparison' => $report['editorial_comparison'] ?? null,
             'decision_context'     => $report['decision_context'] ?? null,
