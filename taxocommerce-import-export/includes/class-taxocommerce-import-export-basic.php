@@ -213,19 +213,15 @@ final class TaxoCommerce_Import_Export_Basic {
 		$this->redirect( array( 'tc_ie_basic_token' => $token ) );
 	}
 
-	public function render() {
+	/**
+	 * Render the native field-selection export on the Exportación tab only.
+	 *
+	 * @return void
+	 */
+	public function render_export() {
 		$this->guard();
-		$token = isset( $_GET['tc_ie_basic_token'] ) ? sanitize_key( wp_unslash( $_GET['tc_ie_basic_token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view of current user's private transient.
-		$state = $token ? $this->load_state( $token ) : array();
 		$types = self::types();
-		$nonce = wp_create_nonce( 'tc_ie_basic_step' );
-		$error = isset( $_GET['tc_ie_basic_error'] ) ? sanitize_key( wp_unslash( $_GET['tc_ie_basic_error'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only error.
 		?>
-		<h2><?php esc_html_e( 'Importación y exportación básica de WordPress y WooCommerce', 'taxocommerce-import-export' ); ?></h2>
-		<p><?php esc_html_e( 'Utiliza campos nativos sin necesitar columnas ni módulos de TaxoCommerce. Las importaciones avanzadas siguen disponibles en Importación por lotes.', 'taxocommerce-import-export' ); ?></p>
-		<?php if ( $error ) : ?>
-			<div class="notice notice-error"><p><?php esc_html_e( 'No se ha podido leer o guardar el CSV. Utiliza un archivo CSV válido de hasta 5 MB.', 'taxocommerce-import-export' ); ?></p></div>
-		<?php endif; ?>
 		<div class="card" style="max-width:none;padding:20px;">
 			<h3><?php esc_html_e( 'Exportar CSV seleccionando campos', 'taxocommerce-import-export' ); ?></h3>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -248,7 +244,34 @@ final class TaxoCommerce_Import_Export_Basic {
 				<?php submit_button( __( 'Descargar CSV básico', 'taxocommerce-import-export' ), 'secondary', 'submit', false ); ?>
 			</form>
 		</div>
-		<div class="card" style="max-width:none;padding:20px;margin-top:18px;">
+		<script>
+		(function(){
+			var exportSelect=document.getElementById('tc-ie-basic-export-type');
+			if(exportSelect){var showExport=function(){document.querySelectorAll('.tc-ie-basic-fields').forEach(function(x){x.style.display=x.dataset.type===exportSelect.value?'block':'none';});};exportSelect.addEventListener('change',showExport);showExport();}
+		})();
+		</script>
+		<?php
+	}
+
+	/**
+	 * Render the individual CSV upload, column mapping and progress only.
+	 *
+	 * @return void
+	 */
+	public function render() {
+		$this->guard();
+		$token = isset( $_GET['tc_ie_basic_token'] ) ? sanitize_key( wp_unslash( $_GET['tc_ie_basic_token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view of current user's private transient.
+		$state = $token ? $this->load_state( $token ) : array();
+		$types = self::types();
+		$nonce = wp_create_nonce( 'tc_ie_basic_step' );
+		$error = isset( $_GET['tc_ie_basic_error'] ) ? sanitize_key( wp_unslash( $_GET['tc_ie_basic_error'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only error.
+		?>
+		<h2><?php esc_html_e( 'Importación individual de datos y contenidos', 'taxocommerce-import-export' ); ?></h2>
+		<p><?php esc_html_e( 'Utiliza campos nativos sin necesitar columnas ni módulos de TaxoCommerce. Las importaciones avanzadas siguen disponibles en Importación por lotes.', 'taxocommerce-import-export' ); ?></p>
+		<?php if ( $error ) : ?>
+			<div class="notice notice-error"><p><?php esc_html_e( 'No se ha podido leer o guardar el CSV. Utiliza un archivo CSV válido de hasta 5 MB.', 'taxocommerce-import-export' ); ?></p></div>
+		<?php endif; ?>
+		<div class="card" style="max-width:none;padding:20px;">
 			<h3><?php esc_html_e( 'Importar CSV asignando columnas', 'taxocommerce-import-export' ); ?></h3>
 			<?php if ( ! $state ) : ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
@@ -288,8 +311,6 @@ final class TaxoCommerce_Import_Export_Basic {
 		</div>
 		<script>
 		(function(){
-			var exportSelect=document.getElementById('tc-ie-basic-export-type');
-			if(exportSelect){var showExport=function(){document.querySelectorAll('.tc-ie-basic-fields').forEach(function(x){x.style.display=x.dataset.type===exportSelect.value?'block':'none';});};exportSelect.addEventListener('change',showExport);showExport();}
 			var form=document.getElementById('tc-ie-basic-map-form');
 			if(!form)return;
 			var typeSelect=document.getElementById('tc-ie-basic-map-type');

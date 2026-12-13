@@ -1,3 +1,9 @@
+## [0.2.38] — 2026-12-13 — Selección manual del proveedor (#3609)
+
+- Permite abrir las URLs registradas y seleccionar una imagen del mismo producto para importar a Media con confirmación de autorización. Sin precargar las imágenes remotas ni modificar su galería.
+- Registra el último estado HTTP o código de transporte de las descargas manuales y automáticas, sin mostrar URLs en los errores ni alterar el cursor automático en un fallo manual. Conserva destacadas existentes y asignación manual nativa.
+- Pruebas de selección exacta, HTTP 403, aislamiento entre productos y no sobrescritura.
+
 ## [0.2.37] — 2026-12-13 — Recuperación de galerías completas (#3491)
 
 - Busca imágenes de inventario por relación exacta de producto o identificador de catálogo, incluyendo registros de imágenes vinculados a la fila de importación sin vínculo a otro producto.

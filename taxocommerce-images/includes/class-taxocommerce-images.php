@@ -311,6 +311,47 @@ final class TaxoCommerce_Images {
 
 
 	/**
+	 * Render registered candidates without loading remote images automatically.
+	 * @param int $id Product ID.
+	 */
+	private function render_supplier_choices( $id ) {
+		$urls = TaxoCommerce_Images_Assignment::supplier_urls( $id );
+		foreach ( array( '_taxocommerce_images_supplier_assignment' => __( 'Automático', 'taxocommerce-images' ), '_taxocommerce_images_supplier_manual_result' => __( 'Manual', 'taxocommerce-images' ) ) as $meta_key => $label ) {
+			$last = get_post_meta( $id, $meta_key, true );
+			if ( ! is_array( $last ) || empty( $last['code'] ) ) {
+				continue;
+			}
+			$detail = ! empty( $last['http_status'] ) ? ' · HTTP ' . absint( $last['http_status'] ) : ( ! empty( $last['transport_code'] ) ? ' · ' . sanitize_key( $last['transport_code'] ) : '' );
+			echo '<p class="description">' . esc_html( $label . ': ' . $last['code'] . $detail . ' · ' . ( $last['at'] ?? '' ) ) . '</p>';
+		}
+		if ( ! $urls ) {
+			return;
+		}
+		?>
+		<details class="tci-supplier-choices">
+			<summary><?php echo esc_html( sprintf( /* translators: %d: number of registered supplier images. */ __( 'Ver imágenes del proveedor (%d)', 'taxocommerce-images' ), count( $urls ) ) ); ?></summary>
+			<p class="description"><?php esc_html_e( 'Imágenes externas registradas; su disponibilidad no está verificada. Abre la fotografía original y elige una para importarla a Media. La galería externa se conserva.', 'taxocommerce-images' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="taxocommerce_images_assign_supplier">
+				<input type="hidden" name="scope" value="product">
+				<input type="hidden" name="object_id" value="<?php echo esc_attr( (string) $id ); ?>">
+				<?php wp_nonce_field( 'taxocommerce_images_assign_supplier', 'taxocommerce_images_nonce' ); ?>
+				<ol>
+					<?php foreach ( $urls as $url ) : ?>
+						<li>
+							<label><input type="radio" name="supplier_selection" value="<?php echo esc_attr( hash( 'sha256', $url ) ); ?>" required> <?php esc_html_e( 'Seleccionar', 'taxocommerce-images' ); ?></label>
+							<a href="<?php echo esc_url( $url, array( 'http', 'https' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Ver imagen del proveedor', 'taxocommerce-images' ); ?></a>
+						</li>
+					<?php endforeach; ?>
+				</ol>
+				<p><label><input type="checkbox" name="supplier_authorized" value="1" required> <?php esc_html_e( 'Dispongo de autorización para utilizar la imagen.', 'taxocommerce-images' ); ?></label></p>
+				<button type="submit" class="button button-secondary"><?php esc_html_e( 'Asignar imagen del proveedor', 'taxocommerce-images' ); ?></button>
+			</form>
+		</details>
+		<?php
+	}
+
+	/**
 	 * Four independently paged reports, restricted to related categories.
 	 * Every action is a real nonce-verified, administrator-only handler.
 	 *
@@ -320,7 +361,7 @@ final class TaxoCommerce_Images {
 		echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Productos: se reutiliza una imagen propia de Media o se descarga la primera imagen activa del mismo producto en el proveedor. Sin candidato, asignación manual. Nunca se utilizan imágenes de categorías ni de otros productos. Los lotes son adaptativos (1–5).', 'taxocommerce-images' ) . '</p></div>';
 		?>
 		<h2><?php esc_html_e( 'Asignación de imágenes por categorías relacionadas', 'taxocommerce-images' ); ?></h2>
-		<p><?php esc_html_e( 'Para páginas, entradas y categorías se reutilizan imágenes de sus relaciones. Solo la asignación automática de productos sin destacada local puede descargar una imagen del proveedor.', 'taxocommerce-images' ); ?></p>
+		<p><?php esc_html_e( 'Para páginas, entradas y categorías se reutilizan imágenes de sus relaciones. Los productos sin destacada local pueden importar una imagen del proveedor automáticamente o mediante selección manual.', 'taxocommerce-images' ); ?></p>
 		<p><?php esc_html_e( 'Puedes asignar individualmente una imagen sugerida, elegir una imagen existente en Media, lanzar una pasada automática completa por grupo o subir un archivo desde tu equipo. La pasada automática se divide en lotes internos regulados y puede pausarse o reanudarse sin un control central.', 'taxocommerce-images' ); ?></p>
 		<?php
 		foreach ( TaxoCommerce_Images_Assignment::scopes() as $scope => $heading ) {
@@ -459,14 +500,15 @@ final class TaxoCommerce_Images {
 										</div>
 									<?php else : ?>
 										<?php if ( 'product' === $scope ) : ?>
-											<p class="description"><?php echo esc_html( TaxoCommerce_Images_Assignment::supplier_urls( $id ) ? __( 'Imagen externa registrada para este producto. Se intentará descargar una única destacada local; la URL aún no está verificada y la galería remota no se modificará.', 'taxocommerce-images' ) : __( 'Sin imagen propia ni fuente de proveedor registrada. Comprueba otras galerías externas o asigna una imagen desde Media manualmente.', 'taxocommerce-images' ) ); ?></p>
-											<?php $last = get_post_meta( $id, '_taxocommerce_images_supplier_assignment', true ); ?>
-											<?php if ( is_array( $last ) && 'pending' === ( $last['status'] ?? '' ) ) : ?>
-												<p class="description"><?php echo esc_html( (string) ( $last['code'] ?? '' ) . ' · ' . (string) ( $last['at'] ?? '' ) ); ?></p>
+											<?php if ( ! TaxoCommerce_Images_Assignment::supplier_urls( $id ) ) : ?>
+												<p class="description"><?php esc_html_e( 'Sin imagen propia ni fuente de proveedor registrada. Comprueba otras galerías externas o asigna una imagen desde Media manualmente.', 'taxocommerce-images' ); ?></p>
 											<?php endif; ?>
 										<?php else : ?>
 											<p class="description"><?php esc_html_e( 'No hay imágenes válidas en las categorías relacionadas. Puedes elegir una existente de Media o subir una propia.', 'taxocommerce-images' ); ?></p>
 										<?php endif; ?>
+									<?php endif; ?>
+									<?php if ( 'product' === $scope ) : ?>
+										<?php $this->render_supplier_choices( $id ); ?>
 									<?php endif; ?>
 									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tci-assign-media" data-tci-media-picker>
 										<input type="hidden" name="action" value="taxocommerce_images_assign_media">

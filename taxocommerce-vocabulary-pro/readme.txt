@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.18
+Stable tag: 0.1.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Unified canonical product knowledge, content audit and local improvement.
 
 == Description ==
 
-Semantic review v5: select published products by category, local quality or the last historical v5 correctness rating. The AI checks whether supplied information is consistent and plausible, and whether it fits the identified product type. The two independent ratings range from 0 to 100, or null when not assessable. Exact evidence references identify up to five material anomalies. No external verification, automatic correction or new family profiles. Download the complete request before spending. To use an external answer, fill response within manual_response_envelope and import that object. The current product, contract and evidence digest must match. Up to 20 private historical evaluations per product distinguish provider and manual origin. Earlier scores remain readable and are not compared as v5 scores.
+Semantic review v5: select published products by category, local quality or the last historical v5 correctness rating. The AI checks whether supplied information is consistent and plausible, and whether it fits the identified product type. The two independent ratings range from 0 to 100, or null when not assessable. Exact evidence references identify up to five material anomalies. Homogeneity is compatibility with the product type, never frequency or similarity. Clear incorrect findings constrain correctness to at most 80 (high), 90 (medium) or 95 (low); doubtful findings do not trigger this rule. The ratings remain independent. No external verification, automatic correction or new family profiles. Download the complete request before spending. To use an external answer, fill response within manual_response_envelope and import that object. The current product, contract and evidence digest must match. Up to 20 private historical evaluations per product distinguish provider and manual origin. Earlier scores remain readable and are not compared as v5 scores.
 
 Vocabulary Pro is a private integration candidate of TaxoCommerce Vocabulary
 0.3.31 and TaxoCommerce Auditor 0.3.34. The original plugins remain independent
@@ -52,6 +52,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.19 =
+* Semantic review v5 consistency (#3607): clarify that homogeneity means semantic compatibility with the actual product type, not similarity or frequency; rare valid variants are not defects. For clear incorrect findings, reject contradictory correctness scores above 80 (high severity), 90 (medium) or 95 (low). The most restrictive ceiling applies, without forcing a homogeneity penalty or treating doubtful findings as proven errors. Keep v5 response fields, null ratings, earlier histories, manual/API validation, fingerprints and all existing local classification and audit features. No automatic product writes or new tables. Tests cover boundary scores, uncertainty, unusual valid variants and rejection on both response paths. Fresh exports are required after the prompt changes.
 
 = 0.1.18 =
 * Auditor Products: independent read-only peer comparison (#3596), using current canonical attributes and semantic assignments of published products in the same single direct category and same canonical type. At least ten other peers; flag missing attributes at >=90% coverage, rare attributes and semantic labels at <=5%, and explicitly report unavailable comparisons. Leave-one-out counts, request-local profile cache, no writes or automatic corrections. Findings and priorities use existing audit storage; legacy quality score unchanged. Statistical anomalies are not proof of error.

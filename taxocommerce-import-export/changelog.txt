@@ -1,3 +1,6 @@
+= 0.4.41 (2026-12-13) =
+* Move native selectable CSV export to Exportación, alongside advanced block-based exports and Media ZIP download. Importación individual contains only CSV upload/mapping/progress and Media ZIP import; preserve the existing handlers, permissions, formats, fields, batch queue and persisted data. Update manuals, localized labels and tab-isolation regressions. Issue #3610.
+
 = 0.4.40 (2026-12-03) =
 * Complete all 344 previously empty PO entries, add 72 administrative and manual gettext keys per locale (360 entries), and rebuild all five MO files. 704 entries completed; 397 keys per locale (ES, EN, FR, DE, NL), no empty entries. Preserve all prior translations and both plural keys, extend the catalog regression, and keep imports, exports, queues and data unchanged. Issue #3237.
 

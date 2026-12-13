@@ -1875,3 +1875,47 @@ msgstr "Les catégories de produits et les catégories d’articles WordPress di
 #: includes/class-taxocommerce-import-export-manual.php:62
 msgid "Abre Importación individual, elige el CSV generado por el plugin (incluido wp_category para categorías nativas WordPress) y pulsa Importar CSV. El trabajo se procesa mediante la cola y el limitador de carga."
 msgstr "Ouvrez Importation individuelle, choisissez le CSV généré par le plugin (y compris wp_category pour les catégories natives de WordPress) et cliquez sur Importer le CSV. Le traitement utilise la file d’attente et le limiteur de charge."
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Exportar CSV seleccionando campos"
+msgstr "Exporter un CSV en sélectionnant les champs"
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Importar CSV asignando columnas"
+msgstr "Importer un CSV en associant les colonnes"
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Descargar CSV básico"
+msgstr "Télécharger le CSV de base"
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Campos a exportar"
+msgstr "Champs à exporter"
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Tipo de contenido"
+msgstr "Type de contenu"
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Leer columnas CSV"
+msgstr "Lire les colonnes du CSV"
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Imagen destacada (URL de Media)"
+msgstr "Image mise en avant (URL de la médiathèque)"
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Utiliza campos nativos sin necesitar columnas ni módulos de TaxoCommerce. Las importaciones avanzadas siguen disponibles en Importación por lotes."
+msgstr "Utilisez les champs natifs sans colonnes ni modules TaxoCommerce. Les importations avancées restent disponibles dans Importation par lots."
+
+#: includes/class-taxocommerce-import-export-manual.php
+msgid "En Exportación, usa Exportar CSV seleccionando campos para descargar un CSV básico con las columnas que necesites. La exportación avanzada por bloques y el ZIP de Media también están en esta pestaña."
+msgstr "Dans Exportation, utilisez Exporter un CSV en sélectionnant les champs pour télécharger un CSV de base avec les colonnes nécessaires. L’exportation avancée par blocs et le ZIP de la médiathèque sont également disponibles dans cet onglet."
+
+#: includes/class-taxocommerce-import-export-manual.php
+msgid "En Importación individual, sube un CSV, pulsa Leer columnas CSV, elige el tipo de contenido, asigna las columnas y selecciona si deseas actualizar o crear registros. Las importaciones avanzadas de TaxoCommerce se realizan en Importación por lotes."
+msgstr "Dans Importation individuelle, téléversez un CSV, cliquez sur Lire les colonnes du CSV, choisissez le type de contenu, associez les colonnes et choisissez de mettre à jour ou de créer des enregistrements. Les importations avancées TaxoCommerce se font dans Importation par lots."
+
+#: includes/class-taxocommerce-import-export-manual.php
+msgid "La clase Basic presenta render_export() en Exportación y render() en Importación individual. Conserva los mismos controladores de descarga, carga y pasos AJAX; cada pestaña ejecuta únicamente su propio código de interfaz."
+msgstr "La classe Basic affiche render_export() dans Exportation et render() dans Importation individuelle. Elle conserve les mêmes gestionnaires de téléchargement, de téléversement et d’étapes AJAX ; chaque onglet exécute uniquement son propre code d’interface."

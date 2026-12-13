@@ -1,3 +1,7 @@
+## [0.4.41] — 2026-12-13 — Separación de exportación e importación individual (#3610)
+
+- Move native selectable CSV export to Exportación, alongside advanced block-based exports and Media ZIP download. Importación individual contains only CSV upload/mapping/progress and Media ZIP import; preserve the existing handlers, permissions, formats, fields, batch queue and persisted data. Update manuals, localized labels and tab-isolation regressions. Issue #3610.
+
 ## [0.4.40] — 2026-12-03 — Traducciones de administración y manuales (#3237)
 
 - Completa las 344 entradas PO vacías e incorpora 72 claves administrativas y de manual por idioma (360 entradas). Total: 704 entradas resueltas; 397 claves por idioma ES/EN/FR/DE/NL, sin entradas vacías. Conserva los valores anteriores y ambas claves plurales, recompila los cinco MO y amplía la regresión. Sin cambios en importaciones, exportaciones, colas ni datos.

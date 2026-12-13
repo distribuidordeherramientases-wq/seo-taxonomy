@@ -98,7 +98,7 @@ class TCAI_Engine {
         return array(
             'identity' => array( 'kind' => 'Bateria AGM', 'function' => 'Arranque', 'context' => 'Moto' ),
             'status' => 'inconsistent', 'evidence_sufficiency' => 'adequate',
-            'scores' => array( 'correctness' => 80, 'homogeneity' => 75 ),
+            'scores' => array( 'correctness' => empty( $GLOBALS['contradictory_api_rating'] ) ? 80 : 95, 'homogeneity' => 75 ),
             'findings' => array( array( 'field' => 'chemistry', 'verdict' => 'incorrect', 'severity' => 'high',
                 'reason' => 'AGM no es litio', 'evidence_ref' => 'declared.description', 'evidence_id' => 0, 'suggestion' => 'Revisar' ) ),
             'summary' => 'Contradiccion tecnica',
@@ -164,7 +164,33 @@ $invalid['scores']['correctness'] = 101;
 check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'out-of-range score rejected' );
 $invalid = $valid;
 $invalid['scores']['correctness'] = 95;
-check( TCV_Pro_AI_Review::validate_response( $invalid ), 'integer ratings are not constrained to steps of ten' );
+check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'high severity error cannot have 95 correctness' );
+foreach ( array( 'high' => 80, 'medium' => 90, 'low' => 95 ) as $severity => $ceiling ) {
+    $bounded = $valid;
+    $bounded['findings'][0]['severity'] = $severity;
+    $bounded['scores'] = array( 'correctness' => $ceiling, 'homogeneity' => 100 );
+    check( TCV_Pro_AI_Review::validate_response( $bounded ), 'clear error ceiling and independent homogeneity: ' . $severity );
+    ++$bounded['scores']['correctness'];
+    check( ! TCV_Pro_AI_Review::validate_response( $bounded ), 'contradictory rating rejected: ' . $severity );
+}
+$bounded = $valid;
+$bounded['findings'][0]['severity'] = 'low';
+$bounded['findings'][] = $valid['findings'][0];
+$bounded['scores']['correctness'] = 90;
+check( ! TCV_Pro_AI_Review::validate_response( $bounded ), 'strictest clear error ceiling applies irrespective of order' );
+$doubtful = $valid;
+$doubtful['findings'][0]['verdict'] = 'doubtful';
+$doubtful['status'] = 'uncertain';
+$doubtful['scores']['correctness'] = 93;
+check( TCV_Pro_AI_Review::validate_response( $doubtful ), 'uncertain anomaly is not a proven error; integer ratings remain flexible' );
+$variant = $valid;
+$variant['identity']['kind'] = 'Taladro a bateria de tension poco habitual';
+$variant['status'] = 'coherent';
+$variant['findings'] = array();
+$variant['scores'] = array( 'correctness' => 100, 'homogeneity' => 100 );
+$variant['summary'] = 'Variante valida; sin incompatibilidad demostrada.';
+check( TCV_Pro_AI_Review::validate_response( $variant ), 'valid unusual variant can receive full independent ratings' );
+check( false !== strpos( TCV_Pro_AI_Review::instructions(), 'NOT similarity or frequency' ) && false !== strpos( TCV_Pro_AI_Review::instructions(), 'rare but valid variant' ), 'model explicitly instructed not to equate rarity with incompatibility' );
 $unknown = $valid;
 $unknown['scores'] = array( 'correctness' => null, 'homogeneity' => null );
 $unknown['status'] = 'insufficient_evidence';
@@ -208,6 +234,9 @@ check( count( TCV_Pro_AI_Review::history( 5106 ) ) === 1 && 'provider' === TCV_P
 update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0, 'ids' => array( 5106 ), 'results' => array() ) );
 $envelope = $bundle['manual_response_envelope'];
 $envelope['response'] = $valid;
+$contradictory = $envelope;
+$contradictory['response']['scores']['correctness'] = 95;
+check( is_wp_error( TCV_Pro_AI_Review::import_response( $contradictory ) ) && 0 === TCV_Pro_AI_Review::job()['cursor'] && 1 === count( TCV_Pro_AI_Review::history( 5106 ) ), 'manual import rejects contradictory ratings without saving or advancing' );
 $stale = $envelope;
 $stale['request_digest'] = str_repeat( '0', 64 );
 check( is_wp_error( TCV_Pro_AI_Review::import_response( $stale ) ) && 0 === TCV_Pro_AI_Review::job()['cursor'], 'stale manual answer rejected without advancing' );
@@ -228,4 +257,11 @@ update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0
 $GLOBALS['change_during_api'] = true;
 $stale_paid = TCV_Pro_AI_Review::step( TCV_Pro_AI_Review::simulate( 5106 )['request_fingerprint'] );
 check( ! is_wp_error( $stale_paid ) && 'stale' === $stale_paid['status'] && $stale_paid['evidence_changed'] && 2 === $GLOBALS['api_calls'] && 80 === get_post_meta( 5106, TCV_Pro_AI_Review::LATEST_SCORE, true ), 'concurrent source changes mark paid evidence stale without overwriting score' );
+$GLOBALS['change_during_api'] = false;
+$GLOBALS['contradictory_api_rating'] = true;
+$GLOBALS['products'][5106]->post_excerpt .= ' Otra revision.';
+update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0, 'ids' => array( 5106 ), 'results' => array() ) );
+$before_history = TCV_Pro_AI_Review::history( 5106 );
+$invalid_paid = TCV_Pro_AI_Review::step( TCV_Pro_AI_Review::simulate( 5106 )['request_fingerprint'] );
+check( ! is_wp_error( $invalid_paid ) && 'error' === $invalid_paid['status'] && ! isset( $invalid_paid['result'] ) && $before_history === TCV_Pro_AI_Review::history( 5106 ) && 80 === get_post_meta( 5106, TCV_Pro_AI_Review::LATEST_SCORE, true ), 'invalid provider rating is not saved or indexed' );
 echo "Semantic AI review smoke OK\n";

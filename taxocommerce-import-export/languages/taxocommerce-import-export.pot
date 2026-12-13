@@ -1652,3 +1652,47 @@ msgstr ""
 #: includes/class-taxocommerce-import-export-manual.php:62
 msgid "Abre Importación individual, elige el CSV generado por el plugin (incluido wp_category para categorías nativas WordPress) y pulsa Importar CSV. El trabajo se procesa mediante la cola y el limitador de carga."
 msgstr ""
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Exportar CSV seleccionando campos"
+msgstr ""
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Importar CSV asignando columnas"
+msgstr ""
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Descargar CSV básico"
+msgstr ""
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Campos a exportar"
+msgstr ""
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Tipo de contenido"
+msgstr ""
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Leer columnas CSV"
+msgstr ""
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Imagen destacada (URL de Media)"
+msgstr ""
+
+#: includes/class-taxocommerce-import-export-basic.php
+msgid "Utiliza campos nativos sin necesitar columnas ni módulos de TaxoCommerce. Las importaciones avanzadas siguen disponibles en Importación por lotes."
+msgstr ""
+
+#: includes/class-taxocommerce-import-export-manual.php
+msgid "En Exportación, usa Exportar CSV seleccionando campos para descargar un CSV básico con las columnas que necesites. La exportación avanzada por bloques y el ZIP de Media también están en esta pestaña."
+msgstr ""
+
+#: includes/class-taxocommerce-import-export-manual.php
+msgid "En Importación individual, sube un CSV, pulsa Leer columnas CSV, elige el tipo de contenido, asigna las columnas y selecciona si deseas actualizar o crear registros. Las importaciones avanzadas de TaxoCommerce se realizan en Importación por lotes."
+msgstr ""
+
+#: includes/class-taxocommerce-import-export-manual.php
+msgid "La clase Basic presenta render_export() en Exportación y render() en Importación individual. Conserva los mismos controladores de descarga, carga y pasos AJAX; cada pestaña ejecuta únicamente su propio código de interfaz."
+msgstr ""
