@@ -2,9 +2,9 @@
 Contributors: davidperezmartorell
 Tags: imap, smtp, email, folders, webmail
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.6
+Stable tag: 0.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,7 @@ Choose the administration language in Users > Profile. Bundled catalogues cover 
 TaxoCommerce Mail Pro is a separate standalone plugin. It does not require TaxoCommerce Mail Lite, TaxoCommerce Core, WooCommerce or any other TaxoCommerce extension. No Lite options, accounts or email messages are modified.
 
 = Features =
-* Up to 20 mailboxes, configured with full address, encrypted password and secure IMAP/SMTP hosting servers.
+* Mailboxes without a plugin-imposed account quota, configured with full address, encrypted password and secure IMAP/SMTP hosting servers.
 * Read Inbox, Sent, Trash and existing server-side folders. Select a mailbox from the account selector.
 * Search on the IMAP server and navigate messages in pages of 20.
 * Read and reply without changing the read/unread status. HTML is displayed as escaped plain text; remote images are not loaded.
@@ -56,6 +56,9 @@ After a successful SMTP send, Pro attempts to append a copy to the IMAP Sent fol
 No. Only administrators with `manage_options` may use this first version.
 
 == Changelog ==
+
+= 0.1.7 =
+* Remove the artificial account quota and require administrator permissions plus valid GET nonces before opening private mailbox data, including message navigation and reply forms. Preserve mail settings and functionality.
 
 = 0.1.6 =
 * Remove unnecessary gettext from technical Core registration while preserving all administrative translations and existing behavior. Issue #3433.

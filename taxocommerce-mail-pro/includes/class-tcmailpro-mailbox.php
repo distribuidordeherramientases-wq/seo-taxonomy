@@ -31,7 +31,7 @@ final class TCMAILPRO_Mailbox {
         if ( '' !== $folder ) {
             $args['folder'] = $folder;
         }
-        return add_query_arg( array_merge( $args, $extra ), admin_url( 'admin.php' ) );
+        return TCMAILPRO_Admin::read_url( array_merge( $args, $extra ) );
     }
 
     private static function go( $id, $tab, $folder, $notice ) {
@@ -140,7 +140,8 @@ final class TCMAILPRO_Mailbox {
     }
 
     private static function account() {
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only selector.
+        TCMAILPRO_Admin::require_read();
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- GET nonce and capability verified immediately above.
         $id = isset( $_GET['account'] ) && is_string( $_GET['account'] ) ? sanitize_text_field( wp_unslash( $_GET['account'] ) ) : '';
         $accounts = TCMAILPRO_Accounts::public_list();
         if ( '' === $id && $accounts ) {
@@ -152,6 +153,7 @@ final class TCMAILPRO_Mailbox {
     private static function selector( $id, $tab ) {
         echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '">';
         echo '<input type="hidden" name="page" value="taxocommerce-mail-pro"><input type="hidden" name="tab" value="' . esc_attr( $tab ) . '">';
+        wp_nonce_field( 'tcmailpro_read', '_wpnonce', false );
         echo '<label for="tcmailpro_selected">' . esc_html__( 'Mailbox', 'taxocommerce-mail-pro' ) . '</label> ';
         echo '<select id="tcmailpro_selected" name="account">';
         foreach ( TCMAILPRO_Accounts::public_list() as $account ) {
@@ -171,6 +173,7 @@ final class TCMAILPRO_Mailbox {
     }
 
     public static function render( $tab ) {
+        TCMAILPRO_Admin::require_read();
         $account = self::account();
         if ( ! $account ) {
             echo '<p>' . esc_html__( 'Add and select a mailbox first.', 'taxocommerce-mail-pro' ) . '</p>';
@@ -183,10 +186,10 @@ final class TCMAILPRO_Mailbox {
             $folders = $imap->folders();
             $trash = TCMAILPRO_IMAP::special_folder( $folders, 'trash' );
             $sent = TCMAILPRO_IMAP::special_folder( $folders, 'sent' );
-            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only navigation.
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- GET nonce and capability verified at the start of render().
             $chosen = isset( $_GET['folder'] ) && is_string( $_GET['folder'] ) ? sanitize_text_field( wp_unslash( $_GET['folder'] ) ) : '';
-            $uid = isset( $_GET['uid'] ) ? absint( $_GET['uid'] ) : 0;
-            $page = isset( $_GET['mail_page'] ) ? max( 1, min( 10000, absint( $_GET['mail_page'] ) ) ) : 1;
+            $uid = isset( $_GET['uid'] ) && is_string( $_GET['uid'] ) ? absint( wp_unslash( $_GET['uid'] ) ) : 0;
+            $page = isset( $_GET['mail_page'] ) && is_string( $_GET['mail_page'] ) ? max( 1, absint( wp_unslash( $_GET['mail_page'] ) ) ) : 1;
             $search = isset( $_GET['search'] ) && is_string( $_GET['search'] ) ? sanitize_text_field( wp_unslash( $_GET['search'] ) ) : '';
             // phpcs:enable WordPress.Security.NonceVerification.Recommended
             $folder = 'inbox' === $tab ? 'INBOX' : ( 'sent' === $tab ? $sent : ( 'trash' === $tab ? $trash : $chosen ) );
@@ -232,11 +235,13 @@ final class TCMAILPRO_Mailbox {
     private static function message_list( $imap, $id, $tab, $folder, $folders, $trash, $page, $search ) {
         echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '">';
         echo '<input type="hidden" name="page" value="taxocommerce-mail-pro"><input type="hidden" name="tab" value="' . esc_attr( $tab ) . '"><input type="hidden" name="account" value="' . esc_attr( $id ) . '"><input type="hidden" name="folder" value="' . esc_attr( $folder ) . '">';
+        wp_nonce_field( 'tcmailpro_read', '_wpnonce', false );
         echo '<label for="tcmailpro_search">' . esc_html__( 'Search messages', 'taxocommerce-mail-pro' ) . '</label> ';
         echo '<input type="search" id="tcmailpro_search" name="search" maxlength="80" value="' . esc_attr( $search ) . '"> ';
         submit_button( __( 'Search', 'taxocommerce-mail-pro' ), 'secondary', 'submit', false );
         echo '</form>';
         $result = $imap->messages( $folder, $page, $search );
+        $page = $result['page'];
         /* translators: %d: number of messages matching the current IMAP search. */
         echo '<p>' . esc_html( sprintf( __( '%d matching messages', 'taxocommerce-mail-pro' ), $result['total'] ) ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
