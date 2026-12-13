@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.7 — 2026-12-13 (#3594)
+- Remove the artificial account quota and require administrator permissions plus valid GET nonces before opening private mailbox data, including message navigation and reply forms. Preserve mail settings and functionality.
+
 ## [0.1.6] — 2026-12-08 — Registro técnico sin i18n innecesaria (#3433)
 
 - El registro técnico opcional en Core utiliza metadatos estáticos sin solicitar traducciones. Se conserva la traducción en la presentación administrativa y las funcionalidades existentes.
