@@ -26,9 +26,12 @@ final class TCV_Pro_Admin {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab navigation.
         $tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
         if ( 'semantic-ai' === $tab ) {
+            echo '<div class="wrap">';
+            self::header();
             self::navigation( 'pro', 'semantic-ai' );
             TCV_Pro_AI_Editorial::render();
             TCV_Pro_AI_Review::render();
+            echo '</div>';
         } else {
             \TaxoCommerce\Auditor\Admin::render();
         }
@@ -40,6 +43,30 @@ final class TCV_Pro_Admin {
         wp_register_style( 'tcv-pro-navigation', false, array(), TAXOCOMMERCE_VOCABULARY_PRO_VERSION );
         wp_enqueue_style( 'tcv-pro-navigation' );
         wp_add_inline_style( 'tcv-pro-navigation', '#adminmenu a[href="admin.php?page=taxocommerce-vocabulary"],#adminmenu a[href="admin.php?page=taxocommerce-auditor"]{display:none}' );
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin page selection.
+        $page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+        if ( in_array( $page, array( TCV_Pro::SLUG, 'taxocommerce-vocabulary', 'taxocommerce-auditor' ), true ) || false !== strpos( (string) $hook, 'taxocommerce-vocabulary' ) || false !== strpos( (string) $hook, 'taxocommerce-auditor' ) ) {
+            wp_enqueue_style( 'tcv-pro-family-header', plugin_dir_url( TAXOCOMMERCE_VOCABULARY_PRO_FILE ) . 'assets/family-header.css', array(), TAXOCOMMERCE_VOCABULARY_PRO_VERSION );
+        }
+    }
+
+    /** One self-contained family header for all registered and legacy routes. */
+    public static function header() {
+        $plugin = get_file_data( TAXOCOMMERCE_VOCABULARY_PRO_FILE, array( 'released' => 'Release Date' ) );
+        $released = (string) ( $plugin['released'] ?? '' );
+        $history_file = dirname( __DIR__ ) . '/CHANGELOG.md';
+        $history = is_readable( $history_file ) ? file_get_contents( $history_file ) : '';
+        echo '<header class="tc-family-hero"><span class="tc-family-hero__emblem" aria-hidden="true"><span class="dashicons dashicons-tag"></span></span>';
+        echo '<div class="tc-family-hero__copy"><p class="tc-family-hero__eyebrow">TaxoCommerce</p><h1>Vocabulary Pro</h1><p class="tc-family-hero__desc">' . esc_html__( 'Vocabulario canónico y atributos técnicos compartidos. Clasificador propone; Vocabulary conserva el dato canónico.', 'taxocommerce-vocabulary-pro' ) . '</p></div>';
+        echo '<div class="tc-family-hero__history-zone">';
+        if ( is_string( $history ) && '' !== trim( $history ) ) {
+            echo '<details class="tc-family-history"><summary>' . esc_html__( 'Historial', 'taxocommerce-vocabulary-pro' ) . '</summary><div class="tc-family-history__content">' . esc_html( $history ) . '</div></details>';
+        }
+        echo '</div><div class="tc-family-hero__meta"><span class="tc-family-hero__version">v' . esc_html( TAXOCOMMERCE_VOCABULARY_PRO_VERSION ) . '</span>';
+        if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/D', $released ) ) {
+            echo '<span class="tc-family-hero__updated">' . esc_html( $released ) . '</span>';
+        }
+        echo '</div><span class="tc-family-hero__art" aria-hidden="true"><i></i><i></i><i></i></span></header>';
     }
 
     public static function navigation( $group, $active ) {

@@ -1,7 +1,7 @@
 /* global window, document, fetch, URLSearchParams */
 (function () {
     'use strict';
-    document.addEventListener('DOMContentLoaded', function () {
+    function init() {
         const wait = function (ms) {
             return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
         };
@@ -10,10 +10,17 @@
                 method: 'POST', credentials: 'same-origin',
                 body: new URLSearchParams(Object.assign({nonce: panel.dataset.nonce, run: panel.dataset.run}, fields))
             });
-            const result = await response.json();
+            let result;
+            try {
+                result = await response.json();
+            } catch (error) {
+                const failure = new Error('HTTP ' + response.status);
+                failure.retryable = response.ok || response.status === 429 || response.status >= 500;
+                throw failure;
+            }
             if (!response.ok || !result.success) {
                 const error = new Error(result.data && result.data.message || panel.dataset.error || 'HTTP ' + response.status);
-                error.retryable = !!(result.data && result.data.retryable);
+                error.retryable = response.status === 429 || response.status >= 500 || !!(result.data && result.data.retryable);
                 throw error;
             }
             return result.data;
@@ -23,14 +30,18 @@
         // The server's existing lock, memory budget and cooldown are authoritative.
         const live = document.getElementById('tcv-classifier-live');
         if (live && live.dataset.status === 'running') {
+            let failures = 0;
             async function tick() {
                 try {
                     const data = await request(live, {action: 'tcv_classifier_run_tick'});
+                    failures = 0;
                     live.querySelector('[data-scan-status]').textContent = data.status + ' · ' + data.processed + ' / ' + data.total;
                     live.querySelector('[data-scan-progress]').value = data.processed;
                     ['classified', 'labels', 'attributes', 'excluded', 'failed', 'message'].forEach(function (key) {
                         live.querySelector('[data-scan-' + key + ']').textContent = String(data[key]);
                     });
+                    live.querySelector('[data-scan-next]').textContent = data.next;
+                    live.querySelector('[data-scan-last]').textContent = data.last;
                     if (data.status !== 'running') {
                         window.location.reload();
                         return;
@@ -38,9 +49,10 @@
                     window.setTimeout(tick, 1000 * Math.max(5, Math.min(30, Number(data.delay) || 5)));
                 } catch (error) {
                     live.querySelector('[data-scan-message]').textContent = error.message;
-                    // A request interrupted by the network is not an authorization to start a new run.
-                    // Retry only transient network failures, not stale nonces or a changed job.
-                    if (error instanceof TypeError) window.setTimeout(tick, 30000);
+                    // Retry transient transport/hosting errors, but not permission or stale-run failures.
+                    if ((error instanceof TypeError || error.retryable) && ++failures <= 5) {
+                        window.setTimeout(tick, 30000);
+                    }
                 }
             }
             window.setTimeout(tick, 5000);
@@ -133,5 +145,10 @@
                 approving = false;
             }
         });
-    });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, {once: true});
+    } else {
+        init();
+    }
 }());
