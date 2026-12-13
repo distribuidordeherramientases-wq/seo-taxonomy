@@ -322,7 +322,7 @@ final class TCMAIL_Admin {
         $included = __( 'Included', 'taxocommerce-mail-lite' );
         $not_included = __( 'Not included', 'taxocommerce-mail-lite' );
         $rows = array(
-            array( __( 'Mail accounts', 'taxocommerce-mail-lite' ), $included, $included ),
+            array( __( 'Multiple mailboxes, secure reading, sending and replies', 'taxocommerce-mail-lite' ), $included, $included ),
             array( __( 'Inbox navigation', 'taxocommerce-mail-lite' ), __( '20 messages per page', 'taxocommerce-mail-lite' ), __( '20 messages per page', 'taxocommerce-mail-lite' ) ),
             array( __( 'Sent messages and server-side folders', 'taxocommerce-mail-lite' ), $not_included, $included ),
             array( __( 'Search messages on the mail server', 'taxocommerce-mail-lite' ), $not_included, $included ),
@@ -354,15 +354,15 @@ final class TCMAIL_Admin {
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         // A bare menu visit must not retrieve private mail. Offer a signed link;
         // never mint a fresh nonce for caller-supplied mailbox parameters.
-        $private_tab = ! in_array( $tab, array( 'accounts', 'autocheck', 'manual', 'technical', 'pro' ), true ) || 'compose' === $tab;
+        $private_tab = ! in_array( $tab, array( 'accounts', 'autocheck', 'manual', 'technical', 'pro' ), true );
+        $open_required = false;
         if ( $private_tab ) {
             // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Presence checks only; no private data is accessed here.
-            if ( ! isset( $_GET['_wpnonce'] ) && ! isset( $_GET['account'] ) && ! isset( $_GET['uid'] ) && ! isset( $_GET['mail_page'] ) && ! isset( $_GET['folder'] ) && ! isset( $_GET['search'] ) && ! isset( $_GET['to'] ) && ! isset( $_GET['re'] ) ) {
-                echo '<div class="wrap"><p><a class="button button-primary" href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => $tab ) ) ) . '">' . esc_html__( 'Open', 'taxocommerce-mail-lite' ) . '</a></p><p><a href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => 'accounts' ) ) ) . '">' . esc_html__( 'Accounts', 'taxocommerce-mail-lite' ) . '</a></p></div>';
-                return;
-            }
+            $open_required = ! isset( $_GET['_wpnonce'] ) && ! isset( $_GET['account'] ) && ! isset( $_GET['uid'] ) && ! isset( $_GET['mail_page'] ) && ! isset( $_GET['folder'] ) && ! isset( $_GET['search'] ) && ! isset( $_GET['to'] ) && ! isset( $_GET['re'] );
             // phpcs:enable WordPress.Security.NonceVerification.Recommended
-            self::require_read();
+            if ( ! $open_required ) {
+                self::require_read();
+            }
         }
         // The standalone three-zone family header already renders the full Lite name.
         echo '<div class="wrap">';
@@ -384,7 +384,9 @@ final class TCMAIL_Admin {
         if ( isset( $notices[ $notice ] ) ) {
             echo '<div class="notice notice-' . ( in_array( $notice, array( 'saved', 'removed', 'connected', 'sent' ), true ) ? 'success' : 'error' ) . '"><p>' . esc_html( $notices[ $notice ] ) . '</p></div>';
         }
-        if ( 'accounts' === $tab ) {
+        if ( $open_required ) {
+            echo '<p><a class="button button-primary" href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail', 'tab' => $tab ) ) ) . '">' . esc_html__( 'Open', 'taxocommerce-mail-lite' ) . '</a></p>';
+        } elseif ( 'accounts' === $tab ) {
             self::list_accounts();
         } elseif ( 'compose' === $tab ) {
             self::compose();

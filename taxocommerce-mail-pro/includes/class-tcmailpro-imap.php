@@ -11,7 +11,6 @@ defined( 'ABSPATH' ) || exit;
 final class TCMAILPRO_IMAP {
     const MAX_RESPONSE = 3145728;
     const MAX_MESSAGE = 2097152;
-    const INBOX_LIMIT = 12;
     private $stream;
     private $counter = 0;
     private $selected = 'INBOX';
@@ -180,36 +179,10 @@ final class TCMAILPRO_IMAP {
         throw new RuntimeException( 'imap_response_too_large' );
     }
 
-    public function inbox() {
-        $search = $this->command( 'UID SEARCH ALL', self::MAX_RESPONSE );
-        if ( ! preg_match( '/^\* SEARCH(?: ([0-9 ]+))?/m', $search['response'], $matches ) ) {
-            return array();
-        }
-        $uids = isset( $matches[1] ) && '' !== trim( $matches[1] ) ? preg_split( '/\s+/', trim( $matches[1] ) ) : array();
-        $uids = array_slice( array_reverse( $uids ), 0, self::INBOX_LIMIT );
-        $messages = array();
-        foreach ( $uids as $uid ) {
-            if ( ! preg_match( '/^[0-9]+$/', $uid ) || 0 === (int) $uid ) {
-                continue;
-            }
-            try {
-                $result = $this->command( 'UID FETCH ' . $uid . ' (BODY.PEEK[HEADER])', 98304 );
-                if ( empty( $result['literals'][0] ) ) {
-                    continue;
-                }
-                $headers = self::parse_headers( $result['literals'][0] );
-                $messages[] = array(
-                    'uid' => (int) $uid,
-                    'from' => self::decode_header( isset( $headers['from'] ) ? $headers['from'] : '' ),
-                    'subject' => self::decode_header( isset( $headers['subject'] ) ? $headers['subject'] : '' ),
-                    'date' => isset( $headers['date'] ) ? substr( $headers['date'], 0, 120 ) : '',
-                );
-            } catch ( RuntimeException $failure ) {
-                // A malformed single message should not break the entire mailbox.
-                continue;
-            }
-        }
-        return $messages;
+    /** Compatibility entry point; all inbox pages remain available. */
+    public function inbox( $page = 1 ) {
+        $result = $this->messages( 'INBOX', $page );
+        return $result['items'];
     }
 
     public function message( $uid ) {
@@ -282,7 +255,7 @@ final class TCMAILPRO_IMAP {
 
     public function messages( $folder, $page = 1, $term = '' ) {
         $this->select_folder( $folder );
-        $page = max( 1, min( 10000, (int) $page ) );
+        $page = max( 1, (int) $page );
         $term = trim( (string) $term );
         if ( strlen( $term ) > 80 || preg_match( '/[\x00-\x1F\x7F]/', $term ) ) {
             throw new RuntimeException( 'invalid_search' );
@@ -297,6 +270,7 @@ final class TCMAILPRO_IMAP {
             return ctype_digit( (string) $uid ) && (int) $uid > 0;
         } ) );
         $total = count( $uids );
+        $page = min( $page, max( 1, (int) ceil( $total / 20 ) ) );
         $page_uids = array_slice( $uids, ( $page - 1 ) * 20, 20 );
         $items = array();
         foreach ( $page_uids as $uid ) {

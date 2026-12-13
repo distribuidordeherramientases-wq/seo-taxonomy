@@ -241,6 +241,7 @@ final class TCMAILPRO_Mailbox {
         submit_button( __( 'Search', 'taxocommerce-mail-pro' ), 'secondary', 'submit', false );
         echo '</form>';
         $result = $imap->messages( $folder, $page, $search );
+        $page = $result['page'];
         /* translators: %d: number of messages matching the current IMAP search. */
         echo '<p>' . esc_html( sprintf( __( '%d matching messages', 'taxocommerce-mail-pro' ), $result['total'] ) ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';

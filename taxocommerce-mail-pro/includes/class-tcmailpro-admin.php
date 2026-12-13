@@ -263,15 +263,15 @@ final class TCMAILPRO_Admin {
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         // A bare menu visit must not retrieve private mail. Offer a signed link;
         // never mint a fresh nonce for caller-supplied mailbox parameters.
-        $private_tab = ! in_array( $tab, array( 'accounts', 'autocheck', 'manual', 'technical', 'pro' ), true ) || 'compose' === $tab;
+        $private_tab = ! in_array( $tab, array( 'accounts', 'autocheck', 'manual', 'technical' ), true );
+        $open_required = false;
         if ( $private_tab ) {
             // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Presence checks only; no private data is accessed here.
-            if ( ! isset( $_GET['_wpnonce'] ) && ! isset( $_GET['account'] ) && ! isset( $_GET['uid'] ) && ! isset( $_GET['mail_page'] ) && ! isset( $_GET['folder'] ) && ! isset( $_GET['search'] ) && ! isset( $_GET['to'] ) && ! isset( $_GET['re'] ) ) {
-                echo '<div class="wrap"><p><a class="button button-primary" href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail-pro', 'tab' => $tab ) ) ) . '">' . esc_html__( 'Open', 'taxocommerce-mail-pro' ) . '</a></p><p><a href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail-pro', 'tab' => 'accounts' ) ) ) . '">' . esc_html__( 'Accounts', 'taxocommerce-mail-pro' ) . '</a></p></div>';
-                return;
-            }
+            $open_required = ! isset( $_GET['_wpnonce'] ) && ! isset( $_GET['account'] ) && ! isset( $_GET['uid'] ) && ! isset( $_GET['mail_page'] ) && ! isset( $_GET['folder'] ) && ! isset( $_GET['search'] ) && ! isset( $_GET['to'] ) && ! isset( $_GET['re'] );
             // phpcs:enable WordPress.Security.NonceVerification.Recommended
-            self::require_read();
+            if ( ! $open_required ) {
+                self::require_read();
+            }
         }
         // The standalone three-zone family header renders the Pro name.
         echo '<div class="wrap">';
@@ -302,7 +302,9 @@ final class TCMAILPRO_Admin {
         } elseif ( isset( $notices[ $notice ] ) ) {
             echo '<div class="notice notice-' . ( in_array( $notice, array( 'saved', 'removed', 'connected', 'sent', 'moved', 'folder_created', 'folder_renamed' ), true ) ? 'success' : 'error' ) . '"><p>' . esc_html( $notices[ $notice ] ) . '</p></div>';
         }
-        if ( 'accounts' === $tab ) {
+        if ( $open_required ) {
+            echo '<p><a class="button button-primary" href="' . esc_url( self::read_url( array( 'page' => 'taxocommerce-mail-pro', 'tab' => $tab ) ) ) . '">' . esc_html__( 'Open', 'taxocommerce-mail-pro' ) . '</a></p>';
+        } elseif ( 'accounts' === $tab ) {
             self::list_accounts();
         } elseif ( 'compose' === $tab ) {
             self::compose();
