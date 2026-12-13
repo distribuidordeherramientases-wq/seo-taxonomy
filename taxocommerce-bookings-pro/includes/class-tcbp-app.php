@@ -455,7 +455,7 @@ final class TCBP_App {
             $rows['private_checkout_block'] = $rows['private_checkout_block'] && ! $service['product']->is_purchasable();
         }
         $code = array();
-        foreach ( array( 'taxocommerce-bookings-pro.php', 'includes/class-tcbp-schedule.php', 'includes/class-tcbp-store.php', 'includes/class-tcbp-app.php', 'includes/admin-branding.php', 'includes/official-excerpt.php' ) as $path ) {
+        foreach ( array( 'taxocommerce-bookings-pro.php', 'includes/class-tcbp-schedule.php', 'includes/class-tcbp-store.php', 'includes/class-tcbp-app.php', 'includes/admin-branding.php', 'includes/official-excerpt.php', 'includes/i18n.php' ) as $path ) {
             try {
                 $source = is_readable( TCBOOKPRO_PATH . $path ) ? file_get_contents( TCBOOKPRO_PATH . $path ) : false;
                 if ( false === $source ) {

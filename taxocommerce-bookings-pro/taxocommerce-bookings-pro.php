@@ -19,14 +19,13 @@
 defined( 'ABSPATH' ) || exit;
 define( 'TCBOOKPRO_VERSION', '0.1.0' );
 define( 'TCBOOKPRO_PATH', plugin_dir_path( __FILE__ ) );
+require_once TCBOOKPRO_PATH . 'includes/i18n.php';
 require_once TCBOOKPRO_PATH . 'includes/class-tcbp-schedule.php';
 require_once TCBOOKPRO_PATH . 'includes/class-tcbp-store.php';
 require_once TCBOOKPRO_PATH . 'includes/class-tcbp-app.php';
 require_once TCBOOKPRO_PATH . 'includes/admin-branding.php';
 register_activation_hook( __FILE__, array( 'TCBP_Store', 'activate' ) );
-add_action( 'init', static function () {
-    load_plugin_textdomain( 'taxocommerce-bookings-pro', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-}, 1 );
+add_action( 'init', 'tcbp_load_textdomain', 1 );
 add_action( 'plugins_loaded', array( 'TCBP_App', 'boot' ), 20 );
 add_action( 'before_woocommerce_init', static function () {
     if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
