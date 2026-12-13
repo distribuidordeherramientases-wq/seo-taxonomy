@@ -1,4 +1,4 @@
-## [0.1.19] — 2026-12-13 — Contabilización del Clasificador (#3614)
+## [0.1.20] — 2026-12-13 — Contabilización del Clasificador (#3614)
 
 * Classifier approval (#3614): distinguish reviewed products from proposal results, count candidates excluded by existing eligibility rules, and show unreconciled historical totals without resetting approval progress or claiming they are pending. Preserve canonical writes and safety guards.
 
