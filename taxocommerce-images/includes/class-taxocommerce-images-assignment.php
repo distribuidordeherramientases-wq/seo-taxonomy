@@ -858,10 +858,10 @@ final class TaxoCommerce_Images_Assignment {
 			foreach ( $schema['keys'] as $key ) {
 				if ( 'object_id' === $key && in_array( 'product_id', $schema['keys'], true ) ) {
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed optional predicate and allowlisted SQL ordering; all input values are prepared.
-					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s AND (product_id IS NULL OR product_id = 0)' . $order_sql . ' LIMIT 6', $schema['table'], $key, $id, 'active', '^[[:space:]]*https?://' ) );
+					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s AND (product_id IS NULL OR product_id = 0)' . $order_sql, $schema['table'], $key, $id, 'active', '^[[:space:]]*https?://' ) );
 				} else {
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed schema-key identifier and allowlisted SQL ordering; all input values are prepared.
-					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s' . $order_sql . ' LIMIT 6', $schema['table'], $key, $id, 'active', '^[[:space:]]*https?://' ) );
+					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s' . $order_sql, $schema['table'], $key, $id, 'active', '^[[:space:]]*https?://' ) );
 				}
 				foreach ( (array) $rows as $url ) {
 					$url = trim( (string) $url );
