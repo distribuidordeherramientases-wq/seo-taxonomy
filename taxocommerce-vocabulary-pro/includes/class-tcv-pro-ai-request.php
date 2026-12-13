@@ -105,11 +105,11 @@ final class TCV_Pro_AI_Request {
             $instructions = TCV_Pro_AI_Review::instructions();
             $schema = TCV_Pro_AI_Review::schema();
             $version = TCV_Pro_AI_Review::CONTRACT_VERSION;
-            $weights = TCV_Pro_AI_Review::SCORE_WEIGHTS;
+            $weights = array();
             $template = array(
                 'identity' => array( 'kind' => null, 'function' => null, 'context' => null ),
                 'status' => null, 'evidence_sufficiency' => null,
-                'scores' => array_fill_keys( array_keys( $weights ), null ),
+                'scores' => array_fill_keys( TCV_Pro_AI_Review::SCORE_KEYS, null ),
                 'findings' => array(), 'summary' => null,
             );
         } elseif ( TCV_Pro_AI_Editorial::OPERATION === $operation ) {
