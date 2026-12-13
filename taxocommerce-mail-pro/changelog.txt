@@ -1,3 +1,6 @@
+= 0.1.7 (2026-12-13) =
+* Remove the artificial account quota and require administrator permissions plus valid GET nonces before opening private mailbox data, including message navigation and reply forms. Preserve mail settings and functionality. Issue #3594.
+
 = 0.1.6 (2026-12-08) =
 * Technical Core registration uses static metadata without gettext. Administrative translations and features unchanged. Issue #3433.
 
