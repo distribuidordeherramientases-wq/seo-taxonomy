@@ -329,9 +329,10 @@ class DeltaTests(unittest.TestCase):
                         with mock.patch.dict(os.environ, {"TAXOCOMMERCE_TARGET_PLUGIN": scope}):
                             with mock.patch.object(module, "plugin_source_files", return_value=list(contents)):
                                 self.assertEqual(module.selected_deploy_files("a" * 40, "a" * 40, slug), list(contents))
-                                with mock.patch.object(module.ftplib, "FTP_TLS") as connect:
-                                    module.deploy("a" * 40, other, slug)
-                                    connect.assert_not_called()
+                                with mock.patch.object(module, "git", return_value=b"a" * 40):
+                                    with mock.patch.object(module.ftplib, "FTP_TLS") as connect:
+                                        module.deploy("a" * 40, other, slug)
+                                        connect.assert_not_called()
                             blocked = mock.Mock()
                             module.upload_plugin(blocked, other, slug, list(contents), required=True)
                             blocked.cwd.assert_not_called()
