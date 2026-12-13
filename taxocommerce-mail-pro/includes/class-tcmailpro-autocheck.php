@@ -102,7 +102,7 @@ final class TCMAILPRO_Autocheck {
         }
         check_admin_referer( 'tcmailpro_autocheck' );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked above.
-        $mode = isset( $_POST['check_mode'] ) && 'code' === sanitize_key( wp_unslash( $_POST['check_mode'] ) ) ? 'code' : 'functionality';
+        $mode = isset( $_POST['check_mode'] ) && is_string( $_POST['check_mode'] ) && 'code' === sanitize_key( wp_unslash( $_POST['check_mode'] ) ) ? 'code' : 'functionality';
         if ( 'functionality' === $mode ) {
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above.
             $id = isset( $_POST['test_account'] ) && is_string( $_POST['test_account'] ) ? sanitize_text_field( wp_unslash( $_POST['test_account'] ) ) : '';
@@ -149,7 +149,7 @@ final class TCMAILPRO_Autocheck {
         }
         check_admin_referer( 'tcmailpro_autocheck_export' );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked above.
-        $mode = isset( $_POST['check_mode'] ) && 'code' === sanitize_key( wp_unslash( $_POST['check_mode'] ) ) ? 'code' : 'functionality';
+        $mode = isset( $_POST['check_mode'] ) && is_string( $_POST['check_mode'] ) && 'code' === sanitize_key( wp_unslash( $_POST['check_mode'] ) ) ? 'code' : 'functionality';
         $report = get_user_meta( get_current_user_id(), '_tcmailpro_check_' . $mode, true );
         if ( ! is_array( $report ) ) {
             wp_die( esc_html__( 'Run the check before exporting.', 'taxocommerce-mail-pro' ), '', array( 'response' => 400 ) );
@@ -239,7 +239,7 @@ final class TCMAILPRO_Autocheck {
             return;
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check selector.
-        $mode = isset( $_GET['check_mode'] ) && 'code' === sanitize_key( wp_unslash( $_GET['check_mode'] ) ) ? 'code' : 'functionality';
+        $mode = isset( $_GET['check_mode'] ) && is_string( $_GET['check_mode'] ) && 'code' === sanitize_key( wp_unslash( $_GET['check_mode'] ) ) ? 'code' : 'functionality';
         echo '<h2>' . esc_html__( 'Autocheck', 'taxocommerce-mail-pro' ) . '</h2>';
         echo '<p><a class="button" href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-mail-pro', 'tab' => 'autocheck', 'check_mode' => 'functionality' ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Functionality Check', 'taxocommerce-mail-pro' ) . '</a> ';
         echo '<a class="button" href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-mail-pro', 'tab' => 'autocheck', 'check_mode' => 'code' ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Code Check', 'taxocommerce-mail-pro' ) . '</a></p>';

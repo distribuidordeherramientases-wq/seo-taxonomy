@@ -31,12 +31,13 @@ function wp_strip_all_tags( $v ) { return strip_tags( $v ); }
 function wp_json_encode( $v, $flags = 0 ) { return json_encode( $v, $flags ); }
 function get_post_meta( $id, $key, $single ) { return $key === '_sku' ? 'BAT-AGM' : ( $GLOBALS['meta'][$id][$key] ?? '' ); }
 function update_post_meta( $id, $key, $value ) { $GLOBALS['meta'][$id][$key] = $value; return true; }
+function delete_post_meta( $id, $key ) { unset( $GLOBALS['meta'][$id][$key] ); return true; }
 function wp_slash( $value ) { return $value; }
 function current_user_can( ...$args ) { return $GLOBALS['permitted'] ?? true; }
 function get_locale() { return 'es_ES'; }
 function get_post( $id ) { return $GLOBALS['products'][ $id ] ?? null; }
 function wc_get_product( $id ) { return false; }
-function wp_get_post_terms( $id, $tax, $args ) { return 'product_cat' === $tax ? ( 'ids' === ( $args['fields'] ?? '' ) ? array( 7 ) : array( 'Baterias para moto' ) ) : array(); }
+function wp_get_post_terms( $id, $tax, $args ) { return 'product_cat' === $tax ? ( 'ids' === ( $args['fields'] ?? '' ) ? array( 7 ) : array( 'Baterias para moto' ) ) : ( 'product_tag' === $tax ? array( 'AGM', 'flotabilidad' ) : array() ); }
 function get_ancestors( ...$args ) { return array(); }
 function taxonomy_exists( $tax ) { return false; }
 function get_option( $key, $default = false ) { return $GLOBALS['opts'][ $key ] ?? $default; }
@@ -97,7 +98,7 @@ class TCAI_Engine {
         return array(
             'identity' => array( 'kind' => 'Bateria AGM', 'function' => 'Arranque', 'context' => 'Moto' ),
             'status' => 'inconsistent', 'evidence_sufficiency' => 'adequate',
-            'scores' => array( 'identity' => 90, 'specifications' => 60, 'classification' => 50, 'content' => 90, 'completeness' => 70 ),
+            'scores' => array( 'correctness' => 80, 'homogeneity' => 75 ),
             'findings' => array( array( 'field' => 'chemistry', 'verdict' => 'incorrect', 'severity' => 'high',
                 'reason' => 'AGM no es litio', 'evidence_ref' => 'declared.description', 'evidence_id' => 0, 'suggestion' => 'Revisar' ) ),
             'summary' => 'Contradiccion tecnica',
@@ -111,7 +112,7 @@ function check( $ok, $label ) {
 require dirname( __DIR__ ) . '/includes/class-tcv-pro-ai-review.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-pro-ai-request.php';
 TCV_Pro_AI_Review::register_operation();
-check( is_array( TCAI_Engine::$contract ) && '4' === TCAI_Engine::$contract['version'], 'registered operation contract' );
+check( is_array( TCAI_Engine::$contract ) && '5' === TCAI_Engine::$contract['version'], 'registered operation contract' );
 $input = TCV_Pro_AI_Review::prepare( 5106 );
 check( is_array( $input ) && $input['declared']['title'] === 'Bateria AGM 12 V 4 Ah', 'read-only product identity extraction' );
 check( $input['current']['proposals'][0]['label'] === 'Litio', 'local hypotheses separate from declared facts' );
@@ -121,7 +122,8 @@ check( TCV_Pro_AI_Review::context_sufficient( $input ), 'product has enough fact
 check( ! TCV_Pro_AI_Review::context_sufficient( TCV_Pro_AI_Review::prepare( 7777 ) ), 'sparse product blocked before spending' );
 $bundle = TCV_Pro_AI_Request::bundle( TCV_Pro_AI_Review::OPERATION, 5106, wp_json_encode( $input ) );
 check( $bundle['input'] === $input && $bundle['instructions'] === TCAI_Engine::$contract['instructions'] && $bundle['response_schema'] === TCAI_Engine::$contract['schema'], 'manual bundle uses exact registered input and schema' );
-check( 30 === $bundle['score_weights']['identity'] && null === $bundle['response_template_not_an_answer']['scores']['identity'], 'weights and blank manual response' );
+check( array() === $bundle['score_weights'] && array( 'correctness' => null, 'homogeneity' => null ) === $bundle['response_template_not_an_answer']['scores'], 'two independent scores and blank manual response' );
+check( in_array( 'flotabilidad', $input['declared']['tags'], true ), 'native tags included in evidence' );
 check( '4' === $input['current']['canonical_attributes'][0]['number'] && 'Ah' === $input['current']['canonical_attributes'][0]['unit'], 'canonical attributes included separately' );
 check( false === TCV_Pro_AI_Request::bundle( TCV_Pro_AI_Review::OPERATION, 999, wp_json_encode( $input ) ), 'product ID mismatch rejected' );
 $ready = array( 'authorized' => true, 'ai_allowed' => true, 'settings_ready' => true, 'key_present' => true, 'budget_fits' => true, 'can_send' => true );
@@ -151,17 +153,26 @@ check( ! TCV_Pro_AI_Review::validate_response( $verbose ), 'verbose summary reje
 $contradiction = $valid;
 $contradiction['status'] = 'coherent';
 check( ! TCV_Pro_AI_Review::validate_response( $contradiction ), 'coherent response cannot contain errors' );
-check( TCV_Pro_AI_Review::score( $valid['scores'] ) === 73, 'weighted rating deterministic' );
+check( TCV_Pro_AI_Review::score( $valid['scores'] ) === 80 && 75 === $valid['scores']['homogeneity'], 'independent ratings; correctness sorting index' );
+check( 73 === TCV_Pro_AI_Review::score( array( 'identity' => 90, 'specifications' => 60, 'classification' => 50, 'content' => 90, 'completeness' => 70 ) ), 'old ratings remain readable' );
 check( TCV_Pro_AI_Review::evidence_exists( $valid, $input ), 'evidence points to present input field' );
 $bad_evidence = $valid;
 $bad_evidence['findings'][0]['evidence_ref'] = 'current.missing';
 check( ! TCV_Pro_AI_Review::evidence_exists( $bad_evidence, $input ), 'fabricated evidence rejected' );
 $invalid = $valid;
-$invalid['scores']['identity'] = 101;
+$invalid['scores']['correctness'] = 101;
 check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'out-of-range score rejected' );
 $invalid = $valid;
-$invalid['scores']['identity'] = 95;
-check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'rubric requires steps of ten' );
+$invalid['scores']['correctness'] = 95;
+check( TCV_Pro_AI_Review::validate_response( $invalid ), 'integer ratings are not constrained to steps of ten' );
+$unknown = $valid;
+$unknown['scores'] = array( 'correctness' => null, 'homogeneity' => null );
+$unknown['status'] = 'insufficient_evidence';
+$unknown['evidence_sufficiency'] = 'insufficient';
+$unknown['findings'] = array();
+check( TCV_Pro_AI_Review::validate_response( $unknown ) && null === TCV_Pro_AI_Review::score( $unknown['scores'] ), 'insufficient evidence is unrated, not zero' );
+$unknown['scores']['correctness'] = 50;
+check( ! TCV_Pro_AI_Review::validate_response( $unknown ), 'insufficient evidence cannot receive a fabricated rating' );
 $invalid = $valid;
 $invalid['extra'] = 'unexpected';
 check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'unknown response fields rejected' );
@@ -175,7 +186,7 @@ check( TCV_Pro_AI_Review::evidence_exists( $precise, $input ), 'precise proposal
 $precise['findings'][0]['evidence_id'] = 999;
 check( ! TCV_Pro_AI_Review::evidence_exists( $precise, $input ), 'fabricated proposal ID rejected' );
 $invalid = $valid;
-$invalid['findings'] = array_fill( 0, 4, $valid['findings'][0] );
+$invalid['findings'] = array_fill( 0, 6, $valid['findings'][0] );
 check( ! TCV_Pro_AI_Review::validate_response( $invalid ), 'excessive findings rejected' );
 update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0, 'ids' => array( 5106, 5106 ), 'results' => array() ) );
 $GLOBALS['api_calls'] = 0;
@@ -209,12 +220,12 @@ $GLOBALS['permitted'] = true;
 $source_before = serialize( $GLOBALS['products'] );
 $manual = TCV_Pro_AI_Review::import_response( $envelope );
 check( ! is_wp_error( $manual ) && 'manual' === $manual['source'] && 0 === $manual['cost_micro_usd'] && 1 === $GLOBALS['api_calls'], 'manual answer independent from authorization and costs' );
-check( 'completed' === TCV_Pro_AI_Review::job()['status'] && 2 === count( TCV_Pro_AI_Review::history( 5106 ) ) && 73 === get_post_meta( 5106, TCV_Pro_AI_Review::LATEST_SCORE, true ) && $source_before === serialize( $GLOBALS['products'] ), 'manual diagnosis advances selection and stores private score only' );
+check( 'completed' === TCV_Pro_AI_Review::job()['status'] && 2 === count( TCV_Pro_AI_Review::history( 5106 ) ) && 80 === get_post_meta( 5106, TCV_Pro_AI_Review::LATEST_SCORE, true ) && $source_before === serialize( $GLOBALS['products'] ), 'manual diagnosis advances selection and stores private score only' );
 check( is_wp_error( TCV_Pro_AI_Review::import_response( $envelope ) ), 'completed selection cannot be replayed' );
 $GLOBALS['authorized'] = true;
 $GLOBALS['products'][5106]->post_excerpt .= ' Revision de prueba.';
 update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0, 'ids' => array( 5106 ), 'results' => array() ) );
 $GLOBALS['change_during_api'] = true;
 $stale_paid = TCV_Pro_AI_Review::step( TCV_Pro_AI_Review::simulate( 5106 )['request_fingerprint'] );
-check( ! is_wp_error( $stale_paid ) && 'stale' === $stale_paid['status'] && $stale_paid['evidence_changed'] && 2 === $GLOBALS['api_calls'] && 73 === get_post_meta( 5106, TCV_Pro_AI_Review::LATEST_SCORE, true ), 'concurrent source changes mark paid evidence stale without overwriting score' );
+check( ! is_wp_error( $stale_paid ) && 'stale' === $stale_paid['status'] && $stale_paid['evidence_changed'] && 2 === $GLOBALS['api_calls'] && 80 === get_post_meta( 5106, TCV_Pro_AI_Review::LATEST_SCORE, true ), 'concurrent source changes mark paid evidence stale without overwriting score' );
 echo "Semantic AI review smoke OK\n";

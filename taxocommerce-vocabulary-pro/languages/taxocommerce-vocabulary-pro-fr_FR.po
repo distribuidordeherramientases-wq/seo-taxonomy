@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.16\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.17\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -5135,3 +5135,19 @@ msgstr "Le contenu est-il précis, utile et cohérent avec la terminologie de la
 #: includes/class-tcv-pro-ai-review.php
 msgid "No se pudo guardar el diagnóstico en el histórico; se conserva en esta selección."
 msgstr "Impossible d’enregistrer le diagnostic dans l’historique ; il est conservé dans cette sélection."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Corrección semántica"
+msgstr "Exactitude sémantique"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Homogeneidad con el tipo de producto"
+msgstr "Cohérence avec le type de produit"
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "Dos notas independientes de 0 a 100. Son valoraciones orientativas, no porcentajes de datos verificados. Los datos no evaluables no reciben una nota. El Auditor local conserva su propia valoración."
+msgstr "Deux notes indépendantes de 0 à 100. Ce sont des évaluations indicatives, pas des pourcentages de données vérifiées. Les données non évaluables ne reçoivent pas de note. L’auditeur local conserve sa propre note."
+
+#: includes/class-tcv-pro-ai-review.php
+msgid "¿Qué atributos, valores o etiquetas resultan impropios del tipo de producto?"
+msgstr "Quels attributs, valeurs ou étiquettes ne conviennent pas au type de produit ?"

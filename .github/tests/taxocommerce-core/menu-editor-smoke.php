@@ -191,6 +191,8 @@ verify(substr_count($save_html,'>Guardar menú<')===2,'save menu button visible 
 verify(strpos($save_html,'>Eliminar menú<')!==false,'delete button for regular native menu');
 verify(strpos($save_html,'name="confirm_delete" value="1" required')!==false,'delete requires a checkbox');
 verify(strpos($save_html,'name="task" value="save_menu"')!==false,'save submits explicit authenticated task');
+verify(strpos($save_html,'data-tc-menu-reorder="classic"')!==false,'native reorder container');
+verify(substr_count($save_html,'data-tc-menu-move="-1"')===3 && substr_count($save_html,'data-tc-menu-move="1"')===3,'accessible up/down controls for all native items');
 verify(substr_count($save_html,'form="tc-menu-save-form"')>=6,'menu item controls associated to the global Save form');
 $values=array();
 foreach(wp_get_nav_menu_items($native) as $item) {
@@ -234,6 +236,7 @@ verify(isset($GLOBALS['menus'][$es_id]),'SEO managed menu remains after native d
 $_GET=array('tc_tab'=>'wordpress','tc_menu_id'=>(string)$es_id);
 $before=$GLOBALS['writes'];ob_start();$core->render();$protected_html=ob_get_clean();
 verify(strpos($protected_html,'>Eliminar menú<')===false,'SEO managed menu never exposes delete button');
+verify(strpos($protected_html,'data-tc-menu-move=')===false,'SEO managed menu never exposes native reorder buttons');
 verify($before===$GLOBALS['writes'],'protected menu view does not mutate SEO');
 $_GET=array();$_POST=array();
 // Cross-installation regression: location slugs are owned by each site's theme.

@@ -7,10 +7,10 @@
 define( 'ABSPATH', __DIR__ . '/' );
 $GLOBALS['tcmailpro_options'] = array();
 function wp_salt( $scheme ) { return 'test-only-deterministic-salt-' . $scheme; }
-function current_user_can( $capability ) { return 'manage_options' === $capability; }
+function current_user_can( $capability ) { return 'manage_options' === $capability && empty( $GLOBALS['tcmailpro_deny_admin'] ); }
 function get_option( $name, $default = false ) { return isset( $GLOBALS['tcmailpro_options'][$name] ) ? $GLOBALS['tcmailpro_options'][$name] : $default; }
 function update_option( $name, $value, $autoload = null ) { $GLOBALS['tcmailpro_options'][$name] = $value; return true; }
-function wp_generate_uuid4() { return '90000000-0000-4000-8000-000000000001'; }
+function wp_generate_uuid4() { static $i = 0; return sprintf( '90000000-0000-4000-8000-%012d', ++$i ); }
 function absint( $value ) { return abs( (int) $value ); }
 function sanitize_email( $value ) { return strtolower( filter_var( $value, FILTER_SANITIZE_EMAIL ) ); }
 function is_email( $value ) { return (bool) filter_var( $value, FILTER_VALIDATE_EMAIL ); }
@@ -123,3 +123,46 @@ unset( $GLOBALS['tcmailpro_test_translation'] );
 echo "PASS: localized Autocheck presentation and stable saved reports.\n";
 
 require_once __DIR__ . '/i18n-smoke.php';
+
+
+// Regression for WordPress.org review #3594: no artificial account quota.
+for ( $i = 0; $i < 25; $i++ ) {
+    $mailbox = $input;
+    $mailbox['email'] = $mailbox['username'] = 'account' . $i . '@shop.example';
+    assert_mail( TCMAILPRO_Accounts::save( $mailbox, 'local-test-secret' ), 'Mailbox quota regression.' );
+}
+assert_mail( 25 === count( TCMAILPRO_Accounts::public_list() ), 'Every configured mailbox must remain accessible.' );
+
+// Verify fail-closed read authorization without contacting an IMAP server.
+if ( ! function_exists( 'wp_die' ) ) {
+    function wp_die( $message, $title = '', $args = array() ) { throw new RuntimeException( $message ); }
+}
+if ( ! function_exists( 'esc_html__' ) ) {
+    function esc_html__( $message, $domain = '' ) { return $message; }
+}
+if ( ! function_exists( 'wp_verify_nonce' ) ) {
+    function wp_verify_nonce( $nonce, $action ) { return 'valid-test-nonce' === $nonce && 'tcmailpro_read' === $action; }
+}
+foreach ( array( array(), array( '_wpnonce' => 'invalid' ), array( '_wpnonce' => array( 'valid-test-nonce' ) ) ) as $query ) {
+    $_GET = $query;
+    $blocked = false;
+    try {
+        TCMAILPRO_Admin::require_read();
+    } catch ( RuntimeException $error ) {
+        $blocked = true;
+    }
+    assert_mail( $blocked, 'Private read must reject missing, invalid or malformed nonce.' );
+}
+$_GET = array( '_wpnonce' => 'valid-test-nonce' );
+TCMAILPRO_Admin::require_read();
+$GLOBALS['tcmailpro_deny_admin'] = true;
+$blocked = false;
+try {
+    TCMAILPRO_Admin::require_read();
+} catch ( RuntimeException $error ) {
+    $blocked = true;
+}
+assert_mail( $blocked, 'A nonce alone must not grant access.' );
+unset( $GLOBALS['tcmailpro_deny_admin'] );
+$_GET = array();
+echo "PASS: more than 20 mailboxes, GET nonce validation and administrator permissions.\n";

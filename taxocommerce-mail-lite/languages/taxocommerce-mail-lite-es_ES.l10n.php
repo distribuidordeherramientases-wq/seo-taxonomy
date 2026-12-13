@@ -97,7 +97,7 @@ return array(
         'Feature' => 'Funcionalidad',
         'Included' => 'Incluido',
         'Not included' => 'No incluido',
-        'Up to 20 mailboxes, secure reading, sending and replies' => 'Hasta 20 buzones, lectura segura, envío y respuestas',
+        'Multiple mailboxes, secure reading, sending and replies' => 'Varios buzones, lectura segura, envío y respuestas',
         'Inbox navigation' => 'Navegación por la bandeja de entrada',
         '12 newest messages' => '12 últimos mensajes',
         '20 messages per page' => '20 mensajes por página',

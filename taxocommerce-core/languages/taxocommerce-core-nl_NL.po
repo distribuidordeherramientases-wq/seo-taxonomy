@@ -3888,3 +3888,21 @@ msgstr "Normale prijs"
 #: includes/class-taxocommerce-core-bulk-editor.php includes/class-taxocommerce-core-content-manager.php includes/class-taxocommerce-core-user-guide.php
 msgid "Precio de oferta"
 msgstr "Aanbiedingsprijs"
+
+#: includes/class-taxocommerce-core-menu-editor.php
+msgid "Subir"
+msgstr "Omhoog"
+
+#: includes/class-taxocommerce-core-menu-editor.php
+msgid "Bajar"
+msgstr "Omlaag"
+
+#: includes/class-taxocommerce-core-menu-editor.php
+#: includes/class-taxocommerce-core-block-navigation.php
+#: includes/class-taxocommerce-core-user-guide.php
+msgid "Usa Subir y Bajar para cambiar el orden de elementos del mismo nivel; sus submenús se mueven con ellos. Pulsa Guardar menú para aplicar el nuevo orden."
+msgstr "Gebruik Omhoog en Omlaag om items op hetzelfde niveau te ordenen; hun submenu’s worden mee verplaatst. Klik op Menu opslaan om de nieuwe volgorde toe te passen."
+
+#: includes/class-taxocommerce-core-technical-guide.php
+msgid "El orden clásico se guarda en menu_order; la navegación de bloques valida una permutación de enlaces hermanos y conserva los bloques y atributos restantes."
+msgstr "De klassieke menuvolgorde wordt opgeslagen in menu_order; bloknavigatie valideert een permutatie van links op hetzelfde niveau en behoudt de overige blokken en attributen."

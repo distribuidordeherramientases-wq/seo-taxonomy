@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.16
+Stable tag: 0.1.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Unified canonical product knowledge, content audit and local improvement.
 
 == Description ==
 
-Semantic review v4: select published products by category, local quality or the last historical v4 rating. Download the complete request before spending. To use an external or manual answer, retain manual_response_envelope from the request and fill only its response object, then import that envelope from a JSON file or text. The current product, contract and evidence digest must match; invalid IDs, scores or evidence are rejected. The result is a diagnostic only, never a catalogue edit. Up to 20 private historical evaluations per product distinguish provider and manual origin. The category sample contains at most three peer titles and is not an authoritative catalogue standard. Older contract scores remain in their original records and are not compared as v4 scores.
+Semantic review v5: select published products by category, local quality or the last historical v5 correctness rating. The AI checks whether supplied information is consistent and plausible, and whether it fits the identified product type. The two independent ratings range from 0 to 100, or null when not assessable. Exact evidence references identify up to five material anomalies. No external verification, automatic correction or new family profiles. Download the complete request before spending. To use an external answer, fill response within manual_response_envelope and import that object. The current product, contract and evidence digest must match. Up to 20 private historical evaluations per product distinguish provider and manual origin. Earlier scores remain readable and are not compared as v5 scores.
 
 Vocabulary Pro is a private integration candidate of TaxoCommerce Vocabulary
 0.3.31 and TaxoCommerce Auditor 0.3.34. The original plugins remain independent
@@ -52,6 +52,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.17 =
+* Semantic review v5 (#3601): replace five weighted dimensions with two independent 0-100 ratings (correctness and fit with the product type); null means not assessable. Review anomalies in existing product data, including native tags, irrelevant attributes, implausible values and units, with exact evidence identifiers and review actions. Preserve read-only manual/API workflow, validation, cost controls, historic v3/v4 records and separate local Auditor and editorial review. Current correctness index is versioned independently. No new profiles, tables, automatic changes or dependencies.
 
 = 0.1.16 =
 * Semantic review v4 (#3588): deterministic five-check scoring rubric, strict provider/manual validation and row-level evidence identifiers. Local exact excerpt-prefix deduplication and content checks, a bounded three-product category sample for naming context (never factual evidence about the target), and original-language instructions. Import a response envelope via pasted JSON or a locally read file with a current product/contract/evidence digest; no API call or content changes. Retain up to 20 private historical evaluations per product, source and current-contract score index; order by the lowest historical AI score. Preserve the existing paid cache and separate editorial operation. Older results remain in their original records and are not rescored. No changes applied automatically.

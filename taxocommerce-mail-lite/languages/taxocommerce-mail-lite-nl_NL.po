@@ -346,8 +346,8 @@ msgstr "Inbegrepen"
 msgid "Not included"
 msgstr "Niet inbegrepen"
 
-msgid "Up to 20 mailboxes, secure reading, sending and replies"
-msgstr "Maximaal 20 mailboxen, veilig lezen, verzenden en beantwoorden"
+msgid "Multiple mailboxes, secure reading, sending and replies"
+msgstr "Meerdere mailboxen, veilig lezen, verzenden en beantwoorden"
 
 msgid "Inbox navigation"
 msgstr "Navigatie in het Postvak IN"

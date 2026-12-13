@@ -346,8 +346,8 @@ msgstr "Enthalten"
 msgid "Not included"
 msgstr "Nicht enthalten"
 
-msgid "Up to 20 mailboxes, secure reading, sending and replies"
-msgstr "Bis zu 20 Postfächer, sicheres Lesen, Senden und Antworten"
+msgid "Multiple mailboxes, secure reading, sending and replies"
+msgstr "Mehrere Postfächer, sicheres Lesen, Senden und Antworten"
 
 msgid "Inbox navigation"
 msgstr "Navigation im Posteingang"
