@@ -1,3 +1,7 @@
+## 2026-12-13 - Perfil operativo de servicios en STAGING (#3592)
+
+- Nueva operación administrativa manual, separada del despliegue. Inventario nativo de plugins WordPress antes/después, activación de WooCommerce, Core, Tasks Pro, Customers, Bookings Pro, Insights y System Check; desactivación exclusiva de otros TaxoCommerce. Sin desinstalar, instalar, modificar datos, FTP, Focazul ni PRO. Reutiliza credenciales existentes de STAGING y acciones con nonce, sin modificar seguridad del alojamiento. Pruebas offline y ejecución de escritura exclusivamente manual en rama staging.
+
 ## 2026-12-13 - Entrega selectiva de Bookings Pro en STAGING o Focazul (#3583)
 
 - Se admiten los objetivos manuales `taxocommerce-bookings-pro-staging` (solo STAGING) y `taxocommerce-bookings-pro` (solo Focazul) en `deploy-staging.yml`, sin full sync. Instalación inicial autorizada exclusivamente en el destino de prueba seleccionado, con verificación SHA-256 y sin publicar paquetes de otros plugins. Se mantienen los requisitos de aprobación manual, rama staging y ausencia de despliegue PRO. Pruebas de alcance y primera instalación.
