@@ -263,16 +263,18 @@ final class TCV_Pro_AI_Review {
         }
         $query = new WP_Query( array(
             'post_type' => 'product', 'post_status' => 'publish', 'fields' => 'ids',
-            'posts_per_page' => 3, 'no_found_rows' => true, 'orderby' => 'ID', 'order' => 'ASC',
-            'post__not_in' => array( $id ),
+            'posts_per_page' => 4, 'no_found_rows' => true, 'orderby' => 'ID', 'order' => 'ASC',
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- At most three published peers of one directly assigned category.
             'tax_query' => array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array( $term ), 'include_children' => false ) ),
         ) );
         $items = array();
-        foreach ( array_slice( (array) $query->posts, 0, 3 ) as $peer_id ) {
+        foreach ( array_slice( (array) $query->posts, 0, 4 ) as $peer_id ) {
             $peer = get_post( absint( $peer_id ) );
             if ( $peer && $id !== absint( $peer->ID ) && 'product' === $peer->post_type && 'publish' === $peer->post_status ) {
                 $items[] = array( 'id' => absint( $peer->ID ), 'title' => self::clean( $peer->post_title, 160 ) );
+                if ( 3 === count( $items ) ) {
+                    break;
+                }
             }
         }
         return array( 'term_id' => $term, 'items' => $items );

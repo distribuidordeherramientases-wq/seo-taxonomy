@@ -353,7 +353,7 @@ final class Admin {
         $view = isset( $_GET['auditor_view'] ) && is_string( $_GET['auditor_view'] ) ? sanitize_key( wp_unslash( $_GET['auditor_view'] ) ) : 'summary';
         $views = array(
             'summary'  => __( 'Resumen', 'taxocommerce-vocabulary-pro' ),
-            'quality'  => __( 'Calidad interna', 'taxocommerce-vocabulary-pro' ),
+            'quality'  => 'products' === $scope ? __( 'Calidad del dato', 'taxocommerce-vocabulary-pro' ) : __( 'Calidad interna', 'taxocommerce-vocabulary-pro' ),
             'plan'     => __( 'Plan priorizado', 'taxocommerce-vocabulary-pro' ),
             'findings' => __( 'Hallazgos', 'taxocommerce-vocabulary-pro' ),
             'context'  => __( 'Contexto de decisión', 'taxocommerce-vocabulary-pro' ),
@@ -373,6 +373,11 @@ final class Admin {
             echo '<a href="' . esc_url( self::report_url( $scope, $key ) ) . '" class="nav-tab' . ( $view === $key ? ' nav-tab-active' : '' ) . '"' . ( $view === $key ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . '</a>';
         }
         echo '</nav>';
+        $export = wp_nonce_url(
+            add_query_arg( array( 'action' => 'taxocommerce_auditor_export', 'scope' => $scope, 'view' => $view ), admin_url( 'admin-post.php' ) ),
+            'taxocommerce_auditor_export_' . $scope . '_' . $view
+        );
+        echo '<p><a class="button" href="' . esc_url( $export ) . '">' . esc_html__( 'Descargar JSON de esta vista', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
 
         if ( 'quality' === $view ) {
             self::render_quality( $report );
@@ -533,6 +538,9 @@ final class Admin {
     private static function render_quality( $report ) {
         $quality = (array) ( $report['quality'] ?? array() );
         echo '<h3>' . esc_html__( 'Puntuación interna de calidad', 'taxocommerce-vocabulary-pro' ) . '</h3>' . '<p>' . esc_html__( 'Se conservan las cinco dimensiones del Auditor anterior; es una señal de priorización propia, no el algoritmo de un buscador.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        if ( 'products' === ( $report['scope'] ?? '' ) ) {
+            echo '<p>' . esc_html__( 'La puntuación histórica no certifica la exactitud de los atributos. Consulta las excepciones comparativas en Hallazgos.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        }
         echo '<p>' . esc_html__( 'Entidades puntuadas:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) absint( $quality['scored'] ?? 0 ) );
         echo ' · ' . esc_html__( 'Media:', 'taxocommerce-vocabulary-pro' ) . ' <strong>' . esc_html( null === ( $quality['average'] ?? null ) ? __( 'No disponible', 'taxocommerce-vocabulary-pro' ) : (string) $quality['average'] . '/100' ) . '</strong>.</p>';
         $dimensions = array(
@@ -693,6 +701,11 @@ final class Admin {
             echo '<p>' . esc_html__( 'Contexto leído exclusivamente de proveedores persistidos mediante el filtro de integración del nuevo Auditor.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             echo '<pre class="taxocommerce-auditor-json">' . esc_html( wp_json_encode( $context, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre>';
         }
+        if ( ! empty( $report['peer_comparison_policy'] ) ) {
+            echo '<h4>' . esc_html__( 'Coherencia comparativa', 'taxocommerce-vocabulary-pro' ) . '</h4>';
+            echo '<p>' . esc_html__( 'Comparación estadística local; no demuestra un error.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+            echo '<pre class="taxocommerce-auditor-json">' . esc_html( wp_json_encode( $report['peer_comparison_policy'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre>';
+        }
         if ( ! empty( $report['editorial_comparison'] ) ) {
             $map = (array) $report['editorial_comparison'];
             echo '<p>' . esc_html__( 'Mapa editorial indexado:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) absint( $map['indexed_posts_pages'] ?? 0 ) ) . ' ' . esc_html__( 'objetos', 'taxocommerce-vocabulary-pro' ) . '.';
@@ -810,7 +823,16 @@ final class Admin {
         if ( ! Runner::valid_scope( $scope ) ) {
             wp_die( esc_html__( 'Bloque Auditor no reconocido.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 400 ) );
         }
-        check_admin_referer( 'taxocommerce_auditor_export_' . $scope );
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified with the view-specific nonce below.
+        $view = isset( $_GET['view'] ) && is_string( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
+        $native = array( 'summary', 'quality', 'plan', 'findings', 'context', 'history' );
+        if ( 'categories' === $scope ) {
+            $native[] = 'balance';
+        }
+        if ( '' !== $view && ! in_array( $view, $native, true ) && ! isset( self::extension_views( $scope )[ $view ] ) ) {
+            wp_die( esc_html__( 'Bloque Auditor no reconocido.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 400 ) );
+        }
+        check_admin_referer( 'taxocommerce_auditor_export_' . $scope . ( '' === $view ? '' : '_' . $view ) );
         $report = Runner::report( $scope );
         if ( ! $report ) {
             wp_die( esc_html__( 'No hay informe completo que exportar.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 404 ) );
@@ -818,7 +840,18 @@ final class Admin {
         nocache_headers();
         header( 'X-Content-Type-Options: nosniff' );
         header( 'Content-Type: application/json; charset=utf-8' );
-        header( 'Content-Disposition: attachment; filename="taxocommerce-auditor-' . $scope . '-' . gmdate( 'Ymd-His' ) . '.json"' );
+        header( 'Content-Disposition: attachment; filename="taxocommerce-auditor-' . $scope . ( '' === $view ? '' : '-' . $view ) . '-' . gmdate( 'Ymd-His' ) . '.json"' );
+        if ( '' !== $view ) {
+            $extra = array();
+            if ( 'history' === $view ) {
+                $extra = Runner::history( $scope );
+            } elseif ( 'ai' === $view && class_exists( '\TCAI_Auditor_Integration' ) && is_callable( array( '\TCAI_Auditor_Integration', 'from_report' ) ) ) {
+                // The registered view is authorized above; local transformation only, no API.
+                $extra = \TCAI_Auditor_Integration::from_report( $report );
+            }
+            Export_Store::stream_view( $scope, $view, $report, $extra );
+            exit;
+        }
         if ( ! Export_Store::stream_report( $scope, $report ) ) {
             // Backward compatibility for reports created before the complete
             // JSON spool existed.

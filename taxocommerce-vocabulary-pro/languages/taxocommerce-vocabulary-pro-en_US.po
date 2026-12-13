@@ -5037,3 +5037,47 @@ msgstr "Two independent ratings from 0 to 100. They are indicative assessments, 
 #: includes/class-tcv-pro-ai-review.php
 msgid "¿Qué atributos, valores o etiquetas resultan impropios del tipo de producto?"
 msgstr "Which attributes, values or tags are inappropriate for the product type?"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "No hay una referencia comparable suficiente."
+msgstr "There is insufficient comparable evidence."
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Contrastar con la ficha original. Una excepción estadística no demuestra un error."
+msgstr "Check against the original product sheet. A statistical exception does not prove an error."
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Descargar JSON de esta vista"
+msgstr "Download JSON for this view"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Comparación estadística local; no demuestra un error."
+msgstr "Local statistical comparison; it does not prove an error."
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Atributos habituales ausentes"
+msgstr "Missing common attributes"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Atributos atípicos"
+msgstr "Unusual attributes"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Etiquetas atípicas"
+msgstr "Unusual tags"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Sin referencia comparable"
+msgstr "No comparable reference"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Calidad del dato"
+msgstr "Data quality"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "Coherencia comparativa"
+msgstr "Comparative consistency"
+
+#: includes/class-tcv-pro-peer-audit.php
+msgid "La puntuación histórica no certifica la exactitud de los atributos. Consulta las excepciones comparativas en Hallazgos."
+msgstr "The historical score does not certify attribute accuracy. See comparative exceptions in Findings."

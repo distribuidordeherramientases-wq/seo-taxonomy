@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.17
+Stable tag: 0.1.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,11 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.18 =
+* Auditor Products: independent read-only peer comparison (#3596), using current canonical attributes and semantic assignments of published products in the same single direct category and same canonical type. At least ten other peers; flag missing attributes at >=90% coverage, rare attributes and semantic labels at <=5%, and explicitly report unavailable comparisons. Leave-one-out counts, request-local profile cache, no writes or automatic corrections. Findings and priorities use existing audit storage; legacy quality score unchanged. Statistical anomalies are not proof of error.
+* Add separate authenticated JSON downloads for every report view. Plan and Findings stream the complete saved queue when available; Quality explicitly exports the retained sample, History the retained history, Context the saved context, AI the authorized local recommendations from its saved sample (no external API). Legacy full export preserved.
+* Preserve semantic review v5 (#3601) and avoid exclusionary queries in its bounded peer sample: request at most four IDs, skip the target and retain at most three peers.
 
 = 0.1.17 =
 * Semantic review v5 (#3601): replace five weighted dimensions with two independent 0-100 ratings (correctness and fit with the product type); null means not assessable. Review anomalies in existing product data, including native tags, irrelevant attributes, implausible values and units, with exact evidence identifiers and review actions. Preserve read-only manual/API workflow, validation, cost controls, historic v3/v4 records and separate local Auditor and editorial review. Current correctness index is versioned independently. No new profiles, tables, automatic changes or dependencies.
