@@ -5,7 +5,7 @@
         var root = document.getElementById('tct-header-form');
         if (!root || !window.TCTHeaderEditor) { return; }
         var config = window.TCTHeaderEditor;
-        var part = config.part === 'footer' ? 'footer' : (config.complement ? config.part : 'header');
+        var part = config.body ? 'body' : (config.part === 'footer' ? 'footer' : (config.complement ? config.part : 'header'));
         var market = document.getElementById('tct-header-market');
         var preferencesApproved = document.getElementById('tct-preferences-approved');
         var columnsInput = document.getElementById('tct-header-columns');
@@ -38,6 +38,7 @@
             text: ui('Texto libre'), phone: ui('Teléfono'), email: ui('Correo electrónico'), shortcode: message('shortcodeLabel') || ui('Shortcode'), copyright: ui('Derechos de autor')
         };
         if (config.complement) { labels.collection = config.collectionLabel || 'Listado dinámico'; }
+        if (config.body) { labels = config.bodyLabels || {}; }
         var iconOptions = {
             phone: ui('Teléfono'), email: ui('Correo'), whatsapp: ui('WhatsApp'),
             globe: ui('Web'), flag_es: ui('España'), flag_fr: ui('Francia'),
@@ -46,6 +47,12 @@
         var device = 'desktop', selected = '', dirty = false;
         var all = JSON.parse(JSON.stringify(config.configs));
         function current() { return all[market.value][device]; }
+        function rowDimensions() {
+            var rows = [current().columns];
+            if (current().second_row) { rows.push(current().second_columns); }
+            if (config.body && current().second_row) { rows = rows.concat(current().extra_rows || []); }
+            return rows;
+        }
         function el(tag, text, className) {
             var n = document.createElement(tag);
             if (text !== null && text !== undefined) { n.textContent = text; }
@@ -84,8 +91,8 @@
         function relocate(id, targetRow, targetColumn, beforeId) {
             var rows = current().blocks;
             var index = rows.findIndex(function (b) { return b.id === id; });
-            var available = targetRow === 1 && current().second_row ? current().second_columns : current().columns;
-            if (index < 0 || (targetRow !== 0 && !current().second_row) || targetColumn < 0 || targetColumn >= available.length || id === beforeId) { return; }
+            var available = rowDimensions()[targetRow];
+            if (index < 0 || !available || targetColumn < 0 || targetColumn >= available.length || id === beforeId) { return; }
             var item = rows.splice(index, 1)[0];
             item.row = targetRow;
             item.column = targetColumn;
@@ -113,6 +120,13 @@
             var rows = current().blocks;
             var index = rows.findIndex(function (b) { return b.id === id; });
             var target = index + step;
+            if (config.body && index >= 0) {
+                var item = rows[index];
+                var neighbors = rows.map(function (row, i) { return { row:row, index:i }; }).filter(function (entry) { return (entry.row.row || 0) === (item.row || 0) && entry.row.column === item.column; });
+                var position = neighbors.findIndex(function (entry) { return entry.index === index; }) + step;
+                if (position < 0 || position >= neighbors.length) { return; }
+                target = neighbors[position].index;
+            }
             if (index < 0 || target < 0 || target >= rows.length) { return; }
             rows.splice(target, 0, rows.splice(index, 1)[0]);
             changed(); draw();
@@ -142,7 +156,8 @@
             widths.replaceChildren();
             function renderWidthInputs(container, target, rowLabel) {
                 container.replaceChildren();
-                current()[target].forEach(function (w, i) {
+                var dimensions = Array.isArray(target) ? target : current()[target];
+                dimensions.forEach(function (w, i) {
                     var wrap = el('label', null, 'tct-header-width');
                     wrap.appendChild(el('span', ui('%1$s · Columna %2$d (%%)').replace('%1$s', rowLabel).replace('%2$d', i + 1).replace('%%', '%')));
                     var input = el('input');
@@ -151,10 +166,10 @@
                     input.max = 100;
                     input.value = w;
                     input.addEventListener('change', function () {
-                        var dimensions = current()[target];
+                        var dimensions = Array.isArray(target) ? target : current()[target];
                         var n = dimensions.length;
                         if (n === 1) { input.value = 100; return; }
-                        var next = Math.max(10, Math.min(100 - (n - 1) * 10, Number(input.value) || w));
+                        var next = Math.max(10, Math.min(100 - (n - 1) * 10, Math.round(Number(input.value)) || w));
                         var peer = i === n - 1 ? i - 1 : n - 1;
                         var diff = next - dimensions[i];
                         if (dimensions[peer] - diff < 10) { input.value = w; return; }
@@ -168,6 +183,50 @@
             }
             renderWidthInputs(widths, 'columns', ui('Fila 1'));
             renderWidthInputs(secondWidths, 'second_columns', ui('Fila 2'));
+            if (config.body) {
+                var extra = document.getElementById('tct-body-extra-rows');
+                extra.replaceChildren();
+                extra.appendChild(el('h3', config.bodyRowCount + ': ' + rowDimensions().length));
+                (current().extra_rows || []).forEach(function (dimensions, index) {
+                    var row = index + 2;
+                    var group = el('div', null, 'tct-body-row-controls');
+                    group.appendChild(el('strong', ui('Fila %d').replace('%d', row + 1)));
+                    var label = el('label', ui('Columna'));
+                    var count = el('select');
+                    [1,2,3,4].forEach(function (n) {
+                        var option = el('option', String(n)); option.value = n; option.selected = n === dimensions.length; count.appendChild(option);
+                    });
+                    count.addEventListener('change', function () {
+                        var n = Number(count.value), base = Math.floor(100/n);
+                        current().extra_rows[index] = Array(n).fill(base);
+                        current().extra_rows[index][n-1] += 100-base*n;
+                        current().blocks.forEach(function (block) { if (block.row === row) { block.column = Math.min(block.column,n-1); } });
+                        changed(); draw();
+                    });
+                    label.appendChild(count); group.appendChild(label);
+                    var inputs = el('div'); group.appendChild(inputs);
+                    renderWidthInputs(inputs, dimensions, ui('Fila %d').replace('%d',row+1));
+                    group.appendChild(btn(config.bodyRemoveRow, function () {
+                        if (current().blocks.some(function (block) { return block.row === row; }) && !window.confirm(config.bodyRemoveConfirm)) { return; }
+                        var previous = rowDimensions()[row-1];
+                        current().blocks.forEach(function (block) {
+                            if (block.row === row) { block.row = row-1; block.column = Math.min(block.column,previous.length-1); }
+                            else if (block.row > row) { block.row--; }
+                        });
+                        current().extra_rows.splice(index,1);
+                        changed(); draw();
+                    }));
+                    extra.appendChild(group);
+                });
+                var addRow = btn('+ ' + config.bodyAddRow, function () {
+                    if (rowDimensions().length >= config.bodyMaxRows) { return; }
+                    if (!current().second_row) { current().second_row = true; }
+                    else { current().extra_rows = current().extra_rows || []; current().extra_rows.push([100]); }
+                    changed(); draw();
+                });
+                addRow.disabled = rowDimensions().length >= config.bodyMaxRows;
+                extra.appendChild(addRow);
+            }
         }
         // Reused by all block types, both Header and Footer, desktop and mobile.
         var styleDialog = el('dialog', null, 'tct-style-dialog');
@@ -180,16 +239,17 @@
         }
         function openStyleModal(block) {
             var schema = config.styleSchema || {};
+            var styleType = config.body ? config.bodyTypes[block.type] : block.type;
             var typeName = Object.keys(schema).find(function (name) {
-                return (schema[name].blocks || []).indexOf(block.type) >= 0;
+                return (schema[name].blocks || []).indexOf(styleType) >= 0;
             });
             var definition = typeName ? schema[typeName] : null;
             var toggles = typeName && config.styleModel.types ? config.styleModel.types[typeName] : null;
             var properties = definition ? (definition.properties || {}) : {};
             var allowed = Object.keys(properties).filter(function (name) {
                 var field = properties[name];
-                return toggles && toggles.properties && toggles.properties[name] === true &&
-                    (!field.blocks || field.blocks.indexOf(block.type) >= 0);
+                return (config.body || (toggles && toggles.properties && toggles.properties[name] === true)) &&
+                    (!field.blocks || field.blocks.indexOf(styleType) >= 0);
             });
             var working = JSON.parse(JSON.stringify(block.style || {}));
             styleDialog.replaceChildren();
@@ -301,7 +361,7 @@
                 });
                 reset.classList.add('tct-style-reset');
                 group.appendChild(reset);
-                if (name === 'text_tag') {
+                if (name === 'text_tag' && !config.body) {
                     group.appendChild(el('p', message('styleSemantic') || 'H1, H2 y H3 modifican la etiqueta HTML real.', 'description'));
                 }
                 refreshState();
@@ -312,9 +372,16 @@
             var cancel = btn(message('styleCancel') || 'Cancelar', closeStyleModal);
             actions.appendChild(cancel);
             if (allowed.length) {
-                var accept = btn(message('styleAccept') || 'Aceptar y guardar borrador', function () {
+                var accept = btn(config.body ? config.bodyAcceptStyle : (message('styleAccept') || 'Aceptar y guardar borrador'), function () {
                     if (styleDialog.querySelector(':invalid')) {
                         styleDialog.querySelector(':invalid').reportValidity();
+                        return;
+                    }
+                    if (config.body) {
+                        block.style = JSON.parse(JSON.stringify(working));
+                        selected = block.id;
+                        styleStatus = {id:block.id,text:config.bodyStylePending};
+                        closeStyleModal(); changed(); draw();
                         return;
                     }
                     var selectedMarket = market.value;
@@ -386,8 +453,7 @@
             var rowLabel = el('label', null, 'tct-header-field');
             rowLabel.appendChild(el('span', ui('Fila')));
             var rowPick = el('select');
-            [0, 1].forEach(function (r) {
-                if (r === 1 && !current().second_row) { return; }
+            rowDimensions().forEach(function (_dimensions, r) {
                 var option = el('option', ui('Fila %d').replace('%d', r + 1));
                 option.value = r;
                 option.selected = r === (b.row || 0);
@@ -399,11 +465,14 @@
             var col = el('label', null, 'tct-header-field');
             col.appendChild(el('span', ui('Columna')));
             var pick = el('select');
-            (b.row === 1 ? current().second_columns : current().columns).forEach(function (_w, i) {
+            (rowDimensions()[b.row || 0] || current().columns).forEach(function (_w, i) {
                 var option = el('option', String(i + 1)); option.value = i; option.selected = i === b.column; pick.appendChild(option);
             });
             pick.addEventListener('change', function () { relocate(b.id, b.row || 0, Number(pick.value), null); });
             col.appendChild(pick); inspector.appendChild(col);
+            if (b.type === 'body_purchase') {
+                inspector.appendChild(field(ui('Texto'), b.text, function (v) { b.text = v; }));
+            }
             if (['title', 'tagline', 'button', 'links', 'phone', 'email'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field(ui('Texto'), b.text, function (v) { b.text = v; }));
             }
@@ -479,7 +548,7 @@
             if (['button', 'links', 'image', 'logo', 'text'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field(ui('Enlace (URL)'), b.url, function (v) { b.url = v; }, 'url'));
             }
-            if (b.type === 'button') {
+            if (b.type === 'button' && !config.body) {
                 var styleLabel = el('label', null, 'tct-header-field');
                 styleLabel.appendChild(el('span', ui('Presentación del botón')));
                 var styleSelect = el('select');
@@ -641,7 +710,43 @@
                     blocks.appendChild(divider);
                 }
                 blocks.appendChild(makeRow(1, current().second_columns));
+                if (config.body) { (current().extra_rows || []).forEach(function (dimensions,i) { blocks.appendChild(makeRow(i+2, dimensions)); }); }
             }
+        }
+        // Body preview is deliberately structural: no shortcode, product query or
+        // live PHP execution. All labels and text are DOM text, not HTML.
+        function drawBodyPreview() {
+            var target = document.getElementById('tct-body-preview');
+            if (!target) { return; }
+            target.replaceChildren();
+            target.className = 'tct-body-preview tct-body-palette-' + current().palette;
+            target.style.maxWidth = device === 'mobile' ? '390px' : '100%';
+            var css = {text_color:'color',background_color:'backgroundColor',font_size:'fontSize',font_family:'fontFamily',
+                font_weight:'fontWeight',font_style:'fontStyle',text_decoration:'textDecoration',line_height:'lineHeight',
+                text_align:'textAlign',border_color:'borderColor',border_width:'borderWidth',border_radius:'borderRadius',
+                padding_x:'paddingInline',padding_y:'paddingBlock',image_width:'width',image_height:'height',
+                object_fit:'objectFit',opacity:'opacity',spacer_width:'width',spacer_height:'height'};
+            var pixels = ['font_size','border_width','border_radius','padding_x','padding_y','image_width','image_height','spacer_width','spacer_height'];
+            rowDimensions().forEach(function (dimensions,rowIndex) {
+                var row = el('div',null,'tct-body-preview-row');
+                dimensions.forEach(function (width,index) {
+                    var column = el('div',null,'tct-body-preview-column');
+                    column.style.flex = width + ' 1 0';
+                    current().blocks.filter(function (block) { return block.enabled && (block.row || 0) === rowIndex && block.column === index; }).forEach(function (block) {
+                        var family = config.bodyTypes[block.type], style = Object.assign({},block.style || {});
+                        (style.inherit || []).forEach(function (key) { if (style[key] === undefined) { style[key] = (config.styleModel.globals || {})[key]; } });
+                        var node = el('div',block.text || labels[block.type],'tct-body-preview-block tct-body-preview-' + (family === 'collection' ? 'form' : family));
+                        Object.keys(css).forEach(function (key) {
+                            if (style[key] !== undefined) { node.style[css[key]] = String(style[key]) + (pixels.indexOf(key) >= 0 ? 'px' : ''); }
+                        });
+                        if (style.border_width > 0) { node.style.borderStyle = 'solid'; }
+                        if (family === 'spacer') { node.style.visibility = 'hidden'; }
+                        column.appendChild(node);
+                    });
+                    row.appendChild(column);
+                });
+                target.appendChild(row);
+            });
         }
         function auditEnvelope() {
             return {
@@ -669,6 +774,7 @@
         }
         // Clear obsolete output before a new request: neither audit nor preview may show an older draft as current.
         function drawPreview(force) {
+            if (config.body) { drawBodyPreview(); return; }
             previewDevice();
             var json = JSON.stringify(all[market.value]);
             var key = market.value + '\n' + json;
@@ -808,16 +914,16 @@
         if (preferencesApproved) { preferencesApproved.addEventListener('change', function () { all[market.value].desktop.preferences_approved = preferencesApproved.checked; all[market.value].mobile.preferences_approved = preferencesApproved.checked; changed(); }); }
         columnsInput.addEventListener('change', function () { setColumns(Number(columnsInput.value)); });
         secondRowInput.addEventListener('change', function () {
-            if (!secondRowInput.checked && current().blocks.some(function (b) { return b.row === 1; })) {
+            if (!secondRowInput.checked && current().blocks.some(function (b) { return b.row >= 1; })) {
                 if (!window.confirm(ui('Los bloques de la segunda fila pasarán a la primera. ¿Continuar?'))) {
                     secondRowInput.checked = true; return;
                 }
                 current().blocks.forEach(function (b) {
-                    if (b.row === 1) { b.row = 0; b.column = Math.min(b.column, current().columns.length - 1); }
+                    if (b.row >= 1) { b.row = 0; b.column = Math.min(b.column, current().columns.length - 1); }
                 });
             }
             current().second_row = secondRowInput.checked;
-            if (!current().second_row) { current().separator_enabled = false; }
+            if (!current().second_row) { current().separator_enabled = false; if (config.body) { current().extra_rows = []; } }
             changed(); draw();
         });
         secondColumnsInput.addEventListener('change', function () { setSecondColumns(Number(secondColumnsInput.value)); });

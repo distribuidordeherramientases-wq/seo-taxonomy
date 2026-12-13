@@ -1,3 +1,6 @@
+= 0.4.67 (2026-12-13) =
+* Independent body editor pilot from each template design, using shared header/footer editing controls and style model. Up to six rows with four columns each, semantic content blocks, type-specific responsive defaults and structural preview. Drafts are isolated by design, country and device; no frontend publication. Issue #3603.
+
 = 0.4.66 (2026-12-12) =
 * Affiliate-specific product body composition: publish, disable, restore and copy compatible drafts per market/device; existing PHP output is preserved until explicit publication. Keep the product hero, navigation, footer and legal disclosures.
 * Connect existing ES/US product views and international product description/specification blocks; retain direct-sale and category/landing behavior. Clarify routing state and simplify technical links. Five locale catalogs and offline regression coverage. Issue #3559.
