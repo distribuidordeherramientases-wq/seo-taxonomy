@@ -1,3 +1,6 @@
+= 0.2.37 (2026-12-13) =
+* Recuperación por relaciones exactas de catálogo, galerías JSON anidadas y continuación de alternativas en lotes de tres. Conserva destacadas y galerías externas. Issue #3491.
+
 = 0.2.36 (2026-12-11) =
 * Asignación de productos: URLs alternativas de registro activo y catálogo aceptado (JSON o listas), tres intentos HTTP acotados, fallos registrados por código e intentos. No altera imágenes existentes ni galerías remotas; nueva política de pasada. Pruebas de recuperación sin red. Issue #3491.
 
