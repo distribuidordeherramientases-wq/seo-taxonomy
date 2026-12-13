@@ -242,9 +242,12 @@ final class TCV_Pro_Classifier_Run {
             wp_send_json_error( array( 'message' => __( 'El análisis ha cambiado o ha caducado. Recarga la página.', 'taxocommerce-vocabulary-pro' ) ), 409 );
         }
         if ( 'running' === $job['status'] && ! TCV_Classifier_Batch::cooldown( $job, time() ) ) {
-            TCV_Classifier_Batch::step();
+            TCV_Classifier_Batch::step( $run );
         }
         $job = TCV_Classifier_Batch::status();
+        if ( ( $job['id'] ?? '' ) !== $run ) {
+            wp_send_json_error( array( 'message' => __( 'El análisis ha cambiado o ha caducado. Recarga la página.', 'taxocommerce-vocabulary-pro' ) ), 409 );
+        }
         wp_send_json_success( array(
             'status' => $job['status'], 'processed' => absint( $job['processed'] ?? 0 ),
             'total' => absint( $job['total'] ?? 0 ), 'classified' => absint( $job['classified'] ?? 0 ),
@@ -359,47 +362,51 @@ final class TCV_Pro_Classifier_Run {
     }
 
     /** An automatic, bounded sample is optional; the full approval never depends on loading a sample. */
-    private static function render_sample( $job ) {
-        $report = self::review_report( $job, 1 );
-        if ( is_wp_error( $report ) ) {
-            echo '<p>' . esc_html( $report->get_error_message() ) . '</p>';
-            return;
-        }
-        echo '<details><summary>' . esc_html__( 'Revisar muestra de propuestas', 'taxocommerce-vocabulary-pro' ) . '</summary><ul>';
-        $shown = 0;
-        foreach ( $report['results'] as $item ) {
-            $expected = TCV_Classifier_Bulk::expected( $item );
-            if ( ! $expected ) {
-                continue;
+    private static function render_sample( $job, $preview ) {
+        $pages = max( 1, (int) ceil( absint( $job['reported'] ) / self::settings( $job['filters'] )['review_size'] ) );
+        echo '<details><summary>' . esc_html__( 'Revisar muestra de propuestas', 'taxocommerce-vocabulary-pro' ) . '</summary>';
+        if ( $preview ) {
+            $report = self::review_report( $job, 1 );
+            if ( is_wp_error( $report ) ) {
+                echo '<p>' . esc_html( $report->get_error_message() ) . '</p></details>';
+                return;
             }
-            $labels = array();
-            foreach ( $expected as $proposal ) {
-                $labels[] = $proposal['label'] . ' (' . number_format_i18n( 100 * (float) $proposal['confidence'], 1 ) . '%)';
+            echo '<ul>';
+            $shown = 0;
+            foreach ( $report['results'] as $item ) {
+                $expected = TCV_Classifier_Bulk::expected( $item );
+                if ( ! $expected ) {
+                    continue;
+                }
+                $labels = array();
+                foreach ( $expected as $proposal ) {
+                    $labels[] = $proposal['label'] . ' (' . number_format_i18n( 100 * (float) $proposal['confidence'], 1 ) . '%)';
+                }
+                echo '<li>#' . esc_html( absint( $item['product_id'] ) ) . ': ' . esc_html( implode( ' · ', $labels ) ) . '</li>';
+                if ( ++$shown >= 10 ) {
+                    break;
+                }
             }
-            echo '<li>#' . esc_html( absint( $item['product_id'] ) ) . ': ' . esc_html( implode( ' · ', $labels ) ) . '</li>';
-            if ( ++$shown >= 10 ) {
-                break;
+            echo '</ul>';
+            if ( ! $shown ) {
+                echo '<p>' . esc_html__( 'No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             }
-        }
-        echo '</ul>';
-        if ( ! $shown ) {
-            echo '<p>' . esc_html__( 'No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         wp_nonce_field( 'tcv_classifier_load_review' );
         echo '<input type="hidden" name="action" value="tcv_classifier_load_review"><input type="hidden" name="review_run" value="' . esc_attr( $job['id'] ) . '">';
-        echo '<p><label>' . esc_html__( 'Bloque de revisión', 'taxocommerce-vocabulary-pro' ) . ' <input type="number" name="review_page" min="1" max="' . esc_attr( $report['review_pages'] ) . '" value="1" required></label> / ' . esc_html( $report['review_pages'] ) . ' ';
+        echo '<p><label>' . esc_html__( 'Bloque de revisión', 'taxocommerce-vocabulary-pro' ) . ' <input type="number" name="review_page" min="1" max="' . esc_attr( $pages ) . '" value="1" required></label> / ' . esc_html( $pages ) . ' ';
         echo '<button class="button"' . disabled( 'running' === ( TCV_Classifier_Batch::status()['status'] ?? '' ), true, false ) . '>' . esc_html__( 'Cargar bloque de propuestas', 'taxocommerce-vocabulary-pro' ) . '</button></p></form></details>';
     }
 
-    private static function render_approval( $job, $active_job ) {
+    private static function render_approval( $job, $active_job, $preview = true ) {
         $total = absint( $job['reported'] ?? 0 );
         $state = self::approval_state( $job['id'] );
         $busy = 'running' === ( $active_job['status'] ?? '' );
         $complete = $state['processed'] >= $total;
         echo '<div data-tcv-run-approval="1" data-run="' . esc_attr( $job['id'] ) . '" data-total="' . esc_attr( $total ) . '" data-cursor="' . esc_attr( $state['processed'] ) . '" data-url="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'tcvp_approve_' . $job['id'] . '_' . $total ) ) . '" data-confirm="' . esc_attr__( '¿Aprobar todas las propuestas vigentes de este recorrido? Comprueba la muestra antes de continuar.', 'taxocommerce-vocabulary-pro' ) . '" data-done="' . esc_attr__( 'Aprobación del recorrido finalizada. Recarga para consultar el resultado.', 'taxocommerce-vocabulary-pro' ) . '" data-error="' . esc_attr__( 'Proceso interrumpido. Recarga y vuelve a iniciar; no se repiten las propuestas aplicadas.', 'taxocommerce-vocabulary-pro' ) . '">';
         echo '<p>' . esc_html( $job['started_at'] . ' UTC · ' . $total ) . ' · ' . esc_html__( 'Etiquetas propuestas:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( absint( $job['label_proposals'] ?? 0 ) ) . ' · ' . esc_html__( 'Atributos propuestos:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( absint( $job['attribute_proposals'] ?? 0 ) ) . '</p>';
-        self::render_sample( $job );
+        self::render_sample( $job, $preview );
         echo '<p><button type="button" class="button button-primary" data-approve-start' . disabled( $busy || $complete, true, false ) . '>' . esc_html__( 'Aprobar y aplicar todas las propuestas pendientes', 'taxocommerce-vocabulary-pro' ) . '</button>';
         if ( $complete && $state['failed'] > 0 ) {
             echo ' <button type="button" class="button" data-approve-retry' . disabled( $busy, true, false ) . '>' . esc_html__( 'Reintentar aprobación', 'taxocommerce-vocabulary-pro' ) . '</button>';
@@ -423,7 +430,7 @@ final class TCV_Pro_Classifier_Run {
             }
             if ( $shown++ ) {
                 echo '<details><summary>' . esc_html( $job['started_at'] . ' UTC' ) . '</summary>';
-                self::render_approval( $job, $active_job );
+                self::render_approval( $job, $active_job, false );
                 echo '</details>';
             } else {
                 self::render_approval( $job, $active_job );
@@ -438,7 +445,7 @@ final class TCV_Pro_Classifier_Run {
         }
         echo '<div class="tcv-panel" id="tcv-classifier-live" data-run="' . esc_attr( $job['id'] ) . '" data-status="' . esc_attr( $job['status'] ) . '" data-url="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'tcvp_classifier_tick' ) ) . '"><p><strong>' . esc_html__( 'Estado del Clasificador', 'taxocommerce-vocabulary-pro' ) . ':</strong> <span data-scan-status>' . esc_html( $job['status'] . ' · ' . absint( $job['processed'] ?? 0 ) . ' / ' . absint( $job['total'] ?? 0 ) ) . '</span></p>';
         echo '<progress data-scan-progress max="' . esc_attr( max( 1, absint( $job['total'] ?? 0 ) ) ) . '" value="' . esc_attr( absint( $job['processed'] ?? 0 ) ) . '"></progress>';
-        echo '<p>' . esc_html__( 'Clasificados:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( absint( $job['classified'] ?? 0 ) ) . ' · ' . esc_html__( 'Etiquetas propuestas:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( absint( $job['label_proposals'] ?? 0 ) ) . ' · ' . esc_html__( 'Atributos propuestos:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( absint( $job['attribute_proposals'] ?? 0 ) ) . ' · ' . esc_html__( 'Omitidos:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( absint( $job['products_excluded'] ?? 0 ) ) . ' · ' . esc_html__( 'Errores:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( absint( $job['failures'] ?? 0 ) ) . '</p>';
+        echo '<p>' . esc_html__( 'Clasificados:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-classified>' . esc_html( absint( $job['classified'] ?? 0 ) ) . '</span> · ' . esc_html__( 'Etiquetas propuestas:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-labels>' . esc_html( absint( $job['label_proposals'] ?? 0 ) ) . '</span> · ' . esc_html__( 'Atributos propuestos:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-attributes>' . esc_html( absint( $job['attribute_proposals'] ?? 0 ) ) . '</span> · ' . esc_html__( 'Omitidos:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-excluded>' . esc_html( absint( $job['products_excluded'] ?? 0 ) ) . '</span> · ' . esc_html__( 'Errores:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-failed>' . esc_html( absint( $job['failures'] ?? 0 ) ) . '</span></p>';
         echo '<p data-scan-message>' . esc_html( (string) ( $job['message'] ?? '' ) ) . '</p>';
         if ( isset( $job['cron_retry_at'] ) ) {
             echo '<p>' . esc_html__( 'Reintento automático de programación WP-Cron.', 'taxocommerce-vocabulary-pro' ) . '</p>';

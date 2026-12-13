@@ -463,9 +463,10 @@ final class TCV_Classifier_Batch {
     /**
      * A lock prevents two overlapping cron requests from applying twice.
      */
-    public static function step() {
+    public static function step( $expected_id = '' ) {
         $job = self::status();
-        if ( 'running' !== ( $job['status'] ?? '' ) || empty( $job['id'] ) ) {
+        if ( 'running' !== ( $job['status'] ?? '' ) || empty( $job['id'] ) ||
+                ( '' !== $expected_id && $expected_id !== $job['id'] ) ) {
             return;
         }
         $cooldown = self::cooldown( $job, time() );
@@ -492,7 +493,8 @@ final class TCV_Classifier_Batch {
         $write_guard = false;
         try {
             $job = self::status();
-            if ( 'running' !== ( $job['status'] ?? '' ) || self::cooldown( $job, time() ) > 0 ) {
+            if ( 'running' !== ( $job['status'] ?? '' ) || self::cooldown( $job, time() ) > 0 ||
+                    ( '' !== $expected_id && $expected_id !== ( $job['id'] ?? '' ) ) ) {
                 return;
             }
             // Do not fall back silently to a write-only run if the optional
