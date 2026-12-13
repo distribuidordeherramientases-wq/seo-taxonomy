@@ -1,0 +1,263 @@
+msgid ""
+msgstr "Project-Id-Version: TaxoCommerce Bookings Pro 0.1.0\nPOT-Creation-Date: 2026-12-13 00:00+0000\nLanguage: en_US\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Activate this pilot separately on each site."
+msgstr "Activate this pilot separately on each site."
+
+msgid "Booking storage could not be verified. No reservations are enabled."
+msgstr "Booking storage could not be verified. No reservations are enabled."
+
+msgid "TaxoCommerce Bookings Pro requires WooCommerce."
+msgstr "TaxoCommerce Bookings Pro requires WooCommerce."
+
+msgid "Settings"
+msgstr "Settings"
+
+msgid "Bookings Pro"
+msgstr "Bookings Pro"
+
+msgid "Permission denied."
+msgstr "Permission denied."
+
+msgid "Bookings Pro — private pilot"
+msgstr "Bookings Pro — private pilot"
+
+msgid "Reservable service"
+msgstr "Reservable service"
+
+msgid "Only private virtual simple products can be booked in this pilot."
+msgstr "Only private virtual simple products can be booked in this pilot."
+
+msgid "Duration (minutes)"
+msgstr "Duration (minutes)"
+
+msgid "Preparation before (minutes)"
+msgstr "Preparation before (minutes)"
+
+msgid "Travel / cleanup after (minutes)"
+msgstr "Travel / cleanup after (minutes)"
+
+msgid "Bookings Pro requires a private virtual simple product during the pilot."
+msgstr "Bookings Pro requires a private virtual simple product during the pilot."
+
+msgid "Enter valid five-minute multiples for service duration and buffers."
+msgstr "Enter valid five-minute multiples for service duration and buffers."
+
+msgid "Pilot — Initial consultation"
+msgstr "Pilot — Initial consultation"
+
+msgid "Pilot — Technical diagnosis"
+msgstr "Pilot — Technical diagnosis"
+
+msgid "Pilot — Tap installation"
+msgstr "Pilot — Tap installation"
+
+msgid "Pilot — Basin installation"
+msgstr "Pilot — Basin installation"
+
+msgid "Pilot — Shower installation"
+msgstr "Pilot — Shower installation"
+
+msgid "Fictional test service. No real purchase, charge or appointment."
+msgstr "Fictional test service. No real purchase, charge or appointment."
+
+msgid "Private test. Access denied."
+msgstr "Private test. Access denied."
+
+msgid "Settings saved."
+msgstr "Settings saved."
+
+msgid "Invalid settings. Previous settings preserved."
+msgstr "Invalid settings. Previous settings preserved."
+
+msgid "Test appointment confirmed. No payment or order was created."
+msgstr "Test appointment confirmed. No payment or order was created."
+
+msgid "The appointment is no longer available or storage could not be verified."
+msgstr "The appointment is no longer available or storage could not be verified."
+
+msgid "Test appointment cancelled. Time released."
+msgstr "Test appointment cancelled. Time released."
+
+msgid "Private pilot products and test page are available."
+msgstr "Private pilot products and test page are available."
+
+msgid "Pilot SKU conflicts with an existing product. No existing product was modified."
+msgstr "Pilot SKU conflicts with an existing product. No existing product was modified."
+
+msgid "The operation failed. Review the WooCommerce log."
+msgstr "The operation failed. Review the WooCommerce log."
+
+msgid "Book a service"
+msgstr "Book a service"
+
+msgid "Private simulation. No orders, charges or real appointments."
+msgstr "Private simulation. No orders, charges or real appointments."
+
+msgid "No reservable pilot services."
+msgstr "No reservable pilot services."
+
+msgid "Service"
+msgstr "Service"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Show available times"
+msgstr "Show available times"
+
+msgid "No available appointments on this date."
+msgstr "No available appointments on this date."
+
+msgid "Available times"
+msgstr "Available times"
+
+msgid "Confirm test appointment"
+msgstr "Confirm test appointment"
+
+msgid "Agenda"
+msgstr "Agenda"
+
+msgid "Reservations"
+msgstr "Reservations"
+
+msgid "Services"
+msgstr "Services"
+
+msgid "Availability"
+msgstr "Availability"
+
+msgid "Autotest"
+msgstr "Autotest"
+
+msgid "User manual"
+msgstr "User manual"
+
+msgid "Technical manual"
+msgstr "Technical manual"
+
+msgid "Private pilot — one shared professional calendar; no real checkout or notifications."
+msgstr "Private pilot — one shared professional calendar; no real checkout or notifications."
+
+msgid "Pilot services"
+msgstr "Pilot services"
+
+msgid "Create five fictional private WooCommerce products and a private page. Existing products are not edited."
+msgstr "Create five fictional private WooCommerce products and a private page. Existing products are not edited."
+
+msgid "Create private pilot"
+msgstr "Create private pilot"
+
+msgid "Open customer booking pilot"
+msgstr "Open customer booking pilot"
+
+msgid "Working hours"
+msgstr "Working hours"
+
+msgid "Use HH:MM-HH:MM, comma-separated for split shifts. Leave empty for closed days. Five-minute multiples only."
+msgstr "Use HH:MM-HH:MM, comma-separated for split shifts. Leave empty for closed days. Five-minute multiples only."
+
+msgid "Monday"
+msgstr "Monday"
+
+msgid "Tuesday"
+msgstr "Tuesday"
+
+msgid "Wednesday"
+msgstr "Wednesday"
+
+msgid "Thursday"
+msgstr "Thursday"
+
+msgid "Friday"
+msgstr "Friday"
+
+msgid "Saturday"
+msgstr "Saturday"
+
+msgid "Sunday"
+msgstr "Sunday"
+
+msgid "Blocked dates and times"
+msgstr "Blocked dates and times"
+
+msgid "One per line: YYYY-MM-DD or YYYY-MM-DD HH:MM-HH:MM. Existing reservations are preserved."
+msgstr "One per line: YYYY-MM-DD or YYYY-MM-DD HH:MM-HH:MM. Existing reservations are preserved."
+
+msgid "Appointment start interval (minutes)"
+msgstr "Appointment start interval (minutes)"
+
+msgid "Minimum advance notice (minutes)"
+msgstr "Minimum advance notice (minutes)"
+
+msgid "Maximum advance booking (days)"
+msgstr "Maximum advance booking (days)"
+
+msgid "Authorized test user IDs (comma-separated)"
+msgstr "Authorized test user IDs (comma-separated)"
+
+msgid "Administrators and shop managers can test by default. Other authorized users need access to a protected page containing the shortcode."
+msgstr "Administrators and shop managers can test by default. Other authorized users need access to a protected page containing the shortcode."
+
+msgid "Day"
+msgstr "Day"
+
+msgid "Week"
+msgstr "Week"
+
+msgid "Month"
+msgstr "Month"
+
+msgid "View"
+msgstr "View"
+
+msgid "No appointments in this period."
+msgstr "No appointments in this period."
+
+msgid "Occupied time"
+msgstr "Occupied time"
+
+msgid "Test user"
+msgstr "Test user"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Confirmed"
+msgstr "Confirmed"
+
+msgid "Cancelled"
+msgstr "Cancelled"
+
+msgid "Cancel appointment"
+msgstr "Cancel appointment"
+
+msgid "Result limited to 500 appointments. Select a smaller date range."
+msgstr "Result limited to 500 appointments. Select a smaller date range."
+
+msgid "Read-only functionality and code checks"
+msgstr "Read-only functionality and code checks"
+
+msgid "Internal checks are not a substitute for official Plugin Check or a concurrent live database test."
+msgstr "Internal checks are not a substitute for official Plugin Check or a concurrent live database test."
+
+msgid "WooCommerce logs — source: taxocommerce-bookings-pro"
+msgstr "WooCommerce logs — source: taxocommerce-bookings-pro"
+
+msgid "Download JSON report"
+msgstr "Download JSON report"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Last updated"
+msgstr "Last updated"
+
+msgid "Version history and improvements"
+msgstr "Version history and improvements"
+
+msgid "Official plugin page"
+msgstr "Official plugin page"

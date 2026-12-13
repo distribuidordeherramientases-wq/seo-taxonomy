@@ -100,6 +100,9 @@ final class TCBP_Schedule {
     }
 
     public static function validate( $input, DateTimeZone $zone ) {
+        if ( ! is_array( $input ) || ! isset( $input['week'] ) || ! is_array( $input['week'] ) || ( isset( $input['testers'] ) && ! is_string( $input['testers'] ) ) ) {
+            return null;
+        }
         $clean = self::defaults();
         foreach ( $clean['week'] as $day => $unused ) {
             if ( ! isset( $input['week'][$day] ) || ! is_string( $input['week'][$day] ) || strlen( $input['week'][$day] ) > 100 || null === self::ranges( $input['week'][$day] ) ) {

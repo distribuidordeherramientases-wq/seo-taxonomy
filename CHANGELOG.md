@@ -1,3 +1,7 @@
+## 2026-12-13 - Entrega selectiva de Bookings Pro en STAGING o Focazul (#3583)
+
+- Se admiten los objetivos manuales `taxocommerce-bookings-pro-staging` (solo STAGING) y `taxocommerce-bookings-pro` (solo Focazul) en `deploy-staging.yml`, sin full sync. Instalación inicial autorizada exclusivamente en el destino de prueba seleccionado, con verificación SHA-256 y sin publicar paquetes de otros plugins. Se mantienen los requisitos de aprobación manual, rama staging y ausencia de despliegue PRO. Pruebas de alcance y primera instalación.
+
 ## 2026-12-05 - Despliegue manual selectivo de Dependiente en STAGING (#3286)
 
 - La interfaz manual de `deploy-staging.yml` expone `target_plugin` ya soportado por el workflow reutilizable, para publicar solo archivos de `taxocommerce-dependiente` en STAGING y Focazul.

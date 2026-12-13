@@ -124,7 +124,8 @@ final class TCBP_Store {
         if ( null === $busy ) {
             return array();
         }
-        return TCBP_Schedule::slots( $date, $service, TCBP_Schedule::settings(), $busy, time(), $zone );
+        $settings = TCBP_Schedule::validate( TCBP_Schedule::settings(), $zone );
+        return $settings ? TCBP_Schedule::slots( $date, $service, $settings, $busy, time(), $zone ) : array();
     }
 
     public static function reserve( $product_id, $start, $user_id ) {

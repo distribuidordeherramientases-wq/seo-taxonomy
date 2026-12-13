@@ -1,0 +1,263 @@
+msgid ""
+msgstr "Project-Id-Version: TaxoCommerce Bookings Pro 0.1.0\nPOT-Creation-Date: 2026-12-13 00:00+0000\nLanguage: nl_NL\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Activate this pilot separately on each site."
+msgstr "Activeer deze pilot afzonderlijk op elke site."
+
+msgid "Booking storage could not be verified. No reservations are enabled."
+msgstr "De boekingsopslag kon niet worden gecontroleerd. Reserveringen zijn uitgeschakeld."
+
+msgid "TaxoCommerce Bookings Pro requires WooCommerce."
+msgstr "TaxoCommerce Bookings Pro vereist WooCommerce."
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Bookings Pro"
+msgstr "Reserveringen Pro"
+
+msgid "Permission denied."
+msgstr "Toegang geweigerd."
+
+msgid "Bookings Pro — private pilot"
+msgstr "Bookings Pro — privépilot"
+
+msgid "Reservable service"
+msgstr "Boekbare dienst"
+
+msgid "Only private virtual simple products can be booked in this pilot."
+msgstr "Alleen eenvoudige virtuele privéproducten kunnen in deze pilot worden geboekt."
+
+msgid "Duration (minutes)"
+msgstr "Duur (minuten)"
+
+msgid "Preparation before (minutes)"
+msgstr "Voorbereiding vooraf (minuten)"
+
+msgid "Travel / cleanup after (minutes)"
+msgstr "Reis of afronding achteraf (minuten)"
+
+msgid "Bookings Pro requires a private virtual simple product during the pilot."
+msgstr "Bookings Pro vereist tijdens de pilot een eenvoudig virtueel privéproduct."
+
+msgid "Enter valid five-minute multiples for service duration and buffers."
+msgstr "Voer geldige veelvouden van vijf minuten in voor duur en buffers."
+
+msgid "Pilot — Initial consultation"
+msgstr "Pilot — Eerste gesprek"
+
+msgid "Pilot — Technical diagnosis"
+msgstr "Pilot — Technische diagnose"
+
+msgid "Pilot — Tap installation"
+msgstr "Pilot — Kraan installeren"
+
+msgid "Pilot — Basin installation"
+msgstr "Pilot — Wastafel installeren"
+
+msgid "Pilot — Shower installation"
+msgstr "Pilot — Douche installeren"
+
+msgid "Fictional test service. No real purchase, charge or appointment."
+msgstr "Fictieve testdienst. Geen echte aankoop, betaling of afspraak."
+
+msgid "Private test. Access denied."
+msgstr "Privétest. Toegang geweigerd."
+
+msgid "Settings saved."
+msgstr "Instellingen opgeslagen."
+
+msgid "Invalid settings. Previous settings preserved."
+msgstr "Ongeldige instellingen. Vorige instellingen behouden."
+
+msgid "Test appointment confirmed. No payment or order was created."
+msgstr "Testafspraak bevestigd. Geen betaling of bestelling aangemaakt."
+
+msgid "The appointment is no longer available or storage could not be verified."
+msgstr "De afspraak is niet meer beschikbaar of de opslag kon niet worden gecontroleerd."
+
+msgid "Test appointment cancelled. Time released."
+msgstr "Testafspraak geannuleerd. Tijd vrijgegeven."
+
+msgid "Private pilot products and test page are available."
+msgstr "Privépilotproducten en testpagina zijn beschikbaar."
+
+msgid "Pilot SKU conflicts with an existing product. No existing product was modified."
+msgstr "Pilot-SKU conflicteert met een bestaand product. Geen bestaand product gewijzigd."
+
+msgid "The operation failed. Review the WooCommerce log."
+msgstr "Bewerking mislukt. Bekijk het WooCommerce-logboek."
+
+msgid "Book a service"
+msgstr "Een dienst boeken"
+
+msgid "Private simulation. No orders, charges or real appointments."
+msgstr "Privésimulatie. Geen echte bestellingen, betalingen of afspraken."
+
+msgid "No reservable pilot services."
+msgstr "Geen boekbare pilotdiensten."
+
+msgid "Service"
+msgstr "Dienst"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Show available times"
+msgstr "Beschikbare tijden tonen"
+
+msgid "No available appointments on this date."
+msgstr "Geen afspraken beschikbaar op deze datum."
+
+msgid "Available times"
+msgstr "Beschikbare tijden"
+
+msgid "Confirm test appointment"
+msgstr "Testafspraak bevestigen"
+
+msgid "Agenda"
+msgstr "Agenda"
+
+msgid "Reservations"
+msgstr "Reserveringen"
+
+msgid "Services"
+msgstr "Diensten"
+
+msgid "Availability"
+msgstr "Beschikbaarheid"
+
+msgid "Autotest"
+msgstr "Zelftest"
+
+msgid "User manual"
+msgstr "Gebruikershandleiding"
+
+msgid "Technical manual"
+msgstr "Technische handleiding"
+
+msgid "Private pilot — one shared professional calendar; no real checkout or notifications."
+msgstr "Privépilot — één gedeelde professionele agenda; geen echte betalingen of meldingen."
+
+msgid "Pilot services"
+msgstr "Pilotdiensten"
+
+msgid "Create five fictional private WooCommerce products and a private page. Existing products are not edited."
+msgstr "Maakt vijf fictieve privéproducten in WooCommerce en een privépagina. Bestaande producten worden niet gewijzigd."
+
+msgid "Create private pilot"
+msgstr "Privépilot aanmaken"
+
+msgid "Open customer booking pilot"
+msgstr "Pilot voor klantreserveringen openen"
+
+msgid "Working hours"
+msgstr "Werktijden"
+
+msgid "Use HH:MM-HH:MM, comma-separated for split shifts. Leave empty for closed days. Five-minute multiples only."
+msgstr "Gebruik HH:MM-HH:MM, met komma’s voor gesplitste diensten. Laat gesloten dagen leeg. Alleen veelvouden van vijf minuten."
+
+msgid "Monday"
+msgstr "Maandag"
+
+msgid "Tuesday"
+msgstr "Dinsdag"
+
+msgid "Wednesday"
+msgstr "Woensdag"
+
+msgid "Thursday"
+msgstr "Donderdag"
+
+msgid "Friday"
+msgstr "Vrijdag"
+
+msgid "Saturday"
+msgstr "Zaterdag"
+
+msgid "Sunday"
+msgstr "Zondag"
+
+msgid "Blocked dates and times"
+msgstr "Geblokkeerde datums en tijden"
+
+msgid "One per line: YYYY-MM-DD or YYYY-MM-DD HH:MM-HH:MM. Existing reservations are preserved."
+msgstr "Eén per regel: JJJJ-MM-DD of JJJJ-MM-DD HH:MM-HH:MM. Bestaande reserveringen blijven behouden."
+
+msgid "Appointment start interval (minutes)"
+msgstr "Startinterval afspraken (minuten)"
+
+msgid "Minimum advance notice (minutes)"
+msgstr "Minimale voorafgaande melding (minuten)"
+
+msgid "Maximum advance booking (days)"
+msgstr "Maximale boekingstermijn (dagen)"
+
+msgid "Authorized test user IDs (comma-separated)"
+msgstr "ID’s van toegestane testgebruikers (komma-gescheiden)"
+
+msgid "Administrators and shop managers can test by default. Other authorized users need access to a protected page containing the shortcode."
+msgstr "Beheerders en winkelmanagers kunnen standaard testen. Andere toegestane gebruikers hebben toegang nodig tot een beschermde pagina met de shortcode."
+
+msgid "Day"
+msgstr "Dag"
+
+msgid "Week"
+msgstr "Week"
+
+msgid "Month"
+msgstr "Maand"
+
+msgid "View"
+msgstr "Bekijken"
+
+msgid "No appointments in this period."
+msgstr "Geen afspraken in deze periode."
+
+msgid "Occupied time"
+msgstr "Bezette tijd"
+
+msgid "Test user"
+msgstr "Testgebruiker"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Action"
+msgstr "Actie"
+
+msgid "Confirmed"
+msgstr "Bevestigd"
+
+msgid "Cancelled"
+msgstr "Geannuleerd"
+
+msgid "Cancel appointment"
+msgstr "Afspraak annuleren"
+
+msgid "Result limited to 500 appointments. Select a smaller date range."
+msgstr "Resultaat beperkt tot 500 afspraken. Selecteer een kortere periode."
+
+msgid "Read-only functionality and code checks"
+msgstr "Alleen-lezen controles van functionaliteit en code"
+
+msgid "Internal checks are not a substitute for official Plugin Check or a concurrent live database test."
+msgstr "Interne controles vervangen geen officiële Plugin Check of echte gelijktijdige databasetest."
+
+msgid "WooCommerce logs — source: taxocommerce-bookings-pro"
+msgstr "WooCommerce-logboeken — bron: taxocommerce-bookings-pro"
+
+msgid "Download JSON report"
+msgstr "JSON-rapport downloaden"
+
+msgid "Version"
+msgstr "Versie"
+
+msgid "Last updated"
+msgstr "Laatst bijgewerkt"
+
+msgid "Version history and improvements"
+msgstr "Versiegeschiedenis en verbeteringen"
+
+msgid "Official plugin page"
+msgstr "Officiële pluginpagina"
