@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.4.40
+Stable tag: 0.4.41
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,8 @@ TaxoCommerce Import-Export provides CSV imports and exports for WordPress conten
 
 = Key Features =
 
-* Dedicated Exportación tab with resumable block-based CSV generation.
+* Dedicated Exportación tab with native selectable-field CSV export, resumable block-based CSV generation and Media ZIP download.
+* Dedicated Importación individual tab for CSV upload, column mapping, progress and Media ZIP import, without export controls.
 * Selectable exports for full products, reduced portable product inventory, product categories, posts and pages.
 * Product export filters for status, Cluster, primary Hub, secondary Hub and multiple product categories.
 * Reduced portable inventory with identity, hierarchy, WooCommerce tags/attributes, brand, Vocabulary and canonical SEO attributes; excludes long content, prices, stock, supplier and images.
@@ -58,6 +59,9 @@ The package transports original image files plus title, ALT, caption, descriptio
 3. Open the plugin administration, select a supported CSV import or export, and review the job settings before starting it.
 
 == Changelog ==
+
+= 0.4.41 =
+* Move native selectable CSV export to Exportación, alongside advanced block-based exports and Media ZIP download. Importación individual contains only CSV upload/mapping/progress and Media ZIP import; preserve the existing handlers, permissions, formats, fields, batch queue and persisted data. Update manuals, localized labels and tab-isolation regressions. Issue #3610.
 
 = 0.4.40 =
 * Complete all 344 previously empty PO entries, add 72 administrative and manual gettext keys per locale (360 entries), and rebuild all five MO files. 704 entries completed; 397 keys per locale (ES, EN, FR, DE, NL), no empty entries. Preserve all prior translations and both plural keys, extend the catalog regression, and keep imports, exports, queues and data unchanged. Issue #3237.

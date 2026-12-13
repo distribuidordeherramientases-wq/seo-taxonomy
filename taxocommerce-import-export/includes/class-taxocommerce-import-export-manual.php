@@ -32,6 +32,7 @@ final class TaxoCommerce_Import_Export_Manual {
 				'id' => 'tc-ie-manual-export', 'group' => 'user',
 				'title' => __( '2. Exportar CSV', 'taxocommerce-import-export' ),
 				'body' => array(
+					__( 'En Exportación, usa Exportar CSV seleccionando campos para descargar un CSV básico con las columnas que necesites. La exportación avanzada por bloques y el ZIP de Media también están en esta pestaña.', 'taxocommerce-import-export' ),
 					__( 'En Exportación selecciona el tipo de dato, configura los filtros y elige velocidad de 1 (suave) a 5 (máxima); 3 es el valor recomendado. Pulsa Crear CSV por bloques.', 'taxocommerce-import-export' ),
 					__( 'El proceso escribe el CSV en bloques y muestra su progreso. Puedes reintentar un bloque, cancelar el trabajo o descargar el CSV terminado. El estado se conserva para recuperarlo tras recargar la pantalla.', 'taxocommerce-import-export' ),
 					__( 'No confundas un trabajo parcial con un archivo finalizado. Los archivos CSV no incorporan las imágenes binarias de la biblioteca de Media.', 'taxocommerce-import-export' ),
@@ -59,7 +60,7 @@ final class TaxoCommerce_Import_Export_Manual {
 				'id' => 'tc-ie-manual-individual', 'group' => 'user',
 				'title' => __( '5. Importación individual', 'taxocommerce-import-export' ),
 				'body' => array(
-					__( 'Abre Importación individual, elige el CSV generado por el plugin (incluido wp_category para categorías nativas WordPress) y pulsa Importar CSV. El trabajo se procesa mediante la cola y el limitador de carga.', 'taxocommerce-import-export' ),
+					__( 'En Importación individual, sube un CSV, pulsa Leer columnas CSV, elige el tipo de contenido, asigna las columnas y selecciona si deseas actualizar o crear registros. Las importaciones avanzadas de TaxoCommerce se realizan en Importación por lotes.', 'taxocommerce-import-export' ),
 					__( 'El monitor muestra el fichero, filas procesadas, errores y mensajes. Las importaciones parciales de corrección solo aplican los campos presentes; valida el ID o SKU y las columnas antes de enviar un fichero masivo.', 'taxocommerce-import-export' ),
 					__( 'Ante un error, consulta el detalle de las filas fallidas antes de repetir el fichero. No reimportes a ciegas un archivo que ya haya procesado parte de sus filas.', 'taxocommerce-import-export' ),
 				),
@@ -123,6 +124,7 @@ final class TaxoCommerce_Import_Export_Manual {
 				'title' => __( '12. Arquitectura de PHP', 'taxocommerce-import-export' ),
 				'body' => array(
 					__( 'La entrada es taxocommerce-import-export.php; TaxoCommerce_Import_Export coordina menú y servicios. Las clases CSV, Exporter, Batch, Media, IE_Load y Auto_Test implementan sus respectivas responsabilidades.', 'taxocommerce-import-export' ),
+					__( 'La clase Basic presenta render_export() en Exportación y render() en Importación individual. Conserva los mismos controladores de descarga, carga y pasos AJAX; cada pestaña ejecuta únicamente su propio código de interfaz.', 'taxocommerce-import-export' ),
 					__( 'El plugin puede integrarse con TaxoCommerce Core, pero conserva el menú propio cuando Core no está disponible. WooCommerce es una dependencia declarada para las funciones de catálogo.', 'taxocommerce-import-export' ),
 					__( 'Manual es una clase aislada de solo lectura. No registra acciones de escritura, no instala tablas, no cambia el regulador y no realiza consultas para mostrar su contenido.', 'taxocommerce-import-export' ),
 				),

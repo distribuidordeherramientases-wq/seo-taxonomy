@@ -241,6 +241,7 @@ final class TaxoCommerce_Import_Export {
 			<?php endif; ?>
 
 			<?php if ( 'export' === $tab && $this->exporter ) : ?>
+				<?php $this->basic->render_export(); ?>
 				<?php $this->exporter->render(); ?>
 				<div class="card" style="max-width:none;margin-top:20px;padding:20px;">
 					<h2 style="margin-top:0"><?php esc_html_e( 'Media · paquete ZIP', 'taxocommerce-import-export' ); ?></h2>
