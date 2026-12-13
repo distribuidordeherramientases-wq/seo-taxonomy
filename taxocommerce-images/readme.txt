@@ -4,7 +4,7 @@ Tags: images, media, thumbnails, optimization, webp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.37
+Stable tag: 0.2.38
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,7 @@ TaxoCommerce Images manages WordPress Media and WooCommerce product images, incl
 * Reports for missing ALT text, unattached images, missing physical files, oversized dimensions/bytes, missing registered thumbnails and generic titles.
 * Product-without-local-featured-image KPI when WooCommerce is active.
 * Explicit automatic product assignment reuses its own local Media or imports one image from this product's supplier registry/accepted inventory with three bounded source URL attempts per batch until all exact-product alternatives have been checked. Unresolved products remain available for manual assignment. External galleries remain unchanged.
+* View registered supplier image links and explicitly select one for authorized local import; display the last HTTP status or transport error without altering remote galleries.
 * Metadata editing: title, ALT, caption and description.
 * Registered thumbnail-size inventory.
 * Thumbnail regeneration.
@@ -53,6 +54,9 @@ TaxoCommerce Images manages WordPress Media and WooCommerce product images, incl
 * The reported CPU percentage is limited to the PHP request; it is not the server-wide CPU utilization.
 
 == Changelog ==
+
+= 0.2.38 =
+* View and select registered supplier images for authorized local import, with HTTP/transport diagnostics. Issue #3609.
 
 = 0.2.37 =
 * Resolve exact forward catalog links and continue through all supplier gallery alternatives in bounded batches. Issue #3491.
