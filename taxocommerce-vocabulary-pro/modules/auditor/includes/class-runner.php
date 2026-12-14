@@ -1031,12 +1031,24 @@ final class Runner {
         $codes = array( 'product_local_classification_conflict', 'product_attribute_title_conflict', 'product_tag_numeric_conflict',
             'product_title_excerpt_drift', 'product_description_identity_drift', 'product_description_alignment_weak',
             'product_tag_identity_drift', 'product_semantic_groups_missing', 'product_peer_attribute_rare',
-            'product_peer_attribute_missing', 'product_peer_label_rare' );
+            'product_peer_attribute_missing', 'product_peer_label_rare', 'product_local_classification',
+            'product_local_attributes', 'product_local_unit_review' );
         $ids = array();
         foreach ( (array) ( $report['findings_sample'] ?? array() ) as $finding ) {
-            if ( 'product' !== ( $finding['entity_type'] ?? '' ) || ! in_array( $finding['code'] ?? '', $codes, true ) ||
-                'info' === ( $finding['severity'] ?? '' ) || 'local_available' === ( $finding['local_enrichment']['state'] ?? '' ) ) {
+            $local = $finding['local_enrichment'] ?? array();
+            $state = $local['state'] ?? '';
+            $code = $finding['code'] ?? '';
+            if ( 'product' !== ( $finding['entity_type'] ?? '' ) || ! in_array( $code, $codes, true ) ||
+                'source_unavailable' === $state || ( 'info' === ( $finding['severity'] ?? '' ) && ! ( 'product_local_unit_review' === $code && 'manual_review' === $state ) ) ) {
                 continue;
+            }
+            if ( 'local_available' === $state ) {
+                // A finding may contain both verified and doubtful candidates.
+                // Legacy findings never imply uncertainty or approval from a missing flag.
+                if ( 'exact_local_v1' !== ( $local['approval_policy'] ?? '' ) ||
+                    ! in_array( false, array_column( (array) ( $local['proposals'] ?? array() ), 'approval_eligible' ), true ) ) {
+                    continue;
+                }
             }
             $id = absint( $finding['entity_id'] ?? 0 );
             if ( $id && ! in_array( $id, $ids, true ) ) {
