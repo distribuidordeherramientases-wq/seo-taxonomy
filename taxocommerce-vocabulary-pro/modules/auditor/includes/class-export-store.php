@@ -174,6 +174,39 @@ final class Export_Store {
         return array_values( $groups );
     }
 
+    /** Review classification of the bounded UI sample, never a whole-run count. */
+    public static function local_review( $report ) {
+        $rows = (array) ( $report['findings_sample'] ?? array() );
+        $eligible = 0;
+        $pending = 0;
+        $unavailable = 0;
+        $legacy = 0;
+        foreach ( $rows as $row ) {
+            $local = $row['local_enrichment'] ?? array();
+            if ( ! $local ) {
+                continue;
+            }
+            if ( 'exact_local_v1' !== ( $local['approval_policy'] ?? '' ) ) {
+                ++$legacy;
+                continue;
+            }
+            if ( 'source_unavailable' === ( $local['state'] ?? '' ) ) {
+                ++$unavailable;
+                continue;
+            }
+            foreach ( (array) ( $local['proposals'] ?? array() ) as $proposal ) {
+                if ( 'local_available' === ( $local['state'] ?? '' ) && true === ( $proposal['approval_eligible'] ?? false ) ) {
+                    ++$eligible;
+                } else {
+                    ++$pending;
+                }
+            }
+        }
+        return array( 'policy' => 'exact_local_v1', 'sample_only' => true, 'sample_findings' => count( $rows ),
+            'total_findings' => absint( $report['finding_count'] ?? 0 ), 'eligible_candidates_in_sample' => $eligible,
+            'review_candidates_in_sample' => $pending, 'unavailable_findings_in_sample' => $unavailable, 'legacy_findings_in_sample' => $legacy );
+    }
+
     /** Export saved view data without rerunning the audit or loading the full queue into RAM. */
     public static function view_data( $scope, $view, $report, $extra = array() ) {
         $data = array(
@@ -227,6 +260,7 @@ final class Export_Store {
         }
         if ( 'products' === $scope && in_array( $view, array( 'summary', 'plan', 'findings' ), true ) ) {
             $data['proposal_groups'] = self::proposal_groups( $report );
+            $data['local_review'] = self::local_review( $report );
         }
         return $data;
     }
@@ -368,6 +402,7 @@ final class Export_Store {
         );
         if ( 'products' === $scope ) {
             $extras['proposal_groups'] = self::proposal_groups( $report );
+            $extras['local_review'] = self::local_review( $report );
         }
         foreach ( $extras as $key => $value ) {
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Pre-encoded application/json stream; HTML escaping invalidates JSON syntax.
