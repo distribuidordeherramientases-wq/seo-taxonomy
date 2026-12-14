@@ -79,6 +79,10 @@ final class TCR_Job {
         ) );
     }
 
+    public static function can_resume( $status ) {
+        return in_array( $status, array( 'running', 'paused', 'error' ), true );
+    }
+
     public static function control() {
         if ( ! current_user_can( 'manage_options' ) || ! TCR_Inventory::permitted() ) {
             wp_die( esc_html__( 'Reset no autorizado en esta instalación.', 'taxocommerce-reset' ) );
@@ -107,15 +111,18 @@ final class TCR_Job {
                     'started' => current_time( 'mysql' ), 'last' => 0, 'message' => '' );
             } elseif ( 'pause' === $op && 'running' === ( $job['status'] ?? '' ) ) {
                 $job['status'] = 'paused';
-            } elseif ( 'resume' === $op && in_array( $job['status'] ?? '', array( 'paused', 'error' ), true ) ) {
+            } elseif ( 'resume' === $op && self::can_resume( $job['status'] ?? '' ) ) {
                 // Resume never changes the approved data selection or the authorising identity.
                 if ( (int) $job['actor'] !== get_current_user_id() || home_url() !== $job['site'] ) {
                     throw new RuntimeException( esc_html__( 'Solo el administrador que autorizó el reset puede reanudarlo.', 'taxocommerce-reset' ) );
                 }
-                $job['status'] = 'running';
-                $job['generation'] = self::generation();
-                $job['next'] = time();
-                $job['message'] = '';
+                if ( 'running' !== $job['status'] ) {
+                    $job['status'] = 'running';
+                    $job['generation'] = self::generation();
+                    $job['next'] = time();
+                    $job['message'] = '';
+                }
+                // Running is idempotent: keep due time and selection, then re-arm.
             } elseif ( 'stop' === $op && in_array( $job['status'] ?? '', array( 'paused', 'running', 'error' ), true ) ) {
                 $job['status'] = 'stopped';
             } else {
@@ -131,7 +138,11 @@ final class TCR_Job {
             wp_die( esc_html( $error ) );
         }
         if ( 'running' === $job['status'] ) {
-            self::arm( $job );
+            if ( 'resume' === $op && (int) $job['next'] <= time() ) {
+                self::tick( $job['run'], (int) $job['next'] );
+            } else {
+                self::arm( $job );
+            }
         }
         wp_safe_redirect( admin_url( 'tools.php?page=taxocommerce-reset&tab=reset' ) );
         exit;
@@ -178,7 +189,8 @@ final class TCR_Job {
         $job = self::state();
         wp_send_json_success( array( 'status' => $job['status'] ?? '', 'current' => $job['tasks'][0] ?? '',
             'results' => $job['results'] ?? array(), 'pending' => count( $job['tasks'] ?? array() ),
-            'sample' => $job['sample'] ?? array(), 'bytes' => $job['bytes'] ?? 0, 'message' => $job['message'] ?? '' ) );
+            'sample' => $job['sample'] ?? array(), 'bytes' => $job['bytes'] ?? 0,
+            'last' => (int) ( $job['last'] ?? 0 ), 'next' => (int) ( $job['next'] ?? 0 ), 'message' => $job['message'] ?? '' ) );
     }
 
     public static function tick( $run, $due ) {
