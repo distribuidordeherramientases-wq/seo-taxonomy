@@ -67,12 +67,12 @@ class DeltaTests(unittest.TestCase):
         old = run("a" * 40, "Old scoped workflow", "push")
         manual = run("b" * 40, module.AUTOMATIC_WORKFLOW, "workflow_dispatch")
         valid = run("c" * 40, module.AUTOMATIC_WORKFLOW, "push")
-        for runs, expected in (([manual, old], None), ([manual, old, valid], "c" * 40)):
+        for runs, expected in (([manual, old], module.INITIAL_DELTA_BASE), ([manual, old, valid], "c" * 40)):
             with mock.patch.object(module.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps({"workflow_runs": runs}).encode())):
                 with mock.patch.object(module.subprocess, "run", return_value=mock.Mock(returncode=0)):
                     self.assertEqual(module.last_successful_base("shop/test", "d" * 40, "token", automatic=True), expected)
 
-    def test_automatic_recovers_existing_family_and_later_changed_modules(self):
+    def test_automatic_only_copies_pending_git_delta(self):
         import json
         import os
         with tempfile.TemporaryDirectory() as root:
@@ -88,7 +88,7 @@ class DeltaTests(unittest.TestCase):
                     "GITHUB_OUTPUT": str(output), "TAXOCOMMERCE_AUTO_DELIVERY": "1",
                     "TAXOCOMMERCE_FULL_SYNC": "0", "TAXOCOMMERCE_TARGET_PLUGIN": "",
                 }):
-                    for baseline, expected in ((None, ["taxocommerce-core", "taxocommerce-images", "taxocommerce-templates"]),
+                    for baseline, expected in ((module.INITIAL_DELTA_BASE, ["taxocommerce-images", "taxocommerce-templates"]),
                                                ("b" * 40, ["taxocommerce-images", "taxocommerce-templates"])):
                         output.write_text("")
                         with mock.patch.object(module, "git", return_value=b"a" * 40):
@@ -100,7 +100,7 @@ class DeltaTests(unittest.TestCase):
                                     module.plan()
                         data = dict(line.split("=", 1) for line in output.read_text().splitlines())
                         self.assertEqual(json.loads(data["slugs"]), expected)
-                        self.assertEqual(data["sync"], "true")
+                        self.assertEqual(data["sync"], "false")
                     for site in ("staging", "focazul"):
                         ftp = mock.Mock()
                         ftp.cwd.side_effect = module.ftplib.error_perm("550 absent")
@@ -111,6 +111,17 @@ class DeltaTests(unittest.TestCase):
                             module.upload_plugin(ftp, site, "taxocommerce-core", ["taxocommerce-core.php"], required=True)
             finally:
                 os.chdir(original)
+
+    def test_automatic_batch_uses_only_changed_files_and_keeps_failures_visible(self):
+        with mock.patch.dict("os.environ", {"TAXOCOMMERCE_AUTO_DELIVERY": "1", "TAXOCOMMERCE_TARGET_PLUGIN": ""}):
+            with mock.patch.object(module, "changed_files", return_value={"taxocommerce-images": ["taxocommerce-images.php"], "taxocommerce-core": ["core.php"]}) as delta:
+                with mock.patch.object(module, "plugin_source_files", side_effect=AssertionError("No complete plugin inspection")):
+                    self.assertEqual(module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-images"), ["taxocommerce-images.php"])
+                delta.assert_called_once_with("a" * 40, "b" * 40, selected_slug=None)
+            with mock.patch.object(module, "deploy", side_effect=[RuntimeError("FTP error"), None]) as copy:
+                with self.assertRaises(RuntimeError):
+                    module.deploy_many("a" * 40, "staging", ["taxocommerce-core", "taxocommerce-images"])
+                self.assertEqual(copy.call_count, 2)
 
     def test_delivery_baseline_rejects_pr_only_success(self):
         import io
