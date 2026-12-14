@@ -342,13 +342,7 @@ final class TCV_Classifier_Batch {
                     $run = isset( $_POST['local_approval_run'] ) && is_string( $_POST['local_approval_run'] ) ? sanitize_key( wp_unslash( $_POST['local_approval_run'] ) ) : '';
                     $keys = array();
                     if ( isset( $_POST['local_approved'] ) && is_array( $_POST['local_approved'] ) && count( $_POST['local_approved'] ) <= 200 ) {
-                        foreach ( $_POST['local_approved'] as $key ) {
-                            if ( ! is_string( $key ) ) {
-                                $keys = array();
-                                break;
-                            }
-                            $keys[] = sanitize_key( wp_unslash( $key ) );
-                        }
+                        $keys = array_map( 'sanitize_key', wp_unslash( $_POST['local_approved'] ) );
                     }
                     $report = class_exists( '\TaxoCommerce\Auditor\Runner', false ) ? \TaxoCommerce\Auditor\Runner::report( 'products' ) : array();
                     $confirm = isset( $_POST['local_confirm'] ) && is_string( $_POST['local_confirm'] ) && '1' === sanitize_key( wp_unslash( $_POST['local_confirm'] ) );
