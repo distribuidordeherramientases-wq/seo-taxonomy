@@ -35,7 +35,7 @@ final class TCV_Portable {
         echo '<p>' . esc_html__( 'Copia portable para backup, análisis externo o traslado entre instalaciones. Los IDs numéricos viajan solo como auditoría; el destino se resuelve mediante claves portables.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<div class="tcv-grid">';
 
-        echo '<div><h3>' . esc_html__( 'Exportar catálogo', 'taxocommerce-vocabulary-pro' ) . '</h3><form id="tcv-portable-export" data-endpoint="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+        echo '<div><h3>' . esc_html__( 'Exportar catálogo', 'taxocommerce-vocabulary-pro' ) . '</h3><form id="tcv-portable-export" data-endpoint="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-export-label="' . esc_attr__( 'Exportación', 'taxocommerce-vocabulary-pro' ) . '" data-error-label="' . esc_attr__( 'Error', 'taxocommerce-vocabulary-pro' ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         echo '<input type="hidden" name="action" value="tcv_export_portable_json">';
         wp_nonce_field( 'tcv_export_portable_json' );
         $labels = array(
@@ -50,7 +50,7 @@ final class TCV_Portable {
         foreach ( $labels as $scope => $label ) {
             echo '<label style="display:block;margin:6px 0"><input type="checkbox" name="scope[]" value="' . esc_attr( $scope ) . '" checked> ' . esc_html( $label ) . '</label>';
         }
-        echo '<p>' . '<button class="button button-primary">' . esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary-pro' ) . '</button>' . '</p><progress max="1" value="0" hidden></progress><p role="status" aria-live="polite"></p></form>';
+        echo '<p>' . '<button class="button button-primary">' . esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary-pro' ) . '</button> <button type="button" class="button" data-export-cancel hidden>' . esc_html__( 'Cancelar', 'taxocommerce-vocabulary-pro' ) . '</button>' . '</p><progress max="1" value="0" hidden></progress><p role="status" aria-live="polite"></p></form>';
         echo '<p class="description">' . esc_html__( 'No incluye productos completos, imágenes, pedidos, usuarios ni configuración general de WordPress.', 'taxocommerce-vocabulary-pro' ) . '</p>' . '</div>';
 
         echo '<div>' . '<h3>' . esc_html__( 'Importar catálogo', 'taxocommerce-vocabulary-pro' ) . '</h3>';
@@ -99,7 +99,7 @@ final class TCV_Portable {
         }
 
         if ( self::includes_products( $scopes ) && count( self::product_page_ids( $scopes, 0, PHP_INT_MAX, 101 ) ) > 100 ) {
-            wp_die( esc_html__( 'Use the batched download with JavaScript enabled.', 'taxocommerce-vocabulary-pro' ) );
+            wp_die( esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary-pro' ) . ': JavaScript. ' . esc_html__( 'Error', 'taxocommerce-vocabulary-pro' ) );
         }
         $document = self::build_document( $scopes );
         if ( is_wp_error( $document ) ) {
@@ -139,7 +139,7 @@ final class TCV_Portable {
             (int) in_array( 'product_attributes', $scopes, true ), $t['product_att'],
             (int) in_array( 'product_tags', $scopes, true ), min( 101, max( 1, $limit ) )
         ) );
-        if ( $wpdb->last_error ) {
+        if ( $wpdb->last_error || ! is_array( $ids ) ) {
             throw new RuntimeException( 'product_ids' );
         }
         return array_map( 'absint', (array) $ids );
