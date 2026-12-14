@@ -621,6 +621,14 @@ final class TCV_Classifier_Batch {
                             break;
                         }
                     }
+                    if ( 'audit_improve' === ( $job['workflow'] ?? '' ) && class_exists( '\TaxoCommerce\Auditor\Runner', false ) ) {
+                        if ( ! isset( $job['combined_report_state'] ) && 0 === absint( $job['processed'] ) ) {
+                            $job['combined_report_state'] = \TaxoCommerce\Auditor\Runner::combined_state();
+                        }
+                        if ( isset( $job['combined_report_state'] ) ) {
+                            \TaxoCommerce\Auditor\Runner::combined_add( $job['combined_report_state'], $local );
+                        }
+                    }
                     foreach ( array( 'applied', 'proposed', 'pending', 'failures' ) as $counter ) {
                         $job[ $counter ] = absint( $job[ $counter ] ?? 0 ) + absint( $local[ $counter ] ?? 0 );
                     }

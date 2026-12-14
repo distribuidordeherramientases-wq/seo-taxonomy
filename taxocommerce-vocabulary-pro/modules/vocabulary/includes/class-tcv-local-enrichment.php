@@ -26,6 +26,7 @@ final class TCV_Local_Enrichment {
         add_filter( 'taxocommerce_auditor_unified_product_controls', array( __CLASS__, 'unified_controls' ) );
         add_action( 'taxocommerce_auditor_render_plan_action', array( __CLASS__, 'render_plan_action' ), 10, 2 );
         add_action( 'admin_post_tcv_enrichment_export', array( __CLASS__, 'export' ) );
+        add_action( 'admin_post_tcv_enrichment_rebuild_report', array( __CLASS__, 'rebuild_report' ) );
         add_filter( 'taxocommerce_vocabulary_linguistic_relations', array( __CLASS__, 'read_relations' ), 10, 2 );
     }
 
@@ -768,12 +769,69 @@ final class TCV_Local_Enrichment {
 
     public static function save_job( $job ) {
         if ( ! empty( $job['local_actions'] ) ) {
+            if ( 'completed' === ( $job['status'] ?? '' ) && 'audit_improve' === ( $job['workflow'] ?? '' ) &&
+                class_exists( '\TaxoCommerce\Auditor\Runner', false ) ) {
+                try {
+                    $job['report_published'] = \TaxoCommerce\Auditor\Runner::publish_combined( $job );
+                } catch ( Throwable $exception ) {
+                    $job['report_published'] = false;
+                }
+            }
+            // Keep the bounded accumulator only in the active worker option, not in every history record or export.
+            unset( $job['combined_report_state'] );
             update_option( self::LAST, $job, false );
             $history = (array) get_option( self::HISTORY, array() );
             unset( $history[ $job['id'] ] );
             $history = array( $job['id'] => $job ) + $history;
             update_option( self::HISTORY, array_slice( $history, 0, 20, true ), false );
         }
+    }
+
+    /** Read indexed durable log rows in bounded pages; no product inspection or writes. */
+    public static function log_rows( $run ) {
+        global $wpdb;
+        $table = TCV_Schema::tables()['enrichment_log'];
+        $cursor = 0;
+        do {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read immutable audit log by indexed run/cursor, in bounded pages.
+            $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id,payload FROM %i WHERE run_id=%s AND id>%d ORDER BY id LIMIT 100', $table, $run, $cursor ), ARRAY_A );
+            if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+                throw new RuntimeException( 'audit_log_unavailable' );
+            }
+            foreach ( $rows as $record ) {
+                $cursor = absint( $record['id'] );
+                $row = json_decode( (string) $record['payload'], true );
+                if ( ! is_array( $row ) || empty( $row['product_id'] ) || 'processing' === ( $row['status'] ?? '' ) ) {
+                    throw new RuntimeException( 'audit_log_incomplete' );
+                }
+                yield $row;
+            }
+        } while ( count( $rows ) === 100 );
+    }
+
+    public static function rebuild_report() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary-pro' ) );
+        }
+        check_admin_referer( 'tcv_enrichment_rebuild_report' );
+        $last = get_option( self::LAST, array() );
+        $active = TCV_Classifier_Batch::status();
+        $ok = false;
+        if ( ! self::improvement_busy() && class_exists( '\TaxoCommerce\Auditor\Runner', false ) &&
+            ! \TaxoCommerce\Auditor\Runner::product_audit_busy() ) {
+            try {
+                $job = ( $last['id'] ?? '' ) === ( $active['id'] ?? '' ) ? $active : $last;
+                $ok = \TaxoCommerce\Auditor\Runner::publish_combined( $job );
+            } catch ( Throwable $exception ) {
+                $ok = false;
+            }
+        }
+        if ( ! $ok ) {
+            wp_die( esc_html__( 'No se pudo reconstruir el informe. Ejecuta un nuevo bloque de auditoría.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
+        }
+        self::save_job( $last );
+        wp_safe_redirect( admin_url( 'admin.php?page=taxocommerce-auditor&auditor_scope=products' ) );
+        exit;
     }
 
     /**
@@ -1001,7 +1059,7 @@ final class TCV_Local_Enrichment {
                 if ( $total > 0 ) {
                     echo '<progress max="' . esc_attr( (string) $total ) . '" value="' . esc_attr( (string) min( $processed, $total ) ) . '" aria-label="' . esc_attr__( 'Progreso de enriquecimiento', 'taxocommerce-vocabulary-pro' ) . '"></progress>';
                 }
-                echo '<p>' . esc_html( 'full' === ( $last['filters']['mode'] ?? 'filtered' ) ? __( 'Ámbito ejecutado: todos los productos publicados.', 'taxocommerce-vocabulary-pro' ) : __( 'Ámbito ejecutado: selección de productos.', 'taxocommerce-vocabulary-pro' ) ) . '</p>';
+                echo '<p>' . esc_html__( 'Ámbito ejecutado: selección de productos.', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) $processed . ' / ' . (string) $total ) . '</p>';
                 if ( ! empty( $last['message'] ) ) {
                     echo '<p class="description">' . esc_html( (string) $last['message'] ) . '</p>';
                 }
@@ -1014,7 +1072,13 @@ final class TCV_Local_Enrichment {
                 echo '<p>' . esc_html__( 'Auditoría y mejora en el mismo recorrido:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) absint( $last['audit_checked'] ?? 0 ) ) . ' ' . esc_html__( 'auditados', 'taxocommerce-vocabulary-pro' ) . ' · ' . esc_html( (string) absint( $last['audit_blocked'] ?? 0 ) ) . ' ' . esc_html__( 'bloqueados por evidencia', 'taxocommerce-vocabulary-pro' ) . ' · ' . esc_html( (string) absint( $last['audit_verified'] ?? 0 ) ) . ' ' . esc_html__( 'verificados tras cambios', 'taxocommerce-vocabulary-pro' ) . '</p>';
                 echo '<p>' . esc_html__( 'Hallazgos antes / después, en productos comparables durante su procesamiento:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) absint( $last['audit_findings_before'] ?? 0 ) . ' / ' . (string) absint( $last['audit_findings_after'] ?? 0 ) ) . ' (' . esc_html( (string) absint( $last['audit_comparable_products'] ?? 0 ) ) . ')</p>';
                 echo '<p>' . esc_html__( 'Lotes y recursos PHP:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) absint( $last['blocks'] ?? 0 ) ) . ' · ' . esc_html( (string) ( $last['total_block_seconds'] ?? 0 ) ) . ' s · CPU: ' . esc_html( null === ( $last['total_php_cpu_seconds'] ?? null ) ? '—' : (string) $last['total_php_cpu_seconds'] . ' s' ) . ' · ' . esc_html( (string) round( absint( $last['peak_php_memory_bytes'] ?? 0 ) / 1048576, 1 ) ) . ' MiB</p>';
-                echo '<p class="description">' . esc_html__( 'Descarga las mejoras aplicadas para comprobarlas y las pendientes para revisión posterior. Un producto con resultados mixtos aparece en ambos informes. No se consulta IA. El informe independiente anterior no se sustituye.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                echo '<p class="description">' . esc_html__( 'Descarga las mejoras aplicadas para comprobarlas y las pendientes para revisión posterior. Un producto con resultados mixtos aparece en ambos informes. No se consulta IA. Los KPI y pestañas muestran el último informe finalizado, identificado por fecha y ejecución.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                if ( 'completed' === ( $last['status'] ?? '' ) && empty( $last['report_published'] ) ) {
+                    echo '<p class="notice notice-warning inline">' . esc_html__( 'El informe inferior todavía no corresponde a esta ejecución.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                    if ( absint( $last['processed'] ?? 0 ) <= 250 ) {
+                        echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tcv_enrichment_rebuild_report' ), 'tcv_enrichment_rebuild_report' ) ) . '">' . esc_html__( 'Reconstruir informe de la última ejecución (sin repetir auditoría)', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
+                    }
+                }
             } else {
                 echo '<p>' . esc_html__( 'El informe de Auditor es una instantánea. Repite el análisis después de aplicar cambios.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             }
