@@ -255,7 +255,7 @@ def plan():
                            and (d / (d.name + ".php")).is_file())
         else:
             slugs = sorted(slug for slug in changes if (Path(slug) / (slug + ".php")).is_file())
-        sync = bool(slugs)  # Compare all tracked files only for pending modules; upload differences only.
+        sync = first_automatic and bool(slugs)  # Exceptional recovery only; ordinary merges copy the Git delta.
     elif target:
         # Explicit scoped releases include Images for STAGING only (#3621).
         # The automatic "auto" mode still only selects Core/Tasks. FTP
@@ -512,7 +512,7 @@ def selected_deploy_files(base, head, slug, full=False):
     changes = changed_files(base, head, selected_slug=slug)
     if slug not in changes:
         raise ValueError(f"No distributable changes selected for {slug}")
-    if slug == "taxocommerce-facturacion":
+    if slug == "taxocommerce-facturacion" and not automatic_delivery():
         # Billing can fatally crash WordPress if a required PHP dependency is
         # missing after a previous incremental delivery. Reconcile ONLY this
         # installed plugin by SHA-256: upload_plugin transfers absent/different
