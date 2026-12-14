@@ -136,7 +136,7 @@ final class Export_Store {
             yield $row;
         }
         if ( $count !== absint( $report['finding_count'] ?? 0 ) ) {
-            throw new RuntimeException( 'audit_findings_incomplete' );
+            throw new \RuntimeException( 'audit_findings_incomplete' );
         }
     }
 
@@ -235,7 +235,7 @@ final class Export_Store {
                 echo ( $included ? ',' : '' ) . self::encode( $row );
                 ++$included;
             }
-        } catch ( Throwable $exception ) {
+        } catch ( \Throwable $exception ) {
             $complete = false;
         }
         $complete = $complete && isset( $report['rule_counts'][ $code ] ) && $group_count === absint( $report['rule_counts'][ $code ] );
@@ -273,7 +273,7 @@ final class Export_Store {
                     $findings[] = $row;
                 }
             }
-        } catch ( Throwable $exception ) {
+        } catch ( \Throwable $exception ) {
             return array( 'ids' => array(), 'findings' => array(), 'more' => false, 'sample_only' => true );
         }
         return array( 'ids' => array_values( $ids ), 'findings' => $findings, 'more' => $more, 'sample_only' => ! self::has_rows( $report ) );
