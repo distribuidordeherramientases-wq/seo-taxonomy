@@ -25,7 +25,7 @@ final class TCV_Local_Enrichment {
         add_filter( 'taxocommerce_auditor_product_improvement_busy', array( __CLASS__, 'improvement_busy' ) );
         add_filter( 'taxocommerce_auditor_unified_product_controls', array( __CLASS__, 'unified_controls' ) );
         add_action( 'taxocommerce_auditor_render_plan_action', array( __CLASS__, 'render_plan_action' ), 10, 2 );
-        add_action( 'taxocommerce_auditor_render_local_approval', array( __CLASS__, 'render_local_approval' ) );
+        add_action( 'taxocommerce_auditor_render_local_approval', array( __CLASS__, 'render_local_approval' ), 10, 4 );
         add_action( 'admin_post_tcv_enrichment_export', array( __CLASS__, 'export' ) );
         add_action( 'admin_post_tcv_enrichment_rebuild_report', array( __CLASS__, 'rebuild_report' ) );
         add_filter( 'taxocommerce_vocabulary_linguistic_relations', array( __CLASS__, 'read_relations' ), 10, 2 );
@@ -854,7 +854,7 @@ final class TCV_Local_Enrichment {
 
     public static function save_job( $job ) {
         if ( ! empty( $job['local_actions'] ) ) {
-            if ( 'completed' === ( $job['status'] ?? '' ) && 'audit_improve' === ( $job['workflow'] ?? '' ) &&
+            if ( empty( $job['approved_audit_run'] ) && 'completed' === ( $job['status'] ?? '' ) && 'audit_improve' === ( $job['workflow'] ?? '' ) &&
                 class_exists( '\TaxoCommerce\Auditor\Runner', false ) ) {
                 try {
                     $job['report_published'] = \TaxoCommerce\Auditor\Runner::publish_combined( $job );
@@ -969,20 +969,57 @@ final class TCV_Local_Enrichment {
         return true;
     }
 
-    public static function approval_run( $report ) {
+    /** A bounded window of the persisted group, in stable spool order. */
+    public static function approval_window( $report, $group = '', $offset = 0 ) {
+        if ( '' === $group ) {
+            return array( 'entries' => array_slice( self::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true ), 'more' => false );
+        }
+        $entries = array();
+        $seen = array();
+        $more = false;
+        try {
+            foreach ( \TaxoCommerce\Auditor\Export_Store::report_rows( $report ) as $row ) {
+                if ( $group !== ( $row['code'] ?? '' ) ) {
+                    continue;
+                }
+                foreach ( self::approval_entries( array( $row ) ) as $key => $entry ) {
+                    if ( isset( $seen[ $key ] ) ) {
+                        continue;
+                    }
+                    $seen[ $key ] = true;
+                    if ( count( $seen ) <= $offset ) {
+                        continue;
+                    }
+                    if ( count( $entries ) >= 200 ) {
+                        $more = true;
+                        continue;
+                    }
+                    $entries[ $key ] = $entry;
+                }
+            }
+        } catch ( Throwable $exception ) {
+            return array( 'entries' => array(), 'more' => false );
+        }
+        return array( 'entries' => $entries, 'more' => $more );
+    }
+
+    public static function approval_run( $report, $group = '', $offset = 0, $entries = null ) {
         if ( empty( $report['completed_gmt'] ) ) {
             return '';
         }
-        $keys = array_keys( array_slice( self::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true ) );
-        return hash( 'sha256', (string) wp_json_encode( array( $report['completed_gmt'], $report['source_run_id'] ?? '', $report['full_findings_file'] ?? '', $report['processed'] ?? 0, $keys ) ) );
+        $entries = null === $entries ? self::approval_window( $report, $group, $offset )['entries'] : $entries;
+        return hash( 'sha256', (string) wp_json_encode( array( $report['completed_gmt'], $report['source_run_id'] ?? '', $report['full_findings_file'] ?? '', $report['processed'] ?? 0, $group, $offset, array_keys( $entries ) ) ) );
     }
 
     /** Resolve only the exact displayed subset from the latest persisted run. */
-    public static function approval_selection( $report, $run, $keys ) {
-        if ( '' === $run || ! hash_equals( self::approval_run( $report ), $run ) || ! $keys || count( $keys ) > 200 ) {
+    public static function approval_selection( $report, $run, $keys, $group = '', $offset = 0, $all = false ) {
+        $entries = self::approval_window( $report, $group, $offset )['entries'];
+        if ( $all ) {
+            $keys = array_keys( $entries );
+        }
+        if ( '' === $run || ! hash_equals( self::approval_run( $report, $group, $offset, $entries ), $run ) || ! $keys || count( $keys ) > 200 ) {
             return array();
         }
-        $entries = array_slice( self::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true );
         $selected = array();
         foreach ( $keys as $key ) {
             if ( ! is_string( $key ) || ! isset( $entries[ $key ] ) ) {
@@ -998,7 +1035,7 @@ final class TCV_Local_Enrichment {
         return $selected;
     }
 
-    public static function render_local_approval( $report, $only = null ) {
+    public static function render_local_approval( $report, $only = null, $group = '', $offset = 0 ) {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
@@ -1006,8 +1043,9 @@ final class TCV_Local_Enrichment {
         if ( array() === $single ) {
             return;
         }
-        $run = self::approval_run( $report );
-        $entries = array_slice( self::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true );
+        $window = self::approval_window( $report, $group, $offset );
+        $entries = $window['entries'];
+        $run = self::approval_run( $report, $group, $offset, $entries );
         if ( null !== $single ) {
             $entries = array_intersect_key( $entries, $single );
         }
@@ -1019,12 +1057,12 @@ final class TCV_Local_Enrichment {
         }
         $job = TCV_Classifier_Batch::status();
         $busy = in_array( $job['status'] ?? '', array( 'running', 'paused' ), true );
-        echo '<h3>' . esc_html__( 'Revisar propuestas del bloque', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) count( $entries ) ) . ')</h3>';
+        echo '<h3>' . esc_html__( 'Revisar propuestas del bloque', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) count( $entries ) ) . ')' . ( '' !== $group ? ' — ' . esc_html( $group ) : '' ) . '</h3>';
         echo '<p>' . esc_html__( 'Solo aplica las propuestas de este análisis que sigan vigentes. No modifica título, resumen ni descripción. Las propuestas cambiadas, ya aplicadas o conflictivas se omiten.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<p>' . esc_html__( 'La tabla contiene una muestra de propuestas, no el total.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         wp_nonce_field( 'tcv_classifier_job', '_wpnonce', false );
-        $fields = array( 'action' => 'tcv_classifier_job', 'operation' => 'start_local_approved', 'return_to' => 'auditor', 'local_approval_run' => $run, 'local_scope' => 'filtered', 'local_action' => 'all', 'local_rows' => '250', 'cpu_level' => $job['level'] ?? 2 );
+        $fields = array( 'action' => 'tcv_classifier_job', 'operation' => 'start_local_approved', 'return_to' => 'auditor', 'local_approval_run' => $run, 'local_approval_group' => $group, 'local_approval_offset' => $offset, 'local_scope' => 'filtered', 'local_action' => 'all', 'local_rows' => '250', 'cpu_level' => $job['level'] ?? 2 );
         foreach ( $fields as $key => $value ) {
             echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $value ) . '">';
         }
@@ -1046,6 +1084,10 @@ final class TCV_Local_Enrichment {
             echo ' <button class="button" name="local_approve_all" value="1" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html__( 'Aprobar y aplicar todo el bloque', 'taxocommerce-vocabulary-pro' ) . '</button>';
         }
         echo '</p></form>';
+        if ( '' !== $group && $window['more'] ) {
+            $url = add_query_arg( array( 'page' => 'taxocommerce-auditor', 'auditor_scope' => 'products', 'audit_group' => $group, 'audit_offset' => $offset + 200 ), admin_url( 'admin.php' ) );
+            echo '<p><a class="button" href="' . esc_url( $url ) . '">' . esc_html__( 'Siguiente', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) ( $offset + 201 ) ) . ')</a></p>';
+        }
     }
 
     public static function render_plan_action( $row, $report ) {
@@ -1276,7 +1318,9 @@ final class TCV_Local_Enrichment {
                 echo '<p>' . esc_html__( 'Lotes y recursos PHP:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) absint( $last['blocks'] ?? 0 ) ) . ' · ' . esc_html( (string) ( $last['total_block_seconds'] ?? 0 ) ) . ' s · CPU: ' . esc_html( null === ( $last['total_php_cpu_seconds'] ?? null ) ? '—' : (string) $last['total_php_cpu_seconds'] . ' s' ) . ' · ' . esc_html( (string) round( absint( $last['peak_php_memory_bytes'] ?? 0 ) / 1048576, 1 ) ) . ' MiB</p>';
                 echo '<p class="description">' . esc_html__( 'Descarga las mejoras aplicadas para comprobarlas y las pendientes para revisión posterior. Un producto con resultados mixtos aparece en ambos informes. No se consulta IA. Los KPI y pestañas muestran el último informe finalizado, identificado por fecha y ejecución.', 'taxocommerce-vocabulary-pro' ) . '</p>';
                 $latest_report = class_exists( '\TaxoCommerce\Auditor\Runner', false ) ? \TaxoCommerce\Auditor\Runner::report( 'products' ) : array();
-                if ( 'completed' === ( $last['status'] ?? '' ) && empty( $last['report_published'] ) &&
+                if ( ! empty( $last['approved_audit_run'] ) ) {
+                    echo '<p>' . esc_html__( 'El informe de Auditor es una instantánea. Repite el análisis después de aplicar cambios.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                } elseif ( 'completed' === ( $last['status'] ?? '' ) && empty( $last['report_published'] ) &&
                     ( $last['id'] ?? '' ) !== ( $latest_report['source_run_id'] ?? '' ) &&
                     strcmp( (string) ( $last['updated_at'] ?? '' ), (string) ( $latest_report['completed_gmt'] ?? '' ) ) >= 0 ) {
                     echo '<p class="notice notice-warning inline">' . esc_html__( 'El informe inferior todavía no corresponde a esta ejecución.', 'taxocommerce-vocabulary-pro' ) . '</p>';
