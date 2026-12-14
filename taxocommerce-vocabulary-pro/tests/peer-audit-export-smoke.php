@@ -150,3 +150,14 @@ verify( $grouped === $full['proposal_groups'], 'full JSON exposes same grouped p
 $partial = Export_Store::proposal_groups( array( 'rule_counts' => array( 'rare' => 99 ), 'findings_sample' => array( array( 'code' => 'legacy' ) ) ) );
 $partial = array_column( $partial, null, 'code' );
 verify( 99 === $partial['rare']['finding_count'] && array() === $partial['rare']['examples'] && null === $partial['legacy']['finding_count'], 'rules outside sample retained and unknown legacy counts not invented' );
+
+// Mixed local proposals remain distinct from doubtful values and unavailable sources.
+$local_report = array( 'finding_count' => 8, 'findings_sample' => array(
+    array( 'entity_type'=>'product','entity_id'=>201,'code'=>'product_local_attributes','severity'=>'low','local_enrichment'=>array('approval_policy'=>'exact_local_v1','state'=>'local_available','proposals'=>array(array('approval_eligible'=>true),array('approval_eligible'=>false)))),
+    array( 'entity_type'=>'product','entity_id'=>202,'code'=>'product_local_classification','severity'=>'low','local_enrichment'=>array('approval_policy'=>'exact_local_v1','state'=>'local_available','proposals'=>array(array('approval_eligible'=>true)))),
+    array( 'entity_type'=>'product','entity_id'=>203,'code'=>'product_local_unit_review','severity'=>'info','local_enrichment'=>array('approval_policy'=>'exact_local_v1','state'=>'manual_review','proposals'=>array(array('approval_eligible'=>false)))),
+    array( 'entity_type'=>'product','entity_id'=>204,'code'=>'product_local_attributes','severity'=>'low','local_enrichment'=>array('approval_policy'=>'exact_local_v1','state'=>'source_unavailable','proposals'=>array())),
+) );
+$local_review = Export_Store::local_review($local_report);
+verify( true === $local_review['sample_only'] && 8 === $local_review['total_findings'] && 2 === $local_review['eligible_candidates_in_sample'] && 2 === $local_review['review_candidates_in_sample'] && 1 === $local_review['unavailable_findings_in_sample'], 'JSON separates eligible, doubtful and unavailable evidence without claiming full coverage' );
+verify( array(201,203) === Runner::ai_candidates($local_report), 'AI selection excludes verified-only and unavailable, retains mixed and doubtful conversions' );
