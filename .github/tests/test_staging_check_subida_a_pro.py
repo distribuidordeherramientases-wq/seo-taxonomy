@@ -34,7 +34,10 @@ class GatedPipelineContract(unittest.TestCase):
         self.assertIn("git ls-remote origin refs/heads/staging", self.pipeline)
         self.assertIn("needs.preflight.outputs.current == 'true'", self.pipeline)
         # STAGING merges authorize test delivery, never PRO.
-        self.assertIn("\n  push:\n    branches: [staging]", self.staging)
+        self.assertNotIn("\n  push:\n", self.staging)
+        agile = (ROOT / ".github/workflows/deploy-staging-agil.yml").read_text(encoding="utf-8")
+        self.assertIn("\n  push:\n    branches: [staging]", agile)
+        self.assertIn("taxocommerce-site-delivery", agile)
         self.assertNotIn("\n  pull_request:\n", self.staging)
         self.assertIn("workflow_call:", self.staging)
         self.assertIn("workflow_dispatch:", self.staging)
@@ -62,8 +65,8 @@ class GatedPipelineContract(unittest.TestCase):
         self.assertIn('approve_deploy:', scoped)
         self.assertIn('    needs: authorization', scoped)
         self.assertIn("APPROVED: ${{ inputs.approve_deploy }}", scoped)
-        self.assertIn("if [ \"$SOURCE_EVENT\" != 'push' ] && [ \"$SOURCE_EVENT\" != 'workflow_dispatch' ]", self.staging)
-        self.assertIn("if [ \"$SOURCE_EVENT\" != 'push' ] && [ \"$APPROVED\" != 'true' ]", self.staging)
+        self.assertIn("if [ \"$SOURCE_EVENT\" != 'workflow_dispatch' ]", self.staging)
+        self.assertIn("if [ \"$APPROVED\" != 'true' ]", self.staging)
         self.assertIn("refs/heads/staging", scoped)
 
     def test_plugin_check_does_not_monopolize_the_ftp_delivery_lock(self):
@@ -84,21 +87,19 @@ class GatedPipelineContract(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", self.staging)
         self.assertIn("cancel-in-progress: false", self.pro)
         self.assertIn("cancel-in-progress: false", alternate)
-        self.assertIn("if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.core == 'true'", self.staging)
+        self.assertIn("if: needs.plan.outputs.core == 'true'", self.staging)
 
     def test_ftps_is_serial_across_sites_but_focazul_runs_after_staging_failure(self):
         # One shared FTP account; failures are still reported independently.
         focazul = self.staging.split("  deploy-focazul:", 1)[1].split("  verify:", 1)[0]
         self.assertIn("needs: [plan, deploy-staging]", focazul)
         self.assertIn("always() && needs.plan.result == 'success'", focazul)
-        self.assertIn("deploy-many", focazul)
-        self.assertNotIn("matrix:", focazul)
+        self.assertIn("max-parallel: 1", focazul)
         self.assertIn("--target focazul", focazul)
         self.assertIn("python3 -u .github/scripts/deploy_staging_delta.py", focazul)
         self.assertNotIn("for attempt in 1 2 3", focazul)
         staging = self.staging.split("  deploy-staging:", 1)[1].split("  deploy-focazul:", 1)[0]
-        self.assertIn("deploy-many", staging)
-        self.assertNotIn("matrix:", staging)
+        self.assertIn("max-parallel: 1", staging)
         self.assertIn("--target staging", staging)
         self.assertNotIn("for attempt in 1 2 3", staging)
         self.assertIn('test "$FOCAZUL" = "success"', self.staging)
