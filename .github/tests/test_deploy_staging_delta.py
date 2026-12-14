@@ -948,6 +948,7 @@ class DeltaTests(unittest.TestCase):
                 module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-system-check", full=True)
 
     def test_reset_first_install_only_staging_and_entrypoint_last(self):
+        import os
         slug = module.RESET_STAGING
         with mock.patch.dict("os.environ", {"TAXOCOMMERCE_AUTO_DELIVERY": "1", "TAXOCOMMERCE_TARGET_PLUGIN": ""}):
             ftp = mock.Mock()
