@@ -3915,3 +3915,88 @@ msgstr "Les résultats et l’état sont enregistrés dans l’inventaire d’au
 #. translators: %1$d: number of inactive plugins excluded from the scan.
 msgid "Inactive plugins excluded: %1$d."
 msgstr "Extensions inactives exclues : %1$d."
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Partial analysis"
+msgstr "Analyse partielle"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Other wp-content files"
+msgstr "Autres fichiers de wp-content"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Files in folder root"
+msgstr "Fichiers à la racine du dossier"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Images in uploads"
+msgstr "Images dans uploads"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Other files in uploads"
+msgstr "Autres fichiers dans uploads"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Total scanned"
+msgstr "Total analysé"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#, php-format
+msgid "%1$s. Entries examined: %2$s. Omissions: %3$s. Hard-linked file paths: %4$s."
+msgstr "%1$s. Entrées examinées : %2$s. Omissions : %3$s. Chemins de fichiers avec liens physiques : %4$s."
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Subdirectories"
+msgstr "Sous-répertoires"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Directory breakdown limit reached. Overall scanned totals are retained."
+msgstr "Limite du détail par répertoire atteinte. Les totaux analysés sont conservés."
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Folder"
+msgstr "Dossier"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Size"
+msgstr "Taille"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Files"
+msgstr "Fichiers"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Directories"
+msgstr "Répertoires"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Symbolic links"
+msgstr "Liens symboliques"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Estimated inodes"
+msgstr "Inodes estimés"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Storage inventory"
+msgstr "Inventaire du stockage"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Measure logical file sizes and count files, folders and symbolic links in WordPress uploads, plugins, themes and other wp-content directories. Image totals use file extensions and include thumbnails. This is not the hosting quota: databases, other installations, symlink targets and filesystem overhead are excluded. Hard links may overstate bytes and inode estimates."
+msgstr "Mesure la taille logique des fichiers et compte les fichiers, dossiers et liens symboliques dans uploads, les extensions, les thèmes et les autres répertoires wp-content de WordPress. Les images sont identifiées par extension et incluent les miniatures. Il ne s’agit pas du quota de l’hébergement : les bases de données, les autres installations, les cibles des liens symboliques et les surcoûts du système de fichiers sont exclus. Les liens physiques peuvent surestimer les octets et les inodes."
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Scan on demand in bounded browser-driven batches. Pause or close this tab to stop requesting more batches; resume explicitly within 24 hours. Results are private to the administrator and site. Changing files or limits can make the report partial; nested folder rows are inclusive, not additional totals. No files are deleted."
+msgstr "Analyse à la demande par lots limités pilotés par le navigateur. Mettez en pause ou fermez cet onglet pour ne plus demander de lots ; reprenez explicitement dans les 24 heures. Les résultats sont privés pour l’administrateur et le site. Les modifications de fichiers ou les limites peuvent rendre le rapport partiel ; les lignes des sous-dossiers sont inclusives et ne constituent pas des totaux supplémentaires. Aucun fichier n’est supprimé."
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Multisite: only the current site uploads are measured; shared directories and other sites are excluded."
+msgstr "Multisite : seuls les uploads du site actuel sont mesurés ; les répertoires partagés et les autres sites sont exclus."
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Analyze folders"
+msgstr "Analyser les dossiers"

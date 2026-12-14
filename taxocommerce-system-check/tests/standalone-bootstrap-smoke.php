@@ -78,6 +78,14 @@ $storage_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/storage-cleanup-smoke.php' ), $storage_status );
 if ( 0 !== $storage_status ) exit( $storage_status );
 
+$inventory_status = 1;
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/storage-inventory-smoke.php' ), $inventory_status );
+if ( 0 !== $inventory_status ) exit( $inventory_status );
+passthru( 'node --check ' . escapeshellarg( $base . '/assets/storage-inventory.js' ), $inventory_status );
+if ( 0 !== $inventory_status ) exit( $inventory_status );
+passthru( 'node ' . escapeshellarg( __DIR__ . '/storage-inventory-browser-smoke.js' ), $inventory_status );
+if ( 0 !== $inventory_status ) exit( $inventory_status );
+
 $rotation_status = 1;
 passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/log-rotation-smoke.php' ), $rotation_status );
 if ( 0 !== $rotation_status ) exit( $rotation_status );
