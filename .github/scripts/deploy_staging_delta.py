@@ -25,7 +25,9 @@ BOOKINGS_STAGING = "taxocommerce-bookings-pro-staging"
 BOOKINGS_TARGETS = {BOOKINGS_PILOT: "focazul", BOOKINGS_STAGING: "staging"}
 IMAGES_STAGING = "taxocommerce-images"
 AUTOMATIC_WORKFLOW = "Subida a stating + focazul agil"
-AUTOMATIC_WORKFLOW_NAMES = (AUTOMATIC_WORKFLOW, "Subida a stating + focazul")
+AUTOMATIC_WORKFLOW_NAMES = (AUTOMATIC_WORKFLOW, "Subida a stating + focazul", "Subida a stating + focazul con chequeo de todos los plugions")
+# Last historical unscoped successful delivery, verified in run 48565026686.
+INITIAL_DELTA_BASE = "08dea7cb145c574b763cd191916626ea1d8e3936"
 
 # Both WordPress installations are siblings beneath the FTP account's
 # new /home/hosting160568eu/public_html root. Never deploy to the root itself.
@@ -124,7 +126,9 @@ def last_successful_base(repo, head, token, automatic=False):
         ).returncode == 0:
             return candidate
     if automatic:
-        return None  # First automatic run reconciles installed modules without installing any.
+        if subprocess.run(["git", "merge-base", "--is-ancestor", INITIAL_DELTA_BASE, head], check=False).returncode == 0:
+            return INITIAL_DELTA_BASE
+        raise ValueError("No verified automatic baseline in staging history")
     raise ValueError("No verified successful STAGING baseline; refusing broad FTP synchronization")
 
 
@@ -235,10 +239,7 @@ def plan():
         base = last_successful_base(os.environ["GITHUB_REPOSITORY"], head, os.environ.get("GITHUB_TOKEN", ""), automatic=True)
     else:
         base = last_successful_base(os.environ["GITHUB_REPOSITORY"], head, os.environ.get("GITHUB_TOKEN", ""))
-    first_automatic = auto and base is None
-    changes = {} if first_automatic else changed_files(base, head)
-    if first_automatic:
-        base = head  # No Git delta is needed: reconcile the installed family once.
+    changes = changed_files(base, head)
     # Automatic delivery tracks its own verified baseline independently of manual scopes.
     sync = os.environ.get("TAXOCOMMERCE_FULL_SYNC", "0") == "1"
     target = os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")
@@ -249,14 +250,8 @@ def plan():
     if auto:
         if target or sync:
             raise ValueError("Automatic delivery cannot accept a manual target or full_sync")
-        if first_automatic:
-            slugs = sorted(d.name for d in Path(".").glob("taxocommerce-*")
-                           if d.is_dir() and SLUG.fullmatch(d.name)
-                           and d.name != "taxocommerce-connections"
-                           and (d / (d.name + ".php")).is_file())
-        else:
-            slugs = sorted(slug for slug in changes if (Path(slug) / (slug + ".php")).is_file())
-        sync = first_automatic and bool(slugs)  # Exceptional recovery only; ordinary merges copy the Git delta.
+        slugs = sorted(slug for slug, files in changes.items() if files and (Path(slug) / (slug + ".php")).is_file())
+        sync = False
     elif target:
         # Explicit scoped releases include Images for STAGING only (#3621).
         # The automatic "auto" mode still only selects Core/Tasks. FTP
@@ -279,7 +274,7 @@ def plan():
             sync = True
             print(f"Recovering {len(drift)} remote module(s) skipped by partial deployment")
     # Bookings Pro is an explicitly scoped first-install pilot, not a family rollout.
-    if target not in BOOKINGS_TARGETS:
+    if not auto and target not in BOOKINGS_TARGETS:
         slugs = [slug for slug in slugs if slug != BOOKINGS_PILOT]
     core = "taxocommerce-core" in slugs
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
@@ -314,7 +309,7 @@ def upload_plugin(ftp, target, slug, files, required):
             print(f"SKIP {target}/{slug}: scoped Images delivery is STAGING only (#3621)")
             return
         required = True  # Never silently succeed if the expected installation is absent.
-    if slug == BOOKINGS_PILOT and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
+    if slug == BOOKINGS_PILOT and not automatic_delivery() and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
         print(f"SKIP {target}/{slug}: private pilot requires explicit matching test site (#3583)")
         return
     # Issues #2290, #2644, #2651, #2870, #2880, #2944 and #2952 authorize first installation only
@@ -510,7 +505,8 @@ def selected_deploy_files(base, head, slug, full=False):
         return plugin_source_files(slug)
     if full:
         return plugin_source_files(slug)
-    changes = changed_files(base, head, selected_slug=slug)
+    # Automatic copy deliberately leaves deleted files untouched; it never deletes remotely.
+    changes = changed_files(base, head, selected_slug=None if automatic_delivery() else slug)
     if slug not in changes:
         raise ValueError(f"No distributable changes selected for {slug}")
     if slug == "taxocommerce-facturacion" and not automatic_delivery():
@@ -550,7 +546,7 @@ def deploy(base, target, slug, full=False):
             phase = "secure data channel"
             ftp.prot_p()
             phase = "upload/checksum"
-            upload_plugin(ftp, target, slug, files, required=(slug in ("taxocommerce-core", BOOKINGS_PILOT)))
+            upload_plugin(ftp, target, slug, files, required=(slug == "taxocommerce-core" or (slug == BOOKINGS_PILOT and not automatic_delivery())))
             phase = "close"
             ftp.quit()
             return
