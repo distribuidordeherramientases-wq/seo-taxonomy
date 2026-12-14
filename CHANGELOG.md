@@ -1,3 +1,7 @@
+## 2026-12-14 - System Check 0.2.68: inventario de carpetas (#3623)
+
+- Diagnóstico de bytes, imágenes y archivos/directorios por raíces nativas de WordPress, progreso por bloques, estimación de inodos y desglose; sin borrar ni modificar archivos, sin cron y separado del limpiador actual. Versionado, documentación, traducciones y pruebas. Despliegue selectivo autorizado solo en instalaciones de prueba; no PRO.
+
 ## 2026-12-13 - Core 0.4.91: reordenar menús nativos (#3599)
 
 - Controles Subir/Bajar por nivel en menús clásicos y de bloques, manteniendo submenús, identidad y guardado explícito. Validación de permutaciones de hermanos y conservación de bloques no gestionados; misma fuente para WordPress.org, STAGING y Focazul. Versionado, documentación, traducciones y pruebas de regresión; sin cambios de otros plugins ni producción.

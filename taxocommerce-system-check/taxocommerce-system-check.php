@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce System Check
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-system-check/
  * Description: Independent WordPress, server and plugin diagnostics with local checks, reports and optional administrator notifications.
- * Version: 0.2.67
- * Release Date: 2026-12-12
+ * Version: 0.2.68
+ * Release Date: 2026-12-14
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: David Perez
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/admin-branding.php';
 
-define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.67' );
+define( 'TAXOCOMMERCE_SYSTEM_CHECK_VERSION', '0.2.68' );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_SYSTEM_CHECK_URL', plugin_dir_url( __FILE__ ) );
@@ -128,6 +128,11 @@ function taxocommerce_system_check_boot() {
     if ( is_readable( $storage_file ) ) {
         require_once $storage_file;
         TaxoCommerce_System_Check_Storage::boot();
+    }
+    $storage_inventory_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-storage-inventory.php';
+    if ( is_readable( $storage_inventory_file ) ) {
+        require_once $storage_inventory_file;
+        TaxoCommerce_System_Check_Storage_Inventory::boot();
     }
     $rotation_file = TAXOCOMMERCE_SYSTEM_CHECK_PATH . 'includes/class-taxocommerce-system-check-log-rotation.php';
     if ( is_readable( $rotation_file ) ) {
@@ -301,6 +306,9 @@ function taxocommerce_system_check_enqueue_assets() {
         && 'unused_code' === seo_server_status_get_active_tab() ) {
         wp_enqueue_script( 'taxocommerce-system-check-unused-code', TAXOCOMMERCE_SYSTEM_CHECK_URL . 'assets/unused-code.js', array(), TAXOCOMMERCE_SYSTEM_CHECK_VERSION, true );
     }
+    if ( 'taxocommerce-system-check' === $page && 'storage' === taxocommerce_system_check_active_tab() && class_exists( 'TaxoCommerce_System_Check_Storage_Inventory', false ) ) {
+        TaxoCommerce_System_Check_Storage_Inventory::enqueue();
+    }
     if ( 'taxocommerce-system-check' === $page && 'coherence' === taxocommerce_system_check_active_tab() && class_exists( 'TaxoCommerce_System_Check_Coherence', false ) ) {
         TaxoCommerce_System_Check_Coherence::enqueue();
     }
@@ -408,6 +416,9 @@ function taxocommerce_system_check_home() {
             echo '<div class="notice notice-warning"><p>' . esc_html__( 'Coherence module is unavailable.', 'taxocommerce-system-check' ) . '</p></div>';
         }
     } elseif ( 'storage' === $tab ) {
+        if ( class_exists( 'TaxoCommerce_System_Check_Storage_Inventory', false ) ) {
+            TaxoCommerce_System_Check_Storage_Inventory::render();
+        }
         if ( class_exists( 'TaxoCommerce_System_Check_Storage', false ) ) {
             TaxoCommerce_System_Check_Storage::render();
         } else {
