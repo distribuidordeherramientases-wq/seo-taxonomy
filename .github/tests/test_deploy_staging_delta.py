@@ -118,10 +118,36 @@ class DeltaTests(unittest.TestCase):
                 with mock.patch.object(module, "plugin_source_files", side_effect=AssertionError("No complete plugin inspection")):
                     self.assertEqual(module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-images"), ["taxocommerce-images.php"])
                 delta.assert_called_once_with("a" * 40, "b" * 40, selected_slug=None)
-            with mock.patch.object(module, "deploy", side_effect=[RuntimeError("FTP error"), None]) as copy:
+            ftp = mock.Mock()
+            ftp.pwd.return_value = "/"
+            changes = {"taxocommerce-images": ["taxocommerce-images.php"], "taxocommerce-core": ["core.php"]}
+            with mock.patch.object(module, "git", return_value=b"b" * 40), mock.patch.object(module, "changed_files", return_value=changes), mock.patch.object(module, "open_delivery_session", return_value=ftp) as connect, mock.patch.object(module, "upload_plugin", side_effect=[RuntimeError("File error"), None]) as copy:
                 with self.assertRaises(RuntimeError):
-                    module.deploy_many("a" * 40, "staging", ["taxocommerce-core", "taxocommerce-images"])
+                    module.deploy_many("a" * 40, "staging", ["taxocommerce-images", "taxocommerce-core"])
+                connect.assert_called_once_with("staging")
                 self.assertEqual(copy.call_count, 2)
+                self.assertEqual([call.args[2] for call in copy.call_args_list], ["taxocommerce-core", "taxocommerce-images"])
+                self.assertEqual(ftp.cwd.call_count, 2)
+                ftp.close.assert_called_once()
+            with mock.patch.object(module, "git", return_value=b"b" * 40), mock.patch.object(module, "changed_files", return_value=changes), mock.patch.object(module, "open_delivery_session", side_effect=RuntimeError("FTP timeout")) as connect, mock.patch.object(module, "upload_plugin") as copy:
+                with self.assertRaises(RuntimeError):
+                    module.deploy_many("a" * 40, "staging", list(changes))
+                connect.assert_called_once_with("staging")
+                copy.assert_not_called()
+            with mock.patch.object(module, "open_delivery_session") as connect:
+                with self.assertRaises(ValueError):
+                    module.deploy_many("a" * 40, "pro", list(changes))
+                connect.assert_not_called()
+
+    def test_agile_session_connect_timeout_has_three_attempts_total(self):
+        with mock.patch.dict("os.environ", {"STAGING_FTP_SERVER": "example.test", "STAGING_FTP_USERNAME": "test", "STAGING_FTP_PASSWORD": "fake"}):
+            with mock.patch.object(module.ftplib, "FTP_TLS") as factory, mock.patch.object(module.time, "sleep"):
+                factory.return_value.connect.side_effect = TimeoutError("timed out")
+                with self.assertRaisesRegex(RuntimeError, "no further plugin connections"):
+                    module.open_delivery_session("staging")
+                self.assertEqual(factory.call_count, 3)
+                self.assertEqual(factory.return_value.connect.call_count, 3)
+                factory.return_value.login.assert_not_called()
 
     def test_delivery_baseline_rejects_pr_only_success(self):
         import io
