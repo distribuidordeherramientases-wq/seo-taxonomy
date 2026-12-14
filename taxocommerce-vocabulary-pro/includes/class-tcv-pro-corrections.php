@@ -15,10 +15,11 @@ final class TCV_Pro_Corrections {
 
     public static function boot() {
         add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle' ) );
+        add_action( 'taxocommerce_auditor_render_product_corrections', array( __CLASS__, 'render_audit' ), 10, 1 );
     }
 
-    private static function key( $kind ) {
-        return 'tcvp_correction_' . $kind . '_' . get_current_user_id();
+    private static function key( $kind, $origin = 'semantic-ai' ) {
+        return 'tcvp_correction_' . ( 'audit' === $origin ? 'audit_' : '' ) . $kind . '_' . get_current_user_id();
     }
 
     private static function hash( $value ) {
@@ -103,9 +104,27 @@ final class TCV_Pro_Corrections {
         return self::hash( array( self::FORMAT, home_url( '/' ), $source ) );
     }
 
-    private static function selection() {
-        $job = TCV_Pro_AI_Review::job();
-        $ids = array_values( array_map( 'absint', (array) ( $job['ids'] ?? array() ) ) );
+    /** Read-only selection from the exact latest completed product audit. */
+    private static function audit_context( $run ) {
+        if ( '' === $run || ! class_exists( '\\TaxoCommerce\\Auditor\\Runner', false ) ) {
+            return array();
+        }
+        $report = \TaxoCommerce\Auditor\Runner::report( 'products' );
+        if ( empty( $report['completed_gmt'] ) || $run !== ( $report['source_run_id'] ?? '' ) ) {
+            return array();
+        }
+        return $report;
+    }
+
+    private static function selection( $origin = 'semantic-ai', $run = '' ) {
+        if ( 'audit' === $origin ) {
+            $report = self::audit_context( $run );
+            $selected = $report['review_ids'] ?? array();
+        } else {
+            $job = TCV_Pro_AI_Review::job();
+            $selected = $job['ids'] ?? array();
+        }
+        $ids = array_values( array_map( 'absint', (array) $selected ) );
         return $ids && count( $ids ) <= self::MAX_PRODUCTS && ! in_array( 0, $ids, true ) && count( array_unique( $ids ) ) === count( $ids ) ? $ids : array();
     }
 
@@ -147,11 +166,11 @@ final class TCV_Pro_Corrections {
         return $masters;
     }
 
-    public static function model() {
+    public static function model( $origin = 'semantic-ai', $run = '' ) {
         if ( ! current_user_can( 'manage_options' ) ) {
             return self::error( 'permission' );
         }
-        $ids = self::selection();
+        $ids = self::selection( $origin, $run );
         if ( ! $ids ) {
             return self::error( 'selection' );
         }
@@ -166,21 +185,31 @@ final class TCV_Pro_Corrections {
             if ( is_wp_error( $source ) ) {
                 return $source;
             }
-            $audit = TCV_Pro_AI_Review::prepare( $id );
-            if ( is_wp_error( $audit ) ) {
-                return $audit;
+            $audit_digest = null;
+            if ( 'audit' !== $origin ) {
+                $audit = TCV_Pro_AI_Review::prepare( $id );
+                if ( is_wp_error( $audit ) ) {
+                    return $audit;
+                }
+                $audit_digest = TCV_Pro_AI_Review::request_digest( $audit );
             }
             $digest = self::source_digest( $source );
             if ( '' === $digest ) {
                 return self::error( 'digest' );
             }
-            $sources[] = array( 'source_digest' => $digest, 'audit_request_digest' => TCV_Pro_AI_Review::request_digest( $audit ), 'source' => $source );
+            $sources[] = array( 'source_digest' => $digest, 'audit_request_digest' => $audit_digest, 'source' => $source );
             $template['products'][] = array( 'product_id' => $id, 'source_digest' => $digest, 'changes' => array() );
         }
-        return array(
+        $report = 'audit' === $origin ? self::audit_context( $run ) : array();
+        if ( 'audit' === $origin && ! $report ) {
+            return self::error( 'audit_changed' );
+        }
+        $model = array(
             'format' => 'taxocommerce-corrections-model-v1',
             'instructions' => array(
-                'Compare each source with the same product and request digest in the semantic audit JSON; if they differ, request fresh evidence. Return only response_template with changes filled. No diagnostic import is necessary.',
+                'audit' === $origin
+                    ? 'Review each product against its real identity, purpose and explicit technical facts. Use the local Auditor diagnostic with the matching source_run_id and product IDs as leads, not proof: distinguish demonstrated errors, missing explicit facts, and uncertainty. Check coherence across title, excerpt, description, categories, tags, canonical concepts and attributes (including magnitude, units and ranges). The supplied sources are current snapshots; if they no longer support a reported finding, do not apply it. Return only response_template with evidence-backed changes filled. No diagnostic import or AI API is required.'
+                    : 'Compare each source with the same product and request digest in the semantic audit JSON; if they differ, request fresh evidence. Return only response_template with changes filled. No diagnostic import is necessary.',
                 'Only correct evidenced errors or extract explicit useful facts. Do not invent IDs, facts, units, claims or new master definitions. Leave uncertain or missing masters out of changes and explain them separately to the operator. Preserve correct fields, language, HTML, links, compatibility, warnings and commercial data. Never modify price, stock, SKU, slug or unrelated products.',
                 'Each change has exactly target, action, id, value, evidence, reason. Evidence must be an exact nonempty quote from the source title, excerpt, description (HTML or visible text), or a current assigned value. Explain why the new value fixes it. One change per field or row; use at most 30 per product.',
                 'Targets title/excerpt/description: id=0; add only if empty, replace with complete nonempty text, remove only excerpt/description with value=null. Keep formatting.',
@@ -194,6 +223,19 @@ final class TCV_Pro_Corrections {
             'sources' => $sources,
             'response_template' => $template,
         );
+        if ( 'audit' === $origin ) {
+            $model['local_audit'] = array(
+                'source_run_id' => $run,
+                'source_workflow' => $report['source_workflow'] ?? 'read_only',
+                'completed_gmt' => $report['completed_gmt'],
+                'filters' => $report['filters'] ?? array(),
+                'processed' => absint( $report['processed'] ?? 0 ),
+                'model_product_ids' => $ids,
+                'selection_is_partial' => count( $ids ) < absint( $report['processed'] ?? 0 ),
+                'external_api_called' => false,
+            );
+        }
+        return $model;
     }
 
     private static function find_row( $rows, $key, $id ) {
@@ -662,32 +704,53 @@ final class TCV_Pro_Corrections {
     }
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-    private static function form( $intent, $multipart = false ) {
+    private static function form( $intent, $multipart = false, $origin = 'semantic-ai', $run = '' ) {
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( $multipart ? ' enctype="multipart/form-data"' : '' ) . '>';
         echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"><input type="hidden" name="correction_intent" value="' . esc_attr( $intent ) . '">';
+        if ( 'audit' === $origin ) {
+            echo '<input type="hidden" name="correction_origin" value="audit"><input type="hidden" name="correction_run" value="' . esc_attr( $run ) . '">';
+        }
         wp_nonce_field( self::ACTION );
     }
 
-    public static function render() {
-        if ( ! current_user_can( 'manage_options' ) || ! self::selection() ) {
+    public static function render_audit( $report ) {
+        self::render( 'audit', (string) ( $report['source_run_id'] ?? '' ) );
+    }
+
+    public static function render( $origin = 'semantic-ai', $run = '' ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        $ids = self::selection( $origin, $run );
+        if ( ! $ids && 'audit' !== $origin ) {
             return;
         }
         echo '<h3>' . esc_html__( 'Correcciones de productos y Vocabulary', 'taxocommerce-vocabulary-pro' ) . '</h3>';
-        echo '<p>' . esc_html__( 'Entrega la consulta de auditoría y el modelo a la IA. Importa únicamente el JSON de soluciones; no es necesario importar el diagnóstico.', 'taxocommerce-vocabulary-pro' ) . '</p>';
-        self::form( 'model' );
+        if ( 'audit' === $origin ) {
+            $report = self::audit_context( $run );
+            echo '<p>' . esc_html__( 'Entrega el diagnóstico local y el modelo para preparar las correcciones. Importa únicamente el JSON de soluciones.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+            echo '<p>' . esc_html__( 'Productos incluidos en el modelo (máximo 50)', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) count( $ids ) . ' / ' . (string) absint( $report['processed'] ?? 0 ) ) . '</p>';
+            if ( ! $ids ) {
+                echo '<p>' . esc_html__( 'No hay correcciones para aplicar.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                return;
+            }
+        } else {
+            echo '<p>' . esc_html__( 'Entrega la consulta de auditoría y el modelo a la IA. Importa únicamente el JSON de soluciones; no es necesario importar el diagnóstico.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        }
+        self::form( 'model', false, $origin, $run );
         submit_button( __( 'Descargar modelo JSON de soluciones', 'taxocommerce-vocabulary-pro' ), 'secondary' );
         echo '</form>';
-        self::form( 'preview', true );
+        self::form( 'preview', true, $origin, $run );
         echo '<p><label>' . esc_html__( 'Importar JSON de soluciones', 'taxocommerce-vocabulary-pro' ) . ' <input type="file" name="corrections_json" accept=".json,application/json" required></label></p>';
         submit_button( __( 'Validar y previsualizar correcciones', 'taxocommerce-vocabulary-pro' ), 'secondary' );
         echo '</form>';
-        $notice = get_transient( self::key( 'notice' ) );
+        $notice = get_transient( self::key( 'notice', $origin ) );
         if ( is_string( $notice ) ) {
             echo '<p>' . esc_html( $notice ) . '</p>';
-            delete_transient( self::key( 'notice' ) );
+            delete_transient( self::key( 'notice', $origin ) );
         }
-        $preview = get_transient( self::key( 'preview' ) );
-        if ( is_array( $preview ) && ! empty( $preview['plan'] ) ) {
+        $preview = get_transient( self::key( 'preview', $origin ) );
+        if ( is_array( $preview ) && ! empty( $preview['plan'] ) && ( 'audit' !== $origin || $run === ( $preview['audit_run'] ?? '' ) ) ) {
             echo '<details open><summary>' . esc_html__( 'Correcciones pendientes de aprobación', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) count( $preview['plan'] ) ) . ')</summary>';
             foreach ( $preview['plan'] as $product ) {
                 echo '<details><summary>#' . esc_html( (string) $product['product_id'] ) . ' — ' . esc_html( (string) count( $product['changes'] ) ) . '</summary><pre style="white-space:pre-wrap">';
@@ -695,21 +758,22 @@ final class TCV_Pro_Corrections {
                 echo '</pre></details>';
             }
             echo '</details>';
-            self::form( 'apply' );
+            self::form( 'apply', false, $origin, $run );
             echo '<input type="hidden" name="correction_fingerprint" value="' . esc_attr( $preview['fingerprint'] ) . '">';
             echo '<p><label><input type="checkbox" name="correction_confirm" value="1" required> ' . esc_html__( 'He revisado las correcciones y autorizo su aplicación al inventario.', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
             submit_button( __( 'Aplicar correcciones aprobadas', 'taxocommerce-vocabulary-pro' ) );
             echo '</form>';
         }
-        $result = get_transient( self::key( 'result' ) );
+        $result = get_transient( self::key( 'result', $origin ) );
         if ( is_array( $result ) ) {
             echo '<details open><summary>' . esc_html__( 'Resultado de las correcciones', 'taxocommerce-vocabulary-pro' ) . '</summary><pre style="white-space:pre-wrap">' . esc_html( (string) wp_json_encode( $result, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '</pre></details>';
         }
     }
 
-    private static function redirect( $message ) {
-        set_transient( self::key( 'notice' ), $message, MINUTE_IN_SECONDS );
-        wp_safe_redirect( add_query_arg( array( 'page' => 'taxocommerce-vocabulary-pro', 'tab' => 'semantic-ai' ), admin_url( 'admin.php' ) ) );
+    private static function redirect( $message, $origin = 'semantic-ai' ) {
+        set_transient( self::key( 'notice', $origin ), $message, MINUTE_IN_SECONDS );
+        $args = 'audit' === $origin ? array( 'page' => 'taxocommerce-auditor', 'auditor_scope' => 'products' ) : array( 'page' => 'taxocommerce-vocabulary-pro', 'tab' => 'semantic-ai' );
+        wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
         exit;
     }
 
@@ -719,14 +783,19 @@ final class TCV_Pro_Corrections {
         }
         check_admin_referer( self::ACTION );
         $intent = isset( $_POST['correction_intent'] ) && is_string( $_POST['correction_intent'] ) ? sanitize_key( wp_unslash( $_POST['correction_intent'] ) ) : '';
+        $origin = isset( $_POST['correction_origin'] ) && is_string( $_POST['correction_origin'] ) && 'audit' === sanitize_key( wp_unslash( $_POST['correction_origin'] ) ) ? 'audit' : 'semantic-ai';
+        $run = 'audit' === $origin && isset( $_POST['correction_run'] ) && is_string( $_POST['correction_run'] ) ? sanitize_text_field( wp_unslash( $_POST['correction_run'] ) ) : '';
+        if ( 'audit' === $origin && ! self::selection( $origin, $run ) ) {
+            self::redirect( self::error( 'audit_changed' )->get_error_message(), $origin );
+        }
         if ( 'model' === $intent ) {
-            $model = self::model();
+            $model = self::model( $origin, $run );
             if ( is_wp_error( $model ) ) {
-                self::redirect( $model->get_error_message() );
+                self::redirect( $model->get_error_message(), $origin );
             }
             $json = wp_json_encode( $model, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
             if ( ! is_string( $json ) || strlen( $json ) > 8388608 ) {
-                self::redirect( self::error( 'model_size' )->get_error_message() );
+                self::redirect( self::error( 'model_size' )->get_error_message(), $origin );
             }
             nocache_headers();
             header( 'Content-Type: application/json; charset=utf-8' );
@@ -735,48 +804,51 @@ final class TCV_Pro_Corrections {
             exit;
         }
         if ( 'preview' === $intent ) {
-            delete_transient( self::key( 'preview' ) );
+            delete_transient( self::key( 'preview', $origin ) );
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate PHP upload origin and size; JSON contents are strictly validated by plan().
             $upload = isset( $_FILES['corrections_json'] ) && is_array( $_FILES['corrections_json'] ) ? $_FILES['corrections_json'] : array();
             $tmp = isset( $upload['tmp_name'] ) && is_string( $upload['tmp_name'] ) ? $upload['tmp_name'] : '';
             if ( UPLOAD_ERR_OK !== ( $upload['error'] ?? null ) || ! is_uploaded_file( $tmp ) || empty( $upload['size'] ) || absint( $upload['size'] ) > self::MAX_BYTES ) {
-                self::redirect( self::error( 'upload_max_2MiB' )->get_error_message() );
+                self::redirect( self::error( 'upload_max_2MiB' )->get_error_message(), $origin );
             }
             $raw = file_get_contents( $tmp, false, null, 0, self::MAX_BYTES + 1 );
             $doc = is_string( $raw ) && strlen( $raw ) <= self::MAX_BYTES ? json_decode( $raw, true, 32 ) : null;
-            $plan = self::plan( $doc, self::selection() );
+            $plan = self::plan( $doc, self::selection( $origin, $run ) );
             if ( is_wp_error( $plan ) ) {
-                self::redirect( $plan->get_error_message() );
+                self::redirect( $plan->get_error_message(), $origin );
             }
             if ( ! $plan ) {
-                self::redirect( __( 'No hay correcciones para aplicar.', 'taxocommerce-vocabulary-pro' ) );
+                self::redirect( __( 'No hay correcciones para aplicar.', 'taxocommerce-vocabulary-pro' ), $origin );
             }
             $fingerprint = self::hash( array( $doc, $plan ) );
-            if ( '' === $fingerprint || ! set_transient( self::key( 'preview' ), array( 'document' => $doc, 'plan' => $plan, 'fingerprint' => $fingerprint ), 30 * MINUTE_IN_SECONDS ) ) {
-                self::redirect( self::error( 'preview_storage' )->get_error_message() );
+            if ( '' === $fingerprint || ! set_transient( self::key( 'preview', $origin ), array( 'document' => $doc, 'plan' => $plan, 'fingerprint' => $fingerprint, 'audit_run' => $run ), 30 * MINUTE_IN_SECONDS ) ) {
+                self::redirect( self::error( 'preview_storage' )->get_error_message(), $origin );
             }
-            self::redirect( __( 'Simulación terminada: cero consultas y cero créditos utilizados.', 'taxocommerce-vocabulary-pro' ) );
+            self::redirect( __( 'Simulación terminada: cero consultas y cero créditos utilizados.', 'taxocommerce-vocabulary-pro' ), $origin );
         }
         if ( 'apply' === $intent ) {
             $fingerprint = isset( $_POST['correction_fingerprint'] ) && is_string( $_POST['correction_fingerprint'] ) ? sanitize_text_field( wp_unslash( $_POST['correction_fingerprint'] ) ) : '';
             $confirm = isset( $_POST['correction_confirm'] ) && is_string( $_POST['correction_confirm'] ) ? sanitize_key( wp_unslash( $_POST['correction_confirm'] ) ) : '';
-            $preview = get_transient( self::key( 'preview' ) );
-            if ( '1' !== $confirm || ! is_array( $preview ) || '' === $fingerprint || ! hash_equals( $preview['fingerprint'], $fingerprint ) ) {
-                self::redirect( self::error( 'approval' )->get_error_message() );
+            $preview = get_transient( self::key( 'preview', $origin ) );
+            if ( '1' !== $confirm || ! is_array( $preview ) || ( 'audit' === $origin && $run !== ( $preview['audit_run'] ?? '' ) ) || '' === $fingerprint || ! hash_equals( $preview['fingerprint'], $fingerprint ) ) {
+                self::redirect( self::error( 'approval' )->get_error_message(), $origin );
             }
             $guard = TCV_Classifier_Batch::acquire_write_guard();
             if ( ! $guard ) {
-                self::redirect( self::error( 'write_guard' )->get_error_message() );
+                self::redirect( self::error( 'write_guard' )->get_error_message(), $origin );
             }
             $message = '';
             try {
-                $plan = self::plan( $preview['document'], self::selection() );
+                $plan = self::plan( $preview['document'], self::selection( $origin, $run ) );
                 if ( is_wp_error( $plan ) || ! $plan || ! hash_equals( $fingerprint, self::hash( array( $preview['document'], $plan ) ) ) || ! self::transactional() ) {
                     $message = self::error( 'preview_changed_or_storage_not_transactional' )->get_error_message();
                 } else {
-                    delete_transient( self::key( 'preview' ) );
+                    delete_transient( self::key( 'preview', $origin ) );
                     $result = array( 'run_id' => wp_generate_uuid4(), 'status' => 'processing', 'total' => count( $plan ), 'applied' => array(), 'failed' => null, 'pending' => array_column( $plan, 'product_id' ) );
-                    set_transient( self::key( 'result' ), $result, DAY_IN_SECONDS );
+                    if ( 'audit' === $origin ) {
+                        $result['source_run_id'] = $run;
+                    }
+                    set_transient( self::key( 'result', $origin ), $result, DAY_IN_SECONDS );
                     foreach ( $plan as $product ) {
                         $applied = self::apply_product( $product, $result['run_id'] );
                         if ( is_wp_error( $applied ) ) {
@@ -785,17 +857,17 @@ final class TCV_Pro_Corrections {
                         }
                         $result['applied'][] = $product['product_id'];
                         array_shift( $result['pending'] );
-                        set_transient( self::key( 'result' ), $result, DAY_IN_SECONDS );
+                        set_transient( self::key( 'result', $origin ), $result, DAY_IN_SECONDS );
                     }
                     $result['status'] = $result['failed'] ? 'stopped' : 'completed';
-                    set_transient( self::key( 'result' ), $result, DAY_IN_SECONDS );
+                    set_transient( self::key( 'result', $origin ), $result, DAY_IN_SECONDS );
                     $message = __( 'Resultado de las correcciones', 'taxocommerce-vocabulary-pro' ) . ': ' . count( $result['applied'] ) . '/' . $result['total'];
                 }
             } finally {
                 TCV_Classifier_Batch::release_write_guard( $guard );
             }
-            self::redirect( $message );
+            self::redirect( $message, $origin );
         }
-        self::redirect( self::error( 'intent' )->get_error_message() );
+        self::redirect( self::error( 'intent' )->get_error_message(), $origin );
     }
 }

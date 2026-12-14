@@ -4,13 +4,15 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.23
+Stable tag: 0.1.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Unified canonical product knowledge, content audit and local improvement.
 
 == Description ==
+
+* Products (#3659): simplify the audit form with one read-only Audit button, search/category, order and block size; infer scope from filters on the server. Keep optional local improvement, safe application, inventory export, cycles and past improvement reports in advanced controls. Show the real audit scope, severity and quality; preserve detailed KPIs, history and JSON views. Download full diagnostic with exact run, filters and reviewed IDs; native correction model and import reuse the existing guarded preview/approval path for up to 50 audited products without an AI selection or external request. Stale run links are rejected; older AI workflow remains available. No new classifier rules or automatic catalogue writes.
 
 Manual AI solutions (#3655): download a correction model for the same selected products, with complete original source, source and v5 audit digests, existing master identifiers and a fillable correction template. Upload only the solutions JSON, validate and preview selective add/replace/remove operations, then explicitly approve application. WooCommerce title/excerpt/description, existing category/tag associations and canonical attribute values (including ranges) and concepts are supported. No new master definitions, prices, stock, SKU, slug, automatic AI or diagnosis import required. Revalidate under the shared writer guard, use a per-product transaction and verify actual writes, preserve old/new changes in the existing enrichment log; stop on first failure and report progress. Keep existing diagnostic/API operations and history.
 
@@ -54,6 +56,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.24 =
+* Products (#3659): simplify the audit form with one read-only Audit button, search/category, order and block size; infer scope from filters on the server. Keep optional local improvement, safe application, inventory export, cycles and past improvement reports in advanced controls. Show the real audit scope, severity and quality; preserve detailed KPIs, history and JSON views. Download full diagnostic with exact run, filters and reviewed IDs; native correction model and import reuse the existing guarded preview/approval path for up to 50 audited products without an AI selection or external request. Stale run links are rejected; older AI workflow remains available. No new classifier rules or automatic catalogue writes.
 
 = 0.1.23 =
 * Manual AI solutions (#3655): download a correction model for the same selected products, with complete original source, source and v5 audit digests, existing master identifiers and a fillable correction template. Upload only the solutions JSON, validate and preview selective add/replace/remove operations, then explicitly approve application. WooCommerce title/excerpt/description, existing category/tag associations and canonical attribute values (including ranges) and concepts are supported. No new master definitions, prices, stock, SKU, slug, automatic AI or diagnosis import required. Revalidate under the shared writer guard, use a per-product transaction and verify actual writes, preserve old/new changes in the existing enrichment log; stop on first failure and report progress. Keep existing diagnostic/API operations and history.

@@ -12,9 +12,11 @@ final class TCV_Portable {
     const SCHEMA = 'taxocommerce_vocabulary_portable';
     const VERSION = 1;
     const PREVIEW_TTL = 7200;
+    const EXPORT_BATCH_SIZE = 100;
 
     public static function boot() {
         add_action( 'admin_post_tcv_export_portable_json', array( __CLASS__, 'export_download' ) );
+        add_action( 'wp_ajax_tcv_portable_export_batch', array( __CLASS__, 'export_batch_request' ) );
         add_action( 'admin_post_tcv_import_portable_json', array( __CLASS__, 'import_request' ) );
     }
 
@@ -34,7 +36,7 @@ final class TCV_Portable {
         echo '<p>' . esc_html__( 'Copia portable para backup, análisis externo o traslado entre instalaciones. Los IDs numéricos viajan solo como auditoría; el destino se resuelve mediante claves portables.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<div class="tcv-grid">';
 
-        echo '<div><h3>' . esc_html__( 'Exportar catálogo', 'taxocommerce-vocabulary-pro' ) . '</h3><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+        echo '<div><h3>' . esc_html__( 'Exportar catálogo', 'taxocommerce-vocabulary-pro' ) . '</h3><form id="tcv-portable-export" data-endpoint="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-export-label="' . esc_attr( __( 'Exportación', 'taxocommerce-vocabulary-pro' ) ) . '" data-error-label="' . esc_attr( __( 'Error', 'taxocommerce-vocabulary-pro' ) ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         echo '<input type="hidden" name="action" value="tcv_export_portable_json">';
         wp_nonce_field( 'tcv_export_portable_json' );
         $labels = array(
@@ -49,7 +51,7 @@ final class TCV_Portable {
         foreach ( $labels as $scope => $label ) {
             echo '<label style="display:block;margin:6px 0"><input type="checkbox" name="scope[]" value="' . esc_attr( $scope ) . '" checked> ' . esc_html( $label ) . '</label>';
         }
-        echo '<p>' . '<button class="button button-primary">' . esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary-pro' ) . '</button>' . '</p>' . '</form>';
+        echo '<p>' . '<button class="button button-primary">' . esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary-pro' ) . '</button> <button type="button" class="button" data-export-cancel hidden>' . esc_html__( 'Cancelar', 'taxocommerce-vocabulary-pro' ) . '</button>' . '</p><progress max="1" value="0" hidden></progress><p role="status" aria-live="polite"></p></form>';
         echo '<p class="description">' . esc_html__( 'No incluye productos completos, imágenes, pedidos, usuarios ni configuración general de WordPress.', 'taxocommerce-vocabulary-pro' ) . '</p>' . '</div>';
 
         echo '<div>' . '<h3>' . esc_html__( 'Importar catálogo', 'taxocommerce-vocabulary-pro' ) . '</h3>';
@@ -97,6 +99,9 @@ final class TCV_Portable {
             wp_die( 'Selecciona al menos una capa.' );
         }
 
+        if ( self::includes_products( $scopes ) && count( self::product_page_ids( $scopes, 0, PHP_INT_MAX, 101 ) ) > 100 ) {
+            wp_die( esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary-pro' ) . ': JavaScript. ' . esc_html__( 'Error', 'taxocommerce-vocabulary-pro' ) );
+        }
         $document = self::build_document( $scopes );
         if ( is_wp_error( $document ) ) {
             wp_die( esc_html( $document->get_error_message() ) );
@@ -113,6 +118,95 @@ final class TCV_Portable {
         header( 'Content-Disposition: attachment; filename="taxocommerce-vocabulary-' . gmdate( 'Ymd-His' ) . '.json"' );
         echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         exit;
+    }
+
+    private static function includes_products( $scopes ) {
+        return (bool) array_intersect( array( 'product_semantic', 'product_attributes', 'product_tags' ), $scopes );
+    }
+
+    /** Page native product identities without materializing the full ID list. */
+    public static function product_page_ids( $scopes, $after, $ceiling, $limit ) {
+        global $wpdb;
+        $t = TCV_Schema::tables();
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live canonical export, never serve stale assignments.
+        $ids = $wpdb->get_col( $wpdb->prepare(
+            "SELECT p.ID FROM {$wpdb->posts} p
+             WHERE p.post_type='product' AND p.ID>%d AND p.ID<=%d
+             AND ((%d=1 AND EXISTS (SELECT 1 FROM %i ov WHERE ov.object_type='product' AND ov.object_id=p.ID))
+             OR (%d=1 AND EXISTS (SELECT 1 FROM %i pa WHERE pa.product_id=p.ID))
+             OR (%d=1 AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id WHERE tr.object_id=p.ID AND tt.taxonomy='product_tag')))
+             ORDER BY p.ID LIMIT %d",
+            $after, $ceiling, (int) in_array( 'product_semantic', $scopes, true ), $t['objects'],
+            (int) in_array( 'product_attributes', $scopes, true ), $t['product_att'],
+            (int) in_array( 'product_tags', $scopes, true ), min( 101, max( 1, $limit ) )
+        ) );
+        if ( $wpdb->last_error || ! is_array( $ids ) ) {
+            throw new RuntimeException( 'product_ids' );
+        }
+        return array_map( 'absint', (array) $ids );
+    }
+
+    /** Count the selected product rows and freeze the upper identity bound. */
+    public static function product_bounds( $scopes ) {
+        global $wpdb;
+        $t = TCV_Schema::tables();
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live bounds of the export, including products assigned by other modules.
+        $row = $wpdb->get_row( $wpdb->prepare(
+            "SELECT COUNT(*) AS n,COALESCE(MAX(p.ID),0) AS ceiling FROM {$wpdb->posts} p
+             WHERE p.post_type='product'
+             AND ((%d=1 AND EXISTS (SELECT 1 FROM %i ov WHERE ov.object_type='product' AND ov.object_id=p.ID))
+             OR (%d=1 AND EXISTS (SELECT 1 FROM %i pa WHERE pa.product_id=p.ID))
+             OR (%d=1 AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id WHERE tr.object_id=p.ID AND tt.taxonomy='product_tag')))",
+            (int) in_array( 'product_semantic', $scopes, true ), $t['objects'],
+            (int) in_array( 'product_attributes', $scopes, true ), $t['product_att'],
+            (int) in_array( 'product_tags', $scopes, true )
+        ), ARRAY_A );
+        if ( $wpdb->last_error || ! is_array( $row ) ) {
+            throw new RuntimeException( 'product_bounds' );
+        }
+        return array( 'total' => absint( $row['n'] ), 'ceiling' => absint( $row['ceiling'] ) );
+    }
+
+    public static function export_batch_request() {
+        self::guard();
+        check_ajax_referer( 'tcv_export_portable_json' );
+        $scopes = self::requested_scopes();
+        if ( ! $scopes ) {
+            wp_send_json_error( array(), 400 );
+        }
+        $phase = isset( $_POST['phase'] ) ? sanitize_key( wp_unslash( $_POST['phase'] ) ) : '';
+        try {
+            if ( 'start' === $phase ) {
+                $bounds = self::includes_products( $scopes ) ? self::product_bounds( $scopes ) : array( 'total'=>0, 'ceiling'=>0 );
+                $small = self::build_document( array_diff( $scopes, array( 'product_semantic', 'product_attributes', 'product_tags' ) ) );
+                $small['manifest']['scope'] = $scopes;
+                $small['manifest']['plugin_version'] = TAXOCOMMERCE_VOCABULARY_PRO_VERSION;
+                $small['manifest']['counts']['products'] = $bounds['total'];
+                $sections = array();
+                foreach ( $small['sections'] as $name => $section ) {
+                    $sections[$name] = self::canonical_json( $section );
+                    if ( ! is_string( $sections[$name] ) ) throw new RuntimeException( 'encode_section' );
+                }
+                unset( $small['sections'] );
+                wp_send_json_success( array_merge( $bounds, array( 'document'=>$small, 'sections'=>$sections, 'products'=>self::includes_products( $scopes ), 'batch_size'=>self::EXPORT_BATCH_SIZE ) ) );
+            }
+            $ceiling = isset( $_POST['ceiling'] ) ? absint( $_POST['ceiling'] ) : 0;
+            $after = isset( $_POST['after'] ) ? absint( $_POST['after'] ) : 0;
+            if ( 'finish' === $phase ) {
+                wp_send_json_success( self::includes_products( $scopes ) ? self::product_bounds( $scopes ) : array( 'total'=>0, 'ceiling'=>0 ) );
+            }
+            if ( 'page' !== $phase || ! self::includes_products( $scopes ) || $after > $ceiling ) {
+                wp_send_json_error( array(), 400 );
+            }
+            $ids = self::product_page_ids( $scopes, $after, $ceiling, self::EXPORT_BATCH_SIZE );
+            $rows = self::export_products( $scopes, $ids );
+            if ( count( $rows ) !== count( $ids ) ) throw new RuntimeException( 'catalog_changed' );
+            $json = self::canonical_json( $rows );
+            if ( ! is_string( $json ) ) throw new RuntimeException( 'encode_products' );
+            wp_send_json_success( array( 'rows'=>$json, 'count'=>count($ids), 'cursor'=>$ids ? end($ids) : $after, 'done'=>count($ids)<self::EXPORT_BATCH_SIZE ) );
+        } catch ( Throwable $error ) {
+            wp_send_json_error( array( 'code'=>'tcv_portable_export_failed' ), 500 );
+        }
     }
 
     public static function build_document( $scopes ) {
@@ -238,82 +332,103 @@ final class TCV_Portable {
 
     // Portable export, identity resolution and MERGE/MIRROR transactions require the live shared tables; no cross-module cache invalidation exists.
     // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    private static function export_products( $scopes ) {
+    private static function export_products( $scopes, $selected_ids = null ) {
+        if ( null === $selected_ids ) {
+            $bounds = self::product_bounds( $scopes );
+            $out = array();
+            $cursor = 0;
+            do {
+                $ids = self::product_page_ids( $scopes, $cursor, $bounds['ceiling'], self::EXPORT_BATCH_SIZE );
+                if ( ! $ids ) {
+                    break;
+                }
+                $out = array_merge( $out, self::export_products( $scopes, $ids ) );
+                $cursor = end( $ids );
+            } while ( count( $ids ) === self::EXPORT_BATCH_SIZE );
+            if ( count( $out ) !== $bounds['total'] ) {
+                throw new RuntimeException( 'catalog_changed' );
+            }
+            return $out;
+        }
+        if ( ! $selected_ids ) {
+            return array();
+        }
         global $wpdb;
         $t = TCV_Schema::tables();
-        $ids = array();
-
-        if ( in_array( 'product_semantic', $scopes, true ) ) {
-            $ids = array_merge( $ids, (array) $wpdb->get_col(
-                $wpdb->prepare( "SELECT DISTINCT object_id FROM %i WHERE object_type='product'", $t['objects'] )
-            ) );
+        $ids = array_values( array_unique( array_map( 'absint', $selected_ids ) ) );
+        if ( count( $ids ) > self::EXPORT_BATCH_SIZE ) {
+            throw new RuntimeException( 'batch_limit' );
         }
-        if ( in_array( 'product_attributes', $scopes, true ) ) {
-            $ids = array_merge( $ids, (array) $wpdb->get_col(
-                $wpdb->prepare( "SELECT DISTINCT product_id FROM %i", $t['product_att'] )
-            ) );
+        $rows = array();
+        $sem = in_array( 'product_semantic', $scopes, true );
+        $att = in_array( 'product_attributes', $scopes, true );
+        $tags = in_array( 'product_tags', $scopes, true );
+        foreach ( $ids as $id ) {
+            if ( 'product' !== get_post_type( $id ) ) {
+                throw new RuntimeException( 'catalog_changed' );
+            }
+            $rows[$id] = array( 'identity' => self::product_identity( $id ) );
+            if ( $wpdb->last_error ) {
+                throw new RuntimeException( 'product_identity' );
+            }
+            if ( $sem ) {
+                $rows[$id]['semantic'] = array();
+            }
+            if ( $att ) {
+                $rows[$id]['attributes'] = array();
+            }
+            if ( $tags ) {
+                $rows[$id]['product_tags'] = array();
+            }
         }
-        if ( in_array( 'product_tags', $scopes, true ) ) {
-            $ids = array_merge( $ids, (array) $wpdb->get_col(
-                "SELECT DISTINCT tr.object_id
-                 FROM {$wpdb->term_relationships} tr
-                 INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id
-                 INNER JOIN {$wpdb->posts} p ON p.ID=tr.object_id
-                 WHERE tt.taxonomy='product_tag' AND p.post_type='product'"
-            ) );
+        $placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+        if ( $sem ) {
+            // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One prepared ID for each generated %d placeholder.
+            $values = $wpdb->get_results( $wpdb->prepare(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Generated placeholders only; all identifiers and IDs are prepared.
+                "SELECT ov.object_id AS product_id,v.semantic_group,v.slug,v.label,ov.source,ov.confidence,ov.status
+                 FROM %i ov INNER JOIN %i v ON v.id=ov.vocabulary_id
+                 WHERE ov.object_type='product' AND ov.object_id IN ($placeholders)
+                 ORDER BY ov.object_id,v.semantic_group,v.slug", array_merge( array( $t['objects'], $t['vocabulary'] ), $ids )
+            ), ARRAY_A );
+            if ( $wpdb->last_error || ! is_array( $values ) ) {
+                throw new RuntimeException( 'semantic_export' );
+            }
+            foreach ( $values as $value ) {
+                $id = absint( $value['product_id'] );
+                unset( $value['product_id'] );
+                $rows[$id]['semantic'][] = $value;
+            }
         }
-
-        $ids = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
-        sort( $ids, SORT_NUMERIC );
-        $out = array();
-
-        foreach ( $ids as $product_id ) {
-            if ( 'product' !== get_post_type( $product_id ) ) {
-                continue;
+        if ( $att ) {
+            // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One prepared ID for each generated %d placeholder.
+            $values = $wpdb->get_results( $wpdb->prepare(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Generated placeholders only; all identifiers and IDs are prepared.
+                "SELECT pa.product_id,a.slug AS attribute_slug,t.slug AS term_slug,pa.valor_texto,pa.valor_numero,pa.valor_numero_max,pa.unidad,pa.valor_original,pa.orden
+                 FROM %i pa INNER JOIN %i a ON a.id=pa.atributo_id LEFT JOIN %i t ON t.id=pa.termino_id
+                 WHERE pa.product_id IN ($placeholders) ORDER BY pa.product_id,pa.orden,pa.id",
+                array_merge( array( $t['product_att'], $t['attributes'], $t['terms'] ), $ids )
+            ), ARRAY_A );
+            if ( $wpdb->last_error || ! is_array( $values ) ) {
+                throw new RuntimeException( 'attribute_export' );
             }
-            $row = array( 'identity' => self::product_identity( $product_id ) );
-
-            if ( in_array( 'product_semantic', $scopes, true ) ) {
-                $row['semantic'] = $wpdb->get_results(
-                    $wpdb->prepare(
-                        "SELECT v.semantic_group,v.slug,v.label,ov.source,ov.confidence,ov.status
-                         FROM %i ov
-                         INNER JOIN %i v ON v.id=ov.vocabulary_id
-                         WHERE ov.object_type='product' AND ov.object_id=%d
-                         ORDER BY v.semantic_group,v.slug", $t['objects'], $t['vocabulary'],
-                        $product_id
-                    ),
-                    ARRAY_A
-                );
+            foreach ( $values as $value ) {
+                $id = absint( $value['product_id'] );
+                unset( $value['product_id'] );
+                $rows[$id]['attributes'][] = $value;
             }
-
-            if ( in_array( 'product_attributes', $scopes, true ) ) {
-                $row['attributes'] = $wpdb->get_results(
-                    $wpdb->prepare(
-                        "SELECT a.slug AS attribute_slug,t.slug AS term_slug,pa.valor_texto,pa.valor_numero,pa.valor_numero_max,pa.unidad,pa.valor_original,pa.orden
-                         FROM %i pa
-                         INNER JOIN %i a ON a.id=pa.atributo_id
-                         LEFT JOIN %i t ON t.id=pa.termino_id
-                         WHERE pa.product_id=%d
-                         ORDER BY pa.orden,pa.id", $t['product_att'], $t['attributes'], $t['terms'],
-                        $product_id
-                    ),
-                    ARRAY_A
-                );
-            }
-
-            if ( in_array( 'product_tags', $scopes, true ) ) {
-                $tags = wp_get_post_terms( $product_id, 'product_tag', array( 'fields' => 'all' ) );
-                $row['product_tags'] = array();
-                if ( ! is_wp_error( $tags ) ) {
-                    foreach ( $tags as $tag ) {
-                        $row['product_tags'][] = array( 'slug' => $tag->slug, 'name' => $tag->name );
-                    }
-                }
-            }
-            $out[] = $row;
         }
-        return $out;
+        if ( $tags ) {
+            $terms = wp_get_object_terms( $ids, 'product_tag', array( 'fields'=>'all_with_object_id' ) );
+            if ( is_wp_error( $terms ) || $wpdb->last_error ) {
+                throw new RuntimeException( 'tag_export' );
+            }
+            foreach ( $terms as $term ) {
+                $id = absint( $term->object_id );
+                $rows[$id]['product_tags'][] = array( 'slug'=>$term->slug, 'name'=>$term->name );
+            }
+        }
+        return array_values( $rows );
     }
 
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.21\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.24\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -5314,3 +5314,27 @@ msgstr "Ergebnis der Korrekturen"
 #: includes/class-tcv-pro-corrections.php
 msgid "No hay correcciones para aplicar."
 msgstr "Es sind keine Korrekturen anzuwenden."
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Auditar"
+msgstr "Prüfen"
+
+#: modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Configuración avanzada"
+msgstr "Erweiterte Einstellungen"
+
+#: modules/auditor/includes/class-admin.php
+msgid "Descargar diagnóstico JSON"
+msgstr "Diagnose-JSON herunterladen"
+
+#: modules/auditor/includes/class-admin.php
+msgid "El informe ha cambiado. Vuelve a abrir la página."
+msgstr "Der Bericht hat sich geändert. Öffnen Sie die Seite erneut."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Entrega el diagnóstico local y el modelo para preparar las correcciones. Importa únicamente el JSON de soluciones."
+msgstr "Verwenden Sie den lokalen Diagnosebericht und die Vorlage, um Korrekturen vorzubereiten. Importieren Sie ausschließlich die JSON-Datei mit den Lösungen."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Productos incluidos en el modelo (máximo 50)"
+msgstr "In der Vorlage enthaltene Produkte (maximal 50)"

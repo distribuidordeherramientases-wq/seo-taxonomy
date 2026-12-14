@@ -199,15 +199,16 @@ final class TCV_Classifier_Batch {
         // Verify the form where its fields are read, as well as in handle().
         check_admin_referer( 'tcv_classifier_job' );
         $scope = isset( $_POST['local_scope'] ) && is_string( $_POST['local_scope'] ) && 'full' === sanitize_key( wp_unslash( $_POST['local_scope'] ) ) ? 'full' : 'filtered';
-        $filters = TCV_Local_Enrichment::scope_filters(
-            $scope,
-            isset( $_POST['local_search'] ) && is_string( $_POST['local_search'] ) ? sanitize_text_field( wp_unslash( $_POST['local_search'] ) ) : '',
-            isset( $_POST['local_category'] ) && is_scalar( $_POST['local_category'] ) ? absint( wp_unslash( $_POST['local_category'] ) ) : 0,
-            isset( $_POST['local_rows'] ) && is_scalar( $_POST['local_rows'] ) ? absint( wp_unslash( $_POST['local_rows'] ) ) : 10
-        );
-        // Only the unified Products form opts in. Existing single-task POSTs
-        // and legacy consumers keep their exact previous selection behavior.
-        if ( class_exists( 'TCV_Pro_Product_Queue', false ) && isset( $_POST['local_block'] ) && is_scalar( $_POST['local_block'] ) ) {
+        $search = isset( $_POST['local_search'] ) && is_string( $_POST['local_search'] ) ? sanitize_text_field( wp_unslash( $_POST['local_search'] ) ) : '';
+        $category = isset( $_POST['local_category'] ) && is_scalar( $_POST['local_category'] ) ? absint( wp_unslash( $_POST['local_category'] ) ) : 0;
+        $rows = isset( $_POST['local_rows'] ) && is_scalar( $_POST['local_rows'] ) ? absint( wp_unslash( $_POST['local_rows'] ) ) : 10;
+        // Planned Products forms infer the scope; stale forms must not discard filters.
+        $planned = class_exists( 'TCV_Pro_Product_Queue', false ) && isset( $_POST['local_block'] ) && is_scalar( $_POST['local_block'] );
+        if ( $planned ) {
+            $scope = '' !== $search || $category ? 'filtered' : 'full';
+        }
+        $filters = TCV_Local_Enrichment::scope_filters( $scope, $search, $category, $rows );
+        if ( $planned ) {
             $filters['plan'] = TCV_Pro_Product_Queue::settings( array(
                 'block' => absint( wp_unslash( $_POST['local_block'] ) ),
                 'order' => isset( $_POST['local_order'] ) && is_string( $_POST['local_order'] ) ? sanitize_key( wp_unslash( $_POST['local_order'] ) ) : '',
@@ -216,6 +217,11 @@ final class TCV_Classifier_Batch {
             ) );
         }
         return $filters;
+    }
+
+    /** Read-only unless the administrator explicitly selects the advanced mode. */
+    private static function resolve_operation( $operation, $mode, $planned ) {
+        return 'start_audit' === $operation && $planned && 'improve' === $mode ? 'start_local' : $operation;
     }
 
     /** Read-only dispatch through the optional Auditor contract. */
@@ -236,6 +242,9 @@ final class TCV_Classifier_Batch {
         }
         check_admin_referer( 'tcv_classifier_job' );
         $operation = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
+        $run_mode = isset( $_POST['local_run_mode'] ) && is_string( $_POST['local_run_mode'] ) ? sanitize_key( wp_unslash( $_POST['local_run_mode'] ) ) : '';
+        $planned = class_exists( 'TCV_Pro_Product_Queue', false ) && isset( $_POST['local_block'] ) && is_scalar( $_POST['local_block'] );
+        $operation = self::resolve_operation( $operation, $run_mode, $planned );
         $level = isset( $_POST['cpu_level'] ) && is_scalar( $_POST['cpu_level'] ) ? min( 5, max( 1, absint( wp_unslash( $_POST['cpu_level'] ) ) ) ) : 2;
         if ( 'export_inventory' === $operation ) {
             // Read-only download: no job lookup, lock, audit, inference or writes.
