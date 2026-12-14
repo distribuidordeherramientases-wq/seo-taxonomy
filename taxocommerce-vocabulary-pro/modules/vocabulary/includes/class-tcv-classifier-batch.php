@@ -244,7 +244,8 @@ final class TCV_Classifier_Batch {
         $operation = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
         $run_mode = isset( $_POST['local_run_mode'] ) && is_string( $_POST['local_run_mode'] ) ? sanitize_key( wp_unslash( $_POST['local_run_mode'] ) ) : '';
         $planned = class_exists( 'TCV_Pro_Product_Queue', false ) && isset( $_POST['local_block'] ) && is_scalar( $_POST['local_block'] );
-        $operation = self::resolve_operation( $operation, $run_mode, $planned );
+        $approved_mode = 'start_local_approved' === $operation;
+        $operation = $approved_mode ? 'start_local' : self::resolve_operation( $operation, $run_mode, $planned );
         $level = isset( $_POST['cpu_level'] ) && is_scalar( $_POST['cpu_level'] ) ? min( 5, max( 1, absint( wp_unslash( $_POST['cpu_level'] ) ) ) ) : 2;
         if ( 'export_inventory' === $operation ) {
             // Read-only download: no job lookup, lock, audit, inference or writes.
@@ -317,7 +318,7 @@ final class TCV_Classifier_Batch {
             if ( ! is_array( $snapshot ) || ! empty( $wpdb->last_error ) ) {
                 wp_die( esc_html__( 'No se ha podido leer el catálogo; no se ha iniciado el recorrido.', 'taxocommerce-vocabulary-pro' ) );
             }
-            $mode = isset( $_POST['apply_safe'] ) && is_string( $_POST['apply_safe'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['apply_safe'] ) ) ? 'safe' : 'review';
+            $mode = $approved_mode ? 'safe' : ( isset( $_POST['apply_safe'] ) && is_string( $_POST['apply_safe'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['apply_safe'] ) ) ? 'safe' : 'review' );
             $previous_job = $job;
             $job = array(
                 'id' => wp_generate_uuid4(), 'status' => 'running', 'level' => $level, 'mode' => $mode,
@@ -332,11 +333,32 @@ final class TCV_Classifier_Batch {
                     wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary-pro' ) );
                 }
                 $selected = isset( $_POST['local_action'] ) && is_string( $_POST['local_action'] ) ? sanitize_key( wp_unslash( $_POST['local_action'] ) ) : '';
-                $actions = TCV_Local_Enrichment::actions( $selected );
+                $actions = TCV_Local_Enrichment::actions( $approved_mode ? 'all' : $selected );
                 if ( ! $actions ) {
                     wp_die( esc_html__( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary-pro' ) );
                 }
                 $filters = self::requested_local_filters();
+                if ( $approved_mode ) {
+                    $run = isset( $_POST['local_approval_run'] ) && is_string( $_POST['local_approval_run'] ) ? sanitize_key( wp_unslash( $_POST['local_approval_run'] ) ) : '';
+                    $keys = array();
+                    if ( isset( $_POST['local_approved'] ) && is_array( $_POST['local_approved'] ) && count( $_POST['local_approved'] ) <= 200 ) {
+                        $keys = array_map( 'sanitize_key', wp_unslash( $_POST['local_approved'] ) );
+                    }
+                    $report = class_exists( '\TaxoCommerce\Auditor\Runner', false ) ? \TaxoCommerce\Auditor\Runner::report( 'products' ) : array();
+                    $confirm = isset( $_POST['local_confirm'] ) && is_string( $_POST['local_confirm'] ) && '1' === sanitize_key( wp_unslash( $_POST['local_confirm'] ) );
+                    $all = isset( $_POST['local_approve_all'] ) && is_string( $_POST['local_approve_all'] ) && '1' === sanitize_key( wp_unslash( $_POST['local_approve_all'] ) );
+                    if ( $all ) {
+                        $keys = array_keys( array_slice( TCV_Local_Enrichment::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true ) );
+                    }
+                    $approval = $confirm ? TCV_Local_Enrichment::approval_selection( $report, $run, $keys ) : array();
+                    if ( ! $approval ) {
+                        self::release_write_guard( $start_guard );
+                        wp_die( esc_html__( 'La propuesta no está disponible para aprobar.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
+                    }
+                    $job['approved_local'] = $approval;
+                    $job['approved_audit_run'] = $run;
+                    $filters = TCV_Local_Enrichment::scope_filters( 'filtered', '', 0, count( $approval ) );
+                }
                 $scope = $filters['mode'];
                 $job['local_actions'] = $actions;
                 if ( $combined ) {
@@ -346,8 +368,10 @@ final class TCV_Classifier_Batch {
                     }
                 }
                 $task_id = isset( $_POST['local_task_id'] ) && is_string( $_POST['local_task_id'] ) ? sanitize_key( wp_unslash( $_POST['local_task_id'] ) ) : '';
-                if ( preg_match( '/^tc-aud-[a-f0-9]{20}$/D', $task_id ) && 'filtered' === $scope && ctype_digit( $filters['search'] ) && 1 === $filters['rows'] && 1 === count( $actions ) ) {
-                    $job['audit_task_id'] = $task_id;
+                // Stale Auditor buttons did not bind the exact displayed proposals.
+                if ( '' !== $task_id ) {
+                    self::release_write_guard( $start_guard );
+                    wp_die( esc_html__( 'La propuesta no está disponible para aprobar.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
                 }
                 $job['filters'] = $filters;
                 $job['pending'] = 0;
@@ -361,7 +385,12 @@ final class TCV_Classifier_Batch {
                 $job['total_php_cpu_seconds'] = null;
                 $job['peak_php_memory_bytes'] = 0;
                 $job['next_eligible_at'] = 0;
-                if ( isset( $filters['plan'] ) && class_exists( 'TCV_Pro_Product_Queue', false ) ) {
+                if ( $approved_mode ) {
+                    $job['ids'] = array_map( 'absint', array_keys( $job['approved_local'] ) );
+                    sort( $job['ids'], SORT_NUMERIC );
+                    $job['total'] = count( $job['ids'] );
+                    $job['max_id'] = max( $job['ids'] );
+                } elseif ( isset( $filters['plan'] ) && class_exists( 'TCV_Pro_Product_Queue', false ) ) {
                     $plan = TCV_Pro_Product_Queue::begin( 'improve', $filters, $previous_job );
                     if ( is_wp_error( $plan ) ) {
                         self::release_write_guard( $start_guard );

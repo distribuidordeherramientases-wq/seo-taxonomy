@@ -25,6 +25,7 @@ final class TCV_Local_Enrichment {
         add_filter( 'taxocommerce_auditor_product_improvement_busy', array( __CLASS__, 'improvement_busy' ) );
         add_filter( 'taxocommerce_auditor_unified_product_controls', array( __CLASS__, 'unified_controls' ) );
         add_action( 'taxocommerce_auditor_render_plan_action', array( __CLASS__, 'render_plan_action' ), 10, 2 );
+        add_action( 'taxocommerce_auditor_render_local_approval', array( __CLASS__, 'render_local_approval' ) );
         add_action( 'admin_post_tcv_enrichment_export', array( __CLASS__, 'export' ) );
         add_action( 'admin_post_tcv_enrichment_rebuild_report', array( __CLASS__, 'rebuild_report' ) );
         add_filter( 'taxocommerce_vocabulary_linguistic_relations', array( __CLASS__, 'read_relations' ), 10, 2 );
@@ -158,8 +159,7 @@ final class TCV_Local_Enrichment {
             if ( ! empty( $preview['labels'] ) ) {
                 $proposals = array();
                 foreach ( $preview['labels'] as $candidate ) {
-                    $proposals[] = array( 'group' => $candidate['group'], 'term' => $candidate['label'], 'vocabulary_id' => absint( $candidate['vocabulary_id'] ?? 0 ),
-                        'confidence' => (float) $candidate['confidence'], 'state' => $candidate['state'], 'evidence' => $candidate['evidence'] ?? array() );
+                    $proposals[] = self::label_proposal( $candidate, $concepts );
                 }
                 $findings[] = self::finding( 'product_local_classification', 'low', $id, $title,
                     self::describe_labels( $proposals ), __( 'Completar grupos semánticos con las propuestas de Vocabulary.', 'taxocommerce-vocabulary-pro' ),
@@ -187,7 +187,7 @@ final class TCV_Local_Enrichment {
                 }
                 $findings[] = self::finding( 'product_local_attributes', 'low', $id, $title, implode( '; ', $names ),
                     __( 'Extraer los atributos identificados y preparar propuestas para aprobar.', 'taxocommerce-vocabulary-pro' ),
-                    'local_available', 'attributes', $preview['attributes'] );
+                    'local_available', 'attributes', array_map( array( __CLASS__, 'attribute_proposal' ), $preview['attributes'] ) );
             }
         }
 
@@ -213,10 +213,7 @@ final class TCV_Local_Enrichment {
             if ( $absent ) {
                 $terms = array();
                 foreach ( $absent as $candidate ) {
-                    $candidate['concept_id'] = $concept_id;
-                    $candidate['concept'] = $concept['label'];
-                    $candidate['group'] = $group;
-                    $proposals[] = $candidate;
+                    $proposals[] = self::relation_proposal( $candidate, $concept );
                     $terms[] = self::relation_kind_label( $candidate['kind'] ) . ': ' . $candidate['term'];
                 }
                 $descriptions[] = strtoupper( $group ) . ' ' . $concept['label'] . ' → ' . implode( ', ', $terms );
@@ -246,6 +243,7 @@ final class TCV_Local_Enrichment {
             $manual = array();
             foreach ( $units['proposals'] as $candidate ) {
                 if ( 'pending_approval' === $candidate['status'] ) {
+                    $candidate['approval_eligible'] = true;
                     $safe[] = $candidate;
                 } else {
                     $manual[] = $candidate;
@@ -260,7 +258,56 @@ final class TCV_Local_Enrichment {
                     __( 'Verificar unidades y magnitudes antes de convertir valores.', 'taxocommerce-vocabulary-pro' ), 'manual_review', '', $manual );
             }
         }
+        // A product with conflicting identity, serious errors or unavailable
+        // evidence is not a candidate for local writes, even if a rule matched.
+        $block = self::audit_block_reason( array( 'status' => 'inspected', 'findings' => $findings ) );
+        if ( '' !== $block ) {
+            foreach ( $findings as &$finding ) {
+                if ( 'exact_local_v1' === ( $finding['local_enrichment']['approval_policy'] ?? '' ) && 'local_available' === ( $finding['local_enrichment']['state'] ?? '' ) ) {
+                    $finding['local_enrichment']['state'] = 'manual_review';
+                    $finding['local_enrichment']['approval_block'] = $block;
+                    foreach ( $finding['local_enrichment']['proposals'] as &$proposal ) {
+                        $proposal['approval_eligible'] = false;
+                    }
+                    unset( $proposal );
+                }
+            }
+            unset( $finding );
+        }
         return $findings;
+    }
+
+    /** The same conservative evidence policy as the existing local writer. */
+    public static function label_proposal( $candidate, $concepts ) {
+        $reason = $candidate['auto_evidence'] ?? '';
+        $group = $candidate['group'] ?? '';
+        $eligible = ! empty( $candidate['vocabulary_id'] ) && (float) ( $candidate['confidence'] ?? 0 ) >= 0.90;
+        if ( 'rol' === $group && 'derived' === ( $candidate['state'] ?? '' ) ) {
+            $types = array_values( array_filter( (array) $concepts, static function ( $row ) { return 'tipo' === ( $row['semantic_group'] ?? '' ); } ) );
+            $type_id = absint( $candidate['evidence']['type_vocabulary_id'] ?? 0 );
+            $eligible = $eligible && $type_id && 1 === count( $types ) && $type_id === absint( $types[0]['id'] );
+        } else {
+            $eligible = $eligible && 'safe' === ( $candidate['state'] ?? '' ) &&
+                in_array( $reason, array( 'exact_named_native_field', 'exact_title_identity_prefix', 'reviewed_type_to_application' ), true );
+        }
+        return array( 'group' => $group, 'term' => (string) ( $candidate['label'] ?? '' ), 'vocabulary_id' => absint( $candidate['vocabulary_id'] ?? 0 ),
+            'confidence' => (float) ( $candidate['confidence'] ?? 0 ), 'state' => $candidate['state'] ?? '', 'evidence' => $candidate['evidence'] ?? array(),
+            'auto_evidence' => $reason, 'approval_eligible' => (bool) $eligible );
+    }
+
+    public static function attribute_proposal( $candidate ) {
+        $candidate['approval_eligible'] = ! empty( $candidate['auto_safe'] ) &&
+            'native_named_attribute' === ( $candidate['source'] ?? '' ) &&
+            'native_exact_single_v1' === ( $candidate['auto_evidence']['policy'] ?? '' );
+        return $candidate;
+    }
+
+    private static function relation_proposal( $candidate, $concept ) {
+        $candidate['concept_id'] = absint( $concept['id'] );
+        $candidate['concept'] = $concept['label'];
+        $candidate['group'] = $concept['semantic_group'];
+        $candidate['approval_eligible'] = true;
+        return $candidate;
     }
 
     private static function relation_kind_label( $kind ) {
@@ -285,9 +332,12 @@ final class TCV_Local_Enrichment {
     }
 
     private static function finding( $code, $severity, $id, $title, $evidence, $recommendation, $state, $action = '', $proposals = array() ) {
+        if ( 'local_available' === $state && ! in_array( true, array_column( $proposals, 'approval_eligible' ), true ) ) {
+            $state = 'manual_review';
+        }
         return array( 'code' => $code, 'severity' => $severity, 'entity_type' => 'product', 'entity_id' => absint( $id ),
             'title' => $title, 'evidence' => $evidence, 'recommendation' => $recommendation,
-            'local_enrichment' => array( 'provider' => 'vocabulary', 'state' => $state, 'action' => $action, 'proposals' => $proposals, 'tokens' => 0 ) );
+            'local_enrichment' => array( 'provider' => 'vocabulary', 'state' => $state, 'action' => $action, 'proposals' => $proposals, 'tokens' => 0, 'approval_policy' => 'exact_local_v1' ) );
     }
 
     public static function missing_relations( $stored, $candidates ) {
@@ -300,7 +350,7 @@ final class TCV_Local_Enrichment {
         } ) );
     }
 
-    private static function enrich_relations( $concepts, $apply ) {
+    private static function enrich_relations( $concepts, $apply, $approved = null, $product_id = 0 ) {
         global $wpdb;
         $table = TCV_Schema::tables()['linguistic'];
         $out = array();
@@ -319,6 +369,9 @@ final class TCV_Local_Enrichment {
             $known = self::dictionary( $group, $concept['label'] );
             $missing = self::missing_relations( $stored, $known );
             foreach ( $missing as $candidate ) {
+                if ( null !== $approved && ! isset( $approved[ self::proposal_key( $product_id, 'relations', self::relation_proposal( $candidate, $concept ) ) ] ) ) {
+                    continue;
+                }
                 $candidate['status'] = 'pending_approval';
                 if ( $apply ) {
                     // INSERT IGNORE preserves pre-existing (including disabled)
@@ -338,7 +391,7 @@ final class TCV_Local_Enrichment {
     }
 
     /** Only unambiguous whitespace normalization, with an explicit opt-in. */
-    private static function normalize_attributes( $product_id, $apply ) {
+    private static function normalize_attributes( $product_id, $apply, $approved = null ) {
         global $wpdb;
         $t = TCV_Schema::tables();
         $rows = $wpdb->get_results( $wpdb->prepare(
@@ -358,6 +411,13 @@ final class TCV_Local_Enrichment {
             $safe = trim( $old ) === $base;
             $row['proposed_unit'] = $base;
             $row['status'] = $safe ? 'pending_approval' : 'manual_verification';
+            if ( null !== $approved ) {
+                $candidate = $row;
+                $candidate['approval_eligible'] = $safe;
+                if ( ! isset( $approved[ self::proposal_key( $product_id, 'normalization', $candidate ) ] ) ) {
+                    continue;
+                }
+            }
             if ( $apply && $safe ) {
                 $updated = $wpdb->update( $t['product_att'], array( 'unidad' => $base ),
                     array( 'id' => absint( $row['id'] ), 'product_id' => absint( $product_id ), 'unidad' => $old ), array( '%s' ), array( '%d', '%d', '%s' ) );
@@ -513,7 +573,8 @@ final class TCV_Local_Enrichment {
         $table = TCV_Schema::tables()['enrichment_log'];
         $id = absint( $id );
         $run = (string) $job['id'];
-        $actions = (array) $job['local_actions'];
+        $approved = isset( $job['approved_local'] ) ? (array) ( $job['approved_local'][ $id ] ?? array() ) : null;
+        $actions = null === $approved ? (array) $job['local_actions'] : array_keys( $approved );
         $apply = 'safe' === ( $job['mode'] ?? 'review' );
         $combined = 'audit_improve' === ( $job['workflow'] ?? '' );
         $eligible = 'publish' === get_post_status( $id ) && 'product' === get_post_type( $id );
@@ -522,6 +583,9 @@ final class TCV_Local_Enrichment {
         $row = array( 'product_id' => $id, 'title' => get_the_title( $id ), 'actions' => $actions, 'policy' => 'local_evidence_v2', 'mode' => $apply ? 'safe' : 'review', 'audit_task_id' => $job['audit_task_id'] ?? '', 'before' => $before, 'status' => 'processing', 'results' => array(), 'applied' => 0, 'proposed' => 0, 'pending' => 0, 'failures' => 0 );
         if ( $combined ) {
             $row['workflow'] = 'audit_improve';
+        }
+        if ( null !== $approved ) {
+            $row['approved_local'] = $approved;
         }
         $intent = wp_json_encode( $row, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION );
         $started = false === $intent ? false : $wpdb->query( $wpdb->prepare(
@@ -569,6 +633,12 @@ final class TCV_Local_Enrichment {
                         return new WP_Error( 'tcv_local_log_error', __( 'No se pudo guardar el diagnóstico inicial; no se ejecutaron acciones.', 'taxocommerce-vocabulary-pro' ) );
                     }
                 }
+                if ( null !== $approved && ( ! $combined || ! $apply || ! self::approval_matches( $id, $approved, $initial['findings'] ?? array() ) ) ) {
+                    $block_reason = 'approved_proposal_changed_or_unavailable';
+                    if ( isset( $row['audit'] ) ) {
+                        $row['audit']['block_reason'] = $block_reason;
+                    }
+                }
                 if ( '' !== $block_reason ) {
                     $row['status'] = 'pending';
                     $row['reason'] = $block_reason;
@@ -592,6 +662,14 @@ final class TCV_Local_Enrichment {
                             TCV_Classifier::analyze_product( $id, $sections, true, ! $apply );
                         if ( is_wp_error( $analysis ) ) {
                             throw new RuntimeException( $analysis->get_error_code() );
+                        }
+                        if ( null !== $approved ) {
+                            $analysis['labels'] = array_values( array_filter( $analysis['labels'], static function ( $candidate ) use ( $id, $approved, $before ) {
+                                return isset( $approved['classification'][ self::proposal_key( $id, 'classification', self::label_proposal( $candidate, $before ) ) ] );
+                            } ) );
+                            $analysis['attributes'] = array_values( array_filter( $analysis['attributes'], static function ( $candidate ) use ( $id, $approved ) {
+                                return isset( $approved['attributes'][ self::proposal_key( $id, 'attributes', self::attribute_proposal( $candidate ) ) ] );
+                            } ) );
                         }
                         $row['results']['classifier'] = $analysis;
                         $row['proposed'] += count( $analysis['labels'] ) + count( $analysis['attributes'] ) + count( $analysis['conflicts'] ?? array() );
@@ -649,7 +727,7 @@ final class TCV_Local_Enrichment {
                         $row['pending'] += $pending_attrs;
                     }
                     if ( in_array( 'relations', $actions, true ) ) {
-                        $row['results']['relations'] = self::enrich_relations( $after, $apply );
+                        $row['results']['relations'] = self::enrich_relations( $after, $apply, null === $approved ? null : ( $approved['relations'] ?? array() ), $id );
                         if ( ! $row['results']['relations'] ) {
                             ++$row['pending'];
                             $row['results']['relations_status'] = 'no_assigned_concept';
@@ -672,7 +750,7 @@ final class TCV_Local_Enrichment {
                         }
                     }
                     if ( in_array( 'normalization', $actions, true ) ) {
-                        $row['results']['normalization'] = self::normalize_attributes( $id, $apply );
+                        $row['results']['normalization'] = self::normalize_attributes( $id, $apply, null === $approved ? null : ( $approved['normalization'] ?? array() ) );
                         if ( 'source_unavailable' === $row['results']['normalization']['status'] ) {
                             ++$row['pending'];
                         }
@@ -686,6 +764,13 @@ final class TCV_Local_Enrichment {
                             if ( 'error' === $proposal['status'] ) {
                                 ++$row['failures'];
                             }
+                        }
+                    }
+                    if ( null !== $approved ) {
+                        $selected_count = array_sum( array_map( 'count', $approved ) );
+                        $row['approved_count'] = $selected_count;
+                        if ( $row['applied'] < $selected_count ) {
+                            $row['pending'] = max( $row['pending'], $selected_count - $row['applied'] );
                         }
                     }
                     $row['status'] = $row['failures'] ? 'partial_error' : ( $row['pending'] ? 'pending' : 'processed' );
@@ -838,6 +923,131 @@ final class TCV_Local_Enrichment {
      * A plan row is executable only when the local provider supplied evidence.
      * The POST recomputes live evidence and never trusts proposed data values.
      */
+    public static function proposal_key( $product_id, $action, $proposal ) {
+        $json = wp_json_encode( array( 'exact_local_v1', absint( $product_id ), $action, $proposal ), JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION );
+        return is_string( $json ) ? hash( 'sha256', $json ) : '';
+    }
+
+    public static function approval_entries( $findings ) {
+        $entries = array();
+        foreach ( (array) $findings as $row ) {
+            $local = $row['local_enrichment'] ?? array();
+            $id = absint( $row['entity_id'] ?? 0 );
+            $action = $local['action'] ?? '';
+            if ( ! $id || 'product' !== ( $row['entity_type'] ?? '' ) || 'exact_local_v1' !== ( $local['approval_policy'] ?? '' ) ||
+                'local_available' !== ( $local['state'] ?? '' ) || ! in_array( $action, self::actions( 'all' ), true ) ) {
+                continue;
+            }
+            foreach ( (array) ( $local['proposals'] ?? array() ) as $proposal ) {
+                if ( true !== ( $proposal['approval_eligible'] ?? false ) ) {
+                    continue;
+                }
+                $key = self::proposal_key( $id, $action, $proposal );
+                if ( '' !== $key ) {
+                    $entries[ $key ] = array( 'product_id' => $id, 'action' => $action, 'proposal' => $proposal, 'title' => $row['title'] ?? '', 'recommendation' => $row['recommendation'] ?? '' );
+                }
+            }
+        }
+        return $entries;
+    }
+
+    public static function approval_matches( $id, $approved, $findings ) {
+        if ( ! $approved ) {
+            return false;
+        }
+        $entries = self::approval_entries( $findings );
+        foreach ( $approved as $action => $keys ) {
+            if ( ! $keys ) {
+                return false;
+            }
+            foreach ( $keys as $key => $selected ) {
+                if ( true !== $selected || ! isset( $entries[ $key ] ) || absint( $id ) !== $entries[ $key ]['product_id'] || $action !== $entries[ $key ]['action'] ) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    public static function approval_run( $report ) {
+        if ( empty( $report['completed_gmt'] ) ) {
+            return '';
+        }
+        $keys = array_keys( array_slice( self::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true ) );
+        return hash( 'sha256', (string) wp_json_encode( array( $report['completed_gmt'], $report['source_run_id'] ?? '', $report['full_findings_file'] ?? '', $report['processed'] ?? 0, $keys ) ) );
+    }
+
+    /** Resolve only the exact displayed subset from the latest persisted run. */
+    public static function approval_selection( $report, $run, $keys ) {
+        if ( '' === $run || ! hash_equals( self::approval_run( $report ), $run ) || ! $keys || count( $keys ) > 200 ) {
+            return array();
+        }
+        $entries = array_slice( self::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true );
+        $selected = array();
+        foreach ( $keys as $key ) {
+            if ( ! is_string( $key ) || ! isset( $entries[ $key ] ) ) {
+                return array();
+            }
+            $entry = $entries[ $key ];
+            $id = $entry['product_id'];
+            if ( ! current_user_can( 'edit_post', $id ) ) {
+                return array();
+            }
+            $selected[ $id ][ $entry['action'] ][ $key ] = true;
+        }
+        return $selected;
+    }
+
+    public static function render_local_approval( $report, $only = null ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        $single = null === $only ? null : self::approval_entries( array( $only ) );
+        if ( array() === $single ) {
+            return;
+        }
+        $run = self::approval_run( $report );
+        $entries = array_slice( self::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true );
+        if ( null !== $single ) {
+            $entries = array_intersect_key( $entries, $single );
+        }
+        if ( '' === $run || ! $entries ) {
+            if ( null === $only ) {
+                echo '<p>' . esc_html__( 'No hay propuestas verificables en este análisis. Analiza el filtro de nuevo si es anterior a esta versión.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+            }
+            return;
+        }
+        $job = TCV_Classifier_Batch::status();
+        $busy = in_array( $job['status'] ?? '', array( 'running', 'paused' ), true );
+        echo '<h3>' . esc_html__( 'Revisar propuestas del bloque', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) count( $entries ) ) . ')</h3>';
+        echo '<p>' . esc_html__( 'Solo aplica las propuestas de este análisis que sigan vigentes. No modifica título, resumen ni descripción. Las propuestas cambiadas, ya aplicadas o conflictivas se omiten.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        echo '<p>' . esc_html__( 'La tabla contiene una muestra de propuestas, no el total.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+        wp_nonce_field( 'tcv_classifier_job', '_wpnonce', false );
+        $fields = array( 'action' => 'tcv_classifier_job', 'operation' => 'start_local_approved', 'return_to' => 'auditor', 'local_approval_run' => $run, 'local_scope' => 'filtered', 'local_action' => 'all', 'local_rows' => '250', 'cpu_level' => $job['level'] ?? 2 );
+        foreach ( $fields as $key => $value ) {
+            echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $value ) . '">';
+        }
+        foreach ( $entries as $key => $entry ) {
+            $proposal = $entry['proposal'];
+            $action = $entry['action'];
+            $label = 'classification' === $action ? $proposal['group'] . ': ' . $proposal['term'] :
+                ( 'attributes' === $action ? $proposal['attribute'] . ': ' . $proposal['value'] . ' ' . ( $proposal['unit'] ?? '' ) :
+                ( 'normalization' === $action ? self::describe_units( array( $proposal ) ) : $proposal['concept'] . ' → ' . self::relation_kind_label( $proposal['kind'] ) . ': ' . $proposal['term'] ) );
+            echo '<p><label><input type="checkbox" name="local_approved[]" value="' . esc_attr( $key ) . '" ' . disabled( $busy, true, false ) . '> <strong>' . esc_html( '#' . $entry['product_id'] . ' ' . $entry['title'] ) . '</strong> — ' . esc_html( $label ) . '</label></p>';
+            if ( 'relations' === $action ) {
+                echo '<p><small>' . esc_html__( 'Solo este producto; se comprueba de nuevo la evidencia local. Las relaciones se guardan por concepto.', 'taxocommerce-vocabulary-pro' ) . '</small></p>';
+            }
+            echo '<details><summary>' . esc_html__( 'Evidencia', 'taxocommerce-vocabulary-pro' ) . '</summary><pre>' . esc_html( wp_json_encode( $proposal, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre></details>';
+        }
+        echo '<p><label><input type="checkbox" name="local_confirm" value="1" required ' . disabled( $busy, true, false ) . '> ' . esc_html__( 'He revisado las correcciones y autorizo su aplicación al inventario.', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
+        echo '<p><button class="button button-primary" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html__( 'Aplicar correcciones aprobadas', 'taxocommerce-vocabulary-pro' ) . '</button>';
+        if ( null === $only ) {
+            echo ' <button class="button" name="local_approve_all" value="1" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html__( 'Aprobar y aplicar todo el bloque', 'taxocommerce-vocabulary-pro' ) . '</button>';
+        }
+        echo '</p></form>';
+    }
+
     public static function render_plan_action( $row, $report ) {
         if ( ! current_user_can( 'manage_options' ) || 'product' !== ( $row['entity_type'] ?? '' ) ) {
             return;
@@ -846,40 +1056,11 @@ final class TCV_Local_Enrichment {
         if ( 'vocabulary' !== ( $local['provider'] ?? '' ) ) {
             return;
         }
-        $state = $local['state'] ?? '';
-        if ( 'needs_evidence' === $state ) {
+        if ( 'needs_evidence' === ( $local['state'] ?? '' ) ) {
             echo '<p><small>' . esc_html__( 'Pendiente de evidencia adicional; no se ha consultado IA.', 'taxocommerce-vocabulary-pro' ) . '</small></p>';
             return;
         }
-        if ( 'local_available' !== $state ) {
-            return;
-        }
-        $action = $local['action'] ?? '';
-        $labels = array(
-            'classification' => __( 'Completar etiquetas seguras', 'taxocommerce-vocabulary-pro' ),
-            'attributes' => __( 'Aplicar atributos seguros', 'taxocommerce-vocabulary-pro' ),
-            'relations' => __( 'Incorporar verbos, sustantivos y sinónimos', 'taxocommerce-vocabulary-pro' ),
-            'normalization' => __( 'Aplicar normalización segura', 'taxocommerce-vocabulary-pro' ),
-        );
-        $id = absint( $row['entity_id'] ?? 0 );
-        if ( ! $id || ! isset( $labels[ $action ] ) || empty( $local['proposals'] ) ) {
-            return;
-        }
-        $job = TCV_Classifier_Batch::status();
-        $busy = in_array( $job['status'] ?? '', array( 'running', 'paused' ), true );
-        // Each form has one product ID, one allowed action and an explicit
-        // administrator click. Unknown values remain in the JSON report.
-        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-        wp_nonce_field( 'tcv_classifier_job', '_wpnonce', false );
-        $fields = array( 'action' => 'tcv_classifier_job', 'operation' => 'start_local', 'return_to' => 'auditor',
-            'local_scope' => 'filtered', 'local_search' => $id, 'local_rows' => 1,
-            'local_action' => $action, 'local_task_id' => (string) ( $row['task_id'] ?? '' ),
-            'cpu_level' => $job['level'] ?? 2, 'apply_safe' => '1' );
-        foreach ( $fields as $key => $value ) {
-            echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $value ) . '">';
-        }
-        echo '<p><button class="button button-small" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html( $labels[ $action ] ) . '</button></p></form>';
-        echo '<small>' . esc_html__( 'Solo este producto; se comprueba de nuevo la evidencia local. Las relaciones se guardan por concepto.', 'taxocommerce-vocabulary-pro' ) . '</small>';
+        self::render_local_approval( $report, $row );
     }
 
     /** Independent launcher: previous audit filters are editable defaults. */

@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.26
+Stable tag: 0.1.27
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.27 =
+* Auditor approval (#3670): annotate individual local candidates using conservative existing evidence rules; separate review-only and unavailable evidence. Main Products report allows explicit selection of up to 200 displayed candidates or approval of that exact visible set. Bind selection to the persisted audit and each candidate fingerprint, enforce capability/nonce/confirmation, re-audit under the existing writer guard, and apply only unchanged approved candidates through the existing guarded worker with per-product logs and post-checks. Doubtful semantic candidates remain available for optional AI review; no automatic API calls or numerical conversion. Shared linguistic relations are explicitly identified; JSON retains all findings and sample coverage.
 
 = 0.1.26 =
 * Product audit (#3666): display processed products, findings, unavailable inspections, quality and severity, followed by proposals grouped by saved rule with exact whole-run counts and up to three independent evidence/recommendation examples. Preserve technical detail, full findings JSON and solution import; export the same proposal groups without re-auditing or writing data. Historical groups with unknown totals remain explicitly unknown.

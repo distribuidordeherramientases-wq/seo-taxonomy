@@ -520,7 +520,14 @@ final class Admin {
             echo esc_html( $label . ': ' . absint( $counts[ $severity ] ?? 0 ) ) . ' · ';
         }
         echo esc_html__( 'Avisos informativos: no equivalen a errores confirmados.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        do_action( 'taxocommerce_auditor_render_local_approval', $report );
         self::render_product_proposals( $report );
+        $candidates = Runner::ai_candidates( $report );
+        if ( $candidates ) {
+            $url = add_query_arg( array( 'page' => 'taxocommerce-vocabulary-pro', 'tab' => 'semantic-ai',
+                'audit_selection' => 'candidates', 'audit_run' => $report['source_run_id'] ?? $report['completed_gmt'] ), admin_url( 'admin.php' ) );
+            echo '<p><a class="button" href="' . esc_url( $url ) . '">' . esc_html( __( 'Preparar candidatos semánticos del plan para IA', 'taxocommerce-vocabulary-pro' ) . ' (' . count( $candidates ) . ')' ) . '</a></p>';
+        }
         echo '<p><a href="' . esc_url( self::report_url( 'products', 'plan' ) ) . '">' . esc_html__( 'Plan de revisión priorizado', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
     }
 
@@ -554,7 +561,17 @@ final class Admin {
                 }
                 $evidence = $row['evidence'] ?? '';
                 echo '<br><strong>' . esc_html__( 'Evidencia', 'taxocommerce-vocabulary-pro' ) . ':</strong> ' . esc_html( is_scalar( $evidence ) ? (string) $evidence : wp_json_encode( $evidence, JSON_UNESCAPED_UNICODE ) );
-                echo '<br><strong>' . esc_html__( 'Recomendación', 'taxocommerce-vocabulary-pro' ) . ':</strong> ' . esc_html( (string) ( $row['recommendation'] ?? '' ) ) . '</p>';
+                echo '<br><strong>' . esc_html__( 'Recomendación', 'taxocommerce-vocabulary-pro' ) . ':</strong> ' . esc_html( (string) ( $row['recommendation'] ?? '' ) );
+                $local = $row['local_enrichment'] ?? array();
+                if ( 'exact_local_v1' === ( $local['approval_policy'] ?? '' ) ) {
+                    $eligible = 'local_available' === ( $local['state'] ?? '' ) ? count( array_filter( (array) ( $local['proposals'] ?? array() ), static function ( $proposal ) { return true === ( $proposal['approval_eligible'] ?? false ); } ) ) : 0;
+                    $pending = count( (array) ( $local['proposals'] ?? array() ) ) - $eligible;
+                    echo '<br>' . esc_html( __( 'Correcciones pendientes de aprobación', 'taxocommerce-vocabulary-pro' ) . ': ' . $eligible . ' · ' . __( 'Requiere revisión', 'taxocommerce-vocabulary-pro' ) . ': ' . $pending );
+                    if ( ! empty( $local['approval_block'] ) || in_array( $local['state'] ?? '', array( 'needs_evidence', 'manual_review', 'source_unavailable' ), true ) ) {
+                        echo '<br>' . esc_html__( 'La evidencia no permite una aplicación automática segura.', 'taxocommerce-vocabulary-pro' );
+                    }
+                }
+                echo '</p>';
             }
             if ( count( $group['examples'] ) > 1 ) {
                 echo '</details>';
@@ -967,6 +984,7 @@ final class Admin {
             // JSON spool existed.
             if ( 'products' === $scope ) {
                 $report['proposal_groups'] = Export_Store::proposal_groups( $report );
+                $report['local_review'] = Export_Store::local_review( $report );
             }
             echo wp_json_encode( $report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE );
         }
