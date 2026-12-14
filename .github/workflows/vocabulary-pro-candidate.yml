@@ -32,6 +32,7 @@ jobs:
         run: |
           php taxocommerce-vocabulary-pro/tests/semantic-ai-review-smoke.php
           php taxocommerce-vocabulary-pro/tests/editorial-ai-review-smoke.php
+          php taxocommerce-vocabulary-pro/tests/corrections-import-smoke.php
       - name: Portable import and canonical write guards
         run: |
           php taxocommerce-vocabulary-pro/tests/portable-write-guard-smoke.php
