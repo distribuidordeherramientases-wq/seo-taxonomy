@@ -24,6 +24,7 @@ BOOKINGS_PILOT = "taxocommerce-bookings-pro"
 BOOKINGS_STAGING = "taxocommerce-bookings-pro-staging"
 BOOKINGS_TARGETS = {BOOKINGS_PILOT: "focazul", BOOKINGS_STAGING: "staging"}
 IMAGES_STAGING = "taxocommerce-images"
+RESET_STAGING = "taxocommerce-reset"  # Explicit first installation authorised in #3638; STAGING only.
 AUTOMATIC_WORKFLOW = "Subida a stating + focazul agil"
 AUTOMATIC_WORKFLOW_NAMES = (AUTOMATIC_WORKFLOW,)
 # Last historical unscoped successful delivery, verified in run 48565026686.
@@ -305,6 +306,9 @@ def existing_file_hash(ftp, name):
 
 
 def upload_plugin(ftp, target, slug, files, required):
+    if slug == RESET_STAGING and target != "staging":
+        print(f"SKIP {target}/{slug}: first installation authorised only on STAGING (#3638)")
+        return
     if os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "") == IMAGES_STAGING:
         if slug != IMAGES_STAGING or target != "staging":
             print(f"SKIP {target}/{slug}: scoped Images delivery is STAGING only (#3621)")
@@ -322,12 +326,19 @@ def upload_plugin(ftp, target, slug, files, required):
     except ftplib.error_perm as exc:
         if not str(exc).startswith("550"):
             raise
-        if automatic_delivery():
+        if slug == RESET_STAGING and target == "staging":
+            parent = remote_plugin_dir(target, slug).rsplit(slug + "/", 1)[0]
+            ftp.cwd(parent)
+            ftp.mkd(slug)
+            ftp.cwd(slug)
+            new_plugin_install = True
+            print(f"INSTALL {target}/{slug}: explicitly authorised in #3638")
+        elif automatic_delivery():
             if required:
                 raise RuntimeError(f"{target}/{slug}: required installation is absent") from exc
             print(f"SKIP {target}/{slug}: not installed; automatic delivery never creates plugins")
             return
-        if slug == "taxocommerce-mail-lite":
+        elif slug == "taxocommerce-mail-lite":
             # Stage a replacement only where the previous edition exists.
             parent = remote_plugin_dir(target, slug).rsplit(slug + "/", 1)[0]
             ftp.cwd(parent)
@@ -369,12 +380,15 @@ def upload_plugin(ftp, target, slug, files, required):
             raise RuntimeError(f"{slug}: first-install entrypoint missing from tracked sources")
     # Preexisting plugins must have the entrypoint; never repair unknown installs.
     if not new_plugin_install and existing_file_hash(ftp, slug + ".php") is None:
-        if automatic_delivery():
+        if slug == RESET_STAGING and target == "staging":
+            # Recover an interrupted first installation without enabling the plugin.
+            files = plugin_source_files(slug)
+        elif automatic_delivery():
             if required:
                 raise RuntimeError(f"{target}/{slug}: required entrypoint is absent")
             print(f"SKIP {target}/{slug}: plugin entrypoint absent; no automatic installation")
             return
-        if slug == "taxocommerce-mail-lite":
+        elif slug == "taxocommerce-mail-lite":
             if existing_file_hash(ftp, "../taxocommerce-mail/taxocommerce-mail.php") is None:
                 raise RuntimeError(f"{slug}: incomplete replacement without previous Mail installation")
             files = plugin_source_files(slug)
@@ -383,6 +397,8 @@ def upload_plugin(ftp, target, slug, files, required):
             return
         else:
             raise RuntimeError(f"{slug}: expected installed plugin entrypoint is missing")
+    if slug == RESET_STAGING:
+        files = sorted(files, key=lambda name: (name == slug + ".php", name))
     for relative in files:
         source = Path(slug) / relative
         data_hash = hashlib.sha256(source.read_bytes()).hexdigest()
@@ -609,7 +625,7 @@ def deploy_many(base, target, slugs, full=False):
     head = git("rev-parse", "HEAD").decode().strip()
     changes = changed_files(base, head)
     # Core first if changed; Images next to recover the currently delayed release.
-    priority = {"taxocommerce-core": 0, IMAGES_STAGING: 1}
+    priority = {"taxocommerce-core": 0, IMAGES_STAGING: 1, RESET_STAGING: 2}
     selected = sorted(set(slugs), key=lambda slug: (priority.get(slug, 2), slug))
     for slug in selected:
         remote_plugin_dir(target, slug)
@@ -622,7 +638,7 @@ def deploy_many(base, target, slugs, full=False):
         for slug in selected:
             try:
                 ftp.cwd(home)
-                upload_plugin(ftp, target, slug, changes[slug], required=(slug == "taxocommerce-core" or (slug == IMAGES_STAGING and target == "staging")))
+                upload_plugin(ftp, target, slug, changes[slug], required=(slug == "taxocommerce-core" or (slug in (IMAGES_STAGING, RESET_STAGING) and target == "staging")))
             except (OSError, EOFError, ftplib.error_temp) as exc:
                 # A dropped session can no longer transfer subsequent modules.
                 # Preserve the failed baseline; the next run retries the delta.
