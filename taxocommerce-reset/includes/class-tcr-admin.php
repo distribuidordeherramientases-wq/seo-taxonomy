@@ -40,9 +40,7 @@ final class TCR_Admin {
         if ( ! isset( $tabs[ $tab ] ) ) {
             $tab = 'inventory';
         }
-        echo '<div class="wrap"><h1>TaxoCommerce Reset</h1><p>' . esc_html__( 'Vaciado selectivo de datos sin reinstalar WordPress.', 'taxocommerce-reset' ) . '</p>';
-        echo '<p><strong>' . esc_html__( 'Versión', 'taxocommerce-reset' ) . ' ' . esc_html( TAXOCOMMERCE_RESET_VERSION ) . '</strong> · ' . esc_html__( 'Última actualización:', 'taxocommerce-reset' ) . ' ' . esc_html( TAXOCOMMERCE_RESET_DATE ) . '</p>';
-        echo '<details><summary>' . esc_html__( 'Histórico de versiones', 'taxocommerce-reset' ) . '</summary><p>0.1.0 — ' . esc_html__( 'Inventario dinámico, reset selectivo y controles de seguridad.', 'taxocommerce-reset' ) . '</p></details>';
+        echo '<div class="wrap">';
         echo '<nav class="nav-tab-wrapper">';
         foreach ( $tabs as $key => $label ) {
             echo '<a class="' . esc_attr( 'nav-tab' . ( $key === $tab ? ' nav-tab-active' : '' ) ) . '" href="' . esc_url( add_query_arg( array( 'page' => 'taxocommerce-reset', 'tab' => $key ), admin_url( 'tools.php' ) ) ) . '">' . esc_html( $label ) . '</a>';
@@ -145,7 +143,7 @@ final class TCR_Admin {
                 __( 'API de ejecución persistente', 'taxocommerce-reset' ) => has_action( TCR_Job::HOOK ) && function_exists( 'wp_remote_post' ),
             );
         } else {
-            $paths = array( 'taxocommerce-reset.php', 'includes/class-tcr-inventory.php', 'includes/class-tcr-job.php', 'includes/class-tcr-admin.php', 'includes/manual-usuario.php', 'includes/manual-tecnico.php' );
+            $paths = array( 'taxocommerce-reset.php', 'includes/class-tcr-inventory.php', 'includes/class-tcr-job.php', 'includes/class-tcr-admin.php', 'includes/manual-usuario.php', 'includes/manual-tecnico.php', 'includes/admin-branding.php' );
             foreach ( $paths as $path ) {
                 $valid = false;
                 try {

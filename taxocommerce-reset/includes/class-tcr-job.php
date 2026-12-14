@@ -166,7 +166,7 @@ final class TCR_Job {
         $job = self::state();
         wp_send_json_success( array( 'status' => $job['status'] ?? '', 'current' => $job['tasks'][0] ?? '',
             'results' => $job['results'] ?? array(), 'pending' => count( $job['tasks'] ?? array() ),
-            'sample' => $job['sample'] ?? array(), 'message' => $job['message'] ?? '' ) );
+            'sample' => $job['sample'] ?? array(), 'bytes' => $job['bytes'] ?? 0, 'message' => $job['message'] ?? '' ) );
     }
 
     public static function tick( $run, $due ) {
@@ -191,8 +191,9 @@ final class TCR_Job {
             $scale = max( 0.1, min( 1.0, (float) $job['scale'] ) );
             $start = microtime( true );
             $cpu_start = self::cpu();
+            $partial = 0;
             try {
-                $result = self::batch( $task, max( 1, (int) ( $limits['items'] * $scale ) ), max( 1, (int) ( $limits['rows'] * $scale ) ), $job );
+                $result = self::batch( $task, max( 1, (int) ( $limits['items'] * $scale ) ), max( 1, (int) ( $limits['rows'] * $scale ) ), $job, $partial );
                 $job['results'][ $task ] = (int) ( $job['results'][ $task ] ?? 0 ) + $result['count'];
                 if ( $result['done'] ) {
                     array_shift( $job['tasks'] );
@@ -201,6 +202,7 @@ final class TCR_Job {
                     $job['status'] = 'complete';
                 }
             } catch ( Throwable $exception ) {
+                $job['results'][ $task ] = (int) ( $job['results'][ $task ] ?? 0 ) + $partial;
                 $job['status'] = 'error';
                 $job['message'] = sanitize_text_field( $exception->getMessage() );
             }
@@ -234,7 +236,7 @@ final class TCR_Job {
             + ( (float) ( $r['ru_utime.tv_usec'] ?? 0 ) + (float) ( $r['ru_stime.tv_usec'] ?? 0 ) ) / 1000000;
     }
 
-    private static function batch( $task, $limit, $rows, &$job ) {
+    private static function batch( $task, $limit, $rows, &$job, &$count ) {
         global $wpdb;
         $count = 0;
         if ( 0 === strpos( $task, 'table:' ) ) {
@@ -246,6 +248,7 @@ final class TCR_Job {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Explicitly approved auxiliary table from live inventory; prepared identifier and bounded delete; no DROP or foreign-key bypass.
             $count = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i LIMIT %d', $table, $rows ) );
             if ( false === $count ) {
+                $count = 0;
                 throw new RuntimeException( __( 'La tabla no se pudo vaciar. Comprueba sus restricciones.', 'taxocommerce-reset' ) );
             }
             return array( 'count' => (int) $count, 'done' => $count < $rows );
@@ -257,6 +260,9 @@ final class TCR_Job {
             }
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native APIs delete these IDs; bounded live selection includes trash, revisions and every post status.
             $ids = $wpdb->get_col( $wpdb->prepare( 'SELECT ID FROM %i WHERE post_type = %s ORDER BY ID LIMIT %d', $wpdb->posts, $type, $limit ) );
+            if ( $wpdb->last_error ) {
+                throw new RuntimeException( __( 'No se pudo leer el siguiente lote.', 'taxocommerce-reset' ) );
+            }
             foreach ( (array) $ids as $id ) {
                 $id = absint( $id );
                 if ( ! get_post( $id ) ) {
@@ -299,6 +305,9 @@ final class TCR_Job {
         if ( 'comments' === $task ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live bounded IDs including spam/trash; native comment deletion handles metadata.
             $ids = $wpdb->get_col( $wpdb->prepare( 'SELECT comment_ID FROM %i ORDER BY comment_ID LIMIT %d', $wpdb->comments, $limit ) );
+            if ( $wpdb->last_error ) {
+                throw new RuntimeException( __( 'No se pudo leer el siguiente lote.', 'taxocommerce-reset' ) );
+            }
             foreach ( (array) $ids as $id ) {
                 if ( ! wp_delete_comment( (int) $id, true ) ) {
                     throw new RuntimeException( __( 'No se pudo borrar un comentario.', 'taxocommerce-reset' ) );
@@ -345,7 +354,6 @@ final class TCR_Job {
             if ( ! isset( $job['dirs'] ) ) {
                 $job['dirs'] = TCR_Inventory::directories();
             }
-            $bytes = 0;
             while ( $job['dirs'] && $count < $limit ) {
                 $relative = $job['dirs'][0];
                 if ( '' !== $relative && ! preg_match( '/\A[0-9]{4}(?:\/(?:0[1-9]|1[0-2]))?\z/', $relative ) ) {
@@ -366,7 +374,7 @@ final class TCR_Job {
                     if ( file_exists( $path ) ) {
                         throw new RuntimeException( __( 'No se pudo eliminar un archivo de subidas.', 'taxocommerce-reset' ) );
                     }
-                    $bytes += $size;
+                    $job['bytes'] = (int) ( $job['bytes'] ?? 0 ) + $size;
                     ++$count;
                     if ( $count >= $limit ) {
                         break 2;
@@ -374,7 +382,6 @@ final class TCR_Job {
                 }
                 array_shift( $job['dirs'] );
             }
-            $job['bytes'] = (int) ( $job['bytes'] ?? 0 ) + $bytes;
             return array( 'count' => $count, 'done' => ! $job['dirs'] );
         }
         throw new RuntimeException( __( 'Tarea desconocida.', 'taxocommerce-reset' ) );

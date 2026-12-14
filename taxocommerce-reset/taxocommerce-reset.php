@@ -20,6 +20,7 @@ define( 'TAXOCOMMERCE_RESET_VERSION', '0.1.0' );
 define( 'TAXOCOMMERCE_RESET_DATE', '2026-12-14' );
 define( 'TAXOCOMMERCE_RESET_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_RESET_FILE', __FILE__ );
+require_once TAXOCOMMERCE_RESET_PATH . 'includes/admin-branding.php';
 require_once TAXOCOMMERCE_RESET_PATH . 'includes/class-tcr-inventory.php';
 require_once TAXOCOMMERCE_RESET_PATH . 'includes/class-tcr-job.php';
 require_once TAXOCOMMERCE_RESET_PATH . 'includes/class-tcr-admin.php';
