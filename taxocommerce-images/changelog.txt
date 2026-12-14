@@ -1,3 +1,6 @@
+= 0.2.39 (2026-12-14) =
+* Paginación segura del informe vacío y aviso de lote concurrente sin falso error de detención. Issue #3617.
+
 = 0.2.38 (2026-12-13) =
 * Visualización y selección explícita de imágenes del proveedor, importación local autorizada y diagnóstico HTTP/transporte. Conserva las galerías externas y las destacadas. Issue #3609.
 

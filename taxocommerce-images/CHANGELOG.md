@@ -1,3 +1,8 @@
+## [0.2.39] — 2026-12-14 — Informe vacío y concurrencia (#3617)
+
+- Evita pasar resultados nulos de paginación a KSES cuando el informe no tiene páginas suficientes.
+- Distingue el bloqueo de un lote activo (HTTP 409) de un fallo real en el navegador; conserva el análisis y las reglas de borrado.
+
 ## [0.2.38] — 2026-12-13 — Selección manual del proveedor (#3609)
 
 - Permite abrir las URLs registradas y seleccionar una imagen del mismo producto para importar a Media con confirmación de autorización. Sin precargar las imágenes remotas ni modificar su galería.
