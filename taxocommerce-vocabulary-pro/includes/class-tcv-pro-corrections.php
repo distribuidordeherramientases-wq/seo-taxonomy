@@ -109,7 +109,7 @@ final class TCV_Pro_Corrections {
         if ( '' === $run || ! class_exists( '\\TaxoCommerce\\Auditor\\Runner', false ) ) {
             return array();
         }
-        $report = \\TaxoCommerce\\Auditor\\Runner::report( 'products' );
+        $report = \TaxoCommerce\Auditor\Runner::report( 'products' );
         if ( empty( $report['completed_gmt'] ) || $run !== ( $report['source_run_id'] ?? '' ) ) {
             return array();
         }
@@ -786,16 +786,16 @@ final class TCV_Pro_Corrections {
         $origin = isset( $_POST['correction_origin'] ) && is_string( $_POST['correction_origin'] ) && 'audit' === sanitize_key( wp_unslash( $_POST['correction_origin'] ) ) ? 'audit' : 'semantic-ai';
         $run = 'audit' === $origin && isset( $_POST['correction_run'] ) && is_string( $_POST['correction_run'] ) ? sanitize_text_field( wp_unslash( $_POST['correction_run'] ) ) : '';
         if ( 'audit' === $origin && ! self::selection( $origin, $run ) ) {
-            self::redirect( self::error( 'audit_changed' )->get_error_message() , $origin );
+            self::redirect( self::error( 'audit_changed' )->get_error_message(), $origin );
         }
         if ( 'model' === $intent ) {
             $model = self::model( $origin, $run );
             if ( is_wp_error( $model ) ) {
-                self::redirect( $model->get_error_message() , $origin );
+                self::redirect( $model->get_error_message(), $origin );
             }
             $json = wp_json_encode( $model, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
             if ( ! is_string( $json ) || strlen( $json ) > 8388608 ) {
-                self::redirect( self::error( 'model_size' )->get_error_message() , $origin );
+                self::redirect( self::error( 'model_size' )->get_error_message(), $origin );
             }
             nocache_headers();
             header( 'Content-Type: application/json; charset=utf-8' );
@@ -809,33 +809,33 @@ final class TCV_Pro_Corrections {
             $upload = isset( $_FILES['corrections_json'] ) && is_array( $_FILES['corrections_json'] ) ? $_FILES['corrections_json'] : array();
             $tmp = isset( $upload['tmp_name'] ) && is_string( $upload['tmp_name'] ) ? $upload['tmp_name'] : '';
             if ( UPLOAD_ERR_OK !== ( $upload['error'] ?? null ) || ! is_uploaded_file( $tmp ) || empty( $upload['size'] ) || absint( $upload['size'] ) > self::MAX_BYTES ) {
-                self::redirect( self::error( 'upload_max_2MiB' )->get_error_message() , $origin );
+                self::redirect( self::error( 'upload_max_2MiB' )->get_error_message(), $origin );
             }
             $raw = file_get_contents( $tmp, false, null, 0, self::MAX_BYTES + 1 );
             $doc = is_string( $raw ) && strlen( $raw ) <= self::MAX_BYTES ? json_decode( $raw, true, 32 ) : null;
             $plan = self::plan( $doc, self::selection( $origin, $run ) );
             if ( is_wp_error( $plan ) ) {
-                self::redirect( $plan->get_error_message() , $origin );
+                self::redirect( $plan->get_error_message(), $origin );
             }
             if ( ! $plan ) {
-                self::redirect( __( 'No hay correcciones para aplicar.', 'taxocommerce-vocabulary-pro' ) , $origin );
+                self::redirect( __( 'No hay correcciones para aplicar.', 'taxocommerce-vocabulary-pro' ), $origin );
             }
             $fingerprint = self::hash( array( $doc, $plan ) );
             if ( '' === $fingerprint || ! set_transient( self::key( 'preview', $origin ), array( 'document' => $doc, 'plan' => $plan, 'fingerprint' => $fingerprint, 'audit_run' => $run ), 30 * MINUTE_IN_SECONDS ) ) {
-                self::redirect( self::error( 'preview_storage' )->get_error_message() , $origin );
+                self::redirect( self::error( 'preview_storage' )->get_error_message(), $origin );
             }
-            self::redirect( __( 'Simulación terminada: cero consultas y cero créditos utilizados.', 'taxocommerce-vocabulary-pro' ) , $origin );
+            self::redirect( __( 'Simulación terminada: cero consultas y cero créditos utilizados.', 'taxocommerce-vocabulary-pro' ), $origin );
         }
         if ( 'apply' === $intent ) {
             $fingerprint = isset( $_POST['correction_fingerprint'] ) && is_string( $_POST['correction_fingerprint'] ) ? sanitize_text_field( wp_unslash( $_POST['correction_fingerprint'] ) ) : '';
             $confirm = isset( $_POST['correction_confirm'] ) && is_string( $_POST['correction_confirm'] ) ? sanitize_key( wp_unslash( $_POST['correction_confirm'] ) ) : '';
             $preview = get_transient( self::key( 'preview', $origin ) );
             if ( '1' !== $confirm || ! is_array( $preview ) || ( 'audit' === $origin && $run !== ( $preview['audit_run'] ?? '' ) ) || '' === $fingerprint || ! hash_equals( $preview['fingerprint'], $fingerprint ) ) {
-                self::redirect( self::error( 'approval' )->get_error_message() , $origin );
+                self::redirect( self::error( 'approval' )->get_error_message(), $origin );
             }
             $guard = TCV_Classifier_Batch::acquire_write_guard();
             if ( ! $guard ) {
-                self::redirect( self::error( 'write_guard' )->get_error_message() , $origin );
+                self::redirect( self::error( 'write_guard' )->get_error_message(), $origin );
             }
             $message = '';
             try {
@@ -866,8 +866,8 @@ final class TCV_Pro_Corrections {
             } finally {
                 TCV_Classifier_Batch::release_write_guard( $guard );
             }
-            self::redirect( $message , $origin );
+            self::redirect( $message, $origin );
         }
-        self::redirect( self::error( 'intent' )->get_error_message() , $origin );
+        self::redirect( self::error( 'intent' )->get_error_message(), $origin );
     }
 }

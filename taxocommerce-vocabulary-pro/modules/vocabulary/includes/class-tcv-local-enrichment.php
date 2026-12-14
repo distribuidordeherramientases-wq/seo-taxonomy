@@ -1029,7 +1029,7 @@ final class TCV_Local_Enrichment {
         for ( $i = 1; $i <= 5; ++$i ) {
             echo '<option value="' . esc_attr( $i ) . '" ' . selected( $level, $i, false ) . '>' . esc_html( $i ) . '</option>';
         }
-        echo '</select></label></p><p><label><input type="checkbox" name="apply_safe" value="1"' . ( $dashboard ? ' checked="checked"' : '' ) . '> ' . esc_html__( 'Aplicar automáticamente las mejoras respaldadas por evidencia. Lo dudoso queda sin modificar y se registra en JSON.', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
+        echo '</select></label></p><p><label><input type="checkbox" name="apply_safe" value="1"' . ( $dashboard && ! $planned ? ' checked="checked"' : '' ) . '> ' . esc_html__( 'Aplicar automáticamente las mejoras respaldadas por evidencia. Lo dudoso queda sin modificar y se registra en JSON.', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
         if ( $dashboard ) {
             echo '<p class="description">' . esc_html__( 'Sin marcar la casilla se registran propuestas en el informe sin modificar el conocimiento. Los atributos automáticos exigen un valor nativo único y explícito, sin contradicciones detectadas.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
