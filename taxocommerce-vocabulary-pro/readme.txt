@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.28
+Stable tag: 0.1.29
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,10 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.29 =
+* Product Auditor (#3677): reject contextual false extractions (workpiece versus manufacturing material, size M versus torque unit/model code, standalone zero torque for identified drills) without changing the classifier. Expose existing suspect assignments for manual review, preserve valid unusual attributes/labels as informational, retain unresolved semantic gaps even with doubtful candidates. Exact base-unit numeric text normalization preserves original evidence and full ranges, checks conflicts/duplicates and requires the explicit approved candidate fingerprint; stale changes fail closed. No automatic AI or content changes.
+
 
 = 0.1.28 =
 * Dynamic audit groups (#3672): derive result blocks from actual saved rule codes and per-finding local/mixed/review/unavailable/informational disposition, accumulate complete counts during audits, and label legacy sample coverage. Stream exact group diagnostic and pending-only JSON; group-specific approval windows of up to 200 candidates bind report, group and offset to the existing writer guard. Pending-only external solution model contains current source snapshots, evidence and response template in windows of up to 50 products, with group/offset-bound preview and import. Preserve original audit during partial local approvals and expose applied/pending logs; stale changes fail closed. No new detection rules, automatic AI or writes without approval.

@@ -353,7 +353,7 @@ final class Runner {
             ),
         );
         if ( 'products' === $scope && class_exists( '\TCV_Pro_Peer_Audit', false ) ) {
-            $state['peer_comparison_policy'] = array( 'version' => 1, 'minimum_peers' => \TCV_Pro_Peer_Audit::MIN_PEERS, 'common_percent' => \TCV_Pro_Peer_Audit::COMMON_PERCENT, 'rare_percent' => \TCV_Pro_Peer_Audit::RARE_PERCENT, 'cohort' => 'same_direct_category_and_canonical_type', 'reference' => 'live_per_request', 'automatic_corrections' => false );
+            $state['peer_comparison_policy'] = array( 'version' => 2, 'rarity_informational' => true, 'minimum_peers' => \TCV_Pro_Peer_Audit::MIN_PEERS, 'common_percent' => \TCV_Pro_Peer_Audit::COMMON_PERCENT, 'rare_percent' => \TCV_Pro_Peer_Audit::RARE_PERCENT, 'cohort' => 'same_direct_category_and_canonical_type', 'reference' => 'live_per_request', 'automatic_corrections' => false );
         }
         if ( $selection_plan ) {
             $state['selection_plan'] = $selection_plan;
@@ -561,6 +561,14 @@ final class Runner {
         return $row;
     }
 
+    /** Rare but otherwise valid differentiators remain visible in reports,
+     * without counting their product as needing a correction solely for rarity.
+     */
+    public static function informational_rarity( $row ) {
+        return 'product' === ( $row['entity_type'] ?? '' ) && 'info' === ( $row['severity'] ?? '' ) &&
+            in_array( $row['code'] ?? '', array( 'product_peer_attribute_rare', 'product_peer_label_rare' ), true );
+    }
+
     private static function add_finding( &$state, $row, $combined = false ) {
         $row = self::decorated_finding( $row, $combined );
         $severity = $row['severity'];
@@ -584,7 +592,7 @@ final class Runner {
             $state['ready_now_count']++;
         }
         $entity_key = sanitize_key( (string) ( $row['entity_type'] ?? '' ) ) . '|' . (string) ( $row['entity_id'] ?? '' );
-        if ( ! $combined && '|' !== $entity_key ) {
+        if ( ! $combined && '|' !== $entity_key && ! self::informational_rarity( $row ) ) {
             $state['finding_entities'][ md5( $entity_key ) ] = true;
         }
 
@@ -700,7 +708,7 @@ final class Runner {
             self::kpi_row( 'weak_quality', __( 'Calidad débil', 'taxocommerce-vocabulary-pro' ), absint( $bands['debil'] ?? 0 ), '', __( 'Entidades clasificadas en la banda interna más baja.', 'taxocommerce-vocabulary-pro' ), absint( $bands['debil'] ?? 0 ) ? 'warn' : 'good' ),
         );
 
-        if ( 'audit_improve' === ( $report['source_workflow'] ?? '' ) ) {
+        if ( 'products' === $scope || 'audit_improve' === ( $report['source_workflow'] ?? '' ) ) {
             $general[] = self::kpi_row( 'informational', __( 'Informativo', 'taxocommerce-vocabulary-pro' ), absint( $severity['info'] ?? 0 ), '', __( 'Avisos informativos: no equivalen a errores confirmados.', 'taxocommerce-vocabulary-pro' ) );
             $general[] = self::kpi_row( 'unavailable', __( 'No evaluados', 'taxocommerce-vocabulary-pro' ), absint( $report['audit_unavailable'] ?? 0 ), '', __( 'No hay una comprobación final válida.', 'taxocommerce-vocabulary-pro' ), 'warn' );
         }
@@ -712,7 +720,7 @@ final class Runner {
                 self::kpi_row( 'without_category', __( 'Sin categoría', 'taxocommerce-vocabulary-pro' ), absint( $rules['product_without_category'] ?? 0 ), '', __( 'Productos publicados sin product_cat.', 'taxocommerce-vocabulary-pro' ), absint( $rules['product_without_category'] ?? 0 ) ? 'bad' : 'good' ),
                 self::kpi_row( 'without_vocabulary', __( 'Sin vocabulario', 'taxocommerce-vocabulary-pro' ), absint( $rules['product_without_native_vocabulary'] ?? 0 ), '', __( 'Productos sin clasificación semántica nativa.', 'taxocommerce-vocabulary-pro' ), absint( $rules['product_without_native_vocabulary'] ?? 0 ) ? 'warn' : 'good' ),
                 self::kpi_row( 'identity_drift', __( 'Deriva de identidad', 'taxocommerce-vocabulary-pro' ), self::rule_total( $rules, array( 'product_title_excerpt_drift', 'product_description_identity_drift', 'product_description_alignment_weak', 'product_tag_identity_drift' ) ), '', __( 'Título, resumen, descripción o tags con señales de incoherencia.', 'taxocommerce-vocabulary-pro' ), 'warn' ),
-                self::kpi_row( 'attribute_conflicts', __( 'Conflictos de atributos', 'taxocommerce-vocabulary-pro' ), self::rule_total( $rules, array( 'product_attribute_title_conflict', 'attribute_value_malformed', 'attribute_without_name', 'attribute_without_value' ) ), '', __( 'Atributos que requieren validación o normalización.', 'taxocommerce-vocabulary-pro' ), 'warn' ),
+                self::kpi_row( 'attribute_conflicts', __( 'Conflictos de atributos', 'taxocommerce-vocabulary-pro' ), self::rule_total( $rules, array( 'product_attribute_title_conflict', 'attribute_value_malformed', 'attribute_without_name', 'attribute_without_value', 'product_local_numeric_normalization', 'product_local_unit_normalization', 'product_local_unit_review', 'product_local_attribute_context_review' ) ), '', __( 'Atributos que requieren validación o normalización.', 'taxocommerce-vocabulary-pro' ), 'warn' ),
                 self::kpi_row( 'unstable_sku', 'SKU no estable', absint( $rules['product_no_stable_sku'] ?? 0 ), '', 'Productos sin identificador SKU estable.', absint( $rules['product_no_stable_sku'] ?? 0 ) ? 'warn' : 'good' ),
             );
             $peer_labels = array(
@@ -947,7 +955,9 @@ final class Runner {
         if ( count( $state['review_ids'] ) < 50 ) {
             $state['review_ids'][] = $id;
         }
-        if ( $inspection['findings'] ) {
+        if ( array_filter( $inspection['findings'], static function ( $finding ) {
+            return ! self::informational_rarity( $finding );
+        } ) ) {
             ++$state['entities_to_review'];
         }
         foreach ( $inspection['findings'] as $finding ) {
@@ -1015,7 +1025,7 @@ final class Runner {
             __( 'Las prioridades usan reglas locales; el contexto de decisión es una referencia del informe y no modifica las prioridades de este recorrido.', 'taxocommerce-vocabulary-pro' ),
         );
         if ( class_exists( '\TCV_Pro_Peer_Audit', false ) ) {
-            $state['peer_comparison_policy'] = array( 'version' => 1, 'minimum_peers' => \TCV_Pro_Peer_Audit::MIN_PEERS, 'common_percent' => \TCV_Pro_Peer_Audit::COMMON_PERCENT, 'rare_percent' => \TCV_Pro_Peer_Audit::RARE_PERCENT, 'cohort' => 'same_direct_category_and_canonical_type', 'reference' => 'live_per_request', 'automatic_corrections' => false );
+            $state['peer_comparison_policy'] = array( 'version' => 2, 'rarity_informational' => true, 'minimum_peers' => \TCV_Pro_Peer_Audit::MIN_PEERS, 'common_percent' => \TCV_Pro_Peer_Audit::COMMON_PERCENT, 'rare_percent' => \TCV_Pro_Peer_Audit::RARE_PERCENT, 'cohort' => 'same_direct_category_and_canonical_type', 'reference' => 'live_per_request', 'automatic_corrections' => false );
         }
         $report = self::build_report( 'products', $state );
         $report['source_workflow'] = 'audit_improve';
@@ -1041,7 +1051,7 @@ final class Runner {
             'product_title_excerpt_drift', 'product_description_identity_drift', 'product_description_alignment_weak',
             'product_tag_identity_drift', 'product_semantic_groups_missing', 'product_peer_attribute_rare',
             'product_peer_attribute_missing', 'product_peer_label_rare', 'product_local_classification',
-            'product_local_attributes', 'product_local_unit_review' );
+            'product_local_attributes', 'product_local_unit_review', 'product_local_attribute_context_review' );
         $ids = array();
         foreach ( (array) ( $report['findings_sample'] ?? array() ) as $finding ) {
             $local = $finding['local_enrichment'] ?? array();
