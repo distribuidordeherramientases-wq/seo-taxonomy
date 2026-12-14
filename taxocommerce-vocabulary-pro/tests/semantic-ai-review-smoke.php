@@ -264,4 +264,41 @@ update_option( TCV_Pro_AI_Review::JOB, array( 'status' => 'ready', 'cursor' => 0
 $before_history = TCV_Pro_AI_Review::history( 5106 );
 $invalid_paid = TCV_Pro_AI_Review::step( TCV_Pro_AI_Review::simulate( 5106 )['request_fingerprint'] );
 check( ! is_wp_error( $invalid_paid ) && 'error' === $invalid_paid['status'] && ! isset( $invalid_paid['result'] ) && $before_history === TCV_Pro_AI_Review::history( 5106 ) && 80 === get_post_meta( 5106, TCV_Pro_AI_Review::LATEST_SCORE, true ), 'invalid provider rating is not saved or indexed' );
+// Block export uses the actual selected product inputs, with no writes or provider calls.
+$ids = array();
+for ( $i = 1; $i <= 51; ++$i ) {
+    $id = 10000 + $i;
+    $ids[] = $id;
+    $GLOBALS['products'][ $id ] = clone $GLOBALS['products'][5106];
+    $GLOBALS['products'][ $id ]->ID = $id;
+    $GLOBALS['products'][ $id ]->post_title = 'Product ' . $id;
+}
+$before_block = serialize( array( $GLOBALS['opts'], $GLOBALS['meta'], $GLOBALS['products'], $GLOBALS['api_calls'], $GLOBALS['preview_calls'] ) );
+foreach ( array( 1, 10, 25, 50 ) as $size ) {
+    $job = array( 'status' => 'ready', 'ids' => array_slice( $ids, 0, $size ), 'cursor' => 0, 'created_at' => 'test' );
+    $fingerprint = TCV_Pro_AI_Request::selection_fingerprint( $job );
+    $block = TCV_Pro_AI_Request::block_bundle( $job, $fingerprint );
+    check( is_array( $block ) && 'taxocommerce-ai-manual-block-v1' === $block['format'] && $size === $block['selected_count'] && $size === $block['pending_count'] && $job['ids'] === array_column( $block['requests'], 'product_id' ), 'block export includes all ' . $size . ' selected products in order' );
+    foreach ( $block['requests'] as $request ) {
+        $individual = TCV_Pro_AI_Request::bundle( TCV_Pro_AI_Review::OPERATION, $request['product_id'], wp_json_encode( TCV_Pro_AI_Review::prepare( $request['product_id'] ) ) );
+        if ( $request !== $individual ) {
+            check( false, 'block request differs from individual request' );
+        }
+    }
+    check( true, 'all individual v5 instructions, data, schema and fingerprints preserved for ' . $size );
+}
+$partial = $job;
+$partial['cursor'] = 7;
+check( false === TCV_Pro_AI_Request::block_bundle( $partial, $fingerprint ), 'old selection fingerprint rejected after progress' );
+$block = TCV_Pro_AI_Request::block_bundle( $partial, TCV_Pro_AI_Request::selection_fingerprint( $partial ) );
+check( 43 === $block['pending_count'] && array_slice( $job['ids'], 7 ) === array_column( $block['requests'], 'product_id' ), 'partial block exports only outstanding products in order' );
+$invalid = $job;
+$invalid['ids'][49] = 999;
+check( false === TCV_Pro_AI_Request::block_bundle( $invalid, TCV_Pro_AI_Request::selection_fingerprint( $invalid ) ), 'unavailable product rejects complete download, no silent omission' );
+$invalid['ids'] = $ids;
+check( '' === TCV_Pro_AI_Request::selection_fingerprint( $invalid ), 'block size capped at 50' );
+$GLOBALS['permitted'] = false;
+check( false === TCV_Pro_AI_Request::block_bundle( $job, $fingerprint ), 'block export requires permission' );
+$GLOBALS['permitted'] = true;
+check( $before_block === serialize( array( $GLOBALS['opts'], $GLOBALS['meta'], $GLOBALS['products'], $GLOBALS['api_calls'], $GLOBALS['preview_calls'] ) ), 'block export does not call AI, change product data, history, or cursor' );
 echo "Semantic AI review smoke OK\n";

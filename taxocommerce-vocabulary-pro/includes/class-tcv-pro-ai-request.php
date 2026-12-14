@@ -7,6 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class TCV_Pro_AI_Request {
     const AI_PLUGIN = 'taxocommerce-ai/taxocommerce-ai.php';
+    const BLOCK_OPERATION = 'product_semantic_review_block';
 
     public static function boot() {
         add_action( 'admin_post_tcvp_ai_request_download', array( __CLASS__, 'download' ) );
@@ -152,7 +153,68 @@ final class TCV_Pro_AI_Request {
         return is_array( $bundle ) ? hash( 'sha256', (string) wp_json_encode( $bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) : '';
     }
 
-    public static function render_bundle( $operation, $product_id, $json ) {
+    /** Bind the download to the displayed active selection, not to its product data. */
+    public static function selection_fingerprint( $job ) {
+        $ids = array_values( (array) ( $job['ids'] ?? array() ) );
+        $cursor = absint( $job['cursor'] ?? 0 );
+        if ( 'ready' !== ( $job['status'] ?? '' ) || count( $ids ) > 50 || $cursor >= count( $ids ) ) {
+            return '';
+        }
+        $ids = array_map( 'absint', $ids );
+        if ( in_array( 0, $ids, true ) || count( array_unique( $ids ) ) !== count( $ids ) ) {
+            return '';
+        }
+        return hash( 'sha256', (string) wp_json_encode( array( $ids, $cursor, $job['created_at'] ?? '' ) ) );
+    }
+
+    /** One exact v5 request per remaining product; never silently omit an item. */
+    public static function block_bundle( $job, $expected ) {
+        $fingerprint = self::selection_fingerprint( $job );
+        if ( ! current_user_can( 'manage_options' ) || ! is_string( $expected ) || '' === $fingerprint || ! hash_equals( $fingerprint, $expected ) ) {
+            return false;
+        }
+        $ids = array_slice( array_values( $job['ids'] ), absint( $job['cursor'] ?? 0 ) );
+        $requests = array();
+        foreach ( $ids as $id ) {
+            $id = absint( $id );
+            if ( ! current_user_can( 'edit_post', $id ) ) {
+                return false;
+            }
+            $input = TCV_Pro_AI_Review::prepare( $id );
+            $json = is_array( $input ) ? wp_json_encode( $input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : false;
+            $bundle = self::bundle( TCV_Pro_AI_Review::OPERATION, $id, $json );
+            if ( ! is_array( $bundle ) ) {
+                return false;
+            }
+            $requests[] = $bundle;
+        }
+        return array(
+            'format' => 'taxocommerce-ai-manual-block-v1',
+            'operation' => TCV_Pro_AI_Review::OPERATION,
+            'contract_version' => TCV_Pro_AI_Review::CONTRACT_VERSION,
+            'selected_count' => count( $job['ids'] ),
+            'pending_count' => count( $requests ),
+            'instructions' => 'Review each request independently with its own instructions and evidence. Return the completed manual_response_envelope for each product in the same order. Do not mix product evidence.',
+            'requests' => $requests,
+        );
+    }
+
+    public static function render_block_download( $job ) {
+        $fingerprint = self::selection_fingerprint( $job );
+        if ( ! current_user_can( 'manage_options' ) || '' === $fingerprint ) {
+            return;
+        }
+        $total = count( $job['ids'] );
+        $pending = $total - absint( $job['cursor'] ?? 0 );
+        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tcvp_ai_request_download">';
+        echo '<input type="hidden" name="request_operation" value="' . esc_attr( self::BLOCK_OPERATION ) . '">';
+        echo '<input type="hidden" name="request_fingerprint" value="' . esc_attr( $fingerprint ) . '">';
+        wp_nonce_field( 'tcvp_ai_request_download' );
+        submit_button( __( 'Descargar consulta JSON completa (sin coste)', 'taxocommerce-vocabulary-pro' ) . ' — ' . __( 'Productos seleccionados', 'taxocommerce-vocabulary-pro' ) . ': ' . $pending . '/' . $total, 'secondary' );
+        echo '</form>';
+    }
+
+    public static function render_bundle( $operation, $product_id, $json, $individual = false ) {
         if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_post', $product_id ) ) {
             return;
         }
@@ -164,15 +226,22 @@ final class TCV_Pro_AI_Request {
         if ( ! is_string( $encoded ) ) {
             return;
         }
-        echo '<details><summary>' . esc_html__( 'Previsualizar consulta JSON completa (sin coste)', 'taxocommerce-vocabulary-pro' ) . '</summary>';
+        $suffix = $individual ? ' — #' . absint( $product_id ) : '';
+        echo '<details><summary>' . esc_html( __( 'Previsualizar consulta JSON completa (sin coste)', 'taxocommerce-vocabulary-pro' ) . $suffix ) . '</summary>';
         echo '<p>' . esc_html__( 'Incluye instrucciones exactas, datos y esquema de respuesta. La plantilla contiene campos pendientes de rellenar, no una respuesta generada. El envoltorio es para revisión manual, no se envía al proveedor.', 'taxocommerce-vocabulary-pro' ) . '</p>';
-        echo '<pre style="white-space:pre-wrap;max-width:950px">' . esc_html( $encoded ) . '</pre></details>';
+        echo '<pre style="white-space:pre-wrap;max-width:950px">' . esc_html( $encoded ) . '</pre>';
+        if ( ! $individual ) {
+            echo '</details>';
+        }
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tcvp_ai_request_download">';
         echo '<input type="hidden" name="request_operation" value="' . esc_attr( $operation ) . '"><input type="hidden" name="request_product" value="' . esc_attr( (string) $product_id ) . '">';
         echo '<input type="hidden" name="request_fingerprint" value="' . esc_attr( self::fingerprint( $operation, $product_id, $json ) ) . '">';
         wp_nonce_field( 'tcvp_ai_request_download' );
-        submit_button( __( 'Descargar consulta JSON completa (sin coste)', 'taxocommerce-vocabulary-pro' ), 'secondary' );
+        submit_button( __( 'Descargar consulta JSON completa (sin coste)', 'taxocommerce-vocabulary-pro' ) . $suffix, 'secondary' );
         echo '</form>';
+        if ( $individual ) {
+            echo '</details>';
+        }
     }
 
     public static function download() {
@@ -183,6 +252,21 @@ final class TCV_Pro_AI_Request {
         $id = isset( $_POST['request_product'] ) && is_scalar( $_POST['request_product'] ) ? absint( wp_unslash( $_POST['request_product'] ) ) : 0;
         $operation = isset( $_POST['request_operation'] ) && is_string( $_POST['request_operation'] ) ? sanitize_key( wp_unslash( $_POST['request_operation'] ) ) : '';
         $expected = isset( $_POST['request_fingerprint'] ) && is_string( $_POST['request_fingerprint'] ) ? sanitize_text_field( wp_unslash( $_POST['request_fingerprint'] ) ) : '';
+        if ( self::BLOCK_OPERATION === $operation ) {
+            $block = self::block_bundle( TCV_Pro_AI_Review::job(), $expected );
+            if ( ! is_array( $block ) || ! hash_equals( self::selection_fingerprint( TCV_Pro_AI_Review::job() ), $expected ) ) {
+                wp_die( esc_html__( 'La consulta ha cambiado o no está disponible. Vuelve a preparar el JSON.', 'taxocommerce-vocabulary-pro' ) );
+            }
+            $encoded = wp_json_encode( $block, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+            if ( ! is_string( $encoded ) ) {
+                wp_die( esc_html__( 'La consulta ha cambiado o no está disponible. Vuelve a preparar el JSON.', 'taxocommerce-vocabulary-pro' ) );
+            }
+            nocache_headers();
+            header( 'Content-Type: application/json; charset=utf-8' );
+            header( 'Content-Disposition: attachment; filename="taxocommerce-ai-product_semantic_review-block-' . absint( $block['pending_count'] ) . '.json"' );
+            echo $encoded; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON file, generated with wp_json_encode.
+            exit;
+        }
         if ( ! $id || ! current_user_can( 'edit_post', $id ) ) {
             wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary-pro' ) );
         }
