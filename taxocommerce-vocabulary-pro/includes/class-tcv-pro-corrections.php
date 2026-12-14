@@ -249,6 +249,7 @@ final class TCV_Pro_Corrections {
                 $model['local_audit']['group'] = $group;
                 $model['local_audit']['offset'] = $offset;
                 $model['local_audit']['more_pending_products'] = $window['more'];
+                $model['local_audit']['sample_only'] = $window['sample_only'];
                 $model['local_audit']['pending_findings'] = $window['findings'];
                 array_unshift( $model['instructions'], 'Only address the supplied pending findings of this audit group. Do not repeat verified local corrections or change unrelated product data. Use the current sources and evidence; omit unsupported changes.' );
             }
@@ -738,7 +739,13 @@ final class TCV_Pro_Corrections {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination of pending products.
         $offset = isset( $_GET['audit_review_offset'] ) && is_scalar( $_GET['audit_review_offset'] ) ? absint( wp_unslash( $_GET['audit_review_offset'] ) ) : 0;
         echo '<div id="tcvp-group-corrections">';
+        if ( '' === $group ) {
+            echo '<details><summary>' . esc_html__( 'Correcciones de productos y Vocabulary', 'taxocommerce-vocabulary-pro' ) . '</summary>';
+        }
         self::render( 'audit', (string) ( $report['source_run_id'] ?? '' ), $group, $offset );
+        if ( '' === $group ) {
+            echo '</details>';
+        }
         echo '</div>';
     }
 
