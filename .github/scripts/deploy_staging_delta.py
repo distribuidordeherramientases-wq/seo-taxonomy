@@ -24,7 +24,8 @@ BOOKINGS_PILOT = "taxocommerce-bookings-pro"
 BOOKINGS_STAGING = "taxocommerce-bookings-pro-staging"
 BOOKINGS_TARGETS = {BOOKINGS_PILOT: "focazul", BOOKINGS_STAGING: "staging"}
 IMAGES_STAGING = "taxocommerce-images"
-AUTOMATIC_WORKFLOW = "Subida a stating + focazul"
+AUTOMATIC_WORKFLOW = "Subida a stating + focazul agil"
+AUTOMATIC_WORKFLOW_NAMES = (AUTOMATIC_WORKFLOW, "Subida a stating + focazul")
 
 # Both WordPress installations are siblings beneath the FTP account's
 # new /home/hosting160568eu/public_html root. Never deploy to the root itself.
@@ -115,7 +116,7 @@ def last_successful_base(repo, head, token, automatic=False):
         # manual dispatches, can advance the baseline. PR checks never do.
         if run.get("event") not in ("workflow_dispatch", "push") or run.get("head_branch") != "staging" or run.get("status") != "completed" or run.get("conclusion") != "success":
             continue
-        if automatic and (run.get("event") != "push" or run.get("name") != AUTOMATIC_WORKFLOW):
+        if automatic and (run.get("event") != "push" or run.get("name") not in AUTOMATIC_WORKFLOW_NAMES):
             continue  # Manual or historical scoped runs cannot advance the family baseline.
         candidate = run.get("head_sha", "")
         if SHA.fullmatch(candidate) and subprocess.run(
