@@ -1,3 +1,7 @@
+## 2026-12-14 - Subida a stating + focazul agil (#3627)
+
+- Solo copia el delta Git pendiente desde la última entrega automática válida (referencia inicial histórica verificada). Un job por entorno; no chequeo de toda la familia, ni reconciliación automática completa de Core, ni instalación o borrado remoto. Verificación limitada a archivos seleccionados. Se conservan las vías manuales y los YAML de PRO.
+
 ## 2026-12-14 - System Check 0.2.68: inventario de carpetas (#3623)
 
 - Diagnóstico de bytes, imágenes y archivos/directorios por raíces nativas de WordPress, progreso por bloques, estimación de inodos y desglose; sin borrar ni modificar archivos, sin cron y separado del limpiador actual. Versionado, documentación, traducciones y pruebas. Despliegue selectivo autorizado solo en instalaciones de prueba; no PRO.

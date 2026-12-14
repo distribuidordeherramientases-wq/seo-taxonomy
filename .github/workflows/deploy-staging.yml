@@ -1,8 +1,6 @@
 name: Subida a stating + focazul con chequeo de todos los plugions
 
 on:
-  push:
-    branches: [staging]
   workflow_call:
     inputs:
       approve_deploy:
@@ -62,7 +60,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$SOURCE_EVENT" != 'push' ] && [ "$SOURCE_EVENT" != 'workflow_dispatch' ]; then
+          if [ "$SOURCE_EVENT" != 'workflow_dispatch' ]; then
             echo '::error::Unsupported deployment event.'
             exit 1
           fi
@@ -70,7 +68,7 @@ jobs:
             echo '::error::Only the staging branch may be deployed.'
             exit 1
           fi
-          if [ "$SOURCE_EVENT" != 'push' ] && [ "$APPROVED" != 'true' ]; then
+          if [ "$APPROVED" != 'true' ]; then
             echo '::error::Explicit approve_deploy=true is mandatory.'
             exit 1
           fi

@@ -34,7 +34,10 @@ class GatedPipelineContract(unittest.TestCase):
         self.assertIn("git ls-remote origin refs/heads/staging", self.pipeline)
         self.assertIn("needs.preflight.outputs.current == 'true'", self.pipeline)
         # STAGING merges authorize test delivery, never PRO.
-        self.assertIn("\n  push:\n    branches: [staging]", self.staging)
+        self.assertNotIn("\n  push:\n", self.staging)
+        agile = (ROOT / ".github/workflows/deploy-staging-agil.yml").read_text(encoding="utf-8")
+        self.assertIn("\n  push:\n    branches: [staging]", agile)
+        self.assertIn("taxocommerce-site-delivery", agile)
         self.assertNotIn("\n  pull_request:\n", self.staging)
         self.assertIn("workflow_call:", self.staging)
         self.assertIn("workflow_dispatch:", self.staging)
@@ -62,8 +65,8 @@ class GatedPipelineContract(unittest.TestCase):
         self.assertIn('approve_deploy:', scoped)
         self.assertIn('    needs: authorization', scoped)
         self.assertIn("APPROVED: ${{ inputs.approve_deploy }}", scoped)
-        self.assertIn("if [ \"$SOURCE_EVENT\" != 'push' ] && [ \"$SOURCE_EVENT\" != 'workflow_dispatch' ]", self.staging)
-        self.assertIn("if [ \"$SOURCE_EVENT\" != 'push' ] && [ \"$APPROVED\" != 'true' ]", self.staging)
+        self.assertIn("if [ \"$SOURCE_EVENT\" != 'workflow_dispatch' ]", self.staging)
+        self.assertIn("if [ \"$APPROVED\" != 'true' ]", self.staging)
         self.assertIn("refs/heads/staging", scoped)
 
     def test_plugin_check_does_not_monopolize_the_ftp_delivery_lock(self):
