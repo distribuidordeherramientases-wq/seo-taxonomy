@@ -271,9 +271,9 @@ final class Export_Store {
                 }
             }
         } catch ( Throwable $exception ) {
-            return array( 'ids' => array(), 'findings' => array(), 'more' => false );
+            return array( 'ids' => array(), 'findings' => array(), 'more' => false, 'sample_only' => true );
         }
-        return array( 'ids' => array_values( $ids ), 'findings' => $findings, 'more' => $more );
+        return array( 'ids' => array_values( $ids ), 'findings' => $findings, 'more' => $more, 'sample_only' => ! self::has_rows( $report ) );
     }
 
     private static function stream_rows( $report ) {
