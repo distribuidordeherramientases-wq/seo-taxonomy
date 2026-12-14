@@ -108,8 +108,28 @@ final class TCR_Fast {
 
     private static function query( $sql, $args = array() ) {
         global $wpdb;
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Internal fixed SQL templates only; identifier/value placeholders and bounded numeric IDs are prepared here. No request-derived SQL fragments.
-        $result = $wpdb->query( $args ? $wpdb->prepare( $sql, $args ) : $sql );
+        if ( ! $args ) {
+            // Fixed transaction commands only; never execute arbitrary unprepared SQL.
+            switch ( $sql ) {
+                case 'START TRANSACTION':
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Begin explicit content transaction.
+                    $result = $wpdb->query( 'START TRANSACTION' );
+                    break;
+                case 'COMMIT':
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Commit explicit content transaction.
+                    $result = $wpdb->query( 'COMMIT' );
+                    break;
+                case 'ROLLBACK':
+                    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Roll back explicit content transaction.
+                    $result = $wpdb->query( 'ROLLBACK' );
+                    break;
+                default:
+                    throw new RuntimeException( esc_html__( 'Consulta interna no autorizada.', 'taxocommerce-reset' ) );
+            }
+        } else {
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Private fixed SQL templates with generated %d lists only; all identifiers and values are escaped by wpdb::prepare. No request-derived SQL fragments.
+            $result = $wpdb->query( $wpdb->prepare( $sql, $args ) );
+        }
         if ( false === $result ) {
             throw new RuntimeException( esc_html__( 'Error SQL durante el vaciado masivo. No se ha avanzado el cursor.', 'taxocommerce-reset' ) );
         }
@@ -118,7 +138,7 @@ final class TCR_Fast {
 
     private static function column( $sql, $args ) {
         global $wpdb;
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Fixed internal SQL, prepared identifiers and values; fresh destructive-work selection must not be cached.
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed internal SQL with generated %d lists; all identifiers and values escaped by wpdb::prepare; never cache live destructive-work selection.
         $result = $wpdb->get_col( $wpdb->prepare( $sql, $args ) );
         if ( $wpdb->last_error ) {
             throw new RuntimeException( esc_html__( 'No se pudo leer el lote SQL.', 'taxocommerce-reset' ) );
