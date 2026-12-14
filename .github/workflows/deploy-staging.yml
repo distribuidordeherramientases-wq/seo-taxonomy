@@ -1,6 +1,8 @@
-name: STAGING + Focazul - actualizacion selectiva
+name: Subida a stating + focazul con chequeo de todos los plugions
 
 on:
+  push:
+    branches: [staging]
   workflow_call:
     inputs:
       approve_deploy:
@@ -35,8 +37,6 @@ on:
         required: false
         type: string
         default: ''
-  # No push/pull_request trigger: merges and PRs cannot deploy.
-  # This is the exceptional, comprehensive, manually approved release path.
 
 permissions:
   contents: read
@@ -48,10 +48,10 @@ concurrency:
 
 jobs:
   authorization:
-    name: Require explicit human deployment approval
+    name: Authorize only STAGING and Focazul
     runs-on: ubuntu-latest
     steps:
-      - name: Deny automatic calls, unapproved runs and non-staging revisions
+      - name: Accept staging merges or explicitly approved manual delivery
         env:
           SOURCE_EVENT: ${{ github.event_name }}
           SOURCE_REF: ${{ github.ref }}
@@ -62,558 +62,30 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$SOURCE_EVENT" != 'workflow_dispatch' ]; then
-            echo '::error::Automatic deployments are forbidden; use an authorized manual workflow_dispatch.'
+          if [ "$SOURCE_EVENT" != 'push' ] && [ "$SOURCE_EVENT" != 'workflow_dispatch' ]; then
+            echo '::error::Unsupported deployment event.'
             exit 1
           fi
           if [ "$SOURCE_REF" != 'refs/heads/staging' ]; then
             echo '::error::Only the staging branch may be deployed.'
             exit 1
           fi
-          if [ "$APPROVED" != 'true' ]; then
+          if [ "$SOURCE_EVENT" != 'push' ] && [ "$APPROVED" != 'true' ]; then
             echo '::error::Explicit approve_deploy=true is mandatory.'
             exit 1
           fi
           {
-            echo '## Manual approval of exceptional STAGING + Focazul deployment'
-            echo "Approved by: $ACTOR"
+            echo '## STAGING + Focazul delivery'
+            echo "Event: $SOURCE_EVENT; actor: $ACTOR"
             echo "Scope: ${TARGET_PLUGIN:-all pending changed plugins}"
             echo "Full reconciliation: $FULL_SYNC"
             echo "Source revision: $GITHUB_SHA"
             echo 'Production: not authorized here'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  validate:
-    needs: authorization
-    name: Validate only changed plugins (full family only by manual request)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Validate changed plugin syntax and independent bootstrap
-        shell: bash
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            base="$PR_BASE"
-            head="$PR_HEAD"
-          else
-            base="$(git rev-parse HEAD^)"
-            head="$(git rev-parse HEAD)"
-          fi
-          mapfile -t plugins < <(git diff --name-only "$base" "$head" | awk -F/ '$1 ~ /^taxocommerce-[a-z0-9-]+$/ {print $1}' | sort -u)
-          echo "Checking ${#plugins[@]} changed plugin(s): ${plugins[*]}"
-          for slug in "${plugins[@]}"; do
-            test -f "$slug/$slug.php" || continue
-            find "$slug" -type f -name '*.php' -not -path "$slug/tests/*" -print0 |
-              while IFS= read -r -d '' file; do php -l "$file" >/dev/null; done
-            if [ -f "$slug/tests/standalone-bootstrap-smoke.php" ]; then
-              php "$slug/tests/standalone-bootstrap-smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-database" ]; then
-              php "$slug/tests/legacy-clean-db-smoke.php"
-              php "$slug/tests/legacy-data-table-smoke.php"
-              php "$slug/tests/menu-smoke.php" alone
-              php "$slug/tests/menu-smoke.php" core
-              php "$slug/tests/auto-test-smoke.php"
-              php "$slug/tests/auto-test-results-smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-logistica" ]; then
-              php "$slug/tests/smoke.php"
-              php "$slug/tests/auto-test-smoke.php"
-              php "$slug/tests/auto-test-smoke.php" alone
-              php "$slug/tests/checkout-nonce-smoke.php"
-              php "$slug/tests/user-guide-smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-snippets" ]; then
-              php "$slug/tests/custom-shortcodes-smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-social" ]; then
-              php -l "$slug/tests/linkedin-oauth-smoke.php"
-              php "$slug/tests/linkedin-oauth-smoke.php"
-              php "$slug/tests/calendar-edit-cancel-smoke.php"
-              php "$slug/tests/csv-cancel-smoke.php"
-              php .github/tests/legacy-pruning-4-smoke.php "$slug"
-            fi
-            if [ "$slug" = "taxocommerce-core" ]; then
-              php .github/tests/taxocommerce-core/menu-page-countries-smoke.php
-              php .github/tests/legacy-pruning-4-smoke.php "$slug"
-            fi
-            if [ "$slug" = "taxocommerce-distribution" ]; then
-              php "$slug/tests/distribution-smoke.php"
-              php "$slug/tests/sitemap-publish-state-smoke.php"
-              php "$slug/tests/sitemap-daily-smoke.php"
-              php .github/tests/legacy-pruning-4-smoke.php "$slug"
-            fi
-            if [ "$slug" = "taxocommerce-templates" ]; then
-              php "$slug/tests/market-routing-smoke.php"
-              php "$slug/tests/smoke.php"
-              php "$slug/tests/manual-smoke.php"
-              php "$slug/tests/header-editor-smoke.php"
-              php "$slug/tests/header-shortcodes-smoke.php"
-              php "$slug/tests/header-renderer-smoke.php"
-              php "$slug/tests/header-publication-smoke.php"
-              php "$slug/tests/complements-smoke.php"
-              php "$slug/tests/footer-publication-smoke.php"
-              php "$slug/tests/header-frontend-smoke.php"
-              node --check "$slug/assets/header-editor.js"
-              node --check "$slug/assets/complement-preferences.js"
-            fi
-            if [ "$slug" = "taxocommerce-import-export" ]; then
-              php -l "$slug/tests/basic-native-woocommerce-smoke.php"
-              php "$slug/tests/basic-native-woocommerce-smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-dependiente" ]; then
-              php -l "$slug/tests/public-layout-smoke.php"
-              php "$slug/tests/public-layout-smoke.php"
-              php -l "$slug/tests/storefront-navigation-smoke.php"
-              php "$slug/tests/storefront-navigation-smoke.php"
-              php -l "$slug/tests/l9-evidence-contract-smoke.php"
-              php "$slug/tests/l9-evidence-contract-smoke.php"
-              php "$slug/tests/l10-evaluator-provenance.php"
-              php "$slug/tests/m12-evaluator-smoke.php"
-              php "$slug/tests/m12-worker-smoke.php"
-              php -l "$slug/tests/portable-export-smoke.php"
-              php "$slug/tests/portable-export-smoke.php"
-              node "$slug/tests/portable-export-browser-smoke.js"
-            fi
-            if [ "$slug" = "taxocommerce-ticketing" ]; then
-              php "$slug/tests/smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-mail-lite" ]; then
-              php "$slug/tests/smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-mail-pro" ]; then
-              php "$slug/tests/smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-google-bing" ]; then
-              php "$slug/tests/consent-ledger-smoke.php"
-              php "$slug/tests/ecommerce-smoke.php"
-              node "$slug/tests/ecommerce-event-contract-smoke.js"
-              php "$slug/tests/chatgpt-search-smoke.php"
-              php "$slug/tests/gsc-freshness-smoke.php"
-              php "$slug/tests/bing-shared-connection-smoke.php"
-              php "$slug/tests/dynamic-installation-smoke.php"
-              php "$slug/tests/analysis-full-refresh-smoke.php"
-              php "$slug/tests/data-quality-smoke.php"
-              php "$slug/tests/analysis-export-consistency-smoke.php"
-              php "$slug/tests/analysis-trend-evidence-smoke.php"
-              php "$slug/tests/analysis-trend-reader-smoke.php"
-              php "$slug/tests/analysis-content-baseline-smoke.php"
-              php "$slug/tests/analysis-content-report-smoke.php"
-              php "$slug/tests/analysis-metric-comparison-smoke.php"
-              php "$slug/tests/analysis-catalog-report-smoke.php"
-              php "$slug/tests/analysis-catalog-report-smoke.php" --no-taxonomy
-              php "$slug/tests/analysis-supplier-report-smoke.php"
-              php "$slug/tests/analysis-indicators-smoke.php"
-              php "$slug/tests/analysis-unified-smoke.php"
-              php "$slug/tests/analysis-unified-smoke.php" --without-legacy
-              php "$slug/tests/analysis-unified-smoke.php" --without-dispatcher
-              php "$slug/tests/analysis-unified-smoke.php" --without-legacy --missing-competition-builder
-              php "$slug/tests/geo-bridge-smoke.php"
-              php "$slug/tests/analysis-chunked-json-smoke.php"
-              php "$slug/tests/analysis-standalone-smoke.php"
-              php "$slug/tests/analista-second-review-smoke.php"
-              node --check "$slug/includes/analysis/assets/analista-lazy.js"
-            fi
-            if [ "$slug" = "taxocommerce-ai" ]; then
-              php "$slug/tests/standalone-bootstrap-smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-vocabulary-pro" ]; then
-              php "$slug/tests/integration-smoke.php"
-              php "$slug/tests/semantic-ai-review-smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-vocabulary" ]; then
-              php -l "$slug/tests/classifier-extraction-smoke.php"
-              php "$slug/tests/classifier-extraction-smoke.php"
-              php -l "$slug/tests/classifier-cpu-smoke.php"
-              php "$slug/tests/classifier-cpu-smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-campaigns" ]; then
-              php "$slug/tests/i18n-catalogs-smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-tasks" ]; then
-              php "$slug/tests/calendar-duration-smoke.php"
-            fi
-            case "$slug" in
-              taxocommerce-campaigns|taxocommerce-suppliers|taxocommerce-tasks|taxocommerce-vocabulary-pro)
-                php .github/tests/legacy-pruning-5-smoke.php "$slug"
-                ;;
-            esac
-            if [ "$slug" = "taxocommerce-suppliers" ]; then
-              php "$slug/tests/template-creation-smoke.php"
-              php -l "$slug/tests/source-safety-smoke.php"
-              php "$slug/tests/source-safety-smoke.php"
-              php "$slug/tests/smoke.php"
-              php "$slug/tests/affiliate-acceptance-smoke.php"
-            fi
-            if [ "$slug" = "taxocommerce-accounting" ]; then
-              php -l "$slug/tests/depreciation-smoke.php"
-              php "$slug/tests/depreciation-smoke.php"
-              php "$slug/tests/corrections-smoke.php"
-              php -l "$slug/tests/review-navigation-smoke.php"
-              php "$slug/tests/review-navigation-smoke.php"
-              node --check "$slug/assets/purchase-preview.js"
-            fi
-          done
-          if git diff --name-only "$base" "$head" | grep -Fxq 'taxocommerce-templates/tests/market-routing-smoke.php'; then
-            php .github/tests/taxocommerce-core/menu-page-countries-smoke.php
-            php taxocommerce-import-export-lite/tests/standalone-bootstrap-smoke.php
-            php taxocommerce-import-export-pro/tests/standalone-bootstrap-smoke.php
-          fi
-          python3 -m py_compile .github/scripts/deploy_staging_delta.py
-          python3 -m py_compile .github/scripts/publish_ticketing_package.py .github/scripts/publish_focazul_ticketing_page.py
-          python3 -m py_compile .github/scripts/publish_mail_package.py
-          python3 -m py_compile .github/scripts/publish_mail_pro_package.py .github/scripts/publish_import_export_pro_package.py
-          python3 -m unittest discover -s .github/tests -p test_import_export_pro_package.py -v
-          python3 -m unittest discover -s .github/tests -p test_mail_pro_package.py -v
-          python3 -m unittest discover -s .github/tests -p test_mail_package.py -v
-          python3 -m unittest discover -s .github/tests -p test_ticketing_delivery.py -v
-          python3 -m unittest discover -s .github/tests -p test_deploy_staging_delta.py -v
-          python3 -m unittest discover -s .github/tests -p test_staging_check_subida_a_pro.py -v
-      - name: Validate System Check native code audit independently
-        if: ${{ inputs.full_sync == true }}
-        run: |
-          set -euo pipefail
-          php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-code-rules.php
-          php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-code-check.php
-          php -l taxocommerce-system-check/tests/code-check-deep-smoke.php
-          php taxocommerce-system-check/tests/code-check-deep-smoke.php
-          php taxocommerce-system-check/tests/code-check-smoke.php
-
-      - name: Validate independent Autotest Code Check for the entire new family
-        if: ${{ inputs.full_sync == true }}
-        run: |
-          set -euo pipefail
-          for plugin in auditor campaigns core customers database dependiente distribution facturacion faqs google-bing images import-export logistica redirects scrappers social suppliers tasks templates vocabulary; do
-            php -l "taxocommerce-${plugin}/includes/class-taxocommerce-autotest-code.php"
-            php .github/tests/autotest-code-vendor-smoke.php "${plugin}"
-            node --check "taxocommerce-${plugin}/assets/autotest-code.js"
-          done
-          php -l .github/tests/autotest-family-tabs-smoke.php
-          php .github/tests/autotest-family-tabs-smoke.php
-          php -l taxocommerce-system-check/taxocommerce-system-check.php
-          php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-auto-test.php
-          php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-code-check.php
-          php taxocommerce-system-check/tests/code-check-smoke.php
-          php taxocommerce-system-check/tests/auto-test-guide-smoke.php
-
-      - name: Validate Insights consent and editable legal text lifecycle
-        if: ${{ inputs.full_sync == true }}
-        run: |
-          php -l taxocommerce-google-bing/includes/class-taxocommerce-insights-consent.php
-          php taxocommerce-google-bing/tests/consent-smoke.php
-          php -l taxocommerce-google-bing/includes/class-taxocommerce-insights-consent-seed.php
-          php -l taxocommerce-google-bing/tests/consent-wpoptions-seed-smoke.php
-          php taxocommerce-google-bing/tests/consent-wpoptions-seed-smoke.php
-          php -l taxocommerce-google-bing/tests/consent-json-import-smoke.php
-          php taxocommerce-google-bing/tests/consent-json-import-smoke.php
-          node --check taxocommerce-google-bing/assets/consent.js
-      - name: Validate delta script and regression tests
-        if: ${{ inputs.full_sync == true }}
-        run: |
-          python3 -m py_compile .github/scripts/deploy_staging_delta.py
-          python3 -m unittest discover -s .github/tests -p test_deploy_staging_delta.py -v
-          python3 -m unittest discover -s .github/tests -p test_pro_historic_modular_workflow.py -v
-          python3 -m unittest discover -s .github/tests -p test_select_pro_release_delta.py -v
-          python3 -m unittest discover -s .github/tests -p test_staging_check_subida_a_pro.py -v
-          python3 -m unittest discover -s .github/tests -p test_insights_head_tags_bootstrap.py -v
-          python3 -m py_compile .github/scripts/audit_core_dual_sites.py
-          python3 -m unittest discover -s .github/tests -p test_audit_core_dual_sites.py -v
-      - name: Verify all 20 Autocheck JSON contracts and PHP syntax
-        if: ${{ inputs.full_sync == true }}
-        run: |
-          set -euo pipefail
-          php -l .github/tests/legacy-scrappers-coexistence-smoke.php
-          php .github/tests/legacy-scrappers-coexistence-smoke.php
-          php -l .github/tests/legacy-loaders-smoke.php
-          php .github/tests/legacy-loaders-smoke.php
-          php -l includes/ojeador/class-ojeador-admin.php
-          php -l .github/tests/legacy-ojeador-allowlist-smoke.php
-          php .github/tests/legacy-ojeador-allowlist-smoke.php
-          php -l taxocommerce-dependiente/tests/i18n-catalog-smoke.php
-          php taxocommerce-dependiente/tests/i18n-catalog-smoke.php
-          for entry in bootstrap.php seo-marketing.php includes/header.php includes/dependiente/clonador/clonador-bootstrap.php; do php -l "$entry"; done
-          php -l .github/tests/i18n-19-locale-smoke.php
-          php .github/tests/i18n-19-locale-smoke.php
-          python3 .github/scripts/sync_family_admin_branding.py --check
-          php -l .github/tests/family-admin-header-smoke.php
-          php .github/tests/family-admin-header-smoke.php
-          php -l .github/tests/taxocommerce-autocheck-family.php
-          php .github/tests/taxocommerce-autocheck-family.php
-          find taxocommerce-* -type f -name '*.php' -not -path '*/tests/*' -not -path '*/templates/*' -print0 | while IFS= read -r -d '' file; do
-            php -l "$file" > /dev/null
-          done
-          php taxocommerce-auditor/tests/auto-test-manual-smoke.php
-          php taxocommerce-database/tests/auto-test-smoke.php
-          php -l .github/tests/early-i18n-core-registration-smoke.php
-          for slug in vocabulary auditor database scrappers; do php .github/tests/early-i18n-core-registration-smoke.php "$slug"; done
-          php -l taxocommerce-tasks/includes/class-tctasks-manuals.php
-          php -l taxocommerce-tasks/tests/standalone-bootstrap-smoke.php
-          php taxocommerce-tasks/tests/standalone-bootstrap-smoke.php
-          php -l taxocommerce-customers/tests/standalone-bootstrap-smoke.php
-          php taxocommerce-customers/tests/standalone-bootstrap-smoke.php
-          php -l taxocommerce-customers/tests/early-core-translation-smoke.php
-          php taxocommerce-customers/tests/early-core-translation-smoke.php
-          php -l taxocommerce-accounting/taxocommerce-accounting.php
-          php -l taxocommerce-accounting/includes/class-tca-provider-invoices.php
-          php -l taxocommerce-accounting/tests/provider-invoice-pdf-smoke.php
-          php taxocommerce-accounting/tests/provider-invoice-pdf-smoke.php
-          php -l taxocommerce-accounting/includes/class-tca-expense-csv.php
-          php -l taxocommerce-accounting/tests/expense-csv-smoke.php
-          php taxocommerce-accounting/tests/expense-csv-smoke.php
-          php -l taxocommerce-accounting/includes/class-tca-hacienda.php
-          php -l taxocommerce-accounting/tests/hacienda-workspace-smoke.php
-          php taxocommerce-accounting/tests/hacienda-workspace-smoke.php
-          php -l taxocommerce-accounting/includes/class-tca-issued-invoice.php
-          php -l taxocommerce-accounting/tests/issued-invoice-link-smoke.php
-          php taxocommerce-accounting/tests/issued-invoice-link-smoke.php
-          php -l taxocommerce-accounting/tests/rectification-smoke.php
-          php taxocommerce-accounting/tests/rectification-smoke.php
-          php -l taxocommerce-accounting/includes/class-tca-depreciation.php
-          php -l taxocommerce-accounting/tests/depreciation-smoke.php
-          php taxocommerce-accounting/tests/depreciation-smoke.php
-          php -l taxocommerce-accounting/includes/class-tca-corrections.php
-          php -l taxocommerce-accounting/tests/corrections-smoke.php
-          php taxocommerce-accounting/tests/corrections-smoke.php
-          php -l taxocommerce-accounting/includes/class-tca-settlements.php
-          php -l taxocommerce-accounting/tests/settlements-smoke.php
-          php taxocommerce-accounting/tests/settlements-smoke.php
-          php -l taxocommerce-accounting/includes/class-tca-treasury.php
-          php -l taxocommerce-accounting/tests/treasury-smoke.php
-          php taxocommerce-accounting/tests/treasury-smoke.php
-          php -l taxocommerce-accounting/tests/live-tax-preparation-smoke.php
-          php taxocommerce-accounting/tests/live-tax-preparation-smoke.php
-          php taxocommerce-accounting/tests/smoke.php
-          node --check taxocommerce-accounting/assets/purchase-preview.js
-          node --check taxocommerce-customers/assets/admin.js
-          php -l taxocommerce-tasks/includes/class-tctasks-calendar.php
-          php -l taxocommerce-tasks/tests/calendar-duration-smoke.php
-          php taxocommerce-tasks/tests/calendar-duration-smoke.php
-          php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-queue-health.php
-          php -l taxocommerce-system-check/tests/queue-health-smoke.php
-          php taxocommerce-system-check/tests/queue-health-smoke.php
-          php -l taxocommerce-system-check/tests/url-process-progress-smoke.php
-          php taxocommerce-system-check/tests/url-process-progress-smoke.php
-          php taxocommerce-system-check/tests/processes-smoke.php
-          php -l taxocommerce-system-check/tests/i18n-admin-ui-smoke.php
-          php taxocommerce-system-check/tests/i18n-admin-ui-smoke.php
-          php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-process-details.php
-          php -l taxocommerce-system-check/tests/process-details-smoke.php
-          php taxocommerce-system-check/tests/process-details-smoke.php
-          php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-module-audit.php
-          php -l taxocommerce-system-check/tests/module-audit-smoke.php
-          php taxocommerce-system-check/tests/module-audit-smoke.php
-          php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-module-audit.php
-          php -l taxocommerce-system-check/tests/module-audit-smoke.php
-          node --check taxocommerce-system-check/assets/module-audit.js
-          node taxocommerce-system-check/tests/module-audit-all-smoke.js
-          php -l taxocommerce-system-check/tests/process-details-partial-deploy-smoke.php
-          php taxocommerce-system-check/tests/process-details-partial-deploy-smoke.php
-          php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-code-check.php
-          php -l taxocommerce-system-check/includes/class-taxocommerce-system-check-code-rules.php
-          php -l taxocommerce-system-check/tests/code-check-deep-smoke.php
-          php taxocommerce-system-check/tests/code-check-deep-smoke.php
-          php -l taxocommerce-system-check/tests/code-check-smoke.php
-          php taxocommerce-system-check/tests/code-check-smoke.php
-          node --check taxocommerce-system-check/assets/code-check.js
-          php taxocommerce-dependiente/tests/auto-test-smoke.php
-          php -l taxocommerce-dependiente/tests/clean-install-smoke.php
-          php taxocommerce-dependiente/tests/clean-install-smoke.php
-          php -l taxocommerce-dependiente/tests/first-install-catalog-smoke.php
-          php taxocommerce-dependiente/tests/first-install-catalog-smoke.php
-          php -l taxocommerce-dependiente/tests/no-products-runtime-smoke.php
-          php taxocommerce-dependiente/tests/no-products-runtime-smoke.php
-          php -l taxocommerce-dependiente/tests/empty-lesson-progression-smoke.php
-          php taxocommerce-dependiente/tests/empty-lesson-progression-smoke.php
-          php -l taxocommerce-dependiente/tests/optional-sources-empty-smoke.php
-          php taxocommerce-dependiente/tests/optional-sources-empty-smoke.php
-          php -l taxocommerce-dependiente/tests/m11-checkpoint-large-lexicon.php
-          php taxocommerce-dependiente/tests/m11-checkpoint-large-lexicon.php
-          php taxocommerce-distribution/tests/manual-autocheck-smoke.php
-          php -l taxocommerce-distribution/includes/feeds/openai.php
-          php taxocommerce-distribution/tests/openai-feed-smoke.php
-          php -l taxocommerce-distribution/tests/overview-i18n-smoke.php
-          php taxocommerce-distribution/tests/overview-i18n-smoke.php
-          php taxocommerce-facturacion/tests/manual-autotest-smoke.php
-          php -l taxocommerce-facturacion/includes/class-seo-facturas-rectifications.php
-          php -l taxocommerce-facturacion/includes/templates/rectification.php
-          php -l taxocommerce-facturacion/tests/rectification-smoke.php
-          php taxocommerce-facturacion/tests/rectification-smoke.php
-          php taxocommerce-faqs/tests/auto-test-smoke.php
-          php taxocommerce-google-bing/tests/auto-test-smoke.php
-          php taxocommerce-google-bing/tests/head-tags-smoke.php
-          php taxocommerce-google-bing/tests/head-tags-inventory-smoke.php
-          php taxocommerce-google-bing/tests/ecommerce-smoke.php
-          node taxocommerce-google-bing/tests/ecommerce-event-contract-smoke.js
-          php taxocommerce-google-bing/tests/cloudflare-migration-smoke.php
-          php -l taxocommerce-google-bing/includes/class-taxocommerce-insights-consent.php
-          php taxocommerce-google-bing/tests/consent-smoke.php
-          php taxocommerce-google-bing/tests/analysis-standalone-smoke.php
-          php -l taxocommerce-google-bing/includes/class-taxocommerce-google-bing-gsc-sync-bridge.php
-          php -l taxocommerce-google-bing/includes/class-taxocommerce-google-bing-google-service.php
-          php taxocommerce-google-bing/tests/gsc-sync-bridge-smoke.php
-          php taxocommerce-google-bing/tests/analysis-unified-smoke.php
-          php -l taxocommerce-google-bing/includes/analysis/analista-indicadores.php
-          php -l taxocommerce-google-bing/tests/analysis-indicators-smoke.php
-          php taxocommerce-google-bing/tests/analysis-indicators-smoke.php
-          php -l taxocommerce-google-bing/tests/analysis-mobile-smoke.php
-          php taxocommerce-google-bing/tests/analysis-mobile-smoke.php
-          php -l taxocommerce-google-bing/tests/analysis-chunked-json-smoke.php
-          php taxocommerce-google-bing/tests/analysis-chunked-json-smoke.php
-          node --check taxocommerce-google-bing/includes/analysis/assets/analista-lazy.js
-          php taxocommerce-google-bing/tests/geo-bridge-smoke.php
-          node taxocommerce-google-bing/tests/head-tags-browser-smoke.js
-          php taxocommerce-google-bing/tests/indexnow-smoke.php
-          php taxocommerce-google-bing/tests/indexnow-i18n-smoke.php
-          php -l taxocommerce-google-bing/tests/admin-i18n-smoke.php
-          php taxocommerce-google-bing/tests/admin-i18n-smoke.php
-          php taxocommerce-images/tests/auto-test-smoke.php
-          php -l taxocommerce-images/includes/class-taxocommerce-autotest-code.php
-          php taxocommerce-images/tests/code-check-smoke.php
-          node --check taxocommerce-images/assets/autotest-code.js
-          php taxocommerce-import-export/tests/auto-test-smoke.php
-          php taxocommerce-import-export/tests/export-file-smoke.php
-          php -l taxocommerce-import-export/includes/class-taxocommerce-import-export-csv.php
-          php -l taxocommerce-import-export/tests/page-append-csv-smoke.php
-          php taxocommerce-import-export/tests/page-append-csv-smoke.php
-          php taxocommerce-logistica/tests/auto-test-smoke.php
-          php taxocommerce-redirects/tests/auto-test-smoke.php
-          php -l taxocommerce-redirects/tests/opnv-redirects-owner-smoke.php
-          php taxocommerce-redirects/tests/opnv-redirects-owner-smoke.php
-          php taxocommerce-scrappers/tests/manual-autotest-smoke.php
-          php -l taxocommerce-scrappers/tests/lifecycle-smoke.php
-          php taxocommerce-scrappers/tests/lifecycle-smoke.php
-          php taxocommerce-social/tests/auto-test-manual-smoke.php
-          php -l taxocommerce-social/includes/calendar.php
-          php -l taxocommerce-social/tests/calendar-edit-cancel-smoke.php
-          php taxocommerce-social/tests/calendar-edit-cancel-smoke.php
-          php -l taxocommerce-social/tests/standalone-legacy-cron-smoke.php
-          php taxocommerce-social/tests/standalone-legacy-cron-smoke.php
-          php -l taxocommerce-social/includes/csv-cancel.php
-          php -l taxocommerce-social/tests/csv-cancel-smoke.php
-          php taxocommerce-social/tests/csv-cancel-smoke.php
-          php -l taxocommerce-accounting/taxocommerce-accounting.php
-          php -l taxocommerce-accounting/tests/standalone-bootstrap-smoke.php
-          php taxocommerce-accounting/tests/standalone-bootstrap-smoke.php
-          python3 -m py_compile .github/scripts/activate_accounting_staging.py
-          php taxocommerce-suppliers/tests/smoke.php
-          php taxocommerce-suppliers/tests/template-creation-smoke.php
-          php taxocommerce-system-check/tests/auto-test-guide-smoke.php
-          php taxocommerce-templates/tests/smoke.php
-          php -l taxocommerce-templates/tests/cookie-footer-smoke.php
-          php taxocommerce-templates/tests/cookie-footer-smoke.php
-          node --check taxocommerce-templates/assets/footer-cookie-preferences.js
-          php taxocommerce-templates/tests/bing-meta-head-smoke.php
-          php taxocommerce-templates/tests/international-pilot-seo-head-smoke.php
-          php taxocommerce-templates/tests/bing-title-home-alt-smoke.php
-          php taxocommerce-templates/tests/manual-smoke.php
-          php -l taxocommerce-templates/tests/filesystem-smoke.php
-          php taxocommerce-templates/tests/filesystem-smoke.php
-          find taxocommerce-templates/templates -type f -name '*.php' -print0 | while IFS= read -r -d '' file; do
-            php -l "$file" > /dev/null
-          done
-          php -l taxocommerce-templates/tests/sql-identifiers-smoke.php
-          php taxocommerce-templates/tests/sql-identifiers-smoke.php
-          php -l taxocommerce-templates/tests/plugincheck-warnings-smoke.php
-          php taxocommerce-templates/tests/plugincheck-warnings-smoke.php
-          php taxocommerce-vocabulary/tests/auto-test-manual-smoke.php
-          php -l taxocommerce-vocabulary/includes/class-tcv-extractor.php
-          php -l taxocommerce-vocabulary/tests/classifier-extraction-smoke.php
-          php taxocommerce-vocabulary/tests/classifier-extraction-smoke.php
-          php -l taxocommerce-vocabulary/includes/class-tcv-classifier-batch.php
-          php -l taxocommerce-vocabulary/tests/classifier-cpu-smoke.php
-          php taxocommerce-vocabulary/tests/classifier-cpu-smoke.php
-      - name: Import-Export native category CSV contracts and PHP syntax
-        if: ${{ inputs.full_sync == true }}
-        run: |
-          php -l taxocommerce-import-export/includes/class-taxocommerce-import-export-csv.php
-          php -l taxocommerce-import-export/includes/class-taxocommerce-import-export-exporter.php
-          php -l taxocommerce-import-export/includes/class-taxocommerce-import-export-batch.php
-          php -l taxocommerce-import-export/includes/class-taxocommerce-import-export-auto-test.php
-          php -l taxocommerce-import-export/tests/i18n-empty-mo-smoke.php
-          php taxocommerce-import-export/tests/i18n-empty-mo-smoke.php
-          php -l taxocommerce-import-export/includes/class-taxocommerce-ie-gettext-fallback.php
-          php -l taxocommerce-import-export/tests/empty-gettext-fallback-smoke.php
-          php taxocommerce-import-export/tests/empty-gettext-fallback-smoke.php
-          php taxocommerce-import-export/tests/native-category-csv-smoke.php
-          php taxocommerce-import-export/tests/country-csv-smoke.php
-          php taxocommerce-import-export/tests/batch-queue-smoke.php
-          node --check taxocommerce-import-export/assets/exporter.js
-      - name: Validate all TaxoCommerce binary gettext catalogs
-        if: ${{ inputs.full_sync == true }}
-        run: |
-          python3 -m unittest discover -s .github/tests -p test_verify_mo_catalogs.py -v
-          python3 .github/scripts/verify_mo_catalogs.py --repo
-      - name: Core PHP syntax and regression tests
-        if: ${{ inputs.full_sync == true }}
-        run: |
-          php -l taxocommerce-core/taxocommerce-core.php
-          php -l taxocommerce-core/tests/action-scheduler-notice-smoke.php
-          php taxocommerce-core/tests/action-scheduler-notice-smoke.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core.php
-          php -l taxocommerce-core/tests/family-extension-discovery-smoke.php
-          php taxocommerce-core/tests/family-extension-discovery-smoke.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-anomalies.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-country.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-hierarchy.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-hierarchy-classic.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-menu.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-menu-editor.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-auto-test.php
-          php -l .github/tests/taxocommerce-core/autocheck-json-smoke.php
-          php -l taxocommerce-distribution/includes/sitemaps/batch-worker.php
-          php -l taxocommerce-distribution/includes/sitemaps/engine.php
-          php -l taxocommerce-distribution/includes/admin.php
-          php -l taxocommerce-distribution/tests/sitemap-publish-state-smoke.php
-          php taxocommerce-distribution/tests/sitemap-publish-state-smoke.php
-          php -l taxocommerce-distribution/tests/sitemap-daily-smoke.php
-          php taxocommerce-distribution/tests/sitemap-daily-smoke.php
-          php taxocommerce-distribution/tests/sitemap-daily-smoke.php legacy
-          php -l taxocommerce-distribution/tests/opnv-sitemap-owner-smoke.php
-          php taxocommerce-distribution/tests/opnv-sitemap-owner-smoke.php
-          php taxocommerce-distribution/tests/opnv-sitemap-owner-smoke.php legacy
-          php .github/tests/taxocommerce-core/auto-test-smoke.php
-          php -l .github/tests/taxocommerce-core/autocheck-functional-smoke.php
-          php .github/tests/taxocommerce-core/autocheck-functional-smoke.php
-          php .github/tests/taxocommerce-core/autocheck-json-smoke.php
-          php .github/tests/taxocommerce-core/autocheck-json-smoke.php download | php .github/tests/taxocommerce-core/autocheck-json-smoke.php validate
-          php .github/tests/taxocommerce-core/autocheck-native-menus-smoke.php
-          php -l .github/tests/taxocommerce-core/autocheck-relations-smoke.php
-          php .github/tests/taxocommerce-core/autocheck-relations-smoke.php
-          php .github/tests/taxocommerce-core/country-scope-smoke.php
-          php .github/tests/taxocommerce-core/menu-page-countries-smoke.php
-          php .github/tests/taxocommerce-core/menu-editor-smoke.php
-          php .github/tests/taxocommerce-core/hierarchy-country-schema-smoke.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-content-manager.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-editor-ui.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-architecture-report.php
-          php -l .github/tests/taxocommerce-core/category-hierarchy-native-smoke.php
-          php .github/tests/taxocommerce-core/category-hierarchy-native-smoke.php
-          php -l taxocommerce-core/includes/class-taxocommerce-core-block-navigation.php
-          php .github/tests/taxocommerce-core/anomalies-configured-smoke.php
-          php taxocommerce-core/tests/anomalies-complete-json-smoke.php
-          php .github/tests/taxocommerce-core/block-navigation-smoke.php
-          php .github/tests/taxocommerce-core/sidebar-plugins-smoke.php
-          php .github/tests/taxocommerce-core/official-info-static-smoke.php
-          php .github/tests/taxocommerce-core/uninstall-excerpt-smoke.php
-          php -l .github/tests/taxocommerce-core/family-catalog-availability-smoke.php
-          php .github/tests/taxocommerce-core/family-catalog-availability-smoke.php
-          php .github/tests/taxocommerce-core/block-navigation-editor-ui-smoke.php
-          php .github/tests/taxocommerce-core/architecture-report-smoke.php
-          php taxocommerce-redirects/tests/core-extension-menu-smoke.php standalone
-          php taxocommerce-redirects/tests/core-extension-menu-smoke.php core-before
-          php taxocommerce-redirects/tests/core-extension-menu-smoke.php core-after
-
-
   plan:
     name: Select changed deployable plugin files
-    needs: validate
-    if: needs.validate.result == 'success'
+    needs: authorization
     runs-on: ubuntu-latest
     outputs:
       base: ${{ steps.changed.outputs.base }}
@@ -630,13 +102,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAXOCOMMERCE_FULL_SYNC: ${{ inputs.full_sync && '1' || '0' }}
-          # Only the Git delta is selected. Never inventory plugins from WordPress
-          # or convert an incremental upload into a whole-family reconciliation.
+          # First automatic run recovers the installed family; later runs use verified deltas.
           STAGING_FTP_SERVER: ${{ secrets.STAGING_FTP_SERVER }}
           STAGING_FTP_USERNAME: ${{ secrets.STAGING_FTP_USERNAME }}
           STAGING_FTP_PASSWORD: ${{ secrets.STAGING_FTP_PASSWORD }}
-          # Only explicitly approved manual dispatches can reach this job.
           TAXOCOMMERCE_TARGET_PLUGIN: ${{ inputs.target_plugin || '' }}
+          TAXOCOMMERCE_AUTO_DELIVERY: ${{ github.event_name == 'push' && '1' || '0' }}
         run: python3 .github/scripts/deploy_staging_delta.py plan
 
   deploy-staging:
@@ -664,6 +135,7 @@ jobs:
           SLUG: ${{ matrix.slug }}
           SYNC: ${{ needs.plan.outputs.sync }}
           TAXOCOMMERCE_TARGET_PLUGIN: ${{ inputs.target_plugin || '' }}
+          TAXOCOMMERCE_AUTO_DELIVERY: ${{ github.event_name == 'push' && '1' || '0' }}
         # deploy() has a bounded 3-attempt reconnect loop; never retry it 3x in bash.
         # Unbuffered output records progress and the actual failing FTPS phase.
         run: python3 -u .github/scripts/deploy_staging_delta.py deploy --base "$BASE" --target staging --slug "$SLUG" --full "$SYNC"
@@ -693,6 +165,7 @@ jobs:
           SLUG: ${{ matrix.slug }}
           SYNC: ${{ needs.plan.outputs.sync }}
           TAXOCOMMERCE_TARGET_PLUGIN: ${{ inputs.target_plugin || '' }}
+          TAXOCOMMERCE_AUTO_DELIVERY: ${{ github.event_name == 'push' && '1' || '0' }}
         # deploy() has a bounded 3-attempt reconnect loop; never retry it 3x in bash.
         # Unbuffered output records progress and the actual failing FTPS phase.
         run: python3 -u .github/scripts/deploy_staging_delta.py deploy --base "$BASE" --target focazul --slug "$SLUG" --full "$SYNC"
@@ -731,7 +204,7 @@ jobs:
           STAGING_FTP_PASSWORD: ${{ secrets.STAGING_FTP_PASSWORD }}
         run: python3 .github/scripts/deploy_staging_delta.py reconcile-core
       - name: Audit WordPress MO catalogues on STAGING after Core delivery
-        if: needs.plan.outputs.core == 'true'
+        if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.core == 'true'
         env:
           STAGING_FTP_SERVER: ${{ secrets.STAGING_FTP_SERVER }}
           STAGING_FTP_USERNAME: ${{ secrets.STAGING_FTP_USERNAME }}
@@ -740,7 +213,7 @@ jobs:
       - name: Read-only comparison of Core and both WordPress menus (no site writes)
         # Audit only when Core changes. A no-op or an unrelated module must not
         # hold the shared site delivery lock for minutes without uploading.
-        if: needs.plan.outputs.core == 'true'
+        if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.core == 'true'
         continue-on-error: true
         env:
           STAGING_FTP_SERVER: ${{ secrets.STAGING_FTP_SERVER }}

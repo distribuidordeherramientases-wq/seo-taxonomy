@@ -58,6 +58,60 @@ class DeltaTests(unittest.TestCase):
                                return_value=io.BytesIO(json.dumps(payload).encode())):
             with mock.patch.object(module.subprocess, 'run', return_value=mock.Mock(returncode=0)):
                 self.assertEqual(module.last_successful_base('owner/repo', 'a' * 40, 'token'), manual_sha)
+    def test_automatic_baseline_ignores_old_and_manual_deliveries(self):
+        import io
+        import json
+        def run(sha, name, event):
+            return dict(head_sha=sha, name=name, event=event, head_branch="staging",
+                        status="completed", conclusion="success")
+        old = run("a" * 40, "Old scoped workflow", "push")
+        manual = run("b" * 40, module.AUTOMATIC_WORKFLOW, "workflow_dispatch")
+        valid = run("c" * 40, module.AUTOMATIC_WORKFLOW, "push")
+        for runs, expected in (([manual, old], None), ([manual, old, valid], "c" * 40)):
+            with mock.patch.object(module.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps({"workflow_runs": runs}).encode())):
+                with mock.patch.object(module.subprocess, "run", return_value=mock.Mock(returncode=0)):
+                    self.assertEqual(module.last_successful_base("shop/test", "d" * 40, "token", automatic=True), expected)
+
+    def test_automatic_recovers_existing_family_and_later_changed_modules(self):
+        import json
+        import os
+        with tempfile.TemporaryDirectory() as root:
+            original = os.getcwd()
+            os.chdir(root)
+            try:
+                for slug in ("taxocommerce-images", "taxocommerce-templates", "taxocommerce-core", "taxocommerce-connections", module.BOOKINGS_PILOT):
+                    Path(slug).mkdir()
+                    (Path(slug) / (slug + ".php")).write_text("<?php")
+                output = Path(root) / "output"
+                with mock.patch.dict(os.environ, {
+                    "GITHUB_REPOSITORY": "shop/test", "GITHUB_TOKEN": "fake",
+                    "GITHUB_OUTPUT": str(output), "TAXOCOMMERCE_AUTO_DELIVERY": "1",
+                    "TAXOCOMMERCE_FULL_SYNC": "0", "TAXOCOMMERCE_TARGET_PLUGIN": "",
+                }):
+                    for baseline, expected in ((None, ["taxocommerce-core", "taxocommerce-images", "taxocommerce-templates"]),
+                                               ("b" * 40, ["taxocommerce-images", "taxocommerce-templates"])):
+                        output.write_text("")
+                        with mock.patch.object(module, "git", return_value=b"a" * 40):
+                            with mock.patch.object(module, "last_successful_base", return_value=baseline):
+                                with mock.patch.object(module, "changed_files", return_value={
+                                    "taxocommerce-images": ["taxocommerce-images.php"],
+                                    "taxocommerce-templates": ["taxocommerce-templates.php"],
+                                }):
+                                    module.plan()
+                        data = dict(line.split("=", 1) for line in output.read_text().splitlines())
+                        self.assertEqual(json.loads(data["slugs"]), expected)
+                        self.assertEqual(data["sync"], "true")
+                    for site in ("staging", "focazul"):
+                        ftp = mock.Mock()
+                        ftp.cwd.side_effect = module.ftplib.error_perm("550 absent")
+                        module.upload_plugin(ftp, site, "taxocommerce-tasks", ["taxocommerce-tasks.php"], required=False)
+                        ftp.mkd.assert_not_called()
+                        ftp.storbinary.assert_not_called()
+                        with self.assertRaises(RuntimeError):
+                            module.upload_plugin(ftp, site, "taxocommerce-core", ["taxocommerce-core.php"], required=True)
+            finally:
+                os.chdir(original)
+
     def test_delivery_baseline_rejects_pr_only_success(self):
         import io
         import json
@@ -952,9 +1006,9 @@ class DeltaTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-suppliers")
 
-    def test_staging_only_workflow_requires_manual_approval(self):
+    def test_staging_push_and_manual_workflow(self):
         workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/deploy-staging.yml").read_text()
-        self.assertNotIn("\n  push:\n", workflow)
+        self.assertIn("\n  push:\n    branches: [staging]", workflow)
         self.assertNotIn("\n  pull_request:\n", workflow)
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("approve_deploy:", workflow)

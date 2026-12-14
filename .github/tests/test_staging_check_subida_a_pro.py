@@ -20,7 +20,7 @@ class GatedPipelineContract(unittest.TestCase):
         cls.check = CHECK.read_text(encoding="utf-8")
         cls.pro = PRO.read_text(encoding="utf-8")
 
-    def test_staging_manual_only_and_three_phase_requires_manual_pro_approval(self):
+    def test_staging_automatic_and_three_phase_requires_manual_pro_approval(self):
         self.assertIn("workflow_dispatch:", self.pipeline)
         self.assertNotIn("  push:", self.pipeline)
         self.assertIn("inputs.deploy_pro == true", self.pipeline)
@@ -33,8 +33,8 @@ class GatedPipelineContract(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", self.staging)
         self.assertIn("git ls-remote origin refs/heads/staging", self.pipeline)
         self.assertIn("needs.preflight.outputs.current == 'true'", self.pipeline)
-        # Neither a merge nor a PR can authorize deployment.
-        self.assertNotIn("\n  push:\n", self.staging)
+        # STAGING merges authorize test delivery, never PRO.
+        self.assertIn("\n  push:\n    branches: [staging]", self.staging)
         self.assertNotIn("\n  pull_request:\n", self.staging)
         self.assertIn("workflow_call:", self.staging)
         self.assertIn("workflow_dispatch:", self.staging)
@@ -62,8 +62,8 @@ class GatedPipelineContract(unittest.TestCase):
         self.assertIn('approve_deploy:', scoped)
         self.assertIn('    needs: authorization', scoped)
         self.assertIn("APPROVED: ${{ inputs.approve_deploy }}", scoped)
-        self.assertIn("if [ \"$SOURCE_EVENT\" != 'workflow_dispatch' ]", self.staging)
-        self.assertIn("if [ \"$APPROVED\" != 'true' ]", self.staging)
+        self.assertIn("if [ \"$SOURCE_EVENT\" != 'push' ] && [ \"$SOURCE_EVENT\" != 'workflow_dispatch' ]", self.staging)
+        self.assertIn("if [ \"$SOURCE_EVENT\" != 'push' ] && [ \"$APPROVED\" != 'true' ]", self.staging)
         self.assertIn("refs/heads/staging", scoped)
 
     def test_plugin_check_does_not_monopolize_the_ftp_delivery_lock(self):
