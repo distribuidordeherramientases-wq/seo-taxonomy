@@ -244,49 +244,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo systemctl start mysql
-          php -m | grep -qi '^mysqli
-        uses: wordpress/plugin-check-action@v1
-        with:
-          build-dir: ./build/${{ steps.package.outputs.target_slug }}
-          slug: ${{ steps.package.outputs.target_slug }}
-          wp-version: latest
-          ignore-warnings: false
-          ignore-errors: false
-          strict: true
-      - name: Preserve checked ZIP, checksum and exact source revision
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: wordpress-plugin-check-${{ matrix.plugin }}-${{ github.run_id }}
-          path: |
-            ${{ matrix.plugin }}-plugin-check.zip
-            ${{ matrix.plugin }}-plugin-check.sha256
-            ${{ matrix.plugin }}-plugin-check-source.txt
-          retention-days: 30
-          if-no-files-found: warn
-
-  gate:
-    name: Plugin Check / gate
-    if: always()
-    needs: [select, plugin-check]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require every selected plugin to pass
-        env:
-          SELECT: ${{ needs.select.result }}
-          COUNT: ${{ needs.select.outputs.count }}
-          CHECK: ${{ needs.plugin-check.result }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$SELECT" = success
-          if [ "$COUNT" = 0 ]; then
-            echo "No changed plugin code in this PR."
-          else
-            test "$CHECK" = success
-            echo "All selected plugins passed the official WordPress Plugin Check."
-          fi
-
+          php -m | grep -qix mysqli
           php taxocommerce-reset/tests/fast-mysql-smoke.php
       - name: Official WordPress Plugin Check - errors and warnings must pass
         uses: wordpress/plugin-check-action@v1
