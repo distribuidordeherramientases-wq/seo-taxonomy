@@ -351,7 +351,12 @@ final class TCV_Classifier_Batch {
                         }
                     }
                     $report = class_exists( '\TaxoCommerce\Auditor\Runner', false ) ? \TaxoCommerce\Auditor\Runner::report( 'products' ) : array();
-                    $approval = TCV_Local_Enrichment::approval_selection( $report, $run, $keys );
+                    $confirm = isset( $_POST['local_confirm'] ) && is_string( $_POST['local_confirm'] ) && '1' === sanitize_key( wp_unslash( $_POST['local_confirm'] ) );
+                    $all = isset( $_POST['local_approve_all'] ) && is_string( $_POST['local_approve_all'] ) && '1' === sanitize_key( wp_unslash( $_POST['local_approve_all'] ) );
+                    if ( $all ) {
+                        $keys = array_keys( array_slice( TCV_Local_Enrichment::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true ) );
+                    }
+                    $approval = $confirm ? TCV_Local_Enrichment::approval_selection( $report, $run, $keys ) : array();
                     if ( ! $approval ) {
                         self::release_write_guard( $start_guard );
                         wp_die( esc_html__( 'La propuesta no está disponible para aprobar.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
