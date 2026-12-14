@@ -263,7 +263,7 @@ final class TCV_Local_Enrichment {
         $block = self::audit_block_reason( array( 'status' => 'inspected', 'findings' => $findings ) );
         if ( '' !== $block ) {
             foreach ( $findings as &$finding ) {
-                if ( 'local_available' === ( $finding['local_enrichment']['state'] ?? '' ) ) {
+                if ( 'exact_local_v1' === ( $finding['local_enrichment']['approval_policy'] ?? '' ) && 'local_available' === ( $finding['local_enrichment']['state'] ?? '' ) ) {
                     $finding['local_enrichment']['state'] = 'manual_review';
                     $finding['local_enrichment']['approval_block'] = $block;
                     foreach ( $finding['local_enrichment']['proposals'] as &$proposal ) {
@@ -1049,6 +1049,17 @@ final class TCV_Local_Enrichment {
     }
 
     public static function render_plan_action( $row, $report ) {
+        if ( ! current_user_can( 'manage_options' ) || 'product' !== ( $row['entity_type'] ?? '' ) ) {
+            return;
+        }
+        $local = $row['local_enrichment'] ?? array();
+        if ( 'vocabulary' !== ( $local['provider'] ?? '' ) ) {
+            return;
+        }
+        if ( 'needs_evidence' === ( $local['state'] ?? '' ) ) {
+            echo '<p><small>' . esc_html__( 'Pendiente de evidencia adicional; no se ha consultado IA.', 'taxocommerce-vocabulary-pro' ) . '</small></p>';
+            return;
+        }
         self::render_local_approval( $report, $row );
     }
 
