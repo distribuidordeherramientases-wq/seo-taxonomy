@@ -391,10 +391,7 @@ final class TCV_Portable {
             // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One prepared ID for each generated %d placeholder.
             $values = $wpdb->get_results( $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Generated placeholders only; all identifiers and IDs are prepared.
-                "SELECT ov.object_id AS product_id,v.semantic_group,v.slug,v.label,ov.source,ov.confidence,ov.status
-                 FROM %i ov INNER JOIN %i v ON v.id=ov.vocabulary_id
-                 WHERE ov.object_type='product' AND ov.object_id IN ($placeholders)
-                 ORDER BY ov.object_id,v.semantic_group,v.slug", array_merge( array( $t['objects'], $t['vocabulary'] ), $ids )
+                "SELECT ov.object_id AS product_id,v.semantic_group,v.slug,v.label,ov.source,ov.confidence,ov.status FROM %i ov INNER JOIN %i v ON v.id=ov.vocabulary_id WHERE ov.object_type='product' AND ov.object_id IN ($placeholders) ORDER BY ov.object_id,v.semantic_group,v.slug", array_merge( array( $t['objects'], $t['vocabulary'] ), $ids )
             ), ARRAY_A );
             if ( $wpdb->last_error || ! is_array( $values ) ) {
                 throw new RuntimeException( 'semantic_export' );
@@ -409,9 +406,7 @@ final class TCV_Portable {
             // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One prepared ID for each generated %d placeholder.
             $values = $wpdb->get_results( $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Generated placeholders only; all identifiers and IDs are prepared.
-                "SELECT pa.product_id,a.slug AS attribute_slug,t.slug AS term_slug,pa.valor_texto,pa.valor_numero,pa.valor_numero_max,pa.unidad,pa.valor_original,pa.orden
-                 FROM %i pa INNER JOIN %i a ON a.id=pa.atributo_id LEFT JOIN %i t ON t.id=pa.termino_id
-                 WHERE pa.product_id IN ($placeholders) ORDER BY pa.product_id,pa.orden,pa.id",
+                "SELECT pa.product_id,a.slug AS attribute_slug,t.slug AS term_slug,pa.valor_texto,pa.valor_numero,pa.valor_numero_max,pa.unidad,pa.valor_original,pa.orden FROM %i pa INNER JOIN %i a ON a.id=pa.atributo_id LEFT JOIN %i t ON t.id=pa.termino_id WHERE pa.product_id IN ($placeholders) ORDER BY pa.product_id,pa.orden,pa.id",
                 array_merge( array( $t['product_att'], $t['attributes'], $t['terms'] ), $ids )
             ), ARRAY_A );
             if ( $wpdb->last_error || ! is_array( $values ) ) {
