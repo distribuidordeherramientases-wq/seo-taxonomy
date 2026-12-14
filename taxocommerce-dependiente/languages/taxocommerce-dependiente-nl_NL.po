@@ -2505,3 +2505,27 @@ msgstr "Leren en doorlopend onderhoud kunnen veel CPU en geheugen verbruiken, vo
 #: includes/class-tcd-auto-test.php
 msgid "Academy is running without a scheduled tick. Check WP-Cron and the last saved progress."
 msgstr "De Academie draait zonder geplande verwerkingsstap. Controleer WP-Cron en de laatst opgeslagen voortgang."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "L2: integridad del inventario"
+msgstr "L2: integriteit van de inventaris"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "L2: campos verificados / presentes; vacíos aparte"
+msgstr "L2: geverifieerde / aanwezige velden; lege velden afzonderlijk"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "Campos vacíos"
+msgstr "Lege velden"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "En la columna Calidad verás el porcentaje obtenido y el mínimo de la lección. L2 verifica huellas por campo mediante muestreo, sin preguntas ni ranking. L9 examina necesidades y resultados."
+msgstr "De kolom Kwaliteit toont het resultaat en de minimumwaarde per les. L2 controleert veldvingerafdrukken via een steekproef, zonder vragen of rangschikking. L9 onderzoekt behoeften en resultaten."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "TaxoCommerce_Dependiente_Intelligence verifica la integridad del inventario en L2 y conserva las métricas de ranking en las lecciones que las necesitan."
+msgstr "TaxoCommerce_Dependiente_Intelligence controleert de inventarisintegriteit in L2 en behoudt rangschikkingsstatistieken in lessen die deze nodig hebben."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "El responsable del catálogo decide el porcentaje mínimo de calidad de cada lección (0–100 %). L2 mide integridad; las lecciones de búsqueda miden ranking. Se conservan los valores configurados."
+msgstr "De catalogusbeheerder stelt het minimale kwaliteitspercentage voor elke les in (0–100%). L2 meet integriteit; zoeklessen meten rangschikking. Ingestelde waarden blijven behouden."

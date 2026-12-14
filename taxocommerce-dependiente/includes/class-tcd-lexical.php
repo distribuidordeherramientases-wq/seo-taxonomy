@@ -85,7 +85,7 @@ final class TaxoCommerce_Dependiente_Lexical {
      * Prefer technical quantities and text absent from the title, even at the
      * end of a description; include a title anchor to reduce generic ambiguity.
      */
-    public static function snapshot( $fields ) {
+    public static function snapshot( $fields, $with_probes = true ) {
         $out = array( 'revision'=>self::REVISION, 'fields'=>array(), 'probes'=>array() );
         $title = self::normalize( $fields['title'] ?? '' );
         $title_words = self::meaningful( $title );
@@ -96,7 +96,7 @@ final class TaxoCommerce_Dependiente_Lexical {
             $words = self::meaningful( $normalized );
             if ( '' === $normalized ) continue;
             $out['fields'][$field] = array( 'hash'=>hash('sha256',$normalized), 'bytes'=>strlen((string)$text), 'terms'=>count($words) );
-            if ( ! $words ) continue;
+            if ( ! $with_probes || ! $words ) continue;
             $probe = '';
             if ( 'sku' === $field ) {
                 // Invalid imported placeholders do not become exam questions.

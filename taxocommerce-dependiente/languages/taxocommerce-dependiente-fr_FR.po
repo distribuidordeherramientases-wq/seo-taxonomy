@@ -2505,3 +2505,27 @@ msgstr "L’apprentissage et la maintenance continue peuvent consommer beaucoup 
 #: includes/class-tcd-auto-test.php
 msgid "Academy is running without a scheduled tick. Check WP-Cron and the last saved progress."
 msgstr "L’Académie fonctionne sans tâche planifiée. Vérifiez WP-Cron et la dernière progression enregistrée."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "L2: integridad del inventario"
+msgstr "L2 : intégrité de l’inventaire"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "L2: campos verificados / presentes; vacíos aparte"
+msgstr "L2 : champs vérifiés / présents ; champs vides séparés"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "Campos vacíos"
+msgstr "Champs vides"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "En la columna Calidad verás el porcentaje obtenido y el mínimo de la lección. L2 verifica huellas por campo mediante muestreo, sin preguntas ni ranking. L9 examina necesidades y resultados."
+msgstr "La colonne Qualité indique le résultat et le minimum de chaque leçon. L2 vérifie les empreintes des champs par échantillonnage, sans questions ni classement. L9 examine les besoins et les résultats."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "TaxoCommerce_Dependiente_Intelligence verifica la integridad del inventario en L2 y conserva las métricas de ranking en las lecciones que las necesitan."
+msgstr "TaxoCommerce_Dependiente_Intelligence vérifie l’intégrité de l’inventaire en L2 et conserve les métriques de classement dans les leçons qui en ont besoin."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "El responsable del catálogo decide el porcentaje mínimo de calidad de cada lección (0–100 %). L2 mide integridad; las lecciones de búsqueda miden ranking. Se conservan los valores configurados."
+msgstr "Le responsable du catalogue fixe le pourcentage minimal de qualité de chaque leçon (0–100 %). L2 mesure l’intégrité ; les leçons de recherche mesurent le classement. Les valeurs configurées sont conservées."

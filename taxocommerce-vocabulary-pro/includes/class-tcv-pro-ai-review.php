@@ -899,6 +899,19 @@ final class TCV_Pro_AI_Review {
         echo '<li>' . esc_html__( 'Corrección semántica', 'taxocommerce-vocabulary-pro' ) . '</li>';
         echo '<li>' . esc_html__( 'Homogeneidad con el tipo de producto', 'taxocommerce-vocabulary-pro' ) . '</li>';
         echo '</ul><p>' . esc_html__( 'Dos notas independientes de 0 a 100. Son valoraciones orientativas, no porcentajes de datos verificados. Los datos no evaluables no reciben una nota. El Auditor local conserva su propia valoración.', 'taxocommerce-vocabulary-pro' ) . '</p></details>';
+        $prefill = array();
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only prefill; no job is created until the existing nonce-protected form is submitted.
+        $audit_mode = isset( $_GET['audit_selection'] ) && is_string( $_GET['audit_selection'] ) ? sanitize_key( wp_unslash( $_GET['audit_selection'] ) ) : '';
+        $audit_run = isset( $_GET['audit_run'] ) && is_string( $_GET['audit_run'] ) ? sanitize_text_field( wp_unslash( $_GET['audit_run'] ) ) : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+        if ( in_array( $audit_mode, array( 'candidates', 'block' ), true ) && class_exists( '\TaxoCommerce\Auditor\Runner', false ) ) {
+            $report = \TaxoCommerce\Auditor\Runner::report( 'products' );
+            if ( $audit_run && $audit_run === ( $report['source_run_id'] ?? $report['completed_gmt'] ?? '' ) ) {
+                $prefill = 'candidates' === $audit_mode ? \TaxoCommerce\Auditor\Runner::ai_candidates( $report ) : (array) ( $report['review_ids'] ?? array() );
+                $prefill = array_slice( array_values( array_unique( array_filter( array_map( 'absint', $prefill ) ) ) ), 0, 50 );
+            }
+            echo '<p>' . esc_html( $prefill ? __( 'Selección preparada a partir del informe de Auditor. Revisa los IDs antes de confirmar.', 'taxocommerce-vocabulary-pro' ) : __( 'El informe de Auditor ha cambiado o no contiene candidatos. Vuelve a abrir el plan.', 'taxocommerce-vocabulary-pro' ) ) . '</p>';
+        }
         self::form_begin( 'start' );
         echo '<p><label>' . esc_html__( 'Categoría', 'taxocommerce-vocabulary-pro' ) . ' ';
         wp_dropdown_categories( array( 'taxonomy' => 'product_cat', 'name' => 'review_category', 'hide_empty' => false, 'hierarchical' => true, 'show_option_all' => __( 'Todas las categorías', 'taxocommerce-vocabulary-pro' ) ) );
@@ -915,8 +928,8 @@ final class TCV_Pro_AI_Review {
             echo '<option value="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</option>';
         }
         echo '</select></label></p><p>' . esc_html__( 'Si introduces IDs explícitos, tienen prioridad sobre la categoría y el orden.', 'taxocommerce-vocabulary-pro' ) . '</p>';
-        echo '<p><label>' . esc_html__( 'Máximo de productos (1-50)', 'taxocommerce-vocabulary-pro' ) . ' <input type="number" min="1" max="50" name="review_limit" value="10"></label></p>';
-        echo '<p><label>' . esc_html__( 'IDs separados por comas (opcional; vacío = primeros productos publicados)', 'taxocommerce-vocabulary-pro' ) . '<br><textarea name="review_ids" rows="2" cols="65"></textarea></label></p>';
+        echo '<p><label>' . esc_html__( 'Máximo de productos (1-50)', 'taxocommerce-vocabulary-pro' ) . ' <input type="number" min="1" max="50" name="review_limit" value="' . esc_attr( (string) ( $prefill ? count( $prefill ) : 10 ) ) . '"></label></p>';
+        echo '<p><label>' . esc_html__( 'IDs separados por comas (opcional; vacío = primeros productos publicados)', 'taxocommerce-vocabulary-pro' ) . '<br><textarea name="review_ids" rows="2" cols="65">' . esc_textarea( implode( ',', $prefill ) ) . '</textarea></label></p>';
         submit_button( __( 'Preparar selección (sin coste)', 'taxocommerce-vocabulary-pro' ) );
         echo '</form>';
         $job = self::job();

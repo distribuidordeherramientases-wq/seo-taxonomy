@@ -106,6 +106,7 @@ try {
     link( WP_CONTENT_DIR . '/uploads/2026/12/original.jpg', WP_CONTENT_DIR . '/uploads/2026/12/hard.jpg' );
     $state = inventory_method( 'begin', 1 );
     inventory_check( 0 === $state['visited'], 'Starting creates only a cursor, no walk' );
+    inventory_check( null === inventory_method( 'summary', null )['media_size'] && null === inventory_method( 'summary', $state )['media_size'], 'Unmeasured Media never displays a fabricated zero' );
     $first = inventory_method( 'advance', $state, 1 );
     inventory_check( 'running' === $first['status'] && $first['visited'] <= 100 && $first['sequence'] === 1, 'Speed 1 is bounded and resumable' );
     $done = inventory_complete( $first );
@@ -117,6 +118,8 @@ try {
     inventory_check( 17 === $totals['plugins']['bytes'] && 11 === $totals['mu-plugins']['bytes'] && 13 === $totals['themes']['bytes'], 'Plugin/theme roots counted exactly once' );
     inventory_check( 508 === $done['groups']['uploads']['dir:2026']['bytes'] && 508 === $done['groups']['uploads']['dir:2026/12']['bytes'], 'Inclusive year/month folder totals' );
     $report = inventory_method( 'summary', $done );
+    inventory_check( '23 B' === $report['media_size'], 'Visible Media size uses existing image bytes including thumbnails, not all uploads' );
+    inventory_check( false === strpos( file_get_contents( dirname( __DIR__ ) . '/includes/class-taxocommerce-system-check-storage-inventory.php' ), 'id="tcs-storage-inventory-media-size" hidden' ), 'Media size is not hidden' );
     inventory_check( 591 === $report['total']['bytes'] && ! isset( $report['stack'], $report['root_hash'] ) && false === strpos( json_encode( $report ), $fixture ), 'Global logical bytes are not double counted; no private paths or cursor in JSON' );
     inventory_check( is_file( $fixture . '/outside/secret.png' ) && 10 === filesize( WP_CONTENT_DIR . '/uploads/2026/12/original.jpg' ) && is_link( WP_CONTENT_DIR . '/uploads/escape' ), 'Metadata-only scan did not change files or follow links' );
     $pending = inventory_method( 'begin', 1 );

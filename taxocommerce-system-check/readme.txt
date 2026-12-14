@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.68
+Stable tag: 0.2.69
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.69 =
+* Show a single visible Media size (images including thumbnails) above the existing storage inventory, using its saved image-byte total and updating from the same batches. Display an unmeasured dash, not a false zero; clarify the existing analysis button. No new scanner, data changes, automatic tasks or changes to cleanup. Issue #3639.
 
 = 0.2.68 =
 * Add a separate, read-only on-demand storage inventory: measure logical bytes, files, directories and symbolic links in configured WordPress uploads, plugins, MU-plugins, themes and other wp-content folders without double-counting nested roots. Show image files including thumbnails, other uploads, inclusive two-level folder breakdowns and estimated inode counts; disclose hardlinks, omissions, scope and limits. Browser-driven bounded batches with five speeds, explicit pause/resume, private expiring per-user/site state and stale-cursor protection. Multisite scans only current-site uploads. Preserve the existing cleanup and log rotation unchanged; no filesystem writes or deletion, no scheduled scans. Issue #3623.

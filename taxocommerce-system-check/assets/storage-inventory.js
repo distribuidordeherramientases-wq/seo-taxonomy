@@ -27,6 +27,8 @@
     }
     function render() {
         status.textContent = (!running && state.status === 'running' ? config.paused + ' — ' : '') + state.message;
+        var mediaSize = control('media-size');
+        if (mediaSize) { mediaSize.textContent = state.media_size == null ? '—' : state.media_size; }
         limited.hidden = !state.groups_limited;
         limited.textContent = config.limited;
         media.hidden = !state.media.length;

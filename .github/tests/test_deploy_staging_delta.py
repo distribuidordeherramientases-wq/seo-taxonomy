@@ -118,10 +118,36 @@ class DeltaTests(unittest.TestCase):
                 with mock.patch.object(module, "plugin_source_files", side_effect=AssertionError("No complete plugin inspection")):
                     self.assertEqual(module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-images"), ["taxocommerce-images.php"])
                 delta.assert_called_once_with("a" * 40, "b" * 40, selected_slug=None)
-            with mock.patch.object(module, "deploy", side_effect=[RuntimeError("FTP error"), None]) as copy:
+            ftp = mock.Mock()
+            ftp.pwd.return_value = "/"
+            changes = {"taxocommerce-images": ["taxocommerce-images.php"], "taxocommerce-core": ["core.php"]}
+            with mock.patch.object(module, "git", return_value=b"b" * 40), mock.patch.object(module, "changed_files", return_value=changes), mock.patch.object(module, "open_delivery_session", return_value=ftp) as connect, mock.patch.object(module, "upload_plugin", side_effect=[RuntimeError("File error"), None]) as copy:
                 with self.assertRaises(RuntimeError):
-                    module.deploy_many("a" * 40, "staging", ["taxocommerce-core", "taxocommerce-images"])
+                    module.deploy_many("a" * 40, "staging", ["taxocommerce-images", "taxocommerce-core"])
+                connect.assert_called_once_with("staging")
                 self.assertEqual(copy.call_count, 2)
+                self.assertEqual([call.args[2] for call in copy.call_args_list], ["taxocommerce-core", "taxocommerce-images"])
+                self.assertEqual(ftp.cwd.call_count, 2)
+                ftp.close.assert_called_once()
+            with mock.patch.object(module, "git", return_value=b"b" * 40), mock.patch.object(module, "changed_files", return_value=changes), mock.patch.object(module, "open_delivery_session", side_effect=RuntimeError("FTP timeout")) as connect, mock.patch.object(module, "upload_plugin") as copy:
+                with self.assertRaises(RuntimeError):
+                    module.deploy_many("a" * 40, "staging", list(changes))
+                connect.assert_called_once_with("staging")
+                copy.assert_not_called()
+            with mock.patch.object(module, "open_delivery_session") as connect:
+                with self.assertRaises(ValueError):
+                    module.deploy_many("a" * 40, "pro", list(changes))
+                connect.assert_not_called()
+
+    def test_agile_session_connect_timeout_has_three_attempts_total(self):
+        with mock.patch.dict("os.environ", {"STAGING_FTP_SERVER": "example.test", "STAGING_FTP_USERNAME": "test", "STAGING_FTP_PASSWORD": "fake"}):
+            with mock.patch.object(module.ftplib, "FTP_TLS") as factory, mock.patch.object(module.time, "sleep"):
+                factory.return_value.connect.side_effect = TimeoutError("timed out")
+                with self.assertRaisesRegex(RuntimeError, "no further plugin connections"):
+                    module.open_delivery_session("staging")
+                self.assertEqual(factory.call_count, 3)
+                self.assertEqual(factory.return_value.connect.call_count, 3)
+                factory.return_value.login.assert_not_called()
 
     def test_delivery_baseline_rejects_pr_only_success(self):
         import io
@@ -920,6 +946,38 @@ class DeltaTests(unittest.TestCase):
                 module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-core")
             with self.assertRaises(ValueError):
                 module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-system-check", full=True)
+
+    def test_reset_first_install_only_staging_and_entrypoint_last(self):
+        import os
+        slug = module.RESET_STAGING
+        with mock.patch.dict("os.environ", {"TAXOCOMMERCE_AUTO_DELIVERY": "1", "TAXOCOMMERCE_TARGET_PLUGIN": ""}):
+            ftp = mock.Mock()
+            module.upload_plugin(ftp, "focazul", slug, [], False)
+            ftp.cwd.assert_not_called()
+            with mock.patch.object(module, "open_delivery_session") as connect:
+                module.deploy_many("a" * 40, "focazul", [slug])
+                connect.assert_not_called()
+            with self.assertRaises(ValueError):
+                module.upload_plugin(ftp, "pro", "taxocommerce-other", [], False)
+            with tempfile.TemporaryDirectory() as temp:
+                previous = os.getcwd()
+                os.chdir(temp)
+                try:
+                    folder = Path(slug)
+                    folder.mkdir()
+                    for name in (slug + ".php", "z-dependency.php"):
+                        (folder / name).write_bytes(b"<?php")
+                    ftp = mock.Mock()
+                    ftp.cwd.side_effect = [module.ftplib.error_perm("550 absent")] + [None] * 10
+                    ftp.pwd.return_value = "/staging/wp-content/plugins/" + slug
+                    names = [slug + ".php", "z-dependency.php"]
+                    digest = module.hashlib.sha256(b"<?php").hexdigest()
+                    with mock.patch.object(module, "plugin_source_files", return_value=names), mock.patch.object(module, "existing_file_hash", side_effect=[None, digest, None, digest]):
+                        module.upload_plugin(ftp, "staging", slug, names, True)
+                    ftp.mkd.assert_called_once_with(slug)
+                    self.assertEqual([call.args[1] for call in ftp.rename.call_args_list], ["z-dependency.php", slug + ".php"])
+                finally:
+                    os.chdir(previous)
 
     def test_scoped_images_only_existing_staging_installation(self):
         import json

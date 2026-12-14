@@ -2505,3 +2505,27 @@ msgstr "Lernen und kontinuierliche Wartung können insbesondere bei großen Kata
 #: includes/class-tcd-auto-test.php
 msgid "Academy is running without a scheduled tick. Check WP-Cron and the last saved progress."
 msgstr "Die Akademie läuft ohne geplanten Verarbeitungsschritt. Prüfen Sie WP-Cron und den zuletzt gespeicherten Fortschritt."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "L2: integridad del inventario"
+msgstr "L2: Integrität des Inventars"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "L2: campos verificados / presentes; vacíos aparte"
+msgstr "L2: geprüfte / vorhandene Felder; leere Felder separat"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "Campos vacíos"
+msgstr "Leere Felder"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "En la columna Calidad verás el porcentaje obtenido y el mínimo de la lección. L2 verifica huellas por campo mediante muestreo, sin preguntas ni ranking. L9 examina necesidades y resultados."
+msgstr "Die Spalte Qualität zeigt das Ergebnis und den Mindestwert jeder Lektion. L2 prüft Feldfingerabdrücke anhand einer Stichprobe, ohne Fragen oder Ranking. L9 prüft Bedürfnisse und Ergebnisse."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "TaxoCommerce_Dependiente_Intelligence verifica la integridad del inventario en L2 y conserva las métricas de ranking en las lecciones que las necesitan."
+msgstr "TaxoCommerce_Dependiente_Intelligence prüft die Integrität des Inventars in L2 und behält Ranking-Metriken für die Lektionen bei, die sie benötigen."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "El responsable del catálogo decide el porcentaje mínimo de calidad de cada lección (0–100 %). L2 mide integridad; las lecciones de búsqueda miden ranking. Se conservan los valores configurados."
+msgstr "Der Katalogverantwortliche legt den Mindestqualitätswert jeder Lektion fest (0–100 %). L2 misst Integrität; Suchlektionen messen Ranking. Konfigurierte Werte bleiben erhalten."

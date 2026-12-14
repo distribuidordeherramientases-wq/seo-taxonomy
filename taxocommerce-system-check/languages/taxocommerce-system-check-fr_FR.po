@@ -4000,3 +4000,12 @@ msgstr "Multisite : seuls les uploads du site actuel sont mesurés ; les répert
 #: includes/class-taxocommerce-system-check-user-guide.php
 msgid "Analyze folders"
 msgstr "Analyser les dossiers"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Media"
+msgstr "Médias"
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Analyze Media and folders"
+msgstr "Analyser les médias et dossiers"

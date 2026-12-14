@@ -238,6 +238,14 @@ jobs:
             "$PLUGIN" "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$PLUGIN-plugin-check-source.txt"
           echo "## Plugin Check: $PLUGIN" >> "$GITHUB_STEP_SUMMARY"
           echo "Candidate SHA: \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Reset real SQL regression on disposable local MySQL
+        if: matrix.plugin == 'taxocommerce-reset'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo systemctl start mysql
+          php -m | grep -qix mysqli
+          php taxocommerce-reset/tests/fast-mysql-smoke.php
       - name: Official WordPress Plugin Check - errors and warnings must pass
         uses: wordpress/plugin-check-action@v1
         with:

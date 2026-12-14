@@ -1,3 +1,7 @@
+## [0.1.21] — 2026-12-14 — Informes coherentes de Auditor y selección IA (#3648)
+
+* Unified product audit reports (#3648): the combined audit/improvement worker accumulates final per-product inspections from the existing durable log, with bounded report samples; use the verified post-change inspection, or the initial inspection only when no writes occurred. Publish the newest completed report for KPIs and all views while retaining the independent read-only report and history. Unavailable inspections are not clean results; distinguish informational findings and identify the run and its per-product scope (global duplicate checks remain exclusive to read-only audits). Full plan/findings JSON streams the same durable log, including completion status. Recover older completed runs up to 250 products without re-auditing. The plan can prefill up to 50 semantic candidates or the inspected block in existing v5 review, without calling AI or modifying products. No new tables, classifier rules or AI contract changes.
+
 ## [0.1.20] — 2026-12-13 — Contabilización del Clasificador (#3614)
 
 * Classifier approval (#3614): distinguish reviewed products from proposal results, count candidates excluded by existing eligibility rules, and show unreconciled historical totals without resetting approval progress or claiming they are pending. Preserve canonical writes and safety guards.
