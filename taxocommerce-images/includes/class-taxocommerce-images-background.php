@@ -74,17 +74,19 @@ final class TaxoCommerce_Images_Background {
 		if ( self::assignment_mode( $mode ) ) {
 			return self::start_assignment( $mode, $actor_id );
 		}
-		$old = self::state( $mode );
-		$scan = 'cleanup' === $mode ? TaxoCommerce_Images_Maintenance::state( 'cleanup' ) : array();
+		$old = 'cleanup' === $mode ? self::fresh_job( $mode ) : self::state( $mode );
+		$scan = 'cleanup' === $mode ? TaxoCommerce_Images_Maintenance::fresh_state( 'cleanup' ) : array();
+		if ( 'cleanup' === $mode && ( 'running' !== ( $scan['status'] ?? '' ) || empty( $scan['run'] ) ) ) {
+			return new WP_Error( 'tci_cleanup_inactive', 'No hay un escaneo de limpieza activo.' );
+		}
 		$scan_run = (string) ( $scan['run'] ?? '' );
 		if ( 'running' === ( $old['status'] ?? '' )
 			&& ( 'cleanup' !== $mode || '' === (string) ( $old['scan_run'] ?? '' )
 				|| $scan_run === (string) $old['scan_run'] ) ) {
 			if ( 'cleanup' === $mode ) {
 				$old['scan_run'] = $scan_run;
-				$old['processed'] = absint( $scan['scanned'] ?? 0 );
-				$old['total'] = absint( $scan['total'] ?? 0 );
-				self::save( $mode, $old );
+				// Only adopt old jobs lacking the report UUID; never overwrite a newer worker cursor.
+				if ( empty( self::state( $mode )['scan_run'] ) ) { self::save( $mode, $old ); }
 				self::dispatch_cleanup( $old );
 			}
 			return $old;
@@ -427,7 +429,7 @@ final class TaxoCommerce_Images_Background {
 			if ( 'cleanup' === $mode ) {
 				// Upgrade old persisted jobs without discarding their Media cursor.
 				if ( empty( $job['scan_run'] ) ) {
-					$scan = TaxoCommerce_Images_Maintenance::state( 'cleanup' );
+					$scan = TaxoCommerce_Images_Maintenance::fresh_state( 'cleanup' );
 					if ( 'running' === ( $scan['status'] ?? '' ) && ! empty( $scan['run'] ) ) {
 						$job['scan_run'] = (string) $scan['run'];
 						$job['processed'] = absint( $scan['scanned'] ?? 0 );
@@ -722,7 +724,7 @@ final class TaxoCommerce_Images_Background {
 		if ( ! in_array( $mode, self::modes(), true ) || ! in_array( $operation, array( 'status', 'start', 'pause', 'resume', 'stop', 'drive' ), true ) ) {
 			wp_send_json_error( array( 'message' => 'Operación no válida.' ), 400 );
 		}
-		$job = self::state( $mode );
+		$job = 'cleanup' === $mode ? self::fresh_job( $mode ) : self::state( $mode );
 		if ( 'drive' === $operation ) {
 			if ( 'cleanup' !== $mode && ! self::assignment_mode( $mode ) ) {
 				wp_send_json_error( array( 'message' => 'Operación no disponible para este proceso.' ), 400 );
@@ -733,7 +735,7 @@ final class TaxoCommerce_Images_Background {
 				}
 				self::tick( $mode );
 			}
-			$job = self::state( $mode );
+			$job = 'cleanup' === $mode ? self::fresh_job( $mode ) : self::state( $mode );
 		} elseif ( 'start' === $operation ) {
 			if ( ! in_array( $mode, array( 'optimize', 'webp' ), true ) ) {
 				wp_send_json_error( array( 'message' => 'Inicia este análisis desde su botón habitual.' ), 400 );
