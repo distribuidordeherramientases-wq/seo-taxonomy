@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.21
+Stable tag: 0.1.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Unified canonical product knowledge, content audit and local improvement.
 
 == Description ==
 
-Semantic review v5: select published products by category, local quality or the last historical v5 correctness rating. The AI checks whether supplied information is consistent and plausible, and whether it fits the identified product type. The two independent ratings range from 0 to 100, or null when not assessable. Exact evidence references identify up to five material anomalies. Homogeneity is compatibility with the product type, never frequency or similarity. Clear incorrect findings constrain correctness to at most 80 (high), 90 (medium) or 95 (low); doubtful findings do not trigger this rule. The ratings remain independent. No external verification, automatic correction or new family profiles. Download the complete request before spending. To use an external answer, fill response within manual_response_envelope and import that object. The current product, contract and evidence digest must match. Up to 20 private historical evaluations per product distinguish provider and manual origin. Earlier scores remain readable and are not compared as v5 scores.
+Semantic review v5: select published products by category, local quality or the last historical v5 correctness rating. The AI checks whether supplied information is consistent and plausible, and whether it fits the identified product type. The two independent ratings range from 0 to 100, or null when not assessable. Exact evidence references identify up to five material anomalies. Homogeneity is compatibility with the product type, never frequency or similarity. Clear incorrect findings constrain correctness to at most 80 (high), 90 (medium) or 95 (low); doubtful findings do not trigger this rule. The ratings remain independent. No external verification, automatic correction or new family profiles. Download the complete outstanding selection (1–50 products) before spending, with one full v5 request per product. The individual preview and download remain available by product ID. To use an external answer, fill response within each manual_response_envelope and import the objects individually in selection order. The current product, contract and evidence digest must match. Up to 20 private historical evaluations per product distinguish provider and manual origin. Earlier scores remain readable and are not compared as v5 scores.
 
 Vocabulary Pro is a private integration candidate of TaxoCommerce Vocabulary
 0.3.31 and TaxoCommerce Auditor 0.3.34. The original plugins remain independent
@@ -52,6 +52,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.22 =
+* Semantic AI manual export (#3652): download every outstanding product in the active selection (1–50) in one JSON, preserving the exact v5 individual requests and evidence digests. Display the block size and keep the individual preview/download identified by product ID. Reject a changed selection, inaccessible or unavailable product rather than silently exporting a partial block. No API calls, catalogue writes or cursor advancement. Individual response import, paid execution, histories and all audit reports remain unchanged.
 
 = 0.1.21 =
 * Unified product audit reports (#3648): the combined audit/improvement worker accumulates final per-product inspections from the existing durable log, with bounded report samples; use the verified post-change inspection, or the initial inspection only when no writes occurred. Publish the newest completed report for KPIs and all views while retaining the independent read-only report and history. Unavailable inspections are not clean results; distinguish informational findings and identify the run and its per-product scope (global duplicate checks remain exclusive to read-only audits). Full plan/findings JSON streams the same durable log, including completion status. Recover older completed runs up to 250 products without re-auditing. The plan can prefill up to 50 semantic candidates or the inspected block in existing v5 review, without calling AI or modifying products. No new tables, classifier rules or AI contract changes.
