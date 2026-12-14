@@ -219,6 +219,45 @@ final class TCV_Pro_Corrections {
         return is_string( $value ) && 1 === preg_match( '/^-?[0-9]{1,14}(?:\.[0-9]{1,6})?$/D', $value );
     }
 
+    private static function decimal_key( $value ) {
+        $parts = explode( '.', ltrim( (string) $value, '-' ), 2 );
+        $whole = ltrim( $parts[0], '0' );
+        $fraction = rtrim( $parts[1] ?? '', '0' );
+        $whole = '' === $whole ? '0' : $whole;
+        $negative = '-' === substr( (string) $value, 0, 1 ) && ( '0' !== $whole || '' !== $fraction );
+        return ( $negative ? '-' : '' ) . $whole . ( '' !== $fraction ? '.' . $fraction : '' );
+    }
+
+    private static function decimal_compare( $left, $right ) {
+        $a = self::decimal_key( $left );
+        $b = self::decimal_key( $right );
+        $an = '-' === substr( $a, 0, 1 );
+        $bn = '-' === substr( $b, 0, 1 );
+        if ( $an !== $bn ) {
+            return $an ? -1 : 1;
+        }
+        $ap = explode( '.', ltrim( $a, '-' ), 2 );
+        $bp = explode( '.', ltrim( $b, '-' ), 2 );
+        $cmp = strlen( $ap[0] ) <=> strlen( $bp[0] );
+        if ( 0 === $cmp ) {
+            $cmp = strcmp( $ap[0], $bp[0] );
+        }
+        if ( 0 === $cmp ) {
+            $cmp = strcmp( str_pad( $ap[1] ?? '', 6, '0' ), str_pad( $bp[1] ?? '', 6, '0' ) );
+        }
+        return $an ? -$cmp : $cmp;
+    }
+
+    private static function same_value( $field, $before, $after ) {
+        if ( null === $before || null === $after ) {
+            return null === $before && null === $after;
+        }
+        if ( in_array( $field, array( 'valor_numero', 'valor_numero_max' ), true ) ) {
+            return self::decimal_key( $before ) === self::decimal_key( $after );
+        }
+        return (string) $before === (string) $after;
+    }
+
     private static function attribute_value( $master, $value, $old ) {
         global $wpdb;
         $t = TCV_Schema::tables();
@@ -240,7 +279,7 @@ final class TCV_Pro_Corrections {
                 throw new RuntimeException( 'term_master' );
             }
         } elseif ( in_array( $type, array( 'numero', 'rango' ), true ) ) {
-            if ( null !== $term || null !== $text || ! self::decimal( $number ) || ( null !== $max && ( ! self::decimal( $max ) || (float) $max < (float) $number ) ) ||
+            if ( null !== $term || null !== $text || ! self::decimal( $number ) || ( null !== $max && ( ! self::decimal( $max ) || self::decimal_compare( $max, $number ) < 0 ) ) ||
                 ( 'rango' === $type && null === $max ) || ! is_string( $unit ) || strlen( $unit ) > 30 ||
                 ( $unit !== (string) $master['unidad_base'] && ( ! $old || $unit !== (string) $old['unidad'] ) ) ) {
                 throw new RuntimeException( 'numeric_value_or_unit' );
@@ -256,9 +295,12 @@ final class TCV_Pro_Corrections {
         return array( 'termino_id' => $term, 'valor_texto' => $text, 'valor_numero' => $number, 'valor_numero_max' => $max, 'unidad' => $unit );
     }
 
-    private static function concept_master( $id ) {
+    private static function concept_master( $id, $lock = false ) {
         global $wpdb;
-        $row = $wpdb->get_row( $wpdb->prepare( 'SELECT id,semantic_group,label FROM %i WHERE id=%d AND active=1', TCV_Schema::tables()['vocabulary'], $id ), ARRAY_A );
+        $table = TCV_Schema::tables()['vocabulary'];
+        $row = $lock ?
+            $wpdb->get_row( $wpdb->prepare( 'SELECT id,semantic_group,label FROM %i WHERE id=%d AND active=1 FOR UPDATE', $table, $id ), ARRAY_A ) :
+            $wpdb->get_row( $wpdb->prepare( 'SELECT id,semantic_group,label FROM %i WHERE id=%d AND active=1', $table, $id ), ARRAY_A );
         if ( ! $row || ! empty( $wpdb->last_error ) || ! in_array( $row['semantic_group'], TCV_Classifier::GROUPS, true ) ) {
             throw new RuntimeException( 'concept_master' );
         }
@@ -373,6 +415,15 @@ final class TCV_Pro_Corrections {
                     }
                     $after = array_merge( array( 'atributo_id' => $aid ), self::attribute_value( $master, $value, $before ) );
                     $after['valor_original'] = sanitize_textarea_field( $change['evidence'] );
+                    if ( $before ) {
+                        $same = true;
+                        foreach ( array( 'termino_id', 'valor_texto', 'valor_numero', 'valor_numero_max', 'unidad' ) as $field ) {
+                            $same = $same && self::same_value( $field, $before[ $field ], $after[ $field ] );
+                        }
+                        if ( $same ) {
+                            throw new RuntimeException( 'attribute_no_change' );
+                        }
+                    }
                     if ( 'add' === $action ) {
                         foreach ( $source['attribute'] as $row ) {
                             if ( $aid === absint( $row['atributo_id'] ) ) {
@@ -381,7 +432,7 @@ final class TCV_Pro_Corrections {
                                 }
                                 $same = true;
                                 foreach ( array( 'termino_id', 'valor_texto', 'valor_numero', 'valor_numero_max', 'unidad' ) as $field ) {
-                                    $same = $same && (string) $row[ $field ] === (string) $after[ $field ];
+                                    $same = $same && self::same_value( $field, $row[ $field ], $after[ $field ] );
                                 }
                                 if ( $same ) {
                                     throw new RuntimeException( 'attribute_duplicate' );
@@ -460,7 +511,20 @@ final class TCV_Pro_Corrections {
         try {
             self::checked( $wpdb->query( 'START TRANSACTION' ) );
             $started = true;
+            // Lock current rows before any read of the write snapshot. A concurrent
+            // editor cannot change these existing values between validation and write.
+            foreach ( array(
+                array( $wpdb->posts, 'ID' ), array( $wpdb->postmeta, 'post_id' ),
+                array( $wpdb->term_relationships, 'object_id' ), array( $t['product_att'], 'product_id' ),
+                array( $t['objects'], 'object_id' ), array( $t['proposals'], 'product_id' ),
+            ) as $lock ) {
+                $wpdb->get_results( $wpdb->prepare( 'SELECT %i FROM %i WHERE %i=%d FOR UPDATE', $lock[1], $lock[0], $lock[1], $id ) );
+                if ( ! empty( $wpdb->last_error ) ) {
+                    throw new RuntimeException( 'row_lock' );
+                }
+            }
             clean_post_cache( $id );
+            clean_object_term_cache( $id, 'product' );
             $live = self::snapshot( $id );
             if ( is_wp_error( $live ) || ! hash_equals( $plan['source_digest'], self::source_digest( $live ) ) ) {
                 throw new RuntimeException( 'stale' );
@@ -486,7 +550,7 @@ final class TCV_Pro_Corrections {
                         }
                     }
                     if ( $after ) {
-                        $master = self::concept_master( $after['vocabulary_id'] );
+                        $master = self::concept_master( $after['vocabulary_id'], true );
                         if ( $master !== $op['master'] ) {
                             throw new RuntimeException( 'concept_master_changed' );
                         }
@@ -497,11 +561,11 @@ final class TCV_Pro_Corrections {
                     }
                 } else {
                     if ( $after ) {
-                        $master = $wpdb->get_row( $wpdb->prepare( 'SELECT id,nombre,tipo,unidad_base,multiple FROM %i WHERE id=%d AND activo=1', $t['attributes'], $after['atributo_id'] ), ARRAY_A );
+                        $master = $wpdb->get_row( $wpdb->prepare( 'SELECT id,nombre,tipo,unidad_base,multiple FROM %i WHERE id=%d AND activo=1 FOR UPDATE', $t['attributes'], $after['atributo_id'] ), ARRAY_A );
                         if ( $master !== $op['master'] || ! empty( $wpdb->last_error ) ) {
                             throw new RuntimeException( 'attribute_master_changed' );
                         }
-                        if ( $after['termino_id'] && ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id=%d AND atributo_id=%d AND activo=1', $t['terms'], $after['termino_id'], $after['atributo_id'] ) ) ) {
+                        if ( $after['termino_id'] && ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id=%d AND atributo_id=%d AND activo=1 FOR UPDATE', $t['terms'], $after['termino_id'], $after['atributo_id'] ) ) ) {
                             throw new RuntimeException( 'term_changed' );
                         }
                         if ( $before ) {
@@ -553,9 +617,7 @@ final class TCV_Pro_Corrections {
                         foreach ( $after as $field => $value ) {
                             $stored = $row[ $field ];
                             if ( in_array( $field, array( 'valor_numero', 'valor_numero_max' ), true ) && null !== $value && null !== $stored ) {
-                                $stored = rtrim( rtrim( (string) $stored, '0' ), '.' );
-                                $expected = false !== strpos( $value, '.' ) ? rtrim( rtrim( $value, '0' ), '.' ) : $value;
-                                if ( $stored !== $expected && (float) $row[ $field ] !== (float) $value ) {
+                                if ( self::decimal_key( $stored ) !== self::decimal_key( $value ) ) {
                                     throw new RuntimeException( 'attribute_numeric_verification' );
                                 }
                             } elseif ( (string) $stored !== (string) $value || ( null === $stored ) !== ( null === $value ) ) {
