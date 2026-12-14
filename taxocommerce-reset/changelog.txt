@@ -1,2 +1,5 @@
+= 0.1.1 (2026-12-14) =
+* Fix early translation loading and idempotent recovery of an existing reset. #3642
+
 = 0.1.0 (2026-12-14) =
 * Initial selective test-site data reset; protected system data, dynamic table inventory, native content deletion, bounded jobs, documentation and tests. #3638

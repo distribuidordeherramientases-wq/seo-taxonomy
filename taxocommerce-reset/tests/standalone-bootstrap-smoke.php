@@ -25,4 +25,6 @@ check_tcr( TCR_Inventory::media_name( 'photo-100x100.webp' ), 'Media filename' )
 check_tcr( ! TCR_Inventory::media_name( '.secret.jpg' ) && ! TCR_Inventory::media_name( 'index.php' ), 'Protected non-media' );
 check_tcr( TCR_Job::limits( 1 )['delay'] > TCR_Job::limits( 5 )['delay'], 'CPU delay' );
 check_tcr( TCR_Job::limits( 1 )['rows'] < TCR_Job::limits( 5 )['rows'], 'CPU batch bounds' );
+foreach ( array( "running", "paused", "error" ) as $status ) { check_tcr( TCR_Job::can_resume( $status ), "Recoverable state " . $status ); }
+foreach ( array( "", "stopped", "complete" ) as $status ) { check_tcr( ! TCR_Job::can_resume( $status ), "Terminal state " . $status ); }
 echo "TaxoCommerce Reset standalone safety: PASS\n";

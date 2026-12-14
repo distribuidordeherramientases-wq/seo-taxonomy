@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Reset
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-reset/
  * Description: Vacía selectivamente datos y archivos de una instalación de pruebas de WordPress y WooCommerce, conservando su infraestructura.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Release Date: 2026-12-14
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -16,7 +16,7 @@
  * @package TaxoCommerceReset
  */
 defined( 'ABSPATH' ) || exit;
-define( 'TAXOCOMMERCE_RESET_VERSION', '0.1.0' );
+define( 'TAXOCOMMERCE_RESET_VERSION', '0.1.1' );
 define( 'TAXOCOMMERCE_RESET_DATE', '2026-12-14' );
 define( 'TAXOCOMMERCE_RESET_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_RESET_FILE', __FILE__ );

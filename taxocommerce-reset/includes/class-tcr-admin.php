@@ -14,7 +14,7 @@ final class TCR_Admin {
     public static function register_core( $core ) {
         if ( is_object( $core ) && method_exists( $core, 'register_module' ) ) {
             $core->register_module( 'reset', array( 'name' => 'TaxoCommerce Reset', 'version' => TAXOCOMMERCE_RESET_VERSION,
-                'status' => 'active', 'description' => __( 'Vaciado selectivo de datos de pruebas.', 'taxocommerce-reset' ),
+                'status' => 'active', 'description' => did_action( 'init' ) ? __( 'Vaciado selectivo de datos de pruebas.', 'taxocommerce-reset' ) : 'Selective test-site data reset.',
                 'admin_url' => admin_url( 'tools.php?page=taxocommerce-reset' ) ) );
         }
     }
