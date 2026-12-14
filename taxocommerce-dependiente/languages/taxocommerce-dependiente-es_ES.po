@@ -2505,3 +2505,27 @@ msgstr "El aprendizaje y el mantenimiento continuo pueden consumir bastante CPU 
 #: includes/class-tcd-auto-test.php
 msgid "Academy is running without a scheduled tick. Check WP-Cron and the last saved progress."
 msgstr "La Academia está en ejecución sin un paso programado. Comprueba WP-Cron y el último progreso guardado."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "L2: integridad del inventario"
+msgstr "L2: integridad del inventario"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "L2: campos verificados / presentes; vacíos aparte"
+msgstr "L2: campos verificados / presentes; vacíos aparte"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "Campos vacíos"
+msgstr "Campos vacíos"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "En la columna Calidad verás el porcentaje obtenido y el mínimo de la lección. L2 verifica huellas por campo mediante muestreo, sin preguntas ni ranking. L9 examina necesidades y resultados."
+msgstr "En la columna Calidad verás el porcentaje obtenido y el mínimo de la lección. L2 verifica huellas por campo mediante muestreo, sin preguntas ni ranking. L9 examina necesidades y resultados."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "TaxoCommerce_Dependiente_Intelligence verifica la integridad del inventario en L2 y conserva las métricas de ranking en las lecciones que las necesitan."
+msgstr "TaxoCommerce_Dependiente_Intelligence verifica la integridad del inventario en L2 y conserva las métricas de ranking en las lecciones que las necesitan."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "El responsable del catálogo decide el porcentaje mínimo de calidad de cada lección (0–100 %). L2 mide integridad; las lecciones de búsqueda miden ranking. Se conservan los valores configurados."
+msgstr "El responsable del catálogo decide el porcentaje mínimo de calidad de cada lección (0–100 %). L2 mide integridad; las lecciones de búsqueda miden ranking. Se conservan los valores configurados."
