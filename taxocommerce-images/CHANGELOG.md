@@ -1,3 +1,9 @@
+## [0.2.41] — 2026-12-14 — URLs registradas en asignación de productos (#3667)
+
+- La asignación consulta las imágenes del catálogo asociado por ID exacto sin filtrar su estado comercial. La selección manual muestra también registros inactivos del mismo producto, sin habilitarlos en la descarga automática del registro.
+- Conserva las funciones públicas anteriores, asignación de categorías, páginas y entradas, galerías externas, permisos, validación HTTP y destacadas existentes. Una consulta por producto para presentar los enlaces.
+- Pruebas de estados, propiedad, enlace manual y fallos HTTP.
+
 ## [0.2.40] — 2026-12-14 — Escaneo de limpieza autónomo (#3631)
 
 - Un único worker de servidor procesa el informe de imágenes sin uso y duplicadas con cursor persistente, prioridades 1–5, reintento de bloqueo, firma por lote y recuperación nativa puntual si falla el loopback. El análisis continúa fuera de la pantalla; no se reinicia al pulsar iniciar durante un proceso activo.
