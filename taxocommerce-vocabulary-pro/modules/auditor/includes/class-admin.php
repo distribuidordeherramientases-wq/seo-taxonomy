@@ -160,11 +160,25 @@ final class Admin {
             echo '<strong>' . esc_html( __( 'Último informe', 'taxocommerce-vocabulary-pro' ) ) . '</strong>';
             echo '<span>' . esc_html( (string) ( $report['completed_gmt'] ?? '' ) ) . ' UTC</span>';
             echo '<span>' . esc_html( ucfirst( $mode ) ) . ' · ' . esc_html( (string) absint( $report['processed'] ?? 0 ) ) . ' ' . esc_html__( 'revisados', 'taxocommerce-vocabulary-pro' ) . ' · ' . esc_html( (string) absint( $report['finding_count'] ?? 0 ) ) . ' ' . esc_html__( 'hallazgos', 'taxocommerce-vocabulary-pro' ) . '</span>';
+            if ( 'products' === $scope && isset( $report['filters'] ) ) {
+                $category_id = absint( $report['filters']['category_id'] ?? 0 );
+                $category = $category_id ? get_term( $category_id, 'product_cat' ) : null;
+                $label = $category_id ? ( ! is_wp_error( $category ) && isset( $category->name ) ? $category->name : '#' . $category_id ) : __( 'Todas', 'taxocommerce-vocabulary-pro' );
+                echo '<span>' . esc_html( 'audit_improve' === ( $report['source_workflow'] ?? '' ) ? __( 'Auditar y mejorar productos', 'taxocommerce-vocabulary-pro' ) : __( 'Solo auditar', 'taxocommerce-vocabulary-pro' ) ) . '</span>';
+                echo '<span>' . esc_html__( 'Categoría', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( $label ) . '</span>';
+                if ( ! empty( $report['filters']['search'] ) ) {
+                    echo '<span>' . esc_html__( 'Producto o ID', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) $report['filters']['search'] ) . '</span>';
+                }
+            }
+            $export_args = array( 'action' => 'taxocommerce_auditor_export', 'scope' => $scope );
+            if ( 'products' === $scope && ! empty( $report['source_run_id'] ) ) {
+                $export_args['run'] = $report['source_run_id'];
+            }
             $export = wp_nonce_url(
-                add_query_arg( array( 'action' => 'taxocommerce_auditor_export', 'scope' => $scope ), admin_url( 'admin-post.php' ) ),
+                add_query_arg( $export_args, admin_url( 'admin-post.php' ) ),
                 'taxocommerce_auditor_export_' . $scope
             );
-            echo '<a class="button" href="' . esc_url( $export ) . '"> ' . esc_html__( 'JSON completo', 'taxocommerce-vocabulary-pro' ) . '</a>';
+            echo '<a class="button" href="' . esc_url( $export ) . '"> ' . esc_html( 'products' === $scope ? __( 'Descargar diagnóstico JSON', 'taxocommerce-vocabulary-pro' ) : __( 'JSON completo', 'taxocommerce-vocabulary-pro' ) ) . '</a>';
             echo '</div>';
         }
         echo '</div>';
@@ -173,6 +187,12 @@ final class Admin {
             echo '<div class="taxocommerce-auditor-unified-products">';
             do_action( 'taxocommerce_auditor_render_product_improvement', $state, $report, $audit_active, Workload::speed( $scope ) );
             echo '</div>';
+            if ( $report && ! $audit_active ) {
+                echo '<section class="tcv-audit-corrections">';
+                self::render_product_diagnostic( $report );
+                do_action( 'taxocommerce_auditor_render_product_corrections', $report );
+                echo '</section>';
+            }
             if ( in_array( $status, array( 'queued', 'running' ), true ) ) {
                 echo '<div class="taxocommerce-auditor-process-actions">';
                 self::action_form( $scope, 'pause', __( 'Pausar auditoría de solo lectura', 'taxocommerce-vocabulary-pro' ) );
@@ -264,10 +284,18 @@ final class Admin {
 
         $report = Runner::report( $selected );
         if ( $report ) {
+            if ( 'products' === $selected ) {
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only report tab controls the details disclosure.
+                $open = isset( $_GET['auditor_view'] );
+                echo '<details class="tcv-audit-detail"' . ( $open ? ' open' : '' ) . '><summary>' . esc_html__( 'Detalle del informe', 'taxocommerce-vocabulary-pro' ) . '</summary>';
+            }
             echo '<section class="taxocommerce-auditor-scope-kpis">';
             self::render_kpis( $selected, $report );
             echo '</section>';
             self::render_report( $selected );
+            if ( 'products' === $selected ) {
+                echo '</details>';
+            }
         } else {
             echo '<section class="taxocommerce-auditor-empty-report">';
             echo '<h2> ' . esc_html__( 'KPIs de', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( $scopes[ $selected ] ) . '</h2>';
@@ -475,6 +503,19 @@ final class Admin {
         echo '</div>';
 
         echo '<div class="notice notice-info inline"><p>' . esc_html( (string) ( $kpis['note'] ?? '' ) ) . '</p></div>';
+    }
+
+    /** Compact entry point to the existing diagnosis; no new rules or queries. */
+    private static function render_product_diagnostic( $report ) {
+        $counts = (array) ( $report['severity_counts'] ?? array() );
+        $quality = (array) ( $report['quality'] ?? array() );
+        echo '<h3>' . esc_html__( 'Diagnóstico', 'taxocommerce-vocabulary-pro' ) . '</h3>';
+        echo '<p>' . esc_html__( 'Calidad media / 100', 'taxocommerce-vocabulary-pro' ) . ': <strong>' . esc_html( null === ( $quality['average'] ?? null ) ? 'N/D' : (string) $quality['average'] ) . '</strong> · ';
+        foreach ( array( 'critical' => __( 'Críticos', 'taxocommerce-vocabulary-pro' ), 'high' => __( 'Alta', 'taxocommerce-vocabulary-pro' ), 'medium' => __( 'Media', 'taxocommerce-vocabulary-pro' ), 'low' => __( 'Baja', 'taxocommerce-vocabulary-pro' ), 'info' => __( 'Informativo', 'taxocommerce-vocabulary-pro' ) ) as $severity => $label ) {
+            echo esc_html( $label . ': ' . absint( $counts[ $severity ] ?? 0 ) ) . ' · ';
+        }
+        echo esc_html__( 'Avisos informativos: no equivalen a errores confirmados.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        echo '<p><a href="' . esc_url( self::report_url( 'products', 'plan' ) ) . '">' . esc_html__( 'Plan de revisión priorizado', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
     }
 
     private static function render_summary( $report ) {
@@ -856,6 +897,10 @@ final class Admin {
         $report = Runner::report( $scope );
         if ( ! $report ) {
             wp_die( esc_html__( 'No hay informe completo que exportar.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 404 ) );
+        }
+        $run = isset( $_GET['run'] ) && is_string( $_GET['run'] ) ? sanitize_text_field( wp_unslash( $_GET['run'] ) ) : '';
+        if ( '' !== $run && $run !== ( $report['source_run_id'] ?? '' ) ) {
+            wp_die( esc_html__( 'El informe ha cambiado. Vuelve a abrir la página.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
         }
         nocache_headers();
         header( 'X-Content-Type-Options: nosniff' );
