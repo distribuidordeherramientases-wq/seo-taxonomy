@@ -960,8 +960,11 @@ final class TCV_Pro_AI_Review {
             }
             echo '</tbody></table></details>';
             if ( 'ready' === ( $job['status'] ?? '' ) ) {
-                $next_id = absint( $job['ids'][ absint( $job['cursor'] ?? 0 ) ] ?? 0 );
                 TCV_Pro_AI_Request::render_block_download( $job );
+            }
+            TCV_Pro_Corrections::render();
+            if ( 'ready' === ( $job['status'] ?? '' ) ) {
+                $next_id = absint( $job['ids'][ absint( $job['cursor'] ?? 0 ) ] ?? 0 );
                 $preview = $next_id ? self::prepare( $next_id ) : null;
                 if ( is_array( $preview ) ) {
                     TCV_Pro_AI_Request::render_bundle( self::OPERATION, $next_id, wp_json_encode( $preview, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), true );

@@ -74,11 +74,13 @@ final class TCV_Pro {
         require_once __DIR__ . '/class-tcv-pro-ai-review.php';
         require_once __DIR__ . '/class-tcv-pro-ai-editorial.php';
         require_once __DIR__ . '/class-tcv-pro-ai-request.php';
+        require_once __DIR__ . '/class-tcv-pro-corrections.php';
         self::$loaded = true;
         TCV_Pro_Admin::boot();
         TCV_Pro_AI_Review::boot();
         TCV_Pro_AI_Editorial::boot();
         TCV_Pro_AI_Request::boot();
+        TCV_Pro_Corrections::boot();
         TCV_Pro_Classifier_Run::boot();
         require_once __DIR__ . '/class-tcv-pro-peer-audit.php';
         TCV_Pro_Peer_Audit::boot();
