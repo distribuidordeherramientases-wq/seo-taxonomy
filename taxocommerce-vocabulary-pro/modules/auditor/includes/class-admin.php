@@ -510,12 +510,57 @@ final class Admin {
         $counts = (array) ( $report['severity_counts'] ?? array() );
         $quality = (array) ( $report['quality'] ?? array() );
         echo '<h3>' . esc_html__( 'Diagnóstico', 'taxocommerce-vocabulary-pro' ) . '</h3>';
+        echo '<div class="taxocommerce-auditor-metrics">';
+        self::render_metric( absint( $report['processed'] ?? 0 ), __( 'Entidades revisadas', 'taxocommerce-vocabulary-pro' ) );
+        self::render_metric( absint( $report['finding_count'] ?? 0 ), __( 'Hallazgos', 'taxocommerce-vocabulary-pro' ) );
+        self::render_metric( absint( $report['audit_unavailable'] ?? 0 ), __( 'No disponible', 'taxocommerce-vocabulary-pro' ) );
+        echo '</div>';
         echo '<p>' . esc_html__( 'Calidad media / 100', 'taxocommerce-vocabulary-pro' ) . ': <strong>' . esc_html( null === ( $quality['average'] ?? null ) ? 'N/D' : (string) $quality['average'] ) . '</strong> · ';
         foreach ( array( 'critical' => __( 'Críticos', 'taxocommerce-vocabulary-pro' ), 'high' => __( 'Alta', 'taxocommerce-vocabulary-pro' ), 'medium' => __( 'Media', 'taxocommerce-vocabulary-pro' ), 'low' => __( 'Baja', 'taxocommerce-vocabulary-pro' ), 'info' => __( 'Informativo', 'taxocommerce-vocabulary-pro' ) ) as $severity => $label ) {
             echo esc_html( $label . ': ' . absint( $counts[ $severity ] ?? 0 ) ) . ' · ';
         }
         echo esc_html__( 'Avisos informativos: no equivalen a errores confirmados.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        self::render_product_proposals( $report );
         echo '<p><a href="' . esc_url( self::report_url( 'products', 'plan' ) ) . '">' . esc_html__( 'Plan de revisión priorizado', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
+    }
+
+    /** Display exact rule counts and bounded, individually evidenced proposals. */
+    private static function render_product_proposals( $report ) {
+        $groups = Export_Store::proposal_groups( $report );
+        echo '<h3>' . esc_html__( 'Propuestas', 'taxocommerce-vocabulary-pro' ) . '</h3>';
+        if ( ! $groups && empty( $report['finding_count'] ) ) {
+            echo '<p>' . esc_html__( 'Sin hallazgos.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+            return;
+        }
+        echo '<p>' . esc_html__( 'Propuestas basadas en evidencia semántica; no ejecutan cambios.', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html__( 'La tabla contiene una muestra de propuestas, no el total.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        foreach ( $groups as $group ) {
+            echo '<div class="taxocommerce-auditor-table"><h4><code>' . esc_html( $group['code'] ) . '</code> · ' . esc_html( __( 'Hallazgos', 'taxocommerce-vocabulary-pro' ) . ': ' . ( null === $group['finding_count'] ? 'N/D' : (string) $group['finding_count'] ) ) . '</h4>';
+            if ( ! $group['examples'] ) {
+                echo '<p>' . esc_html__( 'No disponible', 'taxocommerce-vocabulary-pro' ) . '</p></div>';
+                continue;
+            }
+            foreach ( $group['examples'] as $index => $row ) {
+                if ( 1 === $index ) {
+                    echo '<details><summary>' . esc_html__( 'Datos de contexto', 'taxocommerce-vocabulary-pro' ) . '</summary>';
+                }
+                $url = self::entity_url( $row );
+                $title = (string) ( $row['title'] ?? '' );
+                $id = absint( $row['entity_id'] ?? 0 );
+                echo '<p><strong>' . esc_html( (string) ( $row['priority'] ?? '' ) . ' · ' . (string) ( $row['severity'] ?? '' ) ) . '</strong> · ';
+                if ( $url ) {
+                    echo '<a href="' . esc_url( $url ) . '">' . esc_html( $title . ' #' . $id ) . '</a>';
+                } else {
+                    echo esc_html( $title . ' #' . $id );
+                }
+                $evidence = $row['evidence'] ?? '';
+                echo '<br><strong>' . esc_html__( 'Evidencia', 'taxocommerce-vocabulary-pro' ) . ':</strong> ' . esc_html( is_scalar( $evidence ) ? (string) $evidence : wp_json_encode( $evidence, JSON_UNESCAPED_UNICODE ) );
+                echo '<br><strong>' . esc_html__( 'Recomendación', 'taxocommerce-vocabulary-pro' ) . ':</strong> ' . esc_html( (string) ( $row['recommendation'] ?? '' ) ) . '</p>';
+            }
+            if ( count( $group['examples'] ) > 1 ) {
+                echo '</details>';
+            }
+            echo '</div>';
+        }
     }
 
     private static function render_summary( $report ) {
@@ -920,6 +965,9 @@ final class Admin {
         if ( ! Export_Store::stream_report( $scope, $report ) ) {
             // Backward compatibility for reports created before the complete
             // JSON spool existed.
+            if ( 'products' === $scope ) {
+                $report['proposal_groups'] = Export_Store::proposal_groups( $report );
+            }
             echo wp_json_encode( $report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE );
         }
         exit;
