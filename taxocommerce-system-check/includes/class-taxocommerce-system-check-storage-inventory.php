@@ -329,12 +329,24 @@ final class TaxoCommerce_System_Check_Storage_Inventory {
         );
     }
 
+    /** Read the existing image total without scanning any directories. */
+    private static function media_size( $state ) {
+        if ( ! isset( $state['totals']['uploads']['image_bytes'], $state['root_ids'], $state['next_root'] ) ) {
+            return null;
+        }
+        $index = array_search( 'uploads', $state['root_ids'], true );
+        if ( false === $index || $state['next_root'] <= $index ) {
+            return null;
+        }
+        return size_format( $state['totals']['uploads']['image_bytes'], 2 );
+    }
+
     /** Expose aggregates and relative folder labels, never the saved cursor. */
     private static function summary( $state, $details = false ) {
         $result = array(
             'id' => '', 'sequence' => 0, 'status' => 'idle', 'speed' => 3, 'delay' => 300,
             'message' => __( 'No analysis has been run.', 'taxocommerce-system-check' ),
-            'rows' => array(), 'media' => array(), 'total' => null, 'groups_limited' => false,
+            'rows' => array(), 'media' => array(), 'media_size' => self::media_size( $state ), 'total' => null, 'groups_limited' => false,
         );
         if ( ! $state ) {
             return $result;
@@ -466,6 +478,7 @@ final class TaxoCommerce_System_Check_Storage_Inventory {
             return;
         }
         echo '<section class="wrap" id="tcs-storage-inventory"><h2>' . esc_html__( 'Storage inventory', 'taxocommerce-system-check' ) . '</h2>';
+        echo '<p><strong title="' . esc_attr__( 'Images in uploads', 'taxocommerce-system-check' ) . '">' . esc_html__( 'Media', 'taxocommerce-system-check' ) . ': <span id="tcs-storage-inventory-media-size">' . esc_html( self::media_size( self::state() ) ?? '—' ) . '</span></strong></p>';
         echo '<p>' . esc_html__( 'Measure logical file sizes and count files, folders and symbolic links in WordPress uploads, plugins, themes and other wp-content directories. Image totals use file extensions and include thumbnails. This is not the hosting quota: databases, other installations, symlink targets and filesystem overhead are excluded. Hard links may overstate bytes and inode estimates.', 'taxocommerce-system-check' ) . '</p>';
         echo '<p class="description">' . esc_html__( 'Scan on demand in bounded browser-driven batches. Pause or close this tab to stop requesting more batches; resume explicitly within 24 hours. Results are private to the administrator and site. Changing files or limits can make the report partial; nested folder rows are inclusive, not additional totals. No files are deleted.', 'taxocommerce-system-check' ) . '</p>';
         if ( is_multisite() ) {
@@ -475,7 +488,7 @@ final class TaxoCommerce_System_Check_Storage_Inventory {
         foreach ( self::speeds() as $level => $config ) {
             echo '<option value="' . esc_attr( (string) $level ) . '"' . selected( 3, $level, false ) . '>' . esc_html( (string) $level ) . '/5</option>';
         }
-        echo '</select> <button type="button" class="button button-primary" id="tcs-storage-inventory-start" disabled>' . esc_html__( 'Analyze folders', 'taxocommerce-system-check' ) . '</button> ';
+        echo '</select> <button type="button" class="button button-primary" id="tcs-storage-inventory-start" disabled>' . esc_html__( 'Analyze Media and folders', 'taxocommerce-system-check' ) . '</button> ';
         echo '<button type="button" class="button" id="tcs-storage-inventory-pause" disabled>' . esc_html__( 'Pause', 'taxocommerce-system-check' ) . '</button> ';
         echo '<button type="button" class="button" id="tcs-storage-inventory-resume" disabled>' . esc_html__( 'Resume', 'taxocommerce-system-check' ) . '</button></p>';
         echo '<p id="tcs-storage-inventory-status" role="status" aria-live="polite"></p><p id="tcs-storage-inventory-limited" hidden></p>';
