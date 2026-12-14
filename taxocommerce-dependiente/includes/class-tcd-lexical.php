@@ -324,7 +324,7 @@ final class TaxoCommerce_Dependiente_Lexical {
         $out = array();
         foreach ( $ids as $id => $order ) {
             $product = wc_get_product( $id );
-            if ( ! $product || 'publish' !== get_post_status( $id ) || ( function_exists( 'get_post_type' ) && 'product' !== get_post_type( $id ) ) ) {
+            if ( ! $product || 'publish' !== get_post_status( $id ) || ( function_exists( 'get_post_type' ) && 'product' !== get_post_type( $id ) ) || ( function_exists( 'get_post_field' ) && '' !== (string) get_post_field( 'post_password', $id ) ) ) {
                 continue;
             }
             if ( method_exists( $product, 'get_catalog_visibility' ) && in_array( $product->get_catalog_visibility(), array( 'hidden', 'catalog' ), true ) ) {
