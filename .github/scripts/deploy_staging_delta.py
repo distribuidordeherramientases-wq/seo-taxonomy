@@ -25,7 +25,7 @@ BOOKINGS_STAGING = "taxocommerce-bookings-pro-staging"
 BOOKINGS_TARGETS = {BOOKINGS_PILOT: "focazul", BOOKINGS_STAGING: "staging"}
 IMAGES_STAGING = "taxocommerce-images"
 AUTOMATIC_WORKFLOW = "Subida a stating + focazul agil"
-AUTOMATIC_WORKFLOW_NAMES = (AUTOMATIC_WORKFLOW, "Subida a stating + focazul", "Subida a stating + focazul con chequeo de todos los plugions")
+AUTOMATIC_WORKFLOW_NAMES = (AUTOMATIC_WORKFLOW,)
 # Last historical unscoped successful delivery, verified in run 48565026686.
 INITIAL_DELTA_BASE = "08dea7cb145c574b763cd191916626ea1d8e3936"
 
@@ -105,7 +105,8 @@ def changed_files(base, head, selected_slug=None):
 def last_successful_base(repo, head, token, automatic=False):
     if not token:
         raise ValueError("GITHUB_TOKEN is required to find a verified baseline")
-    url = f"https://api.github.com/repos/{repo}/actions/workflows/deploy-staging.yml/runs?branch=staging&status=success&per_page=100"
+    workflow = "deploy-staging-agil.yml" if automatic else "deploy-staging.yml"
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs?branch=staging&status=success&per_page=100"
     request = urllib.request.Request(url, headers={
         "Authorization": "Bearer " + token,
         "Accept": "application/vnd.github+json",
@@ -118,8 +119,8 @@ def last_successful_base(repo, head, token, automatic=False):
         # manual dispatches, can advance the baseline. PR checks never do.
         if run.get("event") not in ("workflow_dispatch", "push") or run.get("head_branch") != "staging" or run.get("status") != "completed" or run.get("conclusion") != "success":
             continue
-        if automatic and (run.get("event") != "push" or run.get("name") not in AUTOMATIC_WORKFLOW_NAMES):
-            continue  # Manual or historical scoped runs cannot advance the family baseline.
+        if automatic and run.get("name") not in AUTOMATIC_WORKFLOW_NAMES:
+            continue  # Only the dedicated unscoped agile workflow can advance its baseline.
         candidate = run.get("head_sha", "")
         if SHA.fullmatch(candidate) and subprocess.run(
             ["git", "merge-base", "--is-ancestor", candidate, head], check=False
