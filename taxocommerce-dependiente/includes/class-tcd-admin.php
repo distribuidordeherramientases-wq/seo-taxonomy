@@ -342,7 +342,7 @@ final class TaxoCommerce_Dependiente_Admin {
         echo '<input type="hidden" name="action" value="tcd_academy_control">';
         echo '<input type="hidden" name="tcd_action" value="thresholds">';
         echo '<h2 style="margin-top:0">' . esc_html__( 'Umbrales de calidad por lección', 'taxocommerce-dependiente' ) . '</h2>';
-        echo '<p>' . esc_html__( 'El responsable del catálogo decide el porcentaje mínimo de aciertos Top-8 de cada lección (0–100 %). Se mantienen los valores actuales si no se cambian.', 'taxocommerce-dependiente' ) . '</p>';
+        echo '<p>' . esc_html__( 'El responsable del catálogo decide el porcentaje mínimo de calidad de cada lección (0–100 %). L2 mide integridad; las lecciones de búsqueda miden ranking. Se conservan los valores configurados.', 'taxocommerce-dependiente' ) . '</p>';
         echo '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0">';
         foreach($thresholds as $no=>$percent){
             $title=(string)($syllabus[$no]['name']??'');
