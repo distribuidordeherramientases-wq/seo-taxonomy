@@ -35,10 +35,10 @@ final class TCR_Job {
         global $wpdb;
         return 'tcr_' . substr( hash( 'sha256', DB_NAME . '|' . $wpdb->prefix ), 0, 40 );
     }
-    private static function lock() {
+    private static function lock( $wait = 0 ) {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Connection-owned nonblocking mutex prevents two destructive workers; never cache lock state.
-        return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', self::lock_name() ) );
+        return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::lock_name(), $wait ) );
     }
     private static function unlock() {
         global $wpdb;
@@ -89,7 +89,7 @@ final class TCR_Job {
         }
         check_admin_referer( 'taxocommerce_reset_control', 'tcr_nonce' );
         $op = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
-        if ( ! self::lock() ) {
+        if ( ! self::lock( 5 ) ) {
             wp_die( esc_html__( 'Hay un lote activo. Vuelve a intentarlo cuando termine.', 'taxocommerce-reset' ) );
         }
         $error = '';
@@ -107,8 +107,28 @@ final class TCR_Job {
                 $priority = isset( $_POST['priority'] ) && is_scalar( $_POST['priority'] ) ? absint( $_POST['priority'] ) : 3;
                 $job = array( 'run' => wp_generate_uuid4(), 'actor' => get_current_user_id(), 'site' => home_url(),
                     'status' => 'running', 'generation' => self::generation(), 'tasks' => $selection, 'initial' => $selection, 'results' => array(),
+                    'fast' => ! empty( $_POST['fast'] ), 'truncate' => ! empty( $_POST['fast'] ) && ! empty( $_POST['truncate_aux'] ),
                     'priority' => max( 1, min( 5, $priority ) ), 'scale' => 1.0, 'next' => time(),
                     'started' => current_time( 'mysql' ), 'last' => 0, 'message' => '' );
+                if ( $job['fast'] ) {
+                    $job['tasks'] = TCR_Fast::ordered( $job['tasks'] );
+                }
+            } elseif ( in_array( $op, array( 'fast', 'native' ), true ) && in_array( $job['status'] ?? '', array( 'paused', 'error' ), true ) ) {
+                if ( (int) $job['actor'] !== get_current_user_id() || home_url() !== $job['site'] ) {
+                    throw new RuntimeException( esc_html__( 'Solo el administrador que autorizó el reset puede cambiar el modo.', 'taxocommerce-reset' ) );
+                }
+                $confirmation = isset( $_POST['phrase'] ) && is_string( $_POST['phrase'] ) ? sanitize_text_field( wp_unslash( $_POST['phrase'] ) ) : '';
+                if ( 'RESET' !== $confirmation ) {
+                    throw new RuntimeException( esc_html__( 'Escribe RESET para confirmar el cambio de modo.', 'taxocommerce-reset' ) );
+                }
+                $job['fast'] = 'fast' === $op;
+                $job['truncate'] = $job['fast'] && ! empty( $_POST['truncate_aux'] );
+                if ( $job['fast'] ) {
+                    $job['tasks'] = TCR_Fast::ordered( $job['tasks'] );
+                }
+                $job['scale'] = 1.0;
+                $job['status'] = 'paused';
+                $job['message'] = '';
             } elseif ( 'pause' === $op && 'running' === ( $job['status'] ?? '' ) ) {
                 $job['status'] = 'paused';
             } elseif ( 'resume' === $op && self::can_resume( $job['status'] ?? '' ) ) {
@@ -187,10 +207,16 @@ final class TCR_Job {
             self::tick( $job['run'], (int) $job['next'] );
         }
         $job = self::state();
-        wp_send_json_success( array( 'status' => $job['status'] ?? '', 'current' => $job['tasks'][0] ?? '',
+        wp_send_json_success( self::summary( $job ) );
+    }
+
+    public static function summary( $job ) {
+        return array( 'status' => $job['status'] ?? '', 'current' => $job['tasks'][0] ?? '',
             'results' => $job['results'] ?? array(), 'pending' => count( $job['tasks'] ?? array() ),
             'sample' => $job['sample'] ?? array(), 'bytes' => $job['bytes'] ?? 0,
-            'last' => (int) ( $job['last'] ?? 0 ), 'next' => (int) ( $job['next'] ?? 0 ), 'message' => $job['message'] ?? '' ) );
+            'mode' => empty( $job['fast'] ) ? 'native' : 'fast', 'protected' => $job['protected'] ?? array(),
+            'total' => count( $job['initial'] ?? array() ), 'truncated' => $job['truncated'] ?? array(), 'truncate_fallback' => array_values( array_unique( $job['truncate_fallback'] ?? array() ) ),
+            'last' => (int) ( $job['last'] ?? 0 ), 'next' => (int) ( $job['next'] ?? 0 ), 'message' => $job['message'] ?? '' );
     }
 
     public static function tick( $run, $due ) {
@@ -217,7 +243,29 @@ final class TCR_Job {
             $cpu_start = self::cpu();
             $partial = 0;
             try {
-                $result = self::batch( $task, max( 1, (int) ( $limits['items'] * $scale ) ), max( 1, (int) ( $limits['rows'] * $scale ) ), $job, $partial );
+                $items = max( 1, (int) ( $limits['items'] * $scale ) );
+                $rows = max( 1, (int) ( $limits['rows'] * $scale ) );
+                if ( ! empty( $job['fast'] ) ) {
+                    $fast = TCR_Fast::limits( $job['priority'] );
+                    $rows = max( 1, (int) ( $fast['aux'] * $scale ) );
+                    if ( 'uploads' === $task ) {
+                        $items = max( 1, (int) ( $fast['files'] * $scale ) );
+                    }
+                }
+                if ( ! empty( $job['fast'] ) && TCR_Fast::eligible( $task, $job['initial'] )
+                    && ( 'post:attachment' !== $task || ! in_array( 'uploads', $job['tasks'], true ) )
+                    && ( 0 !== strpos( $task, 'post:' ) || TCR_Fast::can_delete_type( substr( $task, 5 ) ) ) ) {
+                    $sql_limit = max( 1, (int) ( $fast['sql'] * $scale ) );
+                    if ( 'comments' === $task ) {
+                        $result = TCR_Fast::comment_batch( $sql_limit, $partial );
+                    } elseif ( 0 === strpos( $task, 'tax:' ) ) {
+                        $result = TCR_Fast::taxonomy_batch( substr( $task, 4 ), $sql_limit, $partial );
+                    } else {
+                        $result = TCR_Fast::post_batch( substr( $task, 5 ), $sql_limit, $partial, $job['initial'] );
+                    }
+                } else {
+                    $result = self::batch( $task, $items, $rows, $job, $partial );
+                }
                 $job['results'][ $task ] = (int) ( $job['results'][ $task ] ?? 0 ) + $result['count'];
                 if ( $result['done'] ) {
                     array_shift( $job['tasks'] );
@@ -237,7 +285,9 @@ final class TCR_Job {
             $target = array( 1 => 20, 2 => 35, 3 => 50, 4 => 70, 5 => 90 )[ max( 1, min( 5, (int) $job['priority'] ) ) ];
             $job['scale'] = $elapsed > 5 || ( null !== $cpu && $cpu > $target + 10 ) || $memory > 128 * 1024 * 1024
                 ? max( 0.1, $scale * 0.5 ) : min( 1.0, $scale * 1.25 );
-            $job['sample'] = array( 'seconds' => round( $elapsed, 3 ), 'cpu' => null === $cpu ? null : round( $cpu, 1 ), 'memory' => $memory, 'scale' => $job['scale'] );
+            $period = ! empty( $job['last'] ) ? max( $elapsed, microtime( true ) - (int) $job['last'] ) : $elapsed + $limits['delay'];
+            $job['sample'] = array( 'seconds' => round( $elapsed, 3 ), 'cpu' => null === $cpu ? null : round( $cpu, 1 ), 'memory' => $memory, 'scale' => $job['scale'],
+                'batch' => $partial, 'per_minute' => (int) round( 60 * $partial / max( 0.001, $period ) ) );
             $job['last'] = time();
             $job['next'] = max( $due + 1, time() + $limits['delay'] );
             self::save( $job );
@@ -266,8 +316,23 @@ final class TCR_Job {
         if ( 0 === strpos( $task, 'table:' ) ) {
             $table = substr( $task, 6 );
             $inventory = TCR_Inventory::tables();
-            if ( empty( $inventory[ $table ]['allowed'] ) ) {
+            if ( isset( $inventory[ $table ] ) && ! $inventory[ $table ]['allowed'] ) {
+                $job['protected'][] = $table;
+                return array( 'count' => 0, 'done' => true );
+            }
+            if ( ! isset( $inventory[ $table ] ) ) {
                 throw new RuntimeException( esc_html__( 'Tabla protegida, ausente o no autorizada.', 'taxocommerce-reset' ) );
+            }
+            if ( ! empty( $job['fast'] ) && ! empty( $job['truncate'] ) && ! in_array( $table, $job['truncate_fallback'] ?? array(), true ) ) {
+                $truncated = TCR_Fast::truncate_aux( $table );
+                if ( null !== $truncated ) {
+                    $count = $truncated;
+                    $job['truncated'][] = $table;
+                    return array( 'count' => $count, 'done' => true );
+                }
+                if ( ! in_array( $table, $job['truncate_fallback'] ?? array(), true ) ) {
+                    $job['truncate_fallback'][] = $table;
+                }
             }
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Explicitly approved auxiliary table from live inventory; prepared identifier and bounded delete; no DROP or foreign-key bypass.
             $count = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i LIMIT %d', $table, $rows ) );

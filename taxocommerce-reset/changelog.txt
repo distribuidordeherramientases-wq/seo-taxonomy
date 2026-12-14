@@ -1,3 +1,6 @@
+= 0.2.0 (2026-12-14) =
+* Explicit bulk reset, transactional content groups, larger file and auxiliary batches and protected settings. #3646
+
 = 0.1.1 (2026-12-14) =
 * Fix early translation loading and idempotent recovery of an existing reset. #3642
 

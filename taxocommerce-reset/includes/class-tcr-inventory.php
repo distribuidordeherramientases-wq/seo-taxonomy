@@ -23,6 +23,10 @@ final class TCR_Inventory {
             return false;
         }
         $suffix = substr( $name, strlen( $prefix ) );
+        // Preserve known settings tables; unknown auxiliary tables still require explicit review.
+        if ( preg_match( '/\A(?:woocommerce_(?:api_keys|attribute_taxonomies|shipping_zone.*|tax_rates|tax_rate_locations|payment_token.*)|wc_(?:webhooks|tax_rate_classes|product_download_directories)|seo_(?:templates|mail_templates)|tca_treasury_accounts)\z/i', $suffix ) ) {
+            return false;
+        }
         // Native user/configuration tables, HPOS/order storage and running schedulers must not be truncated.
         return '' !== $suffix && ! preg_match( '/\A[0-9]+_/', $suffix ) && ! preg_match( '/\A(?:options|users|usermeta|blogs|blogmeta|site|sitemeta|signups|registration_log|posts|postmeta|terms|termmeta|term_taxonomy|term_relationships|comments|commentmeta|links)\z/i', $suffix )
             && ! preg_match( '/\A(?:actionscheduler_|wc_orders(?:_|\z)|wc_order_|woocommerce_order_item|woocommerce_downloadable_product_permissions|woocommerce_sessions)/i', $suffix );
@@ -54,6 +58,7 @@ final class TCR_Inventory {
             }
             $result[ $name ] = array(
                 'allowed' => ! $foreign && ! empty( $row['Engine'] ) && self::table_allowed( $name, $wpdb->prefix, $wpdb->tables( 'all', true ) ),
+                'engine' => (string) ( $row['Engine'] ?? '' ),
                 'rows' => (int) ( $row['Rows'] ?? 0 ),
                 'bytes' => (int) ( $row['Data_length'] ?? 0 ) + (int) ( $row['Index_length'] ?? 0 ),
             );
