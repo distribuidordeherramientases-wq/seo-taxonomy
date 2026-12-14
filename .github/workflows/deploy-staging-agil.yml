@@ -1,0 +1,47 @@
+name: Subida a stating + focazul agil
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: taxocommerce-site-delivery
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    name: Copiar novedades a STAGING y Focazul
+    runs-on: ubuntu-latest
+    env:
+      TAXOCOMMERCE_AUTO_DELIVERY: '1'
+      STAGING_FTP_SERVER: ${{ secrets.STAGING_FTP_SERVER }}
+      STAGING_FTP_USERNAME: ${{ secrets.STAGING_FTP_USERNAME }}
+      STAGING_FTP_PASSWORD: ${{ secrets.STAGING_FTP_PASSWORD }}
+    steps:
+      - name: Solo rama staging
+        run: test "$GITHUB_REF" = refs/heads/staging
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Seleccionar novedades Git
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/deploy_staging_delta.py plan
+      - name: Copiar a STAGING
+        if: steps.plan.outputs.count != '0'
+        env:
+          BASE: ${{ steps.plan.outputs.base }}
+          SLUGS: ${{ steps.plan.outputs.slugs }}
+        run: python3 -u .github/scripts/deploy_staging_delta.py deploy-many --base "$BASE" --target staging --slugs "$SLUGS" --full false
+      - name: Copiar a Focazul
+        if: always() && steps.plan.outcome == 'success' && steps.plan.outputs.count != '0'
+        env:
+          BASE: ${{ steps.plan.outputs.base }}
+          SLUGS: ${{ steps.plan.outputs.slugs }}
+        run: python3 -u .github/scripts/deploy_staging_delta.py deploy-many --base "$BASE" --target focazul --slugs "$SLUGS" --full false
