@@ -1,3 +1,8 @@
+## [0.2.40] — 2026-12-14 — Escaneo de limpieza autónomo (#3631)
+
+- Un único worker de servidor procesa el informe de imágenes sin uso y duplicadas con cursor persistente, prioridades 1–5, reintento de bloqueo, firma por lote y recuperación nativa puntual si falla el loopback. El análisis continúa fuera de la pantalla; no se reinicia al pulsar iniciar durante un proceso activo.
+- Estadísticas en directo del mismo informe: analizadas, en uso, sin uso, duplicadas, originales conservados, revisión, CPU, memoria y siguiente lote. Controles de servidor unificados, sin cambios de clasificación ni borrado.
+
 ## [0.2.39] — 2026-12-14 — Informe vacío y concurrencia (#3617)
 
 - Evita pasar resultados nulos de paginación a KSES cuando el informe no tiene páginas suficientes.

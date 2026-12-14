@@ -39,7 +39,7 @@
     }
 
     function internalMode(mode) { return mode === 'cleanup' || mode.indexOf('assignment_') === 0; }
-    function modeMessage(mode) { return internalMode(mode) ? ' · sin actividad reciente: reintentando lote sin WP-Cron' : ' · sin actividad reciente: revisar WP-Cron'; }
+    function modeMessage(mode) { return internalMode(mode) ? ' · sin actividad reciente: reintentando lote' : ' · sin actividad reciente: revisar WP-Cron'; }
 
     function render(panel, job) {
         var status = job.status || 'not-started';
@@ -77,6 +77,35 @@
                 : op === 'resume' ? status !== 'paused' && status !== 'error' && !(status === 'not-started' && !['optimize', 'webp'].includes(panel.getAttribute('data-tci-bg-mode')))
                 : status !== 'running' && status !== 'paused';
         });
+        if (panel.getAttribute('data-tci-bg-mode') === 'cleanup' && panel.parentElement) {
+            var section = panel.parentElement;
+            var count = job.counts || {};
+            var values = { total: total, scanned: processed, used: count.used, unused: count.unused, duplicate: count.duplicate, review: count.review };
+            var fmt = function (n) { return Number(n || 0).toLocaleString(); };
+            if (job.counts) {
+                section.querySelectorAll('[data-tci-count]').forEach(function (item) {
+                    item.textContent = fmt(values[item.getAttribute('data-tci-count')]);
+                });
+                var summary = section.querySelector('[data-tci-cleanup-summary]');
+                if (summary) { summary.textContent = fmt(count.unused) + ' imágenes sin uso conocido · ' + fmt(count.duplicate) + ' copias duplicadas exactas · ' + fmt(count.keeper) + ' originales conservados de grupos duplicados · ' + fmt(count.review) + ' casos para revisar.'; }
+                var scanned = section.querySelector('[data-tci-scan-summary]');
+                if (scanned) { scanned.textContent = 'Analizadas: ' + fmt(processed) + ' / ' + fmt(total) + '. El tamaño del lote regula el trabajo, no limita el informe.'; }
+            }
+            var sample = job.last_batch;
+            var sampleText = section.querySelector('[data-tci-load-sample]');
+            if (sampleText && sample && typeof sample.items !== 'undefined') {
+                var cpu = sample.cpu_percent == null ? 'CPU no disponible' : Number(sample.cpu_percent).toLocaleString() + ' % CPU petición';
+                sampleText.textContent = 'Último lote: ' + fmt(sample.items) + ' elementos · ' + cpu + ' · ' + Number(sample.elapsed || 0).toLocaleString() + ' s · pico ' + (Number(sample.memory_peak || 0) / 1048576).toFixed(1) + ' MiB · siguiente lote ' + fmt(sample.next_batch) + '.';
+            }
+            var detail = section.querySelector('[data-tci-progress]');
+            if (detail && job.counts && status !== 'complete') { detail.textContent = 'Escaneo completo: ' + text; }
+            var start = section.querySelector('[data-tci-operation="start"]');
+            if (start) { start.disabled = ['running', 'paused', 'error'].includes(status); }
+            if (status === 'complete' && section.getAttribute('data-tci-report-status') === 'running') {
+                section.setAttribute('data-tci-report-status', 'complete');
+                window.location.reload();
+            }
+        }
         if (panel.getAttribute('data-tci-bg-mode') === 'audit') {
             var bar = document.getElementById('tci-audit-progress-bar');
             var message = document.getElementById('tc-images-audit-progress');

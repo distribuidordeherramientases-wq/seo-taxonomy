@@ -20,7 +20,7 @@ class GatedPipelineContract(unittest.TestCase):
         cls.check = CHECK.read_text(encoding="utf-8")
         cls.pro = PRO.read_text(encoding="utf-8")
 
-    def test_staging_manual_only_and_three_phase_requires_manual_pro_approval(self):
+    def test_staging_automatic_and_three_phase_requires_manual_pro_approval(self):
         self.assertIn("workflow_dispatch:", self.pipeline)
         self.assertNotIn("  push:", self.pipeline)
         self.assertIn("inputs.deploy_pro == true", self.pipeline)
@@ -33,8 +33,11 @@ class GatedPipelineContract(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", self.staging)
         self.assertIn("git ls-remote origin refs/heads/staging", self.pipeline)
         self.assertIn("needs.preflight.outputs.current == 'true'", self.pipeline)
-        # Neither a merge nor a PR can authorize deployment.
+        # STAGING merges authorize test delivery, never PRO.
         self.assertNotIn("\n  push:\n", self.staging)
+        agile = (ROOT / ".github/workflows/deploy-staging-agil.yml").read_text(encoding="utf-8")
+        self.assertIn("\n  push:\n    branches: [staging]", agile)
+        self.assertIn("taxocommerce-site-delivery", agile)
         self.assertNotIn("\n  pull_request:\n", self.staging)
         self.assertIn("workflow_call:", self.staging)
         self.assertIn("workflow_dispatch:", self.staging)

@@ -23,6 +23,11 @@ EXCLUDE_SUFFIXES = (".bak", ".md", ".pot", ".log", ".pyc")
 BOOKINGS_PILOT = "taxocommerce-bookings-pro"
 BOOKINGS_STAGING = "taxocommerce-bookings-pro-staging"
 BOOKINGS_TARGETS = {BOOKINGS_PILOT: "focazul", BOOKINGS_STAGING: "staging"}
+IMAGES_STAGING = "taxocommerce-images"
+AUTOMATIC_WORKFLOW = "Subida a stating + focazul agil"
+AUTOMATIC_WORKFLOW_NAMES = (AUTOMATIC_WORKFLOW,)
+# Last historical unscoped successful delivery, verified in run 48565026686.
+INITIAL_DELTA_BASE = "08dea7cb145c574b763cd191916626ea1d8e3936"
 
 # Both WordPress installations are siblings beneath the FTP account's
 # new /home/hosting160568eu/public_html root. Never deploy to the root itself.
@@ -97,10 +102,11 @@ def changed_files(base, head, selected_slug=None):
     return {slug: sorted(names) for slug, names in sorted(changes.items())}
 
 
-def last_successful_base(repo, head, token):
+def last_successful_base(repo, head, token, automatic=False):
     if not token:
         raise ValueError("GITHUB_TOKEN is required to find a verified baseline")
-    url = f"https://api.github.com/repos/{repo}/actions/workflows/deploy-staging.yml/runs?branch=staging&status=success&per_page=100"
+    workflow = "deploy-staging-agil.yml" if automatic else "deploy-staging.yml"
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs?branch=staging&status=success&per_page=100"
     request = urllib.request.Request(url, headers={
         "Authorization": "Bearer " + token,
         "Accept": "application/vnd.github+json",
@@ -113,11 +119,17 @@ def last_successful_base(repo, head, token):
         # manual dispatches, can advance the baseline. PR checks never do.
         if run.get("event") not in ("workflow_dispatch", "push") or run.get("head_branch") != "staging" or run.get("status") != "completed" or run.get("conclusion") != "success":
             continue
+        if automatic and run.get("name") not in AUTOMATIC_WORKFLOW_NAMES:
+            continue  # Only the dedicated unscoped agile workflow can advance its baseline.
         candidate = run.get("head_sha", "")
         if SHA.fullmatch(candidate) and subprocess.run(
             ["git", "merge-base", "--is-ancestor", candidate, head], check=False
         ).returncode == 0:
             return candidate
+    if automatic:
+        if subprocess.run(["git", "merge-base", "--is-ancestor", INITIAL_DELTA_BASE, head], check=False).returncode == 0:
+            return INITIAL_DELTA_BASE
+        raise ValueError("No verified automatic baseline in staging history")
     raise ValueError("No verified successful STAGING baseline; refusing broad FTP synchronization")
 
 
@@ -217,24 +229,36 @@ def remote_plugin_entrypoint_drift():
                 pass
 
 
+def automatic_delivery():
+    return os.environ.get("TAXOCOMMERCE_AUTO_DELIVERY", "0") == "1"
+
+
 def plan():
     head = git("rev-parse", "HEAD").decode().strip()
-    base = last_successful_base(os.environ["GITHUB_REPOSITORY"], head, os.environ.get("GITHUB_TOKEN", ""))
+    auto = automatic_delivery()
+    if auto:
+        base = last_successful_base(os.environ["GITHUB_REPOSITORY"], head, os.environ.get("GITHUB_TOKEN", ""), automatic=True)
+    else:
+        base = last_successful_base(os.environ["GITHUB_REPOSITORY"], head, os.environ.get("GITHUB_TOKEN", ""))
     changes = changed_files(base, head)
-    # Authorized manual dispatches select only changed plugin runtime files,
-    # or explicitly request a full reconciliation. A merge itself never deploys.
+    # Automatic delivery tracks its own verified baseline independently of manual scopes.
     sync = os.environ.get("TAXOCOMMERCE_FULL_SYNC", "0") == "1"
     target = os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")
     # Remote entrypoint parity is independent from GitHub's success marker.
     drift = []
     if os.environ.get("TAXOCOMMERCE_REMOTE_VERIFY", "0") == "1" and not target and not sync:
         drift = remote_plugin_entrypoint_drift()
-    if target:
-        # Explicit scoped releases support Core, Tasks, Dependiente and System Check.
+    if auto:
+        if target or sync:
+            raise ValueError("Automatic delivery cannot accept a manual target or full_sync")
+        slugs = sorted(slug for slug, files in changes.items() if files and (Path(slug) / (slug + ".php")).is_file())
+        sync = False
+    elif target:
+        # Explicit scoped releases include Images for STAGING only (#3621).
         # The automatic "auto" mode still only selects Core/Tasks. FTP
         # checks remote installation and uploads only changed SHA-256 files.
-        if target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check", BOOKINGS_PILOT, BOOKINGS_STAGING, "auto") or sync:
-            raise ValueError("Targeted deployment permits only Core, Tasks, Dependiente, System Check or Bookings Pro (explicit test site)")
+        if target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check", IMAGES_STAGING, BOOKINGS_PILOT, BOOKINGS_STAGING, "auto") or sync:
+            raise ValueError("Targeted deployment permits only Core, Tasks, Dependiente, System Check, Images (STAGING) or Bookings Pro (explicit test site)")
         slugs = scoped_push_plugins() if target == "auto" else [BOOKINGS_PILOT if target in BOOKINGS_TARGETS else target]
     elif sync:
         slugs = sorted(
@@ -251,7 +275,7 @@ def plan():
             sync = True
             print(f"Recovering {len(drift)} remote module(s) skipped by partial deployment")
     # Bookings Pro is an explicitly scoped first-install pilot, not a family rollout.
-    if target not in BOOKINGS_TARGETS:
+    if not auto and target not in BOOKINGS_TARGETS:
         slugs = [slug for slug in slugs if slug != BOOKINGS_PILOT]
     core = "taxocommerce-core" in slugs
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
@@ -281,7 +305,12 @@ def existing_file_hash(ftp, name):
 
 
 def upload_plugin(ftp, target, slug, files, required):
-    if slug == BOOKINGS_PILOT and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
+    if os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "") == IMAGES_STAGING:
+        if slug != IMAGES_STAGING or target != "staging":
+            print(f"SKIP {target}/{slug}: scoped Images delivery is STAGING only (#3621)")
+            return
+        required = True  # Never silently succeed if the expected installation is absent.
+    if slug == BOOKINGS_PILOT and not automatic_delivery() and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
         print(f"SKIP {target}/{slug}: private pilot requires explicit matching test site (#3583)")
         return
     # Issues #2290, #2644, #2651, #2870, #2880, #2944 and #2952 authorize first installation only
@@ -293,6 +322,11 @@ def upload_plugin(ftp, target, slug, files, required):
     except ftplib.error_perm as exc:
         if not str(exc).startswith("550"):
             raise
+        if automatic_delivery():
+            if required:
+                raise RuntimeError(f"{target}/{slug}: required installation is absent") from exc
+            print(f"SKIP {target}/{slug}: not installed; automatic delivery never creates plugins")
+            return
         if slug == "taxocommerce-mail-lite":
             # Stage a replacement only where the previous edition exists.
             parent = remote_plugin_dir(target, slug).rsplit(slug + "/", 1)[0]
@@ -335,6 +369,11 @@ def upload_plugin(ftp, target, slug, files, required):
             raise RuntimeError(f"{slug}: first-install entrypoint missing from tracked sources")
     # Preexisting plugins must have the entrypoint; never repair unknown installs.
     if not new_plugin_install and existing_file_hash(ftp, slug + ".php") is None:
+        if automatic_delivery():
+            if required:
+                raise RuntimeError(f"{target}/{slug}: required entrypoint is absent")
+            print(f"SKIP {target}/{slug}: plugin entrypoint absent; no automatic installation")
+            return
         if slug == "taxocommerce-mail-lite":
             if existing_file_hash(ftp, "../taxocommerce-mail/taxocommerce-mail.php") is None:
                 raise RuntimeError(f"{slug}: incomplete replacement without previous Mail installation")
@@ -462,15 +501,16 @@ def selected_deploy_files(base, head, slug, full=False):
         elif target in BOOKINGS_TARGETS:
             if slug != BOOKINGS_PILOT or full:
                 raise ValueError("Bookings pilot must be explicitly scoped without full sync")
-        elif target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check") or slug != target or full:
-            raise ValueError("Targeted reconciliation is restricted to Core, Tasks, Dependiente, System Check or Bookings Pro")
+        elif target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check", IMAGES_STAGING) or slug != target or full:
+            raise ValueError("Targeted reconciliation is restricted to Core, Tasks, Dependiente, System Check, Images (STAGING) or Bookings Pro")
         return plugin_source_files(slug)
     if full:
         return plugin_source_files(slug)
-    changes = changed_files(base, head, selected_slug=slug)
+    # Automatic copy deliberately leaves deleted files untouched; it never deletes remotely.
+    changes = changed_files(base, head, selected_slug=None if automatic_delivery() else slug)
     if slug not in changes:
         raise ValueError(f"No distributable changes selected for {slug}")
-    if slug == "taxocommerce-facturacion":
+    if slug == "taxocommerce-facturacion" and not automatic_delivery():
         # Billing can fatally crash WordPress if a required PHP dependency is
         # missing after a previous incremental delivery. Reconcile ONLY this
         # installed plugin by SHA-256: upload_plugin transfers absent/different
@@ -485,7 +525,10 @@ def deploy(base, target, slug, full=False):
     # One FTPS login shared by both clients; each site has an isolated path.
     # Validate the destination before connecting to the server.
     remote_plugin_dir(target, slug)
-    if slug == BOOKINGS_PILOT and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
+    if os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "") == IMAGES_STAGING and target != "staging":
+        print(f"SKIP {target}/{slug}: scoped Images delivery is STAGING only (#3621)")
+        return
+    if slug == BOOKINGS_PILOT and not automatic_delivery() and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
         print(f"SKIP {target}/{slug}: only the explicitly selected test site is authorized (#3583)")
         return
     env_prefix = "STAGING"
@@ -504,7 +547,7 @@ def deploy(base, target, slug, full=False):
             phase = "secure data channel"
             ftp.prot_p()
             phase = "upload/checksum"
-            upload_plugin(ftp, target, slug, files, required=(slug in ("taxocommerce-core", BOOKINGS_PILOT)))
+            upload_plugin(ftp, target, slug, files, required=(slug == "taxocommerce-core" or (slug == BOOKINGS_PILOT and not automatic_delivery())))
             phase = "close"
             ftp.quit()
             return
@@ -526,18 +569,38 @@ def deploy(base, target, slug, full=False):
                 pass
 
 
+def deploy_many(base, target, slugs, full=False):
+    """Deliver only selected modules, retaining separate failure evidence."""
+    if not isinstance(slugs, list) or not all(isinstance(slug, str) and SLUG.fullmatch(slug) for slug in slugs):
+        raise ValueError("Invalid plugin list")
+    failures = []
+    for slug in slugs:
+        try:
+            deploy(base, target, slug, full)
+        except (ValueError, RuntimeError, OSError, subprocess.CalledProcessError, *ftplib.all_errors) as exc:
+            print(f"::error::{target}/{slug}: {exc}", flush=True)
+            failures.append(slug)
+    if failures:
+        raise RuntimeError(f"{target}: failed modules: {', '.join(failures)}")
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["plan", "deploy", "reconcile-core"])
+    parser.add_argument("command", choices=["plan", "deploy", "deploy-many", "reconcile-core"])
     parser.add_argument("--base")
     parser.add_argument("--target", choices=["staging", "focazul"])
     parser.add_argument("--slug")
+    parser.add_argument("--slugs")
     parser.add_argument("--full", choices=("true", "false"), default="false")
     args = parser.parse_args()
     if args.command == "plan":
         plan()
     elif args.command == "reconcile-core":
         reconcile_core()
+    elif args.command == "deploy-many":
+        if not args.base or not args.target or not args.slugs:
+            parser.error("deploy-many requires --base, --target and --slugs")
+        deploy_many(args.base, args.target, json.loads(args.slugs), full=args.full == "true")
     elif not args.base or not args.target or not args.slug:
         parser.error("deploy requires --base, --target and --slug")
     else:

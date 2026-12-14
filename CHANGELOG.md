@@ -1,3 +1,14 @@
+## 2026-12-14 - Subida a stating + focazul agil (#3627)
+
+- Solo copia el delta Git pendiente desde la última entrega automática válida (referencia inicial histórica verificada). Un job por entorno; no chequeo de toda la familia, ni reconciliación automática completa de Core, ni instalación o borrado remoto. Verificación limitada a archivos seleccionados. Se conservan las vías manuales y los YAML de PRO.
+
+## 2026-12-14 - System Check 0.2.68: inventario de carpetas (#3623)
+
+- Diagnóstico de bytes, imágenes y archivos/directorios por raíces nativas de WordPress, progreso por bloques, estimación de inodos y desglose; sin borrar ni modificar archivos, sin cron y separado del limpiador actual. Versionado, documentación, traducciones y pruebas. Despliegue selectivo autorizado solo en instalaciones de prueba; no PRO.
+## 2026-12-14 - Subida automática a STAGING y Focazul (#3625)
+
+- Cada merge a staging activa la entrega a instalaciones existentes de ambos entornos. Primera ejecución recupera versiones pendientes; posteriores usan una referencia de entregas automáticas verificadas y comparan SHA-256 de los módulos cambiados. Sin instalación automática de plugins ausentes ni borrado de archivos. Se conservan las entregas manuales y publicación de paquetes; las pruebas se mantienen en PR. PRO y sus workflows no se modifican.
+
 ## 2026-12-13 - Core 0.4.91: reordenar menús nativos (#3599)
 
 - Controles Subir/Bajar por nivel en menús clásicos y de bloques, manteniendo submenús, identidad y guardado explícito. Validación de permutaciones de hermanos y conservación de bloques no gestionados; misma fuente para WordPress.org, STAGING y Focazul. Versionado, documentación, traducciones y pruebas de regresión; sin cambios de otros plugins ni producción.

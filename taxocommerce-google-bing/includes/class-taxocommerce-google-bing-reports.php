@@ -2,6 +2,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/class-taxocommerce-insights-audience-quality.php';
+
 /**
  * On-demand operational reports for GA4 and Bing Webmaster.
  *
@@ -440,6 +442,7 @@ final class TaxoCommerce_Google_Bing_Reports {
         self::kpi( 'Recorded purchases', $current['ecommercePurchases'], $previous['ecommercePurchases'] );
         echo '</div>';
 
+        TaxoCommerce_Insights_Audience_Quality::render( (array) ( $data['audience_quality'] ?? array() ) );
         echo '<div class="tgb-report-grid">';
         self::line_card(
             'Session trend',
@@ -754,6 +757,7 @@ final class TaxoCommerce_Google_Bing_Reports {
                 'previous' => self::ga4_event_map( $previous_reports[7] ),
             ),
             'cart_products' => self::ga4_cart_products( $property, $ranges['current'] ),
+            'audience_quality' => TaxoCommerce_Insights_Audience_Quality::collect( $ranges['current']['start'], $ranges['current']['end'] ),
             'daily' => array(
                 'labels'              => $axis_current['labels'],
                 'current_sessions'    => $daily_current['sessions'],

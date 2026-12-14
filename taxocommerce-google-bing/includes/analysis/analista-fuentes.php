@@ -7,6 +7,7 @@
 defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/analista-proveedores.php';
+require_once dirname( __DIR__ ) . '/class-taxocommerce-insights-audience-quality.php';
 
 if (!defined('SEO_ANALISTA_OPTION_COMPETITION')) {
     define('SEO_ANALISTA_OPTION_COMPETITION', 'seo_analista_competition_source_snapshot');
@@ -81,6 +82,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
                 'checkout_to_purchase_pct' => null,
             ),
             'sources' => array(),
+            'audience_quality' => array(),
             'channels' => array(
                 'direct' => 0,
                 'organic' => 0,
@@ -130,7 +132,7 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
         $identity = is_callable(array('TaxoCommerce_Google_Bing_Connections', 'report_connection_signature'))
             ? TaxoCommerce_Google_Bing_Connections::report_connection_signature('analytics') : 'standalone';
         if ($identity === '') return $capture($empty);
-        $cache_key = 'seo_analista_ga4_v6_' . get_current_blog_id() . '_' . $days . '_' . str_replace('-', '', $end_date) . '_' . substr(hash('sha256', $identity . '|' . $market['country_id']), 0, 32);
+        $cache_key = 'seo_analista_ga4_v7_' . get_current_blog_id() . '_' . $days . '_' . str_replace('-', '', $end_date) . '_' . substr(hash('sha256', $identity . '|' . $market['country_id']), 0, 32);
         $cached = get_transient($cache_key);
         if (is_array($cached)) return $cached;
 
@@ -392,6 +394,8 @@ if (!function_exists('seo_analista_ga4_snapshot')) {
             $out['errors']['not_found'] = $pages_report->get_error_message();
         }
 
+        // Reuse the same cached audience comparison as the individual Analytics report.
+        $out['audience_quality'] = TaxoCommerce_Insights_Audience_Quality::collect( $start_date, $end_date );
         set_transient($cache_key, $out, 15 * MINUTE_IN_SECONDS);
         return $capture($out);
     }

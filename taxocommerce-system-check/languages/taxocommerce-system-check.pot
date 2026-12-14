@@ -3732,3 +3732,88 @@ msgstr ""
 #. translators: %1$d: number of inactive plugins excluded from the scan.
 msgid "Inactive plugins excluded: %1$d."
 msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Partial analysis"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Other wp-content files"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Files in folder root"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Images in uploads"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Other files in uploads"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Total scanned"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#, php-format
+msgid "%1$s. Entries examined: %2$s. Omissions: %3$s. Hard-linked file paths: %4$s."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Subdirectories"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Directory breakdown limit reached. Overall scanned totals are retained."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Folder"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Size"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Files"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Directories"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Symbolic links"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Estimated inodes"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Storage inventory"
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Measure logical file sizes and count files, folders and symbolic links in WordPress uploads, plugins, themes and other wp-content directories. Image totals use file extensions and include thumbnails. This is not the hosting quota: databases, other installations, symlink targets and filesystem overhead are excluded. Hard links may overstate bytes and inode estimates."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Scan on demand in bounded browser-driven batches. Pause or close this tab to stop requesting more batches; resume explicitly within 24 hours. Results are private to the administrator and site. Changing files or limits can make the report partial; nested folder rows are inclusive, not additional totals. No files are deleted."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+msgid "Multisite: only the current site uploads are measured; shared directories and other sites are excluded."
+msgstr ""
+
+#: includes/class-taxocommerce-system-check-storage-inventory.php
+#: includes/class-taxocommerce-system-check-user-guide.php
+msgid "Analyze folders"
+msgstr ""

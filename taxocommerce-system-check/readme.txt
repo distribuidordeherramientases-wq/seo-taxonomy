@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.67
+Stable tag: 0.2.68
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ TaxoCommerce System Check helps administrators investigate their WordPress insta
 * Monitor bounded live PHP execution observations (family AJAX/admin-post, Action Scheduler and Cron), separately from persisted job states and merely scheduled tasks. Identify responsible plugin from registered callbacks, or mark inference/unknown. Stop supported Suppliers Stock and Images background jobs through their own APIs, while preserving all existing cancellation protections. In-flight PHP requests cannot be killed, and uninstrumented third-party jobs are not represented as fully covered.
 * Run System Check's own functionality and code checks, review findings and export JSON reports.
 * System > Unused code: manually audit functions and methods of the active TaxoCommerce family, searching PHP reference locations across WordPress core, active plugins, MU-plugins and the active/parent themes. Inactive plugins are excluded, with their count reported separately. Start a new scan after upgrading from an all-installed snapshot; downloaded historical JSON remains unchanged. Five browser-driven speeds, pause/resume, paginated review candidates, explicit coverage and JSON. No automatic deletion or scheduling; no proof of dead code.
+* Storage > read-only folder inventory: logical sizes, file/directory/symlink counts and estimated inodes for uploads, images (including thumbnails), plugins, themes and other wp-content directories. Manual browser-driven batches, five speeds, pause/resume, partial coverage and two-level folder totals. Excludes database and other hosting-account usage; no deletion or automatic scanning.
 * Review storage use and explicitly delete only listed, known disposable JSON/JSONL and rotated diagnostic logs older than 30 days. The bounded analysis distinguishes protected files; multisite remains read-only. No automatic JSON cleanup. Optional debug-log rotation in Storage is off by default; configure the maximum size and retained copies, then run manually or hourly via WP-Cron. A verified private archive directory on the same filesystem is required. No changes to debug settings or shared logs.
 * Run optional, bounded HTTP URL audits only when explicitly started by an administrator.
 * Run a one-click sample of anonymous public navigation against configured language and native menus; optional market metadata enriches the sample. Advanced administrator-defined rules remain available. No other TaxoCommerce plugin is required.
@@ -65,6 +66,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.68 =
+* Add a separate, read-only on-demand storage inventory: measure logical bytes, files, directories and symbolic links in configured WordPress uploads, plugins, MU-plugins, themes and other wp-content folders without double-counting nested roots. Show image files including thumbnails, other uploads, inclusive two-level folder breakdowns and estimated inode counts; disclose hardlinks, omissions, scope and limits. Browser-driven bounded batches with five speeds, explicit pause/resume, private expiring per-user/site state and stale-cursor protection. Multisite scans only current-site uploads. Preserve the existing cleanup and log rotation unchanged; no filesystem writes or deletion, no scheduled scans. Issue #3623.
 
 = 0.2.65 =
 * Second cleanup 1/5 (#3493): physically remove 12 unreferenced legacy views and helpers (421 function-definition lines) from core validation and diagnostics reporting. Retain the historical validation entry point for compatibility, active validation and manual diagnostics, JSON/PDF exports, recommendation groups, text matching, PHP inventory, translations, scheduling and stored data. Add isolated bootstrap and family-wide source-reference regression; no new runtime work.
