@@ -816,8 +816,9 @@ final class TCV_Local_Enrichment {
         check_admin_referer( 'tcv_enrichment_rebuild_report' );
         $last = get_option( self::LAST, array() );
         $active = TCV_Classifier_Batch::status();
+        $run = isset( $_POST['run'] ) && is_string( $_POST['run'] ) ? sanitize_text_field( wp_unslash( $_POST['run'] ) ) : '';
         $ok = false;
-        if ( ! self::improvement_busy() && class_exists( '\TaxoCommerce\Auditor\Runner', false ) &&
+        if ( $run && $run === ( $last['id'] ?? '' ) && ! self::improvement_busy() && class_exists( '\TaxoCommerce\Auditor\Runner', false ) &&
             ! \TaxoCommerce\Auditor\Runner::product_audit_busy() ) {
             try {
                 $job = ( $last['id'] ?? '' ) === ( $active['id'] ?? '' ) ? $active : $last;
@@ -829,7 +830,6 @@ final class TCV_Local_Enrichment {
         if ( ! $ok ) {
             wp_die( esc_html__( 'No se pudo reconstruir el informe. Ejecuta un nuevo bloque de auditoría.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
         }
-        self::save_job( $last );
         wp_safe_redirect( admin_url( 'admin.php?page=taxocommerce-auditor&auditor_scope=products' ) );
         exit;
     }
@@ -1073,10 +1073,16 @@ final class TCV_Local_Enrichment {
                 echo '<p>' . esc_html__( 'Hallazgos antes / después, en productos comparables durante su procesamiento:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) absint( $last['audit_findings_before'] ?? 0 ) . ' / ' . (string) absint( $last['audit_findings_after'] ?? 0 ) ) . ' (' . esc_html( (string) absint( $last['audit_comparable_products'] ?? 0 ) ) . ')</p>';
                 echo '<p>' . esc_html__( 'Lotes y recursos PHP:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) absint( $last['blocks'] ?? 0 ) ) . ' · ' . esc_html( (string) ( $last['total_block_seconds'] ?? 0 ) ) . ' s · CPU: ' . esc_html( null === ( $last['total_php_cpu_seconds'] ?? null ) ? '—' : (string) $last['total_php_cpu_seconds'] . ' s' ) . ' · ' . esc_html( (string) round( absint( $last['peak_php_memory_bytes'] ?? 0 ) / 1048576, 1 ) ) . ' MiB</p>';
                 echo '<p class="description">' . esc_html__( 'Descarga las mejoras aplicadas para comprobarlas y las pendientes para revisión posterior. Un producto con resultados mixtos aparece en ambos informes. No se consulta IA. Los KPI y pestañas muestran el último informe finalizado, identificado por fecha y ejecución.', 'taxocommerce-vocabulary-pro' ) . '</p>';
-                if ( 'completed' === ( $last['status'] ?? '' ) && empty( $last['report_published'] ) ) {
+                $latest_report = class_exists( '\TaxoCommerce\Auditor\Runner', false ) ? \TaxoCommerce\Auditor\Runner::report( 'products' ) : array();
+                if ( 'completed' === ( $last['status'] ?? '' ) && empty( $last['report_published'] ) &&
+                    ( $last['id'] ?? '' ) !== ( $latest_report['source_run_id'] ?? '' ) &&
+                    strcmp( (string) ( $last['updated_at'] ?? '' ), (string) ( $latest_report['completed_gmt'] ?? '' ) ) >= 0 ) {
                     echo '<p class="notice notice-warning inline">' . esc_html__( 'El informe inferior todavía no corresponde a esta ejecución.', 'taxocommerce-vocabulary-pro' ) . '</p>';
                     if ( absint( $last['processed'] ?? 0 ) <= 250 ) {
-                        echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=tcv_enrichment_rebuild_report' ), 'tcv_enrichment_rebuild_report' ) ) . '">' . esc_html__( 'Reconstruir informe de la última ejecución (sin repetir auditoría)', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
+                        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+                        wp_nonce_field( 'tcv_enrichment_rebuild_report', '_wpnonce', false );
+                        echo '<input type="hidden" name="action" value="tcv_enrichment_rebuild_report"><input type="hidden" name="run" value="' . esc_attr( (string) $last['id'] ) . '">';
+                        echo '<p><button class="button" type="submit">' . esc_html__( 'Reconstruir informe de la última ejecución (sin repetir auditoría)', 'taxocommerce-vocabulary-pro' ) . '</button></p></form>';
                     }
                 }
             } else {

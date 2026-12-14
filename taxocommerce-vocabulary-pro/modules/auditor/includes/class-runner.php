@@ -326,6 +326,7 @@ final class Runner {
             'quality_scored'   => 0,
             'quality_bands'    => array( 'fuerte' => 0, 'correcta' => 0, 'mejorable' => 0, 'debil' => 0 ),
             'quality_worst'    => array(),
+            'review_ids'       => array(),
             'seen_titles'      => array(),
             'seen_skus'        => array(),
             'seen_templates'   => array(),
@@ -825,6 +826,7 @@ final class Runner {
                 'lowest_scored_sample' => $state['quality_worst'],
             ),
             'peer_comparison_policy' => $state['peer_comparison_policy'] ?? null,
+            'review_ids' => 'products' === $scope ? (array) ( $state['review_ids'] ?? array() ) : array(),
             'findings_sample' => $state['findings'],
             'findings_sample_truncated' => $state['finding_count'] > count( $state['findings'] ),
             'notes' => $state['notes'],
@@ -951,12 +953,17 @@ final class Runner {
     }
 
     /** Stream exactly the same decorated findings from the immutable enrichment log. */
-    public static function combined_rows( $run_id ) {
+    public static function combined_rows( $run_id, $expected ) {
+        $scanned = 0;
         foreach ( \TCV_Local_Enrichment::log_rows( $run_id ) as $row ) {
+            ++$scanned;
             $inspection = self::combined_inspection( $row );
             foreach ( (array) ( $inspection['findings'] ?? array() ) as $finding ) {
                 yield self::decorated_finding( $finding, true );
             }
+        }
+        if ( $scanned !== absint( $expected ) ) {
+            throw new \RuntimeException( 'audit_log_incomplete' );
         }
     }
 
@@ -1009,6 +1016,7 @@ final class Runner {
         $report['audit_unavailable'] = $state['audit_unavailable'];
         $report['review_ids'] = $state['review_ids'];
         $report['duration_seconds'] = max( 0, (int) strtotime( $job['updated_at'] . ' UTC' ) - (int) strtotime( $job['started_at'] . ' UTC' ) );
+        $report['completed_local'] = get_date_from_gmt( $report['completed_gmt'] );
         $report['scope_kpis'] = self::scope_kpis( 'products', $report );
         if ( ! update_option( self::option( 'products', 'combined_report' ), $report, false ) &&
             $report !== get_option( self::option( 'products', 'combined_report' ), array() ) ) {
@@ -1292,6 +1300,9 @@ final class Runner {
                     $quality['dimensions']['differentiation'] = $identity_duplicate ? 5 : 10;
                     $quality['score'] = array_sum( $quality['dimensions'] );
                     $quality['band'] = Rules::band( $quality['score'] );
+                }
+                if ( 'products' === $scope && is_array( $quality ) && count( (array) ( $state['review_ids'] ?? array() ) ) < 50 ) {
+                    $state['review_ids'][] = $id;
                 }
                 self::append_quality( $state, $scope, $object, $quality );
                 if ( microtime( true ) - $batch_started >= Workload::budget_seconds( $scope ) ) {

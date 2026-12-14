@@ -47,3 +47,91 @@ try {
     if ( is_file($path) ) { unlink($path); }
     rmdir(dirname($path)); rmdir(dirname(dirname($path)));
 }
+
+/* Combined-run report contract: no DB or external calls, use immutable log fixture. */
+function __( $s, $domain = '' ) { return $s; }
+function sanitize_key( $s ) { return strtolower( preg_replace( '/[^a-zA-Z0-9_-]/', '', $s ) ); }
+function wp_count_terms( $args ) { return 7; }
+function is_wp_error( $v ) { return false; }
+function current_time( $type, $gmt = false ) { return '2026-12-14 11:40:25'; }
+function get_date_from_gmt( $date ) { return $date; }
+function get_option( $key, $default = false ) { return $GLOBALS['report_options'][$key] ?? $default; }
+function update_option( $key, $value, $autoload = null ) { $GLOBALS['report_options'][$key] = $value; return true; }
+class Test_Auditor_Plugin { const VERSION = 'test'; }
+class Test_Decision_Context { public static function public_snapshot() { return array( 'sources' => array() ); } }
+class TCV_Local_Enrichment {
+    public static function log_rows( $run ) {
+        foreach ( $GLOBALS['combined_log'] as $row ) {
+            yield $row;
+        }
+    }
+}
+class_alias( 'Test_Auditor_Plugin', 'TaxoCommerce\Auditor\Plugin' );
+class_alias( 'Test_Decision_Context', 'TaxoCommerce\Auditor\Decision_Context' );
+require dirname( __DIR__ ) . '/modules/auditor/includes/class-rules.php';
+require dirname( __DIR__ ) . '/modules/auditor/includes/class-priority.php';
+require dirname( __DIR__ ) . '/modules/auditor/includes/class-runner.php';
+use TaxoCommerce\Auditor\Runner;
+$state = Runner::combined_state();
+$log = array();
+$make_finding = static function ( $id, $code, $severity ) {
+    return array( 'entity_type' => 'product', 'entity_id' => $id, 'code' => $code, 'severity' => $severity, 'evidence' => 'fixture' );
+};
+$make_inspection = static function ( $score, $findings ) {
+    return array( 'status' => 'inspected', 'quality' => array( 'score' => $score, 'dimensions' => array( 'utility' => 20 ) ), 'findings' => $findings );
+};
+for ( $id = 1; $id <= 50; ++$id ) {
+    $findings = array( $make_finding( $id, 'product_linguistic_coverage_unknown', 'info' ) );
+    if ( $id <= 23 ) {
+        $findings[] = $make_finding( $id, 'product_peer_comparison_unavailable', 'info' );
+    } elseif ( $id <= 33 ) {
+        $findings[] = $make_finding( $id, 'product_local_classification_conflict', 'low' );
+    }
+    $inspection = $make_inspection( 90, $findings );
+    $log[] = array( 'product_id' => $id, 'title' => 'Product ' . $id, 'status' => 'pending', 'applied' => 0, 'failures' => 0,
+        'audit' => array( 'before' => $inspection, 'verification' => 'not_modified', 'after' => null ) );
+    Runner::combined_add( $state, end( $log ) );
+}
+$GLOBALS['combined_log'] = $log;
+$GLOBALS['report_options']['taxocommerce_auditor_report_products'] = array( 'processed' => 2, 'completed_gmt' => '2026-12-13 12:00:00', 'full_findings_file' => 'independent.jsonl' );
+$job = array( 'id' => 'fixture-run', 'workflow' => 'audit_improve', 'status' => 'completed', 'processed' => 50, 'total' => 50,
+    'started_at' => '2026-12-14 11:39:47', 'updated_at' => '2026-12-14 11:40:25', 'combined_report_state' => $state );
+verify( Runner::publish_combined( $job ), 'completed combined block publishes report' );
+$combined = Runner::report( 'products' );
+verify( 50 === $combined['processed'] && 83 === $combined['finding_count'] && 50 === $combined['quality']['scored'] && 90.0 === $combined['quality']['average'], 'latest 50 product run replaces stale 2-product UI source and uses actual local quality' );
+verify( 73 === $combined['severity_counts']['info'] && 10 === $combined['severity_counts']['low'] && 50 === count( $combined['review_ids'] ), 'informational findings distinct; all inspected block IDs available' );
+verify( 2 === $GLOBALS['report_options']['taxocommerce_auditor_report_products']['processed'], 'independent audit report remains intact' );
+verify( range( 24, 33 ) === Runner::ai_candidates( $combined ), 'semantic candidates exclude insufficient peers and informational gaps' );
+verify( 'filtered_sample' === $combined['scope_kpis']['coverage'] && false === $combined['global_duplicate_checks'], 'combined audit does not claim global duplicate checks' );
+foreach ( array( 'summary', 'quality', 'plan', 'findings', 'context', 'history', 'ai' ) as $view ) {
+    $data = Export_Store::view_data( 'products', $view, $combined );
+    verify( 'fixture-run' === $data['source_run_id'] && 50 === $data['processed'], 'same source in JSON view ' . $view );
+}
+ob_start();
+Export_Store::stream_view( 'products', 'findings', $combined );
+$data = json_decode( ob_get_clean(), true );
+verify( $data['export_complete'] && ! $data['sample_only'] && 83 === count( $data['findings'] ), 'combined JSON streams all 83 findings from durable log' );
+array_pop( $GLOBALS['combined_log'] );
+ob_start();
+Export_Store::stream_view( 'products', 'plan', $combined );
+$data = json_decode( ob_get_clean(), true );
+verify( false === $data['export_complete'], 'partial log cannot claim complete export' );
+$GLOBALS['combined_log'] = $log;
+verify( Runner::publish_combined( $job ) && 1 === count( Runner::history( 'products' ) ), 'repeat publish is idempotent' );
+$legacy = $job;
+unset( $legacy['combined_report_state'] );
+$legacy['id'] = 'legacy-run';
+$legacy['updated_at'] = '2026-12-14 11:41:25';
+verify( Runner::publish_combined( $legacy ) && 83 === Runner::report( 'products' )['finding_count'], 'old completed block rebuilt from persisted rows' );
+$changed = $log[0];
+$changed['applied'] = 1;
+$changed['audit']['verification'] = 'checked';
+$changed['audit']['after'] = $make_inspection( 100, array() );
+$state = Runner::combined_state();
+Runner::combined_add( $state, $changed );
+verify( 0 === $state['finding_count'] && 100 === $state['quality_total'], 'verified post-change inspection supersedes initial findings' );
+$changed['audit']['verification'] = 'unavailable';
+Runner::combined_add( $state, $changed );
+verify( 1 === $state['audit_unavailable'] && 1 === $state['quality_scored'], 'unverified product is not counted as clean or scored' );
+$GLOBALS['report_options']['taxocommerce_auditor_report_products']['completed_gmt'] = '2026-12-14 11:42:25';
+verify( 2 === Runner::report( 'products' )['processed'], 'a newer read-only report becomes the active source' );

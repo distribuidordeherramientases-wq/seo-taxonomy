@@ -122,18 +122,18 @@ final class Export_Store {
         $complete = true;
         echo '[';
         $rows = 'audit_improve' === ( $report['source_workflow'] ?? '' )
-            ? Runner::combined_rows( $report['source_run_id'] )
+            ? Runner::combined_rows( $report['source_run_id'], $report['processed'] ?? 0 )
             : self::rows( (string) ( $report['full_findings_file'] ?? '' ) );
         try {
-        foreach ( $rows as $row ) {
-            if ( ! $first ) {
-                echo ',';
+            foreach ( $rows as $row ) {
+                if ( ! $first ) {
+                    echo ',';
+                }
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON stream uses wp_json_encode under application/json; HTML escaping corrupts the payload.
+                echo "\n" . self::encode( $row );
+                $first = false;
+                ++$count;
             }
-            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON stream uses wp_json_encode under application/json; HTML escaping corrupts the payload.
-            echo "\n" . self::encode( $row );
-            $first = false;
-            ++$count;
-        }
         } catch ( \Throwable $exception ) {
             $complete = false;
         }
