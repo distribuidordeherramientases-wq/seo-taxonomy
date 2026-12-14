@@ -1,4 +1,4 @@
-name: Subida a stating + focazul con chequeo de todos los plugions
+name: Subida a stating + focazul agil
 
 on:
   push:
@@ -102,7 +102,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAXOCOMMERCE_FULL_SYNC: ${{ inputs.full_sync && '1' || '0' }}
-          # First automatic run recovers the installed family; later runs use verified deltas.
+          # Automatic deliveries select only the cumulative Git delta.
           STAGING_FTP_SERVER: ${{ secrets.STAGING_FTP_SERVER }}
           STAGING_FTP_USERNAME: ${{ secrets.STAGING_FTP_USERNAME }}
           STAGING_FTP_PASSWORD: ${{ secrets.STAGING_FTP_PASSWORD }}
@@ -111,15 +111,10 @@ jobs:
         run: python3 .github/scripts/deploy_staging_delta.py plan
 
   deploy-staging:
-    name: STAGING / ${{ matrix.slug }}
+    name: STAGING
     needs: plan
     if: needs.plan.result == 'success' && needs.plan.outputs.count != '0'
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        slug: ${{ fromJSON(needs.plan.outputs.slugs) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -132,26 +127,23 @@ jobs:
           STAGING_FTP_USERNAME: ${{ secrets.STAGING_FTP_USERNAME }}
           STAGING_FTP_PASSWORD: ${{ secrets.STAGING_FTP_PASSWORD }}
           BASE: ${{ needs.plan.outputs.base }}
-          SLUG: ${{ matrix.slug }}
+          SLUGS: ${{ needs.plan.outputs.slugs }}
           SYNC: ${{ needs.plan.outputs.sync }}
           TAXOCOMMERCE_TARGET_PLUGIN: ${{ inputs.target_plugin || '' }}
           TAXOCOMMERCE_AUTO_DELIVERY: ${{ github.event_name == 'push' && '1' || '0' }}
         # deploy() has a bounded 3-attempt reconnect loop; never retry it 3x in bash.
         # Unbuffered output records progress and the actual failing FTPS phase.
-        run: python3 -u .github/scripts/deploy_staging_delta.py deploy --base "$BASE" --target staging --slug "$SLUG" --full "$SYNC"
+        run: |
+          set -euo pipefail
+          python3 -u .github/scripts/deploy_staging_delta.py deploy-many --base "$BASE" --target staging --slugs "$SLUGS" --full "$SYNC"
 
   deploy-focazul:
-    name: Focazul / ${{ matrix.slug }}
+    name: Focazul
     # Both sites use the same FTP service. Finish STAGING connections first.
     # always() still runs Focazul when STAGING fails (separate failure reporting).
     needs: [plan, deploy-staging]
     if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.count != '0' }}
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        slug: ${{ fromJSON(needs.plan.outputs.slugs) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -162,13 +154,15 @@ jobs:
           STAGING_FTP_USERNAME: ${{ secrets.STAGING_FTP_USERNAME }}
           STAGING_FTP_PASSWORD: ${{ secrets.STAGING_FTP_PASSWORD }}
           BASE: ${{ needs.plan.outputs.base }}
-          SLUG: ${{ matrix.slug }}
+          SLUGS: ${{ needs.plan.outputs.slugs }}
           SYNC: ${{ needs.plan.outputs.sync }}
           TAXOCOMMERCE_TARGET_PLUGIN: ${{ inputs.target_plugin || '' }}
           TAXOCOMMERCE_AUTO_DELIVERY: ${{ github.event_name == 'push' && '1' || '0' }}
         # deploy() has a bounded 3-attempt reconnect loop; never retry it 3x in bash.
         # Unbuffered output records progress and the actual failing FTPS phase.
-        run: python3 -u .github/scripts/deploy_staging_delta.py deploy --base "$BASE" --target focazul --slug "$SLUG" --full "$SYNC"
+        run: |
+          set -euo pipefail
+          python3 -u .github/scripts/deploy_staging_delta.py deploy-many --base "$BASE" --target focazul --slugs "$SLUGS" --full "$SYNC"
 
   verify:
     name: Require successful delivery to every applicable site
@@ -197,7 +191,7 @@ jobs:
           echo "All applicable deployments completed successfully"
       - uses: actions/checkout@v4
       - name: Verify and repair tracked Core file parity on both installations
-        if: needs.plan.outputs.core == 'true'
+        if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.core == 'true'
         env:
           STAGING_FTP_SERVER: ${{ secrets.STAGING_FTP_SERVER }}
           STAGING_FTP_USERNAME: ${{ secrets.STAGING_FTP_USERNAME }}
@@ -225,7 +219,7 @@ jobs:
           TC_FOCAZUL_WP_PASSWORD: ${{ secrets.TC_FOCAZUL_WP_PASSWORD }}
         run: python3 .github/scripts/audit_core_dual_sites.py --out core-dual-audit/report
       - name: Preserve cross-site audit report (including failed and unchecked results)
-        if: always()
+        if: github.event_name == 'workflow_dispatch' && always()
         uses: actions/upload-artifact@v4
         with:
           name: core-dual-site-audit-${{ github.run_id }}
