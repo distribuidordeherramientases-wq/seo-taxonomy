@@ -101,7 +101,7 @@ tci_analysis_check(
 );
 tci_analysis_check(
     false !== strpos( $ga4_source, "new DateTimeImmutable('yesterday', wp_timezone())" ) &&
-    false !== strpos( $ga4_source, "'seo_analista_ga4_v6_'" ),
+    false !== strpos( $ga4_source, "'seo_analista_ga4_v7_'" ),
     'GA4 default range/cache regression'
 );
 

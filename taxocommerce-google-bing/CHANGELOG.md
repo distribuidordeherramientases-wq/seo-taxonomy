@@ -1,3 +1,7 @@
+## [1.1.111] — 2026-12-14 — GA4 audience quality / Analista 3.9.23 (#3629)
+
+- Add a shared, cached GA4 audience-quality comparison (equal consecutive windows) to Analytics and Analista: new/returning users, engagement, duration, bounce, 90% scroll users, depth and purchases/revenue, segmented by session source/medium, country and recurrence. Preserve original reports, distinguish unavailable/partial observations, and never identify bots or paid orders from engagement alone.
+
 ## [1.1.110] — 2026-12-11 — Second cleanup 2/5 (#3495)
 
 - Second cleanup 2/5 (#3495): remove nine unused legacy report functions and private Trends helpers (333 definition lines), including the exclusive market-report helper chain. Stop loading the former market module and retain an inert file to overwrite installed historical copies through selective delivery. Keep all current report builders and stored JSON, active Trends RSS/explore, connections and stable legacy provider aliases. Verify the family source references, current Insights AJAX/JSON contracts and Trends rendering/parser. No external requests, scheduling, credentials, data or business-rule changes.

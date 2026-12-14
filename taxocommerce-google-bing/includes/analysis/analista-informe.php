@@ -368,6 +368,10 @@ if (!function_exists('seo_analista_render_where_we_are')) {
             }
             echo '</div>';
 
+            if (class_exists('TaxoCommerce_Insights_Audience_Quality', false)) {
+                TaxoCommerce_Insights_Audience_Quality::render((array) ($ga4['audience_quality'] ?? array()));
+            }
+
             if (!empty($ga4['sources'])) {
                 echo '<div class="seo-analista-table-wrap">' . '<table class="widefat striped">' . '<thead>' . '<tr>' . '<th>' . esc_html__( 'Fuente / medio', 'taxocommerce-google-bing' ) . '</th>' . '<th>' . esc_html__( 'Canal', 'taxocommerce-google-bing' ) . '</th>' . '<th>' . esc_html__( 'Sesiones', 'taxocommerce-google-bing' ) . '</th>' . '<th>' . esc_html__( 'Usuarios', 'taxocommerce-google-bing' ) . '</th>' . '</tr>' . '</thead>' . '<tbody>';
                 foreach (array_slice((array) $ga4['sources'], 0, 12) as $row) {

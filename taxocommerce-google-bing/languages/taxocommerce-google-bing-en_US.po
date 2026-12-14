@@ -4331,3 +4331,79 @@ msgstr "Skipped / external"
 
 msgid "No ejecutadas"
 msgstr "Not run"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Usuarios nuevos"
+msgstr "New users"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Usuarios recurrentes"
+msgstr "Returning users"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Recurrencia (%)"
+msgstr "Returning users (%)"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Sesiones con interacción"
+msgstr "Engaged sessions"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Duración media de sesión (s)"
+msgstr "Average session duration (s)"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Interacción media por sesión (s)"
+msgstr "Average engagement per session (s)"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Interacción media por usuario (s)"
+msgstr "Average engagement per user (s)"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Tasa de interacción (%)"
+msgstr "Engagement rate (%)"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Tasa de rebote (%)"
+msgstr "Bounce rate (%)"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Usuarios con scroll al 90 %"
+msgstr "Users scrolling to 90%"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Páginas por sesión"
+msgstr "Pages per session"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Sesiones por usuario"
+msgstr "Sessions per user"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Compras GA4"
+msgstr "GA4 purchases"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Compras por 100 sesiones"
+msgstr "Purchases per 100 sessions"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Ingresos GA4"
+msgstr "GA4 revenue"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Calidad del tráfico"
+msgstr "Traffic quality"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "País"
+msgstr "Country"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Usuarios nuevos y recurrentes"
+msgstr "New and returning users"
+
+#: includes/class-taxocommerce-insights-audience-quality.php
+msgid "Los usuarios pueden pertenecer a varios grupos. Las compras GA4 no equivalen a pedidos pagados. El scroll mide usuarios con el evento del 90 %; no identifica robots ni acredita lectura."
+msgstr "Users may belong to multiple groups. GA4 purchases are not equivalent to paid orders. Scroll measures users with the 90% event; it does not identify bots or prove reading."

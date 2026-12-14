@@ -81,7 +81,14 @@ function seo_google_analytics_run_report($request) {
         'dimensionHeaders'=>$request['dimensions'] ?? array(),
         'metadata'=>array('timeZone'=>'Europe/Madrid','currencyCode'=>'EUR'),
     );
-    if ('summary' === $kind) {
+    if (count($request['dateRanges']) === 2) {
+        $response['dimensionHeaders'][] = array('name'=>'dateRange');
+        $v = array('310','280','200','190','62','9300','700','90','3','125.50');
+        $v_previous = array('300','270','190','120','40','3000','400','60','2','90');
+        $label = 'newVsReturning' === $kind ? 'returning' : ('sessionSourceMedium' === $kind ? 'chatgpt.com / ai-assistant' : 'Spain');
+        $prefix = 'summary' === $kind ? array() : array($label);
+        $values = array(array(array_merge($prefix,array('current')),$v),array(array_merge($prefix,array('previous')),$v_previous));
+    } elseif ('summary' === $kind) {
         $values = array(array(array(), array('310','280','700','3','125.50')));
     } elseif ('date' === $kind) {
         $values = array(array(array(str_replace('-', '', $request['dateRanges'][0]['endDate'])), array('10')));
@@ -108,21 +115,29 @@ require dirname(__DIR__) . '/includes/analysis/analista-bing.php';
 require dirname(__DIR__) . '/includes/analysis/analista-validacion.php';
 $snapshot = seo_analista_ga4_snapshot(90);
 $evidence = $class::evidence('ga4_90');
-quality_assert(6 === $GLOBALS['quality_api_calls'], 'original six GA4 requests only');
+quality_assert(10 === $GLOBALS['quality_api_calls'], 'six existing and four bounded audience GA4 requests');
+$audience = $snapshot['audience_quality'];
+quality_assert($audience['available'] && 90.0 === $audience['sections']['summary']['rows']['current']['total']['scrolled_users'], 'scroll users exported');
+quality_assert(30.0 === $audience['sections']['summary']['rows']['current']['total']['average_engagement_seconds_per_session'], 'engagement divided by sessions');
+quality_assert(62.0 === $audience['sections']['summary']['rows']['current']['total']['average_session_seconds'], 'provider duration preserved');
+quality_assert(280.0 === $audience['sections']['summary']['rows']['current']['total']['returning_users'], 'returning cohort not inferred by subtraction');
+quality_assert(40.0 === $audience['sections']['summary']['rows']['previous']['total']['average_session_seconds'], 'previous period distinct');
+quality_assert(10 === $GLOBALS['quality_api_calls'] && $audience === TaxoCommerce_Insights_Audience_Quality::collect($snapshot['period']['start'],$snapshot['period']['end']) && 10 === $GLOBALS['quality_api_calls'], 'shared quality cache');
+quality_assert('unavailable' === TaxoCommerce_Insights_Audience_Quality::parse(array(), '')['state'], 'malformed audience response unavailable');
 quality_assert(true === $snapshot['available'] && 'ok' === $evidence['state'] && 310.0 === $evidence['metrics']['sessions'], 'real snapshot records current capture');
 quality_assert('Europe/Madrid' === $evidence['timezone'] && 'EUR' === $evidence['metrics']['currency'], 'provider timezone and currency retained');
 quality_assert(151.0 === $evidence['chatgpt']['sessions'] && null === $evidence['chatgpt']['purchases'], 'identifiable AI traffic without invented purchases');
 quality_assert(0 === $snapshot['funnel']['purchase'] && 3 === $snapshot['purchases'], 'purchase event not substituted by ecommercePurchases');
-quality_assert($snapshot === seo_analista_ga4_snapshot(90) && 6 === $GLOBALS['quality_api_calls'], 'cache reuses unchanged responses');
+quality_assert($snapshot === seo_analista_ga4_snapshot(90) && 10 === $GLOBALS['quality_api_calls'], 'cache reuses unchanged responses');
 quality_assert($evidence === $class::evidence('ga4_90'), 'cache hit does not rewrite evidence');
 seo_analista_ga4_snapshot(90, '2026-01-10');
-quality_assert(12 === $GLOBALS['quality_api_calls'] && $evidence === $class::evidence('ga4_90'), 'historic windows cannot overwrite current evidence');
+quality_assert(20 === $GLOBALS['quality_api_calls'] && $evidence === $class::evidence('ga4_90'), 'historic windows cannot overwrite current evidence');
 $GLOBALS['quality_cache'] = array();
 $GLOBALS['quality_bad_events'] = true;
 $GLOBALS['quality_partial_sources'] = true;
 $partial = seo_analista_ga4_snapshot(90);
 $evidence = $class::evidence('ga4_90');
-quality_assert(18 === $GLOBALS['quality_api_calls'], 'partial result no retries or extra calls');
+quality_assert(30 === $GLOBALS['quality_api_calls'], 'partial result no retries or extra calls');
 quality_assert(null === $partial['funnel']['purchase'] && 'partial' === $evidence['state'], 'failed event response not zero');
 quality_assert(null === $evidence['channel_sessions'] && null === $evidence['chatgpt']['sessions'], 'limited rows cannot prove total sessions');
 $bing = seo_analista_bing_snapshot(90);

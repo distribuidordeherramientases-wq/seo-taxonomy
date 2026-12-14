@@ -181,6 +181,9 @@ jobs:
             php "$PLUGIN/tests/consent-smoke.php"
             php "$PLUGIN/tests/consent-ledger-smoke.php"
             php "$PLUGIN/tests/head-tags-smoke.php"
+            php "$PLUGIN/tests/data-quality-smoke.php"
+            php "$PLUGIN/tests/analysis-standalone-smoke.php"
+            php "$PLUGIN/tests/reporting-smoke.php"
             node "$PLUGIN/tests/consent-browser-smoke.js"
           fi
           # Images read-only cleanup: no WP-Cron, bounded reference caching,
