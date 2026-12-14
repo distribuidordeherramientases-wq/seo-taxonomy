@@ -1,0 +1,2 @@
+# Manual de usuario
+Herramientas > TaxoCommerce Reset. Inventario solo lectura. Seleccionar explícitamente contenidos y tablas auxiliares conocidas. Copia externa de archivos y BBDD, detener otros procesos, confirmar URL y RESET. Para liberar Media, seleccionar adjuntos y archivos residuales. Prioridad 1–5. Ejecución permite pausa, reanudación y detención. No hay recuperación sin copia. No se elimina estructura de tablas ni configuración básica.
