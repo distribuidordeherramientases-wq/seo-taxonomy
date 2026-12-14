@@ -23,6 +23,7 @@ EXCLUDE_SUFFIXES = (".bak", ".md", ".pot", ".log", ".pyc")
 BOOKINGS_PILOT = "taxocommerce-bookings-pro"
 BOOKINGS_STAGING = "taxocommerce-bookings-pro-staging"
 BOOKINGS_TARGETS = {BOOKINGS_PILOT: "focazul", BOOKINGS_STAGING: "staging"}
+IMAGES_STAGING = "taxocommerce-images"
 
 # Both WordPress installations are siblings beneath the FTP account's
 # new /home/hosting160568eu/public_html root. Never deploy to the root itself.
@@ -230,11 +231,11 @@ def plan():
     if os.environ.get("TAXOCOMMERCE_REMOTE_VERIFY", "0") == "1" and not target and not sync:
         drift = remote_plugin_entrypoint_drift()
     if target:
-        # Explicit scoped releases support Core, Tasks, Dependiente and System Check.
+        # Explicit scoped releases include Images for STAGING only (#3621).
         # The automatic "auto" mode still only selects Core/Tasks. FTP
         # checks remote installation and uploads only changed SHA-256 files.
-        if target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check", BOOKINGS_PILOT, BOOKINGS_STAGING, "auto") or sync:
-            raise ValueError("Targeted deployment permits only Core, Tasks, Dependiente, System Check or Bookings Pro (explicit test site)")
+        if target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check", IMAGES_STAGING, BOOKINGS_PILOT, BOOKINGS_STAGING, "auto") or sync:
+            raise ValueError("Targeted deployment permits only Core, Tasks, Dependiente, System Check, Images (STAGING) or Bookings Pro (explicit test site)")
         slugs = scoped_push_plugins() if target == "auto" else [BOOKINGS_PILOT if target in BOOKINGS_TARGETS else target]
     elif sync:
         slugs = sorted(
@@ -281,6 +282,11 @@ def existing_file_hash(ftp, name):
 
 
 def upload_plugin(ftp, target, slug, files, required):
+    if os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "") == IMAGES_STAGING:
+        if slug != IMAGES_STAGING or target != "staging":
+            print(f"SKIP {target}/{slug}: scoped Images delivery is STAGING only (#3621)")
+            return
+        required = True  # Never silently succeed if the expected installation is absent.
     if slug == BOOKINGS_PILOT and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
         print(f"SKIP {target}/{slug}: private pilot requires explicit matching test site (#3583)")
         return
@@ -462,8 +468,8 @@ def selected_deploy_files(base, head, slug, full=False):
         elif target in BOOKINGS_TARGETS:
             if slug != BOOKINGS_PILOT or full:
                 raise ValueError("Bookings pilot must be explicitly scoped without full sync")
-        elif target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check") or slug != target or full:
-            raise ValueError("Targeted reconciliation is restricted to Core, Tasks, Dependiente, System Check or Bookings Pro")
+        elif target not in ("taxocommerce-tasks", "taxocommerce-core", "taxocommerce-dependiente", "taxocommerce-system-check", IMAGES_STAGING) or slug != target or full:
+            raise ValueError("Targeted reconciliation is restricted to Core, Tasks, Dependiente, System Check, Images (STAGING) or Bookings Pro")
         return plugin_source_files(slug)
     if full:
         return plugin_source_files(slug)
@@ -485,6 +491,9 @@ def deploy(base, target, slug, full=False):
     # One FTPS login shared by both clients; each site has an isolated path.
     # Validate the destination before connecting to the server.
     remote_plugin_dir(target, slug)
+    if os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "") == IMAGES_STAGING and target != "staging":
+        print(f"SKIP {target}/{slug}: scoped Images delivery is STAGING only (#3621)")
+        return
     if slug == BOOKINGS_PILOT and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
         print(f"SKIP {target}/{slug}: only the explicitly selected test site is authorized (#3583)")
         return
