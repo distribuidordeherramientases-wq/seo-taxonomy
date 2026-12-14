@@ -116,6 +116,166 @@ final class Export_Store {
             : self::exists( (string) ( $report['full_findings_file'] ?? '' ) );
     }
 
+    /** Read persisted findings only; old reports without a spool expose a sample. */
+    public static function report_rows( $report ) {
+        if ( ! self::has_rows( $report ) ) {
+            foreach ( (array) ( $report['findings_sample'] ?? array() ) as $row ) {
+                yield $row;
+            }
+            return;
+        }
+        $rows = 'audit_improve' === ( $report['source_workflow'] ?? '' )
+            ? Runner::combined_rows( $report['source_run_id'], $report['processed'] ?? 0 )
+            : self::rows( (string) ( $report['full_findings_file'] ?? '' ) );
+        $count = 0;
+        foreach ( $rows as $row ) {
+            ++$count;
+            yield $row;
+        }
+        if ( $count !== absint( $report['finding_count'] ?? 0 ) ) {
+            throw new RuntimeException( 'audit_findings_incomplete' );
+        }
+    }
+
+    /** Classify an actual finding, not the name of its rule. */
+    public static function disposition( $row ) {
+        $local = $row['local_enrichment'] ?? array();
+        $state = $local['state'] ?? '';
+        if ( 'source_unavailable' === $state || 'SOURCE_UNAVAILABLE' === ( $row['status'] ?? '' ) ) {
+            return 'unavailable';
+        }
+        if ( 'info' === ( $row['severity'] ?? '' ) && ! in_array( $state, array( 'manual_review', 'needs_evidence' ), true ) ) {
+            return 'info';
+        }
+        if ( 'exact_local_v1' === ( $local['approval_policy'] ?? '' ) && 'local_available' === $state ) {
+            $flags = array_column( (array) ( $local['proposals'] ?? array() ), 'approval_eligible' );
+            if ( in_array( true, $flags, true ) ) {
+                return in_array( false, $flags, true ) || count( $flags ) !== count( $local['proposals'] ) ? 'mixed' : 'local';
+            }
+        }
+        return 'review';
+    }
+
+    public static function count_group( &$groups, $row ) {
+        $code = (string) ( $row['code'] ?? '' );
+        if ( '' === $code ) {
+            return;
+        }
+        if ( ! isset( $groups[ $code ] ) ) {
+            $groups[ $code ] = array( 'local' => 0, 'mixed' => 0, 'review' => 0, 'unavailable' => 0, 'info' => 0, 'eligible_candidates' => 0, 'recommendation' => (string) ( $row['recommendation'] ?? '' ) );
+        }
+        $kind = self::disposition( $row );
+        ++$groups[ $code ][ $kind ];
+        if ( in_array( $kind, array( 'local', 'mixed' ), true ) ) {
+            foreach ( (array) ( $row['local_enrichment']['proposals'] ?? array() ) as $proposal ) {
+                if ( true === ( $proposal['approval_eligible'] ?? false ) ) {
+                    ++$groups[ $code ]['eligible_candidates'];
+                }
+            }
+        }
+    }
+
+    /** Counts are complete only if the accumulator covers the entire run. */
+    public static function review_groups( $report ) {
+        $groups = (array) ( $report['review_group_counts'] ?? array() );
+        $total = 0;
+        foreach ( $groups as $group ) {
+            foreach ( array( 'local', 'mixed', 'review', 'unavailable', 'info' ) as $kind ) {
+                $total += absint( $group[ $kind ] ?? 0 );
+            }
+        }
+        $complete = $total === absint( $report['finding_count'] ?? 0 );
+        if ( ! $complete ) {
+            $groups = array();
+            foreach ( (array) ( $report['findings_sample'] ?? array() ) as $row ) {
+                self::count_group( $groups, $row );
+            }
+        }
+        return array( 'complete' => $complete, 'groups' => $groups );
+    }
+
+    /** Pending rows do not include already approvable local candidates. */
+    public static function review_row( $row ) {
+        $kind = self::disposition( $row );
+        if ( ! in_array( $kind, array( 'review', 'mixed' ), true ) ) {
+            return null;
+        }
+        if ( 'mixed' === $kind ) {
+            $row['local_enrichment']['proposals'] = array_values( array_filter( $row['local_enrichment']['proposals'], static function ( $proposal ) {
+                return true !== ( $proposal['approval_eligible'] ?? false );
+            } ) );
+            $row['local_enrichment']['state'] = 'manual_review';
+            $row['evidence'] = array( 'pending_proposals' => $row['local_enrichment']['proposals'] );
+        }
+        return $row;
+    }
+
+    /** A complete group export streams all matching rows and reports coverage. */
+    public static function stream_group( $report, $code, $pending = false ) {
+        $group_count = 0;
+        $included = 0;
+        $complete = self::has_rows( $report );
+        $meta = array( 'schema' => 'taxocommerce_auditor_group_v1', 'source_run_id' => $report['source_run_id'] ?? '', 'completed_gmt' => $report['completed_gmt'] ?? '', 'filters' => $report['filters'] ?? array(), 'rule' => $code, 'pending_only' => $pending, 'external_api_called' => false );
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON response, not HTML.
+        echo substr( self::encode( $meta ), 0, -1 ) . ',"findings":[';
+        try {
+            foreach ( self::report_rows( $report ) as $row ) {
+                if ( $code !== ( $row['code'] ?? '' ) ) {
+                    continue;
+                }
+                ++$group_count;
+                $row = $pending ? self::review_row( $row ) : $row;
+                if ( null === $row ) {
+                    continue;
+                }
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON response, not HTML.
+                echo ( $included ? ',' : '' ) . self::encode( $row );
+                ++$included;
+            }
+        } catch ( Throwable $exception ) {
+            $complete = false;
+        }
+        $complete = $complete && isset( $report['rule_counts'][ $code ] ) && $group_count === absint( $report['rule_counts'][ $code ] );
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON response, not HTML.
+        echo '],"included":' . self::encode( $included ) . ',"group_findings_scanned":' . self::encode( $group_count ) . ',"export_complete":' . ( $complete ? 'true' : 'false' ) . '}';
+    }
+
+    /** Pending product windows, bounded by the existing import contract. */
+    public static function pending_window( $report, $code, $offset = 0 ) {
+        $ids = array();
+        $findings = array();
+        $seen = array();
+        $more = false;
+        try {
+            foreach ( self::report_rows( $report ) as $row ) {
+                if ( $code !== ( $row['code'] ?? '' ) || 'product' !== ( $row['entity_type'] ?? '' ) || null === ( $row = self::review_row( $row ) ) ) {
+                    continue;
+                }
+                $id = absint( $row['entity_id'] ?? 0 );
+                if ( ! $id ) {
+                    continue;
+                }
+                if ( ! isset( $seen[ $id ] ) ) {
+                    $seen[ $id ] = true;
+                    if ( count( $seen ) <= $offset ) {
+                        continue;
+                    }
+                    if ( count( $ids ) >= 50 ) {
+                        $more = true;
+                        continue;
+                    }
+                    $ids[ $id ] = $id;
+                }
+                if ( isset( $ids[ $id ] ) ) {
+                    $findings[] = $row;
+                }
+            }
+        } catch ( Throwable $exception ) {
+            return array( 'ids' => array(), 'findings' => array(), 'more' => false );
+        }
+        return array( 'ids' => array_values( $ids ), 'findings' => $findings, 'more' => $more );
+    }
+
     private static function stream_rows( $report ) {
         $first = true;
         $count = 0;
@@ -261,6 +421,7 @@ final class Export_Store {
         if ( 'products' === $scope && in_array( $view, array( 'summary', 'plan', 'findings' ), true ) ) {
             $data['proposal_groups'] = self::proposal_groups( $report );
             $data['local_review'] = self::local_review( $report );
+            $data['review_groups'] = self::review_groups( $report );
         }
         return $data;
     }
@@ -403,6 +564,7 @@ final class Export_Store {
         if ( 'products' === $scope ) {
             $extras['proposal_groups'] = self::proposal_groups( $report );
             $extras['local_review'] = self::local_review( $report );
+            $extras['review_groups'] = self::review_groups( $report );
         }
         foreach ( $extras as $key => $value ) {
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Pre-encoded application/json stream; HTML escaping invalidates JSON syntax.
