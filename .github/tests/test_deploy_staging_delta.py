@@ -947,6 +947,34 @@ class DeltaTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-system-check", full=True)
 
+    def test_reset_first_install_only_staging_and_entrypoint_last(self):
+        slug = module.RESET_STAGING
+        with mock.patch.dict("os.environ", {"TAXOCOMMERCE_AUTO_DELIVERY": "1", "TAXOCOMMERCE_TARGET_PLUGIN": ""}):
+            ftp = mock.Mock()
+            module.upload_plugin(ftp, "focazul", slug, [], False)
+            ftp.cwd.assert_not_called()
+            with self.assertRaises(ValueError):
+                module.upload_plugin(ftp, "pro", "taxocommerce-other", [], False)
+            with tempfile.TemporaryDirectory() as temp:
+                previous = os.getcwd()
+                os.chdir(temp)
+                try:
+                    folder = Path(slug)
+                    folder.mkdir()
+                    for name in (slug + ".php", "z-dependency.php"):
+                        (folder / name).write_bytes(b"<?php")
+                    ftp = mock.Mock()
+                    ftp.cwd.side_effect = [module.ftplib.error_perm("550 absent")] + [None] * 10
+                    ftp.pwd.return_value = "/staging/wp-content/plugins/" + slug
+                    names = [slug + ".php", "z-dependency.php"]
+                    digest = module.hashlib.sha256(b"<?php").hexdigest()
+                    with mock.patch.object(module, "plugin_source_files", return_value=names), mock.patch.object(module, "existing_file_hash", side_effect=[None, digest, None, digest]):
+                        module.upload_plugin(ftp, "staging", slug, names, True)
+                    ftp.mkd.assert_called_once_with(slug)
+                    self.assertEqual([call.args[1] for call in ftp.rename.call_args_list], ["z-dependency.php", slug + ".php"])
+                finally:
+                    os.chdir(previous)
+
     def test_scoped_images_only_existing_staging_installation(self):
         import json
         import os
