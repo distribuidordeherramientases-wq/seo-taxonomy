@@ -28,7 +28,7 @@ final class TaxoCommerce_Insights_Audience_Quality {
             'previous' => array( 'start' => $first->modify( '-' . $days . ' days' )->format( 'Y-m-d' ), 'end' => $first->modify( '-1 day' )->format( 'Y-m-d' ) ),
         );
         $identity = is_callable( array( 'TaxoCommerce_Google_Bing_Connections', 'report_connection_signature' ) )
-            ? TaxoCommerce_Google_Bing_Connections::report_connection_signature( 'analytics' ) : '';
+            ? TaxoCommerce_Google_Bing_Connections::report_connection_signature( 'analytics' ) : 'standalone';
         if ( '' === $identity ) {
             return $result;
         }
