@@ -896,8 +896,8 @@ final class TCV_Local_Enrichment {
         if ( self::unified_controls() ) {
             $last = get_option( self::LAST, array() );
             // Pre-fill the latest actual selection, not an older audit's filters.
-            if ( ! empty( $last['filters'] ) &&
-                strcmp( (string) ( $last['started_at'] ?? '' ), (string) ( $state['started_gmt'] ?? $report['started_gmt'] ?? '' ) ) >= 0 ) {
+            if ( ! $audit_busy && ! empty( $last['filters'] ) &&
+                strcmp( (string) ( $last['started_at'] ?? '' ), (string) ( $state['started_gmt'] ?? $report['started_gmt'] ?? '' ) ) > 0 ) {
                 $filters = (array) $last['filters'];
                 $audit_speed = absint( $last['level'] ?? $audit_speed );
             }
@@ -922,7 +922,7 @@ final class TCV_Local_Enrichment {
         $combined = $dashboard && has_filter( 'taxocommerce_auditor_inspect_product_for_enrichment' );
         $unified = $combined && self::unified_controls();
         $planned = $unified && class_exists( 'TCV_Pro_Product_Queue', false );
-        $plan = $planned ? TCV_Pro_Product_Queue::settings( $filters['plan'] ?? array() ) : array();
+        $plan = $planned ? TCV_Pro_Product_Queue::settings( $filters['plan'] ?? array( 'block' => 50, 'continuity' => 'single' ) ) : array();
         if ( $unified && ! $busy ) {
             $level = min( 5, max( 1, absint( $audit_speed ) ) );
         }
@@ -938,9 +938,9 @@ final class TCV_Local_Enrichment {
                 esc_html( (string) ( $job['status'] ?? '' ) . ' · ' . absint( $job['processed'] ?? 0 ) . '/' . absint( $job['total'] ?? 0 ) ) . '</p>';
             echo '<p class="description">' . esc_html__( 'Cancela el recorrido anterior para iniciar una auditoría y mejora. Se conservan sus datos y resultados.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
-        if ( $unified ) {
+        if ( $unified && ! $planned ) {
             echo '<p>' . esc_html__( 'Selecciona los productos y la velocidad una sola vez. Solo auditar no modifica datos; Auditar y mejorar aplica únicamente cambios locales seguros y verifica los resultados. No se utiliza IA.', 'taxocommerce-vocabulary-pro' ) . '</p>';
-        } else {
+        } elseif ( ! $unified ) {
             echo '<p>' . esc_html__( 'Acciones sin IA: clasificar, extraer atributos y ampliar relaciones canónicas. Sin evidencia suficiente, queda pendiente; no se inventan valores.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
@@ -954,10 +954,12 @@ final class TCV_Local_Enrichment {
         }
         if ( $dashboard ) {
             echo '<div class="tcv-scope-fields">';
-            echo '<label>' . esc_html__( 'Ámbito', 'taxocommerce-vocabulary-pro' ) . ' <select name="local_scope">';
-            $full_scope = $unified && 'full' === ( $filters['mode'] ?? '' );
-            echo '<option value="filtered"' . selected( $full_scope, false, false ) . '>' . esc_html( $planned ? __( 'Productos que cumplen los filtros', 'taxocommerce-vocabulary-pro' ) : __( 'Selección de productos', 'taxocommerce-vocabulary-pro' ) ) . '</option>';
-            echo '<option value="full"' . selected( $full_scope, true, false ) . '>' . esc_html__( 'Todos los productos publicados', 'taxocommerce-vocabulary-pro' ) . '</option></select></label>';
+            if ( ! $planned ) {
+                echo '<label>' . esc_html__( 'Ámbito', 'taxocommerce-vocabulary-pro' ) . ' <select name="local_scope">';
+                $full_scope = $unified && 'full' === ( $filters['mode'] ?? '' );
+                echo '<option value="filtered"' . selected( $full_scope, false, false ) . '>' . esc_html__( 'Selección de productos', 'taxocommerce-vocabulary-pro' ) . '</option>';
+                echo '<option value="full"' . selected( $full_scope, true, false ) . '>' . esc_html__( 'Todos los productos publicados', 'taxocommerce-vocabulary-pro' ) . '</option></select></label>';
+            }
             echo '<label>' . esc_html__( 'Producto o ID', 'taxocommerce-vocabulary-pro' ) . ' <input name="local_search" type="text" value="' . esc_attr( $search ) . '"></label>';
             $categories = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'fields' => 'id=>name', 'orderby' => 'name', 'order' => 'ASC' ) );
             echo '<label>' . esc_html__( 'Categoría', 'taxocommerce-vocabulary-pro' );
@@ -989,11 +991,20 @@ final class TCV_Local_Enrichment {
                 foreach ( $orders as $key => $label ) {
                     echo '<option value="' . esc_attr( $key ) . '"' . selected( $plan['order'], $key, false ) . '>' . esc_html( $label ) . '</option>';
                 }
-                echo '</select></label> <label>' . esc_html__( 'Continuidad del procesamiento', 'taxocommerce-vocabulary-pro' ) . ' <select name="local_continuity">';
+                echo '</select></label></p>';
+                echo '<p><button type="submit" class="button button-primary" name="operation" value="start_audit" ' . disabled( $audit_busy && $busy, true, false ) . '>' . esc_html__( 'Auditar', 'taxocommerce-vocabulary-pro' ) . '</button></p>';
+                if ( 'continuous' === $plan['continuity'] ) {
+                    echo '<p class="description">' . esc_html__( 'Procesar todos los bloques hasta finalizar', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                }
+                echo '<details class="tcv-audit-advanced"' . ( $busy || $audit_busy ? ' open' : '' ) . '><summary>' . esc_html__( 'Configuración avanzada', 'taxocommerce-vocabulary-pro' ) . '</summary>';
+                echo '<p><label>' . esc_html__( 'Modo', 'taxocommerce-vocabulary-pro' ) . ' <select name="local_run_mode">';
+                echo '<option value="audit" selected="selected">' . esc_html__( 'Solo auditar', 'taxocommerce-vocabulary-pro' ) . '</option>';
+                echo '<option value="improve"' . disabled( $busy, true, false ) . '>' . esc_html__( 'Auditar y mejorar productos', 'taxocommerce-vocabulary-pro' ) . '</option></select></label></p>';
+                echo '<p><label>' . esc_html__( 'Continuidad del procesamiento', 'taxocommerce-vocabulary-pro' ) . ' <select name="local_continuity">';
                 echo '<option value="single"' . selected( $plan['continuity'], 'single', false ) . '>' . esc_html__( 'Procesar un único bloque', 'taxocommerce-vocabulary-pro' ) . '</option>';
                 echo '<option value="continuous"' . selected( $plan['continuity'], 'continuous', false ) . '>' . esc_html__( 'Procesar todos los bloques hasta finalizar', 'taxocommerce-vocabulary-pro' ) . '</option></select></label></p>';
                 echo '<p><label><input type="checkbox" name="local_reset" value="1"> ' . esc_html__( 'Reiniciar ciclo de selección', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
-                echo '<p class="description">' . esc_html__( 'El bloque limita una ejecución o agrupa el recorrido completo; la velocidad regula los lotes PHP. El mismo ámbito y orden continúan el ciclo; cambiar filtros u orden prepara otro ciclo. Todos los productos ignora los filtros, no el tamaño del bloque.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                echo '<p class="description">' . esc_html__( 'Selecciona los productos y la velocidad una sola vez. Solo auditar no modifica datos; Auditar y mejorar aplica únicamente cambios locales seguros y verifica los resultados. No se utiliza IA.', 'taxocommerce-vocabulary-pro' ) . '</p>';
                 echo '<p class="description">' . esc_html__( 'Calidad usa la última puntuación local de Auditor; los productos sin puntuación quedan al final. Último análisis prioriza los nunca analizados; Nunca analizados los selecciona exclusivamente.', 'taxocommerce-vocabulary-pro' ) . '</p>';
                 foreach ( array( 'audit' => __( 'Ciclo de solo auditoría', 'taxocommerce-vocabulary-pro' ), 'improve' => __( 'Ciclo de auditoría y mejora', 'taxocommerce-vocabulary-pro' ) ) as $kind => $label ) {
                     $progress = TCV_Pro_Product_Queue::progress( $kind );
@@ -1018,18 +1029,25 @@ final class TCV_Local_Enrichment {
         for ( $i = 1; $i <= 5; ++$i ) {
             echo '<option value="' . esc_attr( $i ) . '" ' . selected( $level, $i, false ) . '>' . esc_html( $i ) . '</option>';
         }
-        echo '</select></label></p><p><label><input type="checkbox" name="apply_safe" value="1"' . ( $dashboard ? ' checked="checked"' : '' ) . '> ' . esc_html__( 'Aplicar automáticamente las mejoras respaldadas por evidencia. Lo dudoso queda sin modificar y se registra en JSON.', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
+        echo '</select></label></p><p><label><input type="checkbox" name="apply_safe" value="1"' . ( $dashboard && ! $planned ? ' checked="checked"' : '' ) . '> ' . esc_html__( 'Aplicar automáticamente las mejoras respaldadas por evidencia. Lo dudoso queda sin modificar y se registra en JSON.', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
         if ( $dashboard ) {
             echo '<p class="description">' . esc_html__( 'Sin marcar la casilla se registran propuestas en el informe sin modificar el conocimiento. Los atributos automáticos exigen un valor nativo único y explícito, sin contradicciones detectadas.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
         if ( $unified ) {
             echo '<p class="description">' . esc_html__( 'Solo auditar conserva las comprobaciones globales de duplicidad. Las acciones de mejora y la casilla de aplicación no afectan a esa modalidad.', 'taxocommerce-vocabulary-pro' ) . '</p>';
-            echo '<button type="submit" class="button" name="operation" value="start_audit" ' . disabled( $audit_busy, true, false ) . '>' . esc_html__( 'Solo auditar', 'taxocommerce-vocabulary-pro' ) . '</button> ';
+            if ( ! $planned ) {
+                echo '<button type="submit" class="button" name="operation" value="start_audit" ' . disabled( $audit_busy, true, false ) . '>' . esc_html__( 'Solo auditar', 'taxocommerce-vocabulary-pro' ) . '</button> ';
+            }
         }
-        echo '<button class="button button-primary" name="operation" value="start_local" ' . disabled( $busy, true, false ) . '>' . esc_html( $dashboard ? $launch_label : __( 'Ejecutar enriquecimiento local', 'taxocommerce-vocabulary-pro' ) ) . '</button>';
+        if ( ! $planned ) {
+            echo '<button type="submit" class="button button-primary" name="operation" value="start_local" ' . disabled( $busy, true, false ) . '>' . esc_html( $dashboard ? $launch_label : __( 'Ejecutar enriquecimiento local', 'taxocommerce-vocabulary-pro' ) ) . '</button>';
+        }
         if ( $dashboard ) {
             echo ' <button type="submit" class="button button-secondary" name="operation" value="export_inventory">' . esc_html__( 'Exportar inventario de Vocabulary', 'taxocommerce-vocabulary-pro' ) . '</button>';
             echo '<p class="description">' . esc_html__( 'Inventario de solo lectura: utiliza el ámbito, búsqueda, categoría y orden. Un bloque exporta los primeros productos del orden elegido; el modo continuo exporta toda la selección. No avanza ni reinicia los ciclos de auditoría o mejora. Incluye productos sin atributos o etiquetas. No utiliza IA.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        }
+        if ( $planned ) {
+            echo '</details>';
         }
         if ( $unified && $audit_busy ) {
             echo ' <button class="button" name="operation" value="audit_speed">' . esc_html__( 'Guardar velocidad de auditoría', 'taxocommerce-vocabulary-pro' ) . '</button>';
@@ -1052,6 +1070,9 @@ final class TCV_Local_Enrichment {
         }
         echo '</form>';
         if ( ! empty( $last['id'] ) ) {
+            if ( $planned ) {
+                echo '<details class="tcv-audit-improvement-history"' . ( in_array( $last['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ? ' open' : '' ) . '><summary>' . esc_html__( 'Auditar y mejorar productos', 'taxocommerce-vocabulary-pro' ) . ' · ' . esc_html( (string) ( $last['updated_at'] ?? $last['started_at'] ?? '' ) ) . ' UTC</summary>';
+            }
             echo '<p><strong>' . esc_html__( 'Última ejecución local', 'taxocommerce-vocabulary-pro' ) . '</strong> <code>' . esc_html( (string) ( $last['status'] ?? '' ) ) . '</code> · ' . esc_html( (string) ( $last['processed'] ?? 0 ) . '/' . (string) ( $last['total'] ?? 0 ) ) . ' · ' . esc_html__( 'Propuestas', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) ( $last['proposed'] ?? 0 ) ) . ' · ' . esc_html__( 'Aplicadas', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) ( $last['applied'] ?? 0 ) ) . ' · ' . esc_html__( 'Pendientes', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) ( $last['pending'] ?? 0 ) ) . ' · ' . esc_html__( 'Errores', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) ( $last['failures'] ?? 0 ) ) . '</p>';
             if ( $dashboard ) {
                 $total = absint( $last['total'] ?? 0 );
@@ -1103,6 +1124,9 @@ final class TCV_Local_Enrichment {
                     echo '</li>';
                 }
                 echo '</ul></details>';
+            }
+            if ( $planned ) {
+                echo '</details>';
             }
         }
         echo '</div>';
