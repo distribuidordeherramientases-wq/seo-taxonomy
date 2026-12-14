@@ -67,6 +67,41 @@ final class TCR_Fast {
             'aux' => array( 2000, 5000, 10000, 25000, 50000 )[ $priority - 1 ] );
     }
 
+    /**
+     * Optional explicit auxiliary-table reset. Never bypass FK/trigger rules.
+     * Null means the caller must use bounded DELETE instead.
+     */
+    public static function truncate_aux( $table ) {
+        global $wpdb;
+        $inventory = TCR_Inventory::tables();
+        if ( empty( $inventory[ $table ]['allowed'] ) || 'innodb' !== strtolower( $inventory[ $table ]['engine'] ) ) {
+            return null;
+        }
+        $old = $wpdb->suppress_errors( true );
+        try {
+            $fk = self::column( 'SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE (TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND REFERENCED_TABLE_NAME IS NOT NULL) OR (REFERENCED_TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = %s)', array( $table, $table ) );
+            $triggers = self::column( 'SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE EVENT_OBJECT_SCHEMA = DATABASE() AND EVENT_OBJECT_TABLE = %s', array( $table ) );
+            if ( ! isset( $fk[0], $triggers[0] ) || $fk[0] || $triggers[0] ) {
+                return null;
+            }
+            $rows = self::column( 'SELECT COUNT(*) FROM %i', array( $table ) );
+            if ( ! isset( $rows[0] ) ) {
+                return null;
+            }
+            self::query( 'TRUNCATE TABLE %i', array( $table ) );
+        } catch ( RuntimeException $exception ) {
+            // Missing DDL permission, metadata access or a restrictive FK: use DELETE.
+            return null;
+        } finally {
+            $wpdb->suppress_errors( $old );
+        }
+        $remaining = self::column( 'SELECT COUNT(*) FROM %i', array( $table ) );
+        if ( ! isset( $remaining[0] ) || 0 !== $remaining[0] ) {
+            throw new RuntimeException( esc_html__( 'La tabla no quedó vacía tras TRUNCATE. Detén otros procesos de escritura.', 'taxocommerce-reset' ) );
+        }
+        return $rows[0];
+    }
+
     private static function placeholders( $ids ) {
         return implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
     }

@@ -62,6 +62,8 @@ class Fixture_DB {
     public $options = 'tcr_options';
     public $last_error = '';
     private $conn;
+    private $suppressed = false;
+    function suppress_errors( $value ) { $old = $this->suppressed; $this->suppressed = $value; return $old; }
     function __construct( $conn ) { $this->conn = $conn; }
     function tables( $scope, $prefix ) {
         return array( $this->posts, $this->postmeta, $this->comments, $this->commentmeta, $this->terms, $this->termmeta, $this->term_taxonomy, $this->term_relationships, $this->options, 'tcr_users', 'tcr_usermeta' );
@@ -201,6 +203,17 @@ try {
     foreach ( array( 'tcr_users', 'tcr_options', 'tcr_seo_nodes', 'tcr_seo_templates', 'other_posts' ) as $table ) {
         check_fast( 1 === n( "SELECT COUNT(*) FROM $table" ), 'Unselected table preserved: ' . $table );
     }
+    check_fast( null === TCR_Fast::truncate_aux( 'tcr_options' ), 'Protected options cannot be truncated' );
+    sql( 'INSERT INTO tcr_seo_nodes VALUES (2),(3)' );
+    check_fast( 3 === TCR_Fast::truncate_aux( 'tcr_seo_nodes' ), 'Explicit auxiliary TRUNCATE returns exact count' );
+    check_fast( 0 === n( 'SELECT COUNT(*) FROM tcr_seo_nodes' ), 'Selected auxiliary empty' );
+    sql( 'CREATE TABLE tcr_fk_parent (id BIGINT PRIMARY KEY) ENGINE=InnoDB' );
+    sql( 'CREATE TABLE tcr_fk_child (id BIGINT PRIMARY KEY, parent_id BIGINT, FOREIGN KEY (parent_id) REFERENCES tcr_fk_parent(id)) ENGINE=InnoDB' );
+    sql( 'INSERT INTO tcr_fk_parent VALUES (1)' );
+    sql( 'INSERT INTO tcr_fk_child VALUES (1,1)' );
+    check_fast( null === TCR_Fast::truncate_aux( 'tcr_fk_parent' ), 'Incoming foreign key prevents truncate' );
+    check_fast( null === TCR_Fast::truncate_aux( 'tcr_fk_child' ), 'Outgoing foreign key prevents truncate' );
+    check_fast( 1 === n( 'SELECT COUNT(*) FROM tcr_fk_parent' ), 'FK data not changed' );
     echo "Real MySQL bulk deletion, rollback, term sharing and protected content: PASS\n";
 } finally {
     $conn->query( "DROP DATABASE `$database`" );

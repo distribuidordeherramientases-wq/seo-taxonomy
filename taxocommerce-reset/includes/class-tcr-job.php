@@ -107,7 +107,7 @@ final class TCR_Job {
                 $priority = isset( $_POST['priority'] ) && is_scalar( $_POST['priority'] ) ? absint( $_POST['priority'] ) : 3;
                 $job = array( 'run' => wp_generate_uuid4(), 'actor' => get_current_user_id(), 'site' => home_url(),
                     'status' => 'running', 'generation' => self::generation(), 'tasks' => $selection, 'initial' => $selection, 'results' => array(),
-                    'fast' => ! empty( $_POST['fast'] ),
+                    'fast' => ! empty( $_POST['fast'] ), 'truncate' => ! empty( $_POST['fast'] ) && ! empty( $_POST['truncate_aux'] ),
                     'priority' => max( 1, min( 5, $priority ) ), 'scale' => 1.0, 'next' => time(),
                     'started' => current_time( 'mysql' ), 'last' => 0, 'message' => '' );
                 if ( $job['fast'] ) {
@@ -122,6 +122,7 @@ final class TCR_Job {
                     throw new RuntimeException( esc_html__( 'Escribe RESET para confirmar el cambio de modo.', 'taxocommerce-reset' ) );
                 }
                 $job['fast'] = 'fast' === $op;
+                $job['truncate'] = $job['fast'] && ! empty( $_POST['truncate_aux'] );
                 if ( $job['fast'] ) {
                     $job['tasks'] = TCR_Fast::ordered( $job['tasks'] );
                 }
@@ -206,11 +207,16 @@ final class TCR_Job {
             self::tick( $job['run'], (int) $job['next'] );
         }
         $job = self::state();
-        wp_send_json_success( array( 'status' => $job['status'] ?? '', 'current' => $job['tasks'][0] ?? '',
+        wp_send_json_success( self::summary( $job ) );
+    }
+
+    public static function summary( $job ) {
+        return array( 'status' => $job['status'] ?? '', 'current' => $job['tasks'][0] ?? '',
             'results' => $job['results'] ?? array(), 'pending' => count( $job['tasks'] ?? array() ),
             'sample' => $job['sample'] ?? array(), 'bytes' => $job['bytes'] ?? 0,
             'mode' => empty( $job['fast'] ) ? 'native' : 'fast', 'protected' => $job['protected'] ?? array(),
-            'last' => (int) ( $job['last'] ?? 0 ), 'next' => (int) ( $job['next'] ?? 0 ), 'message' => $job['message'] ?? '' ) );
+            'total' => count( $job['initial'] ?? array() ), 'truncated' => $job['truncated'] ?? array(), 'truncate_fallback' => array_values( array_unique( $job['truncate_fallback'] ?? array() ) ),
+            'last' => (int) ( $job['last'] ?? 0 ), 'next' => (int) ( $job['next'] ?? 0 ), 'message' => $job['message'] ?? '' );
     }
 
     public static function tick( $run, $due ) {
@@ -279,7 +285,9 @@ final class TCR_Job {
             $target = array( 1 => 20, 2 => 35, 3 => 50, 4 => 70, 5 => 90 )[ max( 1, min( 5, (int) $job['priority'] ) ) ];
             $job['scale'] = $elapsed > 5 || ( null !== $cpu && $cpu > $target + 10 ) || $memory > 128 * 1024 * 1024
                 ? max( 0.1, $scale * 0.5 ) : min( 1.0, $scale * 1.25 );
-            $job['sample'] = array( 'seconds' => round( $elapsed, 3 ), 'cpu' => null === $cpu ? null : round( $cpu, 1 ), 'memory' => $memory, 'scale' => $job['scale'] );
+            $period = ! empty( $job['last'] ) ? max( $elapsed, microtime( true ) - (int) $job['last'] ) : $elapsed + $limits['delay'];
+            $job['sample'] = array( 'seconds' => round( $elapsed, 3 ), 'cpu' => null === $cpu ? null : round( $cpu, 1 ), 'memory' => $memory, 'scale' => $job['scale'],
+                'batch' => $partial, 'per_minute' => (int) round( 60 * $partial / max( 0.001, $period ) ) );
             $job['last'] = time();
             $job['next'] = max( $due + 1, time() + $limits['delay'] );
             self::save( $job );
@@ -314,6 +322,17 @@ final class TCR_Job {
             }
             if ( ! isset( $inventory[ $table ] ) ) {
                 throw new RuntimeException( esc_html__( 'Tabla protegida, ausente o no autorizada.', 'taxocommerce-reset' ) );
+            }
+            if ( ! empty( $job['fast'] ) && ! empty( $job['truncate'] ) && ! in_array( $table, $job['truncate_fallback'] ?? array(), true ) ) {
+                $truncated = TCR_Fast::truncate_aux( $table );
+                if ( null !== $truncated ) {
+                    $count = $truncated;
+                    $job['truncated'][] = $table;
+                    return array( 'count' => $count, 'done' => true );
+                }
+                if ( ! in_array( $table, $job['truncate_fallback'] ?? array(), true ) ) {
+                    $job['truncate_fallback'][] = $table;
+                }
             }
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Explicitly approved auxiliary table from live inventory; prepared identifier and bounded delete; no DROP or foreign-key bypass.
             $count = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i LIMIT %d', $table, $rows ) );

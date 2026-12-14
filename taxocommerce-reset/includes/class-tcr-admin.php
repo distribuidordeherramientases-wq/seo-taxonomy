@@ -26,7 +26,8 @@ final class TCR_Admin {
             return;
         }
         wp_enqueue_script( 'taxocommerce-reset', plugin_dir_url( TAXOCOMMERCE_RESET_FILE ) . 'assets/reset.js', array(), TAXOCOMMERCE_RESET_VERSION, true );
-        wp_localize_script( 'taxocommerce-reset', 'taxocommerceReset', array( 'url' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'taxocommerce_reset_status' ) ) );
+        wp_localize_script( 'taxocommerce-reset', 'taxocommerceReset', array( 'url' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'taxocommerce_reset_status' ),
+            'labels' => array( 'running' => __( 'En ejecución', 'taxocommerce-reset' ), 'paused' => __( 'Pausado', 'taxocommerce-reset' ), 'error' => __( 'Error', 'taxocommerce-reset' ), 'complete' => __( 'Completado', 'taxocommerce-reset' ), 'stopped' => __( 'Detenido', 'taxocommerce-reset' ), 'idle' => __( 'Sin ejecución', 'taxocommerce-reset' ), 'native' => __( 'Nativo', 'taxocommerce-reset' ), 'fast' => __( 'Rápido', 'taxocommerce-reset' ) ) ) );
     }
     public static function render() {
         if ( ! current_user_can( 'manage_options' ) ) {
@@ -112,6 +113,7 @@ final class TCR_Admin {
         echo '</p><p>' . esc_html__( 'No recorre directorios de plugins, cachés ni enlaces simbólicos. Para eliminar los archivos residuales debes seleccionar también Media. Los archivos asociados a otros contenidos pueden desaparecer: este modo es un vaciado total de Media, no una auditoría de uso.', 'taxocommerce-reset' ) . '</p>';
         echo '<h2>' . esc_html__( 'Confirmación del borrado definitivo', 'taxocommerce-reset' ) . '</h2><p><label>' . esc_html__( 'Prioridad CPU (1–5)', 'taxocommerce-reset' ) . ' <input type="number" min="1" max="5" name="priority" value="3"></label></p>';
         echo '<p><label><input type="checkbox" name="fast" value="1"> <strong>' . esc_html__( 'Vaciado rápido (SQL y archivos por bloques)', 'taxocommerce-reset' ) . '</strong></label></p><p>' . esc_html__( 'Solo para instalaciones de pruebas. Omite los hooks individuales de borrado de contenidos masivos. Selecciona también sus tablas auxiliares; conserva las configuraciones conocidas. Las eliminaciones parciales de contenidos, los pedidos y los clientes siguen usando las API nativas. Las categorías y etiquetas seleccionadas se vacían por bloques, conservando los términos por defecto.', 'taxocommerce-reset' ) . '</p>';
+        self::truncate_option();
         echo '<p><label><input type="checkbox" name="backup" value="1" required> ' . esc_html__( 'Dispongo de copia externa de archivos y base de datos.', 'taxocommerce-reset' ) . '</label></p>';
         echo '<p><label><input type="checkbox" name="quiescent" value="1" required> ' . esc_html__( 'He detenido importaciones, sincronizaciones, ventas y demás procesos de escritura.', 'taxocommerce-reset' ) . '</label></p>';
         echo '<p><label>' . esc_html__( 'Escribe exactamente esta URL:', 'taxocommerce-reset' ) . ' <code>' . esc_html( home_url() ) . '</code><br><input class="regular-text" name="site" required autocomplete="off"></label></p>';
@@ -120,9 +122,28 @@ final class TCR_Admin {
         echo '</form>';
     }
 
+    private static function truncate_option() {
+        echo '<p><label><input type="checkbox" name="truncate_aux" value="1"> ' . esc_html__( 'TRUNCATE de tablas auxiliares seleccionadas (solo modo rápido)', 'taxocommerce-reset' ) . '</label></p><p class="description">' . esc_html__( 'Puede recuperar espacio de tablas InnoDB y reinicia sus identificadores. Actívalo solo si no conservas datos que dependan de esos identificadores. Las tablas con claves externas, triggers o permisos insuficientes usan DELETE. Nunca se aplica a tablas protegidas.', 'taxocommerce-reset' ) . '</p>';
+    }
+
     private static function job() {
         $job = TCR_Job::state();
-        echo '<h2>' . esc_html__( 'Estado del reset', 'taxocommerce-reset' ) . '</h2><pre data-tcr-status>' . esc_html( wp_json_encode( array( 'status' => $job['status'] ?? '', 'current' => $job['tasks'][0] ?? '', 'results' => $job['results'] ?? array(), 'bytes' => $job['bytes'] ?? 0, 'sample' => $job['sample'] ?? array(), 'message' => $job['message'] ?? '' ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre>';
+        $summary = TCR_Job::summary( $job );
+        $labels = array( 'status' => __( 'Estado', 'taxocommerce-reset' ), 'mode' => __( 'Modo', 'taxocommerce-reset' ),
+            'current' => __( 'Tarea actual', 'taxocommerce-reset' ), 'groups' => __( 'Grupos completados', 'taxocommerce-reset' ),
+            'batch' => __( 'Último lote', 'taxocommerce-reset' ), 'rate' => __( 'Operaciones/minuto (último lote)', 'taxocommerce-reset' ),
+            'seconds' => __( 'Duración del lote (s)', 'taxocommerce-reset' ), 'cpu' => __( 'CPU PHP (%)', 'taxocommerce-reset' ),
+            'memory' => __( 'Memoria PHP (MB)', 'taxocommerce-reset' ), 'bytes' => __( 'Archivos residuales liberados (bytes)', 'taxocommerce-reset' ),
+            'last' => __( 'Última actividad', 'taxocommerce-reset' ) );
+        echo '<h2>' . esc_html__( 'Estado del reset', 'taxocommerce-reset' ) . '</h2><table class="widefat striped"><tbody>';
+        foreach ( $labels as $key => $label ) {
+            echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td data-tcr-metric="' . esc_attr( $key ) . '">—</td></tr>';
+        }
+        echo '</tbody></table><p><progress data-tcr-progress max="100" value="0" style="width:100%"></progress></p><p data-tcr-message></p><h3>' . esc_html__( 'Resultados por grupo', 'taxocommerce-reset' ) . '</h3><table class="widefat striped"><tbody data-tcr-results>';
+        foreach ( $summary['results'] as $name => $count ) {
+            echo '<tr><td>' . esc_html( $name ) . '</td><td>' . esc_html( number_format_i18n( $count ) ) . '</td></tr>';
+        }
+        echo '</tbody></table><details><summary>' . esc_html__( 'Diagnóstico JSON', 'taxocommerce-reset' ) . '</summary><pre data-tcr-status>' . esc_html( wp_json_encode( $summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre></details>';
         if ( ! TCR_Inventory::permitted() ) {
             return;
         }
@@ -131,6 +152,9 @@ final class TCR_Admin {
             echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="taxocommerce_reset_control"><input type="hidden" name="operation" value="' . esc_attr( empty( $job['fast'] ) ? 'fast' : 'native' ) . '">';
             wp_nonce_field( 'taxocommerce_reset_control', 'tcr_nonce' );
             echo '<p><label>' . esc_html__( 'Escribe RESET para cambiar de modo:', 'taxocommerce-reset' ) . ' <input name="phrase" required autocomplete="off"></label></p>';
+            if ( empty( $job['fast'] ) ) {
+                self::truncate_option();
+            }
             submit_button( empty( $job['fast'] ) ? __( 'Activar modo rápido', 'taxocommerce-reset' ) : __( 'Volver a modo nativo', 'taxocommerce-reset' ), 'secondary', 'submit', false );
             echo '</form><p>' . esc_html__( 'Después pulsa Reanudar.', 'taxocommerce-reset' ) . '</p>';
         }
