@@ -24,6 +24,7 @@ BOOKINGS_PILOT = "taxocommerce-bookings-pro"
 BOOKINGS_STAGING = "taxocommerce-bookings-pro-staging"
 BOOKINGS_TARGETS = {BOOKINGS_PILOT: "focazul", BOOKINGS_STAGING: "staging"}
 IMAGES_STAGING = "taxocommerce-images"
+AUTOMATIC_WORKFLOW = "Subida a stating + focazul"
 
 # Both WordPress installations are siblings beneath the FTP account's
 # new /home/hosting160568eu/public_html root. Never deploy to the root itself.
@@ -98,7 +99,7 @@ def changed_files(base, head, selected_slug=None):
     return {slug: sorted(names) for slug, names in sorted(changes.items())}
 
 
-def last_successful_base(repo, head, token):
+def last_successful_base(repo, head, token, automatic=False):
     if not token:
         raise ValueError("GITHUB_TOKEN is required to find a verified baseline")
     url = f"https://api.github.com/repos/{repo}/actions/workflows/deploy-staging.yml/runs?branch=staging&status=success&per_page=100"
@@ -114,11 +115,15 @@ def last_successful_base(repo, head, token):
         # manual dispatches, can advance the baseline. PR checks never do.
         if run.get("event") not in ("workflow_dispatch", "push") or run.get("head_branch") != "staging" or run.get("status") != "completed" or run.get("conclusion") != "success":
             continue
+        if automatic and (run.get("event") != "push" or run.get("name") != AUTOMATIC_WORKFLOW):
+            continue  # Manual or historical scoped runs cannot advance the family baseline.
         candidate = run.get("head_sha", "")
         if SHA.fullmatch(candidate) and subprocess.run(
             ["git", "merge-base", "--is-ancestor", candidate, head], check=False
         ).returncode == 0:
             return candidate
+    if automatic:
+        return None  # First automatic run reconciles installed modules without installing any.
     raise ValueError("No verified successful STAGING baseline; refusing broad FTP synchronization")
 
 
@@ -218,19 +223,40 @@ def remote_plugin_entrypoint_drift():
                 pass
 
 
+def automatic_delivery():
+    return os.environ.get("TAXOCOMMERCE_AUTO_DELIVERY", "0") == "1"
+
+
 def plan():
     head = git("rev-parse", "HEAD").decode().strip()
-    base = last_successful_base(os.environ["GITHUB_REPOSITORY"], head, os.environ.get("GITHUB_TOKEN", ""))
-    changes = changed_files(base, head)
-    # Authorized manual dispatches select only changed plugin runtime files,
-    # or explicitly request a full reconciliation. A merge itself never deploys.
+    auto = automatic_delivery()
+    if auto:
+        base = last_successful_base(os.environ["GITHUB_REPOSITORY"], head, os.environ.get("GITHUB_TOKEN", ""), automatic=True)
+    else:
+        base = last_successful_base(os.environ["GITHUB_REPOSITORY"], head, os.environ.get("GITHUB_TOKEN", ""))
+    first_automatic = auto and base is None
+    changes = {} if first_automatic else changed_files(base, head)
+    if first_automatic:
+        base = head  # No Git delta is needed: reconcile the installed family once.
+    # Automatic delivery tracks its own verified baseline independently of manual scopes.
     sync = os.environ.get("TAXOCOMMERCE_FULL_SYNC", "0") == "1"
     target = os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")
     # Remote entrypoint parity is independent from GitHub's success marker.
     drift = []
     if os.environ.get("TAXOCOMMERCE_REMOTE_VERIFY", "0") == "1" and not target and not sync:
         drift = remote_plugin_entrypoint_drift()
-    if target:
+    if auto:
+        if target or sync:
+            raise ValueError("Automatic delivery cannot accept a manual target or full_sync")
+        if first_automatic:
+            slugs = sorted(d.name for d in Path(".").glob("taxocommerce-*")
+                           if d.is_dir() and SLUG.fullmatch(d.name)
+                           and d.name != "taxocommerce-connections"
+                           and (d / (d.name + ".php")).is_file())
+        else:
+            slugs = sorted(slug for slug in changes if (Path(slug) / (slug + ".php")).is_file())
+        sync = bool(slugs)  # Compare all tracked files only for pending modules; upload differences only.
+    elif target:
         # Explicit scoped releases include Images for STAGING only (#3621).
         # The automatic "auto" mode still only selects Core/Tasks. FTP
         # checks remote installation and uploads only changed SHA-256 files.
@@ -299,6 +325,11 @@ def upload_plugin(ftp, target, slug, files, required):
     except ftplib.error_perm as exc:
         if not str(exc).startswith("550"):
             raise
+        if automatic_delivery():
+            if required:
+                raise RuntimeError(f"{target}/{slug}: required installation is absent") from exc
+            print(f"SKIP {target}/{slug}: not installed; automatic delivery never creates plugins")
+            return
         if slug == "taxocommerce-mail-lite":
             # Stage a replacement only where the previous edition exists.
             parent = remote_plugin_dir(target, slug).rsplit(slug + "/", 1)[0]
@@ -341,6 +372,11 @@ def upload_plugin(ftp, target, slug, files, required):
             raise RuntimeError(f"{slug}: first-install entrypoint missing from tracked sources")
     # Preexisting plugins must have the entrypoint; never repair unknown installs.
     if not new_plugin_install and existing_file_hash(ftp, slug + ".php") is None:
+        if automatic_delivery():
+            if required:
+                raise RuntimeError(f"{target}/{slug}: required entrypoint is absent")
+            print(f"SKIP {target}/{slug}: plugin entrypoint absent; no automatic installation")
+            return
         if slug == "taxocommerce-mail-lite":
             if existing_file_hash(ftp, "../taxocommerce-mail/taxocommerce-mail.php") is None:
                 raise RuntimeError(f"{slug}: incomplete replacement without previous Mail installation")
