@@ -191,9 +191,9 @@ final class TaxoCommerce_Dependiente_Admin {
 
         echo '<div style="background:#fff;border:1px solid #d63638;border-left-width:4px;padding:14px;margin:18px 0">';
         echo '<h2 style="margin-top:0">Diagnóstico de L'.esc_html((string)$lesson).'</h2>';
-        echo '<p>' . '<strong>' . esc_html__( 'La fuente sí se aprendió.', 'taxocommerce-dependiente' ) . '</strong>' . ' ' . esc_html__( 'El fallo corresponde al examen de recuperación/interpretación.', 'taxocommerce-dependiente' ) . ' ';
+        echo '<p>' . '<strong>' . esc_html__( 'La fuente sí se aprendió.', 'taxocommerce-dependiente' ) . '</strong>' . ' ' . ('inventory_integrity'===($report['quality_metric']??'')?esc_html__('L2: integridad del inventario','taxocommerce-dependiente'):esc_html__( 'El fallo corresponde al examen de recuperación/interpretación.', 'taxocommerce-dependiente' )) . ' ';
         echo 'Se evaluaron '.esc_html(number_format_i18n(absint($report['evaluated']??0))).' casos y ';
-        echo esc_html(number_format_i18n(absint($report['failed']??0))).' quedaron fuera del Top-8.</p>';
+        echo esc_html(number_format_i18n(absint($report['failed']??0))).('inventory_integrity'===($report['quality_metric']??'')?' no superaron la comprobación de integridad.</p>':' quedaron fuera del Top-8.</p>');
 
         if(in_array(absint($lesson),array(9,10),true)){
             $evaluated_version=(string)($report['evaluated_plugin_version']??'no registrada');
@@ -253,7 +253,7 @@ final class TaxoCommerce_Dependiente_Admin {
                 echo '<td><code>'.esc_html((string)($failure['source_type']??'')).':'.esc_html((string)absint($failure['source_id']??0)).'</code></td>';
                 echo '<td>'.esc_html((string)($failure['title']??$failure['query']??'' )).'</td>';
                 $rank=absint($failure['rank']??0);
-                echo '<td>'.esc_html($rank?(string)$rank:'Fuera Top-8').'</td>';
+                echo '<td>'.esc_html('inventory_integrity'===($report['quality_metric']??'')?(string)($failure['exam_status']??'') : ($rank?(string)$rank:'Fuera Top-8')).'</td>';
                 echo '<td><strong>'.esc_html((string)($diagnosis['origin']??'sin_diagnostico')).'</strong></td>';
                 echo '<td>'.esc_html((string)($diagnosis['reason']??'')).'</td>';
                 echo '<td>'.esc_html((string)($diagnosis['action']??'')).'</td>';
@@ -503,7 +503,8 @@ final class TaxoCommerce_Dependiente_Admin {
                 }
                 $owner_acceptance=(array)($quality_report['owner_acceptance']??array());
                 echo '<strong>'.esc_html($passed?($owner_acceptance?'ACEPTADA':'OK'):'NO').'</strong>';
-                echo '<div>'.esc_html(number_format_i18n(100*(float)($quality['pass_any_ratio']??0),1)).'% Top8 · mínimo de ese examen '.esc_html(number_format_i18n(100*(float)($quality['threshold']??0),1)).'%</div>';
+                $inventory_quality=2===$no && 'inventory_integrity'===($quality_report['quality_metric']??'');
+                echo '<div>'.esc_html(number_format_i18n(100*(float)($quality['pass_any_ratio']??0),1)).'% '.($inventory_quality?esc_html__('L2: integridad del inventario','taxocommerce-dependiente'):'Top8').' · mínimo de ese examen '.esc_html(number_format_i18n(100*(float)($quality['threshold']??0),1)).'%</div>';
                 $configured=(float)($thresholds[$no]??88);
                 if(abs($configured-100*(float)($quality['threshold']??0))>=0.05){
                     echo '<div class="description"><strong>Mínimo configurado ahora: '.esc_html(number_format_i18n($configured,1)).'%</strong> (pendiente de aplicar a este examen).</div>';
@@ -511,13 +512,13 @@ final class TaxoCommerce_Dependiente_Admin {
                 if($owner_acceptance){
                     echo '<div class="description">Aceptada por el responsable con mínimo '.esc_html(number_format_i18n(100*(float)($owner_acceptance['configured_threshold']??0),1)).'% y '.esc_html(number_format_i18n(absint($quality['failed']??0))).' fallos registrados.</div>';
                 }
-                echo '<div class="description">Top1 '.esc_html(number_format_i18n(absint($quality['pass_top1']??0))).' · Top3 '.esc_html(number_format_i18n(absint($quality['pass_top3']??0))).' · Top8 '.esc_html(number_format_i18n(absint($quality['pass_top8']??0))).' · fallos '.esc_html(number_format_i18n(absint($quality['failed']??0))).' · evaluadas '.esc_html(number_format_i18n(absint($quality['evaluated']??0))).'</div>';
+                echo '<div class="description">'.($inventory_quality?esc_html__('L2: integridad del inventario','taxocommerce-dependiente').' '.esc_html(number_format_i18n(absint($quality_report['acquisition_passed']??0))):'Top1 '.esc_html(number_format_i18n(absint($quality['pass_top1']??0))).' · Top3 '.esc_html(number_format_i18n(absint($quality['pass_top3']??0))).' · Top8 '.esc_html(number_format_i18n(absint($quality['pass_top8']??0)))).' · fallos '.esc_html(number_format_i18n(absint($quality['failed']??0))).' · evaluadas '.esc_html(number_format_i18n(absint($quality['evaluated']??0))).'</div>';
                 if(isset($quality_report['exam_coverage']))echo '<div class="description">'.esc_html__( 'Cobertura evaluable', 'taxocommerce-dependiente' ).': '.esc_html(number_format_i18n(100*(float)$quality_report['exam_coverage'],1)).'%</div>';
                 if(2===$no && !empty($quality_report['l2_fields'])){
-                    echo '<div class="description"><strong>'.esc_html__( 'L2: recuperación por campo (recuperados / examinados)', 'taxocommerce-dependiente' ).'</strong></div>';
+                    echo '<div class="description"><strong>'.($inventory_quality?esc_html__('L2: campos verificados / presentes; vacíos aparte','taxocommerce-dependiente'):esc_html__( 'L2: recuperación por campo (recuperados / examinados)', 'taxocommerce-dependiente' )).'</strong></div>';
                     $labels=array('title'=>__('Title','taxocommerce-dependiente'),'excerpt'=>__('Excerpt','taxocommerce-dependiente'),'description'=>__('Description','taxocommerce-dependiente'),'sku'=>'SKU','tags'=>__('Tags','taxocommerce-dependiente'),'attributes'=>__('Attributes','taxocommerce-dependiente'),'categories'=>__('Categories','taxocommerce-dependiente'),'brands'=>__('Brands','taxocommerce-dependiente'));
                     foreach((array)$quality_report['l2_fields'] as $field=>$metric){
-                        echo '<div class="description">'.esc_html($labels[$field]??$field).': '.esc_html(number_format_i18n(absint($metric['recovered']??0))).' / '.esc_html(number_format_i18n(absint($metric['tested']??0))).'</div>';
+                        echo '<div class="description">'.esc_html($labels[$field]??$field).': '.esc_html(number_format_i18n(absint($inventory_quality?($metric['verified']??0):($metric['recovered']??0)))).' / '.esc_html(number_format_i18n($inventory_quality?max(0,absint($metric['sampled']??0)-absint($metric['empty']??0)):absint($metric['tested']??0))).($inventory_quality?' · '.esc_html__('Campos vacíos','taxocommerce-dependiente').': '.esc_html(number_format_i18n(absint($metric['empty']??0))):'').'</div>';
                     }
                 }
                 if(4===$no && isset($quality_report['l4_expected_features'])){
