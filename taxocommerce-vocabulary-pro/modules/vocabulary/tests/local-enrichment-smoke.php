@@ -79,6 +79,7 @@ class TCV_Local_Test_DB {
     public $logs = array();
     public $relation_writes = 0;
     public $proposal_writes = 0;
+    public $numeric_writes = 0;
     public $apps = array();
     public $attributes = array( array( 'id'=>7, 'slug'=>'potencia', 'nombre'=>'Potencia', 'tipo'=>'numero', 'unidad_base'=>'W' ) );
     public $units = array( array( 'id'=>99,'atributo_id'=>5,'nombre'=>'Peso','unidad'=>' kg ','unidad_base'=>'kg','valor_numero'=>'1.5' ) );
@@ -133,6 +134,22 @@ class TCV_Local_Test_DB {
     }
     public function get_var( $q ) { return 0 === strpos( $q[0], 'SHOW TABLES LIKE' ) ? null : ( $this->logs[$q[1][1] . ':' . $q[1][2]] ?? null ); }
     public function update( $table, $data, $where, $formats = null, $where_formats = null ) {
+        if ( array_key_exists( 'valor_numero', $data ) ) {
+            foreach ( $this->units as &$unit ) {
+                if ( (int) $unit['id'] !== $where['id'] || (int) $unit['atributo_id'] !== $where['atributo_id'] ) {
+                    continue;
+                }
+                foreach ( array( 'valor_texto', 'valor_numero', 'valor_numero_max', 'termino_id', 'unidad', 'valor_original' ) as $field ) {
+                    if ( $unit[$field] !== $where[$field] ) {
+                        return 0;
+                    }
+                }
+                $unit = array_merge( $unit, $data );
+                ++$this->numeric_writes;
+                return 1;
+            }
+            return 0;
+        }
         $this->logs[$where['run_id'] . ':' . $where['product_id']] = $data['payload'];
         return 1;
     }
@@ -242,6 +259,33 @@ tcv_local_assert( 1 === $one_result['applied'] && 1 === $wpdb->relation_writes &
 $job['id'] = 'approved-stale';
 $stale_result = TCV_Local_Enrichment::process(138763,$job);
 tcv_local_assert( 0 === $stale_result['applied'] && 1 === $wpdb->relation_writes && 'approved_proposal_changed_or_unavailable' === $stale_result['audit']['block_reason'], 'stale approval never applies another newly calculated candidate' );
+$wpdb = clone $wpdb_saved;
+$numeric_row = array( 'id'=>100,'atributo_id'=>10,'nombre'=>'Capacidad de batería','slug'=>'capacidad_bateria','tipo'=>'numero','multiple'=>'1',
+    'unidad'=>null,'unidad_base'=>'Ah','valor_numero'=>null,'valor_numero_max'=>null,'valor_texto'=>'5,0 Ah','valor_original'=>'5,0 Ah','termino_id'=>null,'term_label'=>null );
+$wpdb->units = array( $numeric_row );
+$numeric_findings = TCV_Local_Enrichment::audit_findings( array(), 138763, 'Taladro' );
+$numeric_groups = array_column( $numeric_findings, null, 'code' );
+$number_proposals = $numeric_groups['product_local_numeric_normalization']['local_enrichment']['proposals'] ?? array();
+tcv_local_assert( 1 === count( $number_proposals ) && true === $number_proposals[0]['approval_eligible'] &&
+    '5.0' === $number_proposals[0]['proposed_number'] && 0 === $wpdb->numeric_writes, 'real audit exposes exact numeric repair without writing' );
+$number_keys = TCV_Local_Enrichment::approval_entries( $numeric_findings );
+$number_keys = array_filter( $number_keys, static function ( $entry ) { return 'normalization' === $entry['action']; } );
+$number_key = key( $number_keys );
+$number_job = array( 'id'=>'numeric-approval', 'workflow'=>'audit_improve', 'local_actions'=>array('normalization'), 'mode'=>'safe',
+    'approved_local'=>array(138763=>array('normalization'=>array($number_key=>true))) );
+$number_job_legacy = array( 'id'=>'numeric-legacy', 'local_actions'=>array('normalization'), 'mode'=>'safe' );
+TCV_Local_Enrichment::process(138763,$number_job_legacy);
+tcv_local_assert( 0 === $wpdb->numeric_writes, 'legacy broad safe run does not write new numeric repair' );
+$number_result = TCV_Local_Enrichment::process(138763,$number_job);
+tcv_local_assert( ! is_wp_error( $number_result ) && 1 === $number_result['applied'] && 1 === $wpdb->numeric_writes &&
+    '5.0' === $wpdb->units[0]['valor_numero'] && null === $wpdb->units[0]['valor_texto'] &&
+    'Ah' === $wpdb->units[0]['unidad'] && '5,0 Ah' === $wpdb->units[0]['valor_original'], 'approved numeric repair preserves original evidence and writes exact magnitude' );
+$number_job['id'] = 'numeric-stale';
+$number_result = TCV_Local_Enrichment::process(138763,$number_job);
+tcv_local_assert( 0 === $number_result['applied'] && 1 === $wpdb->numeric_writes, 'numeric repair cannot be replayed against changed state' );
+$wpdb->units = array( $numeric_row, array_merge( $numeric_row, array( 'id'=>101,'valor_texto'=>null,'valor_numero'=>'5.000000','unidad'=>'Ah' ) ) );
+$duplicate = array_column( TCV_Local_Enrichment::audit_findings( array(), 138763, 'Taladro' ), null, 'code' );
+tcv_local_assert( ! isset( $duplicate['product_local_numeric_normalization'] ) && isset( $duplicate['product_local_unit_review'] ), 'duplicate normalized value remains review-only' );
 $wpdb = $wpdb_saved;
 unset( $GLOBALS['tcv_test_inspection'] );
 $preview = TCV_Classifier::analyze_product( 138763, array( 'labels', 'attributes' ), true, false );
