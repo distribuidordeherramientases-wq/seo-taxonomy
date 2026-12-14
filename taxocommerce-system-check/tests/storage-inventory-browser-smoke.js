@@ -14,7 +14,7 @@ function node() {
 const names = {};
 const doc = {getElementById(id) { return names[id] || (names[id] = node()); }, createElement: node};
 const state = (status, sequence) => ({id: 'scan-1', sequence, status, speed: 3, delay: 300, message: status,
-    rows: [], media: [], total: null, groups_limited: false});
+    rows: [], media: [], media_size: sequence ? '4 GB' : null, total: null, groups_limited: false});
 const initial = state('idle', 0);
 const config = {initial, action: 'scan', nonce: 'valid', url: '/admin-ajax.php', headings: [], paused: 'Paused', limited: 'Limit', error: 'Error'};
 let requests = [], timers = new Map(), nextTimer = 0, queue = [state('running', 0), state('running', 1), state('completed', 2)];
@@ -29,6 +29,7 @@ const el = name => doc.getElementById('tcs-storage-inventory-' + name);
 const flush = () => new Promise(resolve => setImmediate(resolve));
 (async () => {
     assert.equal(requests.length, 0, 'Opening tab does not scan or resume');
+    assert.equal(el('media-size').textContent, '—', 'Visible Media value before measurement');
     el('start').listeners.click();
     await flush();
     assert.equal(requests.length, 1);
@@ -49,5 +50,6 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
     assert.equal(timers.size, 0);
     assert.equal(el('start').disabled, false);
     assert.equal(el('resume').disabled, true);
+    assert.equal(el('media-size').textContent, '4 GB', 'Media size updated from the existing batch report');
     console.log('PASS: manual start, sequential cursor, pause/resume and completed scan.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

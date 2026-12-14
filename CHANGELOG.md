@@ -1,3 +1,7 @@
+## 2026-12-14 - System Check 0.2.69: total de Media visible (#3639)
+
+- Una línea Media con el tamaño de imágenes y miniaturas del inventario existente. Sin nuevo escáner ni modificaciones de limpieza.
+
 ## 2026-12-14 - Sesión FTPS ágil por entorno (#3636)
 
 - Reutiliza una conexión FTPS por entorno para el delta pendiente, limita los reintentos de conexión a tres por destino y prioriza Core e Images cuando cambian. Conserva rutas aisladas, verificación SHA-256, instalaciones existentes y referencia acumulativa de entrega; no modifica los YAML ni PRO.

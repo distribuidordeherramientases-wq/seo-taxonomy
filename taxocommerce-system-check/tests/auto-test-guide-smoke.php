@@ -215,6 +215,8 @@ $tcs_required_i18n = array(
     'Scan on demand in bounded browser-driven batches. Pause or close this tab to stop requesting more batches; resume explicitly within 24 hours. Results are private to the administrator and site. Changing files or limits can make the report partial; nested folder rows are inclusive, not additional totals. No files are deleted.',
     'Multisite: only the current site uploads are measured; shared directories and other sites are excluded.',
     'Analyze folders',
+    'Media',
+    'Analyze Media and folders',
     'Debug log rotation',
     'Enable automatic log rotation',
     'Check and rotate now',
