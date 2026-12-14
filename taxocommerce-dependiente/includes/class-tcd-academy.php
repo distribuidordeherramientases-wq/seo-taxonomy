@@ -1104,8 +1104,8 @@ final class TaxoCommerce_Dependiente_Academy {
                 'reason'=>$reason,
                 'learned_at'=>current_time('mysql'),
             );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Academy updates or inspects mutable plugin-owned lesson/snapshot tables; direct $wpdb is required and live state must not be cached.
             $individual=!empty($state['individual_parent']);
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Academy writes live lesson records in its own table; writes must not be cached.
             $written=$individual?self::upsert_maintenance_item($lesson,$item):$wpdb->replace(self::knowledge_table(),$knowledge);
             if(false===$written){
                 self::trace_db_error('knowledge_write',self::knowledge_table());
