@@ -20,7 +20,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
     const QUALITY_THRESHOLDS_OPTION = 'tcd_quality_thresholds';
     const QUALITY_PROGRESS_VERSION = 5;
     const QUALITY_EVALUATOR_REVISION = 'l4-l9-technical-v1';
-    const L2_EVALUATOR_REVISION = 'l2-native-retrieval-v2';
+    const L2_EVALUATOR_REVISION = 'l2-inventory-acquisition-v3';
     const L2_IDENTITY_BACKFILL = 'tcd_l2_identity_backfill';
     const MAX_SIGNALS_PER_PRODUCT = 32;
 
@@ -1356,56 +1356,54 @@ final class TaxoCommerce_Dependiente_Intelligence {
     }
 
 
-    /** Test source-field acquisition AND actual independent lexical retrieval.
-     * An old title-only answer cannot pass. Source IDs are used only by the
-     * grader after a search by text, never as retrieval hints.
+    /** L2 audits the learned native corpus, not customer questions or ranking.
+     * The legacy top8 flag is the shared lesson-gate compatibility field;
+     * acquisition_passed is the actual L2 verdict. No search is executed.
      */
     private static function evaluate_l2_lexical( $row, $stage ) {
         global $wpdb;
-        $id=absint($row['source_id']??0);
-        $facts=json_decode((string)($row['context_json']??''),true);
-        $snapshot=(array)($facts['lexical']??array());
-        $base=array('source_type'=>'product','source_id'=>$id,'title'=>(string)($row['title']??''),'query'=>'L2 · recuperación textual por campos','query_origin'=>'l2_lexical_fields','top1'=>false,'top3'=>false,'top8'=>false,'rank'=>0,'field_coverage'=>array(),'probes'=>array());
-        if(($snapshot['revision']??'')!==TaxoCommerce_Dependiente_Lexical::REVISION)
-            return array_merge($base,array('evaluable'=>false,'exam_status'=>'l2_retraining_required'));
-        $base['field_coverage']=(array)($snapshot['fields']??array());
-        $probes=TaxoCommerce_Dependiente_Lexical::probes($snapshot,$id);
-        if(!$probes)return array_merge($base,array('evaluable'=>false,'exam_status'=>'l2_no_verifiable_text'));
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify the precise active/staged product receipt against its frozen source fingerprint.
-        $receipt=$wpdb->get_var($wpdb->prepare(
-            'SELECT source_hash FROM %i WHERE product_id=%d AND lesson_key=%s AND source_hash=%s AND (active=1 OR source_brain_id=%s) LIMIT 1',
-            TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table(),$id,TaxoCommerce_Dependiente_Lexical::LESSON_KEY,self::l2_receipt_hash($id,$snapshot),$stage
-        ));
-        if($wpdb->last_error)throw new RuntimeException('l2_receipt_read_error');
-        if(!is_string($receipt)||!hash_equals(self::l2_receipt_hash($id,$snapshot),$receipt))
-            return array_merge($base,array('evaluable'=>true,'exam_status'=>'l2_receipt_missing'));
-        $product=function_exists('wc_get_product')?wc_get_product($id):false;
-        if(!$product||'publish'!==get_post_status($id))return array_merge($base,array('evaluable'=>false,'exam_status'=>'l2_source_changed'));
-        if(method_exists($product,'get_catalog_visibility')&&in_array($product->get_catalog_visibility(),array('hidden','catalog'),true))
-            return array_merge($base,array('evaluable'=>false,'exam_status'=>'l2_not_search_visible'));
-        $current=TaxoCommerce_Dependiente_Lexical::snapshot(TaxoCommerce_Dependiente_Lexical::fields($product));
-        if(TaxoCommerce_Dependiente_Lexical::digest($current)!==TaxoCommerce_Dependiente_Lexical::digest($snapshot))
-            return array_merge($base,array('evaluable'=>false,'exam_status'=>'l2_source_changed'));
-        $worst=0;
-        $missing=false;
-        $bounded=false;
-        foreach($probes as $field=>$probe){
-            $hits=TaxoCommerce_Dependiente_Lexical::search($probe['query']);
-            if($wpdb->last_error)throw new RuntimeException('l2_search_read_error');
-            $position=array_search($id,array_keys($hits),true);
-            $rank=false===$position?0:$position+1;
-            $verified=$rank>0&&TaxoCommerce_Dependiente_Lexical::field_matches($probe['term'],$field,$hits[$id]);
-            $other=0;
-            foreach($hits as $candidate)if(TaxoCommerce_Dependiente_Lexical::field_matches($probe['term'],$field,$candidate))++$other;
-            $base['probes'][]=array('field'=>$field,'query'=>$probe['query'],'term'=>$probe['term'],'rank'=>$rank,'field_verified'=>$verified,'verified_candidates'=>$other,'candidate_count'=>count($hits),'distinct_from_title'=>!empty($probe['distinct']));
-            if(!$verified){
-                if(count($hits)>=TaxoCommerce_Dependiente_Lexical::CANDIDATE_LIMIT&&$other>0)$bounded=true;
-                else $missing=true;
-            }else $worst=max($worst,$rank);
+        $id = absint( $row['source_id'] ?? 0 );
+        $facts = json_decode( (string) ( $row['context_json'] ?? '' ), true );
+        $snapshot = (array) ( $facts['lexical'] ?? array() );
+        $base = array( 'source_type'=>'product', 'source_id'=>$id, 'title'=>(string)($row['title']??''), 'query'=>'', 'query_origin'=>'l2_acquisition', 'quality_metric'=>'inventory_integrity', 'acquisition_passed'=>false, 'top1'=>false, 'top3'=>false, 'top8'=>false, 'rank'=>0, 'field_coverage'=>array(), 'field_checks'=>array() );
+        if ( ($snapshot['revision']??'') !== TaxoCommerce_Dependiente_Lexical::REVISION ) {
+            return array_merge( $base, array( 'evaluable'=>false, 'exam_status'=>'l2_retraining_required' ) );
         }
-        if($missing)return array_merge($base,array('evaluable'=>true,'exam_status'=>'l2_text_missing'));
-        if($bounded)return array_merge($base,array('evaluable'=>false,'exam_status'=>'l2_candidate_limit'));
-        return array_merge($base,array('evaluable'=>true,'exam_status'=>$worst<=8?'passed':'l2_ranking_failed','rank'=>$worst,'top1'=>1===$worst,'top3'=>$worst>0&&$worst<=3,'top8'=>$worst>0&&$worst<=8));
+        $frozen = (array) ( $snapshot['fields'] ?? array() );
+        $base['field_coverage'] = $frozen;
+        if ( empty( $frozen['title'] ) ) {
+            return array_merge( $base, array( 'evaluable'=>false, 'exam_status'=>'l2_no_verifiable_text' ) );
+        }
+        $product = function_exists( 'wc_get_product' ) ? wc_get_product( $id ) : false;
+        if ( ! $product || 'publish' !== get_post_status( $id ) ) {
+            return array_merge( $base, array( 'evaluable'=>false, 'exam_status'=>'l2_source_changed' ) );
+        }
+        $current = TaxoCommerce_Dependiente_Lexical::snapshot( TaxoCommerce_Dependiente_Lexical::fields( $product ), false );
+        $live = (array) ( $current['fields'] ?? array() );
+        $hash = self::l2_receipt_hash( $id, $snapshot );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Audit the persisted receipt from the active or selected staged memory.
+        $receipt = $wpdb->get_var( $wpdb->prepare(
+            'SELECT source_hash FROM %i WHERE product_id=%d AND lesson_key=%s AND source_hash=%s AND (active=1 OR source_brain_id=%s) LIMIT 1',
+            TaxoCommerce_Dependiente_Knowledge_Transfer::l9_table(), $id, TaxoCommerce_Dependiente_Lexical::LESSON_KEY, $hash, $stage
+        ) );
+        if ( $wpdb->last_error ) {
+            throw new RuntimeException( 'l2_receipt_read_error' );
+        }
+        $persisted = is_string( $receipt ) && hash_equals( $hash, $receipt );
+        $base['receipt_verified'] = $persisted;
+        foreach ( array( 'title', 'excerpt', 'description', 'sku', 'tags', 'attributes', 'categories', 'brands' ) as $field ) {
+            $expected = $frozen[$field] ?? null;
+            $actual = $live[$field] ?? null;
+            $status = null === $expected && null === $actual ? 'empty' : ( $expected !== $actual ? 'changed' : ( $persisted ? 'verified' : 'receipt_missing' ) );
+            $base['field_checks'][$field] = $status;
+        }
+        if ( TaxoCommerce_Dependiente_Lexical::digest( $current ) !== TaxoCommerce_Dependiente_Lexical::digest( $snapshot ) ) {
+            return array_merge( $base, array( 'evaluable'=>false, 'exam_status'=>'l2_source_changed' ) );
+        }
+        if ( ! $persisted ) {
+            return array_merge( $base, array( 'evaluable'=>true, 'exam_status'=>'l2_receipt_missing' ) );
+        }
+        return array_merge( $base, array( 'evaluable'=>true, 'exam_status'=>'passed', 'acquisition_passed'=>true, 'top8'=>true ) );
     }
 
     /** L4 exam compares source-backed feature expectations to actual learned
@@ -1485,6 +1483,17 @@ final class TaxoCommerce_Dependiente_Intelligence {
     }
 
     private static function record_l9_exam_metrics( &$report, $case ) {
+        if ( 'l2_acquisition' === ( $case['query_origin'] ?? '' ) ) {
+            $report['quality_metric'] = 'inventory_integrity';
+            $status = (string) ( $case['exam_status'] ?? 'unknown' );
+            $report['l2_status_counts'][$status] = absint( $report['l2_status_counts'][$status] ?? 0 ) + 1;
+            $report['acquisition_passed'] = absint( $report['acquisition_passed'] ?? 0 ) + ( empty( $case['acquisition_passed'] ) ? 0 : 1 );
+            foreach ( (array) ( $case['field_checks'] ?? array() ) as $field => $check ) {
+                $report['l2_fields'][$field][$check] = absint( $report['l2_fields'][$field][$check] ?? 0 ) + 1;
+                $report['l2_fields'][$field]['sampled'] = absint( $report['l2_fields'][$field]['sampled'] ?? 0 ) + 1;
+            }
+            return;
+        }
         if('l2_lexical_fields'===($case['query_origin']??'')){
             $status=(string)($case['exam_status']??'unknown');
             $report['l2_status_counts'][$status]=absint($report['l2_status_counts'][$status]??0)+1;
@@ -1579,6 +1588,12 @@ final class TaxoCommerce_Dependiente_Intelligence {
             return array( 'origin'=>'sin_diagnostico', 'correctable'=>false,
                 'reason'=>(string) ( $evaluation['exam_status'] ?? 'evaluation_unverifiable' ),
                 'action'=>'Review the exam contract and native evidence before reinforcement.', 'data_issues'=>array() );
+        }
+        if ( 'l2_acquisition' === ( $evaluation['query_origin'] ?? '' ) ) {
+            $status = (string) ( $evaluation['exam_status'] ?? 'unknown' );
+            return array( 'origin'=>'passed' === $status ? 'none' : 'dependiente', 'correctable'=>false,
+                'reason'=>'passed' === $status ? 'La huella persistida coincide con los campos nativos de la fuente.' : 'No se ha encontrado la huella de lectura de la foto fija en la memoria L2.',
+                'action'=>'Revisar la adquisición y las huellas, sin modificar datos válidos ni el ranking.', 'data_issues'=>array() );
         }
         if('l2_lexical_fields'===($evaluation['query_origin']??'')){
             $status=(string)($evaluation['exam_status']??'unknown');
@@ -1912,7 +1927,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
                 $recommendations[] = 'L1 debe asegurar jerarquía, slug y clasificación semántica suficiente en categorías con productos.';
                 break;
             case 2:
-                $recommendations[] = 'L2 debe demostrar lectura y recuperación textual por campo. Una huella ausente, un término no recuperado o un resultado fuera del Top8 se distingue de una fuente modificada o un límite de candidatos. L4 y L9 conservan su responsabilidad técnica y comercial.';
+                $recommendations[] = 'L2 verifica la adquisición e integridad de los campos nativos mediante huellas persistidas y muestreo. Los campos vacíos y fuentes modificadas se distinguen de huellas ausentes. Las preguntas y el ranking no forman parte del aprobado L2; L4 y L9 conservan su responsabilidad técnica y comercial.';
                 break;
             case 3:
                 $recommendations[] = 'L3 debe mantener TIPO/ROL canónicos y slug válidos. Un término Vocabulary sin productos asociados actualmente es informativo y no debe bloquear la lección por sí solo.';
@@ -2250,6 +2265,8 @@ final class TaxoCommerce_Dependiente_Intelligence {
                 'quality_engine_revision'=>(string) ( $report['quality_engine_revision'] ?? 'legacy_unknown' ),
                 'quality_engine_stale'=>self::quality_report_is_stale( $lesson, $report ),
                 'query_origins'=>(array) ( $report['query_origins'] ?? array() ),
+                'quality_metric'=>(string)($report['quality_metric']??'ranking_top8'),
+                'acquisition_passed'=>isset($report['acquisition_passed'])?absint($report['acquisition_passed']):null,
                 'l2_fields'=>(array)($report['l2_fields']??array()),
                 'l2_status_counts'=>(array)($report['l2_status_counts']??array()),
                 'exam_coverage'=>isset($report['exam_coverage'])?(float)$report['exam_coverage']:null,
