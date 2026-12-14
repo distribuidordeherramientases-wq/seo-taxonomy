@@ -2505,3 +2505,27 @@ msgstr "Learning and continuous maintenance can use significant CPU and memory, 
 #: includes/class-tcd-auto-test.php
 msgid "Academy is running without a scheduled tick. Check WP-Cron and the last saved progress."
 msgstr "Academy is running without a scheduled tick. Check WP-Cron and the last saved progress."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "L2: integridad del inventario"
+msgstr "L2: inventory integrity"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "L2: campos verificados / presentes; vacíos aparte"
+msgstr "L2: verified / present fields; empty fields separately"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "Campos vacíos"
+msgstr "Empty fields"
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "En la columna Calidad verás el porcentaje obtenido y el mínimo de la lección. L2 verifica huellas por campo mediante muestreo, sin preguntas ni ranking. L9 examina necesidades y resultados."
+msgstr "The Quality column shows the result and minimum for each lesson. L2 verifies field fingerprints by sampling, without questions or ranking. L9 examines needs and results."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "TaxoCommerce_Dependiente_Intelligence verifica la integridad del inventario en L2 y conserva las métricas de ranking en las lecciones que las necesitan."
+msgstr "TaxoCommerce_Dependiente_Intelligence verifies inventory integrity in L2 and retains ranking metrics in lessons that need them."
+
+#: includes/class-tcd-admin.php includes/class-tcd-manual.php
+msgid "El responsable del catálogo decide el porcentaje mínimo de calidad de cada lección (0–100 %). L2 mide integridad; las lecciones de búsqueda miden ranking. Se conservan los valores configurados."
+msgstr "The catalog manager sets the minimum quality percentage for each lesson (0–100%). L2 measures integrity; search lessons measure ranking. Configured values are preserved."

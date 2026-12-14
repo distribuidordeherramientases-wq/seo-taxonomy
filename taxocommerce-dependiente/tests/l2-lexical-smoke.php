@@ -72,6 +72,7 @@ function get_terms($args){
  * every product unconditionally. Structured queries separately model WP APIs.
  */
 function get_posts($args){
+    if (!empty($GLOBALS['forbid_search'])) throw new RuntimeException('L2 inventory audit must not search');
     $out=array();
     foreach($GLOBALS['products'] as $p){
         if($p->id===($GLOBALS['omit_id']??0))continue;
@@ -179,12 +180,17 @@ try{
     $stage='modern:L2:S77';
     check_l2('l2_receipt_missing'===private_l2('evaluate_row',2,$row,$stage)['exam_status'],'Title/native catalogue alone cannot pass acquisition exam');
     private_l2('stage_l2_lexical',$item,$stage);
+    $GLOBALS['forbid_search']=true;
     $case=private_l2('evaluate_row',2,$row,$stage);
-    check_l2($case['top8']&&count($case['probes'])>=2,'Actual acquired receipt and independent searches pass L2');
+    check_l2($case['acquisition_passed']&&$case['top8']&&!$case['top1']&&!$case['top3']&&0===$case['rank']&&''===$case['query'],'Actual acquired receipt passes L2 without search or rank');
+    check_l2('inventory_integrity'===$case['quality_metric']&&'verified'===$case['field_checks']['description']&&'empty'===$case['field_checks']['attributes'],'Present fields verified and empty attributes reported separately');
+    $without_probes=TaxoCommerce_Dependiente_Lexical::snapshot($fields,false);
+    check_l2(empty($without_probes['probes'])&&TaxoCommerce_Dependiente_Lexical::digest($without_probes)===TaxoCommerce_Dependiente_Lexical::digest($snapshot),'New acquisition creates no questions, old receipts still valid');
     $report=array();$record=new ReflectionMethod('TaxoCommerce_Dependiente_Intelligence','record_l9_exam_metrics');$record->setAccessible(true);$record->invokeArgs(null,array(&$report,$case));
-    check_l2(1===$report['l2_fields']['description']['recovered'],'Report measured description recovery');
+    check_l2(1===$report['l2_fields']['description']['verified']&&1===$report['l2_fields']['attributes']['empty']&&1===$report['acquisition_passed'],'Report measured verified and empty fields separately');
     $GLOBALS['omit_id']=139379;
-    check_l2('l2_text_missing'===private_l2('evaluate_row',2,$row,$stage)['exam_status'],'A frozen receipt does not pass when textual retrieval fails');
+    check_l2('passed'===private_l2('evaluate_row',2,$row,$stage)['exam_status'],'An acquisition audit does not require the product to rank in a query');
+    unset($GLOBALS['forbid_search']);
     unset($GLOBALS['omit_id']);
     foreach($GLOBALS['wpdb']->rows as &$receipt)$receipt['active']=1;
     unset($receipt);
@@ -193,16 +199,19 @@ try{
     check_l2($writes===$GLOBALS['wpdb']->writes,'No duplicate identical approved receipt');
     $GLOBALS['products'][139379]->description.=' Modificado.';
     check_l2('l2_source_changed'===private_l2('evaluate_row',2,$row,$stage)['exam_status'],'Changed live source is not falsely marked a retrieval failure');
+    $changed=private_l2('evaluate_row',2,$row,$stage);
+    check_l2(!$changed['evaluable']&&'changed'===$changed['field_checks']['description'],'Changed field explicitly reported, not silently counted as acquired');
     $GLOBALS['products'][139379]->description=$body;
     $legacy=$row;$legacy['context_json']='{}';
     check_l2(!private_l2('evaluate_row',2,$legacy,$stage)['evaluable'],'Old title-only exam requires fresh L2');
     check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(2,array('quality_engine_revision'=>'l4-l9-technical-v1')),'Only old L2 report invalidated');
     check_l2(!TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(4,array('quality_engine_revision'=>'l4-l9-technical-v1')),'L4 report preserved');
     check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(2,array('quality_engine_revision'=>'l2-native-text-v1')),'Previous L2 exam is stale; source receipt still valid');
+    check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(2,array('quality_engine_revision'=>'l2-native-retrieval-v2')),'Old rank exam cannot validate new acquisition');
     $result=TaxoCommerce_Dependiente_Intelligence::search_products('taladro',8,'',array(),'taladro 18 V');
     $ids=array_column($result,'id');
     check_l2(in_array(139379,$ids,true)&&!in_array(2,$ids,true)&&!in_array(5,$ids,true),'Raw query retained and technical gate preserved in public ranking');
     $dewalt=array_values(array_filter($result,static function($r){return 139379===$r['id'];}))[0];
     check_l2(in_array('l2_text',$dewalt['sources'],true)&&!empty($dewalt['lexical_evidence']['fields']['description']),'Public evidence identifies L2 description channel');
-    echo "PASS: L2 complete native field acquisition, compact receipts, independent retrieval probes, literal search, original query and L4/L9 constraints.\n";
+    echo "PASS: L2 complete native field acquisition, compact receipts, sampled acquisition without ranking, independent literal search, original query and L4/L9 constraints.\n";
 }catch(Throwable $e){fwrite(STDERR,'FAIL L2 lexical: '.$e->getMessage().PHP_EOL);exit(1);}

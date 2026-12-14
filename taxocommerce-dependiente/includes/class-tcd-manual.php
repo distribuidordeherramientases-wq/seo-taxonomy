@@ -198,7 +198,7 @@ final class TaxoCommerce_Dependiente_Manual {
 
         <section id="tcd-user-quality">
             <h2><?php esc_html_e( '6. Calidad, auditoría y correcciones', 'taxocommerce-dependiente' ); ?></h2>
-            <p><?php esc_html_e( 'En la columna Calidad verás el porcentaje obtenido y el mínimo de la lección, junto con los aciertos Top 1, Top 3 y Top 8. Un resultado por debajo del umbral no equivale a que el proceso esté averiado; indica que la lección aún no ha superado el examen.', 'taxocommerce-dependiente' ); ?></p>
+            <p><?php esc_html_e( 'En la columna Calidad verás el porcentaje obtenido y el mínimo de la lección. L2 verifica huellas por campo mediante muestreo, sin preguntas ni ranking. L9 examina necesidades y resultados.', 'taxocommerce-dependiente' ); ?></p>
             <h3><?php esc_html_e( 'Qué hacer si una lección no aprueba', 'taxocommerce-dependiente' ); ?></h3>
             <ol>
                 <li><?php esc_html_e( 'Abre JSON auditoría y CSV examen; identifica si el problema está en los datos fuente, una ambigüedad real o el propio motor de ranking.', 'taxocommerce-dependiente' ); ?></li>
@@ -321,7 +321,7 @@ final class TaxoCommerce_Dependiente_Manual {
             <ol>
                 <li><?php esc_html_e( 'TaxoCommerce_Dependiente_Sources obtiene el material de la lección y TaxoCommerce_Dependiente_Academy construye la foto fija (snapshot).', 'taxocommerce-dependiente' ); ?></li>
                 <li><?php esc_html_e( 'Se sella la fuente y se aprende únicamente del material congelado, guardando estados learned y unlearned.', 'taxocommerce-dependiente' ); ?></li>
-                <li><?php esc_html_e( 'TaxoCommerce_Dependiente_Intelligence examina una muestra y calcula Top 1, Top 3, Top 8, fallos y el porcentaje de recuperación.', 'taxocommerce-dependiente' ); ?></li>
+                <li><?php esc_html_e( 'TaxoCommerce_Dependiente_Intelligence verifica la integridad del inventario en L2 y conserva las métricas de ranking en las lecciones que las necesitan.', 'taxocommerce-dependiente' ); ?></li>
                 <li><?php esc_html_e( 'Las reglas generadas permanecen preparadas hasta superar el umbral configurado; un examen fallido genera diagnóstico y bloquea el avance hasta que se reevalúe o el responsable acepte expresamente un resultado que ya cumpla su nuevo mínimo.', 'taxocommerce-dependiente' ); ?></li>
                 <li><?php esc_html_e( 'Una reevaluación dirigida conserva el snapshot y puede releer los casos fallidos sin reiniciar las diez lecciones.', 'taxocommerce-dependiente' ); ?></li>
             </ol>
