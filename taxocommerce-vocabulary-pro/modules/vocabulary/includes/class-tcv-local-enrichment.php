@@ -924,7 +924,9 @@ final class TCV_Local_Enrichment {
      * The POST recomputes live evidence and never trusts proposed data values.
      */
     public static function proposal_key( $product_id, $action, $proposal ) {
-        $json = wp_json_encode( array( 'exact_local_v1', absint( $product_id ), $action, $proposal ), JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION );
+        // JSONL may represent an integral float as an integer. The exact
+        // value is unchanged; do not make spool round-trips invalidate it.
+        $json = wp_json_encode( array( 'exact_local_v1', absint( $product_id ), $action, $proposal ), JSON_UNESCAPED_UNICODE );
         return is_string( $json ) ? hash( 'sha256', $json ) : '';
     }
 
@@ -1294,6 +1296,11 @@ final class TCV_Local_Enrichment {
         echo '</form>';
         if ( ! empty( $last['id'] ) ) {
             if ( $planned ) {
+                if ( ! empty( $last['approved_audit_run'] ) ) {
+                    echo '<p><strong>' . esc_html__( 'Resultado de las correcciones', 'taxocommerce-vocabulary-pro' ) . ':</strong> ' . esc_html( __( 'Aplicadas', 'taxocommerce-vocabulary-pro' ) . ': ' . absint( $last['applied'] ?? 0 ) . ' · ' . __( 'Pendientes', 'taxocommerce-vocabulary-pro' ) . ': ' . absint( $last['pending'] ?? 0 ) ) . ' ';
+                    self::export_links( $last );
+                    echo '</p>';
+                }
                 echo '<details class="tcv-audit-improvement-history"' . ( in_array( $last['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ? ' open' : '' ) . '><summary>' . esc_html__( 'Auditar y mejorar productos', 'taxocommerce-vocabulary-pro' ) . ' · ' . esc_html( (string) ( $last['updated_at'] ?? $last['started_at'] ?? '' ) ) . ' UTC</summary>';
             }
             echo '<p><strong>' . esc_html__( 'Última ejecución local', 'taxocommerce-vocabulary-pro' ) . '</strong> <code>' . esc_html( (string) ( $last['status'] ?? '' ) ) . '</code> · ' . esc_html( (string) ( $last['processed'] ?? 0 ) . '/' . (string) ( $last['total'] ?? 0 ) ) . ' · ' . esc_html__( 'Propuestas', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) ( $last['proposed'] ?? 0 ) ) . ' · ' . esc_html__( 'Aplicadas', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) ( $last['applied'] ?? 0 ) ) . ' · ' . esc_html__( 'Pendientes', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) ( $last['pending'] ?? 0 ) ) . ' · ' . esc_html__( 'Errores', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) ( $last['failures'] ?? 0 ) ) . '</p>';
