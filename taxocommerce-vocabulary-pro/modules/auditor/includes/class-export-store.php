@@ -110,21 +110,38 @@ final class Export_Store {
         return is_string( $json ) ? $json : 'null';
     }
 
-    private static function stream_rows( $file ) {
+    private static function has_rows( $report ) {
+        return 'audit_improve' === ( $report['source_workflow'] ?? '' )
+            ? ! empty( $report['source_run_id'] ) && class_exists( '\TCV_Local_Enrichment', false )
+            : self::exists( (string) ( $report['full_findings_file'] ?? '' ) );
+    }
+
+    private static function stream_rows( $report ) {
         $first = true;
+        $count = 0;
+        $complete = true;
         echo '[';
-        foreach ( self::rows( $file ) as $row ) {
-            if ( ! $first ) {
-                echo ',';
+        $rows = 'audit_improve' === ( $report['source_workflow'] ?? '' )
+            ? Runner::combined_rows( $report['source_run_id'], $report['processed'] ?? 0 )
+            : self::rows( (string) ( $report['full_findings_file'] ?? '' ) );
+        try {
+            foreach ( $rows as $row ) {
+                if ( ! $first ) {
+                    echo ',';
+                }
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON stream uses wp_json_encode under application/json; HTML escaping corrupts the payload.
+                echo "\n" . self::encode( $row );
+                $first = false;
+                ++$count;
             }
-            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON stream uses wp_json_encode under application/json; HTML escaping corrupts the payload.
-            echo "\n" . self::encode( $row );
-            $first = false;
+        } catch ( \Throwable $exception ) {
+            $complete = false;
         }
         if ( ! $first ) {
             echo "\n";
         }
         echo ']';
+        return $complete && $count === absint( $report['finding_count'] ?? 0 );
     }
 
     /** Export saved view data without rerunning the audit or loading the full queue into RAM. */
@@ -134,6 +151,9 @@ final class Export_Store {
             'audit_version' => $report['version'] ?? null, 'completed_gmt' => $report['completed_gmt'] ?? null,
             'processed' => $report['processed'] ?? null, 'filters' => $report['filters'] ?? array(),
             'run_mode' => $report['run_mode'] ?? null, 'finding_count' => $report['finding_count'] ?? null,
+            'source_workflow' => $report['source_workflow'] ?? 'read_only', 'source_run_id' => $report['source_run_id'] ?? null,
+            'inspection_scope' => $report['inspection_scope'] ?? null, 'audit_unavailable' => $report['audit_unavailable'] ?? 0,
+            'global_duplicate_checks' => $report['global_duplicate_checks'] ?? null,
             'peer_comparison_policy' => $report['peer_comparison_policy'] ?? null,
         );
         switch ( $view ) {
@@ -185,9 +205,8 @@ final class Export_Store {
             echo self::encode( $data );
             return;
         }
-        $file = (string) ( $report['full_findings_file'] ?? '' );
         $key = 'plan' === $view ? 'priority_queue' : 'findings';
-        $data['sample_only'] = ! self::exists( $file );
+        $data['sample_only'] = ! self::has_rows( $report );
         if ( $data['sample_only'] ) {
             $data[ $key ] = $report['findings_sample'] ?? array();
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- application/json response.
@@ -196,14 +215,13 @@ final class Export_Store {
         }
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Stream JSON without loading all findings into memory.
         echo rtrim( substr( self::encode( $data ), 0, -1 ) ) . ",\n" . self::encode( $key ) . ': ';
-        self::stream_rows( $file );
-        echo "\n}\n";
+        $complete = self::stream_rows( $report );
+        echo ',"export_complete":' . ( $complete ? 'true' : 'false' ) . "\n}\n";
     }
 
     public static function stream_report( $scope, $report ) {
         $report = is_array( $report ) ? $report : array();
-        $file = (string) ( $report['full_findings_file'] ?? '' );
-        if ( ! self::exists( $file ) ) {
+        if ( ! self::has_rows( $report ) ) {
             return false;
         }
 
@@ -239,6 +257,11 @@ final class Export_Store {
             'mode'             => (string) ( $report['run_mode'] ?? 'filtered' ),
             'audit_scope'      => sanitize_key( (string) $scope ),
             'audit_status'     => 'scope_completed',
+            'source_workflow'  => $report['source_workflow'] ?? 'read_only',
+            'source_run_id'    => $report['source_run_id'] ?? null,
+            'inspection_scope' => $report['inspection_scope'] ?? null,
+            'audit_unavailable' => $report['audit_unavailable'] ?? 0,
+            'global_duplicate_checks' => $report['global_duplicate_checks'] ?? null,
             'summary'          => array(
                 'findings'          => $finding_count,
                 'critical'          => absint( $severity['critical'] ?? 0 ),
@@ -269,7 +292,7 @@ final class Export_Store {
                     'included_count' => $sample_count,
                     'truncated'      => $finding_count > $sample_count,
                 ),
-                'json_export_complete' => true,
+                'json_export_complete' => 'audit_improve' === ( $report['source_workflow'] ?? '' ) ? null : true,
             ),
         );
 
@@ -286,7 +309,7 @@ final class Export_Store {
 
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON stream uses wp_json_encode under application/json; HTML escaping corrupts the payload.
         echo ",\n" . self::encode( 'priority_queue' ) . ': ';
-        self::stream_rows( $file );
+        $queue_complete = self::stream_rows( $report );
 
         $extras = array(
             'quality'              => (array) ( $report['quality'] ?? array() ),
@@ -311,7 +334,8 @@ final class Export_Store {
 
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON stream uses wp_json_encode under application/json; HTML escaping corrupts the payload.
         echo ",\n" . self::encode( 'findings' ) . ': ';
-        self::stream_rows( $file );
+        $findings_complete = self::stream_rows( $report );
+        echo ',"export_complete":' . ( $queue_complete && $findings_complete ? 'true' : 'false' );
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON stream uses wp_json_encode under application/json; HTML escaping corrupts the payload.
         echo ",\n" . self::encode( 'notes' ) . ': ' . self::encode( (array) ( $report['notes'] ?? array() ) );
         echo "\n}\n";

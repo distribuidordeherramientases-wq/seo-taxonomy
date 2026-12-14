@@ -157,7 +157,7 @@ final class Admin {
         if ( $report ) {
             $mode = 'full' === (string) ( $report['run_mode'] ?? '' ) ? __( 'completa', 'taxocommerce-vocabulary-pro' ) : __( 'filtrada', 'taxocommerce-vocabulary-pro' );
             echo '<div class="taxocommerce-auditor-last-run">';
-            echo '<strong>' . esc_html( $unified ? __( 'Última auditoría de solo lectura', 'taxocommerce-vocabulary-pro' ) : __( 'Último informe', 'taxocommerce-vocabulary-pro' ) ) . '</strong>';
+            echo '<strong>' . esc_html( __( 'Último informe', 'taxocommerce-vocabulary-pro' ) ) . '</strong>';
             echo '<span>' . esc_html( (string) ( $report['completed_gmt'] ?? '' ) ) . ' UTC</span>';
             echo '<span>' . esc_html( ucfirst( $mode ) ) . ' · ' . esc_html( (string) absint( $report['processed'] ?? 0 ) ) . ' ' . esc_html__( 'revisados', 'taxocommerce-vocabulary-pro' ) . ' · ' . esc_html( (string) absint( $report['finding_count'] ?? 0 ) ) . ' ' . esc_html__( 'hallazgos', 'taxocommerce-vocabulary-pro' ) . '</span>';
             $export = wp_nonce_url(
@@ -450,6 +450,12 @@ final class Admin {
         echo '<p>' . esc_html__( 'Indicadores específicos de calidad, integridad y errores a corregir sobre la última', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( $coverage ) . '.</p></div>';
         echo '<span class="taxocommerce-auditor-kpi-mode">' . esc_html( $coverage ) . '</span>';
         echo '</div>';
+        $combined = 'audit_improve' === ( $report['source_workflow'] ?? '' );
+        echo '<p><strong>' . esc_html( $combined ? __( 'Auditoría y mejora en el mismo recorrido:', 'taxocommerce-vocabulary-pro' ) : __( 'Última auditoría de solo lectura', 'taxocommerce-vocabulary-pro' ) ) . '</strong> ' .
+            esc_html( (string) ( $report['completed_gmt'] ?? '' ) . ' UTC · ' . (string) ( $report['source_run_id'] ?? '' ) ) . '</p>';
+        if ( $combined ) {
+            echo '<p class="description">' . esc_html__( 'Auditoría y mejora: diagnóstico final por producto durante el recorrido. No incluye las comprobaciones globales de duplicidad de Solo auditar.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        }
 
         echo '<h4 class="taxocommerce-auditor-kpi-section">' . esc_html__( 'Estado general', 'taxocommerce-vocabulary-pro' ) . '</h4>';
         echo '<div class="taxocommerce-auditor-kpi-grid">';
@@ -591,6 +597,20 @@ final class Admin {
         if ( ! empty( $report['findings_sample_truncated'] ) ) {
             echo '<p>' . esc_html__( 'El listado es una muestra priorizada de', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) count( $rows ) ) . ' ' . esc_html__( 'tareas sobre', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( (string) absint( $report['finding_count'] ?? 0 ) ) . ' ' . esc_html__( 'hallazgos. Consulta los contadores completos en Resumen.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
+        if ( 'products' === ( $report['scope'] ?? '' ) ) {
+            $candidates = Runner::ai_candidates( $report );
+            $all = (array) ( $report['review_ids'] ?? array() );
+            foreach ( array( 'candidates' => $candidates, 'block' => $all ) as $mode => $ids ) {
+                if ( ! $ids ) {
+                    continue;
+                }
+                $url = add_query_arg( array( 'page' => 'taxocommerce-vocabulary-pro', 'tab' => 'semantic-ai',
+                    'audit_selection' => $mode, 'audit_run' => $report['source_run_id'] ?? $report['completed_gmt'] ), admin_url( 'admin.php' ) );
+                $label = 'candidates' === $mode ? __( 'Preparar candidatos semánticos del plan para IA', 'taxocommerce-vocabulary-pro' ) : __( 'Preparar productos del bloque auditado para IA', 'taxocommerce-vocabulary-pro' );
+                echo '<p><a class="button" href="' . esc_url( $url ) . '">' . esc_html( $label . ' (' . count( $ids ) . ')' ) . '</a></p>';
+            }
+            echo '<p class="description">' . esc_html__( 'Selección sin coste: hasta 50 productos. Los candidatos proceden de la muestra del plan; el bloque incluye productos sin anomalías. No se consulta IA al preparar la selección.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        }
         if ( ! $rows ) {
             echo '<p>' . esc_html__( 'Sin hallazgos.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             return;
@@ -727,7 +747,7 @@ final class Admin {
             foreach ( array( 'P1','P2','P3','P4','P5' ) as $priority ) {
                 $priorities[] = $priority . ': ' . absint( $row['priority_counts'][ $priority ] ?? 0 );
             }
-            echo '<tr><td>' . esc_html( (string) ( $row['completed_gmt'] ?? '' ) ) . '</td>';
+            echo '<tr><td>' . esc_html( (string) ( $row['completed_gmt'] ?? '' ) ) . '<br><small>' . esc_html( 'audit_improve' === ( $row['source_workflow'] ?? '' ) ? __( 'Auditar y mejorar productos', 'taxocommerce-vocabulary-pro' ) : __( 'Solo auditar', 'taxocommerce-vocabulary-pro' ) ) . '</small></td>';
             echo '<td>' . esc_html( (string) absint( $row['duration_seconds'] ?? 0 ) ) . ' s</td>';
             echo '<td>' . esc_html( (string) absint( $row['processed'] ?? 0 ) ) . '</td>';
             echo '<td>' . esc_html( (string) absint( $row['finding_count'] ?? 0 ) ) . '</td>';
