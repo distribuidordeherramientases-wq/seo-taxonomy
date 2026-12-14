@@ -927,7 +927,7 @@ final class TCV_Local_Enrichment {
             $level = min( 5, max( 1, absint( $audit_speed ) ) );
         }
         $launch_label = $combined ? __( 'Auditar y mejorar productos', 'taxocommerce-vocabulary-pro' ) : __( 'Mejorar productos', 'taxocommerce-vocabulary-pro' );
-        echo '<div class="tcv-panel"><h3>' . esc_html( $unified ? __( 'Auditoría y mejora de productos', 'taxocommerce-vocabulary-pro' ) : ( $dashboard ? $launch_label : __( 'Enriquecimiento local', 'taxocommerce-vocabulary-pro' ) ) ) . '</h3>';
+        echo '<div class="tcv-panel"><h3>' . esc_html( $unified ? __( 'Selección de productos', 'taxocommerce-vocabulary-pro' ) : ( $dashboard ? $launch_label : __( 'Enriquecimiento local', 'taxocommerce-vocabulary-pro' ) ) ) . '</h3>';
         if ( $dashboard && $audit_busy ) {
             echo '<p class="description">' . esc_html__( 'La auditoría de solo lectura está activa. Puede continuar mientras se ejecutan las mejoras; su informe representa lo leído en cada momento.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
