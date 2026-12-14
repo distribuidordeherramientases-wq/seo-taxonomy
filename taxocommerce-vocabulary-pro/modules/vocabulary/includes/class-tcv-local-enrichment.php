@@ -261,11 +261,16 @@ final class TCV_Local_Enrichment {
                 __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary-pro' ), 'source_unavailable' );
         } elseif ( ! empty( $units['proposals'] ) ) {
             $safe = array();
+            $numeric = array();
             $manual = array();
             foreach ( $units['proposals'] as $candidate ) {
                 if ( 'pending_approval' === $candidate['status'] ) {
                     $candidate['approval_eligible'] = true;
-                    $safe[] = $candidate;
+                    if ( array_key_exists( 'proposed_number', $candidate ) ) {
+                        $numeric[] = $candidate;
+                    } else {
+                        $safe[] = $candidate;
+                    }
                 } else {
                     $manual[] = $candidate;
                 }
@@ -273,6 +278,10 @@ final class TCV_Local_Enrichment {
             if ( $safe ) {
                 $findings[] = self::finding( 'product_local_unit_normalization', 'low', $id, $title, self::describe_units( $safe ),
                     __( 'Normalizar el formato de las unidades sin modificar el valor numérico.', 'taxocommerce-vocabulary-pro' ), 'local_available', 'normalization', $safe );
+            }
+            if ( $numeric ) {
+                $findings[] = self::finding( 'product_local_numeric_normalization', 'low', $id, $title, self::describe_units( $numeric ),
+                    __( 'Normalizar el formato de las unidades sin modificar el valor numérico.', 'taxocommerce-vocabulary-pro' ), 'local_available', 'normalization', $numeric );
             }
             if ( $manual ) {
                 $findings[] = self::finding( 'product_local_unit_review', 'info', $id, $title, self::describe_units( $manual ),
@@ -483,17 +492,55 @@ final class TCV_Local_Enrichment {
             return null;
         }
         $lo = ltrim( str_replace( ',', '.', $matches[1] ), '+' );
-        $hi = empty( $matches[2] ) && ( $matches[2] ?? '' ) !== '0' ? null : ltrim( str_replace( ',', '.', $matches[2] ), '+' );
+        $hi = isset( $matches[2] ) && '' !== $matches[2] ? ltrim( str_replace( ',', '.', $matches[2] ), '+' ) : null;
         // A single separator followed by three digits can denote thousands.
         foreach ( array_filter( array( $lo, $hi ), static function ( $v ) { return null !== $v; } ) as $number ) {
             if ( preg_match( '/^[+-]?[1-9][0-9]{0,2}\.[0-9]{3}$/D', $number ) ) {
                 return null;
             }
         }
-        if ( ( 'rango' === $type && null === $hi ) || ( null !== $hi && (float) $hi < (float) $lo ) ) {
+        if ( ( 'rango' === $type && null === $hi ) || ( null !== $hi && self::compare_numbers( $hi, $lo ) < 0 ) ) {
             return null;
         }
         return array( 'number' => $lo, 'number_max' => $hi );
+    }
+
+    /** Compare DECIMAL(20,6) values without float rounding. */
+    private static function compare_numbers( $left, $right ) {
+        $key = static function ( $number ) {
+            $number = (string) $number;
+            $parts = explode( '.', ltrim( $number, '+-' ), 2 );
+            $digits = str_pad( $parts[0], 14, '0', STR_PAD_LEFT ) . str_pad( $parts[1] ?? '', 6, '0' );
+            return array( '-' === substr( $number, 0, 1 ) && str_repeat( '0', 20 ) !== $digits, $digits );
+        };
+        $a = $key( $left );
+        $b = $key( $right );
+        return $a[0] !== $b[0] ? ( $a[0] ? -1 : 1 ) : strcmp( $a[1], $b[1] ) * ( $a[0] ? -1 : 1 );
+    }
+
+    /** Do not create a duplicate numeric assignment or resolve single-value conflicts. */
+    private static function numeric_conflict( $row, $parsed, $rows ) {
+        foreach ( $rows as $other ) {
+            if ( (string) $other['id'] === (string) $row['id'] || (string) $other['atributo_id'] !== (string) $row['atributo_id'] ) {
+                continue;
+            }
+            if ( isset( $row['multiple'] ) && ! (int) $row['multiple'] ) {
+                return true;
+            }
+            $unit = trim( (string) $other['unidad'] );
+            if ( '' !== $unit && $unit !== $row['unidad_base'] ) {
+                continue;
+            }
+            $value = null !== $other['valor_numero'] ?
+                array( 'number' => $other['valor_numero'], 'number_max' => $other['valor_numero_max'] ?? null ) :
+                self::numeric_text_value( (string) ( $other['valor_texto'] ?? '' ), $row['unidad_base'], $row['tipo'] );
+            if ( $value && 0 === self::compare_numbers( $parsed['number'], $value['number'] ) &&
+                ( null === $parsed['number_max'] && null === $value['number_max'] ||
+                  null !== $parsed['number_max'] && null !== $value['number_max'] && 0 === self::compare_numbers( $parsed['number_max'], $value['number_max'] ) ) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Existing whitespace normalization plus explicit, exact numeric repair. */
@@ -501,7 +548,7 @@ final class TCV_Local_Enrichment {
         global $wpdb;
         $t = TCV_Schema::tables();
         $rows = $wpdb->get_results( $wpdb->prepare(
-            'SELECT p.id,p.atributo_id,p.unidad,p.valor_numero,p.valor_numero_max,p.valor_texto,p.termino_id,p.valor_original,a.nombre,a.slug,a.tipo,a.unidad_base,te.nombre AS term_label FROM %i p JOIN %i a ON a.id=p.atributo_id LEFT JOIN %i te ON te.id=p.termino_id AND te.atributo_id=p.atributo_id WHERE p.product_id=%d AND a.activo=1 ORDER BY p.id',
+            'SELECT p.id,p.atributo_id,p.unidad,p.valor_numero,p.valor_numero_max,p.valor_texto,p.termino_id,p.valor_original,a.nombre,a.slug,a.tipo,a.multiple,a.unidad_base,te.nombre AS term_label FROM %i p JOIN %i a ON a.id=p.atributo_id LEFT JOIN %i te ON te.id=p.termino_id AND te.atributo_id=p.atributo_id WHERE p.product_id=%d AND a.activo=1 ORDER BY p.id',
             $t['product_att'], $t['attributes'], $t['terms'], absint( $product_id )
         ), ARRAY_A );
         if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
@@ -530,7 +577,9 @@ final class TCV_Local_Enrichment {
             if ( $is_text ) {
                 $parsed = self::numeric_text_value( (string) $row['valor_texto'], $base, $row['tipo'] );
                 $safe = null !== $parsed && null === ( $row['termino_id'] ?? null ) && null === ( $row['valor_numero_max'] ?? null ) &&
-                    ( '' === $old || trim( $old ) === $base );
+                    ( '' === $old || trim( $old ) === $base ) && ! self::numeric_conflict( $row, $parsed, $rows ) &&
+                    '' === self::context_rejection( array( 'attribute' => $row['nombre'], 'value' => $parsed['number'],
+                        'number_max' => $parsed['number_max'] ), $raw, $concepts );
                 $row['proposed_number'] = $parsed['number'] ?? null;
                 $row['proposed_max'] = $parsed['number_max'] ?? null;
             } else {
