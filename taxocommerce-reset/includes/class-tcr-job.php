@@ -35,10 +35,10 @@ final class TCR_Job {
         global $wpdb;
         return 'tcr_' . substr( hash( 'sha256', DB_NAME . '|' . $wpdb->prefix ), 0, 40 );
     }
-    private static function lock() {
+    private static function lock( $wait = 0 ) {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Connection-owned nonblocking mutex prevents two destructive workers; never cache lock state.
-        return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', self::lock_name() ) );
+        return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::lock_name(), $wait ) );
     }
     private static function unlock() {
         global $wpdb;
@@ -89,7 +89,7 @@ final class TCR_Job {
         }
         check_admin_referer( 'taxocommerce_reset_control', 'tcr_nonce' );
         $op = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
-        if ( ! self::lock() ) {
+        if ( ! self::lock( 5 ) ) {
             wp_die( esc_html__( 'Hay un lote activo. Vuelve a intentarlo cuando termine.', 'taxocommerce-reset' ) );
         }
         $error = '';
@@ -247,7 +247,8 @@ final class TCR_Job {
                     }
                 }
                 if ( ! empty( $job['fast'] ) && TCR_Fast::eligible( $task, $job['initial'] )
-                    && ( 'post:attachment' !== $task || ! in_array( 'uploads', $job['tasks'], true ) ) ) {
+                    && ( 'post:attachment' !== $task || ! in_array( 'uploads', $job['tasks'], true ) )
+                    && ( 0 !== strpos( $task, 'post:' ) || TCR_Fast::can_delete_type( substr( $task, 5 ) ) ) ) {
                     $sql_limit = max( 1, (int) ( $fast['sql'] * $scale ) );
                     if ( 'comments' === $task ) {
                         $result = TCR_Fast::comment_batch( $sql_limit, $partial );

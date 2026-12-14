@@ -4,6 +4,8 @@ define( 'WP_CONTENT_DIR', __DIR__ );
 function is_multisite() { return $GLOBALS['multi'] ?? false; }
 function wp_get_environment_type() { return $GLOBALS['env'] ?? 'production'; }
 function home_url() { return 'https://staging.example'; }
+function current_user_can( $cap ) { return true; }
+function get_taxonomy( $name ) { return (object) array( 'object_type' => array( 'product' ), 'cap' => (object) array( 'delete_terms' => 'manage_options' ) ); }
 function untrailingslashit( $url ) { return rtrim( $url, '/' ); }
 function check_tcr( $value, $message ) {
     if ( ! $value ) { fwrite( STDERR, $message . PHP_EOL ); exit( 1 ); }
@@ -36,6 +38,7 @@ check_tcr( ! TCR_Fast::eligible( 'post:product', array( 'post:product' ) ), 'Par
 check_tcr( ! TCR_Fast::eligible( 'post:attachment', array( 'post:attachment' ) ), 'Media without file purge native' );
 check_tcr( TCR_Fast::ordered( array( 'post:product', 'post:attachment', 'table:wp_seo_nodes', 'uploads' ) ) === array( 'post:product', 'uploads', 'post:attachment', 'table:wp_seo_nodes' ), 'File deletion before media metadata' );
 check_tcr( TCR_Fast::ordered( array( 'uploads', 'post:attachment' ) ) === array( 'uploads', 'post:attachment' ), 'Idempotent file order' );
-check_tcr( TCR_Fast::eligible( 'tax:product_cat', array() ), 'Bulk taxonomy' );
+check_tcr( TCR_Fast::eligible( 'tax:product_cat', array( 'post:product' ) ), 'Bulk taxonomy' );
+check_tcr( ! TCR_Fast::eligible( 'tax:product_cat', array() ), 'Retained content uses native taxonomy deletion' );
 check_tcr( TCR_Fast::limits( 5 )['sql'] >= 1000 && TCR_Fast::limits( 5 )['files'] >= 1000, 'Bulk limits' );
 echo "TaxoCommerce Reset standalone safety: PASS\n";

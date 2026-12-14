@@ -21,7 +21,33 @@ final class TCR_Fast {
         if ( 'comments' === $task ) {
             return ! function_exists( 'wc_get_product' ) || ! array_diff( array( 'post:product', 'post:product_variation' ), $initial );
         }
-        return 0 === strpos( $task, 'tax:' );
+        if ( 0 === strpos( $task, 'tax:' ) ) {
+            $taxonomy = get_taxonomy( substr( $task, 4 ) );
+            if ( ! $taxonomy || ! current_user_can( $taxonomy->cap->delete_terms ) ) {
+                return false;
+            }
+            // Partial content reset keeps native reparenting/default-term behaviour.
+            foreach ( $taxonomy->object_type as $type ) {
+                if ( ! in_array( 'post:' . $type, $initial, true ) ) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public static function can_delete_type( $type ) {
+        $object = get_post_type_object( $type );
+        if ( ! $object ) {
+            return false;
+        }
+        foreach ( array( 'delete_posts', 'delete_others_posts', 'delete_private_posts', 'delete_published_posts' ) as $cap ) {
+            if ( ! empty( $object->cap->$cap ) && ! current_user_can( $object->cap->$cap ) ) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static function ordered( $tasks ) {
@@ -84,7 +110,7 @@ final class TCR_Fast {
     public static function post_batch( $type, $limit, &$count, $initial = array() ) {
         global $wpdb;
         $count = 0;
-        if ( ! in_array( $type, TCR_Inventory::post_types(), true ) ) {
+        if ( ! in_array( $type, TCR_Inventory::post_types(), true ) || ! self::can_delete_type( $type ) ) {
             throw new RuntimeException( esc_html__( 'Tipo de contenido no autorizado.', 'taxocommerce-reset' ) );
         }
         $ids = self::column( 'SELECT ID FROM %i WHERE post_type = %s ORDER BY ID LIMIT %d', array( $wpdb->posts, $type, $limit ) );
@@ -159,6 +185,7 @@ final class TCR_Fast {
             throw $exception;
         }
         $count += $post_count;
+        self::repair_references( $type, $ids );
         // Reset the relevant native object caches without flushing unrelated sites.
         foreach ( $all as $id ) {
             wp_cache_delete( $id, 'posts' );
@@ -170,6 +197,10 @@ final class TCR_Fast {
         foreach ( $comments as $id ) {
             wp_cache_delete( $id, 'comment' );
             wp_cache_delete( $id, 'comment_meta' );
+        }
+        if ( function_exists( '_count_posts_cache_key' ) ) {
+            wp_cache_delete( _count_posts_cache_key( $type ), 'counts' );
+            wp_cache_delete( _count_posts_cache_key( $type, 'readable' ), 'counts' );
         }
         wp_cache_set_last_changed( 'posts' );
         wp_cache_set_last_changed( 'terms' );
@@ -189,16 +220,51 @@ final class TCR_Fast {
                 wp_update_term_count_now( $term_ids, $taxonomy );
             }
         }
-        if ( in_array( $type, array( 'product', 'product_variation' ), true ) && class_exists( 'WC_Cache_Helper' ) ) {
-            WC_Cache_Helper::invalidate_cache_group( 'products' );
+        if ( in_array( $type, array( 'product', 'product_variation' ), true ) ) {
+            if ( class_exists( 'WC_Cache_Helper' ) ) {
+                WC_Cache_Helper::invalidate_cache_group( 'products' );
+            }
+            if ( function_exists( 'wc_delete_product_transients' ) ) {
+                wc_delete_product_transients();
+            }
         }
         return array( 'count' => $count, 'done' => false );
+    }
+
+    private static function repair_references( $type, $ids ) {
+        // Keep site settings, removing only IDs that were actually deleted.
+        if ( 'page' === $type ) {
+            foreach ( array( 'page_on_front', 'page_for_posts', 'wp_page_for_privacy_policy', 'woocommerce_shop_page_id', 'woocommerce_cart_page_id', 'woocommerce_checkout_page_id', 'woocommerce_myaccount_page_id', 'woocommerce_terms_page_id' ) as $option ) {
+                if ( in_array( (int) get_option( $option ), $ids, true ) ) {
+                    update_option( $option, 0 );
+                    if ( 'page_on_front' === $option ) {
+                        update_option( 'show_on_front', 'posts' );
+                    }
+                }
+            }
+        } elseif ( 'post' === $type ) {
+            $sticky = (array) get_option( 'sticky_posts', array() );
+            $remaining = array_values( array_diff( $sticky, $ids ) );
+            if ( count( $sticky ) !== count( $remaining ) ) {
+                update_option( 'sticky_posts', $remaining );
+            }
+        } elseif ( 'attachment' === $type ) {
+            foreach ( array( 'site_icon', 'woocommerce_placeholder_image' ) as $option ) {
+                if ( in_array( (int) get_option( $option ), $ids, true ) ) {
+                    update_option( $option, 0 );
+                }
+            }
+            if ( in_array( (int) get_theme_mod( 'custom_logo' ), $ids, true ) ) {
+                remove_theme_mod( 'custom_logo' );
+            }
+        }
     }
 
     public static function taxonomy_batch( $taxonomy, $limit, &$count ) {
         global $wpdb;
         $count = 0;
-        if ( ! in_array( $taxonomy, TCR_Inventory::taxonomies(), true ) ) {
+        $object = get_taxonomy( $taxonomy );
+        if ( ! in_array( $taxonomy, TCR_Inventory::taxonomies(), true ) || ! $object || ! current_user_can( $object->cap->delete_terms ) ) {
             throw new RuntimeException( esc_html__( 'Taxonomía protegida o ausente.', 'taxocommerce-reset' ) );
         }
         $default = TCR_Inventory::default_term( $taxonomy );
@@ -208,6 +274,17 @@ final class TCR_Fast {
         }
         $tt_ids = self::column( 'SELECT term_taxonomy_id FROM %i WHERE taxonomy = %s AND term_id IN (' . self::placeholders( $ids ) . ')', array_merge( array( $wpdb->term_taxonomy, $taxonomy ), $ids ) );
         $objects = self::column( 'SELECT DISTINCT object_id FROM %i WHERE term_taxonomy_id IN (' . self::placeholders( $tt_ids ) . ')', array_merge( array( $wpdb->term_relationships ), $tt_ids ) );
+        // If a retained object still uses these terms, honour native reassignment rules.
+        if ( $objects && self::column( 'SELECT ID FROM %i WHERE ID IN (' . self::placeholders( $objects ) . ') LIMIT 1', array_merge( array( $wpdb->posts ), $objects ) ) ) {
+            foreach ( array_slice( $ids, 0, 50 ) as $id ) {
+                $result = wp_delete_term( $id, $taxonomy );
+                if ( ! $result || is_wp_error( $result ) ) {
+                    throw new RuntimeException( esc_html__( 'No se pudo borrar un término asociado a un objeto conservado.', 'taxocommerce-reset' ) );
+                }
+                ++$count;
+            }
+            return array( 'count' => $count, 'done' => false );
+        }
         $menus = self::column( 'SELECT DISTINCT p.ID FROM %i p INNER JOIN %i m ON m.post_id = p.ID INNER JOIN %i t ON t.post_id = p.ID INNER JOIN %i x ON x.post_id = p.ID WHERE p.post_type = %s AND m.meta_key = %s AND t.meta_key = %s AND t.meta_value = %s AND x.meta_key = %s AND x.meta_value = %s AND m.meta_value IN (' . self::placeholders( $ids ) . ')',
             array_merge( array( $wpdb->posts, $wpdb->postmeta, $wpdb->postmeta, $wpdb->postmeta, 'nav_menu_item', '_menu_item_object_id', '_menu_item_type', 'taxonomy', '_menu_item_object', $taxonomy ), $ids ) );
         // WordPress handles nav menu associations, including menu counts and caches.
@@ -267,6 +344,9 @@ final class TCR_Fast {
     public static function comment_batch( $limit, &$count ) {
         global $wpdb;
         $count = 0;
+        if ( ! current_user_can( 'moderate_comments' ) ) {
+            throw new RuntimeException( esc_html__( 'Sin permiso para borrar comentarios.', 'taxocommerce-reset' ) );
+        }
         $ids = self::column( 'SELECT comment_ID FROM %i ORDER BY comment_ID LIMIT %d', array( $wpdb->comments, $limit ) );
         if ( ! $ids ) {
             return array( 'count' => 0, 'done' => true );
