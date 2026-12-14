@@ -1,3 +1,6 @@
+= 0.1.27 (2026-12-14) =
+* Auditor approval (#3670): annotate individual local candidates using conservative existing evidence rules; separate review-only and unavailable evidence. Main Products report allows explicit selection of up to 200 displayed candidates or approval of that exact visible set. Bind selection to the persisted audit and each candidate fingerprint, enforce capability/nonce/confirmation, re-audit under the existing writer guard, and apply only unchanged approved candidates through the existing guarded worker with per-product logs and post-checks. Doubtful semantic candidates remain available for optional AI review; no automatic API calls or numerical conversion. Shared linguistic relations are explicitly identified; JSON retains all findings and sample coverage.
+
 = 0.1.26 (2026-12-14) =
 * Product audit (#3666): display processed products, findings, unavailable inspections, quality and severity, followed by proposals grouped by saved rule with exact whole-run counts and up to three independent evidence/recommendation examples. Preserve technical detail, full findings JSON and solution import; export the same proposal groups without re-auditing or writing data. Historical groups with unknown totals remain explicitly unknown.
 
