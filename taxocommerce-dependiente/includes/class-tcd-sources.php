@@ -12,6 +12,7 @@ require_once __DIR__ . '/class-tcd-lexical.php';
 final class TaxoCommerce_Dependiente_Sources {
     const GROUP_TAXONOMIES = array( 'tc_tipo', 'tc_rol', 'tc_semantic_tag' );
     const FAQ_TYPES = array( 'tc_faq', 'taxocommerce_faq', 'faq' );
+    const L4_CANONICAL_REVISION = 'vocabulary-attributes-v1';
 
     public static function syllabus() {
         return array(
@@ -32,7 +33,7 @@ final class TaxoCommerce_Dependiente_Sources {
             ),
             4 => array(
                 'key'=>'v2_l4_features','name'=>'Características y necesidades',
-                'source'=>'Productos + título, excerpt, descripción completa, atributos, etiquetas y Vocabulary',
+                'source'=>'Productos + título, excerpt, descripción completa, atributos nativos y canónicos, etiquetas y Vocabulary',
                 'objective'=>'Aprender características técnicas con unidades y evidencia, aplicaciones, plataformas y subtipos; comprobar su presencia en la memoria del producto.',
             ),
             5 => array(
@@ -715,6 +716,9 @@ final class TaxoCommerce_Dependiente_Sources {
             if ( in_array( $lesson, array( 4, 9 ), true ) ) {
                 $facts['features'] = self::product_features( $id, $product );
                 $facts['technical'] = TaxoCommerce_Dependiente_Technical::extract( $title, (string) $product->get_short_description(), (string) $post->post_content, $facts['features']['attribute_labels'] ?? array(), $facts['tags_detail'] );
+            }
+            if ( 4 === $lesson ) {
+                $facts['canonical_attributes'] = self::canonical_product_attributes( $id );
             }
             if ( 9 === $lesson ) {
                 // Prefer the most specific assigned category. Never use the
@@ -1700,6 +1704,44 @@ final class TaxoCommerce_Dependiente_Sources {
         return $out;
     }
 
+    /** Optional read-only Vocabulary adapter. Keep the original value and units;
+     * a range is not an exact scalar and a brand is not a technical capability.
+     */
+    public static function canonical_product_attributes( $id ) {
+        global $wpdb;
+        $result = array( 'revision'=>self::L4_CANONICAL_REVISION, 'status'=>'unavailable', 'rows'=>array() );
+        if ( ! class_exists( 'TCV_Schema' ) || ! is_callable( array( 'TCV_Schema', 'tables' ) ) ) {
+            return $result;
+        }
+        $tables = TCV_Schema::tables();
+        if ( empty( $tables['product_att'] ) || empty( $tables['attributes'] ) || empty( $tables['terms'] ) ) {
+            $result['status'] = 'schema_error';
+            return $result;
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read live optional provider assignments by indexed product ID; never write to the provider.
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            "SELECT a.slug AS attribute_slug,a.nombre AS attribute_name,a.tipo AS attribute_type,a.unidad_base AS unit_base,t.slug AS term_slug,t.nombre AS term_name,pa.valor_texto,pa.valor_numero,pa.valor_numero_max,pa.unidad,pa.valor_original FROM %i pa INNER JOIN %i a ON a.id=pa.atributo_id AND a.activo=1 LEFT JOIN %i t ON t.id=pa.termino_id AND t.atributo_id=a.id AND t.activo=1 WHERE pa.product_id=%d AND (pa.termino_id IS NULL OR t.id IS NOT NULL) ORDER BY a.slug,pa.orden,pa.id LIMIT 257",
+            $tables['product_att'], $tables['attributes'], $tables['terms'], absint( $id )
+        ), ARRAY_A );
+        if ( $wpdb->last_error || ! is_array( $rows ) ) {
+            $result['status'] = 'read_error';
+            return $result;
+        }
+        if ( count( $rows ) > 256 ) {
+            $result['status'] = 'limit_exceeded';
+            return $result;
+        }
+        foreach ( $rows as $row ) {
+            $entry = array();
+            foreach ( array( 'attribute_slug','attribute_name','attribute_type','unit_base','term_slug','term_name','valor_texto','valor_numero','valor_numero_max','unidad','valor_original' ) as $key ) {
+                $entry[$key] = isset( $row[$key] ) ? (string) $row[$key] : null;
+            }
+            $result['rows'][] = $entry;
+        }
+        $result['status'] = $result['rows'] ? 'available' : 'empty';
+        return $result;
+    }
+
     private static function product_features( $id, $product ) {
         $features = self::object_terms( $id, array( 'product_tag', 'tc_tipo', 'tc_rol', 'tc_semantic_tag' ) );
         foreach ( (array) $product->get_attributes() as $attribute ) {
@@ -1879,7 +1921,8 @@ final class TaxoCommerce_Dependiente_Sources {
         if(1===$lesson && empty($facts['taxonomy']))return 'Categoría sin taxonomía congelada.';
         if(2===$lesson && empty($facts['categories']['product_cat']) && empty($facts['categories']))return 'Producto sin categoría en la foto fija.';
         if(3===$lesson && (empty($facts['group']) || empty($facts['slug'])))return 'Vocabulary TIPO/ROL incompleto.';
-        if(4===$lesson && empty($facts['technical']['specs']) && empty($facts['features']) && empty($facts['vocabulary']))return 'Producto sin características ni Vocabulary.';
+        if ( 4 === $lesson && in_array( (string) ( $facts['canonical_attributes']['status'] ?? '' ), array( 'schema_error','read_error','limit_exceeded' ), true ) ) return 'L4: lectura incompleta de atributos canónicos de Vocabulary.';
+        if(4===$lesson && empty($facts['technical']['specs']) && empty($facts['features']) && empty($facts['vocabulary']) && empty($facts['canonical_attributes']['rows']))return 'Producto sin características ni Vocabulary.';
         if(5===$lesson && empty($facts['vocabulary']) && empty($facts['tags']))return 'Contenido editorial sin Vocabulary ni etiquetas.';
         if(6===$lesson){
             if(!in_array((string)($facts['owner_type']??''),array('product','product_cat'),true) || !absint($facts['owner_id']??0))return 'FAQ sin propietario canónico.';
