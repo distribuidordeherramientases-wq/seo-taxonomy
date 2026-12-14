@@ -71,6 +71,9 @@ final class Export_Store {
     }
 
     public static function exists( $file ) {
+        if ( '' === (string) $file ) {
+            return false;
+        }
         $path = self::path( $file );
         return '' !== $path && is_file( $path ) && is_readable( $path );
     }
