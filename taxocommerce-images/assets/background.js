@@ -98,7 +98,7 @@
                 sampleText.textContent = 'Último lote: ' + fmt(sample.items) + ' elementos · ' + cpu + ' · ' + Number(sample.elapsed || 0).toLocaleString() + ' s · pico ' + (Number(sample.memory_peak || 0) / 1048576).toFixed(1) + ' MiB · siguiente lote ' + fmt(sample.next_batch) + '.';
             }
             var detail = section.querySelector('[data-tci-progress]');
-            if (detail && job.counts) { detail.textContent = 'Escaneo completo: ' + text; }
+            if (detail && job.counts && status !== 'complete') { detail.textContent = 'Escaneo completo: ' + text; }
             var start = section.querySelector('[data-tci-operation="start"]');
             if (start) { start.disabled = ['running', 'paused', 'error'].includes(status); }
             if (status === 'complete' && section.getAttribute('data-tci-report-status') === 'running') {
