@@ -959,6 +959,7 @@ final class TCV_Pro_AI_Review {
                 echo '</td><td>' . esc_html( is_numeric( $local ) ? (string) $local . '/100' : '—' ) . '</td><td>' . esc_html( isset( $scores[ $selected_id ] ) ? $scores[ $selected_id ] : ( '' !== $historic ? $historic . ' (' . __( 'Histórico', 'taxocommerce-vocabulary-pro' ) . ')' : '—' ) ) . '</td></tr>';
             }
             echo '</tbody></table></details>';
+            TCV_Pro_Corrections::render();
             if ( 'ready' === ( $job['status'] ?? '' ) ) {
                 $next_id = absint( $job['ids'][ absint( $job['cursor'] ?? 0 ) ] ?? 0 );
                 TCV_Pro_AI_Request::render_block_download( $job );
