@@ -140,3 +140,13 @@ Runner::combined_add( $state, $changed );
 verify( 1 === $state['audit_unavailable'] && 1 === $state['quality_scored'], 'unverified product is not counted as clean or scored' );
 $GLOBALS['report_options']['taxocommerce_auditor_report_products']['completed_gmt'] = '2026-12-14 11:42:25';
 verify( 2 === Runner::report( 'products' )['processed'], 'a newer read-only report becomes the active source' );
+
+/* Grouping uses whole-run counts, while examples remain bounded and independent. */
+$grouped = Export_Store::proposal_groups( $combined );
+$by_rule = array_column( $grouped, null, 'code' );
+verify( 50 === $by_rule['product_linguistic_coverage_unknown']['finding_count'] && 3 === count( $by_rule['product_linguistic_coverage_unknown']['examples'] ), 'group has exact count and at most three examples' );
+verify( 10 === $by_rule['product_local_classification_conflict']['finding_count'] && 3 === count( $by_rule['product_local_classification_conflict']['examples'] ), 'actionable issues grouped without losing whole-run count' );
+verify( $grouped === $full['proposal_groups'], 'full JSON exposes same grouped proposals as the screen' );
+$partial = Export_Store::proposal_groups( array( 'rule_counts' => array( 'rare' => 99 ), 'findings_sample' => array( array( 'code' => 'legacy' ) ) ) );
+$partial = array_column( $partial, null, 'code' );
+verify( 99 === $partial['rare']['finding_count'] && array() === $partial['rare']['examples'] && null === $partial['legacy']['finding_count'], 'rules outside sample retained and unknown legacy counts not invented' );
