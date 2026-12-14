@@ -266,6 +266,10 @@ final class TCV_Local_Enrichment {
                 if ( 'local_available' === ( $finding['local_enrichment']['state'] ?? '' ) ) {
                     $finding['local_enrichment']['state'] = 'manual_review';
                     $finding['local_enrichment']['approval_block'] = $block;
+                    foreach ( $finding['local_enrichment']['proposals'] as &$proposal ) {
+                        $proposal['approval_eligible'] = false;
+                    }
+                    unset( $proposal );
                 }
             }
             unset( $finding );
@@ -969,7 +973,8 @@ final class TCV_Local_Enrichment {
         if ( empty( $report['completed_gmt'] ) ) {
             return '';
         }
-        return hash( 'sha256', (string) wp_json_encode( array( $report['completed_gmt'], $report['source_run_id'] ?? '', $report['full_findings_file'] ?? '', $report['processed'] ?? 0 ) ) );
+        $keys = array_keys( array_slice( self::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true ) );
+        return hash( 'sha256', (string) wp_json_encode( array( $report['completed_gmt'], $report['source_run_id'] ?? '', $report['full_findings_file'] ?? '', $report['processed'] ?? 0, $keys ) ) );
     }
 
     /** Resolve only the exact displayed subset from the latest persisted run. */
@@ -997,10 +1002,14 @@ final class TCV_Local_Enrichment {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
+        $single = null === $only ? null : self::approval_entries( array( $only ) );
+        if ( array() === $single ) {
+            return;
+        }
         $run = self::approval_run( $report );
         $entries = array_slice( self::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true );
-        if ( null !== $only ) {
-            $entries = array_intersect_key( $entries, self::approval_entries( array( $only ) ) );
+        if ( null !== $single ) {
+            $entries = array_intersect_key( $entries, $single );
         }
         if ( '' === $run || ! $entries ) {
             if ( null === $only ) {
