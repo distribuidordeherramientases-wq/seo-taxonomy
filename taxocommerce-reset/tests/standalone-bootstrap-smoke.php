@@ -35,5 +35,7 @@ check_tcr( TCR_Fast::eligible( 'post:product', array( 'post:product', 'post:prod
 check_tcr( ! TCR_Fast::eligible( 'post:product', array( 'post:product' ) ), 'Partial reset native' );
 check_tcr( ! TCR_Fast::eligible( 'post:attachment', array( 'post:attachment' ) ), 'Media without file purge native' );
 check_tcr( TCR_Fast::ordered( array( 'post:product', 'post:attachment', 'table:wp_seo_nodes', 'uploads' ) ) === array( 'post:product', 'uploads', 'post:attachment', 'table:wp_seo_nodes' ), 'File deletion before media metadata' );
+check_tcr( TCR_Fast::ordered( array( 'uploads', 'post:attachment' ) ) === array( 'uploads', 'post:attachment' ), 'Idempotent file order' );
+check_tcr( TCR_Fast::eligible( 'tax:product_cat', array() ), 'Bulk taxonomy' );
 check_tcr( TCR_Fast::limits( 5 )['sql'] >= 1000 && TCR_Fast::limits( 5 )['files'] >= 1000, 'Bulk limits' );
 echo "TaxoCommerce Reset standalone safety: PASS\n";

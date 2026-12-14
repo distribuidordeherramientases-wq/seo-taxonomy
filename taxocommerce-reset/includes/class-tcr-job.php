@@ -249,7 +249,13 @@ final class TCR_Job {
                 if ( ! empty( $job['fast'] ) && TCR_Fast::eligible( $task, $job['initial'] )
                     && ( 'post:attachment' !== $task || ! in_array( 'uploads', $job['tasks'], true ) ) ) {
                     $sql_limit = max( 1, (int) ( $fast['sql'] * $scale ) );
-                    $result = 'comments' === $task ? TCR_Fast::comment_batch( $sql_limit, $partial ) : TCR_Fast::post_batch( substr( $task, 5 ), $sql_limit, $partial );
+                    if ( 'comments' === $task ) {
+                        $result = TCR_Fast::comment_batch( $sql_limit, $partial );
+                    } elseif ( 0 === strpos( $task, 'tax:' ) ) {
+                        $result = TCR_Fast::taxonomy_batch( substr( $task, 4 ), $sql_limit, $partial );
+                    } else {
+                        $result = TCR_Fast::post_batch( substr( $task, 5 ), $sql_limit, $partial, $job['initial'] );
+                    }
                 } else {
                     $result = self::batch( $task, $items, $rows, $job, $partial );
                 }

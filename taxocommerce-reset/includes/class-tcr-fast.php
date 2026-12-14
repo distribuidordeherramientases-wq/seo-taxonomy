@@ -18,14 +18,17 @@ final class TCR_Fast {
         if ( 'post:attachment' === $task ) {
             return in_array( 'uploads', $initial, true );
         }
-        return 'comments' === $task;
+        if ( 'comments' === $task ) {
+            return ! function_exists( 'wc_get_product' ) || ! array_diff( array( 'post:product', 'post:product_variation' ), $initial );
+        }
+        return 0 === strpos( $task, 'tax:' );
     }
 
     public static function ordered( $tasks ) {
         // Remove conventional local media files first; retain the metadata until that phase succeeds.
-        $index = array_search( 'post:attachment', $tasks, true );
-        if ( false !== $index && in_array( 'uploads', $tasks, true ) ) {
+        if ( in_array( 'post:attachment', $tasks, true ) && in_array( 'uploads', $tasks, true ) ) {
             $tasks = array_values( array_diff( $tasks, array( 'uploads' ) ) );
+            $index = array_search( 'post:attachment', $tasks, true );
             array_splice( $tasks, $index, 0, array( 'uploads' ) );
         }
         return $tasks;
@@ -78,7 +81,7 @@ final class TCR_Fast {
         }
     }
 
-    public static function post_batch( $type, $limit, &$count ) {
+    public static function post_batch( $type, $limit, &$count, $initial = array() ) {
         global $wpdb;
         $count = 0;
         if ( ! in_array( $type, TCR_Inventory::post_types(), true ) ) {
@@ -96,6 +99,7 @@ final class TCR_Fast {
             // Files in the approved standard directories were already deleted. Nonstandard
             // attachment locations and remaining files must still use native deletion.
             $safe = array();
+            update_meta_cache( 'post', $ids );
             foreach ( $ids as $id ) {
                 $file = (string) get_post_meta( $id, '_wp_attached_file', true );
                 if ( '' === $file || ( preg_match( '/\A(?:[0-9]{4}\/(?:0[1-9]|1[0-2])\/)?[^\/\\\\]+\z/', $file )
@@ -117,7 +121,7 @@ final class TCR_Fast {
         $lookup = array();
         if ( in_array( $type, array( 'product', 'product_variation' ), true ) ) {
             $inventory = TCR_Inventory::tables();
-            foreach ( array( 'wc_product_meta_lookup' => array( 'product_id' ), 'wc_product_attributes_lookup' => array( 'product_id', 'product_or_parent_id' ), 'wc_reserved_stock' => array( 'product_id' ), 'wc_product_download_directories' => array() ) as $suffix => $columns ) {
+            foreach ( array( 'wc_product_meta_lookup' => array( 'product_id' ), 'wc_product_attributes_lookup' => array( 'product_id', 'product_or_parent_id' ), 'wc_reserved_stock' => array( 'product_id' ) ) as $suffix => $columns ) {
                 $name = $wpdb->prefix . $suffix;
                 if ( $columns && isset( $inventory[ $name ] ) ) {
                     $lookup[ $name ] = $columns;
@@ -159,7 +163,7 @@ final class TCR_Fast {
         foreach ( $all as $id ) {
             wp_cache_delete( $id, 'posts' );
             wp_cache_delete( $id, 'post_meta' );
-            foreach ( get_object_taxonomies( $type ) as $taxonomy ) {
+            foreach ( get_object_taxonomies( in_array( $id, $menu_ids, true ) ? 'nav_menu_item' : $type ) as $taxonomy ) {
                 wp_cache_delete( $id, $taxonomy . '_relationships' );
             }
         }
@@ -172,10 +176,13 @@ final class TCR_Fast {
         wp_cache_set_last_changed( 'comment' );
         if ( $terms ) {
             $groups = array();
-            foreach ( $terms as $tt_id ) {
-                $term = get_term_by( 'term_taxonomy_id', $tt_id );
-                if ( $term && ! is_wp_error( $term ) ) {
-                    $groups[ $term->taxonomy ][] = $tt_id;
+            $objects = get_terms( array( 'term_taxonomy_id' => $terms, 'hide_empty' => false, 'update_term_meta_cache' => false ) );
+            if ( ! is_wp_error( $objects ) ) {
+                foreach ( $objects as $term ) {
+                    // The selected taxonomy is about to be reset; recount only its surviving default.
+                    if ( ! in_array( 'tax:' . $term->taxonomy, $initial, true ) || (int) $term->term_id === TCR_Inventory::default_term( $term->taxonomy ) ) {
+                        $groups[ $term->taxonomy ][] = (int) $term->term_taxonomy_id;
+                    }
                 }
             }
             foreach ( $groups as $taxonomy => $term_ids ) {
@@ -184,6 +191,75 @@ final class TCR_Fast {
         }
         if ( in_array( $type, array( 'product', 'product_variation' ), true ) && class_exists( 'WC_Cache_Helper' ) ) {
             WC_Cache_Helper::invalidate_cache_group( 'products' );
+        }
+        return array( 'count' => $count, 'done' => false );
+    }
+
+    public static function taxonomy_batch( $taxonomy, $limit, &$count ) {
+        global $wpdb;
+        $count = 0;
+        if ( ! in_array( $taxonomy, TCR_Inventory::taxonomies(), true ) ) {
+            throw new RuntimeException( esc_html__( 'Taxonomía protegida o ausente.', 'taxocommerce-reset' ) );
+        }
+        $default = TCR_Inventory::default_term( $taxonomy );
+        $ids = self::column( 'SELECT term_id FROM %i WHERE taxonomy = %s AND term_id <> %d ORDER BY term_id LIMIT %d', array( $wpdb->term_taxonomy, $taxonomy, $default, $limit ) );
+        if ( ! $ids ) {
+            return array( 'count' => 0, 'done' => true );
+        }
+        $tt_ids = self::column( 'SELECT term_taxonomy_id FROM %i WHERE taxonomy = %s AND term_id IN (' . self::placeholders( $ids ) . ')', array_merge( array( $wpdb->term_taxonomy, $taxonomy ), $ids ) );
+        $objects = self::column( 'SELECT DISTINCT object_id FROM %i WHERE term_taxonomy_id IN (' . self::placeholders( $tt_ids ) . ')', array_merge( array( $wpdb->term_relationships ), $tt_ids ) );
+        $menus = self::column( 'SELECT DISTINCT p.ID FROM %i p INNER JOIN %i m ON m.post_id = p.ID INNER JOIN %i t ON t.post_id = p.ID INNER JOIN %i x ON x.post_id = p.ID WHERE p.post_type = %s AND m.meta_key = %s AND t.meta_key = %s AND t.meta_value = %s AND x.meta_key = %s AND x.meta_value = %s AND m.meta_value IN (' . self::placeholders( $ids ) . ')',
+            array_merge( array( $wpdb->posts, $wpdb->postmeta, $wpdb->postmeta, $wpdb->postmeta, 'nav_menu_item', '_menu_item_object_id', '_menu_item_type', 'taxonomy', '_menu_item_object', $taxonomy ), $ids ) );
+        // WordPress handles nav menu associations, including menu counts and caches.
+        foreach ( $menus as $id ) {
+            if ( ! wp_delete_post( $id, true ) ) {
+                throw new RuntimeException( esc_html__( 'No se pudo borrar un enlace de menú del término.', 'taxocommerce-reset' ) );
+            }
+        }
+        $inventory = TCR_Inventory::tables();
+        $category_lookup = $wpdb->prefix . 'wc_category_lookup';
+        $attribute_lookup = $wpdb->prefix . 'wc_product_attributes_lookup';
+        $tables = array( $wpdb->term_taxonomy, $wpdb->term_relationships, $wpdb->terms, $wpdb->termmeta );
+        if ( 'product_cat' === $taxonomy && isset( $inventory[ $category_lookup ] ) ) {
+            $tables[] = $category_lookup;
+        }
+        if ( 0 === strpos( $taxonomy, 'pa_' ) && isset( $inventory[ $attribute_lookup ] ) ) {
+            $tables[] = $attribute_lookup;
+        }
+        self::require_transactional( $tables );
+        self::query( 'START TRANSACTION' );
+        try {
+            if ( in_array( $category_lookup, $tables, true ) ) {
+                self::delete_ids( $category_lookup, 'category_id', $ids );
+                self::delete_ids( $category_lookup, 'category_tree_id', $ids );
+            }
+            if ( in_array( $attribute_lookup, $tables, true ) ) {
+                self::query( 'DELETE FROM %i WHERE taxonomy = %s AND term_id IN (' . self::placeholders( $ids ) . ')', array_merge( array( $attribute_lookup, $taxonomy ), $ids ) );
+            }
+            self::delete_ids( $wpdb->term_relationships, 'term_taxonomy_id', $tt_ids );
+            self::query( 'UPDATE %i SET parent = 0 WHERE taxonomy = %s AND parent IN (' . self::placeholders( $ids ) . ')', array_merge( array( $wpdb->term_taxonomy, $taxonomy ), $ids ) );
+            $deleted = self::delete_ids( $wpdb->term_taxonomy, 'term_taxonomy_id', $tt_ids );
+            if ( $deleted !== count( $tt_ids ) ) {
+                throw new RuntimeException( esc_html__( 'Las relaciones cambiaron durante el reset.', 'taxocommerce-reset' ) );
+            }
+            $orphan_ids = self::column( 'SELECT t.term_id FROM %i t LEFT JOIN %i tt ON tt.term_id = t.term_id WHERE tt.term_id IS NULL AND t.term_id IN (' . self::placeholders( $ids ) . ')', array_merge( array( $wpdb->terms, $wpdb->term_taxonomy ), $ids ) );
+            self::delete_ids( $wpdb->termmeta, 'term_id', $orphan_ids );
+            self::delete_ids( $wpdb->terms, 'term_id', $orphan_ids );
+            self::query( 'COMMIT' );
+        } catch ( Throwable $exception ) {
+            self::query( 'ROLLBACK' );
+            throw $exception;
+        }
+        $count = $deleted;
+        foreach ( $objects as $id ) {
+            wp_cache_delete( $id, $taxonomy . '_relationships' );
+        }
+        clean_term_cache( array_merge( $ids, $default ? array( $default ) : array() ), $taxonomy );
+        if ( $default ) {
+            $default_term = get_term( $default, $taxonomy );
+            if ( $default_term && ! is_wp_error( $default_term ) ) {
+                wp_update_term_count_now( array( (int) $default_term->term_taxonomy_id ), $taxonomy );
+            }
         }
         return array( 'count' => $count, 'done' => false );
     }
