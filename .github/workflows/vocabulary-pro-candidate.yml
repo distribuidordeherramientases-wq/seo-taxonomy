@@ -36,6 +36,8 @@ jobs:
       - name: Portable import and canonical write guards
         run: |
           php taxocommerce-vocabulary-pro/tests/portable-write-guard-smoke.php
+          php taxocommerce-vocabulary-pro/tests/portable-export-batch-smoke.php
+          node taxocommerce-vocabulary-pro/tests/portable-export-browser-smoke.js
           php taxocommerce-vocabulary-pro/tests/writer-guard-smoke.php
       - name: Unified translation coverage and binary parity
         run: python3 taxocommerce-vocabulary-pro/tests/i18n-catalog-smoke.py
