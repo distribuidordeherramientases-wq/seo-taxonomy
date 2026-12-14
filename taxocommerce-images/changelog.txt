@@ -1,3 +1,6 @@
+= 0.2.40 (2026-12-14) =
+* Escaneo de limpieza autónomo en el servidor con prioridad adaptativa, cursor, recuperación puntual y estadísticas actualizadas. Sin modificar el borrado. Issue #3631.
+
 = 0.2.39 (2026-12-14) =
 * Paginación segura del informe vacío y aviso de lote concurrente sin falso error de detención. Issue #3617.
 
