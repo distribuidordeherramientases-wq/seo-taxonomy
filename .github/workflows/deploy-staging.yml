@@ -1,4 +1,4 @@
-name: Subida a stating + focazul
+name: Subida a stating + focazul con chequeo de todos los plugions
 
 on:
   push:
