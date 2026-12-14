@@ -1,3 +1,7 @@
+## [0.3.78] — 2026-12-14 — Adquisición e integridad L2 (#3644)
+
+- L2 acquisition audit (#3644): read the complete native product fields, retain existing sealed fingerprints and portable receipts, and validate a deterministic sample of up to 180 products against live field fingerprints and persisted memory. No customer questions or ranking searches during L2. Report verified, empty, changed and missing-receipt fields separately, retaining the configured quality threshold and coverage guard. The legacy pass_top8 storage slot remains a compatibility count for L2 only; quality_metric=inventory_integrity identifies its meaning. Preserve the 0.3.77 public lexical search, L4/L9 exams, all catalogue data and prior learning; old L2 rank reports require reevaluation. Canonical-only Vocabulary attributes are outside this native corpus.
+
 ## [0.3.77] — 2026-12-14 — Recuperación textual L2 (#3633)
 
 - L2 native retrieval (#3633): exact WooCommerce SKU lookup and intersection of historic normalized SKU tokens, mixed native text/taxonomy searches, decimal/unit variants and fair bounded candidate verification. Full verified SKU outranks partial matches. Preserve sealed source fingerprints, receipts, prior course and 88% threshold; refresh only the L2 evaluator revision. Classified attributes stored exclusively in optional Vocabulary canonical tables remain outside native WooCommerce fields; no catalogue writes or cross-plugin dependency. Re-examination with live catalogue required.
