@@ -625,7 +625,7 @@ def deploy_many(base, target, slugs, full=False):
     head = git("rev-parse", "HEAD").decode().strip()
     changes = changed_files(base, head)
     # Core first if changed; Images next to recover the currently delayed release.
-    priority = {"taxocommerce-core": 0, IMAGES_STAGING: 1, RESET_STAGING: 2}
+    priority = {RESET_STAGING: -1, "taxocommerce-core": 0, IMAGES_STAGING: 1}
     selected = sorted(set(slugs), key=lambda slug: (priority.get(slug, 2), slug))
     for slug in selected:
         remote_plugin_dir(target, slug)

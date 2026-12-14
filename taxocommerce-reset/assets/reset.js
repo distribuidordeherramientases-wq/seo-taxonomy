@@ -1,6 +1,16 @@
 /* global taxocommerceReset */
 (function () {
     'use strict';
+    document.querySelectorAll('[data-tcr-select]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var tables = button.getAttribute('data-tcr-select') === 'tables';
+            var inputs = Array.prototype.filter.call(document.querySelectorAll('input[name="items[]"]:not(:disabled)'), function (input) {
+                return tables ? input.value.indexOf('table:') === 0 : input.value.indexOf('table:') !== 0;
+            });
+            var checked = !inputs.every(function (input) { return input.checked; });
+            inputs.forEach(function (input) { input.checked = checked; });
+        });
+    });
     var output = document.querySelector('[data-tcr-status]');
     var config = window.taxocommerceReset;
     if (!output || !config || !window.fetch) { return; }

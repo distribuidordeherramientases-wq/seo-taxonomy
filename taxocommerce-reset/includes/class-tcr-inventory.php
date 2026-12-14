@@ -24,7 +24,7 @@ final class TCR_Inventory {
         }
         $suffix = substr( $name, strlen( $prefix ) );
         // Native user/configuration tables, HPOS/order storage and running schedulers must not be truncated.
-        return '' !== $suffix && ! preg_match( '/\A(?:options|users|usermeta|blogs|blogmeta|site|sitemeta|signups|registration_log|posts|postmeta|terms|termmeta|term_taxonomy|term_relationships|comments|commentmeta|links)\z/i', $suffix )
+        return '' !== $suffix && ! preg_match( '/\A[0-9]+_/', $suffix ) && ! preg_match( '/\A(?:options|users|usermeta|blogs|blogmeta|site|sitemeta|signups|registration_log|posts|postmeta|terms|termmeta|term_taxonomy|term_relationships|comments|commentmeta|links)\z/i', $suffix )
             && ! preg_match( '/\A(?:actionscheduler_|wc_orders(?:_|\z)|wc_order_|woocommerce_order_item|woocommerce_downloadable_product_permissions|woocommerce_sessions)/i', $suffix );
     }
 
@@ -33,13 +33,27 @@ final class TCR_Inventory {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Explicit live inventory of actual local database tables; no user input, no mutation or reusable cache.
         $rows = $wpdb->get_results( 'SHOW TABLE STATUS', ARRAY_A );
         $result = array();
+        $names = array_column( (array) $rows, 'Name' );
+        $other_prefixes = array();
+        foreach ( $names as $name ) {
+            if ( $name !== $wpdb->options && substr( $name, -7 ) === 'options' ) {
+                $candidate = substr( $name, 0, -7 );
+                if ( $candidate !== $wpdb->prefix && in_array( $candidate . 'posts', $names, true ) && in_array( $candidate . 'users', $names, true ) ) {
+                    $other_prefixes[] = $candidate;
+                }
+            }
+        }
         foreach ( (array) $rows as $row ) {
             $name = (string) ( $row['Name'] ?? '' );
             if ( 0 !== strpos( $name, $wpdb->prefix ) ) {
                 continue;
             }
+            $foreign = false;
+            foreach ( $other_prefixes as $candidate ) {
+                if ( 0 === strpos( $name, $candidate ) ) { $foreign = true; break; }
+            }
             $result[ $name ] = array(
-                'allowed' => ! empty( $row['Engine'] ) && self::table_allowed( $name, $wpdb->prefix, $wpdb->tables( 'all', true ) ),
+                'allowed' => ! $foreign && ! empty( $row['Engine'] ) && self::table_allowed( $name, $wpdb->prefix, $wpdb->tables( 'all', true ) ),
                 'rows' => (int) ( $row['Rows'] ?? 0 ),
                 'bytes' => (int) ( $row['Data_length'] ?? 0 ) + (int) ( $row['Index_length'] ?? 0 ),
             );
@@ -76,9 +90,11 @@ final class TCR_Inventory {
     public static function upload_root() {
         $info = wp_get_upload_dir();
         $content = realpath( WP_CONTENT_DIR );
+        $site_root = realpath( ABSPATH );
         $base = realpath( $info['basedir'] );
         // Reject shared/custom/symlinked upload roots, never traverse arbitrary paths.
-        if ( ! $content || ! $base || $base !== $content . DIRECTORY_SEPARATOR . 'uploads'
+        if ( ! $content || ! $site_root || is_link( WP_CONTENT_DIR ) || 0 !== strpos( $content, $site_root . DIRECTORY_SEPARATOR )
+            || ! $base || $base !== $content . DIRECTORY_SEPARATOR . 'uploads'
             || is_link( $info['basedir'] ) || ! is_dir( $base ) ) {
             return '';
         }
@@ -118,7 +134,7 @@ final class TCR_Inventory {
             $allowed[] = 'orders';
         }
         foreach ( self::post_types() as $type ) {
-            $allowed[] = 'post:' . $type;
+            if ( 'attachment' !== $type || self::upload_root() ) { $allowed[] = 'post:' . $type; }
         }
         $allowed[] = 'comments';
         foreach ( self::taxonomies() as $taxonomy ) {
@@ -132,6 +148,9 @@ final class TCR_Inventory {
         }
         if ( self::upload_root() ) {
             $allowed[] = 'uploads';
+        }
+        if ( in_array( 'uploads', $items, true ) && ! in_array( 'post:attachment', $items, true ) ) {
+            return array();
         }
         foreach ( $items as $item ) {
             if ( ! in_array( $item, $allowed, true ) ) {

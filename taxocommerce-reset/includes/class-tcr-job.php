@@ -255,7 +255,7 @@ final class TCR_Job {
         }
         if ( 0 === strpos( $task, 'post:' ) ) {
             $type = substr( $task, 5 );
-            if ( ! in_array( $type, TCR_Inventory::post_types(), true ) ) {
+            if ( ! in_array( $type, TCR_Inventory::post_types(), true ) || ( 'attachment' === $type && ! TCR_Inventory::upload_root() ) ) {
                 throw new RuntimeException( __( 'Tipo de contenido no autorizado.', 'taxocommerce-reset' ) );
             }
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native APIs delete these IDs; bounded live selection includes trash, revisions and every post status.

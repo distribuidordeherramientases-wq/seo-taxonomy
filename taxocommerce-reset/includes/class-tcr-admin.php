@@ -64,7 +64,9 @@ final class TCR_Admin {
     }
 
     private static function checkbox( $value, $label, $disabled = false ) {
-        echo '<label><input type="checkbox" name="items[]" value="' . esc_attr( $value ) . '" ' . disabled( $disabled, true, false ) . '> ' . esc_html( $label ) . '</label>';
+        echo '<label><input type="checkbox" name="items[]" value="' . esc_attr( $value ) . '"';
+        disabled( $disabled );
+        echo '> ' . esc_html( $label ) . '</label>';
     }
     private static function inventory() {
         $job = TCR_Job::state();
@@ -73,12 +75,13 @@ final class TCR_Admin {
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="taxocommerce_reset_control"><input type="hidden" name="operation" value="start">';
         wp_nonce_field( 'taxocommerce_reset_control', 'tcr_nonce' );
         echo '<h2>' . esc_html__( 'Contenidos', 'taxocommerce-reset' ) . '</h2><p>' . esc_html__( 'Selecciona explícitamente cada grupo. Los contadores son orientativos.', 'taxocommerce-reset' ) . '</p>';
+        echo '<p><button type="button" class="button" data-tcr-select="content">' . esc_html__( 'Seleccionar todos los contenidos', 'taxocommerce-reset' ) . '</button></p>';
         echo '<table class="widefat striped"><tbody>';
         foreach ( TCR_Inventory::post_types() as $type ) {
             $object = get_post_type_object( $type );
             $counts = wp_count_posts( $type );
             echo '<tr><td>';
-            self::checkbox( 'post:' . $type, $object->labels->name . ' (' . $type . ')', $blocked );
+            self::checkbox( 'post:' . $type, $object->labels->name . ' (' . $type . ')', $blocked || ( 'attachment' === $type && ! TCR_Inventory::upload_root() ) );
             echo '</td><td>' . esc_html( number_format_i18n( array_sum( (array) $counts ) ) ) . '</td></tr>';
         }
         echo '<tr><td>';
@@ -94,6 +97,7 @@ final class TCR_Admin {
             echo '</p>';
         }
         echo '<h2>' . esc_html__( 'Tablas de la base de datos', 'taxocommerce-reset' ) . '</h2><p>' . esc_html__( 'Inventario dinámico del prefijo de esta instalación. El tamaño y filas de InnoDB son estimaciones. Selecciona solo tablas cuyo contenido conozcas; una tabla auxiliar puede contener configuraciones o credenciales. Se conservan las estructuras.', 'taxocommerce-reset' ) . '</p>';
+        echo '<p><button type="button" class="button" data-tcr-select="tables">' . esc_html__( 'Seleccionar tablas auxiliares (revisar antes de confirmar)', 'taxocommerce-reset' ) . '</button></p>';
         echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Tabla', 'taxocommerce-reset' ) . '</th><th>' . esc_html__( 'Registros estimados', 'taxocommerce-reset' ) . '</th><th>' . esc_html__( 'Datos e índices', 'taxocommerce-reset' ) . '</th></tr></thead><tbody>';
         foreach ( TCR_Inventory::tables() as $name => $info ) {
             echo '<tr><td>';
@@ -105,7 +109,7 @@ final class TCR_Admin {
         }
         echo '</tbody></table><h2>' . esc_html__( 'Archivos residuales de subidas', 'taxocommerce-reset' ) . '</h2><p>';
         self::checkbox( 'uploads', __( 'Eliminar archivos de Media residuales en uploads y sus carpetas año/mes, incluso sin registro de Media', 'taxocommerce-reset' ), $blocked || ! TCR_Inventory::upload_root() );
-        echo '</p><p>' . esc_html__( 'No recorre directorios de plugins, cachés ni enlaces simbólicos. Selecciona también Media si quieres quitar sus registros. Los archivos asociados a otros contenidos pueden desaparecer: este modo es un vaciado total de Media, no una auditoría de uso.', 'taxocommerce-reset' ) . '</p>';
+        echo '</p><p>' . esc_html__( 'No recorre directorios de plugins, cachés ni enlaces simbólicos. Para eliminar los archivos residuales debes seleccionar también Media. Los archivos asociados a otros contenidos pueden desaparecer: este modo es un vaciado total de Media, no una auditoría de uso.', 'taxocommerce-reset' ) . '</p>';
         echo '<h2>' . esc_html__( 'Confirmación del borrado definitivo', 'taxocommerce-reset' ) . '</h2><p><label>' . esc_html__( 'Prioridad CPU (1–5)', 'taxocommerce-reset' ) . ' <input type="number" min="1" max="5" name="priority" value="3"></label></p>';
         echo '<p><label><input type="checkbox" name="backup" value="1" required> ' . esc_html__( 'Dispongo de copia externa de archivos y base de datos.', 'taxocommerce-reset' ) . '</label></p>';
         echo '<p><label><input type="checkbox" name="quiescent" value="1" required> ' . esc_html__( 'He detenido importaciones, sincronizaciones, ventas y demás procesos de escritura.', 'taxocommerce-reset' ) . '</label></p>';
