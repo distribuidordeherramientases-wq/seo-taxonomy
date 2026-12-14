@@ -124,6 +124,10 @@
                         form.set('operation', operation);
                         var response = await fetch(config.url, { method: 'POST', credentials: 'same-origin', body: form });
                         var result = await response.json();
+                        if (response.status === 409) {
+                            output.textContent = 'Ya hay un lote en curso. Consulta el estado del servidor; no se ha reiniciado el análisis.';
+                            return;
+                        }
                         if (!response.ok || !result.success) {
                             throw new Error(result.data && result.data.message ? result.data.message : 'No se pudo ejecutar el lote.');
                         }
