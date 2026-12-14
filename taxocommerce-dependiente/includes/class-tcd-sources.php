@@ -23,7 +23,7 @@ final class TaxoCommerce_Dependiente_Sources {
             2 => array(
                 'key'=>'v2_l2_inventory','name'=>'Inventario y producto',
                 'source'=>'Productos publicados: título, excerpt, descripción completa, SKU, etiquetas, atributos, marcas y categorías',
-                'objective'=>'Conocer la identidad y garantizar la recuperación textual de los campos del catálogo antes del aprendizaje semántico. Registrar huellas por campo y examinar términos de la fuente, no solo el título.',
+                'objective'=>'Leer todos los campos del catálogo y registrar sus huellas. Comprobar la adquisición e integridad mediante una muestra, sin preguntas ni ranking comercial.',
             ),
             3 => array(
                 'key'=>'v2_l3_type_role','name'=>'TIPO y ROL',
@@ -710,7 +710,7 @@ final class TaxoCommerce_Dependiente_Sources {
             if ( 2 === $lesson ) {
                 // Record complete native sources before the legacy preview is truncated.
                 // The catalogue is the lexical corpus; do not duplicate its descriptions.
-                $facts['lexical'] = TaxoCommerce_Dependiente_Lexical::snapshot( TaxoCommerce_Dependiente_Lexical::fields( $product ) );
+                $facts['lexical'] = TaxoCommerce_Dependiente_Lexical::snapshot( TaxoCommerce_Dependiente_Lexical::fields( $product ), false );
             }
             if ( in_array( $lesson, array( 4, 9 ), true ) ) {
                 $facts['features'] = self::product_features( $id, $product );
