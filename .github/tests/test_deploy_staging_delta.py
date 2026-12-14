@@ -856,6 +856,61 @@ class DeltaTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.selected_deploy_files("a" * 40, "b" * 40, "taxocommerce-system-check", full=True)
 
+    def test_scoped_images_only_existing_staging_installation(self):
+        import json
+        import os
+
+        slug = "taxocommerce-images"
+        files = [slug + ".php", "includes/class-taxocommerce-images-maintenance.php"]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output"
+            with mock.patch.dict(os.environ, {
+                "GITHUB_REPOSITORY": "shop/test",
+                "GITHUB_TOKEN": "fake",
+                "GITHUB_OUTPUT": str(output),
+                "TAXOCOMMERCE_FULL_SYNC": "0",
+                "TAXOCOMMERCE_TARGET_PLUGIN": slug,
+            }):
+                with mock.patch.object(module, "git", return_value=b"a" * 40):
+                    with mock.patch.object(module, "last_successful_base", return_value="a" * 40):
+                        with mock.patch.object(module, "changed_files", return_value={
+                            "taxocommerce-core": ["taxocommerce-core.php"],
+                        }):
+                            module.plan()
+                result = dict(line.split("=", 1) for line in output.read_text().splitlines())
+                self.assertEqual(json.loads(result["slugs"]), [slug])
+                self.assertEqual(result["sync"], "false")
+                self.assertEqual(result["core"], "false")
+
+                with mock.patch.object(module, "plugin_source_files", return_value=files):
+                    self.assertEqual(module.selected_deploy_files("a" * 40, "a" * 40, slug), files)
+                    with self.assertRaises(ValueError):
+                        module.selected_deploy_files("a" * 40, "a" * 40, slug, full=True)
+                    with self.assertRaises(ValueError):
+                        module.selected_deploy_files("a" * 40, "a" * 40, "taxocommerce-core")
+                    with mock.patch.object(module, "git", return_value=b"a" * 40):
+                        with mock.patch.object(module.ftplib, "FTP_TLS") as connect:
+                            module.deploy("a" * 40, "focazul", slug)
+                            connect.assert_not_called()
+                            with self.assertRaises(ValueError):
+                                module.deploy("a" * 40, "production", slug)
+                            connect.assert_not_called()
+
+                skipped = mock.Mock()
+                module.upload_plugin(skipped, "focazul", slug, files, required=True)
+                skipped.cwd.assert_not_called()
+                skipped.storbinary.assert_not_called()
+
+                missing = mock.Mock()
+                missing.cwd.side_effect = module.ftplib.error_perm("550 missing")
+                with self.assertRaises(RuntimeError):
+                    module.upload_plugin(missing, "staging", slug, files, required=False)
+                missing.mkd.assert_not_called()
+                missing.storbinary.assert_not_called()
+
+        workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/deploy-staging.yml").read_text()
+        self.assertIn("inputs.target_plugin != 'taxocommerce-images'", workflow)
+
     def test_scoped_core_delivery_isolated_even_when_git_baseline_equals_head(self):
         import json
         import os
