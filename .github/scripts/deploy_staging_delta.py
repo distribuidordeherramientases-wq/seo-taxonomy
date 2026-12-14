@@ -569,19 +569,75 @@ def deploy(base, target, slug, full=False):
                 pass
 
 
+def open_delivery_session(target):
+    """Retry a connection once per site, not once per pending plugin."""
+    host, user, password = (os.environ.get("STAGING_FTP_" + key, "")
+                            for key in ("SERVER", "USERNAME", "PASSWORD"))
+    if not all((host, user, password)):
+        raise ValueError("Missing STAGING FTPS credentials")
+    for attempt in range(3):
+        ftp = ftplib.FTP_TLS(timeout=20)
+        phase = "connect"
+        try:
+            ftp.connect(host, 21)
+            phase = "authentication"
+            ftp.login(user, password)
+            phase = "secure data channel"
+            ftp.prot_p()
+            return ftp
+        except (OSError, EOFError, ftplib.error_temp) as exc:
+            ftp.close()
+            if attempt == 2:
+                raise RuntimeError(f"{target}: FTPS {phase} failed after 3 attempts; no further plugin connections: {exc}") from exc
+            print(f"::warning::{target}: FTPS {phase} retry {attempt + 2}/3: {exc}", flush=True)
+            time.sleep(2 ** attempt)
+        except BaseException:
+            ftp.close()
+            raise
+
+
 def deploy_many(base, target, slugs, full=False):
-    """Deliver only selected modules, retaining separate failure evidence."""
+    """Reuse one authenticated session for a site's pending Git delta."""
     if not isinstance(slugs, list) or not all(isinstance(slug, str) and SLUG.fullmatch(slug) for slug in slugs):
         raise ValueError("Invalid plugin list")
+    if target not in SITE_FTP_ROOTS:
+        raise ValueError("Unrecognized FTP destination")
+    if not automatic_delivery() or full or os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", ""):
+        raise ValueError("Batched copy requires unscoped automatic delta mode")
+    if not slugs:
+        return
+    head = git("rev-parse", "HEAD").decode().strip()
+    changes = changed_files(base, head)
+    # Core first if changed; Images next to recover the currently delayed release.
+    priority = {"taxocommerce-core": 0, IMAGES_STAGING: 1}
+    selected = sorted(set(slugs), key=lambda slug: (priority.get(slug, 2), slug))
+    for slug in selected:
+        remote_plugin_dir(target, slug)
+        if not changes.get(slug):
+            raise ValueError(f"No distributable changes selected for {slug}")
+    ftp = open_delivery_session(target)
     failures = []
-    for slug in slugs:
+    try:
+        home = ftp.pwd()
+        for slug in selected:
+            try:
+                ftp.cwd(home)
+                upload_plugin(ftp, target, slug, changes[slug], required=(slug == "taxocommerce-core" or (slug == IMAGES_STAGING and target == "staging")))
+            except (OSError, EOFError, ftplib.error_temp) as exc:
+                # A dropped session can no longer transfer subsequent modules.
+                # Preserve the failed baseline; the next run retries the delta.
+                raise RuntimeError(f"{target}/{slug}: FTPS session interrupted: {exc}") from exc
+            except (ValueError, RuntimeError, subprocess.CalledProcessError, ftplib.error_perm, ftplib.error_reply, ftplib.error_proto) as exc:
+                print(f"::error::{target}/{slug}: {exc}", flush=True)
+                failures.append(slug)
+        if failures:
+            raise RuntimeError(f"{target}: failed modules: {', '.join(failures)}")
+        ftp.quit()
+    finally:
         try:
-            deploy(base, target, slug, full)
-        except (ValueError, RuntimeError, OSError, subprocess.CalledProcessError, *ftplib.all_errors) as exc:
-            print(f"::error::{target}/{slug}: {exc}", flush=True)
-            failures.append(slug)
-    if failures:
-        raise RuntimeError(f"{target}: failed modules: {', '.join(failures)}")
+            ftp.close()
+        except OSError:
+            pass
 
 
 def main():
