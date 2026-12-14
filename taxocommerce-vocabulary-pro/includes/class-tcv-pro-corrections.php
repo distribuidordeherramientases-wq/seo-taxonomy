@@ -17,8 +17,8 @@ final class TCV_Pro_Corrections {
         add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle' ) );
     }
 
-    private static function key( $kind ) {
-        return 'tcvp_correction_' . $kind . '_' . get_current_user_id();
+    private static function key( $kind, $origin = 'semantic-ai' ) {
+        return 'tcvp_correction_' . ( 'audit' === $origin ? 'audit_' : '' ) . $kind . '_' . get_current_user_id();
     }
 
     private static function hash( $value ) {
@@ -103,9 +103,27 @@ final class TCV_Pro_Corrections {
         return self::hash( array( self::FORMAT, home_url( '/' ), $source ) );
     }
 
-    private static function selection() {
-        $job = TCV_Pro_AI_Review::job();
-        $ids = array_values( array_map( 'absint', (array) ( $job['ids'] ?? array() ) ) );
+    /** Read-only selection from the exact latest completed product audit. */
+    private static function audit_context( $run ) {
+        if ( '' === $run || ! class_exists( '\\TaxoCommerce\\Auditor\\Runner', false ) ) {
+            return array();
+        }
+        $report = \\TaxoCommerce\\Auditor\\Runner::report( 'products' );
+        if ( empty( $report['completed_gmt'] ) || $run !== ( $report['source_run_id'] ?? '' ) ) {
+            return array();
+        }
+        return $report;
+    }
+
+    private static function selection( $origin = 'semantic-ai', $run = '' ) {
+        if ( 'audit' === $origin ) {
+            $report = self::audit_context( $run );
+            $selected = $report['review_ids'] ?? array();
+        } else {
+            $job = TCV_Pro_AI_Review::job();
+            $selected = $job['ids'] ?? array();
+        }
+        $ids = array_values( array_map( 'absint', (array) $selected ) );
         return $ids && count( $ids ) <= self::MAX_PRODUCTS && ! in_array( 0, $ids, true ) && count( array_unique( $ids ) ) === count( $ids ) ? $ids : array();
     }
 
@@ -147,11 +165,11 @@ final class TCV_Pro_Corrections {
         return $masters;
     }
 
-    public static function model() {
+    public static function model( $origin = 'semantic-ai', $run = '' ) {
         if ( ! current_user_can( 'manage_options' ) ) {
             return self::error( 'permission' );
         }
-        $ids = self::selection();
+        $ids = self::selection( $origin, $run );
         if ( ! $ids ) {
             return self::error( 'selection' );
         }
@@ -166,21 +184,31 @@ final class TCV_Pro_Corrections {
             if ( is_wp_error( $source ) ) {
                 return $source;
             }
-            $audit = TCV_Pro_AI_Review::prepare( $id );
-            if ( is_wp_error( $audit ) ) {
-                return $audit;
+            $audit_digest = null;
+            if ( 'audit' !== $origin ) {
+                $audit = TCV_Pro_AI_Review::prepare( $id );
+                if ( is_wp_error( $audit ) ) {
+                    return $audit;
+                }
+                $audit_digest = TCV_Pro_AI_Review::request_digest( $audit );
             }
             $digest = self::source_digest( $source );
             if ( '' === $digest ) {
                 return self::error( 'digest' );
             }
-            $sources[] = array( 'source_digest' => $digest, 'audit_request_digest' => TCV_Pro_AI_Review::request_digest( $audit ), 'source' => $source );
+            $sources[] = array( 'source_digest' => $digest, 'audit_request_digest' => $audit_digest, 'source' => $source );
             $template['products'][] = array( 'product_id' => $id, 'source_digest' => $digest, 'changes' => array() );
         }
-        return array(
+        $report = 'audit' === $origin ? self::audit_context( $run ) : array();
+        if ( 'audit' === $origin && ! $report ) {
+            return self::error( 'audit_changed' );
+        }
+        $model = array(
             'format' => 'taxocommerce-corrections-model-v1',
             'instructions' => array(
-                'Compare each source with the same product and request digest in the semantic audit JSON; if they differ, request fresh evidence. Return only response_template with changes filled. No diagnostic import is necessary.',
+                'audit' === $origin
+                    ? 'Review each product against its real identity, purpose and explicit technical facts. Use the local Auditor diagnostic with the matching source_run_id and product IDs as leads, not proof: distinguish demonstrated errors, missing explicit facts, and uncertainty. Check coherence across title, excerpt, description, categories, tags, canonical concepts and attributes (including magnitude, units and ranges). The supplied sources are current snapshots; if they no longer support a reported finding, do not apply it. Return only response_template with evidence-backed changes filled. No diagnostic import or AI API is required.'
+                    : 'Compare each source with the same product and request digest in the semantic audit JSON; if they differ, request fresh evidence. Return only response_template with changes filled. No diagnostic import is necessary.',
                 'Only correct evidenced errors or extract explicit useful facts. Do not invent IDs, facts, units, claims or new master definitions. Leave uncertain or missing masters out of changes and explain them separately to the operator. Preserve correct fields, language, HTML, links, compatibility, warnings and commercial data. Never modify price, stock, SKU, slug or unrelated products.',
                 'Each change has exactly target, action, id, value, evidence, reason. Evidence must be an exact nonempty quote from the source title, excerpt, description (HTML or visible text), or a current assigned value. Explain why the new value fixes it. One change per field or row; use at most 30 per product.',
                 'Targets title/excerpt/description: id=0; add only if empty, replace with complete nonempty text, remove only excerpt/description with value=null. Keep formatting.',
@@ -194,6 +222,19 @@ final class TCV_Pro_Corrections {
             'sources' => $sources,
             'response_template' => $template,
         );
+        if ( 'audit' === $origin ) {
+            $model['local_audit'] = array(
+                'source_run_id' => $run,
+                'source_workflow' => $report['source_workflow'] ?? 'read_only',
+                'completed_gmt' => $report['completed_gmt'],
+                'filters' => $report['filters'] ?? array(),
+                'processed' => absint( $report['processed'] ?? 0 ),
+                'model_product_ids' => $ids,
+                'selection_is_partial' => count( $ids ) < absint( $report['processed'] ?? 0 ),
+                'external_api_called' => false,
+            );
+        }
+        return $model;
     }
 
     private static function find_row( $rows, $key, $id ) {
