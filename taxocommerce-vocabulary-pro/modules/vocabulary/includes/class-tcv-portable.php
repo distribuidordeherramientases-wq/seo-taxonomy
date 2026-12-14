@@ -99,10 +99,14 @@ final class TCV_Portable {
             wp_die( 'Selecciona al menos una capa.' );
         }
 
-        if ( self::includes_products( $scopes ) && count( self::product_page_ids( $scopes, 0, PHP_INT_MAX, 101 ) ) > 100 ) {
-            wp_die( esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary-pro' ) . ': JavaScript. ' . esc_html__( 'Error', 'taxocommerce-vocabulary-pro' ) );
+        try {
+            if ( self::includes_products( $scopes ) && count( self::product_page_ids( $scopes, 0, PHP_INT_MAX, 101 ) ) > 100 ) {
+                wp_die( esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary-pro' ) . ': JavaScript. ' . esc_html__( 'Error', 'taxocommerce-vocabulary-pro' ) );
+            }
+            $document = self::build_document( $scopes );
+        } catch ( Throwable $error ) {
+            wp_die( esc_html__( 'Error', 'taxocommerce-vocabulary-pro' ), '', array( 'response'=>500 ) );
         }
-        $document = self::build_document( $scopes );
         if ( is_wp_error( $document ) ) {
             wp_die( esc_html( $document->get_error_message() ) );
         }
@@ -181,6 +185,7 @@ final class TCV_Portable {
                 $small = self::build_document( array_diff( $scopes, array( 'product_semantic', 'product_attributes', 'product_tags' ) ) );
                 $small['manifest']['scope'] = $scopes;
                 $small['manifest']['plugin_version'] = TAXOCOMMERCE_VOCABULARY_PRO_VERSION;
+                $small['manifest']['snapshot_policy'] = 'live_batched_not_transactional';
                 $small['manifest']['counts']['products'] = $bounds['total'];
                 $sections = array();
                 foreach ( $small['sections'] as $name => $section ) {
