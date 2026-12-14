@@ -527,7 +527,7 @@ def deploy(base, target, slug, full=False):
     if os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "") == IMAGES_STAGING and target != "staging":
         print(f"SKIP {target}/{slug}: scoped Images delivery is STAGING only (#3621)")
         return
-    if slug == BOOKINGS_PILOT and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
+    if slug == BOOKINGS_PILOT and not automatic_delivery() and (BOOKINGS_TARGETS.get(os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", "")) != target):
         print(f"SKIP {target}/{slug}: only the explicitly selected test site is authorized (#3583)")
         return
     env_prefix = "STAGING"
@@ -568,18 +568,38 @@ def deploy(base, target, slug, full=False):
                 pass
 
 
+def deploy_many(base, target, slugs, full=False):
+    """Deliver only selected modules, retaining separate failure evidence."""
+    if not isinstance(slugs, list) or not all(isinstance(slug, str) and SLUG.fullmatch(slug) for slug in slugs):
+        raise ValueError("Invalid plugin list")
+    failures = []
+    for slug in slugs:
+        try:
+            deploy(base, target, slug, full)
+        except (ValueError, RuntimeError, OSError, subprocess.CalledProcessError, *ftplib.all_errors) as exc:
+            print(f"::error::{target}/{slug}: {exc}", flush=True)
+            failures.append(slug)
+    if failures:
+        raise RuntimeError(f"{target}: failed modules: {', '.join(failures)}")
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["plan", "deploy", "reconcile-core"])
+    parser.add_argument("command", choices=["plan", "deploy", "deploy-many", "reconcile-core"])
     parser.add_argument("--base")
     parser.add_argument("--target", choices=["staging", "focazul"])
     parser.add_argument("--slug")
+    parser.add_argument("--slugs")
     parser.add_argument("--full", choices=("true", "false"), default="false")
     args = parser.parse_args()
     if args.command == "plan":
         plan()
     elif args.command == "reconcile-core":
         reconcile_core()
+    elif args.command == "deploy-many":
+        if not args.base or not args.target or not args.slugs:
+            parser.error("deploy-many requires --base, --target and --slugs")
+        deploy_many(args.base, args.target, json.loads(args.slugs), full=args.full == "true")
     elif not args.base or not args.target or not args.slug:
         parser.error("deploy requires --base, --target and --slug")
     else:
