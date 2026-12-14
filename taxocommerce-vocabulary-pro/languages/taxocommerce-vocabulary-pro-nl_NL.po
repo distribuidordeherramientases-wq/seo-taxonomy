@@ -5162,3 +5162,19 @@ msgstr "Vergelijkende consistentie"
 #: includes/class-tcv-pro-peer-audit.php
 msgid "La puntuación histórica no certifica la exactitud de los atributos. Consulta las excepciones comparativas en Hallazgos."
 msgstr "De historische score bevestigt de juistheid van attributen niet. Bekijk vergelijkende uitzonderingen bij Bevindingen."
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Productos revisados:"
+msgstr "Beoordeelde producten:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Excluidas antes de aplicar:"
+msgstr "Uitgesloten vóór toepassing:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Sin contabilizar en los resultados:"
+msgstr "Niet verantwoord in de resultaten:"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "El progreso mide productos recorridos, no propuestas aceptadas. Las exclusiones incluyen conceptos sin normalizar, conflictos y límites de elegibilidad. Los recorridos antiguos pueden carecer de este desglose; la diferencia no equivale a propuestas pendientes."
+msgstr "De voortgang meet doorlopen producten, niet geaccepteerde voorstellen. Uitsluitingen omvatten niet-genormaliseerde concepten, conflicten en geschiktheidslimieten. Bij oudere runs kan deze uitsplitsing ontbreken; het verschil staat niet gelijk aan openstaande voorstellen."

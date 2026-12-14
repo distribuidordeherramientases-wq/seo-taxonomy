@@ -49,5 +49,26 @@ vm.runInNewContext(script, { document, window, URLSearchParams, Promise, Number,
     assert.strictEqual(status.textContent, 'Completado', 'finished server state displayed');
     assert(progress.textContent.includes('6 / 6'), 'progress refreshed');
     assert.strictEqual(typeof window.taxocommerceImagesBackgroundRequest, 'function', 'controls remain available');
-    console.log('Images cleanup browser fallback: PASS');
+    const button = { dataset: { tciOperation: 'start' }, disabled: false, addEventListener: function (name, handler) { this.handler = handler; } };
+    const message = { textContent: '' };
+    const section = {
+        dataset: { tciMaintenance: 'cleanup' },
+        querySelector: function (selector) { return selector === '[data-tci-progress]' ? message : null; },
+        querySelectorAll: function (selector) { return selector === '[data-tci-operation]' ? [button] : []; }
+    };
+    let requests = 0;
+    const maintenanceWindow = { taxocommerceImagesMaintenance: { url: '/ajax', nonce: 'nonce' }, fetch: async function () {
+        requests++;
+        return { status: 409, ok: false, json: async function () { return { success: false, data: { message: 'locked' } }; } };
+    } };
+    vm.runInNewContext(fs.readFileSync('taxocommerce-images/assets/maintenance.js', 'utf8'), {
+        document: { querySelectorAll: function (selector) { return selector === '[data-tci-maintenance]' ? [section] : []; } },
+        window: maintenanceWindow, fetch: maintenanceWindow.fetch, URLSearchParams, Promise, Number, Math
+    });
+    await button.handler();
+    assert.strictEqual(requests, 1, 'busy batch must not trigger another start');
+    assert(message.textContent.includes('Ya hay un lote en curso'), 'busy batch is informational');
+    assert(!message.textContent.includes('Proceso detenido'), 'busy batch is not a stopped job');
+    assert.strictEqual(button.disabled, false);
+    console.log('Images cleanup browser fallback and active batch: PASS');
 })().catch(function (error) { console.error(error); process.exitCode = 1; });

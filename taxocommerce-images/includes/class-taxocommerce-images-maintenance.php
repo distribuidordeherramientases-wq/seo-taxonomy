@@ -414,6 +414,15 @@ final class TaxoCommerce_Images_Maintenance {
 		if ( self::state( 'labels' ) ) { $flags = self::label_flags( $id ); self::record( 'labels', $id, array( 'status' => $flags ? 'review' : 'ok', 'flags' => $flags ? $flags : array( 'ok' ) ) ); }
 		wp_safe_redirect( admin_url( 'admin.php?page=taxocommerce-images&tab=labels' ) ); exit;
 	}
+	/** Only render navigation when WordPress has more than one report page. */
+	private static function report_pagination( $args ) {
+		if ( (int) ( $args['total'] ?? 0 ) <= 1 ) {
+			return '';
+		}
+		$links = paginate_links( $args );
+		return is_string( $links ) ? $links : '';
+	}
+
 	public static function render( $mode ) {
 		$state = self::state( $mode );
 		$labels = array( 'missing_alt' => 'Sin ALT informativo', 'decorative_alt' => 'Decorativa con ALT', 'missing_title' => 'Sin título', 'review_title' => 'Revisar título descriptivo', 'missing_dimensions' => 'Sin dimensiones registradas', 'missing_file' => 'Archivo ausente', 'ok' => 'Sin incidencias', 'unused' => 'Sin referencias conocidas', 'duplicate' => 'Duplicadas exactas', 'keeper' => 'Conservadas hasta consolidar', 'used' => 'En uso', 'review' => 'Revisión necesaria' );
@@ -602,7 +611,12 @@ final class TaxoCommerce_Images_Maintenance {
 		<?php endif; ?>
 		<a href="<?php echo esc_url( get_edit_post_link( $id ) ); ?>">Editar en Media</a></td></tr>
 		<?php endforeach; ?></tbody></table>
-		<?php echo wp_kses_post( paginate_links( array( 'base' => add_query_arg( array( 'page' => 'taxocommerce-images', 'tab' => 'labels' === $mode ? 'labels' : 'references', 'report_filter' => $report_filter, 'report_page' => '%#%' ), admin_url( 'admin.php' ) ), 'current' => $page, 'total' => $q->max_num_pages ) ) ); ?>
+		<?php
+		$links = self::report_pagination( array( 'base' => add_query_arg( array( 'page' => 'taxocommerce-images', 'tab' => 'labels' === $mode ? 'labels' : 'references', 'report_filter' => $report_filter, 'report_page' => '%#%' ), admin_url( 'admin.php' ) ), 'current' => $page, 'total' => $q->max_num_pages ) );
+		if ( '' !== $links ) {
+			echo wp_kses_post( $links );
+		}
+		?>
 		</section>
 		<?php
 	}
