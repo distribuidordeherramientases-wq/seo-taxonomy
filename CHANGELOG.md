@@ -1,3 +1,7 @@
+## 2026-12-14 - Sesión FTPS ágil por entorno (#3636)
+
+- Reutiliza una conexión FTPS por entorno para el delta pendiente, limita los reintentos de conexión a tres por destino y prioriza Core e Images cuando cambian. Conserva rutas aisladas, verificación SHA-256, instalaciones existentes y referencia acumulativa de entrega; no modifica los YAML ni PRO.
+
 ## 2026-12-14 - Subida a stating + focazul agil (#3627)
 
 - Solo copia el delta Git pendiente desde la última entrega automática válida (referencia inicial histórica verificada). Un job por entorno; no chequeo de toda la familia, ni reconciliación automática completa de Core, ni instalación o borrado remoto. Verificación limitada a archivos seleccionados. Se conservan las vías manuales y los YAML de PRO.
