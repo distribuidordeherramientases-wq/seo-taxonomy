@@ -330,6 +330,7 @@ final class TCV_Admin {
     }
 
     private static function io() {
+        wp_enqueue_script( 'tcv-portable-export', TAXOCOMMERCE_VOCABULARY_URL . 'assets/portable-export.js', array(), TAXOCOMMERCE_VOCABULARY_PRO_VERSION, true );
         $labels = wp_nonce_url( admin_url( 'admin-post.php?action=tcv_export_labels' ), 'tcv_export_labels' );
         $attrs = wp_nonce_url( admin_url( 'admin-post.php?action=tcv_export_attributes' ), 'tcv_export_attributes' );
 
