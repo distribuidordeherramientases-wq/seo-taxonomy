@@ -140,3 +140,66 @@ Runner::combined_add( $state, $changed );
 verify( 1 === $state['audit_unavailable'] && 1 === $state['quality_scored'], 'unverified product is not counted as clean or scored' );
 $GLOBALS['report_options']['taxocommerce_auditor_report_products']['completed_gmt'] = '2026-12-14 11:42:25';
 verify( 2 === Runner::report( 'products' )['processed'], 'a newer read-only report becomes the active source' );
+
+/* Grouping uses whole-run counts, while examples remain bounded and independent. */
+$grouped = Export_Store::proposal_groups( $combined );
+$by_rule = array_column( $grouped, null, 'code' );
+verify( 50 === $by_rule['product_linguistic_coverage_unknown']['finding_count'] && 3 === count( $by_rule['product_linguistic_coverage_unknown']['examples'] ), 'group has exact count and at most three examples' );
+verify( 10 === $by_rule['product_local_classification_conflict']['finding_count'] && 3 === count( $by_rule['product_local_classification_conflict']['examples'] ), 'actionable issues grouped without losing whole-run count' );
+verify( $grouped === $full['proposal_groups'], 'full JSON exposes same grouped proposals as the screen' );
+$partial = Export_Store::proposal_groups( array( 'rule_counts' => array( 'rare' => 99 ), 'findings_sample' => array( array( 'code' => 'legacy' ) ) ) );
+$partial = array_column( $partial, null, 'code' );
+verify( 99 === $partial['rare']['finding_count'] && array() === $partial['rare']['examples'] && null === $partial['legacy']['finding_count'], 'rules outside sample retained and unknown legacy counts not invented' );
+
+// Mixed local proposals remain distinct from doubtful values and unavailable sources.
+$local_report = array( 'finding_count' => 8, 'findings_sample' => array(
+    array( 'entity_type'=>'product','entity_id'=>201,'code'=>'product_local_attributes','severity'=>'low','local_enrichment'=>array('approval_policy'=>'exact_local_v1','state'=>'local_available','proposals'=>array(array('approval_eligible'=>true),array('approval_eligible'=>false)))),
+    array( 'entity_type'=>'product','entity_id'=>202,'code'=>'product_local_classification','severity'=>'low','local_enrichment'=>array('approval_policy'=>'exact_local_v1','state'=>'local_available','proposals'=>array(array('approval_eligible'=>true)))),
+    array( 'entity_type'=>'product','entity_id'=>203,'code'=>'product_local_unit_review','severity'=>'info','local_enrichment'=>array('approval_policy'=>'exact_local_v1','state'=>'manual_review','proposals'=>array(array('approval_eligible'=>false)))),
+    array( 'entity_type'=>'product','entity_id'=>204,'code'=>'product_local_attributes','severity'=>'low','local_enrichment'=>array('approval_policy'=>'exact_local_v1','state'=>'source_unavailable','proposals'=>array())),
+) );
+$local_review = Export_Store::local_review($local_report);
+verify( true === $local_review['sample_only'] && 8 === $local_review['total_findings'] && 2 === $local_review['eligible_candidates_in_sample'] && 2 === $local_review['review_candidates_in_sample'] && 1 === $local_review['unavailable_findings_in_sample'], 'JSON separates eligible, doubtful and unavailable evidence without claiming full coverage' );
+verify( array(201,203) === Runner::ai_candidates($local_report), 'AI selection excludes verified-only and unavailable, retains mixed and doubtful conversions' );
+
+/* Actual result groups, with an immutable spool independent of the UI sample. */
+$groups = array();
+foreach ( $local_report['findings_sample'] as $row ) {
+    Export_Store::count_group( $groups, $row );
+}
+$local_report['review_group_counts'] = $groups;
+$local_report['finding_count'] = 4;
+$local_report['rule_counts'] = array( 'product_local_attributes'=>2, 'product_local_classification'=>1, 'product_local_unit_review'=>1 );
+$review_groups = Export_Store::review_groups($local_report);
+verify( $review_groups['complete'] && 1 === $review_groups['groups']['product_local_attributes']['mixed'] && 1 === $review_groups['groups']['product_local_attributes']['unavailable'], 'actual disposition drives groups, not a rule name or generic label' );
+$group_file = 'group-test.jsonl';
+$group_path = Export_Store::path($group_file);
+try {
+    foreach ( $local_report['findings_sample'] as $row ) {
+        verify( Export_Store::append($group_file,$row), 'persist group fixture' );
+    }
+    $local_report['full_findings_file'] = $group_file;
+    $local_report['findings_sample'] = array();
+    verify( Export_Store::review_groups($local_report)['complete'], 'whole-run group counts do not depend on global UI sample' );
+    ob_start();
+    Export_Store::stream_group($local_report,'product_local_attributes',false);
+    $diagnostic = json_decode(ob_get_clean(),true);
+    verify( $diagnostic['export_complete'] && 2 === $diagnostic['included'], 'complete group diagnostic contains all matching rows outside global sample' );
+    ob_start();
+    Export_Store::stream_group($local_report,'product_local_attributes',true);
+    $pending = json_decode(ob_get_clean(),true);
+    verify( $pending['export_complete'] && 1 === $pending['included'] && array(false) === array_column($pending['findings'][0]['local_enrichment']['proposals'],'approval_eligible'), 'pending JSON excludes verified and unavailable candidates' );
+    $window = Export_Store::pending_window($local_report,'product_local_attributes');
+    verify( array(201) === $window['ids'] && ! $window['sample_only'] && ! $window['more'], 'external solution model is scoped to unresolved product IDs' );
+    verify( array() === Export_Store::pending_window($local_report,'product_local_classification')['ids'], 'verified-only group never enters external model' );
+    $local_report['finding_count'] = 5;
+    verify( array() === Export_Store::pending_window($local_report,'product_local_attributes')['ids'], 'incomplete spool fails closed for correction model' );
+} finally {
+    if ( is_file($group_path) ) { unlink($group_path); }
+    rmdir(dirname($group_path)); rmdir(dirname(dirname($group_path)));
+}
+$approved_job = $job;
+$approved_job['id'] = 'approved-partial';
+$approved_job['approved_audit_run'] = 'original-audit';
+$prior_report = Runner::report('products');
+verify( ! Runner::publish_combined($approved_job) && $prior_report === Runner::report('products'), 'partial approvals never supersede original source audit' );

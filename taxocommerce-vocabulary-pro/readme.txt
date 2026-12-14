@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.24
+Stable tag: 0.1.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,18 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.28 =
+* Dynamic audit groups (#3672): derive result blocks from actual saved rule codes and per-finding local/mixed/review/unavailable/informational disposition, accumulate complete counts during audits, and label legacy sample coverage. Stream exact group diagnostic and pending-only JSON; group-specific approval windows of up to 200 candidates bind report, group and offset to the existing writer guard. Pending-only external solution model contains current source snapshots, evidence and response template in windows of up to 50 products, with group/offset-bound preview and import. Preserve original audit during partial local approvals and expose applied/pending logs; stale changes fail closed. No new detection rules, automatic AI or writes without approval.
+
+= 0.1.27 =
+* Auditor approval (#3670): annotate individual local candidates using conservative existing evidence rules; separate review-only and unavailable evidence. Main Products report allows explicit selection of up to 200 displayed candidates or approval of that exact visible set. Bind selection to the persisted audit and each candidate fingerprint, enforce capability/nonce/confirmation, re-audit under the existing writer guard, and apply only unchanged approved candidates through the existing guarded worker with per-product logs and post-checks. Doubtful semantic candidates remain available for optional AI review; no automatic API calls or numerical conversion. Shared linguistic relations are explicitly identified; JSON retains all findings and sample coverage.
+
+= 0.1.26 =
+* Product audit (#3666): display processed products, findings, unavailable inspections, quality and severity, followed by proposals grouped by saved rule with exact whole-run counts and up to three independent evidence/recommendation examples. Preserve technical detail, full findings JSON and solution import; export the same proposal groups without re-auditing or writing data. Historical groups with unknown totals remain explicitly unknown.
+
+= 0.1.25 =
+* Portable JSON export (#3662): bounded cursor requests of up to 100 products, bulk semantic/attribute/tag reads, visible progress and cancellation, browser assembly with the existing schema v1 and SHA-256 section fingerprint. Detect missing/duplicate rows, failed requests and changed product counts or upper bound; no partial download. Keep CSV exports, all seven scopes and existing MERGE/MIRROR import unchanged. Live catalogue export is not a transactional snapshot; pause writers during backup. Regression fixtures cover 28,580 products.
 
 = 0.1.24 =
 * Products (#3659): simplify the audit form with one read-only Audit button, search/category, order and block size; infer scope from filters on the server. Keep optional local improvement, safe application, inventory export, cycles and past improvement reports in advanced controls. Show the real audit scope, severity and quality; preserve detailed KPIs, history and JSON views. Download full diagnostic with exact run, filters and reviewed IDs; native correction model and import reuse the existing guarded preview/approval path for up to 50 audited products without an AI selection or external request. Stale run links are rejected; older AI workflow remains available. No new classifier rules or automatic catalogue writes.

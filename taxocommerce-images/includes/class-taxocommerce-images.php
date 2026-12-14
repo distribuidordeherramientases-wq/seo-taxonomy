@@ -314,8 +314,7 @@ final class TaxoCommerce_Images {
 	 * Render registered candidates without loading remote images automatically.
 	 * @param int $id Product ID.
 	 */
-	private function render_supplier_choices( $id ) {
-		$urls = TaxoCommerce_Images_Assignment::supplier_urls( $id );
+	private function render_supplier_choices( $id, $urls ) {
 		foreach ( array( '_taxocommerce_images_supplier_assignment' => __( 'Automático', 'taxocommerce-images' ), '_taxocommerce_images_supplier_manual_result' => __( 'Manual', 'taxocommerce-images' ) ) as $meta_key => $label ) {
 			$last = get_post_meta( $id, $meta_key, true );
 			if ( ! is_array( $last ) || empty( $last['code'] ) ) {
@@ -454,6 +453,7 @@ final class TaxoCommerce_Images {
 							$id = absint( $item['id'] );
 							$related = TaxoCommerce_Images_Assignment::related_terms( $scope, $id );
 							$candidates = TaxoCommerce_Images_Assignment::candidates( $scope, $id, 6 );
+							$supplier_urls = 'product' === $scope ? TaxoCommerce_Images_Assignment::assignment_supplier_urls( $id, true ) : array();
 							$names = array();
 							foreach ( $related as $taxonomy => $ids ) {
 								foreach ( $ids as $term_id ) {
@@ -500,7 +500,7 @@ final class TaxoCommerce_Images {
 										</div>
 									<?php else : ?>
 										<?php if ( 'product' === $scope ) : ?>
-											<?php if ( ! TaxoCommerce_Images_Assignment::supplier_urls( $id ) ) : ?>
+											<?php if ( ! $supplier_urls ) : ?>
 												<p class="description"><?php esc_html_e( 'Sin imagen propia ni fuente de proveedor registrada. Comprueba otras galerías externas o asigna una imagen desde Media manualmente.', 'taxocommerce-images' ); ?></p>
 											<?php endif; ?>
 										<?php else : ?>
@@ -508,7 +508,7 @@ final class TaxoCommerce_Images {
 										<?php endif; ?>
 									<?php endif; ?>
 									<?php if ( 'product' === $scope ) : ?>
-										<?php $this->render_supplier_choices( $id ); ?>
+										<?php $this->render_supplier_choices( $id, $supplier_urls ); ?>
 									<?php endif; ?>
 									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tci-assign-media" data-tci-media-picker>
 										<input type="hidden" name="action" value="taxocommerce_images_assign_media">

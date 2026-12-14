@@ -1,3 +1,6 @@
+= 0.2.41 (2026-12-14) =
+* Localización de URLs del catálogo asociado sin filtro comercial en asignación de productos; revisión manual de registros inactivos. Conserva contratos y seguridad. Issue #3667.
+
 = 0.2.40 (2026-12-14) =
 * Escaneo de limpieza autónomo en el servidor con prioridad adaptativa, cursor, recuperación puntual y estadísticas actualizadas. Sin modificar el borrado. Issue #3631.
 

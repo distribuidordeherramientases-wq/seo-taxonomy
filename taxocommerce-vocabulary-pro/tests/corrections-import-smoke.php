@@ -209,6 +209,18 @@ check( is_wp_error( TCV_Pro_Corrections::model( 'audit', 'stale-run' ) ), 'old a
 $select = new ReflectionMethod( 'TCV_Pro_Corrections', 'selection' );
 $select->setAccessible( true );
 check( array( 102 ) === $select->invoke( null, 'audit', 'products-local.jsonl' ), 'native import scope equals model scope' );
+require dirname( __DIR__ ) . '/modules/auditor/includes/class-export-store.php';
+Fixture_Auditor_Runner::$report['rule_counts'] = array('group_x'=>2,'group_y'=>1);
+Fixture_Auditor_Runner::$report['finding_count'] = 3;
+Fixture_Auditor_Runner::$report['findings_sample'] = array(
+    array('entity_type'=>'product','entity_id'=>101,'code'=>'group_x','severity'=>'low','local_enrichment'=>array('approval_policy'=>'exact_local_v1','state'=>'local_available','proposals'=>array(array('approval_eligible'=>true)))),
+    array('entity_type'=>'product','entity_id'=>102,'code'=>'group_x','severity'=>'medium','evidence'=>'conflict'),
+    array('entity_type'=>'product','entity_id'=>101,'code'=>'group_y','severity'=>'medium')
+);
+$group_model = TCV_Pro_Corrections::model('audit','products-local.jsonl','group_x',0);
+check( ! is_wp_error($group_model) && array(102) === array_column($group_model['response_template']['products'],'product_id') && 'group_x' === $group_model['local_audit']['group'] && 1 === count($group_model['local_audit']['pending_findings']), 'group model includes only pending product and its evidence' );
+check( array(102) === $select->invoke(null,'audit','products-local.jsonl','group_x',0) && array(101) === $select->invoke(null,'audit','products-local.jsonl','group_y',0), 'external import scope bound to the selected group' );
+check( is_wp_error(TCV_Pro_Corrections::model('audit','products-local.jsonl','unknown',0)), 'unknown group rejected' );
 Fixture_Auditor_Runner::$report['source_run_id'] = 'new-run';
 check( array() === $select->invoke( null, 'audit', 'products-local.jsonl' ), 'new audit invalidates earlier native preview scope' );
 check( $initial === serialize( $GLOBALS['state'] ), 'native model and scope checks are read-only' );

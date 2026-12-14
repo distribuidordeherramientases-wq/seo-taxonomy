@@ -41,7 +41,7 @@
     async function download(original, signal) {
         if (!window.crypto || !window.crypto.subtle) fail('HTTPS / SHA-256');
         const start = await request(original, 'start', {}, signal);
-        if (!validNumber(start.total) || !validNumber(start.ceiling) || !start.document || !start.document.manifest || !start.sections) fail('manifest');
+        if (!validNumber(start.total) || !validNumber(start.ceiling) || !validNumber(start.batch_size) || start.batch_size < 1 || start.batch_size > 100 || !start.document || !start.document.manifest || !start.sections) fail('manifest');
         const chunks = [];
         let cursor = 0, count = 0;
         progress.max = Math.max(start.total, 1);
@@ -51,7 +51,7 @@
             let done = false;
             while (!done) {
                 const page = await request(original, 'page', {ceiling:start.ceiling, after:cursor}, signal);
-                if (!validNumber(page.count) || page.count > 50 || !validNumber(page.cursor) || page.cursor > start.ceiling || typeof page.rows !== 'string' || typeof page.done !== 'boolean') fail('page');
+                if (!validNumber(page.count) || page.count > start.batch_size || !validNumber(page.cursor) || page.cursor > start.ceiling || typeof page.rows !== 'string' || typeof page.done !== 'boolean') fail('page');
                 const rows = JSON.parse(page.rows);
                 if (!Array.isArray(rows) || rows.length !== page.count || (page.count === 0 && !page.done)) fail('count');
                 let last = cursor;

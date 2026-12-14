@@ -62,6 +62,7 @@ require dirname( __DIR__ ) . '/includes/class-tcv-extractor.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-classifier.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-local-enrichment.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-classifier-batch.php';
+require dirname( __DIR__, 2 ) . '/auditor/includes/class-export-store.php';
 
 function tcv_local_assert( $ok, $message ) {
     if ( ! $ok ) {
@@ -171,14 +172,53 @@ $rel = $by_code['product_linguistic_relations_missing'];
 tcv_local_assert( 'local_available' === $rel['local_enrichment']['state'] && 'relations' === $rel['local_enrichment']['action'], 'typed actionable relation finding' );
 tcv_local_assert( false !== strpos( $rel['evidence'], 'Verbo: taladrar' ) && false !== strpos( $rel['evidence'], 'Sustantivo relacionado:' ), 'report explains the missing words and relation kinds' );
 $rel['task_id'] = 'tc-aud-0123456789abcdef0123';
+$approval_report = array( 'completed_gmt' => '2026-12-14 20:00:00', 'source_run_id' => 'fixture', 'processed' => 1, 'findings_sample' => $findings );
+$entries = TCV_Local_Enrichment::approval_entries( $findings );
+$relation_entries = array_filter( $entries, static function ( $entry ) { return 'relations' === $entry['action']; } );
+$one_key = key( $relation_entries );
+$run = TCV_Local_Enrichment::approval_run( $approval_report );
+$selected = TCV_Local_Enrichment::approval_selection( $approval_report, $run, array( $one_key ) );
+tcv_local_assert( array( 138763 => array( 'relations' => array( $one_key => true ) ) ) === $selected, 'approval resolves the exact selected proposal, not the action group' );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection( $approval_report, str_repeat( '0', 64 ), array( $one_key ) ) &&
+    ! TCV_Local_Enrichment::approval_selection( $approval_report, $run, array( str_repeat( '0', 64 ) ) ), 'unknown or stale approvals fail closed' );
+tcv_local_assert( TCV_Local_Enrichment::approval_matches( 138763, $selected[138763], $findings ) &&
+    ! TCV_Local_Enrichment::approval_matches( 7, $selected[138763], $findings ), 'exact approval only authorizes the displayed product' );
+$changed_report = $approval_report;
+$changed_report['findings_sample'] = array();
+tcv_local_assert( $run !== TCV_Local_Enrichment::approval_run( $changed_report ), 'approve-all fingerprint also binds the exact visible set' );
 ob_start();
-TCV_Local_Enrichment::render_plan_action( $rel, array() );
+TCV_Local_Enrichment::render_plan_action( $rel, $approval_report );
 $html = ob_get_clean();
-tcv_local_assert( false !== strpos( $html, 'name="local_search" value="138763"' ) && false !== strpos( $html, 'name="local_action" value="relations"' ) && false !== strpos( $html, 'name="local_rows" value="1"' ) && false !== strpos( $html, 'name="apply_safe" value="1"' ), 'row button executes only the selected product and action' );
+tcv_local_assert( false !== strpos( $html, 'name="local_approved[]" value="' . $one_key . '"' ) && false !== strpos( $html, 'value="start_local_approved"' ) && false !== strpos( $html, 'name="local_confirm"' ), 'row approval is explicit and bound to persisted proposal' );
 ob_start();
-TCV_Local_Enrichment::render_plan_action( $by_code['product_local_attributes'], array() );
+TCV_Local_Enrichment::render_plan_action( $by_code['product_local_attributes'], $approval_report );
 $html = ob_get_clean();
-tcv_local_assert( false !== strpos( $html, 'name="local_action" value="attributes"' ) && false !== strpos( $html, 'name="apply_safe" value="1"' ), 'attributes button uses the conservative automatic policy' );
+tcv_local_assert( false === strpos( $html, 'local_approved' ) && 'manual_review' === $by_code['product_local_attributes']['local_enrichment']['state'] &&
+    false === $attrs[0]['approval_eligible'], 'text extraction without exact native evidence is review only' );
+ob_start();
+TCV_Local_Enrichment::render_local_approval( $approval_report );
+$html = ob_get_clean();
+tcv_local_assert( false !== strpos( $html, 'name="local_approve_all" value="1"' ) && false !== strpos( $html, $run ), 'block approval binds the displayed set and requires confirmation' );
+$group = 'product_linguistic_relations_missing';
+$group_window = TCV_Local_Enrichment::approval_window( $approval_report, $group );
+$group_run = TCV_Local_Enrichment::approval_run( $approval_report, $group );
+$group_selected = TCV_Local_Enrichment::approval_selection( $approval_report, $group_run, array(), $group, 0, true );
+tcv_local_assert( array('relations') === array_keys($group_selected[138763]) && count($group_window['entries']) === count($group_selected[138763]['relations']), 'approve-all only approves the selected actual rule group' );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection($approval_report,$group_run,array(), 'product_local_unit_normalization',0,true), 'group and exact window are bound to approval fingerprint' );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection($approval_report,$group_run,array(),$group,200,true), 'page cannot be changed after approval' );
+tcv_local_assert( TCV_Local_Enrichment::proposal_key(1,'attributes',array('value'=>1.0)) === TCV_Local_Enrichment::proposal_key(1,'attributes',array('value'=>1)), 'integral values remain identical across persisted JSON round trip' );
+$wpdb_saved = clone $wpdb;
+$GLOBALS['tcv_test_inspection'] = static function ( $id ) {
+    return array( 'provider'=>'auditor','quality'=>array('score'=>92),'findings'=>TCV_Local_Enrichment::audit_findings(array(),$id,'Taladro') );
+};
+$job = array( 'id'=>'approved-exact', 'workflow'=>'audit_improve', 'local_actions'=>array('relations','classification','attributes','normalization'), 'mode'=>'safe', 'approved_local'=>$selected );
+$one_result = TCV_Local_Enrichment::process(138763,$job);
+tcv_local_assert( 1 === $one_result['applied'] && 1 === $wpdb->relation_writes && 0 === $wpdb->proposal_writes && array('relations') === $one_result['actions'], 'only the one explicitly approved relation is applied and verified' );
+$job['id'] = 'approved-stale';
+$stale_result = TCV_Local_Enrichment::process(138763,$job);
+tcv_local_assert( 0 === $stale_result['applied'] && 1 === $wpdb->relation_writes && 'approved_proposal_changed_or_unavailable' === $stale_result['audit']['block_reason'], 'stale approval never applies another newly calculated candidate' );
+$wpdb = $wpdb_saved;
+unset( $GLOBALS['tcv_test_inspection'] );
 $preview = TCV_Classifier::analyze_product( 138763, array( 'labels', 'attributes' ), true, false );
 tcv_local_assert( ! is_wp_error( $preview ) && 0 === $wpdb->proposal_writes, 'classifier preview has no persistence' );
 $prepared = TCV_Classifier::analyze_product( 138763, array( 'labels', 'attributes' ), true, true );

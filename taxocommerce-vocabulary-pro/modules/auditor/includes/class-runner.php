@@ -571,6 +571,12 @@ final class Runner {
         $state['finding_count']++;
         $state['severity_counts'][ $severity ]++;
         $state['rule_counts'][ $code ] = absint( $state['rule_counts'][ $code ] ?? 0 ) + 1;
+        if ( 'product' === ( $row['entity_type'] ?? '' ) ) {
+            if ( ! isset( $state['review_group_counts'] ) ) {
+                $state['review_group_counts'] = array();
+            }
+            Export_Store::count_group( $state['review_group_counts'], $row );
+        }
         $state['priority_counts'][ $priority ] = absint( $state['priority_counts'][ $priority ] ?? 0 ) + 1;
         $state['action_class_counts'][ $action_class ] = absint( $state['action_class_counts'][ $action_class ] ?? 0 ) + 1;
         $state['status_counts'][ $status ] = absint( $state['status_counts'][ $status ] ?? 0 ) + 1;
@@ -793,6 +799,7 @@ final class Runner {
             'entities_to_review' => $state['entities_to_review'] ?? count( (array) ( $state['finding_entities'] ?? array() ) ),
             'severity_counts' => $state['severity_counts'],
             'rule_counts'     => $state['rule_counts'],
+            'review_group_counts' => (array) ( $state['review_group_counts'] ?? array() ),
             'priority_counts' => $state['priority_counts'],
             'action_class_counts' => (array) ( $state['action_class_counts'] ?? array() ),
             'status_counts'    => (array) ( $state['status_counts'] ?? array() ),
@@ -969,7 +976,9 @@ final class Runner {
 
     /** A completed small legacy run can be restored without touching products or rerunning the audit. */
     public static function publish_combined( $job ) {
-        if ( 'audit_improve' !== ( $job['workflow'] ?? '' ) || 'completed' !== ( $job['status'] ?? '' ) ||
+        // A partial approved correction must not replace the source audit:
+        // other groups and externally prepared solutions still reference it.
+        if ( ! empty( $job['approved_audit_run'] ) || 'audit_improve' !== ( $job['workflow'] ?? '' ) || 'completed' !== ( $job['status'] ?? '' ) ||
             empty( $job['id'] ) || empty( $job['updated_at'] ) || absint( $job['processed'] ?? 0 ) !== absint( $job['total'] ?? 0 ) ) {
             return false;
         }
@@ -1031,12 +1040,24 @@ final class Runner {
         $codes = array( 'product_local_classification_conflict', 'product_attribute_title_conflict', 'product_tag_numeric_conflict',
             'product_title_excerpt_drift', 'product_description_identity_drift', 'product_description_alignment_weak',
             'product_tag_identity_drift', 'product_semantic_groups_missing', 'product_peer_attribute_rare',
-            'product_peer_attribute_missing', 'product_peer_label_rare' );
+            'product_peer_attribute_missing', 'product_peer_label_rare', 'product_local_classification',
+            'product_local_attributes', 'product_local_unit_review' );
         $ids = array();
         foreach ( (array) ( $report['findings_sample'] ?? array() ) as $finding ) {
-            if ( 'product' !== ( $finding['entity_type'] ?? '' ) || ! in_array( $finding['code'] ?? '', $codes, true ) ||
-                'info' === ( $finding['severity'] ?? '' ) || 'local_available' === ( $finding['local_enrichment']['state'] ?? '' ) ) {
+            $local = $finding['local_enrichment'] ?? array();
+            $state = $local['state'] ?? '';
+            $code = $finding['code'] ?? '';
+            if ( 'product' !== ( $finding['entity_type'] ?? '' ) || ! in_array( $code, $codes, true ) ||
+                'source_unavailable' === $state || ( 'info' === ( $finding['severity'] ?? '' ) && ! ( 'product_local_unit_review' === $code && 'manual_review' === $state ) ) ) {
                 continue;
+            }
+            if ( 'local_available' === $state ) {
+                // A finding may contain both verified and doubtful candidates.
+                // Legacy findings never imply uncertainty or approval from a missing flag.
+                if ( 'exact_local_v1' !== ( $local['approval_policy'] ?? '' ) ||
+                    ! in_array( false, array_column( (array) ( $local['proposals'] ?? array() ), 'approval_eligible' ), true ) ) {
+                    continue;
+                }
             }
             $id = absint( $finding['entity_id'] ?? 0 );
             if ( $id && ! in_array( $id, $ids, true ) ) {

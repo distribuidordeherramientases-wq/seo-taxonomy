@@ -70,7 +70,7 @@ class SupplierFixtureDB {
 		foreach ( $GLOBALS['catalog'] as $owner => $values ) {
 			foreach ( $values as $i => $value ) {
 				$row_id = $owner * 10 + $i;
-				if ( $owner === $args[1] || ( 0 === $owner && $row_id === $args[2] ) ) { $result[] = array( 'id' => $row_id, 'imagenes' => $value ); }
+				if ( ( $owner === $args[1] || ( 0 === $owner && $row_id === $args[2] ) ) && ( ! in_array( $owner, array( 107, 108 ), true ) || 1 === $args[3] ) ) { $result[] = array( 'id' => $row_id, 'imagenes' => $value ); }
 			}
 		}
 		if ( 700 === $args[2] && false !== strpos( $query, 'object_id IS NULL OR object_id = 0' ) ) { $result[] = array( 'id' => 700, 'imagenes' => '{"gallery":[{"url":"https://example.test/forward.png"}]}' ); }
@@ -81,7 +81,10 @@ class SupplierFixtureDB {
 		if ( 0 === strpos( $query, 'SHOW COLUMNS' ) ) {
 			return 'wp_seo_supplier_images' === $args[0] ? array( 'id', 'product_id', 'status', 'image_url', 'is_primary', 'position' ) : array( 'id', 'object_id', 'estado_seleccion', 'imagenes' );
 		}
-		if ( false !== strpos( $query, 'SELECT image_url' ) ) { return $GLOBALS['registered'][ $args[2] ] ?? array(); }
+		if ( false !== strpos( $query, 'SELECT image_url' ) ) {
+			$active = $GLOBALS['registered'][ $args[2] ] ?? array();
+			return 1 === ( $args[4] ?? 0 ) ? array_merge( $active, $GLOBALS['inactive'][ $args[2] ] ?? array() ) : $active;
+		}
 		if ( false !== strpos( $query, 'SELECT imagenes' ) ) { return $GLOBALS['catalog'][ $args[1] ] ?? array(); }
 		throw new RuntimeException( 'Unexpected SQL: ' . $query );
 	}
@@ -91,9 +94,9 @@ function verify_supplier( $condition, $message ) {
 	echo 'PASS: ' . $message . PHP_EOL;
 }
 $GLOBALS['wpdb'] = new SupplierFixtureDB();
-$GLOBALS['products'] = array_fill_keys( range( 101, 106 ), true );
+$GLOBALS['products'] = array_fill_keys( range( 101, 110 ), true );
 $GLOBALS['thumbnails'] = array( 103 => 777 );
-$GLOBALS['meta'] = array( 106 => array( '_seo_proveedor_catalogo_id' => 700 ) );
+$GLOBALS['meta'] = array( 106 => array( '_seo_proveedor_catalogo_id' => 700 ), 110 => array( '_seo_proveedor_catalogo_id' => 1070 ) );
 $GLOBALS['calls'] = array();
 $GLOBALS['attachments'] = array();
 $GLOBALS['registered'] = array(
@@ -101,9 +104,12 @@ $GLOBALS['registered'] = array(
 	103 => array( 'https://example.test/not-needed.png' ),
 	105 => array( 'https://example.test/blocked-a.png', 'https://example.test/blocked-b.png', 'https://example.test/blocked-c.png', 'https://example.test/blocked-d.png' ),
 );
+$GLOBALS['inactive'] = array( 109 => array( 'https://example.test/inactive.png' ) );
 $GLOBALS['catalog'] = array(
 	101 => array( '["https://example.test/html-inventory.png","https://example.test/good-inventory.png"]' ),
 	102 => array( '["https://example.test/blocked-inventory.png","https://example.test/good-catalog.png"]' ),
+	107 => array( '["https://example.test/other-state.png"]' ),
+	108 => array( '["https://example.test/forbidden-other-state.png"]' ),
 );
 require dirname( __DIR__ ) . '/includes/class-taxocommerce-images-assignment.php';
 try {
@@ -140,6 +146,17 @@ try {
 	verify_supplier( true === $selected && ! empty( $GLOBALS['thumbnails'][106] ) && count( $GLOBALS['calls'] ) === $count + 2, 'selected alternate is assigned locally without retrying blocked URL' );
 	$existing = TaxoCommerce_Images_Assignment::assign_from_supplier( 106, hash( 'sha256', 'https://example.test/forward.png' ) );
 	verify_supplier( is_wp_error( $existing ) && count( $GLOBALS['calls'] ) === $count + 2, 'manual selection never replaces existing featured image' );
+	verify_supplier( array() === TaxoCommerce_Images_Assignment::supplier_urls( 107 ), 'Legacy commercial-state filter unchanged' );
+	verify_supplier( array( 'https://example.test/other-state.png' ) === TaxoCommerce_Images_Assignment::assignment_supplier_urls( 107 ), 'Assignment sees exact catalogue regardless of commercial state' );
+	verify_supplier( array( 'https://example.test/other-state.png' ) === TaxoCommerce_Images_Assignment::assignment_supplier_urls( 107, true ), 'Manual link visible independently of commercial state' );
+	verify_supplier( array() === TaxoCommerce_Images_Assignment::supplier_urls( 109 ) && array() === TaxoCommerce_Images_Assignment::assignment_supplier_urls( 109 ), 'Inactive registry remains excluded from legacy and automatic assignment' );
+	verify_supplier( array( 'https://example.test/inactive.png' ) === TaxoCommerce_Images_Assignment::assignment_supplier_urls( 109, true ), 'Inactive registered URL visible for explicit manual selection' );
+	verify_supplier( array() === TaxoCommerce_Images_Assignment::assignment_supplier_urls( 110, true ), 'Conflicting forward catalogue ownership never leaks URLs' );
+	$before = count( $GLOBALS['calls'] );
+	$failed_state = $method->invoke( null, 108 );
+	verify_supplier( is_wp_error( $failed_state ) && 403 === ( $failed_state->get_error_data()['http_status'] ?? 0 ), 'Existing catalogue URL with HTTP failure is not misreported as missing' );
+	verify_supplier( array( 'https://example.test/forbidden-other-state.png' ) === TaxoCommerce_Images_Assignment::assignment_supplier_urls( 108, true ), 'Manual URL remains visible after HTTP failure' );
+	verify_supplier( true === TaxoCommerce_Images_Assignment::assign_from_supplier( 109, hash( 'sha256', 'https://example.test/inactive.png' ) ) && count( $GLOBALS['calls'] ) === $before + 2, 'Explicit same-product inactive URL can be imported with normal safety checks' );
 } finally {
 	foreach ( glob( ABSPATH . '*' ) as $item ) {
 		if ( is_dir( $item ) ) {

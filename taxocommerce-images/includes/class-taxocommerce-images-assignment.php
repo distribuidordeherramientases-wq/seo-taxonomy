@@ -902,11 +902,28 @@ final class TaxoCommerce_Images_Assignment {
 	 * @return string[] Candidate URLs, ordered and deduplicated for the exact product.
 	 */
 	public static function supplier_urls( $id ) {
+		return self::resolve_supplier_urls( $id, false, false );
+	}
+
+	/**
+	 * Assignment only: read the exact linked catalogue independently of its
+	 * commercial state. Explicit manual review can also show inactive registry
+	 * URLs; automatic imports retain the active-registry policy.
+	 *
+	 * @param int  $id Product ID.
+	 * @param bool $manual Include inactive registered URLs for manual selection.
+	 * @return string[]
+	 */
+	public static function assignment_supplier_urls( $id, $manual = false ) {
+		return self::resolve_supplier_urls( $id, true, (bool) $manual );
+	}
+
+	private static function resolve_supplier_urls( $id, $all_catalog_states, $include_inactive ) {
 		$id = absint( $id );
 		if ( ! $id ) { return array(); }
 		$schema = self::supplier_image_schema();
 		$registered = array();
-		$catalog_rows = self::catalog_image_rows( $id );
+		$catalog_rows = self::catalog_image_rows( $id, $all_catalog_states );
 		if ( $schema ) {
 			global $wpdb;
 			$order = array();
@@ -919,10 +936,10 @@ final class TaxoCommerce_Images_Assignment {
 			foreach ( $schema['keys'] as $key ) {
 				if ( 'object_id' === $key && in_array( 'product_id', $schema['keys'], true ) ) {
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed optional predicate and allowlisted SQL ordering; all input values are prepared.
-					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s AND (product_id IS NULL OR product_id = 0)' . $order_sql, $schema['table'], $key, $id, 'active', '^[[:space:]]*https?://' ) );
+					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND (status = %s OR %d = 1) AND image_url REGEXP %s AND (product_id IS NULL OR product_id = 0)' . $order_sql, $schema['table'], $key, $id, 'active', (int) $include_inactive, '^[[:space:]]*https?://' ) );
 				} else {
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed schema-key identifier and allowlisted SQL ordering; all input values are prepared.
-					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND status = %s AND image_url REGEXP %s' . $order_sql, $schema['table'], $key, $id, 'active', '^[[:space:]]*https?://' ) );
+					$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE %i = %d AND (status = %s OR %d = 1) AND image_url REGEXP %s' . $order_sql, $schema['table'], $key, $id, 'active', (int) $include_inactive, '^[[:space:]]*https?://' ) );
 				}
 				foreach ( (array) $rows as $url ) {
 					$url = trim( (string) $url );
@@ -934,10 +951,10 @@ final class TaxoCommerce_Images_Assignment {
 				foreach ( $catalog_rows as $row ) {
 					if ( in_array( 'object_id', $schema['keys'], true ) ) {
 						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed predicates and allowlisted SQL ordering; all values are prepared.
-						$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE catalog_row_id = %d AND (product_id IS NULL OR product_id = 0 OR product_id = %d) AND (object_id IS NULL OR object_id = 0 OR object_id = %d) AND status = %s AND image_url REGEXP %s' . $order_sql, $schema['table'], absint( $row['id'] ), $id, $id, 'active', '^[[:space:]]*https?://' ) );
+						$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE catalog_row_id = %d AND (product_id IS NULL OR product_id = 0 OR product_id = %d) AND (object_id IS NULL OR object_id = 0 OR object_id = %d) AND (status = %s OR %d = 1) AND image_url REGEXP %s' . $order_sql, $schema['table'], absint( $row['id'] ), $id, $id, 'active', (int) $include_inactive, '^[[:space:]]*https?://' ) );
 					} else {
 						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Fixed predicates and allowlisted SQL ordering; all values are prepared.
-						$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE catalog_row_id = %d AND (product_id IS NULL OR product_id = 0 OR product_id = %d) AND status = %s AND image_url REGEXP %s' . $order_sql, $schema['table'], absint( $row['id'] ), $id, 'active', '^[[:space:]]*https?://' ) );
+						$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT image_url FROM %i WHERE catalog_row_id = %d AND (product_id IS NULL OR product_id = 0 OR product_id = %d) AND (status = %s OR %d = 1) AND image_url REGEXP %s' . $order_sql, $schema['table'], absint( $row['id'] ), $id, 'active', (int) $include_inactive, '^[[:space:]]*https?://' ) );
 					}
 					foreach ( (array) $rows as $url ) {
 						$url = trim( (string) $url );
@@ -964,7 +981,7 @@ final class TaxoCommerce_Images_Assignment {
 	 * Read accepted inventory rows linked by either direction of the exact ID.
 	 * An explicit forward link must not override another product's ownership.
 	 */
-	private static function catalog_image_rows( $id ) {
+	private static function catalog_image_rows( $id, $all_states = false ) {
 		global $wpdb;
 		static $available = null;
 		$table = $wpdb->prefix . 'seo_proveedores_productos';
@@ -982,8 +999,8 @@ final class TaxoCommerce_Images_Assignment {
 		$selected = absint( get_post_meta( $id, '_seo_proveedor_catalogo_id', true ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Exact indexed product/catalog relationship, never another product's row.
 		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT id, imagenes FROM %i WHERE (object_id = %d OR (id = %d AND (object_id IS NULL OR object_id = 0))) AND estado_seleccion IN ('aceptado','publicado','actualizar') ORDER BY (id = %d) DESC, id DESC",
-			$table, absint( $id ), $selected, $selected
+			"SELECT id, imagenes FROM %i WHERE (object_id = %d OR (id = %d AND (object_id IS NULL OR object_id = 0))) AND (estado_seleccion IN ('aceptado','publicado','actualizar') OR %d = 1) ORDER BY (id = %d) DESC, id DESC",
+			$table, absint( $id ), $selected, (int) $all_states, $selected
 		), ARRAY_A );
 		return is_array( $rows ) && ! $wpdb->last_error ? $rows : array();
 	}
@@ -1036,7 +1053,7 @@ final class TaxoCommerce_Images_Assignment {
 		if ( ! self::editable_target( 'product', $id ) || ! current_user_can( 'upload_files' ) || self::has_image( 'product', $id ) ) {
 			return new WP_Error( 'tci_supplier_permission', 'No se puede importar la imagen de este producto.' );
 		}
-		$urls = self::supplier_urls( $id );
+		$urls = self::assignment_supplier_urls( $id, '' !== $selection );
 		if ( ! $urls ) { return new WP_Error( 'tci_supplier_missing', 'Sin imagen activa del proveedor.' ); }
 		if ( '' !== $selection ) {
 			$urls = array_values( array_filter( $urls, static function ( $url ) use ( $selection ) {
