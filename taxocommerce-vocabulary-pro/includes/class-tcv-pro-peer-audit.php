@@ -126,7 +126,10 @@ final class TCV_Pro_Peer_Audit {
             }
             $evidence = $details;
             $evidence['deviations'] = $rows;
-            $findings[] = self::finding( $id, $title, $code, 'medium', implode( '; ', $parts ), __( 'Contrastar con la ficha original. Una excepción estadística no demuestra un error.', 'taxocommerce-vocabulary-pro' ), $evidence );
+            // Rarity is a comparison signal, not a defect or an instruction to
+            // remove legitimate differentiators (e.g. a valid speed or platform).
+            $severity = 'product_peer_attribute_missing' === $code ? 'medium' : 'info';
+            $findings[] = self::finding( $id, $title, $code, $severity, implode( '; ', $parts ), __( 'Contrastar con la ficha original. Una excepción estadística no demuestra un error.', 'taxocommerce-vocabulary-pro' ), $evidence );
         }
         return $findings;
     }
