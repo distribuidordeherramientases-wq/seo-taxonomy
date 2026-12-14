@@ -144,6 +144,36 @@ final class Export_Store {
         return $complete && $count === absint( $report['finding_count'] ?? 0 );
     }
 
+    /**
+     * Group the saved findings by rule. Counts refer to the whole run; examples
+     * are explicitly bounded and never imply identical fixes for every entity.
+     */
+    public static function proposal_groups( $report ) {
+        $groups = array();
+        foreach ( (array) ( $report['rule_counts'] ?? array() ) as $code => $count ) {
+            $groups[ $code ] = array( 'code' => (string) $code, 'finding_count' => absint( $count ), 'sample_count' => 0, 'examples' => array() );
+        }
+        foreach ( (array) ( $report['findings_sample'] ?? array() ) as $row ) {
+            $code = (string) ( $row['code'] ?? '' );
+            if ( '' === $code ) {
+                continue;
+            }
+            if ( ! isset( $groups[ $code ] ) ) {
+                $groups[ $code ] = array( 'code' => $code, 'finding_count' => null, 'sample_count' => 0, 'examples' => array() );
+            }
+            ++$groups[ $code ]['sample_count'];
+            if ( count( $groups[ $code ]['examples'] ) < 3 ) {
+                $groups[ $code ]['examples'][] = $row;
+            }
+        }
+        uasort( $groups, static function ( $a, $b ) {
+            $a_priority = (string) ( $a['examples'][0]['priority'] ?? 'P9' );
+            $b_priority = (string) ( $b['examples'][0]['priority'] ?? 'P9' );
+            return strcmp( $a_priority, $b_priority ) ?: ( ( $b['finding_count'] ?? 0 ) <=> ( $a['finding_count'] ?? 0 ) ) ?: strcmp( $a['code'], $b['code'] );
+        } );
+        return array_values( $groups );
+    }
+
     /** Export saved view data without rerunning the audit or loading the full queue into RAM. */
     public static function view_data( $scope, $view, $report, $extra = array() ) {
         $data = array(
@@ -194,6 +224,9 @@ final class Export_Store {
                 $data['sample_only'] = true;
                 $data['extension_payload_available'] = false;
                 break;
+        }
+        if ( 'products' === $scope && in_array( $view, array( 'summary', 'plan', 'findings' ), true ) ) {
+            $data['proposal_groups'] = self::proposal_groups( $report );
         }
         return $data;
     }
@@ -333,6 +366,9 @@ final class Export_Store {
                 'rule_counts'      => (array) ( $report['rule_counts'] ?? array() ),
             ),
         );
+        if ( 'products' === $scope ) {
+            $extras['proposal_groups'] = self::proposal_groups( $report );
+        }
         foreach ( $extras as $key => $value ) {
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Pre-encoded application/json stream; HTML escaping invalidates JSON syntax.
             echo ",\n" . self::encode( (string) $key ) . ': ' . self::encode( $value );
