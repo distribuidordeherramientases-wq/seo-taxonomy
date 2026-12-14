@@ -1226,7 +1226,7 @@ final class TaxoCommerce_Dependiente_Academy {
             $percent=(float)($step['percent']??0);
             self::save(array(
                 'last_message'=>sprintf(
-                    'L%d · examen de calidad: %d / %d casos evaluados · %.1f%% · Top8 provisional %d · fallos provisionales %d.',
+                    2 === $lesson ? 'L%d · auditoría de inventario: %d / %d casos evaluados · %.1f%% · íntegros %d · fallos provisionales %d.' : 'L%d · examen de calidad: %d / %d casos evaluados · %.1f%% · Top8 provisional %d · fallos provisionales %d.',
                     $lesson,$evaluated,$total,$percent,absint($step['pass_top8']??0),absint($step['failed']??0)
                 ),
             ));
