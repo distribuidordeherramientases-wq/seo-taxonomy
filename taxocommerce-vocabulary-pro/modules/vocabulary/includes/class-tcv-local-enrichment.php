@@ -149,12 +149,20 @@ final class TCV_Local_Enrichment {
         } catch ( Throwable $exception ) {
             $preview = new WP_Error( 'tcv_local_diagnosis_error', __( 'No se pudo completar el diagnóstico local.', 'taxocommerce-vocabulary-pro' ) );
         }
+        if ( ! is_wp_error( $preview ) ) {
+            $preview['attributes'] = self::audit_attribute_candidates( $preview['attributes'], $id, $concepts );
+        }
         if ( self::$capture_product_id === $id ) {
             self::$captured_analysis = $preview;
         }
         if ( is_wp_error( $preview ) ) {
             $findings[] = self::finding( 'product_local_diagnosis_unavailable', 'info', $id, $title, $preview->get_error_code(),
                 __( 'No se pudo completar el diagnóstico local.', 'taxocommerce-vocabulary-pro' ), 'source_unavailable' );
+            $missing = array_intersect( self::missing_groups( $concepts ), array( 'tipo', 'rol', 'aplicacion' ) );
+            if ( $missing ) {
+                $findings[] = self::finding( 'product_semantic_groups_missing', 'low', $id, $title, implode( ', ', $missing ),
+                    __( 'Faltan grupos sin una propuesta local respaldada. Revisar la fuente o solicitar ayuda externa.', 'taxocommerce-vocabulary-pro' ), 'needs_evidence' );
+            }
         } else {
             if ( ! empty( $preview['labels'] ) ) {
                 $proposals = array();
@@ -166,7 +174,11 @@ final class TCV_Local_Enrichment {
                     'local_available', 'classification', $proposals );
             }
             $missing = array_intersect( self::missing_groups( $concepts ), array( 'tipo', 'rol', 'aplicacion' ) );
-            $unresolved = array_values( array_diff( $missing, array_column( $preview['labels'], 'group' ) ) );
+            // A doubtful candidate does not fill a required semantic group.
+            $backed = array_filter( $proposals ?? array(), static function ( $candidate ) {
+                return ! empty( $candidate['approval_eligible'] );
+            } );
+            $unresolved = array_values( array_diff( $missing, array_column( $backed, 'group' ) ) );
             if ( $unresolved ) {
                 $findings[] = self::finding( 'product_semantic_groups_missing', 'low', $id, $title, implode( ', ', $unresolved ),
                     __( 'Faltan grupos sin una propuesta local respaldada. Revisar la fuente o solicitar ayuda externa.', 'taxocommerce-vocabulary-pro' ), 'needs_evidence' );
@@ -235,6 +247,15 @@ final class TCV_Local_Enrichment {
                 __( 'No se pudo consultar el maestro de relaciones lingüísticas.', 'taxocommerce-vocabulary-pro' ), 'source_unavailable' );
         }
         $units = self::normalize_attributes( $id, false );
+        if ( ! empty( $units['context_review'] ) ) {
+            $parts = array();
+            foreach ( $units['context_review'] as $candidate ) {
+                $parts[] = $candidate['attribute'] . ': ' . $candidate['value'] . ' [' . $candidate['reason'] . ']';
+            }
+            $findings[] = self::finding( 'product_local_attribute_context_review', 'low', $id, $title, implode( '; ', $parts ),
+                __( 'Contrastar con la ficha original. Una excepción estadística no demuestra un error.', 'taxocommerce-vocabulary-pro' ),
+                'manual_review', '', $units['context_review'] );
+        }
         if ( 'source_unavailable' === $units['status'] ) {
             $findings[] = self::finding( 'product_local_units_unavailable', 'info', $id, $title, 'canonical_attributes',
                 __( 'No se pudo consultar el maestro de atributos.', 'taxocommerce-vocabulary-pro' ), 'source_unavailable' );
@@ -326,7 +347,12 @@ final class TCV_Local_Enrichment {
     private static function describe_units( $proposals ) {
         $out = array();
         foreach ( $proposals as $candidate ) {
-            $out[] = $candidate['nombre'] . ': [' . $candidate['unidad'] . '] → [' . $candidate['proposed_unit'] . ']';
+            if ( array_key_exists( 'proposed_number', $candidate ) ) {
+                $number = null === $candidate['proposed_number'] ? '?' : $candidate['proposed_number'] . ( null === $candidate['proposed_max'] ? '' : '–' . $candidate['proposed_max'] );
+                $out[] = $candidate['nombre'] . ': [' . $candidate['valor_texto'] . '] → [' . $number . ' ' . $candidate['proposed_unit'] . ']';
+            } else {
+                $out[] = $candidate['nombre'] . ': [' . $candidate['unidad'] . '] → [' . $candidate['proposed_unit'] . ']';
+            }
         }
         return implode( '; ', $out );
     }
@@ -390,25 +416,129 @@ final class TCV_Local_Enrichment {
         return $out;
     }
 
-    /** Only unambiguous whitespace normalization, with an explicit opt-in. */
+    /** Auditor's own context gate. Native named evidence remains reviewable.
+     * A rejected extraction is not evidence that the actual source is wrong.
+     */
+    public static function context_rejection( $candidate, $raw, $concepts ) {
+        if ( 'native_named_attribute' === ( $candidate['source'] ?? '' ) || ! empty( $candidate['auto_safe'] ) ) {
+            return '';
+        }
+        $attribute = TCV_Extractor::normalize( $candidate['attribute'] ?? '' );
+        $value = TCV_Extractor::normalize( $candidate['value'] ?? '' );
+        if ( '' === $value ) {
+            return '';
+        }
+        $text = TCV_Extractor::normalize( $raw );
+        $types = array_values( array_filter( (array) $concepts, static function ( $concept ) {
+            return 'tipo' === ( $concept['semantic_group'] ?? '' );
+        } ) );
+        $drill = 1 === count( $types ) && in_array( TCV_Extractor::normalize( $types[0]['label'] ?? '' ), array( 'taladro', 'taladro percutor', 'taladradora' ), true );
+        if ( in_array( $attribute, array( 'talla', 'size' ), true ) && 'm' === $value && $drill &&
+            ! preg_match( '/\b(?:talla|size|taille|grosse|maat)\s*(?:de\s+)?m\b/u', $text ) &&
+            preg_match( '/(?:\bN\s*[·.×-]?\s*m\b|\b[A-Z]+\d+\s+M\s+\d+\b)/iu', $raw ) ) {
+            return 'size_unit_or_model_context';
+        }
+        if ( in_array( $attribute, array( 'par', 'torque' ), true ) && $drill && is_numeric( $candidate['value'] ?? null ) &&
+            0.0 === (float) $candidate['value'] && empty( $candidate['number_max'] ) && empty( $candidate['evidence']['number_max'] ) ) {
+            return 'zero_standalone_drill_torque';
+        }
+        if ( in_array( $attribute, array( 'material', 'materiau', 'werkstoff', 'materiaal' ), true ) ) {
+            $term = preg_quote( $value, '/' );
+            // Workpiece evidence is not manufacturing evidence. Keep mixed
+            // contexts and explicitly identified construction material for review.
+            $work = preg_match( '/\b(?:taladr(?:ar|ado|a|an)|perfor(?:ar|acion|ado|a)|atornill(?:ar|ado|a)|cort(?:ar|e|ado)|lij(?:ar|ado|a)|mecaniz(?:ar|ado|a))\s+(?:en|sobre|de)\s+(?:[a-z0-9]+\s+){0,4}' . $term . '\b/u', $text );
+            $made = preg_match( '/\b(?:fabricad[oa]s?|hech[oa]s?|construid[oa]s?|carcasa|cuerpo|material(?: de fabricacion)?)\s+(?:[a-z0-9]+\s+){0,3}' . $term . '\b/u', $text );
+            if ( $work && ! $made ) {
+                return 'workpiece_not_manufacturing_material';
+            }
+        }
+        return '';
+    }
+
+    private static function product_text( $id ) {
+        $post = get_post( $id );
+        return $post ? html_entity_decode( wp_strip_all_tags( $post->post_title . ' ' . $post->post_excerpt . ' ' . $post->post_content ), ENT_QUOTES, 'UTF-8' ) : '';
+    }
+
+    public static function audit_attribute_candidates( $candidates, $id, $concepts ) {
+        $raw = self::product_text( $id );
+        if ( '' === $raw || null === $concepts ) {
+            return $candidates;
+        }
+        return array_values( array_filter( $candidates, static function ( $candidate ) use ( $raw, $concepts ) {
+            return '' === self::context_rejection( $candidate, $raw, $concepts );
+        } ) );
+    }
+
+    /** Parse only a complete declared base-unit value, never a partial match.
+     * A range is preserved; ambiguous thousands separators and mixed units
+     * remain review-only. No unit guessing or conversion factors.
+     */
+    public static function numeric_text_value( $text, $unit, $type ) {
+        if ( ! in_array( $type, array( 'numero', 'rango' ), true ) || '' === $unit ) {
+            return null;
+        }
+        $decimal = '[+-]?[0-9]{1,14}(?:[.,][0-9]{1,6})?';
+        if ( ! preg_match( '/^\s*(' . $decimal . ')(?:\s*(?:–|—|-)\s*(' . $decimal . '))?\s*' . preg_quote( $unit, '/' ) . '\s*$/uD', $text, $matches ) ) {
+            return null;
+        }
+        $lo = ltrim( str_replace( ',', '.', $matches[1] ), '+' );
+        $hi = empty( $matches[2] ) && ( $matches[2] ?? '' ) !== '0' ? null : ltrim( str_replace( ',', '.', $matches[2] ), '+' );
+        // A single separator followed by three digits can denote thousands.
+        foreach ( array_filter( array( $lo, $hi ), static function ( $v ) { return null !== $v; } ) as $number ) {
+            if ( preg_match( '/^[+-]?[1-9][0-9]{0,2}\.[0-9]{3}$/D', $number ) ) {
+                return null;
+            }
+        }
+        if ( ( 'rango' === $type && null === $hi ) || ( null !== $hi && (float) $hi < (float) $lo ) ) {
+            return null;
+        }
+        return array( 'number' => $lo, 'number_max' => $hi );
+    }
+
+    /** Existing whitespace normalization plus explicit, exact numeric repair. */
     private static function normalize_attributes( $product_id, $apply, $approved = null ) {
         global $wpdb;
         $t = TCV_Schema::tables();
         $rows = $wpdb->get_results( $wpdb->prepare(
-            'SELECT p.id,p.atributo_id,p.unidad,p.valor_numero,a.nombre,a.unidad_base FROM %i p JOIN %i a ON a.id=p.atributo_id WHERE p.product_id=%d AND a.activo=1 ORDER BY p.id',
-            $t['product_att'], $t['attributes'], absint( $product_id )
+            'SELECT p.id,p.atributo_id,p.unidad,p.valor_numero,p.valor_numero_max,p.valor_texto,p.termino_id,p.valor_original,a.nombre,a.slug,a.tipo,a.unidad_base,te.nombre AS term_label FROM %i p JOIN %i a ON a.id=p.atributo_id LEFT JOIN %i te ON te.id=p.termino_id AND te.atributo_id=p.atributo_id WHERE p.product_id=%d AND a.activo=1 ORDER BY p.id',
+            $t['product_att'], $t['attributes'], $t['terms'], absint( $product_id )
         ), ARRAY_A );
         if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
             return array( 'status' => 'source_unavailable', 'proposals' => array() );
         }
         $out = array();
+        $context_review = array();
+        $raw = self::product_text( $product_id );
+        $concepts = self::concepts( $product_id );
         foreach ( $rows as $row ) {
             $old = (string) $row['unidad'];
             $base = (string) $row['unidad_base'];
-            if ( null === $row['valor_numero'] || '' === $base || $old === $base ) {
+            $current_value = $row['term_label'] ?? $row['valor_numero'] ?? $row['valor_texto'] ?? '';
+            $reason = '' === $raw ? '' : self::context_rejection( array(
+                'attribute' => $row['nombre'], 'value' => $current_value, 'number_max' => $row['valor_numero_max'] ?? null,
+            ), $raw, $concepts );
+            if ( '' !== $reason ) {
+                $context_review[] = array( 'target' => 'attribute', 'action' => 'remove', 'id' => absint( $row['id'] ),
+                    'attribute' => $row['nombre'], 'value' => $current_value, 'reason' => $reason, 'evidence' => $row['valor_original'] ?? $current_value,
+                    'approval_eligible' => false );
+                // Do not propose normalizing a value that itself needs review.
                 continue;
             }
-            $safe = trim( $old ) === $base;
+            $is_text = null === $row['valor_numero'] && in_array( $row['tipo'] ?? '', array( 'numero', 'rango' ), true ) &&
+                '' !== trim( (string) ( $row['valor_texto'] ?? '' ) );
+            if ( $is_text ) {
+                $parsed = self::numeric_text_value( (string) $row['valor_texto'], $base, $row['tipo'] );
+                $safe = null !== $parsed && null === ( $row['termino_id'] ?? null ) && null === ( $row['valor_numero_max'] ?? null ) &&
+                    ( '' === $old || trim( $old ) === $base );
+                $row['proposed_number'] = $parsed['number'] ?? null;
+                $row['proposed_max'] = $parsed['number_max'] ?? null;
+            } else {
+                if ( null === $row['valor_numero'] || '' === $base || $old === $base ) {
+                    continue;
+                }
+                $safe = trim( $old ) === $base;
+            }
             $row['proposed_unit'] = $base;
             $row['status'] = $safe ? 'pending_approval' : 'manual_verification';
             if ( null !== $approved ) {
@@ -418,14 +548,24 @@ final class TCV_Local_Enrichment {
                     continue;
                 }
             }
-            if ( $apply && $safe ) {
-                $updated = $wpdb->update( $t['product_att'], array( 'unidad' => $base ),
-                    array( 'id' => absint( $row['id'] ), 'product_id' => absint( $product_id ), 'unidad' => $old ), array( '%s' ), array( '%d', '%d', '%s' ) );
+            // New numeric repairs are never applied by legacy unselected jobs.
+            if ( $apply && $safe && ( ! $is_text || null !== $approved ) ) {
+                if ( $is_text ) {
+                    $updated = $wpdb->update( $t['product_att'], array( 'valor_texto' => null, 'valor_numero' => $row['proposed_number'],
+                        'valor_numero_max' => $row['proposed_max'], 'unidad' => $base ),
+                        array( 'id' => absint( $row['id'] ), 'product_id' => absint( $product_id ), 'atributo_id' => absint( $row['atributo_id'] ),
+                            'valor_texto' => $row['valor_texto'], 'valor_numero' => null, 'valor_numero_max' => null, 'termino_id' => null,
+                            'unidad' => $row['unidad'], 'valor_original' => $row['valor_original'] ),
+                        array( '%s', '%s', '%s', '%s' ), array( '%d', '%d', '%d', '%s', '%s', '%s', '%d', '%s', '%s' ) );
+                } else {
+                    $updated = $wpdb->update( $t['product_att'], array( 'unidad' => $base ),
+                        array( 'id' => absint( $row['id'] ), 'product_id' => absint( $product_id ), 'unidad' => $old ), array( '%s' ), array( '%d', '%d', '%s' ) );
+                }
                 $row['status'] = false === $updated ? 'error' : ( $updated ? 'applied' : 'changed_since_read' );
             }
             $out[] = $row;
         }
-        return array( 'status' => $out ? 'proposals' : 'no_normalization_found', 'proposals' => $out );
+        return array( 'status' => $out ? 'proposals' : 'no_normalization_found', 'proposals' => $out, 'context_review' => $context_review );
     }
 
     /**
@@ -555,7 +695,11 @@ final class TCV_Local_Enrichment {
         }
         if ( ! is_array( $analysis ) || absint( $analysis['product_id'] ?? 0 ) !== absint( $id ) ||
             ! is_array( $analysis['labels'] ?? null ) || ! is_array( $analysis['attributes'] ?? null ) ) {
-            return TCV_Classifier::analyze_product( $id, $sections, true, false );
+            $analysis = TCV_Classifier::analyze_product( $id, $sections, true, false );
+            if ( ! is_wp_error( $analysis ) ) {
+                $analysis['attributes'] = self::audit_attribute_candidates( $analysis['attributes'], $id, self::concepts( $id ) );
+            }
+            return $analysis;
         }
         if ( ! in_array( 'labels', $sections, true ) ) {
             $analysis['labels'] = array();
