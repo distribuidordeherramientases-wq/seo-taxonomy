@@ -137,6 +137,31 @@ class TCV_Local_Test_DB {
         return 1;
     }
 }
+// Real product audit feedback: verify contextual guards and exact numeric
+// normalization without changing the classifier or inventing a specification.
+$drill_type = array( array( 'semantic_group' => 'tipo', 'label' => 'Taladro' ) );
+$size = array( 'attribute'=>'Talla', 'value'=>'M', 'source'=>'content' );
+$material = array( 'attribute'=>'Material', 'value'=>'Madera', 'source'=>'supplier' );
+$zero = array( 'attribute'=>'Par', 'value'=>'0', 'source'=>'supplier' );
+tcv_local_assert( 'size_unit_or_model_context' === TCV_Local_Enrichment::context_rejection( $size, 'Taladro percutor de 80 N·m', $drill_type ), 'torque unit is not clothing size' );
+tcv_local_assert( 'size_unit_or_model_context' === TCV_Local_Enrichment::context_rejection( $size, 'Taladro con Systainer SYS3 M 187', $drill_type ), 'model code is not clothing size' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( $size, 'Chaqueta talla M', array() ), 'legitimate clothing size retained' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( array_merge( $size, array( 'source'=>'native_named_attribute' ) ), 'Taladro de 80 N·m', $drill_type ), 'exact named evidence is not discarded' );
+tcv_local_assert( 'workpiece_not_manufacturing_material' === TCV_Local_Enrichment::context_rejection( $material, 'Taladro para aplicaciones de taladrado en madera y metal', $drill_type ), 'workpiece is not manufacturing material' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( $material, 'Banco fabricado en madera; para taladrar en madera', array() ), 'explicit manufacturing evidence retained' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( $material, 'Producto de madera', array() ), 'no blanket rejection of material' );
+tcv_local_assert( 'zero_standalone_drill_torque' === TCV_Local_Enrichment::context_rejection( $zero, 'Taladro', $drill_type ), 'zero drill torque is not a useful new scalar' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( array_merge( $zero, array( 'number_max'=>'80' ) ), 'Taladro', $drill_type ), 'zero lower bound of a range is retained' );
+tcv_local_assert( '' === TCV_Local_Enrichment::context_rejection( $zero, 'Instrumento', array() ), 'zero not globally invalid' );
+tcv_local_assert( array( 'number'=>'5.0', 'number_max'=>null ) === TCV_Local_Enrichment::numeric_text_value( '5,0 Ah', 'Ah', 'numero' ), 'battery capacity normalized without changing magnitude' );
+tcv_local_assert( array( 'number'=>'80', 'number_max'=>null ) === TCV_Local_Enrichment::numeric_text_value( '80 N·m', 'N·m', 'numero' ), 'torque unit preserved' );
+tcv_local_assert( array( 'number'=>'100', 'number_max'=>'277' ) === TCV_Local_Enrichment::numeric_text_value( '100–277 V', 'V', 'rango' ), 'complete voltage range preserved' );
+tcv_local_assert( array( 'number'=>'0', 'number_max'=>null ) === TCV_Local_Enrichment::numeric_text_value( '0 V', 'V', 'numero' ), 'zero not confused with absence' );
+foreach ( array( '2 x 5 Ah', '5 Ah + 18 V', '5 mAh', '1,000 Ah', '5-2 Ah', '5' ) as $bad ) {
+    tcv_local_assert( null === TCV_Local_Enrichment::numeric_text_value( $bad, 'Ah', 'numero' ), 'ambiguous text remains manual: ' . $bad );
+}
+tcv_local_assert( null === TCV_Local_Enrichment::numeric_text_value( '5 Ah', 'Ah', 'rango' ), 'mandatory range cannot become scalar' );
+
 $wpdb = new TCV_Local_Test_DB();
 $drill = array( 'id'=>12,'semantic_group'=>'tipo','label'=>'Taladro','slug'=>'taladro' );
 $wpdb->concepts = array( $drill );
