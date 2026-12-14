@@ -631,6 +631,9 @@ final class TCV_Local_Enrichment {
                 }
                 if ( null !== $approved && ( ! $combined || ! $apply || ! self::approval_matches( $id, $approved, $initial['findings'] ?? array() ) ) ) {
                     $block_reason = 'approved_proposal_changed_or_unavailable';
+                    if ( isset( $row['audit'] ) ) {
+                        $row['audit']['block_reason'] = $block_reason;
+                    }
                 }
                 if ( '' !== $block_reason ) {
                     $row['status'] = 'pending';
@@ -757,6 +760,13 @@ final class TCV_Local_Enrichment {
                             if ( 'error' === $proposal['status'] ) {
                                 ++$row['failures'];
                             }
+                        }
+                    }
+                    if ( null !== $approved ) {
+                        $selected_count = array_sum( array_map( 'count', $approved ) );
+                        $row['approved_count'] = $selected_count;
+                        if ( $row['applied'] < $selected_count ) {
+                            $row['pending'] = max( $row['pending'], $selected_count - $row['applied'] );
                         }
                     }
                     $row['status'] = $row['failures'] ? 'partial_error' : ( $row['pending'] ? 'pending' : 'processed' );
@@ -1021,7 +1031,12 @@ final class TCV_Local_Enrichment {
             }
             echo '<details><summary>' . esc_html__( 'Evidencia', 'taxocommerce-vocabulary-pro' ) . '</summary><pre>' . esc_html( wp_json_encode( $proposal, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre></details>';
         }
-        echo '<p><button class="button button-primary" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html__( 'Aplicar correcciones aprobadas', 'taxocommerce-vocabulary-pro' ) . '</button></p></form>';
+        echo '<p><label><input type="checkbox" name="local_confirm" value="1" required ' . disabled( $busy, true, false ) . '> ' . esc_html__( 'He revisado las correcciones y autorizo su aplicación al inventario.', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
+        echo '<p><button class="button button-primary" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html__( 'Aplicar correcciones aprobadas', 'taxocommerce-vocabulary-pro' ) . '</button>';
+        if ( null === $only ) {
+            echo ' <button class="button" name="local_approve_all" value="1" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html__( 'Aprobar y aplicar todo el bloque', 'taxocommerce-vocabulary-pro' ) . '</button>';
+        }
+        echo '</p></form>';
     }
 
     public static function render_plan_action( $row, $report ) {
