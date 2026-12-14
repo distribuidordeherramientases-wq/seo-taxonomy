@@ -62,6 +62,7 @@ require dirname( __DIR__ ) . '/includes/class-tcv-extractor.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-classifier.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-local-enrichment.php';
 require dirname( __DIR__ ) . '/includes/class-tcv-classifier-batch.php';
+require dirname( __DIR__, 2 ) . '/auditor/includes/class-export-store.php';
 
 function tcv_local_assert( $ok, $message ) {
     if ( ! $ok ) {
@@ -198,6 +199,14 @@ ob_start();
 TCV_Local_Enrichment::render_local_approval( $approval_report );
 $html = ob_get_clean();
 tcv_local_assert( false !== strpos( $html, 'name="local_approve_all" value="1"' ) && false !== strpos( $html, $run ), 'block approval binds the displayed set and requires confirmation' );
+$group = 'product_linguistic_relations_missing';
+$group_window = TCV_Local_Enrichment::approval_window( $approval_report, $group );
+$group_run = TCV_Local_Enrichment::approval_run( $approval_report, $group );
+$group_selected = TCV_Local_Enrichment::approval_selection( $approval_report, $group_run, array(), $group, 0, true );
+tcv_local_assert( array('relations') === array_keys($group_selected[138763]) && count($group_window['entries']) === count($group_selected[138763]['relations']), 'approve-all only approves the selected actual rule group' );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection($approval_report,$group_run,array(), 'product_local_unit_normalization',0,true), 'group and exact window are bound to approval fingerprint' );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection($approval_report,$group_run,array(),$group,200,true), 'page cannot be changed after approval' );
+tcv_local_assert( TCV_Local_Enrichment::proposal_key(1,'attributes',array('value'=>1.0)) === TCV_Local_Enrichment::proposal_key(1,'attributes',array('value'=>1)), 'integral values remain identical across persisted JSON round trip' );
 $wpdb_saved = clone $wpdb;
 $GLOBALS['tcv_test_inspection'] = static function ( $id ) {
     return array( 'provider'=>'auditor','quality'=>array('score'=>92),'findings'=>TCV_Local_Enrichment::audit_findings(array(),$id,'Taladro') );
