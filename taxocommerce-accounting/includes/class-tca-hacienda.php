@@ -304,7 +304,7 @@ final class TCA_Hacienda {
      * @return void
      */
     public static function render( $year ) {
-        $sections = self::sections();
+        $sections = TCA_Advisor_Pack::sections( (string) ( tca_settings()['territory'] ?? 'aeat' ) );
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only subtab selection.
         $selected = isset( $_GET['hacienda'] ) && is_scalar( $_GET['hacienda'] ) ? sanitize_key( wp_unslash( $_GET['hacienda'] ) ) : '303';
         if ( ! isset( $sections[ $selected ] ) ) {
@@ -320,6 +320,7 @@ final class TCA_Hacienda {
         list( $period_start, $period_end ) = self::dates( $year, '303' === $selected ? $quarter : 0 );
 
         echo '<h2>' . esc_html__( 'Hacienda — tax reports and records', 'taxocommerce-accounting' ) . '</h2>';
+        echo '<p>' . esc_html( TCA_Advisor_Pack::NOTICE ) . '</p>';
         echo '<p>' . esc_html__( 'These are internal working reports, NOT official AEAT tax forms. They are not accepted for submission. The filing obligations depend on the business and tax regime.', 'taxocommerce-accounting' ) . '</p>';
         echo '<p><strong>' . esc_html__( 'Reporting period:', 'taxocommerce-accounting' ) . '</strong> ' . esc_html( $period_start . ' — ' . $period_end ) . '. ';
         echo esc_html__( 'Figures recalculate from the current register whenever you open this screen; you do not have to wait for the tax deadline.', 'taxocommerce-accounting' ) . '</p>';
@@ -506,7 +507,7 @@ final class TCA_Hacienda {
         $quarter = isset( $_GET['quarter'] ) && is_scalar( $_GET['quarter'] ) ? absint( wp_unslash( $_GET['quarter'] ) ) : 0;
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce checked above.
         $format = isset( $_GET['format'] ) && is_scalar( $_GET['format'] ) ? sanitize_key( wp_unslash( $_GET['format'] ) ) : '';
-        $sections = self::sections();
+        $sections = TCA_Advisor_Pack::sections( (string) ( tca_settings()['territory'] ?? 'aeat' ) );
         if ( $year < 2000 || $year > 2100 || ! isset( $sections[ $document ] )
             || ! in_array( $format, array( 'csv', 'json' ), true )
             || ( '303' === $document && ( $quarter < 1 || $quarter > 4 ) ) ) {

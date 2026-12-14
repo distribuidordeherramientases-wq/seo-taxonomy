@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TaxoCommerce Accounting
  * Description: Independent WooCommerce fiscal register, purchase expenses, monthly VAT summaries and safe data exports.
- * Version: 0.1.36
+ * Version: 0.1.37
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -14,7 +14,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCA_VERSION', '0.1.36' );
+define( 'TCA_VERSION', '0.1.37' );
 define( 'TCA_DB_VERSION', '10' );
 define( 'TCA_OPTION', 'tca_settings_v1' );
 // Prefer official WordPress language packs; load bundled MO only as a fallback.
@@ -42,6 +42,8 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-expense-csv.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-depreciation.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-review-navigation.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-status-colors.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-advisor-pack.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-advisor-mail.php';
 
 /** Own data; no dependency on any TaxoCommerce module. */
 function tca_table() {
@@ -57,6 +59,10 @@ function tca_settings() {
         'auto_receipts_since' => $today,
         'country'    => function_exists( 'wc_get_base_location' ) ? (string) ( wc_get_base_location()['country'] ?? 'ES' ) : 'ES',
         'currency'   => function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'EUR',
+        'territory'  => 'aeat',
+        'manager_email' => '',
+        'manager_enabled' => 0,
+        'manager_send_day' => 1,
     );
     return wp_parse_args( (array) get_option( TCA_OPTION, array() ), $defaults );
 }
@@ -224,12 +230,13 @@ function tca_sale_entry_from_order( $order, $settings ) {
     $tax = round( (float) $order->get_total_tax(), 2 );
     $total = round( (float) $order->get_total(), 2 );
     $country = (string) $order->get_billing_country();
-    $treatment = $currency === $settings['currency'] && $country === $settings['country'] ? 'domestic' : 'review';
     $tax_id = '';
     $regime = (string) $order->get_meta( '_seo_facturas_tax_regime' );
     $vat_validated = (string) $order->get_meta( '_seo_facturas_vat_validated' );
-    if ( 'intra_eu_reverse_charge' === $regime || 'valid' === $vat_validated ) {
-        $treatment = 'intra';
+    $operation = TCA_Advisor_Pack::sale_operation( $country, (string) $order->get_billing_postcode(), $regime, $vat_validated );
+    $treatment = $currency === $settings['currency'] && $country === $settings['country'] ? 'domestic' : 'review';
+    $treatment = TCA_Advisor_Pack::ledger_treatment( $operation, $treatment );
+    if ( 'EU_B2B' === $operation ) {
         $tax_id = (string) $order->get_meta( '_billing_vat' );
     }
     // If the merchant issued an immutable invoice, its stored fiscal totals
@@ -264,7 +271,7 @@ function tca_sale_entry_from_order( $order, $settings ) {
         'amount_tax' => $sale_tax, 'amount_total' => $sale_total,
         'deductible_pct' => 0, 'currency' => $currency,
         'treatment' => $treatment, 'status' => 'draft',
-        'notes' => $sales_note,
+        'notes' => $sales_note . ' operation:' . $operation,
 
     );
 }
@@ -582,6 +589,16 @@ function tca_handle() {
         $old['auto_receipts_account_id'] = $allowed;
         $paid_since = tca_input( 'auto_receipts_since' );
         $old['auto_receipts_since'] = tca_valid_date( $paid_since ) ? $paid_since : current_time( 'Y-m-d' );
+        $territory = sanitize_key( tca_input( 'territory' ) );
+        $old['territory'] = isset( TCA_Advisor_Pack::profiles()[ $territory ] ) ? $territory : 'aeat';
+        $old['manager_enabled'] = '1' === tca_input( 'manager_enabled' ) ? 1 : 0;
+        $email = sanitize_email( tca_input( 'manager_email' ) );
+        $old['manager_email'] = is_email( $email ) ? $email : '';
+        $day = absint( tca_input( 'manager_send_day' ) );
+        $old['manager_send_day'] = ( $day >= 1 && $day <= 28 ) ? $day : 1;
+        if ( $old['manager_enabled'] && '' === $old['manager_email'] ) {
+            $old['manager_enabled'] = 0;
+        }
         update_option( TCA_OPTION, $old, false );
         tca_redirect( 'settings', 'saved' );
     }
@@ -632,7 +649,10 @@ function tca_handle() {
         $id = absint( tca_input( 'entry_id' ) );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Ledger approval must inspect the latest stored record.
         $entry = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d LIMIT 1', tca_table(), $id ) );
-        if ( ! $entry || 'draft' !== $entry->status ) tca_redirect( 'summary', 'invalid' );
+        if ( ! $entry || ! in_array( (string) $entry->status, array( 'draft', 'pending' ), true ) ) tca_redirect( 'summary', 'invalid' );
+        $docs = TCA_Provider_Invoices::documents_for_rows( array( $entry ) );
+        $blockers = TCA_Advisor_Pack::expense_blockers( $entry, ! empty( $docs[ (int) $entry->id ] ) );
+        if ( $blockers ) tca_redirect( 'expenses', 'invalid' );
         // Imported orders and refunds require the original/credit-note reference.
         $doc = tca_input( 'document_no' );
         // Prefer the immutable issued invoice linked to this exact WooCommerce order.
@@ -660,7 +680,7 @@ function tca_handle() {
             $data['deductible_pct'] = $deductible;
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Immutable post-approval fiscal record, own ledger.
-        $updated = $wpdb->update( tca_table(), $data, array( 'id' => $id, 'status' => 'draft' ) );
+        $updated = $wpdb->update( tca_table(), $data, array( 'id' => $id, 'status' => (string) $entry->status ) );
         if ( 1 !== $updated ) tca_redirect( 'summary', 'error' );
         $payment = TCA_Settlements::confirmed_from_form( $id );
         tca_redirect( 'summary', is_wp_error( $payment ) ? 'validated_payment_failed' : 'validated' );
@@ -1209,6 +1229,16 @@ function tca_admin() {
         echo '</select></label></p>';
         echo '<p><label>' . esc_html__( 'Only payments received since', 'taxocommerce-accounting' ) .
             ' <input type="date" name="auto_receipts_since" value="' . esc_attr( $settings['auto_receipts_since'] ) . '" required></label></p>';
+        echo '<h3>' . esc_html__( 'Tax administration and advisor', 'taxocommerce-accounting' ) . '</h3>';
+        echo '<p><label>' . esc_html__( 'Administration', 'taxocommerce-accounting' ) . ' <select name="territory">';
+        foreach ( TCA_Advisor_Pack::profiles() as $key => $profile ) {
+            echo '<option value="' . esc_attr( $key ) . '" ' . selected( (string) $settings['territory'], $key, false ) . '>' . esc_html( $profile['authority'] . ' (' . $profile['tax_name'] . ')' ) . '</option>';
+        }
+        echo '</select></label></p>';
+        echo '<p class="description">' . esc_html( TCA_Advisor_Pack::NOTICE ) . '</p>';
+        echo '<p><label><input type="checkbox" name="manager_enabled" value="1" ' . checked( 1, (int) $settings['manager_enabled'], false ) . '> ' . esc_html__( 'Email a quarterly working pack to the advisor', 'taxocommerce-accounting' ) . '</label></p>';
+        echo '<p><label>' . esc_html__( 'Advisor email', 'taxocommerce-accounting' ) . ' <input type="email" name="manager_email" value="' . esc_attr( (string) $settings['manager_email'] ) . '"></label></p>';
+        echo '<p><label>' . esc_html__( 'Send on this day of April, July, October and January', 'taxocommerce-accounting' ) . ' <input type="number" min="1" max="28" name="manager_send_day" value="' . esc_attr( (string) $settings['manager_send_day'] ) . '"></label></p>';
         echo '<p class="description">' . esc_html__( 'When an eligible WooCommerce order is synchronised, post its confirmed receipt once to this bank. Earlier payments remain available for manual reconciliation in Treasury. Fees and bank net deposits may need separate entries.', 'taxocommerce-accounting' ) . '</p>';
         submit_button( __( 'Save settings', 'taxocommerce-accounting' ) );
         echo '</form>';
