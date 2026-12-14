@@ -347,10 +347,9 @@ final class TCV_Classifier_Batch {
                     $report = class_exists( '\TaxoCommerce\Auditor\Runner', false ) ? \TaxoCommerce\Auditor\Runner::report( 'products' ) : array();
                     $confirm = isset( $_POST['local_confirm'] ) && is_string( $_POST['local_confirm'] ) && '1' === sanitize_key( wp_unslash( $_POST['local_confirm'] ) );
                     $all = isset( $_POST['local_approve_all'] ) && is_string( $_POST['local_approve_all'] ) && '1' === sanitize_key( wp_unslash( $_POST['local_approve_all'] ) );
-                    if ( $all ) {
-                        $keys = array_keys( array_slice( TCV_Local_Enrichment::approval_entries( $report['findings_sample'] ?? array() ), 0, 200, true ) );
-                    }
-                    $approval = $confirm ? TCV_Local_Enrichment::approval_selection( $report, $run, $keys ) : array();
+                    $group = isset( $_POST['local_approval_group'] ) && is_string( $_POST['local_approval_group'] ) ? sanitize_key( wp_unslash( $_POST['local_approval_group'] ) ) : '';
+                    $offset = isset( $_POST['local_approval_offset'] ) && is_scalar( $_POST['local_approval_offset'] ) ? absint( wp_unslash( $_POST['local_approval_offset'] ) ) : 0;
+                    $approval = $confirm ? TCV_Local_Enrichment::approval_selection( $report, $run, $keys, $group, $offset, $all ) : array();
                     if ( ! $approval ) {
                         self::release_write_guard( $start_guard );
                         wp_die( esc_html__( 'La propuesta no está disponible para aprobar.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
@@ -488,7 +487,10 @@ final class TCV_Classifier_Batch {
         $dashboard = 'auditor_dashboard' === $return_to && current_user_can( 'manage_options' );
         if ( ( 'auditor' === $return_to && current_user_can( 'manage_options' ) ) || $dashboard ) {
             $destination = array( 'page' => 'taxocommerce-auditor', 'auditor_scope' => 'products' );
-            if ( ! $dashboard ) {
+            if ( $approved_mode && ! empty( $group ) ) {
+                $destination['audit_group'] = $group;
+                $destination['audit_offset'] = $offset;
+            } elseif ( ! $dashboard ) {
                 $destination['auditor_view'] = 'plan';
             }
         } else {
