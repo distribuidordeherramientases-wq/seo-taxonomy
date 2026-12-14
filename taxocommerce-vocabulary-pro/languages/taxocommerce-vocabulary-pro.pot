@@ -4877,3 +4877,47 @@ msgstr ""
 #: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
 msgid "El informe de Auditor ha cambiado o no contiene candidatos. Vuelve a abrir el plan."
 msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Correcciones no válidas o datos modificados. No se ha aprobado la operación."
+msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Correcciones de productos y Vocabulary"
+msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Entrega la consulta de auditoría y el modelo a la IA. Importa únicamente el JSON de soluciones; no es necesario importar el diagnóstico."
+msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Descargar modelo JSON de soluciones"
+msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Importar JSON de soluciones"
+msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Validar y previsualizar correcciones"
+msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Correcciones pendientes de aprobación"
+msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "He revisado las correcciones y autorizo su aplicación al inventario."
+msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Aplicar correcciones aprobadas"
+msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Resultado de las correcciones"
+msgstr ""
+
+#: includes/class-tcv-pro-corrections.php
+msgid "No hay correcciones para aplicar."
+msgstr ""

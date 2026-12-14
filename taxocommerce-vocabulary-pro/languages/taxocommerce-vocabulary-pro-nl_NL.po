@@ -5234,3 +5234,47 @@ msgstr "Selectie voorbereid vanuit het Auditor-rapport. Controleer de ID’s vó
 #: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
 msgid "El informe de Auditor ha cambiado o no contiene candidatos. Vuelve a abrir el plan."
 msgstr "Het Auditor-rapport is gewijzigd of bevat geen kandidaten. Open het plan opnieuw."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Correcciones no válidas o datos modificados. No se ha aprobado la operación."
+msgstr "Ongeldige correcties of gewijzigde gegevens. De bewerking is niet goedgekeurd."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Correcciones de productos y Vocabulary"
+msgstr "Product- en Vocabulary-correcties"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Entrega la consulta de auditoría y el modelo a la IA. Importa únicamente el JSON de soluciones; no es necesario importar el diagnóstico."
+msgstr "Geef het auditverzoek en het model aan de AI. Importeer alleen de JSON met oplossingen; de diagnose hoeft niet te worden geïmporteerd."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Descargar modelo JSON de soluciones"
+msgstr "JSON-oplossingsmodel downloaden"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Importar JSON de soluciones"
+msgstr "JSON-oplossingen importeren"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Validar y previsualizar correcciones"
+msgstr "Correcties valideren en bekijken"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Correcciones pendientes de aprobación"
+msgstr "Correcties in afwachting van goedkeuring"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "He revisado las correcciones y autorizo su aplicación al inventario."
+msgstr "Ik heb de correcties gecontroleerd en geef toestemming om ze op de catalogus toe te passen."
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Aplicar correcciones aprobadas"
+msgstr "Goedgekeurde correcties toepassen"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "Resultado de las correcciones"
+msgstr "Resultaat van de correcties"
+
+#: includes/class-tcv-pro-corrections.php
+msgid "No hay correcciones para aplicar."
+msgstr "Er zijn geen correcties om toe te passen."
