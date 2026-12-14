@@ -954,6 +954,9 @@ class DeltaTests(unittest.TestCase):
             ftp = mock.Mock()
             module.upload_plugin(ftp, "focazul", slug, [], False)
             ftp.cwd.assert_not_called()
+            with mock.patch.object(module, "open_delivery_session") as connect:
+                module.deploy_many("a" * 40, "focazul", [slug])
+                connect.assert_not_called()
             with self.assertRaises(ValueError):
                 module.upload_plugin(ftp, "pro", "taxocommerce-other", [], False)
             with tempfile.TemporaryDirectory() as temp:

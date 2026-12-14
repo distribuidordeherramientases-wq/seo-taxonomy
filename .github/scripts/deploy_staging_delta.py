@@ -620,6 +620,8 @@ def deploy_many(base, target, slugs, full=False):
         raise ValueError("Unrecognized FTP destination")
     if not automatic_delivery() or full or os.environ.get("TAXOCOMMERCE_TARGET_PLUGIN", ""):
         raise ValueError("Batched copy requires unscoped automatic delta mode")
+    if target != "staging":
+        slugs = [slug for slug in slugs if slug != RESET_STAGING]
     if not slugs:
         return
     head = git("rev-parse", "HEAD").decode().strip()

@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 final class TCR_Job {
     const OPTION = 'taxocommerce_reset_job';
     const HOOK = 'taxocommerce_reset_tick';
+    const GENERATION = 'taxocommerce_reset_generation';
     public static function boot() {
         add_action( self::HOOK, array( __CLASS__, 'recover' ) );
         add_action( 'wp_ajax_taxocommerce_reset_worker', array( __CLASS__, 'worker' ) );
@@ -20,7 +21,11 @@ final class TCR_Job {
     public static function state() {
         wp_cache_delete( self::OPTION, 'options' );
         $job = get_option( self::OPTION, array() );
-        return is_array( $job ) ? $job : array();
+        if ( ! is_array( $job ) ) { return array(); }
+        if ( 'running' === ( $job['status'] ?? '' ) && ( $job['generation'] ?? '' ) !== self::generation() ) {
+            $job['status'] = 'paused';
+        }
+        return $job;
     }
     private static function save( $job ) {
         update_option( self::OPTION, $job, false );
@@ -43,8 +48,13 @@ final class TCR_Job {
     private static function signature( $job ) {
         return hash_hmac( 'sha256', 'tcr|' . $job['run'] . '|' . $job['next'], wp_salt( 'auth' ) );
     }
+    private static function generation() {
+        wp_cache_delete( self::GENERATION, 'options' );
+        return (string) get_option( self::GENERATION, '' );
+    }
     private static function valid( $job ) {
-        return TCR_Inventory::permitted() && 'running' === ( $job['status'] ?? '' )
+        $generation = self::generation();
+        return '' !== $generation && hash_equals( $generation, (string) ( $job['generation'] ?? '' ) ) && TCR_Inventory::permitted() && 'running' === ( $job['status'] ?? '' )
             && ! empty( $job['run'] ) && ! empty( $job['actor'] )
             && user_can( (int) $job['actor'], 'manage_options' )
             && home_url() === ( $job['site'] ?? '' );
@@ -82,16 +92,17 @@ final class TCR_Job {
         try {
             $job = self::state();
             if ( 'start' === $op && ! in_array( $job['status'] ?? '', array( 'running', 'paused' ), true ) ) {
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Every string is unslashed, sanitized and matched against the server inventory; non-string values are discarded.
                 $items = isset( $_POST['items'] ) && is_array( $_POST['items'] ) ? array_map( 'sanitize_text_field', array_filter( wp_unslash( $_POST['items'] ), 'is_string' ) ) : array();
                 $selection = TCR_Inventory::selection( $items );
                 $site = isset( $_POST['site'] ) && is_string( $_POST['site'] ) ? sanitize_text_field( wp_unslash( $_POST['site'] ) ) : '';
                 $phrase = isset( $_POST['phrase'] ) && is_string( $_POST['phrase'] ) ? sanitize_text_field( wp_unslash( $_POST['phrase'] ) ) : '';
                 if ( ! $selection || home_url() !== $site || 'RESET' !== $phrase || empty( $_POST['backup'] ) || empty( $_POST['quiescent'] ) ) {
-                    throw new RuntimeException( __( 'Selecciona los datos, confirma la copia y la detención de otros procesos, escribe RESET y la URL exacta.', 'taxocommerce-reset' ) );
+                    throw new RuntimeException( esc_html__( 'Selecciona los datos, confirma la copia y la detención de otros procesos, escribe RESET y la URL exacta.', 'taxocommerce-reset' ) );
                 }
                 $priority = isset( $_POST['priority'] ) && is_scalar( $_POST['priority'] ) ? absint( $_POST['priority'] ) : 3;
                 $job = array( 'run' => wp_generate_uuid4(), 'actor' => get_current_user_id(), 'site' => home_url(),
-                    'status' => 'running', 'tasks' => $selection, 'initial' => $selection, 'results' => array(),
+                    'status' => 'running', 'generation' => self::generation(), 'tasks' => $selection, 'initial' => $selection, 'results' => array(),
                     'priority' => max( 1, min( 5, $priority ) ), 'scale' => 1.0, 'next' => time(),
                     'started' => current_time( 'mysql' ), 'last' => 0, 'message' => '' );
             } elseif ( 'pause' === $op && 'running' === ( $job['status'] ?? '' ) ) {
@@ -99,15 +110,16 @@ final class TCR_Job {
             } elseif ( 'resume' === $op && in_array( $job['status'] ?? '', array( 'paused', 'error' ), true ) ) {
                 // Resume never changes the approved data selection or the authorising identity.
                 if ( (int) $job['actor'] !== get_current_user_id() || home_url() !== $job['site'] ) {
-                    throw new RuntimeException( __( 'Solo el administrador que autorizó el reset puede reanudarlo.', 'taxocommerce-reset' ) );
+                    throw new RuntimeException( esc_html__( 'Solo el administrador que autorizó el reset puede reanudarlo.', 'taxocommerce-reset' ) );
                 }
                 $job['status'] = 'running';
+                $job['generation'] = self::generation();
                 $job['next'] = time();
                 $job['message'] = '';
             } elseif ( 'stop' === $op && in_array( $job['status'] ?? '', array( 'paused', 'running', 'error' ), true ) ) {
                 $job['status'] = 'stopped';
             } else {
-                throw new RuntimeException( __( 'Operación no disponible.', 'taxocommerce-reset' ) );
+                throw new RuntimeException( esc_html__( 'Operación no disponible.', 'taxocommerce-reset' ) );
             }
             self::save( $job );
         } catch ( Throwable $exception ) {
@@ -243,25 +255,25 @@ final class TCR_Job {
             $table = substr( $task, 6 );
             $inventory = TCR_Inventory::tables();
             if ( empty( $inventory[ $table ]['allowed'] ) ) {
-                throw new RuntimeException( __( 'Tabla protegida, ausente o no autorizada.', 'taxocommerce-reset' ) );
+                throw new RuntimeException( esc_html__( 'Tabla protegida, ausente o no autorizada.', 'taxocommerce-reset' ) );
             }
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Explicitly approved auxiliary table from live inventory; prepared identifier and bounded delete; no DROP or foreign-key bypass.
             $count = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i LIMIT %d', $table, $rows ) );
             if ( false === $count ) {
                 $count = 0;
-                throw new RuntimeException( __( 'La tabla no se pudo vaciar. Comprueba sus restricciones.', 'taxocommerce-reset' ) );
+                throw new RuntimeException( esc_html__( 'La tabla no se pudo vaciar. Comprueba sus restricciones.', 'taxocommerce-reset' ) );
             }
             return array( 'count' => (int) $count, 'done' => $count < $rows );
         }
         if ( 0 === strpos( $task, 'post:' ) ) {
             $type = substr( $task, 5 );
             if ( ! in_array( $type, TCR_Inventory::post_types(), true ) || ( 'attachment' === $type && ! TCR_Inventory::upload_root() ) ) {
-                throw new RuntimeException( __( 'Tipo de contenido no autorizado.', 'taxocommerce-reset' ) );
+                throw new RuntimeException( esc_html__( 'Tipo de contenido no autorizado.', 'taxocommerce-reset' ) );
             }
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Native APIs delete these IDs; bounded live selection includes trash, revisions and every post status.
             $ids = $wpdb->get_col( $wpdb->prepare( 'SELECT ID FROM %i WHERE post_type = %s ORDER BY ID LIMIT %d', $wpdb->posts, $type, $limit ) );
             if ( $wpdb->last_error ) {
-                throw new RuntimeException( __( 'No se pudo leer el siguiente lote.', 'taxocommerce-reset' ) );
+                throw new RuntimeException( esc_html__( 'No se pudo leer el siguiente lote.', 'taxocommerce-reset' ) );
             }
             foreach ( (array) $ids as $id ) {
                 $id = absint( $id );
@@ -269,7 +281,7 @@ final class TCR_Job {
                     continue;
                 }
                 if ( ! current_user_can( 'delete_post', $id ) ) {
-                    throw new RuntimeException( __( 'Sin permiso para borrar un contenido seleccionado.', 'taxocommerce-reset' ) );
+                    throw new RuntimeException( esc_html__( 'Sin permiso para borrar un contenido seleccionado.', 'taxocommerce-reset' ) );
                 }
                 if ( 'attachment' === $type ) {
                     $ok = wp_delete_attachment( $id, true );
@@ -280,7 +292,7 @@ final class TCR_Job {
                     $ok = wp_delete_post( $id, true );
                 }
                 if ( ! $ok ) {
-                    throw new RuntimeException( __( 'No se pudo borrar un contenido seleccionado.', 'taxocommerce-reset' ) );
+                    throw new RuntimeException( esc_html__( 'No se pudo borrar un contenido seleccionado.', 'taxocommerce-reset' ) );
                 }
                 ++$count;
             }
@@ -288,7 +300,7 @@ final class TCR_Job {
         }
         if ( 'orders' === $task ) {
             if ( ! function_exists( 'wc_get_orders' ) ) {
-                throw new RuntimeException( __( 'WooCommerce no está activo.', 'taxocommerce-reset' ) );
+                throw new RuntimeException( esc_html__( 'WooCommerce no está activo.', 'taxocommerce-reset' ) );
             }
             $orders = wc_get_orders( array( 'limit' => $limit, 'orderby' => 'ID', 'order' => 'ASC',
                 'type' => array( 'shop_order', 'shop_order_refund' ), 'status' => array_merge( array_keys( wc_get_order_statuses() ), array( 'trash', 'auto-draft', 'wc-checkout-draft' ) ) ) );
@@ -296,7 +308,7 @@ final class TCR_Job {
                 $id = $order->get_id();
                 $order->delete( true );
                 if ( wc_get_order( $id ) ) {
-                    throw new RuntimeException( __( 'No se pudo borrar un pedido.', 'taxocommerce-reset' ) );
+                    throw new RuntimeException( esc_html__( 'No se pudo borrar un pedido.', 'taxocommerce-reset' ) );
                 }
                 ++$count;
             }
@@ -306,11 +318,11 @@ final class TCR_Job {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live bounded IDs including spam/trash; native comment deletion handles metadata.
             $ids = $wpdb->get_col( $wpdb->prepare( 'SELECT comment_ID FROM %i ORDER BY comment_ID LIMIT %d', $wpdb->comments, $limit ) );
             if ( $wpdb->last_error ) {
-                throw new RuntimeException( __( 'No se pudo leer el siguiente lote.', 'taxocommerce-reset' ) );
+                throw new RuntimeException( esc_html__( 'No se pudo leer el siguiente lote.', 'taxocommerce-reset' ) );
             }
             foreach ( (array) $ids as $id ) {
                 if ( ! wp_delete_comment( (int) $id, true ) ) {
-                    throw new RuntimeException( __( 'No se pudo borrar un comentario.', 'taxocommerce-reset' ) );
+                    throw new RuntimeException( esc_html__( 'No se pudo borrar un comentario.', 'taxocommerce-reset' ) );
                 }
                 ++$count;
             }
@@ -319,16 +331,17 @@ final class TCR_Job {
         if ( 0 === strpos( $task, 'tax:' ) ) {
             $taxonomy = substr( $task, 4 );
             if ( ! in_array( $taxonomy, TCR_Inventory::taxonomies(), true ) ) {
-                throw new RuntimeException( __( 'Taxonomía protegida o ausente.', 'taxocommerce-reset' ) );
+                throw new RuntimeException( esc_html__( 'Taxonomía protegida o ausente.', 'taxocommerce-reset' ) );
             }
+            // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Exactly one protected default term, never an expanding exclusion list.
             $ids = get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => false, 'fields' => 'ids', 'number' => $limit, 'exclude' => array( TCR_Inventory::default_term( $taxonomy ) ) ) );
             if ( is_wp_error( $ids ) ) {
-                throw new RuntimeException( $ids->get_error_message() );
+                throw new RuntimeException( esc_html( $ids->get_error_message() ) );
             }
             foreach ( $ids as $id ) {
                 $result = wp_delete_term( (int) $id, $taxonomy );
                 if ( ! $result || is_wp_error( $result ) ) {
-                    throw new RuntimeException( __( 'No se pudo borrar un término; los términos por defecto se conservan.', 'taxocommerce-reset' ) );
+                    throw new RuntimeException( esc_html__( 'No se pudo borrar un término; los términos por defecto se conservan.', 'taxocommerce-reset' ) );
                 }
                 ++$count;
             }
@@ -340,7 +353,7 @@ final class TCR_Job {
             $users = get_users( array( 'role' => 'customer', 'role__not_in' => array_values( $roles ), 'exclude' => array( (int) $job['actor'] ), 'number' => $limit ) );
             foreach ( $users as $user ) {
                 if ( array( 'customer' ) !== array_values( $user->roles ) || user_can( $user, 'manage_options' ) || ! wp_delete_user( $user->ID, (int) $job['actor'] ) ) {
-                    throw new RuntimeException( __( 'Usuario protegido o no eliminable.', 'taxocommerce-reset' ) );
+                    throw new RuntimeException( esc_html__( 'Usuario protegido o no eliminable.', 'taxocommerce-reset' ) );
                 }
                 ++$count;
             }
@@ -349,7 +362,7 @@ final class TCR_Job {
         if ( 'uploads' === $task ) {
             $root = TCR_Inventory::upload_root();
             if ( '' === $root ) {
-                throw new RuntimeException( __( 'Directorio de subidas no autorizado.', 'taxocommerce-reset' ) );
+                throw new RuntimeException( esc_html__( 'Directorio de subidas no autorizado.', 'taxocommerce-reset' ) );
             }
             if ( ! isset( $job['dirs'] ) ) {
                 $job['dirs'] = TCR_Inventory::directories();
@@ -357,11 +370,11 @@ final class TCR_Job {
             while ( $job['dirs'] && $count < $limit ) {
                 $relative = $job['dirs'][0];
                 if ( '' !== $relative && ! preg_match( '/\A[0-9]{4}(?:\/(?:0[1-9]|1[0-2]))?\z/', $relative ) ) {
-                    throw new RuntimeException( __( 'Ruta no autorizada.', 'taxocommerce-reset' ) );
+                    throw new RuntimeException( esc_html__( 'Ruta no autorizada.', 'taxocommerce-reset' ) );
                 }
                 $dir = $root . ( '' === $relative ? '' : '/' . $relative );
                 if ( realpath( $dir ) !== $dir || is_link( $dir ) ) {
-                    throw new RuntimeException( __( 'Ruta de subidas modificada o enlazada.', 'taxocommerce-reset' ) );
+                    throw new RuntimeException( esc_html__( 'Ruta de subidas modificada o enlazada.', 'taxocommerce-reset' ) );
                 }
                 foreach ( new DirectoryIterator( $dir ) as $entry ) {
                     if ( $entry->isDot() || $entry->isLink() || ! $entry->isFile() || ! TCR_Inventory::media_name( $entry->getFilename() ) ) {
@@ -372,7 +385,7 @@ final class TCR_Job {
                     wp_delete_file( $path );
                     clearstatcache( true, $path );
                     if ( file_exists( $path ) ) {
-                        throw new RuntimeException( __( 'No se pudo eliminar un archivo de subidas.', 'taxocommerce-reset' ) );
+                        throw new RuntimeException( esc_html__( 'No se pudo eliminar un archivo de subidas.', 'taxocommerce-reset' ) );
                     }
                     $job['bytes'] = (int) ( $job['bytes'] ?? 0 ) + $size;
                     ++$count;
@@ -384,10 +397,21 @@ final class TCR_Job {
             }
             return array( 'count' => $count, 'done' => ! $job['dirs'] );
         }
-        throw new RuntimeException( __( 'Tarea desconocida.', 'taxocommerce-reset' ) );
+        throw new RuntimeException( esc_html__( 'Tarea desconocida.', 'taxocommerce-reset' ) );
     }
 
+    public static function activate() {
+        // A previous interrupted or deactivated job cannot automatically resume.
+        update_option( self::GENERATION, wp_generate_uuid4(), false );
+        wp_clear_scheduled_hook( self::HOOK );
+        self::pause_previous_job();
+    }
     public static function deactivate() {
+        update_option( self::GENERATION, '', false );
+        wp_clear_scheduled_hook( self::HOOK );
+        self::pause_previous_job();
+    }
+    private static function pause_previous_job() {
         if ( self::lock() ) {
             try {
                 $job = self::state();
@@ -399,6 +423,5 @@ final class TCR_Job {
                 self::unlock();
             }
         }
-        wp_clear_scheduled_hook( self::HOOK );
     }
 }

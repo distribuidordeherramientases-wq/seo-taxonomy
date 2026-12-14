@@ -26,4 +26,5 @@ require_once TAXOCOMMERCE_RESET_PATH . 'includes/class-tcr-job.php';
 require_once TAXOCOMMERCE_RESET_PATH . 'includes/class-tcr-admin.php';
 TCR_Job::boot();
 TCR_Admin::boot();
+register_activation_hook( __FILE__, array( 'TCR_Job', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'TCR_Job', 'deactivate' ) );
