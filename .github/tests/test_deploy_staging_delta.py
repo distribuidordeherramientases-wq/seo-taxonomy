@@ -65,9 +65,9 @@ class DeltaTests(unittest.TestCase):
             return dict(head_sha=sha, name=name, event=event, head_branch="staging",
                         status="completed", conclusion="success")
         old = run("a" * 40, "Old scoped workflow", "push")
-        manual = run("b" * 40, module.AUTOMATIC_WORKFLOW, "workflow_dispatch")
+        manual = run("b" * 40, "Old scoped workflow", "workflow_dispatch")
         valid = run("c" * 40, module.AUTOMATIC_WORKFLOW, "push")
-        for runs, expected in (([manual, old], module.INITIAL_DELTA_BASE), ([manual, old, valid], "c" * 40)):
+        for runs, expected in (([manual, old], module.INITIAL_DELTA_BASE), ([manual, old, valid], "c" * 40), ([run("e" * 40, module.AUTOMATIC_WORKFLOW, "workflow_dispatch")], "e" * 40)):
             with mock.patch.object(module.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps({"workflow_runs": runs}).encode())):
                 with mock.patch.object(module.subprocess, "run", return_value=mock.Mock(returncode=0)):
                     self.assertEqual(module.last_successful_base("shop/test", "d" * 40, "token", automatic=True), expected)
@@ -1019,7 +1019,16 @@ class DeltaTests(unittest.TestCase):
 
     def test_staging_push_and_manual_workflow(self):
         workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/deploy-staging.yml").read_text()
-        self.assertIn("\n  push:\n    branches: [staging]", workflow)
+        self.assertNotIn("\n  push:\n", workflow)
+        agile = (Path(__file__).resolve().parents[2] / ".github/workflows/deploy-staging-agil.yml").read_text()
+        self.assertIn("name: Subida a stating + focazul agil", agile)
+        self.assertIn("\n  push:\n    branches: [staging]", agile)
+        self.assertIn("workflow_dispatch:", agile)
+        self.assertNotIn("matrix:", agile)
+        self.assertNotIn("reconcile-core", agile)
+        self.assertIn("--target staging", agile)
+        self.assertIn("--target focazul", agile)
+        self.assertNotIn("PRO_FTP", agile)
         self.assertNotIn("\n  pull_request:\n", workflow)
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("approve_deploy:", workflow)
