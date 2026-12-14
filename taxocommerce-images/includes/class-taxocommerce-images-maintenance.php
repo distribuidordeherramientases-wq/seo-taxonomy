@@ -602,7 +602,14 @@ final class TaxoCommerce_Images_Maintenance {
 		<?php endif; ?>
 		<a href="<?php echo esc_url( get_edit_post_link( $id ) ); ?>">Editar en Media</a></td></tr>
 		<?php endforeach; ?></tbody></table>
-		<?php echo wp_kses_post( paginate_links( array( 'base' => add_query_arg( array( 'page' => 'taxocommerce-images', 'tab' => 'labels' === $mode ? 'labels' : 'references', 'report_filter' => $report_filter, 'report_page' => '%#%' ), admin_url( 'admin.php' ) ), 'current' => $page, 'total' => $q->max_num_pages ) ) ); ?>
+		<?php
+		if ( $q->max_num_pages > 1 ) {
+			$links = paginate_links( array( 'base' => add_query_arg( array( 'page' => 'taxocommerce-images', 'tab' => 'labels' === $mode ? 'labels' : 'references', 'report_filter' => $report_filter, 'report_page' => '%#%' ), admin_url( 'admin.php' ) ), 'current' => $page, 'total' => $q->max_num_pages );
+			if ( is_string( $links ) && '' !== $links ) {
+				echo wp_kses_post( $links );
+			}
+		}
+		?>
 		</section>
 		<?php
 	}
