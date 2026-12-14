@@ -59,7 +59,7 @@ class TCV_Classifier { const GROUPS = array( 'tipo', 'rol', 'aplicacion', 'plata
 class TCV_Pro_AI_Review {
     const LATEST_SCORE = 'score';
     public static function job() { return array( 'ids' => array( 101, 102 ) ); }
-    public static function prepare( $id ) { return array( 'product_id' => $id ); }
+    public static function prepare( $id ) { ++$GLOBALS['ai_prepare_calls']; return array( 'product_id' => $id ); }
     public static function request_digest( $data ) { return hash( 'sha256', json_encode( $data ) ); }
 }
 class FixtureDB {
@@ -194,7 +194,24 @@ require dirname( __DIR__ ) . '/includes/class-tcv-pro-corrections.php';
 function check( $ok, $label ) { if ( ! $ok ) { fwrite( STDERR, 'FAIL ' . $label . PHP_EOL ); exit( 1 ); } echo 'PASS ' . $label . PHP_EOL; }
 function op( $target, $action, $id, $value, $evidence ) { return array( 'target' => $target, 'action' => $action, 'id' => $id, 'value' => $value, 'evidence' => $evidence, 'reason' => 'Fixture correction' ); }
 function numeric_value( $number, $max, $unit ) { return array( 'term_id' => null, 'text' => null, 'number' => $number, 'number_max' => $max, 'unit' => $unit ); }
+class Fixture_Auditor_Runner {
+    public static $report = array();
+    public static function report( $scope ) { return self::$report; }
+}
+class_alias( 'Fixture_Auditor_Runner', 'TaxoCommerce\Auditor\Runner' );
+Fixture_Auditor_Runner::$report = array( 'source_run_id' => 'products-local.jsonl', 'source_workflow' => 'read_only', 'completed_gmt' => '2026-12-14 13:00:00', 'filters' => array( 'category_id' => 2 ), 'processed' => 2, 'review_ids' => array( 102 ) );
+$GLOBALS['ai_prepare_calls'] = 0;
 $initial = serialize( $GLOBALS['state'] );
+$native = TCV_Pro_Corrections::model( 'audit', 'products-local.jsonl' );
+check( ! is_wp_error( $native ) && array( 102 ) === array_column( $native['response_template']['products'], 'product_id' ) && 0 === $GLOBALS['ai_prepare_calls'], 'native model uses audited IDs rather than AI selection and never prepares an AI request' );
+check( $native['local_audit']['selection_is_partial'] && ! $native['local_audit']['external_api_called'] && 'products-local.jsonl' === $native['local_audit']['source_run_id'] && 2 === $native['local_audit']['filters']['category_id'], 'native model declares exact audit run, scope and bounded selection' );
+check( is_wp_error( TCV_Pro_Corrections::model( 'audit', 'stale-run' ) ), 'old audit model request rejected' );
+$select = new ReflectionMethod( 'TCV_Pro_Corrections', 'selection' );
+$select->setAccessible( true );
+check( array( 102 ) === $select->invoke( null, 'audit', 'products-local.jsonl' ), 'native import scope equals model scope' );
+Fixture_Auditor_Runner::$report['source_run_id'] = 'new-run';
+check( array() === $select->invoke( null, 'audit', 'products-local.jsonl' ), 'new audit invalidates earlier native preview scope' );
+check( $initial === serialize( $GLOBALS['state'] ), 'native model and scope checks are read-only' );
 $model = TCV_Pro_Corrections::model();
 check( ! is_wp_error( $model ) && 2 === count( $model['sources'] ) && 2 === count( $model['response_template']['products'] ) && count( $model['masters']['attributes'] ) === 3 && isset( $model['sources'][0]['audit_request_digest'] ), 'model contains exact selected source, audit binding, master IDs and blank response' );
 $doc = $model['response_template'];

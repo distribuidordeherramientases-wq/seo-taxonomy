@@ -124,4 +124,56 @@ $handler = file_get_contents( dirname( __DIR__ ) . '/modules/vocabulary/includes
 $ui = file_get_contents( dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-local-enrichment.php' );
 inventory_assert( strpos( $handler, "'export_inventory' === \$operation" ) < strpos( $handler, "\$job = self::status();", strpos( $handler, 'public static function handle()' ) ), 'Read-only handler precedes job lookup' );
 inventory_assert( false !== strpos( $ui, 'name="operation" value="export_inventory"' ), 'Inventory button exists in shared form' );
-echo "PASS canonical inventory: scoped selection, empty rows, bounded full export, access and partial failures\n";
+// Exercise the real nonce-checked parser used by all three operations.
+function check_admin_referer( $action ) { inventory_assert( 'tcv_classifier_job' === $action, 'Shared form nonce' ); }
+function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
+function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_-]/', '', strtolower( $value ) ); }
+function wp_unslash( $value ) { return $value; }
+require dirname( __DIR__ ) . '/modules/vocabulary/includes/class-tcv-classifier-batch.php';
+$parse = new ReflectionMethod( 'TCV_Classifier_Batch', 'requested_local_filters' );
+$parse->setAccessible( true );
+$_POST = array( 'local_scope' => 'full', 'local_category' => '47808', 'local_block' => '50', 'local_order' => 'quality_asc', 'local_continuity' => 'single' );
+$actual = $parse->invoke( null );
+inventory_assert( 'filtered' === $actual['mode'] && 47808 === $actual['category_id'] && 50 === $actual['plan']['block'], 'Old full scope with visible category cannot silently discard it' );
+unset( $_POST['local_scope'] );
+$actual = $parse->invoke( null );
+inventory_assert( 'filtered' === $actual['mode'] && 47808 === $actual['category_id'], 'Simplified form preserves category without scope field' );
+$_POST['local_search'] = '79266';
+$actual = $parse->invoke( null );
+inventory_assert( '79266' === $actual['search'] && 47808 === $actual['category_id'], 'ID and category both survive' );
+unset( $_POST['local_category'] );
+$actual = $parse->invoke( null );
+inventory_assert( 'filtered' === $actual['mode'] && '79266' === $actual['search'], 'ID alone uses filtered mode' );
+unset( $_POST['local_search'] );
+$actual = $parse->invoke( null );
+inventory_assert( 'full' === $actual['mode'] && 0 === $actual['category_id'] && 50 === $actual['plan']['block'], 'No filters selects full catalogue but retains block limit' );
+$_POST = array( 'local_scope' => 'full', 'local_category' => '47808', 'local_rows' => '10' );
+$actual = $parse->invoke( null );
+inventory_assert( 'full' === $actual['mode'] && 0 === $actual['category_id'] && ! isset( $actual['plan'] ), 'Legacy unplanned scope semantics unchanged' );
+$_POST = array();
+$resolve = new ReflectionMethod( 'TCV_Classifier_Batch', 'resolve_operation' );
+$resolve->setAccessible( true );
+inventory_assert( 'start_audit' === $resolve->invoke( null, 'start_audit', '', true ) && 'start_audit' === $resolve->invoke( null, 'start_audit', 'audit', true ), 'Default click never starts local writes' );
+inventory_assert( 'start_local' === $resolve->invoke( null, 'start_audit', 'improve', true ), 'Explicit advanced mode dispatches existing improvement' );
+inventory_assert( 'start_audit' === $resolve->invoke( null, 'start_audit', 'improve', false ) && 'export_inventory' === $resolve->invoke( null, 'export_inventory', 'improve', true ), 'Legacy and export actions not reinterpreted' );
+function get_option( $key, $default = false ) { return $default; }
+function has_filter( $tag ) { return in_array( $tag, array( 'taxocommerce_auditor_start_product_audit', 'taxocommerce_auditor_inspect_product_for_enrichment' ), true ); }
+function __( $value, $domain = '' ) { return $value; }
+function esc_html__( $value, $domain = '' ) { return esc_html( $value ); }
+function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES ); }
+function esc_attr( $value ) { return esc_html( $value ); }
+function esc_url( $value ) { return esc_html( $value ); }
+function admin_url( $value ) { return $value; }
+function wp_nonce_field( $action ) { echo '<input type="hidden" name="_wpnonce" value="fixture">'; }
+function selected( $value, $expected, $echo = true ) { return (string) $value === (string) $expected ? ' selected="selected"' : ''; }
+function disabled( $value, $expected, $echo = true ) { return $value === $expected ? ' disabled="disabled"' : ''; }
+function get_terms( $args ) { return array( 47808 => 'Compresores de aire para taller' ); }
+ob_start();
+TCV_Local_Enrichment::render( array( 'mode' => 'filtered', 'category_id' => 47808, 'plan' => array( 'block' => 50, 'order' => 'quality_asc', 'continuity' => 'single' ) ), true, false, 5 );
+$html = ob_get_clean();
+inventory_assert( false === strpos( $html, 'name="local_scope"' ) && false !== strpos( $html, 'value="47808" selected="selected"' ), 'Simplified form preserves selected category and removes contradictory scope' );
+$advanced = strpos( $html, '<details class="tcv-audit-advanced">' );
+$end = strpos( $html, '</details>', $advanced );
+inventory_assert( false !== $advanced && strpos( $html, 'name="operation" value="start_audit"' ) < $advanced && $advanced < strpos( $html, 'name="local_run_mode"' ) && strpos( $html, 'name="operation" value="export_inventory"' ) < $end, 'One visible audit button, advanced mode and inventory folded' );
+inventory_assert( false === strpos( $html, 'name="operation" value="start_local"' ) && false !== strpos( $html, 'value="audit" selected="selected"' ) && false !== strpos( $html, 'value="improve"' ) && false === strpos( $html, 'name="apply_safe" value="1" checked' ), 'Read-only default and opt-in improvement available without second button' );
+echo "PASS canonical inventory and simplified product form: filter precedence, legacy scope, preserved advanced controls, read-only export\n";
