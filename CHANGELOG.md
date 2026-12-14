@@ -1,3 +1,7 @@
+## 2026-12-14 - Subida automática a STAGING y Focazul (#3625)
+
+- Cada merge a staging activa la entrega a instalaciones existentes de ambos entornos. Primera ejecución recupera versiones pendientes; posteriores usan una referencia de entregas automáticas verificadas y comparan SHA-256 de los módulos cambiados. Sin instalación automática de plugins ausentes ni borrado de archivos. Se conservan las entregas manuales y publicación de paquetes; las pruebas se mantienen en PR. PRO y sus workflows no se modifican.
+
 ## 2026-12-13 - Core 0.4.91: reordenar menús nativos (#3599)
 
 - Controles Subir/Bajar por nivel en menús clásicos y de bloques, manteniendo submenús, identidad y guardado explícito. Validación de permutaciones de hermanos y conservación de bloques no gestionados; misma fuente para WordPress.org, STAGING y Focazul. Versionado, documentación, traducciones y pruebas de regresión; sin cambios de otros plugins ni producción.
