@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.24
+Stable tag: 0.1.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.25 =
+* Portable JSON export (#3662): bounded cursor requests of up to 100 products, bulk semantic/attribute/tag reads, visible progress and cancellation, browser assembly with the existing schema v1 and SHA-256 section fingerprint. Detect missing/duplicate rows, failed requests and changed product counts or upper bound; no partial download. Keep CSV exports, all seven scopes and existing MERGE/MIRROR import unchanged. Live catalogue export is not a transactional snapshot; pause writers during backup. Regression fixtures cover 28,580 products.
 
 = 0.1.24 =
 * Products (#3659): simplify the audit form with one read-only Audit button, search/category, order and block size; infer scope from filters on the server. Keep optional local improvement, safe application, inventory export, cycles and past improvement reports in advanced controls. Show the real audit scope, severity and quality; preserve detailed KPIs, history and JSON views. Download full diagnostic with exact run, filters and reviewed IDs; native correction model and import reuse the existing guarded preview/approval path for up to 50 audited products without an AI selection or external request. Stale run links are rejected; older AI workflow remains available. No new classifier rules or automatic catalogue writes.
