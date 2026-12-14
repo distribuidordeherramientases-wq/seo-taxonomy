@@ -21,6 +21,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
     const QUALITY_PROGRESS_VERSION = 5;
     const QUALITY_EVALUATOR_REVISION = 'l4-l9-technical-v1';
     const L2_EVALUATOR_REVISION = 'l2-inventory-acquisition-v3';
+    const L4_EVALUATOR_REVISION = 'l4-canonical-evidence-v2';
     const L2_IDENTITY_BACKFILL = 'tcd_l2_identity_backfill';
     const MAX_SIGNALS_PER_PRODUCT = 32;
 
@@ -571,6 +572,33 @@ final class TaxoCommerce_Dependiente_Intelligence {
                 ? self::technical_signal_value(substr($feature['type'],10),$feature['value']) : $feature['value'];
             $normalized = self::normalize($value);
             if ( $normalized ) self::put_signal($signals,$feature['type'],$feature['text'],$normalized,$feature['group'],0,350);
+        }
+        // Learn structured canonical values in addition to the existing native/text
+        // evidence. Do not coerce ranges, terms or conflicting values into exact
+        // technical_ signals consumed by the public ranking and L9.
+        foreach ( (array) ( $facts['canonical_attributes']['rows'] ?? array() ) as $attribute ) {
+            $slug = sanitize_key( (string) ( $attribute['attribute_slug'] ?? '' ) );
+            if ( ! $slug ) continue;
+            $value = '';
+            if ( is_numeric( $attribute['valor_numero'] ?? null ) ) {
+                $value = (string) $attribute['valor_numero'];
+                if ( is_numeric( $attribute['valor_numero_max'] ?? null ) ) $value .= ' – ' . $attribute['valor_numero_max'];
+                $value .= ' ' . ( (string) ( $attribute['unidad'] ?? '' ) ?: (string) ( $attribute['unit_base'] ?? '' ) );
+            } else {
+                $value = (string) ( $attribute['term_name'] ?? '' );
+                if ( '' === trim( $value ) ) $value = (string) ( $attribute['valor_texto'] ?? '' );
+                if ( '' === trim( $value ) ) $value = (string) ( $attribute['valor_original'] ?? '' );
+            }
+            if ( '' === trim( $value ) ) continue;
+            $text = trim( ( (string) ( $attribute['attribute_name'] ?? '' ) ?: $slug ) . ' ' . $value );
+            $identity = in_array( $slug, array( 'marca','brand','fabricante','manufacturer','modelo','model','sku','ean','gtin','upc','mpn','referencia','reference','id','url','slug' ), true );
+            $type = $identity ? 'feature_canonical_identity' : 'feature_canonical';
+            // Hash the structured value to distinguish exact ranges and terms
+            // even if the display normalization removes punctuation.
+            $encoded = wp_json_encode( $attribute );
+            if ( ! is_string( $encoded ) ) throw new RuntimeException( 'l4_canonical_encode_error' );
+            $normalized = self::shorten( self::normalize( $slug . ' ' . $value ), 170 ) . ' ' . hash( 'sha256', $encoded );
+            self::put_signal( $signals, $type, $text, trim( $normalized ), 'canonical_attribute', 0, 350 );
         }
         return array_values($signals);
     }
@@ -1418,7 +1446,14 @@ final class TaxoCommerce_Dependiente_Intelligence {
         if ( ($facts['technical']['revision']??'')!==TaxoCommerce_Dependiente_Technical::REVISION ) {
             return array_merge($base,array('evaluable'=>false,'exam_status'=>'l4_retraining_required','expected_features'=>array(),'missing_features'=>array()));
         }
-        if ( !$expected ) return array_merge($base,array('evaluable'=>false,'exam_status'=>'l4_no_verifiable_features','expected_features'=>array(),'missing_features'=>array()));
+        $canonical = (array) ( $facts['canonical_attributes'] ?? array() );
+        $base['canonical_attribute_status'] = (string) ( $canonical['status'] ?? 'legacy' );
+        $base['canonical_attribute_count'] = count( (array) ( $canonical['rows'] ?? array() ) );
+        if ( in_array( $base['canonical_attribute_status'], array( 'schema_error','read_error','limit_exceeded' ), true ) ) {
+            return array_merge( $base, array( 'evaluable'=>false, 'exam_status'=>'l4_canonical_read_incomplete', 'expected_features'=>$expected, 'missing_features'=>array() ) );
+        }
+        $differentiating = array_filter( $expected, static function( $signal ) { return 'feature_canonical_identity' !== $signal['signal_type']; } );
+        if ( ! $differentiating ) return array_merge($base,array('evaluable'=>false,'exam_status'=>'l4_no_verifiable_features','expected_features'=>$expected,'missing_features'=>array()));
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Verify actual product feature signals from the active or current staged lesson, not live catalog text.
         $rows=(array)$wpdb->get_results($wpdb->prepare(
             'SELECT signal_type,semantic_group,normalized_signal FROM %i WHERE product_id=%d AND lesson_key=%s AND (active=1 OR source_brain_id=%s)',
@@ -1516,6 +1551,10 @@ final class TaxoCommerce_Dependiente_Intelligence {
             $report['l4_missing_features']=absint($report['l4_missing_features']??0)+count((array)($case['missing_features']??array()));
             if(array_filter($expected,static function($signal){return 0===strpos($signal['signal_type'],'technical_');})) $report['l4_technical_cases']=absint($report['l4_technical_cases']??0)+1;
             if(!empty($case['technical_conflicts'])) $report['l4_conflict_cases']=absint($report['l4_conflict_cases']??0)+1;
+            $source_status = (string) ( $case['canonical_attribute_status'] ?? 'legacy' );
+            $report['l4_canonical_source_status'][$source_status] = absint( $report['l4_canonical_source_status'][$source_status] ?? 0 ) + 1;
+            $report['l4_canonical_expected'] = absint( $report['l4_canonical_expected'] ?? 0 ) + count( array_filter( $expected, static function( $signal ) { return 0 === strpos( $signal['signal_type'], 'feature_canonical' ); } ) );
+            $report['l4_canonical_missing'] = absint( $report['l4_canonical_missing'] ?? 0 ) + count( array_filter( (array) ( $case['missing_features'] ?? array() ), static function( $signal ) { return 0 === strpos( $signal['signal_type'], 'feature_canonical' ); } ) );
             return;
         }
         if ( empty( $case['exam_revision'] ) ) return;
@@ -1756,7 +1795,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
             $product_tags = (array) ( $features['product_tag'] ?? array() );
             $vocabulary = (array) ( $facts['vocabulary'] ?? array() );
 
-            if ( ! $features ) {
+            if ( ! $features && empty( $facts['canonical_attributes']['rows'] ) ) {
                 $issues[] = self::data_issue(
                     'sin_caracteristicas_producto',
                     'features',
@@ -1769,9 +1808,11 @@ final class TaxoCommerce_Dependiente_Intelligence {
             $has_specific_semantics = ! empty( $vocabulary['aplicacion'] )
                 || ! empty( $vocabulary['plataforma'] )
                 || ! empty( $vocabulary['subtipo'] );
+            $canonical_features = array_filter( self::l4_expected_signals( $facts ), static function( $signal ) { return 'feature_canonical' === $signal['signal_type']; } );
             $has_specific_features = ! empty( $attribute_labels )
                 || ! empty( $attribute_values )
-                || ! empty( $product_tags );
+                || ! empty( $product_tags )
+                || ! empty( $canonical_features );
 
             if ( ! $has_specific_semantics && ! $has_specific_features ) {
                 $issues[] = self::data_issue(
@@ -2269,6 +2310,9 @@ final class TaxoCommerce_Dependiente_Intelligence {
                 'acquisition_passed'=>isset($report['acquisition_passed'])?absint($report['acquisition_passed']):null,
                 'l2_fields'=>(array)($report['l2_fields']??array()),
                 'l2_status_counts'=>(array)($report['l2_status_counts']??array()),
+                'l4_canonical_source_status'=>(array)($report['l4_canonical_source_status']??array()),
+                'l4_canonical_expected'=>absint($report['l4_canonical_expected']??0),
+                'l4_canonical_missing'=>absint($report['l4_canonical_missing']??0),
                 'exam_coverage'=>isset($report['exam_coverage'])?(float)$report['exam_coverage']:null,
             ),
             'summary'=>array(
@@ -2764,6 +2808,7 @@ final class TaxoCommerce_Dependiente_Intelligence {
      * 180-case scan from the admin page or JSON download.
      */
     private static function quality_revision( $lesson ) {
+        if ( 4 === absint( $lesson ) ) return self::L4_EVALUATOR_REVISION;
         return 2===absint($lesson)?self::L2_EVALUATOR_REVISION:self::QUALITY_EVALUATOR_REVISION;
     }
 

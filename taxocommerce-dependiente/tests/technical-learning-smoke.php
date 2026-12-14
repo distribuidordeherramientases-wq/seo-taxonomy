@@ -112,6 +112,58 @@ try{
     verify_tcd(!$exam['top8']&&'technical_voltage'===$exam['missing_features'][0]['signal_type'],'Missing voltage fails L4 although other features exist');
     $legacy=$row;$old=$facts;unset($old['technical']);$legacy['context_json']=wp_json_encode($old);
     verify_tcd(!tcd_private('evaluate_row',4,$legacy,$stage)['evaluable'],'Old identity-only L4 report requires retraining');
+    // Optional adapter must be safe with no Vocabulary plugin.
+    $missing_provider=TaxoCommerce_Dependiente_Sources::canonical_product_attributes(139379);
+    verify_tcd('unavailable'===$missing_provider['status']&&!$missing_provider['rows'],'No mandatory Vocabulary dependency');
+    // Late provider fixture mirrors the real schema; all reads use the product ID.
+    class TCV_Schema {
+        public static function tables(){return array('product_att'=>'fixture_pa','attributes'=>'fixture_a','terms'=>'fixture_t');}
+    }
+    $native_db=$GLOBALS['wpdb'];
+    $GLOBALS['wpdb']=new class extends Technical_Test_DB {
+        public $canonical=array();
+        public $fail_read=false;
+        public function get_results($query,$mode=null){
+            if(strpos($query[0],'a.slug AS attribute_slug')!==false){
+                verify_tcd($query[1]===array('fixture_pa','fixture_a','fixture_t',145370),'Prepared exact product lookup');
+                verify_tcd(strpos($query[0],'a.activo=1')!==false&&strpos($query[0],'t.activo=1')!==false,'Only active compatible terms');
+                $this->last_error=$this->fail_read?'fixture error':'';
+                return $this->fail_read?null:$this->canonical;
+            }
+            return parent::get_results($query,$mode);
+        }
+    };
+    $db=$GLOBALS['wpdb'];
+    $base_attr=array('attribute_type'=>'termino','unit_base'=>null,'term_slug'=>null,'term_name'=>null,'valor_texto'=>null,'valor_numero'=>null,'valor_numero_max'=>null,'unidad'=>null,'valor_original'=>null);
+    $brand=array_merge($base_attr,array('attribute_slug'=>'marca','attribute_name'=>'Marca','term_slug'=>'vevor','term_name'=>'VEVOR'));
+    $chemistry=array_merge($base_attr,array('attribute_slug'=>'quimica','attribute_name'=>'Química','term_slug'=>'lifepo4','term_name'=>'LiFePO4'));
+    $range=array_merge($base_attr,array('attribute_slug'=>'tension','attribute_name'=>'Tensión','attribute_type'=>'rango','valor_numero'=>'12.000000','valor_numero_max'=>'24.000000','unidad'=>'V'));
+    $db->canonical=array($brand,$chemistry,$range);
+    $canonical=TaxoCommerce_Dependiente_Sources::canonical_product_attributes(145370);
+    verify_tcd('available'===$canonical['status']&&3===count($canonical['rows'])&&'24.000000'===$canonical['rows'][2]['valor_numero_max'],'Read canonical term and exact range without losing units');
+    $cfacts=array('technical'=>TaxoCommerce_Dependiente_Technical::extract('Battery charger','',''),'features'=>array(),'vocabulary'=>array(),'canonical_attributes'=>$canonical);
+    $citem=array('lesson'=>4,'source_id'=>145370,'source_type'=>'product','title'=>'Battery charger','facts'=>$cfacts);
+    $crow=array('source_id'=>145370,'source_type'=>'product','title'=>'Battery charger','context_json'=>wp_json_encode($cfacts));
+    verify_tcd(!tcd_private('evaluate_row',4,$crow,$stage)['top8'],'Canonical data alone without persisted memory does not pass');
+    tcd_private('stage_l4_features',$citem,$stage);
+    $cexam=tcd_private('evaluate_row',4,$crow,$stage);
+    verify_tcd($cexam['top8']&&3===count($cexam['expected_features']),'Learn canonical attributes including terms and ranges');
+    verify_tcd(!in_array('technical_voltage',array_column($cexam['expected_features'],'signal_type'),true),'Range not turned into exact voltage');
+    foreach($db->rows as $hash=>$signal)if('feature_canonical'===$signal['signal_type']){unset($db->rows[$hash]);break;}
+    verify_tcd(!tcd_private('evaluate_row',4,$crow,$stage)['top8'],'A missing canonical signal fails the exam');
+    $cfacts['canonical_attributes']['rows']=array($brand);
+    $crow['context_json']=wp_json_encode($cfacts);
+    verify_tcd(!tcd_private('evaluate_row',4,$crow,$stage)['evaluable'],'Brand alone does not pass L4');
+    $db->canonical=array();
+    verify_tcd('empty'===TaxoCommerce_Dependiente_Sources::canonical_product_attributes(145370)['status'],'Genuine empty attributes distinguished from unavailable plugin');
+    $db->canonical=array_fill(0,257,$brand);
+    verify_tcd('limit_exceeded'===TaxoCommerce_Dependiente_Sources::canonical_product_attributes(145370)['status'],'Never silently truncate canonical source');
+    $db->fail_read=true;
+    $cfacts['canonical_attributes']=TaxoCommerce_Dependiente_Sources::canonical_product_attributes(145370);
+    $crow['context_json']=wp_json_encode($cfacts);
+    verify_tcd('l4_canonical_read_incomplete'===tcd_private('evaluate_row',4,$crow,$stage)['exam_status'],'Provider read failure not treated as missing catalogue data');
+    verify_tcd(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(4,array('quality_engine_revision'=>'l4-l9-technical-v1')),'Old L4 report stale');
+    $GLOBALS['wpdb']=$native_db;
     $signals=tcd_private('signals_from_item',$item);
     verify_tcd(in_array('technical_voltage',array_column($signals,'signal_type'),true),'L9 carries the voltage into searchable memory');
     $need=TaxoCommerce_Dependiente_Sources::l9_exam_need($facts,$title);
