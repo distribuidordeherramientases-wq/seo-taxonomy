@@ -111,6 +111,7 @@ final class TCR_Admin {
         self::checkbox( 'uploads', __( 'Eliminar archivos de Media residuales en uploads y sus carpetas año/mes, incluso sin registro de Media', 'taxocommerce-reset' ), $blocked || ! TCR_Inventory::upload_root() );
         echo '</p><p>' . esc_html__( 'No recorre directorios de plugins, cachés ni enlaces simbólicos. Para eliminar los archivos residuales debes seleccionar también Media. Los archivos asociados a otros contenidos pueden desaparecer: este modo es un vaciado total de Media, no una auditoría de uso.', 'taxocommerce-reset' ) . '</p>';
         echo '<h2>' . esc_html__( 'Confirmación del borrado definitivo', 'taxocommerce-reset' ) . '</h2><p><label>' . esc_html__( 'Prioridad CPU (1–5)', 'taxocommerce-reset' ) . ' <input type="number" min="1" max="5" name="priority" value="3"></label></p>';
+        echo '<p><label><input type="checkbox" name="fast" value="1"> <strong>' . esc_html__( 'Vaciado rápido (SQL y archivos por bloques)', 'taxocommerce-reset' ) . '</strong></label></p><p>' . esc_html__( 'Solo para instalaciones de pruebas. Omite los hooks individuales de borrado de contenidos masivos. Selecciona también sus tablas auxiliares; conserva las configuraciones conocidas. Las eliminaciones parciales, pedidos, categorías y clientes siguen usando las API nativas.', 'taxocommerce-reset' ) . '</p>';
         echo '<p><label><input type="checkbox" name="backup" value="1" required> ' . esc_html__( 'Dispongo de copia externa de archivos y base de datos.', 'taxocommerce-reset' ) . '</label></p>';
         echo '<p><label><input type="checkbox" name="quiescent" value="1" required> ' . esc_html__( 'He detenido importaciones, sincronizaciones, ventas y demás procesos de escritura.', 'taxocommerce-reset' ) . '</label></p>';
         echo '<p><label>' . esc_html__( 'Escribe exactamente esta URL:', 'taxocommerce-reset' ) . ' <code>' . esc_html( home_url() ) . '</code><br><input class="regular-text" name="site" required autocomplete="off"></label></p>';
@@ -124,6 +125,14 @@ final class TCR_Admin {
         echo '<h2>' . esc_html__( 'Estado del reset', 'taxocommerce-reset' ) . '</h2><pre data-tcr-status>' . esc_html( wp_json_encode( array( 'status' => $job['status'] ?? '', 'current' => $job['tasks'][0] ?? '', 'results' => $job['results'] ?? array(), 'bytes' => $job['bytes'] ?? 0, 'sample' => $job['sample'] ?? array(), 'message' => $job['message'] ?? '' ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre>';
         if ( ! TCR_Inventory::permitted() ) {
             return;
+        }
+        if ( in_array( $job['status'] ?? '', array( 'paused', 'error' ), true ) && (int) ( $job['actor'] ?? 0 ) === get_current_user_id() ) {
+            echo '<h3>' . esc_html__( 'Cambiar modo del trabajo existente', 'taxocommerce-reset' ) . '</h3><p>' . esc_html__( 'Se conserva la selección y el progreso. El modo rápido omite los hooks individuales de borrado masivo; las tablas auxiliares deben estar incluidas en la selección original.', 'taxocommerce-reset' ) . '</p>';
+            echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="taxocommerce_reset_control"><input type="hidden" name="operation" value="' . esc_attr( empty( $job['fast'] ) ? 'fast' : 'native' ) . '">';
+            wp_nonce_field( 'taxocommerce_reset_control', 'tcr_nonce' );
+            echo '<p><label>' . esc_html__( 'Escribe RESET para cambiar de modo:', 'taxocommerce-reset' ) . ' <input name="phrase" required autocomplete="off"></label></p>';
+            submit_button( empty( $job['fast'] ) ? __( 'Activar modo rápido', 'taxocommerce-reset' ) : __( 'Volver a modo nativo', 'taxocommerce-reset' ), 'secondary', 'submit', false );
+            echo '</form><p>' . esc_html__( 'Después pulsa Reanudar.', 'taxocommerce-reset' ) . '</p>';
         }
         $ops = array( 'pause' => __( 'Pausar', 'taxocommerce-reset' ), 'resume' => __( 'Reanudar', 'taxocommerce-reset' ), 'stop' => __( 'Detener', 'taxocommerce-reset' ) );
         foreach ( $ops as $op => $label ) {
@@ -147,7 +156,7 @@ final class TCR_Admin {
                 __( 'API de ejecución persistente', 'taxocommerce-reset' ) => has_action( TCR_Job::HOOK ) && function_exists( 'wp_remote_post' ),
             );
         } else {
-            $paths = array( 'taxocommerce-reset.php', 'includes/class-tcr-inventory.php', 'includes/class-tcr-job.php', 'includes/class-tcr-admin.php', 'includes/manual-usuario.php', 'includes/manual-tecnico.php', 'includes/admin-branding.php' );
+            $paths = array( 'taxocommerce-reset.php', 'includes/class-tcr-inventory.php', 'includes/class-tcr-job.php', 'includes/class-tcr-fast.php', 'includes/class-tcr-admin.php', 'includes/manual-usuario.php', 'includes/manual-tecnico.php', 'includes/admin-branding.php' );
             foreach ( $paths as $path ) {
                 $valid = false;
                 try {
