@@ -2,7 +2,7 @@
 # Shared entries use consistent translations across its two internal modules.
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.17\n"
+"Project-Id-Version: TaxoCommerce Vocabulary Pro 0.1.21\n"
 "Report-Msgid-Bugs-To: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/issues\n"
 "POT-Creation-Date: 2026-12-07 12:00+0100\n"
 "PO-Revision-Date: 2026-12-07 12:00+0100\n"
@@ -4820,4 +4820,60 @@ msgstr ""
 
 #: includes/class-tcv-pro-classifier-run.php
 msgid "El progreso mide productos recorridos, no propuestas aceptadas. Las exclusiones incluyen conceptos sin normalizar, conflictos y límites de elegibilidad. Los recorridos antiguos pueden carecer de este desglose; la diferencia no equivale a propuestas pendientes."
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Avisos informativos: no equivalen a errores confirmados."
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "No evaluados"
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "No hay una comprobación final válida."
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Auditoría y mejora: diagnóstico final por producto durante el recorrido. No incluye las comprobaciones globales de duplicidad de Solo auditar."
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Las prioridades usan reglas locales; el contexto de decisión es una referencia del informe y no modifica las prioridades de este recorrido."
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Preparar candidatos semánticos del plan para IA"
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Preparar productos del bloque auditado para IA"
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Selección sin coste: hasta 50 productos. Los candidatos proceden de la muestra del plan; el bloque incluye productos sin anomalías. No se consulta IA al preparar la selección."
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "No se pudo reconstruir el informe. Ejecuta un nuevo bloque de auditoría."
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Descarga las mejoras aplicadas para comprobarlas y las pendientes para revisión posterior. Un producto con resultados mixtos aparece en ambos informes. No se consulta IA. Los KPI y pestañas muestran el último informe finalizado, identificado por fecha y ejecución."
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "El informe inferior todavía no corresponde a esta ejecución."
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Reconstruir informe de la última ejecución (sin repetir auditoría)"
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "Selección preparada a partir del informe de Auditor. Revisa los IDs antes de confirmar."
+msgstr ""
+
+#: modules/auditor/includes/class-runner.php modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php includes/class-tcv-pro-ai-review.php
+msgid "El informe de Auditor ha cambiado o no contiene candidatos. Vuelve a abrir el plan."
 msgstr ""
