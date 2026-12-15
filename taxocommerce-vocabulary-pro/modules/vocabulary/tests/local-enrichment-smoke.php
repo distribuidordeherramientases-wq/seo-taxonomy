@@ -244,6 +244,13 @@ $global_run = TCV_Local_Enrichment::approval_run( $approval_report, 'all' );
 tcv_local_assert( 1 === substr_count( $html, 'value="start_local_approved"' ) && false !== strpos( $html, $global_run ) &&
     false !== strpos( $html, 'name="local_confirm"' ) && false !== strpos( $html, 'value="export_local_proposals"' ) &&
     false === strpos( $html, 'name="local_approved[]"' ), 'one global approval and one exact proposal export' );
+$no_proposals = $approval_report;
+$no_proposals['findings_sample'] = array();
+$no_proposals['finding_count'] = 0;
+ob_start();
+TCV_Local_Enrichment::render_local_approval( $no_proposals, null, 'all', 0, 'https://example.test/blockers' );
+$empty_html = ob_get_clean();
+tcv_local_assert( 1 === substr_count( $empty_html, 'value="export_local_proposals"' ) && false === strpos( $empty_html, 'value="start_local_approved"' ) && false !== strpos( $empty_html, 'https://example.test/blockers' ), 'empty completed report still offers solutions and blockers JSON but no approval' );
 $global_report = $approval_report;
 $global_report['findings_sample'] = array();
 for ( $i = 1; $i <= 250; ++$i ) {
