@@ -18,6 +18,8 @@ final class TaxoCommerce_System_Check_Storage_Inventory {
 
     public static function boot() {
         add_action( 'wp_ajax_' . self::ACTION, array( __CLASS__, 'ajax' ) );
+        add_filter( 'taxocommerce_system_check_process_workers', array( __CLASS__, 'process_rows' ) );
+        add_filter( 'taxocommerce_system_check_stop_worker', array( __CLASS__, 'process_stop' ), 10, 2 );
     }
 
     private static function key() {
@@ -101,7 +103,67 @@ final class TaxoCommerce_System_Check_Storage_Inventory {
 
     private static function state() {
         $state = get_transient( self::key() );
-        return is_array( $state ) && 1 === ( $state['schema'] ?? 0 ) ? $state : null;
+        if ( ! is_array( $state ) || 1 !== ( $state['schema'] ?? 0 ) ) {
+            return null;
+        }
+        // The separate generation fence survives a late batch saving its cursor.
+        if ( 'running' === $state['status'] && self::stopped( $state ) ) {
+            $state['status'] = 'stopped';
+        }
+        return $state;
+    }
+
+    private static function stop_key( $state ) {
+        return self::key() . '_stop_' . hash( 'sha256', (string) $state['id'] );
+    }
+
+    private static function stopped( $state ) {
+        return ! empty( $state['id'] ) && '1' === (string) get_transient( self::stop_key( $state ) );
+    }
+
+    private static function request_stop( $id ) {
+        $state = self::state();
+        if ( ! $state || ! hash_equals( (string) $state['id'], (string) $id ) ) {
+            return false;
+        }
+        if ( 'stopped' === $state['status'] ) {
+            return true;
+        }
+        if ( 'running' !== $state['status'] ) {
+            return false;
+        }
+        // Do not wait on, delete or steal the active batch lock.
+        set_transient( self::stop_key( $state ), '1', self::TTL );
+        return self::stopped( $state );
+    }
+
+    public static function process_rows( $rows ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return $rows;
+        }
+        $state = self::state();
+        if ( $state && in_array( $state['status'], array( 'running', 'stopped' ), true ) ) {
+            $rows[] = array(
+                'id' => 'storage-inventory:' . $state['id'],
+                'label' => __( 'Storage inventory', 'taxocommerce-system-check' ),
+                'status' => $state['status'],
+                'detail' => sprintf(
+                    /* translators: 1: entries examined, 2: last activity in UTC. */
+                    __( 'Entries examined: %1$d · Last activity: %2$s UTC.', 'taxocommerce-system-check' ),
+                    absint( $state['visited'] ),
+                    gmdate( 'Y-m-d H:i:s', absint( $state['updated'] ) )
+                ),
+                'can_stop' => 'running' === $state['status'],
+            );
+        }
+        return $rows;
+    }
+
+    public static function process_stop( $stopped, $id ) {
+        if ( $stopped || ! current_user_can( 'manage_options' ) || ! is_string( $id ) || 0 !== strpos( $id, 'storage-inventory:' ) ) {
+            return $stopped;
+        }
+        return self::request_stop( substr( $id, strlen( 'storage-inventory:' ) ) );
     }
 
     private static function frame( $root, $relative ) {
@@ -355,6 +417,7 @@ final class TaxoCommerce_System_Check_Storage_Inventory {
             'running' => __( 'Running', 'taxocommerce-system-check' ),
             'completed' => __( 'Completed', 'taxocommerce-system-check' ),
             'partial' => __( 'Partial analysis', 'taxocommerce-system-check' ),
+            'stopped' => __( 'Stopped', 'taxocommerce-system-check' ),
         );
         $total = self::empty_metrics();
         foreach ( $state['totals'] as $root => $metrics ) {
@@ -399,6 +462,12 @@ final class TaxoCommerce_System_Check_Storage_Inventory {
         $speed = isset( $_POST['speed'] ) && is_scalar( $_POST['speed'] ) ? self::speed( absint( wp_unslash( $_POST['speed'] ) ) ) : 3;
         $id = isset( $_POST['id'] ) && is_string( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
         $sequence = isset( $_POST['sequence'] ) && is_scalar( $_POST['sequence'] ) ? absint( wp_unslash( $_POST['sequence'] ) ) : 0;
+        if ( 'stop' === $operation ) {
+            if ( ! self::request_stop( $id ) ) {
+                wp_send_json_error( array( 'message' => __( 'Unable to stop this analysis. Reload to review its current state.', 'taxocommerce-system-check' ) ), 409 );
+            }
+            wp_send_json_success( self::summary( self::state(), true ) );
+        }
         if ( ! in_array( $operation, array( 'start', 'step' ), true ) ) {
             wp_send_json_error( array( 'message' => __( 'Unavailable', 'taxocommerce-system-check' ) ), 400 );
         }
@@ -441,7 +510,7 @@ final class TaxoCommerce_System_Check_Storage_Inventory {
         if ( $error ) {
             wp_send_json_error( array( 'message' => __( 'Unable to save or complete the analysis. Reload to review the last saved state.', 'taxocommerce-system-check' ) ), 409 );
         }
-        wp_send_json_success( self::summary( $state ) );
+        wp_send_json_success( self::summary( self::state() ) );
     }
 
     public static function enqueue() {
@@ -490,6 +559,7 @@ final class TaxoCommerce_System_Check_Storage_Inventory {
         }
         echo '</select> <button type="button" class="button button-primary" id="tcs-storage-inventory-start" disabled>' . esc_html__( 'Analyze Media and folders', 'taxocommerce-system-check' ) . '</button> ';
         echo '<button type="button" class="button" id="tcs-storage-inventory-pause" disabled>' . esc_html__( 'Pause', 'taxocommerce-system-check' ) . '</button> ';
+        echo '<button type="button" class="button" id="tcs-storage-inventory-stop" disabled>' . esc_html__( 'Stop', 'taxocommerce-system-check' ) . '</button> ';
         echo '<button type="button" class="button" id="tcs-storage-inventory-resume" disabled>' . esc_html__( 'Resume', 'taxocommerce-system-check' ) . '</button></p>';
         echo '<p id="tcs-storage-inventory-status" role="status" aria-live="polite"></p><p id="tcs-storage-inventory-limited" hidden></p>';
         echo '<table class="widefat striped" id="tcs-storage-inventory-media" hidden><thead><tr><th>' . esc_html__( 'Folder', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Size', 'taxocommerce-system-check' ) . '</th><th>' . esc_html__( 'Files', 'taxocommerce-system-check' ) . '</th></tr></thead><tbody></tbody></table>';

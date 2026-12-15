@@ -1,3 +1,6 @@
+= 0.2.70 (2026-12-15) =
+* Persistent stop markers for storage inventory, Code Check and existing family/module checks; generation isolation. Issue #3692.
+
 = 0.2.69 (2026-12-14) =
 * Show a single visible Media size (images including thumbnails) above the existing storage inventory, using its saved image-byte total and updating from the same batches. Display an unmeasured dash, not a false zero; clarify the existing analysis button. No new scanner, data changes, automatic tasks or changes to cleanup. Issue #3639.
 
