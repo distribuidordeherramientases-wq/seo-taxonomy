@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Templates
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-templates/
  * Description: Standalone WordPress/WooCommerce request-template routing, SEO role assignments and migration audit.
- * Version: 0.4.68
+ * Version: 0.4.69
  * Release Date: 2026-12-15
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/includes/admin-branding.php';
 require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Templates_Autotest_Code::boot();
-define('TCT_VERSION','0.4.68');
+define('TCT_VERSION','0.4.69');
 define('TCT_FILE',__FILE__);
 define('TCT_DIR',plugin_dir_path(__FILE__));
 define('TCT_URL',plugin_dir_url(__FILE__));
@@ -168,6 +168,7 @@ final class TaxoCommerce_Templates {
             add_filter('comments_template',array('TCT_Request_Registry','resolve_comments'),40,1);
             add_filter('woocommerce_email_classes',array('TCT_Legacy_Email_Compat','apply'),999);
             add_filter('template_include',array('TCT_Request_Registry','resolve'),PHP_INT_MAX);
+            add_action('template_redirect', array('TCT_Body_Publication','register_front_router'), PHP_INT_MAX);
         }
         add_action('admin_post_tct_save_device_mode',array(__CLASS__,'save_device_mode'));
         add_action('admin_post_tct_assign_page',array(__CLASS__,'assign_page'));
