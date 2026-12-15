@@ -29,6 +29,8 @@ final class TaxoCommerce_System_Check_Code_Check {
     public static function boot() {
         add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle' ) );
         add_action( 'admin_post_' . self::EXPORT_ACTION, array( __CLASS__, 'export' ) );
+        add_filter( 'taxocommerce_system_check_process_workers', array( __CLASS__, 'process_rows' ) );
+        add_filter( 'taxocommerce_system_check_stop_worker', array( __CLASS__, 'process_stop' ), 10, 2 );
     }
 
     private static function state_key() {
@@ -37,8 +39,62 @@ final class TaxoCommerce_System_Check_Code_Check {
 
     private static function state() {
         $value = get_transient( self::state_key() );
-        return is_array( $value ) && isset( $value['files'], $value['results'], $value['cursor'], $value['status'] )
-            ? $value : false;
+        if ( ! is_array( $value ) || ! isset( $value['files'], $value['results'], $value['cursor'], $value['status'] ) ) {
+            return false;
+        }
+        if ( 'running' === $value['status'] && self::stopped( $value ) ) {
+            $value['status'] = 'paused';
+        }
+        return $value;
+    }
+
+    private static function generation( $state ) {
+        // Old saved reports predate run_id; their original start time is stable.
+        return hash( 'sha256', (string) ( $state['run_id'] ?? $state['started_at'] ?? '' ) );
+    }
+
+    private static function stop_key( $state ) {
+        return self::state_key() . '_stop_' . self::generation( $state );
+    }
+
+    private static function stopped( $state ) {
+        return '1' === (string) get_transient( self::stop_key( $state ) );
+    }
+
+    public static function process_rows( $rows ) {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return $rows;
+        }
+        $state = self::state();
+        if ( $state && in_array( $state['status'], array( 'running', 'paused' ), true ) ) {
+            $rows[] = array(
+                'id' => 'self-code:' . self::generation( $state ),
+                'label' => __( 'Code Check · System Check', 'taxocommerce-system-check' ),
+                'status' => $state['status'],
+                'detail' => sprintf(
+                    /* translators: 1: processed files, 2: total files. */
+                    __( 'Files analysed: %1$d/%2$d', 'taxocommerce-system-check' ),
+                    absint( $state['cursor'] ), count( $state['files'] )
+                ),
+                'can_stop' => 'running' === $state['status'],
+            );
+        }
+        return $rows;
+    }
+
+    public static function process_stop( $stopped, $id ) {
+        if ( $stopped || ! current_user_can( 'manage_options' ) || ! is_string( $id ) || 0 !== strpos( $id, 'self-code:' ) ) {
+            return $stopped;
+        }
+        $state = self::state();
+        if ( ! $state || ! hash_equals( 'self-code:' . self::generation( $state ), $id ) || ! in_array( $state['status'], array( 'running', 'paused' ), true ) ) {
+            return false;
+        }
+        if ( 'paused' === $state['status'] ) {
+            return true;
+        }
+        set_transient( self::stop_key( $state ), '1', self::TTL );
+        return self::stopped( $state );
     }
 
     /**
@@ -364,47 +420,76 @@ final class TaxoCommerce_System_Check_Code_Check {
         $operation = isset( $_POST['operation'] ) && is_string( $_POST['operation'] )
             ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
         $state = self::state();
-        if ( 'start' === $operation ) {
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above.
-            $requested = isset( $_POST['speed'] ) && is_scalar( $_POST['speed'] )
-                ? absint( wp_unslash( $_POST['speed'] ) ) : 3;
-            $speeds = self::speeds();
-            $speed = isset( $speeds[ $requested ] ) ? $requested : 3;
-            $files = self::files();
-            $state = array(
-                'schema' => 1,
-                'plugin' => 'taxocommerce-system-check',
-                'version' => TAXOCOMMERCE_SYSTEM_CHECK_VERSION,
-                'started_at' => gmdate( 'c' ),
-                'updated_at' => gmdate( 'c' ),
-                'status' => $files ? 'running' : 'completed',
-                'speed' => $speed,
-                'files' => $files,
-                'cursor' => 0,
-                'results' => array(),
-                'checks' => array( 'php_parser', 'php_minimum_compatibility', 'wordpress_structure', 'literal_include_paths', 'duplicate_symbols', 'security_patterns', 'security_flow_heuristics' ),
-                'symbols' => array(),
-                'limitations' => array(
-                    'official_plugin_check' => 'not_executed',
-                    'runtime_activation' => 'not_executed',
-                    'complete_dataflow_analysis' => 'not_verified',
-                    'older_php_versions' => 'not_tested',
-                    'file_inventory_limit' => count( $files ) >= 300 ? 'potentially_truncated' : 'not_reached',
-                ),
-                'official_plugin_check' => 'not_executed',
-                'native_static_review' => 'enabled',
-                'native_rules_revision' => 1,
-                'inventory_truncated' => count( $files ) >= 300,
-            );
-        } elseif ( is_array( $state ) && 'stop' === $operation ) {
-            $state['status'] = 'paused';
-        } elseif ( is_array( $state ) && 'resume' === $operation && 'paused' === $state['status'] ) {
-            $state['status'] = 'running';
-        } elseif ( is_array( $state ) && 'step' === $operation ) {
-            $state = self::process( $state );
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above.
+        $generation = isset( $_POST['generation'] ) && is_string( $_POST['generation'] ) ? sanitize_text_field( wp_unslash( $_POST['generation'] ) ) : '';
+        if ( 'stop' === $operation ) {
+            self::process_stop( false, 'self-code:' . $generation );
+            wp_safe_redirect( taxocommerce_system_check_tab_url( 'auto-test', array( 'tcs_subtab' => 'code' ) ) );
+            exit;
         }
-        if ( is_array( $state ) ) {
-            set_transient( self::state_key(), $state, self::TTL );
+        // Serialize new/resumed generations and batch writes. Stop itself never
+        // needs this lock: a slow PHP request must not block a stop signal.
+        $lock = self::state_key() . '_lock';
+        $token = time() . ':' . wp_generate_uuid4();
+        $old = get_option( $lock, '' );
+        if ( is_string( $old ) && '' !== $old && (int) $old < time() - 600 && $old === get_option( $lock, '' ) ) {
+            delete_option( $lock );
+        }
+        if ( ! add_option( $lock, $token, '', false ) ) {
+            wp_safe_redirect( taxocommerce_system_check_tab_url( 'auto-test', array( 'tcs_subtab' => 'code' ) ) );
+            exit;
+        }
+        try {
+            $state = self::state();
+            if ( 'start' === $operation ) {
+                // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above.
+                $requested = isset( $_POST['speed'] ) && is_scalar( $_POST['speed'] )
+                    ? absint( wp_unslash( $_POST['speed'] ) ) : 3;
+                $speeds = self::speeds();
+                $speed = isset( $speeds[ $requested ] ) ? $requested : 3;
+                $files = self::files();
+                $state = array(
+                    'schema' => 1,
+                    'run_id' => wp_generate_uuid4(),
+                    'plugin' => 'taxocommerce-system-check',
+                    'version' => TAXOCOMMERCE_SYSTEM_CHECK_VERSION,
+                    'started_at' => gmdate( 'c' ),
+                    'updated_at' => gmdate( 'c' ),
+                    'status' => $files ? 'running' : 'completed',
+                    'speed' => $speed,
+                    'files' => $files,
+                    'cursor' => 0,
+                    'results' => array(),
+                    'checks' => array( 'php_parser', 'php_minimum_compatibility', 'wordpress_structure', 'literal_include_paths', 'duplicate_symbols', 'security_patterns', 'security_flow_heuristics' ),
+                    'symbols' => array(),
+                    'limitations' => array(
+                        'official_plugin_check' => 'not_executed',
+                        'runtime_activation' => 'not_executed',
+                        'complete_dataflow_analysis' => 'not_verified',
+                        'older_php_versions' => 'not_tested',
+                        'file_inventory_limit' => count( $files ) >= 300 ? 'potentially_truncated' : 'not_reached',
+                    ),
+                    'official_plugin_check' => 'not_executed',
+                    'native_static_review' => 'enabled',
+                    'native_rules_revision' => 1,
+                    'inventory_truncated' => count( $files ) >= 300,
+                );
+            } elseif ( is_array( $state ) && hash_equals( self::generation( $state ), $generation ) && 'resume' === $operation && 'paused' === $state['status'] ) {
+                $state['run_id'] = wp_generate_uuid4();
+                $state['status'] = 'running';
+            } elseif ( is_array( $state ) && hash_equals( self::generation( $state ), $generation ) && 'step' === $operation && 'running' === $state['status'] ) {
+                $state = self::process( $state );
+            } else {
+                // Stale browser forms must not restart or advance a newer run.
+                $state = false;
+            }
+            if ( is_array( $state ) ) {
+                set_transient( self::state_key(), $state, self::TTL );
+            }
+        } finally {
+            if ( $token === get_option( $lock, '' ) ) {
+                delete_option( $lock );
+            }
         }
         wp_safe_redirect( taxocommerce_system_check_tab_url( 'auto-test', array( 'tcs_subtab' => 'code' ) ) );
         exit;
@@ -742,10 +827,11 @@ final class TaxoCommerce_System_Check_Code_Check {
         return $names[ $item['status'] ?? 'skip' ] ?? $names['skip'];
     }
 
-    private static function button( $action, $label, $primary = false ) {
+    private static function button( $action, $label, $primary = false, $generation = '' ) {
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">';
         echo '<input type="hidden" name="operation" value="' . esc_attr( $action ) . '">';
+        echo '<input type="hidden" name="generation" value="' . esc_attr( $generation ) . '">';
         wp_nonce_field( self::ACTION );
         echo '<button type="submit" class="button ' . ( $primary ? 'button-primary' : 'button-secondary' ) . '">' . esc_html( $label ) . '</button></form>';
     }
@@ -803,13 +889,14 @@ final class TaxoCommerce_System_Check_Code_Check {
                 . esc_html( (string) $state['cursor'] ) . '/' . esc_html( (string) count( $state['files'] ) )
                 . ' · ' . esc_html( $state['status'] ) . '</p>';
             if ( 'running' === $state['status'] ) {
-                self::button( 'stop', __( 'Stop', 'taxocommerce-system-check' ) );
+                self::button( 'stop', __( 'Stop', 'taxocommerce-system-check' ), false, self::generation( $state ) );
                 echo '<form id="tcs-code-next" data-delay="' . esc_attr( (string) $speeds[ $state['speed'] ]['delay'] ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
                 echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"><input type="hidden" name="operation" value="step">';
+                echo '<input type="hidden" name="generation" value="' . esc_attr( self::generation( $state ) ) . '">';
                 wp_nonce_field( self::ACTION );
                 echo '<noscript><button class="button" type="submit">' . esc_html__( 'Continue batch', 'taxocommerce-system-check' ) . '</button></noscript></form>';
             } elseif ( 'paused' === $state['status'] ) {
-                self::button( 'resume', __( 'Resume', 'taxocommerce-system-check' ), true );
+                self::button( 'resume', __( 'Resume', 'taxocommerce-system-check' ), true, self::generation( $state ) );
             }
             if ( $state['results'] ) {
                 self::render_classified( $normalized );

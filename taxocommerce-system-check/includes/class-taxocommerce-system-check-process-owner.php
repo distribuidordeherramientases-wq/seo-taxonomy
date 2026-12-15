@@ -184,7 +184,7 @@ final class TaxoCommerce_System_Check_Process_Owner {
             $slug = 'taxocommerce-suppliers';
         } elseif ( 0 === strpos( $id, 'images:' ) ) {
             $slug = 'taxocommerce-images';
-        } elseif ( 'unused-code' === $id || 'family-check' === $id ) {
+        } elseif ( 'unused-code' === $id || 'family-check' === $id || 0 === strpos( $id, 'storage-inventory:' ) || 0 === strpos( $id, 'self-code:' ) || 0 === strpos( $id, 'audit:' ) || 0 === strpos( $id, 'http:' ) ) {
             $slug = 'taxocommerce-system-check';
         } elseif ( 'dependiente' === $id ) {
             $slug = 'taxocommerce-dependiente';

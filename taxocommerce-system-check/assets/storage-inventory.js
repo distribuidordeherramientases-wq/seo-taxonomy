@@ -5,7 +5,7 @@
     var section = document.getElementById('tcs-storage-inventory');
     if (!config || !section) { return; }
     var control = function (name) { return document.getElementById('tcs-storage-inventory-' + name); };
-    var start = control('start'), pause = control('pause'), resume = control('resume'), speed = control('speed');
+    var start = control('start'), pause = control('pause'), resume = control('resume'), speed = control('speed'), stopButton = control('stop');
     var status = control('status'), limited = control('limited'), table = control('table'), media = control('media');
     var state = config.initial, running = false, busy = false, timer = null;
     speed.value = String(state.speed);
@@ -22,6 +22,7 @@
     function controls() {
         start.disabled = busy || running || state.status === 'running';
         pause.disabled = !running;
+        if (stopButton) { stopButton.disabled = busy || state.status !== 'running'; }
         resume.disabled = busy || running || state.status !== 'running';
         speed.disabled = busy;
     }
@@ -97,5 +98,6 @@
     start.addEventListener('click', function () { if (!busy && !running && state.status !== 'running') { running = true; request('start'); } });
     resume.addEventListener('click', function () { if (!busy && !running && state.status === 'running') { running = true; request('step'); } });
     pause.addEventListener('click', stop);
+    if (stopButton) { stopButton.addEventListener('click', function () { if (!busy && state.status === 'running') { stop(); request('stop'); } }); }
     render();
 }());

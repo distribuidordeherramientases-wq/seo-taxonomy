@@ -171,6 +171,9 @@ jobs:
             php "$PLUGIN/tests/unused-code-smoke.php"
             php "$PLUGIN/tests/process-details-smoke.php"
             php "$PLUGIN/tests/queue-health-smoke.php"
+            php "$PLUGIN/tests/storage-inventory-smoke.php"
+            php "$PLUGIN/tests/code-check-smoke.php"
+            node --check "$PLUGIN/assets/storage-inventory.js"
             python3 -m unittest discover -s .github/tests -p test_deploy_staging_delta.py -v
           fi
           # Consent configuration JSON is part of Insights' public runtime:

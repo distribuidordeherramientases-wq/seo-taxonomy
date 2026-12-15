@@ -29,7 +29,13 @@ final class TaxoCommerce_System_Check_Module_Audit {
 
     private static function state( $id ) {
         $value = get_transient( self::key( $id ) );
-        return is_array( $value ) && isset( $value['module'], $value['status'] ) && $id === $value['module'] ? $value : false;
+        if ( ! is_array( $value ) || ! isset( $value['module'], $value['status'] ) || $id !== $value['module'] ) {
+            return false;
+        }
+        if ( 'running' === $value['status'] && ! empty( $value['run_id'] ) && '1' === (string) get_transient( self::key( $id ) . '_stop_' . hash( 'sha256', (string) $value['run_id'] ) ) ) {
+            $value['status'] = 'paused';
+        }
+        return $value;
     }
 
     private static function recent_key() {
@@ -96,10 +102,14 @@ final class TaxoCommerce_System_Check_Module_Audit {
         if ( ! $state || 'running' !== $state['status'] ) {
             return false;
         }
+        if ( ! empty( $state['run_id'] ) ) {
+            $marker = self::key( $module ) . '_stop_' . hash( 'sha256', (string) $state['run_id'] );
+            set_transient( $marker, '1', self::TTL );
+            return '1' === (string) get_transient( $marker );
+        }
+        // Compatibility with reports saved before generation identifiers.
         $state['status'] = 'paused';
-        self::event( $state, 'stop', __( 'Paused from Processes.', 'taxocommerce-system-check' ) );
-        set_transient( self::key( $module ), $state, self::TTL );
-        return true;
+        return set_transient( self::key( $module ), $state, self::TTL );
     }
 
     /** Core is the source of active modules, not a duplicated plugin list. */
@@ -450,6 +460,9 @@ final class TaxoCommerce_System_Check_Module_Audit {
             $state['status'] = 'paused';
             self::event( $state, 'stop', __( 'Stopped by administrator; active PHP requests cannot be interrupted.', 'taxocommerce-system-check' ) );
         } elseif ( $state && 'resume' === $op && in_array( $state['status'], array( 'paused', 'running' ), true ) ) {
+            if ( 'paused' === $state['status'] ) {
+                $state['run_id'] = wp_generate_uuid4();
+            }
             $state['status'] = 'running';
             unset( $state['error'] );
             $state['heartbeat'] = time();
