@@ -280,7 +280,7 @@ final class TCT_Header_Editor {
                 $exchange_revisions[$market] = hash('sha256',wp_json_encode($exchange_bundles[$market]));
                 $body_state = TCT_Body_Publication::state($body_design,$market);
                 $exchange_published[$market] = array('header'=>TCT_Header_Publication::active($market),'body'=>TCT_Body_Publication::supports($body_design) ? $body_state['current'] : null,'footer'=>TCT_Header_Publication::active($market,'footer'));
-                $publications[$market] = array('revision'=>$draft_revisions[$market], 'bodyRevision'=>$body_state['revision'], 'bodySource'=>TCT_Body_Publication::supports($body_design) ? TCT_Body_Publication::snapshot($body_design,$market)['source'] : 'unsupported', 'active'=>null !== $body_state['current'], 'hasPrevious'=>$body_state['has_previous'], 'policiesEnabled'=>TaxoCommerce_Templates::policies_enabled() && !empty($body_design['active']));
+                $publications[$market] = array('revision'=>$draft_revisions[$market], 'bodyRevision'=>$body_state['revision'], 'bodySource'=>TCT_Body_Publication::supports($body_design) ? TCT_Body_Publication::snapshot($body_design,$market)['source'] : 'unsupported', 'bodyRoute'=>!TaxoCommerce_Templates::policies_enabled() ? 'policies_off' : (empty($body_design['active']) ? 'route_inactive' : (1 !== count(TCT_Designs::matching($body_design['route'],$market)) ? 'route_conflict' : 'front-published-template.php')), 'active'=>null !== $body_state['current'], 'hasPrevious'=>$body_state['has_previous'], 'policiesEnabled'=>TaxoCommerce_Templates::policies_enabled() && !empty($body_design['active']));
                 continue;
             }
             $state = TCT_Header_Publication::state( $market, $part );
