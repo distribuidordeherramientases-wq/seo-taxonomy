@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/class-tct-style-model.php';
 require_once __DIR__ . '/class-taxocommerce-templates-body-editor.php';
 require_once __DIR__ . '/class-tct-template-exchange.php';
+require_once __DIR__ . '/class-tct-body-publication.php';
 
 final class TCT_Header_Editor {
     const OPTION = 'tct_header_drafts_v1';
@@ -277,8 +278,9 @@ final class TCT_Header_Editor {
             if ($body_design) {
                 $exchange_bundles[$market] = TCT_Template_Exchange::bundle($body_design,$market);
                 $exchange_revisions[$market] = hash('sha256',wp_json_encode($exchange_bundles[$market]));
-                $exchange_published[$market] = array('header'=>TCT_Header_Publication::active($market),'body'=>null,'footer'=>TCT_Header_Publication::active($market,'footer'));
-                $publications[$market] = array('revision'=>$draft_revisions[$market]);
+                $body_state = TCT_Body_Publication::state($body_design,$market);
+                $exchange_published[$market] = array('header'=>TCT_Header_Publication::active($market),'body'=>$body_state['current'],'footer'=>TCT_Header_Publication::active($market,'footer'));
+                $publications[$market] = array('revision'=>$draft_revisions[$market], 'bodyRevision'=>$body_state['revision'], 'active'=>null !== $body_state['current'], 'hasPrevious'=>$body_state['has_previous'], 'policiesEnabled'=>TaxoCommerce_Templates::policies_enabled() && !empty($body_design['active']));
                 continue;
             }
             $state = TCT_Header_Publication::state( $market, $part );
@@ -313,6 +315,13 @@ final class TCT_Header_Editor {
             'images' => $images,
             'part' => $part,
             'body' => (bool) $body_design,
+            'bodyCanPublish' => TCT_Body_Publication::supports($body_design),
+            'bodyPublishConfirm' => __('¿Publicar el cuerpo de esta portada en ordenador y móvil? Se conservará la publicación anterior.', 'taxocommerce-templates'),
+            'bodyRestoreConfirm' => __('¿Recuperar el cuerpo publicado anteriormente? El borrador se conserva.', 'taxocommerce-templates'),
+            'bodyDisableConfirm' => __('¿Desactivar el cuerpo publicado y recuperar el PHP anterior?', 'taxocommerce-templates'),
+            'bodyActive' => __('Cuerpo publicado. Guardar borrador no cambia la publicación.', 'taxocommerce-templates'),
+            'bodyInactive' => __('Todavía se utiliza el cuerpo PHP anterior.', 'taxocommerce-templates'),
+            'bodySuspended' => __('Cuerpo publicado, pero la ruta o las políticas están desactivadas.', 'taxocommerce-templates'),
             'exchange' => array(
                 'url'=>admin_url('admin-ajax.php'), 'nonce'=>wp_create_nonce('tct_template_exchange'),
                 'design'=>$body_design['id'] ?? '', 'route'=>$body_design['route'] ?? '',
@@ -509,6 +518,8 @@ final class TCT_Header_Editor {
             if (!$markets) { wp_die(esc_html__('Mercado o sección no válidos.', 'taxocommerce-templates')); }
             $market = in_array($market,$markets,true) ? $market : $markets[0];
             $publication = array('revision'=>hash('sha256',wp_json_encode(TaxoCommerce_Templates_Body_Editor::pair($body_design,$market))));
+            $body_publication = TCT_Body_Publication::state($body_design,$market);
+            $body_can_publish = TCT_Body_Publication::supports($body_design);
             $integration = array('automatic_theme_header'=>true);
         } else {
             $publication = TCT_Header_Publication::state( $market, $part );
@@ -531,6 +542,10 @@ final class TCT_Header_Editor {
                 <p><a href="<?php echo esc_url(TCT_Request_Admin::admin_url('designer',array('tct_design'=>$body_design['id'],'market'=>$market))); ?>">&larr; <?php esc_html_e('Diseñador de plantillas','taxocommerce-templates'); ?></a></p>
                 <h2><?php esc_html_e('Cuerpo de la plantilla','taxocommerce-templates'); ?> · <?php echo esc_html($body_design['name']); ?></h2>
                 <p><?php esc_html_e('Piloto: edita un cuerpo independiente por plantilla, país y dispositivo. El borrador no modifica la web.','taxocommerce-templates'); ?></p>
+                <?php if ($body_can_publish) : ?>
+                    <p id="tct-header-publication-status" role="status" aria-live="polite"></p>
+                    <?php if (in_array($notice,array('save','publish','restore','disable'),true)) : ?><div class="notice notice-success inline"><p><?php esc_html_e('Configuración guardada.','taxocommerce-templates'); ?></p></div><?php endif; ?>
+                <?php else : ?><p><?php esc_html_e('La publicación del cuerpo está disponible inicialmente para la portada estática con el PHP FRONT integrado.','taxocommerce-templates'); ?></p><?php endif; ?>
             <?php else : ?>
             <h2><?php echo esc_html( $complement ? TCT_Complements::labels()[ substr( $part, 11 ) ] : ( 'footer' === $part ? __( 'Diseñador del pie de página', 'taxocommerce-templates' ) : __( 'Diseñador de cabecera', 'taxocommerce-templates' ) ) ); ?></h2>
             <p><?php echo esc_html( $complement ? __( 'Diseña un complemento reutilizable. Publicar solo habilita su uso cuando se inserta en una plantilla.', 'taxocommerce-templates' ) : ( 'footer' === $part ? __( 'Diseña el pie de página con los mismos bloques que la cabecera. Guardar borrador no cambia el pie público hasta que pulses Publicar.', 'taxocommerce-templates' ) : __( 'Diseña la cabecera, revisa su vista previa y publica cuando esté preparada. Guardar borrador permite seguir editando sin cambiar la publicación actual.', 'taxocommerce-templates' ) ) ); ?></p>
@@ -546,7 +561,7 @@ final class TCT_Header_Editor {
             <form id="tct-header-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                 <?php wp_nonce_field( 'tct_' . $part . '_save' ); ?>
                 <input type="hidden" name="action" value="<?php echo esc_attr( 'tct_' . $part . '_save' ); ?>">
-                <?php if ($body) : ?><input type="hidden" name="design_id" value="<?php echo esc_attr($body_design['id']); ?>"><?php endif; ?>
+                <?php if ($body) : ?><input type="hidden" name="design_id" value="<?php echo esc_attr($body_design['id']); ?>"><input type="hidden" name="body_publication_revision" id="tct-body-publication-revision" value="<?php echo esc_attr($body_publication['revision']); ?>"><?php endif; ?>
                 <input type="hidden" name="header_json" id="tct-header-json">
                 <input type="hidden" name="header_revision" id="tct-header-revision" value="<?php echo esc_attr( $publication['revision'] ); ?>">
                 <div class="tct-header-toolbar">
@@ -611,7 +626,8 @@ final class TCT_Header_Editor {
                     </section>
                 </div>
                 <?php if ($body) : ?>
-                    <p class="submit"><button class="button button-primary" type="submit" name="header_operation" value="save"><?php esc_html_e('Guardar borrador','taxocommerce-templates'); ?></button></p>
+                    <p class="submit"><button class="button button-secondary" type="submit" name="header_operation" value="save"><?php esc_html_e('Guardar borrador','taxocommerce-templates'); ?></button>
+                    <?php if ($body_can_publish) : ?><button class="button button-primary" type="submit" name="header_operation" value="publish"><?php esc_html_e('Publicar cuerpo','taxocommerce-templates'); ?></button><?php endif; ?></p>
                 <?php else : ?>
                 <p class="tct-front-notice"><?php echo esc_html( __( 'Publicar aplica las variantes de ordenador y móvil del mercado seleccionado en esta instalación. Se conserva la publicación anterior para recuperarla. La vista previa muestra el diseño con los datos actuales del sitio; enlaces y formularios se prueban en la web.', 'taxocommerce-templates' ) ); ?></p>
                 <p class="submit">
@@ -620,6 +636,16 @@ final class TCT_Header_Editor {
                 </p>
                 <?php endif; ?>
             </form>
+            <?php if ($body && $body_can_publish) : ?>
+            <form id="tct-header-publication-actions" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                <?php wp_nonce_field('tct_body_save'); ?>
+                <input type="hidden" name="action" value="tct_body_save"><input type="hidden" name="design_id" value="<?php echo esc_attr($body_design['id']); ?>">
+                <input type="hidden" name="market" id="tct-header-published-market" value="<?php echo esc_attr($market); ?>">
+                <input type="hidden" name="body_publication_revision" id="tct-body-action-revision" value="<?php echo esc_attr($body_publication['revision']); ?>">
+                <button id="tct-header-restore" class="button" type="submit" name="header_operation" value="restore"><?php esc_html_e('Recuperar composición anterior','taxocommerce-templates'); ?></button>
+                <button id="tct-header-disable" class="button" type="submit" name="header_operation" value="disable"><?php esc_html_e('Desactivar composición publicada','taxocommerce-templates'); ?></button>
+            </form>
+            <?php endif; ?>
             <?php if (!$body) : ?>
             <form id="tct-header-publication-actions" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                 <?php wp_nonce_field( 'tct_' . $part . '_publication' ); ?>

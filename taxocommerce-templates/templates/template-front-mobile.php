@@ -8,6 +8,9 @@ defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/template-helpers.php';
 
+$tct_body_front = class_exists('TCT_Body_Publication',false) ? TCT_Body_Publication::front_layout('mobile') : null;
+if (is_array($tct_body_front)) { wp_enqueue_style('tct-header-public',TCT_URL . 'assets/header-public.css',array(),TCT_VERSION); }
+
 dht_template_render_header();
 
 global $wpdb;
@@ -68,6 +71,12 @@ $schema_front = array(
 <?php echo wp_json_encode($schema_front, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>
 </script>
 <?php
+if (is_array($tct_body_front)) {
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared renderer escapes dynamic values and uses native WordPress/WooCommerce content APIs.
+    echo TCT_Body_Publication::render($tct_body_front,'mobile',get_queried_object_id(),TCT_Header_Frontend::current_market());
+    dht_template_render_footer();
+    return;
+}
 
 /* ==========================================================
    IMAGENES DE PRODUCTO

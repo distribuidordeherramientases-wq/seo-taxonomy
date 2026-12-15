@@ -476,7 +476,7 @@
             if (['title', 'tagline', 'button', 'links', 'phone', 'email'].indexOf(b.type) >= 0) {
                 inspector.appendChild(field(ui('Texto'), b.text, function (v) { b.text = v; }));
             }
-            if (b.type === 'collection') {
+            if (b.type === 'collection' || (config.body && config.bodyTypes[b.type] === 'collection')) {
                 inspector.appendChild(field(ui('Título del listado'), b.text, function (v) { b.text = v; }));
                 function selectCollection(label, key, options, fallback) {
                     var wrap = el('label', null, 'tct-header-field');
@@ -489,7 +489,7 @@
                 }
                 selectCollection(ui('Máximo de elementos'), 'collection_limit', [1,2,3,4,6,8,12,16,24].map(function (n) { return [n,String(n)]; }), 8);
                 selectCollection(ui('Columnas de tarjetas'), 'collection_columns', [1,2,3,4].map(function (n) { return [n,String(n)]; }), 3);
-                if (['preferences','amazon','vevor'].indexOf(config.collectionKind) < 0) {
+                if (!config.body && ['preferences','amazon','vevor'].indexOf(config.collectionKind) < 0) {
                     selectCollection(ui('Origen del listado'), 'collection_scope', [['all',ui('Todos los del mercado')],['related',ui('Relacionados con la página')],['parent',ui('Relacionados con un ID concreto')]], 'all');
                     if (b.collection_scope === 'parent') { inspector.appendChild(field(ui('ID del elemento padre'), b.collection_parent, function (v) { b.collection_parent = Math.max(0, Number(v) || 0); }, 'number')); }
                 }
@@ -755,7 +755,7 @@
                 component: part,
                 market: market.value,
                 scope: 'draft',
-                route: config.body ? config.exchange.route : undefined,
+                route: config.body && config.exchange ? config.exchange.route : undefined,
                 configuration: all[market.value]
             };
         }
@@ -886,11 +886,13 @@
                 var field = document.getElementById(id);
                 if (field) { field.value = state.revision || ''; }
             });
+            ['tct-body-publication-revision','tct-body-action-revision'].forEach(function (id) { var field = document.getElementById(id); if (field) { field.value = state.bodyRevision || ''; } });
             var publishedMarket = document.getElementById('tct-header-published-market');
             if (publishedMarket) { publishedMarket.value = market.value; }
             var status = document.getElementById('tct-header-publication-status');
             if (status) {
-                status.textContent = message(config.complement ? (state.active ? (state.policiesEnabled ? 'complementActive' : 'complementSuspended') : 'complementNone') : (state.active ? (state.policiesEnabled ? 'publicationActive' : 'publicationSuspended') : 'publicationNone'));
+                if (config.body) { status.textContent = state.active ? (state.policiesEnabled ? config.bodyActive : config.bodySuspended) : config.bodyInactive; }
+                else status.textContent = message(config.complement ? (state.active ? (state.policiesEnabled ? 'complementActive' : 'complementSuspended') : 'complementNone') : (state.active ? (state.policiesEnabled ? 'publicationActive' : 'publicationSuspended') : 'publicationNone'));
             }
             var restore = document.getElementById('tct-header-restore');
             var disable = document.getElementById('tct-header-disable');
@@ -1020,7 +1022,7 @@
             var submitter = event.submitter;
             if (submitter && submitter.name === 'header_operation' && submitter.value === 'publish') {
                 var marketName = market.options[market.selectedIndex].text;
-                if (!window.confirm(config.complement ? message('complementPublishConfirm').replace('%s', marketName) : message('publishConfirm').replace('%s', marketName))) {
+                if (!window.confirm(config.body ? config.bodyPublishConfirm : (config.complement ? message('complementPublishConfirm').replace('%s', marketName) : message('publishConfirm').replace('%s', marketName)))) {
                     event.preventDefault();
                     return;
                 }
@@ -1035,7 +1037,7 @@
                     event.preventDefault();
                     return;
                 }
-                var confirmation = message(config.complement ? (operation === 'restore' ? 'complementRestoreConfirm' : 'complementDisableConfirm') : (operation === 'restore' ? 'restoreConfirm' : 'disableConfirm'));
+                var confirmation = config.body ? (operation === 'restore' ? config.bodyRestoreConfirm : config.bodyDisableConfirm) : message(config.complement ? (operation === 'restore' ? 'complementRestoreConfirm' : 'complementDisableConfirm') : (operation === 'restore' ? 'restoreConfirm' : 'disableConfirm'));
                 if (dirty) { confirmation += '\n\n' + message('unsavedActionConfirm'); }
                 if (!window.confirm(confirmation)) { event.preventDefault(); }
             });
