@@ -205,7 +205,9 @@ try{
     $legacy=$row;$legacy['context_json']='{}';
     check_l2(!private_l2('evaluate_row',2,$legacy,$stage)['evaluable'],'Old title-only exam requires fresh L2');
     check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(2,array('quality_engine_revision'=>'l4-l9-technical-v1')),'Only old L2 report invalidated');
-    check_l2(!TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(4,array('quality_engine_revision'=>'l4-l9-technical-v1')),'L4 report preserved');
+    check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(4,array('quality_engine_revision'=>'l4-l9-technical-v1')),'Previous L4 report requires canonical attribute retraining');
+    check_l2(!TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(4,array('quality_engine_revision'=>'l4-canonical-evidence-v2')),'Current L4 report preserved');
+    check_l2(!TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(9,array('quality_engine_revision'=>'l4-l9-technical-v1')),'L9 report preserved');
     check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(2,array('quality_engine_revision'=>'l2-native-text-v1')),'Previous L2 exam is stale; source receipt still valid');
     check_l2(TaxoCommerce_Dependiente_Intelligence::quality_report_is_stale(2,array('quality_engine_revision'=>'l2-native-retrieval-v2')),'Old rank exam cannot validate new acquisition');
     $result=TaxoCommerce_Dependiente_Intelligence::search_products('taladro',8,'',array(),'taladro 18 V');
