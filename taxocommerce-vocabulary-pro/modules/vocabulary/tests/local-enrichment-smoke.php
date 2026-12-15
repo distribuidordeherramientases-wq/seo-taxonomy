@@ -214,7 +214,7 @@ $rel = $by_code['product_linguistic_relations_missing'];
 tcv_local_assert( 'local_available' === $rel['local_enrichment']['state'] && 'relations' === $rel['local_enrichment']['action'], 'typed actionable relation finding' );
 tcv_local_assert( false !== strpos( $rel['evidence'], 'Verbo: taladrar' ) && false !== strpos( $rel['evidence'], 'Sustantivo relacionado:' ), 'report explains the missing words and relation kinds' );
 $rel['task_id'] = 'tc-aud-0123456789abcdef0123';
-$approval_report = array( 'completed_gmt' => '2026-12-14 20:00:00', 'source_run_id' => 'fixture', 'processed' => 1, 'findings_sample' => $findings );
+$approval_report = array( 'completed_gmt' => '2026-12-14 20:00:00', 'source_run_id' => 'fixture', 'processed' => 1, 'finding_count' => count( $findings ), 'findings_sample' => $findings );
 $entries = TCV_Local_Enrichment::approval_entries( $findings );
 $relation_entries = array_filter( $entries, static function ( $entry ) { return 'relations' === $entry['action']; } );
 $one_key = key( $relation_entries );
@@ -231,7 +231,7 @@ tcv_local_assert( $run !== TCV_Local_Enrichment::approval_run( $changed_report )
 ob_start();
 TCV_Local_Enrichment::render_plan_action( $rel, $approval_report );
 $html = ob_get_clean();
-tcv_local_assert( false !== strpos( $html, 'name="local_approved[]" value="' . $one_key . '"' ) && false !== strpos( $html, 'value="start_local_approved"' ) && false !== strpos( $html, 'name="local_confirm"' ), 'row approval is explicit and bound to persisted proposal' );
+tcv_local_assert( false === strpos( $html, 'start_local_approved' ), 'row approval is no longer exposed' );
 ob_start();
 TCV_Local_Enrichment::render_plan_action( $by_code['product_local_attributes'], $approval_report );
 $html = ob_get_clean();
@@ -240,7 +240,37 @@ tcv_local_assert( false === strpos( $html, 'local_approved' ) && 'manual_review'
 ob_start();
 TCV_Local_Enrichment::render_local_approval( $approval_report );
 $html = ob_get_clean();
-tcv_local_assert( false !== strpos( $html, 'name="local_approve_all" value="1"' ) && false !== strpos( $html, $run ), 'block approval binds the displayed set and requires confirmation' );
+$global_run = TCV_Local_Enrichment::approval_run( $approval_report, 'all' );
+tcv_local_assert( 1 === substr_count( $html, 'value="start_local_approved"' ) && false !== strpos( $html, $global_run ) &&
+    false !== strpos( $html, 'name="local_confirm"' ) && false !== strpos( $html, 'value="export_local_proposals"' ) &&
+    false === strpos( $html, 'name="local_approved[]"' ), 'one global approval and one exact proposal export' );
+$global_report = $approval_report;
+$global_report['findings_sample'] = array();
+for ( $i = 1; $i <= 250; ++$i ) {
+    $row = $rel;
+    $row['entity_id'] = $i;
+    $global_report['findings_sample'][] = $row;
+    $manual = $by_code['product_local_attributes'];
+    $manual['entity_id'] = $i;
+    $global_report['findings_sample'][] = $manual;
+}
+$global_report['findings_sample'][] = $by_code['product_local_unit_normalization'];
+$global_report['finding_count'] = count( $global_report['findings_sample'] );
+$global_report['processed'] = 251;
+$global_entries = TCV_Local_Enrichment::approval_window( $global_report, 'all' )['entries'];
+$global_run = TCV_Local_Enrichment::approval_run( $global_report, 'all' );
+$global_selected = TCV_Local_Enrichment::approval_selection( $global_report, $global_run, array(), 'all', 0, true );
+tcv_local_assert( count( $global_entries ) > 200 && count( $global_selected ) === 251 && isset( $global_selected[250]['relations'], $global_selected[138763]['normalization'] ) &&
+    ! isset( $global_selected[250]['attributes'] ), 'global approval includes more than 200 candidates and multiple rules but excludes uncertain attributes' );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection( $global_report, $global_run, array( key( $global_entries ) ), 'all', 0, false ) &&
+    ! TCV_Local_Enrichment::approval_selection( $global_report, $global_run, array(), 'all', 200, true ), 'global approval cannot select a fragment or offset' );
+$incomplete = $global_report;
+array_pop( $incomplete['findings_sample'] );
+tcv_local_assert( ! TCV_Local_Enrichment::approval_window( $incomplete, 'all' )['entries'] &&
+    ! TCV_Local_Enrichment::approval_selection( $incomplete, $global_run, array(), 'all', 0, true ), 'incomplete sample fails closed' );
+$changed_global = $global_report;
+$changed_global['source_run_id'] = 'another-run';
+tcv_local_assert( ! TCV_Local_Enrichment::approval_selection( $changed_global, $global_run, array(), 'all', 0, true ), 'stale report cannot authorize another run' );
 $group = 'product_linguistic_relations_missing';
 $group_window = TCV_Local_Enrichment::approval_window( $approval_report, $group );
 $group_run = TCV_Local_Enrichment::approval_run( $approval_report, $group );
