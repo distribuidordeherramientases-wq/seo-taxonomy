@@ -14,13 +14,6 @@ define( 'TAXOCOMMERCE_SYSTEM_CHECK_PATH', dirname( __DIR__ ) . '/' );
 
 function __( $value, $domain = '' ) { return $value; }
 function absint( $value ) { return abs( (int) $value ); }
-$GLOBALS['tcs_code_transients'] = array();
-$GLOBALS['tcs_code_user'] = 7;
-function get_current_blog_id() { return 1; }
-function get_current_user_id() { return $GLOBALS['tcs_code_user']; }
-function current_user_can( $cap ) { return 'manage_options' === $cap; }
-function get_transient( $key ) { return $GLOBALS['tcs_code_transients'][ $key ] ?? false; }
-function set_transient( $key, $value, $ttl ) { $GLOBALS['tcs_code_transients'][ $key ] = $value; return true; }
 function tcs_code_expect( $condition, $message ) {
     if ( ! $condition ) {
         fwrite( STDERR, 'FAIL: ' . $message . "\n" );
@@ -90,9 +83,14 @@ tcs_code_expect( 1 === $counts['wordpress']['warning'] && 1 === $counts['securit
 
 // Render a real report without WordPress or installing other plugins.
 function current_user_can( $capability ) { return 'manage_options' === $capability; }
+$GLOBALS['tcs_code_transients'] = array();
+$GLOBALS['tcs_code_user'] = 3;
 function get_current_blog_id() { return 2; }
-function get_current_user_id() { return 3; }
-function get_transient( $key ) { return $GLOBALS['tcs_code_fixture'] ?? false; }
+function get_current_user_id() { return $GLOBALS['tcs_code_user']; }
+function get_transient( $key ) {
+    return $GLOBALS['tcs_code_transients'][ $key ] ?? ( 'tcs_code_check_2_3' === $key ? ( $GLOBALS['tcs_code_fixture'] ?? false ) : false );
+}
+function set_transient( $key, $value, $ttl ) { $GLOBALS['tcs_code_transients'][ $key ] = $value; return true; }
 function admin_url( $path ) { return 'https://example.test/wp-admin/' . $path; }
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
 function esc_html__( $value, $domain = '' ) { return esc_html( $value ); }
@@ -124,7 +122,7 @@ tcs_code_expect( false !== strpos( $html, 'Download JSON report' ), 'Code Check 
 echo "TaxoCommerce System Check Code Check: PASS\n";
 
 // Persisted control is independent from the state checkpoint.
-$key = 'tcs_code_check_1_7';
+$key = 'tcs_code_check_2_3';
 $checkpoint = array( 'run_id' => 'first', 'status' => 'running', 'files' => array( 'one.php' ), 'cursor' => 0, 'results' => array() );
 set_transient( $key, $checkpoint, 3600 );
 $rows = TaxoCommerce_System_Check_Code_Check::process_rows( array() );

@@ -105,11 +105,14 @@ final class TaxoCommerce_System_Check_Module_Audit {
         if ( ! empty( $state['run_id'] ) ) {
             $marker = self::key( $module ) . '_stop_' . hash( 'sha256', (string) $state['run_id'] );
             set_transient( $marker, '1', self::TTL );
-            return '1' === (string) get_transient( $marker );
+            if ( '1' !== (string) get_transient( $marker ) ) {
+                return false;
+            }
         }
-        // Compatibility with reports saved before generation identifiers.
         $state['status'] = 'paused';
-        return set_transient( self::key( $module ), $state, self::TTL );
+        self::event( $state, 'stop', __( 'Paused from Processes.', 'taxocommerce-system-check' ) );
+        set_transient( self::key( $module ), $state, self::TTL );
+        return true;
     }
 
     /** Core is the source of active modules, not a duplicated plugin list. */

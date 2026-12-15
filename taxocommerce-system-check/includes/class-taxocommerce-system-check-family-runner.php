@@ -69,11 +69,13 @@ final class TaxoCommerce_System_Check_Family_Runner {
         if ( ! empty( $state['run_id'] ) ) {
             $marker = self::key() . '_stop_' . hash( 'sha256', (string) $state['run_id'] );
             set_transient( $marker, '1', self::TTL );
-            return '1' === (string) get_transient( $marker );
+            if ( '1' !== (string) get_transient( $marker ) ) {
+                return false;
+            }
         }
-        // Compatibility with reports saved before generation identifiers.
         $state['status'] = 'paused';
-        return set_transient( self::key(), $state, self::TTL );
+        set_transient( self::key(), $state, self::TTL );
+        return true;
     }
 
     private static function available() {
