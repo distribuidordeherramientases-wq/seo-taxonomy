@@ -1,3 +1,9 @@
+## [0.2.70] — 2026-12-15 — Parada de procesos propios (#3692)
+
+- Processes now lists the current administrator's storage inventory and self Code Check. Independent generation-bound stop markers prevent a late saved checkpoint from restarting a stopped scan. Storage has its own server-side Stop button; an explicit new analysis starts a new generation. Code Check can explicitly resume with a new generation and retained results.
+- Strengthen existing family/module validation stop markers. Keep the existing native plugin adapters and protected WordPress/WooCommerce queues; never kill active PHP or release another request's lock. Stops affect the current administrator/site's own reports only.
+- Regression checks for stale checkpoints, stale IDs, permissions and isolation. Issue #3692.
+
 ## [0.2.69] — 2026-12-14 — Total de Media visible (#3639)
 
 - Show a single visible Media size (images including thumbnails) above the existing storage inventory, using its saved image-byte total and updating from the same batches. Display an unmeasured dash, not a false zero; clarify the existing analysis button. No new scanner, data changes, automatic tasks or changes to cleanup. Issue #3639.

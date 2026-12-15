@@ -4,7 +4,7 @@ Tags: diagnostics, security, performance, maintenance, monitoring
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.69
+Stable tag: 0.2.70
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ No. It runs the available checks of the active TaxoCommerce modules registered b
 No. Its local source checks and reports are separate from the official Plugin Check used in the development and release pipeline.
 
 == Changelog ==
+
+= 0.2.70 =
+* Stop storage inventory and self Code Check from Processes; generation-bound server-side stop markers prevent a late checkpoint from restarting them. No OS process termination. Issue #3692.
 
 = 0.2.69 =
 * Show a single visible Media size (images including thumbnails) above the existing storage inventory, using its saved image-byte total and updating from the same batches. Display an unmeasured dash, not a false zero; clarify the existing analysis button. No new scanner, data changes, automatic tasks or changes to cleanup. Issue #3639.

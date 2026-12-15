@@ -23,7 +23,13 @@ final class TaxoCommerce_System_Check_Family_Runner {
 
     private static function state() {
         $state = get_transient( self::key() );
-        return is_array( $state ) && isset( $state['phase'], $state['status'] ) ? $state : false;
+        if ( ! is_array( $state ) || ! isset( $state['phase'], $state['status'] ) ) {
+            return false;
+        }
+        if ( 'running' === $state['status'] && ! empty( $state['run_id'] ) && '1' === (string) get_transient( self::key() . '_stop_' . hash( 'sha256', (string) $state['run_id'] ) ) ) {
+            $state['status'] = 'paused';
+        }
+        return $state;
     }
 
     /** Existing per-administrator pilot also appears in System Check > Processes. */
@@ -59,6 +65,13 @@ final class TaxoCommerce_System_Check_Family_Runner {
         $state = self::state();
         if ( ! $state || 'running' !== $state['status'] ) {
             return false;
+        }
+        if ( ! empty( $state['run_id'] ) ) {
+            $marker = self::key() . '_stop_' . hash( 'sha256', (string) $state['run_id'] );
+            set_transient( $marker, '1', self::TTL );
+            if ( '1' !== (string) get_transient( $marker ) ) {
+                return false;
+            }
         }
         $state['status'] = 'paused';
         set_transient( self::key(), $state, self::TTL );
@@ -224,13 +237,15 @@ final class TaxoCommerce_System_Check_Family_Runner {
         } elseif ( 'stop' === $op && $state && 'running' === $state['status'] ) {
             $state['status'] = 'paused';
         } elseif ( 'resume' === $op && $state && 'paused' === $state['status'] ) {
+            $state['run_id'] = wp_generate_uuid4();
             $state['status'] = 'running';
         } elseif ( 'step' === $op && $state && 'running' === $state['status'] ) {
             try {
                 $state = self::advance( $state );
                 $latest = self::state();
-                if ( $latest && 'paused' === ( $latest['status'] ?? '' )
-                    && ( $latest['run_id'] ?? '' ) === ( $state['run_id'] ?? '' ) ) {
+                if ( $latest && ( $latest['run_id'] ?? '' ) !== ( $state['run_id'] ?? '' ) ) {
+                    $state = $latest;
+                } elseif ( $latest && 'paused' === ( $latest['status'] ?? '' ) ) {
                     $state['status'] = 'paused';
                 }
             } catch ( Throwable $error ) {

@@ -83,9 +83,14 @@ tcs_code_expect( 1 === $counts['wordpress']['warning'] && 1 === $counts['securit
 
 // Render a real report without WordPress or installing other plugins.
 function current_user_can( $capability ) { return 'manage_options' === $capability; }
+$GLOBALS['tcs_code_transients'] = array();
+$GLOBALS['tcs_code_user'] = 3;
 function get_current_blog_id() { return 2; }
-function get_current_user_id() { return 3; }
-function get_transient( $key ) { return $GLOBALS['tcs_code_fixture'] ?? false; }
+function get_current_user_id() { return $GLOBALS['tcs_code_user']; }
+function get_transient( $key ) {
+    return $GLOBALS['tcs_code_transients'][ $key ] ?? ( 'tcs_code_check_2_3' === $key ? ( $GLOBALS['tcs_code_fixture'] ?? false ) : false );
+}
+function set_transient( $key, $value, $ttl ) { $GLOBALS['tcs_code_transients'][ $key ] = $value; return true; }
 function admin_url( $path ) { return 'https://example.test/wp-admin/' . $path; }
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
 function esc_html__( $value, $domain = '' ) { return esc_html( $value ); }
@@ -115,3 +120,20 @@ tcs_code_expect( false !== strpos( $html, 'ABSPATH guard' ) && false !== strpos(
 tcs_code_expect( false !== strpos( $html, 'Download JSON report' ), 'Code Check must export JSON without old nested navigation.' );
 
 echo "TaxoCommerce System Check Code Check: PASS\n";
+
+// Persisted control is independent from the state checkpoint.
+$key = 'tcs_code_check_2_3';
+$checkpoint = array( 'run_id' => 'first', 'status' => 'running', 'files' => array( 'one.php' ), 'cursor' => 0, 'results' => array() );
+set_transient( $key, $checkpoint, 3600 );
+$rows = TaxoCommerce_System_Check_Code_Check::process_rows( array() );
+tcs_code_expect( 1 === count( $rows ) && $rows[0]['can_stop'], 'Own code check appears in Processes.' );
+tcs_code_expect( TaxoCommerce_System_Check_Code_Check::process_stop( false, $rows[0]['id'] ), 'Central stop persists a generation fence.' );
+set_transient( $key, $checkpoint, 3600 );
+$paused = TaxoCommerce_System_Check_Code_Check::process_rows( array() );
+tcs_code_expect( 'paused' === $paused[0]['status'] && ! $paused[0]['can_stop'], 'Late checkpoint cannot revive the old generation.' );
+$checkpoint['run_id'] = 'second';
+set_transient( $key, $checkpoint, 3600 );
+tcs_code_expect( ! TaxoCommerce_System_Check_Code_Check::process_stop( false, $rows[0]['id'] ), 'Old stop cannot cancel a new generation.' );
+$GLOBALS['tcs_code_user'] = 8;
+tcs_code_expect( array() === TaxoCommerce_System_Check_Code_Check::process_rows( array() ), 'Another administrator does not see the private scan.' );
+echo "Process stop fencing passed.\n";

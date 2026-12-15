@@ -22,6 +22,7 @@ $GLOBALS['tcs_inventory_nonce'] = true;
 $GLOBALS['tcs_inventory_multisite'] = false;
 function __( $message, $domain = '' ) { return $message; }
 function add_action( $hook, $callback ) { $GLOBALS['tcs_inventory_hooks'][ $hook ] = $callback; }
+function add_filter( $hook, $callback, $priority = 10, $args = 1 ) { $GLOBALS['tcs_inventory_hooks'][ $hook ] = $callback; }
 function is_multisite() { return $GLOBALS['tcs_inventory_multisite']; }
 function wp_get_upload_dir() { return array( 'basedir' => WP_CONTENT_DIR . '/uploads', 'error' => false ); }
 function get_theme_root() { return WP_CONTENT_DIR . '/themes'; }
@@ -149,6 +150,21 @@ try {
     $GLOBALS['tcs_inventory_site'] = 2;
     inventory_check( ! inventory_request( 'step', $id, 1 )->success, 'Another site cannot read or advance this report' );
     $GLOBALS['tcs_inventory_site'] = 1;
+    $rows = $class::process_rows( array() );
+    inventory_check( 1 === count( $rows ) && $rows[0]['can_stop'], 'Active inventory appears in Processes' );
+    $late = inventory_method( 'state' );
+    $GLOBALS['tcs_inventory_options']['tcs_storage_inventory_request_lock'] = time() . ':active';
+    inventory_check( $class::process_stop( false, $rows[0]['id'] ), 'Stop succeeds without stealing an active batch lock' );
+    inventory_check( isset( $GLOBALS['tcs_inventory_options']['tcs_storage_inventory_request_lock'] ), 'Stop leaves active request lock intact' );
+    unset( $GLOBALS['tcs_inventory_options']['tcs_storage_inventory_request_lock'] );
+    // Simulate a delayed old worker overwriting its saved checkpoint.
+    set_transient( inventory_method( 'key' ), $late, $class::TTL );
+    $stopped = inventory_request( 'step', $id, 1 );
+    inventory_check( $stopped->success && 'stopped' === $stopped->data['status'] && 1 === $stopped->data['sequence'], 'Late checkpoint cannot resurrect a stopped run' );
+    $next = inventory_request( 'start' );
+    inventory_check( $next->success && 'running' === $next->data['status'] && $id !== $next->data['id'], 'Explicit new scan has a new identity' );
+    inventory_check( ! $class::process_stop( false, $rows[0]['id'] ), 'Stale stop cannot stop newer generation' );
+    inventory_check( inventory_request( 'stop', $next->data['id'] )->success, 'Native stop endpoint persists a stop' );
     $GLOBALS['tcs_inventory_allowed'] = false;
     inventory_check( 403 === inventory_request( 'start' )->status, 'Permission required before scanning' );
     $GLOBALS['tcs_inventory_allowed'] = true;
