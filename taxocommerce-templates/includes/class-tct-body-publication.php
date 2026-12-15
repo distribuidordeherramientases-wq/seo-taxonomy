@@ -137,6 +137,7 @@ final class TCT_Body_Publication {
                 return wpautop( esc_html( get_post_field( 'post_excerpt', $id ) ) );
             case 'body_content':
                 // Native WordPress editorial rendering, including registered page blocks and shortcodes.
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core content filter, not a plugin-defined hook.
                 return (string) apply_filters( 'the_content', get_post_field( 'post_content', $id ) );
             case 'body_children':
             case 'body_subcategories':
