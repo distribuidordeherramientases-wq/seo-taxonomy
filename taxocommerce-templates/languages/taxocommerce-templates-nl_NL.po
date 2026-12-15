@@ -1,9 +1,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: TaxoCommerce Templates 0.4.58\n"
+"Project-Id-Version: TaxoCommerce Templates 0.4.68\n"
 "Language: nl_NL\n"
-"PO-Revision-Date: 2026-12-10 00:00+0000\n"
+"PO-Revision-Date: 2026-12-15 00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -3303,3 +3303,95 @@ msgstr "Configuratie kopiëren"
 #: includes/class-taxocommerce-templates-body-editor.php includes/class-tct-header-editor.php includes/class-tct-designs.php
 msgid "Editar cuerpo"
 msgstr "Inhoud bewerken"
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "La definición JSON no es compatible con el componente seleccionado."
+msgstr "De JSON-definitie is niet compatibel met het geselecteerde onderdeel."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "No se pudo guardar la configuración. Recarga y comprueba los borradores."
+msgstr "De configuratie kon niet worden opgeslagen. Herlaad en controleer de concepten."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Intercambio JSON"
+msgstr "JSON-uitwisseling"
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Importa únicamente el borrador. Los identificadores de imágenes y menús son locales; revísalos antes de publicar."
+msgstr "Importeer alleen het concept. Afbeeldings- en menu-ID’s zijn lokaal; controleer ze vóór publicatie."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Importar JSON"
+msgstr "JSON importeren"
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Descargar JSON publicado"
+msgstr "Gepubliceerde JSON downloaden"
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "La plantilla completa incluye cabecera y pie compartidos del mercado y el cuerpo de esta plantilla. Importarla sustituye los tres borradores del mercado seleccionado, no sus publicaciones."
+msgstr "De volledige template bevat de gedeelde kop- en voettekst van de markt en de inhoud van deze template. Import vervangt de drie concepten van de geselecteerde markt, niet de publicaties."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Descargar plantilla completa (JSON)"
+msgstr "Volledige template downloaden (JSON)"
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Importar plantilla completa (JSON)"
+msgstr "Volledige template importeren (JSON)"
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Descargar plantilla completa publicada (JSON)"
+msgstr "Volledige gepubliceerde template downloaden (JSON)"
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "¿Publicar el cuerpo de esta portada en ordenador y móvil? Se conservará la publicación anterior."
+msgstr "De inhoud van deze startpagina publiceren voor desktop en mobiel? De vorige publicatie blijft behouden."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "¿Recuperar el cuerpo publicado anteriormente? El borrador se conserva."
+msgstr "De eerder gepubliceerde inhoud herstellen? Het concept blijft behouden."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "¿Desactivar el cuerpo publicado y recuperar el PHP anterior?"
+msgstr "De gepubliceerde inhoud deactiveren en de vorige PHP herstellen?"
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Cuerpo publicado. Guardar borrador no cambia la publicación."
+msgstr "Inhoud gepubliceerd. Een concept opslaan wijzigt de publicatie niet."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Todavía se utiliza el cuerpo PHP anterior."
+msgstr "De vorige PHP-inhoud wordt nog gebruikt."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Cuerpo publicado, pero la ruta o las políticas están desactivadas."
+msgstr "Inhoud gepubliceerd, maar de route of het beleid is uitgeschakeld."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "¿Sustituir los borradores seleccionados? La publicación actual no cambia."
+msgstr "De geselecteerde concepten vervangen? De huidige publicatie verandert niet."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "JSON importado en el borrador. Revisa la composición y guarda los cambios."
+msgstr "JSON geïmporteerd in het concept. Controleer de indeling en sla de wijzigingen op."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Configuración guardada."
+msgstr "Configuratie opgeslagen."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "La publicación del cuerpo está disponible inicialmente para la portada estática con el PHP FRONT integrado."
+msgstr "Publicatie van de inhoud is voorlopig beschikbaar voor de statische startpagina met de ingebouwde FRONT-PHP."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "Publicar cuerpo"
+msgstr "Inhoud publiceren"
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "El JSON incluye ordenador y móvil. Puedes importarlo en el editor correspondiente como borrador y descargar por separado la publicación existente. Los identificadores de imágenes, menús y estilos generales son locales; revísalos antes de publicar."
+msgstr "De JSON bevat desktop en mobiel. Je kunt deze als concept in de bijbehorende editor importeren en de bestaande publicatie apart downloaden. Afbeeldings- en menu-ID’s en algemene stijlen zijn lokaal; controleer ze vóór publicatie."
+
+#: includes/class-tct-template-exchange.php includes/class-tct-header-editor.php includes/class-tct-body-publication.php includes/class-tct-manual.php
+msgid "La importación valida ambos dispositivos y los bloques permitidos. El JSON completo guarda los borradores mediante comparación de revisiones; no cambia rutas ni publicaciones."
+msgstr "Import valideert beide apparaten en toegestane blokken. De volledige JSON slaat concepten op via revisievergelijking; routes en publicaties blijven ongewijzigd."
