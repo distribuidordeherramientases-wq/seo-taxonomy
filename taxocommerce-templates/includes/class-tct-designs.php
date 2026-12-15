@@ -328,6 +328,18 @@ final class TCT_Designs {
         return in_array( $market, self::COUNTRIES, true ) ? $market : 'ES';
     }
 
+    /** Find active designs without changing the current request context. */
+    public static function matching( $key, $country, $all = null ) {
+        $found = array();
+        foreach ( null === $all ? self::all() : $all as $design ) {
+            if ( ! empty( $design['active'] ) && $key === $design['route']
+                && in_array( $country, self::countries( $design['countries'] ), true ) ) {
+                $found[] = $design;
+            }
+        }
+        return $found;
+    }
+
     /** The caller already checked the global router switch and pilot priority. */
     public static function resolve( $candidates ) {
         if ( ! TaxoCommerce_Templates::policies_enabled() ) {
@@ -337,18 +349,18 @@ final class TCT_Designs {
         if ( ! $all ) { return ''; }
         $country = self::market_for_request();
         foreach ( $candidates as $key ) {
-            $found = array();
-            foreach ( $all as $design ) {
-                if ( ! empty( $design['active'] ) && $key === $design['route']
-                    && in_array( $country, self::countries( $design['countries'] ), true ) ) {
-                    $found[] = $design;
-                }
-            }
+            $found = self::matching( $key, $country, $all );
             // Never choose arbitrarily between two overlapping active rules.
             if ( count( $found ) > 1 ) { return ''; }
             if ( count( $found ) === 1 ) {
                 $file = (string) $found[0]['file'];
-                $path = TCT_Router::path( $file );
+                $path = '';
+                if ( 'front_page' === $key && class_exists( 'TCT_Body_Publication', false ) ) {
+                    $path = TCT_Body_Publication::route_for_design( $found[0], $country );
+                }
+                if ( '' === $path ) {
+                    $path = TCT_Router::path( $file );
+                }
                 if ( $path ) {
                     $GLOBALS['tct_template_route'] = $key;
                     $GLOBALS['tct_template_file'] = basename( $path );
