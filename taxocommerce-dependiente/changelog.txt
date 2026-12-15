@@ -1,3 +1,6 @@
+= 0.3.79 (2026-12-15) =
+* L4 canonical Vocabulary evidence (#3675): optionally read active canonical product assignments with term, numeric value, range, units and original value, store and verify structured learned signals separately from native WooCommerce and textual evidence. Brand/model alone cannot pass L4. Distinguish absent provider, empty data and incomplete reads. Preserve L2/L9, ranking, thresholds and catalogue data. Re-run L4 individually to rebuild the snapshot.
+
 = 0.3.78 (2026-12-14) =
 * L2 acquisition audit (#3644): read the complete native product fields, retain existing sealed fingerprints and portable receipts, and validate a deterministic sample of up to 180 products against live field fingerprints and persisted memory. No customer questions or ranking searches during L2. Report verified, empty, changed and missing-receipt fields separately, retaining the configured quality threshold and coverage guard. The legacy pass_top8 storage slot remains a compatibility count for L2 only; quality_metric=inventory_integrity identifies its meaning. Preserve the 0.3.77 public lexical search, L4/L9 exams, all catalogue data and prior learning; old L2 rank reports require reevaluation. Canonical-only Vocabulary attributes are outside this native corpus.
 
