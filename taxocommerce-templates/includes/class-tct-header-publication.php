@@ -130,7 +130,7 @@ final class TCT_Header_Publication {
      * per-market option is written; invalidate all relevant option caches after
      * the conditional SQL write, including a failed competing insertion.
      */
-    private static function compare_and_swap( $option, $previous, $next ) {
+    public static function compare_and_swap( $option, $previous, $next ) {
         global $wpdb;
         if ( false === $previous ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Atomic first publication; INSERT IGNORE cannot overwrite a simultaneous publisher.

@@ -368,3 +368,14 @@ body.tct-footer-storefront #colophon.site-footer > .col-full {
 .tct-site-complement .tct-complement-affiliate{width:100%;min-width:0}
 .tct-site-complement .dht-amazon-grid,.tct-site-complement .dht-vevor-products__grid{grid-template-columns:repeat(var(--tct-card-columns,3),minmax(0,1fr))}
 @media(max-width:480px){.tct-complement-grid{gap:8px}.tct-complement-copy{padding:8px;overflow-wrap:anywhere}}
+
+/* Published FRONT body; the existing PHP dispatcher selects one device. */
+.tct-body-public .tct-header-row {align-items:stretch}
+.tct-body-public .tct-header-column {flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+.tct-body-public .tct-header-item {width:100%}
+.tct-body-public .tct-header-image {max-height:none;height:auto;max-width:100%}
+.tct-body-public .tct-header-title {margin:0;color:inherit}
+.tct-body-public .tct-body-card-grid {display:grid;grid-template-columns:repeat(var(--tct-body-cards,3),minmax(0,1fr));gap:16px}
+.tct-body-public .tct-body-card {display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;padding:16px;border:1px solid currentColor;border-radius:8px}
+.tct-body-public .tct-body-card img {width:auto;max-width:100%;max-height:160px;object-fit:contain}
+@media (max-width:480px) {.tct-body-public .tct-body-card-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
