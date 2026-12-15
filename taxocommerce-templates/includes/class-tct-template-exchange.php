@@ -29,6 +29,10 @@ final class TCT_Template_Exchange {
             if ( ! is_array( $layout ) || ! isset( $layout['columns'], $layout['blocks'] ) || ! is_array( $layout['blocks'] ) || count( $layout['blocks'] ) > 40 ) {
                 return self::invalid();
             }
+            if ( isset( $layout['palette'] ) && ! in_array( $layout['palette'], array( 'blue', 'red', 'green', 'brown', 'neutral', 'violet', 'white' ), true ) ) { return self::invalid(); }
+            foreach ( array( 'second_row', 'separator_enabled' ) as $flag ) {
+                if ( isset( $layout[ $flag ] ) && ! is_bool( $layout[ $flag ] ) ) { return self::invalid(); }
+            }
             $rows = array( $layout['columns'] );
             if ( ! empty( $layout['second_row'] ) ) {
                 $rows[] = $layout['second_columns'] ?? null;
@@ -53,6 +57,15 @@ final class TCT_Template_Exchange {
                 $column = $block['column'] ?? 0;
                 if ( ! is_int( $row ) || ! is_int( $column ) || ! isset( $rows[ $row ][ $column ] ) || ( isset( $block['style'] ) && ! is_array( $block['style'] ) ) ) {
                     return self::invalid();
+                }
+                foreach ( array( 'text', 'url', 'icon', 'button_style', 'collection_scope' ) as $field ) {
+                    if ( isset( $block[ $field ] ) && ! is_string( $block[ $field ] ) ) { return self::invalid(); }
+                }
+                foreach ( array( 'image_id', 'collection_limit', 'collection_columns', 'collection_parent' ) as $field ) {
+                    if ( isset( $block[ $field ] ) && ( ! is_int( $block[ $field ] ) || $block[ $field ] < 0 ) ) { return self::invalid(); }
+                }
+                foreach ( array( 'enabled', 'collection_summary' ) as $flag ) {
+                    if ( isset( $block[ $flag ] ) && ! is_bool( $block[ $flag ] ) ) { return self::invalid(); }
                 }
                 $seen[ $block['id'] ] = true;
             }
@@ -159,7 +172,7 @@ final class TCT_Template_Exchange {
 
     public static function controls( $body ) {
         ?>
-        <section class="tct-header-audit">
+        <section class="tct-header-audit" id="tct-template-exchange">
             <h3><?php esc_html_e( 'Intercambio JSON', 'taxocommerce-templates' ); ?></h3>
             <p><?php esc_html_e( 'Importa únicamente el borrador. Los identificadores de imágenes y menús son locales; revísalos antes de publicar.', 'taxocommerce-templates' ); ?></p>
             <p><button class="button" type="button" id="tct-exchange-import"><?php esc_html_e( 'Importar JSON', 'taxocommerce-templates' ); ?></button>

@@ -245,8 +245,9 @@ final class TaxoCommerce_Templates_Body_Editor {
         if (!is_array($raw) || !isset($raw['desktop'],$raw['mobile']) || !is_array($raw['desktop']) || !is_array($raw['mobile']) || JSON_ERROR_NONE !== json_last_error()) {
             wp_die(esc_html__('Operación no válida.','taxocommerce-templates'),'',array('response'=>400,'back_link'=>true));
         }
-        $pair = array('desktop'=>self::normalize($raw['desktop'],$design['route'],'desktop'),
+        $pair = 'publish' === $operation ? TCT_Template_Exchange::pair($raw,'body',$design['route']) : array('desktop'=>self::normalize($raw['desktop'],$design['route'],'desktop'),
             'mobile'=>self::normalize($raw['mobile'],$design['route'],'mobile'));
+        if (is_wp_error($pair)) { wp_die(esc_html($pair->get_error_message()),'',array('response'=>400,'back_link'=>true)); }
         $key = self::option_key($id,$market);
         if (!update_option($key,$pair,false) && get_option($key) !== $pair) {
             wp_die(esc_html__('No se pudo guardar la configuración.','taxocommerce-templates'),'',array('response'=>500));

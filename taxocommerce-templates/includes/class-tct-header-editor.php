@@ -279,7 +279,7 @@ final class TCT_Header_Editor {
                 $exchange_bundles[$market] = TCT_Template_Exchange::bundle($body_design,$market);
                 $exchange_revisions[$market] = hash('sha256',wp_json_encode($exchange_bundles[$market]));
                 $body_state = TCT_Body_Publication::state($body_design,$market);
-                $exchange_published[$market] = array('header'=>TCT_Header_Publication::active($market),'body'=>$body_state['current'],'footer'=>TCT_Header_Publication::active($market,'footer'));
+                $exchange_published[$market] = array('header'=>TCT_Header_Publication::active($market),'body'=>TCT_Body_Publication::supports($body_design) ? $body_state['current'] : null,'footer'=>TCT_Header_Publication::active($market,'footer'));
                 $publications[$market] = array('revision'=>$draft_revisions[$market], 'bodyRevision'=>$body_state['revision'], 'active'=>null !== $body_state['current'], 'hasPrevious'=>$body_state['has_previous'], 'policiesEnabled'=>TaxoCommerce_Templates::policies_enabled() && !empty($body_design['active']));
                 continue;
             }
