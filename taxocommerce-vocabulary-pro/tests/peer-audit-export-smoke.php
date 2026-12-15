@@ -194,8 +194,9 @@ try {
     verify( array() === Export_Store::pending_window($local_report,'product_local_classification')['ids'], 'verified-only group never enters external model' );
     $local_report['source_run_id'] = 'complete-fixture';
     ob_start();
-    verify( Export_Store::stream_blockers($local_report), 'blockers stream available' );
+    $blockers_available = Export_Store::stream_blockers($local_report);
     $blockers = json_decode(ob_get_clean(),true);
+    verify( $blockers_available, 'blockers stream available' );
     verify( $blockers['export_complete'] && 3 === $blockers['included'] && 4 === $blockers['findings_scanned'] && array(201,203,204) === array_column($blockers['findings'],'entity_id'), 'complete blockers include mixed, review and unavailable, exclude safe-only' );
     verify( array(false) === array_column($blockers['findings'][0]['local_enrichment']['proposals'],'approval_eligible'), 'mixed blocker never repeats safe candidate' );
     verify( array(201,203) === Export_Store::pending_window($local_report,'all')['ids'], 'AI models span all unresolved rules but exclude unavailable sources' );
