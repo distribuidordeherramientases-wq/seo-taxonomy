@@ -158,6 +158,7 @@ final class TaxoCommerce_Templates {
         add_action('admin_post_tct_design_create',array('TCT_Designs','create'));
         add_action('admin_post_tct_design_save',array('TCT_Designs','save'));
         add_action('admin_post_tct_body_save',array('TaxoCommerce_Templates_Body_Editor','save'));
+        add_action('wp_ajax_tct_template_exchange',array('TCT_Template_Exchange','ajax'));
         // Public routing and header adapters stay suspended with policies off.
         // The header shortcode remains registered but produces no public output.
         if (self::policies_enabled()) {

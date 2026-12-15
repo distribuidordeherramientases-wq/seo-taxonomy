@@ -755,6 +755,7 @@
                 component: part,
                 market: market.value,
                 scope: 'draft',
+                route: config.body ? config.exchange.route : undefined,
                 configuration: all[market.value]
             };
         }
@@ -774,7 +775,11 @@
         }
         // Clear obsolete output before a new request: neither audit nor preview may show an older draft as current.
         function drawPreview(force) {
-            if (config.body) { drawBodyPreview(); return; }
+            if (config.body) {
+                drawBodyPreview();
+                if (auditJson) { auditJson.value = JSON.stringify(auditEnvelope(), null, 2); }
+                return;
+            }
             previewDevice();
             var json = JSON.stringify(all[market.value]);
             var key = market.value + '\n' + json;
@@ -894,8 +899,74 @@
             var actions = document.getElementById('tct-header-publication-actions');
             if (actions) { actions.hidden = !state.hasPrevious && !state.active; }
         }
+        var exchange = config.exchange;
+        var exchangeFile = document.getElementById('tct-exchange-file');
+        var exchangeStatus = document.getElementById('tct-exchange-status');
+        var exchangeKind = part, exchangeBusy = false;
+        function exchangeDefinition(component, scope, configuration) {
+            var value = {schema_version:1,plugin_version:config.version,component:component,market:market.value,scope:scope,configuration:configuration};
+            if (config.body) { value.route = exchange.route; }
+            return value;
+        }
+        function exchangeDownload(component, scope, data) {
+            var blob = new Blob([JSON.stringify(exchangeDefinition(component,scope,data),null,2)],{type:'application/json;charset=utf-8'});
+            var url = URL.createObjectURL(blob), link = document.createElement('a');
+            link.href = url; link.download = 'taxocommerce-' + component + '-' + market.value.toLowerCase() + '-' + scope + '.json';
+            document.body.appendChild(link); link.click(); link.remove();
+            window.setTimeout(function () { URL.revokeObjectURL(url); },1000);
+        }
+        function exchangeButtons() {
+            if (!exchange) { return; }
+            var saved = exchange.published[market.value];
+            var published = document.getElementById('tct-exchange-published');
+            var whole = document.getElementById('tct-exchange-published-all');
+            if (published) { published.disabled = exchangeBusy || !saved || (config.body && !saved.body); }
+            if (whole) { whole.disabled = exchangeBusy || !saved || !saved.header || !saved.body || !saved.footer; }
+        }
+        function exchangeClick(id, handler) {
+            var button = document.getElementById(id);
+            if (button) { button.addEventListener('click',handler); }
+        }
+        if (exchange && exchangeFile) {
+            exchangeClick('tct-exchange-import',function () { if (!exchangeBusy) { exchangeKind = part; exchangeFile.click(); } });
+            exchangeClick('tct-exchange-import-all',function () { if (!exchangeBusy) { exchangeKind = 'template'; exchangeFile.click(); } });
+            exchangeClick('tct-exchange-download-all',function () {
+                var bundle = JSON.parse(JSON.stringify(exchange.bundles[market.value]));
+                bundle.body = all[market.value];
+                exchangeDownload('template','draft',bundle);
+            });
+            exchangeClick('tct-exchange-published',function () {
+                var saved = exchange.published[market.value];
+                exchangeDownload(part,'published',config.body ? saved.body : saved);
+            });
+            exchangeClick('tct-exchange-published-all',function () { exchangeDownload('template','published',exchange.published[market.value]); });
+            exchangeFile.addEventListener('change',function () {
+                var file = exchangeFile.files[0], targetMarket = market.value, kind = exchangeKind;
+                exchangeFile.value = '';
+                if (!file || exchangeBusy) { return; }
+                if (file.size > 1572864) { exchangeStatus.textContent = exchange.invalid; return; }
+                if (!window.confirm(exchange.confirm)) { return; }
+                exchangeBusy = true; exchangeButtons();
+                // The selected market and component are immutable during validation.
+                market.disabled = true;
+                var revision = exchange.revisions[targetMarket] || '';
+                file.text().then(function (json) {
+                    var data = new URLSearchParams({action:'tct_template_exchange',nonce:exchange.nonce,component:kind,market:targetMarket,design_id:exchange.design,revision:revision,json:json});
+                    return fetch(exchange.url,{method:'POST',credentials:'same-origin',body:data});
+                }).then(function (response) { return response.json(); }).then(function (response) {
+                    if (!response || !response.success || !response.data || !response.data.configuration) { throw new Error(response && response.data && response.data.message || exchange.invalid); }
+                    if (kind === 'template') { window.location.reload(); return; }
+                    all[targetMarket] = response.data.configuration;
+                    selected = ''; dirty = true; auditKey = ''; draw();
+                    exchangeStatus.textContent = exchange.loaded;
+                }).catch(function (error) { exchangeStatus.textContent = error.message || exchange.invalid; }).finally(function () {
+                    exchangeBusy = false; market.disabled = false; exchangeButtons();
+                });
+            });
+        }
         function draw() {
             publicationState();
+            exchangeButtons();
             columnsInput.value = String(current().columns.length);
             paletteInput.value = current().palette;
             secondRowInput.checked = !!current().second_row;

@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/class-tct-style-model.php';
 require_once __DIR__ . '/class-taxocommerce-templates-body-editor.php';
+require_once __DIR__ . '/class-tct-template-exchange.php';
 
 final class TCT_Header_Editor {
     const OPTION = 'tct_header_drafts_v1';
@@ -265,16 +266,23 @@ final class TCT_Header_Editor {
         $configs = array();
         $publications = array();
         $draft_revisions = array();
+        $exchange_bundles = array();
+        $exchange_published = array();
+        $exchange_revisions = array();
         $markets = $body_design ? TCT_Designs::countries($body_design['countries']) : self::MARKETS;
         foreach ( $markets as $market ) {
             $configs[ $market ] = $body_design ? TaxoCommerce_Templates_Body_Editor::pair($body_design,$market)
                 : array( 'desktop' => self::config( $market, 'desktop', $part ), 'mobile' => self::config( $market, 'mobile', $part ) );
             $draft_revisions[ $market ] = hash( 'sha256', wp_json_encode( $configs[ $market ] ) );
             if ($body_design) {
+                $exchange_bundles[$market] = TCT_Template_Exchange::bundle($body_design,$market);
+                $exchange_revisions[$market] = hash('sha256',wp_json_encode($exchange_bundles[$market]));
+                $exchange_published[$market] = array('header'=>TCT_Header_Publication::active($market),'body'=>null,'footer'=>TCT_Header_Publication::active($market,'footer'));
                 $publications[$market] = array('revision'=>$draft_revisions[$market]);
                 continue;
             }
             $state = TCT_Header_Publication::state( $market, $part );
+            $exchange_published[$market] = $state['current'] ? $state['current']['configuration'] : null;
             $publications[ $market ] = array(
                 'revision' => $state['revision'],
                 'active' => null !== $state['current'],
@@ -305,6 +313,14 @@ final class TCT_Header_Editor {
             'images' => $images,
             'part' => $part,
             'body' => (bool) $body_design,
+            'exchange' => array(
+                'url'=>admin_url('admin-ajax.php'), 'nonce'=>wp_create_nonce('tct_template_exchange'),
+                'design'=>$body_design['id'] ?? '', 'route'=>$body_design['route'] ?? '',
+                'bundles'=>$exchange_bundles, 'revisions'=>$exchange_revisions, 'published'=>$exchange_published,
+                'confirm'=>__('¿Sustituir los borradores seleccionados? La publicación actual no cambia.', 'taxocommerce-templates'),
+                'loaded'=>__('JSON importado en el borrador. Revisa la composición y guarda los cambios.', 'taxocommerce-templates'),
+                'invalid'=>__('La definición JSON no es compatible con el componente seleccionado.', 'taxocommerce-templates'),
+            ),
             'bodyLabels' => $body_design ? TaxoCommerce_Templates_Body_Editor::catalog($body_design['route']) : array(),
             'bodyTypes' => $body_design ? TaxoCommerce_Templates_Body_Editor::types($body_design['route']) : array(),
             'bodyMaxRows' => TaxoCommerce_Templates_Body_Editor::MAX_ROWS,
@@ -626,7 +642,15 @@ final class TCT_Header_Editor {
                 <p><button class="button" type="button" data-tct-audit-copy="html"><?php esc_html_e( 'Copiar HTML', 'taxocommerce-templates' ); ?></button> <button class="button" type="button" data-tct-audit-download="html"><?php esc_html_e( 'Descargar HTML', 'taxocommerce-templates' ); ?></button></p>
                 <p id="tct-header-audit-copy-status" role="status" aria-live="polite"></p>
             </section>
+            <?php else : ?>
+            <section id="tct-header-audit" aria-labelledby="tct-header-audit-title">
+                <h3 id="tct-header-audit-title"><?php esc_html_e('JSON de la composición','taxocommerce-templates'); ?></h3>
+                <textarea id="tct-header-audit-json" readonly rows="12" spellcheck="false" class="large-text"></textarea>
+                <p><button class="button" type="button" data-tct-audit-copy="json"><?php esc_html_e('Copiar JSON','taxocommerce-templates'); ?></button> <button class="button" type="button" data-tct-audit-download="json"><?php esc_html_e('Descargar JSON','taxocommerce-templates'); ?></button></p>
+                <p id="tct-header-audit-copy-status" role="status" aria-live="polite"></p>
+            </section>
             <?php endif; ?>
+            <?php TCT_Template_Exchange::controls($body); ?>
         </div>
         <?php
     }
