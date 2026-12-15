@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.67
+Stable tag: 0.4.68
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Register WordPress and WooCommerce request templates, maintain SEO role assignme
 
 The affiliate route accepts explicit external-product template assignments independently of the direct-sale route. Existing unassigned affiliate requests retain their previous rendering. Saved desktop and mobile layouts can be copied between designs and markets without changing routing or activation. Shared product and category contexts reduce duplicate code while preserving the existing market and device presentations.
 
-The routing screen is the single inventory, including WooCommerce fragments and the affiliate route even before assignment. Open existing designs or create independent drafts directly from a route. The Designer retains the FRONT composer and PHP library. Visual module drafts do not replace public PHP rendering automatically. For affiliate designs using template-affiliate.php, administrators may explicitly publish the order and visibility of the supported product body blocks for the selected market and device. The product hero, navigation, footer and legal disclosures remain intact. Disable or restore a publication without deleting the draft. Existing international pilot views currently support description and technical specifications. Other visual routes remain drafts. Open Edit body from any saved template design to prepare an independent country/device body layout. The pilot reuses the row/column and style editor with type-specific semantic blocks and a structural preview. Saving these body drafts does not replace the live PHP renderer, global header/footer or existing affiliate publication.
+The routing screen is the single inventory, including WooCommerce fragments and the affiliate route even before assignment. Open existing designs or create independent drafts directly from a route. The Designer retains the FRONT composer and PHP library. Visual module drafts do not replace public PHP rendering automatically. For affiliate designs using template-affiliate.php, administrators may explicitly publish the order and visibility of the supported product body blocks for the selected market and device. The product hero, navigation, footer and legal disclosures remain intact. Disable or restore a publication without deleting the draft. Existing international pilot views currently support description and technical specifications. Open Edit body from any saved template design to prepare an independent country/device body layout using the shared row/column and style editor. Drafts remain separate from publication. Built-in static FRONT designs support explicit body publication, rollback and disable; other body families retain their existing renderers and draft-only editor. The original FRONT PHP, header, footer and structured data remain available.
 
 TaxoCommerce Templates is a standalone request-template routing and management plugin for WordPress and WooCommerce. It supports three areas:
 
@@ -44,7 +44,7 @@ Use Complements to prepare separate responsive designs for visitor preferences, 
 
 Open the header designer, select a market and review both desktop and mobile layouts. Save Draft keeps your work without changing the active header. Publish Header applies the current validated composition to this installation while Templates policies are enabled; updating the plugin never publishes a draft automatically. Restore Previous Header and Disable Published Header preserve the saved draft. A first publication can be reverted to the original theme/template header.
 
-The audit panel below the editor updates automatically and offers Copy/Download JSON and HTML. JSON contains the normalized composition and local media/menu identifiers; HTML contains the current rendered output and a link to the plugin stylesheet. These exports describe the draft, are not executable PHP, and are not an import or cross-site deployment mechanism. No external audit service receives data automatically.
+The audit panel below the editor updates automatically and offers Copy/Download JSON and HTML. JSON contains the normalized composition and local media/menu identifiers; HTML contains the current rendered output and a link to the plugin stylesheet. These exports describe the draft, are not executable PHP, and can be imported into the matching component as an editable draft. A separate published JSON download is available when a publication exists. No external audit service receives data automatically. The complete JSON is available under Edit body and includes both devices of the shared market header/footer plus the body of this design. Complete import explicitly replaces those three drafts only. Existing published snapshots and routing are unchanged. Media/menu IDs and inherited global style values remain installation-local and must be reviewed after cross-site imports.
 
 Automatic header integration covers Templates page shells, GeneratePress, Storefront and header template parts in block themes. Storefront retains its masthead, wrappers, skip links and third-party callbacks; only native header content is replaced while a publication is active. Other classic themes can place `[taxocommerce_header]` in their header region through an explicit theme integration; inserting it into page content does not remove the theme header. Menu, search, contact and account links use native APIs; cart/product search require WooCommerce. Page-cache integrations may use `taxocommerce_templates_header_publication_changed` to purge affected pages after explicit publication.
 
@@ -86,6 +86,9 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.68 =
+* Exchange validated JSON per component or complete template; explicit reversible FRONT body publication using native WordPress and WooCommerce content with legacy fallback. Issue #3681.
 
 = 0.4.67 =
 * Independent body editor pilot per design, country and device, with shared row/column and style controls, semantic block presets and draft-only structural preview. Issue #3603.

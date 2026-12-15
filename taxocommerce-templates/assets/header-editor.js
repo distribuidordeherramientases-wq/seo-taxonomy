@@ -82,7 +82,7 @@
             if (current().blocks.length >= 40) { return; }
             var id = type + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000);
             current().blocks.push({ id: id, type: type, row: 0, column: 0, text: '', url: '', image_id: 0, button_style: 'text', icon: 'phone', enabled: true });
-            if (type === 'collection') { Object.assign(current().blocks[current().blocks.length - 1], {collection_limit:8,collection_columns:device === 'mobile' ? 2 : 3,collection_scope:config.collectionKind === 'related_categories' ? 'related' : 'all',collection_parent:0,collection_summary:true}); }
+            if (type === 'collection' || (config.body && config.bodyTypes[type] === 'collection')) { Object.assign(current().blocks[current().blocks.length - 1], {collection_limit:8,collection_columns:device === 'mobile' ? 2 : 3,collection_scope:config.collectionKind === 'related_categories' ? 'related' : 'all',collection_parent:0,collection_summary:true}); }
             selected = id;
             changed();
             draw();
@@ -1019,6 +1019,7 @@
         });
         market.dataset.previous = market.value;
         root.addEventListener('submit', function (event) {
+            if (exchangeBusy) { event.preventDefault(); return; }
             var submitter = event.submitter;
             if (submitter && submitter.name === 'header_operation' && submitter.value === 'publish') {
                 var marketName = market.options[market.selectedIndex].text;

@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.29
+Stable tag: 0.1.30
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,10 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.30 =
+* Product Auditor (#3688): one global approval for every exact eligible local candidate in the current complete report, across all rules and beyond the previous 200-candidate window. One read-only proposal JSON export bound to the same fingerprint. No per-rule or row approval controls; retain diagnostic groups, pending external models, explicit confirmation, stale evidence and permissions checks, and existing per-product application/verification logs. Incomplete reports cannot authorize a subset. No changes to classifier or detection rules.
+
 
 = 0.1.29 =
 * Product Auditor (#3677): reject contextual false extractions (workpiece versus manufacturing material, size M versus torque unit/model code, standalone zero torque for identified drills) without changing the classifier. Expose existing suspect assignments for manual review, preserve valid unusual attributes/labels as informational, retain unresolved semantic gaps even with doubtful candidates. Exact base-unit numeric text normalization preserves original evidence and full ranges, checks conflicts/duplicates and requires the explicit approved candidate fingerprint; stale changes fail closed. No automatic AI or content changes.

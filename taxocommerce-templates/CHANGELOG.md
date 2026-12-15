@@ -1,3 +1,8 @@
+## [0.4.68] — 2026-12-15 — Intercambio JSON y publicación del cuerpo FRONT (#3681)
+
+- Intercambio JSON de cabecera, cuerpo y pie (cada componente y plantilla completa), con validación de esquema, ambos dispositivos, mercado y borradores separados de las publicaciones. El cuerpo FRONT puede publicarse, recuperarse o desactivarse explícitamente; conserva cabecera, pie y JSON-LD y recurre al PHP anterior cuando no hay publicación aplicable. Listados nativos de categorías, servicios/productos y páginas hijas; shortcodes registrados. Las demás familias conservan sus renderizadores y borradores. Sin cambios automáticos de rutas ni publicaciones. Issue #3681.
+- Pruebas de definición completa, aislamiento, rechazo de JSON incompatible y renderizado de FRONT. Cinco idiomas y documentación actualizada.
+
 ## [0.4.67] — 2026-12-13 — Piloto de editor de cuerpos independiente por plantilla (#3603)
 
 - Acceso «Editar cuerpo» desde cada diseño del enrutador y desde la configuración de su módulo de contenido, sin modificar la asignación PHP ni la composición anterior.
