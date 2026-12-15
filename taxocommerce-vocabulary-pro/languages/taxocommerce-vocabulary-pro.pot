@@ -4945,3 +4945,23 @@ msgstr ""
 #: includes/class-tcv-pro-corrections.php
 msgid "Productos incluidos en el modelo (máximo 50)"
 msgstr ""
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "JSON de errores"
+msgstr ""
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "JSON de propuestas de soluciones"
+msgstr ""
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "JSON de bloqueos"
+msgstr ""
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Todos los productos de la selección"
+msgstr ""
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Mejorar contenido"
+msgstr ""
