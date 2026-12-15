@@ -520,14 +520,8 @@ final class Admin {
             echo esc_html( $label . ': ' . absint( $counts[ $severity ] ?? 0 ) ) . ' · ';
         }
         echo esc_html__( 'Avisos informativos: no equivalen a errores confirmados.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        do_action( 'taxocommerce_auditor_render_local_approval', $report, null, 'all', 0 );
         self::render_product_proposals( $report );
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only selection; approval and export use their own nonce.
-        $group = isset( $_GET['audit_group'] ) && is_string( $_GET['audit_group'] ) ? sanitize_key( wp_unslash( $_GET['audit_group'] ) ) : '';
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination of the selected group.
-        $offset = isset( $_GET['audit_offset'] ) && is_scalar( $_GET['audit_offset'] ) ? absint( wp_unslash( $_GET['audit_offset'] ) ) : 0;
-        if ( '' !== $group && isset( $report['rule_counts'][ $group ] ) ) {
-            do_action( 'taxocommerce_auditor_render_local_approval', $report, null, $group, $offset );
-        }
         $candidates = Runner::ai_candidates( $report );
         if ( $candidates ) {
             $url = add_query_arg( array( 'page' => 'taxocommerce-vocabulary-pro', 'tab' => 'semantic-ai',
@@ -568,10 +562,6 @@ final class Admin {
             $args = array( 'action' => 'taxocommerce_auditor_export', 'scope' => 'products', 'view' => 'group', 'group' => $code, 'run' => $report['source_run_id'] ?? '' );
             $export = wp_nonce_url( add_query_arg( $args, admin_url( 'admin-post.php' ) ), 'taxocommerce_auditor_export_products_group' );
             echo '<p><a class="button" href="' . esc_url( $export ) . '">' . esc_html__( 'Descargar diagnóstico JSON', 'taxocommerce-vocabulary-pro' ) . '</a> ';
-            if ( ! empty( $counts['eligible_candidates'] ) ) {
-                $url = add_query_arg( array( 'page' => 'taxocommerce-auditor', 'auditor_scope' => 'products', 'audit_group' => $code ), admin_url( 'admin.php' ) );
-                echo '<a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html( __( 'Revisar propuestas del bloque', 'taxocommerce-vocabulary-pro' ) . ' (' . absint( $counts['eligible_candidates'] ) . ')' ) . '</a> ';
-            }
             if ( ! empty( $counts['mixed'] ) || ! empty( $counts['review'] ) || ! $review['complete'] ) {
                 $args['pending'] = 1;
                 $pending = wp_nonce_url( add_query_arg( $args, admin_url( 'admin-post.php' ) ), 'taxocommerce_auditor_export_products_group' );
