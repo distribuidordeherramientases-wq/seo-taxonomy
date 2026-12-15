@@ -72,7 +72,7 @@ final class TCT_Body_Publication {
     public static function front_layout( $device ) {
         if ( ! TCT_Header_Frontend::is_frontend() || ! is_front_page() || is_preview() || 'front_page' !== ( $GLOBALS['tct_template_route'] ?? '' ) ) { return null; }
         $id = get_queried_object_id();
-        if ( ! $id || 'page' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) || post_password_required( $id ) ) { return null; }
+        if ( ! $id || 'page' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) || '' !== (string) get_post_field( 'post_password', $id ) ) { return null; }
         $design = TCT_Designs::get( $GLOBALS['tct_template_design_id'] ?? '' );
         $market = $GLOBALS['tct_template_country'] ?? '';
         if ( ! self::supports( $design ) || empty( $design['active'] ) || ! in_array( $market, TCT_Designs::countries( $design['countries'] ), true ) ) { return null; }
@@ -109,13 +109,13 @@ final class TCT_Body_Publication {
             }
         } elseif ( 'body_products' === $block['type'] && function_exists( 'wc_get_products' ) ) {
             foreach ( wc_get_products( array( 'status' => 'publish', 'limit' => 48, 'orderby' => 'title', 'order' => 'ASC' ) ) as $product ) {
-                if ( ! in_array( $product->get_catalog_visibility(), array( 'visible', 'catalog' ), true ) || ! $product->is_visible() || post_password_required( $product->get_id() ) || ! self::in_market( $product->get_id(), 'product', $market ) ) { continue; }
+                if ( ! in_array( $product->get_catalog_visibility(), array( 'visible', 'catalog' ), true ) || ! $product->is_visible() || '' !== (string) get_post_field( 'post_password', $product->get_id() ) || ! self::in_market( $product->get_id(), 'product', $market ) ) { continue; }
                 $cards[] = self::card( $product->get_permalink(), $product->get_name(), $product->get_image( 'woocommerce_thumbnail' ), ! empty( $block['collection_summary'] ) ? wp_strip_all_tags( $product->get_short_description() ) : '' );
                 if ( count( $cards ) >= $limit ) { break; }
             }
         } elseif ( 'body_children' === $block['type'] ) {
             foreach ( get_pages( array( 'parent' => $id, 'number' => 48, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title' ) ) as $page ) {
-                if ( post_password_required( $page ) || ! self::in_market( $page->ID, 'page', $market ) ) { continue; }
+                if ( '' !== (string) $page->post_password || ! self::in_market( $page->ID, 'page', $market ) ) { continue; }
                 $cards[] = self::card( get_permalink( $page ), get_the_title( $page ), get_the_post_thumbnail( $page, 'thumbnail' ), ! empty( $block['collection_summary'] ) ? wp_strip_all_tags( $page->post_excerpt ) : '' );
                 if ( count( $cards ) >= $limit ) { break; }
             }
@@ -164,6 +164,7 @@ final class TCT_Body_Publication {
         $rows = array( $layout['columns'] );
         if ( $layout['second_row'] ) { $rows = array_merge( $rows, array( $layout['second_columns'] ), $layout['extra_rows'] ); }
         $types = TaxoCommerce_Templates_Body_Editor::types( 'front_page' );
+        $has_content = false;
         foreach ( $rows as $row => $columns ) {
             if ( $row && $layout['separator_enabled'] ) { $html .= '<div class="tct-header-divider" aria-hidden="true" style="border-color:' . esc_attr( $layout['separator_color'] ) . '"></div>'; }
             $html .= '<div class="tct-header-row">';
@@ -173,6 +174,7 @@ final class TCT_Body_Publication {
                     if ( ! $block['enabled'] || $row !== $block['row'] || $column !== $block['column'] ) { continue; }
                     $content = self::block( $block, $id, $market );
                     if ( '' === $content ) { continue; }
+                    $has_content = $has_content || 'spacer' !== $block['type'];
                     $style = TCT_Style_Model::css_declarations( $block['style'], $types[ $block['type'] ] );
                     $kind = 'body_image' === $block['type'] ? 'image' : $block['type'];
                     $html .= '<div class="tct-header-item tct-header-item--' . esc_attr( $kind ) . '" data-block="' . esc_attr( $block['id'] ) . '" style="' . esc_attr( $style ) . '">' . $content . '</div>';
@@ -181,6 +183,6 @@ final class TCT_Body_Publication {
             }
             $html .= '</div>';
         }
-        return $html . '</div></main>';
+        return $has_content ? $html . '</div></main>' : '';
     }
 }

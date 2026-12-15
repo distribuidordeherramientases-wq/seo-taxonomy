@@ -1,3 +1,6 @@
+= 0.4.68 (2026-12-15) =
+* Intercambio JSON de cabecera, cuerpo y pie (cada componente y plantilla completa), con validación de esquema, ambos dispositivos, mercado y borradores separados de las publicaciones. El cuerpo FRONT puede publicarse, recuperarse o desactivarse explícitamente; conserva cabecera, pie y JSON-LD y recurre al PHP anterior cuando no hay publicación aplicable. Listados nativos de categorías, servicios/productos y páginas hijas; shortcodes registrados. Las demás familias conservan sus renderizadores y borradores. Sin cambios automáticos de rutas ni publicaciones. Issue #3681.
+
 = 0.4.67 (2026-12-13) =
 * Independent body editor pilot from each template design, using shared header/footer editing controls and style model. Up to six rows with four columns each, semantic content blocks, type-specific responsive defaults and structural preview. Drafts are isolated by design, country and device; no frontend publication. Issue #3603.
 

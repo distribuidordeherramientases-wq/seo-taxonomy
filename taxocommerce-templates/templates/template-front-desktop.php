@@ -72,10 +72,13 @@ $schema_front = array(
 </script>
 <?php
 if (is_array($tct_body_front)) {
-    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared renderer escapes dynamic values and uses native WordPress/WooCommerce content APIs.
-    echo TCT_Body_Publication::render($tct_body_front,'desktop',get_queried_object_id(),TCT_Header_Frontend::current_market());
-    dht_template_render_footer();
-    return;
+    $tct_body_html = TCT_Body_Publication::render($tct_body_front,'desktop',get_queried_object_id(),$GLOBALS['tct_template_country']);
+    if ('' !== $tct_body_html) {
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared renderer escapes dynamic values and uses native WordPress/WooCommerce content APIs.
+        echo $tct_body_html;
+        dht_template_render_footer();
+        return;
+    }
 }
 
 /* ==========================================================

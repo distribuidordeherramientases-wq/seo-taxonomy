@@ -1,3 +1,7 @@
+## 2026-12-15 - Templates 0.4.68: intercambio JSON y publicación del cuerpo FRONT (#3681)
+
+- Intercambio JSON de cabecera, cuerpo y pie (cada componente y plantilla completa), con validación de esquema, ambos dispositivos, mercado y borradores separados de las publicaciones. El cuerpo FRONT puede publicarse, recuperarse o desactivarse explícitamente; conserva cabecera, pie y JSON-LD y recurre al PHP anterior cuando no hay publicación aplicable. Listados nativos de categorías, servicios/productos y páginas hijas; shortcodes registrados. Las demás familias conservan sus renderizadores y borradores. Sin cambios automáticos de rutas ni publicaciones. Issue #3681.
+
 ## 2026-12-14 - System Check 0.2.69: total de Media visible (#3639)
 
 - Una línea Media con el tamaño de imágenes y miniaturas del inventario existente. Sin nuevo escáner ni modificaciones de limpieza.
