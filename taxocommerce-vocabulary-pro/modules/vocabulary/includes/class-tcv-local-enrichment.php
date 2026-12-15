@@ -1217,6 +1217,47 @@ final class TCV_Local_Enrichment {
         return array( 'entries' => $entries, 'more' => $more );
     }
 
+    /** Stream unique evidence rows; do not keep all proposal payloads in PHP memory. */
+    private static function global_approval_rows( $report ) {
+        if ( empty( $report['completed_gmt'] ) || empty( $report['source_run_id'] ) || ! isset( $report['finding_count'] ) ) {
+            throw new RuntimeException( 'incomplete_audit' );
+        }
+        $count = 0;
+        $seen = array();
+        foreach ( \TaxoCommerce\Auditor\Export_Store::report_rows( $report ) as $row ) {
+            ++$count;
+            foreach ( self::approval_entries( array( $row ) ) as $key => $entry ) {
+                if ( ! isset( $seen[ $key ] ) ) {
+                    $seen[ $key ] = true;
+                    yield $key => $entry;
+                }
+            }
+        }
+        if ( $count !== absint( $report['finding_count'] ) ) {
+            throw new RuntimeException( 'incomplete_audit' );
+        }
+    }
+
+    private static function global_manifest( $report, $authorize = false ) {
+        $keys = array();
+        $checked = array();
+        try {
+            foreach ( self::global_approval_rows( $report ) as $key => $entry ) {
+                $id = $entry['product_id'];
+                if ( $authorize && ! isset( $checked[ $id ] ) ) {
+                    if ( ! current_user_can( 'edit_post', $id ) ) {
+                        return array( 'run' => '', 'count' => 0 );
+                    }
+                    $checked[ $id ] = true;
+                }
+                $keys[ $key ] = true;
+            }
+        } catch ( Throwable $exception ) {
+            return array( 'run' => '', 'count' => 0 );
+        }
+        return array( 'run' => self::approval_run( $report, 'all', 0, $keys ), 'count' => count( $keys ) );
+    }
+
     public static function approval_run( $report, $group = '', $offset = 0, $entries = null ) {
         if ( empty( $report['completed_gmt'] ) ) {
             return '';
@@ -1227,6 +1268,26 @@ final class TCV_Local_Enrichment {
 
     /** Resolve only the exact displayed subset from the latest persisted run. */
     public static function approval_selection( $report, $run, $keys, $group = '', $offset = 0, $all = false ) {
+        if ( 'all' === $group ) {
+            if ( ! $all || 0 !== $offset || '' === $run ) {
+                return array();
+            }
+            $selected = array();
+            $keys = array();
+            try {
+                foreach ( self::global_approval_rows( $report ) as $key => $entry ) {
+                    $id = $entry['product_id'];
+                    if ( ! isset( $selected[ $id ] ) && ! current_user_can( 'edit_post', $id ) ) {
+                        return array();
+                    }
+                    $selected[ $id ][ $entry['action'] ][ $key ] = true;
+                    $keys[ $key ] = true;
+                }
+            } catch ( Throwable $exception ) {
+                return array();
+            }
+            return hash_equals( self::approval_run( $report, 'all', 0, $keys ), $run ) ? $selected : array();
+        }
         $entries = self::approval_window( $report, $group, $offset )['entries'];
         if ( $all ) {
             $keys = array_keys( $entries );
@@ -1254,10 +1315,10 @@ final class TCV_Local_Enrichment {
         if ( ! current_user_can( 'manage_options' ) || null !== $only ) {
             return;
         }
-        $window = self::approval_window( $report, 'all' );
-        $entries = $window['entries'];
-        $run = self::approval_run( $report, 'all', 0, $entries );
-        if ( '' === $run || empty( $window['complete'] ) ) {
+        $manifest = self::global_manifest( $report );
+        $run = $manifest['run'];
+        $count = $manifest['count'];
+        if ( '' === $run ) {
             echo '<p>' . esc_html__( 'No hay informe completo que exportar.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             if ( $blockers ) {
                 echo '<a class="button" href="' . esc_url( $blockers ) . '">' . esc_html__( 'JSON de bloqueos', 'taxocommerce-vocabulary-pro' ) . '</a>';
@@ -1273,36 +1334,53 @@ final class TCV_Local_Enrichment {
         foreach ( $fields as $key => $value ) {
             echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $value ) . '">';
         }
-        echo '<button class="button" name="operation" value="export_local_proposals" type="submit" formnovalidate>' . esc_html__( 'JSON de propuestas de soluciones', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) count( $entries ) ) . ')</button> ';
+        echo '<button class="button" name="operation" value="export_local_proposals" type="submit" formnovalidate>' . esc_html__( 'JSON de propuestas de soluciones', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) $count ) . ')</button> ';
         if ( $blockers ) {
             echo '<a class="button" href="' . esc_url( $blockers ) . '">' . esc_html__( 'JSON de bloqueos', 'taxocommerce-vocabulary-pro' ) . '</a>';
         }
-        if ( ! $entries ) {
+        if ( ! $count ) {
             echo '</form>';
             return;
         }
         echo '<p><label><input type="checkbox" name="local_confirm" value="1" required ' . disabled( $busy, true, false ) . '> ' . esc_html__( 'He revisado las correcciones y autorizo su aplicación al inventario.', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
-        echo '<p><button class="button button-primary" name="operation" value="start_local_approved" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html__( 'Aprobar y aplicar todo el bloque', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) count( $entries ) ) . ')</button></p></form>';
+        echo '<p><button class="button button-primary" name="operation" value="start_local_approved" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html__( 'Aprobar y aplicar todo el bloque', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) $count ) . ')</button></p></form>';
     }
 
     /** Download the exact candidate set shown in the global confirmation. */
     public static function export_local_proposals( $report, $run ) {
-        $window = self::approval_window( $report, 'all' );
-        $entries = $window['entries'];
-        if ( empty( $window['complete'] ) || '' === $run || ! hash_equals( self::approval_run( $report, 'all', 0, $entries ), $run ) ) {
+        $manifest = self::global_manifest( $report, true );
+        if ( '' === $manifest['run'] || '' === $run || ! hash_equals( $manifest['run'], $run ) ) {
             return false;
-        }
-        foreach ( $entries as $entry ) {
-            if ( ! current_user_can( 'edit_post', $entry['product_id'] ) ) {
-                return false;
-            }
         }
         nocache_headers();
         header( 'X-Content-Type-Options: nosniff' );
         header( 'Content-Type: application/json; charset=utf-8' );
         header( 'Content-Disposition: attachment; filename="taxocommerce-auditor-local-proposals.json"' );
+        $meta = array( 'schema' => 'taxocommerce_auditor_local_proposals_v1', 'source_run_id' => $report['source_run_id'], 'completed_gmt' => $report['completed_gmt'], 'filters' => $report['filters'] ?? array(), 'approval_run' => $run, 'count' => $manifest['count'] );
+        $encoded = wp_json_encode( $meta, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE );
+        if ( ! is_string( $encoded ) ) {
+            return false;
+        }
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON attachment, not HTML.
-        echo wp_json_encode( array( 'schema' => 'taxocommerce_auditor_local_proposals_v1', 'source_run_id' => $report['source_run_id'], 'completed_gmt' => $report['completed_gmt'], 'filters' => $report['filters'] ?? array(), 'approval_run' => $run, 'count' => count( $entries ), 'proposals' => (object) $entries, 'export_complete' => true ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
+        echo substr( $encoded, 0, -1 ) . ',"proposals":{';
+        $keys = array();
+        $complete = true;
+        try {
+            foreach ( self::global_approval_rows( $report ) as $key => $entry ) {
+                $json = wp_json_encode( $entry, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE );
+                if ( ! is_string( $json ) ) {
+                    $complete = false;
+                    break;
+                }
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON attachment, not HTML.
+                echo ( $keys ? ',' : '' ) . wp_json_encode( $key ) . ':' . $json;
+                $keys[ $key ] = true;
+            }
+        } catch ( Throwable $exception ) {
+            $complete = false;
+        }
+        $complete = $complete && hash_equals( $run, self::approval_run( $report, 'all', 0, $keys ) );
+        echo '},"export_complete":' . ( $complete ? 'true' : 'false' ) . '}';
         return true;
     }
 
