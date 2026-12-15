@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.3.78
+Stable tag: 0.3.79
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,6 +70,9 @@ No. Core provides optional grouped administration.
 A new installation creates the Assistant's learning/lexicon/evidence schemas empty; it does NOT insert example tools, synonyms or knowledge from the developer's store. Only technical configuration, lesson definitions and generic language processing rules are bundled. On a first installation only, if the site's WooCommerce catalogue contains at least one published product, the plugin schedules its bounded L1-L10 learning through WordPress cron; training is not run synchronously during activation. If there are no published products, it stays idle until the administrator starts learning. Reactivation or updates never restart training automatically. After catalog learning, the Interpreter/Linguist builds evidence-backed lexical relationships from local products and taxonomy. Plugin upgrades do not erase existing learning. No sample dataset is installed automatically.
 
 == Changelog ==
+
+= 0.3.79 =
+ * L4 canonical Vocabulary evidence (#3675): optionally read active canonical product assignments with term, numeric value, range, units and original value, store and verify structured learned signals separately from native WooCommerce and textual evidence. Brand/model alone cannot pass L4. Distinguish absent provider, empty data and incomplete reads. Preserve L2/L9, ranking, thresholds and catalogue data. Re-run L4 individually to rebuild the snapshot.
 
 = 0.3.76 =
 * L2 native textual recovery (#3532): read full title, excerpt, product description, SKU, native tags, attributes, categories and brands before preview truncation. Keep the original WooCommerce catalogue as the lexical corpus, with compact source-field fingerprints and a single portable receipt per learned product revision, not duplicated descriptions. Retrieve original customer words independently of semantic rewriting, verify terms across native fields and preserve L4/L9 technical constraints. L2 samples up to three independent source-field probes per product; report receipt failures, changed sources, bounded candidate retrieval and source rank separately. M12 and individual product refresh use the same material. Only previous L2 reports are invalidated; no other lesson is reset or automatically launched. Native query pools and candidate checks are bounded; production-scale latency and coverage require validation on staging.
