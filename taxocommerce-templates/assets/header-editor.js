@@ -891,7 +891,12 @@
             if (publishedMarket) { publishedMarket.value = market.value; }
             var status = document.getElementById('tct-header-publication-status');
             if (status) {
-                if (config.body) { status.textContent = state.active ? (state.policiesEnabled ? config.bodyActive : config.bodySuspended) : config.bodyInactive; }
+                if (config.body) {
+                    status.textContent = state.active ? (state.policiesEnabled ? config.bodyActive : config.bodySuspended) : config.bodyInactive;
+                    if (state.active && config.bodyCanPublish) {
+                        status.textContent += ' · front_page / ' + market.value + ' → front-published-template.php · ' + (state.bodySource || 'unknown');
+                    }
+                }
                 else status.textContent = message(config.complement ? (state.active ? (state.policiesEnabled ? 'complementActive' : 'complementSuspended') : 'complementNone') : (state.active ? (state.policiesEnabled ? 'publicationActive' : 'publicationSuspended') : 'publicationNone'));
             }
             var restore = document.getElementById('tct-header-restore');
