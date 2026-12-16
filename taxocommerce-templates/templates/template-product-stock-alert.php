@@ -10,6 +10,28 @@ defined('ABSPATH') || exit;
 
 require_once dirname(__DIR__) . '/includes/supplier-stock-state.php';
 
+/** Published product bodies are reusable on any WooCommerce store. */
+if (!function_exists('taxocommerce_templates_stock_alert_published_product')) {
+    function taxocommerce_templates_stock_alert_published_product()
+    {
+        return class_exists('TCT_Body_Publication', false)
+            && TCT_Body_Publication::product_route($GLOBALS['tct_template_route'] ?? '')
+            && basename(TCT_Body_Publication::template_path()) === ($GLOBALS['tct_template_file'] ?? '');
+    }
+}
+
+if (!function_exists('taxocommerce_templates_stock_alert_consent_text')) {
+    function taxocommerce_templates_stock_alert_consent_text()
+    {
+        if (taxocommerce_templates_stock_alert_published_product()) {
+            /* translators: %s: site name. */
+            return sprintf(__('Quiero recibir además ofertas, novedades y recomendaciones de productos de %s por email o WhatsApp, según el dato de contacto facilitado. Puedo retirar mi consentimiento en cualquier momento.', 'taxocommerce-templates'), get_bloginfo('name'));
+        }
+        // Keep the historical notice for unmodified commercial PHP templates.
+        return 'Quiero recibir además ofertas, novedades y recomendaciones de productos de Distribuidor de Herramientas por email o WhatsApp, según el dato de contacto facilitado. Puedo retirar mi consentimiento en cualquier momento.';
+    }
+}
+
 if (!function_exists('dht_stock_alert_feedback')) {
     function dht_stock_alert_feedback($type = '', $message = '')
     {
@@ -96,7 +118,7 @@ if (!function_exists('dht_handle_stock_alert_request')) {
         $channel = $email ? 'Correo electrónico' : 'Teléfono / WhatsApp';
         $requested_at = current_time('mysql');
 
-        $marketing_text = 'Quiero recibir además ofertas, novedades y recomendaciones de productos de Distribuidor de Herramientas por email o WhatsApp, según el dato de contacto facilitado. Puedo retirar mi consentimiento en cualquier momento.';
+        $marketing_text = taxocommerce_templates_stock_alert_consent_text();
 
         $subject = sprintf('[Aviso de stock] %s', $product_name ?: ('Producto #' . $product_id));
         $body = implode("\n", array(
@@ -118,8 +140,10 @@ if (!function_exists('dht_handle_stock_alert_request')) {
             $headers[] = 'Reply-To: ' . $email;
         }
 
-        $recipient = 'servicioacliente@distribuidordeherramientas.es';
-        $sent = wp_mail($recipient, $subject, $body, $headers);
+        $recipient = taxocommerce_templates_stock_alert_published_product()
+            ? apply_filters('taxocommerce_templates_stock_alert_recipient', get_option('admin_email'), $product_id)
+            : 'servicioacliente@distribuidordeherramientas.es';
+        $sent = is_string($recipient) && is_email($recipient) && wp_mail($recipient, $subject, $body, $headers);
 
         /**
          * Permite conectar posteriormente CRM/newsletter sin cambiar la plantilla.
@@ -194,7 +218,7 @@ if (!function_exists('dht_render_stock_alert_form')) {
 
             <label class="dh-stock-alert-consent">
               <input type="checkbox" name="dht_marketing_consent" value="1">
-              <span>Quiero recibir además ofertas, novedades y recomendaciones de productos de Distribuidor de Herramientas por email o WhatsApp, según el dato de contacto facilitado. Puedo retirar mi consentimiento en cualquier momento.</span>
+              <span><?php echo esc_html(taxocommerce_templates_stock_alert_consent_text()); ?></span>
             </label>
             <p class="dh-stock-alert-optional">Esta casilla es opcional y no es necesaria para recibir el aviso de stock.</p>
 
