@@ -1,3 +1,9 @@
+## [0.2.42] — 2026-12-16 — Herencia de imágenes por jerarquía SEO (#3715)
+
+- Prioriza la destacada del hub hijo inmediato y recorre las relaciones verificadas hasta las categorías y productos si falta, sin escribir en otros elementos ni depender del orden de ejecución. Compatible con relaciones nativas y legacy opcionales, con protección frente a ciclos.
+- Busca referencias locales de productos en páginas de 150 sin cortar tras la primera; conserva las destacadas existentes y la importación exclusiva del propio producto.
+- Respeta los límites adaptativos entre elementos de todos los grupos.
+
 ## [0.2.41] — 2026-12-14 — URLs registradas en asignación de productos (#3667)
 
 - La asignación consulta las imágenes del catálogo asociado por ID exacto sin filtrar su estado comercial. La selección manual muestra también registros inactivos del mismo producto, sin habilitarlos en la descarga automática del registro.
@@ -331,3 +337,4 @@
 ## Actualizaciones
 
 Para nuevas funcionalidades se edita este `CHANGELOG.md`. Antes de publicar, se debe reflejar el resumen de la versión en `readme.txt`, que es el único Changelog mostrado automáticamente por WordPress.org.
+

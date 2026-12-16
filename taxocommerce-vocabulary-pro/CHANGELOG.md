@@ -1,3 +1,7 @@
+## [0.1.33] — 2026-12-16 — JSON de propuestas del Clasificador (#3713)
+
+* Classifier (#3713): export the complete saved run with original labels and attributes, shared approval-policy eligibility and per-proposal exclusion reasons, plus persisted aggregate approval totals. Read-only bounded export; no changes to classification or approval decisions.
+
 ## [0.1.32] — 2026-12-16 — Parada segura de Auditor (#3706)
 
 * Auditor (#3706): run-bound server-side stop, drain the active bounded batch, cancel further work, expose stopped status and a separate partial JSON without superseding the last complete report. Retain pause and adaptive CPU settings; stale browser polling cannot restart a stopped run.
@@ -142,3 +146,4 @@
 - Shared product analysis and conservative improvements; no automatic AI calls.
 - Preserve canonical schema, options, report paths, legacy routes and hooks.
 - Original packages remain unchanged. No production migration or deployment.
+

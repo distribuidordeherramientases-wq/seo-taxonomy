@@ -21,10 +21,14 @@ class WP_Term {
 class TCI_Test_WPDB {
 	public $prefix = 'wp_';
 	public function prepare( $query, ...$args ) {
-		return $query;
+		return array( $query, $args );
 	}
 	public function get_var( $query ) {
-		return null; // The legacy SEO plugin is deliberately unavailable.
+		return in_array( '--legacy', $_SERVER['argv'], true ) ? 'wp_seo_relations' : null;
+	}
+	public function get_col( $query ) { return array(); }
+	public function get_results( $query ) {
+		return ( $query[1][1] ?? 0 ) === 70 ? array( (object) array( 'target_id' => 71, 'target_type' => 'hub_primary' ) ) : array();
 	}
 	public function esc_like( $value ) {
 		return $value;
@@ -57,18 +61,31 @@ function get_term( $term_id, $taxonomy = '' ) {
 }
 function get_term_meta( $term_id, $key, $single = false ) {
 	if ( 'thumbnail_id' === $key ) {
-		return 9 === (int) $term_id ? 91 : 93;
+		return $GLOBALS['term_images'][ $term_id ] ?? ( 9 === (int) $term_id ? 91 : 93 );
 	}
 	return '';
 }
 function get_post_meta( $post_id, $key, $single = false ) {
+	if ( '_taxocommerce_core_seo_role' === $key ) {
+		return array( 50 => 'cluster', 51 => 'hub_primary', 52 => 'hub_secondary' )[ $post_id ] ?? '';
+	}
 	return '_product_image_gallery' === $key && 201 === (int) $post_id ? '94' : '';
 }
 function apply_filters( $hook, $value, ...$args ) {
 	return $value;
 }
+function get_post_type( $id ) { return in_array( $id, array( 51, 52, 71 ), true ) ? 'page' : false; }
+function get_post_status( $id ) { return 'publish'; }
+function get_terms( $args ) { return '52' === ( $args['meta_query'][0]['value'] ?? '' ) ? array( 9 ) : array(); }
 function get_posts( $args ) {
+	if ( 'page' === ( $args['post_type'] ?? '' ) ) {
+		$parent = $args['meta_query'][0]['value'] ?? '';
+		if ( '50' === $parent ) { return array( 51 ); }
+		if ( '51' === $parent ) { return array( 52 ); }
+		return array();
+	}
 	if ( 'product' === ( $args['post_type'] ?? '' ) ) {
+		if ( ! empty( $GLOBALS['paginate_products'] ) && 1 === ( $args['paged'] ?? 1 ) ) { return range( 1000, 1149 ); }
 		return array( 201 );
 	}
 	return array();
@@ -77,10 +94,10 @@ function get_the_title( $post_id ) {
 	return 201 === (int) $post_id ? 'Taladro de prueba' : 'Otro';
 }
 function get_post_thumbnail_id( $post_id ) {
-	return 201 === (int) $post_id ? 92 : 0;
+	return $GLOBALS['post_images'][ $post_id ] ?? ( 201 === (int) $post_id ? 92 : 0 );
 }
 function wp_attachment_is_image( $id ) {
-	return in_array( (int) $id, array( 91, 92, 93, 94 ), true );
+	return in_array( (int) $id, array( 91, 92, 93, 94, 95, 96, 97 ), true );
 }
 function get_attached_file( $id ) {
 	return __FILE__; // A readable test fixture: production code checks existence only.
@@ -113,4 +130,19 @@ tci_assert( array() === $unlinked, 'Content without a verified category receives
 $category = TaxoCommerce_Images_Assignment::candidates( 'product_cat', 9, 3 );
 tci_assert( array_column( $category, 'id' ) === array( 91, 92, 94 ), 'Native category itself follows the same selection rules' );
 
-echo "TaxoCommerce Images category-only assignment smoke passed.\n";
+$GLOBALS['post_images'] = array( 51 => 95, 52 => 96, 71 => 97 );
+tci_assert( array_column( TaxoCommerce_Images_Assignment::candidates( 'page', 50, 1 ), 'id' ) === array( 95 ), 'Cluster prioritizes primary hub' );
+tci_assert( array_column( TaxoCommerce_Images_Assignment::candidates( 'page', 51, 1 ), 'id' ) === array( 96 ), 'Primary hub prioritizes secondary hub' );
+tci_assert( array_column( TaxoCommerce_Images_Assignment::candidates( 'page', 52, 1 ), 'id' ) === array( 91 ), 'Secondary hub prioritizes category' );
+$GLOBALS['post_images'][51] = 0;
+$GLOBALS['post_images'][52] = 0;
+tci_assert( array_column( TaxoCommerce_Images_Assignment::candidates( 'page', 50, 1 ), 'id' ) === array( 91 ), 'Cluster traverses missing child images in the same pass' );
+$GLOBALS['term_images'][9] = 0;
+$GLOBALS['paginate_products'] = true;
+tci_assert( array_column( TaxoCommerce_Images_Assignment::candidates( 'page', 50, 1 ), 'id' ) === array( 92 ), 'Full hierarchy resolves a product beyond the first batch' );
+tci_assert( array_column( TaxoCommerce_Images_Assignment::candidates( 'product_cat', 9, 1 ), 'id' ) === array( 92 ), 'Category inherits its own product image' );
+if ( in_array( '--legacy', $_SERVER['argv'], true ) ) {
+	tci_assert( array_column( TaxoCommerce_Images_Assignment::candidates( 'page', 70, 1 ), 'id' ) === array( 97 ), 'Legacy direct child image is recognized without Core' );
+}
+echo "TaxoCommerce Images hierarchy assignment smoke passed.\n";
+

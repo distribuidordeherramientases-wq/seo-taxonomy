@@ -80,6 +80,13 @@ $item = array(
 );
 $expected = TCV_Classifier_Bulk::expected( $item );
 expect( array_keys( $expected ) === array( 'attribute:60' ), 'exclude unresolved and conflicting labels' );
+$decisions = TCV_Classifier_Bulk::proposal_decisions( $item );
+expect( array_column( $decisions, 'reason' ) === array( 'missing_canonical_term', 'conflicts_with_existing_value', 'selected_by_approval_policy' ), 'export explains exact eligibility' );
+$duplicate = $item;
+$duplicate['attributes'] = array_fill( 0, 21, $attr );
+$decisions = TCV_Classifier_Bulk::proposal_decisions( $duplicate );
+expect( 1 === count( array_filter( $decisions, static function ( $d ) { return $d['eligible']; } ) ), 'duplicate and limit do not overcount eligible proposals' );
+expect( 'attribute_review_limit' === end( $decisions )['reason'] && 'duplicate_proposal_key' === $decisions[2]['reason'], 'attribute cap and duplicate reasons are explicit' );
 $proposal = $expected['attribute:60'];
 $row = array( 'id' => 1, 'product_id' => 100, 'semantic_group' => 'attribute:60', 'active' => 1, 'state' => 'review', 'vocabulary_id' => 0, 'label' => 'Tensión: 18', 'payload_json' => wp_json_encode( $proposal ), 'confidence' => 0.95 );
 expect( TCV_Classifier_Bulk::matches( $row, 100, 'attribute:60', $proposal ), 'exact report match' );
@@ -106,3 +113,4 @@ expect( TCV_Classifier_Bulk::apply_product( $item )['skipped'] === 1, 'idempoten
 expect( $GLOBALS['posts'][100]->post_content === $old, 'original content untouched' );
 expect( TCV_Classifier_Bulk::report_key( array( 1 ) ) !== TCV_Classifier_Bulk::report_key( array( 2 ) ), 'report nonce scope changes' );
 echo "PASS: scoped bulk proposal approval, permissions, stale evidence, canonical writer, retry and unchanged content.\n";
+

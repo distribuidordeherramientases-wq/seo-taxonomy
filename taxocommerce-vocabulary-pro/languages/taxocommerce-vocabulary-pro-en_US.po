@@ -5278,3 +5278,7 @@ msgstr "Download partial diagnosis JSON"
 #: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
 msgid "Informe completo anterior"
 msgstr "Previous complete report"
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Descargar JSON de propuestas"
+msgstr "Download proposals JSON"
