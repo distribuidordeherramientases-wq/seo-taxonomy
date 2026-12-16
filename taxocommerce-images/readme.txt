@@ -4,7 +4,7 @@ Tags: images, media, thumbnails, optimization, webp
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.41
+Stable tag: 0.2.42
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,9 @@ TaxoCommerce Images manages WordPress Media and WooCommerce product images, incl
 * The reported CPU percentage is limited to the PHP request; it is not the server-wide CPU utilization.
 
 == Changelog ==
+
+= 0.2.42 =
+* Hierarchical image inheritance from direct child hubs, categories and related products; paginated local candidates and cycle protection.
 
 = 0.2.41 =
 * Product assignment finds exact linked catalogue images independently of commercial status and shows inactive registered URLs for explicit manual review; preserves legacy lookup and other image assignments.
@@ -230,3 +233,4 @@ TaxoCommerce Images manages WordPress Media and WooCommerce product images, incl
 == Local plugin information ==
 
 The developer information panel shows only bundled `Description` metadata and an outbound `Plugin URI` link. No external request is made.
+
