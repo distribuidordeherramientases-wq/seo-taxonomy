@@ -361,70 +361,73 @@ verify( 1 === preg_match( '/^Tags:\\s*([^\\r\\n]+)/m', $readme_source, $readme_t
 verify( count( array_filter( array_map( 'trim', explode( ',', $readme_tags[1] ) ) ) ) <= 5, 'WordPress.org tag count at most five' );
 verify( 1 === preg_match( '/Version:\\s*(\\d+\\.\\d+\\.\\d+)/', $entry_source, $observed_version ) && false !== strpos( $readme_source, 'Stable tag: ' . $observed_version[1] ), 'Standalone release version matches readme' );
 
-// Simulate independent requests against the persisted options and scheduler.
-function wp_cache_delete( $key, $group = '' ) { return true; }
-function get_option( $key, $default = false ) { return $GLOBALS['stop_options'][$key] ?? $default; }
-function update_option( $key, $value, $autoload = false ) { $GLOBALS['stop_options'][$key] = $value; return true; }
-function add_option( $key, $value, $unused = '', $autoload = false ) {
-    if ( isset( $GLOBALS['stop_options'][$key] ) ) { return false; }
-    return update_option( $key, $value );
-}
-function delete_option( $key ) { unset( $GLOBALS['stop_options'][$key] ); return true; }
-function get_transient( $key ) { return $GLOBALS['stop_transients'][$key] ?? false; }
-function set_transient( $key, $value, $expiration ) { $GLOBALS['stop_transients'][$key] = $value; return true; }
-function delete_transient( $key ) { unset( $GLOBALS['stop_transients'][$key] ); return true; }
-function wp_next_scheduled( $hook, $args ) { return $GLOBALS['stop_events'][$args[0]] ?? false; }
-function wp_schedule_single_event( $time, $hook, $args ) { $GLOBALS['stop_events'][$args[0]] = $time; return true; }
-function wp_clear_scheduled_hook( $hook, $args ) { unset( $GLOBALS['stop_events'][$args[0]] ); return 1; }
-function current_time( $type, $gmt = false ) { return gmdate( 'Y-m-d H:i:s' ); }
-function sanitize_text_field( $value ) { return strip_tags( $value ); }
-class Stop_Test_Plugin { const VERSION = 'test'; }
-class Stop_Test_Context { public static function public_snapshot() { return array(); } }
-class Stop_Test_Export { public static function delete( $file ) {} }
-class_alias( 'Stop_Test_Plugin', 'TaxoCommerce\Auditor\Plugin' );
-class_alias( 'Stop_Test_Context', 'TaxoCommerce\Auditor\Decision_Context' );
-class_alias( 'Stop_Test_Export', 'TaxoCommerce\Auditor\Export_Store' );
-require dirname( __DIR__ ) . '/includes/class-workload.php';
+// The manual suite includes this file with its own WordPress fixtures.
+if ( realpath( $_SERVER['SCRIPT_FILENAME'] ?? '' ) === __FILE__ ) {
+    // Simulate independent requests against the persisted options and scheduler.
+    function wp_cache_delete( $key, $group = '' ) { return true; }
+    function get_option( $key, $default = false ) { return $GLOBALS['stop_options'][$key] ?? $default; }
+    function update_option( $key, $value, $autoload = false ) { $GLOBALS['stop_options'][$key] = $value; return true; }
+    function add_option( $key, $value, $unused = '', $autoload = false ) {
+        if ( isset( $GLOBALS['stop_options'][$key] ) ) { return false; }
+        return update_option( $key, $value );
+    }
+    function delete_option( $key ) { unset( $GLOBALS['stop_options'][$key] ); return true; }
+    function get_transient( $key ) { return $GLOBALS['stop_transients'][$key] ?? false; }
+    function set_transient( $key, $value, $expiration ) { $GLOBALS['stop_transients'][$key] = $value; return true; }
+    function delete_transient( $key ) { unset( $GLOBALS['stop_transients'][$key] ); return true; }
+    function wp_next_scheduled( $hook, $args ) { return $GLOBALS['stop_events'][$args[0]] ?? false; }
+    function wp_schedule_single_event( $time, $hook, $args ) { $GLOBALS['stop_events'][$args[0]] = $time; return true; }
+    function wp_clear_scheduled_hook( $hook, $args ) { unset( $GLOBALS['stop_events'][$args[0]] ); return 1; }
+    function current_time( $type, $gmt = false ) { return gmdate( 'Y-m-d H:i:s' ); }
+    function sanitize_text_field( $value ) { return strip_tags( $value ); }
+    class Stop_Test_Plugin { const VERSION = 'test'; }
+    class Stop_Test_Context { public static function public_snapshot() { return array(); } }
+    class Stop_Test_Export { public static function delete( $file ) {} }
+    class_alias( 'Stop_Test_Plugin', 'TaxoCommerce\Auditor\Plugin' );
+    class_alias( 'Stop_Test_Context', 'TaxoCommerce\Auditor\Decision_Context' );
+    class_alias( 'Stop_Test_Export', 'TaxoCommerce\Auditor\Export_Store' );
+    require dirname( __DIR__ ) . '/includes/class-workload.php';
 
-$state_key = 'taxocommerce_auditor_state_posts';
-$lock_key = 'taxocommerce_auditor_lock_posts';
-$worker_key = 'taxocommerce_auditor_worker_posts';
-$old_report = array( 'source_run_id' => 'previous-complete' );
-$GLOBALS['stop_options']['taxocommerce_auditor_report_posts'] = $old_report;
-$fixture = array(
-    'status' => 'running', 'run_file' => 'run-a.jsonl', 'started_gmt' => '2026-12-16 12:00:00',
-    'started_timestamp' => time(), 'run_mode' => 'full', 'processed' => 25, 'total' => 100,
-    'excluded' => 0, 'finding_count' => 0, 'findings' => array(), 'finding_entities' => array(),
-    'severity_counts' => array(), 'rule_counts' => array(), 'priority_counts' => array(),
-    'action_class_counts' => array(), 'status_counts' => array(), 'quality_total' => 0,
-    'quality_scored' => 0, 'quality_bands' => array(), 'quality_worst' => array(), 'notes' => array(),
-);
-$GLOBALS['stop_options'][$state_key] = $fixture;
-set_transient( $lock_key, 1, 120 );
-add_option( $worker_key, time() );
-verify( ! Runner::stop( 'posts', 'other-run.jsonl' ), 'Stale stop form cannot cancel another run' );
-verify( Runner::stop( 'posts', 'run-a.jsonl' ), 'Stop recorded while a worker owns the lock' );
-verify( 'stopping' === Runner::progress( 'posts' )['status'], 'Other sessions observe the server stop request' );
-verify( 25 === Runner::state( 'posts' )['processed'], 'Stop request does not overwrite worker state' );
-// Model a committed final batch and the release of its lock.
-$GLOBALS['stop_options'][$state_key]['processed'] = 30;
-delete_transient( $lock_key );
-delete_option( $worker_key );
-Runner::run_batch( 'posts' );
-verify( 'stopped' === Runner::state( 'posts' )['status'], 'Finalizer stops without reading any further objects' );
-verify( 30 === Runner::partial_report( 'posts' )['processed'], 'Partial includes last committed batch' );
-verify( 'scope_stopped' === Runner::partial_report( 'posts' )['audit_status'], 'Partial explicitly distinct from completion' );
-verify( $old_report === Runner::report( 'posts' ), 'Previous complete report remains untouched' );
-verify( false === wp_next_scheduled( Runner::HOOK, array( 'posts' ) ), 'Pending cron pulses cleared' );
-verify( false === get_option( $worker_key ) && false === get_transient( $lock_key ), 'Worker locks released' );
-Runner::run_batch( 'posts' );
-Runner::resume( 'posts' );
-verify( 'stopped' === Runner::state( 'posts' )['status'], 'Old AJAX or resume cannot restart stopped work' );
-$fixture['run_file'] = 'run-b.jsonl';
-$fixture['status'] = 'paused';
-$GLOBALS['stop_options'][$state_key] = $fixture;
-add_option( $worker_key, time() - 181 );
-verify( Runner::stop( 'posts', 'run-b.jsonl' ), 'Paused run can stop after stale lock expiry' );
-verify( 'stopped' === Runner::state( 'posts' )['status'], 'Stale worker lock recovered' );
+    $state_key = 'taxocommerce_auditor_state_posts';
+    $lock_key = 'taxocommerce_auditor_lock_posts';
+    $worker_key = 'taxocommerce_auditor_worker_posts';
+    $old_report = array( 'source_run_id' => 'previous-complete' );
+    $GLOBALS['stop_options']['taxocommerce_auditor_report_posts'] = $old_report;
+    $fixture = array(
+        'status' => 'running', 'run_file' => 'run-a.jsonl', 'started_gmt' => '2026-12-16 12:00:00',
+        'started_timestamp' => time(), 'run_mode' => 'full', 'processed' => 25, 'total' => 100,
+        'excluded' => 0, 'finding_count' => 0, 'findings' => array(), 'finding_entities' => array(),
+        'severity_counts' => array(), 'rule_counts' => array(), 'priority_counts' => array(),
+        'action_class_counts' => array(), 'status_counts' => array(), 'quality_total' => 0,
+        'quality_scored' => 0, 'quality_bands' => array(), 'quality_worst' => array(), 'notes' => array(),
+    );
+    $GLOBALS['stop_options'][$state_key] = $fixture;
+    set_transient( $lock_key, 1, 120 );
+    add_option( $worker_key, time() );
+    verify( ! Runner::stop( 'posts', 'other-run.jsonl' ), 'Stale stop form cannot cancel another run' );
+    verify( Runner::stop( 'posts', 'run-a.jsonl' ), 'Stop recorded while a worker owns the lock' );
+    verify( 'stopping' === Runner::progress( 'posts' )['status'], 'Other sessions observe the server stop request' );
+    verify( 25 === Runner::state( 'posts' )['processed'], 'Stop request does not overwrite worker state' );
+    // Model a committed final batch and the release of its lock.
+    $GLOBALS['stop_options'][$state_key]['processed'] = 30;
+    delete_transient( $lock_key );
+    delete_option( $worker_key );
+    Runner::run_batch( 'posts' );
+    verify( 'stopped' === Runner::state( 'posts' )['status'], 'Finalizer stops without reading any further objects' );
+    verify( 30 === Runner::partial_report( 'posts' )['processed'], 'Partial includes last committed batch' );
+    verify( 'scope_stopped' === Runner::partial_report( 'posts' )['audit_status'], 'Partial explicitly distinct from completion' );
+    verify( $old_report === Runner::report( 'posts' ), 'Previous complete report remains untouched' );
+    verify( false === wp_next_scheduled( Runner::HOOK, array( 'posts' ) ), 'Pending cron pulses cleared' );
+    verify( false === get_option( $worker_key ) && false === get_transient( $lock_key ), 'Worker locks released' );
+    Runner::run_batch( 'posts' );
+    Runner::resume( 'posts' );
+    verify( 'stopped' === Runner::state( 'posts' )['status'], 'Old AJAX or resume cannot restart stopped work' );
+    $fixture['run_file'] = 'run-b.jsonl';
+    $fixture['status'] = 'paused';
+    $GLOBALS['stop_options'][$state_key] = $fixture;
+    add_option( $worker_key, time() - 181 );
+    verify( Runner::stop( 'posts', 'run-b.jsonl' ), 'Paused run can stop after stale lock expiry' );
+    verify( 'stopped' === Runner::state( 'posts' )['status'], 'Stale worker lock recovered' );
+}
 
 echo "TaxoCommerce Auditor native parity smoke tests passed.\n";
