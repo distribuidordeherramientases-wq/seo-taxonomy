@@ -395,3 +395,7 @@ body.tct-footer-storefront #colophon.site-footer > .col-full {
     border-radius:var(--tct-block-radius, 5px);
     padding:var(--tct-block-padding-y, 10px) var(--tct-block-padding-x, 16px);
 }
+
+.tct-body-product .dh-stock-alert-honeypot {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tct-body-product .dh-stock-alert-field {display:flex;flex-direction:column;gap:4px}
+.tct-body-product .dh-stock-alert-field input {box-sizing:border-box;width:100%;max-width:100%}
