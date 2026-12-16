@@ -40,6 +40,7 @@ final class TaxoCommerce_Templates_Body_Editor {
         );
         $types = array_merge( $common, $extra[ self::family( $route ) ] ?? array() );
         if ('front_page' === $route) { $types += array('body_subcategories'=>'collection','shortcode'=>'shortcode'); }
+        if ( in_array( $route, array( 'taxonomy_product_cat', 'category' ), true ) ) { $types['body_product_filter'] = 'text'; }
         return $types;
     }
 
@@ -57,6 +58,7 @@ final class TaxoCommerce_Templates_Body_Editor {
             'body_related'=>__( 'Productos relacionados', 'taxocommerce-templates' ),
             'body_subcategories'=>__( 'Subcategorías', 'taxocommerce-templates' ),
             'body_products'=>__( 'Listado de productos', 'taxocommerce-templates' ),
+            'body_product_filter'=>__( 'Filtros de productos', 'taxocommerce-templates' ),
             'body_posts'=>__( 'Listado de entradas', 'taxocommerce-templates' ),
             'body_children'=>__( 'Contenidos relacionados', 'taxocommerce-templates' ),
             'body_date'=>__( 'Fecha de publicación', 'taxocommerce-templates' ),

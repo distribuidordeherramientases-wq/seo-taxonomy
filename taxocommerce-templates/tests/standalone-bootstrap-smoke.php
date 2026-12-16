@@ -484,3 +484,21 @@ foreach (array('desktop','mobile') as $device) {
     check(false === strpos($source,'TCT_Body_Publication::'),'legacy variants are no longer the dynamic rendering engine');
 }
 echo "PASS: complete JSON, persistent FRONT publication, independent public route and document, device/market isolation, legacy conflict, recovery and rollback.\n";
+
+$category_design = array('id'=>'category-filter-test','route'=>'taxonomy_product_cat','file'=>'template-category.php','countries'=>array('ES'),'active'=>true);
+check(TCT_Body_Publication::supports($category_design),'native category supports publication');
+check(isset($body_class::types('taxonomy_product_cat')['body_product_filter']),'category filter registered');
+check(!isset($body_class::types('front_page')['body_product_filter']),'FRONT does not expose disconnected filter');
+$category_layout = array('palette'=>'white','columns'=>array(30,70),'blocks'=>array(
+    array('id'=>'filter','type'=>'body_product_filter','enabled'=>true,'row'=>0,'column'=>0),
+    array('id'=>'results','type'=>'body_products','enabled'=>true,'row'=>0,'column'=>1,'collection_limit'=>12,'collection_columns'=>2)
+));
+$category_pair = TCT_Template_Exchange::pair(array('desktop'=>$category_layout,'mobile'=>$category_layout),'body','taxonomy_product_cat');
+check(!is_wp_error($category_pair),'filter survives JSON validation');
+check(true === TCT_Body_Publication::change($category_design,'ES','publish',$category_pair,''),'category publication persisted');
+check('json' === TCT_Body_Publication::snapshot($category_design,'ES')['source'],'category snapshot is JSON');
+$invalid_pair = $category_pair;
+$invalid_pair['desktop']['blocks'][1]['enabled'] = false;
+$category_state = TCT_Body_Publication::state($category_design,'ES');
+check(is_wp_error(TCT_Body_Publication::change($category_design,'ES','publish',$invalid_pair,$category_state['revision'])),'filter without results rejected');
+echo "PASS: category filter registration, JSON and publication guard.\n";
