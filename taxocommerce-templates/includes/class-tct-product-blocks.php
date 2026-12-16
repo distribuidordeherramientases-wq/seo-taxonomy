@@ -356,6 +356,11 @@ final class TCT_Product_Blocks {
                 require_once __DIR__ . '/supplier-stock-state.php';
                 $stock = dht_supplier_product_stock_state( $product->get_id() );
                 if ( ! empty( $stock['is_out_of_stock'] ) ) {
+                    if ( function_exists( 'dht_render_stock_alert_form' ) ) {
+                        ob_start();
+                        dht_render_stock_alert_form( $product->get_id() );
+                        return '<div id="dh-product-purchase">' . ob_get_clean() . '</div>';
+                    }
                     return '<p class="stock out-of-stock">' . esc_html__( 'Fuera de stock', 'taxocommerce-templates' ) . '</p>';
                 }
                 return $this->native( 'woocommerce_template_single_add_to_cart' );
