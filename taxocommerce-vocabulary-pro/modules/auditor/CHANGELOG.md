@@ -1,3 +1,7 @@
+## [0.3.35] — 2026-12-16 — Parada segura de Auditor (#3706)
+
+* Auditor (#3706): run-bound server-side stop, drain the active bounded batch, cancel further work, expose stopped status and a separate partial JSON without superseding the last complete report. Retain pause and adaptive CPU settings; stale browser polling cannot restart a stopped run.
+
 ## [0.3.34] — 2026-12-06 — Controles unificados (#3363)
 
 - Formulario único de Productos con ámbito, filtros y velocidad comunes; acceso de solo lectura y mejora segura sin controles duplicados.

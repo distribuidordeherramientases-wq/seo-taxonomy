@@ -5355,3 +5355,40 @@ msgstr "Tous les produits de la sélection"
 #: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
 msgid "Mejorar contenido"
 msgstr "Améliorer le contenu"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Deteniendo"
+msgstr "Arrêt en cours"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Detenido"
+msgstr "Arrêté"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parar"
+msgstr "Arrêter"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parada solicitada. Se conservará el último lote confirmado."
+msgstr "Arrêt demandé. Le dernier lot confirmé sera conservé."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Auditoría detenida. El diagnóstico parcial está disponible; no autoriza correcciones."
+msgstr "Audit arrêté. Le diagnostic partiel est disponible ; il n’autorise pas les corrections."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Modo automático: estado consultado en el servidor. WP-Cron continúa el trabajo si está disponible; esta pestaña puede asistir al procesamiento."
+msgstr "Mode automatique : état consulté sur le serveur. WP-Cron poursuit le travail si disponible ; cet onglet peut aider au traitement."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+#, php-format
+msgid "Diagnóstico parcial: %1$d revisados de %2$d."
+msgstr "Diagnostic partiel : %1$d sur %2$d examinés."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Descargar diagnóstico parcial JSON"
+msgstr "Télécharger le diagnostic partiel JSON"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Informe completo anterior"
+msgstr "Rapport complet précédent"

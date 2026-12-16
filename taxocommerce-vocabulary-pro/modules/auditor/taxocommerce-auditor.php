@@ -1,5 +1,5 @@
 <?php
-/** Internal Auditor module. Version: 0.3.34
+/** Internal Auditor module. Version: 0.3.35
  * Loaded exclusively by Vocabulary Pro. Preserve public audit hooks and
  * report identifiers; this is not a separately activatable plugin.
  */
@@ -28,7 +28,7 @@ require_once __DIR__ . '/includes/class-auto-test.php';
  * Standalone entry point. No SEO_SYSTEM_* globals or legacy source files.
  */
 final class Plugin {
-    const VERSION = '0.3.34';
+    const VERSION = '0.3.35';
     const MENU_SLUG = 'taxocommerce-auditor';
 
     public static function boot() {

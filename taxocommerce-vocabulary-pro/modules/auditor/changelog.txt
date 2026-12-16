@@ -1,3 +1,6 @@
+= 0.3.35 (2026-12-16) =
+* Auditor (#3706): run-bound server-side stop, drain the active bounded batch, cancel further work, expose stopped status and a separate partial JSON without superseding the last complete report. Retain pause and adaptive CPU settings; stale browser polling cannot restart a stopped run.
+
 = 0.3.29 (2026-12-06) =
 * Transferir la vista de recomendaciones IA y sus nueve reglas de presentación a TaxoCommerce AI. Exponer extensiones de informe de solo lectura mediante hooks de WordPress. Conservar auditorías, KPIs, hallazgos, informes, exportaciones, datos y funcionamiento autónomo. Refs #3325.
 

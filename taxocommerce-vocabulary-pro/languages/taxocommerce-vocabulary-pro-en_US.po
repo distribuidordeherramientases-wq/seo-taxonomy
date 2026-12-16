@@ -5241,3 +5241,40 @@ msgstr "All products in the selection"
 #: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
 msgid "Mejorar contenido"
 msgstr "Improve content"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Deteniendo"
+msgstr "Stopping"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Detenido"
+msgstr "Stopped"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parar"
+msgstr "Stop"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parada solicitada. Se conservará el último lote confirmado."
+msgstr "Stop requested. The last committed batch will be retained."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Auditoría detenida. El diagnóstico parcial está disponible; no autoriza correcciones."
+msgstr "Audit stopped. The partial diagnosis is available; it does not authorize corrections."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Modo automático: estado consultado en el servidor. WP-Cron continúa el trabajo si está disponible; esta pestaña puede asistir al procesamiento."
+msgstr "Automatic mode: status is read from the server. WP-Cron continues the job if available; this tab can assist processing."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+#, php-format
+msgid "Diagnóstico parcial: %1$d revisados de %2$d."
+msgstr "Partial diagnosis: %1$d of %2$d reviewed."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Descargar diagnóstico parcial JSON"
+msgstr "Download partial diagnosis JSON"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Informe completo anterior"
+msgstr "Previous complete report"

@@ -75,6 +75,8 @@ final class Admin {
             'running'      => __( 'En curso', 'taxocommerce-vocabulary-pro' ),
             'completed'    => __( 'Completado', 'taxocommerce-vocabulary-pro' ),
             'paused'       => __( 'Pausado', 'taxocommerce-vocabulary-pro' ),
+            'stopping'     => __( 'Deteniendo', 'taxocommerce-vocabulary-pro' ),
+            'stopped'      => __( 'Detenido', 'taxocommerce-vocabulary-pro' ),
             'error'        => __( 'Error', 'taxocommerce-vocabulary-pro' ),
             'unavailable'  => __( 'Fuente no disponible', 'taxocommerce-vocabulary-pro' ),
         );
@@ -90,6 +92,9 @@ final class Admin {
         echo '<input type="hidden" name="action" value="taxocommerce_auditor_action">';
         echo '<input type="hidden" name="scope" value="' . esc_attr( $scope ) . '">';
         echo '<input type="hidden" name="task" value="' . esc_attr( $task ) . '">';
+        if ( 'stop' === $task ) {
+            echo '<input type="hidden" name="run" value="' . esc_attr( Runner::run_id( Runner::state( $scope ) ) ) . '">';
+        }
         wp_nonce_field( 'taxocommerce_auditor_action_' . $scope );
         echo '<button type="submit" class="' . esc_attr( $primary ? 'button button-primary' : 'button' ) . '">' . esc_html( $label ) . '</button>';
         echo '</form>';
@@ -128,29 +133,37 @@ final class Admin {
     private static function render_scope_controls( $scope ) {
         $state  = Runner::state( $scope );
         $report = Runner::report( $scope );
-        $status = (string) ( $state['status'] ?? '' );
+        $status = Runner::progress( $scope )['status'] ?? '';
         $count = isset( $state['processed'] ) ? absint( $state['processed'] ) : 0;
         $expected = isset( $state['total'] ) ? absint( $state['total'] ) : null;
         $has_improvement = 'products' === $scope && has_action( 'taxocommerce_auditor_render_product_improvement' );
         $unified = $has_improvement && apply_filters( 'taxocommerce_auditor_unified_product_controls', false );
-        $audit_active = in_array( $status, array( 'queued', 'running', 'paused' ), true );
+        $audit_active = in_array( $status, array( 'queued', 'running', 'paused', 'stopping' ), true );
 
         echo '<section class="card taxocommerce-auditor-scope-controls">';
         echo '<div class="taxocommerce-auditor-scope-status"><div>';
         echo '<h2> ' . esc_html__( 'Auditoría de', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( Runner::scopes()[ $scope ] ) . '</h2>';
         echo '<p><strong> ' . esc_html( $unified ? __( 'Estado de auditoría de solo lectura:', 'taxocommerce-vocabulary-pro' ) : __( 'Estado:', 'taxocommerce-vocabulary-pro' ) ) . '  <span data-tca-status-label>' . esc_html( self::state_label( $status ) ) . '</span>';
-        if ( in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
+        if ( in_array( $status, array( 'queued', 'running', 'paused', 'stopping' ), true ) ) {
             echo ' · <span data-tca-counter>' . esc_html( (string) $count ) . ' / ' . esc_html( null === $expected ? __( 'sin recuento disponible', 'taxocommerce-vocabulary-pro' ) : (string) $expected ) . '</span>';
         }
         echo '</p>';
-        if ( in_array( $status, array( 'queued', 'running' ), true ) ) {
+        if ( in_array( $status, array( 'queued', 'running', 'stopping' ), true ) ) {
             echo '<div class="taxocommerce-auditor-live" data-tca-live data-scope="' . esc_attr( $scope ) . '">';
-            echo '<p class="description" data-tca-progress>' . esc_html__( 'Modo automático: los lotes avanzan solos y se ajustan a la carga disponible. Mantén abierta la pestaña.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+            echo '<p class="description" data-tca-progress>' . esc_html__( 'Modo automático: estado consultado en el servidor. WP-Cron continúa el trabajo si está disponible; esta pestaña puede asistir al procesamiento.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             echo '<p class="description" role="status" data-tca-warning hidden></p>';
             echo '</div>';
         }
         if ( ! empty( $state['reason'] ) ) {
             echo '<p>' . esc_html( (string) $state['reason'] ) . '</p>';
+        }
+        if ( 'stopped' === $status ) {
+            $partial = Runner::partial_report( $scope );
+            if ( $partial ) {
+                $url = wp_nonce_url( add_query_arg( array( 'action' => 'taxocommerce_auditor_export', 'scope' => $scope, 'view' => 'partial', 'run' => $partial['source_run_id'] ), admin_url( 'admin-post.php' ) ), 'taxocommerce_auditor_export_' . $scope . '_partial' );
+                /* translators: 1: processed objects, 2: selected objects. */
+                echo '<p>' . esc_html( sprintf( __( 'Diagnóstico parcial: %1$d revisados de %2$d.', 'taxocommerce-vocabulary-pro' ), $partial['processed'], $partial['expected'] ) ) . ' <a class="button" href="' . esc_url( $url ) . '">' . esc_html__( 'Descargar diagnóstico parcial JSON', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
+            }
         }
         echo '</div>';
 
@@ -191,6 +204,9 @@ final class Admin {
             echo '</div>';
             if ( $report && ! $audit_active ) {
                 echo '<section class="tcv-audit-corrections">';
+                if ( 'stopped' === $status ) {
+                    echo '<h3>' . esc_html__( 'Informe completo anterior', 'taxocommerce-vocabulary-pro' ) . '</h3>';
+                }
                 self::render_product_diagnostic( $report );
                 do_action( 'taxocommerce_auditor_render_product_corrections', $report );
                 echo '</section>';
@@ -198,10 +214,12 @@ final class Admin {
             if ( in_array( $status, array( 'queued', 'running' ), true ) ) {
                 echo '<div class="taxocommerce-auditor-process-actions">';
                 self::action_form( $scope, 'pause', __( 'Pausar auditoría de solo lectura', 'taxocommerce-vocabulary-pro' ) );
+                self::action_form( $scope, 'stop', __( 'Parar', 'taxocommerce-vocabulary-pro' ) );
                 echo '</div>';
             } elseif ( 'paused' === $status ) {
                 echo '<div class="taxocommerce-auditor-process-actions">';
                 self::action_form( $scope, 'resume', __( 'Reanudar auditoría de solo lectura', 'taxocommerce-vocabulary-pro' ) );
+                self::action_form( $scope, 'stop', __( 'Parar', 'taxocommerce-vocabulary-pro' ) );
                 echo '</div>';
             }
             echo '</section>';
@@ -226,7 +244,7 @@ final class Admin {
         echo '</form>';
 
         // Non-product scopes keep the established native audit controls.
-        if ( ! in_array( $status, array( 'queued', 'running', 'paused' ), true ) ) {
+        if ( ! in_array( $status, array( 'queued', 'running', 'paused', 'stopping' ), true ) ) {
             echo '<div class="taxocommerce-auditor-run-modes">';
             echo '<div class="taxocommerce-auditor-full"><p><strong>' . esc_html__( 'Auditoría completa', 'taxocommerce-vocabulary-pro' ) . '</strong></p>';
             self::action_form( $scope, 'start_full', $report ? __( 'Repetir auditoría completa', 'taxocommerce-vocabulary-pro' ) : __( 'Auditar todo', 'taxocommerce-vocabulary-pro' ), true );
@@ -241,10 +259,12 @@ final class Admin {
             // but remove the manual step button from all five audit screens.
             echo '<div class="taxocommerce-auditor-process-actions">';
             self::action_form( $scope, 'pause', __( 'Pausar', 'taxocommerce-vocabulary-pro' ) );
+            self::action_form( $scope, 'stop', __( 'Parar', 'taxocommerce-vocabulary-pro' ) );
             echo '</div>';
         } elseif ( 'paused' === $status ) {
             echo '<div class="taxocommerce-auditor-process-actions">';
             self::action_form( $scope, 'resume', __( 'Reanudar', 'taxocommerce-vocabulary-pro' ) );
+            self::action_form( $scope, 'stop', __( 'Parar', 'taxocommerce-vocabulary-pro' ) );
             echo '</div>';
         }
         echo '</section>';
@@ -826,7 +846,8 @@ final class Admin {
         }
 
         $before = Runner::state( $scope );
-        if ( in_array( (string) ( $before['status'] ?? '' ), array( 'queued', 'running' ), true ) ) {
+        $status = Runner::progress( $scope )['status'] ?? '';
+        if ( in_array( $status, array( 'queued', 'running', 'stopping' ), true ) ) {
             // run_batch() owns the existing per-scope atomic lock, budget,
             // cursor and JSONL persistence; it also respects pause/error.
             Runner::run_batch( $scope );
@@ -858,7 +879,7 @@ final class Admin {
             Runner::reschedule( $scope );
         } elseif ( in_array( $task, array( 'start', 'start_full' ), true ) ) {
             $current = Runner::state( $scope );
-            if ( in_array( (string) ( $current['status'] ?? '' ), array( 'queued', 'running', 'paused' ), true ) ) {
+            if ( in_array( (string) ( $current['status'] ?? '' ), array( 'queued', 'running', 'paused', 'stopping' ), true ) ) {
                 // Stale tabs must not restart active work or discard progress.
                 wp_safe_redirect( self::scope_link( $scope ) );
                 exit;
@@ -879,6 +900,9 @@ final class Admin {
             // WP-Cron is a secondary fallback only; no event must fire first.
         } elseif ( 'step' === $task ) {
             Runner::run_batch( $scope );
+        } elseif ( 'stop' === $task ) {
+            $run = isset( $_POST['run'] ) && is_string( $_POST['run'] ) ? sanitize_text_field( wp_unslash( $_POST['run'] ) ) : '';
+            Runner::stop( $scope, $run );
         } elseif ( 'pause' === $task ) {
             Runner::pause( $scope );
         } elseif ( 'resume' === $task ) {
@@ -899,7 +923,7 @@ final class Admin {
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified with the view-specific nonce below.
         $view = isset( $_GET['view'] ) && is_string( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
-        $native = array( 'summary', 'quality', 'plan', 'findings', 'context', 'history' );
+        $native = array( 'summary', 'quality', 'plan', 'findings', 'context', 'history', 'partial' );
         if ( 'categories' === $scope ) {
             $native[] = 'balance';
         } elseif ( 'products' === $scope ) {
@@ -909,20 +933,20 @@ final class Admin {
             wp_die( esc_html__( 'Bloque Auditor no reconocido.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 400 ) );
         }
         check_admin_referer( 'taxocommerce_auditor_export_' . $scope . ( '' === $view ? '' : '_' . $view ) );
-        $report = Runner::report( $scope );
+        $report = 'partial' === $view ? Runner::partial_report( $scope ) : Runner::report( $scope );
         if ( ! $report ) {
             wp_die( esc_html__( 'No hay informe completo que exportar.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 404 ) );
         }
         $run = isset( $_GET['run'] ) && is_string( $_GET['run'] ) ? sanitize_text_field( wp_unslash( $_GET['run'] ) ) : '';
-        if ( ( in_array( $view, array( 'errors', 'blockers' ), true ) && '' === $run ) || ( '' !== $run && $run !== ( $report['source_run_id'] ?? '' ) ) ) {
+        if ( ( in_array( $view, array( 'errors', 'blockers', 'partial' ), true ) && '' === $run ) || ( '' !== $run && $run !== ( $report['source_run_id'] ?? '' ) ) ) {
             wp_die( esc_html__( 'El informe ha cambiado. Vuelve a abrir la página.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
         }
         nocache_headers();
         header( 'X-Content-Type-Options: nosniff' );
         header( 'Content-Type: application/json; charset=utf-8' );
         header( 'Content-Disposition: attachment; filename="taxocommerce-auditor-' . $scope . ( '' === $view ? '' : '-' . $view ) . '-' . gmdate( 'Ymd-His' ) . '.json"' );
-        if ( in_array( $view, array( 'errors', 'blockers' ), true ) ) {
-            $ok = 'errors' === $view ? Export_Store::stream_report( $scope, $report ) : Export_Store::stream_blockers( $report );
+        if ( in_array( $view, array( 'errors', 'blockers', 'partial' ), true ) ) {
+            $ok = 'blockers' !== $view ? Export_Store::stream_report( $scope, $report ) : Export_Store::stream_blockers( $report );
             if ( ! $ok ) {
                 wp_die( esc_html__( 'No hay informe completo que exportar.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
             }

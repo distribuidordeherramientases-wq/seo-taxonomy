@@ -153,12 +153,12 @@
                 warning.hidden = false;
             }
 
-            if (data.status === 'completed') {
+            if (data.status === 'completed' || data.status === 'stopped') {
                 stopped = true;
                 window.location.reload();
                 return;
             }
-            if (data.status !== 'queued' && data.status !== 'running') {
+            if (data.status !== 'queued' && data.status !== 'running' && data.status !== 'stopping') {
                 stopped = true;
                 return;
             }
