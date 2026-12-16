@@ -1,3 +1,7 @@
+## 2026-12-16 - Publicación manual SVN de Mail Lite (#3699)
+
+- Añadir TaxoCommerce Mail Lite, aprobado por WordPress.org el 15/12/2026, al selector y las tres comprobaciones de autorización del publicador SVN. Mantener confirmación manual, revisión oficial estricta, rama staging y etiquetas inmutables. Actualizar la regresión del workflow. Sin cambios en los plugins ni publicación automática.
+
 ## 2026-12-15 - Templates 0.4.69: FRONT publicado independiente (#3694)
 
 - FRONT publicado se resuelve antes del PHP comercial y utiliza un renderizador fijo independiente, incluso si existe una copia antigua en la biblioteca o se carga el enrutador legado. Publicación de dos JSON persistentes por diseño/mercado/dispositivo fuera del plugin, validación SHA-256, cambio atómico de referencia, recuperación desde la última publicación válida en base de datos y compatibilidad con publicaciones 0.4.68. Cabecera y pie publicados independientes, soporte de portada sin página estática y contenido opcional vacío sin retorno al cuerpo comercial. Diagnóstico de origen y pruebas completas de ruta, HTML, dispositivos, conflictos, restauración y fallos de escritura. Sin activaciones automáticas ni cambios en PRO. Issue #3694.
