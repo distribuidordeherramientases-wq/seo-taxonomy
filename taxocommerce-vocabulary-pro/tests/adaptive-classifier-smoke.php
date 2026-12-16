@@ -75,6 +75,10 @@ class TCV_Classifier_Bulk {
         // Product 1 has one candidate excluded by the fixture's eligibility rules.
         return 1 === $item['product_id'] ? $item['labels'] : array_merge( $item['labels'], $item['attributes'] );
     }
+    public static function proposal_decisions( $item ) {
+        return array( array( 'eligible' => true, 'reason' => 'selected_by_approval_policy' ),
+            array( 'eligible' => 1 !== $item['product_id'], 'reason' => 1 === $item['product_id'] ? 'fixture_excluded' : 'selected_by_approval_policy' ) );
+    }
     public static function apply_product( $item ) {
         $id = $item['product_id'];
         $eligible = count( self::expected( $item ) );
@@ -192,6 +196,16 @@ update_option( TCV_Classifier_Batch::OPTION, $filter_job, false );
 $filtered_done = finish();
 verify( 'completed' === $filtered_done['status'] && 520 === $filtered_done['processed'] && 347 === $filtered_done['classified'] && 173 === $filtered_done['products_excluded'], 'coverage is evaluated across the entire filtered selection' );
 verify( 2 === count( TCV_Pro_Classifier_Run::history() ) && 25 === TCV_Pro_Classifier_Run::review_report( $filtered_done, 1 )['processed'], 'review history is independent of page size and current job' );
+$stored = $GLOBALS['wpdb']->records;
+ob_start();
+TCV_Pro_Classifier_Run::stream_export( array( 'run_id' => $done['id'] ), 519 );
+$export = json_decode( ob_get_clean(), true );
+verify( true === $export['export_complete'] && 519 === count( $export['results'] ) && 1037 === $export['summary']['eligible'] && 1 === $export['summary']['excluded'], 'export all historical rows across bounded pages with eligibility totals' );
+verify( 520 === $export['results'][518]['result']['product_id'] && $stored === $GLOBALS['wpdb']->records, 'export does not modify stored classification or include another run' );
+ob_start();
+TCV_Pro_Classifier_Run::stream_export( array( 'run_id' => $done['id'] ), 520 );
+$partial = json_decode( ob_get_clean(), true );
+verify( false === $partial['export_complete'] && 519 === count( $partial['results'] ), 'incomplete storage explicitly marked in export' );
 $slow = array( 'last_block' => array( 'processed'=>10,'seconds'=>12,'php_cpu_seconds'=>11,'budget'=>array('max_rows'=>35) ) );
 $fast = array( 'last_block' => array( 'processed'=>10,'seconds'=>1,'php_cpu_seconds'=>0.5,'budget'=>array('max_rows'=>35) ) );
 verify( 8 === TCV_Pro_Classifier_Run::effective_rows( $slow, array('rows'=>35,'seconds'=>12) ) && 20 === TCV_Pro_Classifier_Run::effective_rows( $fast, array('rows'=>35,'seconds'=>12) ), 'next block adapts to measured time and CPU' );
@@ -242,3 +256,4 @@ $GLOBALS['fixture_schedule_error'] = '';
 $GLOBALS['wpdb']->fail_insert = true;
 verify( is_wp_error( TCV_Pro_Classifier_Run::process( 1, job( 'storage-failure', $full ) ) ), 'failed durable report write fails closed' );
 echo "Adaptive classifier worker and review pages: PASS\n";
+

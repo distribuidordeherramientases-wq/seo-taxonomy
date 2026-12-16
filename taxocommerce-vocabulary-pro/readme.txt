@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.32
+Stable tag: 0.1.33
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.33 =
+* Classifier (#3713): export the complete saved run with original labels and attributes, shared approval-policy eligibility and per-proposal exclusion reasons, plus persisted aggregate approval totals. Read-only bounded export; no changes to classification or approval decisions.
 
 = 0.1.32 =
 * Auditor (#3706): run-bound server-side stop, drain the active bounded batch, cancel further work, expose stopped status and a separate partial JSON without superseding the last complete report. Retain pause and adaptive CPU settings; stale browser polling cannot restart a stopped run.
@@ -170,3 +173,4 @@ With TaxoCommerce AI installed and explicitly authorized, administrators may pre
 = Free simulation (0.1.5) =
 
 On Vocabulary Pro > Semantic review with AI, prepare a small published-product selection, then choose Simulate review to see the JSON, four concrete questions, input size, approximate token usage, budget headroom and the precise budget reservation used by the AI integration. Simulation does not require the API key or authorization and never calls the provider. Sending is a separate manual action that requires explicit authorization. Paid evaluation is blocked for products without enough declared identifying information. Responses are limited to three material findings and short, evidence-based corrective recommendations. There is no automatic data write.
+
