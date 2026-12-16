@@ -213,6 +213,39 @@ final class Export_Store {
         return $row;
     }
 
+    /** Complete unresolved findings from the same immutable report, including source failures. */
+    public static function stream_blockers( $report ) {
+        if ( ! self::has_rows( $report ) ) {
+            return false;
+        }
+        $meta = array( 'schema' => 'taxocommerce_auditor_blockers_v1', 'source_run_id' => $report['source_run_id'] ?? '', 'completed_gmt' => $report['completed_gmt'] ?? '', 'filters' => $report['filters'] ?? array(), 'processed' => absint( $report['processed'] ?? 0 ), 'external_api_called' => false );
+        $scanned = 0;
+        $included = 0;
+        $complete = true;
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON attachment, not HTML.
+        echo substr( self::encode( $meta ), 0, -1 ) . ',"findings":[';
+        try {
+            foreach ( self::report_rows( $report ) as $row ) {
+                ++$scanned;
+                $kind = self::disposition( $row );
+                $pending = 'unavailable' === $kind ? $row : self::review_row( $row );
+                if ( null === $pending ) {
+                    continue;
+                }
+                $pending['disposition'] = $kind;
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON attachment, not HTML.
+                echo ( $included ? ',' : '' ) . self::encode( $pending );
+                ++$included;
+            }
+        } catch ( \Throwable $exception ) {
+            $complete = false;
+        }
+        $complete = $complete && $scanned === absint( $report['finding_count'] ?? 0 );
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON attachment, not HTML.
+        echo '],"included":' . self::encode( $included ) . ',"findings_scanned":' . self::encode( $scanned ) . ',"export_complete":' . ( $complete ? 'true' : 'false' ) . '}';
+        return true;
+    }
+
     /** A complete group export streams all matching rows and reports coverage. */
     public static function stream_group( $report, $code, $pending = false ) {
         $group_count = 0;
@@ -251,7 +284,7 @@ final class Export_Store {
         $more = false;
         try {
             foreach ( self::report_rows( $report ) as $row ) {
-                if ( $code !== ( $row['code'] ?? '' ) || 'product' !== ( $row['entity_type'] ?? '' ) || null === ( $row = self::review_row( $row ) ) ) {
+                if ( ( 'all' !== $code && $code !== ( $row['code'] ?? '' ) ) || 'product' !== ( $row['entity_type'] ?? '' ) || null === ( $row = self::review_row( $row ) ) ) {
                     continue;
                 }
                 $id = absint( $row['entity_id'] ?? 0 );

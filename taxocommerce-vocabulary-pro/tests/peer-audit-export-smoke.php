@@ -192,7 +192,19 @@ try {
     $window = Export_Store::pending_window($local_report,'product_local_attributes');
     verify( array(201) === $window['ids'] && ! $window['sample_only'] && ! $window['more'], 'external solution model is scoped to unresolved product IDs' );
     verify( array() === Export_Store::pending_window($local_report,'product_local_classification')['ids'], 'verified-only group never enters external model' );
+    $local_report['source_run_id'] = 'complete-fixture';
+    ob_start();
+    $blockers_available = Export_Store::stream_blockers($local_report);
+    $blockers = json_decode(ob_get_clean(),true);
+    verify( $blockers_available, 'blockers stream available' );
+    verify( $blockers['export_complete'] && 3 === $blockers['included'] && 4 === $blockers['findings_scanned'] && array(201,203,204) === array_column($blockers['findings'],'entity_id'), 'complete blockers include mixed, review and unavailable, exclude safe-only' );
+    verify( array(false) === array_column($blockers['findings'][0]['local_enrichment']['proposals'],'approval_eligible'), 'mixed blocker never repeats safe candidate' );
+    verify( array(201,203) === Export_Store::pending_window($local_report,'all')['ids'], 'AI models span all unresolved rules but exclude unavailable sources' );
     $local_report['finding_count'] = 5;
+    ob_start();
+    Export_Store::stream_blockers($local_report);
+    $bad_blockers = json_decode(ob_get_clean(),true);
+    verify( false === $bad_blockers['export_complete'], 'corrupt report is never marked complete' );
     verify( array() === Export_Store::pending_window($local_report,'product_local_attributes')['ids'], 'incomplete spool fails closed for correction model' );
 } finally {
     if ( is_file($group_path) ) { unlink($group_path); }
