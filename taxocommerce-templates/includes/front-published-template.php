@@ -1,6 +1,6 @@
 <?php
 /**
- * Independent public shell for an explicitly published visual FRONT.
+ * Independent public shell for an explicitly published visual body.
  * No legacy commercial template or provider-specific content is included.
  * @package TaxoCommerceTemplates
  */
@@ -23,6 +23,16 @@ if ( ! is_array( $taxocommerce_templates_front ) ) {
 
 if ( TCT_Body_Publication::category_route( $taxocommerce_templates_front['route'] ) ) {
     wp_enqueue_style( 'tct-catalog-blocks', TCT_URL . 'assets/catalog-blocks.css', array(), TCT_VERSION );
+}
+if ( TCT_Body_Publication::product_route( $taxocommerce_templates_front['route'] ) ) {
+    // WooCommerce templates and extension hooks use the queried global product.
+    $GLOBALS['product'] = wc_get_product( $taxocommerce_templates_front['id'] );
+    wp_enqueue_script( 'wc-single-product' );
+    // The full WooCommerce summary hook is intentionally not called: it would
+    // reinsert hidden blocks. Generate native product schema independently.
+    if ( function_exists( 'WC' ) && isset( WC()->structured_data ) && ! $GLOBALS['product']->is_type( 'external' ) ) {
+        WC()->structured_data->generate_product_data( $GLOBALS['product'] );
+    }
 }
 wp_enqueue_style( 'tct-header-public', TCT_URL . 'assets/header-public.css', array(), TCT_VERSION );
 $taxocommerce_templates_front_market = $taxocommerce_templates_front['market'];
