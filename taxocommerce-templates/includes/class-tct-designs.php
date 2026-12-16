@@ -355,7 +355,7 @@ final class TCT_Designs {
             if ( count( $found ) === 1 ) {
                 $file = (string) $found[0]['file'];
                 $path = '';
-                if ( 'front_page' === $key && class_exists( 'TCT_Body_Publication', false ) ) {
+                if ( in_array( $key, array( 'front_page', 'taxonomy_product_cat', 'category' ), true ) && class_exists( 'TCT_Body_Publication', false ) ) {
                     $path = TCT_Body_Publication::route_for_design( $found[0], $country );
                 }
                 if ( '' === $path ) {
