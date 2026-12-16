@@ -5358,3 +5358,40 @@ msgstr "Alle Produkte der Auswahl"
 #: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
 msgid "Mejorar contenido"
 msgstr "Inhalte verbessern"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Deteniendo"
+msgstr "Wird angehalten"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Detenido"
+msgstr "Angehalten"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parar"
+msgstr "Anhalten"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parada solicitada. Se conservará el último lote confirmado."
+msgstr "Stopp angefordert. Der zuletzt bestätigte Stapel bleibt erhalten."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Auditoría detenida. El diagnóstico parcial está disponible; no autoriza correcciones."
+msgstr "Audit angehalten. Die Teildiagnose ist verfügbar; sie autorisiert keine Korrekturen."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Modo automático: estado consultado en el servidor. WP-Cron continúa el trabajo si está disponible; esta pestaña puede asistir al procesamiento."
+msgstr "Automatischer Modus: Status wird vom Server abgerufen. WP-Cron setzt die Arbeit fort, sofern verfügbar; dieser Tab kann die Verarbeitung unterstützen."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+#, php-format
+msgid "Diagnóstico parcial: %1$d revisados de %2$d."
+msgstr "Teildiagnose: %1$d von %2$d geprüft."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Descargar diagnóstico parcial JSON"
+msgstr "Teildiagnose als JSON herunterladen"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Informe completo anterior"
+msgstr "Vorheriger vollständiger Bericht"

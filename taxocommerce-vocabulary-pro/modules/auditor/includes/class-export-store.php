@@ -322,6 +322,9 @@ final class Export_Store {
             : self::rows( (string) ( $report['full_findings_file'] ?? '' ) );
         try {
             foreach ( $rows as $row ) {
+                if ( 'scope_stopped' === ( $report['audit_status'] ?? '' ) && $count >= absint( $report['finding_count'] ?? 0 ) ) {
+                    break;
+                }
                 if ( ! $first ) {
                     echo ',';
                 }
@@ -520,7 +523,8 @@ final class Export_Store {
             'execution_seconds'=> absint( $report['duration_seconds'] ?? 0 ),
             'mode'             => (string) ( $report['run_mode'] ?? 'filtered' ),
             'audit_scope'      => sanitize_key( (string) $scope ),
-            'audit_status'     => 'scope_completed',
+            'audit_status'     => $report['audit_status'] ?? 'scope_completed',
+            'scope_complete'   => 'scope_stopped' !== ( $report['audit_status'] ?? '' ),
             'source_workflow'  => $report['source_workflow'] ?? 'read_only',
             'source_run_id'    => $report['source_run_id'] ?? null,
             'inspection_scope' => $report['inspection_scope'] ?? null,
@@ -528,6 +532,7 @@ final class Export_Store {
             'global_duplicate_checks' => $report['global_duplicate_checks'] ?? null,
             'filters'          => (array) ( $report['filters'] ?? array() ),
             'processed'        => absint( $report['processed'] ?? 0 ),
+            'expected'         => $report['expected'] ?? null,
             'review_ids'       => array_values( (array) ( $report['review_ids'] ?? array() ) ),
             'review_ids_sampled' => 'products' === $scope && count( (array) ( $report['review_ids'] ?? array() ) ) < absint( $report['processed'] ?? 0 ),
             'external_api_called' => false,
@@ -597,7 +602,7 @@ final class Export_Store {
                 'rule_counts'      => (array) ( $report['rule_counts'] ?? array() ),
             ),
         );
-        if ( 'products' === $scope ) {
+        if ( 'products' === $scope && 'scope_stopped' !== ( $report['audit_status'] ?? '' ) ) {
             $extras['proposal_groups'] = self::proposal_groups( $report );
             $extras['local_review'] = self::local_review( $report );
             $extras['review_groups'] = self::review_groups( $report );

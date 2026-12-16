@@ -124,7 +124,7 @@ verify( false !== strpos( $admin, 'taxocommerce_auditor_report_views' ) && false
 verify( false === strpos( $controls, "self::action_form( \$scope, 'step'" ), 'No manual next-batch button in any audit scope' );
 verify( false !== strpos( $controls, "self::action_form( \$scope, 'pause'" ), 'Pause remains available to running scopes' );
 verify( false !== strpos( $controls, "self::action_form( \$scope, 'resume'" ), 'Resume remains available to paused scopes' );
-verify( false !== strpos( $controls, "if ( ! in_array( \$status, array( 'queued', 'running', 'paused' ), true ) )" ), 'A running or paused audit cannot offer another start button' );
+verify( false !== strpos( $controls, "if ( ! in_array( \$status, array( 'queued', 'running', 'paused', 'stopping' ), true ) )" ), 'A running, paused or stopping audit cannot offer another start button' );
 verify( false !== strpos( $admin, 'self::enqueue_monitor();' ), 'The footer AJAX worker is enqueued by the admin hook' );
 $render_boot = explode( 'private static function edit_url(', explode( 'public static function render()', $admin )[1] )[0];
 verify( false !== strpos( $render_boot, 'self::enqueue_monitor();' ), 'Audit render re-enqueues the worker for custom Core menu hooks' );

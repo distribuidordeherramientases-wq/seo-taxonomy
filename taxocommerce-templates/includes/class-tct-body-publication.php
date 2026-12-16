@@ -11,7 +11,17 @@ final class TCT_Body_Publication {
     const PREFIX = 'tct_body_publication_v1_';
 
     public static function supports( $design ) {
-        return is_array( $design ) && 'front_page' === ( $design['route'] ?? '' ) && in_array( $design['file'] ?? '', array( 'template-front.php', 'template-front-desktop.php', 'template-front-mobile.php' ), true );
+        if ( ! is_array( $design ) ) { return false; }
+        $route = $design['route'] ?? '';
+        $file = $design['file'] ?? '';
+        if ( 'front_page' === $route ) {
+            return in_array( $file, array( 'template-front.php', 'template-front-desktop.php', 'template-front-mobile.php' ), true );
+        }
+        return self::category_route( $route ) && in_array( $file, array( 'template-category.php', 'template-category-desktop.php', 'template-category-mobile.php' ), true );
+    }
+
+    public static function category_route( $route ) {
+        return in_array( $route, array( 'taxonomy_product_cat', 'category' ), true );
     }
 
     private static function key( $design, $market ) {
@@ -49,6 +59,9 @@ final class TCT_Body_Publication {
                     if ( in_array( $block['type'], array( 'text', 'button', 'shortcode' ), true ) && '' === trim( $block['text'] ) ) { return false; }
                     return 'button' !== $block['type'] || '' !== $block['url'];
                 } );
+                if ( self::category_route( $design['route'] ) && in_array( 'body_product_filter', array_column( $visible, 'type' ), true ) && ! in_array( 'body_products', array_column( $visible, 'type' ), true ) ) {
+                    return new WP_Error( 'tct_filter_requires_products', __( 'Añade al menos un bloque visible en ordenador y en móvil antes de publicar.', 'taxocommerce-templates' ) );
+                }
                 if ( ! $visible ) {
                     return new WP_Error( 'tct_body_empty', __( 'Añade al menos un bloque visible en ordenador y en móvil antes de publicar.', 'taxocommerce-templates' ) );
                 }
@@ -176,10 +189,14 @@ final class TCT_Body_Publication {
     }
 
     /** A public static page or a posts homepage; null means an ineligible request. */
-    private static function request_id() {
-        if ( ! TCT_Header_Frontend::is_frontend() || ! is_front_page() || is_preview() ) {
+    private static function request_id( $route = 'front_page' ) {
+        if ( ! TCT_Header_Frontend::is_frontend() || is_preview() ) {
             return null;
         }
+        if ( self::category_route( $route ) ) {
+            return is_tax( 'product_cat' ) && function_exists( 'wc_get_product' ) ? absint( get_queried_object_id() ) : null;
+        }
+        if ( ! is_front_page() ) { return null; }
         if ( is_home() ) {
             return 0;
         }
@@ -197,7 +214,7 @@ final class TCT_Body_Publication {
 
     /** Called by the design router before choosing any legacy PHP. */
     public static function route_for_design( $design, $market ) {
-        if ( null === self::request_id() || ! self::supports( $design ) || empty( $design['active'] ) || ! in_array( $market, TCT_Designs::countries( $design['countries'] ), true ) ) {
+        if ( ! self::supports( $design ) || null === self::request_id( $design['route'] ) || empty( $design['active'] ) || ! in_array( $market, TCT_Designs::countries( $design['countries'] ), true ) ) {
             return '';
         }
         $snapshot = self::snapshot( $design, $market );
@@ -211,7 +228,8 @@ final class TCT_Body_Publication {
     }
 
     public static function prefer_front( $original ) {
-        if ( self::template_path() === $original || null === self::request_id() || ! TaxoCommerce_Templates::installed() ) {
+        $route = is_tax( 'product_cat' ) ? 'taxonomy_product_cat' : 'front_page';
+        if ( self::template_path() === $original || null === self::request_id( $route ) || ! TaxoCommerce_Templates::installed() ) {
             return $original;
         }
         // Keep protected provider and legal-page pilot routes ahead of FRONT.
@@ -219,7 +237,8 @@ final class TCT_Body_Publication {
             return $original;
         }
         $market = TCT_Designs::market_for_request();
-        $found = TCT_Designs::matching( 'front_page', $market );
+        $found = TCT_Designs::matching( $route, $market );
+        if ( ! $found && self::category_route( $route ) ) { $found = TCT_Designs::matching( 'category', $market ); }
         if ( 1 !== count( $found ) ) {
             return $original;
         }
@@ -228,7 +247,7 @@ final class TCT_Body_Publication {
         if ( '' === $path ) {
             return $original;
         }
-        $GLOBALS['tct_template_route'] = 'front_page';
+        $GLOBALS['tct_template_route'] = $design['route'];
         $GLOBALS['tct_template_file'] = basename( $path );
         $GLOBALS['tct_template_design_id'] = $design['id'];
         $GLOBALS['tct_template_country'] = $market;
@@ -237,8 +256,9 @@ final class TCT_Body_Publication {
 
     /** Resolve the exact published design selected by the router, never a draft. */
     public static function front_context( $device ) {
-        $id = self::request_id();
-        if ( null === $id || 'front_page' !== ( $GLOBALS['tct_template_route'] ?? '' ) || ! in_array( $device, array( 'desktop', 'mobile' ), true ) ) {
+        $route = $GLOBALS['tct_template_route'] ?? '';
+        $id = self::request_id( $route );
+        if ( null === $id || ( 'front_page' !== $route && ! self::category_route( $route ) ) || ! in_array( $device, array( 'desktop', 'mobile' ), true ) ) {
             return null;
         }
         $design = TCT_Designs::get( $GLOBALS['tct_template_design_id'] ?? '' );
@@ -247,7 +267,7 @@ final class TCT_Body_Publication {
             return null;
         }
         $snapshot = self::snapshot( $design, $market );
-        return isset( $snapshot['layouts'][ $device ] ) ? array( 'layout' => $snapshot['layouts'][ $device ], 'device' => $device, 'id' => $id, 'market' => $market, 'source' => $snapshot['source'] ) : null;
+        return isset( $snapshot['layouts'][ $device ] ) ? array( 'layout' => $snapshot['layouts'][ $device ], 'device' => $device, 'id' => $id, 'market' => $market, 'source' => $snapshot['source'], 'route' => $route ) : null;
     }
 
     public static function front_layout( $device ) {
@@ -333,13 +353,18 @@ final class TCT_Body_Publication {
     }
 
     /** Render one device variant, as the existing FRONT PHP dispatcher does. */
-    public static function render( $layout, $device, $id, $market ) {
-        $layout = TaxoCommerce_Templates_Body_Editor::normalize( $layout, 'front_page', $device );
+    public static function render( $layout, $device, $id, $market, $route = 'front_page' ) {
+        $layout = TaxoCommerce_Templates_Body_Editor::normalize( $layout, $route, $device );
         $colors = TCT_Header_Renderer::palette( $layout['palette'] );
         $html = '<main class="tct-site-header tct-body-public"><div class="tct-header-layout" style="--tct-header-bg:' . esc_attr( $colors['background'] ) . ';--tct-header-fg:' . esc_attr( $colors['foreground'] ) . '">';
         $rows = array( $layout['columns'] );
         if ( $layout['second_row'] ) { $rows = array_merge( $rows, array( $layout['second_columns'] ), $layout['extra_rows'] ); }
-        $types = TaxoCommerce_Templates_Body_Editor::types( 'front_page' );
+        $types = TaxoCommerce_Templates_Body_Editor::types( $route );
+        $catalog = null;
+        if ( self::category_route( $route ) ) {
+            require_once __DIR__ . '/class-tct-catalog-blocks.php';
+            $catalog = new TCT_Catalog_Blocks( $id, $device, $layout );
+        }
         foreach ( $rows as $row => $columns ) {
             if ( $row && $layout['separator_enabled'] ) { $html .= '<div class="tct-header-divider" aria-hidden="true" style="border-color:' . esc_attr( $layout['separator_color'] ) . '"></div>'; }
             $html .= '<div class="tct-header-row">';
@@ -347,7 +372,8 @@ final class TCT_Body_Publication {
                 $html .= '<div class="tct-header-column" style="--tct-header-column:' . esc_attr( (string) $width ) . '">';
                 foreach ( $layout['blocks'] as $block ) {
                     if ( ! $block['enabled'] || $row !== $block['row'] || $column !== $block['column'] ) { continue; }
-                    $content = self::block( $block, $id, $market );
+                    $content = $catalog ? $catalog->render( $block ) : self::block( $block, $id, $market );
+                    if ( null === $content ) { $content = self::block( $block, $id, $market ); }
                     if ( '' === $content ) { continue; }
                     $style = TCT_Style_Model::css_declarations( $block['style'], $types[ $block['type'] ] );
                     $kind = 'body_image' === $block['type'] ? 'image' : $block['type'];

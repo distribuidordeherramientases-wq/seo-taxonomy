@@ -894,7 +894,7 @@
                 if (config.body) {
                     status.textContent = state.active ? (state.policiesEnabled ? config.bodyActive : config.bodySuspended) : config.bodyInactive;
                     if (state.active && config.bodyCanPublish) {
-                        status.textContent += ' · front_page / ' + market.value + ' · ' + (state.bodyRoute || 'unknown') + ' · ' + (state.bodySource || 'unknown');
+                        status.textContent += ' · ' + config.exchange.route + ' / ' + market.value + ' · ' + (state.bodyRoute || 'unknown') + ' · ' + (state.bodySource || 'unknown');
                     }
                 }
                 else status.textContent = message(config.complement ? (state.active ? (state.policiesEnabled ? 'complementActive' : 'complementSuspended') : 'complementNone') : (state.active ? (state.policiesEnabled ? 'publicationActive' : 'publicationSuspended') : 'publicationNone'));
