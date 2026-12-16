@@ -1,3 +1,7 @@
+## 2026-12-16 - Templates 0.4.71 (#3722)
+
+- Publicación explícita de la ficha de producto con JSON físico por diseño, mercado y dispositivo, usando el mismo adaptador público de FRONT/categorías. Bloques nativos de WooCommerce, imágenes externas y atributos canónicos opcionales; shortcode registrado opcional sin insertar Dependiente automáticamente. Rutas afiliado/piloto y PHP anterior sin publicar conservados. Guardar borrador no publica; recuperación y desactivación disponibles. #3722.
+
 ## 2026-12-16 - Regresión de publicador SVN (#3710)
 
 - Corregir la prueba de autorización del publicador SVN para validar las tres listas reales (autorización manual, empaquetado y publicación) y evitar el fallo `AssertionError: 3 != 2` antes de contactar con SVN. Sin cambios en los plugins ni publicación automática.
@@ -1062,4 +1066,5 @@ Primera versión funcional de **TaxoCommerce SEO**.
 Incluye la infraestructura inicial del proyecto y las primeras
 herramientas para gestionar relaciones SEO, páginas estructurales y
 organización semántica del catálogo.
+
 
