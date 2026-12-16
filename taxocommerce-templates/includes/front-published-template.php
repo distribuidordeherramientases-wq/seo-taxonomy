@@ -21,6 +21,9 @@ if ( ! is_array( $taxocommerce_templates_front ) ) {
     return;
 }
 
+if ( TCT_Body_Publication::category_route( $taxocommerce_templates_front['route'] ) ) {
+    wp_enqueue_style( 'tct-catalog-blocks', TCT_URL . 'assets/catalog-blocks.css', array(), TCT_VERSION );
+}
 wp_enqueue_style( 'tct-header-public', TCT_URL . 'assets/header-public.css', array(), TCT_VERSION );
 $taxocommerce_templates_front_market = $taxocommerce_templates_front['market'];
 $taxocommerce_templates_front_header = TCT_Header_Frontend::render_current( $taxocommerce_templates_front_market );
@@ -52,7 +55,7 @@ $taxocommerce_templates_front_schema = array(
 <?php endif; ?>
 <?php
 // The body is authoritative even when its optional image, excerpt or collections are empty.
-echo TCT_Body_Publication::render( $taxocommerce_templates_front['layout'], $taxocommerce_templates_front_device, $taxocommerce_templates_front['id'], $taxocommerce_templates_front_market ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared renderer escapes dynamic values and uses native WordPress content APIs.
+echo TCT_Body_Publication::render( $taxocommerce_templates_front['layout'], $taxocommerce_templates_front_device, $taxocommerce_templates_front['id'], $taxocommerce_templates_front_market, $taxocommerce_templates_front['route'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared renderer escapes dynamic values and uses native WordPress content APIs.
 ?>
 <?php if ( '' !== $taxocommerce_templates_front_footer ) : ?>
     <?php echo $taxocommerce_templates_front_footer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Shared renderer escapes its dynamic output. ?>

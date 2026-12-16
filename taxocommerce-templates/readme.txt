@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.69
+Stable tag: 0.4.70
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,9 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.70 =
+* Añade el elemento visual Filtros de productos a categorías WooCommerce, con publicación explícita y estado compartido con resultados, ordenación y paginación. Mantiene FRONT y categorías sin publicación. #3703.
 
 = 0.4.69 =
 * Published FRONT is routed directly to a fixed independent renderer, bypassing legacy commercial and library PHP overrides. Each explicit publication writes two persistent, checksummed JSON device files per design and market outside the plugin, then atomically switches the database publication pointer. Existing 0.4.68 snapshots remain usable, and missing or corrupt files recover the last valid database publication, never the commercial body. Preserve independently published header/footer, support a posts homepage and empty optional blocks, expose the source in the editor and test the route-to-document flow. Issue #3694.
