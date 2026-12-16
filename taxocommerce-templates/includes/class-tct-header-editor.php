@@ -545,7 +545,7 @@ final class TCT_Header_Editor {
                 <?php if ($body_can_publish) : ?>
                     <p id="tct-header-publication-status" role="status" aria-live="polite"></p>
                     <?php if (in_array($notice,array('save','publish','restore','disable'),true)) : ?><div class="notice notice-success inline"><p><?php esc_html_e('Configuración guardada.','taxocommerce-templates'); ?></p></div><?php endif; ?>
-                <?php else : ?><p><?php esc_html_e('La publicación del cuerpo está disponible inicialmente para la portada estática con el PHP FRONT integrado.','taxocommerce-templates'); ?></p><?php endif; ?>
+                <?php else : ?><p><?php esc_html_e('La publicación del cuerpo requiere una plantilla integrada compatible.','taxocommerce-templates'); ?></p><?php endif; ?>
             <?php else : ?>
             <h2><?php echo esc_html( $complement ? TCT_Complements::labels()[ substr( $part, 11 ) ] : ( 'footer' === $part ? __( 'Diseñador del pie de página', 'taxocommerce-templates' ) : __( 'Diseñador de cabecera', 'taxocommerce-templates' ) ) ); ?></h2>
             <p><?php echo esc_html( $complement ? __( 'Diseña un complemento reutilizable. Publicar solo habilita su uso cuando se inserta en una plantilla.', 'taxocommerce-templates' ) : ( 'footer' === $part ? __( 'Diseña el pie de página con los mismos bloques que la cabecera. Guardar borrador no cambia el pie público hasta que pulses Publicar.', 'taxocommerce-templates' ) : __( 'Diseña la cabecera, revisa su vista previa y publica cuando esté preparada. Guardar borrador permite seguir editando sin cambiar la publicación actual.', 'taxocommerce-templates' ) ) ); ?></p>
@@ -681,4 +681,5 @@ final class TCT_Header_Editor {
         <?php
     }
 }
+
 
