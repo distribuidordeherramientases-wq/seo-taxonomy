@@ -3,7 +3,7 @@ Contributors: davidperezmartorell
 Tags: redirects, redirection, seo, woocommerce, delete
 Requires at least: 6.5
 Requires PHP: 7.4
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 0.1.27
 License: GPLv2 or later
 
