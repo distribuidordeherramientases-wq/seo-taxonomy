@@ -5335,3 +5335,23 @@ msgstr "Utilisez le diagnostic local et le modèle pour préparer les correction
 #: includes/class-tcv-pro-corrections.php
 msgid "Productos incluidos en el modelo (máximo 50)"
 msgstr "Produits inclus dans le modèle (50 au maximum)"
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "JSON de errores"
+msgstr "JSON des erreurs"
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "JSON de propuestas de soluciones"
+msgstr "JSON des solutions proposées"
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "JSON de bloqueos"
+msgstr "JSON des blocages"
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Todos los productos de la selección"
+msgstr "Tous les produits de la sélection"
+
+#: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
+msgid "Mejorar contenido"
+msgstr "Améliorer le contenu"

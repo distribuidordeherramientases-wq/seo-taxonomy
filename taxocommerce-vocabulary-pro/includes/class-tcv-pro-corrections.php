@@ -120,10 +120,11 @@ final class TCV_Pro_Corrections {
         if ( 'audit' === $origin ) {
             $report = self::audit_context( $run );
             if ( '' !== $group ) {
-                if ( ! isset( $report['rule_counts'][ $group ] ) ) {
+                if ( 'all' !== $group && ! isset( $report['rule_counts'][ $group ] ) ) {
                     return array();
                 }
-                $selected = \TaxoCommerce\Auditor\Export_Store::pending_window( $report, $group, $offset )['ids'];
+                $window = \TaxoCommerce\Auditor\Export_Store::pending_window( $report, $group, $offset );
+                $selected = 'all' === $group && ! empty( $window['sample_only'] ) ? array() : $window['ids'];
             } else {
                 $selected = $report['review_ids'] ?? array();
             }
@@ -251,7 +252,7 @@ final class TCV_Pro_Corrections {
                 $model['local_audit']['more_pending_products'] = $window['more'];
                 $model['local_audit']['sample_only'] = $window['sample_only'];
                 $model['local_audit']['pending_findings'] = $window['findings'];
-                array_unshift( $model['instructions'], 'Only address the supplied pending findings of this audit group. Do not repeat verified local corrections or change unrelated product data. Use the current sources and evidence; omit unsupported changes.' );
+                array_unshift( $model['instructions'], 'Only address the supplied pending findings of this audit selection. Do not repeat verified local corrections or change unrelated product data. Use the current sources and evidence; omit unsupported changes.' );
             }
         }
         return $model;
@@ -738,12 +739,16 @@ final class TCV_Pro_Corrections {
         $group = isset( $_GET['audit_group'] ) && is_string( $_GET['audit_group'] ) ? sanitize_key( wp_unslash( $_GET['audit_group'] ) ) : '';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination of pending products.
         $offset = isset( $_GET['audit_review_offset'] ) && is_scalar( $_GET['audit_review_offset'] ) ? absint( wp_unslash( $_GET['audit_review_offset'] ) ) : 0;
+        $default_group = '' === $group;
+        if ( $default_group ) {
+            $group = 'all';
+        }
         echo '<div id="tcvp-group-corrections">';
-        if ( '' === $group ) {
+        if ( $default_group ) {
             echo '<details><summary>' . esc_html__( 'Correcciones de productos y Vocabulary', 'taxocommerce-vocabulary-pro' ) . '</summary>';
         }
         self::render( 'audit', (string) ( $report['source_run_id'] ?? '' ), $group, $offset );
-        if ( '' === $group ) {
+        if ( $default_group ) {
             echo '</details>';
         }
         echo '</div>';
@@ -762,7 +767,7 @@ final class TCV_Pro_Corrections {
             $report = self::audit_context( $run );
             echo '<p>' . esc_html__( 'Entrega el diagnóstico local y el modelo para preparar las correcciones. Importa únicamente el JSON de soluciones.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             echo '<p>' . esc_html__( 'Productos incluidos en el modelo (máximo 50)', 'taxocommerce-vocabulary-pro' ) . ': ' . esc_html( (string) count( $ids ) . ' / ' . (string) absint( $report['processed'] ?? 0 ) ) . '</p>';
-            if ( '' !== $group ) {
+            if ( '' !== $group && 'all' !== $group ) {
                 echo '<p><code>' . esc_html( $group ) . '</code> · ' . esc_html__( 'Requiere revisión', 'taxocommerce-vocabulary-pro' ) . '</p>';
             }
             if ( ! $ids ) {
