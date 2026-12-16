@@ -5002,3 +5002,7 @@ msgstr ""
 #: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
 msgid "Informe completo anterior"
 msgstr ""
+
+#: includes/class-tcv-pro-classifier-run.php
+msgid "Descargar JSON de propuestas"
+msgstr ""

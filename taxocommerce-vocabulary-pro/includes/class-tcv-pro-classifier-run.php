@@ -14,6 +14,7 @@ final class TCV_Pro_Classifier_Run {
     const REPORT_OPTION = 'taxocommerce_vocabulary_classifier_last_report';
 
     public static function boot() {
+        add_action( 'admin_post_tcv_classifier_export_run', array( __CLASS__, 'export_run' ) );
         add_action( 'admin_post_tcv_classifier_load_review', array( __CLASS__, 'load_review' ) );
         add_action( 'wp_ajax_tcv_classifier_run_tick', array( __CLASS__, 'tick' ) );
         add_action( 'wp_ajax_tcv_classifier_run_approve', array( __CLASS__, 'approve_run' ) );
@@ -205,6 +206,88 @@ final class TCV_Pro_Classifier_Run {
             'run_id' => $job['id'], 'review_page' => $page, 'review_pages' => $pages,
             'processed' => count( $results ), 'results' => $results,
         );
+    }
+
+    /** Stream the saved run, not the optional review sample or another run. */
+    public static function export_run() {
+        if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_die( esc_html__( 'Permisos insuficientes.', 'taxocommerce-vocabulary-pro' ) );
+        }
+        $run = isset( $_GET['run'] ) && is_string( $_GET['run'] ) ? sanitize_text_field( wp_unslash( $_GET['run'] ) ) : '';
+        check_admin_referer( 'tcvp_export_' . $run );
+        $job = self::history()[ $run ] ?? array();
+        if ( ! self::is_review( $job ) || empty( $job['reported'] ) || $run !== ( $job['id'] ?? '' ) ) {
+            wp_die( esc_html__( 'El análisis ha cambiado o ha caducado. Recarga la página.', 'taxocommerce-vocabulary-pro' ) );
+        }
+        $total = absint( $job['reported'] );
+        $metadata = array(
+            'schema' => 'taxocommerce_vocabulary_classifier_proposals_v1',
+            'run_id' => $run,
+            'status' => $job['status'] ?? '',
+            'generated_gmt' => $job['updated_at'] ?? '',
+            'filters' => $job['filters'],
+            'products_reported' => $total,
+            'products_total' => absint( $job['total'] ?? 0 ),
+            'label_proposals' => absint( $job['label_proposals'] ?? 0 ),
+            'attribute_proposals' => absint( $job['attribute_proposals'] ?? 0 ),
+            'approval_totals' => self::approval_state( $run ),
+            'eligibility_scope' => 'saved_proposal_policy_only; live source and proposal matching are checked at application; historical per-proposal outcomes are not stored',
+        );
+        nocache_headers();
+        header( 'Content-Type: application/json; charset=utf-8' );
+        header( 'Content-Disposition: attachment; filename="taxocommerce-classifier-proposals-' . sanitize_file_name( $run ) . '.json"' );
+        self::stream_export( $metadata, $total );
+        exit;
+    }
+
+    /** Bounded keyset reads; never rerun classification or write product data. */
+    public static function stream_export( $metadata, $total ) {
+        global $wpdb;
+        $table = TCV_Schema::tables()['enrichment_log'];
+        $flags = JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRESERVE_ZERO_FRACTION;
+        $cursor = 0;
+        $exported = 0;
+        $eligible = 0;
+        $excluded = 0;
+        $reasons = array();
+        // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON attachment, encoded with wp_json_encode, not HTML.
+        echo substr( wp_json_encode( $metadata, $flags ), 0, -1 ) . ',"results":[';
+        while ( $exported < $total ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read immutable saved results for this exact run in bounded pages.
+            $rows = $wpdb->get_results( $wpdb->prepare(
+                'SELECT id,payload FROM %i WHERE run_id=%s AND id>%d ORDER BY id ASC LIMIT %d',
+                $table, $metadata['run_id'], $cursor, min( 100, $total - $exported )
+            ), ARRAY_A );
+            if ( ! is_array( $rows ) || ! $rows || ! empty( $wpdb->last_error ) ) {
+                break;
+            }
+            foreach ( $rows as $raw ) {
+                $row = json_decode( (string) $raw['payload'], true );
+                if ( ! is_array( $row['result'] ?? null ) || self::WORKFLOW !== ( $row['workflow'] ?? '' ) || absint( $raw['id'] ) <= $cursor ) {
+                    break 2;
+                }
+                $row['proposal_decisions'] = TCV_Classifier_Bulk::proposal_decisions( $row['result'] );
+                foreach ( $row['proposal_decisions'] as $decision ) {
+                    if ( $decision['eligible'] ) {
+                        ++$eligible;
+                    } else {
+                        ++$excluded;
+                        $reason = $decision['reason'];
+                        $reasons[ $reason ] = ( $reasons[ $reason ] ?? 0 ) + 1;
+                    }
+                }
+                $encoded = wp_json_encode( $row, $flags );
+                if ( ! is_string( $encoded ) ) {
+                    break 2;
+                }
+                echo ( $exported ? ',' : '' ) . $encoded;
+                ++$exported;
+                $cursor = absint( $raw['id'] );
+            }
+        }
+        echo '],"summary":' . wp_json_encode( array( 'products_exported' => $exported, 'eligible' => $eligible, 'excluded' => $excluded, 'exclusion_reasons' => $reasons ), $flags );
+        echo ',"export_complete":' . ( $exported === $total ? 'true' : 'false' ) . '}';
+        // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
     }
 
     public static function load_review() {
@@ -423,6 +506,8 @@ final class TCV_Pro_Classifier_Run {
         $complete = $state['processed'] >= $total;
         echo '<div data-tcv-run-approval="1" data-run="' . esc_attr( $job['id'] ) . '" data-total="' . esc_attr( $total ) . '" data-cursor="' . esc_attr( $state['processed'] ) . '" data-url="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'tcvp_approve_' . $job['id'] . '_' . $total ) ) . '" data-confirm="' . esc_attr__( '¿Aprobar todas las propuestas vigentes de este recorrido? Comprueba la muestra antes de continuar.', 'taxocommerce-vocabulary-pro' ) . '" data-done="' . esc_attr__( 'Aprobación del recorrido finalizada. Recarga para consultar el resultado.', 'taxocommerce-vocabulary-pro' ) . '" data-error="' . esc_attr__( 'Proceso interrumpido. Recarga y vuelve a iniciar; no se repiten las propuestas aplicadas.', 'taxocommerce-vocabulary-pro' ) . '">';
         echo '<p>' . esc_html( $job['started_at'] . ' UTC · ' . $total ) . ' · ' . esc_html__( 'Etiquetas propuestas:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( absint( $job['label_proposals'] ?? 0 ) ) . ' · ' . esc_html__( 'Atributos propuestos:', 'taxocommerce-vocabulary-pro' ) . ' ' . esc_html( absint( $job['attribute_proposals'] ?? 0 ) ) . '</p>';
+        $export_url = wp_nonce_url( add_query_arg( array( 'action' => 'tcv_classifier_export_run', 'run' => $job['id'] ), admin_url( 'admin-post.php' ) ), 'tcvp_export_' . $job['id'] );
+        echo '<p><a class="button" href="' . esc_url( $export_url ) . '">' . esc_html__( 'Descargar JSON de propuestas', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
         self::render_sample( $job, $preview );
         echo '<p><button type="button" class="button button-primary" data-approve-start' . disabled( $busy || $complete, true, false ) . '>' . esc_html__( 'Aprobar y aplicar todas las propuestas pendientes', 'taxocommerce-vocabulary-pro' ) . '</button>';
         if ( $complete && $state['failed'] > 0 ) {
@@ -496,3 +581,4 @@ final class TCV_Pro_Classifier_Run {
         echo '</div>';
     }
 }
+
