@@ -229,6 +229,12 @@ final class TCV_Admin {
             echo '<p class="description">' . esc_html__( 'Clasificar todo ignora los filtros. Se proponen etiquetas y atributos en lotes adaptativos hasta finalizar. No se aplica ninguna propuesta automáticamente.', 'taxocommerce-vocabulary-pro' ) . '</p>';
             if ( $busy && ! TCV_Pro_Classifier_Run::is_review( $job ) ) {
                 echo '<p>' . esc_html__( 'Hay una auditoría o mejora en curso. Finalízala o cancélala desde Productos antes de iniciar la clasificación.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+                if ( ! empty( $job['id'] ) && ( empty( $job['local_actions'] ) || current_user_can( 'manage_options' ) ) ) {
+                    echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+                    wp_nonce_field( 'tcv_classifier_job' );
+                    echo '<input type="hidden" name="action" value="tcv_classifier_job"><input type="hidden" name="expected_run" value="' . esc_attr( $job['id'] ) . '">';
+                    echo '<button type="submit" class="button" name="operation" value="cancel">' . esc_html__( 'Parar', 'taxocommerce-vocabulary-pro' ) . '</button></form>';
+                }
             }
         }
         echo '</div>';
