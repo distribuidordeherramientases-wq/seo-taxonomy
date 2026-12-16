@@ -566,6 +566,7 @@ $html = capture(static function() use ($fixed) { require $fixed; });
 foreach (array('NATIVE_GALLERY_123','REAL_EXCERPT','REAL_DESCRIPTION','REAL_PRICE','NATIVE_PURCHASE_123','18 V','NATIVE_REVIEWS','Product &lt;124&gt;','HEADER_ES','FOOTER_ES') as $expected) {
     check(false !== strpos($html,$expected),'published desktop contains '.$expected);
 }
+check(taxocommerce_templates_stock_alert_published_product() && false !== strpos(taxocommerce_templates_stock_alert_consent_text(),'Fede Test') && false === strpos(taxocommerce_templates_stock_alert_consent_text(),'Distribuidor de Herramientas'),'stock alert consent uses the current site on published products');
 check(false === stripos($html,'dependiente') && false === strpos($html,'LEGACY_BODY'),'no implicit commercial block');
 $GLOBALS['affiliate_test_mobile'] = true;
 $html = capture(static function() use ($fixed) { require $fixed; });
