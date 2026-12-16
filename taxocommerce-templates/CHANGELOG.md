@@ -1,6 +1,6 @@
 ## 2026-12-16 - Templates 0.4.71 (#3722)
 
-- Publicación explícita de la ficha de producto con JSON físico por diseño, mercado y dispositivo, usando el mismo adaptador público de FRONT/categorías. Bloques nativos de WooCommerce, imágenes externas y atributos canónicos opcionales; shortcode registrado opcional sin insertar Dependiente automáticamente. Rutas afiliado/piloto y PHP anterior sin publicar conservados. Guardar borrador no publica; recuperación y desactivación disponibles. #3722.
+- Publicación explícita de la ficha de producto con JSON físico por diseño, mercado y dispositivo, usando el mismo adaptador público de FRONT/categorías. Bloques nativos de WooCommerce, imágenes externas y atributos canónicos opcionales; shortcode registrado opcional sin insertar Dependiente automáticamente. Rutas afiliado/piloto y PHP anterior sin publicar conservados. Guardar borrador no publica; recuperación y desactivación disponibles. El aviso de stock publicado usa el correo de administración y el nombre del sitio; PHP legado sin cambios. #3722.
 
 ## 2026-12-16 - Templates 0.4.70 (#3703)
 
