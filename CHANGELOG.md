@@ -1,3 +1,7 @@
+## 2026-12-16 - Publicación manual SVN de Mail Lite (#3699)
+
+- Añadir TaxoCommerce Mail Lite, aprobado por WordPress.org el 15/12/2026, al selector y las tres comprobaciones de autorización del publicador SVN. Mantener confirmación manual, revisión oficial estricta, rama staging y etiquetas inmutables. Actualizar la regresión del workflow. Sin cambios en los plugins ni publicación automática.
+
 ## 2026-12-15 - Templates 0.4.68: intercambio JSON y publicación del cuerpo FRONT (#3681)
 
 - Intercambio JSON de cabecera, cuerpo y pie (cada componente y plantilla completa), con validación de esquema, ambos dispositivos, mercado y borradores separados de las publicaciones. El cuerpo FRONT puede publicarse, recuperarse o desactivarse explícitamente; conserva cabecera, pie y JSON-LD y recurre al PHP anterior cuando no hay publicación aplicable. Listados nativos de categorías, servicios/productos y páginas hijas; shortcodes registrados. Las demás familias conservan sus renderizadores y borradores. Sin cambios automáticos de rutas ni publicaciones. Issue #3681.
