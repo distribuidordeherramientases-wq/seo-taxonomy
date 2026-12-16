@@ -154,9 +154,30 @@ jobs:
             echo '::error::Faltan SVN_USERNAME o SVN_PASSWORD en los secretos del repositorio.'
             exit 1
           }
-          case "$PLUGIN" in taxocommerce-core|taxocommerce-tasks-lite|taxocommerce-mail-lite) ;; *) exit 1 ;; esac
-          test "$GITHUB_REF" = refs/heads/staging
-          test "$(git ls-remote origin refs/heads/staging | cut -f1)" = "$GITHUB_SHA"
+          case "$PLUGIN" in
+            taxocommerce-core|taxocommerce-tasks-lite|taxocommerce-mail-lite) ;;
+            *)
+              echo "::error::Plugin no autorizado para SVN: $PLUGIN"
+              exit 1
+              ;;
+          esac
+          if [ "$GITHUB_REF" != refs/heads/staging ]; then
+            echo "::error::Solo se publica desde staging (ref actual: $GITHUB_REF)."
+            exit 1
+          fi
+          latest="$(git ls-remote origin refs/heads/staging | cut -f1)" || {
+            echo '::error::No se ha podido consultar el HEAD remoto de staging.'
+            exit 1
+          }
+          if [ -z "$latest" ]; then
+            echo '::error::GitHub no ha devuelto el HEAD de staging.'
+            exit 1
+          fi
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "::error::staging ha cambiado durante la ejecución. Commit del workflow: $GITHUB_SHA; HEAD actual: $latest. Inicia una publicación nueva desde staging. No se ha iniciado la escritura SVN."
+            exit 1
+          fi
+          echo "Revisión de staging confirmada: $GITHUB_SHA"
 
           SVN_URL="https://plugins.svn.wordpress.org/$PLUGIN"
           SVN_WORK="$(mktemp -d)"
