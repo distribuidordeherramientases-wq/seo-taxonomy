@@ -29,9 +29,18 @@ class WordPressOrgSVNWorkflowTests(unittest.TestCase):
         )
         self.assertIsNotNone(options)
         self.assertEqual(options.group(1).split(), ["-", "taxocommerce-core", "-", "taxocommerce-tasks-lite", "-", "taxocommerce-mail-lite"])
-        self.assertEqual(self.yaml.count("taxocommerce-core|taxocommerce-tasks-lite|taxocommerce-mail-lite) ;;"), 2)
-        self.assertIn("taxocommerce-core|taxocommerce-tasks-lite|taxocommerce-mail-lite) ;;", self.yaml)
-        self.assertIn("taxocommerce-core|taxocommerce-tasks-lite|taxocommerce-mail-lite) ;;", self.yaml.split("name: Publicar trunk y etiqueta de version en una unica transaccion SVN", 1)[1])
+        # Three real allowlists: authorization, package preparation and SVN publishing.
+        allowlist = "taxocommerce-core|taxocommerce-tasks-lite|taxocommerce-mail-lite) ;;"
+        self.assertEqual(self.yaml.count(allowlist), 3)
+        stages = (
+            self.yaml.split("  official-plugin-check:", 1)[0],
+            self.yaml.split("name: Validar contrato de publicacion y preparar paquete", 1)[1].split(
+                "name: Publicar trunk y etiqueta de version en una unica transaccion SVN", 1
+            )[0],
+            self.yaml.split("name: Publicar trunk y etiqueta de version en una unica transaccion SVN", 1)[1],
+        )
+        for stage in stages:
+            self.assertIn(allowlist, stage)
         self.assertIn('if [ "$PLUGIN" = taxocommerce-core ]; then', self.yaml)
         core_block = self.yaml.split('if [ "$PLUGIN" = taxocommerce-core ]; then', 1)[1].split("\n          fi", 1)[0]
         for command in ("slug-compatibility-smoke.php", "test_package_core_wordpress_org.py", ".github/scripts/package_core_wordpress_org.py"):
