@@ -1,3 +1,7 @@
+## [0.1.34] — 2026-12-16 — Parada desde Clasificador (#3719)
+
+* Classifier (#3719): expose a run-bound Stop control when an active audit/improvement blocks classification. Reuse cancellation, preserve committed progress and prevent stale worker snapshots from reviving a stopped run.
+
 ## [0.1.33] — 2026-12-16 — JSON de propuestas del Clasificador (#3713)
 
 * Classifier (#3713): export the complete saved run with original labels and attributes, shared approval-policy eligibility and per-proposal exclusion reasons, plus persisted aggregate approval totals. Read-only bounded export; no changes to classification or approval decisions.

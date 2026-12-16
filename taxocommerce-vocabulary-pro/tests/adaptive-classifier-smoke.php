@@ -255,5 +255,20 @@ verify( 'running' === $duplicate['status'] && ! isset( $duplicate['cron_retry_at
 $GLOBALS['fixture_schedule_error'] = '';
 $GLOBALS['wpdb']->fail_insert = true;
 verify( is_wp_error( TCV_Pro_Classifier_Run::process( 1, job( 'storage-failure', $full ) ) ), 'failed durable report write fails closed' );
+$GLOBALS['wpdb']->fail_insert = false;
+$stop_job = job( 'stop-active', $full );
+$stop_job['processed'] = 7;
+update_option( TCV_Classifier_Batch::OPTION, $stop_job, false );
+$GLOBALS['fixture_event'] = time() + 60;
+verify( ! TCV_Classifier_Batch::cancel_run( 'older-run' ) && 'running' === TCV_Classifier_Batch::status()['status'], 'stale stop cannot cancel current run' );
+verify( TCV_Classifier_Batch::cancel_run( 'stop-active' ) && 'cancelled' === TCV_Classifier_Batch::status()['status'] && ! wp_next_scheduled( TCV_Classifier_Batch::HOOK ), 'stop preserves cursor and clears scheduled work' );
+$stop_job['processed'] = 8;
+update_option( TCV_Classifier_Batch::OPTION, $stop_job, false );
+verify( 'cancelled' === TCV_Classifier_Batch::status()['status'] && 8 === TCV_Classifier_Batch::status()['processed'], 'late running worker snapshot cannot revive cancelled run' );
+$before = count( $GLOBALS['fixture_calls'] );
+TCV_Classifier_Batch::step( 'stop-active' );
+verify( $before === count( $GLOBALS['fixture_calls'] ), 'cancelled run does not process more products' );
+update_option( TCV_Classifier_Batch::OPTION, job( 'next-run', $full ), false );
+verify( 'running' === TCV_Classifier_Batch::status()['status'] && ! TCV_Classifier_Batch::cancel_run( 'stop-active' ), 'new run is independent of cancelled run' );
 echo "Adaptive classifier worker and review pages: PASS\n";
 
