@@ -1,3 +1,7 @@
+## 2026-12-16 - Diagnóstico de publicación SVN (#3707)
+
+- El workflow manual de WordPress.org informa ahora por qué rechaza la publicación: plugin no autorizado, rama incorrecta, consulta fallida del HEAD remoto o revisión staging cambiada entre autorización y escritura SVN. Muestra ambos SHA en este último caso, antes de conectar con SVN. Conserva el bloqueo de versiones obsoletas, la confirmación manual, el Plugin Check oficial y las etiquetas inmutables. Prueba de regresión añadida. No modifica plugins ni publica automáticamente.
+
 ## 2026-12-16 - Templates 0.4.70 (#3703)
 
 - Añade el elemento visual Filtros de productos a categorías WooCommerce, con publicación explícita y estado compartido con resultados, ordenación y paginación. Mantiene FRONT y categorías sin publicación. #3703.
