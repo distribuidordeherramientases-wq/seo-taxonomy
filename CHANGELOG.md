@@ -1,3 +1,7 @@
+## 2026-12-16 - Templates 0.4.70 (#3703)
+
+- Añade el elemento visual Filtros de productos a categorías WooCommerce, con publicación explícita y estado compartido con resultados, ordenación y paginación. Mantiene FRONT y categorías sin publicación. #3703.
+
 ## 2026-12-16 - Publicación manual SVN de Mail Lite (#3699)
 
 - Añadir TaxoCommerce Mail Lite, aprobado por WordPress.org el 15/12/2026, al selector y las tres comprobaciones de autorización del publicador SVN. Mantener confirmación manual, revisión oficial estricta, rama staging y etiquetas inmutables. Actualizar la regresión del workflow. Sin cambios en los plugins ni publicación automática.
