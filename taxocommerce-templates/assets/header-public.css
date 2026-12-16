@@ -379,3 +379,19 @@ body.tct-footer-storefront #colophon.site-footer > .col-full {
 .tct-body-public .tct-body-card {display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;padding:16px;border:1px solid currentColor;border-radius:8px}
 .tct-body-public .tct-body-card img {width:auto;max-width:100%;max-height:160px;object-fit:contain}
 @media (max-width:480px) {.tct-body-public .tct-body-card-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Product blocks use the native WooCommerce forms without theme column widths. */
+.tct-body-product .woocommerce-product-gallery {float:none!important;width:100%!important;margin:0}
+.tct-body-product .tct-product-external-image {display:inline-block;max-width:100%;margin:4px}
+.tct-body-product .tct-product-external-image img {display:block;max-width:100%;height:auto}
+.tct-body-product .tct-product-specifications {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 16px}
+.tct-body-product .tct-product-specifications dt {font-weight:600}
+.tct-body-product .tct-product-specifications dd {margin:0}
+.tct-body-product .tct-header-item--body_purchase[style*="--tct-block-background"] {background:transparent}
+.tct-body-product .tct-header-item--body_purchase .single_add_to_cart_button {
+    background-color:var(--tct-block-background, #2459a6);
+    color:var(--tct-block-color, #fff);
+    border-radius:var(--tct-block-radius, 5px);
+    padding:var(--tct-block-padding-y, 10px) var(--tct-block-padding-x, 16px);
+}
