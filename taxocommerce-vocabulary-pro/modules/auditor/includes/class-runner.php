@@ -48,7 +48,29 @@ final class Runner {
     }
 
     public static function state( $scope ) {
-        return self::valid_scope( $scope ) ? (array) get_option( self::option( $scope, 'state' ), array() ) : array();
+        return self::valid_scope( $scope ) ? (array) self::fresh_option( self::option( $scope, 'state' ), array() ) : array();
+    }
+
+    /** Long-running AJAX/cron requests must see other requests' committed options. */
+    private static function fresh_option( $key, $default = false ) {
+        if ( function_exists( 'wp_cache_delete' ) ) {
+            wp_cache_delete( $key, 'options' );
+            wp_cache_delete( 'notoptions', 'options' );
+        }
+        return get_option( $key, $default );
+    }
+
+    public static function run_id( $state ) {
+        return (string) ( $state['run_file'] ?? $state['started_gmt'] ?? '' );
+    }
+
+    private static function stop_requested( $scope, $state ) {
+        $run = self::run_id( $state );
+        return '' !== $run && $run === self::fresh_option( self::option( $scope, 'stop_request_' . md5( $run ) ), '' );
+    }
+
+    public static function partial_report( $scope ) {
+        return self::valid_scope( $scope ) ? (array) get_option( self::option( $scope, 'partial_report' ), array() ) : array();
     }
 
     public static function report( $scope ) {
@@ -137,8 +159,9 @@ final class Runner {
         $next = wp_next_scheduled( self::HOOK, array( $scope ) );
         $next = false === $next ? 0 : absint( $next );
         $running = in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true );
+        $stopping = ( $running || 'paused' === ( $state['status'] ?? '' ) ) && self::stop_requested( $scope, $state );
         return array(
-            'status'              => sanitize_key( (string) ( $state['status'] ?? '' ) ),
+            'status'              => $stopping ? 'stopping' : sanitize_key( (string) ( $state['status'] ?? '' ) ),
             'processed'           => absint( $state['processed'] ?? 0 ),
             'total'               => isset( $state['total'] ) ? absint( $state['total'] ) : null,
             'last_batch_timestamp'=> absint( $state['last_batch_timestamp'] ?? 0 ),
@@ -153,7 +176,7 @@ final class Runner {
             'memory_pressure_percent' => absint( $state['memory_pressure_percent'] ?? 0 ),
             'cron_disabled'       => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
             'cron_overdue'        => $running && $next > 0 && $next < time() - 60,
-            'reason'              => sanitize_text_field( (string) ( $state['reason'] ?? '' ) ),
+            'reason'              => $stopping ? __( 'Parada solicitada. Se conservará el último lote confirmado.', 'taxocommerce-vocabulary-pro' ) : sanitize_text_field( (string) ( $state['reason'] ?? '' ) ),
         );
     }
 
@@ -166,7 +189,7 @@ final class Runner {
         }
         foreach ( array_keys( self::scopes() ) as $scope ) {
             $state = self::state( $scope );
-            if ( in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true ) ) {
+            if ( in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true ) || ( 'paused' === ( $state['status'] ?? '' ) && self::stop_requested( $scope, $state ) ) ) {
                 self::enqueue( $scope );
             }
         }
@@ -278,8 +301,9 @@ final class Runner {
         }
         // Never reset a queued/running audit or discard its cursor/JSONL.
         $existing = self::state( $scope );
-        if ( in_array( (string) ( $existing['status'] ?? '' ), array( 'queued', 'running' ), true )
-            || get_transient( 'taxocommerce_auditor_lock_' . $scope ) ) {
+        if ( in_array( (string) ( $existing['status'] ?? '' ), array( 'queued', 'running', 'paused' ), true )
+            || get_transient( 'taxocommerce_auditor_lock_' . $scope )
+            || absint( self::fresh_option( 'taxocommerce_auditor_worker_' . $scope, 0 ) ) >= time() - 180 ) {
             return false;
         }
         wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
@@ -376,11 +400,58 @@ final class Runner {
         return true;
     }
 
+    /**
+     * A separate, run-bound option cannot overwrite the worker's cursor.
+     * Only the worker owning the per-scope lock may publish the stopped state.
+     */
+    public static function stop( $scope, $run ) {
+        if ( ! self::valid_scope( $scope ) ) {
+            return false;
+        }
+        $state = self::state( $scope );
+        if ( '' === $run || $run !== self::run_id( $state ) || ! in_array( $state['status'] ?? '', array( 'queued', 'running', 'paused' ), true ) ) {
+            return false;
+        }
+        update_option( self::option( $scope, 'stop_request_' . md5( $run ) ), $run, false );
+        if ( ! self::stop_requested( $scope, $state ) ) {
+            return false;
+        }
+        wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
+        // This call only finalizes the requested run; it never processes objects.
+        self::run_batch( $scope, $run );
+        return true;
+    }
+
+    private static function finish_stop( $scope, &$state ) {
+        $state['status'] = 'stopped';
+        $state['completed_gmt'] = current_time( 'mysql', true );
+        $state['reason'] = __( 'Auditoría detenida. El diagnóstico parcial está disponible; no autoriza correcciones.', 'taxocommerce-vocabulary-pro' );
+        $state['run_mode'] = 'partial';
+        self::trim_samples( $state );
+        $report = self::build_report( $scope, $state );
+        $report['source_workflow'] = 'read_only';
+        $report['source_run_id'] = self::run_id( $state );
+        $report['audit_status'] = 'scope_stopped';
+        $previous = self::partial_report( $scope );
+        // Preserve the last complete report, including its correction fingerprint.
+        update_option( self::option( $scope, 'partial_report' ), $report, false );
+        update_option( self::option( $scope, 'state' ), $state, false );
+        delete_option( self::option( $scope, 'stop_request_' . md5( self::run_id( $state ) ) ) );
+        $previous_file = (string) ( $previous['full_findings_file'] ?? '' );
+        if ( $previous_file && $previous_file !== (string) $report['full_findings_file'] ) {
+            Export_Store::delete( $previous_file );
+        }
+        wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
+    }
+
     public static function pause( $scope ) {
         if ( ! self::valid_scope( $scope ) ) {
             return;
         }
         $state = self::state( $scope );
+        if ( self::stop_requested( $scope, $state ) ) {
+            return;
+        }
         if ( in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true ) ) {
             $state['status'] = 'paused';
             update_option( self::option( $scope, 'state' ), $state, false );
@@ -393,7 +464,7 @@ final class Runner {
             return;
         }
         $state = self::state( $scope );
-        if ( 'paused' === (string) ( $state['status'] ?? '' ) ) {
+        if ( 'paused' === (string) ( $state['status'] ?? '' ) && ! self::stop_requested( $scope, $state ) ) {
             $state['status'] = 'queued';
             update_option( self::option( $scope, 'state' ), $state, false );
             self::enqueue( $scope );
@@ -888,6 +959,7 @@ final class Runner {
         $report['source_run_id'] = (string) ( $state['run_file'] ?? $state['started_gmt'] );
         $report['scope_kpis'] = self::scope_kpis( $scope, $report );
         update_option( self::option( $scope, 'report' ), $report, false );
+        delete_option( self::option( $scope, 'stop_request_' . md5( self::run_id( $state ) ) ) );
         $previous_file = (string) ( $previous_report['full_findings_file'] ?? '' );
         if ( $previous_file && $previous_file !== (string) $report['full_findings_file'] ) {
             Export_Store::delete( $previous_file );
@@ -1080,12 +1152,14 @@ final class Runner {
         return $ids;
     }
 
-    public static function run_batch( $scope ) {
+    public static function run_batch( $scope, $stop_run = '' ) {
         if ( ! self::valid_scope( $scope ) ) {
             return;
         }
         $state = self::state( $scope );
-        if ( ! in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true ) ) {
+        $active = in_array( (string) ( $state['status'] ?? '' ), array( 'queued', 'running' ), true );
+        $stopping = self::stop_requested( $scope, $state ) && ( $active || 'paused' === ( $state['status'] ?? '' ) );
+        if ( ( ! $active && ! $stopping ) || ( '' !== $stop_run && ( ! $stopping || $stop_run !== self::run_id( $state ) ) ) ) {
             return;
         }
         $lock = 'taxocommerce_auditor_lock_' . $scope;
@@ -1098,7 +1172,7 @@ final class Runner {
         // add_option() is an atomic database insert: prevent a cron + AJAX
         // race from processing the same cursor twice.
         if ( ! add_option( $worker_option, time(), '', false ) ) {
-            $occupied_since = absint( get_option( $worker_option, 0 ) );
+            $occupied_since = absint( self::fresh_option( $worker_option, 0 ) );
             if ( $occupied_since > 0 && $occupied_since < time() - 180 ) {
                 delete_option( $worker_option );
             }
@@ -1109,9 +1183,21 @@ final class Runner {
         }
         set_transient( $lock, 1, 120 );
         try {
+            // The state read before acquiring the lock may already be obsolete.
+            $state = self::state( $scope );
+            $active = in_array( $state['status'] ?? '', array( 'queued', 'running' ), true );
+            $stopping = self::stop_requested( $scope, $state ) && ( $active || 'paused' === ( $state['status'] ?? '' ) );
+            if ( $stopping && ( '' === $stop_run || $stop_run === self::run_id( $state ) ) ) {
+                self::finish_stop( $scope, $state );
+                return;
+            }
+            if ( ! $active || '' !== $stop_run ) {
+                return;
+            }
             // A browser-assisted batch consumes its due cron event explicitly.
             // Cron callbacks have already consumed the event by this point.
             wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
+            self::enqueue( $scope ); // Recovery pulse if this request is interrupted.
             self::load_indexes( $state );
             $state['status'] = 'running';
             $planned = 'products' === $scope && isset( $state['selection_plan'] ) && class_exists( '\TCV_Pro_Product_Queue', false );
@@ -1346,8 +1432,8 @@ final class Runner {
             // A user may pause/restart while this worker is running. Never
             // overwrite that explicit newer state with an old batch.
             $current_state = self::state( $scope );
-            if ( ! in_array( (string) ( $current_state['status'] ?? '' ), array( 'queued', 'running' ), true )
-                || (string) ( $current_state['started_gmt'] ?? '' ) !== (string) $state['started_gmt'] ) {
+            if ( ! in_array( (string) ( $current_state['status'] ?? '' ), array( 'queued', 'running', 'paused' ), true )
+                || self::run_id( $current_state ) !== self::run_id( $state ) ) {
                 return;
             }
 
@@ -1373,12 +1459,19 @@ final class Runner {
             $effective_batch = $requested_batch;
             // A time-budgeted loop may have fetched more rows than it processed.
             // Do not mark such a run complete or skip category offsets.
-            if ( $limit_reached || ( ! $planned && $processed_batch === $fetched_batch && $fetched_batch < $effective_batch ) ) {
+            if ( self::stop_requested( $scope, $state ) ) {
+                self::finish_stop( $scope, $state );
+            } elseif ( $limit_reached || ( ! $planned && $processed_batch === $fetched_batch && $fetched_batch < $effective_batch ) ) {
                 self::complete( $scope, $state );
             } else {
+                $state['status'] = 'paused' === ( $current_state['status'] ?? '' ) ? 'paused' : 'running';
                 self::save_indexes( $state );
                 update_option( self::option( $scope, 'state' ), $state, false );
-                self::enqueue( $scope );
+                if ( 'running' === $state['status'] || self::stop_requested( $scope, $state ) ) {
+                    self::enqueue( $scope );
+                } else {
+                    wp_clear_scheduled_hook( self::HOOK, array( $scope ) );
+                }
             }
             if ( $planned ) {
                 $persisted = self::state( $scope );

@@ -161,6 +161,17 @@ async function run() {
     assert.equal(paused.fetchCount, 1);
     assert.equal(paused.timers.size, 0, 'Pause never schedules another batch');
 
+    const stopped = await scenario([
+        { status: 'stopping', processed: 20, total: 120, status_label: 'Deteniendo', batch_processed: 0 },
+        { status: 'stopped', processed: 25, total: 120, status_label: 'Detenido', batch_processed: 5 }
+    ]);
+    await stopped.tick();
+    assert.equal(stopped.elements.status.textContent, 'Deteniendo');
+    await stopped.tick();
+    assert.equal(stopped.elements.counter.textContent, '25 / 120');
+    assert.equal(stopped.reloads, 1, 'Server stop refreshes partial report');
+    assert.equal(stopped.timers.size, 0, 'No more work after stop');
+
     const failed = await scenario([
         new Error('HTTP 500'),
         { status: 'completed', processed: 30, total: 30, status_label: 'Completado', batch_processed: 30 }

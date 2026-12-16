@@ -5291,3 +5291,40 @@ msgstr "Todos los productos de la selección"
 #: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
 msgid "Mejorar contenido"
 msgstr "Mejorar contenido"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Deteniendo"
+msgstr "Deteniendo"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Detenido"
+msgstr "Detenido"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parar"
+msgstr "Parar"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parada solicitada. Se conservará el último lote confirmado."
+msgstr "Parada solicitada. Se conservará el último lote confirmado."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Auditoría detenida. El diagnóstico parcial está disponible; no autoriza correcciones."
+msgstr "Auditoría detenida. El diagnóstico parcial está disponible; no autoriza correcciones."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Modo automático: estado consultado en el servidor. WP-Cron continúa el trabajo si está disponible; esta pestaña puede asistir al procesamiento."
+msgstr "Modo automático: estado consultado en el servidor. WP-Cron continúa el trabajo si está disponible; esta pestaña puede asistir al procesamiento."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+#, php-format
+msgid "Diagnóstico parcial: %1$d revisados de %2$d."
+msgstr "Diagnóstico parcial: %1$d revisados de %2$d."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Descargar diagnóstico parcial JSON"
+msgstr "Descargar diagnóstico parcial JSON"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Informe completo anterior"
+msgstr "Informe completo anterior"

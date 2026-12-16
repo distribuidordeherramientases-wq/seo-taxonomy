@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.31
+Stable tag: 0.1.32
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.32 =
+* Auditor (#3706): run-bound server-side stop, drain the active bounded batch, cancel further work, expose stopped status and a separate partial JSON without superseding the last complete report. Retain pause and adaptive CPU settings; stale browser polling cannot restart a stopped run.
 
 = 0.1.31 =
 * Product Auditor (#3695): one read-only Improve content launcher, full selected catalogue or one logical block with visible CPU budget and explicit cycle reset. Three complete JSON downloads for the same finished run (errors, exact local proposals, blockers); no per-rule reports on the product dashboard. Stream proposal evidence, preserve single explicit approval and all-pending AI model/import windows. Existing inference and scoring unchanged.

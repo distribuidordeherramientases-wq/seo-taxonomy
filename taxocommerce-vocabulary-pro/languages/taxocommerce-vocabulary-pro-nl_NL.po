@@ -5322,3 +5322,40 @@ msgstr "Alle producten in de selectie"
 #: modules/auditor/includes/class-admin.php modules/vocabulary/includes/class-tcv-local-enrichment.php
 msgid "Mejorar contenido"
 msgstr "Inhoud verbeteren"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Deteniendo"
+msgstr "Bezig met stoppen"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Detenido"
+msgstr "Gestopt"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parar"
+msgstr "Stoppen"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Parada solicitada. Se conservará el último lote confirmado."
+msgstr "Stop aangevraagd. De laatste bevestigde batch blijft behouden."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Auditoría detenida. El diagnóstico parcial está disponible; no autoriza correcciones."
+msgstr "Audit gestopt. De gedeeltelijke diagnose is beschikbaar; deze geeft geen toestemming voor correcties."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Modo automático: estado consultado en el servidor. WP-Cron continúa el trabajo si está disponible; esta pestaña puede asistir al procesamiento."
+msgstr "Automatische modus: status opgehaald van de server. WP-Cron zet het werk voort indien beschikbaar; dit tabblad kan de verwerking ondersteunen."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+#, php-format
+msgid "Diagnóstico parcial: %1$d revisados de %2$d."
+msgstr "Gedeeltelijke diagnose: %1$d van %2$d gecontroleerd."
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Descargar diagnóstico parcial JSON"
+msgstr "Gedeeltelijke diagnose als JSON downloaden"
+
+#: modules/auditor/includes/class-admin.php modules/auditor/includes/class-runner.php
+msgid "Informe completo anterior"
+msgstr "Vorig volledig rapport"
