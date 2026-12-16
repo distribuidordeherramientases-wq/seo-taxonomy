@@ -562,7 +562,7 @@ final class TCV_Pro_Classifier_Run {
         if ( in_array( $job['status'], array( 'running', 'paused', 'error' ), true ) ) {
             echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
             wp_nonce_field( 'tcv_classifier_job' );
-            echo '<input type="hidden" name="action" value="tcv_classifier_job"><label>' . esc_html__( 'Velocidad', 'taxocommerce-vocabulary-pro' ) . ' <select name="cpu_level">';
+            echo '<input type="hidden" name="action" value="tcv_classifier_job"><input type="hidden" name="expected_run" value="' . esc_attr( $job['id'] ) . '"><label>' . esc_html__( 'Velocidad', 'taxocommerce-vocabulary-pro' ) . ' <select name="cpu_level">';
             for ( $level = 1; $level <= 5; ++$level ) {
                 echo '<option value="' . esc_attr( $level ) . '"' . selected( $job['level'], $level, false ) . '>' . esc_html( $level ) . '</option>';
             }
