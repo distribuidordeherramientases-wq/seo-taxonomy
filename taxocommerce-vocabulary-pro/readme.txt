@@ -4,13 +4,15 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.30
+Stable tag: 0.1.31
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Unified canonical product knowledge, content audit and local improvement.
 
 == Description ==
+
+* Product Auditor (#3695): one read-only Improve content launcher, full selected catalogue or one logical block with visible CPU budget and explicit cycle reset. Three complete JSON downloads for the same finished run (errors, exact local proposals, blockers); no per-rule reports on the product dashboard. Stream proposal evidence, preserve single explicit approval and all-pending AI model/import windows. Existing inference and scoring unchanged.
 
 * Products (#3659): simplify the audit form with one read-only Audit button, search/category, order and block size; infer scope from filters on the server. Keep optional local improvement, safe application, inventory export, cycles and past improvement reports in advanced controls. Show the real audit scope, severity and quality; preserve detailed KPIs, history and JSON views. Download full diagnostic with exact run, filters and reviewed IDs; native correction model and import reuse the existing guarded preview/approval path for up to 50 audited products without an AI selection or external request. Stale run links are rejected; older AI workflow remains available. No new classifier rules or automatic catalogue writes.
 
@@ -56,6 +58,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.31 =
+* Product Auditor (#3695): one read-only Improve content launcher, full selected catalogue or one logical block with visible CPU budget and explicit cycle reset. Three complete JSON downloads for the same finished run (errors, exact local proposals, blockers); no per-rule reports on the product dashboard. Stream proposal evidence, preserve single explicit approval and all-pending AI model/import windows. Existing inference and scoring unchanged.
 
 = 0.1.30 =
 * Product Auditor (#3688): one global approval for every exact eligible local candidate in the current complete report, across all rules and beyond the previous 200-candidate window. One read-only proposal JSON export bound to the same fingerprint. No per-rule or row approval controls; retain diagnostic groups, pending external models, explicit confirmation, stale evidence and permissions checks, and existing per-product application/verification logs. Incomplete reports cannot authorize a subset. No changes to classifier or detection rules.
