@@ -53,6 +53,17 @@ class WordPressOrgSVNWorkflowTests(unittest.TestCase):
         self.assertIn("svn --version --quiet", self.yaml)
         self.assertIn("if ! command -v svn >/dev/null 2>&1; then", self.yaml)
 
+    def test_staging_revision_mismatch_is_explained_before_svn_checkout(self):
+        publish = self.yaml.split("name: Publicar trunk y etiqueta de version en una unica transaccion SVN", 1)[1]
+        self.assertIn('latest="$(git ls-remote origin refs/heads/staging | cut -f1)" || {', publish)
+        self.assertIn('if [ -z "$latest" ]; then', publish)
+        self.assertIn('if [ "$latest" != "$GITHUB_SHA" ]; then', publish)
+        self.assertIn('Commit del workflow: $GITHUB_SHA; HEAD actual: $latest', publish)
+        self.assertIn('::error::Solo se publica desde staging', publish)
+        self.assertIn('::error::Plugin no autorizado para SVN', publish)
+        self.assertLess(publish.index('if [ "$latest" != "$GITHUB_SHA" ]; then'), publish.index('svn checkout "$SVN_URL"'))
+        self.assertNotIn('test "$(git ls-remote origin refs/heads/staging | cut -f1)" = "$GITHUB_SHA"', publish)
+
     def test_distribution_is_scoped_and_tag_immutable(self):
         self.assertIn("https://plugins.svn.wordpress.org/$PLUGIN", self.yaml)
         self.assertIn('if [ -e "$SVN_WORK/tags/$VERSION" ]; then', self.yaml)
