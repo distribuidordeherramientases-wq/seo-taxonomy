@@ -88,7 +88,7 @@ Both guides are read-only, administrator-only, and ship inside the standalone pl
 == Changelog ==
 
 = 0.4.71 =
-* Publish the visual product body with independent desktop/mobile JSON, native WooCommerce blocks, optional supplier images and technical attributes, and explicit shortcodes. Unpublished products and higher-priority affiliate/pilot routes retain their previous rendering. #3722.
+* Publish the visual product body with independent desktop/mobile JSON, native WooCommerce blocks, optional supplier images and technical attributes, and explicit shortcodes. The published stock alert uses the current site name and admin email (filter taxocommerce_templates_stock_alert_recipient); legacy PHP is unchanged. Unpublished products and higher-priority affiliate/pilot routes retain their previous rendering. #3722.
 
 = 0.4.70 =
 * Añade el elemento visual Filtros de productos a categorías WooCommerce, con publicación explícita y estado compartido con resultados, ordenación y paginación. Mantiene FRONT y categorías sin publicación. #3703.
