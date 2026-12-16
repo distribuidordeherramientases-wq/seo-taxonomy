@@ -53,8 +53,10 @@ final class Runner {
 
     /** Long-running AJAX/cron requests must see other requests' committed options. */
     private static function fresh_option( $key, $default = false ) {
-        wp_cache_delete( $key, 'options' );
-        wp_cache_delete( 'notoptions', 'options' );
+        if ( function_exists( 'wp_cache_delete' ) ) {
+            wp_cache_delete( $key, 'options' );
+            wp_cache_delete( 'notoptions', 'options' );
+        }
         return get_option( $key, $default );
     }
 
