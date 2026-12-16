@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.68
+Stable tag: 0.4.69
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Register WordPress and WooCommerce request templates, maintain SEO role assignme
 
 The affiliate route accepts explicit external-product template assignments independently of the direct-sale route. Existing unassigned affiliate requests retain their previous rendering. Saved desktop and mobile layouts can be copied between designs and markets without changing routing or activation. Shared product and category contexts reduce duplicate code while preserving the existing market and device presentations.
 
-The routing screen is the single inventory, including WooCommerce fragments and the affiliate route even before assignment. Open existing designs or create independent drafts directly from a route. The Designer retains the FRONT composer and PHP library. Visual module drafts do not replace public PHP rendering automatically. For affiliate designs using template-affiliate.php, administrators may explicitly publish the order and visibility of the supported product body blocks for the selected market and device. The product hero, navigation, footer and legal disclosures remain intact. Disable or restore a publication without deleting the draft. Existing international pilot views currently support description and technical specifications. Open Edit body from any saved template design to prepare an independent country/device body layout using the shared row/column and style editor. Drafts remain separate from publication. Built-in static FRONT designs support explicit body publication, rollback and disable; other body families retain their existing renderers and draft-only editor. The original FRONT PHP, header, footer and structured data remain available.
+The routing screen is the single inventory, including WooCommerce fragments and the affiliate route even before assignment. Open existing designs or create independent drafts directly from a route. The Designer retains the FRONT composer and PHP library. Visual module drafts do not replace public PHP rendering automatically. For affiliate designs using template-affiliate.php, administrators may explicitly publish the order and visibility of the supported product body blocks for the selected market and device. The product hero, navigation, footer and legal disclosures remain intact. Disable or restore a publication without deleting the draft. Existing international pilot views currently support description and technical specifications. Open Edit body from any saved template design to prepare an independent country/device body layout using the shared row/column and style editor. Drafts remain separate from publication. Built-in static FRONT designs support explicit body publication, rollback and disable; other body families retain their existing renderers and draft-only editor. The original commercial FRONT PHP remains available as fallback only when no applicable body is published. With an active published FRONT, the router selects the independent fixed PHP shell before legacy PHP, including for a posts homepage. Each explicit publication writes two JSON files in the WordPress uploads directory under taxocommerce-templates/published-front/<design hash>/<market>/, with immutable SHA-256 names and an atomic database pointer. The editor shows the publication source: json, database_legacy (0.4.68 snapshot) or database_recovery (file missing or invalid; current valid database snapshot used). Republish to create or repair the device files. Draft saves do not change them. The independent shell preserves published header and footer, native WordPress hooks and site structured data; unpublished header/footer use neutral site identification. With a posts homepage, title/excerpt use site name/description. Optional empty blocks stay empty. A device-aware page cache is required if the site caches public responses.
 
 TaxoCommerce Templates is a standalone request-template routing and management plugin for WordPress and WooCommerce. It supports three areas:
 
@@ -86,6 +86,9 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.69 =
+* Published FRONT is routed directly to a fixed independent renderer, bypassing legacy commercial and library PHP overrides. Each explicit publication writes two persistent, checksummed JSON device files per design and market outside the plugin, then atomically switches the database publication pointer. Existing 0.4.68 snapshots remain usable, and missing or corrupt files recover the last valid database publication, never the commercial body. Preserve independently published header/footer, support a posts homepage and empty optional blocks, expose the source in the editor and test the route-to-document flow. Issue #3694.
 
 = 0.4.68 =
 * Exchange validated JSON per component or complete template; explicit reversible FRONT body publication using native WordPress and WooCommerce content with legacy fallback. Issue #3681.

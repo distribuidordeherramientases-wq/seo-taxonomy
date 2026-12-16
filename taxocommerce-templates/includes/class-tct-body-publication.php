@@ -60,7 +60,12 @@ final class TCT_Body_Publication {
             if ( null === $state['current'] ) { return true; }
             $next = null;
         }
-        $new = array( 'current' => $next, 'previous' => $state['current'], 'has_previous' => true, 'revision' => wp_generate_uuid4() );
+        $files = null;
+        if ( null !== $next ) {
+            $files = self::write_files( $design, $market, $next );
+            if ( is_wp_error( $files ) ) { return $files; }
+        }
+        $new = array( 'current' => $next, 'previous' => $state['current'], 'current_files' => $files, 'has_previous' => true, 'revision' => wp_generate_uuid4() );
         if ( ! TCT_Header_Publication::compare_and_swap( $key, $raw, $new ) ) {
             return new WP_Error( 'tct_body_write', __( 'No se pudo guardar la configuración.', 'taxocommerce-templates' ) );
         }
@@ -68,16 +73,186 @@ final class TCT_Body_Publication {
         return true;
     }
 
-    /** Only the explicitly resolved design can replace a static public front. */
-    public static function front_layout( $device ) {
-        if ( ! TCT_Header_Frontend::is_frontend() || ! is_front_page() || is_preview() || 'front_page' !== ( $GLOBALS['tct_template_route'] ?? '' ) ) { return null; }
+    /** Published device files are immutable, isolated by design/market and outside the plugin. */
+    private static function file_directory( $design, $market ) {
+        $uploads = wp_upload_dir( null, false );
+        if ( ! is_array( $uploads ) || ! empty( $uploads['error'] ) || empty( $uploads['basedir'] ) ) {
+            return '';
+        }
+        return trailingslashit( $uploads['basedir'] ) . 'taxocommerce-templates/published-front/' . hash( 'sha256', $design['id'] ) . '/' . strtolower( $market );
+    }
+
+    private static function file_path( $design, $market, $device, $digest ) {
+        if ( ! in_array( $device, array( 'desktop', 'mobile' ), true ) || ! is_string( $digest ) || ! preg_match( '/^[a-f0-9]{64}$/D', $digest ) || ! in_array( $market, TCT_Designs::countries( $design['countries'] ), true ) ) {
+            return '';
+        }
+        $directory = self::file_directory( $design, $market );
+        return '' === $directory ? '' : $directory . '/' . $device . '-' . $digest . '.json';
+    }
+
+    private static function file_error() {
+        return new WP_Error( 'tct_body_files', __( 'No se pudo guardar la configuración.', 'taxocommerce-templates' ) );
+    }
+
+    /** Prepare both files before the atomic database publication pointer changes. */
+    private static function write_files( $design, $market, $pair ) {
+        $directory = self::file_directory( $design, $market );
+        if ( '' === $directory || ( ! is_dir( $directory ) && ! wp_mkdir_p( $directory ) ) || is_link( $directory ) ) {
+            return self::file_error();
+        }
+        if ( ! function_exists( 'WP_Filesystem' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        global $wp_filesystem;
+        if ( ( ! $wp_filesystem && ! WP_Filesystem() ) || ! $wp_filesystem || ! $wp_filesystem->is_writable( $directory ) ) {
+            return self::file_error();
+        }
+        $protect = array(
+            '.htaccess' => "Require all denied\nDeny from all\n",
+            'web.config' => '<?xml version="1.0"?><configuration><system.webServer><security><authorization><deny users="*" /></authorization></security></system.webServer></configuration>',
+        );
+        foreach ( $protect as $name => $contents ) {
+            if ( ! $wp_filesystem->exists( $directory . '/' . $name ) && ! $wp_filesystem->put_contents( $directory . '/' . $name, $contents, 0644 ) ) {
+                return self::file_error();
+            }
+        }
+        $files = array();
+        foreach ( array( 'desktop', 'mobile' ) as $device ) {
+            $payload = wp_json_encode( $pair[ $device ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+            if ( ! is_string( $payload ) || strlen( $payload ) > TCT_Template_Exchange::MAX_BYTES ) {
+                return self::file_error();
+            }
+            $digest = hash( 'sha256', $payload );
+            $path = self::file_path( $design, $market, $device, $digest );
+            if ( '' === $path || is_link( $path ) ) {
+                return self::file_error();
+            }
+            if ( $wp_filesystem->exists( $path ) && $payload === $wp_filesystem->get_contents( $path ) ) {
+                $files[ $device ] = $digest;
+                continue;
+            }
+            $temp = $path . '.' . wp_generate_uuid4() . '.tmp';
+            if ( ! $wp_filesystem->put_contents( $temp, $payload, 0644 ) || ! $wp_filesystem->move( $temp, $path, true ) || $payload !== $wp_filesystem->get_contents( $path ) ) {
+                $wp_filesystem->delete( $temp );
+                return self::file_error();
+            }
+            $files[ $device ] = $digest;
+        }
+        return $files;
+    }
+
+    /** Read only the files named by the published pointer; never execute JSON. */
+    public static function snapshot( $design, $market ) {
+        $state = self::state( $design, $market );
+        if ( null === $state['current'] ) {
+            return array( 'source' => 'none', 'layouts' => null );
+        }
+        $files = $state['current_files'] ?? null;
+        if ( ! is_array( $files ) ) {
+            // Existing 0.4.68 publications remain active without a migration write.
+            return array( 'source' => 'database_legacy', 'layouts' => $state['current'] );
+        }
+        $pair = array();
+        foreach ( array( 'desktop', 'mobile' ) as $device ) {
+            $digest = $files[ $device ] ?? '';
+            $path = self::file_path( $design, $market, $device, $digest );
+            if ( '' === $path || ! is_file( $path ) || ! is_readable( $path ) || is_link( $path ) ) {
+                break;
+            }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Bounded local read of a trusted published path, not a remote request.
+            $payload = file_get_contents( $path, false, null, 0, TCT_Template_Exchange::MAX_BYTES + 1 );
+            if ( ! is_string( $payload ) || strlen( $payload ) > TCT_Template_Exchange::MAX_BYTES || ! hash_equals( $digest, hash( 'sha256', $payload ) ) ) {
+                break;
+            }
+            $pair[ $device ] = json_decode( $payload, true, 32 );
+        }
+        $validated = TCT_Template_Exchange::pair( $pair, 'body', $design['route'] );
+        if ( ! is_wp_error( $validated ) && $validated === $state['current'] ) {
+            return array( 'source' => 'json', 'layouts' => $validated );
+        }
+        // The last explicitly published database snapshot is the recovery copy.
+        // A missing or corrupt file must never resurrect the commercial body.
+        return array( 'source' => 'database_recovery', 'layouts' => $state['current'] );
+    }
+
+    /** A public static page or a posts homepage; null means an ineligible request. */
+    private static function request_id() {
+        if ( ! TCT_Header_Frontend::is_frontend() || ! is_front_page() || is_preview() ) {
+            return null;
+        }
+        if ( is_home() ) {
+            return 0;
+        }
         $id = get_queried_object_id();
-        if ( ! $id || 'page' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) || '' !== (string) get_post_field( 'post_password', $id ) ) { return null; }
+        if ( ! $id || 'page' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) || '' !== (string) get_post_field( 'post_password', $id ) ) {
+            return null;
+        }
+        return $id;
+    }
+
+    public static function template_path() {
+        // This fixed renderer is not an editable file in the legacy PHP library.
+        return __DIR__ . '/front-published-template.php';
+    }
+
+    /** Called by the design router before choosing any legacy PHP. */
+    public static function route_for_design( $design, $market ) {
+        if ( null === self::request_id() || ! self::supports( $design ) || empty( $design['active'] ) || ! in_array( $market, TCT_Designs::countries( $design['countries'] ), true ) ) {
+            return '';
+        }
+        $snapshot = self::snapshot( $design, $market );
+        $path = self::template_path();
+        return is_array( $snapshot['layouts'] ) && is_file( $path ) && is_readable( $path ) ? $path : '';
+    }
+
+    /** Register after the old template loader; only an explicit FRONT publication wins. */
+    public static function register_front_router() {
+        add_filter( 'template_include', array( __CLASS__, 'prefer_front' ), PHP_INT_MAX );
+    }
+
+    public static function prefer_front( $original ) {
+        if ( self::template_path() === $original || null === self::request_id() || ! TaxoCommerce_Templates::installed() ) {
+            return $original;
+        }
+        // Keep protected provider and legal-page pilot routes ahead of FRONT.
+        if ( in_array( basename( (string) $original ), array( 'template-pilot-vevor.php', 'template-category-fr.php', 'template-product-fr.php' ), true ) || '' !== TCT_Pilot_Router::resolve() ) {
+            return $original;
+        }
+        $market = TCT_Designs::market_for_request();
+        $found = TCT_Designs::matching( 'front_page', $market );
+        if ( 1 !== count( $found ) ) {
+            return $original;
+        }
+        $design = reset( $found );
+        $path = self::route_for_design( $design, $market );
+        if ( '' === $path ) {
+            return $original;
+        }
+        $GLOBALS['tct_template_route'] = 'front_page';
+        $GLOBALS['tct_template_file'] = basename( $path );
+        $GLOBALS['tct_template_design_id'] = $design['id'];
+        $GLOBALS['tct_template_country'] = $market;
+        return $path;
+    }
+
+    /** Resolve the exact published design selected by the router, never a draft. */
+    public static function front_context( $device ) {
+        $id = self::request_id();
+        if ( null === $id || 'front_page' !== ( $GLOBALS['tct_template_route'] ?? '' ) || ! in_array( $device, array( 'desktop', 'mobile' ), true ) ) {
+            return null;
+        }
         $design = TCT_Designs::get( $GLOBALS['tct_template_design_id'] ?? '' );
         $market = $GLOBALS['tct_template_country'] ?? '';
-        if ( ! self::supports( $design ) || empty( $design['active'] ) || ! in_array( $market, TCT_Designs::countries( $design['countries'] ), true ) ) { return null; }
-        $state = self::state( $design, $market );
-        return $state['current'][ $device ] ?? null;
+        if ( ! self::supports( $design ) || empty( $design['active'] ) || ! in_array( $market, TCT_Designs::countries( $design['countries'] ), true ) ) {
+            return null;
+        }
+        $snapshot = self::snapshot( $design, $market );
+        return isset( $snapshot['layouts'][ $device ] ) ? array( 'layout' => $snapshot['layouts'][ $device ], 'device' => $device, 'id' => $id, 'market' => $market, 'source' => $snapshot['source'] ) : null;
+    }
+
+    public static function front_layout( $device ) {
+        $context = self::front_context( $device );
+        return $context['layout'] ?? null;
     }
 
     private static function in_market( $id, $type, $market ) {
@@ -113,7 +288,7 @@ final class TCT_Body_Publication {
                 $cards[] = self::card( $product->get_permalink(), $product->get_name(), $product->get_image( 'woocommerce_thumbnail' ), ! empty( $block['collection_summary'] ) ? wp_strip_all_tags( $product->get_short_description() ) : '' );
                 if ( count( $cards ) >= $limit ) { break; }
             }
-        } elseif ( 'body_children' === $block['type'] ) {
+        } elseif ( 'body_children' === $block['type'] && $id ) {
             foreach ( get_pages( array( 'parent' => $id, 'number' => 48, 'post_status' => 'publish', 'sort_column' => 'menu_order,post_title' ) ) as $page ) {
                 if ( '' !== (string) $page->post_password || ! self::in_market( $page->ID, 'page', $market ) ) { continue; }
                 $cards[] = self::card( get_permalink( $page ), get_the_title( $page ), get_the_post_thumbnail( $page, 'thumbnail' ), ! empty( $block['collection_summary'] ) ? wp_strip_all_tags( $page->post_excerpt ) : '' );
@@ -130,15 +305,15 @@ final class TCT_Body_Publication {
             case 'body_title':
                 $tag = $block['style']['text_tag'] ?? 'h1';
                 $tag = in_array( $tag, array( 'h1', 'h2', 'h3', 'p', 'span' ), true ) ? $tag : 'h1';
-                return '<' . $tag . ' class="tct-header-title">' . esc_html( get_the_title( $id ) ) . '</' . $tag . '>';
+                return '<' . $tag . ' class="tct-header-title">' . esc_html( $id ? get_the_title( $id ) : get_bloginfo( 'name' ) ) . '</' . $tag . '>';
             case 'body_image':
-                return get_the_post_thumbnail( $id, 'large', array( 'class' => 'tct-header-image' ) );
+                return $id ? get_the_post_thumbnail( $id, 'large', array( 'class' => 'tct-header-image' ) ) : '';
             case 'body_excerpt':
-                return wpautop( esc_html( get_post_field( 'post_excerpt', $id ) ) );
+                return wpautop( esc_html( $id ? get_post_field( 'post_excerpt', $id ) : get_bloginfo( 'description' ) ) );
             case 'body_content':
                 // Native WordPress editorial rendering, including registered page blocks and shortcodes.
                 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core content filter, not a plugin-defined hook.
-                return (string) apply_filters( 'the_content', get_post_field( 'post_content', $id ) );
+                return $id ? (string) apply_filters( 'the_content', get_post_field( 'post_content', $id ) ) : '';
             case 'body_children':
             case 'body_subcategories':
             case 'body_products':
@@ -165,7 +340,6 @@ final class TCT_Body_Publication {
         $rows = array( $layout['columns'] );
         if ( $layout['second_row'] ) { $rows = array_merge( $rows, array( $layout['second_columns'] ), $layout['extra_rows'] ); }
         $types = TaxoCommerce_Templates_Body_Editor::types( 'front_page' );
-        $has_content = false;
         foreach ( $rows as $row => $columns ) {
             if ( $row && $layout['separator_enabled'] ) { $html .= '<div class="tct-header-divider" aria-hidden="true" style="border-color:' . esc_attr( $layout['separator_color'] ) . '"></div>'; }
             $html .= '<div class="tct-header-row">';
@@ -175,7 +349,6 @@ final class TCT_Body_Publication {
                     if ( ! $block['enabled'] || $row !== $block['row'] || $column !== $block['column'] ) { continue; }
                     $content = self::block( $block, $id, $market );
                     if ( '' === $content ) { continue; }
-                    $has_content = $has_content || 'spacer' !== $block['type'];
                     $style = TCT_Style_Model::css_declarations( $block['style'], $types[ $block['type'] ] );
                     $kind = 'body_image' === $block['type'] ? 'image' : $block['type'];
                     $html .= '<div class="tct-header-item tct-header-item--' . esc_attr( $kind ) . '" data-block="' . esc_attr( $block['id'] ) . '" style="' . esc_attr( $style ) . '">' . $content . '</div>';
@@ -184,6 +357,6 @@ final class TCT_Body_Publication {
             }
             $html .= '</div>';
         }
-        return $has_content ? $html . '</div></main>' : '';
+        return $html . '</div></main>';
     }
 }

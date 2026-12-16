@@ -2,6 +2,10 @@
 
 - Añadir TaxoCommerce Mail Lite, aprobado por WordPress.org el 15/12/2026, al selector y las tres comprobaciones de autorización del publicador SVN. Mantener confirmación manual, revisión oficial estricta, rama staging y etiquetas inmutables. Actualizar la regresión del workflow. Sin cambios en los plugins ni publicación automática.
 
+## 2026-12-15 - Templates 0.4.69: FRONT publicado independiente (#3694)
+
+- FRONT publicado se resuelve antes del PHP comercial y utiliza un renderizador fijo independiente, incluso si existe una copia antigua en la biblioteca o se carga el enrutador legado. Publicación de dos JSON persistentes por diseño/mercado/dispositivo fuera del plugin, validación SHA-256, cambio atómico de referencia, recuperación desde la última publicación válida en base de datos y compatibilidad con publicaciones 0.4.68. Cabecera y pie publicados independientes, soporte de portada sin página estática y contenido opcional vacío sin retorno al cuerpo comercial. Diagnóstico de origen y pruebas completas de ruta, HTML, dispositivos, conflictos, restauración y fallos de escritura. Sin activaciones automáticas ni cambios en PRO. Issue #3694.
+
 ## 2026-12-15 - Templates 0.4.68: intercambio JSON y publicación del cuerpo FRONT (#3681)
 
 - Intercambio JSON de cabecera, cuerpo y pie (cada componente y plantilla completa), con validación de esquema, ambos dispositivos, mercado y borradores separados de las publicaciones. El cuerpo FRONT puede publicarse, recuperarse o desactivarse explícitamente; conserva cabecera, pie y JSON-LD y recurre al PHP anterior cuando no hay publicación aplicable. Listados nativos de categorías, servicios/productos y páginas hijas; shortcodes registrados. Las demás familias conservan sus renderizadores y borradores. Sin cambios automáticos de rutas ni publicaciones. Issue #3681.

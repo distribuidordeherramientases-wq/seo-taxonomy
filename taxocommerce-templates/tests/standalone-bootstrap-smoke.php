@@ -31,6 +31,7 @@ class Mock_WPDB {
 $wpdb = new Mock_WPDB();
 class TCT_DB {
     public static $queries = 0;
+    public static function get_results( $query ) { return array(); }
     public static function get_var( $query ) {
         return 'wp_seo_relations' === $query[1][0] ? 'wp_seo_relations' : '';
     }
@@ -152,14 +153,39 @@ function sanitize_text_field($value) { return trim(strip_tags((string) $value));
 function wp_is_mobile() { return !empty($GLOBALS['affiliate_test_mobile']); }
 class TaxoCommerce_Templates {
     public static function policies_enabled() { return !empty($GLOBALS['affiliate_test_enabled']); }
+    public static function installed() { return true; }
+    public static function nodes() { return 'wp_seo_nodes'; }
+    public static function templates() { return 'wp_seo_templates'; }
 }
-class TCT_Request_Registry {
-    public static function is_affiliate_request() { return !empty($GLOBALS['affiliate_test_external']); }
+function is_singular($type = '') { return 'product' === $type && !empty($GLOBALS['affiliate_test_external']); }
+function wc_get_product($id) { return new class { public function is_type($type) { return 'external' === $type; } }; }
+function is_front_page() { return in_array($GLOBALS['front_test_request'] ?? '', array('static','posts'), true); }
+function is_home() { return 'posts' === ($GLOBALS['front_test_request'] ?? ''); }
+function is_preview() { return !empty($GLOBALS['front_test_preview']); }
+function is_404() { return false; }
+function is_category() { return false; }
+function is_tag() { return false; }
+function is_tax() { return false; }
+function is_paged() { return false; }
+function get_queried_object_id() { return is_home() ? 0 : 123; }
+function get_post_type($id) { return 'page'; }
+function get_post_status($id) { return 'publish'; }
+function get_post_field($key,$id) { return 'post_password' === $key && !empty($GLOBALS['front_test_password']) ? 'secret' : ''; }
+function get_post_meta($id,$key,$single) { return $GLOBALS['front_test_market'] ?? 'ES'; }
+function apply_filters($hook,$value) { return $value; }
+function wp_cache_get($key,$group) { return false; }
+function wp_cache_set($key,$value,$group,$expire) {}
+function trailingslashit($value) { return rtrim($value, '/\\') . '/'; }
+class TCT_Pilot_Router {
+    public static function resolve() { return $GLOBALS['front_test_pilot'] ?? ''; }
 }
-class TCT_Designs {
-    public static function get($id) { return 'test-affiliate' === $id ? $GLOBALS['affiliate_test_design'] : null; }
-    public static function countries($input) { return array_values(array_intersect(array('ES','US','FR','DE','NL'),$input)); }
-}
+define('TCT_DIR', dirname(__DIR__) . '/');
+define('TCT_URL', 'https://example.test/plugin/');
+define('TCT_VERSION', '0.4.69');
+define('WP_CONTENT_DIR', sys_get_temp_dir() . '/tct-front-test-' . bin2hex(random_bytes(8)));
+require_once TCT_DIR . 'includes/class-tct-router.php';
+require_once TCT_DIR . 'includes/class-tct-request-registry.php';
+require_once TCT_DIR . 'includes/class-tct-designs.php';
 $layout_class = TaxoCommerce_Templates_Affiliate_Layout::class;
 $design = array('route'=>'affiliate', 'file'=>'template-affiliate.php', 'name'=>'Affiliate', 'active'=>true, 'countries'=>array('ES','FR'), 'layouts'=>array('ES'=>array('desktop'=>array('legacy'))));
 $original = $design;
@@ -192,7 +218,7 @@ $changed = $layout_class::restore($changed,'ES');
 check($layout_class::selected($changed,'ES','desktop') === $layout_class::selected($design,'ES','desktop'), 'restore previous publication');
 $changed = $layout_class::unpublish($changed,'ES');
 check(null === $layout_class::selected($changed,'ES','desktop'), 'disable returns original rendering');
-$GLOBALS['affiliate_test_design'] = $design;
+$GLOBALS['body_test_options'][TCT_Designs::OPTION]['test-affiliate'] = $design;
 $GLOBALS['affiliate_test_enabled'] = true;
 $GLOBALS['affiliate_test_external'] = true;
 $GLOBALS['tct_template_route'] = 'affiliate';
@@ -271,6 +297,7 @@ function maybe_serialize($value) { return serialize($value); }
 function do_action($hook,...$args) {}
 class TCT_Body_Test_WPDB {
     public $options = 'test_options';
+    public function get_var($query) { return ''; }
     public $fail_once = '';
     public function prepare($sql,...$args) { return array($sql,$args); }
     public function query($prepared) {
@@ -289,6 +316,48 @@ class TCT_Body_Test_WPDB {
     }
 }
 $wpdb = new TCT_Body_Test_WPDB();
+function wp_upload_dir($time=null,$create=true) { return array('basedir'=>WP_CONTENT_DIR . '/uploads','error'=>false); }
+function wp_mkdir_p($dir) { return is_dir($dir) || mkdir($dir, 0755, true); }
+function WP_Filesystem() { return true; }
+class TCT_Body_Test_Filesystem {
+    public $fail_write = false;
+    public function is_writable($path) { return is_writable($path); }
+    public function exists($path) { return file_exists($path); }
+    public function put_contents($path,$contents,$mode) { return !$this->fail_write && false !== file_put_contents($path,$contents); }
+    public function get_contents($path) { return file_get_contents($path); }
+    public function move($from,$to,$overwrite) { return rename($from,$to); }
+    public function delete($path) { return !file_exists($path) || unlink($path); }
+}
+$wp_filesystem = new TCT_Body_Test_Filesystem();
+register_shutdown_function(static function () {
+    if (!is_dir(WP_CONTENT_DIR)) { return; }
+    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(WP_CONTENT_DIR, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($iterator as $entry) {
+        $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+    }
+    rmdir(WP_CONTENT_DIR);
+});
+class TCT_Header_Frontend {
+    public static function is_frontend() { return TaxoCommerce_Templates::policies_enabled(); }
+    public static function render_current($market='') { return '<header>HEADER_' . esc_html($market) . '</header>'; }
+}
+class TCT_Footer_Frontend {
+    public static function render_current($market='') { return '<footer>FOOTER_' . esc_html($market) . '</footer>'; }
+}
+function wp_enqueue_style(...$args) {}
+function home_url($path='') { return 'https://example.test' . $path; }
+function get_bloginfo($key) { return array('name'=>'Fede Test','description'=>'Servicios','language'=>'es-ES','charset'=>'UTF-8')[$key] ?? ''; }
+function bloginfo($key) { echo esc_html(get_bloginfo($key)); }
+function language_attributes() { echo 'lang="es"'; }
+function wp_head() { echo '<!--HEAD-->'; }
+function wp_body_open() { echo '<!--BODY_OPEN-->'; }
+function wp_footer() { echo '<!--WP_FOOTER-->'; }
+function body_class($class) { echo 'class="' . esc_attr($class) . '"'; }
+function wpautop($text) { return '' === $text ? '' : '<p>' . $text . '</p>'; }
+function the_privacy_policy_link() {}
+function get_header() { throw new RuntimeException('Unexpected native fallback'); }
+function get_footer() { throw new RuntimeException('Unexpected native fallback'); }
+function get_the_post_thumbnail($id,$size,$args) { return ''; }
 $front = array('id'=>'front-test','route'=>'front_page','file'=>'template-front.php','countries'=>array('ES','FR'),'active'=>true);
 $body_layout = array('palette'=>'white','columns'=>array(100),'second_row'=>true,'second_columns'=>array(100),'extra_rows'=>array(array(100)),
     'blocks'=>array(
@@ -296,7 +365,9 @@ $body_layout = array('palette'=>'white','columns'=>array(100),'second_row'=>true
         array('id'=>'hidden','type'=>'text','enabled'=>false,'row'=>0,'column'=>0,'text'=>'NEVER_SHOWN'),
         array('id'=>'cta','type'=>'button','enabled'=>true,'row'=>2,'column'=>0,'text'=>'Reservar','url'=>'https://example.test/reservas/'),
     ));
-$body_pair = TCT_Template_Exchange::pair(array('desktop'=>$body_layout,'mobile'=>$body_layout),'body','front_page');
+$mobile_layout = $body_layout;
+$mobile_layout['blocks'][2]['text'] = 'MOBILE_ACTION';
+$body_pair = TCT_Template_Exchange::pair(array('desktop'=>$body_layout,'mobile'=>$mobile_layout),'body','front_page');
 check(!is_wp_error($body_pair),'body pair validates');
 $bundle = TCT_Template_Exchange::bundle($front,'ES');
 $bundle['body'] = $body_pair;
@@ -323,11 +394,93 @@ check(is_wp_error(TCT_Body_Publication::change($front,'ES','disable',null,'')),'
 $html = TCT_Body_Publication::render($state['current']['desktop'],'desktop',123,'ES');
 check(false !== strpos($html,'Page &lt;123&gt;') && false !== strpos($html,'Reservar') && false === strpos($html,'NEVER_SHOWN'),'native title, ordered button, disabled block and escaping');
 check(false !== strpos($html,'--tct-block-size:32px'),'individual style reaches public renderer');
-check(true === TCT_Body_Publication::change($front,'ES','restore',null,$state['revision']),'first restore returns to previous PHP');
-check(null === TCT_Body_Publication::state($front,'ES')['current'] && $body_pair === $body_class::pair($front,'ES'),'restore preserves draft');
+
+check('json' === TCT_Body_Publication::snapshot($front,'ES')['source'],'published JSON files are the active source');
+$directory = WP_CONTENT_DIR . '/uploads/taxocommerce-templates/published-front/' . hash('sha256',$front['id']) . '/es';
+$desktop_file = $directory . '/desktop-' . $state['current_files']['desktop'] . '.json';
+$mobile_file = $directory . '/mobile-' . $state['current_files']['mobile'] . '.json';
+check(is_readable($desktop_file) && is_readable($mobile_file) && is_readable($directory.'/.htaccess'),'two device files and access protection exist');
+check($body_pair['desktop'] === json_decode(file_get_contents($desktop_file),true),'desktop file is the published layout');
+check($body_pair['mobile'] === json_decode(file_get_contents($mobile_file),true),'mobile file is independent');
+$GLOBALS['body_test_options'][TCT_Designs::OPTION] = array($front['id']=>$front);
+$GLOBALS['affiliate_test_enabled'] = true;
+$GLOBALS['affiliate_test_external'] = false;
+$GLOBALS['front_test_request'] = 'static';
+$GLOBALS['front_test_market'] = 'ES';
+$GLOBALS['affiliate_test_mobile'] = false;
+wp_mkdir_p(TCT_Router::library_dir());
+$legacy_file = TCT_Router::library_dir() . 'template-front.php';
+file_put_contents($legacy_file, '<?php echo "LEGACY_BODY";');
+check($legacy_file === TCT_Router::path('template-front.php'),'legacy library override exists');
+$fixed = TCT_Body_Publication::template_path();
+$resolved = TCT_Request_Registry::resolve('/theme/front-page.php');
+check($fixed === $resolved && $front['id'] === $GLOBALS['tct_template_design_id'],'complete route selects fixed renderer over library PHP');
+check($fixed === TCT_Body_Publication::prefer_front($legacy_file),'late legacy loader cannot replace published FRONT');
+$html = capture(static function () use ($resolved) { require $resolved; });
+check(false !== strpos($html,'HEADER_ES') && false !== strpos($html,'FOOTER_ES') && false !== strpos($html,'Page &lt;123&gt;') && false !== strpos($html,'Reservar') && false === strpos($html,'MOBILE_ACTION') && false === strpos($html,'LEGACY_BODY'),'desktop public document renders published body and independent header/footer');
+check(1 === substr_count($html,'<!--HEAD-->') && 1 === substr_count($html,'<!--WP_FOOTER-->'),'WordPress document hooks run once');
+$GLOBALS['affiliate_test_mobile'] = true;
+$resolved = TCT_Request_Registry::resolve('/theme/front-page.php');
+$html = capture(static function () use ($resolved) { require $resolved; });
+check(false !== strpos($html,'MOBILE_ACTION') && false === strpos($html,'Reservar'),'mobile request uses its own JSON');
+$GLOBALS['affiliate_test_mobile'] = false;
+$GLOBALS['front_test_request'] = 'posts';
+$resolved = TCT_Request_Registry::resolve('/theme/home.php');
+check($fixed === $resolved,'posts homepage can render a published FRONT without a static page');
+$html = capture(static function () use ($resolved) { require $resolved; });
+check(false !== strpos($html,'Fede Test') && false !== strpos($html,'Reservar'),'posts homepage title falls back to native site name');
+$GLOBALS['front_test_request'] = 'static';
+$GLOBALS['front_test_preview'] = true;
+check('' === TCT_Body_Publication::route_for_design($front,'ES'),'preview never uses published replacement');
+$GLOBALS['front_test_preview'] = false;
+$GLOBALS['front_test_password'] = true;
+check('' === TCT_Body_Publication::route_for_design($front,'ES'),'password protected page never uses published replacement');
+$GLOBALS['front_test_password'] = false;
+$GLOBALS['front_test_market'] = 'FR';
+check($legacy_file === TCT_Request_Registry::resolve('/theme/front-page.php'),'unpublished market retains legacy fallback');
+$GLOBALS['front_test_market'] = 'ES';
+$GLOBALS['affiliate_test_enabled'] = false;
+check('/theme/front-page.php' === TCT_Request_Registry::resolve('/theme/front-page.php') && $legacy_file === TCT_Body_Publication::prefer_front($legacy_file),'policy switch suspends both routers');
+$GLOBALS['affiliate_test_enabled'] = true;
+$GLOBALS['front_test_pilot'] = '/pilot/template-pilot-vevor.php';
+check($GLOBALS['front_test_pilot'] === TCT_Request_Registry::resolve('/theme/front-page.php') && $GLOBALS['front_test_pilot'] === TCT_Body_Publication::prefer_front($GLOBALS['front_test_pilot']),'protected pilot retains priority');
+unset($GLOBALS['front_test_pilot']);
+$other = $front; $other['id'] = 'conflict';
+$GLOBALS['body_test_options'][TCT_Designs::OPTION][$other['id']] = $other;
+check($legacy_file === TCT_Body_Publication::prefer_front($legacy_file),'conflicting active designs are never chosen arbitrarily');
+unset($GLOBALS['body_test_options'][TCT_Designs::OPTION][$other['id']]);
+$GLOBALS['body_test_options'][TCT_Designs::OPTION][$front['id']]['active'] = false;
+check($legacy_file === TCT_Body_Publication::prefer_front($legacy_file),'inactive design never overrides legacy');
+$GLOBALS['body_test_options'][TCT_Designs::OPTION][$front['id']]['active'] = true;
+$option = TCT_Body_Publication::PREFIX . hash('sha256',$front['id']) . '_es';
+$raw_state = $GLOBALS['body_test_options'][$option];
+unset($GLOBALS['body_test_options'][$option]['current_files']);
+check('database_legacy' === TCT_Body_Publication::snapshot($front,'ES')['source'] && $fixed === TCT_Request_Registry::resolve('/theme/front-page.php'),'0.4.68 publications work without migration writes');
+$GLOBALS['body_test_options'][$option] = $raw_state;
+file_put_contents($desktop_file,'{"invalid":true}');
+check('database_recovery' === TCT_Body_Publication::snapshot($front,'ES')['source'] && $fixed === TCT_Request_Registry::resolve('/theme/front-page.php'),'corrupt JSON retains last published database copy and never loads old FRONT');
+$html = capture(static function () use ($fixed) { require $fixed; });
+check(false !== strpos($html,'Reservar') && false === strpos($html,'LEGACY_BODY'),'recovery renders the valid publication');
+$changed = $body_pair; $changed['desktop']['blocks'][2]['text'] = 'NEW_ACTION';
+$wp_filesystem->fail_write = true;
+check(is_wp_error(TCT_Body_Publication::change($front,'ES','publish',$changed,$state['revision'])),'failed file write rejects publication');
+check($state['current'] === TCT_Body_Publication::state($front,'ES')['current'] && $state['revision'] === TCT_Body_Publication::state($front,'ES')['revision'],'failed write leaves current publication and revision unchanged');
+$wp_filesystem->fail_write = false;
+check(true === TCT_Body_Publication::change($front,'ES','publish',$changed,$state['revision']),'second explicit publication succeeds');
+$second = TCT_Body_Publication::state($front,'ES');
+$html = capture(static function () use ($fixed) { require $fixed; });
+check(false !== strpos($html,'NEW_ACTION') && false === strpos($html,'Reservar'),'second publication takes effect in the same fixed renderer');
+check(true === TCT_Body_Publication::change($front,'ES','restore',null,$second['revision']),'restore previous composition');
+check($body_pair === TCT_Body_Publication::snapshot($front,'ES')['layouts'] && 'json' === TCT_Body_Publication::snapshot($front,'ES')['source'],'restore repairs and selects previous JSON');
+$restored = TCT_Body_Publication::state($front,'ES');
+check(true === TCT_Body_Publication::change($front,'ES','disable',null,$restored['revision']),'disable restores legacy route');
+check(null === TCT_Body_Publication::state($front,'ES')['current'] && $body_pair === $body_class::pair($front,'ES'),'disable preserves draft');
+check($legacy_file === TCT_Request_Registry::resolve('/theme/front-page.php'),'legacy PHP only runs without applicable publication');
 check(!TCT_Body_Publication::supports(array('route'=>'single_product','file'=>'template-product.php')),'commercial rendering cannot be replaced by FRONT adapter');
+$empty = array('palette'=>'white','columns'=>array(100),'blocks'=>array(array('id'=>'image','type'=>'body_image','enabled'=>true,'row'=>0,'column'=>0)));
+check(false !== strpos(TCT_Body_Publication::render($empty,'desktop',0,'ES'),'tct-body-public'),'empty optional dynamic content retains published container');
 foreach (array('desktop','mobile') as $device) {
     $source=file_get_contents(dirname(__DIR__).'/templates/template-front-'.$device.'.php');
-    check(false !== strpos($source,"TCT_Body_Publication::front_layout('".$device."')"),'both FRONT renderers consume explicit publication');
+    check(false === strpos($source,'TCT_Body_Publication::'),'legacy variants are no longer the dynamic rendering engine');
 }
-echo "PASS: component/full JSON validation, draft-only import, FRONT publish/restore, market isolation and public rendering.\n";
+echo "PASS: complete JSON, persistent FRONT publication, independent public route and document, device/market isolation, legacy conflict, recovery and rollback.\n";
