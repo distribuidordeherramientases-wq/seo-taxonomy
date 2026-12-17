@@ -131,3 +131,21 @@
     color: #8b1f25;
     background: #f9dcdd;
 }
+
+/* Self-contained TaxoCommerce family heading and documentation. */
+.tca-accounting-admin .tca-family-hero{display:grid;grid-template-columns:58px minmax(210px,1fr) minmax(220px,1.15fr) auto;align-items:center;gap:18px;margin:18px 0;padding:24px;border:1px solid #dfe6ef;border-left:4px solid #1769de;border-radius:12px;background:linear-gradient(110deg,#fff,#f2f7ff);box-shadow:0 3px 14px rgba(20,45,85,.05)}
+.tca-accounting-admin .tca-family-emblem{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#e7f0ff;color:#1769de;font-size:34px}
+.tca-accounting-admin .tca-family-summary h1{margin:0 0 8px;padding:0;font-size:27px;font-weight:700}
+.tca-accounting-admin .tca-family-summary p{margin:0;color:#47576f;line-height:1.55}
+.tca-accounting-admin .tca-family-summary .tca-family-eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7686a0;margin-bottom:5px}
+.tca-accounting-admin .tca-family-history{min-width:0}
+.tca-accounting-admin .tca-family-history details{border:1px solid #dfe6ef;border-radius:7px;background:#fff}
+.tca-accounting-admin .tca-family-history summary{cursor:pointer;padding:12px 14px;font-weight:600}
+.tca-accounting-admin .tca-family-history pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #dfe6ef;margin:0;padding:14px;font-size:12px}
+.tca-accounting-admin .tca-family-meta{display:flex;flex-direction:column;align-items:flex-end;gap:8px;white-space:nowrap;color:#435369}
+.tca-accounting-admin .tca-family-meta strong,.tca-accounting-admin .tca-family-meta span{padding:5px 11px;background:#fff;border:1px solid #dfe6ef;border-radius:20px;font-size:12px}
+.tca-accounting-admin .tca-family-meta strong{color:#145fc5;background:#f1f6ff;border-color:#bdd4f5}
+.tca-accounting-admin .tca-guide-section{max-width:1000px;padding:12px 20px;margin:16px 0;background:#fff;border:1px solid #dfe6ef;border-radius:8px}
+.tca-accounting-admin .tca-guide-section li{line-height:1.7;margin-bottom:9px}
+@media(max-width:1100px){.tca-accounting-admin .tca-family-hero{grid-template-columns:58px 1fr auto}.tca-accounting-admin .tca-family-history{grid-column:2/4}}
+@media(max-width:700px){.tca-accounting-admin .tca-family-hero{grid-template-columns:1fr;padding:16px}.tca-accounting-admin .tca-family-history{grid-column:1}.tca-accounting-admin .tca-family-meta{align-items:flex-start}}
