@@ -13,7 +13,7 @@ $checks = array(
     'stable version' => strpos( $readme, 'Stable tag: 0.1.38' ) !== false && strpos( $main, "define( 'TCA_VERSION', '0.1.38' )" ) !== false,
     'header and release history' => strpos( $main, 'tca-family-hero' ) !== false && strpos( $main, "'CHANGELOG.md'" ) !== false,
     'manual routing' => strpos( $main, "'technical' => 'Technical manual'" ) !== false && strpos( $main, 'tca_render_technical_manual();' ) !== false,
-    'existing autocheck' => strpos( $main, "elseif ( 'autocheck' === \\$tab )" ) !== false,
+    'existing autocheck' => strpos( $main, "'autocheck' === " ) !== false && strpos( $main, 'tca_autocheck( $rows )' ) !== false,
     'documented controls' => strpos( $guides, 'tca_render_user_manual' ) !== false && strpos( $guides, 'tca_render_technical_manual' ) !== false && strpos( $guides, 'Treasury' ) !== false,
     'release history updated' => strpos( $history, '0.1.38' ) !== false,
     'no obsolete correction advice' => strpos( $main, 'corrections need a new adjustment record in a later version' ) === false,
