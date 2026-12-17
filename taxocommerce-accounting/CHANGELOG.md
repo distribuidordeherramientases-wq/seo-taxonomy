@@ -2,6 +2,10 @@
 
 - Add a self-contained TaxoCommerce heading with the bundled version history, release metadata and separate User manual / Technical manual sections. Replace obsolete one-paragraph guidance with functional procedures covering fiscal drafts, invoice originals, settlements, tax reporting, backups and independent plugin architecture. No database or financial transaction changes; issue #3724.
 
+## 0.1.37 — 2026-12 — Advisor quarterly working pack
+
+- Add a tax-administration working pack for an advisor: territory profile, quarterly ZIP exports of validated sales and purchases/expenses. These exports do not constitute an official tax filing.
+
 ## 0.1.36 — 2026-12-08 — Supplier credit notes (#3437)
 
 - Accept supplier credit notes as separate signed purchase, expense or intra-EU drafts: negative base/VAT with consistent signs, signed preview and CSV round-trip. Keep fiscal review and deduction percentages unchanged, post actual supplier refunds as positive-magnitude money-in settlements only after confirmation, and reject sign changes of settled documents. Preserve sales/customer refunds, asset depreciation, original invoices and existing data. Issue #3437.
