@@ -147,6 +147,7 @@ function tca_advisor_pack_zip( $quarter, $start, $end, $settings ) {
  */
 function tca_advisor_csv( $rows ) {
     $fields = array( 'id', 'fiscal_date', 'document_no', 'party', 'amount_base', 'amount_tax', 'amount_total', 'currency', 'kind' );
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- php://temp is a PHP memory stream for fputcsv(), not a filesystem path; WP_Filesystem cannot open streams.
     $handle = fopen( 'php://temp', 'w+' );
     if ( false === $handle ) {
         return '';
@@ -163,6 +164,7 @@ function tca_advisor_csv( $rows ) {
     }
     rewind( $handle );
     $csv = stream_get_contents( $handle );
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the php://temp memory stream opened above; no filesystem file is involved.
     fclose( $handle );
     return is_string( $csv ) ? $csv : '';
 }
