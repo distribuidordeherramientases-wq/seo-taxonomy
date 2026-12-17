@@ -1,6 +1,7 @@
 ## 0.1.38 — 2026-12-17 — Accounting administration and documentation (#3724)
 
 - Add a self-contained TaxoCommerce heading with the bundled version history, release metadata and separate User manual / Technical manual sections. Replace obsolete one-paragraph guidance with functional procedures covering fiscal drafts, invoice originals, settlements, tax reporting, backups and independent plugin architecture. No database or financial transaction changes; issue #3724.
+- Document two existing `php://temp` memory-stream operations in advisor CSV generation for WordPress Plugin Check; no file I/O or financial behaviour changed.
 
 ## 0.1.37 — 2026-12 — Advisor quarterly working pack
 
