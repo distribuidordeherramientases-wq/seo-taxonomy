@@ -40,6 +40,7 @@ final class TaxoCommerce_Templates_Body_Editor {
         );
         $types = array_merge( $common, $extra[ self::family( $route ) ] ?? array() );
         if ('front_page' === $route) { $types += array('body_subcategories'=>'collection','shortcode'=>'shortcode'); }
+        if ( in_array( $route, array( 'single_product', 'product' ), true ) ) { $types['shortcode'] = 'shortcode'; }
         if ( in_array( $route, array( 'taxonomy_product_cat', 'category' ), true ) ) { $types['body_product_filter'] = 'text'; }
         return $types;
     }
@@ -262,3 +263,4 @@ final class TaxoCommerce_Templates_Body_Editor {
         exit;
     }
 }
+

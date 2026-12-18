@@ -79,6 +79,7 @@ class WP_Error {
 }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function __( $value, $domain ) { return $value; }
+function esc_html__( $value, $domain ) { return esc_html( $value ); }
 function esc_html( $value ) { return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $value ) { return esc_html( $value ); }
 function esc_url( $value ) { return esc_html( $value ); }
@@ -157,8 +158,40 @@ class TaxoCommerce_Templates {
     public static function nodes() { return 'wp_seo_nodes'; }
     public static function templates() { return 'wp_seo_templates'; }
 }
-function is_singular($type = '') { return 'product' === $type && !empty($GLOBALS['affiliate_test_external']); }
-function wc_get_product($id) { return new class { public function is_type($type) { return 'external' === $type; } }; }
+function is_singular($type = '') { return in_array($type,array('','product'),true) && (!empty($GLOBALS['affiliate_test_external']) || !empty($GLOBALS['product_test_request'])); }
+class WC_Product {
+    private $id;
+    public function __construct($id) { $this->id=$id; }
+    public function is_type($type) { return 'external' === $type && !empty($GLOBALS['affiliate_test_external']); }
+    public function get_id() { return $this->id; }
+    public function get_name() { return 'Product <'.$this->id.'>'; }
+    public function get_short_description() { return '<p>REAL_EXCERPT</p>'; }
+    public function get_price_html() { return '<span>REAL_PRICE</span>'; }
+    public function get_image_id() { return 1; }
+    public function get_gallery_image_ids() { return array(); }
+    public function get_weight() { return ''; }
+    public function get_dimensions($formatted) { return array(); }
+    public function get_attributes() { return array(); }
+    public function is_visible() { return true; }
+    public function get_permalink() { return 'https://example.test/product/'.$this->id; }
+    public function get_image($size) { return '<img src="https://example.test/image.png">'; }
+}
+function wc_get_product($id) { return new WC_Product($id); }
+function wp_attachment_is_image($id) { return 1 === $id; }
+function wp_kses_post($html) { return $html; }
+function wp_strip_all_tags($html) { return strip_tags($html); }
+function sanitize_title($text) { return strtolower($text); }
+function remove_accents($text) { return $text; }
+function seo_attributes_get_product_rows($id) { return array((object) array('attribute_type'=>'power','attribute_name'=>'Power','attribute_value'=>'18 V','attribute_visible'=>1)); }
+function wc_print_notices() { echo '<!--PRODUCT_NOTICES-->'; }
+function woocommerce_show_product_images() { echo 'NATIVE_GALLERY_'.$GLOBALS['product']->get_id(); }
+function woocommerce_template_single_add_to_cart() { echo 'NATIVE_PURCHASE_'.$GLOBALS['product']->get_id(); }
+function comments_open($id) { return true; }
+function comments_template() { echo 'NATIVE_REVIEWS'; }
+function wc_get_related_products($id,$limit) { return array(124); }
+function is_search() { return false; }
+function is_attachment() { return false; }
+
 function is_front_page() { return in_array($GLOBALS['front_test_request'] ?? '', array('static','posts'), true); }
 function is_home() { return 'posts' === ($GLOBALS['front_test_request'] ?? ''); }
 function is_preview() { return !empty($GLOBALS['front_test_preview']); }
@@ -168,9 +201,9 @@ function is_tag() { return false; }
 function is_tax() { return false; }
 function is_paged() { return false; }
 function get_queried_object_id() { return is_home() ? 0 : 123; }
-function get_post_type($id) { return 'page'; }
+function get_post_type($id) { return !empty($GLOBALS['product_test_request']) ? 'product' : 'page'; }
 function get_post_status($id) { return 'publish'; }
-function get_post_field($key,$id) { return 'post_password' === $key && !empty($GLOBALS['front_test_password']) ? 'secret' : ''; }
+function get_post_field($key,$id) { return 'post_password' === $key && !empty($GLOBALS['front_test_password']) ? 'secret' : ('post_content' === $key && !empty($GLOBALS['product_test_request']) ? '<p>REAL_DESCRIPTION</p>' : ''); }
 function get_post_meta($id,$key,$single) { return $GLOBALS['front_test_market'] ?? 'ES'; }
 function apply_filters($hook,$value) { return $value; }
 function wp_cache_get($key,$group) { return false; }
@@ -297,6 +330,8 @@ function maybe_serialize($value) { return serialize($value); }
 function do_action($hook,...$args) {}
 class TCT_Body_Test_WPDB {
     public $options = 'test_options';
+    public $prefix = 'wp_';
+    public function esc_like($value) { return $value; }
     public function get_var($query) { return ''; }
     public $fail_once = '';
     public function prepare($sql,...$args) { return array($sql,$args); }
@@ -345,6 +380,7 @@ class TCT_Footer_Frontend {
     public static function render_current($market='') { return '<footer>FOOTER_' . esc_html($market) . '</footer>'; }
 }
 function wp_enqueue_style(...$args) {}
+function wp_enqueue_script(...$args) {}
 function home_url($path='') { return 'https://example.test' . $path; }
 function get_bloginfo($key) { return array('name'=>'Fede Test','description'=>'Servicios','language'=>'es-ES','charset'=>'UTF-8')[$key] ?? ''; }
 function bloginfo($key) { echo esc_html(get_bloginfo($key)); }
@@ -476,7 +512,7 @@ $restored = TCT_Body_Publication::state($front,'ES');
 check(true === TCT_Body_Publication::change($front,'ES','disable',null,$restored['revision']),'disable restores legacy route');
 check(null === TCT_Body_Publication::state($front,'ES')['current'] && $body_pair === $body_class::pair($front,'ES'),'disable preserves draft');
 check($legacy_file === TCT_Request_Registry::resolve('/theme/front-page.php'),'legacy PHP only runs without applicable publication');
-check(!TCT_Body_Publication::supports(array('route'=>'single_product','file'=>'template-product.php')),'commercial rendering cannot be replaced by FRONT adapter');
+check(!TCT_Body_Publication::supports(array('route'=>'single_product','file'=>'custom-product.php')),'arbitrary custom commercial PHP is not replaced');
 $empty = array('palette'=>'white','columns'=>array(100),'blocks'=>array(array('id'=>'image','type'=>'body_image','enabled'=>true,'row'=>0,'column'=>0)));
 check(false !== strpos(TCT_Body_Publication::render($empty,'desktop',0,'ES'),'tct-body-public'),'empty optional dynamic content retains published container');
 foreach (array('desktop','mobile') as $device) {
@@ -502,3 +538,55 @@ $invalid_pair['desktop']['blocks'][1]['enabled'] = false;
 $category_state = TCT_Body_Publication::state($category_design,'ES');
 check(is_wp_error(TCT_Body_Publication::change($category_design,'ES','publish',$invalid_pair,$category_state['revision'])),'filter without results rejected');
 echo "PASS: category filter registration, JSON and publication guard.\n";
+
+
+// Product publication must take effect on the real router, not only the draft.
+$product_design = array('id'=>'product-test','route'=>'single_product','file'=>'template-product.php','countries'=>array('ES','FR'),'active'=>true);
+check(TCT_Body_Publication::supports($product_design),'built-in product publication enabled');
+check(!TCT_Body_Publication::supports(array('route'=>'affiliate','file'=>'template-affiliate.php')),'specialized affiliate stays independent');
+check(isset($body_class::types('single_product')['shortcode']) && !isset($body_class::types('single_product')['body_product_filter']),'optional registered integrations, no disconnected filter');
+$desktop_product = $body_class::normalize(null,'single_product','desktop');
+$mobile_product = $body_class::normalize(null,'single_product','mobile');
+$mobile_product['blocks'] = array_values(array_filter($mobile_product['blocks'],static function($block) { return !in_array($block['type'],array('body_price','body_reviews'),true); }));
+$product_pair = TCT_Template_Exchange::pair(array('desktop'=>$desktop_product,'mobile'=>$mobile_product),'body','single_product');
+check(!is_wp_error($product_pair),'default product JSON pair validates');
+$GLOBALS['body_test_options'][TCT_Designs::OPTION] = array($product_design['id']=>$product_design);
+$GLOBALS['front_test_request'] = '';
+$GLOBALS['product_test_request'] = true;
+$GLOBALS['front_test_market'] = 'ES';
+$GLOBALS['affiliate_test_enabled'] = true;
+$GLOBALS['affiliate_test_external'] = false;
+$legacy_product = TCT_Router::path('template-product.php');
+check($legacy_product === TCT_Request_Registry::resolve('/theme/single-product.php'),'draft-only product retains legacy PHP');
+check(true === TCT_Body_Publication::change($product_design,'ES','publish',$product_pair,''),'publish product body');
+check('json' === TCT_Body_Publication::snapshot($product_design,'ES')['source'],'product pair physically published');
+check($fixed === TCT_Request_Registry::resolve('/theme/single-product.php'),'product resolver selects fixed public renderer');
+check($fixed === TCT_Body_Publication::prefer_front($legacy_product),'late product loader respects explicit publication');
+$html = capture(static function() use ($fixed) { require $fixed; });
+foreach (array('NATIVE_GALLERY_123','REAL_EXCERPT','REAL_DESCRIPTION','REAL_PRICE','NATIVE_PURCHASE_123','18 V','NATIVE_REVIEWS','Product &lt;124&gt;','HEADER_ES','FOOTER_ES') as $expected) {
+    check(false !== strpos($html,$expected),'published desktop contains '.$expected);
+}
+check(taxocommerce_templates_stock_alert_published_product() && false !== strpos(taxocommerce_templates_stock_alert_consent_text(),'Fede Test') && false === strpos(taxocommerce_templates_stock_alert_consent_text(),'Distribuidor de Herramientas'),'stock alert consent uses the current site on published products');
+check(false === stripos($html,'dependiente') && false === strpos($html,'LEGACY_BODY'),'no implicit commercial block');
+$GLOBALS['affiliate_test_mobile'] = true;
+$html = capture(static function() use ($fixed) { require $fixed; });
+check(false === strpos($html,'REAL_PRICE') && false === strpos($html,'NATIVE_REVIEWS') && false !== strpos($html,'NATIVE_PURCHASE_123'),'mobile selection controls rendered blocks');
+$GLOBALS['affiliate_test_mobile'] = false;
+$GLOBALS['front_test_password'] = true;
+check('' === TCT_Body_Publication::route_for_design($product_design,'ES'),'password protected product does not bypass native access');
+$GLOBALS['front_test_password'] = false;
+$GLOBALS['front_test_market'] = 'FR';
+check($legacy_product === TCT_Request_Registry::resolve('/theme/single-product.php'),'unpublished product market keeps legacy');
+$GLOBALS['front_test_market'] = 'ES';
+$GLOBALS['front_test_pilot'] = '/pilot/template-pilot-vevor.php';
+check($GLOBALS['front_test_pilot'] === TCT_Request_Registry::resolve('/theme/single-product.php'),'pilot retains precedence over product design');
+unset($GLOBALS['front_test_pilot']);
+$affiliate_design = array('id'=>'protected-affiliate','route'=>'affiliate','file'=>'template-affiliate.php','countries'=>array('ES'),'active'=>true);
+$GLOBALS['body_test_options'][TCT_Designs::OPTION][$affiliate_design['id']] = $affiliate_design;
+$GLOBALS['affiliate_test_external'] = true;
+check(TCT_Router::path('template-affiliate.php') === TCT_Request_Registry::resolve('/theme/single-product.php'),'explicit affiliate retains precedence');
+$GLOBALS['affiliate_test_external'] = false;
+$product_state = TCT_Body_Publication::state($product_design,'ES');
+check(true === TCT_Body_Publication::change($product_design,'ES','disable',null,$product_state['revision']),'product rollback disables publication');
+check($legacy_product === TCT_Request_Registry::resolve('/theme/single-product.php'),'disable returns product legacy PHP');
+echo "PASS: product publication, physical JSON, native product blocks, device isolation and route precedence.\n";

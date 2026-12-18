@@ -1,6 +1,6 @@
 <?php
 /**
- * Independent public shell for an explicitly published visual FRONT.
+ * Independent public shell for an explicitly published visual body.
  * No legacy commercial template or provider-specific content is included.
  * @package TaxoCommerceTemplates
  */
@@ -23,6 +23,26 @@ if ( ! is_array( $taxocommerce_templates_front ) ) {
 
 if ( TCT_Body_Publication::category_route( $taxocommerce_templates_front['route'] ) ) {
     wp_enqueue_style( 'tct-catalog-blocks', TCT_URL . 'assets/catalog-blocks.css', array(), TCT_VERSION );
+}
+if ( TCT_Body_Publication::product_route( $taxocommerce_templates_front['route'] ) ) {
+    // WooCommerce templates and extension hooks use the queried global product.
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Standard WooCommerce product template context, not a plugin-defined global.
+    $GLOBALS['product'] = wc_get_product( $taxocommerce_templates_front['id'] );
+    wp_enqueue_script( 'wc-single-product' );
+    // The stock alert handler redirects before output. Load it only when the
+    // administrator selected a purchase block in this published variant.
+    foreach ( $taxocommerce_templates_front['layout']['blocks'] as $taxocommerce_templates_front_block ) {
+        if ( $taxocommerce_templates_front_block['enabled'] && 'body_purchase' === $taxocommerce_templates_front_block['type'] ) {
+            require_once dirname( __DIR__ ) . '/templates/template-product-stock-alert.php';
+            break;
+        }
+    }
+    require_once dirname( __DIR__ ) . '/templates/template-supplier-price.php';
+    // The full WooCommerce summary hook is intentionally not called: it would
+    // reinsert hidden blocks. Generate native product schema independently.
+    if ( function_exists( 'WC' ) && isset( WC()->structured_data ) && ! is_array( taxocommerce_templates_supplier_price( $GLOBALS['product'] ) ) ) {
+        WC()->structured_data->generate_product_data( $GLOBALS['product'] );
+    }
 }
 wp_enqueue_style( 'tct-header-public', TCT_URL . 'assets/header-public.css', array(), TCT_VERSION );
 $taxocommerce_templates_front_market = $taxocommerce_templates_front['market'];
@@ -65,3 +85,4 @@ echo TCT_Body_Publication::render( $taxocommerce_templates_front['layout'], $tax
 <?php wp_footer(); ?>
 </body>
 </html>
+
