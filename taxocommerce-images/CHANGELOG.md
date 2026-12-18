@@ -1,3 +1,7 @@
+## [0.2.43] — 2026-12-18 — Parada efectiva de escaneos (#3730)
+
+- Parada persistente por ejecución de los escaneos y trabajos de Images, incluidos escaneos sin worker registrado. Controles de asignación unificados y parada independiente de las consultas en curso; conserva datos e imágenes ya asignadas.
+
 ## [0.2.42] — 2026-12-16 — Herencia de imágenes por jerarquía SEO (#3715)
 
 - Prioriza la destacada del hub hijo inmediato y recorre las relaciones verificadas hasta las categorías y productos si falta, sin escribir en otros elementos ni depender del orden de ejecución. Compatible con relaciones nativas y legacy opcionales, con protección frente a ciclos.

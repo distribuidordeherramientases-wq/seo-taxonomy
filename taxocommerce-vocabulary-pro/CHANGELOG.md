@@ -1,3 +1,7 @@
+## [0.1.38] — 2026-12-18 — Cancelación desde Auditor de productos (#3741)
+
+* Product Auditor (#3741): expose the existing run-bound cancellation when the shared classifier or local improvement blocks the compact product launcher; display status and progress, preserve committed data and the previous audit report.
+
 ## [0.1.37] — 2026-12-18 — Diagnóstico de importación (#3738)
 
 * Importación portable: CSV de atributos, contadores de maestros, estado y resultado de simulación/aplicación, conflictos visibles y rechazo de paquetes vacíos o cabeceras CSV incompatibles.

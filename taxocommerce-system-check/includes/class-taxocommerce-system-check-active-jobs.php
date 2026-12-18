@@ -237,7 +237,8 @@ final class TaxoCommerce_System_Check_Active_Jobs {
             && is_callable( array( 'TaxoCommerce_Images_Background', 'state' ) ) ) {
             foreach ( array_slice( TaxoCommerce_Images_Background::modes(), 0, 20 ) as $mode ) {
                 $mode = sanitize_key( (string) $mode );
-                $state = TaxoCommerce_Images_Background::state( $mode );
+                $modern = is_callable( array( 'TaxoCommerce_Images_Background', 'process_state' ) );
+                $state = $modern ? TaxoCommerce_Images_Background::process_state( $mode ) : TaxoCommerce_Images_Background::state( $mode );
                 $run = (string) ( $state['run'] ?? '' );
                 if ( '' === $run || ! preg_match( '/^[a-f0-9-]{36}$/i', $run ) ) {
                     continue;
@@ -250,7 +251,7 @@ final class TaxoCommerce_System_Check_Active_Jobs {
                         str_replace( '_', ' ', $mode )
                     ),
                     $state, 'taxocommerce-images',
-                    in_array( $state['status'] ?? '', array( 'running', 'paused' ), true ),
+                    in_array( $state['status'] ?? '', $modern ? array( 'running', 'paused', 'error' ) : array( 'running', 'paused' ), true ),
                     $state['processed'] ?? 0, $state['total'] ?? 0
                 );
                 if ( $row ) {
@@ -284,11 +285,13 @@ final class TaxoCommerce_System_Check_Active_Jobs {
             if ( ! in_array( $mode, TaxoCommerce_Images_Background::modes(), true ) ) {
                 return false;
             }
-            $state = TaxoCommerce_Images_Background::state( $mode );
+            $modern = is_callable( array( 'TaxoCommerce_Images_Background', 'process_state' ) );
+            $state = $modern ? TaxoCommerce_Images_Background::process_state( $mode ) : TaxoCommerce_Images_Background::state( $mode );
             if ( '' === $run || ! hash_equals( $run, (string) ( $state['run'] ?? '' ) )
-                || ! in_array( $state['status'] ?? '', array( 'running', 'paused' ), true ) ) {
+                || ! in_array( $state['status'] ?? '', $modern ? array( 'running', 'paused', 'error' ) : array( 'running', 'paused' ), true ) ) {
                 return false;
             }
+            if ( $modern ) { return TaxoCommerce_Images_Background::stop( $mode, $run ); }
             TaxoCommerce_Images_Background::stop( $mode );
             return 'stopped' === ( TaxoCommerce_Images_Background::state( $mode )['status'] ?? '' );
         }

@@ -88,7 +88,9 @@ final class TaxoCommerce_Images_Maintenance {
 	private static function option( $mode ) { return 'taxocommerce_images_' . $mode . '_report_v2'; }
 	public static function state( $mode ) {
 		$value = get_option( self::option( $mode ), array() );
-		return is_array( $value ) ? $value : array();
+		$value = is_array( $value ) ? $value : array();
+		if ( $value && TaxoCommerce_Images_Background::is_stopped( $mode, $value['run'] ?? '' ) ) { $value['status'] = 'stopped'; }
+		return $value;
 	}
 	public static function fresh_state( $mode ) {
 		wp_cache_delete( self::option( $mode ), 'options' );
@@ -227,6 +229,7 @@ final class TaxoCommerce_Images_Maintenance {
 			return $usage;
 		}
 		foreach ( $ids as $id ) {
+			if ( TaxoCommerce_Images_Background::is_stopped( $mode, $state['run'] ?? '' ) ) { break; }
 			if ( 'labels' === $mode ) {
 				$flags = self::label_flags( $id );
 				self::record( $mode, $id, array( 'status' => $flags ? 'review' : 'ok', 'flags' => $flags ? $flags : array( 'ok' ) ) );
@@ -281,7 +284,7 @@ final class TaxoCommerce_Images_Maintenance {
 			$state = self::state( $mode ); $state['last'] = $id; ++$state['scanned']; self::save_state( $mode, $state );
 		}
 		$state = self::state( $mode );
-		if ( ! $ids || $state['last'] >= $state['max'] ) {
+		if ( 'running' === ( $state['status'] ?? '' ) && ( ! $ids || $state['last'] >= $state['max'] ) ) {
 			$state['status'] = 'complete';
 			$state['completed_at'] = current_time( 'mysql' );
 			if ( 'cleanup' === $mode ) {
@@ -303,7 +306,7 @@ final class TaxoCommerce_Images_Maintenance {
 			}
 		}
 		self::save_state( $mode, $state );
-		return $state;
+		return self::fresh_state( $mode );
 	}
 	public static function local_file( $file ) {
 		$uploads = wp_get_upload_dir(); $root = realpath( $uploads['basedir'] );

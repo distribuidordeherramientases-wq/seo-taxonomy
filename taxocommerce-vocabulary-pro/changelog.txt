@@ -1,3 +1,9 @@
+= 0.1.38 (2026-12-18) =
+* Product Auditor (#3741): expose the existing run-bound cancellation when the shared classifier or local improvement blocks the compact product launcher; display status and progress, preserve committed data and the previous audit report.
+
+= 0.1.37 (2026-12-18) =
+* Portable import: attribute CSV support and preview/application diagnostics. Issue #3738.
+
 = 0.1.36 (2026-12-18) =
 * Add a native WooCommerce category prefilter for portable JSON exports (all categories or one category and descendants), preserving seven scopes, global masters, existing import and batch-integrity safeguards. Issue #3731.
 
