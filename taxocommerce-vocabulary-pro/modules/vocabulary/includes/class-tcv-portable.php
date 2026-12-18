@@ -96,6 +96,7 @@ final class TCV_Portable {
 
     /** Validate category selection in both batch and traditional export endpoints. */
     private static function requested_category() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Both caller endpoints check tcv_export_portable_json before reading this value.
         $raw = isset( $_POST['export_category_id'] ) ? sanitize_text_field( wp_unslash( $_POST['export_category_id'] ) ) : '0';
         if ( ! is_string( $raw ) || ! preg_match( '/^(0|[1-9][0-9]*)$/', $raw ) ) {
             throw new InvalidArgumentException( 'invalid_category' );
@@ -122,17 +123,9 @@ final class TCV_Portable {
         return array_values( array_unique( array_map( 'absint', array_merge( array( $category_id ), $children ) ) ) );
     }
 
-    /** Only integer-cast native term IDs are inserted into this internal SQL clause. */
-    private static function product_category_clause( $category_id ) {
-        global $wpdb;
-        $ids = self::category_ids( $category_id );
-        if ( ! $ids ) {
-            return '';
-        }
-        return " AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} ctr
-                 INNER JOIN {$wpdb->term_taxonomy} ctt ON ctt.term_taxonomy_id=ctr.term_taxonomy_id
-                 WHERE ctr.object_id=p.ID AND ctt.taxonomy='product_cat'
-                 AND ctt.term_id IN (" . implode( ',', $ids ) . '))';
+    /** Categories are validated native term IDs, supplied only through %s prepared placeholders. */
+    private static function product_category_list( $category_id ) {
+        return implode( ',', self::category_ids( $category_id ) );
     }
 
     private static function canonical_json( $value ) {
@@ -192,11 +185,14 @@ final class TCV_Portable {
              AND ((%d=1 AND EXISTS (SELECT 1 FROM %i ov WHERE ov.object_type='product' AND ov.object_id=p.ID))
              OR (%d=1 AND EXISTS (SELECT 1 FROM %i pa WHERE pa.product_id=p.ID))
              OR (%d=1 AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id WHERE tr.object_id=p.ID AND tt.taxonomy='product_tag')))
-             " . self::product_category_clause( $category_id ) . "
+             AND (%d=0 OR EXISTS (SELECT 1 FROM {$wpdb->term_relationships} ctr
+                 INNER JOIN {$wpdb->term_taxonomy} ctt ON ctt.term_taxonomy_id=ctr.term_taxonomy_id
+                 WHERE ctr.object_id=p.ID AND ctt.taxonomy='product_cat'
+                 AND FIND_IN_SET(ctt.term_id, %s)>0))
              ORDER BY p.ID LIMIT %d",
             $after, $ceiling, (int) in_array( 'product_semantic', $scopes, true ), $t['objects'],
             (int) in_array( 'product_attributes', $scopes, true ), $t['product_att'],
-            (int) in_array( 'product_tags', $scopes, true ), min( 101, max( 1, $limit ) )
+            (int) in_array( 'product_tags', $scopes, true ), $category_id, self::product_category_list( $category_id ), min( 101, max( 1, $limit ) )
         ) );
         if ( $wpdb->last_error || ! is_array( $ids ) ) {
             throw new RuntimeException( 'product_ids' );
@@ -215,10 +211,13 @@ final class TCV_Portable {
              AND ((%d=1 AND EXISTS (SELECT 1 FROM %i ov WHERE ov.object_type='product' AND ov.object_id=p.ID))
              OR (%d=1 AND EXISTS (SELECT 1 FROM %i pa WHERE pa.product_id=p.ID))
              OR (%d=1 AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id WHERE tr.object_id=p.ID AND tt.taxonomy='product_tag')))
-             " . self::product_category_clause( $category_id ),
+             AND (%d=0 OR EXISTS (SELECT 1 FROM {$wpdb->term_relationships} ctr
+                 INNER JOIN {$wpdb->term_taxonomy} ctt ON ctt.term_taxonomy_id=ctr.term_taxonomy_id
+                 WHERE ctr.object_id=p.ID AND ctt.taxonomy='product_cat'
+                 AND FIND_IN_SET(ctt.term_id, %s)>0))",
             (int) in_array( 'product_semantic', $scopes, true ), $t['objects'],
             (int) in_array( 'product_attributes', $scopes, true ), $t['product_att'],
-            (int) in_array( 'product_tags', $scopes, true )
+            (int) in_array( 'product_tags', $scopes, true ), $category_id, self::product_category_list( $category_id )
         ), ARRAY_A );
         if ( $wpdb->last_error || ! is_array( $row ) ) {
             throw new RuntimeException( 'product_bounds' );
