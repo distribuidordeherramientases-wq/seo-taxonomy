@@ -1434,6 +1434,8 @@ final class TCV_Local_Enrichment {
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="tcv-panel">';
         wp_nonce_field( 'tcv_classifier_job' );
         echo '<input type="hidden" name="action" value="tcv_classifier_job"><input type="hidden" name="return_to" value="auditor_dashboard">';
+        // Bind cancellation to the job displayed, never to a later run.
+        echo '<input type="hidden" name="expected_run" value="' . esc_attr( (string) ( $job['id'] ?? '' ) ) . '">';
         echo '<p><label>' . esc_html__( 'Producto o ID', 'taxocommerce-vocabulary-pro' ) . ' <input name="local_search" type="text" value="' . esc_attr( $search ) . '"></label> ';
         $categories = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'fields' => 'id=>name', 'orderby' => 'name', 'order' => 'ASC' ) );
         echo '<label>' . esc_html__( 'Categoría', 'taxocommerce-vocabulary-pro' ) . ' ';
@@ -1473,13 +1475,19 @@ final class TCV_Local_Enrichment {
             $controls['speed'] = __( 'Guardar velocidad de mejora', 'taxocommerce-vocabulary-pro' );
             $controls['cancel'] = __( 'Cancelar', 'taxocommerce-vocabulary-pro' );
             foreach ( $controls as $key => $label ) {
-                echo ' <button class="button" name="operation" value="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</button>';
+                echo ' <button type="submit" class="button" name="operation" value="' . esc_attr( $key ) . '"' . ( 'cancel' === $key ? ' formnovalidate' : '' ) . '>' . esc_html( $label ) . '</button>';
             }
-            echo '<p>' . esc_html( (string) $status . ' · ' . absint( $job['processed'] ?? 0 ) . '/' . absint( $job['total'] ?? 0 ) ) . '</p>';
         } elseif ( $busy ) {
+            // A shared classifier run can block the launcher even when the
+            // read-only Auditor has completed. Offer its existing safe stop.
+            echo ' <button type="submit" class="button" name="operation" value="cancel" formnovalidate>' . esc_html__( 'Cancelar', 'taxocommerce-vocabulary-pro' ) . '</button>';
             echo ' <a href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-vocabulary&tab=classifier' ) ) . '">' . esc_html__( 'Clasificador', 'taxocommerce-vocabulary-pro' ) . '</a>';
         }
-        echo '</p></form>';
+        echo '</p>';
+        if ( $busy || ( ! empty( $job['local_actions'] ) && 'error' === $status ) ) {
+            echo '<p role="status">' . esc_html( ( empty( $job['local_actions'] ) ? __( 'Clasificador', 'taxocommerce-vocabulary-pro' ) : __( 'Auditar y mejorar productos', 'taxocommerce-vocabulary-pro' ) ) . ': ' . (string) $status . ' · ' . absint( $job['processed'] ?? 0 ) . '/' . absint( $job['total'] ?? 0 ) ) . '</p>';
+        }
+        echo '</form>';
     }
 
     public static function render( $filters = array(), $dashboard = false, $audit_busy = false, $audit_speed = 2 ) {
