@@ -709,6 +709,11 @@ final class TCV_Portable {
         fwrite( $stream, ltrim( $raw, "\xEF\xBB\xBF" ) );
         rewind( $stream );
         $header = fgetcsv( $stream, 0, ';', '"', '' );
+        $required = explode( ';', 'row_type;attribute_slug;attribute_name;group;type;unit_type;unit_base;multiple;filterable;visible;seo;sort;active;term_slug;term_name;term_sort;term_active;alias' );
+        if ( ! is_array( $header ) || array_diff( $required, $header ) || count( $header ) !== count( array_unique( $header ) ) ) {
+            fclose( $stream );
+            return new WP_Error( 'tcv_csv_header', 'CSV: cabecera incompatible con la exportación de atributos.' );
+        }
         $masters = array( 'attributes' => array(), 'attribute_terms' => array(), 'attribute_aliases' => array() );
         $line = 1;
         while ( false !== ( $values = fgetcsv( $stream, 0, ';', '"', '' ) ) ) {
@@ -752,6 +757,7 @@ final class TCV_Portable {
     public static function import_request() {
         self::guard();
         check_admin_referer( 'tcv_import_portable_json' );
+        delete_transient( self::preview_key() . '_report' );
         $loaded = self::read_uploaded_document();
         if ( is_wp_error( $loaded ) ) {
             self::redirect( 'error', $loaded->get_error_message() );
@@ -773,6 +779,7 @@ final class TCV_Portable {
             TCV_Classifier_Batch::require_write_guard();
         }
         $plan = self::analyze_document( $loaded['document'], $mode );
+        set_transient( self::preview_key() . '_report', array( 'phase'=>$intent, 'status'=>'running', 'summary'=>$plan['summary'], 'conflicts'=>$plan['conflicts'] ), self::PREVIEW_TTL );
 
         if ( 'preview' === $intent ) {
             set_transient(
@@ -810,6 +817,9 @@ final class TCV_Portable {
             self::redirect( 'error', $result->get_error_message() );
         }
         delete_transient( self::preview_key() );
+        $report = get_transient( self::preview_key() . '_report' );
+        $report['processed'] = $result;
+        set_transient( self::preview_key() . '_report', $report, self::PREVIEW_TTL );
         self::redirect(
             'success',
             sprintf(
@@ -864,10 +874,14 @@ final class TCV_Portable {
             $resolved++;
         }
 
+        $counts = self::counts( $document['sections'] );
+        if ( ! array_sum( $counts ) ) {
+            $conflicts[] = 'El archivo no contiene registros importables en las secciones reconocidas.';
+        }
         $summary = array(
             'mode'             => $mode,
             'resolved_objects' => $resolved,
-            'masters'          => self::counts( $document['sections'] ),
+            'masters'          => $counts,
             'products'         => count( (array) ( $document['sections']['products'] ?? array() ) ),
             'categories'       => count( (array) ( $document['sections']['categories'] ?? array() ) ),
             'content'          => count( (array) ( $document['sections']['content'] ?? array() ) ),
@@ -1315,7 +1329,11 @@ final class TCV_Portable {
 
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     private static function redirect( $status, $message ) {
-        set_transient( self::preview_key() . '_report', array( 'status'=>$status, 'message'=>$message ), self::PREVIEW_TTL );
+        $report = (array) get_transient( self::preview_key() . '_report' );
+        $report['status'] = $status;
+        $report['message'] = $message;
+        $report['finished_gmt'] = gmdate( 'c' );
+        set_transient( self::preview_key() . '_report', $report, self::PREVIEW_TTL );
         wp_safe_redirect(
             add_query_arg(
                 array(
