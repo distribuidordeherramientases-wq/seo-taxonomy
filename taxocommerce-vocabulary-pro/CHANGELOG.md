@@ -1,3 +1,7 @@
+## [0.1.36] — 2026-12-18 — Prefiltro de categorías en exportación portable (#3731)
+
+* JSON portable: filtro Todas las categorías / categoría WooCommerce concreta (incluye descendientes) aplicado a productos, atributos, etiquetas y asociaciones de categoría; maestros y contenido nativo permanecen globales cuando se seleccionan. Mantiene lotes, cancelación, fingerprint y MERGE/MIRROR sin escrituras. Pruebas de selección y categorías inválidas.
+
 ## [0.1.35] — 2026-12-18 — Descubrimiento independiente del Clasificador (#3726)
 
 * Classifier (#3726): discover reviewable concepts and structured technical fields independently of the canonical master; explicit approval creates missing definitions or controlled values, reuses compatible active records and preserves existing assignments. Source evidence, immutable report matching, and existing automatic Auditor restrictions remain intact.
