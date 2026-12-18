@@ -40,6 +40,8 @@ final class TaxoCommerce_Images_Background {
 	private static function all() {
 		$jobs = array();
 		foreach ( self::modes() as $mode ) {
+			$raw = get_option( 'taxocommerce_images_bg_' . sanitize_key( $mode ), array() );
+			if ( 'running' !== ( $raw['status'] ?? '' ) ) { continue; }
 			$job = self::state( $mode );
 			if ( $job ) {
 				$jobs[ $mode ] = $job;
@@ -48,13 +50,62 @@ final class TaxoCommerce_Images_Background {
 		return $jobs;
 	}
 
+	/** An independent cancellation record cannot be overwritten by a late checkpoint. */
+	private static function stop_option( $mode, $run ) {
+		return 'taxocommerce_images_stop_' . sanitize_key( $mode ) . '_' . md5( (string) $run );
+	}
+
+	public static function is_stopped( $mode, $run ) {
+		if ( '' === (string) $run ) { return false; }
+		$key = self::stop_option( $mode, $run );
+		wp_cache_delete( $key, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		return (bool) get_option( $key, false );
+	}
+
 	public static function state( $mode ) {
 		$job = get_option( 'taxocommerce_images_bg_' . sanitize_key( (string) $mode ), array() );
-		return is_array( $job ) ? $job : array();
+		$job = is_array( $job ) ? $job : array();
+		if ( $job && 'stopped' !== ( $job['status'] ?? '' ) && ( self::is_stopped( $mode, $job['run'] ?? '' )
+			|| self::is_stopped( $mode, $job['scan_run'] ?? '' ) ) ) {
+			$job['status'] = 'stopped';
+		}
+		return $job;
 	}
 
 	private static function save( $mode, $job ) {
 		update_option( 'taxocommerce_images_bg_' . sanitize_key( (string) $mode ), $job, false );
+	}
+
+	/** Administrative view: include a persisted scan even without a worker record. */
+	public static function process_state( $mode ) {
+		$job = self::fresh_job( $mode );
+		$scan = self::report_state( $mode );
+		$run = (string) ( $scan['run'] ?? '' );
+		if ( '' === $run ) { return $job; }
+		$same = $job && ( empty( $job['scan_run'] ) || $run === $job['scan_run'] );
+		if ( ! $same || ( 'running' === ( $scan['status'] ?? '' ) && ! in_array( $job['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ) ) {
+			$job = array( 'mode' => $mode, 'status' => $scan['status'] ?? '', 'orphaned' => 'running' === ( $scan['status'] ?? '' ) );
+		}
+		if ( self::assignment_mode( $mode ) ) {
+			$job = self::sync_assignment( $job, $scan );
+		} else {
+			$job['scan_run'] = $run;
+			$job['processed'] = absint( $scan['scanned'] ?? 0 );
+			$job['total'] = absint( $scan['total'] ?? 0 );
+			if ( isset( $scan['counts'] ) ) { $job['counts'] = $scan['counts']; }
+		}
+		// The scan UUID, not the replaceable worker UUID, identifies the report in both admin screens.
+		$job['run'] = $run;
+		if ( in_array( $scan['status'] ?? '', array( 'complete', 'completed', 'stopped' ), true ) ) {
+			$job['status'] = 'completed' === $scan['status'] ? 'complete' : $scan['status'];
+		}
+		$job['last_batch'] = TaxoCommerce_Images_Load::last_sample( $mode );
+		if ( 'stopped' === ( $job['status'] ?? '' ) ) { $job['message'] = __( 'Proceso detenido. Se conservan los resultados guardados.', 'taxocommerce-images' ); }
+		if ( ! empty( $job['orphaned'] ) ) {
+			$job['message'] = __( 'Escaneo guardado sin ejecutor activo. Puedes reanudarlo o detenerlo.', 'taxocommerce-images' );
+		}
+		return $job;
 	}
 
 	/**
@@ -74,21 +125,20 @@ final class TaxoCommerce_Images_Background {
 		if ( self::assignment_mode( $mode ) ) {
 			return self::start_assignment( $mode, $actor_id );
 		}
-		$old = 'cleanup' === $mode ? self::fresh_job( $mode ) : self::state( $mode );
-		$scan = 'cleanup' === $mode ? TaxoCommerce_Images_Maintenance::fresh_state( 'cleanup' ) : array();
-		if ( 'cleanup' === $mode && ( 'running' !== ( $scan['status'] ?? '' ) || empty( $scan['run'] ) ) ) {
-			return new WP_Error( 'tci_cleanup_inactive', 'No hay un escaneo de limpieza activo.' );
-		}
+		$old = self::fresh_job( $mode );
+		$scan = self::report_state( $mode );
 		$scan_run = (string) ( $scan['run'] ?? '' );
-		if ( 'running' === ( $old['status'] ?? '' )
-			&& ( 'cleanup' !== $mode || '' === (string) ( $old['scan_run'] ?? '' )
-				|| $scan_run === (string) $old['scan_run'] ) ) {
-			if ( 'cleanup' === $mode ) {
+		$is_report = in_array( $mode, array( 'audit', 'labels', 'cleanup' ), true );
+		if ( $is_report && ( 'running' !== ( $scan['status'] ?? '' ) || '' === $scan_run ) ) {
+			return new WP_Error( 'tci_scan_inactive', __( 'No hay un escaneo activo.', 'taxocommerce-images' ) );
+		}
+		$same = ! $is_report || empty( $old['scan_run'] ) || $scan_run === $old['scan_run'];
+		if ( 'running' === ( $old['status'] ?? '' ) && $same ) {
+			if ( $is_report && empty( $old['scan_run'] ) ) {
 				$old['scan_run'] = $scan_run;
-				// Only adopt old jobs lacking the report UUID; never overwrite a newer worker cursor.
-				if ( empty( self::state( $mode )['scan_run'] ) ) { self::save( $mode, $old ); }
-				self::dispatch_cleanup( $old );
+				self::save( $mode, $old );
 			}
+			if ( 'cleanup' === $mode ) { self::dispatch_cleanup( $old ); }
 			return $old;
 		}
 		global $wpdb;
@@ -108,8 +158,7 @@ final class TaxoCommerce_Images_Background {
 		// A paused scan resumes from its saved cursor; completed/stopped
 		// mutation jobs require an explicit fresh start.
 		$resume = in_array( (string) ( $old['status'] ?? '' ), array( 'paused', 'error' ), true )
-			&& ( 'cleanup' !== $mode || '' === (string) ( $old['scan_run'] ?? '' )
-				|| $scan_run === (string) $old['scan_run'] );
+			&& $same;
 		$job = $resume ? $old : array(
 			'mode' => $mode,
 			'run' => wp_generate_uuid4(),
@@ -127,7 +176,7 @@ final class TaxoCommerce_Images_Background {
 		$job['actor'] = $actor_id;
 		$job['status'] = 'running';
 		$job['next_run'] = time() + ( 'cleanup' === $mode ? 2 : 0 );
-		if ( 'cleanup' === $mode ) {
+		if ( $is_report ) {
 			$job['scan_run'] = $scan_run;
 			$job['processed'] = absint( $scan['scanned'] ?? 0 );
 			$job['total'] = absint( $scan['total'] ?? 0 );
@@ -248,6 +297,13 @@ final class TaxoCommerce_Images_Background {
 		return TaxoCommerce_Images_Assignment::assignment_state( substr( $mode, strlen( 'assignment_' ) ), true );
 	}
 
+	private static function report_state( $mode ) {
+		if ( self::assignment_mode( $mode ) ) { return self::assignment_scan( $mode ); }
+		if ( in_array( $mode, array( 'labels', 'cleanup' ), true ) ) { return TaxoCommerce_Images_Maintenance::fresh_state( $mode ); }
+		if ( 'audit' === $mode ) { return ( new TaxoCommerce_Images_Audit() )->state( true ); }
+		return array();
+	}
+
 	private static function fresh_job( $mode ) {
 		wp_cache_delete( 'taxocommerce_images_bg_' . sanitize_key( $mode ), 'options' );
 		return self::state( $mode );
@@ -312,7 +368,7 @@ final class TaxoCommerce_Images_Background {
 			$job = self::fresh_job( $mode );
 			$scan = self::assignment_scan( $mode );
 			if ( 'running' !== ( $job['status'] ?? '' ) || 'running' !== ( $scan['status'] ?? '' )
-				|| empty( $job['run'] ) || empty( $job['scan_run'] ) || $job['scan_run'] !== ( $scan['run'] ?? '' ) ) {
+				|| empty( $job['run'] ) || empty( $job['scan_run'] ) || 'running' !== ( $scan['status'] ?? '' ) || $job['scan_run'] !== ( $scan['run'] ?? '' ) ) {
 				return;
 			}
 			$run = (string) $job['run'];
@@ -494,23 +550,35 @@ final class TaxoCommerce_Images_Background {
 				}
 				return;
 			}
-			$job = ( $assignment || 'cleanup' === $selected ) ? self::fresh_job( $selected ) : $jobs[ $selected ];
+			$job = self::fresh_job( $selected );
+			if ( 'running' !== ( $job['status'] ?? '' ) ) { return false; }
 			if ( 'cleanup' === $selected ) {
 				$scan = TaxoCommerce_Images_Maintenance::fresh_state( 'cleanup' );
 				if ( 'running' !== ( $job['status'] ?? '' ) || empty( $job['scan_run'] )
-					|| $job['scan_run'] !== ( $scan['run'] ?? '' ) || absint( $job['next_run'] ?? 0 ) > time()
+					|| 'running' !== ( $scan['status'] ?? '' ) || $job['scan_run'] !== ( $scan['run'] ?? '' ) || absint( $job['next_run'] ?? 0 ) > time()
 					|| ( '' !== $expected_run && ! self::matches_cleanup( $job, $expected_run, $expected_scan, $expected_due ) ) ) { return false; }
 				$claimed_cleanup = true;
 			}
 			if ( $assignment ) {
 				$scan = self::assignment_scan( $selected );
 				if ( 'running' !== ( $job['status'] ?? '' ) || empty( $job['scan_run'] )
-					|| $job['scan_run'] !== ( $scan['run'] ?? '' )
+					|| 'running' !== ( $scan['status'] ?? '' ) || $job['scan_run'] !== ( $scan['run'] ?? '' )
 					|| absint( $job['next_run'] ?? 0 ) > time()
 					|| ( '' !== $expected_run && ! self::matches_assignment( $selected, $job, $expected_run, $expected_scan, $expected_due ) ) ) {
 					return false;
 				}
 				$claimed_assignment = true;
+			}
+			if ( in_array( $selected, array( 'audit', 'labels' ), true ) ) {
+				$scan = self::report_state( $selected );
+				if ( 'running' !== ( $scan['status'] ?? '' ) || empty( $scan['run'] )
+					|| ( ! empty( $job['scan_run'] ) && $job['scan_run'] !== $scan['run'] ) ) {
+					$job['status'] = 'stopped' === ( $scan['status'] ?? '' ) ? 'stopped' : 'complete';
+					self::save( $selected, $job );
+					return false;
+				}
+				$job['scan_run'] = $scan['run'];
+				self::save( $selected, $job );
 			}
 			$actor = absint( $job['actor'] ?? 0 );
 			if ( ! user_can( $actor, 'manage_options' )
@@ -542,7 +610,7 @@ final class TaxoCommerce_Images_Background {
 			}
 			// A pause/stop (or new run) can be requested while the chunk runs.
 			// Never overwrite a more recent administrator decision.
-			$live = ( $assignment || 'cleanup' === $selected ) ? self::fresh_job( $selected ) : self::state( $selected );
+			$live = self::fresh_job( $selected );
 			if ( ! empty( $live['run'] ) && $live['run'] !== ( $job['run'] ?? '' ) ) {
 				return;
 			}
@@ -630,7 +698,9 @@ final class TaxoCommerce_Images_Background {
 			$job = self::sync_assignment( $job, $state );
 			$job['last_batch'] = TaxoCommerce_Images_Load::last_sample( $mode );
 			$job['message'] = (string) ( $state['message'] ?? '' );
-			if ( 'complete' === ( $state['status'] ?? '' ) ) {
+			if ( 'stopped' === ( $state['status'] ?? '' ) ) {
+				$job['status'] = 'stopped';
+			} elseif ( 'complete' === ( $state['status'] ?? '' ) ) {
 				$job['status'] = 'complete';
 			}
 			return $job;
@@ -666,7 +736,8 @@ final class TaxoCommerce_Images_Background {
 				if ( $processed > 0 && null !== $memory && $memory >= 78 ) {
 					break;
 				}
-				$live = self::state( $mode );
+				$live = self::fresh_job( $mode );
+				if ( ( $live['run'] ?? '' ) !== ( $job['run'] ?? '' ) ) { return $job; }
 				if ( in_array( (string) ( $live['status'] ?? '' ), array( 'paused', 'stopped' ), true ) ) {
 					$job['status'] = $live['status'];
 					break;
@@ -705,13 +776,20 @@ final class TaxoCommerce_Images_Background {
 		}
 	}
 
-	/** Stop an obsolete job (for example, when its audit snapshot is reset). */
-	public static function stop( $mode ) {
-		$job = self::state( $mode );
-		if ( $job ) {
-			$job['status'] = 'stopped';
-			self::save( $mode, $job );
+	/** Cooperative, generation-bound cancellation; never release another worker's lock. */
+	public static function stop( $mode, $expected_run = '' ) {
+		if ( ! in_array( $mode, self::modes(), true ) ) { return false; }
+		$state = self::process_state( $mode );
+		$run = (string) ( $state['run'] ?? '' );
+		if ( '' === $run || ( '' !== $expected_run && ( ! hash_equals( $run, $expected_run ) || ! in_array( $state['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ) ) ) { return false; }
+		if ( ! add_option( self::stop_option( $mode, $run ), 1, '', false ) && ! self::is_stopped( $mode, $run ) ) { return false; }
+		// For legacy jobs that lack a scan UUID, suppress their exact worker generation too.
+		$job = self::fresh_job( $mode );
+		if ( ! empty( $job['run'] ) && empty( $job['scan_run'] ) && $run !== $job['run'] && $run === ( self::report_state( $mode )['run'] ?? '' ) ) {
+			add_option( self::stop_option( $mode, $job['run'] ), 1, '', false );
 		}
+		$latest = self::process_state( $mode );
+		return $run === ( $latest['run'] ?? '' ) && 'stopped' === ( $latest['status'] ?? '' );
 	}
 
 	public static function ajax() {
@@ -724,12 +802,22 @@ final class TaxoCommerce_Images_Background {
 		if ( ! in_array( $mode, self::modes(), true ) || ! in_array( $operation, array( 'status', 'start', 'pause', 'resume', 'stop', 'drive' ), true ) ) {
 			wp_send_json_error( array( 'message' => 'Operación no válida.' ), 400 );
 		}
-		$job = 'cleanup' === $mode ? self::fresh_job( $mode ) : self::state( $mode );
-		if ( 'drive' === $operation ) {
+		$job = self::fresh_job( $mode );
+		$effective = self::process_state( $mode );
+		$expected = isset( $_POST['run'] ) && is_scalar( $_POST['run'] ) ? sanitize_text_field( wp_unslash( $_POST['run'] ) ) : '';
+		if ( 'stop' === $operation ) {
+			if ( '' === $expected || ! in_array( $effective['status'] ?? '', array( 'running', 'paused', 'error' ), true ) || ! self::stop( $mode, $expected ) ) {
+				wp_send_json_error( array( 'message' => __( 'La ejecución ha cambiado o ya no se puede detener. Actualiza el estado.', 'taxocommerce-images' ) ), 409 );
+			}
+		} elseif ( in_array( $operation, array( 'pause', 'resume' ), true ) && '' !== $expected && $expected !== ( $effective['run'] ?? '' ) ) {
+			wp_send_json_error( array( 'message' => __( 'La ejecución ha cambiado. Actualiza el estado.', 'taxocommerce-images' ) ), 409 );
+		} elseif ( 'resume' === $operation && ! empty( $effective['orphaned'] ) ) {
+			$job = self::start( $mode, get_current_user_id() );
+		} elseif ( 'drive' === $operation ) {
 			if ( 'cleanup' !== $mode && ! self::assignment_mode( $mode ) ) {
 				wp_send_json_error( array( 'message' => 'Operación no disponible para este proceso.' ), 400 );
 			}
-			if ( 'running' === ( $job['status'] ?? '' ) ) {
+			if ( 'running' === ( $job['status'] ?? '' ) && empty( $effective['orphaned'] ) ) {
 				if ( self::assignment_mode( $mode ) && empty( $job['scan_run'] ) ) {
 					self::start( $mode, absint( $job['actor'] ?? 0 ) );
 				}
@@ -755,28 +843,22 @@ final class TaxoCommerce_Images_Background {
 				wp_send_json_error( array( 'message' => 'No hay un proceso interrumpido que reanudar.' ), 400 );
 			}
 			$job = self::start( $mode, get_current_user_id() );
-		} elseif ( in_array( $operation, array( 'pause', 'resume', 'stop' ), true ) && $job ) {
+		} elseif ( in_array( $operation, array( 'pause', 'resume' ), true ) && $job ) {
 			if ( 'resume' === $operation && in_array( $job['status'], array( 'paused', 'error' ), true ) ) {
 				$job = self::start( $mode, get_current_user_id() );
 			} elseif ( 'pause' === $operation && 'running' === $job['status'] ) {
 				$job['status'] = 'paused';
-				self::save( $mode, $job );
-			} elseif ( 'stop' === $operation ) {
-				$job['status'] = 'stopped';
 				self::save( $mode, $job );
 			}
 		}
 		if ( is_wp_error( $job ) ) {
 			wp_send_json_error( array( 'message' => $job->get_error_message() ), 400 );
 		}
+		$job = self::process_state( $mode );
 		if ( self::assignment_mode( $mode ) && $job ) {
-			$scan = self::assignment_scan( $mode );
-			if ( empty( $job['scan_run'] ) || $job['scan_run'] === ( $scan['run'] ?? '' ) ) {
-				$job = self::sync_assignment( $job, $scan );
-				$job['last_batch'] = TaxoCommerce_Images_Load::last_sample( $mode );
-			}
 			$dispatch = get_option( self::dispatch_option( $mode ), array() );
-			if ( ( $dispatch['run'] ?? '' ) === ( $job['run'] ?? '' ) ) {
+			$worker = self::fresh_job( $mode );
+			if ( ( $dispatch['run'] ?? '' ) === ( $worker['run'] ?? '' ) && ( $worker['scan_run'] ?? '' ) === ( $job['run'] ?? '' ) ) {
 				$job['last_dispatch'] = absint( $dispatch['at'] ?? 0 );
 				$job['dispatch_error'] = (string) ( $dispatch['error'] ?? '' );
 			}
@@ -790,7 +872,7 @@ final class TaxoCommerce_Images_Background {
 				$job['last_batch'] = TaxoCommerce_Images_Load::last_sample( 'cleanup' );
 			}
 			$dispatch = get_option( self::dispatch_option( 'cleanup' ), array() );
-			if ( ( $dispatch['run'] ?? '' ) === ( $job['run'] ?? '' ) ) {
+			if ( ( $dispatch['run'] ?? '' ) === ( self::fresh_job( $mode )['run'] ?? '' ) ) {
 				$job['last_dispatch'] = absint( $dispatch['at'] ?? 0 );
 				$job['dispatch_error'] = (string) ( $dispatch['error'] ?? '' );
 			}
@@ -803,18 +885,18 @@ final class TaxoCommerce_Images_Background {
 	}
 
 	public static function render_panel( $mode ) {
-		$job = self::state( $mode );
+		$job = self::process_state( $mode );
 		$status = isset( $job['status'] ) ? sanitize_key( $job['status'] ) : 'not-started';
-		echo '<div class="tci-background-panel" data-tci-bg-mode="' . esc_attr( $mode ) . '">';
+		echo '<div class="tci-background-panel" data-tci-bg-mode="' . esc_attr( $mode ) . '" data-tci-bg-run="' . esc_attr( $job['run'] ?? '' ) . '">';
 		echo '<p><strong>' . esc_html__( 'Ejecución en segundo plano:', 'taxocommerce-images' ) . '</strong> <span data-tci-bg-status>' . esc_html( $status ) . '</span></p>';
 		echo '<p class="description" data-tci-bg-progress>' . esc_html(
 			( 'cleanup' === $mode || self::assignment_mode( $mode ) )
 				? __( 'Escaneo en segundo plano mediante peticiones internas. El servidor reintenta los lotes pendientes.', 'taxocommerce-images' )
 				: __( 'Este trabajo continuará en el servidor sin mantener esta pestaña abierta, siempre que WordPress Cron esté operativo.', 'taxocommerce-images' )
 		) . '</p>';
-		echo '<button type="button" class="button" data-tci-bg-control="pause">' . esc_html__( 'Pausar servidor', 'taxocommerce-images' ) . '</button> ';
-		echo '<button type="button" class="button" data-tci-bg-control="resume">' . esc_html__( 'Reanudar', 'taxocommerce-images' ) . '</button> ';
-		echo '<button type="button" class="button" data-tci-bg-control="stop">' . esc_html__( 'Detener', 'taxocommerce-images' ) . '</button>';
+		echo '<button type="button" class="button" data-tci-bg-control="pause" ' . disabled( 'running' !== $status || ! empty( $job['orphaned'] ), true, false ) . '>' . esc_html__( 'Pausar servidor', 'taxocommerce-images' ) . '</button> ';
+		echo '<button type="button" class="button" data-tci-bg-control="resume" ' . disabled( ! in_array( $status, array( 'paused', 'error' ), true ) && empty( $job['orphaned'] ), true, false ) . '>' . esc_html__( 'Reanudar', 'taxocommerce-images' ) . '</button> ';
+		echo '<button type="button" class="button" data-tci-bg-control="stop" ' . disabled( ! in_array( $status, array( 'running', 'paused', 'error' ), true ), true, false ) . '>' . esc_html__( 'Detener', 'taxocommerce-images' ) . '</button>';
 		echo '</div>';
 	}
 }

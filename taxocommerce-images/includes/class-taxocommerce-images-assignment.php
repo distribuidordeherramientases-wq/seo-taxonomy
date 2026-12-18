@@ -952,7 +952,7 @@ final class TaxoCommerce_Images_Assignment {
 	 *
 	 * @return void
 	 */
-	public static function process_assignment_batch( $scope, $after_id = 0 ) {
+	public static function process_assignment_batch( $scope, $after_id = 0, $run = '' ) {
 		if ( ! current_user_can( 'manage_options' ) || ! self::valid_scope( $scope ) ) { return new WP_Error( 'permission', 'Sin permisos o tipo no válido.' ); }
 		$after_id = absint( $after_id );
 		$process = self::process_key( $scope );
@@ -988,6 +988,7 @@ final class TaxoCommerce_Images_Assignment {
 		$budget = array( 1 => 3, 2 => 5, 3 => 6, 4 => 8, 5 => 11 )[ $priority ];
 		$deadline = microtime( true ) + $budget;
 		foreach ( $report['items'] as $item ) {
+			if ( '' !== $run && TaxoCommerce_Images_Background::is_stopped( $process, $run ) ) { break; }
 			if ( $seen && ( microtime( true ) >= $deadline || ( null !== TaxoCommerce_Images_Load::memory_percent() && TaxoCommerce_Images_Load::memory_percent() >= 75 ) ) ) { break; }
 			$id = absint( $item['id'] );
 			$candidates = self::candidates( $scope, $id, 1 );
@@ -1290,6 +1291,10 @@ final class TaxoCommerce_Images_Assignment {
 			// under the broader, downloading policy or skip previously excluded IDs.
 			$state['status'] = 'stopped';
 		}
+		if ( $state && TaxoCommerce_Images_Background::is_stopped( self::process_key( $scope ), $state['run'] ?? '' ) ) {
+			$state['status'] = 'stopped';
+			$state['message'] = __( 'Asignación detenida. Se conservan las imágenes ya asignadas.', 'taxocommerce-images' );
+		}
 		return $state;
 	}
 
@@ -1317,10 +1322,10 @@ final class TaxoCommerce_Images_Assignment {
 			wp_send_json_error( array( 'message' => __( 'Este mismo grupo de asignación ya tiene un lote en curso.', 'taxocommerce-images' ) ), 409 );
 		}
 
-		$measurement = TaxoCommerce_Images_Load::begin();
 		try {
-			$state = self::assignment_state( $scope );
-			if ( 'start' === $operation || empty( $state ) || in_array( ( $state['status'] ?? '' ), array( 'complete', 'stopped' ), true ) ) {
+			$state = self::assignment_state( $scope, true );
+			$effective = TaxoCommerce_Images_Background::process_state( $process );
+			if ( 'start' === $operation && ! in_array( $effective['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ) {
 				$initial = self::missing( $scope, 1, 1 );
 				$state = array(
 					'run'          => wp_generate_uuid4(),
@@ -1339,42 +1344,20 @@ final class TaxoCommerce_Images_Assignment {
 					'message'      => __( 'Asignación automática completa iniciada.', 'taxocommerce-images' ),
 				);
 				self::save_assignment_state( $scope, $state );
+				$effective = TaxoCommerce_Images_Background::process_state( $process );
 			}
-
-			$result = self::process_assignment_batch( $scope, absint( $state['cursor'] ?? 0 ) );
-			if ( is_wp_error( $result ) ) {
-				throw new RuntimeException( $result->get_error_message() );
+			// A browser continuation may adopt an existing active scan, never create a new one.
+			if ( 'running' === ( $state['status'] ?? '' ) && 'running' === ( $effective['status'] ?? '' ) ) {
+				$background = TaxoCommerce_Images_Background::start( $process, get_current_user_id() );
+				if ( is_wp_error( $background ) && 'stopped' !== ( self::assignment_state( $scope, true )['status'] ?? '' ) ) {
+					throw new RuntimeException( $background->get_error_message() );
+				}
 			}
-
-			$state['cursor']    = absint( $result['cursor'] ?? 0 );
-			$state['seen']      = absint( $state['seen'] ?? 0 ) + absint( $result['seen'] ?? 0 );
-			$state['assigned']  = absint( $state['assigned'] ?? 0 ) + absint( $result['assigned'] ?? 0 );
-			// Only successful assignments count; supplier URLs alone never count as imported.
-			$state['assigned_media'] = absint( $state['assigned_media'] ?? 0 ) + absint( $result['assigned_media'] ?? 0 );
-			$state['assigned_supplier'] = absint( $state['assigned_supplier'] ?? 0 ) + absint( $result['assigned_supplier'] ?? 0 );
-			$state['remaining'] = absint( $result['remaining'] ?? 0 );
-			$state['status']    = ! empty( $result['done'] ) ? 'complete' : 'running';
-			if ( 'complete' === $state['status'] ) {
-				$state['completed_at'] = current_time( 'mysql' );
-				$state['message'] = sprintf(
-					/* translators: 1: reviewed objects, 2: assigned images, 3: unresolved objects. */
-					__( 'Pasada completa: %1$d elementos revisados, %2$d imágenes asignadas y %3$d elementos permanecen sin candidato válido.', 'taxocommerce-images' ),
-					absint( $state['seen'] ),
-					absint( $state['assigned'] ),
-					absint( $state['remaining'] )
-				);
-			}
-			self::save_assignment_state( $scope, $state );
-			$sample = TaxoCommerce_Images_Load::finish( $process, $measurement, absint( $result['seen'] ?? 0 ) );
-			if ( 'running' === $state['status'] ) {
-				$background = TaxoCommerce_Images_Background::start( 'assignment_' . $scope, get_current_user_id() );
-				if ( is_wp_error( $background ) ) { throw new RuntimeException( $background->get_error_message() ); }
-			}
-
+			$state = self::assignment_state( $scope, true );
 			$response = array(
-				'done'  => 'complete' === $state['status'],
+				'done'  => 'complete' === ( $state['status'] ?? '' ),
 				'state' => $state,
-				'load'  => $sample,
+				'load'  => TaxoCommerce_Images_Load::last_sample( $process ),
 				'delay' => TaxoCommerce_Images_Load::delay_ms( $process ),
 			);
 			$error_message = '';
@@ -1413,7 +1396,7 @@ final class TaxoCommerce_Images_Assignment {
 				return new WP_Error( 'tci_background_assignment_state', 'No hay una asignación activa.' );
 			}
 			$measure = TaxoCommerce_Images_Load::begin();
-			$result = self::process_assignment_batch( $scope, absint( $state['cursor'] ?? 0 ) );
+			$result = self::process_assignment_batch( $scope, absint( $state['cursor'] ?? 0 ), (string) $state['run'] );
 			if ( is_wp_error( $result ) ) {
 				return $result;
 			}
@@ -1431,7 +1414,7 @@ final class TaxoCommerce_Images_Assignment {
 			}
 			self::save_assignment_state( $scope, $state );
 			TaxoCommerce_Images_Load::finish( $process, $measure, absint( $result['seen'] ?? 0 ) );
-			return $state;
+			return self::assignment_state( $scope, true );
 		} finally {
 			TaxoCommerce_Images_Maintenance::unlock( $process );
 		}

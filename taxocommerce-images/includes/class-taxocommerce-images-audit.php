@@ -37,9 +37,16 @@ final class TaxoCommerce_Images_Audit {
 	 *
 	 * @return array
 	 */
-	public function state() {
+	public function state( $fresh = false ) {
+		if ( $fresh ) { wp_cache_delete( self::STATE_OPTION, 'options' ); }
 		$state = get_option( self::STATE_OPTION, array() );
-		return is_array( $state ) ? $state : array();
+		$state = is_array( $state ) ? $state : array();
+		if ( $state && empty( $state['run'] ) && ! empty( $state['started_at'] ) ) {
+			$hash = md5( 'audit|' . $state['started_at'] );
+			$state['run'] = substr( $hash, 0, 8 ) . '-' . substr( $hash, 8, 4 ) . '-' . substr( $hash, 12, 4 ) . '-' . substr( $hash, 16, 4 ) . '-' . substr( $hash, 20 );
+		}
+		if ( $state && TaxoCommerce_Images_Background::is_stopped( 'audit', $state['run'] ?? '' ) ) { $state['status'] = 'stopped'; }
+		return $state;
 	}
 
 	/**
@@ -220,6 +227,7 @@ final class TaxoCommerce_Images_Audit {
 		$summary['webp_avif'] = 0;
 		return array(
 			'schema' => self::SCHEMA,
+			'run' => wp_generate_uuid4(),
 			'status' => 'running',
 			'last_id' => 0,
 			'max_id' => absint( $counts['max_id'] ?? 0 ),
@@ -244,7 +252,7 @@ final class TaxoCommerce_Images_Audit {
 		if ( self::SCHEMA !== absint( $state['schema'] ?? 0 ) ) {
 			$state = $this->new_state();
 		}
-		if ( 'completed' === ( $state['status'] ?? '' ) ) {
+		if ( in_array( $state['status'] ?? '', array( 'completed', 'stopped' ), true ) ) {
 			return $state;
 		}
 
@@ -288,6 +296,7 @@ final class TaxoCommerce_Images_Audit {
 		$all_ids_processed = true;
 		$processed = 0;
 		foreach ( $ids as $id ) {
+			if ( TaxoCommerce_Images_Background::is_stopped( 'audit', $state['run'] ?? '' ) ) { $all_ids_processed = false; break; }
 			// Stop before the hard PHP timeout or when this request's memory
 			// grows too high. The next call continues from the saved ID.
 			$memory = TaxoCommerce_Images_Load::memory_percent();
@@ -316,7 +325,7 @@ final class TaxoCommerce_Images_Audit {
 			$state['completed_at'] = current_time( 'mysql' );
 		}
 		update_option( self::STATE_OPTION, $state, false );
-		return $state;
+		return $this->state( true );
 	}
 
 	/**

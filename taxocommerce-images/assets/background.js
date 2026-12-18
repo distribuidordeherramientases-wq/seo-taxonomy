@@ -17,12 +17,13 @@
         'not-started': 'Sin iniciar'
     };
 
-    function request(mode, operation) {
+    function request(mode, operation, run) {
         var body = new URLSearchParams();
         body.set('action', 'taxocommerce_images_background_control');
         body.set('nonce', cfg.nonce);
         body.set('mode', mode);
         body.set('operation', operation);
+        if (run) { body.set('run', run); }
         return window.fetch(cfg.ajax, {
             method: 'POST',
             credentials: 'same-origin',
@@ -43,6 +44,7 @@
 
     function render(panel, job) {
         var status = job.status || 'not-started';
+        panel.setAttribute('data-tci-bg-run', job.run || '');
         var label = panel.querySelector('[data-tci-bg-status]');
         var progress = panel.querySelector('[data-tci-bg-progress]');
         if (label) { label.textContent = names[status] || status; }
@@ -66,17 +68,22 @@
         if (job.last_tick) {
             text += ' · última actividad ' + new Date(1000 * job.last_tick).toLocaleString('es-ES');
         }
-        if (job.stalled) { text += modeMessage(panel.getAttribute('data-tci-bg-mode')); }
+        if (job.stalled && !job.orphaned) { text += modeMessage(panel.getAttribute('data-tci-bg-mode')); }
         if (job.cron_disabled) { text += ' · WP-Cron interno desactivado: necesita cron del hosting'; }
         if (job.message) { text += ' · ' + job.message; }
         if (progress) { progress.textContent = text; }
 
         panel.querySelectorAll('[data-tci-bg-control]').forEach(function (button) {
             var op = button.getAttribute('data-tci-bg-control');
-            button.disabled = op === 'pause' ? status !== 'running'
-                : op === 'resume' ? status !== 'paused' && status !== 'error' && !(status === 'not-started' && !['optimize', 'webp'].includes(panel.getAttribute('data-tci-bg-mode')))
-                : status !== 'running' && status !== 'paused';
+            button.disabled = op === 'pause' ? status !== 'running' || !!job.orphaned
+                : op === 'resume' ? !job.orphaned && status !== 'paused' && status !== 'error' && !(status === 'not-started' && !['optimize', 'webp'].includes(panel.getAttribute('data-tci-bg-mode')))
+                : !['running', 'paused', 'error'].includes(status);
         });
+        if (panel.getAttribute('data-tci-bg-mode').indexOf('assignment_') === 0 && panel.parentElement) {
+            var assignment = panel.parentElement.querySelector('[data-tci-assignment]');
+            var startButton = assignment && assignment.querySelector('[data-tci-assignment-operation="start"]');
+            if (startButton) { startButton.disabled = assignment.dataset.tciStarting === '1' || ['running', 'paused', 'error'].includes(status); }
+        }
         if (panel.getAttribute('data-tci-bg-mode') === 'cleanup' && panel.parentElement) {
             var section = panel.parentElement;
             var count = job.counts || {};
@@ -116,37 +123,51 @@
 
     panels.forEach(function (panel) {
         var mode = panel.getAttribute('data-tci-bg-mode');
-        var updating = false;
+        var polling = false;
+        var controlling = false;
+        var revision = 0;
         function refresh() {
-            if (updating) { return; }
-            updating = true;
+            if (polling || controlling) { return; }
+            polling = true;
+            var observed = revision;
             request(mode, 'status').then(function (job) {
+                if (observed !== revision) { return; }
                 render(panel, job);
-                // The signed loopback worker is primary; an open admin tab
-                // can recover the same bounded job if the hosting blocks it.
-                if (internalMode(mode) && job.status === 'running'
+                // Only recover registered runs, never start an orphan implicitly.
+                if (internalMode(mode) && job.status === 'running' && !job.orphaned
                     && (!job.last_tick || Date.now() / 1000 - Number(job.last_tick) > 25)) {
                     return request(mode, 'drive').then(function (updated) {
-                        render(panel, updated);
+                        if (observed === revision) { render(panel, updated); }
                     });
                 }
             }).catch(function (error) {
+                if (observed !== revision) { return; }
                 var text = panel.querySelector('[data-tci-bg-progress]');
                 if (text) { text.textContent = error.message; }
-            }).then(function () { updating = false; });
+            }).then(function () { if (observed === revision) { polling = false; } });
         }
         panel.querySelectorAll('[data-tci-bg-control]').forEach(function (button) {
             button.addEventListener('click', function () {
-                if (updating) { return; }
-                updating = true;
+                // In-flight status/drive requests must never block a Stop command.
+                if (controlling) { return; }
+                controlling = true;
+                ++revision;
+                polling = false;
                 var operation = button.getAttribute('data-tci-bg-control');
-                request(mode, operation).then(function (job) {
+                var run = panel.getAttribute('data-tci-bg-run');
+                panel.querySelectorAll('[data-tci-bg-control]').forEach(function (item) { item.disabled = true; });
+                request(mode, operation, run).then(function (job) {
                     render(panel, job);
                 }).catch(function (error) {
                     var text = panel.querySelector('[data-tci-bg-progress]');
                     if (text) { text.textContent = error.message; }
-                }).then(function () { updating = false; });
+                }).then(function () { controlling = false; refresh(); });
             });
+        });
+        panel.addEventListener('tci-assignment-started', function () {
+            ++revision;
+            polling = false;
+            refresh();
         });
         refresh();
         window.setInterval(refresh, 6000);
