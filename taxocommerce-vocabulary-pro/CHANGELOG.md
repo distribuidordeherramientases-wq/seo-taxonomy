@@ -1,3 +1,7 @@
+## [0.1.37] — 2026-12-18 — Diagnóstico de importación (#3738)
+
+* Importación portable: CSV de atributos, contadores de maestros, estado y resultado de simulación/aplicación, conflictos visibles y rechazo de paquetes vacíos o cabeceras CSV incompatibles.
+
 ## [0.1.36] — 2026-12-18 — Prefiltro de categorías en exportación portable (#3731)
 
 * JSON portable: filtro Todas las categorías / categoría WooCommerce concreta (incluye descendientes) aplicado a productos, atributos, etiquetas y asociaciones de categoría; maestros y contenido nativo permanecen globales cuando se seleccionan. Mantiene lotes, cancelación, fingerprint y MERGE/MIRROR sin escrituras. Pruebas de selección y categorías inválidas.

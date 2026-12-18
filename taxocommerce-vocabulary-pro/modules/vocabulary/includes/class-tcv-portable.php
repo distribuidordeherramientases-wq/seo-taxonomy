@@ -32,6 +32,7 @@ final class TCV_Portable {
 
     public static function render_panel() {
         $preview = get_transient( self::preview_key() );
+        $report = get_transient( self::preview_key() . '_report' );
         echo '<div class="tcv-panel" style="margin-top:20px">' . '<h2>' . esc_html__( 'Catálogo completo · JSON portable', 'taxocommerce-vocabulary-pro' ) . '</h2>';
         echo '<p>' . esc_html__( 'Copia portable para backup, análisis externo o traslado entre instalaciones. Los IDs numéricos viajan solo como auditoría; el destino se resuelve mediante claves portables.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         echo '<div class="tcv-grid">';
@@ -70,7 +71,7 @@ final class TCV_Portable {
         echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         echo '<input type="hidden" name="action" value="tcv_import_portable_json">';
         wp_nonce_field( 'tcv_import_portable_json' );
-        echo '<p><input type="file" name="portable_json" accept=".json,application/json" required></p>';
+        echo '<p><input type="file" name="portable_json" accept=".json,.csv,application/json,text/csv" required></p>';
         echo '<p>' . '<label>' . '<strong>' . esc_html__( 'Modo', 'taxocommerce-vocabulary-pro' ) . '</strong>' . '<br>' . '<select name="portable_mode">';
         echo '<option value="merge">' . esc_html__( 'MERGE · añadir/actualizar sin retirar asignaciones locales', 'taxocommerce-vocabulary-pro' ) . '</option>';
         echo '<option value="mirror">' . esc_html__( 'MIRROR · igualar asignaciones de los objetos incluidos', 'taxocommerce-vocabulary-pro' ) . '</option>';
@@ -80,6 +81,12 @@ final class TCV_Portable {
         echo '</form>';
         if ( is_array( $preview ) && ! empty( $preview['summary'] ) ) {
             echo '<p class="description"><strong>' . esc_html__( 'Última simulación:', 'taxocommerce-vocabulary-pro' ) . '</strong> ' . esc_html( wp_json_encode( $preview['summary'], JSON_UNESCAPED_UNICODE ) ) . '</p>';
+        }
+        if ( ! empty( $preview['conflicts'] ) ) {
+            echo '<pre>' . esc_html( implode( "\n", $preview['conflicts'] ) ) . '</pre>';
+        }
+        if ( is_array( $report ) ) {
+            echo '<p><strong>' . esc_html__( 'Último resultado:', 'taxocommerce-vocabulary-pro' ) . '</strong></p><pre>' . esc_html( wp_json_encode( $report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ) . '</pre>';
         }
         echo '<p class="description">' . esc_html__( 'MIRROR sustituye las asignaciones incluidas de productos/categorías y sus atributos; por seguridad no borra maestros canónicos que no estén en el paquete.', 'taxocommerce-vocabulary-pro' ) . '</p>' . '</div>';
         echo '</div></div>';
@@ -681,6 +688,12 @@ final class TCV_Portable {
             return new WP_Error( 'tcv_portable_read', 'No se pudo leer el archivo.' );
         }
         $document = json_decode( $raw, true );
+        if ( ! is_array( $document ) && 0 === strpos( ltrim( $raw, "\xEF\xBB\xBF" ), 'row_type;' ) ) {
+            $document = self::parse_attribute_csv( $raw );
+            if ( is_wp_error( $document ) ) {
+                return $document;
+            }
+        }
         if ( ! is_array( $document ) ) {
             return new WP_Error( 'tcv_portable_json', 'El archivo no contiene JSON válido.' );
         }
@@ -689,6 +702,42 @@ final class TCV_Portable {
             return $valid;
         }
         return array( 'document' => $document, 'hash' => hash( 'sha256', $raw ) );
+    }
+
+    private static function parse_attribute_csv( $raw ) {
+        $stream = fopen( 'php://temp', 'w+' );
+        fwrite( $stream, ltrim( $raw, "\xEF\xBB\xBF" ) );
+        rewind( $stream );
+        $header = fgetcsv( $stream, 0, ';', '"', '' );
+        $required = explode( ';', 'row_type;attribute_slug;attribute_name;group;type;unit_type;unit_base;multiple;filterable;visible;seo;sort;active;term_slug;term_name;term_sort;term_active;alias' );
+        if ( ! is_array( $header ) || array_diff( $required, $header ) || count( $header ) !== count( array_unique( $header ) ) ) {
+            fclose( $stream );
+            return new WP_Error( 'tcv_csv_header', 'CSV: cabecera incompatible con la exportación de atributos.' );
+        }
+        $masters = array( 'attributes' => array(), 'attribute_terms' => array(), 'attribute_aliases' => array() );
+        $line = 1;
+        while ( false !== ( $values = fgetcsv( $stream, 0, ';', '"', '' ) ) ) {
+            ++$line;
+            if ( array( null ) === $values ) { continue; }
+            if ( count( $header ) !== count( $values ) ) {
+                fclose( $stream );
+                return new WP_Error( 'tcv_csv_columns', 'CSV: columnas incorrectas, fila ' . $line );
+            }
+            $row = array_combine( $header, $values );
+            $slug = $row['attribute_slug'] ?? '';
+            if ( 'attribute' === $row['row_type'] && $slug && ! empty( $row['attribute_name'] ) ) {
+                $masters['attributes'][] = array( 'slug'=>$slug, 'nombre'=>$row['attribute_name'], 'grupo'=>$row['group'], 'tipo'=>$row['type'], 'unidad_tipo'=>$row['unit_type'], 'unidad_base'=>$row['unit_base'], 'multiple'=>$row['multiple'], 'filtrable'=>$row['filterable'], 'visible'=>$row['visible'], 'seo'=>$row['seo'], 'orden'=>$row['sort'], 'activo'=>$row['active'] );
+            } elseif ( 'term' === $row['row_type'] && $slug && ! empty( $row['term_slug'] ) && ! empty( $row['term_name'] ) ) {
+                $masters['attribute_terms'][] = array( 'attribute_slug'=>$slug, 'slug'=>$row['term_slug'], 'nombre'=>$row['term_name'], 'orden'=>$row['term_sort'], 'activo'=>$row['term_active'] );
+            } elseif ( 'alias' === $row['row_type'] && $slug && ! empty( $row['alias'] ) ) {
+                $masters['attribute_aliases'][] = array( 'attribute_slug'=>$slug, 'term_slug'=>$row['term_slug'] ?? '', 'alias'=>$row['alias'] );
+            } else {
+                fclose( $stream );
+                return new WP_Error( 'tcv_csv_row', 'CSV: fila no válida ' . $line );
+            }
+        }
+        fclose( $stream );
+        return array( 'schema'=>array( 'name'=>self::SCHEMA, 'version'=>self::VERSION ), 'sections'=>array( 'masters'=>$masters ) );
     }
 
     private static function validate_document( $document ) {
@@ -708,6 +757,7 @@ final class TCV_Portable {
     public static function import_request() {
         self::guard();
         check_admin_referer( 'tcv_import_portable_json' );
+        delete_transient( self::preview_key() . '_report' );
         $loaded = self::read_uploaded_document();
         if ( is_wp_error( $loaded ) ) {
             self::redirect( 'error', $loaded->get_error_message() );
@@ -729,6 +779,7 @@ final class TCV_Portable {
             TCV_Classifier_Batch::require_write_guard();
         }
         $plan = self::analyze_document( $loaded['document'], $mode );
+        set_transient( self::preview_key() . '_report', array( 'phase'=>$intent, 'status'=>'running', 'summary'=>$plan['summary'], 'conflicts'=>$plan['conflicts'] ), self::PREVIEW_TTL );
 
         if ( 'preview' === $intent ) {
             set_transient(
@@ -766,6 +817,9 @@ final class TCV_Portable {
             self::redirect( 'error', $result->get_error_message() );
         }
         delete_transient( self::preview_key() );
+        $report = get_transient( self::preview_key() . '_report' );
+        $report['processed'] = $result;
+        set_transient( self::preview_key() . '_report', $report, self::PREVIEW_TTL );
         self::redirect(
             'success',
             sprintf(
@@ -820,9 +874,14 @@ final class TCV_Portable {
             $resolved++;
         }
 
+        $counts = self::counts( $document['sections'] );
+        if ( ! array_sum( $counts ) ) {
+            $conflicts[] = 'El archivo no contiene registros importables en las secciones reconocidas.';
+        }
         $summary = array(
             'mode'             => $mode,
             'resolved_objects' => $resolved,
+            'masters'          => $counts,
             'products'         => count( (array) ( $document['sections']['products'] ?? array() ) ),
             'categories'       => count( (array) ( $document['sections']['categories'] ?? array() ) ),
             'content'          => count( (array) ( $document['sections']['content'] ?? array() ) ),
@@ -1270,6 +1329,11 @@ final class TCV_Portable {
 
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     private static function redirect( $status, $message ) {
+        $report = (array) get_transient( self::preview_key() . '_report' );
+        $report['status'] = $status;
+        $report['message'] = $message;
+        $report['finished_gmt'] = gmdate( 'c' );
+        set_transient( self::preview_key() . '_report', $report, self::PREVIEW_TTL );
         wp_safe_redirect(
             add_query_arg(
                 array(
