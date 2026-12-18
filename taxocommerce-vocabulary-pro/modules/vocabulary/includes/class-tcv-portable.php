@@ -48,7 +48,7 @@ final class TCV_Portable {
             'post_semantic'       => __( 'Entradas → Vocabulary', 'taxocommerce-vocabulary-pro' ),
             'page_semantic'       => __( 'Páginas y landings → Vocabulary', 'taxocommerce-vocabulary-pro' ),
         );
-        echo '<p><label for="tcv-portable-category"><strong>' . esc_html__( 'Filtrar por categoría', 'taxocommerce-vocabulary-pro' ) . '</strong></label><br>';
+        echo '<p><label for="tcv-portable-category"><strong>' . esc_html__( 'Categoría', 'taxocommerce-vocabulary-pro' ) . '</strong></label><br>';
         wp_dropdown_categories( array(
             'taxonomy'        => 'product_cat',
             'name'            => 'export_category_id',
@@ -58,7 +58,7 @@ final class TCV_Portable {
             'show_option_all' => __( 'Todas las categorías', 'taxocommerce-vocabulary-pro' ),
             'value_field'     => 'term_id',
         ) );
-        echo '</p><p class="description">' . esc_html__( 'Incluye las subcategorías. Filtra productos y asignaciones de categorías; los maestros, entradas y páginas permanecen globales cuando están marcados.', 'taxocommerce-vocabulary-pro' ) . '</p>';
+        echo '</p>';
         foreach ( $labels as $scope => $label ) {
             echo '<label style="display:block;margin:6px 0"><input type="checkbox" name="scope[]" value="' . esc_attr( $scope ) . '" checked> ' . esc_html( $label ) . '</label>';
         }
