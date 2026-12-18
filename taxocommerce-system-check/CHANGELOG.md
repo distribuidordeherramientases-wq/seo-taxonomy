@@ -1,3 +1,7 @@
+## [0.2.71] — 2026-12-18 — Control de escaneos Images (#3730)
+
+- Procesos consulta el estado real de los escaneos de Images, incluidos los huérfanos, y solicita la parada por identificador de ejecución. Conserva compatibilidad con versiones anteriores.
+
 ## [0.2.70] — 2026-12-15 — Parada de procesos propios (#3692)
 
 - Processes now lists the current administrator's storage inventory and self Code Check. Independent generation-bound stop markers prevent a late saved checkpoint from restarting a stopped scan. Storage has its own server-side Stop button; an explicit new analysis starts a new generation. Code Check can explicitly resume with a new generation and retained results.

@@ -1,3 +1,6 @@
+= 0.2.43 (2026-12-18) =
+* Parada persistente por ejecución de los escaneos y trabajos de Images, incluidos escaneos sin worker registrado. Controles de asignación unificados y parada independiente de las consultas en curso; conserva datos e imágenes ya asignadas. Issue #3730.
+
 = 0.2.42 (2026-12-16) =
 * Herencia de imágenes por hijos directos y descendientes verificados; búsqueda paginada de referencias locales y protección frente a ciclos. Conserva asignación de productos. Issue #3715.
 

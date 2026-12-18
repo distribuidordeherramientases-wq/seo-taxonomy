@@ -361,7 +361,7 @@ final class TaxoCommerce_Images {
 		?>
 		<h2><?php esc_html_e( 'Asignación de imágenes por categorías relacionadas', 'taxocommerce-images' ); ?></h2>
 		<p><?php esc_html_e( 'Para páginas, entradas y categorías se reutilizan imágenes de sus relaciones. Los productos sin destacada local pueden importar una imagen del proveedor automáticamente o mediante selección manual.', 'taxocommerce-images' ); ?></p>
-		<p><?php esc_html_e( 'Puedes asignar individualmente una imagen sugerida, elegir una imagen existente en Media, lanzar una pasada automática completa por grupo o subir un archivo desde tu equipo. La pasada automática se divide en lotes internos regulados y puede pausarse o reanudarse sin un control central.', 'taxocommerce-images' ); ?></p>
+		<p><?php esc_html_e( 'Puedes asignar individualmente una imagen sugerida, elegir una imagen existente en Media, lanzar una pasada automática completa por grupo o subir un archivo desde tu equipo. La pasada automática se divide en lotes internos regulados y puede pausarse, reanudarse o detenerse desde los controles de ejecución del grupo.', 'taxocommerce-images' ); ?></p>
 		<?php
 		foreach ( TaxoCommerce_Images_Assignment::scopes() as $scope => $heading ) {
 			$param = 'tc_assign_' . sanitize_key( $scope ) . '_page';
@@ -374,6 +374,7 @@ final class TaxoCommerce_Images {
 			$priority = TaxoCommerce_Images_Load::priority( $process );
 			$sample = TaxoCommerce_Images_Load::last_sample( $process );
 			$assignment_state = TaxoCommerce_Images_Assignment::assignment_state( $scope );
+			$assignment_job = TaxoCommerce_Images_Background::process_state( $process );
 			?>
 			<section class="tci-assign-section" id="tc-assign-<?php echo esc_attr( $scope ); ?>">
 				<?php TaxoCommerce_Images_Background::render_panel( 'assignment_' . $scope ); ?>
@@ -407,9 +408,7 @@ final class TaxoCommerce_Images {
 						<?php endif; ?>
 					</form>
 					<div class="tci-assign-bulk" data-tci-assignment="<?php echo esc_attr( $scope ); ?>">
-						<button type="button" class="button button-primary" data-tci-assignment-operation="start"><?php esc_html_e( 'Asignar automáticamente todo el grupo', 'taxocommerce-images' ); ?></button>
-						<button type="button" class="button" data-tci-assignment-operation="scan" <?php disabled( empty( $assignment_state ) || 'running' !== ( $assignment_state['status'] ?? '' ) ); ?>><?php esc_html_e( 'Continuar', 'taxocommerce-images' ); ?></button>
-						<button type="button" class="button" data-tci-assignment-pause><?php esc_html_e( 'Pausar', 'taxocommerce-images' ); ?></button>
+						<button type="button" class="button button-primary" data-tci-assignment-operation="start" <?php disabled( in_array( $assignment_job['status'] ?? '', array( 'running', 'paused', 'error' ), true ) ); ?>><?php esc_html_e( 'Asignar automáticamente todo el grupo', 'taxocommerce-images' ); ?></button>
 						<span class="description"><?php echo esc_html( 'product' === $scope ? __( 'Se reutiliza una imagen propia o se importa la primera imagen del proveedor. Si no hay imagen válida, queda pendiente de asignación manual. No se cambia ninguna destacada existente.', 'taxocommerce-images' ) : __( 'Solo se asigna si hay un candidato de la categoría relacionada; no se cambia ninguna imagen existente.', 'taxocommerce-images' ) ); ?></span>
 						<p data-tci-assignment-progress role="status" aria-live="polite">
 							<?php
