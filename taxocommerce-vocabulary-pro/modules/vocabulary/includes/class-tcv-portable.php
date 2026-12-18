@@ -48,6 +48,17 @@ final class TCV_Portable {
             'post_semantic'       => __( 'Entradas → Vocabulary', 'taxocommerce-vocabulary-pro' ),
             'page_semantic'       => __( 'Páginas y landings → Vocabulary', 'taxocommerce-vocabulary-pro' ),
         );
+        echo '<p><label for="tcv-portable-category"><strong>' . esc_html__( 'Filtrar por categoría', 'taxocommerce-vocabulary-pro' ) . '</strong></label><br>';
+        wp_dropdown_categories( array(
+            'taxonomy'        => 'product_cat',
+            'name'            => 'export_category_id',
+            'id'              => 'tcv-portable-category',
+            'hide_empty'      => false,
+            'hierarchical'    => true,
+            'show_option_all' => __( 'Todas las categorías', 'taxocommerce-vocabulary-pro' ),
+            'value_field'     => 'term_id',
+        ) );
+        echo '</p><p class="description">' . esc_html__( 'Incluye las subcategorías. Filtra productos y asignaciones de categorías; los maestros, entradas y páginas permanecen globales cuando están marcados.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         foreach ( $labels as $scope => $label ) {
             echo '<label style="display:block;margin:6px 0"><input type="checkbox" name="scope[]" value="' . esc_attr( $scope ) . '" checked> ' . esc_html( $label ) . '</label>';
         }
@@ -81,6 +92,47 @@ final class TCV_Portable {
             ? array_map( 'sanitize_key', wp_unslash( $_POST['scope'] ) )
             : self::allowed_scopes();
         return array_values( array_intersect( self::allowed_scopes(), array_unique( $raw ) ) );
+    }
+
+    /** Validate category selection in both batch and traditional export endpoints. */
+    private static function requested_category() {
+        $raw = isset( $_POST['export_category_id'] ) ? sanitize_text_field( wp_unslash( $_POST['export_category_id'] ) ) : '0';
+        if ( ! is_string( $raw ) || ! preg_match( '/^(0|[1-9][0-9]*)$/', $raw ) ) {
+            throw new InvalidArgumentException( 'invalid_category' );
+        }
+        $category_id = absint( $raw );
+        self::category_ids( $category_id );
+        return $category_id;
+    }
+
+    /** Category and all descendants, verified against the native WooCommerce taxonomy. */
+    private static function category_ids( $category_id ) {
+        $category_id = absint( $category_id );
+        if ( 0 === $category_id ) {
+            return array();
+        }
+        $term = get_term( $category_id, 'product_cat' );
+        if ( ! $term || is_wp_error( $term ) || 'product_cat' !== $term->taxonomy ) {
+            throw new InvalidArgumentException( 'invalid_category' );
+        }
+        $children = get_term_children( $category_id, 'product_cat' );
+        if ( is_wp_error( $children ) ) {
+            throw new RuntimeException( 'category_children' );
+        }
+        return array_values( array_unique( array_map( 'absint', array_merge( array( $category_id ), $children ) ) ) );
+    }
+
+    /** Only integer-cast native term IDs are inserted into this internal SQL clause. */
+    private static function product_category_clause( $category_id ) {
+        global $wpdb;
+        $ids = self::category_ids( $category_id );
+        if ( ! $ids ) {
+            return '';
+        }
+        return " AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} ctr
+                 INNER JOIN {$wpdb->term_taxonomy} ctt ON ctt.term_taxonomy_id=ctr.term_taxonomy_id
+                 WHERE ctr.object_id=p.ID AND ctt.taxonomy='product_cat'
+                 AND ctt.term_id IN (" . implode( ',', $ids ) . '))';
     }
 
     private static function canonical_json( $value ) {
