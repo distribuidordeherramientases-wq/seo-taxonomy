@@ -57,6 +57,10 @@ class TestDB {
 }
 $root = dirname( __DIR__ );
 if ( is_dir( $root . '/modules/vocabulary' ) ) $root .= '/modules/vocabulary';
+function wp_strip_all_tags( $v ) { return strip_tags( $v ); }
+function remove_accents( $v ) { return $v; }
+function sanitize_title( $v ) { return trim( strtolower( preg_replace( '/[^a-zA-Z0-9]+/', '-', $v ) ), '-' ); }
+require $root . '/includes/class-tcv-extractor.php';
 require $root . '/includes/class-tcv-classifier.php';
 require $root . '/includes/class-tcv-classifier-bulk.php';
 function expect( $condition, $message ) {
@@ -78,6 +82,20 @@ $item = array(
         array( 'group' => 'aplicacion', 'label' => 'Conflict', 'vocabulary_id' => 2, 'state' => 'review', 'evidence' => array( 'reason' => 'conflicts_with_existing_value' ) ),
     ),
 );
+$context = TCV_Extractor::context( array( 'title' => 'Example Commercial Deep Fryer, 3000 W 110 V', 'content' => '<ul><li>Capacity: 10 L</li><li>Material: Stainless steel</li><li>Tank length: 30 cm</li></ul>' ) );
+$context['native_pairs'] = array( array( 'name' => 'Basket size', 'values' => array( '20 cm' ), 'single' => true ) );
+$fields = TCV_Extractor::review_fields( $context );
+expect( 'Deep fryer' === TCV_Extractor::review_identity( 'tipo', $context )['label'], 'identity independent of canonical master' );
+expect( '3000' === $fields['potencia']['value'] && '110' === $fields['tension']['value'] && '10' === $fields['capacidad']['value'], 'discover explicit technical quantities without master' );
+expect( 'Stainless steel' === $fields['material']['value'] && '30' === $fields['tank_length']['value'] && '20' === $fields['basket_size']['value'], 'discover named text and unknown technical fields' );
+$accessory = TCV_Extractor::context( array( 'title' => 'Replacement filter for ice maker' ) );
+expect( null === TCV_Extractor::review_identity( 'tipo', $accessory ), 'do not mistake compatible equipment for primary identity' );
+$conflicting = TCV_Extractor::context( array( 'title' => 'Device 110 V', 'content' => 'Voltage: 220 V' ) );
+expect( ! isset( TCV_Extractor::review_fields( $conflicting )['tension'] ), 'conflicting voltage evidence excluded' );
+$new = array( 'group' => 'tipo', 'label' => 'Deep fryer', 'vocabulary_id' => 0, 'state' => 'review', 'new_term' => true, 'discovery_policy' => 'review_discovery_v1', 'discovery_hash' => str_repeat( 'a', 64 ) );
+$new_attr = array( 'attribute_id' => 0, 'attribute' => 'Capacity', 'attribute_slug' => 'capacidad', 'attribute_type' => 'numero', 'new_attribute' => true, 'value' => '10', 'unit' => 'L', 'confidence' => 0.9, 'discovery_policy' => 'review_discovery_v1', 'discovery_hash' => str_repeat( 'a', 64 ) );
+$novel = TCV_Classifier_Bulk::expected( array( 'labels' => array( $new ), 'attributes' => array( $new_attr ) ) );
+expect( isset( $novel['tipo'], $novel[ TCV_Classifier::attribute_key( $new_attr ) ] ) && 'Capacity: 10 L' === $novel[ TCV_Classifier::attribute_key( $new_attr ) ]['label'], 'new discoveries eligible for explicit approval with unique keys and units' );
 $expected = TCV_Classifier_Bulk::expected( $item );
 expect( array_keys( $expected ) === array( 'attribute:60' ), 'exclude unresolved and conflicting labels' );
 $decisions = TCV_Classifier_Bulk::proposal_decisions( $item );

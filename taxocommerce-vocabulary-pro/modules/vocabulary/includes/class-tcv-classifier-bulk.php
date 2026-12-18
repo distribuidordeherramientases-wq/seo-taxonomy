@@ -20,7 +20,7 @@ final class TCV_Classifier_Bulk {
         if ( ! in_array( (string) ( $proposal['group'] ?? '' ), TCV_Classifier::GROUPS, true ) ) {
             return 'unsupported_semantic_group';
         }
-        if ( empty( $proposal['vocabulary_id'] ) ) {
+        if ( empty( $proposal['vocabulary_id'] ) && ( empty( $proposal['new_term'] ) || ! TCV_Classifier::is_discovered( $proposal ) ) ) {
             return 'missing_canonical_term';
         }
         if ( ! in_array( $proposal['state'] ?? '', array( 'safe', 'review', 'derived' ), true ) ) {
@@ -36,7 +36,7 @@ final class TCV_Classifier_Bulk {
         if ( $position >= 20 ) {
             return 'attribute_review_limit';
         }
-        if ( ! absint( $proposal['attribute_id'] ?? 0 ) || empty( $proposal['attribute'] ) || ! isset( $proposal['value'] ) ) {
+        if ( ( ! absint( $proposal['attribute_id'] ?? 0 ) && ( empty( $proposal['new_attribute'] ) || empty( $proposal['attribute_slug'] ) || ! TCV_Classifier::is_discovered( $proposal ) ) ) || empty( $proposal['attribute'] ) || ! isset( $proposal['value'] ) ) {
             return 'incomplete_attribute';
         }
         if ( 'contradictory_local_evidence' === ( $proposal['auto_reason'] ?? '' ) ) {
@@ -63,10 +63,9 @@ final class TCV_Classifier_Bulk {
             if ( '' !== self::attribute_exclusion( $proposal, 0 ) ) {
                 continue;
             }
-            $id = absint( $proposal['attribute_id'] );
-            $out[ 'attribute:' . $id ] = array(
+            $out[ TCV_Classifier::attribute_key( $proposal ) ] = array(
                 'group' => 'attribute', 'vocabulary_id' => null,
-                'label' => $proposal['attribute'] . ': ' . $proposal['value'],
+                'label' => TCV_Classifier::attribute_label( $proposal ),
                 'confidence' => $proposal['confidence'], 'state' => 'review', 'evidence' => $proposal,
             );
         }
@@ -79,7 +78,7 @@ final class TCV_Classifier_Bulk {
         $selected = array();
         foreach ( array( 'labels', 'attributes' ) as $section ) {
             foreach ( array_values( (array) ( $item[ $section ] ?? array() ) ) as $position => $proposal ) {
-                $key = 'labels' === $section ? (string) ( $proposal['group'] ?? '' ) : 'attribute:' . absint( $proposal['attribute_id'] ?? 0 );
+                $key = 'labels' === $section ? (string) ( $proposal['group'] ?? '' ) : TCV_Classifier::attribute_key( $proposal );
                 $reason = ! empty( $item['error'] ) ? 'product_analysis_error' : ( 'labels' === $section ? self::label_exclusion( $proposal ) : self::attribute_exclusion( $proposal, $position ) );
                 if ( '' === $reason ) {
                     if ( isset( $selected[ $key ] ) ) {
