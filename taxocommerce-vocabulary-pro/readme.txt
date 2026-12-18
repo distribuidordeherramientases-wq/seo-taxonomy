@@ -4,13 +4,16 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.35
+Stable tag: 0.1.36
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Unified canonical product knowledge, content audit and local improvement.
 
 == Description ==
+
+* Portable JSON export: prefilter all WooCommerce categories or one selected category and its descendants. Selected product/category assignments are filtered; canonical masters and native posts/pages remain global when included. Scope controls, batched progress, cancellation and MERGE/MIRROR import are unchanged. Issue #3731.
+
 
 * Product Auditor (#3695): one read-only Improve content launcher, full selected catalogue or one logical block with visible CPU budget and explicit cycle reset. Three complete JSON downloads for the same finished run (errors, exact local proposals, blockers); no per-rule reports on the product dashboard. Stream proposal evidence, preserve single explicit approval and all-pending AI model/import windows. Existing inference and scoring unchanged.
 
@@ -58,6 +61,10 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.36 =
+* Filter portable JSON product and category assignments by a selected WooCommerce category (including descendants); keep unrestricted exports and global master/content layers. Issue #3731.
+
 
 = 0.1.35 =
 * Classifier (#3726): discover reviewable concepts and structured technical fields independently of the canonical master; explicit approval creates missing definitions or controlled values, reuses compatible active records and preserves existing assignments. Source evidence, immutable report matching, and existing automatic Auditor restrictions remain intact.
