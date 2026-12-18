@@ -215,7 +215,7 @@ final class TCV_Portable {
              AND ((%d=1 AND EXISTS (SELECT 1 FROM %i ov WHERE ov.object_type='product' AND ov.object_id=p.ID))
              OR (%d=1 AND EXISTS (SELECT 1 FROM %i pa WHERE pa.product_id=p.ID))
              OR (%d=1 AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id WHERE tr.object_id=p.ID AND tt.taxonomy='product_tag')))
-             " . self::product_category_clause( $category_id ) . ",
+             " . self::product_category_clause( $category_id ),
             (int) in_array( 'product_semantic', $scopes, true ), $t['objects'],
             (int) in_array( 'product_attributes', $scopes, true ), $t['product_att'],
             (int) in_array( 'product_tags', $scopes, true )
