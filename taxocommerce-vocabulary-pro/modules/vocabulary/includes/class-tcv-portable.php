@@ -152,10 +152,11 @@ final class TCV_Portable {
         }
 
         try {
-            if ( self::includes_products( $scopes ) && count( self::product_page_ids( $scopes, 0, PHP_INT_MAX, 101 ) ) > 100 ) {
+            $category_id = self::requested_category();
+            if ( self::includes_products( $scopes ) && count( self::product_page_ids( $scopes, 0, PHP_INT_MAX, 101, $category_id ) ) > 100 ) {
                 wp_die( esc_html__( 'Descargar JSON completo', 'taxocommerce-vocabulary-pro' ) . ': JavaScript. ' . esc_html__( 'Error', 'taxocommerce-vocabulary-pro' ) );
             }
-            $document = self::build_document( $scopes );
+            $document = self::build_document( $scopes, $category_id );
         } catch ( Throwable $error ) {
             wp_die( esc_html__( 'Error', 'taxocommerce-vocabulary-pro' ), '', array( 'response'=>500 ) );
         }
@@ -181,7 +182,7 @@ final class TCV_Portable {
     }
 
     /** Page native product identities without materializing the full ID list. */
-    public static function product_page_ids( $scopes, $after, $ceiling, $limit ) {
+    public static function product_page_ids( $scopes, $after, $ceiling, $limit, $category_id = 0 ) {
         global $wpdb;
         $t = TCV_Schema::tables();
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live canonical export, never serve stale assignments.
@@ -191,6 +192,7 @@ final class TCV_Portable {
              AND ((%d=1 AND EXISTS (SELECT 1 FROM %i ov WHERE ov.object_type='product' AND ov.object_id=p.ID))
              OR (%d=1 AND EXISTS (SELECT 1 FROM %i pa WHERE pa.product_id=p.ID))
              OR (%d=1 AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id WHERE tr.object_id=p.ID AND tt.taxonomy='product_tag')))
+             " . self::product_category_clause( $category_id ) . "
              ORDER BY p.ID LIMIT %d",
             $after, $ceiling, (int) in_array( 'product_semantic', $scopes, true ), $t['objects'],
             (int) in_array( 'product_attributes', $scopes, true ), $t['product_att'],
@@ -203,7 +205,7 @@ final class TCV_Portable {
     }
 
     /** Count the selected product rows and freeze the upper identity bound. */
-    public static function product_bounds( $scopes ) {
+    public static function product_bounds( $scopes, $category_id = 0 ) {
         global $wpdb;
         $t = TCV_Schema::tables();
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live bounds of the export, including products assigned by other modules.
@@ -212,7 +214,8 @@ final class TCV_Portable {
              WHERE p.post_type='product'
              AND ((%d=1 AND EXISTS (SELECT 1 FROM %i ov WHERE ov.object_type='product' AND ov.object_id=p.ID))
              OR (%d=1 AND EXISTS (SELECT 1 FROM %i pa WHERE pa.product_id=p.ID))
-             OR (%d=1 AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id WHERE tr.object_id=p.ID AND tt.taxonomy='product_tag')))",
+             OR (%d=1 AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id WHERE tr.object_id=p.ID AND tt.taxonomy='product_tag')))
+             " . self::product_category_clause( $category_id ) . ",
             (int) in_array( 'product_semantic', $scopes, true ), $t['objects'],
             (int) in_array( 'product_attributes', $scopes, true ), $t['product_att'],
             (int) in_array( 'product_tags', $scopes, true )
@@ -232,9 +235,10 @@ final class TCV_Portable {
         }
         $phase = isset( $_POST['phase'] ) ? sanitize_key( wp_unslash( $_POST['phase'] ) ) : '';
         try {
+            $category_id = self::requested_category();
             if ( 'start' === $phase ) {
-                $bounds = self::includes_products( $scopes ) ? self::product_bounds( $scopes ) : array( 'total'=>0, 'ceiling'=>0 );
-                $small = self::build_document( array_diff( $scopes, array( 'product_semantic', 'product_attributes', 'product_tags' ) ) );
+                $bounds = self::includes_products( $scopes ) ? self::product_bounds( $scopes, $category_id ) : array( 'total'=>0, 'ceiling'=>0 );
+                $small = self::build_document( array_diff( $scopes, array( 'product_semantic', 'product_attributes', 'product_tags' ) ), $category_id );
                 $small['manifest']['scope'] = $scopes;
                 $small['manifest']['plugin_version'] = TAXOCOMMERCE_VOCABULARY_PRO_VERSION;
                 $small['manifest']['snapshot_policy'] = 'live_batched_not_transactional';
@@ -250,13 +254,13 @@ final class TCV_Portable {
             $ceiling = isset( $_POST['ceiling'] ) ? absint( $_POST['ceiling'] ) : 0;
             $after = isset( $_POST['after'] ) ? absint( $_POST['after'] ) : 0;
             if ( 'finish' === $phase ) {
-                wp_send_json_success( self::includes_products( $scopes ) ? self::product_bounds( $scopes ) : array( 'total'=>0, 'ceiling'=>0 ) );
+                wp_send_json_success( self::includes_products( $scopes ) ? self::product_bounds( $scopes, $category_id ) : array( 'total'=>0, 'ceiling'=>0 ) );
             }
             if ( 'page' !== $phase || ! self::includes_products( $scopes ) || $after > $ceiling ) {
                 wp_send_json_error( array(), 400 );
             }
-            $ids = self::product_page_ids( $scopes, $after, $ceiling, self::EXPORT_BATCH_SIZE );
-            $rows = self::export_products( $scopes, $ids );
+            $ids = self::product_page_ids( $scopes, $after, $ceiling, self::EXPORT_BATCH_SIZE, $category_id );
+            $rows = self::export_products( $scopes, $ids, $category_id );
             if ( count( $rows ) !== count( $ids ) ) throw new RuntimeException( 'catalog_changed' );
             $json = self::canonical_json( $rows );
             if ( ! is_string( $json ) ) throw new RuntimeException( 'encode_products' );
@@ -266,7 +270,7 @@ final class TCV_Portable {
         }
     }
 
-    public static function build_document( $scopes ) {
+    public static function build_document( $scopes, $category_id = 0 ) {
         $scopes = array_values( array_intersect( self::allowed_scopes(), (array) $scopes ) );
         $sections = array();
 
@@ -274,10 +278,10 @@ final class TCV_Portable {
             $sections['masters'] = self::export_masters();
         }
         if ( in_array( 'product_semantic', $scopes, true ) || in_array( 'product_attributes', $scopes, true ) || in_array( 'product_tags', $scopes, true ) ) {
-            $sections['products'] = self::export_products( $scopes );
+            $sections['products'] = self::export_products( $scopes, null, $category_id );
         }
         if ( in_array( 'category_semantic', $scopes, true ) ) {
-            $sections['categories'] = self::export_categories();
+            $sections['categories'] = self::export_categories( $category_id );
         }
         if ( in_array( 'post_semantic', $scopes, true ) || in_array( 'page_semantic', $scopes, true ) ) {
             $sections['content'] = self::export_content( $scopes );
@@ -295,6 +299,7 @@ final class TCV_Portable {
                 'source_home_url' => home_url( '/' ),
                 'environment'     => function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : '',
                 'scope'           => $scopes,
+                'category_filter' => $category_id ? array( 'category' => self::category_identity( get_term( $category_id, 'product_cat' ) ), 'include_descendants' => true ) : null,
                 'identity_policy' => 'numeric_ids_audit_only',
                 'fingerprint'     => self::fingerprint( $sections ),
                 'counts'          => self::counts( $sections ),
@@ -389,17 +394,17 @@ final class TCV_Portable {
 
     // Portable export, identity resolution and MERGE/MIRROR transactions require the live shared tables; no cross-module cache invalidation exists.
     // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    private static function export_products( $scopes, $selected_ids = null ) {
+    private static function export_products( $scopes, $selected_ids = null, $category_id = 0 ) {
         if ( null === $selected_ids ) {
-            $bounds = self::product_bounds( $scopes );
+            $bounds = self::product_bounds( $scopes, $category_id );
             $out = array();
             $cursor = 0;
             do {
-                $ids = self::product_page_ids( $scopes, $cursor, $bounds['ceiling'], self::EXPORT_BATCH_SIZE );
+                $ids = self::product_page_ids( $scopes, $cursor, $bounds['ceiling'], self::EXPORT_BATCH_SIZE, $category_id );
                 if ( ! $ids ) {
                     break;
                 }
-                $out = array_merge( $out, self::export_products( $scopes, $ids ) );
+                $out = array_merge( $out, self::export_products( $scopes, $ids, $category_id ) );
                 $cursor = end( $ids );
             } while ( count( $ids ) === self::EXPORT_BATCH_SIZE );
             if ( count( $out ) !== $bounds['total'] ) {
@@ -506,14 +511,18 @@ final class TCV_Portable {
 
     // Portable export, identity resolution and MERGE/MIRROR transactions require the live shared tables; no cross-module cache invalidation exists.
     // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    private static function export_categories() {
+    private static function export_categories( $category_id = 0 ) {
         global $wpdb;
         $t = TCV_Schema::tables();
         $ids = (array) $wpdb->get_col(
             $wpdb->prepare( "SELECT DISTINCT object_id FROM %i WHERE object_type='product_cat' ORDER BY object_id", $t['objects'] )
         );
         $out = array();
+        $allowed_ids = self::category_ids( $category_id );
         foreach ( $ids as $term_id ) {
+            if ( $category_id && ! in_array( absint( $term_id ), $allowed_ids, true ) ) {
+                continue;
+            }
             $term = get_term( absint( $term_id ), 'product_cat' );
             if ( ! $term || is_wp_error( $term ) ) {
                 continue;
