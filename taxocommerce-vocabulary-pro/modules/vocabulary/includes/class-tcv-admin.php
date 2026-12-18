@@ -287,7 +287,7 @@ final class TCV_Admin {
             $payload = json_decode( (string) ( $r['payload_json'] ?? '' ), true );
             $conflict = is_array( $payload ) && 'conflicts_with_existing_value' === ( $payload['evidence']['reason'] ?? '' );
             $can_approve = ! $conflict && in_array( $r['state'], array( 'safe', 'review', 'derived' ), true )
-                && ( absint( $r['vocabulary_id'] ) > 0 || 0 === strpos( (string) $r['semantic_group'], 'attribute:' ) );
+                && ( absint( $r['vocabulary_id'] ) > 0 || 0 === strpos( (string) $r['semantic_group'], 'attribute:' ) || TCV_Classifier::is_discovered( $payload ) );
             echo '<td>';
             if ( $can_approve ) {
                 echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';

@@ -1,3 +1,7 @@
+## [0.1.35] — 2026-12-18 — Descubrimiento independiente del Clasificador (#3726)
+
+* Classifier (#3726): discover reviewable concepts and structured technical fields independently of the canonical master; explicit approval creates missing definitions or controlled values, reuses compatible active records and preserves existing assignments. Source evidence, immutable report matching, and existing automatic Auditor restrictions remain intact.
+
 ## [0.1.34] — 2026-12-16 — Parada desde Clasificador (#3719)
 
 * Classifier (#3719): expose a run-bound Stop control when an active audit/improvement blocks classification. Reuse cancellation, preserve committed progress and prevent stale worker snapshots from reviving a stopped run.
