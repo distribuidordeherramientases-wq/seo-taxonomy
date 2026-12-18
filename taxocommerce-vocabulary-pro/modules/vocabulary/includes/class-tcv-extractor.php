@@ -523,7 +523,7 @@ final class TCV_Extractor {
                 }
             }
         }
-        if ( ! preg_match( '/^[\p{L}][\p{L}\p{N} /+_-]{1,79}$/uD', $label ) ) {
+        if ( ! preg_match( '/^[\p{L}][\p{L}\p{N} \/+_-]{1,79}$/uD', $label ) ) {
             return null;
         }
         return array( 'group' => $group, 'vocabulary_id' => 0, 'label' => $label, 'confidence' => 0.9,
