@@ -118,6 +118,7 @@ if ( 'cli-server' === PHP_SAPI ) {
         if ( 'fixture' !== ( $_POST['_wpnonce'] ?? '' ) ) { throw new RuntimeException( 'Missing fixture nonce.' ); }
     }
     function wp_nonce_field( $action ) { echo '<input type="hidden" name="_wpnonce" value="fixture">'; }
+    function wp_dropdown_categories( $args ) { echo '<select name="' . esc_attr( $args['name'] ) . '"><option value="0">Todas las categorías</option></select>'; }
     function wp_unslash( $value ) { return $value; }
     function absint( $value ) { return abs( (int) $value ); }
     function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $value ) ); }
@@ -268,6 +269,7 @@ try {
     );
     $render = tcvp_request( $address, 'render' );
     tcvp_check( false !== strpos( $render['html'], 'Simular importación' ) && array() === $render['events'], 'Rendering must not analyze, lock or write the catalogue.' );
+    tcvp_check( false !== strpos( $render['html'], 'name="export_category_id"' ), 'Portable export shows the WooCommerce category filter.' );
 
     $missing = tcvp_request( $address, 'normal', $document, 'apply' );
     tcvp_check( 'error' === tcvp_status( $missing )['tcv_status'] && ! tcvp_events( $missing, 'write' ), 'Apply without a preview must not write.' );

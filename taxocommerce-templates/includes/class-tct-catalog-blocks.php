@@ -5,7 +5,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-final class TCT_Catalog_Blocks {
+final class TaxoCommerce_Templates_Catalog_Blocks {
     private $state;
     private $term;
     private $device;
@@ -35,7 +35,7 @@ final class TCT_Catalog_Blocks {
                 return wp_get_attachment_image( absint( get_term_meta( $this->term->term_id, 'thumbnail_id', true ) ), 'large' );
             case 'body_excerpt':
             case 'body_content':
-                return wp_kses_post( term_description( $this->term->term_id, 'product_cat' ) );
+                return wp_kses_post( term_description( $this->term->term_id ) );
             case 'body_product_filter':
                 if ( ! is_array( $this->state ) ) { return ''; }
                 ob_start();
@@ -72,3 +72,4 @@ final class TCT_Catalog_Blocks {
         return null;
     }
 }
+

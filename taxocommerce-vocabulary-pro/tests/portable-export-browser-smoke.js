@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const crypto=require('node:crypto');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../modules/vocabulary/assets/portable-export.js'),'utf8');
-async function run(total, mode) {
+async function run(total, mode, categoryId = '0') {
     const status={textContent:''}, progress={hidden:true,removeAttribute(){}}, submit={disabled:false}, cancel={hidden:true,addEventListener(){},textContent:'Cancel'};
     const scopes=['masters','product_semantic','product_attributes','product_tags','category_semantic','post_semantic','page_semantic'];
     let handler,blob,clicked=0,calls=0;
@@ -12,7 +12,7 @@ async function run(total, mode) {
         querySelector(selector){return selector==='progress'?progress:selector==='[role="status"]'?status:selector==='[data-export-cancel]'?cancel:submit;},
         addEventListener(name,fn){handler=fn;}};
     class Data {
-        constructor(node){this.data=node?[['_wpnonce','fixture'],...scopes.map(s=>['scope[]',s])]:[];}
+        constructor(node){this.data=node?[['_wpnonce','fixture'],['export_category_id',categoryId],...scopes.map(s=>['scope[]',s])]:[];}
         append(k,v){this.data.push([k,v]);}
         set(k,v){this.data=this.data.filter(x=>x[0]!==k);this.append(k,v);}
         get(k){return this.data.find(x=>x[0]===k)?.[1];}
@@ -23,7 +23,7 @@ async function run(total, mode) {
         FormData:Data,AbortController,Blob,Uint8Array,URL:{createObjectURL(b){blob=b;return 'blob:fixture';},revokeObjectURL(){}},
         window:{crypto:crypto.webcrypto,setTimeout(){}},fetch:async(url,options)=>{
             const data=options.body,phase=data.get('phase');
-            assert.equal(data.get('_wpnonce'),'fixture');assert.equal(data.get('action'),'tcv_portable_export_batch');
+            assert.equal(data.get('_wpnonce'),'fixture');assert.equal(data.get('action'),'tcv_portable_export_batch');assert.equal(data.get('export_category_id'),categoryId);
             assert.deepEqual(data.getAll('scope[]'),scopes);
             let result;
             if(phase==='start')result={total,ceiling:total,batch_size:100,products:true,document:{schema:{name:'taxocommerce_vocabulary_portable',version:1},manifest:{counts:{products:total}}},sections:{masters:'{"vocabulary":[]}',categories:'[]',content:'[]'}};
@@ -48,4 +48,4 @@ async function run(total, mode) {
     assert.equal(doc.manifest.fingerprint,crypto.createHash('sha256').update(JSON.stringify(doc.sections)).digest('hex'));
     assert.equal(calls,Math.floor(total/100)+1);
 }
-(async()=>{await run(28580);await run(0);await run(200);await run(201,'http_error');await run(201,'duplicate');await run(201,'changed');console.log('Portable browser export, fingerprint, full catalogue and failure guards: PASS');})().catch(error=>{console.error(error);process.exit(1);});
+(async()=>{await run(28580);await run(0);await run(123,'', '12');await run(200);await run(201,'http_error');await run(201,'duplicate');await run(201,'changed');console.log('Portable browser export, fingerprint, full catalogue and failure guards: PASS');})().catch(error=>{console.error(error);process.exit(1);});

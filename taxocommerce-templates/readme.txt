@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.70
+Stable tag: 0.4.71
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Register WordPress and WooCommerce request templates, maintain SEO role assignme
 
 The affiliate route accepts explicit external-product template assignments independently of the direct-sale route. Existing unassigned affiliate requests retain their previous rendering. Saved desktop and mobile layouts can be copied between designs and markets without changing routing or activation. Shared product and category contexts reduce duplicate code while preserving the existing market and device presentations.
 
-The routing screen is the single inventory, including WooCommerce fragments and the affiliate route even before assignment. Open existing designs or create independent drafts directly from a route. The Designer retains the FRONT composer and PHP library. Visual module drafts do not replace public PHP rendering automatically. For affiliate designs using template-affiliate.php, administrators may explicitly publish the order and visibility of the supported product body blocks for the selected market and device. The product hero, navigation, footer and legal disclosures remain intact. Disable or restore a publication without deleting the draft. Existing international pilot views currently support description and technical specifications. Open Edit body from any saved template design to prepare an independent country/device body layout using the shared row/column and style editor. Drafts remain separate from publication. Built-in static FRONT designs support explicit body publication, rollback and disable; other body families retain their existing renderers and draft-only editor. The original commercial FRONT PHP remains available as fallback only when no applicable body is published. With an active published FRONT, the router selects the independent fixed PHP shell before legacy PHP, including for a posts homepage. Each explicit publication writes two JSON files in the WordPress uploads directory under taxocommerce-templates/published-front/<design hash>/<market>/, with immutable SHA-256 names and an atomic database pointer. The editor shows the publication source: json, database_legacy (0.4.68 snapshot) or database_recovery (file missing or invalid; current valid database snapshot used). Republish to create or repair the device files. Draft saves do not change them. The independent shell preserves published header and footer, native WordPress hooks and site structured data; unpublished header/footer use neutral site identification. With a posts homepage, title/excerpt use site name/description. Optional empty blocks stay empty. A device-aware page cache is required if the site caches public responses.
+The routing screen is the single inventory, including WooCommerce fragments and the affiliate route even before assignment. Open existing designs or create independent drafts directly from a route. The Designer retains the FRONT composer and PHP library. Visual module drafts do not replace public PHP rendering automatically. For affiliate designs using template-affiliate.php, administrators may explicitly publish the order and visibility of the supported product body blocks for the selected market and device. The product hero, navigation, footer and legal disclosures remain intact. Disable or restore a publication without deleting the draft. Existing international pilot views currently support description and technical specifications. Open Edit body from any saved template design to prepare an independent country/device body layout using the shared row/column and style editor. Drafts remain separate from publication. Built-in FRONT, WooCommerce product-category and product designs using the corresponding integrated PHP files support explicit body publication, rollback and disable. Other body families retain their existing renderers and draft-only editor. The original commercial FRONT PHP remains available as fallback only when no applicable body is published. With an active published FRONT, the router selects the independent fixed PHP shell before legacy PHP, including for a posts homepage. Each explicit publication writes two JSON files in the WordPress uploads directory under taxocommerce-templates/published-front/<design hash>/<market>/, with immutable SHA-256 names and an atomic database pointer. The editor shows the publication source: json, database_legacy (0.4.68 snapshot) or database_recovery (file missing or invalid; current valid database snapshot used). Republish to create or repair the device files. Draft saves do not change them. The independent shell preserves published header and footer, native WordPress hooks and site structured data; unpublished header/footer use neutral site identification. With a posts homepage, title/excerpt use site name/description. Optional empty blocks stay empty. A device-aware page cache is required if the site caches public responses.
 
 TaxoCommerce Templates is a standalone request-template routing and management plugin for WordPress and WooCommerce. It supports three areas:
 
@@ -86,6 +86,9 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.71 =
+* Publish the visual product body with independent desktop/mobile JSON, native WooCommerce blocks, optional supplier images and technical attributes, and explicit shortcodes. The published stock alert uses the current site name and admin email (filter taxocommerce_templates_stock_alert_recipient); legacy PHP is unchanged. Unpublished products and higher-priority affiliate/pilot routes retain their previous rendering. #3722.
 
 = 0.4.70 =
 * Añade el elemento visual Filtros de productos a categorías WooCommerce, con publicación explícita y estado compartido con resultados, ordenación y paginación. Mantiene FRONT y categorías sin publicación. #3703.
@@ -249,4 +252,5 @@ Both guides are read-only, administrator-only, and ship inside the standalone pl
 == Local plugin information ==
 
 The developer information panel shows only bundled `Description` metadata and an outbound `Plugin URI` link. No external request is made.
+
 

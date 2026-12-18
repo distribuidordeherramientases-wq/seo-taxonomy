@@ -2768,6 +2768,10 @@ if (!function_exists('dht_template_dependiente_page_url')) {
 if (!function_exists('dht_template_render_dependiente_cta')) {
     function dht_template_render_dependiente_cta($context = '', $variant = 'context')
     {
+        // Product templates must not advertise an unavailable optional service.
+        if ('product' === $variant && !shortcode_exists('taxocommerce_dependiente_moderno') && !shortcode_exists('taxocommerce_dependiente_productos') && !shortcode_exists('taxocommerce_dependiente')) {
+            return;
+        }
         $context = trim(wp_strip_all_tags((string) $context));
         $variant = sanitize_html_class((string) $variant);
         $url = dht_template_dependiente_page_url();

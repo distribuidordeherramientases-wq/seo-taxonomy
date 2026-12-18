@@ -383,6 +383,154 @@ final class TCV_Extractor {
     }
 
 
+
+    /**
+     * Independent review-only discovery. Named fields are evidence, not
+     * master records. Do not copy variable or contradictory values.
+     */
+    public static function review_fields( $context ) {
+        $definitions = array(
+            'tension' => array( 'Voltage', 'voltaje', 'tension', 'spannung', 'tension electrique', 'spanning', 'voltage' ),
+            'potencia' => array( 'Power', 'potencia', 'power', 'rated power', 'puissance', 'leistung', 'vermogen' ),
+            'capacidad' => array( 'Capacity', 'capacidad', 'capacity', 'capacite', 'kapazitat', 'inhoud' ),
+            'frecuencia' => array( 'Frequency', 'frecuencia', 'frequency', 'frequence', 'frequenz', 'frequentie' ),
+            'peso' => array( 'Weight', 'peso', 'weight', 'net weight', 'poids', 'gewicht' ),
+            'longitud' => array( 'Length', 'longitud', 'largo', 'length', 'longueur', 'lange', 'lengte' ),
+            'anchura' => array( 'Width', 'anchura', 'ancho', 'width', 'largeur', 'breite', 'breedte' ),
+            'altura' => array( 'Height', 'altura', 'alto', 'height', 'hauteur', 'hohe', 'hoogte' ),
+            'material' => array( 'Material', 'material', 'materiau', 'werkstoff', 'materiaal' ),
+            'capacidad_bateria' => array( 'Battery capacity', 'capacidad de bateria', 'battery capacity', 'capacite batterie', 'akkukapazitat', 'accucapaciteit' ),
+            'temperatura' => array( 'Temperature', 'temperatura', 'temperature', 'temperatur' ),
+            'presion' => array( 'Pressure', 'presion', 'pressure', 'pression', 'druck', 'druk' ),
+        );
+        $by_name = array();
+        foreach ( $definitions as $key => $names ) {
+            foreach ( $names as $name ) {
+                $by_name[ self::normalize( $name ) ] = $key;
+            }
+        }
+        $fields = array();
+        $blocked = array();
+        $add = static function ( $name, $value, $source ) use ( &$fields, &$blocked, $by_name, $definitions ) {
+            $name = trim( sanitize_text_field( $name ) );
+            $value = trim( sanitize_text_field( $value ) );
+            $normalized = self::normalize( $name );
+            if ( ! preg_match( '/^[\p{L}][\p{L}\p{N} ()\/_-]{1,59}$/uD', $name ) ||
+                '' === $value || mb_strlen( $value, 'UTF-8' ) > 100 ||
+                preg_match( '/^(?:sku|model|modelo|brand|marca|manufacturer|supplier|price|precio|stock|shipping|description|title|type|tipo|product type|item model number|ean|upc|url|warranty|garantia|package contents)$/iD', $normalized ) ||
+                preg_match( '/https?:|[<>]|\b(?:or|oder|ou|o)\b/i', $value ) ) {
+                return;
+            }
+            $key = $by_name[ $normalized ] ?? str_replace( '-', '_', sanitize_title( $name ) );
+            if ( '' === $key || strlen( $key ) > 80 || isset( $blocked[ $key ] ) ) {
+                return;
+            }
+            $field = array( 'slug' => $key, 'name' => $definitions[ $key ][0] ?? $name, 'value' => $value,
+                'type' => 'texto', 'unit' => '', 'source' => $source, 'field' => $name, 'raw' => $value );
+            if ( preg_match( '/^([0-9]{1,14}(?:[.,][0-9]{1,6})?)\s*(V|W|kW|Hz|kHz|mAh|Ah|mL|L|gal|qt|kg|g|lb|oz|mm|cm|m|in|ft|psi|bar|MPa|°C|°F|rpm|N·m|dB)$/iuD', $value, $match ) ) {
+                $field['type'] = 'numero';
+                $field['value'] = str_replace( ',', '.', $match[1] );
+                $field['unit'] = $match[2];
+            }
+            if ( isset( $fields[ $key ] ) && ( self::normalize( $fields[ $key ]['value'] ) !== self::normalize( $field['value'] ) ||
+                self::normalize( $fields[ $key ]['unit'] ) !== self::normalize( $field['unit'] ) ) ) {
+                unset( $fields[ $key ] );
+                $blocked[ $key ] = true;
+                return;
+            }
+            if ( ! isset( $fields[ $key ] ) ) {
+                $fields[ $key ] = $field;
+            }
+        };
+        foreach ( (array) ( $context['native_pairs'] ?? array() ) as $pair ) {
+            $name = (string) ( $pair['name'] ?? '' );
+            $key = $by_name[ self::normalize( $name ) ] ?? str_replace( '-', '_', sanitize_title( $name ) );
+            if ( empty( $pair['single'] ) || 1 !== count( $pair['values'] ?? array() ) ) {
+                $blocked[ $key ] = true;
+                unset( $fields[ $key ] );
+                continue;
+            }
+            $add( $name, (string) $pair['values'][0], 'native_named_attribute' );
+        }
+        foreach ( array( 'excerpt', 'content' ) as $source ) {
+            $raw = $context['raw'][ $source ] ?? '';
+            // Respect explicit specification boundaries, including table cells.
+            $raw = preg_replace( '~</(?:td|th)>\s*<(?:td|th)\b[^>]*>~i', ': ', $raw );
+            $raw = preg_replace( '~</(?:li|p|tr|div)>|<br\s*/?>~i', "\n", $raw );
+            $raw = html_entity_decode( wp_strip_all_tags( $raw ), ENT_QUOTES, 'UTF-8' );
+            foreach ( preg_split( '/[\r\n;]+/u', $raw ) as $line ) {
+                if ( preg_match( '/^\s*([\p{L}][\p{L}\p{N} ()\/_-]{1,59})\s*[:=]\s*([^:\r\n]{1,100})\s*$/uD', $line, $match ) ) {
+                    $name = self::normalize( $match[1] );
+                    // Arbitrary specification names are supported when the
+                    // value is a quantity; free text needs a known field name.
+                    if ( isset( $by_name[ $name ] ) || preg_match( '/^\s*\d+(?:[.,]\d+)?\s*[\p{L}°·]+\s*$/uD', $match[2] ) ) {
+                        $add( $match[1], $match[2], $source );
+                    }
+                }
+            }
+        }
+        // Unambiguous units in the identity itself can stand without a name.
+        $title = $context['raw']['title'] ?? '';
+        foreach ( array( 'Voltage' => 'V', 'Power' => 'kW|W', 'Frequency' => 'Hz|kHz', 'Battery capacity' => 'mAh|Ah' ) as $name => $units ) {
+            if ( preg_match_all( '/(?<![\d.,-])(\d+(?:[.,]\d+)?)\s*(' . $units . ')\b/iu', $title, $matches, PREG_SET_ORDER ) ) {
+                foreach ( $matches as $match ) {
+                    $add( $name, $match[1] . ' ' . $match[2], 'title' );
+                }
+            }
+        }
+        return $fields;
+    }
+
+    /** Explicit identity candidates, independent of the canonical table. */
+    public static function review_identity( $group, $context ) {
+        $names = array(
+            'tipo' => array( 'tipo', 'type', 'product type', 'type de produit', 'produkttyp', 'producttype' ),
+            'subtipo' => array( 'subtipo', 'subtype', 'sous type', 'untertyp' ),
+            'aplicacion' => array( 'aplicacion', 'application', 'intended use', 'anwendung', 'toepassing' ),
+            'rol' => array( 'rol', 'role', 'function', 'funktion' ),
+            'plataforma' => array( 'plataforma', 'platform', 'plateforme', 'plattform' ),
+        );
+        $field = self::native_field( $names[ $group ] ?? array(), $context );
+        $label = $field['value'] ?? '';
+        $source = 'native_named_attribute';
+        if ( '' === $label && 'tipo' === $group ) {
+            $title = wp_strip_all_tags( $context['raw']['title'] ?? '' );
+            $parts = preg_split( '/\s+(?:for|with|compatible with|para|con|pour|avec|fur|mit|voor|met)\s+|[,;|]/iu', $title, 2 );
+            $identity = trim( $parts[0] ?? '' );
+            // Generic product identity phrases; do not infer a type from a
+            // compatible accessory or from individual overlapping tokens.
+            $patterns = array(
+                'Ice maker' => 'ice maker(?: machine)?|ice machine',
+                'Deep fryer' => 'deep fryer',
+                'Food warmer' => 'food warmer',
+                'Immersion blender' => 'immersion blender',
+                'Electric griddle' => 'electric griddle',
+                'Electric cooktop' => 'electric cooktop',
+                'Rotisserie grill' => 'rotisserie grill',
+                'Meat grinder' => 'meat grinder',
+                'Vacuum sealer bags' => 'vacuum sealer bags',
+                'Vacuum sealer' => 'vacuum sealer',
+                'Coffee percolator' => 'percolator coffee pot|coffee percolator',
+                'Refrigerator' => 'refrigerator',
+                'Food mixer' => 'food mixer',
+            );
+            foreach ( $patterns as $concept => $pattern ) {
+                if ( preg_match( '/\b(?:' . $pattern . ')\b/iu', $identity ) &&
+                    ! preg_match( '/\b(?:replacement|spare|accessor(?:y|ies)|parts?|cover|filter|soporte|repuesto)\b/iu', $identity ) ) {
+                    $label = $concept;
+                    $source = 'title';
+                    break;
+                }
+            }
+        }
+        if ( ! preg_match( '/^[\p{L}][\p{L}\p{N} \/+_-]{1,79}$/uD', $label ) ) {
+            return null;
+        }
+        return array( 'group' => $group, 'vocabulary_id' => 0, 'label' => $label, 'confidence' => 0.9,
+            'state' => 'review', 'new_term' => true,
+            'evidence' => array( 'source' => $source, 'reason' => 'missing_canonical_term', 'discovery_policy' => 'explicit_identity_v1' ) );
+    }
+
     /**
      * Detect a missing canonical concept, following the old novelty guard:
      * only one review proposal, never create a vocabulary term automatically.
@@ -402,7 +550,7 @@ final class TCV_Extractor {
             }
             $candidate = preg_replace( '/^(?:set|juego|pack|lote)\s+de\s+\d+\s+/iu', '', $candidate );
             $candidate = preg_replace( '/^(?:kit|set|juego|pack)\s+/iu', '', $candidate );
-            $parts = preg_split( '/\s*[;,|]\s*|\s+[–—]\s+|\s+(?:con|para|hasta|incluye)\s+/iu', $candidate, 2 );
+            $parts = preg_split( '/\s*[;,|]\s*|\s+[–—]\s+|\s+(?:con|para|hasta|incluye|with|for|up to|includes|pour|avec|mit|für|voor|met)\s+/iu', $candidate, 2 );
             $candidate = isset( $parts[0] ) ? $parts[0] : '';
             $candidate = preg_replace( '/\s+\d+(?:[.,]\d+)?\s*(?:mm|cm|kg|v|w|kw|ah|nm|rpm)\b.*$/iu', '', $candidate );
         } elseif ( 'plataforma' === $group ) {
