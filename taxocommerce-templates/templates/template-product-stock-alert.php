@@ -232,3 +232,4 @@ if (!function_exists('dht_render_stock_alert_form')) {
 }
 
 dht_handle_stock_alert_request();
+

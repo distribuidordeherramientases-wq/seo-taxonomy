@@ -545,3 +545,4 @@ final class TCT_Designs {
         echo '</tbody></table>';
     }
 }
+

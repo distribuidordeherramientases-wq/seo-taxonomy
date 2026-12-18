@@ -7,7 +7,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-final class TCT_Product_Blocks {
+final class TaxoCommerce_Templates_Product_Blocks {
     private $product;
     private $market;
 
@@ -316,6 +316,7 @@ final class TCT_Product_Blocks {
     /** Preserve native product form hooks and globals for WooCommerce extensions. */
     private function native( $callback ) {
         $previous = $GLOBALS['product'] ?? null;
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Standard WooCommerce product template context, not a plugin-defined global.
         $GLOBALS['product'] = $this->product;
         ob_start();
         try {
@@ -323,6 +324,7 @@ final class TCT_Product_Blocks {
             return (string) ob_get_contents();
         } finally {
             ob_end_clean();
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Restore WooCommerce's standard global context.
             $GLOBALS['product'] = $previous;
         }
     }

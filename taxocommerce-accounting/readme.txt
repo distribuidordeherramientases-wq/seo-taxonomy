@@ -5,13 +5,16 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.37
+Stable tag: 0.1.38
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Independent WooCommerce fiscal register with purchase invoices, monthly VAT estimates and internal exports.
 
 == Description ==
+
+The Accounting administrator screen includes a consistent TaxoCommerce heading, a collapsible version history and separate user and technical documentation tabs. These guides are read-only and do not change accounting records.
+
 
 TaxoCommerce Accounting records fiscal data without changing WooCommerce orders, customers, supplier catalogues or invoice generation.
 

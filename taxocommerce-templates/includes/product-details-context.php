@@ -74,7 +74,7 @@ $supplier_stock = dht_supplier_product_stock_state($product_id);
 $supplier_out_of_stock = !empty($supplier_stock['is_out_of_stock']);
 
 require_once __DIR__ . '/class-tct-product-blocks.php';
-$external_images = TCT_Product_Blocks::external_images( $product_id );
+$external_images = TaxoCommerce_Templates_Product_Blocks::external_images( $product_id );
 
 /*
  * Etiquetas visibles de la ficha.
@@ -126,4 +126,4 @@ foreach ($product_category_terms as $product_category_term) {
 }
 $classification_category_terms = array_values($classification_category_terms);
 
-$product_specifications = TCT_Product_Blocks::specifications( $product, $taxocommerce_templates_product_labels_en );
+$product_specifications = TaxoCommerce_Templates_Product_Blocks::specifications( $product, $taxocommerce_templates_product_labels_en );

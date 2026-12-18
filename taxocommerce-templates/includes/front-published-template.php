@@ -26,6 +26,7 @@ if ( TCT_Body_Publication::category_route( $taxocommerce_templates_front['route'
 }
 if ( TCT_Body_Publication::product_route( $taxocommerce_templates_front['route'] ) ) {
     // WooCommerce templates and extension hooks use the queried global product.
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Standard WooCommerce product template context, not a plugin-defined global.
     $GLOBALS['product'] = wc_get_product( $taxocommerce_templates_front['id'] );
     wp_enqueue_script( 'wc-single-product' );
     // The stock alert handler redirects before output. Load it only when the
@@ -84,3 +85,4 @@ echo TCT_Body_Publication::render( $taxocommerce_templates_front['layout'], $tax
 <?php wp_footer(); ?>
 </body>
 </html>
+

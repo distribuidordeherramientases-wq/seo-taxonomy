@@ -263,3 +263,4 @@ final class TaxoCommerce_Templates_Body_Editor {
         exit;
     }
 }
+

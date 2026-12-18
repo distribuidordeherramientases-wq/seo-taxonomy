@@ -383,14 +383,14 @@ final class TCT_Body_Publication {
         $catalog = null;
         if ( self::category_route( $route ) ) {
             require_once __DIR__ . '/class-tct-catalog-blocks.php';
-            $catalog = new TCT_Catalog_Blocks( $id, $device, $layout );
+            $catalog = new TaxoCommerce_Templates_Catalog_Blocks( $id, $device, $layout );
         }
         $product_blocks = null;
         if ( self::product_route( $route ) ) {
             require_once __DIR__ . '/class-tct-product-blocks.php';
             $product = wc_get_product( $id );
             if ( $product instanceof WC_Product ) {
-                $product_blocks = new TCT_Product_Blocks( $product, $market );
+                $product_blocks = new TaxoCommerce_Templates_Product_Blocks( $product, $market );
             }
         }
         if ( $product_blocks ) {
@@ -420,3 +420,4 @@ final class TCT_Body_Publication {
         return $html . '</div></main>';
     }
 }
+
