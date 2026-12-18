@@ -1,3 +1,7 @@
+## 2026-12-17 - Accounting 0.1.38 (#3724)
+
+- Estandariza cabecera e historial visual de Accounting, añade manual de usuario y manual técnico en pestañas independientes y corrige documentación desactualizada; no modifica asientos, impuestos, conciliaciones ni datos almacenados. PR y despliegue exclusivo de pruebas.
+
 ## 2026-12-16 - Regresión de publicador SVN (#3710)
 
 - Corregir la prueba de autorización del publicador SVN para validar las tres listas reales (autorización manual, empaquetado y publicación) y evitar el fallo `AssertionError: 3 != 2` antes de contactar con SVN. Sin cambios en los plugins ni publicación automática.

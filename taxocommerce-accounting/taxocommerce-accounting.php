@@ -2,7 +2,8 @@
 /**
  * Plugin Name: TaxoCommerce Accounting
  * Description: Independent WooCommerce fiscal register, purchase expenses, monthly VAT summaries and safe data exports.
- * Version: 0.1.37
+ * Version: 0.1.38
+ * Release Date: 2026-12-17
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -14,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCA_VERSION', '0.1.37' );
+define( 'TCA_VERSION', '0.1.38' );
 define( 'TCA_DB_VERSION', '10' );
 define( 'TCA_OPTION', 'tca_settings_v1' );
 // Prefer official WordPress language packs; load bundled MO only as a fallback.
@@ -44,6 +45,7 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-review-navigation
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-status-colors.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-advisor-pack.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-tca-advisor-mail.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/admin-guides.php';
 
 /** Own data; no dependency on any TaxoCommerce module. */
 function tca_table() {
@@ -1032,7 +1034,7 @@ function tca_admin() {
         'summary' => 'Summary', 'sales' => 'Sales', 'received' => 'Received invoices',
         'expenses' => 'Expenses', 'assets' => 'Assets', 'intra' => 'Intra-EU',
         'hacienda' => 'Hacienda', 'treasury' => 'Treasury', 'exports' => 'Exports', 'settings' => 'Settings',
-        'autocheck' => 'Autocheck', 'manual' => 'Manual',
+        'autocheck' => 'Autocheck', 'manual' => 'User manual', 'technical' => 'Technical manual',
     );
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab/year filters.
     $tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'summary';
@@ -1049,8 +1051,20 @@ function tca_admin() {
     $tab_statuses['treasury'] = TCA_Status_Colors::treasury_for_year(
         $year, $rows, $paid_by_id, count( $rows ) >= 400
     );
-    echo '<div class="wrap tca-accounting-admin"><h1>' . esc_html__( 'TaxoCommerce Accounting', 'taxocommerce-accounting' ) . ' <small>v' . esc_html( TCA_VERSION ) . '</small></h1>';
-    echo '<p>' . esc_html__( 'Fiscal register, VAT review, supplier invoices and export. No tax return is filed automatically.', 'taxocommerce-accounting' ) . '</p>';
+    echo '<div class="wrap tca-accounting-admin">';
+    echo '<header class="tca-family-hero"><span class="tca-family-emblem dashicons dashicons-calculator" aria-hidden="true"></span>';
+    echo '<div class="tca-family-summary"><p class="tca-family-eyebrow">TaxoCommerce</p><h1>' . esc_html__( 'TaxoCommerce Accounting', 'taxocommerce-accounting' ) . '</h1>';
+    echo '<p>' . esc_html__( 'Fiscal register, VAT review, supplier invoices and export. No tax return is filed automatically.', 'taxocommerce-accounting' ) . '</p></div>';
+    $history_file = plugin_dir_path( __FILE__ ) . 'CHANGELOG.md';
+    echo '<div class="tca-family-history">';
+    if ( is_readable( $history_file ) ) {
+        $history = file_get_contents( $history_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a bundled local changelog only.
+        if ( is_string( $history ) && '' !== trim( $history ) ) {
+            echo '<details><summary>' . esc_html__( 'Version history and improvements', 'taxocommerce-accounting' ) . '</summary><pre>' . esc_html( $history ) . '</pre></details>';
+        }
+    }
+    echo '</div><div class="tca-family-meta"><strong>' . esc_html__( 'Version', 'taxocommerce-accounting' ) . ' ' . esc_html( TCA_VERSION ) . '</strong>';
+    echo '<span>' . esc_html__( 'Last updated', 'taxocommerce-accounting' ) . ': 2026-12-17</span></div></header>';
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice key.
     $notice = isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
     if ( $notice ) {
@@ -1265,12 +1279,10 @@ function tca_admin() {
         echo '</table><p>' . esc_html__( 'Failure of draft/review checks means fiscal data needs validation, not that the plugin runtime has failed.', 'taxocommerce-accounting' ) . '</p>';
         $autocheck_url = wp_nonce_url( add_query_arg( array( 'action' => 'tca_autocheck_download', 'year' => $year ), admin_url( 'admin-post.php' ) ), 'tca_autocheck_download' );
         echo '<p><a class="button button-secondary" href="' . esc_url( $autocheck_url ) . '">' . esc_html__( 'Download Autocheck JSON', 'taxocommerce-accounting' ) . '</a></p>';
-    } else {
-        echo '<h2>' . esc_html__( 'User guide', 'taxocommerce-accounting' ) . '</h2>';
-        echo '<p>' . esc_html__( '1. Set the start date; 2. import paid WooCommerce orders page by page; 3. enter actual supplier invoices and expenses; 4. verify tax classification and the issued invoice before validating an entry; 5. review months and export the ledger for your accountant.', 'taxocommerce-accounting' ) . '</p>';
-        echo '<h2>' . esc_html__( 'Developer guide', 'taxocommerce-accounting' ) . '</h2>';
-        echo '<p>' . esc_html__( 'All records live in a dedicated WordPress-prefix table, with unique source/source_id keys. Imports use WooCommerce WC_Order APIs and never change orders. No TaxoCommerce sibling is required. Validated entries are immutable; corrections need a new adjustment record in a later version.', 'taxocommerce-accounting' ) . '</p>';
-        echo '<p>' . esc_html__( 'Supplier PDF originals can be attached to saved purchase and expense rows. Downloads require WordPress authentication. The files are encrypted at rest using the current site salts; preserve those salts in backups. CSV/JSON exports do not include PDFs.', 'taxocommerce-accounting' ) . '</p>';
+    } elseif ( 'manual' === $tab ) {
+        tca_render_user_manual();
+    } elseif ( 'technical' === $tab ) {
+        tca_render_technical_manual();
     }
     echo '</div></div>';
 }
