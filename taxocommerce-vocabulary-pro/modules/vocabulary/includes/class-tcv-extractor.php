@@ -388,7 +388,7 @@ final class TCV_Extractor {
      * Independent review-only discovery. Named fields are evidence, not
      * master records. Do not copy variable or contradictory values.
      */
-    public static function review_fields( $context ) {
+    public static function review_fields( $context, $attributes = array() ) {
         $definitions = array(
             'tension' => array( 'Voltage', 'voltaje', 'tension', 'spannung', 'tension electrique', 'spanning', 'voltage' ),
             'potencia' => array( 'Power', 'potencia', 'power', 'rated power', 'puissance', 'leistung', 'vermogen' ),
@@ -409,9 +409,17 @@ final class TCV_Extractor {
                 $by_name[ self::normalize( $name ) ] = $key;
             }
         }
+        $master_types = array();
+        foreach ( $attributes as $attribute ) {
+            $key = str_replace( '-', '_', (string) $attribute['slug'] );
+            $master_types[ $key ] = $attribute['tipo'];
+            foreach ( array( $attribute['nombre'], str_replace( array( '-', '_' ), ' ', $attribute['slug'] ) ) as $name ) {
+                $by_name[ self::normalize( $name ) ] = $key;
+            }
+        }
         $fields = array();
         $blocked = array();
-        $add = static function ( $name, $value, $source ) use ( &$fields, &$blocked, $by_name, $definitions ) {
+        $add = static function ( $name, $value, $source ) use ( &$fields, &$blocked, $by_name, $definitions, $master_types ) {
             $name = trim( sanitize_text_field( $name ) );
             $value = trim( sanitize_text_field( $value ) );
             $normalized = self::normalize( $name );
@@ -431,6 +439,10 @@ final class TCV_Extractor {
                 $field['type'] = 'numero';
                 $field['value'] = str_replace( ',', '.', $match[1] );
                 $field['unit'] = $match[2];
+            }
+            if ( 'numero' === ( $master_types[ $key ] ?? '' ) && preg_match( '/^\d+(?:[.,]\d+)?$/D', $value ) ) {
+                $field['type'] = 'numero';
+                $field['value'] = str_replace( ',', '.', $value );
             }
             if ( isset( $fields[ $key ] ) && ( self::normalize( $fields[ $key ]['value'] ) !== self::normalize( $field['value'] ) ||
                 self::normalize( $fields[ $key ]['unit'] ) !== self::normalize( $field['unit'] ) ) ) {
