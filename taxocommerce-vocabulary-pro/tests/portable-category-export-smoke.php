@@ -4,6 +4,7 @@
  * Execute: php tests/portable-category-export-smoke.php
  */
 define( 'ABSPATH', __DIR__ );
+define( 'ARRAY_A', 'ARRAY_A' );
 function absint( $value ) { return abs( (int) $value ); }
 function is_wp_error( $value ) { return false; }
 function get_term( $id, $taxonomy ) {
