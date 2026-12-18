@@ -1,3 +1,7 @@
+## 2026-12-18 - Vocabulary Pro 0.1.36 (#3731)
+
+- Añade prefiltro por categoría de WooCommerce (o todas) a la exportación JSON portable de Vocabulary Pro; incluye subcategorías, mantiene maestros globales y exportación por lotes, sin alterar importación ni datos almacenados.
+
 ## 2026-12-17 - Accounting 0.1.38 (#3724)
 
 - Estandariza cabecera e historial visual de Accounting, añade manual de usuario y manual técnico en pestañas independientes y corrige documentación desactualizada; no modifica asientos, impuestos, conciliaciones ni datos almacenados. PR y despliegue exclusivo de pruebas.
