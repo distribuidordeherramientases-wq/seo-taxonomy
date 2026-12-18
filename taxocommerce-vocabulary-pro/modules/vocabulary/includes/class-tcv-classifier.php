@@ -300,7 +300,7 @@ final class TCV_Classifier {
             }
         }
         $found = array();
-        $fields = ! $strict && ! $readonly ? TCV_Extractor::review_fields( $ctx ) : array();
+        $fields = ! $strict && ! $readonly ? TCV_Extractor::review_fields( $ctx, $attrs ) : array();
         foreach ( (array) $attrs as $attribute ) {
             $id = absint( $attribute['id'] );
             if ( 'termino' === $attribute['tipo'] ) {
