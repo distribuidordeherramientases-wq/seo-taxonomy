@@ -36,4 +36,25 @@ async function run(readyState) {
     assert.equal(reloads,1);
     assert.equal(timers.length,0);
 }
-(async()=>{await run('loading');await run('complete');console.log('Classifier browser startup, retry and live metrics: PASS');})().catch(err=>{console.error(err);process.exitCode=1;});
+async function prolongedFailure() {
+    const timers = [];
+    let calls = 0;
+    let reloads = 0;
+    const field = {textContent:'',value:0};
+    const panel = {dataset:{status:'running',url:'/ajax',run:'existing',nonce:'nonce'},querySelector(){return field;}};
+    const doc = {readyState:'complete',getElementById(id){return id==='tcv-classifier-live'?panel:null;},querySelectorAll(){return [];}};
+    const win = {setTimeout(fn,delay){timers.push({fn,delay});},location:{reload(){reloads++;}}};
+    async function fetch() {
+        calls++;
+        return {ok:false,status:calls <= 6 ? 503 : 403,json:async()=>({success:false,data:{message:'failure'}})};
+    }
+    vm.runInNewContext(source,{window:win,document:doc,fetch,URLSearchParams});
+    for (let i=1;i<=6;i++) {
+        await timers.shift().fn();
+        assert.equal(timers[0].delay,i<=5?30000:120000);
+    }
+    await timers.shift().fn();
+    assert.equal(timers.length,0);
+    assert.equal(reloads,0);
+}
+(async()=>{await run('loading');await run('complete');await prolongedFailure();console.log('Classifier browser startup, retry and live metrics: PASS');})().catch(err=>{console.error(err);process.exitCode=1;});

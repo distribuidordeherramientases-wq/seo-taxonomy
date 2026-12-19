@@ -4,7 +4,7 @@ Tags: woocommerce, vocabulary, audit, classification, content
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.38
+Stable tag: 0.1.39
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,9 @@ This is a test candidate, not an automatic production upgrade.
 6. Rollback: pause jobs, deactivate Pro and activate the originals again.
 
 == Changelog ==
+
+= 0.1.39 =
+* Classifier (#3749): explicit guarded resume of a cancelled or interrupted review using the same run and cursor; three bounded block retries with growing cooldown and reduced batches, separate block-error counts, and persistent low-rate browser recovery for transient transport errors. No automatic revival of cancelled jobs or changes to Auditor budgets.
 
 = 0.1.38 =
 * Product Auditor (#3741): expose the existing run-bound cancellation when the shared classifier or local improvement blocks the compact product launcher; display status and progress, preserve committed data and the previous audit report.

@@ -1,3 +1,7 @@
+## [0.1.39] — 2026-12-19 — Reanudación y recuperación de lotes (#3749)
+
+* Classifier (#3749): explicit guarded resume of a cancelled or interrupted review using the same run and cursor; three bounded block retries with growing cooldown and reduced batches, separate block-error counts, and persistent low-rate browser recovery for transient transport errors. No automatic revival of cancelled jobs or changes to Auditor budgets.
+
 ## [0.1.38] — 2026-12-18 — Cancelación desde Auditor de productos (#3741)
 
 * Product Auditor (#3741): expose the existing run-bound cancellation when the shared classifier or local improvement blocks the compact product launcher; display status and progress, preserve committed data and the previous audit report.

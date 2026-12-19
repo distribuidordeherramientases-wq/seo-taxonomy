@@ -268,6 +268,35 @@ verify( 'cancelled' === TCV_Classifier_Batch::status()['status'] && 8 === TCV_Cl
 $before = count( $GLOBALS['fixture_calls'] );
 TCV_Classifier_Batch::step( 'stop-active' );
 verify( $before === count( $GLOBALS['fixture_calls'] ), 'cancelled run does not process more products' );
+verify( ! TCV_Classifier_Batch::resume_review( 'older-run' ), 'stale resume rejected' );
+update_option( TCV_Classifier_Batch::LOCK, array( 'id' => 'busy', 'at' => time() ), false );
+verify( ! TCV_Classifier_Batch::resume_review( 'stop-active' ), 'resume cannot overlap an active block' );
+delete_option( TCV_Classifier_Batch::LOCK );
+verify( TCV_Classifier_Batch::resume_review( 'stop-active' ) && 'running' === TCV_Classifier_Batch::status()['status'] && 8 === TCV_Classifier_Batch::status()['processed'], 'explicit resume preserves cancelled cursor and run ID' );
+verify( ! TCV_Classifier_Batch::resume_review( 'stop-active' ), 'running job cannot be resumed twice' );
+
+update_option( TCV_Classifier_Batch::OPTION, job( 'retry-block', $full ), false );
+$confirmed = run_step();
+$GLOBALS['wpdb']->fail_insert = true;
+for ( $attempt = 1; $attempt <= 3; ++$attempt ) {
+    $retried = run_step();
+    verify( 'running' === $retried['status'] && $attempt === $retried['block_retry_count'] && $confirmed['cursor'] === $retried['cursor'] && $confirmed['processed'] === $retried['processed'] && $retried['next_eligible_at'] > time(), 'block retry retains confirmed cursor and waits' );
+}
+$exhausted = run_step();
+verify( 'error' === $exhausted['status'] && 4 === $exhausted['block_errors'] && $confirmed['cursor'] === $exhausted['cursor'], 'persistent failure stops without skipping products' );
+$GLOBALS['wpdb']->fail_insert = false;
+verify( TCV_Classifier_Batch::resume_review( 'retry-block' ), 'explicit retry after persistent error' );
+$recovered = run_step();
+verify( $recovered['processed'] > $confirmed['processed'] && 0 === $recovered['block_retry_count'], 'recovery advances same cursor after storage returns' );
+
+update_option( TCV_Classifier_Batch::OPTION, job( 'transient-block', $full ), false );
+$GLOBALS['wpdb']->fail_insert = true;
+$retried = run_step();
+verify( 'running' === $retried['status'] && 1 === $retried['block_retry_count'] && 0 === $retried['processed'], 'transient block failure schedules retry without advance' );
+$GLOBALS['wpdb']->fail_insert = false;
+$recovered = run_step();
+verify( 'running' === $recovered['status'] && $recovered['processed'] > 0 && 0 === $recovered['block_retry_count'] && 1 === $recovered['block_errors'], 'automatic retry recovers and resets consecutive attempts' );
+
 update_option( TCV_Classifier_Batch::OPTION, job( 'next-run', $full ), false );
 verify( 'running' === TCV_Classifier_Batch::status()['status'] && ! TCV_Classifier_Batch::cancel_run( 'stop-active' ), 'new run is independent of cancelled run' );
 echo "Adaptive classifier worker and review pages: PASS\n";
