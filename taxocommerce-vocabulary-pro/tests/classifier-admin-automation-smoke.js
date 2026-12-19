@@ -57,4 +57,38 @@ async function prolongedFailure() {
     assert.equal(timers.length,0);
     assert.equal(reloads,0);
 }
-(async()=>{await run('loading');await run('complete');await prolongedFailure();console.log('Classifier browser startup, retry and live metrics: PASS');})().catch(err=>{console.error(err);process.exitCode=1;});
+async function approvalChain(active) {
+    const timers = [];
+    const elements = {};
+    let handler;
+    let calls=0;
+    let confirms=0;
+    let reloads=0;
+    let token;
+    const panel={dataset:{active:active?'1':'0',run:'existing',url:'/ajax',nonce:'nonce',total:'10',cursor:'4',confirm:'approve',error:'error',done:'done'},querySelector(k){
+        return elements[k] ||= {value:k==='[data-approve-level]'?'3':0,textContent:'',disabled:false,dataset:{generated:'10'},addEventListener(name,fn){handler=fn;}};
+    }};
+    const doc={readyState:'complete',getElementById(){return null;},querySelectorAll(q){return q==='[data-tcv-run-approval]'?[panel]:[];}};
+    const win={setTimeout(fn,delay){timers.push({fn,delay});},confirm(){confirms++;return true;},location:{reload(){reloads++;}}};
+    async function fetch(url, req) {
+        calls++;
+        assert.equal(req.body.get('start'),!active&&calls===1?'1':'0');
+        assert.equal(req.body.get('level'),'3');
+        if (calls===1) token=req.body.get('token'); else assert.equal(req.body.get('token'),token);
+        const processed=calls===1?4:calls===2?7:10;
+        return {ok:true,status:200,json:async()=>({success:true,data:{status:calls===3?'completed':'running',processed,total:10,delay:15,last:'3 · 1 s',applied:processed}})};
+    }
+    vm.runInNewContext(source,{window:win,document:doc,fetch,URLSearchParams});
+    if (!active) handler();
+    await new Promise(setImmediate);
+    for(let i=0;i<2;i++) {
+        assert.equal(timers[0].delay,15000);
+        timers.shift().fn();
+        await new Promise(setImmediate);
+    }
+    assert.equal(calls,3);
+    assert.equal(confirms,active?0:1);
+    assert.equal(reloads,1);
+    assert.equal(elements['[data-approve-progress]'].value,10);
+}
+(async()=>{await run('loading');await run('complete');await prolongedFailure();await approvalChain(false);await approvalChain(true);console.log('Classifier browser startup, retry and live metrics: PASS');})().catch(err=>{console.error(err);process.exitCode=1;});

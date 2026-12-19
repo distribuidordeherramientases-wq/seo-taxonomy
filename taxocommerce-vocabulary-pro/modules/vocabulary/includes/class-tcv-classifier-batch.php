@@ -129,6 +129,9 @@ final class TCV_Classifier_Batch {
             }
             $job = self::status();
             $lock = get_option( self::LOCK, array() );
+            if ( class_exists( 'TCV_Pro_Classifier_Run', false ) && TCV_Pro_Classifier_Run::approval_busy() ) {
+                return false;
+            }
             if ( '' === $expected_id || $expected_id !== ( $job['id'] ?? '' ) ||
                     ! class_exists( 'TCV_Pro_Classifier_Run', false ) || ! TCV_Pro_Classifier_Run::is_review( $job ) ||
                     ! in_array( $job['status'] ?? '', array( 'paused', 'error', 'cancelled' ), true ) ||
@@ -423,6 +426,10 @@ final class TCV_Classifier_Batch {
             }
             // Serialize start requests, and re-read state after acquiring.
             $job = self::status();
+            if ( class_exists( 'TCV_Pro_Classifier_Run', false ) && TCV_Pro_Classifier_Run::approval_busy() ) {
+                self::release_write_guard( $start_guard );
+                wp_die( esc_html__( 'Hay otra aprobación en curso.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
+            }
         }
         $notice = __( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary-pro' );
         // A paused or cancelled worker may still be finishing its current
@@ -571,6 +578,9 @@ final class TCV_Classifier_Batch {
             }
             $notice = __( 'Clasificador reanudado.', 'taxocommerce-vocabulary-pro' );
         } elseif ( 'resume' === $operation && in_array( $job['status'] ?? '', array( 'paused', 'error' ), true ) ) {
+            if ( class_exists( 'TCV_Pro_Classifier_Run', false ) && TCV_Pro_Classifier_Run::approval_busy() ) {
+                wp_die( esc_html__( 'Hay otra aprobación en curso.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
+            }
             $job['status'] = 'running';
             $job['message'] = '';
             unset( $job['cron_retry_at'] );
