@@ -1,29 +1,36 @@
-/* global window, document, fetch, URLSearchParams */
+/* global window, document, fetch, URLSearchParams, AbortController */
 (function () {
     'use strict';
     function init() {
         const wait = function (ms) {
             return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
         };
-        async function request(panel, fields) {
-            const response = await fetch(panel.dataset.url, {
-                method: 'POST', credentials: 'same-origin',
-                body: new URLSearchParams(Object.assign({nonce: panel.dataset.nonce, run: panel.dataset.run}, fields))
-            });
-            let result;
+        async function request(panel, fields, timeout) {
+            const controller = timeout && typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? window.setTimeout(function () { controller.abort(); }, timeout) : null;
             try {
-                result = await response.json();
-            } catch (error) {
-                const failure = new Error('HTTP ' + response.status);
-                failure.retryable = response.ok || response.status === 429 || response.status >= 500;
-                throw failure;
+                const response = await fetch(panel.dataset.url, {
+                    method: 'POST', credentials: 'same-origin',
+                    body: new URLSearchParams(Object.assign({nonce: panel.dataset.nonce, run: panel.dataset.run}, fields)),
+                    ...(controller ? {signal: controller.signal} : {})
+                });
+                let result;
+                try {
+                    result = await response.json();
+                } catch (error) {
+                    const failure = new Error('HTTP ' + response.status);
+                    failure.retryable = response.ok || response.status === 429 || response.status >= 500;
+                    throw failure;
+                }
+                if (!response.ok || !result.success) {
+                    const error = new Error(result.data && result.data.message || panel.dataset.error || 'HTTP ' + response.status);
+                    error.retryable = response.status === 429 || response.status >= 500 || !!(result.data && result.data.retryable);
+                    throw error;
+                }
+                return result.data;
+            } finally {
+                if (controller) window.clearTimeout(timer);
             }
-            if (!response.ok || !result.success) {
-                const error = new Error(result.data && result.data.message || panel.dataset.error || 'HTTP ' + response.status);
-                error.retryable = response.status === 429 || response.status >= 500 || !!(result.data && result.data.retryable);
-                throw error;
-            }
-            return result.data;
         }
 
         // The open screen can advance a due scan even if WP-Cron is late.
@@ -33,13 +40,14 @@
             let failures = 0;
             async function tick() {
                 try {
-                    const data = await request(live, {action: 'tcv_classifier_run_tick'});
+                    const data = await request(live, {action: 'tcv_classifier_run_tick'}, 90000);
                     failures = 0;
                     live.querySelector('[data-scan-status]').textContent = data.status + ' · ' + data.processed + ' / ' + data.total;
                     live.querySelector('[data-scan-progress]').value = data.processed;
                     ['classified', 'labels', 'attributes', 'excluded', 'failed', 'message'].forEach(function (key) {
                         live.querySelector('[data-scan-' + key + ']').textContent = String(data[key]);
                     });
+                    live.querySelector('[data-scan-block-errors]').textContent = String(data.block_errors || 0);
                     live.querySelector('[data-scan-next]').textContent = data.next;
                     live.querySelector('[data-scan-last]').textContent = data.last;
                     if (data.status !== 'running') {
@@ -49,9 +57,11 @@
                     window.setTimeout(tick, 1000 * Math.max(5, Math.min(30, Number(data.delay) || 5)));
                 } catch (error) {
                     live.querySelector('[data-scan-message]').textContent = error.message;
-                    // Retry transient transport/hosting errors, but not permission or stale-run failures.
-                    if ((error instanceof TypeError || error.retryable) && ++failures <= 5) {
-                        window.setTimeout(tick, 30000);
+                    // Keep a due scan recoverable after prolonged transport failures.
+                    // A terminal server state or non-transient error still stops polling.
+                    if (error instanceof TypeError || error.retryable || error.name === 'AbortError') {
+                        ++failures;
+                        window.setTimeout(tick, failures <= 5 ? 30000 : 120000);
                     }
                 }
             }
