@@ -1,3 +1,7 @@
+## [0.2.44] — 2026-12-18 — Imágenes de proveedor en categorías (#3747)
+
+- Asignación de categorías WooCommerce: alternativa de imágenes registradas de productos publicados, descarga segura a Media y asignación local sin modificar destacadas ni galerías de productos. Issue #3747.
+
 ## [0.2.43] — 2026-12-18 — Parada efectiva de escaneos (#3730)
 
 - Parada persistente por ejecución de los escaneos y trabajos de Images, incluidos escaneos sin worker registrado. Controles de asignación unificados y parada independiente de las consultas en curso; conserva datos e imágenes ya asignadas.
