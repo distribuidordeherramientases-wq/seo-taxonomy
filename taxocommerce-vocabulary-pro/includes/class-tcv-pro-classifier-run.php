@@ -349,6 +349,7 @@ final class TCV_Pro_Classifier_Run {
             'total' => absint( $job['total'] ?? 0 ), 'classified' => absint( $job['classified'] ?? 0 ),
             'labels' => absint( $job['label_proposals'] ?? 0 ), 'attributes' => absint( $job['attribute_proposals'] ?? 0 ),
             'excluded' => absint( $job['products_excluded'] ?? 0 ), 'failed' => absint( $job['failures'] ?? 0 ),
+            'block_errors' => absint( $job['block_errors'] ?? 0 ),
             'message' => (string) ( $job['message'] ?? '' ),
             'next' => self::next_event_label(), 'last' => self::last_batch_label( $job ),
             'delay' => max( 5, min( 30, TCV_Classifier_Batch::cooldown( $job, time() ) ) ),
@@ -553,13 +554,14 @@ final class TCV_Pro_Classifier_Run {
         echo '<div class="tcv-panel" id="tcv-classifier-live" data-run="' . esc_attr( $job['id'] ) . '" data-status="' . esc_attr( $job['status'] ) . '" data-url="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'tcvp_classifier_tick' ) ) . '"><p><strong>' . esc_html__( 'Estado del Clasificador', 'taxocommerce-vocabulary-pro' ) . ':</strong> <span data-scan-status>' . esc_html( $job['status'] . ' · ' . absint( $job['processed'] ?? 0 ) . ' / ' . absint( $job['total'] ?? 0 ) ) . '</span></p>';
         echo '<progress data-scan-progress max="' . esc_attr( max( 1, absint( $job['total'] ?? 0 ) ) ) . '" value="' . esc_attr( absint( $job['processed'] ?? 0 ) ) . '"></progress>';
         echo '<p>' . esc_html__( 'Clasificados:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-classified>' . esc_html( absint( $job['classified'] ?? 0 ) ) . '</span> · ' . esc_html__( 'Etiquetas propuestas:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-labels>' . esc_html( absint( $job['label_proposals'] ?? 0 ) ) . '</span> · ' . esc_html__( 'Atributos propuestos:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-attributes>' . esc_html( absint( $job['attribute_proposals'] ?? 0 ) ) . '</span> · ' . esc_html__( 'Omitidos:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-excluded>' . esc_html( absint( $job['products_excluded'] ?? 0 ) ) . '</span> · ' . esc_html__( 'Errores:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-failed>' . esc_html( absint( $job['failures'] ?? 0 ) ) . '</span></p>';
+        echo '<p>' . esc_html__( 'Errores de lote:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-block-errors>' . esc_html( absint( $job['block_errors'] ?? 0 ) ) . '</span></p>';
         echo '<p data-scan-message>' . esc_html( (string) ( $job['message'] ?? '' ) ) . '</p>';
         if ( isset( $job['cron_retry_at'] ) ) {
             echo '<p>' . esc_html__( 'Reintento automático de programación WP-Cron.', 'taxocommerce-vocabulary-pro' ) . '</p>';
         }
         echo '<p>' . esc_html__( 'Próximo evento WP-Cron:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-next>' . esc_html( self::next_event_label() ) . '</span></p>';
         echo '<p>' . esc_html__( 'Último lote PHP:', 'taxocommerce-vocabulary-pro' ) . ' <span data-scan-last>' . esc_html( self::last_batch_label( $job ) ) . '</span></p>';
-        if ( in_array( $job['status'], array( 'running', 'paused', 'error' ), true ) ) {
+        if ( in_array( $job['status'], array( 'running', 'paused', 'error', 'cancelled' ), true ) ) {
             echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
             wp_nonce_field( 'tcv_classifier_job' );
             echo '<input type="hidden" name="action" value="tcv_classifier_job"><input type="hidden" name="expected_run" value="' . esc_attr( $job['id'] ) . '"><label>' . esc_html__( 'Velocidad', 'taxocommerce-vocabulary-pro' ) . ' <select name="cpu_level">';
@@ -575,7 +577,10 @@ final class TCV_Pro_Classifier_Run {
             } else {
                 echo '<button class="button" name="operation" value="resume">' . esc_html__( 'Reanudar', 'taxocommerce-vocabulary-pro' ) . '</button> ';
             }
-            echo '<button class="button" name="operation" value="cancel">' . esc_html__( 'Cancelar', 'taxocommerce-vocabulary-pro' ) . '</button></form>';
+            if ( 'cancelled' !== $job['status'] ) {
+                echo '<button class="button" name="operation" value="cancel">' . esc_html__( 'Cancelar', 'taxocommerce-vocabulary-pro' ) . '</button>';
+            }
+            echo '</form>';
             echo '<p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=taxocommerce-vocabulary&tab=classifier' ) ) . '">' . esc_html__( 'Actualizar progreso', 'taxocommerce-vocabulary-pro' ) . '</a></p>';
         }
         echo '</div>';
