@@ -115,6 +115,76 @@ final class TCV_Classifier_Batch {
         return true;
     }
 
+    /** Resume the same read-only review, only after the previous writer has drained. */
+    public static function resume_review( $expected_id ) {
+        $guard = self::acquire_write_guard();
+        if ( ! $guard ) {
+            return false;
+        }
+        try {
+            if ( function_exists( 'wp_cache_delete' ) ) {
+                wp_cache_delete( self::OPTION, 'options' );
+                wp_cache_delete( self::LOCK, 'options' );
+                wp_cache_delete( 'notoptions', 'options' );
+            }
+            $job = self::status();
+            $lock = get_option( self::LOCK, array() );
+            if ( '' === $expected_id || $expected_id !== ( $job['id'] ?? '' ) ||
+                    ! class_exists( 'TCV_Pro_Classifier_Run', false ) || ! TCV_Pro_Classifier_Run::is_review( $job ) ||
+                    ! in_array( $job['status'] ?? '', array( 'paused', 'error', 'cancelled' ), true ) ||
+                    ( is_array( $lock ) && isset( $lock['at'] ) && time() - absint( $lock['at'] ) < 300 ) ) {
+                return false;
+            }
+            if ( 'cancelled' === $job['status'] ) {
+                // Commit the stopped state before removing its independent marker.
+                self::save( $job );
+                $stored = get_option( self::OPTION, array() );
+                if ( $expected_id !== ( $stored['id'] ?? '' ) || 'cancelled' !== ( $stored['status'] ?? '' ) ) {
+                    return false;
+                }
+                if ( $expected_id === get_option( self::CANCELLED_RUN, '' ) ) {
+                    delete_option( self::CANCELLED_RUN );
+                }
+                if ( $expected_id === get_option( self::CANCELLED_RUN, '' ) ) {
+                    return false;
+                }
+            }
+            $job['status'] = 'running';
+            $job['message'] = '';
+            $job['block_retry_count'] = 0;
+            unset( $job['cron_retry_at'] );
+            $job['updated_at'] = current_time( 'mysql', true );
+            $job = self::save( $job );
+            if ( 'running' !== ( self::status()['status'] ?? '' ) ) {
+                return false;
+            }
+            $scheduled = self::schedule( max( 5, self::cooldown( $job, time() ) ) );
+            if ( is_wp_error( $scheduled ) || ! $scheduled ) {
+                self::record_schedule_error( $job, $scheduled );
+            }
+            return 'running' === ( self::status()['status'] ?? '' );
+        } finally {
+            self::release_write_guard( $guard );
+        }
+    }
+
+    /** Retry a read-only block without skipping its first uncommitted product. */
+    private static function retry_review_block( &$job ) {
+        $job['block_errors'] = absint( $job['block_errors'] ?? 0 ) + 1;
+        $attempt = absint( $job['block_retry_count'] ?? 0 ) + 1;
+        $job['block_retry_count'] = $attempt;
+        $job['last_block_error'] = (string) ( $job['message'] ?? '' );
+        if ( $attempt <= 3 ) {
+            $job['status'] = 'running';
+            $job['next_eligible_at'] = max( absint( $job['next_eligible_at'] ?? 0 ), time() + 30 * $attempt );
+            /* translators: 1: retry attempt, 2: maximum retries, 3: diagnostic message. */
+            $job['message'] = sprintf( __( 'Reintento automático de lote %1$d/%2$d: %3$s', 'taxocommerce-vocabulary-pro' ), $attempt, 3, $job['last_block_error'] );
+        } else {
+            /* translators: %s: diagnostic message. */
+            $job['message'] = sprintf( __( 'Lote detenido tras agotar los reintentos. Reanuda para continuar desde el último producto confirmado. %s', 'taxocommerce-vocabulary-pro' ), $job['last_block_error'] );
+        }
+    }
+
     private static function save( $job ) {
         $job = self::respect_cancellation( $job );
         update_option( self::OPTION, $job, false );
@@ -493,6 +563,13 @@ final class TCV_Classifier_Batch {
             self::save( $job );
             wp_clear_scheduled_hook( self::HOOK );
             $notice = __( 'Clasificador pausado.', 'taxocommerce-vocabulary-pro' );
+        } elseif ( 'resume' === $operation && $classifier_review ) {
+            $expected = isset( $_POST['expected_run'] ) && is_string( $_POST['expected_run'] )
+                ? sanitize_text_field( wp_unslash( $_POST['expected_run'] ) ) : '';
+            if ( ! self::resume_review( $expected ) ) {
+                wp_die( esc_html__( 'Operación no disponible para el estado actual.', 'taxocommerce-vocabulary-pro' ), '', array( 'response' => 409 ) );
+            }
+            $notice = __( 'Clasificador reanudado.', 'taxocommerce-vocabulary-pro' );
         } elseif ( 'resume' === $operation && in_array( $job['status'] ?? '', array( 'paused', 'error' ), true ) ) {
             $job['status'] = 'running';
             $job['message'] = '';
@@ -616,6 +693,9 @@ final class TCV_Classifier_Batch {
             if ( $classifier_review ) {
                 $budget['max_rows'] = $budget['rows'];
                 $budget['rows'] = TCV_Pro_Classifier_Run::effective_rows( $job, $budget );
+                if ( ! empty( $job['block_retry_count'] ) ) {
+                    $budget['rows'] = max( 1, (int) floor( $budget['rows'] / pow( 2, min( 3, absint( $job['block_retry_count'] ) ) ) ) );
+                }
             }
             $start = microtime( true );
             $cpu_start = self::cpu_seconds();
@@ -643,7 +723,9 @@ final class TCV_Classifier_Batch {
             if ( $read_error ) {
                 $job['status'] = 'error';
                 $job['message'] = __( 'Error de consulta al recorrer productos.', 'taxocommerce-vocabulary-pro' );
-                $job['failures']++;
+                if ( ! $classifier_review ) {
+                    $job['failures']++;
+                }
             } elseif ( ! $ids ) {
                 $job['status'] = 'completed';
             } else {
@@ -669,7 +751,6 @@ final class TCV_Classifier_Batch {
                         if ( is_wp_error( $review ) ) {
                             $job['status'] = 'error';
                             $job['message'] = $review->get_error_message();
-                            ++$job['failures'];
                             break;
                         }
                         if ( 'excluded' === $review['status'] ) {
@@ -764,6 +845,14 @@ final class TCV_Classifier_Batch {
                 $delay = self::budget( $job['level'] )['delay'];
                 $job['last_block_finished_at'] = $finished;
                 $job['next_eligible_at'] = $finished + $delay;
+                if ( $classifier_review && 'running' === ( $live['status'] ?? '' ) ) {
+                    if ( 'error' === $job['status'] ) {
+                        self::retry_review_block( $job );
+                    } elseif ( in_array( $job['status'], array( 'running', 'completed' ), true ) && ! empty( $job['block_retry_count'] ) ) {
+                        $job['block_retry_count'] = 0;
+                        $job['message'] = '';
+                    }
+                }
                 if ( $classifier_review || ! empty( $job['local_actions'] ) ) {
                     $elapsed = round( microtime( true ) - $start, 4 );
                     $cpu_end = self::cpu_seconds();
@@ -798,9 +887,19 @@ final class TCV_Classifier_Batch {
             if ( ( $live['id'] ?? '' ) === ( $job['id'] ?? null ) && 'running' === ( $live['status'] ?? '' ) ) {
                 $job['status'] = 'error';
                 $job['message'] = __( 'Error inesperado en el bloque. Consulta el registro antes de reanudar.', 'taxocommerce-vocabulary-pro' );
-                $job['failures'] = absint( $job['failures'] ?? 0 ) + 1;
                 $job['updated_at'] = current_time( 'mysql', true );
-                self::save( $job );
+                if ( class_exists( 'TCV_Pro_Classifier_Run', false ) && TCV_Pro_Classifier_Run::is_review( $job ) && $write_guard ) {
+                    self::retry_review_block( $job );
+                } else {
+                    $job['failures'] = absint( $job['failures'] ?? 0 ) + 1;
+                }
+                $job = self::save( $job );
+                if ( 'running' === $job['status'] ) {
+                    $scheduled = self::schedule( max( 5, self::cooldown( $job, time() ) ) );
+                    if ( is_wp_error( $scheduled ) || ! $scheduled ) {
+                        self::record_schedule_error( $job, $scheduled );
+                    }
+                }
             }
         } finally {
             if ( $write_guard ) {
