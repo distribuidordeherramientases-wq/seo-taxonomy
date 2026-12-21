@@ -107,16 +107,16 @@ foreach ( array( 'de_DE', 'en_US', 'es_ES', 'fr_FR', 'nl_NL' ) as $locale ) {
     assertion( is_readable( $catalog_root . '-' . $locale . '.po' ), 'PO source retained: ' . $locale );
     assertion( is_readable( $catalog_root . '-' . $locale . '.mo' ), 'MO runtime catalog retained: ' . $locale );
 }
-foreach ( new \\RecursiveIteratorIterator(
-    new \\RecursiveDirectoryIterator( $plugin_root, \\FilesystemIterator::SKIP_DOTS )
+foreach ( new \RecursiveIteratorIterator(
+    new \RecursiveDirectoryIterator( $plugin_root, \FilesystemIterator::SKIP_DOTS )
 ) as $entry ) {
     if ( ! $entry->isFile() || 'php' !== strtolower( $entry->getExtension() ) ) {
         continue;
     }
     $source = file_get_contents( $entry->getPathname() );
     assertion(
-        ! preg_match( '/,\\s*(["\\'])taxocommerce-redirects\\1\\s*\\)/', $source ),
+        ! preg_match( "~,\\s*(['\"])taxocommerce-redirects\\1\\s*\\)", $source ),
         'No gettext call uses the former text domain: ' . $entry->getPathname()
     );
 }
-echo "Redirects WordPress.org domain and five-language catalog checks passed.\\n";
+echo "Redirects WordPress.org domain and five-language catalog checks passed.\n";
