@@ -139,7 +139,7 @@ final class TaxoCommerce_Redirects_Autotest_Code {
                     $wp[] = array( 'rule' => 'missing_plugin_header', 'field' => $field );
                 }
             }
-            if ( ! preg_match( '/^\s*\*\s*Text Domain:\s*taxocommerce-redirects\s*$/mi', $source ) ) {
+            if ( ! preg_match( '/^\s*\*\s*Text Domain:\s*taxocommerce-redirects-pro-seo-redirect-manager\s*$/mi', $source ) ) {
                 $wp[] = array( 'rule' => 'incorrect_text_domain' );
             }
             if ( ! is_readable( $root . '/readme.txt' ) ) {
