@@ -70,28 +70,3 @@ final class Plugin {
 
 register_activation_hook( __FILE__, array( __NAMESPACE__ . '\Lifecycle', 'activate' ) );
 add_action( 'plugins_loaded', array( __NAMESPACE__ . '\Plugin', 'boot' ), 30 );
-
-
-/* Local translation fallback. Official WordPress.org language packs take priority. */
-add_action( 'init', static function () {
-    $domain = 'taxocommerce-redirects-pro-seo-redirect-manager';
-    if ( is_textdomain_loaded( $domain ) ) {
-        return;
-    }
-    $locale = sanitize_file_name( determine_locale() );
-    $official_pack = WP_LANG_DIR . '/plugins/' . $domain . '-' . $locale;
-    if ( is_readable( $official_pack . '.mo' ) || is_readable( $official_pack . '.l10n.php' ) ) {
-        return;
-    }
-    $catalog = __DIR__ . '/languages/' . $domain . '-' . $locale . '.mo';
-    if ( ! is_readable( $catalog ) ) {
-        $language = strtolower( substr( $locale, 0, 2 ) );
-        $fallback_locales = array( 'es' => 'es_ES', 'en' => 'en_US', 'fr' => 'fr_FR', 'de' => 'de_DE', 'nl' => 'nl_NL' );
-        if ( isset( $fallback_locales[ $language ] ) ) {
-            $catalog = __DIR__ . '/languages/' . $domain . '-' . $fallback_locales[ $language ] . '.mo';
-        }
-    }
-    if ( is_readable( $catalog ) ) {
-        load_textdomain( $domain, $catalog );
-    }
-}, 1 );
