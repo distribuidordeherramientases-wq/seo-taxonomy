@@ -142,6 +142,7 @@ final class TCV_Pro {
         // Never delete canonical data, proposals, report files, or job history.
         // Paused jobs remain available to a compatible package after rollback.
         TCV_Classifier_Batch::pause_for_transition();
+        TCV_Pro_Classifier_Run::pause_approval();
         foreach ( self::AUDIT_SCOPES as $scope ) {
             $state = \TaxoCommerce\Auditor\Runner::state( $scope );
             if ( in_array( $state['status'] ?? '', array( 'queued', 'running' ), true ) ) {

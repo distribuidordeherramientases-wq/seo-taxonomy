@@ -1326,11 +1326,11 @@ final class TCV_Local_Enrichment {
             return;
         }
         $job = TCV_Classifier_Batch::status();
-        $busy = in_array( $job['status'] ?? '', array( 'running', 'paused' ), true );
+        $busy = in_array( $job['status'] ?? '', array( 'running', 'paused' ), true ) || ( class_exists( 'TCV_Pro_Classifier_Run', false ) && TCV_Pro_Classifier_Run::approval_busy() );
         $audit_level = class_exists( '\\TaxoCommerce\\Auditor\\Workload', false ) ? \TaxoCommerce\Auditor\Workload::speed( 'products' ) : ( $job['level'] ?? 2 );
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         wp_nonce_field( 'tcv_classifier_job', '_wpnonce', false );
-        $fields = array( 'action' => 'tcv_classifier_job', 'return_to' => 'auditor_dashboard', 'local_approval_run' => $run, 'local_approval_group' => 'all', 'local_approval_offset' => 0, 'local_scope' => 'filtered', 'local_action' => 'all', 'local_rows' => '250', 'cpu_level' => $audit_level );
+        $fields = array( 'action' => 'tcv_classifier_job', 'return_to' => 'auditor_dashboard', 'local_approval_run' => $run, 'local_approval_group' => 'all', 'local_approval_offset' => 0, 'local_scope' => 'filtered', 'local_action' => 'all', 'local_rows' => '250' );
         foreach ( $fields as $key => $value ) {
             echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $value ) . '">';
         }
@@ -1343,7 +1343,11 @@ final class TCV_Local_Enrichment {
             return;
         }
         echo '<p><label><input type="checkbox" name="local_confirm" value="1" required ' . disabled( $busy, true, false ) . '> ' . esc_html__( 'He revisado las correcciones y autorizo su aplicación al inventario.', 'taxocommerce-vocabulary-pro' ) . '</label></p>';
-        echo '<p><button class="button button-primary" name="operation" value="start_local_approved" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html__( 'Aprobar y aplicar todo el bloque', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) $count ) . ')</button></p></form>';
+        echo '<p><label>' . esc_html__( 'Velocidad', 'taxocommerce-vocabulary-pro' ) . ' <select name="cpu_level"' . disabled( $busy, true, false ) . '>';
+        for ( $level = 1; $level <= 5; ++$level ) {
+            echo '<option value="' . esc_attr( $level ) . '"' . selected( $audit_level, $level, false ) . '>' . esc_html( $level ) . '</option>';
+        }
+        echo '</select></label> <button class="button button-primary" name="operation" value="start_local_approved" type="submit" ' . disabled( $busy, true, false ) . '>' . esc_html__( 'Aprobar y aplicar todas las propuestas pendientes', 'taxocommerce-vocabulary-pro' ) . ' (' . esc_html( (string) $count ) . ')</button></p></form>';
     }
 
     /** Download the exact candidate set shown in the global confirmation. */

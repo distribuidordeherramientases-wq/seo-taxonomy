@@ -1,3 +1,7 @@
+## [0.1.40] — 2026-12-19 — Aprobación continua por bloques (#3752)
+
+* Classifier (#3752): one explicit authorization starts a persisted whole-run approval, continuing with WP-Cron and browser fallback. Five adjustable workload levels, adaptive CPU/time/memory limits, cooldown, bounded block recovery, run-bound approval progress and original user capability checks. Auditor's global local-proposal approval exposes the same speed selector.
+
 ## [0.1.39] — 2026-12-19 — Reanudación y recuperación de lotes (#3749)
 
 * Classifier (#3749): explicit guarded resume of a cancelled or interrupted review using the same run and cursor; three bounded block retries with growing cooldown and reduced batches, separate block-error counts, and persistent low-rate browser recovery for transient transport errors. No automatic revival of cancelled jobs or changes to Auditor budgets.

@@ -41,6 +41,9 @@ function wp_schedule_single_event( $when, $hook, $args = array(), $error = false
 function wp_clear_scheduled_hook( $hook ) { $GLOBALS['fixture_event'] = 0; }
 function current_time( $type, $gmt = false ) { return '2026-12-12 18:00:00'; }
 function has_filter( $hook ) { return false; }
+function get_current_user_id() { return $GLOBALS['fixture_user'] ?? 42; }
+function wp_set_current_user( $id ) { $GLOBALS['fixture_user'] = $id; }
+function current_user_can( $cap ) { return 42 === get_current_user_id() && empty( $GLOBALS['fixture_revoke'] ); }
 function get_post_status( $id ) { return 9 === $id ? 'draft' : 'publish'; }
 function get_post_type( $id ) { return 'product'; }
 class TCV_Schema {
@@ -299,5 +302,25 @@ verify( 'running' === $recovered['status'] && $recovered['processed'] > 0 && 0 =
 
 update_option( TCV_Classifier_Batch::OPTION, job( 'next-run', $full ), false );
 verify( 'running' === TCV_Classifier_Batch::status()['status'] && ! TCV_Classifier_Batch::cancel_run( 'stop-active' ), 'new run is independent of cancelled run' );
+$approval_job = job( 'background-approval', $full );
+$approval_job['total'] = $approval_job['max_id'] = 8;
+update_option( TCV_Classifier_Batch::OPTION, $approval_job, false );
+$done_background = finish();
+verify( 8 === $done_background['reported'], 'background approval fixture report' );
+verify( true === TCV_Pro_Classifier_Run::start_approval( 'background-approval', 8, 1, 'intent-one' ), 'one explicit authorization persists approval job' );
+wp_set_current_user( 0 );
+TCV_Pro_Classifier_Run::approval_step();
+$approval_progress = TCV_Pro_Classifier_Run::approval_state( 'background-approval' );
+verify( 4 === $approval_progress['processed'] && 0 === get_current_user_id(), 'cron applies bounded block and restores user' );
+$approval_job = TCV_Pro_Classifier_Run::approval_job();
+verify( 'running' === $approval_job['status'] && $approval_job['next_eligible_at'] > time(), 'approval applies CPU cooldown' );
+TCV_Pro_Classifier_Run::approval_step();
+verify( $approval_progress === TCV_Pro_Classifier_Run::approval_state( 'background-approval' ), 'early tick cannot bypass cooldown' );
+$approval_job['next_eligible_at'] = 0;
+update_option( TCV_Pro_Classifier_Run::APPROVAL_JOB, $approval_job, false );
+TCV_Pro_Classifier_Run::approval_step();
+verify( 8 === TCV_Pro_Classifier_Run::approval_state( 'background-approval' )['processed'] && 'completed' === TCV_Pro_Classifier_Run::approval_job()['status'], 'background chain completes without another approval' );
+wp_set_current_user( 42 );
+verify( true === TCV_Pro_Classifier_Run::start_approval( 'background-approval', 8, 1, 'intent-one' ), 'lost start response is idempotent' );
 echo "Adaptive classifier worker and review pages: PASS\n";
 
