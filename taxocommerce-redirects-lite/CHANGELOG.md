@@ -1,3 +1,10 @@
+## [Seguimiento] — 2026-12-21 — Revisión WordPress.org y cinco idiomas (#3758)
+
+- Seguimiento conjunto de Redirects Lite y Pro para la revisión de WordPress.org.
+- Se confirma como requisito conservar los catálogos PO/MO y la plantilla POT en español, inglés, francés, alemán y neerlandés; no se deben excluir del paquete.
+- Se documentan las validaciones pendientes: pruebas PHP, instalación y cambio de idioma en WordPress, multisite donde corresponda, ZIP final y Plugin Check oficial.
+- Este seguimiento no declara superadas pruebas que aún no se han ejecutado.
+
 ## [0.1.2] — 2026-12-03 — Internacionalización (#3209)
 
 - 47 cadenas gettext por idioma (235 traducciones ES/EN/FR/DE/NL): botones, validación, avisos, importación JSON y descripción del plugin.
