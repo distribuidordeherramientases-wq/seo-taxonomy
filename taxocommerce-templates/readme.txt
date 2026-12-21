@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.71
+Stable tag: 0.4.72
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,9 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.72 =
+* Delete inactive template designs with confirmation from Routing and the design editor. Shared PHP files, classic mappings and historical physical JSON remain unchanged. #3755.
 
 = 0.4.71 =
 * Publish the visual product body with independent desktop/mobile JSON, native WooCommerce blocks, optional supplier images and technical attributes, and explicit shortcodes. The published stock alert uses the current site name and admin email (filter taxocommerce_templates_stock_alert_recipient); legacy PHP is unchanged. Unpublished products and higher-priority affiliate/pilot routes retain their previous rendering. #3722.
