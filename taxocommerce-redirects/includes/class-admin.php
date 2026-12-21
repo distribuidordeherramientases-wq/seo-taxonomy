@@ -18,10 +18,10 @@ final class Admin {
 
     public static function menu() {
         if ( function_exists( 'taxocommerce_core' ) ) {
-            add_submenu_page( 'taxocommerce-core', __( 'TaxoCommerce Redirects Pro', 'taxocommerce-redirects' ), __( 'Redirects Pro', 'taxocommerce-redirects' ), 'manage_options', Plugin::SLUG, array( __CLASS__, 'render' ) );
+            add_submenu_page( 'taxocommerce-core', __( 'TaxoCommerce Redirects Pro', 'taxocommerce-redirects-pro-seo-redirect-manager' ), __( 'Redirects Pro', 'taxocommerce-redirects-pro-seo-redirect-manager' ), 'manage_options', Plugin::SLUG, array( __CLASS__, 'render' ) );
             return;
         }
-        add_menu_page( __( 'TaxoCommerce Redirects Pro', 'taxocommerce-redirects' ), __( 'Redirects Pro', 'taxocommerce-redirects' ), 'manage_options', Plugin::SLUG, array( __CLASS__, 'render' ), 'dashicons-randomize', 62 );
+        add_menu_page( __( 'TaxoCommerce Redirects Pro', 'taxocommerce-redirects-pro-seo-redirect-manager' ), __( 'Redirects Pro', 'taxocommerce-redirects-pro-seo-redirect-manager' ), 'manage_options', Plugin::SLUG, array( __CLASS__, 'render' ), 'dashicons-randomize', 62 );
     }
 
     public static function assets( $hook ) {
@@ -82,8 +82,8 @@ final class Admin {
 
         update_option( 'tc_redirects_enabled', $enabled ? 'yes' : 'no', false );
         self::success( $enabled
-            ? __( 'TaxoCommerce Redirects vuelve a gestionar las redirecciones.', 'taxocommerce-redirects' )
-            : __( 'Gestión de redirecciones desactivada; las reglas guardadas se conservan.', 'taxocommerce-redirects' )
+            ? __( 'TaxoCommerce Redirects vuelve a gestionar las redirecciones.', 'taxocommerce-redirects-pro-seo-redirect-manager' )
+            : __( 'Gestión de redirecciones desactivada; las reglas guardadas se conservan.', 'taxocommerce-redirects-pro-seo-redirect-manager' )
         );
     }
 
@@ -93,7 +93,7 @@ final class Admin {
         $tab = isset( $_GET['tc_rd_tab'] ) && is_string( $_GET['tc_rd_tab'] ) ? sanitize_key( wp_unslash( $_GET['tc_rd_tab'] ) ) : 'redirects';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         if ( 'auto-test' === $tab || 'user-guide' === $tab ) {
-            echo '<div class="wrap tc-rd">' . '<h1>' . esc_html__( 'TaxoCommerce Redirects Pro', 'taxocommerce-redirects' ) . '</h1>';
+            echo '<div class="wrap tc-rd">' . '<h1>' . esc_html__( 'TaxoCommerce Redirects Pro', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</h1>';
             self::tabs( $tab );
             if ( 'auto-test' === $tab ) {
                 Auto_Test::render();
@@ -144,21 +144,21 @@ final class Admin {
             <?php self::tabs( 'redirects' ); ?>
             <?php self::notice(); ?>
             <section class="tc-rd-panel" style="margin:16px 0;padding:16px;">
-                <h2><?php esc_html_e( 'Control de redirecciones', 'taxocommerce-redirects' ); ?></h2>
+                <h2><?php esc_html_e( 'Control de redirecciones', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></h2>
                 <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                     <input type="hidden" name="action" value="tc_redirects_toggle">
                     <?php wp_nonce_field( 'tc_redirects_toggle' ); ?>
                     <label for="tc-redirects-enabled">
                         <input type="checkbox" name="tc_redirects_enabled" id="tc-redirects-enabled" value="1" <?php checked( Engine::enabled() ); ?>>
-                        <strong><?php esc_html_e( 'TaxoCommerce gestiona las redirecciones', 'taxocommerce-redirects' ); ?></strong>
+                        <strong><?php esc_html_e( 'TaxoCommerce gestiona las redirecciones', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></strong>
                     </label>
-                    <p class="description"><?php esc_html_e( 'Desmarcar detiene las redirecciones de TaxoCommerce y cede el control a otro gestor si está instalado. Las reglas guardadas, la importación y los informes se conservan. No activa ni configura automáticamente otro plugin.', 'taxocommerce-redirects' ); ?></p>
+                    <p class="description"><?php esc_html_e( 'Desmarcar detiene las redirecciones de TaxoCommerce y cede el control a otro gestor si está instalado. Las reglas guardadas, la importación y los informes se conservan. No activa ni configura automáticamente otro plugin.', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></p>
                     <?php if ( Engine::enabled() && '' !== Engine::external_owner() ) : ?>
-                        <p class="description"><?php esc_html_e( 'Otro plugin reclama actualmente la gestión de redirecciones.', 'taxocommerce-redirects' ); ?></p>
+                        <p class="description"><?php esc_html_e( 'Otro plugin reclama actualmente la gestión de redirecciones.', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></p>
                     <?php elseif ( ! Engine::enabled() ) : ?>
-                        <p class="description"><?php esc_html_e( 'Motor de redirecciones desactivado; ningún otro gestor se habilita automáticamente.', 'taxocommerce-redirects' ); ?></p>
+                        <p class="description"><?php esc_html_e( 'Motor de redirecciones desactivado; ningún otro gestor se habilita automáticamente.', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></p>
                     <?php endif; ?>
-                    <?php submit_button( __( 'Guardar elección', 'taxocommerce-redirects' ), 'secondary', 'submit', false ); ?>
+                    <?php submit_button( __( 'Guardar elección', 'taxocommerce-redirects-pro-seo-redirect-manager' ), 'secondary', 'submit', false ); ?>
                 </form>
             </section>
             <?php if ( ! Store::table_exists() ) : ?>
@@ -277,10 +277,10 @@ final class Admin {
                                             <input type="hidden" name="confirmed_target" value="<?php echo esc_attr( $terminal ); ?>">
                                             <label>
                                                 <input type="checkbox" name="confirm_destination" value="1" required>
-                                                <?php esc_html_e( 'Destino verificado', 'taxocommerce-redirects' ); ?>
+                                                <?php esc_html_e( 'Destino verificado', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?>
                                             </label>
                                             <code><?php echo esc_html( $terminal ); ?></code>
-                                            <button type="submit" class="button-link"><?php esc_html_e( 'Consolidar cadena', 'taxocommerce-redirects' ); ?></button>
+                                            <button type="submit" class="button-link"><?php esc_html_e( 'Consolidar cadena', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></button>
                                         </form>
                                     <?php else : ?>
                                         <span class="tc-rd-issue"><?php echo esc_html( $terminal->get_error_message() ); ?></span>
@@ -322,7 +322,7 @@ final class Admin {
 
     private static function tabs( $active ) {
         echo '<nav class="nav-tab-wrapper" aria-label="Secciones de Redirects">';
-        foreach ( array( 'redirects' => 'Redirects', 'auto-test' => __( 'Autocheck', 'taxocommerce-redirects' ), 'user-guide' => 'User Guide' ) as $tab => $label ) {
+        foreach ( array( 'redirects' => 'Redirects', 'auto-test' => __( 'Autocheck', 'taxocommerce-redirects-pro-seo-redirect-manager' ), 'user-guide' => 'User Guide' ) as $tab => $label ) {
             $url = 'redirects' === $tab ? self::url() : self::url( array( 'tc_rd_tab' => $tab ) );
             echo '<a class="nav-tab ' . ( $active === $tab ? 'nav-tab-active' : '' ) . '" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
         }
@@ -354,16 +354,16 @@ final class Admin {
                 ? sanitize_text_field( wp_unslash( $_POST['confirmed_target'] ) ) : '';
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The management nonce was verified above.
             if ( empty( $_POST['confirm_destination'] ) ) {
-                self::success( __( 'Confirma que has revisado el destino final.', 'taxocommerce-redirects' ), true );
+                self::success( __( 'Confirma que has revisado el destino final.', 'taxocommerce-redirects-pro-seo-redirect-manager' ), true );
             }
             $rule = Store::get( $id );
             $terminal = Store::chain_destination( $id );
             if ( ! $rule || is_wp_error( $terminal ) || ! hash_equals( (string) $terminal, $confirmed ) ) {
-                self::success( __( 'La cadena ha cambiado o no puede consolidarse. Revisa de nuevo el destino.', 'taxocommerce-redirects' ), true );
+                self::success( __( 'La cadena ha cambiado o no puede consolidarse. Revisa de nuevo el destino.', 'taxocommerce-redirects-pro-seo-redirect-manager' ), true );
             }
             $result = Store::save( $rule->origin_url, $terminal, absint( $rule->status_code ), $id );
             self::success(
-                is_wp_error( $result ) ? $result->get_error_message() : __( 'Cadena consolidada sin modificar las demás reglas.', 'taxocommerce-redirects' ),
+                is_wp_error( $result ) ? $result->get_error_message() : __( 'Cadena consolidada sin modificar las demás reglas.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
                 is_wp_error( $result )
             );
         }

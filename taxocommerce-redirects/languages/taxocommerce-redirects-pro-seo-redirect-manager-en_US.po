@@ -1,17 +1,18 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: taxocommerce-redirects 0.1.25\n"
-"Language: nl_NL\n"
+"Project-Id-Version: taxocommerce-redirects-pro-seo-redirect-manager 0.1.28\n"
+"Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: taxocommerce-redirects-pro-seo-redirect-manager\n"
 
 #. Plugin Name of the plugin
 #: taxocommerce-redirects.php
 msgid "TaxoCommerce Redirects - SEO Redirect Manager"
-msgstr "TaxoCommerce Redirects - SEO-doorverwijzingsbeheer"
+msgstr "TaxoCommerce Redirects - SEO Redirect Manager"
 
 #. Plugin URI of the plugin
 #: taxocommerce-redirects.php
@@ -23,7 +24,7 @@ msgstr "https://www.distribuidordeherramientas.es/"
 msgid ""
 "301/302 redirect management and assisted deletion for WordPress and "
 "WooCommerce content, with optional TaxoCommerce Core integration."
-msgstr "Beheer van 301/302-doorverwijzingen en begeleid verwijderen van WordPress- en WooCommerce-inhoud, met optionele integratie met TaxoCommerce Core."
+msgstr "301/302 redirect management and assisted deletion for WordPress and WooCommerce content, with optional TaxoCommerce Core integration."
 
 #. Author of the plugin
 #: taxocommerce-redirects.php
@@ -37,35 +38,35 @@ msgstr "TaxoCommerce Redirects"
 
 #: includes/class-admin.php:20 includes/class-admin.php:23
 msgid "Redirects"
-msgstr "Doorverwijzingen"
+msgstr "Redirects"
 
 #: includes/class-assisted-delete.php:40
 msgid "Eliminar contenido · TaxoCommerce Redirects"
-msgstr "Inhoud verwijderen · TaxoCommerce Redirects"
+msgstr "Delete content · TaxoCommerce Redirects"
 
 #: includes/class-assisted-delete.php:41
 msgid "Eliminar contenido"
-msgstr "Inhoud verwijderen"
+msgstr "Delete content"
 
 #: includes/class-auto-test.php:379
 msgid "Sin permiso para ejecutar Auto Test."
-msgstr "Je hebt geen toestemming om de Auto Test uit te voeren."
+msgstr "You do not have permission to run Auto Test."
 
 #: includes/class-auto-test.php:400
 msgid "Sin permiso para exportar el diagnóstico."
-msgstr "Je hebt geen toestemming om het diagnoserapport te exporteren."
+msgstr "You do not have permission to export the diagnostic report."
 
 #: includes/class-auto-test.php:409
 msgid "No se ha guardado ese informe."
-msgstr "Dat rapport is niet opgeslagen."
+msgstr "That report was not saved."
 
 #: includes/class-auto-test.php:411
 msgid "No se ha podido preparar el JSON."
-msgstr "De JSON kon niet worden voorbereid."
+msgstr "The JSON could not be prepared."
 
 #: includes/class-auto-test.php:455
 msgid "Sin permiso para abrir Auto Test."
-msgstr "Je hebt geen toestemming om de Auto Test te openen."
+msgstr "You do not have permission to open Auto Test."
 
 #: includes/class-auto-test.php:468
 msgid "Auto Test — TaxoCommerce Redirects"
@@ -76,41 +77,41 @@ msgid ""
 "Pruebas de solo lectura de tablas, reglas, motor, borrado asistido y "
 "transferencias. No se generan redirecciones, visitas ni eliminaciones. Solo "
 "se almacenan los resultados del diagnóstico."
-msgstr "Alleen-lezentests van tabellen, regels, doorverwijzingsmodule, begeleid verwijderen en gegevensoverdracht. Er worden geen doorverwijzingen, bezoeken of verwijderingen uitgevoerd. Alleen de diagnoseresultaten worden opgeslagen."
+msgstr "Read-only tests of tables, rules, engine, assisted deletion and data transfers. No redirects, visits or deletions are generated. Only diagnostic results are stored."
 
 #: includes/class-auto-test.php:477
 msgid "Referencia ANTES"
-msgstr "Referentie VOOR"
+msgstr "BEFORE baseline"
 
 #: includes/class-auto-test.php:483
 msgid "Sin referencia guardada. Ejecútala antes del siguiente despliegue."
-msgstr "Geen referentie opgeslagen. Voer deze uit vóór de volgende uitrol."
+msgstr "No saved baseline. Run it before the next deployment."
 
 #: includes/class-auto-test.php:487
 msgid "Último chequeo"
-msgstr "Laatste controle"
+msgstr "Latest check"
 
 #: includes/class-auto-test.php:492
 msgid "Todavía no hay una ejecución registrada."
-msgstr "Er is nog geen uitvoering vastgelegd."
+msgstr "No run has been recorded yet."
 
 #: includes/class-auto-test.php:496
 msgid "Resumen del autochequeo"
-msgstr "Samenvatting Auto Test"
+msgstr "Auto Test summary"
 
 #: includes/class-auto-test.php:502
 msgid "Comparación de despliegue"
-msgstr "Vergelijking van uitrolmomenten"
+msgstr "Deployment comparison"
 
 #: includes/class-auto-test.php:503
 msgid "Comparación ANTES / DESPUÉS"
-msgstr "Vergelijking VOOR / NA"
+msgstr "BEFORE / AFTER comparison"
 
 #: includes/class-auto-test.php:510
 msgid ""
 "Para comparar, ejecuta «Comprobar DESPUÉS» con todos los grupos en el mismo "
 "sitio."
-msgstr "Voer voor de vergelijking 'Controleer NA' uit met alle groepen op dezelfde website."
+msgstr "To compare, run 'Check AFTER' with all groups on the same site."
 
 #: includes/class-auto-test.php:530
 msgid ""
@@ -118,7 +119,7 @@ msgid ""
 "importaciones JSON y borrados de contenido aparecen como NO verificadas y "
 "requieren pruebas controladas en staging. Un destino no encontrado puede "
 "coexistir con una regla estructuralmente correcta."
-msgstr "Een geslaagde test bevestigt alleen het geteste contract. HTTP-controles, JSON-importen en verwijdering van inhoud zijn NIET gecontroleerd en vereisen gecontroleerde tests in staging. Een ontbrekende bestemming kan samengaan met een structureel geldige regel."
+msgstr "A pass only confirms the contract being tested. HTTP checks, JSON imports and content deletions are NOT verified and require controlled tests in staging. A missing destination may coexist with a structurally valid rule."
 
 #: includes/class-lifecycle.php:123
 msgid ""
@@ -126,45 +127,45 @@ msgid ""
 " definitivamente la tabla seo_redirects y todas sus reglas, incluidas las "
 "compartidas con TaxoCommerce SEO. Exporta una copia antes de eliminar el "
 "plugin."
-msgstr "Bij deactivering blijven doorverwijzingen behouden. Bij het verwijderen van TaxoCommerce Redirects worden de tabel seo_redirects en alle regels definitief verwijderd, ook regels die met TaxoCommerce SEO worden gedeeld. Exporteer een back-up voordat je de plug-in verwijdert."
+msgstr "Deactivating preserves redirects. Uninstalling TaxoCommerce Redirects permanently deletes the seo_redirects table and all its rules, including rules shared with TaxoCommerce SEO. Export a backup before uninstalling the plugin."
 
 #: includes/class-user-guide.php:86
 msgid "Sin permiso para consultar los manuales."
-msgstr "Je hebt geen toestemming om de handleidingen te bekijken."
+msgstr "You do not have permission to view the guides."
 
 #: includes/class-user-guide.php:97
 msgid "User Guide"
-msgstr "Gebruikershandleiding"
+msgstr "User Guide"
 
 #: includes/class-user-guide.php:98
 msgid ""
 "Manual de usuario y manual técnico de TaxoCommerce Redirects. Documentación "
 "integrada, sin operaciones sobre las reglas."
-msgstr "Gebruikers- en technische handleidingen van TaxoCommerce Redirects. Geïntegreerde documentatie zonder bewerkingen aan de regels."
+msgstr "TaxoCommerce Redirects user and technical guides. Integrated documentation with no operations on redirect rules."
 
 #: includes/class-user-guide.php:100
 msgid "Tipo de manual"
-msgstr "Type handleiding"
+msgstr "Guide type"
 
 #: includes/class-user-guide.php:104
 msgid "User Manual"
-msgstr "Gebruikershandleiding"
+msgstr "User Manual"
 
 #: includes/class-user-guide.php:109
 msgid "Technical Manual"
-msgstr "Technische handleiding"
+msgstr "Technical Manual"
 
 #: includes/class-user-guide.php:113
 msgid "Índice del manual"
-msgstr "Inhoudsopgave"
+msgstr "Guide contents"
 
 #: includes/class-user-guide.php:114
 msgid "Contenido"
-msgstr "Inhoud"
+msgstr "Contents"
 
 #: includes/class-user-guide.php:136
 msgid "1. ¿Para qué sirve Redirects?"
-msgstr "1. Waarvoor dient Redirects?"
+msgstr "1. What is Redirects for?"
 
 #: includes/class-user-guide.php:137
 msgid ""
@@ -172,169 +173,169 @@ msgid ""
 "antigua a otra URL de la misma web. Sirve para conservar el acceso cuando "
 "cambias la ruta de una página, categoría o producto y para evitar enlaces "
 "antiguos rotos."
-msgstr "TaxoCommerce Redirects stuurt bezoekers automatisch van een oude URL naar een andere URL op dezelfde website. Zo blijft de toegang behouden wanneer het adres van een pagina, categorie of product verandert en worden kapotte oude links voorkomen."
+msgstr "TaxoCommerce Redirects automatically sends visitors from an old URL to another URL on the same website. This preserves access when you change the address of a page, category or product and prevents broken old links."
 
 #: includes/class-user-guide.php:138
 msgid ""
 "También muestra incidencias en las reglas, permite guardar copias JSON y "
 "ofrece un borrado asistido con confirmación para entradas, páginas, "
 "productos y categorías."
-msgstr "Het toont ook problemen met omleidingsregels, biedt JSON-back-ups en ondersteunt begeleid verwijderen van berichten, pagina's, producten en categorieën met bevestiging."
+msgstr "It also shows problems in redirect rules, lets you save JSON backups and provides confirmed assisted deletion for posts, pages, products and categories."
 
 #: includes/class-user-guide.php:139
 msgid ""
 "Funciona de forma independiente. Si TaxoCommerce Core está activo, Redirects"
 " aparece como extensión y ofrece accesos adicionales de borrado asistido."
-msgstr "De plugin werkt zelfstandig. Als TaxoCommerce Core actief is, wordt Redirects ook als uitbreiding getoond met extra snelkoppelingen voor begeleid verwijderen."
+msgstr "It works independently. When TaxoCommerce Core is active, Redirects also appears as an extension with additional assisted-deletion shortcuts."
 
 #: includes/class-user-guide.php:142
 msgid "2. Diferencias entre 301 y 302"
-msgstr "2. Verschillen tussen 301 en 302"
+msgstr "2. Differences between 301 and 302"
 
 #: includes/class-user-guide.php:143
 msgid "301: traslado permanente"
-msgstr "301: permanente omleiding"
+msgstr "301: permanent redirect"
 
 #: includes/class-user-guide.php:144
 msgid ""
 "Utiliza 301 si la URL antigua ya no se va a usar y su sustituta es "
 "definitiva. Es la opción habitual al renombrar una categoría o eliminar una "
 "ficha que tiene una sustituta real."
-msgstr "Gebruik 301 wanneer de oude URL niet meer wordt gebruikt en de vervanging definitief is. Dit is doorgaans geschikt bij het hernoemen van een categorie of verwijderen van een productpagina met een echte vervanger."
+msgstr "Use 301 if the old URL will no longer be used and its replacement is permanent. This is usually appropriate when renaming a category or removing a product page with a genuine replacement."
 
 #: includes/class-user-guide.php:145
 msgid "302: traslado temporal"
-msgstr "302: tijdelijke omleiding"
+msgstr "302: temporary redirect"
 
 #: includes/class-user-guide.php:146
 msgid ""
 "Utiliza 302 si prevés volver a mostrar la URL antigua. La redirección 302 no"
 " implica un cambio permanente de dirección."
-msgstr "Gebruik 302 als je van plan bent de oude URL later weer te gebruiken. Een 302-omleiding betekent geen permanente adreswijziging."
+msgstr "Use 302 if you plan to display the old URL again. A 302 redirect does not indicate a permanent address change."
 
 #: includes/class-user-guide.php:147
 msgid ""
 "Evita enviar todas las URL retiradas a la portada sin una relación útil. El "
 "destino debe responder y ser relevante para el visitante."
-msgstr "Stuur niet alle verwijderde URL's zonder relevante relatie door naar de startpagina. De bestemming moet werken en nuttig zijn voor bezoekers."
+msgstr "Do not send every removed URL to the homepage without a useful connection. The destination should work and be relevant to visitors."
 
 #: includes/class-user-guide.php:150
 msgid "3. Crear y editar una redirección"
-msgstr "3. Omleiding maken en bewerken"
+msgstr "3. Create and edit a redirect"
 
 #: includes/class-user-guide.php:152
 msgid "Entra en Redirects y abre la pestaña Redirects."
-msgstr "Open Redirects en selecteer het tabblad Redirects."
+msgstr "Open Redirects and select the Redirects tab."
 
 #: includes/class-user-guide.php:153
 msgid ""
 "Escribe la URL de origen, por ejemplo /categoria-antigua. No uses la portada"
 " ni rutas de administración."
-msgstr "Voer de bron-URL in, bijvoorbeeld /oude-categorie. Gebruik niet de startpagina of beheerpaden."
+msgstr "Enter the source URL, for example /old-category. Do not use the homepage or administration paths."
 
 #: includes/class-user-guide.php:154
 msgid ""
 "Escribe la URL de destino dentro del mismo sitio, por ejemplo /categoria-"
 "nueva."
-msgstr "Voer een doel-URL op dezelfde site in, bijvoorbeeld /nieuwe-categorie."
+msgstr "Enter a destination URL on the same site, for example /new-category."
 
 #: includes/class-user-guide.php:155
 msgid "Selecciona 301 o 302 y pulsa «Crear redirección»."
-msgstr "Selecteer 301 of 302 en klik op 'Omleiding maken'."
+msgstr "Select 301 or 302 and click 'Create redirect'."
 
 #: includes/class-user-guide.php:156
 msgid ""
 "Para modificarla, pulsa Editar sobre la fila y guarda los cambios; para "
 "eliminar la regla, usa Borrar y confirma."
-msgstr "Klik op Bewerken in de rij en sla op om een regel te wijzigen; klik op Verwijderen en bevestig om de regel te wissen."
+msgstr "To change a rule, click Edit in its row and save; to remove it, click Delete and confirm."
 
 #: includes/class-user-guide.php:158
 msgid "Qué impide el formulario"
-msgstr "Wat het formulier voorkomt"
+msgstr "What the form prevents"
 
 #: includes/class-user-guide.php:159
 msgid ""
 "El plugin rechaza destinos externos, enlaces que se redirigen a sí mismos, "
 "orígenes duplicados y ciclos de redirecciones. Las nuevas reglas solo "
 "utilizan 301 o 302."
-msgstr "De plugin weigert externe bestemmingen, omleidingen naar zichzelf, dubbele bron-URL's en omleidingslussen. Nieuwe regels mogen alleen 301 of 302 gebruiken."
+msgstr "The plugin rejects external destinations, self-redirects, duplicate source URLs and redirect loops. New rules can only use 301 or 302."
 
 #: includes/class-user-guide.php:160
 msgid "Abrir el gestor de redirecciones"
-msgstr "Omleidingsbeheer openen"
+msgstr "Open redirect manager"
 
 #: includes/class-user-guide.php:163
 msgid "4. Consultar las reglas y sus incidencias"
-msgstr "4. Regels en problemen bekijken"
+msgstr "4. Review rules and issues"
 
 #: includes/class-user-guide.php:164
 msgid ""
 "La parte superior de Redirects muestra el total de reglas, las que se han "
 "usado, las que no, el número acumulado de hits, las reglas utilizadas "
 "durante las últimas 24 horas, las incidencias, las cadenas y los ciclos."
-msgstr "Bovenaan Redirects zie je het totale aantal regels, gebruikte en ongebruikte regels, alle treffers, gebruik in de laatste 24 uur, problemen, ketens en lussen."
+msgstr "At the top of Redirects you can see total rules, used and unused rules, accumulated hits, rules used in the last 24 hours, issues, chains and loops."
 
 #: includes/class-user-guide.php:165
 msgid ""
 "En la tabla puedes buscar por ID, origen o destino; filtrar Todas, Revisar, "
 "Con uso y Sin uso; abrir una URL de prueba y visitar su destino en otra "
 "pestaña."
-msgstr "In de tabel kun je zoeken op ID, bron of bestemming; filteren op Alle, Controleren, Gebruikt en Ongebruikt; een test-URL en de bestemming in een ander tabblad openen."
+msgstr "The table lets you search by ID, source or destination; filter All, Review, Used or Unused; open a test URL and view the destination in another tab."
 
 #: includes/class-user-guide.php:166
 msgid "Qué significa una incidencia"
-msgstr "Wat een probleem betekent"
+msgstr "What an issue means"
 
 #: includes/class-user-guide.php:167
 msgid ""
 "Una cadena hace pasar la navegación por varias redirecciones; un ciclo "
 "intenta volver a una URL anterior. El diagnóstico también identifica "
 "orígenes incompatibles, reglas duplicadas y destinos externos históricos."
-msgstr "Een keten gaat langs meerdere omleidingen; een lus keert terug naar een eerdere URL. De diagnose herkent ook ongeldige bronnen, dubbele regels en oudere externe bestemmingen."
+msgstr "A chain passes through multiple redirects; a loop attempts to return to an earlier URL. Diagnostics also identify incompatible source URLs, duplicate rules and legacy external destinations."
 
 #: includes/class-user-guide.php:168
 msgid ""
 "Importante: que una regla figure sin incidencias solo indica que su "
 "estructura es válida. No confirma por HTTP que la página de destino esté "
 "disponible."
-msgstr "Belangrijk: geen gemelde problemen betekent alleen dat de regel structureel geldig is. De beschikbaarheid van de bestemmingspagina wordt niet via HTTP bevestigd."
+msgstr "Important: no reported issues only means the rule is structurally valid. It does not confirm via HTTP that the destination page is available."
 
 #: includes/class-user-guide.php:171
 msgid "5. Exportar e importar una copia JSON"
-msgstr "5. JSON-back-up exporteren en importeren"
+msgstr "5. Export and import a JSON backup"
 
 #: includes/class-user-guide.php:172
 msgid "Guardar una copia de seguridad"
-msgstr "Back-up opslaan"
+msgstr "Save a backup"
 
 #: includes/class-user-guide.php:173
 msgid ""
 "En el gestor, pulsa «Exportar copia JSON». El archivo incluye los orígenes, "
 "destinos, códigos de estado, contadores de uso y fecha del último hit. "
 "«Exportar análisis JSON» añade el diagnóstico estructural."
-msgstr "Klik in het beheer op 'JSON-back-up exporteren'. Het bestand bevat bronnen, bestemmingen, statuscodes, aantal treffers en datum van laatste gebruik. 'JSON-analyse exporteren' bevat ook de structurele diagnose."
+msgstr "In the manager, click 'Export JSON backup'. The file contains sources, destinations, status codes, hit counts and the last hit date. 'Export JSON analysis' also includes structural diagnostics."
 
 #: includes/class-user-guide.php:174
 msgid "Importar reglas nuevas"
-msgstr "Nieuwe regels importeren"
+msgstr "Import new rules"
 
 #: includes/class-user-guide.php:175
 msgid ""
 "Selecciona el JSON y pulsa «Importar solo reglas nuevas». La importación no "
 "sustituye las reglas existentes; informa de registros creados, repetidos, "
 "inválidos y con ciclos."
-msgstr "Selecteer een JSON-bestand en klik op 'Alleen nieuwe regels importeren'. Bestaande regels worden niet vervangen; het resultaat toont aangemaakte, dubbele, ongeldige en lusvormende regels."
+msgstr "Select a JSON file and click 'Import new rules only'. Existing rules are not replaced; the result shows created, duplicate, invalid and loop-causing entries."
 
 #: includes/class-user-guide.php:176
 msgid ""
 "Si marcas «Conservar hits y último uso», también recuperará esos datos "
 "históricos. El archivo tiene un límite de 25 MiB y 50.000 reglas. Prueba "
 "siempre primero en staging y haz una copia previa."
-msgstr "Als je 'Treffers en laatste gebruik behouden' aanvinkt, worden historische gebruiksgegevens hersteld. Limieten: 25 MiB en 50.000 regels. Test altijd eerst op staging en maak een back-up."
+msgstr "If you select 'Preserve hits and last use', historic usage data is restored too. The file limit is 25 MiB and 50,000 rules. Always test on staging first and make a backup."
 
 #: includes/class-user-guide.php:179
 msgid "6. Borrado asistido de contenido"
-msgstr "6. Begeleid verwijderen van inhoud"
+msgstr "6. Assisted content deletion"
 
 #: includes/class-user-guide.php:180
 msgid ""
@@ -342,49 +343,49 @@ msgid ""
 "compatibles de WordPress y WooCommerce. En Core también se integra en sus "
 "editores y listas. Es una operación sobre contenido, distinta de borrar una "
 "regla del gestor."
-msgstr "De knop voor begeleid verwijderen is beschikbaar in geschikte WordPress- en WooCommerce-lijsten en -editors en in Core. Inhoud verwijderen is niet hetzelfde als een omleidingsregel verwijderen."
+msgstr "The assisted deletion button is available in compatible WordPress and WooCommerce lists and editors. It is also integrated into Core editors and lists. Deleting content is different from deleting a redirect rule."
 
 #: includes/class-user-guide.php:182
 msgid "Abre la confirmación del elemento y revisa su título y URL actual."
-msgstr "Open de bevestiging voor het item en controleer de titel en huidige URL."
+msgstr "Open the confirmation for the item and check its title and current URL."
 
 #: includes/class-user-guide.php:183
 msgid ""
 "Elige entre crear una 301 hacia una sustituta válida o eliminar sin "
 "redirección."
-msgstr "Kies tussen een 301-omleiding naar een geldige vervanger en verwijderen zonder omleiding."
+msgstr "Choose between creating a 301 to a valid replacement or deleting without a redirect."
 
 #: includes/class-user-guide.php:184
 msgid "Confirma la operación. También puedes cancelar sin cambios."
-msgstr "Bevestig de actie. Je kunt ook annuleren zonder wijzigingen."
+msgstr "Confirm the action. You can also cancel without changes."
 
 #: includes/class-user-guide.php:185
 msgid ""
 "Las entradas, páginas y productos van a la papelera. Para borrarlos "
 "definitivamente desde ella es necesaria una confirmación adicional."
-msgstr "Berichten, pagina's en producten gaan naar de prullenbak. Definitief verwijderen daaruit vereist een extra bevestiging."
+msgstr "Posts, pages and products go to the Trash. Permanently deleting them from there requires another confirmation."
 
 #: includes/class-user-guide.php:187
 msgid "Restauración desde la papelera"
-msgstr "Herstellen uit de prullenbak"
+msgstr "Restore from Trash"
 
 #: includes/class-user-guide.php:188
 msgid ""
 "Al restaurar un elemento, el plugin elimina la redirección asistida "
 "únicamente si sigue siendo exactamente la misma y no se ha modificado "
 "después. No elimina una regla que otro administrador haya cambiado."
-msgstr "Bij het herstellen van een item verwijdert de plugin de bijbehorende begeleide omleiding alleen als de regel ongewijzigd is. Een door een andere beheerder aangepaste regel wordt niet verwijderd."
+msgstr "When an item is restored, the plugin removes its assisted redirect only if the rule is still identical and has not been edited. It never removes a rule changed by another administrator."
 
 #: includes/class-user-guide.php:191
 msgid "7. Precauciones al borrar categorías"
-msgstr "7. Voorzorgsmaatregelen bij het verwijderen van categorieën"
+msgstr "7. Precautions when deleting categories"
 
 #: includes/class-user-guide.php:192
 msgid ""
 "El borrado de categorías de producto es permanente. Solo se permite cuando "
 "no contienen productos ni subcategorías, no son la categoría predeterminada "
 "de WooCommerce y no existen relaciones Core protegidas."
-msgstr "Het verwijderen van productcategorieën is definitief. Het kan alleen als ze geen producten of subcategorieën bevatten, niet de standaardcategorie van WooCommerce zijn en geen beschermde Core-koppelingen hebben."
+msgstr "Deleting product categories is permanent. It is only allowed if they contain no products or subcategories, are not the WooCommerce default category and have no protected Core relationships."
 
 #: includes/class-user-guide.php:193
 msgid ""
@@ -392,59 +393,59 @@ msgid ""
 "TaxoCommerce SEO, Redirects bloquea esa operación para evitar "
 "inconsistencias. Utiliza el procedimiento antiguo hasta retirar y verificar "
 "completamente ese control."
-msgstr "Als de oude controle voor het verwijderen van categorieën van TaxoCommerce SEO nog actief is, blokkeert Redirects deze actie om inconsistenties te voorkomen. Gebruik de oude werkwijze totdat die controle volledig is verwijderd en gecontroleerd."
+msgstr "If the old TaxoCommerce SEO category-deletion control is still installed, Redirects blocks this operation to prevent inconsistencies. Keep using the old procedure until that control has been fully removed and verified."
 
 #: includes/class-user-guide.php:194
 msgid ""
 "La eliminación en masa y los borrados iniciados por clientes REST externos "
 "no utilizan este asistente."
-msgstr "Bulkverwijderingen en verwijderingen vanuit externe REST-clients gebruiken deze assistent niet."
+msgstr "Bulk deletion and deletions initiated by external REST clients do not use this assistant."
 
 #: includes/class-user-guide.php:197
 msgid "8. Auto Test: comparar antes y después de actualizar"
-msgstr "8. Autotest: voor en na bijwerken vergelijken"
+msgstr "8. Auto Test: compare before and after updating"
 
 #: includes/class-user-guide.php:199
 msgid ""
 "Antes del despliegue, abre Auto Test y pulsa «Guardar estado ANTES». "
 "Descarga el informe JSON."
-msgstr "Open vóór de implementatie Autotest en klik op 'VOOR-toestand opslaan'. Download het JSON-rapport."
+msgstr "Before deployment, open Auto Test and click 'Save BEFORE state'. Download the JSON report."
 
 #: includes/class-user-guide.php:200
 msgid ""
 "Actualiza el plugin siguiendo el procedimiento autorizado de la instalación."
-msgstr "Werk de plugin bij volgens de goedgekeurde procedure van de installatie."
+msgstr "Update the plugin using the installation's authorized procedure."
 
 #: includes/class-user-guide.php:201
 msgid ""
 "En la misma instalación y con el mismo administrador, pulsa «Comprobar "
 "DESPUÉS»."
-msgstr "Klik op dezelfde installatie met dezelfde beheerder op 'NA controleren'."
+msgstr "On the same installation, with the same administrator, click 'Check AFTER'."
 
 #: includes/class-user-guide.php:202
 msgid ""
 "Revisa los errores nuevos, resueltos, existentes y la pérdida de cobertura; "
 "descarga el segundo informe JSON."
-msgstr "Bekijk nieuwe, opgeloste en bestaande fouten en eventuele afname van de testdekking; download het tweede JSON-rapport."
+msgstr "Review new, resolved and existing errors and any loss of test coverage; download the second JSON report."
 
 #: includes/class-user-guide.php:204
 msgid ""
 "Las 26 comprobaciones cubren ocho grupos. No generan visitas, no importan "
 "reglas ni eliminan contenido; las pruebas HTTP y de borrado real siguen "
 "pendientes de una comprobación controlada."
-msgstr "De 26 controles bestrijken acht groepen. Ze genereren geen bezoeken, importeren geen regels en verwijderen geen inhoud; HTTP- en echte verwijdertests vereisen nog een gecontroleerde controle."
+msgstr "The 26 checks cover eight groups. They do not generate visits, import rules or delete content; HTTP and real-deletion tests still need controlled verification."
 
 #: includes/class-user-guide.php:205
 msgid "Abrir Auto Test"
-msgstr "Autotest openen"
+msgstr "Open Auto Test"
 
 #: includes/class-user-guide.php:208
 msgid "9. Preguntas y problemas frecuentes"
-msgstr "9. Vragen en veelvoorkomende problemen"
+msgstr "9. Questions and common issues"
 
 #: includes/class-user-guide.php:209
 msgid "La redirección no funciona"
-msgstr "De omleiding werkt niet"
+msgstr "The redirect does not work"
 
 #: includes/class-user-guide.php:210
 msgid ""
@@ -452,22 +453,22 @@ msgid ""
 "con la URL solicitada, verifica que el destino está en el mismo dominio y "
 "prueba el comportamiento HTTP. Los archivos estáticos y ciertas rutas "
 "excluidas no pasan por el motor."
-msgstr "Controleer de tabel en de status van de autotest, of de bron overeenkomt met de opgevraagde URL en de bestemming op hetzelfde domein ligt, en test het HTTP-gedrag. Statische bestanden en bepaalde uitgesloten paden lopen niet via het omleidingsmechanisme."
+msgstr "Check the table and Auto Test status, verify the source matches the requested URL and the destination is on the same domain, then test the HTTP behavior. Static files and certain excluded paths bypass the redirect engine."
 
 #: includes/class-user-guide.php:211
 msgid "La regla existe, pero el destino da error"
-msgstr "De regel bestaat, maar de bestemming geeft een fout"
+msgstr "The rule exists but the destination fails"
 
 #: includes/class-user-guide.php:212
 msgid ""
 "El diagnóstico comprueba la estructura, no el estado HTTP del destino. "
 "Comprueba la URL con el navegador y revisa si tiene otra redirección o está "
 "eliminada."
-msgstr "De diagnose controleert de structuur, niet de HTTP-status van de bestemming. Open de URL in een browser en controleer of er een andere omleiding is of de pagina is verwijderd."
+msgstr "Diagnostics check structure, not the destination's HTTP status. Check the URL in a browser and see whether it has another redirect or has been deleted."
 
 #: includes/class-user-guide.php:213
 msgid "¿Qué ocurre si desactivo o desinstalo?"
-msgstr "Wat gebeurt er als ik de plugin deactiveer of verwijder?"
+msgstr "What happens if I deactivate or uninstall?"
 
 #: includes/class-user-guide.php:214
 msgid ""
@@ -475,29 +476,29 @@ msgid ""
 "elimina definitivamente la tabla compartida seo_redirects y todas sus "
 "reglas, incluidas las históricas: exporta una copia y valida las "
 "consecuencias antes de desinstalar."
-msgstr "Bij deactiveren blijven de regels behouden. Bij verwijderen via WordPress worden de gedeelde tabel seo_redirects en alle regels, inclusief oudere regels, definitief verwijderd. Exporteer eerst een back-up en beoordeel de gevolgen."
+msgstr "Deactivating the plugin preserves the rules. Uninstalling it from WordPress permanently deletes the shared seo_redirects table and all rules, including historical ones. Export a backup and assess the consequences before uninstalling."
 
 #: includes/class-user-guide.php:222
 msgid "1. Alcance y compatibilidad"
-msgstr "1. Reikwijdte en compatibiliteit"
+msgstr "1. Scope and compatibility"
 
 #: includes/class-user-guide.php:223
 msgid ""
 "Plugin autónomo para WordPress 6.5+ y PHP 7.4+, con extensión opcional a "
 "WooCommerce y TaxoCommerce Core. No requiere APIs externas ni reescrituras "
 "en .htaccess, configuración Nginx o el tema."
-msgstr "Zelfstandige plugin voor WordPress 6.5+ en PHP 7.4+, met optionele integratie met WooCommerce en TaxoCommerce Core. Externe API's of wijzigingen in .htaccess, Nginx-configuratie of het thema zijn niet nodig."
+msgstr "Standalone plugin for WordPress 6.5+ and PHP 7.4+, with optional WooCommerce and TaxoCommerce Core integration. It does not require external APIs or changes to .htaccess, Nginx configuration or the theme."
 
 #: includes/class-user-guide.php:224
 msgid ""
 "Soporta reglas 301/302 de origen y destino locales, controles estructurales,"
 " importación/exportación JSON y borrado asistido de post, page, product y "
 "product_cat."
-msgstr "Ondersteunt 301/302-regels met lokale bronnen en bestemmingen, structurele controles, JSON-import/export en begeleid verwijderen van post, page, product en product_cat."
+msgstr "Supports local-source and local-destination 301/302 rules, structural checks, JSON import/export and assisted deletion of post, page, product and product_cat content."
 
 #: includes/class-user-guide.php:227
 msgid "2. Arquitectura y carga"
-msgstr "2. Architectuur en laden"
+msgstr "2. Architecture and loading"
 
 #: includes/class-user-guide.php:228
 msgid ""
@@ -505,112 +506,112 @@ msgid ""
 "registra Plugin::boot en plugins_loaded con prioridad 30. La extensión Core "
 "se anuncia mediante taxocommerce_core_register_modules y contempla cuando "
 "Core ya ha emitido ese hook."
-msgstr "Het hoofdbestand taxocommerce-redirects.php definieert metadata en registreert Plugin::boot op plugins_loaded met prioriteit 30. De Core-uitbreiding wordt aangekondigd via taxocommerce_core_register_modules, ook als Core deze hook al heeft uitgevoerd."
+msgstr "The main file taxocommerce-redirects.php declares metadata and registers Plugin::boot on plugins_loaded at priority 30. The Core extension is announced through taxocommerce_core_register_modules, including when Core has already fired that hook."
 
 #: includes/class-user-guide.php:229
 msgid "Clases principales"
-msgstr "Belangrijkste klassen"
+msgstr "Main classes"
 
 #: includes/class-user-guide.php:231
 msgid ""
 "esquema compartido, consultas, normalización, guardado, hits y diagnóstico."
-msgstr "gedeeld schema, queries, normalisatie, opslaan, treffers en diagnose."
+msgstr "shared schema, queries, normalization, saving, hits and diagnostics."
 
 #: includes/class-user-guide.php:232
 msgid "detección de origen en frontend y emisión de respuesta 301/302."
-msgstr "bronherkenning aan de voorkant en verzenden van een 301/302-respons."
+msgstr "source detection on the frontend and issuing a 301/302 response."
 
 #: includes/class-user-guide.php:233
 msgid "pantalla de reglas, filtros, CRUD, exportación e importación JSON."
-msgstr "regelenscherm, filters, CRUD, JSON-export en -import."
+msgstr "rules screen, filters, CRUD, JSON export and import."
 
 #: includes/class-user-guide.php:234
 msgid "intercepción, confirmación, papelera, protecciones y restauración."
-msgstr "onderschepping, bevestiging, prullenbak, beveiliging en herstel."
+msgstr "interception, confirmation, Trash, protection and restoration."
 
 #: includes/class-user-guide.php:235
 msgid "activación, instalación del esquema, eliminación y multisitio."
-msgstr "activatie, schemainstallatie, verwijderen en multisite."
+msgstr "activation, schema installation, deletion and multisite."
 
 #: includes/class-user-guide.php:236
 msgid "diagnóstico no destructivo con informes comparables."
-msgstr "niet-destructieve diagnose met vergelijkbare rapporten."
+msgstr "non-destructive diagnostics with comparable reports."
 
 #: includes/class-user-guide.php:237
 msgid "esta documentación estática y sus estilos."
-msgstr "deze statische documentatie en bijbehorende opmaak."
+msgstr "this static documentation and its styles."
 
 #: includes/class-user-guide.php:241
 msgid "3. Persistencia y compatibilidad heredada"
-msgstr "3. Opslag en compatibiliteit met oudere versies"
+msgstr "3. Persistence and legacy compatibility"
 
 #: includes/class-user-guide.php:242
 msgid ""
 "Store::table() utiliza $wpdb->prefix . seo_redirects; no crea otra tabla "
 "paralela. El esquema incluye id, origin_url, target_url, status_code, hits, "
 "last_hit, created_at y updated_at, con origen único."
-msgstr "Store::table() gebruikt $wpdb->prefix . seo_redirects en maakt geen parallelle tabel aan. Het schema bevat id, origin_url, target_url, status_code, hits, last_hit, created_at en updated_at, met een unieke bron."
+msgstr "Store::table() uses $wpdb->prefix . seo_redirects; it does not create a parallel table. The schema includes id, origin_url, target_url, status_code, hits, last_hit, created_at and updated_at, with a unique source."
 
 #: includes/class-user-guide.php:243
 msgid ""
 "El motor nuevo reutiliza las reglas del plugin SEO anterior y únicamente "
 "desregistra su callback histórico de send_headers durante la petición cuando"
 " la tabla está preparada. No modifica el código del plugin antiguo."
-msgstr "De nieuwe engine hergebruikt regels van de vorige SEO-plugin. Alleen de oude send_headers-callback wordt voor het verzoek uitgeschakeld wanneer de tabel gereed is. De code van de oude plugin wordt niet aangepast."
+msgstr "The new engine reuses rules from the previous SEO plugin. It only unregisters that plugin's legacy send_headers callback for the request when the table is ready. The old plugin's code is not changed."
 
 #: includes/class-user-guide.php:244
 msgid ""
 "La marca tc_redirects_schema_ready indica que el esquema está operativo. Los"
 " diagnósticos de Auto Test se guardan en metadatos del administrador, no en "
 "seo_redirects."
-msgstr "De vlag tc_redirects_schema_ready geeft aan dat het schema werkt. Autotestrapporten worden opgeslagen in beheerdersmetadata en niet in seo_redirects."
+msgstr "The tc_redirects_schema_ready flag indicates that the schema is operational. Auto Test reports are stored in administrator metadata, not in seo_redirects."
 
 #: includes/class-user-guide.php:247
 msgid "4. Ejecución del motor HTTP"
-msgstr "4. Uitvoering van de HTTP-engine"
+msgstr "4. HTTP engine execution"
 
 #: includes/class-user-guide.php:248
 msgid ""
 "Engine::maybe_redirect corre en template_redirect con prioridad 0. Omite "
 "administración, AJAX, cron, REST y WP-CLI; solo procesa GET y HEAD y exige "
 "la marca de esquema preparado."
-msgstr "Engine::maybe_redirect draait op template_redirect met prioriteit 0. Beheer, AJAX, cron, REST en WP-CLI worden overgeslagen; alleen GET en HEAD worden verwerkt als het schema gereed is."
+msgstr "Engine::maybe_redirect runs on template_redirect at priority 0. It skips administration, AJAX, cron, REST and WP-CLI; it handles GET and HEAD only and requires the ready-schema flag."
 
 #: includes/class-user-guide.php:249
 msgid ""
 "Extrae la ruta, omite archivos estáticos y la ruta especial logística-"
 "embalaje-preparacion-de-pedidos, normaliza el origen y consulta "
 "Store::find_origin."
-msgstr "De engine haalt het pad op, slaat statische bestanden en het speciale pad logística-embalaje-preparacion-de-pedidos over, normaliseert de bron en raadpleegt Store::find_origin."
+msgstr "It extracts the path, skips static files and the special logística-embalaje-preparacion-de-pedidos path, normalizes the source and queries Store::find_origin."
 
 #: includes/class-user-guide.php:250
 msgid "Seguridad de las cadenas"
-msgstr "Veiligheid van omleidingsketens"
+msgstr "Redirect-chain safety"
 
 #: includes/class-user-guide.php:251
 msgid ""
 "Recorre los destinos hasta un máximo de 20 saltos y aborta en ciclos o "
 "cadenas no terminadas. Valida el destino mediante WordPress y emite "
 "wp_safe_redirect con el código guardado, 301 o 302."
-msgstr "De engine volgt bestemmingen tot maximaal 20 stappen en stopt bij lussen of onvolledige ketens. De bestemming wordt met WordPress gevalideerd en wp_safe_redirect wordt uitgevoerd met de opgeslagen statuscode 301 of 302."
+msgstr "It follows destinations for up to 20 hops and aborts on loops or unfinished chains. It validates the destination using WordPress and issues wp_safe_redirect with the stored 301 or 302 status code."
 
 #: includes/class-user-guide.php:252
 msgid ""
 "Solo cuando la redirección se envía correctamente se registra el hit y se "
 "termina la petición. El motor no convierte silenciosamente un código 302 en "
 "301."
-msgstr "Pas nadat de omleiding succesvol is verzonden, wordt de treffer geregistreerd en het verzoek beëindigd. De engine verandert 302 nooit ongemerkt in 301."
+msgstr "Only after the redirect has been sent successfully is the hit recorded and the request terminated. The engine never silently changes a 302 to a 301."
 
 #: includes/class-user-guide.php:255
 msgid "5. Validación de rutas y reglas"
-msgstr "5. Validatie van paden en regels"
+msgstr "5. Route and rule validation"
 
 #: includes/class-user-guide.php:256
 msgid ""
 "Store::normalize_origin y Store::normalize_target validan las rutas. Se "
 "rechazan orígenes no permitidos, protocolos distintos de HTTP(S), destinos "
 "de otro dominio y cadenas que terminan en el mismo origen."
-msgstr "Store::normalize_origin en Store::normalize_target valideren paden. Niet-toegestane bronpaden, protocollen anders dan HTTP(S), bestemmingen op andere domeinen en ketens die terugkeren naar de bron worden geweigerd."
+msgstr "Store::normalize_origin and Store::normalize_target validate paths. Disallowed source paths, non-HTTP(S) protocols, destinations on another domain and chains ending at the same source are rejected."
 
 #: includes/class-user-guide.php:257
 msgid ""
@@ -618,11 +619,11 @@ msgid ""
 "actuales. Las altas y ediciones conservan únicamente 301/302. Las reglas "
 "anteriores potencialmente inválidas se diagnostican sin borrarlas "
 "automáticamente."
-msgstr "Store::validate_rule detecteert botsingen en lussen in bestaande records. Nieuwe en gewijzigde regels gebruiken alleen 301/302. Mogelijk ongeldige oudere regels worden gemeld zonder automatisch te worden verwijderd."
+msgstr "Store::validate_rule detects collisions and loops in existing records. New and edited rules use only 301/302. Potentially invalid legacy rules are reported without automatic deletion."
 
 #: includes/class-user-guide.php:260
 msgid "6. Administración, métricas y diagnóstico"
-msgstr "6. Beheer, statistieken en diagnose"
+msgstr "6. Administration, metrics and diagnostics"
 
 #: includes/class-user-guide.php:261
 msgid ""
@@ -630,25 +631,25 @@ msgid ""
 "y admin_post_tc_redirects_export. La tabla de gestión muestra hasta 50 filas"
 " por página y aplica búsqueda/filtros a un conjunto limitado por "
 "Store::MAX_ROWS."
-msgstr "Admin::register voegt het menu en de acties admin_post_tc_redirects_manage en admin_post_tc_redirects_export toe. De beheertabel toont maximaal 50 regels per pagina en past zoeken en filteren toe binnen de limiet Store::MAX_ROWS."
+msgstr "Admin::register adds the menu and admin_post_tc_redirects_manage and admin_post_tc_redirects_export actions. The management table displays up to 50 rows per page and applies search and filtering within the Store::MAX_ROWS limit."
 
 #: includes/class-user-guide.php:262
 msgid ""
 "Store::diagnostics calcula colisiones efectivas, autoredirecciones, cadenas "
 "y ciclos, además de hits acumulados, reglas con hits y actividad reciente. "
 "No realiza peticiones HTTP a los destinos."
-msgstr "Store::diagnostics berekent daadwerkelijke conflicten, omleidingen naar zichzelf, ketens en lussen, plus totale treffers, gebruikte regels en recente activiteit. Het verstuurt geen HTTP-verzoeken naar bestemmingen."
+msgstr "Store::diagnostics calculates actual collisions, self-redirects, chains and loops, plus total hits, rules with hits and recent activity. It does not make HTTP requests to destinations."
 
 #: includes/class-user-guide.php:263
 msgid ""
 "La pestaña User Guide se renderiza sin llamar a Store::rows ni "
 "Store::diagnostics, de modo que consultar la documentación no inspecciona "
 "innecesariamente toda la tabla."
-msgstr "Het tabblad User Guide wordt weergegeven zonder Store::rows of Store::diagnostics aan te roepen, zodat het lezen van documentatie niet onnodig de hele tabel doorzoekt."
+msgstr "The User Guide tab renders without calling Store::rows or Store::diagnostics, so reading documentation does not unnecessarily scan the full table."
 
 #: includes/class-user-guide.php:266
 msgid "7. Borrado asistido: transacción funcional"
-msgstr "7. Begeleid verwijderen: functionele transactie"
+msgstr "7. Assisted deletion: functional transaction"
 
 #: includes/class-user-guide.php:267
 msgid ""
@@ -656,7 +657,7 @@ msgid ""
 " en editor clásico, Gutenberg, listados nativos y las vistas Core. Antes de "
 "borrar revisa capacidades específicas del objeto, nonce, URL origen, reglas "
 "preexistentes, ciclos y restricciones de categoría."
-msgstr "Assisted_Delete biedt een bevestigingspagina en integraties met de klassieke editor, Gutenberg, standaardlijsten en Core-weergaven. Voor verwijderen worden objectspecifieke rechten, nonce, bron-URL, bestaande regels, lussen en categoriebeperkingen gecontroleerd."
+msgstr "Assisted_Delete provides a confirmation page and registers integrations for the classic editor, Gutenberg, native lists and Core views. Before deletion, it checks object-specific permissions, nonce, source URL, existing rules, loops and category restrictions."
 
 #: includes/class-user-guide.php:268
 msgid ""
@@ -664,7 +665,7 @@ msgid ""
 "eliminación, revierte la nueva regla. En posts, páginas y productos se "
 "utiliza la papelera; en product_cat la eliminación es permanente bajo "
 "controles adicionales."
-msgstr "Als een 301 wordt gevraagd, wordt de regel vóór het verwijderen opgeslagen. Mislukt verwijderen, dan wordt de nieuwe regel teruggedraaid. Berichten, pagina's en producten gaan naar de prullenbak; product_cat wordt definitief verwijderd na extra controles."
+msgstr "If a 301 is requested, its rule is saved before deletion. If deletion fails, the new rule is rolled back. Posts, pages and products go to the Trash; product_cat deletion is permanent and subject to additional checks."
 
 #: includes/class-user-guide.php:269
 msgid ""
@@ -672,25 +673,25 @@ msgid ""
 "_tc_redirects_assisted_rule. Al restaurar un elemento, solo se quita la "
 "regla si el ID, origen y destino siguen coincidiendo, para respetar cambios "
 "manuales posteriores."
-msgstr "De koppeling voor begeleide omleiding wordt opgeslagen in postmeta onder _tc_redirects_assisted_rule. Bij herstel wordt de regel alleen verwijderd als ID, bron en bestemming nog overeenkomen, zodat latere handmatige wijzigingen behouden blijven."
+msgstr "The assisted-redirect relationship is stored in postmeta under _tc_redirects_assisted_rule. When an item is restored, the rule is removed only if its ID, source and destination still match, preserving subsequent manual edits."
 
 #: includes/class-user-guide.php:270
 msgid ""
 "Cuando existe el antiguo pre_delete_term de SEO, la categoría no se elimina "
 "desde el nuevo flujo. Los borrados masivos y las llamadas REST de terceros "
 "no están cubiertos por el asistente."
-msgstr "Als de oude SEO-hook pre_delete_term bestaat, worden categorieën niet via de nieuwe procedure verwijderd. Bulkverwijdering en REST-aanroepen van derden vallen niet onder de assistent."
+msgstr "If the old SEO pre_delete_term hook exists, categories are not deleted through the new flow. Bulk deletion and third-party REST calls are not covered by the assistant."
 
 #: includes/class-user-guide.php:273
 msgid "8. Contrato JSON de intercambio"
-msgstr "8. JSON-uitwisselingsformaat"
+msgstr "8. JSON interchange contract"
 
 #: includes/class-user-guide.php:274
 msgid ""
 "La exportación genera taxocommerce-redirects-v1, tipo backup o analysis, "
 "fecha UTC y array redirects con origin_url, target_url, status_code, hits y "
 "last_hit. El tipo analysis agrega el diagnóstico estructural."
-msgstr "Exporteren maakt taxocommerce-redirects-v1 met type backup of analysis, UTC-datum en een redirects-array met origin_url, target_url, status_code, hits en last_hit. Het type analysis voegt een structurele diagnose toe."
+msgstr "Export creates taxocommerce-redirects-v1 with type backup or analysis, UTC date and a redirects array containing origin_url, target_url, status_code, hits and last_hit. The analysis type also includes structural diagnostics."
 
 #: includes/class-user-guide.php:275
 msgid ""
@@ -698,11 +699,11 @@ msgid ""
 " y limita a 25 MiB y 50.000 reglas. Importa solo orígenes nuevos, aplica "
 "validaciones y no sobrescribe los existentes. Los hits y last_hit solo se "
 "restauran si el administrador lo autoriza."
-msgstr "Importeren controleert of het bestand rechtmatig is geüpload, valideert JSON en beperkt het tot 25 MiB en 50.000 regels. Alleen nieuwe geldige bronnen worden geïmporteerd; bestaande regels blijven intact. hits en last_hit worden alleen na toestemming van de beheerder hersteld."
+msgstr "Import verifies that the file is a legitimate upload, validates JSON and limits it to 25 MiB and 50,000 rules. Only new sources are imported after validation; existing rules are not overwritten. hits and last_hit are restored only with administrator approval."
 
 #: includes/class-user-guide.php:278
 msgid "9. Seguridad y permisos"
-msgstr "9. Beveiliging en rechten"
+msgstr "9. Security and permissions"
 
 #: includes/class-user-guide.php:279
 msgid ""
@@ -710,7 +711,7 @@ msgid ""
 "Auto Test también verifica permisos y nonce antes de generar o exportar "
 "informes. El borrado asistido exige capacidades de objeto/taxonomía y su "
 "propia confirmación."
-msgstr "Beheer en export vereisen manage_options en afzonderlijke nonces. Autotest controleert rechten en nonce voor het maken of exporteren van rapporten. Begeleid verwijderen vereist object- of taxonomierechten en een aparte bevestiging."
+msgstr "Management and export require manage_options and separate nonces. Auto Test checks permissions and nonce before generating or exporting reports. Assisted deletion requires object or taxonomy capabilities and its own confirmation."
 
 #: includes/class-user-guide.php:280
 msgid ""
@@ -718,18 +719,18 @@ msgid ""
 "administrativas se escapan. wp_safe_redirect restringe los destinos; no se "
 "deben añadir hosts externos sin revisar la política y sus implicaciones de "
 "seguridad."
-msgstr "Formulierinvoer wordt genormaliseerd en opgeschoond; beheeruitvoer wordt veilig ge-escaped. wp_safe_redirect beperkt bestemmingen; voeg geen externe hosts toe zonder beleid en beveiligingsgevolgen te controleren."
+msgstr "Form input is normalized and sanitized, and administrative output is escaped. wp_safe_redirect restricts destinations; external hosts must not be added without reviewing policy and security implications."
 
 #: includes/class-user-guide.php:283
 msgid "10. Ciclo de vida del plugin"
-msgstr "10. Levenscyclus van de plugin"
+msgstr "10. Plugin lifecycle"
 
 #: includes/class-user-guide.php:284
 msgid ""
 "Lifecycle::activate reutiliza seo_redirects si existe o crea la tabla que "
 "falta; en instalaciones multisitio procesa cada blog. Desactivar o "
 "actualizar conserva las reglas y no modifica sus contenidos."
-msgstr "Lifecycle::activate hergebruikt seo_redirects als deze bestaat of maakt de ontbrekende tabel aan; in multisite wordt elke site verwerkt. Deactiveren of bijwerken behoudt alle regels en wijzigt hun inhoud niet."
+msgstr "Lifecycle::activate reuses seo_redirects if present or creates the missing table; on multisite installations it processes each site. Deactivation or updates retain all rules and do not modify their content."
 
 #: includes/class-user-guide.php:285
 msgid ""
@@ -737,11 +738,11 @@ msgid ""
 "referencias del borrado asistido, opciones y avisos. Puede eliminar reglas "
 "compartidas con el antiguo plugin SEO. La copia JSON previa y la "
 "autorización explícita son imprescindibles."
-msgstr "Verwijderen is destructief: de gedeelde tabel wordt gewist, samen met verwijzingen naar begeleid verwijderen, opties en meldingen. Ook regels die met de oude SEO-plugin worden gedeeld kunnen verdwijnen. Een voorafgaande JSON-back-up en uitdrukkelijke toestemming zijn noodzakelijk."
+msgstr "Uninstalling is destructive: it removes the shared table and cleans up assisted-deletion references, options and notices. This can delete rules shared with the old SEO plugin. A prior JSON backup and explicit authorization are essential."
 
 #: includes/class-user-guide.php:288
 msgid "11. Auto Test y protocolo de despliegue"
-msgstr "11. Autotest en implementatieprocedure"
+msgstr "11. Auto Test and deployment procedure"
 
 #: includes/class-user-guide.php:289
 msgid ""
@@ -749,18 +750,18 @@ msgid ""
 "las redirecciones. Guarda resultados ANTES y último resultado en usermeta "
 "separados por usuario y blog. La comparación solo admite dos ejecuciones "
 "completas del mismo sitio y fase DESPUÉS."
-msgstr "Auto_Test voert 26 controles uit in acht groepen zonder omleidingen te wijzigen. VOOR- en laatste resultaten worden per gebruiker en site in usermeta opgeslagen. Vergelijken vereist twee volledige uitvoeringen op dezelfde site, waarvan de tweede in de NA-fase."
+msgstr "Auto_Test runs 26 checks in eight groups without changing redirects. It stores BEFORE and latest results in usermeta separately for each user and site. Comparison accepts only two complete runs on the same site, with the second in the AFTER phase."
 
 #: includes/class-user-guide.php:290
 msgid ""
 "El informe registra versión, instante, estado por caso y tiempo de "
 "ejecución. Detecta fallos nuevos, resueltos, persistentes, cobertura perdida"
 " y casos nuevos. El JSON no incluye las URL del catálogo."
-msgstr "Het rapport bevat versie, tijdstip, status per test en uitvoeringstijd. Het herkent nieuwe, opgeloste en aanhoudende fouten, verloren dekking en nieuwe testgevallen. De JSON bevat geen catalogus-URL's."
+msgstr "The report records the version, timestamp, case-by-case status and execution time. It identifies new, resolved and persistent failures, lost coverage and new test cases. The JSON does not include catalog URLs."
 
 #: includes/class-user-guide.php:291
 msgid "Validación adicional obligatoria"
-msgstr "Aanvullende validatie verplicht"
+msgstr "Additional validation required"
 
 #: includes/class-user-guide.php:292
 msgid ""
@@ -768,22 +769,22 @@ msgid ""
 "integración y ciclo de vida, prueba una 301 y una 302 reales, confirma los "
 "hits, la copia JSON y un borrado/restauración con contenido de prueba. El "
 "resultado del Auto Test no garantiza esas operaciones."
-msgstr "Voer op staging ook PHP 7.4/8.4-, integratie- en levenscyclustests uit; test echte 301- en 302-omleidingen, treffers, JSON-back-ups en verwijderen/herstellen van testinhoud. Alleen de autotest garandeert deze functies niet."
+msgstr "In staging, also run PHP 7.4/8.4 tests, integration and lifecycle tests; test real 301 and 302 redirects, hit counts, JSON backups and deletion/restoration of test content. Auto Test results alone do not guarantee these operations."
 
 #: includes/class-user-guide.php:293
 msgid "Abrir comprobaciones"
-msgstr "Controles openen"
+msgstr "Open checks"
 
 #: includes/class-user-guide.php:296
 msgid "12. Limitaciones, soporte y mantenimiento"
-msgstr "12. Beperkingen, ondersteuning en onderhoud"
+msgstr "12. Limitations, support and maintenance"
 
 #: includes/class-user-guide.php:297
 msgid ""
 "El diagnóstico de destinos es estructural y no sustituye a HTTP. Los filtros"
 " y el listado trabajan con un máximo de 50.000 reglas. Las rutas REST de "
 "terceros y el borrado en masa no pasan por el asistente."
-msgstr "De bestemmingsdiagnose is structureel en vervangt geen HTTP-controles. Filters en de lijst ondersteunen maximaal 50.000 regels. REST-routes van derden en bulkverwijdering gebruiken de assistent niet."
+msgstr "Destination diagnostics are structural and cannot replace HTTP checks. Filters and the list support up to 50,000 rules. Third-party REST paths and bulk deletion do not use the assistant."
 
 #: includes/class-user-guide.php:298
 msgid ""
@@ -791,306 +792,306 @@ msgid ""
 "debe preservar el esquema, los IDs, los códigos 301/302 y los hits. No "
 "elimines código o tablas por considerarlos redundantes sin verificar "
 "dependencias."
-msgstr "De plugin deelt een tabel met de oude TaxoCommerce SEO-plugin: bij elke migratie moeten het schema, de ID's, 301/302-statuscodes en treffers behouden blijven. Verwijder geen code of tabellen als overbodig zonder de afhankelijkheden te controleren."
+msgstr "The plugin shares a table with the old TaxoCommerce SEO plugin: migration must preserve the schema, IDs, 301/302 status codes and hit counts. Do not delete code or tables as redundant without checking dependencies."
 
 #: includes/class-user-guide.php:299
 msgid ""
 "Para investigar un fallo, conserva los informes JSON ANTES y DESPUÉS, la "
 "versión exacta, registros de WordPress y los resultados de CI. No consideres"
 " un problema resuelto hasta comprobarlo en el entorno afectado."
-msgstr "Bewaar voor het onderzoeken van een fout de JSON-rapporten VOOR en NA, de exacte versie, WordPress-logboeken en CI-resultaten. Beschouw het probleem pas als opgelost wanneer dit in de betreffende omgeving is gecontroleerd."
+msgstr "To investigate a failure, keep the BEFORE and AFTER JSON reports, the exact version, WordPress logs and CI results. Do not consider an issue resolved until it has been verified in the affected environment."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "The check failed but returned no source location."
-msgstr "De controle is mislukt, maar heeft geen locatie in de broncode teruggegeven."
+msgstr "The check failed but returned no source location."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Inspect this check and rerun the analysis."
-msgstr "Bekijk deze controle en voer de analyse opnieuw uit."
+msgstr "Inspect this check and rerun the analysis."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "No findings in the checks implemented for this file."
-msgstr "Geen bevindingen in de voor dit bestand geïmplementeerde controles."
+msgstr "No findings in the checks implemented for this file."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Plugin installation or upgrade operation needs review."
-msgstr "De installatie- of updatebewerking van de plugin moet worden beoordeeld."
+msgstr "Plugin installation or upgrade operation needs review."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Plugin activation must require an explicit user action."
-msgstr "Het activeren van de plugin moet een expliciete gebruikersactie vereisen."
+msgstr "Plugin activation must require an explicit user action."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Plugin deactivation must require an explicit user action."
-msgstr "Het deactiveren van de plugin moet een expliciete gebruikersactie vereisen."
+msgstr "Plugin deactivation must require an explicit user action."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Request input needs a verified nonce in its execution path."
-msgstr "Verzoekinvoer vereist een geverifieerde nonce in het uitvoeringspad."
+msgstr "Request input needs a verified nonce in its execution path."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Request handler needs an appropriate user permission check."
-msgstr "De verzoekhandler moet de juiste gebruikersmachtigingen controleren."
+msgstr "Request handler needs an appropriate user permission check."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Request input needs contextual sanitization and validation."
-msgstr "Verzoekinvoer vereist contextafhankelijke opschoning en validatie."
+msgstr "Request input needs contextual sanitization and validation."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "File upload requires validation and safe handling."
-msgstr "Bestandsuploads vereisen validatie en veilige verwerking."
+msgstr "File upload requires validation and safe handling."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Uploaded temporary file path needs secure validation."
-msgstr "Het tijdelijke pad van het geüploade bestand vereist veilige validatie."
+msgstr "Uploaded temporary file path needs secure validation."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Dynamic CSS needs context-specific validation."
-msgstr "Dynamische CSS vereist contextspecifieke validatie."
+msgstr "Dynamic CSS needs context-specific validation."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Output variable needs context-appropriate escaping."
-msgstr "De uitvoervariabele moet passend bij de context worden geëscapet."
+msgstr "Output variable needs context-appropriate escaping."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Custom WordPress hook is missing the plugin-specific prefix."
-msgstr "De aangepaste WordPress-hook mist het pluginspecifieke voorvoegsel."
+msgstr "Custom WordPress hook is missing the plugin-specific prefix."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Output buffer may not be closed in the same execution flow."
-msgstr "De uitvoerbuffer wordt mogelijk niet binnen dezelfde uitvoeringsstroom afgesloten."
+msgstr "Output buffer may not be closed in the same execution flow."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "An early exit may bypass output buffer closure."
-msgstr "Een voortijdige afsluiting kan het sluiten van de uitvoerbuffer overslaan."
+msgstr "An early exit may bypass output buffer closure."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Dynamic SQL query requires validation of identifiers and parameters."
-msgstr "De dynamische SQL-query vereist validatie van identificatoren en parameters."
+msgstr "Dynamic SQL query requires validation of identifiers and parameters."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "SQL construction and prepared statements need review."
-msgstr "De SQL-opbouw en voorbereide statements moeten worden beoordeeld."
+msgstr "SQL construction and prepared statements need review."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "AJAX handler may be missing nonce verification."
-msgstr "De AJAX-handler mist mogelijk nonceverificatie."
+msgstr "AJAX handler may be missing nonce verification."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Direct-file access protection needs review."
-msgstr "De bescherming tegen directe bestandstoegang moet worden beoordeeld."
+msgstr "Direct-file access protection needs review."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "PHP syntax error."
-msgstr "PHP-syntaxisfout."
+msgstr "PHP syntax error."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Review the flagged code for compliance with WordPress requirements."
-msgstr "Controleer of de gemarkeerde code voldoet aan de WordPress-vereisten."
+msgstr "Review the flagged code for compliance with WordPress requirements."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
-msgstr "Controleer of er een expliciete beheerdersactie en WordPress-machtigingen zijn. Gebruik anders het native pluginbeheer van WordPress."
+msgstr "Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Verify the nonce and capability along the actual input-handling path."
-msgstr "Controleer de nonce en gebruikersbevoegdheid in het daadwerkelijke invoerverwerkingspad."
+msgstr "Verify the nonce and capability along the actual input-handling path."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Validate the input type, sanitize values and check uploads with WordPress APIs."
-msgstr "Valideer het invoertype, schoon waarden op en controleer uploads met de WordPress-API's."
+msgstr "Validate the input type, sanitize values and check uploads with WordPress APIs."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Check SQL parameters and use $wpdb->prepare() for untrusted values."
-msgstr "Controleer de SQL-parameters en gebruik $wpdb->prepare() voor niet-vertrouwde waarden."
+msgstr "Check SQL parameters and use $wpdb->prepare() for untrusted values."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Inspect the execution context and escape output at the point of rendering."
-msgstr "Controleer de uitvoeringscontext en escape de uitvoer op het moment van weergave."
+msgstr "Inspect the execution context and escape output at the point of rendering."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
-msgstr "Gebruik een uniek pluginspecifiek voorvoegsel en behoud compatibiliteit via een beoordeelde migratie."
+msgstr "Use a unique plugin-specific prefix; preserve compatibility through reviewed migration."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Ensure every ob_start() closes in the same logical flow, including error paths."
-msgstr "Zorg dat elke ob_start() binnen dezelfde logische stroom wordt afgesloten, ook bij fouten."
+msgstr "Ensure every ob_start() closes in the same logical flow, including error paths."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Correct the PHP syntax and rerun the check."
-msgstr "Corrigeer de PHP-syntaxis en voer de controle opnieuw uit."
+msgstr "Correct the PHP syntax and rerun the check."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Inspect the source line and validate whether this warning requires a code change."
-msgstr "Controleer de bronregel en bepaal of deze waarschuwing een codewijziging vereist."
+msgstr "Inspect the source line and validate whether this warning requires a code change."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Errors to fix"
-msgstr "Te verhelpen fouten"
+msgstr "Errors to fix"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "No confirmed errors in the implemented checks."
-msgstr "Geen bevestigde fouten in de geïmplementeerde controles."
+msgstr "No confirmed errors in the implemented checks."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Warnings to review"
-msgstr "Te beoordelen waarschuwingen"
+msgstr "Warnings to review"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "No warnings detected."
-msgstr "Geen waarschuwingen gedetecteerd."
+msgstr "No warnings detected."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Files without findings"
-msgstr "Bestanden zonder bevindingen"
+msgstr "Files without findings"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "No fully checked clean files yet."
-msgstr "Nog geen volledig gecontroleerde bestanden zonder bevindingen."
+msgstr "No fully checked clean files yet."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Unchecked or incomplete"
-msgstr "Niet gecontroleerd of onvolledig"
+msgstr "Unchecked or incomplete"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "All inventoried files have been checked."
-msgstr "Alle geïnventariseerde bestanden zijn gecontroleerd."
+msgstr "All inventoried files have been checked."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Inventory"
-msgstr "Inventaris"
+msgstr "Inventory"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Line"
-msgstr "Regel"
+msgstr "Line"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Not checked."
-msgstr "Niet gecontroleerd."
+msgstr "Not checked."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Recommended action:"
-msgstr "Aanbevolen actie:"
+msgstr "Recommended action:"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Access denied."
-msgstr "Toegang geweigerd."
+msgstr "Access denied."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Run Code Check first."
-msgstr "Voer eerst de codecontrole uit."
+msgstr "Run Code Check first."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Unable to create JSON."
-msgstr "JSON kon niet worden aangemaakt."
+msgstr "Unable to create JSON."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Autotest sections"
-msgstr "Onderdelen van de zelftest"
+msgstr "Autotest sections"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Functionality Check"
-msgstr "Functiecontrole"
+msgstr "Functionality Check"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Code Check"
-msgstr "Codecontrole"
+msgstr "Code Check"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
-msgstr "PHP-syntaxis, WordPress-structuur en beveiligingsindicatoren uitsluitend voor deze plugin. Voor deze analyse is geen ander controleprogramma nodig. Bevindingen vervangen de officiële Plugin Check of een beveiligingsaudit niet."
+msgstr "PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "CPU usage"
-msgstr "CPU-gebruik"
+msgstr "CPU usage"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Run Code Check"
-msgstr "Codecontrole uitvoeren"
+msgstr "Run Code Check"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Errors detected"
-msgstr "Fouten gedetecteerd"
+msgstr "Errors detected"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Review required: warnings found"
-msgstr "Beoordeling vereist: waarschuwingen gevonden"
+msgstr "Review required: warnings found"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "No findings in implemented checks (not a WordPress.org certification)"
-msgstr "Geen bevindingen in de geïmplementeerde controles (geen WordPress.org-certificering)"
+msgstr "No findings in implemented checks (not a WordPress.org certification)"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Incomplete: not all files were checked"
-msgstr "Onvolledig: niet alle bestanden zijn gecontroleerd"
+msgstr "Incomplete: not all files were checked"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Files analysed:"
-msgstr "Geanalyseerde bestanden:"
+msgstr "Files analysed:"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Findings:"
-msgstr "Bevindingen:"
+msgstr "Findings:"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Distinct rules:"
-msgstr "Unieke regels:"
+msgstr "Distinct rules:"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Security:"
-msgstr "Beveiliging:"
+msgstr "Security:"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "All rules with findings"
-msgstr "Alle regels met bevindingen"
+msgstr "All rules with findings"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
-msgstr "Alleen ingebouwde statische indicatoren. De officiële Plugin Check, beveiligingstests tijdens uitvoering en tests met oudere PHP-versies zijn hier niet uitgevoerd."
+msgstr "Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here."
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Progress"
-msgstr "Voortgang"
+msgstr "Progress"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Stop"
-msgstr "Stoppen"
+msgstr "Stop"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Continue batch"
-msgstr "Batch voortzetten"
+msgstr "Continue batch"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Resume"
-msgstr "Hervatten"
+msgstr "Resume"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Detailed results by file (technical view)"
-msgstr "Gedetailleerde resultaten per bestand (technische weergave)"
+msgstr "Detailed results by file (technical view)"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Download JSON"
-msgstr "JSON downloaden"
+msgstr "Download JSON"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "File"
-msgstr "Bestand"
+msgstr "File"
 
 #: includes/class-taxocommerce-autotest-code.php
 msgid "Security"
-msgstr "Beveiliging"
+msgstr "Security"
 
 #: includes/admin-branding.php
 msgid "Version"
-msgstr "Versie"
+msgstr "Version"
 
 #: includes/admin-branding.php
 msgid "Last updated"
-msgstr "Laatst bijgewerkt"
+msgstr "Last updated"
 
 #: includes/admin-branding.php
 msgid "Version history and improvements"
-msgstr "Versiegeschiedenis en verbeteringen"
+msgstr "Version history and improvements"
 
 #: includes/class-admin.php:21
 msgid "TaxoCommerce Redirects Pro"
@@ -1102,43 +1103,43 @@ msgstr "Redirects Pro"
 
 #: includes/class-admin.php:85
 msgid "TaxoCommerce Redirects vuelve a gestionar las redirecciones."
-msgstr "TaxoCommerce Redirects beheert de omleidingen weer."
+msgstr "TaxoCommerce Redirects is managing redirects again."
 
 #: includes/class-admin.php:86
 msgid "Gestión de redirecciones desactivada; las reglas guardadas se conservan."
-msgstr "Omleidingsbeheer uitgeschakeld; opgeslagen regels blijven behouden."
+msgstr "Redirect management disabled; saved rules are retained."
 
 #: includes/class-admin.php:147
 msgid "Control de redirecciones"
-msgstr "Omleidingsbeheer"
+msgstr "Redirect control"
 
 #: includes/class-admin.php:153
 msgid "TaxoCommerce gestiona las redirecciones"
-msgstr "TaxoCommerce beheert omleidingen"
+msgstr "TaxoCommerce manages redirects"
 
 #: includes/class-admin.php:155
 msgid "Desmarcar detiene las redirecciones de TaxoCommerce y cede el control a otro gestor si está instalado. Las reglas guardadas, la importación y los informes se conservan. No activa ni configura automáticamente otro plugin."
-msgstr "Door dit uit te vinken worden TaxoCommerce-omleidingen gestopt en wordt het beheer overgedragen aan een andere omleidingsmanager als deze is geïnstalleerd. Opgeslagen regels, imports en rapporten blijven behouden. Een andere plugin wordt niet automatisch geactiveerd of geconfigureerd."
+msgstr "Unchecking stops TaxoCommerce redirects and hands control to another redirect manager if installed. Saved rules, imports and reports are retained. It does not automatically activate or configure another plugin."
 
 #: includes/class-admin.php:157
 msgid "Otro plugin reclama actualmente la gestión de redirecciones."
-msgstr "Een andere plugin maakt momenteel aanspraak op het beheer van omleidingen."
+msgstr "Another plugin currently claims control of redirects."
 
 #: includes/class-admin.php:159
 msgid "Motor de redirecciones desactivado; ningún otro gestor se habilita automáticamente."
-msgstr "Omleidingsmodule uitgeschakeld; geen andere omleidingsmanager wordt automatisch ingeschakeld."
+msgstr "Redirect engine disabled; no other redirect manager is enabled automatically."
 
 #: includes/class-admin.php:161
 msgid "Guardar elección"
-msgstr "Keuze opslaan"
+msgstr "Save selection"
 
 #: includes/class-admin.php:280
 msgid "Destino verificado"
-msgstr "Bestemming gecontroleerd"
+msgstr "Destination verified"
 
 #: includes/class-admin.php:283
 msgid "Consolidar cadena"
-msgstr "Keten consolideren"
+msgstr "Consolidate chain"
 
 #: includes/class-admin.php:325
 msgid "Autocheck"
@@ -1146,48 +1147,48 @@ msgstr "Autocheck"
 
 #: includes/class-admin.php:357
 msgid "Confirma que has revisado el destino final."
-msgstr "Bevestig dat u de uiteindelijke bestemming hebt gecontroleerd."
+msgstr "Confirm that you have reviewed the final destination."
 
 #: includes/class-admin.php:362
 msgid "La cadena ha cambiado o no puede consolidarse. Revisa de nuevo el destino."
-msgstr "De keten is gewijzigd of kan niet worden geconsolideerd. Controleer de bestemming opnieuw."
+msgstr "The chain has changed or cannot be consolidated. Review the destination again."
 
 #: includes/class-admin.php:366
 msgid "Cadena consolidada sin modificar las demás reglas."
-msgstr "Keten geconsolideerd zonder de overige regels te wijzigen."
+msgstr "Chain consolidated without changing the other rules."
 
 msgid "Sin permiso para ejecutar Autocheck."
-msgstr "U hebt geen toestemming om Autocheck uit te voeren."
+msgstr "You do not have permission to run Autocheck."
 
 msgid "Sin permiso para abrir Autocheck."
-msgstr "U hebt geen toestemming om Autocheck te openen."
+msgstr "You do not have permission to open Autocheck."
 
 msgid "Autocheck de TaxoCommerce Redirects"
-msgstr "Autocheck van TaxoCommerce Redirects"
+msgstr "TaxoCommerce Redirects Autocheck"
 
 msgid "Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin modificar redirecciones, visitas ni contenidos."
-msgstr "Handmatige, niet-destructieve diagnose: controleert functies en configuratie zonder omleidingen, bezoeken of inhoud te wijzigen."
+msgstr "Manual, non-destructive diagnostics: checks features and configuration without modifying redirects, visits or content."
 
 msgid "Ejecutar Autocheck"
-msgstr "Autocheck uitvoeren"
+msgstr "Run Autocheck"
 
 msgid "Descargar resultados (JSON)"
-msgstr "Resultaten downloaden (JSON)"
+msgstr "Download results (JSON)"
 
 msgid "Fecha de ejecución:"
-msgstr "Uitvoeringsdatum:"
+msgstr "Execution date:"
 
 msgid "Todavía no se ha ejecutado el Autocheck en este sitio."
-msgstr "Autocheck is nog niet uitgevoerd op deze site."
+msgstr "Autocheck has not been run on this site yet."
 
 msgid "Correctos"
-msgstr "Geslaagd"
+msgstr "Passed"
 
 msgid "Errores"
-msgstr "Fouten"
+msgstr "Errors"
 
 msgid "Omitidos / externos"
-msgstr "Overgeslagen / extern"
+msgstr "Skipped / external"
 
 msgid "No ejecutadas"
-msgstr "Niet uitgevoerd"
+msgstr "Not run"

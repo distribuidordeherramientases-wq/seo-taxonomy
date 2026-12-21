@@ -37,8 +37,8 @@ final class Assisted_Delete {
     public static function confirmation_page() {
         add_submenu_page(
             null,
-            __( 'Eliminar contenido · TaxoCommerce Redirects', 'taxocommerce-redirects' ),
-            __( 'Eliminar contenido', 'taxocommerce-redirects' ),
+            __( 'Eliminar contenido · TaxoCommerce Redirects', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            __( 'Eliminar contenido', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
             'read',
             Plugin::CONFIRM_SLUG,
             array( __CLASS__, 'render_confirmation' )
@@ -391,9 +391,9 @@ final class Assisted_Delete {
                             <label for="tc-rd-delete-target">Destino del redirect</label>
                             <input id="tc-rd-delete-target" type="text" class="large-text" name="target_url" placeholder="/categoria-destino/" maxlength="255" value="<?php echo esc_attr( $suggested_category ); ?>">
                             <?php if ( '' !== $suggested_category ) : ?>
-                                <p class="description"><?php esc_html_e( 'Categoría WooCommerce sugerida: contiene otros productos y es la más específica disponible. Revisa que sea adecuada antes de confirmar; puedes sustituirla por un producto equivalente.', 'taxocommerce-redirects' ); ?></p>
+                                <p class="description"><?php esc_html_e( 'Categoría WooCommerce sugerida: contiene otros productos y es la más específica disponible. Revisa que sea adecuada antes de confirmar; puedes sustituirla por un producto equivalente.', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></p>
                             <?php else : ?>
-                                <p class="description"><?php esc_html_e( 'No se ha identificado una categoría específica con otros productos. Selecciona un destino realmente equivalente o elimina sin redirección.', 'taxocommerce-redirects' ); ?></p>
+                                <p class="description"><?php esc_html_e( 'No se ha identificado una categoría específica con otros productos. Selecciona un destino realmente equivalente o elimina sin redirección.', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></p>
                             <?php endif; ?>
                             <p class="description">Destino interno del mismo sitio. No se genera ningún redirect hasta que confirmes.</p>
                         </div>

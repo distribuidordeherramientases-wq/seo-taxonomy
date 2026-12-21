@@ -8,6 +8,9 @@ $uninstall = file_get_contents( $root . '/uninstall.php' );
 $checks = array(
     false !== strpos( $main, "register_activation_hook( __FILE__, array( __NAMESPACE__ . '\\Lifecycle', 'activate' ) )" ),
     false !== strpos( $store, "return new \\WP_Error( 'tc_redirects_install'" ),
+    false !== strpos( $store, 'static $cached = array();' ),
+    false !== strpos( $store, '$cache_key = (string) $wpdb->prefix;' ),
+    false !== strpos( $store, '$cached[ $cache_key ]' ),
     false !== strpos( $life, "DROP TABLE IF EXISTS %i" ),
     false !== strpos( $life, "_tc_redirects_assisted_rule" ),
     false !== strpos( $life, "delete_option( 'tc_redirects_last_assisted_action' )" ),

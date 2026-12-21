@@ -1,3 +1,7 @@
+## 2026-12-21 - Templates 0.4.72 (#3755)
+
+- Añade Borrar plantilla en Enrutamiento y en el editor, con confirmación, permisos de administrador y protección de diseños activos. Elimina las configuraciones del diseño inactivo por país y conserva PHP, rutas clásicas y JSON físicos históricos. #3755.
+
 ## 2026-12-18 - Vocabulary Pro 0.1.36 (#3731)
 
 - Añade prefiltro por categoría de WooCommerce (o todas) a la exportación JSON portable de Vocabulary Pro; incluye subcategorías, mantiene maestros globales y exportación por lotes, sin alterar importación ni datos almacenados.

@@ -15,7 +15,7 @@ final class TaxoCommerce_Redirects_Autotest_Code {
     const ACTION = 'taxocommerce_redirects_code_check';
     const EXPORT_ACTION = 'taxocommerce_redirects_code_check_json';
     const TTL = HOUR_IN_SECONDS;
-    const DOMAIN = 'taxocommerce-redirects';
+    const DOMAIN = 'taxocommerce-redirects-pro-seo-redirect-manager';
 
     public static function boot() {
         add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle' ) );
@@ -139,7 +139,7 @@ final class TaxoCommerce_Redirects_Autotest_Code {
                     $wp[] = array( 'rule' => 'missing_plugin_header', 'field' => $field );
                 }
             }
-            if ( ! preg_match( '/^\s*\*\s*Text Domain:\s*taxocommerce-redirects\s*$/mi', $source ) ) {
+            if ( ! preg_match( '/^\s*\*\s*Text Domain:\s*taxocommerce-redirects-pro-seo-redirect-manager\s*$/mi', $source ) ) {
                 $wp[] = array( 'rule' => 'incorrect_text_domain' );
             }
             if ( ! is_readable( $root . '/readme.txt' ) ) {
@@ -510,8 +510,8 @@ final class TaxoCommerce_Redirects_Autotest_Code {
                         'group' => $group,
                         'rule' => 'check_failed_without_evidence',
                         'severity' => 'error',
-                        'description' => __( 'The check failed but returned no source location.', 'taxocommerce-redirects' ),
-                        'recommendation' => __( 'Inspect this check and rerun the analysis.', 'taxocommerce-redirects' ),
+                        'description' => __( 'The check failed but returned no source location.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+                        'recommendation' => __( 'Inspect this check and rerun the analysis.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
                         'origin' => 'native_code_check',
                     );
                 }
@@ -520,7 +520,7 @@ final class TaxoCommerce_Redirects_Autotest_Code {
                 $sections['clean'][] = array(
                     'file' => (string) $file,
                     'status' => 'pass',
-                    'description' => __( 'No findings in the checks implemented for this file.', 'taxocommerce-redirects' ),
+                    'description' => __( 'No findings in the checks implemented for this file.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
                 );
             }
         }
@@ -544,55 +544,55 @@ final class TaxoCommerce_Redirects_Autotest_Code {
     /** Translate the known finding category; retain original rule for diagnostics. */
     private static function finding_description( $rule ) {
         $labels = array(
-            'review_plugin_installation' => __( 'Plugin installation or upgrade operation needs review.', 'taxocommerce-redirects' ),
-            'review_plugin_lifecycle_activate_plugin' => __( 'Plugin activation must require an explicit user action.', 'taxocommerce-redirects' ),
-            'review_plugin_lifecycle_deactivate_plugins' => __( 'Plugin deactivation must require an explicit user action.', 'taxocommerce-redirects' ),
-            'review_request_nonce' => __( 'Request input needs a verified nonce in its execution path.', 'taxocommerce-redirects' ),
-            'review_request_capability' => __( 'Request handler needs an appropriate user permission check.', 'taxocommerce-redirects' ),
-            'review_request_sanitization' => __( 'Request input needs contextual sanitization and validation.', 'taxocommerce-redirects' ),
-            'review_file_upload' => __( 'File upload requires validation and safe handling.', 'taxocommerce-redirects' ),
-            'review_upload_tmp_name' => __( 'Uploaded temporary file path needs secure validation.', 'taxocommerce-redirects' ),
-            'review_dynamic_inline_style' => __( 'Dynamic CSS needs context-specific validation.', 'taxocommerce-redirects' ),
-            'review_unescaped_output' => __( 'Output variable needs context-appropriate escaping.', 'taxocommerce-redirects' ),
-            'review_nonprefixed_hook' => __( 'Custom WordPress hook is missing the plugin-specific prefix.', 'taxocommerce-redirects' ),
-            'review_unclosed_output_buffer' => __( 'Output buffer may not be closed in the same execution flow.', 'taxocommerce-redirects' ),
-            'review_output_buffer_flow' => __( 'An early exit may bypass output buffer closure.', 'taxocommerce-redirects' ),
-            'review_dynamic_sql_query' => __( 'Dynamic SQL query requires validation of identifiers and parameters.', 'taxocommerce-redirects' ),
-            'review_sql_preparation' => __( 'SQL construction and prepared statements need review.', 'taxocommerce-redirects' ),
-            'review_ajax_nonce' => __( 'AJAX handler may be missing nonce verification.', 'taxocommerce-redirects' ),
-            'missing_abspath_guard' => __( 'Direct-file access protection needs review.', 'taxocommerce-redirects' ),
-            'php_parse_error' => __( 'PHP syntax error.', 'taxocommerce-redirects' ),
+            'review_plugin_installation' => __( 'Plugin installation or upgrade operation needs review.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_plugin_lifecycle_activate_plugin' => __( 'Plugin activation must require an explicit user action.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_plugin_lifecycle_deactivate_plugins' => __( 'Plugin deactivation must require an explicit user action.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_request_nonce' => __( 'Request input needs a verified nonce in its execution path.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_request_capability' => __( 'Request handler needs an appropriate user permission check.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_request_sanitization' => __( 'Request input needs contextual sanitization and validation.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_file_upload' => __( 'File upload requires validation and safe handling.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_upload_tmp_name' => __( 'Uploaded temporary file path needs secure validation.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_dynamic_inline_style' => __( 'Dynamic CSS needs context-specific validation.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_unescaped_output' => __( 'Output variable needs context-appropriate escaping.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_nonprefixed_hook' => __( 'Custom WordPress hook is missing the plugin-specific prefix.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_unclosed_output_buffer' => __( 'Output buffer may not be closed in the same execution flow.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_output_buffer_flow' => __( 'An early exit may bypass output buffer closure.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_dynamic_sql_query' => __( 'Dynamic SQL query requires validation of identifiers and parameters.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_sql_preparation' => __( 'SQL construction and prepared statements need review.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'review_ajax_nonce' => __( 'AJAX handler may be missing nonce verification.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'missing_abspath_guard' => __( 'Direct-file access protection needs review.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
+            'php_parse_error' => __( 'PHP syntax error.', 'taxocommerce-redirects-pro-seo-redirect-manager' ),
         );
-        return $labels[ $rule ] ?? __( 'Review the flagged code for compliance with WordPress requirements.', 'taxocommerce-redirects' );
+        return $labels[ $rule ] ?? __( 'Review the flagged code for compliance with WordPress requirements.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
     }
 
     /** Guidance is a review action, not proof that the code is defective. */
     private static function finding_recommendation( $rule ) {
         if ( false !== strpos( $rule, 'plugin_lifecycle' ) || 'review_plugin_installation' === $rule ) {
-            return __( 'Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management.', 'taxocommerce-redirects' );
+            return __( 'Confirm an explicit administrator action and WordPress permissions; otherwise use native WordPress plugin management.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
         }
         if ( false !== strpos( $rule, 'nonce' ) || false !== strpos( $rule, 'capability' ) ) {
-            return __( 'Verify the nonce and capability along the actual input-handling path.', 'taxocommerce-redirects' );
+            return __( 'Verify the nonce and capability along the actual input-handling path.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
         }
         if ( false !== strpos( $rule, 'sanitization' ) || false !== strpos( $rule, 'upload' ) || false !== strpos( $rule, 'file_' ) ) {
-            return __( 'Validate the input type, sanitize values and check uploads with WordPress APIs.', 'taxocommerce-redirects' );
+            return __( 'Validate the input type, sanitize values and check uploads with WordPress APIs.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
         }
         if ( false !== strpos( $rule, 'sql' ) ) {
-            return __( 'Check SQL parameters and use $wpdb->prepare() for untrusted values.', 'taxocommerce-redirects' );
+            return __( 'Check SQL parameters and use $wpdb->prepare() for untrusted values.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
         }
         if ( false !== strpos( $rule, 'output' ) || false !== strpos( $rule, 'escape' ) || false !== strpos( $rule, 'inline_style' ) ) {
-            return __( 'Inspect the execution context and escape output at the point of rendering.', 'taxocommerce-redirects' );
+            return __( 'Inspect the execution context and escape output at the point of rendering.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
         }
         if ( false !== strpos( $rule, 'hook' ) || false !== strpos( $rule, 'generic_' ) ) {
-            return __( 'Use a unique plugin-specific prefix; preserve compatibility through reviewed migration.', 'taxocommerce-redirects' );
+            return __( 'Use a unique plugin-specific prefix; preserve compatibility through reviewed migration.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
         }
         if ( false !== strpos( $rule, 'buffer' ) ) {
-            return __( 'Ensure every ob_start() closes in the same logical flow, including error paths.', 'taxocommerce-redirects' );
+            return __( 'Ensure every ob_start() closes in the same logical flow, including error paths.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
         }
         if ( 'php_parse_error' === $rule ) {
-            return __( 'Correct the PHP syntax and rerun the check.', 'taxocommerce-redirects' );
+            return __( 'Correct the PHP syntax and rerun the check.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
         }
-        return __( 'Inspect the source line and validate whether this warning requires a code change.', 'taxocommerce-redirects' );
+        return __( 'Inspect the source line and validate whether this warning requires a code change.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
     }
 
     /** Render one accessible severity marker; colour alone is never the label. */
@@ -604,10 +604,10 @@ final class TaxoCommerce_Redirects_Autotest_Code {
     private static function render_classified( $state ) {
         $data = self::classified_findings( $state );
         $sections = array(
-            'errors' => array( 'error', __( 'Errors to fix', 'taxocommerce-redirects' ), __( 'No confirmed errors in the implemented checks.', 'taxocommerce-redirects' ) ),
-            'warnings' => array( 'warning', __( 'Warnings to review', 'taxocommerce-redirects' ), __( 'No warnings detected.', 'taxocommerce-redirects' ) ),
-            'clean' => array( 'pass', __( 'Files without findings', 'taxocommerce-redirects' ), __( 'No fully checked clean files yet.', 'taxocommerce-redirects' ) ),
-            'unchecked' => array( 'unchecked', __( 'Unchecked or incomplete', 'taxocommerce-redirects' ), __( 'All inventoried files have been checked.', 'taxocommerce-redirects' ) ),
+            'errors' => array( 'error', __( 'Errors to fix', 'taxocommerce-redirects-pro-seo-redirect-manager' ), __( 'No confirmed errors in the implemented checks.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ),
+            'warnings' => array( 'warning', __( 'Warnings to review', 'taxocommerce-redirects-pro-seo-redirect-manager' ), __( 'No warnings detected.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ),
+            'clean' => array( 'pass', __( 'Files without findings', 'taxocommerce-redirects-pro-seo-redirect-manager' ), __( 'No fully checked clean files yet.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ),
+            'unchecked' => array( 'unchecked', __( 'Unchecked or incomplete', 'taxocommerce-redirects-pro-seo-redirect-manager' ), __( 'All inventoried files have been checked.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ),
         );
         echo '<div class="tc-cc-report">';
         foreach ( $sections as $name => $meta ) {
@@ -621,16 +621,16 @@ final class TaxoCommerce_Redirects_Autotest_Code {
             } else {
                 echo '<div class="tc-cc-entries">';
                 foreach ( $items as $item ) {
-                    echo '<div class="tc-cc-entry"><strong>' . esc_html( $item['file'] ?: __( 'Inventory', 'taxocommerce-redirects' ) ) . '</strong>';
+                    echo '<div class="tc-cc-entry"><strong>' . esc_html( $item['file'] ?: __( 'Inventory', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ) . '</strong>';
                     if ( isset( $item['line'] ) && null !== $item['line'] ) {
-                        echo ' <span>' . esc_html__( 'Line', 'taxocommerce-redirects' ) . ' ' . esc_html( (string) $item['line'] ) . '</span>';
+                        echo ' <span>' . esc_html__( 'Line', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . ' ' . esc_html( (string) $item['line'] ) . '</span>';
                     }
                     if ( ! empty( $item['rule'] ) ) {
                         echo ' <code>' . esc_html( $item['rule'] ) . '</code>';
                     }
-                    echo '<p>' . esc_html( $item['description'] ?? __( 'Not checked.', 'taxocommerce-redirects' ) ) . '</p>';
+                    echo '<p>' . esc_html( $item['description'] ?? __( 'Not checked.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ) . '</p>';
                     if ( ! empty( $item['recommendation'] ) ) {
-                        echo '<p><strong>' . esc_html__( 'Recommended action:', 'taxocommerce-redirects' ) . '</strong> ' . esc_html( $item['recommendation'] ) . '</p>';
+                        echo '<p><strong>' . esc_html__( 'Recommended action:', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</strong> ' . esc_html( $item['recommendation'] ) . '</p>';
                     }
                     echo '</div>';
                 }
@@ -643,7 +643,7 @@ final class TaxoCommerce_Redirects_Autotest_Code {
 
     public static function handle() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Access denied.', 'taxocommerce-redirects' ) );
+            wp_die( esc_html__( 'Access denied.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
         }
         check_admin_referer( self::ACTION );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked above.
@@ -696,18 +696,18 @@ final class TaxoCommerce_Redirects_Autotest_Code {
 
     public static function export() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Access denied.', 'taxocommerce-redirects' ) );
+            wp_die( esc_html__( 'Access denied.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
         }
         check_admin_referer( self::EXPORT_ACTION );
         $state = self::state();
         if ( ! is_array( $state ) || ! $state['results'] ) {
-            wp_die( esc_html__( 'Run Code Check first.', 'taxocommerce-redirects' ) );
+            wp_die( esc_html__( 'Run Code Check first.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
         }
         $state['classified_findings'] = self::classified_findings( $state );
         $state['summary'] = self::summary( $state );
         $json = wp_json_encode( $state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
         if ( ! is_string( $json ) ) {
-            wp_die( esc_html__( 'Unable to create JSON.', 'taxocommerce-redirects' ) );
+            wp_die( esc_html__( 'Unable to create JSON.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
         }
         nocache_headers();
         header( 'Content-Type: application/json; charset=utf-8' );
@@ -724,17 +724,17 @@ final class TaxoCommerce_Redirects_Autotest_Code {
      */
     public static function render_subtabs() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Access denied.', 'taxocommerce-redirects' ) );
+            wp_die( esc_html__( 'Access denied.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab selection.
         $code = isset( $_GET['tc_autotest_section'] ) && 'code' === sanitize_key( wp_unslash( $_GET['tc_autotest_section'] ) );
         $base = remove_query_arg( 'tc_autotest_section' );
-        echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Autotest sections', 'taxocommerce-redirects' ) . '">';
+        echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Autotest sections', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '">';
         echo '<a class="nav-tab' . ( $code ? '' : ' nav-tab-active' ) . '" href="' . esc_url( $base ) . '">'
-            . esc_html__( 'Functionality Check', 'taxocommerce-redirects' ) . '</a>';
+            . esc_html__( 'Functionality Check', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</a>';
         echo '<a class="nav-tab' . ( $code ? ' nav-tab-active' : '' ) . '" href="'
             . esc_url( add_query_arg( 'tc_autotest_section', 'code', $base ) ) . '">'
-            . esc_html__( 'Code Check', 'taxocommerce-redirects' ) . '</a></nav>';
+            . esc_html__( 'Code Check', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</a></nav>';
         if ( $code ) {
             self::render();
         }
@@ -754,12 +754,12 @@ final class TaxoCommerce_Redirects_Autotest_Code {
         $state = self::state();
         $speeds = self::speeds();
         echo '<section class="wrap tc-autotest-code tcc-family-panel">';
-        echo '<h2>' . esc_html__( 'Code Check', 'taxocommerce-redirects' ) . '</h2>';
-        echo '<p>' . esc_html__( 'PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit.', 'taxocommerce-redirects' ) . '</p>';
+        echo '<h2>' . esc_html__( 'Code Check', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</h2>';
+        echo '<p>' . esc_html__( 'PHP syntax, WordPress structure and security indicators for this plugin only. No other checker is required. Findings do not replace official Plugin Check or a security audit.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</p>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
         echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"><input type="hidden" name="operation" value="start">';
         wp_nonce_field( self::ACTION );
-        echo '<label for="tc-autotest-code-speed">' . esc_html__( 'CPU usage', 'taxocommerce-redirects' ) . '</label> ';
+        echo '<label for="tc-autotest-code-speed">' . esc_html__( 'CPU usage', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</label> ';
         echo '<select id="tc-autotest-code-speed" name="speed">';
         foreach ( $speeds as $value => $config ) {
             echo '<option value="' . esc_attr( (string) $value ) . '"'
@@ -767,59 +767,59 @@ final class TaxoCommerce_Redirects_Autotest_Code {
                 . esc_html( (string) $value ) . '</option>';
         }
         echo '</select> ';
-        submit_button( __( 'Run Code Check', 'taxocommerce-redirects' ), 'primary', 'submit', false );
+        submit_button( __( 'Run Code Check', 'taxocommerce-redirects-pro-seo-redirect-manager' ), 'primary', 'submit', false );
         echo '</form>';
         if ( is_array( $state ) ) {
             $summary = self::summary( $state );
             $label = 'fail' === $summary['status']
-                ? __( 'Errors detected', 'taxocommerce-redirects' )
+                ? __( 'Errors detected', 'taxocommerce-redirects-pro-seo-redirect-manager' )
                 : ( 'review' === $summary['status']
-                    ? __( 'Review required: warnings found', 'taxocommerce-redirects' )
+                    ? __( 'Review required: warnings found', 'taxocommerce-redirects-pro-seo-redirect-manager' )
                     : ( 'pass' === $summary['status']
-                        ? __( 'No findings in implemented checks (not a WordPress.org certification)', 'taxocommerce-redirects' )
-                        : __( 'Incomplete: not all files were checked', 'taxocommerce-redirects' ) ) );
+                        ? __( 'No findings in implemented checks (not a WordPress.org certification)', 'taxocommerce-redirects-pro-seo-redirect-manager' )
+                        : __( 'Incomplete: not all files were checked', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ) );
             echo '<div class="notice notice-' . ( 'fail' === $summary['status'] ? 'error' : 'warning' ) . ' inline"><p><strong>'
                 . esc_html( $label ) . '</strong></p>';
-            echo '<p>' . esc_html__( 'Files analysed:', 'taxocommerce-redirects' ) . ' ' . esc_html( (string) $summary['files_scanned'] )
+            echo '<p>' . esc_html__( 'Files analysed:', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . ' ' . esc_html( (string) $summary['files_scanned'] )
                 . '/' . esc_html( (string) $summary['files_total'] ) . ' · '
-                . esc_html__( 'Findings:', 'taxocommerce-redirects' ) . ' ' . esc_html( (string) $summary['findings'] ) . ' · '
-                . esc_html__( 'Distinct rules:', 'taxocommerce-redirects' ) . ' ' . esc_html( (string) $summary['distinct_rules'] ) . '</p>';
+                . esc_html__( 'Findings:', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . ' ' . esc_html( (string) $summary['findings'] ) . ' · '
+                . esc_html__( 'Distinct rules:', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . ' ' . esc_html( (string) $summary['distinct_rules'] ) . '</p>';
             echo '<p>PHP: ' . esc_html( (string) $summary['by_group']['php'] )
                 . ' · WordPress: ' . esc_html( (string) $summary['by_group']['wordpress'] )
-                . ' · ' . esc_html__( 'Security:', 'taxocommerce-redirects' ) . ' ' . esc_html( (string) $summary['by_group']['security'] ) . '</p>';
+                . ' · ' . esc_html__( 'Security:', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . ' ' . esc_html( (string) $summary['by_group']['security'] ) . '</p>';
             if ( $summary['rules'] ) {
-                echo '<details><summary>' . esc_html__( 'All rules with findings', 'taxocommerce-redirects' ) . '</summary><ul>';
+                echo '<details><summary>' . esc_html__( 'All rules with findings', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</summary><ul>';
                 foreach ( $summary['rules'] as $rule => $occurrences ) {
                     echo '<li><code>' . esc_html( $rule ) . '</code> (' . esc_html( (string) $occurrences ) . ')</li>';
                 }
                 echo '</ul></details>';
             }
-            echo '<p>' . esc_html__( 'Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here.', 'taxocommerce-redirects' ) . '</p></div>';
-            echo '<p>' . esc_html__( 'Progress', 'taxocommerce-redirects' ) . ': '
+            echo '<p>' . esc_html__( 'Native static indicators only. Official Plugin Check, live security and older PHP versions have not been executed here.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</p></div>';
+            echo '<p>' . esc_html__( 'Progress', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . ': '
                 . esc_html( (string) $state['cursor'] ) . '/' . esc_html( (string) count( $state['files'] ) )
                 . ' · ' . esc_html( $state['status'] ) . '</p>';
             if ( 'running' === $state['status'] ) {
-                self::button( 'stop', __( 'Stop', 'taxocommerce-redirects' ) );
+                self::button( 'stop', __( 'Stop', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
                 echo '<form id="tc-autotest-code-step" data-delay="'
                     . esc_attr( (string) $speeds[ $state['speed'] ]['delay'] )
                     . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
                 echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">';
                 echo '<input type="hidden" name="operation" value="step">';
                 wp_nonce_field( self::ACTION );
-                echo '<noscript><button type="submit" class="button">' . esc_html__( 'Continue batch', 'taxocommerce-redirects' ) . '</button></noscript></form>';
+                echo '<noscript><button type="submit" class="button">' . esc_html__( 'Continue batch', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</button></noscript></form>';
             } elseif ( 'paused' === $state['status'] ) {
-                self::button( 'resume', __( 'Resume', 'taxocommerce-redirects' ), true );
+                self::button( 'resume', __( 'Resume', 'taxocommerce-redirects-pro-seo-redirect-manager' ), true );
             }
             if ( $state['results'] ) {
                 self::render_classified( $state );
-                echo '<details class="tc-cc-legacy"><summary>' . esc_html__( 'Detailed results by file (technical view)', 'taxocommerce-redirects' ) . '</summary>';
+                echo '<details class="tc-cc-legacy"><summary>' . esc_html__( 'Detailed results by file (technical view)', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</summary>';
                 echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
                 echo '<input type="hidden" name="action" value="' . esc_attr( self::EXPORT_ACTION ) . '">';
                 wp_nonce_field( self::EXPORT_ACTION );
-                submit_button( __( 'Download JSON', 'taxocommerce-redirects' ), 'secondary', 'submit', false );
+                submit_button( __( 'Download JSON', 'taxocommerce-redirects-pro-seo-redirect-manager' ), 'secondary', 'submit', false );
                 echo '</form>';
-                echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'File', 'taxocommerce-redirects' )
-                    . '</th><th>PHP</th><th>WordPress</th><th>' . esc_html__( 'Security', 'taxocommerce-redirects' ) . '</th></tr></thead><tbody>';
+                echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'File', 'taxocommerce-redirects-pro-seo-redirect-manager' )
+                    . '</th><th>PHP</th><th>WordPress</th><th>' . esc_html__( 'Security', 'taxocommerce-redirects-pro-seo-redirect-manager' ) . '</th></tr></thead><tbody>';
                 foreach ( $state['results'] as $file => $checks ) {
                     echo '<tr><th scope="row">' . esc_html( $file ) . '</th>';
                     foreach ( array( 'php', 'wordpress', 'security' ) as $section ) {

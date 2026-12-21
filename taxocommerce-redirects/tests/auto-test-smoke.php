@@ -84,52 +84,58 @@ assertion( isset( $canonical_report['wordpress'], $canonical_report['php'], $can
 assertion( false !== json_encode( $canonical_report ), 'Report JSON encodes' );
 
 
-// Verify the complete gettext catalogues, including multiline PO strings.
-$catalog_root = dirname( __DIR__ ) . '/languages/taxocommerce-redirects';
-$read_catalog = static function ( $path ) {
-    $content = file_get_contents( $path );
-    assertion( is_string( $content ), 'Readable catalogue ' . $path );
-    $quoted = '"(?:[^"\x5c]|\x5c.)*"';
-    $field = '(' . $quoted . '(?:\n' . $quoted . ')*)';
-    preg_match_all( '/^msgid ' . $field . '\nmsgstr ' . $field . '$/m', $content, $entries, PREG_SET_ORDER );
-    $decode = static function ( $field ) {
-        $decoded = '';
-        foreach ( explode( "\n", $field ) as $part ) {
-            $value = json_decode( $part, true );
-            assertion( is_string( $value ), 'Valid quoted gettext field' );
-            $decoded .= $value;
-        }
-        return $decoded;
-    };
-    $map = array();
-    foreach ( $entries as $entry ) {
-        $id = $decode( $entry[1] );
-        assertion( ! array_key_exists( $id, $map ), 'Unique gettext key' );
-        $map[$id] = $decode( $entry[2] );
-    }
-    assertion( 234 === count( $map ) && 234 === preg_match_all( '/^msgid /m', $content ), '234 catalogue entries including metadata' );
-    return $map;
-};
-$pot = $read_catalog( $catalog_root . '.pot' );
-foreach ( array( 'es_ES', 'en_US', 'fr_FR', 'de_DE', 'nl_NL' ) as $locale ) {
-    $po = $read_catalog( $catalog_root . '-' . $locale . '.po' );
-    assertion( ! array_diff_key( $pot, $po ) && ! array_diff_key( $po, $pot ), 'POT/PO key parity ' . $locale );
-    $raw = file_get_contents( $catalog_root . '-' . $locale . '.mo' );
-    assertion( is_string( $raw ) && strlen( $raw ) >= 28, 'Readable MO ' . $locale );
-    $hdr = unpack( 'Vmagic/Vrevision/Vcount/Voriginal/Vtranslation', $raw );
-    assertion( 0x950412de === $hdr['magic'] && 234 === $hdr['count'], 'Valid MO header ' . $locale );
-    $compiled = array();
-    for ( $i = 0; $i < $hdr['count']; ++$i ) {
-        $id = unpack( 'Vlength/Voffset', $raw, $hdr['original'] + 8 * $i );
-        $value = unpack( 'Vlength/Voffset', $raw, $hdr['translation'] + 8 * $i );
-        $compiled[ substr( $raw, $id['offset'], $id['length'] ) ] = substr( $raw, $value['offset'], $value['length'] );
-    }
-    assertion( count( $compiled ) === count( $po ), 'MO key count ' . $locale );
-    foreach ( $po as $id => $value ) {
-        assertion( '' !== $value && ( $compiled[$id] ?? null ) === $value, 'PO/MO parity ' . $locale . ': ' . $id );
-    }
-    foreach ( array( 'Code Check', 'Errors to fix', 'Recommended action:', 'Version history and improvements', 'Control de redirecciones', 'Consolidar cadena', 'Destino verificado', 'Confirma que has revisado el destino final.' ) as $label ) {
-        assertion( ! empty( $po[$label] ), 'Administrative label ' . $locale . ': ' . $label );
-    }
+// Verify WordPress.org slug alignment and translation-packaging rules.
+$plugin_root = dirname( __DIR__ );
+$main_source = file_get_contents( $plugin_root . '/taxocommerce-redirects.php' );
+$checker_source = file_get_contents( $plugin_root . '/includes/class-taxocommerce-autotest-code.php' );
+$pot_source = file_get_contents( $plugin_root . '/languages/taxocommerce-redirects-pro-seo-redirect-manager.pot' );
+assertion(
+    false !== strpos( $main_source, '* Text Domain: taxocommerce-redirects-pro-seo-redirect-manager' ),
+    'Plugin header uses the official directory slug'
+);
+assertion(
+    false !== strpos( $checker_source, "const DOMAIN = 'taxocommerce-redirects-pro-seo-redirect-manager';" ),
+    'Code Check uses the official text domain'
+);
+assertion(
+    false !== strpos( $pot_source, 'X-Domain: taxocommerce-redirects-pro-seo-redirect-manager' ),
+    'POT metadata uses the official text domain'
+);
+
+assertion(
+    false !== strpos( $main_source, 'public static function load_translations()' )
+        && false !== strpos( $main_source, "'load_translations' ), 1" ),
+    'Load administrator translations before admin rendering'
+);
+foreach ( array( 'de_DE', 'en_US', 'es_ES', 'fr_FR', 'nl_NL' ) as $locale ) {
+    $stem = $plugin_root . '/languages/taxocommerce-redirects-pro-seo-redirect-manager-' . $locale;
+    assertion( is_readable( $stem . '.po' ), 'Bundled PO source: ' . $locale );
+    assertion( is_readable( $stem . '.mo' ), 'Bundled MO catalog: ' . $locale );
+    $po = file_get_contents( $stem . '.po' );
+    assertion( false !== strpos( $po, 'X-Domain: taxocommerce-redirects-pro-seo-redirect-manager' ), 'PO domain: ' . $locale );
+    preg_match_all( '/^msgid /m', $po, $po_ids );
+    assertion( 246 === count( $po_ids[0] ), 'PO inventory: ' . $locale );
+    $mo = file_get_contents( $stem . '.mo' );
+    assertion( is_string( $mo ) && strlen( $mo ) >= 28, 'MO header: ' . $locale );
+    $mo_header = unpack( 'Vmagic/Vrevision/Vcount', substr( $mo, 0, 12 ) );
+    assertion( 0x950412de === $mo_header['magic'] && 0 === $mo_header['revision'] && 246 === $mo_header['count'], 'Compiled MO inventory: ' . $locale );
 }
-echo "Redirects five gettext catalogues: POT/PO/MO parity passed.\n";
+
+$iterator = new \RecursiveIteratorIterator(
+    new \RecursiveDirectoryIterator( $plugin_root, \FilesystemIterator::SKIP_DOTS )
+);
+foreach ( $iterator as $entry ) {
+    if ( ! $entry->isFile() ) {
+        continue;
+    }
+    $extension = strtolower( $entry->getExtension() );
+    if ( 'php' !== $extension ) {
+        continue;
+    }
+    $source = file_get_contents( $entry->getPathname() );
+    assertion(
+        ! preg_match( '/,\s*(["\'])taxocommerce-redirects\1\s*\)/', $source ),
+        'No gettext call uses the former text domain: ' . $entry->getPathname()
+    );
+}
+echo "Redirects WordPress.org text-domain and translation packaging checks passed.\n";

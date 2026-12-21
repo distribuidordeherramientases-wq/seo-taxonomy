@@ -31,7 +31,7 @@ final class TCT_Body_Publication {
         return in_array( $route, array( 'single_product', 'product' ), true );
     }
 
-    private static function key( $design, $market ) {
+    public static function key( $design, $market ) {
         return self::PREFIX . hash( 'sha256', $design['id'] ) . '_' . strtolower( $market );
     }
 
