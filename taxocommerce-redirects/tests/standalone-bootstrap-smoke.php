@@ -12,6 +12,9 @@ function tcrp_assert( $condition, $message ) {
 }
 
 define( 'ABSPATH', __DIR__ . '/' );
+if ( ! defined( 'HOUR_IN_SECONDS' ) ) {
+    define( 'HOUR_IN_SECONDS', 3600 );
+}
 $fixture = sys_get_temp_dir() . '/tcrp-i18n-' . bin2hex( random_bytes( 8 ) );
 define( 'WP_LANG_DIR', $fixture );
 $GLOBALS['tcrp_locale'] = 'es_ES';
@@ -23,6 +26,7 @@ function add_action( $hook, $callback, $priority = 10 ) {
     $GLOBALS['tcrp_hooks'][ $hook ][] = array( $callback, $priority );
 }
 function register_activation_hook( $file, $callback ) {}
+function add_filter( $hook, $callback, $priority = 10, $accepted_args = 1 ) {}
 function determine_locale() {
     return $GLOBALS['tcrp_locale'];
 }
