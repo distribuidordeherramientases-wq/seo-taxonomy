@@ -1,9 +1,16 @@
+## [Seguimiento] — 2026-12-21 — Revisión WordPress.org y cinco idiomas (#3758)
+
+- Seguimiento conjunto de Redirects Lite y Pro para la revisión de WordPress.org.
+- Se mantienen los cinco catálogos PO/MO y la plantilla POT, con el dominio oficial del plugin; los paquetes oficiales de WordPress tienen prioridad y los catálogos locales sirven de respaldo.
+- Se documentan las validaciones pendientes: pruebas PHP, instalación y cambio de idioma en WordPress, activación multisite, ZIP final y Plugin Check oficial.
+- Este seguimiento no declara superadas pruebas que aún no se han ejecutado.
+
 ## [0.1.28] — 2026-12-21 — Revisión de WordPress.org
 
 - Alinea las 244 llamadas gettext y el encabezado del plugin con el slug oficial `taxocommerce-redirects-pro-seo-redirect-manager`; actualiza el POT y la comprobación interna de dominio.
-- Retira los diez archivos PO/MO incluidos en el paquete para utilizar los paquetes de idioma de WordPress.org.
+- Conserva los diez archivos PO/MO locales (ES/EN/FR/DE/NL) y la plantilla POT; los paquetes oficiales de WordPress tienen prioridad y los catálogos locales actúan como respaldo.
 - Corrige la caché de existencia de tabla para que cada prefijo de sitio tenga su propio resultado durante la activación multisite.
-- Añade regresiones para el dominio oficial, la ausencia de PO/MO y la caché por sitio.
+- Añade regresiones para el dominio oficial, la presencia y coherencia de los cinco catálogos PO/MO y la caché por sitio.
 - Corrige el espaciado del apartado Historical origins del readme.
 
 ## [0.1.27] — 2026-12-03 — Traducciones administrativas (#3227)
