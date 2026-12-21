@@ -88,7 +88,7 @@ assertion( false !== json_encode( $canonical_report ), 'Report JSON encodes' );
 $plugin_root = dirname( __DIR__ );
 $main_source = file_get_contents( $plugin_root . '/taxocommerce-redirects.php' );
 $checker_source = file_get_contents( $plugin_root . '/includes/class-taxocommerce-autotest-code.php' );
-$pot_source = file_get_contents( $plugin_root . '/languages/taxocommerce-redirects.pot' );
+$pot_source = file_get_contents( $plugin_root . '/languages/taxocommerce-redirects-pro-seo-redirect-manager.pot' );
 assertion(
     false !== strpos( $main_source, '* Text Domain: taxocommerce-redirects-pro-seo-redirect-manager' ),
     'Plugin header uses the official directory slug'
@@ -102,6 +102,25 @@ assertion(
     'POT metadata uses the official text domain'
 );
 
+assertion(
+    false !== strpos( $main_source, 'public static function load_translations()' )
+        && false !== strpos( $main_source, "'load_translations' ), 1" ),
+    'Load administrator translations before admin rendering'
+);
+foreach ( array( 'de_DE', 'en_US', 'es_ES', 'fr_FR', 'nl_NL' ) as $locale ) {
+    $stem = $plugin_root . '/languages/taxocommerce-redirects-pro-seo-redirect-manager-' . $locale;
+    assertion( is_readable( $stem . '.po' ), 'Bundled PO source: ' . $locale );
+    assertion( is_readable( $stem . '.mo' ), 'Bundled MO catalog: ' . $locale );
+    $po = file_get_contents( $stem . '.po' );
+    assertion( false !== strpos( $po, 'X-Domain: taxocommerce-redirects-pro-seo-redirect-manager' ), 'PO domain: ' . $locale );
+    preg_match_all( '/^msgid /m', $po, $po_ids );
+    assertion( 246 === count( $po_ids[0] ), 'PO inventory: ' . $locale );
+    $mo = file_get_contents( $stem . '.mo' );
+    assertion( is_string( $mo ) && strlen( $mo ) >= 28, 'MO header: ' . $locale );
+    $mo_header = unpack( 'Vmagic/Vrevision/Vcount', substr( $mo, 0, 12 ) );
+    assertion( 0x950412de === $mo_header['magic'] && 0 === $mo_header['revision'] && 246 === $mo_header['count'], 'Compiled MO inventory: ' . $locale );
+}
+
 $iterator = new \RecursiveIteratorIterator(
     new \RecursiveDirectoryIterator( $plugin_root, \FilesystemIterator::SKIP_DOTS )
 );
@@ -110,7 +129,6 @@ foreach ( $iterator as $entry ) {
         continue;
     }
     $extension = strtolower( $entry->getExtension() );
-    assertion( ! in_array( $extension, array( 'po', 'mo' ), true ), 'No bundled translation file: ' . $entry->getPathname() );
     if ( 'php' !== $extension ) {
         continue;
     }

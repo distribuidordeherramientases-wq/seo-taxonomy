@@ -17,6 +17,7 @@ Independent WordPress/WooCommerce 301/302 manager with assisted deletion.
 
 * Existing redirect chains are served as one HTTP hop to their terminal destination. Administrators can flatten individual stored chains after reviewing the target.
 * During assisted deletion of a published WooCommerce product, a populated specific product category is suggested as an optional destination. The administrator must confirm suitability; no blanket redirects from missing pages are created.
+* The administration interface includes Spanish, English, French, German and Dutch catalogs. Local catalogs work offline; official WordPress.org language packs take precedence.
 
 
 
@@ -93,7 +94,7 @@ retired and all native relationships have been verified.
 
 = 0.1.28 =
 * Match every gettext call and the plugin header to the official WordPress.org slug `taxocommerce-redirects-pro-seo-redirect-manager`; update the POT domain metadata and the internal Code Check expectation.
-* Remove bundled PO/MO translation files so WordPress.org language packs provide translations.
+* Restore the five PO/MO language catalogs and load the administrator locale locally, while giving official WordPress.org language packs precedence.
 * Fix multisite activation by caching table existence independently for each site prefix.
 * Keep admin notices and branding output restricted to the plugin's own administration screens; correct Historical origins spacing.
 
@@ -166,7 +167,9 @@ retired and all native relationships have been verified.
 = 0.1.0 =
 * Independent runtime, administration, import/export and 4+4 assisted deletion.
 
-== Historical origins (monolith; not standalone releases) ==
+== Historical Origins ==
+
+The following records describe the legacy monolith and are not standalone Redirects releases.
 
 * [Complete legacy and release history](https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/main/taxocommerce-redirects) (changelog.txt / CHANGELOG.md).
 

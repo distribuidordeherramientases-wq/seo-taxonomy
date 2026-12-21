@@ -35,6 +35,47 @@ final class Plugin {
     const SLUG = 'taxocommerce-redirects';
     const CONFIRM_SLUG = 'taxocommerce-redirects-confirm';
 
+
+    /**
+     * Load bundled catalogs for the administrator locale when no official
+     * WordPress.org language pack is installed.
+     *
+     * @return void
+     */
+    public static function load_translations() {
+        $domain = 'taxocommerce-redirects-pro-seo-redirect-manager';
+        if ( is_textdomain_loaded( $domain ) ) {
+            return;
+        }
+        $locale = sanitize_file_name( determine_locale() );
+        if ( '' === $locale ) {
+            return;
+        }
+        $official = WP_LANG_DIR . '/plugins/' . $domain . '-' . $locale;
+        if ( is_readable( $official . '.mo' ) || is_readable( $official . '.l10n.php' ) ) {
+            return;
+        }
+        $base = __DIR__ . '/languages/' . $domain . '-';
+        $catalog = $base . $locale . '.mo';
+        if ( ! is_readable( $catalog ) ) {
+            $language = strtolower( explode( '_', $locale, 2 )[0] );
+            $locales = array(
+                'es' => 'es_ES',
+                'en' => 'en_US',
+                'fr' => 'fr_FR',
+                'de' => 'de_DE',
+                'nl' => 'nl_NL',
+            );
+            if ( ! isset( $locales[ $language ] ) ) {
+                return;
+            }
+            $catalog = $base . $locales[ $language ] . '.mo';
+        }
+        if ( is_readable( $catalog ) ) {
+            load_textdomain( $domain, $catalog, $locale );
+        }
+    }
+
     public static function boot() {
         Engine::register();
         Admin::register();
@@ -69,4 +110,5 @@ final class Plugin {
 }
 
 register_activation_hook( __FILE__, array( __NAMESPACE__ . '\Lifecycle', 'activate' ) );
+add_action( 'init', array( __NAMESPACE__ . '\\Plugin', 'load_translations' ), 1 );
 add_action( 'plugins_loaded', array( __NAMESPACE__ . '\Plugin', 'boot' ), 30 );
