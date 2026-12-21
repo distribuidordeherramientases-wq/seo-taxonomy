@@ -4,7 +4,7 @@ Tags: redirects, redirection, seo, woocommerce, delete
 Requires at least: 6.5
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 0.1.27
+Stable tag: 0.1.28
 License: GPLv2 or later
 
 Manage SEO redirects and assisted content deletion for WordPress and WooCommerce.
@@ -91,9 +91,11 @@ retired and all native relationships have been verified.
 
 == Changelog ==
 
-= 0.1.27 =
-* Add 16 administrative gettext keys per locale (80 entries across ES, EN, FR, DE and NL): redirect-engine control, status messages, chain consolidation, confirmations and Autocheck. Preserve all 217 existing keys, rebuild the five MO files and extend the POT/PO/MO regression. 233 keys per locale, no empty entries. No changes to redirect behavior, rules, permissions or data. Issue #3227.
-* Align the readme plugin name with the existing Pro header (official Plugin Check).
+= 0.1.28 =
+* Match every gettext call and the plugin header to the official WordPress.org slug `taxocommerce-redirects-pro-seo-redirect-manager`; update the POT domain metadata and the internal Code Check expectation.
+* Remove bundled PO/MO translation files so WordPress.org language packs provide translations.
+* Fix multisite activation by caching table existence independently for each site prefix.
+* Keep admin notices and branding output restricted to the plugin's own administration screens; correct Historical origins spacing.
 
 = 0.1.25 =
 * Completed 73 administrative gettext keys per locale in five languages, including Code Check diagnostics and controls; preserved all prior translations. No redirect, deletion or data changes. Issue #3117.
@@ -165,6 +167,7 @@ retired and all native relationships have been verified.
 * Independent runtime, administration, import/export and 4+4 assisted deletion.
 
 == Historical origins (monolith; not standalone releases) ==
+
 * [Complete legacy and release history](https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/main/taxocommerce-redirects) (changelog.txt / CHANGELOG.md).
 
 * Legacy origin: SEO redirection records and redirect administration existed within TaxoCommerce SEO before extraction; the monolith version numbers are not standalone Redirects versions.

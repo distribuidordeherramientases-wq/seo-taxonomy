@@ -3,14 +3,14 @@
  * Plugin Name: TaxoCommerce Redirects Pro - SEO Redirect Manager
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-redirects/
  * Description: 301/302 redirect management and assisted deletion for WordPress and WooCommerce content, with optional TaxoCommerce Core integration.
- * Version: 0.1.27
+ * Version: 0.1.28
  * Release Date: 2026-12-03
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: David Perez
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: taxocommerce-redirects
+ * Text Domain: taxocommerce-redirects-pro-seo-redirect-manager
  * Domain Path: /languages
  */
 
@@ -31,7 +31,7 @@ require_once __DIR__ . '/includes/class-user-guide.php';
 require_once __DIR__ . '/includes/class-assisted-delete.php';
 
 final class Plugin {
-    const VERSION = '0.1.27';
+    const VERSION = '0.1.28';
     const SLUG = 'taxocommerce-redirects';
     const CONFIRM_SLUG = 'taxocommerce-redirects-confirm';
 
@@ -70,35 +70,3 @@ final class Plugin {
 
 register_activation_hook( __FILE__, array( __NAMESPACE__ . '\Lifecycle', 'activate' ) );
 add_action( 'plugins_loaded', array( __NAMESPACE__ . '\Plugin', 'boot' ), 30 );
-
-/* Native local gettext catalog fallback (#2062). */
-add_action( 'init', static function () {
-    $domain = 'taxocommerce-redirects';
-    if ( is_textdomain_loaded( $domain ) ) {
-        return;
-    }
-    $locale = sanitize_file_name( determine_locale() );
-    // Prefer official WordPress language packs when installed.
-    $official_pack = WP_LANG_DIR . '/plugins/' . $domain . '-' . $locale;
-    if ( is_readable( $official_pack . '.mo' ) || is_readable( $official_pack . '.l10n.php' ) ) {
-        return;
-    }
-    $catalog = __DIR__ . '/languages/' . $domain . '-' . $locale . '.mo';
-    if ( ! is_readable( $catalog ) ) {
-        // Use a bundled base-language catalog for WordPress locale variants.
-        $language = strtolower( substr( $locale, 0, 2 ) );
-        $fallback_locales = array(
-            'es' => 'es_ES',
-            'en' => 'en_US',
-            'fr' => 'fr_FR',
-            'de' => 'de_DE',
-            'nl' => 'nl_NL',
-        );
-        if ( isset( $fallback_locales[ $language ] ) ) {
-            $catalog = __DIR__ . '/languages/' . $domain . '-' . $fallback_locales[ $language ] . '.mo';
-        }
-    }
-    if ( is_readable( $catalog ) ) {
-        load_textdomain( $domain, $catalog );
-    }
-}, 1 );

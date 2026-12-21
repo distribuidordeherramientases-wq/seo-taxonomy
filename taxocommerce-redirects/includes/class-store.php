@@ -21,18 +21,24 @@ final class Store {
     }
 
     public static function table_exists( $refresh = false ) {
-        static $cached = null;
-        if ( null !== $cached && ! $refresh ) {
-            return $cached;
-        }
+        static $cached = array();
         global $wpdb;
+
+        // $wpdb->prefix changes when switch_to_blog() moves across a network.
+        // Cache each site's table independently; a single static boolean makes
+        // network activation incorrectly reuse the first site's result.
+        $cache_key = (string) $wpdb->prefix;
+        if ( array_key_exists( $cache_key, $cached ) && ! $refresh ) {
+            return $cached[ $cache_key ];
+        }
+
         $name = self::table();
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema existence is checked in memory and refreshed on installation.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema existence is checked in memory per site and refreshed on installation.
         $result = $wpdb->get_var(
             $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $name ) )
         );
-        $cached = (string) $result === $name;
-        return $cached;
+        $cached[ $cache_key ] = (string) $result === $name;
+        return $cached[ $cache_key ];
     }
 
     /**
@@ -252,7 +258,7 @@ final class Store {
     public static function chain_destination( $id ) {
         $rule = self::get( absint( $id ) );
         if ( ! $rule ) {
-            return new \WP_Error( 'tc_redirects_missing', __( 'La redirección no existe.', 'taxocommerce-redirects' ) );
+            return new \WP_Error( 'tc_redirects_missing', __( 'La redirección no existe.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
         }
 
         $by_origin = array();
@@ -270,7 +276,7 @@ final class Store {
 
         $origin = self::effective_path( $rule->origin_url );
         if ( null === $origin || ! isset( $by_origin[ $origin ] ) || false === $by_origin[ $origin ] ) {
-            return new \WP_Error( 'tc_redirects_ambiguous', __( 'El origen tiene reglas duplicadas o es inválido.', 'taxocommerce-redirects' ) );
+            return new \WP_Error( 'tc_redirects_ambiguous', __( 'El origen tiene reglas duplicadas o es inválido.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
         }
 
         $visited = array( $origin => true );
@@ -278,20 +284,20 @@ final class Store {
         for ( $hop = 0; $hop < 20; $hop++ ) {
             $effective = self::effective_path( $cursor );
             if ( null === $effective || isset( $visited[ $effective ] ) ) {
-                return new \WP_Error( 'tc_redirects_chain_cycle', __( 'La cadena contiene un destino inválido o un ciclo.', 'taxocommerce-redirects' ) );
+                return new \WP_Error( 'tc_redirects_chain_cycle', __( 'La cadena contiene un destino inválido o un ciclo.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
             }
             $visited[ $effective ] = true;
             if ( ! array_key_exists( $effective, $by_origin ) ) {
                 return 0 === $hop
-                    ? new \WP_Error( 'tc_redirects_not_chain', __( 'La regla no forma parte de una cadena.', 'taxocommerce-redirects' ) )
+                    ? new \WP_Error( 'tc_redirects_not_chain', __( 'La regla no forma parte de una cadena.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) )
                     : $cursor;
             }
             if ( false === $by_origin[ $effective ] ) {
-                return new \WP_Error( 'tc_redirects_ambiguous', __( 'La cadena contiene un origen duplicado.', 'taxocommerce-redirects' ) );
+                return new \WP_Error( 'tc_redirects_ambiguous', __( 'La cadena contiene un origen duplicado.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
             }
             $cursor = (string) $by_origin[ $effective ]->target_url;
         }
-        return new \WP_Error( 'tc_redirects_chain_too_long', __( 'La cadena supera el límite de seguridad.', 'taxocommerce-redirects' ) );
+        return new \WP_Error( 'tc_redirects_chain_too_long', __( 'La cadena supera el límite de seguridad.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
     }
 
     private static function cycle( $rows, $origin, $target, $exclude_id = 0 ) {

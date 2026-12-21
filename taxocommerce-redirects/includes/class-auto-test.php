@@ -408,7 +408,7 @@ final class Auto_Test {
 
     public static function handle_run() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Sin permiso para ejecutar Autocheck.', 'taxocommerce-redirects' ) );
+            wp_die( esc_html__( 'Sin permiso para ejecutar Autocheck.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
         }
         check_admin_referer( self::NONCE, 'tc_rd_test_nonce' );
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified above.
@@ -429,7 +429,7 @@ final class Auto_Test {
 
     public static function handle_export() {
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Sin permiso para exportar el diagnóstico.', 'taxocommerce-redirects' ) );
+            wp_die( esc_html__( 'Sin permiso para exportar el diagnóstico.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) );
         }
         check_admin_referer( self::NONCE, 'tc_rd_test_nonce' );
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified above.
@@ -438,9 +438,9 @@ final class Auto_Test {
         // phpcs:enable WordPress.Security.NonceVerification.Missing
         $before = 'before' === $kind;
         $report = self::stored( $before );
-        if ( ! $report ) { wp_die( esc_html__( 'No se ha guardado ese informe.', 'taxocommerce-redirects' ) ); }
+        if ( ! $report ) { wp_die( esc_html__( 'No se ha guardado ese informe.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ); }
         $json = wp_json_encode( $report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE );
-        if ( false === $json ) { wp_die( esc_html__( 'No se ha podido preparar el JSON.', 'taxocommerce-redirects' ) ); }
+        if ( false === $json ) { wp_die( esc_html__( 'No se ha podido preparar el JSON.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ); }
         nocache_headers();
         header( 'Content-Type: application/json; charset=utf-8' );
         header( 'X-Content-Type-Options: nosniff' );
@@ -485,7 +485,7 @@ final class Auto_Test {
 
     public static function render() {
         if ( \TaxoCommerce_Redirects_Autotest_Code::render_subtabs() ) { return; }
-        if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'Sin permiso para abrir Autocheck.', 'taxocommerce-redirects' ) ); }
+        if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'Sin permiso para abrir Autocheck.', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ); }
         $last = self::stored( false );
         $groups = self::groups();
         $cases = self::cases();
@@ -496,28 +496,28 @@ final class Auto_Test {
         $counts = $last['totals'] ?? array( 'pass' => 0, 'fail' => 0, 'skip' => 0, 'not_run' => count( $cases ) );
         ?>
         <section class="tc-rd-at" aria-labelledby="tc-rd-auto-title">
-            <h2 id="tc-rd-auto-title"><?php esc_html_e( 'Autocheck de TaxoCommerce Redirects', 'taxocommerce-redirects' ); ?></h2>
-            <p><?php esc_html_e( 'Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin modificar redirecciones, visitas ni contenidos.', 'taxocommerce-redirects' ); ?></p>
+            <h2 id="tc-rd-auto-title"><?php esc_html_e( 'Autocheck de TaxoCommerce Redirects', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></h2>
+            <p><?php esc_html_e( 'Diagnóstico manual y no destructivo: comprueba las funcionalidades y la configuración sin modificar redirecciones, visitas ni contenidos.', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></p>
             <div class="tc-rd-at-actions">
-                <?php self::run_button( 'all', 'check', __( 'Ejecutar Autocheck', 'taxocommerce-redirects' ), false ); ?>
+                <?php self::run_button( 'all', 'check', __( 'Ejecutar Autocheck', 'taxocommerce-redirects-pro-seo-redirect-manager' ), false ); ?>
                 <?php if ( $last ) : ?>
-                    <?php self::export_button( false, __( 'Descargar resultados (JSON)', 'taxocommerce-redirects' ) ); ?>
+                    <?php self::export_button( false, __( 'Descargar resultados (JSON)', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ); ?>
                 <?php else : ?>
-                    <button type="button" class="button button-secondary" disabled><?php esc_html_e( 'Descargar resultados (JSON)', 'taxocommerce-redirects' ); ?></button>
+                    <button type="button" class="button button-secondary" disabled><?php esc_html_e( 'Descargar resultados (JSON)', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></button>
                 <?php endif; ?>
             </div>
             <?php if ( $last ) : ?>
                 <p class="tc-rd-at-last">
-                    <strong><?php esc_html_e( 'Fecha de ejecución:', 'taxocommerce-redirects' ); ?></strong>
+                    <strong><?php esc_html_e( 'Fecha de ejecución:', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></strong>
                     <?php echo esc_html( (string) ( $last['executed_at'] ?? '' ) ); ?>
                     · <?php echo esc_html( 'v' . (string) ( $last['version'] ?? '' ) ); ?>
                     · <?php echo esc_html( absint( $last['duration_ms'] ?? 0 ) . ' ms' ); ?>
                 </p>
             <?php else : ?>
-                <p class="description"><?php esc_html_e( 'Todavía no se ha ejecutado el Autocheck en este sitio.', 'taxocommerce-redirects' ); ?></p>
+                <p class="description"><?php esc_html_e( 'Todavía no se ha ejecutado el Autocheck en este sitio.', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></p>
             <?php endif; ?>
-            <div class="tc-rd-at-totals" aria-label="<?php esc_attr_e( 'Resumen del autochequeo', 'taxocommerce-redirects' ); ?>">
-                <?php foreach ( array( 'pass' => __( 'Correctos', 'taxocommerce-redirects' ), 'fail' => __( 'Errores', 'taxocommerce-redirects' ), 'skip' => __( 'Omitidos / externos', 'taxocommerce-redirects' ), 'not_run' => __( 'No ejecutadas', 'taxocommerce-redirects' ) ) as $key => $label ) : ?>
+            <div class="tc-rd-at-totals" aria-label="<?php esc_attr_e( 'Resumen del autochequeo', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?>">
+                <?php foreach ( array( 'pass' => __( 'Correctos', 'taxocommerce-redirects-pro-seo-redirect-manager' ), 'fail' => __( 'Errores', 'taxocommerce-redirects-pro-seo-redirect-manager' ), 'skip' => __( 'Omitidos / externos', 'taxocommerce-redirects-pro-seo-redirect-manager' ), 'not_run' => __( 'No ejecutadas', 'taxocommerce-redirects-pro-seo-redirect-manager' ) ) as $key => $label ) : ?>
                     <div><strong><?php echo esc_html( absint( $counts[ $key ] ?? 0 ) ); ?></strong><span><?php echo esc_html( $label ); ?></span></div>
                 <?php endforeach; ?>
             </div>
@@ -538,7 +538,7 @@ final class Auto_Test {
                     <?php endforeach; ?>
                 </details>
             <?php endforeach; ?>
-            <p class="description"><?php esc_html_e( 'Correcto solo acredita el contrato probado. Las verificaciones HTTP, importaciones JSON y borrados de contenido aparecen como NO verificadas y requieren pruebas controladas en staging. Un destino no encontrado puede coexistir con una regla estructuralmente correcta.', 'taxocommerce-redirects' ); ?></p>
+            <p class="description"><?php esc_html_e( 'Correcto solo acredita el contrato probado. Las verificaciones HTTP, importaciones JSON y borrados de contenido aparecen como NO verificadas y requieren pruebas controladas en staging. Un destino no encontrado puede coexistir con una regla estructuralmente correcta.', 'taxocommerce-redirects-pro-seo-redirect-manager' ); ?></p>
         </section>
         <?php
     }

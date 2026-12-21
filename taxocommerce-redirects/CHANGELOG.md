@@ -1,3 +1,11 @@
+## [0.1.28] — 2026-12-21 — Revisión de WordPress.org
+
+- Alinea las 244 llamadas gettext y el encabezado del plugin con el slug oficial `taxocommerce-redirects-pro-seo-redirect-manager`; actualiza el POT y la comprobación interna de dominio.
+- Retira los diez archivos PO/MO incluidos en el paquete para utilizar los paquetes de idioma de WordPress.org.
+- Corrige la caché de existencia de tabla para que cada prefijo de sitio tenga su propio resultado durante la activación multisite.
+- Añade regresiones para el dominio oficial, la ausencia de PO/MO y la caché por sitio.
+- Corrige el espaciado del apartado Historical origins del readme.
+
 ## [0.1.27] — 2026-12-03 — Traducciones administrativas (#3227)
 
 - Incorpora 16 claves gettext por idioma (80 entradas ES/EN/FR/DE/NL) para el control del motor, avisos, consolidación de cadenas, confirmaciones y Autocheck. Conserva las 217 claves anteriores, recompila los cinco MO y amplía la regresión POT/PO/MO. 233 claves por idioma, sin entradas vacías. Sin cambios en comportamiento, reglas, permisos ni datos.

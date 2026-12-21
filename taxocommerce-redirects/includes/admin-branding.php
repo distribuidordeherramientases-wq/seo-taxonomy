@@ -67,8 +67,8 @@ add_action( 'admin_notices', static function () use ( $tc_brand_on_screen, $tc_b
     $released = (string) ( $plugin['released'] ?? '' );
     // Prefer native plugin gettext catalogs, with predictable fallbacks for
     // the five supported base languages until new catalogs are compiled.
-    $tc_version_label = __( 'Version', 'taxocommerce-redirects' );
-    $tc_updated_label = __( 'Last updated', 'taxocommerce-redirects' );
+    $tc_version_label = __( 'Version', 'taxocommerce-redirects-pro-seo-redirect-manager' );
+    $tc_updated_label = __( 'Last updated', 'taxocommerce-redirects-pro-seo-redirect-manager' );
     $tc_languages = array(
         'es' => array( 'Versión', 'Última actualización' ),
         'en' => array( 'Version', 'Last updated' ),
@@ -101,7 +101,7 @@ add_action( 'admin_notices', static function () use ( $tc_brand_on_screen, $tc_b
         'de' => 'Versionsverlauf und Verbesserungen',
         'nl' => 'Versiegeschiedenis en verbeteringen',
     );
-    $tc_history_label = __( 'Version history and improvements', 'taxocommerce-redirects' );
+    $tc_history_label = __( 'Version history and improvements', 'taxocommerce-redirects-pro-seo-redirect-manager' );
     if ( 'Version history and improvements' === $tc_history_label && isset( $tc_history_labels[ $tc_language ] ) ) {
         $tc_history_label = $tc_history_labels[ $tc_language ];
     }

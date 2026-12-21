@@ -120,7 +120,7 @@ final class Lifecycle {
             return;
         }
         echo '<div class="notice notice-warning inline"><p>';
-        echo esc_html__( 'Desactivar conserva las redirecciones. Eliminar TaxoCommerce Redirects borra definitivamente la tabla seo_redirects y todas sus reglas, incluidas las compartidas con TaxoCommerce SEO. Exporta una copia antes de eliminar el plugin.', 'taxocommerce-redirects' );
+        echo esc_html__( 'Desactivar conserva las redirecciones. Eliminar TaxoCommerce Redirects borra definitivamente la tabla seo_redirects y todas sus reglas, incluidas las compartidas con TaxoCommerce SEO. Exporta una copia antes de eliminar el plugin.', 'taxocommerce-redirects-pro-seo-redirect-manager' );
         echo '</p></div>';
     }
 }
