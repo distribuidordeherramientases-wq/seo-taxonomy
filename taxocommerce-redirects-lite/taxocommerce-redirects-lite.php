@@ -1,6 +1,7 @@
 <?php
 /**
  * Plugin Name: TaxoCommerce Redirects Lite
+ * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-redirects-lite
  * Description: Independent WordPress redirect manager with 301/302 rules, import/export and structural validation. No traffic statistics.
  * Version: 0.1.2
  * Release Date: 2026-12-03
