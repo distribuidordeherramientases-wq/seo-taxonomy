@@ -208,6 +208,12 @@ $lite_row = array( 'sku' => 'TC-MAIL-LITE', 'slug' => 'mail-product-fresh-lite',
 $pro_row  = array( 'sku' => 'TC-MAIL-PRO', 'slug' => 'mail-product-fresh-pro', 'name' => 'Mail Pro' );
 check_tciel( true === CSV::precheck( 'product', $lite_row ), 'New Mail Lite precheck accepts upsert mode' );
 check_tciel( true === CSV::precheck( 'product', $pro_row ), 'New Mail Pro precheck accepts upsert mode' );
+$existing_product = new WC_Product_Simple();
+$existing_product->set_sku( 'TC-EXISTING-LITE' );
+$existing_product->set_slug( 'existing-product-lite' );
+$existing_product_id = $existing_product->save();
+check_tciel( $existing_product_id === CSV::product_target_id( array( 'sku' => 'TC-EXISTING-LITE', 'slug' => 'existing-product-lite' ) ), 'Existing product identity resolves to its WooCommerce ID' );
+unset( $GLOBALS['products'][ $existing_product_id ] );
 check_tciel( is_wp_error( CSV::precheck( 'product', $pro_row, 'update' ) ), 'Update-only still rejects missing products' );
 $GLOBALS['attachment_slug_index']['mail-product-fresh-pro'] = 20965;
 $GLOBALS['lookup_post_status_override'][20965] = 'inherit';
