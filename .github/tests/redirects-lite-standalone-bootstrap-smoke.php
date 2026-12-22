@@ -8,6 +8,9 @@ if ( 'cli' !== PHP_SAPI || defined( 'ABSPATH' ) ) {
     exit;
 }
 
+// Resolve the plugin root from the repository-level test location.
+$plugin_dir = dirname( __DIR__, 2 ) . '/taxocommerce-redirects-lite';
+
 // Define the WordPress shims only after the CLI guard has run.
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- CLI-only WordPress API shims must retain their original names.
 ( static function () {
@@ -114,7 +117,7 @@ if ( 'cli' !== PHP_SAPI || defined( 'ABSPATH' ) ) {
         return $entries;
     }
 
-    require dirname( __DIR__ ) . '/taxocommerce-redirects-lite.php';
+    require $plugin_dir . '/taxocommerce-redirects-lite.php';
     $plugin = '\TaxoCommerce\Redirects_Lite\Plugin';
     tcrl_assert( is_callable( $GLOBALS['tcrl_filters']['admin_body_class'][0][0] ?? null ), 'Admin branding registers its body-class filter.' );
     tcrl_assert( isset( $GLOBALS['tcrl_hooks']['init'] ), 'Load catalogs on init.' );
@@ -122,7 +125,7 @@ if ( 'cli' !== PHP_SAPI || defined( 'ABSPATH' ) ) {
     tcrl_assert( empty( $GLOBALS['tcrl_calls'] ), 'No premature gettext loading.' );
 
     // Compare every bundled source/compiled pair and check locale selection.
-    $stem = dirname( __DIR__ ) . '/languages/taxocommerce-redirects-lite';
+    $stem = $plugin_dir . '/languages/taxocommerce-redirects-lite';
     $pot = tcrl_po( $stem . '.pot' );
     tcrl_assert( count( $pot ) >= 48, 'Administrative gettext inventory.' );
     $save_labels = array( 'es_ES' => 'Guardar', 'en_US' => 'Save', 'fr_FR' => 'Enregistrer', 'de_DE' => 'Speichern', 'nl_NL' => 'Opslaan' );
