@@ -167,7 +167,7 @@ try {
     tcrl_assert( empty( $GLOBALS['tcrl_calls'] ), 'Official PHP catalog takes precedence.' );
 } finally {
     if ( is_file( $official ) ) {
-        unlink( $official );
+        wp_delete_file( $official );
     }
     if ( isset( $official_php ) && is_file( $official_php ) ) {
         wp_delete_file( $official_php );
