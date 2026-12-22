@@ -1,3 +1,8 @@
+## [Seguimiento] — 2026-12-22 — Retirada de la carpeta de pruebas (#3765)
+
+- Elimina `tests/standalone-bootstrap-smoke.php` del repositorio de Redirects Lite y con él la carpeta `tests/`. La prueba ya estaba excluida del paquete instalable. Sin cambios en la versión 0.1.4, las reglas, el motor, los datos ni las traducciones.
+- El despliegue por diferencias no elimina copias antiguas del servidor.
+
 ## [0.1.4] — 2026-12-22 — Revisión Plugin Check (#3765)
 
 - Refuerza la protección de acceso directo del test CLI, elimina mensajes variables de las excepciones y documenta las excepciones PHPCS limitadas a los shims y fixtures temporales de esa prueba.
