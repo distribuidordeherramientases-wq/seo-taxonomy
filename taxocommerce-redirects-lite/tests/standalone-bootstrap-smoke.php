@@ -6,10 +6,11 @@
  */
 defined( 'PHP_SAPI' ) && 'cli' === PHP_SAPI || exit;
 
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_mkdir, WordPress.WP.AlternativeFunctions.unlink_unlink, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- This standalone CLI regression creates and removes its own temporary fixture without a WordPress bootstrap; production plugin code does not use these calls.
+
 function tcrl_assert( $condition, $message ) {
     if ( ! $condition ) {
-        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Test assertion messages are captured by the CLI harness, never rendered as output.
-        throw new RuntimeException( $message );
+        throw new RuntimeException( esc_html( $message ) );
     }
 }
 
@@ -41,15 +42,12 @@ function load_textdomain( $domain, $path, $locale = null ) {
 
 // Standalone CLI shims: WordPress filesystem APIs are unavailable without a WP bootstrap.
 function tcrl_test_mkdir( $path ) {
-    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Creates an isolated temporary test fixture outside WordPress.
     return mkdir( $path, 0700, true );
 }
 function tcrl_test_delete_file( $path ) {
-    // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Removes only files created by this isolated CLI test.
     return unlink( $path );
 }
 function tcrl_test_remove_dir( $path ) {
-    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Removes only the empty temporary fixture directory created by this CLI test.
     return rmdir( $path );
 }
 
@@ -189,6 +187,9 @@ function current_user_can( $capability ) {
 function wp_delete_file( $file ) {
     return tcrl_test_delete_file( $file );
 }
+function esc_html( $message ) {
+    return htmlspecialchars( (string) $message, ENT_QUOTES, 'UTF-8' );
+}
 function esc_html__( $message, $domain ) {
     return $message;
 }
@@ -196,8 +197,7 @@ function __( $message, $domain ) {
     return $message;
 }
 function wp_die( $message ) {
-    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The exception is intercepted by this CLI test; it is not displayed.
-    throw new RuntimeException( $message );
+    throw new RuntimeException( esc_html( $message ) );
 }
 function check_admin_referer( $action ) {
     ++$GLOBALS['tcrl_nonce_checks'];
