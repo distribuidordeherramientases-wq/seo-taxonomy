@@ -4,7 +4,7 @@
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-import-export-pro
  * Description: Independent multi-file CSV imports and resumable exports for WordPress and WooCommerce, with workload regulation, history and code checks.
  * Version: 0.1.12
- * Release Date: 2026-12-12
+ * Release Date: 2026-12-22
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
