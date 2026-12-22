@@ -14,6 +14,7 @@
  * Domain Path: /languages
  */
 
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- The vendor-style namespace is the established public namespace for this standalone plugin.
 namespace TaxoCommerce\Redirects_Lite;
 
 defined( 'ABSPATH' ) || exit;
