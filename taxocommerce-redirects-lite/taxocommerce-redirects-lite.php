@@ -18,6 +18,8 @@ namespace TaxoCommerce\Redirects_Lite;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/includes/admin-branding.php';
+
 /**
  * Independent redirect engine. No dependency on Core or Redirects Pro.
  * Own table, option, hooks and admin routes permit safe parallel installation.
