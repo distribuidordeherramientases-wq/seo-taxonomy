@@ -1,3 +1,9 @@
+## [0.1.4] — 2026-12-22 — Revisión Plugin Check (#3765)
+
+- Refuerza la protección de acceso directo del test CLI, elimina mensajes variables de las excepciones y documenta las excepciones PHPCS limitadas a los shims y fixtures temporales de esa prueba.
+- Documenta la excepción del namespace público establecido del plugin.
+- Actualiza versión y Stable tag. Sin cambios en reglas, almacenamiento, datos, motor ni traducciones.
+
 ## [0.1.3] — 2026-12-22 — Cabecera común y revisión del test standalone (#3760, #3763)
 
 - Incorpora la cabecera visual común de TaxoCommerce en la administración de Redirects Lite.
