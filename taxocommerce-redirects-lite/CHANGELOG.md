@@ -1,3 +1,8 @@
+## [Seguimiento] — 2026-12-22 — Cabecera visual común de TaxoCommerce (#3763)
+
+- Incorpora la cabecera visual común en la administración de Redirects Lite: marca, nombre, descripción, ficha oficial, historial desplegable y versión/fecha.
+- Mantiene intactos los formularios, reglas, permisos y motor; incluye textos alternativos de cabecera para español, inglés, francés, alemán y neerlandés.
+
 ## [Seguimiento] — 2026-12-22 — Cabecera estándar del plugin (#3761)
 
 - Añade `Plugin URI` a la cabecera principal de Redirects Lite, siguiendo el formato habitual de los plugins del repositorio.
