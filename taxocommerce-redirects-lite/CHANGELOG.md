@@ -1,6 +1,7 @@
 ## [0.1.4] — 2026-12-22 — Revisión Plugin Check (#3765)
 
 - Refuerza la protección de acceso directo del test CLI, elimina mensajes variables de las excepciones y documenta las excepciones PHPCS limitadas a los shims y fixtures temporales de esa prueba.
+- La prueba de arranque se ejecuta solo por CLI, sin WordPress cargado, y verifica el registro del filtro de la cabecera administrativa (#3766). El directorio `tests/` no forma parte del ZIP distribuido.
 - Documenta la excepción del namespace público establecido del plugin.
 - Actualiza versión y Stable tag. Sin cambios en reglas, almacenamiento, datos, motor ni traducciones.
 
