@@ -1,3 +1,8 @@
+## [Seguimiento] — 2026-12-22 — Cabecera estándar del plugin (#3761)
+
+- Añade `Plugin URI` a la cabecera principal de Redirects Lite, siguiendo el formato habitual de los plugins del repositorio.
+- Sin cambios de versión, requisitos, dominio de traducción, idiomas ni funcionalidad.
+
 ## [Seguimiento] — 2026-12-22 — Avisos de la prueba standalone (#3760)
 
 - Corrige los avisos de Plugin Check en la prueba CLI independiente: los mensajes de excepción quedan identificados como mensajes internos del test, no como salida HTML.
