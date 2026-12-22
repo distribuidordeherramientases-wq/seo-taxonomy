@@ -1,3 +1,8 @@
+## [Seguimiento] — 2026-12-22 — Ajuste de avisos del test standalone (#3760)
+
+- Escapa los mensajes de excepción del arnés CLI con `esc_html()`.
+- Delimita mediante una excepción PHPCS a nivel de archivo las operaciones `mkdir()`, `unlink()` y `rmdir()` utilizadas exclusivamente para crear y limpiar el fixture temporal del test independiente, que se ejecuta sin bootstrap de WordPress. No afectan al código distribuido del plugin.
+
 ## [Seguimiento] — 2026-12-22 — Cabecera visual común de TaxoCommerce (#3763)
 
 - Incorpora la cabecera visual común en la administración de Redirects Lite: marca, nombre, descripción, ficha oficial, historial desplegable y versión/fecha.
