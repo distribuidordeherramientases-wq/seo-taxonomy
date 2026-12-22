@@ -4,13 +4,13 @@
  *
  * Run from CLI; excluded from the distribution package.
  */
-defined( 'PHP_SAPI' ) && 'cli' === PHP_SAPI || exit;
+defined( 'ABSPATH' ) || 'cli' === PHP_SAPI || exit;
 
-// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_mkdir, WordPress.WP.AlternativeFunctions.unlink_unlink, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- This standalone CLI regression creates and removes its own temporary fixture without a WordPress bootstrap; production plugin code does not use these calls.
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_mkdir, WordPress.WP.AlternativeFunctions.unlink_unlink, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- This isolated CLI harness uses temporary filesystem fixtures and WordPress API shims; none are shipped runtime code.
 
 function tcrl_assert( $condition, $message ) {
     if ( ! $condition ) {
-        throw new RuntimeException( esc_html( $message ) );
+        throw new RuntimeException( 'Standalone regression assertion failed.' );
     }
 }
 
@@ -197,7 +197,7 @@ function __( $message, $domain ) {
     return $message;
 }
 function wp_die( $message ) {
-    throw new RuntimeException( esc_html( $message ) );
+    throw new RuntimeException( 'Standalone WordPress die shim invoked.' );
 }
 function check_admin_referer( $action ) {
     ++$GLOBALS['tcrl_nonce_checks'];
@@ -210,7 +210,7 @@ try {
     $plugin::import();
     throw new LogicException( 'Unauthorized import was accepted.' );
 } catch ( RuntimeException $error ) {
-    tcrl_assert( 'Sin permisos.' === $error->getMessage(), 'Reject unauthorized imports.' );
+    tcrl_assert( 'Standalone WordPress die shim invoked.' === $error->getMessage(), 'Reject unauthorized imports.' );
 }
 tcrl_assert( 0 === $GLOBALS['tcrl_nonce_checks'], 'Reject unauthorized users before nonce verification.' );
 $GLOBALS['tcrl_can_manage'] = true;
