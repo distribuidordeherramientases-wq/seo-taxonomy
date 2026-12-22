@@ -1,3 +1,9 @@
+## [0.1.3] — 2026-12-22 — Cabecera común y revisión del test standalone (#3760, #3763)
+
+- Incorpora la cabecera visual común de TaxoCommerce en la administración de Redirects Lite.
+- Ajusta el arnés de prueba CLI: escapa los mensajes de excepción y documenta las excepciones PHPCS para las operaciones de archivos temporales que solo se usan sin bootstrap de WordPress.
+- Actualiza la versión del plugin y su etiqueta estable de distribución. Sin cambios en las reglas, el almacenamiento ni el comportamiento de redirección.
+
 ## [Seguimiento] — 2026-12-22 — Ajuste de avisos del test standalone (#3760)
 
 - Escapa los mensajes de excepción del arnés CLI con `esc_html()`.
