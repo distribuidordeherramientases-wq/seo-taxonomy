@@ -347,7 +347,7 @@ final class Admin {
 						}
 						if ( ! is_wp_error( $result ) ) {
 							if ( isset( $state['seen'][ $hash ] ) && ( 'product' !== $state['type'] || ! $target_id || (int) $state['seen'][ $hash ] !== $target_id ) ) {
-								$result = new \\WP_Error( 'repeated_identity', __( 'Esta identidad se repite en el CSV y no corresponde al mismo producto existente.', 'taxocommerce-import-export-lite' ) );
+								$result = new \WP_Error( 'repeated_identity', __( 'Esta identidad se repite en el CSV y no corresponde al mismo producto existente.', 'taxocommerce-import-export-lite' ) );
 							} else {
 								$state['seen'][ $hash ] = $target_id;
 							}
