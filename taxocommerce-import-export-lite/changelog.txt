@@ -1,3 +1,6 @@
+= 0.1.15 (2026-12-22) =
+* Allow repeated CSV identities to proceed only when they resolve to the same existing WooCommerce product; keep rejecting ambiguous duplicates and preserve create-or-update behavior. Issue #3768.
+
 = 0.1.14 =
 * Include native WooCommerce affiliate fields `external_url` and `button_text` in Lite CSV import and export. Preserve `type`, `virtual`, `downloadable` and status-independent type selection.
 * Support explicit simple-to-external update with HTTPS URL validation, preserving status, prices and category references. Other type migrations remain blocked. Automated regression tests, language catalogs and manuals updated. Issue #3505.

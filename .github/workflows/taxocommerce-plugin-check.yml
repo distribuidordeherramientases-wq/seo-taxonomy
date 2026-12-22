@@ -159,9 +159,9 @@ jobs:
               node --check "$PLUGIN/assets/classifier-bulk.js"
             fi
           fi
-          # Optional, read-only plugin-specific boot regression (not packed in ZIP).
-          if [ -f "$PLUGIN/tests/standalone-bootstrap-smoke.php" ]; then
-            php "$PLUGIN/tests/standalone-bootstrap-smoke.php"
+          # Redirects Lite CLI regression lives outside the installable plugin tree.
+          if [ "$PLUGIN" = 'taxocommerce-redirects-lite' ]; then
+            php .github/tests/redirects-lite-standalone-bootstrap-smoke.php
           fi
           # System Check process ownership must remain read-only and preserve
           # the existing protected queue cancellation behaviour.

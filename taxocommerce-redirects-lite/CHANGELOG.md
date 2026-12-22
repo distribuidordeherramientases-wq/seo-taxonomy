@@ -1,3 +1,43 @@
+## [0.1.5] — 2026-12-22 — Separación del test CLI (#3767)
+
+- Mueve la regresión standalone a `.github/tests/`, fuera de la carpeta instalable de Redirects Lite, para que Plugin Check en WordPress no analice shims CLI ni operaciones de fixtures.
+- Actualiza el workflow de calidad para ejecutar el test desde el repositorio y conserva sus comprobaciones de traducciones, locale, prioridad de catálogos y permisos de importación.
+- Actualiza cabecera, constante y Stable tag. Sin cambios en Redirects Pro, motor de redirecciones, reglas, tablas, datos ni idiomas.
+
+## [0.1.4] — 2026-12-22 — Revisión Plugin Check (#3765)
+
+- Refuerza la protección de acceso directo del test CLI, elimina mensajes variables de las excepciones y documenta las excepciones PHPCS limitadas a los shims y fixtures temporales de esa prueba.
+- La prueba de arranque se ejecuta solo por CLI, sin WordPress cargado, y verifica el registro del filtro de la cabecera administrativa (#3766). El directorio `tests/` no forma parte del ZIP distribuido.
+- Documenta la excepción del namespace público establecido del plugin.
+- Actualiza versión y Stable tag. Sin cambios en reglas, almacenamiento, datos, motor ni traducciones.
+
+## [0.1.3] — 2026-12-22 — Cabecera común y revisión del test standalone (#3760, #3763)
+
+- Incorpora la cabecera visual común de TaxoCommerce en la administración de Redirects Lite.
+- Ajusta el arnés de prueba CLI: escapa los mensajes de excepción y documenta las excepciones PHPCS para las operaciones de archivos temporales que solo se usan sin bootstrap de WordPress.
+- Actualiza la versión del plugin y su etiqueta estable de distribución. Sin cambios en las reglas, el almacenamiento ni el comportamiento de redirección.
+
+## [Seguimiento] — 2026-12-22 — Ajuste de avisos del test standalone (#3760)
+
+- Escapa los mensajes de excepción del arnés CLI con `esc_html()`.
+- Delimita mediante una excepción PHPCS a nivel de archivo las operaciones `mkdir()`, `unlink()` y `rmdir()` utilizadas exclusivamente para crear y limpiar el fixture temporal del test independiente, que se ejecuta sin bootstrap de WordPress. No afectan al código distribuido del plugin.
+
+## [Seguimiento] — 2026-12-22 — Cabecera visual común de TaxoCommerce (#3763)
+
+- Incorpora la cabecera visual común en la administración de Redirects Lite: marca, nombre, descripción, ficha oficial, historial desplegable y versión/fecha.
+- Mantiene intactos los formularios, reglas, permisos y motor; incluye textos alternativos de cabecera para español, inglés, francés, alemán y neerlandés.
+
+## [Seguimiento] — 2026-12-22 — Cabecera estándar del plugin (#3761)
+
+- Añade `Plugin URI` a la cabecera principal de Redirects Lite, siguiendo el formato habitual de los plugins del repositorio.
+- Sin cambios de versión, requisitos, dominio de traducción, idiomas ni funcionalidad.
+
+## [Seguimiento] — 2026-12-22 — Avisos de la prueba standalone (#3760)
+
+- Corrige los avisos de Plugin Check en la prueba CLI independiente: los mensajes de excepción quedan identificados como mensajes internos del test, no como salida HTML.
+- La limpieza de archivos temporales utiliza `wp_delete_file()`; las operaciones de creación/eliminación de directorios quedan aisladas en helpers de fixture CLI con excepciones PHPCS justificadas, ya que el test se ejecuta sin bootstrap de WordPress.
+- Sin cambios en el código funcional del plugin, sus reglas, datos ni traducciones.
+
 ## [Seguimiento] — 2026-12-21 — Revisión WordPress.org y cinco idiomas (#3758)
 
 - Seguimiento conjunto de Redirects Lite y Pro para la revisión de WordPress.org.

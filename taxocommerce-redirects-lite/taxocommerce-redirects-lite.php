@@ -1,9 +1,10 @@
 <?php
 /**
  * Plugin Name: TaxoCommerce Redirects Lite
+ * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-redirects-lite
  * Description: Independent WordPress redirect manager with 301/302 rules, import/export and structural validation. No traffic statistics.
- * Version: 0.1.2
- * Release Date: 2026-12-03
+ * Version: 0.1.5
+ * Release Date: 2026-12-22
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: David Perez
@@ -13,16 +14,19 @@
  * Domain Path: /languages
  */
 
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- The vendor-style namespace is the established public namespace for this standalone plugin.
 namespace TaxoCommerce\Redirects_Lite;
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/includes/admin-branding.php';
 
 /**
  * Independent redirect engine. No dependency on Core or Redirects Pro.
  * Own table, option, hooks and admin routes permit safe parallel installation.
  */
 final class Plugin {
-    const VERSION = '0.1.2';
+    const VERSION = '0.1.5';
     const SLUG = 'taxocommerce-redirects-lite';
     const TABLE_SUFFIX = 'taxocommerce_redirects_lite';
     const MAX_ROWS = 50000;
@@ -383,8 +387,6 @@ final class Plugin {
         $query = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search.
         ?>
         <div class="wrap">
-            <h1><?php esc_html_e( 'TaxoCommerce Redirects Lite', 'taxocommerce-redirects-lite' ); ?></h1>
-            <p><?php esc_html_e( 'Redirecciones 301/302. Sin seguimiento de visitas ni estadísticas.', 'taxocommerce-redirects-lite' ); ?></p>
             <?php if ( ! self::active_engine() ) : ?>
                 <div class="notice notice-info inline"><p><?php esc_html_e( 'El motor Lite no atiende solicitudes: está desactivado o Redirects Pro está activo.', 'taxocommerce-redirects-lite' ); ?></p></div>
             <?php endif; ?>

@@ -5,7 +5,7 @@ Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.11
+Stable tag: 0.1.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,9 @@ No. It adapts row batches and pacing to the PHP worker's CPU, memory and time.
 No. It performs bounded local static checks and reports findings. Official Plugin Check and real functional testing remain necessary.
 
 == Changelog ==
+
+= 0.1.12 (2026-12-22) =
+* Allow repeated CSV identities to proceed only when they resolve to the same existing WooCommerce product; keep rejecting ambiguous duplicates and preserve create-or-update behavior. Issue #3768.
 
 = 0.1.11 =
 * Category filtering for both product export modes and complete attribute detail. Issue #3553.

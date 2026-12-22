@@ -337,11 +337,21 @@ final class Admin {
 				if ( 'checking' === $phase ) {
 					$result = CSV::precheck( $state['type'], $data, 'upsert' );
 					if ( ! is_wp_error( $result ) ) {
-						$identity = 'product' === $state['type'] ? ( ! empty( $data['sku'] ) ? 'sku:' . $data['sku'] : 'slug:' . ( $data['slug'] ?? '' ) ) :
-							( ! empty( $data['slug'] ) ? 'slug:' . $data['slug'] : ( ! empty( $data['name'] ) ? 'name:' . $data['name'] : 'id:' . ( $data['id'] ?? '' ) ) );
+						$identity = 'product' === $state['type'] ? ( ! empty( $data['sku'] ) ? 'sku:' . strtolower( sanitize_text_field( $data['sku'] ) ) : 'slug:' . sanitize_title( $data['slug'] ?? '' ) ) :
+							( ! empty( $data['slug'] ) ? 'slug:' . sanitize_title( $data['slug'] ) : ( ! empty( $data['name'] ) ? 'name:' . sanitize_title( $data['name'] ) : 'id:' . ( $data['id'] ?? '' ) ) );
 						$hash = hash( 'sha256', $identity );
-						if ( isset( $state['seen'][ $hash ] ) ) $result = new \WP_Error( 'repeated_identity', __( 'Esta identidad se repite en el CSV.', 'taxocommerce-import-export-lite' ) );
-						else $state['seen'][ $hash ] = true;
+						$target_id = 0;
+						if ( 'product' === $state['type'] ) {
+							$target_id = CSV::product_target_id( $data );
+							if ( is_wp_error( $target_id ) ) $result = $target_id;
+						}
+						if ( ! is_wp_error( $result ) ) {
+							if ( isset( $state['seen'][ $hash ] ) && ( 'product' !== $state['type'] || ! $target_id || (int) $state['seen'][ $hash ] !== $target_id ) ) {
+								$result = new \WP_Error( 'repeated_identity', __( 'Esta identidad se repite en el CSV y no corresponde al mismo producto existente.', 'taxocommerce-import-export-lite' ) );
+							} else {
+								$state['seen'][ $hash ] = $target_id;
+							}
+						}
 					}
 				} else {
 					$result = CSV::import( $state['type'], $data, 'upsert' );
