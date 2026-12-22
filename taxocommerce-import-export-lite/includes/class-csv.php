@@ -393,6 +393,17 @@ final class CSV {
 	}
 
 	/**
+	 * Return the existing product ID resolved by the same SKU/slug rules as import.
+	 * Zero means the row will create a new product.
+	 *
+	 * @return int|\\WP_Error
+	 */
+	public static function product_target_id( $data ) {
+		$resolved = self::resolve_product( $data, 'upsert' );
+		return is_wp_error( $resolved ) ? $resolved : (int) $resolved['id'];
+	}
+
+	/**
 	 * Validate type conversion and destination before preflight/import may write.
 	 * Only the explicit simple-to-external transition is supported for existing items.
 	 */
