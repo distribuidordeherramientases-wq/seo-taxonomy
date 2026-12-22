@@ -1,3 +1,9 @@
+## [Seguimiento] — 2026-12-22 — Avisos de la prueba standalone (#3760)
+
+- Corrige los avisos de Plugin Check en la prueba CLI independiente: los mensajes de excepción quedan identificados como mensajes internos del test, no como salida HTML.
+- La limpieza de archivos temporales utiliza `wp_delete_file()`; las operaciones de creación/eliminación de directorios quedan aisladas en helpers de fixture CLI con excepciones PHPCS justificadas, ya que el test se ejecuta sin bootstrap de WordPress.
+- Sin cambios en el código funcional del plugin, sus reglas, datos ni traducciones.
+
 ## [Seguimiento] — 2026-12-21 — Revisión WordPress.org y cinco idiomas (#3758)
 
 - Seguimiento conjunto de Redirects Lite y Pro para la revisión de WordPress.org.
