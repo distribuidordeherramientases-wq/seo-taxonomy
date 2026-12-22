@@ -1,3 +1,9 @@
+## [0.1.5] — 2026-12-22 — Separación del test CLI (#3767)
+
+- Mueve la regresión standalone a `.github/tests/`, fuera de la carpeta instalable de Redirects Lite, para que Plugin Check en WordPress no analice shims CLI ni operaciones de fixtures.
+- Actualiza el workflow de calidad para ejecutar el test desde el repositorio y conserva sus comprobaciones de traducciones, locale, prioridad de catálogos y permisos de importación.
+- Actualiza cabecera, constante y Stable tag. Sin cambios en Redirects Pro, motor de redirecciones, reglas, tablas, datos ni idiomas.
+
 ## [0.1.4] — 2026-12-22 — Revisión Plugin Check (#3765)
 
 - Refuerza la protección de acceso directo del test CLI, elimina mensajes variables de las excepciones y documenta las excepciones PHPCS limitadas a los shims y fixtures temporales de esa prueba.
