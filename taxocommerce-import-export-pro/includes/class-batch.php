@@ -438,12 +438,19 @@ final class Batch {
 					if ( $checking ) {
 						$result = CSV::precheck( $state['type'], $data, 'upsert' );
 						if ( ! is_wp_error( $result ) ) {
-							foreach ( self::identities( $state['type'], $data ) as $hash ) {
-								if ( isset( $state['seen'][ $hash ] ) ) {
-									$result = self::error( 'duplicate', __( 'Esta identidad se repite en el archivo.', 'taxocommerce-import-export-pro' ) );
-									break;
+							$target_id = 0;
+							if ( 'product' === $state['type'] ) {
+								$target_id = CSV::product_target_id( $data );
+								if ( is_wp_error( $target_id ) ) $result = $target_id;
+							}
+							if ( ! is_wp_error( $result ) ) {
+								foreach ( self::identities( $state['type'], $data ) as $hash ) {
+									if ( isset( $state['seen'][ $hash ] ) && ( 'product' !== $state['type'] || ! $target_id || (int) $state['seen'][ $hash ] !== $target_id ) ) {
+										$result = self::error( 'duplicate', __( 'Esta identidad se repite en el archivo y no corresponde al mismo producto existente.', 'taxocommerce-import-export-pro' ) );
+										break;
+									}
+									$state['seen'][ $hash ] = $target_id;
 								}
-								$state['seen'][ $hash ] = true;
 							}
 						}
 					} else {
