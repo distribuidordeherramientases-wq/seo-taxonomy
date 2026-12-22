@@ -386,8 +386,6 @@ final class Plugin {
         $query = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search.
         ?>
         <div class="wrap">
-            <h1><?php esc_html_e( 'TaxoCommerce Redirects Lite', 'taxocommerce-redirects-lite' ); ?></h1>
-            <p><?php esc_html_e( 'Redirecciones 301/302. Sin seguimiento de visitas ni estadísticas.', 'taxocommerce-redirects-lite' ); ?></p>
             <?php if ( ! self::active_engine() ) : ?>
                 <div class="notice notice-info inline"><p><?php esc_html_e( 'El motor Lite no atiende solicitudes: está desactivado o Redirects Pro está activo.', 'taxocommerce-redirects-lite' ); ?></p></div>
             <?php endif; ?>
