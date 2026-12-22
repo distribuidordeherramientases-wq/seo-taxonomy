@@ -1,4 +1,4 @@
-name: Publicar TaxoCommerce en WordPress.org (SVN)
+name: 03 Publicar TaxoCommerce en WordPress.org (SVN)
 
 # Publication is never triggered by a Git push, merge, schedule or deployment.
 on:
