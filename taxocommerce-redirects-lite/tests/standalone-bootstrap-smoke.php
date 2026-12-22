@@ -8,6 +8,7 @@ defined( 'PHP_SAPI' ) && 'cli' === PHP_SAPI || exit;
 
 function tcrl_assert( $condition, $message ) {
     if ( ! $condition ) {
+        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Test assertion messages are captured by the CLI harness, never rendered as output.
         throw new RuntimeException( $message );
     }
 }
@@ -36,6 +37,20 @@ function is_textdomain_loaded( $domain ) {
 function load_textdomain( $domain, $path, $locale = null ) {
     $GLOBALS['tcrl_calls'][] = array( $domain, $path, $locale );
     return true;
+}
+
+// Standalone CLI shims: WordPress filesystem APIs are unavailable without a WP bootstrap.
+function tcrl_test_mkdir( $path ) {
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Creates an isolated temporary test fixture outside WordPress.
+    return mkdir( $path, 0700, true );
+}
+function tcrl_test_delete_file( $path ) {
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Removes only files created by this isolated CLI test.
+    return unlink( $path );
+}
+function tcrl_test_remove_dir( $path ) {
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Removes only the empty temporary fixture directory created by this CLI test.
+    return rmdir( $path );
 }
 
 require dirname( __DIR__ ) . '/taxocommerce-redirects-lite.php';
@@ -141,11 +156,11 @@ $GLOBALS['tcrl_loaded'] = false;
 
 $official = $fixture . '/plugins/taxocommerce-redirects-lite-fr_FR.mo';
 try {
-    tcrl_assert( mkdir( dirname( $official ), 0700, true ), 'Create isolated fixture.' );
+    tcrl_assert( tcrl_test_mkdir( dirname( $official ) ), 'Create isolated fixture.' );
     tcrl_assert( false !== file_put_contents( $official, 'fixture' ), 'Create official catalog fixture.' );
     $plugin::load_translations();
     tcrl_assert( empty( $GLOBALS['tcrl_calls'] ), 'Official MO takes precedence.' );
-    unlink( $official );
+    wp_delete_file( $official );
     $official_php = substr( $official, 0, -3 ) . '.l10n.php';
     tcrl_assert( false !== file_put_contents( $official_php, '<?php return array();' ), 'Create official PHP catalog fixture.' );
     $plugin::load_translations();
@@ -155,13 +170,13 @@ try {
         unlink( $official );
     }
     if ( isset( $official_php ) && is_file( $official_php ) ) {
-        unlink( $official_php );
+        wp_delete_file( $official_php );
     }
     if ( is_dir( dirname( $official ) ) ) {
-        rmdir( dirname( $official ) );
+        tcrl_test_remove_dir( dirname( $official ) );
     }
     if ( is_dir( $fixture ) ) {
-        rmdir( $fixture );
+        tcrl_test_remove_dir( $fixture );
     }
 }
 // The upload method is independently protected, before reading any uploaded file.
@@ -171,6 +186,9 @@ $GLOBALS['tcrl_nonce_checks'] = 0;
 function current_user_can( $capability ) {
     return 'manage_options' === $capability && $GLOBALS['tcrl_can_manage'];
 }
+function wp_delete_file( $file ) {
+    return tcrl_test_delete_file( $file );
+}
 function esc_html__( $message, $domain ) {
     return $message;
 }
@@ -178,6 +196,7 @@ function __( $message, $domain ) {
     return $message;
 }
 function wp_die( $message ) {
+    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The exception is intercepted by this CLI test; it is not displayed.
     throw new RuntimeException( $message );
 }
 function check_admin_referer( $action ) {
