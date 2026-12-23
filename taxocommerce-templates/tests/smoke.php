@@ -86,6 +86,27 @@ function tct_assert($condition, $message) {
 }
 
 tct_assert(count(TCT_Router::catalog()) >= 25, 'Las rutas legadas deben registrarse.');
+foreach ( array(
+    'cluster' => 'template-cluster.php',
+    'hub_primary' => 'template-hub-primary.php',
+    'hub_secondary' => 'template-hub-secondary.php',
+    'landing' => 'template-landing.php',
+    'noticias-landings' => 'template-soluciones.php',
+) as $structural_route => $structural_file ) {
+    $editor_definition = TCT_Template_Editor::request_definition( $structural_route );
+    tct_assert( is_array( $editor_definition )
+        && $editor_definition['reference'] === $structural_file
+        && 'page' === $editor_definition['type'],
+        'PHP editor must resolve structural route metadata: ' . $structural_route );
+    tct_assert( TCT_Template_Editor::original_for_request( $structural_route ) === TCT_Router::path( $structural_file ),
+        'PHP editor must open the original bundled structural template: ' . $structural_route );
+}
+tct_assert( 'automatic' === TCT_Template_Editor::request_definition( 'single_post' )['assignment_mode'],
+    'Native WordPress routes retain their existing assignment metadata.' );
+$routing_admin_source = file_get_contents( TCT_DIR . 'includes/class-tct-routing-admin.php' );
+tct_assert( false !== strpos( $routing_admin_source, '$page_roles = TCT_Router::page_roles();' )
+    && false !== strpos( $routing_admin_source, 'isset( $page_roles[ $key ] )' ),
+    'Routing editor links must pass structural and custom page-role assignments to the PHP editor.');
 tct_assert(TCT_Router::valid_filename('template-product.php'), 'Aceptar PHP simple.');
 tct_assert(!TCT_Router::valid_filename('../evil.php'), 'Rechazar traversal.');
 tct_assert(!TCT_Router::valid_filename('bad.php.jpg'), 'Rechazar doble extension no PHP.');
