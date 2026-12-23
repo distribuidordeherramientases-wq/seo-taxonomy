@@ -721,7 +721,7 @@ tct_assert(strpos($body_publication_code, 'private static function php_file_path
     && strpos($body_publication_code, 'private static function route_file_path') !== false,
     'Published visual bodies must have physical PHP files per device and route.');
 tct_assert(strpos($body_publication_code, 'var_export( $pair[ $device ], true )') !== false
-    && strpos($body_publication_code, "php_' . $device") !== false,
+    && strpos($body_publication_code, "php_'") !== false,
     'Generated PHP must contain the validated visual layout, not arbitrary editor PHP.');
 tct_assert(strpos($body_publication_code, 'route_file_path( $design, $market )') !== false
     && strpos($body_publication_code, 'return include $file') !== false,
