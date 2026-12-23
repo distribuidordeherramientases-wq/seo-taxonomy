@@ -222,11 +222,8 @@ final class TCT_Body_Publication {
         $files['route'] = hash( 'sha256', $route_payload );
         return $files;
     }
-        }
-        return $files;
-    }
 
-    /** Read only the files named by the published pointer; never execute JSON. */
+    /** Read only the files named by the published pointer; PHP layouts are generated from validated data. */
     public static function snapshot( $design, $market ) {
         $state = self::state( $design, $market );
         if ( null === $state['current'] ) {
