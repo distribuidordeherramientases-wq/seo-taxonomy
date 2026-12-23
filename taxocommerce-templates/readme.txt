@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.74
+Stable tag: 0.4.75
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,9 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.75 =
+* Generate PHP templates for each published visual design and market, with independent desktop/mobile PHP layouts. WordPress routes through the generated template while retaining the shared renderer and legacy JSON publication compatibility. #3771.
 
 = 0.4.74 =
 * Fix PHP editor assignment for TaxoCommerce structural routes and custom page roles. Open the bundled source and persist the edited copy as the active request template. Add route-resolution regression coverage. #3771.
