@@ -121,6 +121,22 @@ final class TCT_Body_Publication {
         return '' === $directory ? '' : $directory . '/' . $device . '-' . $digest . '.json';
     }
 
+    private static function php_file_path( $design, $market, $device, $digest ) {
+        if ( ! in_array( $device, array( 'desktop', 'mobile' ), true ) || ! is_string( $digest ) || ! preg_match( '/^[a-f0-9]{64}$/D', $digest ) || ! in_array( $market, TCT_Designs::countries( $design['countries'] ), true ) ) {
+            return '';
+        }
+        $directory = self::file_directory( $design, $market );
+        return '' === $directory ? '' : $directory . '/' . $device . '-' . $digest . '.php';
+    }
+
+    private static function route_file_path( $design, $market ) {
+        if ( ! in_array( $market, TCT_Designs::countries( $design['countries'] ), true ) ) {
+            return '';
+        }
+        $directory = self::file_directory( $design, $market );
+        return '' === $directory ? '' : $directory . '/template.php';
+    }
+
     private static function file_error() {
         return new WP_Error( 'tct_body_files', __( 'No se pudo guardar la configuración.', 'taxocommerce-templates' ) );
     }
@@ -160,14 +176,52 @@ final class TCT_Body_Publication {
             }
             if ( $wp_filesystem->exists( $path ) && $payload === $wp_filesystem->get_contents( $path ) ) {
                 $files[ $device ] = $digest;
-                continue;
+            } else {
+                $temp = $path . '.' . wp_generate_uuid4() . '.tmp';
+                if ( ! $wp_filesystem->put_contents( $temp, $payload, 0644 ) || ! $wp_filesystem->move( $temp, $path, true ) || $payload !== $wp_filesystem->get_contents( $path ) ) {
+                    $wp_filesystem->delete( $temp );
+                    return self::file_error();
+                }
+                $files[ $device ] = $digest;
             }
-            $temp = $path . '.' . wp_generate_uuid4() . '.tmp';
-            if ( ! $wp_filesystem->put_contents( $temp, $payload, 0644 ) || ! $wp_filesystem->move( $temp, $path, true ) || $payload !== $wp_filesystem->get_contents( $path ) ) {
-                $wp_filesystem->delete( $temp );
+
+            // Store a generated PHP representation of the exact validated layout.
+            // var_export emits data only; editor-supplied PHP is never executed.
+            $php_payload = "<?php\n defined( 'ABSPATH' ) || exit;\n return " . var_export( $pair[ $device ], true ) . ";\n";
+            if ( strlen( $php_payload ) > TCT_Template_Exchange::MAX_BYTES ) {
                 return self::file_error();
             }
-            $files[ $device ] = $digest;
+            $php_digest = hash( 'sha256', $php_payload );
+            $php_path = self::php_file_path( $design, $market, $device, $php_digest );
+            if ( '' === $php_path || is_link( $php_path ) ) {
+                return self::file_error();
+            }
+            if ( ! $wp_filesystem->exists( $php_path ) || $php_payload !== $wp_filesystem->get_contents( $php_path ) ) {
+                $php_temp = $php_path . '.' . wp_generate_uuid4() . '.tmp';
+                if ( ! $wp_filesystem->put_contents( $php_temp, $php_payload, 0644 ) || ! $wp_filesystem->move( $php_temp, $php_path, true ) || $php_payload !== $wp_filesystem->get_contents( $php_path ) ) {
+                    $wp_filesystem->delete( $php_temp );
+                    return self::file_error();
+                }
+            }
+            $files[ 'php_' . $device ] = $php_digest;
+        }
+
+        // This is the actual PHP template path selected by WordPress for this design.
+        $route_payload = "<?php\n defined( 'ABSPATH' ) || exit;\n require " . var_export( self::template_path(), true ) . ";\n";
+        $route_path = self::route_file_path( $design, $market );
+        if ( '' === $route_path || is_link( $route_path ) ) {
+            return self::file_error();
+        }
+        if ( ! $wp_filesystem->exists( $route_path ) || $route_payload !== $wp_filesystem->get_contents( $route_path ) ) {
+            $route_temp = $route_path . '.' . wp_generate_uuid4() . '.tmp';
+            if ( ! $wp_filesystem->put_contents( $route_temp, $route_payload, 0644 ) || ! $wp_filesystem->move( $route_temp, $route_path, true ) || $route_payload !== $wp_filesystem->get_contents( $route_path ) ) {
+                $wp_filesystem->delete( $route_temp );
+                return self::file_error();
+            }
+        }
+        $files['route'] = hash( 'sha256', $route_payload );
+        return $files;
+    }
         }
         return $files;
     }
@@ -181,7 +235,7 @@ final class TCT_Body_Publication {
         $files = $state['current_files'] ?? null;
         if ( ! is_array( $files ) ) {
             // Existing 0.4.68 publications remain active without a migration write.
-            return array( 'source' => 'database_legacy', 'layouts' => $state['current'] );
+            return array( 'source' => 'database_legacy', 'layouts' => $state['current'], 'files' => null );
         }
         $pair = array();
         foreach ( array( 'desktop', 'mobile' ) as $device ) {
@@ -199,11 +253,11 @@ final class TCT_Body_Publication {
         }
         $validated = TCT_Template_Exchange::pair( $pair, 'body', $design['route'] );
         if ( ! is_wp_error( $validated ) && $validated === $state['current'] ) {
-            return array( 'source' => 'json', 'layouts' => $validated );
+            return array( 'source' => 'json', 'layouts' => $validated, 'files' => $files );
         }
         // The last explicitly published database snapshot is the recovery copy.
         // A missing or corrupt file must never resurrect the commercial body.
-        return array( 'source' => 'database_recovery', 'layouts' => $state['current'] );
+        return array( 'source' => 'database_recovery', 'layouts' => $state['current'], 'files' => $files );
     }
 
     /**
@@ -257,8 +311,22 @@ final class TCT_Body_Publication {
             return '';
         }
         $snapshot = self::snapshot( $design, $market );
+        if ( ! is_array( $snapshot['layouts'] ) ) {
+            return '';
+        }
+        $files = $snapshot['files'] ?? null;
+        if ( is_array( $files ) && isset( $files['route'] ) ) {
+            $path = self::route_file_path( $design, $market );
+            if ( '' === $path || ! is_file( $path ) || ! is_readable( $path ) || is_link( $path ) ) {
+                return '';
+            }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Bounded local read of the generated PHP template.
+            $source = file_get_contents( $path, false, null, 0, 4097 );
+            return is_string( $source ) && hash_equals( $files['route'], hash( 'sha256', $source ) ) ? $path : '';
+        }
+        // Keep older JSON-only publications working until they are republished.
         $path = self::template_path();
-        return is_array( $snapshot['layouts'] ) && is_file( $path ) && is_readable( $path ) ? $path : '';
+        return is_file( $path ) && is_readable( $path ) ? $path : '';
     }
 
     /** Register after the old template loader; only an explicit FRONT publication wins. */
@@ -312,7 +380,30 @@ final class TCT_Body_Publication {
             return null;
         }
         $snapshot = self::snapshot( $design, $market );
-        return isset( $snapshot['layouts'][ $device ] ) ? array( 'layout' => $snapshot['layouts'][ $device ], 'device' => $device, 'id' => $id, 'market' => $market, 'source' => $snapshot['source'], 'route' => $route ) : null;
+        if ( ! isset( $snapshot['layouts'][ $device ] ) ) {
+            return null;
+        }
+        $layout = $snapshot['layouts'][ $device ];
+        $files = $snapshot['files'] ?? null;
+        if ( is_array( $files ) && isset( $files[ 'php_' . $device ] ) ) {
+            $php_path = self::php_file_path( $design, $market, $device, $files[ 'php_' . $device ] );
+            if ( '' === $php_path || ! is_file( $php_path ) || ! is_readable( $php_path ) || is_link( $php_path ) ) {
+                return null;
+            }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Bounded local read of generated PHP.
+            $php_source = file_get_contents( $php_path, false, null, 0, TCT_Template_Exchange::MAX_BYTES + 1 );
+            if ( ! is_string( $php_source ) || strlen( $php_source ) > TCT_Template_Exchange::MAX_BYTES || ! hash_equals( $files[ 'php_' . $device ], hash( 'sha256', $php_source ) ) ) {
+                return null;
+            }
+            $generated_layout = ( static function ( $file ) {
+                return include $file;
+            } )( $php_path );
+            if ( ! is_array( $generated_layout ) || $generated_layout !== $layout ) {
+                return null;
+            }
+            $layout = $generated_layout;
+        }
+        return array( 'layout' => $layout, 'device' => $device, 'id' => $id, 'market' => $market, 'source' => isset( $files[ 'php_' . $device ] ) ? 'php' : $snapshot['source'], 'route' => $route );
     }
 
     public static function front_layout( $device ) {
