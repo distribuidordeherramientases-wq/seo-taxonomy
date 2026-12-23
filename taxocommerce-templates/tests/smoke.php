@@ -715,4 +715,16 @@ foreach ( array( 'desktop', 'mobile' ) as $device ) {
     tct_assert( false !== strpos( $category_src, 'term_description($term->term_id)' ),
         'native WooCommerce description fallback retained: ' . $device );
 }
+// Generated PHP publication regression: the router must use per-design PHP files.
+$body_publication_code = file_get_contents(TCT_DIR . 'includes/class-tct-body-publication.php');
+tct_assert(strpos($body_publication_code, 'private static function php_file_path') !== false
+    && strpos($body_publication_code, 'private static function route_file_path') !== false,
+    'Published visual bodies must have physical PHP files per device and route.');
+tct_assert(strpos($body_publication_code, 'var_export( $pair[ $device ], true )') !== false
+    && strpos($body_publication_code, "php_' . $device") !== false,
+    'Generated PHP must contain the validated visual layout, not arbitrary editor PHP.');
+tct_assert(strpos($body_publication_code, 'route_file_path( $design, $market )') !== false
+    && strpos($body_publication_code, 'return include $file') !== false,
+    'The router and renderer must use the generated PHP files.');
+
 echo "OK: Smoke tests TaxoCommerce Templates\n";
