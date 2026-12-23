@@ -98,7 +98,8 @@ foreach ( array(
         && $editor_definition['reference'] === $structural_file
         && 'page' === $editor_definition['type'],
         'PHP editor must resolve structural route metadata: ' . $structural_route );
-    tct_assert( TCT_Template_Editor::original_for_request( $structural_route ) === TCT_Router::path( $structural_file ),
+    $original_structural_path = TCT_Template_Editor::original_for_request( $structural_route );
+    tct_assert( '' !== $original_structural_path && $original_structural_path === TCT_Router::path( $structural_file ),
         'PHP editor must open the original bundled structural template: ' . $structural_route );
 }
 tct_assert( 'automatic' === TCT_Template_Editor::request_definition( 'single_post' )['assignment_mode'],
