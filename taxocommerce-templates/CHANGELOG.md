@@ -1,3 +1,7 @@
+## 2026-12-23 - Templates 0.4.74 (#3771)
+
+- Corrige la asociación del editor PHP con las rutas del catálogo TaxoCommerce: cluster, hubs, landings y roles personalizados. El editor abre el PHP original integrado y al guardar actualiza la asignación pública para que el enrutador cargue el archivo persistente editado. Añade regresiones para la resolución de destinos y conserva los fallbacks nativos. #3771.
+
 ## 2026-12-23 - Templates 0.4.73 (#3771)
 
 - Generaliza la publicación del cuerpo visual para las rutas de plantilla de página admitidas por el editor. La composición publicada por diseño, mercado y dispositivo se selecciona en la petición pública; se conserva el PHP original como fallback y se amplían los bloques de archivo, fecha y autor. No se sobrescriben archivos PHP. #3771.
