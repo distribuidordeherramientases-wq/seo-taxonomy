@@ -22,6 +22,11 @@ final class TCT_Body_Publication {
         if ( '' === $route || 'affiliate' === $route || ! TCT_Router::valid_filename( $file ) ) {
             return false;
         }
+        $definitions = TCT_Request_Registry::definitions( false );
+        $page_roles = TCT_Router::page_roles();
+        if ( ! isset( $definitions[ $route ] ) && ! isset( $page_roles[ $route ] ) ) {
+            return false;
+        }
         // Do not turn WooCommerce partials or mail templates into full documents.
         if ( false !== strpos( $file, '/' ) || in_array( $route, array( 'comments', 'email', 'mail' ), true ) ) {
             return false;
