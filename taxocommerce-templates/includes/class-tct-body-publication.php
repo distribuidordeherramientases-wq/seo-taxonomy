@@ -10,17 +10,28 @@ defined( 'ABSPATH' ) || exit;
 final class TCT_Body_Publication {
     const PREFIX = 'tct_body_publication_v1_';
 
+    /**
+     * The visual body editor is available to every page-level design route.
+     * The selected PHP file remains the fallback; published JSON is rendered
+     * by the fixed, safe public adapter and never overwrites plugin PHP.
+     */
     public static function supports( $design ) {
         if ( ! is_array( $design ) ) { return false; }
-        $route = $design['route'] ?? '';
-        $file = $design['file'] ?? '';
-        if ( 'front_page' === $route ) {
-            return in_array( $file, array( 'template-front.php', 'template-front-desktop.php', 'template-front-mobile.php' ), true );
+        $route = isset( $design['route'] ) && is_string( $design['route'] ) ? sanitize_key( $design['route'] ) : '';
+        $file  = isset( $design['file'] ) && is_string( $design['file'] ) ? $design['file'] : '';
+        if ( '' === $route || 'affiliate' === $route || ! TCT_Router::valid_filename( $file ) ) {
+            return false;
         }
-        if ( self::product_route( $route ) ) {
-            return in_array( $file, array( 'template-product.php', 'template-product-desktop.php', 'template-product-mobile.php' ), true );
+        $definitions = TCT_Request_Registry::definitions( false );
+        $page_roles = TCT_Router::page_roles();
+        if ( ! isset( $definitions[ $route ] ) && ! isset( $page_roles[ $route ] ) ) {
+            return false;
         }
-        return self::category_route( $route ) && in_array( $file, array( 'template-category.php', 'template-category-desktop.php', 'template-category-mobile.php' ), true );
+        // Do not turn WooCommerce partials or mail templates into full documents.
+        if ( false !== strpos( $file, '/' ) || in_array( $route, array( 'comments', 'email', 'mail' ), true ) ) {
+            return false;
+        }
+        return true;
     }
 
     public static function category_route( $route ) {
@@ -195,9 +206,13 @@ final class TCT_Body_Publication {
         return array( 'source' => 'database_recovery', 'layouts' => $state['current'] );
     }
 
-    /** A public static page or a posts homepage; null means an ineligible request. */
+    /**
+     * Return the current queried object for any route exposed by the request
+     * registry. Zero is a valid context for archives/search/404 and the posts
+     * index; null means this design is not the active request.
+     */
     private static function request_id( $route = 'front_page' ) {
-        if ( ! TCT_Header_Frontend::is_frontend() || is_preview() ) {
+        if ( ! TCT_Header_Frontend::is_frontend() || is_preview() || ! is_string( $route ) || '' === $route ) {
             return null;
         }
         if ( self::category_route( $route ) ) {
@@ -210,15 +225,25 @@ final class TCT_Body_Publication {
             }
             return wc_get_product( $id ) instanceof WC_Product ? $id : null;
         }
-        if ( 'front_page' !== $route || ! is_front_page() ) { return null; }
-        if ( is_home() ) {
-            return 0;
+        if ( 'front_page' === $route ) {
+            if ( ! is_front_page() ) { return null; }
+            if ( is_home() ) { return 0; }
+            $id = absint( get_queried_object_id() );
+            return $id && 'page' === get_post_type( $id ) && 'publish' === get_post_status( $id ) && '' === (string) get_post_field( 'post_password', $id ) ? $id : null;
         }
-        $id = get_queried_object_id();
-        if ( ! $id || 'page' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) || '' !== (string) get_post_field( 'post_password', $id ) ) {
+        $candidates = TCT_Request_Registry::candidates();
+        if ( ! is_array( $candidates ) || ! in_array( $route, $candidates, true ) ) {
             return null;
         }
-        return $id;
+        if ( is_singular() ) {
+            $id = absint( get_queried_object_id() );
+            return $id && 'publish' === get_post_status( $id ) && '' === (string) get_post_field( 'post_password', $id ) ? $id : null;
+        }
+        if ( is_category() || is_tag() || is_tax() ) {
+            return absint( get_queried_object_id() );
+        }
+        // Archives, search, 404, shop and posts index have no single post ID.
+        return 0;
     }
 
     public static function template_path() {
@@ -278,7 +303,7 @@ final class TCT_Body_Publication {
     public static function front_context( $device ) {
         $route = $GLOBALS['tct_template_route'] ?? '';
         $id = self::request_id( $route );
-        if ( null === $id || ( 'front_page' !== $route && ! self::category_route( $route ) && ! self::product_route( $route ) ) || ! in_array( $device, array( 'desktop', 'mobile' ), true ) ) {
+        if ( null === $id || ! in_array( $device, array( 'desktop', 'mobile' ), true ) ) {
             return null;
         }
         $design = TCT_Designs::get( $GLOBALS['tct_template_design_id'] ?? '' );
@@ -334,6 +359,36 @@ final class TCT_Body_Publication {
                 $cards[] = self::card( get_permalink( $page ), get_the_title( $page ), get_the_post_thumbnail( $page, 'thumbnail' ), ! empty( $block['collection_summary'] ) ? wp_strip_all_tags( $page->post_excerpt ) : '' );
                 if ( count( $cards ) >= $limit ) { break; }
             }
+        } elseif ( 'body_posts' === $block['type'] ) {
+            $args = array(
+                'post_type' => 'post',
+                'post_status' => 'publish',
+                'posts_per_page' => min( 48, max( 1, (int) $limit ) ),
+                'ignore_sticky_posts' => true,
+                'no_found_rows' => true,
+            );
+            if ( is_search() ) {
+                $args['s'] = get_search_query();
+            } elseif ( is_category() ) {
+                $args['cat'] = absint( get_queried_object_id() );
+            } elseif ( is_tag() ) {
+                $args['tag_id'] = absint( get_queried_object_id() );
+            } elseif ( is_tax() ) {
+                $term = get_queried_object();
+                if ( $term && ! empty( $term->taxonomy ) && ! empty( $term->term_id ) ) {
+                    $args['tax_query'] = array( array(
+                        'taxonomy' => sanitize_key( $term->taxonomy ),
+                        'field' => 'term_id',
+                        'terms' => absint( $term->term_id ),
+                    ) );
+                }
+            }
+            $posts = new WP_Query( $args );
+            foreach ( $posts->posts as $post_item ) {
+                if ( '' !== (string) get_post_field( 'post_password', $post_item->ID ) ) { continue; }
+                $summary = ! empty( $block['collection_summary'] ) ? wp_strip_all_tags( get_the_excerpt( $post_item ) ) : '';
+                $cards[] = self::card( get_permalink( $post_item ), get_the_title( $post_item ), get_the_post_thumbnail( $post_item, 'thumbnail' ), $summary );
+            }
         }
         $html = implode( '', $cards );
         if ( '' === $html ) { return ''; }
@@ -354,6 +409,11 @@ final class TCT_Body_Publication {
                 // Native WordPress editorial rendering, including registered page blocks and shortcodes.
                 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core content filter, not a plugin-defined hook.
                 return $id ? (string) apply_filters( 'the_content', get_post_field( 'post_content', $id ) ) : '';
+            case 'body_date':
+                return $id ? '<time class="tct-body-date" datetime="' . esc_attr( get_the_date( DATE_W3C, $id ) ) . '">' . esc_html( get_the_date( '', $id ) ) . '</time>' : '';
+            case 'body_author':
+                $author_id = $id ? absint( get_post_field( 'post_author', $id ) ) : 0;
+                return $author_id ? '<span class="tct-body-author">' . esc_html( get_the_author_meta( 'display_name', $author_id ) ) . '</span>' : '';
             case 'body_children':
             case 'body_subcategories':
             case 'body_products':

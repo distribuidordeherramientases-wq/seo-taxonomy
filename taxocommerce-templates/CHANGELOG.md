@@ -1,3 +1,7 @@
+## 2026-12-23 - Templates 0.4.73 (#3771)
+
+- Generaliza la publicación del cuerpo visual para las rutas de plantilla de página admitidas por el editor. La composición publicada por diseño, mercado y dispositivo se selecciona en la petición pública; se conserva el PHP original como fallback y se amplían los bloques de archivo, fecha y autor. No se sobrescriben archivos PHP. #3771.
+
 ## 2026-12-21 - Templates 0.4.72 (#3755)
 
 - Añade Borrar plantilla en Enrutamiento y en el editor, con confirmación, permisos de administrador y protección de diseños activos. Elimina las configuraciones del diseño inactivo por país y conserva PHP, rutas clásicas y JSON físicos históricos. #3755.
