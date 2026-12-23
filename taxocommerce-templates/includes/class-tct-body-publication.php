@@ -382,25 +382,24 @@ final class TCT_Body_Publication {
         }
         $layout = $snapshot['layouts'][ $device ];
         $files = $snapshot['files'] ?? null;
+        $source = $snapshot['source'];
         if ( is_array( $files ) && isset( $files[ 'php_' . $device ] ) ) {
             $php_path = self::php_file_path( $design, $market, $device, $files[ 'php_' . $device ] );
-            if ( '' === $php_path || ! is_file( $php_path ) || ! is_readable( $php_path ) || is_link( $php_path ) ) {
-                return null;
+            if ( '' !== $php_path && is_file( $php_path ) && is_readable( $php_path ) && ! is_link( $php_path ) ) {
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Bounded local read of generated PHP.
+                $php_source = file_get_contents( $php_path, false, null, 0, TCT_Template_Exchange::MAX_BYTES + 1 );
+                if ( is_string( $php_source ) && strlen( $php_source ) <= TCT_Template_Exchange::MAX_BYTES && hash_equals( $files[ 'php_' . $device ], hash( 'sha256', $php_source ) ) ) {
+                    $generated_layout = ( static function ( $file ) {
+                        return include $file;
+                    } )( $php_path );
+                    if ( is_array( $generated_layout ) && $generated_layout === $layout ) {
+                        $layout = $generated_layout;
+                        $source = 'php';
+                    }
+                }
             }
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Bounded local read of generated PHP.
-            $php_source = file_get_contents( $php_path, false, null, 0, TCT_Template_Exchange::MAX_BYTES + 1 );
-            if ( ! is_string( $php_source ) || strlen( $php_source ) > TCT_Template_Exchange::MAX_BYTES || ! hash_equals( $files[ 'php_' . $device ], hash( 'sha256', $php_source ) ) ) {
-                return null;
-            }
-            $generated_layout = ( static function ( $file ) {
-                return include $file;
-            } )( $php_path );
-            if ( ! is_array( $generated_layout ) || $generated_layout !== $layout ) {
-                return null;
-            }
-            $layout = $generated_layout;
         }
-        return array( 'layout' => $layout, 'device' => $device, 'id' => $id, 'market' => $market, 'source' => isset( $files[ 'php_' . $device ] ) ? 'php' : $snapshot['source'], 'route' => $route );
+        return array( 'layout' => $layout, 'device' => $device, 'id' => $id, 'market' => $market, 'source' => $source, 'route' => $route );
     }
 
     public static function front_layout( $device ) {
