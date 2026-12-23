@@ -1,3 +1,7 @@
+## 2026-12-23 - Templates 0.4.75 (#3771)
+
+- La publicación del editor visual genera una plantilla PHP efectiva por diseño y mercado, más PHP independientes para escritorio y móvil con la composición validada. El enrutador ejecuta el PHP generado; el motor común conserva la lógica segura de renderizado. Se mantienen los JSON y publicaciones anteriores como compatibilidad y recuperación. #3771.
+
 ## 2026-12-23 - Templates 0.4.74 (#3771)
 
 - Corrige la asociación del editor PHP con las rutas del catálogo TaxoCommerce: cluster, hubs, landings y roles personalizados. El editor abre el PHP original integrado y al guardar actualiza la asignación pública para que el enrutador cargue el archivo persistente editado. Añade regresiones para la resolución de destinos y conserva los fallbacks nativos. #3771.
