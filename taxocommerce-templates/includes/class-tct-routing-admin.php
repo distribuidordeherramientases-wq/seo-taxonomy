@@ -233,6 +233,7 @@ final class TCT_Routing_Admin {
         }
         $items = self::items( 'all' === $view );
         $request_defs = TCT_Request_Registry::definitions( 'all' === $view );
+        $page_roles = TCT_Router::page_roles();
         $designs = TCT_Designs::all();
         $mapping = array();
         if ( $installed ) {
@@ -362,9 +363,9 @@ final class TCT_Routing_Admin {
             $editor_file = $valid ? $selected : ( 'affiliate' === $key && TCT_Router::path( 'template-affiliate.php' ) ? 'template-affiliate.php' : '' );
             $editor_url = TCT_Request_Admin::admin_url( 'editor', array(
                 'tct_source' => $editor_file,
-                // The code editor auto-associates only registered request
-                // keys. SEO page roles are assigned in this routing table.
-                'tct_assign' => 'affiliate' !== $key && isset( $request_defs[ $key ] ) ? $key : '',
+                // Associate PHP edits with native request definitions and
+                // TaxoCommerce page roles (clusters, hubs, landings and custom roles).
+                'tct_assign' => 'affiliate' !== $key && ( isset( $request_defs[ $key ] ) || isset( $page_roles[ $key ] ) ) ? $key : '',
             ) );
             echo '<tr><td><strong>' . esc_html( $item['label'] ) . '</strong>';
             echo '<br><code>' . esc_html( $key ) . '</code><br><small>' . esc_html( $item['group'] ) . '</small>';

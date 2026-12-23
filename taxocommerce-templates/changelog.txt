@@ -1,3 +1,6 @@
+= 0.4.74 (2026-12-23) =
+* Corrige la asociación del editor PHP con las rutas del catálogo TaxoCommerce: cluster, hubs, landings y roles personalizados. Al abrir estas rutas recupera el PHP original integrado; al guardar, asocia el archivo persistente editado a la petición pública correspondiente. Añade regresiones para la resolución de destinos. #3771.
+
 = 0.4.72 (2026-12-21) =
 * Añade Borrar plantilla en Enrutamiento y en el editor, con confirmación, permisos de administrador y protección de diseños activos. Elimina las configuraciones del diseño inactivo por país y conserva PHP, rutas clásicas y JSON físicos históricos. #3755.
 

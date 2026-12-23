@@ -104,6 +104,59 @@ final class TCT_Template_Editor {
         return true;
     }
 
+    /**
+     * Resolve editor destinations from the same route inventories used by the
+     * public router. Structural page roles live in TCT_Router::catalog(), not
+     * in the native WordPress request definitions.
+     */
+    public static function request_definition( $request_key ) {
+        $request_key = sanitize_key( (string) $request_key );
+        if ( '' === $request_key ) {
+            return null;
+        }
+
+        $definitions = TCT_Request_Registry::definitions();
+        if ( isset( $definitions[ $request_key ] ) ) {
+            $group = (string) $definitions[ $request_key ][1];
+            $type = ( 0 === strpos( $group, 'WooCommerce - correos' ) ) ? 'email' :
+                ( ( 0 === strpos( $group, 'WooCommerce' ) ) ? 'woocommerce' : 'system' );
+            return array(
+                'name' => (string) $definitions[ $request_key ][0],
+                'group' => $group,
+                'reference' => (string) $definitions[ $request_key ][2],
+                'type' => $type,
+                'assignment_mode' => 'automatic',
+                'is_assignable' => 0,
+            );
+        }
+
+        $catalog = TCT_Router::catalog();
+        if ( isset( $catalog[ $request_key ] ) ) {
+            return array(
+                'name' => (string) $catalog[ $request_key ][0],
+                'group' => 'TaxoCommerce',
+                'reference' => (string) $catalog[ $request_key ][1],
+                'type' => (string) $catalog[ $request_key ][2],
+                'assignment_mode' => (string) $catalog[ $request_key ][3],
+                'is_assignable' => 'automatic' === $catalog[ $request_key ][3] ? 0 : 1,
+            );
+        }
+
+        $page_roles = TCT_Router::page_roles();
+        if ( isset( $page_roles[ $request_key ] ) ) {
+            return array(
+                'name' => (string) $page_roles[ $request_key ],
+                'group' => 'TaxoCommerce',
+                'reference' => '',
+                'type' => 'page',
+                'assignment_mode' => 'multiple',
+                'is_assignable' => 1,
+            );
+        }
+
+        return null;
+    }
+
     private static function assign_saved_file($request_key, $filename) {
         $request_key = sanitize_key((string)$request_key);
         if ($request_key === '') {
@@ -113,8 +166,8 @@ final class TCT_Template_Editor {
             return new WP_Error('tct_assign_tables', 'La plantilla se guardo, pero no se pudo asociar porque faltan las tablas de Templates.');
         }
 
-        $definitions = TCT_Request_Registry::definitions();
-        if (!isset($definitions[$request_key])) {
+        $definition = self::request_definition( $request_key );
+        if ( ! is_array( $definition ) ) {
             return new WP_Error('tct_assign_request', 'La plantilla se guardo, pero la peticion de destino ya no existe.');
         }
         if (!TCT_Router::path($filename)) {
@@ -140,18 +193,15 @@ final class TCT_Template_Editor {
                 array('id'=>(int)$id)
             );
         } else {
-            $group = (string)$definitions[$request_key][1];
-            $type = (0 === strpos($group, 'WooCommerce - correos')) ? 'email' :
-                ((0 === strpos($group, 'WooCommerce')) ? 'woocommerce' : 'system');
             $saved = TCT_DB::insert(
                 $table,
                 array(
                     'template_key'     => $request_key,
-                    'template_name'    => (string)$definitions[$request_key][0],
+                    'template_name'    => $definition['name'],
                     'template_file'    => $filename,
-                    'template_type'    => $type,
-                    'assignment_mode'  => 'automatic',
-                    'is_assignable'    => 0,
+                    'template_type'    => $definition['type'],
+                    'assignment_mode'  => $definition['assignment_mode'],
+                    'is_assignable'    => $definition['is_assignable'],
                     'is_public'        => 1,
                     'is_active'        => 1,
                     'created_at'       => $now,
@@ -361,18 +411,23 @@ final class TCT_Template_Editor {
     }
 
     public static function original_for_request($request_key) {
-        $definitions = TCT_Request_Registry::definitions();
-        if (!$request_key || !isset($definitions[$request_key])) {
+        $definition = self::request_definition( $request_key );
+        if ( ! is_array( $definition ) ) {
             return '';
         }
 
-        $ref = (string)$definitions[$request_key][2];
-        if (!preg_match('#^[a-zA-Z0-9][a-zA-Z0-9/_\.-]*\.php$#D', $ref) || false !== strpos($ref, '..')) {
+        $ref = (string) $definition['reference'];
+        if ( '' === $ref || ! preg_match('#^[a-zA-Z0-9][a-zA-Z0-9/_\\.-]*\\.php$#D', $ref) || false !== strpos($ref, '..')) {
             return '';
         }
 
-        $group = (string)$definitions[$request_key][1];
-        if (0 === strpos($group, 'WooCommerce -')) {
+        // Structural TaxoCommerce templates are bundled in this plugin, while
+        // native WordPress/WooCommerce requests resolve their original source.
+        if ( 'TaxoCommerce' === $definition['group'] ) {
+            return TCT_Router::path( basename( $ref ) );
+        }
+
+        if ( 0 === strpos( $definition['group'], 'WooCommerce -' ) ) {
             if (function_exists('WC') && WC() && method_exists(WC(), 'plugin_path')) {
                 $path = trailingslashit(WC()->plugin_path()) . 'templates/' . $ref;
                 if (is_file($path) && is_readable($path)) {

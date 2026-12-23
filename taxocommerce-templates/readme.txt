@@ -4,7 +4,7 @@ Tags: templates, roles, pages, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.73
+Stable tag: 0.4.74
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,10 @@ Open the Manual tab in Templates to read two integrated guides without executing
 Both guides are read-only, administrator-only, and ship inside the standalone plugin. Editing PHP remains a trusted-administrator capability and is not made safer by reading a manual.
 
 == Changelog ==
+
+= 0.4.74 =
+* Fix PHP editor assignment for TaxoCommerce structural routes and custom page roles. Open the bundled source and persist the edited copy as the active request template. Add route-resolution regression coverage. #3771.
+
 
 = 0.4.73 =
 * Generalize explicit visual body publication to page-level routes supported by the body editor. Published layouts are selected by design, market and device; original PHP remains the fallback. Add archive post cards and post date/author blocks. #3771.
