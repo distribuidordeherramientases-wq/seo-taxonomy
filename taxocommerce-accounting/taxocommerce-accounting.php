@@ -486,7 +486,10 @@ add_action( 'taxocommerce_billing_refund_rectification_issued', 'tca_on_billing_
 function tca_sync_sales( $page = 1 ) {
     if ( ! function_exists( 'wc_get_orders' ) ) return new WP_Error( 'tca_wc_missing', __( 'WooCommerce is unavailable.', 'taxocommerce-accounting' ) );
     $settings = tca_settings();
-    $statuses = function_exists( 'wc_get_is_paid_statuses' ) ? wc_get_is_paid_statuses() : array( 'processing', 'completed' );
+    $paid_statuses = function_exists( 'wc_get_is_paid_statuses' ) ? wc_get_is_paid_statuses() : array( 'processing', 'completed' );
+    // Fully refunded orders are no longer in WooCommerce's paid statuses.
+    // Include them for refund discovery, but never import them as a new sale.
+    $statuses = array_values( array_unique( array_merge( $paid_statuses, array( 'refunded' ) ) ) );
     $query = array(
         'type' => 'shop_order', 'limit' => 25, 'page' => max( 1, absint( $page ) ),
         'paginate' => true, 'orderby' => 'date', 'order' => 'ASC',
@@ -503,7 +506,7 @@ function tca_sync_sales( $page = 1 ) {
         $already_imported = tca_find_source( 'woocommerce', $order->get_id() );
         if ( $already_imported ) {
             ++$skipped;
-        } elseif ( tca_insert( tca_sale_entry_from_order( $order, $settings ) ) ) {
+        } elseif ( 'refunded' !== (string) $order->get_status() && tca_insert( tca_sale_entry_from_order( $order, $settings ) ) ) {
             ++$created;
         }
         // An actual WooCommerce payment date, an issued invoice and an explicit
@@ -515,22 +518,34 @@ function tca_sync_sales( $page = 1 ) {
         // A refund may be issued after the original sale was imported.
         // Never skip refund discovery simply because the order already exists.
         foreach ( $order->get_refunds() as $refund ) {
-            if ( ! $refund instanceof WC_Order_Refund || tca_find_source( 'wc_refund', $refund->get_id() ) ) continue;
-            $refund_date = $refund->get_date_created();
-            $amount = round( abs( (float) $refund->get_amount() ), 2 );
-            // WooCommerce refunds may lack a tax split: always require manual review.
-            $ref_tax = round( abs( (float) $refund->get_total_tax() ), 2 );
-            if ( $amount > 0 ) {
-                tca_insert( array(
-                    'source' => 'wc_refund', 'source_id' => $refund->get_id(),
-                    'kind' => 'refund', 'fiscal_date' => $refund_date ? $refund_date->date( 'Y-m-d' ) : $date->date( 'Y-m-d' ),
-                    'party' => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
-                    'concept' => sprintf( 'Refund #%d / order #%d', $refund->get_id(), $order->get_id() ),
-                    'amount_base' => -round( $amount - $ref_tax, 2 ),
-                    'amount_tax' => -$ref_tax, 'amount_total' => -$amount,
-                    'currency' => $currency, 'treatment' => 'review', 'status' => 'draft',
-                    'notes' => __( 'Refund requires credit-note and VAT verification.', 'taxocommerce-accounting' ),
-                ) );
+            if ( ! $refund instanceof WC_Order_Refund ) continue;
+            $refund_entry = tca_find_source( 'wc_refund', $refund->get_id() );
+            if ( ! $refund_entry ) {
+                $refund_date = $refund->get_date_created();
+                $amount = round( abs( (float) $refund->get_amount() ), 2 );
+                // WooCommerce refunds may lack a tax split: always require manual review.
+                $ref_tax = round( abs( (float) $refund->get_total_tax() ), 2 );
+                if ( $amount > 0 ) {
+                    tca_insert( array(
+                        'source' => 'wc_refund', 'source_id' => $refund->get_id(),
+                        'kind' => 'refund', 'fiscal_date' => $refund_date ? $refund_date->date( 'Y-m-d' ) : $date->date( 'Y-m-d' ),
+                        'party' => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
+                        'concept' => sprintf( 'Refund #%d / order #%d', $refund->get_id(), $order->get_id() ),
+                        'amount_base' => -round( $amount - $ref_tax, 2 ),
+                        'amount_tax' => -$ref_tax, 'amount_total' => -$amount,
+                        'currency' => $currency, 'treatment' => 'review', 'status' => 'draft',
+                        'notes' => __( 'Refund requires credit-note and VAT verification.', 'taxocommerce-accounting' ),
+                    ) );
+                    $refund_entry = tca_find_source( 'wc_refund', $refund->get_id() );
+                }
+            }
+            // Billing may have issued the credit note before this refund was
+            // imported. Link it now, but keep the entry in draft for review.
+            if ( $refund_entry && class_exists( 'SEO_Facturas_Refunds', false ) ) {
+                $credit_note = SEO_Facturas_Refunds::for_refund( $refund->get_id() );
+                if ( $credit_note ) {
+                    tca_on_billing_refund_rectification_issued( $order->get_id(), $credit_note );
+                }
             }
         }
     }
