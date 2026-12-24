@@ -59,5 +59,6 @@ final class SEO_Facturas_Install {
 
         dbDelta($sql);
         SEO_Facturas_Rectifications::install_schema();
+        SEO_Facturas_Refunds::install_schema();
     }
 }
