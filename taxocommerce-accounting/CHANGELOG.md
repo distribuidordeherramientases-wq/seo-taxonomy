@@ -1,3 +1,10 @@
+## 0.1.39 — 2026-12-24 — Cancelación auditada de borradores WooCommerce (#3777)
+
+- Añadir «Cancelar borrador» junto a «Corregir asiento» exclusivamente para ventas WooCommerce en borrador cuyo pedido esté cancelado, sin factura fiscal emitida y sin cobros vinculados. Revalidar todas las condiciones en servidor y exigir permisos y nonce.
+- Cambiar únicamente el estado del asiento propio a `cancelled`, conservar documento e importes originales y registrar motivo, usuario y snapshots antes/después en el historial existente dentro de una transacción. No modificar pedidos, facturas, pagos ni movimientos de tesorería.
+- Mostrar las entradas canceladas como tales y excluirlas de pendientes, incidencias y estados de conciliación; conservarlas en el registro y las exportaciones. Los documentos emitidos y los asientos con pagos no pueden cancelarse mediante esta acción.
+- Pruebas de regresión añadidas para navegación, estado y condiciones de cancelación. Issue #3777. Sin despliegue.
+
 ## 0.1.38 — 2026-12-17 — Accounting administration and documentation (#3724)
 
 - Add a self-contained TaxoCommerce heading with the bundled version history, release metadata and separate User manual / Technical manual sections. Replace obsolete one-paragraph guidance with functional procedures covering fiscal drafts, invoice originals, settlements, tax reporting, backups and independent plugin architecture. No database or financial transaction changes; issue #3724.
