@@ -464,7 +464,7 @@ function tca_on_billing_refund_rectification_issued( $order_id, $document ) {
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Link the existing refund row only; no movement is posted.
     $updated = $wpdb->update( tca_table(), array(
         'document_no' => (string) $document->document_number,
-        'notes' => substr( trim( (string) $entry->notes . "\\n" . $note ), 0, 5000 ),
+        'notes' => substr( trim( (string) $entry->notes . "\n" . $note ), 0, 5000 ),
         'updated_at' => current_time( 'mysql' ),
     ), array( 'id' => (int) $entry->id, 'status' => 'draft', 'updated_at' => (string) $entry->updated_at ),
         array( '%s', '%s', '%s' ), array( '%d', '%s', '%s' ) );
