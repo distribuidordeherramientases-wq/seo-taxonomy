@@ -1065,7 +1065,7 @@ function tca_admin() {
         }
     }
     echo '</div><div class="tca-family-meta"><strong>' . esc_html__( 'Version', 'taxocommerce-accounting' ) . ' ' . esc_html( TCA_VERSION ) . '</strong>';
-    echo '<span>' . esc_html__( 'Last updated', 'taxocommerce-accounting' ) . ': 2026-12-17</span></div></header>';
+    echo '<span>' . esc_html__( 'Last updated', 'taxocommerce-accounting' ) . ': 2026-12-24</span></div></header>';
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice key.
     $notice = isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
     if ( $notice ) {
@@ -1080,6 +1080,9 @@ function tca_admin() {
             'correction_invalid'    => __( 'Could not correct the entry. Check all fields and the mandatory reason.', 'taxocommerce-accounting' ),
             'correction_unchanged'  => __( 'No data changed; nothing was recorded.', 'taxocommerce-accounting' ),
             'correction_failed'     => __( 'The correction failed. The previous ledger entry was retained.', 'taxocommerce-accounting' ),
+            'draft_cancelled'       => __( 'The unissued WooCommerce draft was cancelled and its audit history was saved.', 'taxocommerce-accounting' ),
+            'cancel_not_allowed'    => __( 'This draft cannot be cancelled: confirm the order is cancelled, no invoice has been issued and no payment is linked.', 'taxocommerce-accounting' ),
+            'cancel_failed'         => __( 'Could not cancel this draft. The original accounting record was retained.', 'taxocommerce-accounting' ),
             'review_zero_vat'      => __( 'This WooCommerce sale has zero VAT. Check its issued invoice and confirm the domestic VAT treatment before validating it.', 'taxocommerce-accounting' ),
             'invoice_mismatch'     => __( 'Accounting totals do not match the immutable issued invoice. Validation was blocked; reconcile the original document and WooCommerce order.', 'taxocommerce-accounting' ),
             'settlement_saved'     => __( 'Actual payment/receipt recorded in Treasury.', 'taxocommerce-accounting' ),
