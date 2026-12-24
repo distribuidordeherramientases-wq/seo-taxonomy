@@ -426,9 +426,18 @@ final class SEO_Facturas_Rectifications {
             SEO_Facturas_Documents::TYPE_INVOICE !== (string) $original->document_type ) {
             return '';
         }
-        $refund_action = class_exists( 'SEO_Facturas_Refunds', false )
-            ? SEO_Facturas_Refunds::render_action( $original ) : '';
         $existing = self::for_original( $original->id );
+        $refund_action = '';
+        if ( ! $existing && class_exists( 'SEO_Facturas_Refunds', false ) ) {
+            $original_snapshot = SEO_Facturas_Documents::decode_snapshot( $original );
+            $original_tax_lines = is_array( $original_snapshot )
+                ? (array) ( $original_snapshot['tax_lines'] ?? array() ) : array();
+            if ( count( $original_tax_lines ) > 1 ) {
+                $refund_action = '<p class="description">' . esc_html__( 'This invoice contains multiple VAT rates. A customer return requires an itemised manual fiscal review.', 'taxocommerce-facturacion' ) . '</p>';
+            } else {
+                $refund_action = SEO_Facturas_Refunds::render_action( $original );
+            }
+        }
         if ( $existing ) {
             return '<span>' . esc_html__( 'Rectification', 'taxocommerce-facturacion' ) . ': <strong>' .
                 esc_html( $existing->document_number ) . '</strong></span>' . $refund_action;
