@@ -85,6 +85,11 @@ final class TCA_Settlements {
             $wpdb->query( 'ROLLBACK' );
             return new WP_Error( 'settlement_invalid', __( 'Payment exceeds the outstanding amount or has invalid dates/account.', 'taxocommerce-accounting' ) );
         }
+        if ( self::has_unlinked_manual_movement( $entry, $account_id ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Do not duplicate a cash movement already entered manually.
+            $wpdb->query( 'ROLLBACK' );
+            return new WP_Error( 'settlement_existing_movement', __( 'A matching manual Treasury movement already exists. Link or reconcile that movement instead of recording the refund again.', 'taxocommerce-accounting' ) );
+        }
         $direction = self::direction( $entry->kind, $entry->amount_total );
         // Monetary movements are positive magnitudes; direction follows the document.
         // Customer refunds are money out, supplier credits are money in.
@@ -239,15 +244,23 @@ final class TCA_Settlements {
     /** Keep already-entered manual cash/bank payments from being duplicated. */
     private static function has_unlinked_manual_movement( $entry, $account_id ) {
         global $wpdb;
-        if ( '' === (string) $entry->document_no ) {
+        if ( '' === (string) $entry->document_no && 'wc_refund' !== (string) $entry->source ) {
             return false;
         }
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Detect existing unlinked bank payment by identical account and invoice reference, including partial manual payments.
-        $movement_id = $wpdb->get_var( $wpdb->prepare(
-            'SELECT m.id FROM %i AS m LEFT JOIN %i AS s ON m.id = s.movement_id WHERE m.account_id = %d AND m.direction = %s AND m.reference = %s AND s.movement_id IS NULL LIMIT 1',
-            TCA_Treasury::movements_table(), self::table(), absint( $account_id ), self::direction( $entry->kind, $entry->amount_total ),
-            (string) $entry->document_no
-        ) );
+        $sql = 'SELECT m.id FROM %i AS m LEFT JOIN %i AS s ON m.id = s.movement_id WHERE m.account_id = %d AND m.direction = %s AND s.movement_id IS NULL AND (m.reference = %s';
+        $args = array(
+            TCA_Treasury::movements_table(), self::table(), absint( $account_id ),
+            self::direction( $entry->kind, $entry->amount_total ), (string) $entry->document_no,
+        );
+        if ( 'wc_refund' === (string) $entry->source && absint( $entry->source_id ) ) {
+            $refund_reference = 'Refund #' . absint( $entry->source_id );
+            $sql .= ' OR m.reference = %s OR m.reference LIKE %s';
+            $args[] = $refund_reference;
+            $args[] = $wpdb->esc_like( $refund_reference . ' /' ) . '%';
+        }
+        $sql .= ') LIMIT 1';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Detect existing unlinked bank payments by invoice reference or immutable WooCommerce refund ID.
+        $movement_id = $wpdb->get_var( $wpdb->prepare( $sql, $args ) );
         return ! empty( $movement_id );
     }
 
