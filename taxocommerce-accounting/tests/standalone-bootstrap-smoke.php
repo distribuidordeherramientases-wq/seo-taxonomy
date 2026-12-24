@@ -34,6 +34,10 @@ foreach ( array( 'wp_remote_post(', 'wp_remote_get(', 'wp_delete_post(', 'wc_del
 }
 $rectification_contracts = array(
     'function tca_on_billing_rectification_issued(',
+    'function tca_on_billing_refund_rectification_issued(',
+    "'taxocommerce_billing_refund_rectification_issued'",
+    "array( 'refunded' )",
+    'tca_on_billing_refund_rectification_issued( $order->get_id(), $credit_note )',
     "'taxocommerce_billing_rectification_issued'",
     'TCA_Settlements::sum( (int) $entry->id )',
     "'status' => 'draft'",
