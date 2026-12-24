@@ -50,8 +50,8 @@ tca_settlement_assert( false !== strpos( $source, 'self::outstanding( $entry->am
 tca_settlement_assert( false !== strpos( $source, "'sale', 'refund'," ), 'Bulk reconciliation includes customer receipts and refund payouts' );
 tca_settlement_assert( false !== strpos( $source, 'self::direction( $entry->kind, $entry->amount_total )' ), 'Manual duplicate detection uses the correct cash direction' );
 tca_settlement_assert( false !== strpos( $source, "settlement_existing_movement" ), 'Single settlement refuses a duplicate manual Treasury movement' );
-tca_settlement_assert( false !== strpos( $source, "'wc_refund' === (string) $entry->source" ), 'Refund duplicate detection uses the WooCommerce refund source' );
-tca_settlement_assert( false !== strpos( $source, "'Refund #' . absint( $entry->source_id )" ), 'Refund duplicate detection uses the immutable WooCommerce refund ID' );
+tca_settlement_assert( false !== strpos( $source, "'wc_refund' === (string) \$entry->source" ), 'Refund duplicate detection uses the WooCommerce refund source' );
+tca_settlement_assert( false !== strpos( $source, "'Refund #' . absint( \$entry->source_id )" ), 'Refund duplicate detection uses the immutable WooCommerce refund ID' );
 tca_settlement_assert( false !== strpos( $source, 'function maybe_auto_receipt(' ), 'WooCommerce receipt automation exists but remains opt-in' );
 tca_settlement_assert( false !== strpos( $source, "get_date_paid" ), 'Automatic receipts require an actual WooCommerce payment date' );
 tca_settlement_assert( false !== strpos( $source, 'tca_sale_invoice_mismatch( $entry )' ), 'Automatic receipt is blocked on invoice / order mismatch' );
