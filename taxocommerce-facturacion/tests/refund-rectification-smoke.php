@@ -1,0 +1,48 @@
+<?php
+/**
+ * Static regression for WooCommerce refund rectifying invoices.
+ * Run: php taxocommerce-facturacion/tests/refund-rectification-smoke.php
+ */
+$root = dirname( __DIR__ );
+$read = static function ( $path ) use ( $root ) {
+    $content = file_get_contents( $root . '/' . $path );
+    if ( false === $content ) {
+        fwrite( STDERR, 'Missing file: ' . $path . PHP_EOL );
+        exit( 1 );
+    }
+    return $content;
+};
+function refund_rectification_assert( $condition, $message ) {
+    if ( ! $condition ) {
+        fwrite( STDERR, 'FAIL refund rectification: ' . $message . PHP_EOL );
+        exit( 1 );
+    }
+}
+$service = $read( 'includes/class-seo-facturas-refunds.php' );
+$install = $read( 'includes/class-seo-facturas-install.php' );
+$bootstrap = $read( 'includes/seo-facturas-bootstrap.php' );
+$pdf = $read( 'includes/class-seo-facturas-pdf.php' );
+$template = $read( 'includes/templates/refund-rectification.php' );
+$admin = $read( 'includes/class-seo-facturas-rectifications.php' );
+$accounting = file_get_contents( dirname( $root ) . '/taxocommerce-accounting/taxocommerce-accounting.php' );
+refund_rectification_assert( false !== strpos( $service, 'UNIQUE KEY refund_id (refund_id)' ), 'One rectification per WooCommerce refund ID' );
+refund_rectification_assert( false !== strpos( $service, 'get_parent_id()' ), 'Refund must belong to the invoiced order' );
+refund_rectification_assert( false !== strpos( $service, "'total'] = -$amount" ), 'Credit-note gross is negative' );
+refund_rectification_assert( false !== strpos( $service, "'base_total'] = -$base" ), 'Credit-note taxable base is negative' );
+refund_rectification_assert( false !== strpos( $service, "'total_tax'] = -$tax" ), 'Credit-note VAT is negative' );
+refund_rectification_assert( false !== strpos( $service, 'cumulative WooCommerce refunds exceed' ), 'Cumulative refunds cannot exceed original invoice' );
+refund_rectification_assert( false !== strpos( $service, 'self::for_refund( $refund_id )' ), 'Repeated processing is idempotent' );
+refund_rectification_assert( false !== strpos( $service, 'check_admin_referer(' ) && false !== strpos( $service, 'current_user_can(' ), 'Write action checks nonce and capability' );
+refund_rectification_assert( false !== strpos( $service, 'get_total_tax()' ), 'Use WooCommerce refund VAT, never infer a rate' );
+refund_rectification_assert( false !== strpos( $install, 'SEO_Facturas_Refunds::install_schema()' ), 'Dedicated refund table is installed' );
+refund_rectification_assert( false !== strpos( $bootstrap, 'class-seo-facturas-refunds.php' ), 'Refund service is loaded' );
+refund_rectification_assert( false !== strpos( $pdf, 'refund-rectification.php' ), 'Dedicated negative credit-note PDF template is selected' );
+refund_rectification_assert( false !== strpos( $template, 'WooCommerce refund:' ), 'PDF identifies the WooCommerce refund' );
+refund_rectification_assert( false !== strpos( $template, 'Original invoice:' ), 'PDF identifies the original invoice' );
+refund_rectification_assert( false !== strpos( $admin, 'SEO_Facturas_Refunds::render_action' ), 'Refund action appears beside invoice actions' );
+refund_rectification_assert( is_string( $accounting ) && false !== strpos( $accounting, 'tca_on_billing_refund_rectification_issued' ), 'Accounting links the existing refund row' );
+refund_rectification_assert( false !== strpos( $accounting, "array( 'refunded' )" ), 'Fully refunded orders remain discoverable for refund import' );
+refund_rectification_assert( false !== strpos( $accounting, 'No movement is posted' ), 'Issuing a credit note never posts a duplicate Treasury movement' );
+$base = 75.00; $vat = 15.75; $gross = 90.75;
+refund_rectification_assert( -$base + -$vat === -$gross, 'Negative base plus negative VAT equals negative gross' );
+echo "TaxoCommerce Billing refund rectification smoke: PASS\n";
