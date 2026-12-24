@@ -506,7 +506,7 @@ function tca_sync_sales( $page = 1 ) {
         $already_imported = tca_find_source( 'woocommerce', $order->get_id() );
         if ( $already_imported ) {
             ++$skipped;
-        } elseif ( 'refunded' !== (string) $order->get_status() && tca_insert( tca_sale_entry_from_order( $order, $settings ) ) ) {
+        } elseif ( tca_insert( tca_sale_entry_from_order( $order, $settings ) ) ) {
             ++$created;
         }
         // An actual WooCommerce payment date, an issued invoice and an explicit
