@@ -10,7 +10,7 @@ if (!defined('SEO_FACTURAS_VERSION')) {
 }
 
 if (!defined('SEO_FACTURAS_DB_VERSION')) {
-    define('SEO_FACTURAS_DB_VERSION', '0.2.0');
+    define('SEO_FACTURAS_DB_VERSION', '0.3.0');
 }
 
 if (!defined('SEO_FACTURAS_PATH')) {
