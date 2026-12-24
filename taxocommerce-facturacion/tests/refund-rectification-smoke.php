@@ -54,4 +54,18 @@ refund_rectification_assert( false !== strpos( $accounting, "array( 'refunded' )
 refund_rectification_assert( false !== strpos( $accounting, 'No movement is posted' ), 'Issuing a credit note never posts a duplicate Treasury movement' );
 $base = 75.00; $vat = 15.75; $gross = 90.75;
 refund_rectification_assert( -$base + -$vat === -$gross, 'Negative base plus negative VAT equals negative gross' );
+$cancellation = $read( 'includes/class-seo-facturas-cancellations.php' );
+refund_rectification_assert( false !== strpos( $cancellation, "array( 'cancelled', 'trash' )" ), 'Only cancelled orders can use total cancellation' );
+refund_rectification_assert( false !== strpos( $cancellation, "'method' => 'cancellation'" ), 'Cancellation is a distinct rectification method' );
+refund_rectification_assert( false !== strpos( $cancellation, "'base_total'] = -$base" ), 'Cancellation taxable base is negative' );
+refund_rectification_assert( false !== strpos( $cancellation, "'total_tax'] = -$tax" ), 'Cancellation VAT is negative' );
+refund_rectification_assert( false !== strpos( $cancellation, "'total'] = -$total" ), 'Cancellation gross is negative' );
+refund_rectification_assert( false !== strpos( $cancellation, 'UNIQUE KEY original_id (original_id)' ), 'Only one total cancellation per original invoice' );
+refund_rectification_assert( false !== strpos( $cancellation, 'get_refunds()' ), 'Do not mix total cancellation with individual WooCommerce refunds' );
+refund_rectification_assert( false !== strpos( $bootstrap, 'class-seo-facturas-cancellations.php' ), 'Cancellation service is loaded' );
+refund_rectification_assert( false !== strpos( $install, 'SEO_Facturas_Cancellations::install_schema()' ), 'Cancellation register is installed' );
+refund_rectification_assert( false !== strpos( $admin, 'SEO_Facturas_Cancellations::render_action' ), 'Cancellation action appears beside invoice actions' );
+refund_rectification_assert( false !== strpos( $template, 'Net after cancellation' ), 'PDF shows zero net after full cancellation' );
+$cancel_base = 29.55; $cancel_vat = 6.21; $cancel_total = 35.76;
+refund_rectification_assert( -$cancel_base === -29.55 && -$cancel_vat === -6.21 && -$cancel_total === -35.76 && -$cancel_base + -$cancel_vat === -$cancel_total, 'FAC-2026-000004 exact negative totals' );
 echo "TaxoCommerce Billing refund rectification smoke: PASS\n";
