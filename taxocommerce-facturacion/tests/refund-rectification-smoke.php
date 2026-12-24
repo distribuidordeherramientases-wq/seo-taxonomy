@@ -34,6 +34,8 @@ refund_rectification_assert( false !== strpos( $service, 'cumulative WooCommerce
 refund_rectification_assert( false !== strpos( $service, 'self::for_refund( $refund_id )' ), 'Repeated processing is idempotent' );
 refund_rectification_assert( false !== strpos( $service, 'check_admin_referer(' ) && false !== strpos( $service, 'current_user_can(' ), 'Write action checks nonce and capability' );
 refund_rectification_assert( false !== strpos( $service, 'get_total_tax()' ), 'Use WooCommerce refund VAT, never infer a rate' );
+refund_rectification_assert( false !== strpos( $service, '$expected_tax' ), 'Verify the refund tax amount against the original single VAT rate' );
+refund_rectification_assert( false !== strpos( $service, 'START TRANSACTION' ) && false !== strpos( $service, 'FOR UPDATE' ), 'Serialise cumulative partial refunds against the original invoice' );
 refund_rectification_assert( false !== strpos( $install, 'SEO_Facturas_Refunds::install_schema()' ), 'Dedicated refund table is installed' );
 refund_rectification_assert( false !== strpos( $bootstrap, 'class-seo-facturas-refunds.php' ), 'Refund service is loaded' );
 refund_rectification_assert( false !== strpos( $pdf, 'refund-rectification.php' ), 'Dedicated negative credit-note PDF template is selected' );
