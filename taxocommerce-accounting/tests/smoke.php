@@ -72,6 +72,7 @@ if ( false === $preview || false === strpos( $preview, 'Math.round' ) || false =
     fwrite( STDERR, "Accounting purchase invoice preview contract failed.\n" );
     exit( 1 );
 }
+require __DIR__ . '/cancel-draft-smoke.php';
 require __DIR__ . '/treasury-smoke.php';
 require __DIR__ . '/expense-csv-smoke.php';
 echo "TaxoCommerce Accounting isolated smoke: PASS\n";
