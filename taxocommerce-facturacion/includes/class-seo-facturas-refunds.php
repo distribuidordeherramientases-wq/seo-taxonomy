@@ -1,0 +1,345 @@
+<?php
+/**
+ * Refund rectifying invoices linked to immutable WooCommerce refunds.
+ *
+ * @package TaxoCommerce_Facturacion
+ */
+defined( 'ABSPATH' ) || exit;
+
+final class SEO_Facturas_Refunds {
+    public static function table_name() {
+        global $wpdb;
+        return $wpdb->prefix . 'seo_factura_refund_rectifications';
+    }
+
+    public static function install_schema() {
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $table = esc_sql( self::table_name() );
+        $collate = $wpdb->get_charset_collate();
+        dbDelta( "CREATE TABLE {$table} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            refund_id bigint(20) unsigned NOT NULL,
+            original_id bigint(20) unsigned NOT NULL,
+            order_id bigint(20) unsigned NOT NULL,
+            document_number varchar(64) NOT NULL,
+            issued_at datetime NOT NULL,
+            status varchar(20) NOT NULL DEFAULT 'rendering',
+            reason text NOT NULL,
+            snapshot longtext NOT NULL,
+            rendered_html longtext NULL,
+            pdf_path text NULL,
+            file_hash char(64) NULL,
+            created_at datetime NOT NULL,
+            PRIMARY KEY  (id),
+            UNIQUE KEY refund_id (refund_id),
+            UNIQUE KEY document_number (document_number),
+            KEY original_id (original_id),
+            KEY order_id (order_id)
+        ) {$collate};" );
+    }
+
+    public static function get( $id ) {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the immutable refund document.
+        return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d LIMIT 1', self::table_name(), absint( $id ) ) );
+    }
+
+    public static function for_refund( $refund_id ) {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Unique WooCommerce refund lookup.
+        return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE refund_id = %d LIMIT 1', self::table_name(), absint( $refund_id ) ) );
+    }
+
+    public static function all_recent( $limit = 100 ) {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded fiscal register.
+        return (array) $wpdb->get_results( $wpdb->prepare(
+            'SELECT * FROM %i ORDER BY id DESC LIMIT %d', self::table_name(), min( 100, max( 1, absint( $limit ) ) )
+        ) );
+    }
+
+    private static function capable() {
+        return current_user_can( 'manage_woocommerce' ) || current_user_can( 'manage_options' );
+    }
+
+    public static function init() {
+        add_action( 'admin_post_seo_facturas_refund_rectify', array( __CLASS__, 'handle_issue' ) );
+        add_action( 'admin_post_seo_facturas_refund_download', array( __CLASS__, 'handle_pdf' ) );
+        add_action( 'admin_post_seo_facturas_refund_retry', array( __CLASS__, 'handle_retry' ) );
+    }
+
+    /**
+     * Show each WooCommerce refund independently; never create a refund here.
+     */
+    public static function render_action( $original ) {
+        if ( ! $original || 'issued' !== (string) $original->status ||
+            SEO_Facturas_Documents::TYPE_INVOICE !== (string) $original->document_type ||
+            ! function_exists( 'wc_get_order' ) ) {
+            return '';
+        }
+        $order = wc_get_order( absint( $original->order_id ) );
+        if ( ! $order || ! method_exists( $order, 'get_refunds' ) ) {
+            return '';
+        }
+        $refunds = $order->get_refunds();
+        $available = array();
+        foreach ( $refunds as $refund ) {
+            if ( ! $refund instanceof WC_Order_Refund || self::for_refund( $refund->get_id() ) ) {
+                continue;
+            }
+            $amount = round( abs( (float) $refund->get_amount() ), 2 );
+            if ( $amount > 0 ) {
+                $available[] = array( 'refund' => $refund, 'amount' => $amount );
+            }
+        }
+        if ( ! $available ) {
+            return '';
+        }
+        $html = '<details class="sf-refund-rectification-form"><summary>' .
+            esc_html__( 'Create rectifying invoice for WooCommerce refund', 'taxocommerce-facturacion' ) . '</summary>';
+        $html .= '<p class="description">' .
+            esc_html__( 'Select an existing WooCommerce refund. This creates a separate negative rectifying invoice; it does not create, change or repeat the refund or any bank movement.', 'taxocommerce-facturacion' ) .
+            '</p>';
+        foreach ( $available as $item ) {
+            $refund = $item['refund'];
+            $refund_id = absint( $refund->get_id() );
+            $refund_date = $refund->get_date_created();
+            $label = sprintf(
+                /* translators: 1: refund ID, 2: amount, 3: refund date. */
+                __( 'Refund #%1$d — %2$s — %3$s', 'taxocommerce-facturacion' ),
+                $refund_id,
+                function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( $item['amount'], array( 'currency' => $order->get_currency() ) ) ) : number_format_i18n( $item['amount'], 2 ),
+                $refund_date ? $refund_date->date_i18n( 'Y-m-d H:i' ) : ''
+            );
+            $html .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:10px 0;padding:10px;border:1px solid #ddd">';
+            $html .= '<input type="hidden" name="action" value="seo_facturas_refund_rectify">';
+            $html .= '<input type="hidden" name="original_id" value="' . esc_attr( (string) absint( $original->id ) ) . '">';
+            $html .= '<input type="hidden" name="refund_id" value="' . esc_attr( (string) $refund_id ) . '">';
+            $html .= wp_nonce_field( 'sf_refund_rectify_' . $original->id . '_' . $refund_id, '_wpnonce', true, false );
+            $html .= '<p><strong>' . esc_html( $label ) . '</strong></p>';
+            $html .= '<p><label>' . esc_html__( 'Reason', 'taxocommerce-facturacion' ) .
+                ' <textarea name="reason" rows="2" minlength="10" maxlength="1000" required>' .
+                esc_textarea( (string) $refund->get_reason() ) . '</textarea></label></p>';
+            $html .= '<p><label><input type="checkbox" name="confirmed" value="1" required> ' .
+                esc_html__( 'I confirm this refund is a real commercial return and its tax breakdown has been checked.', 'taxocommerce-facturacion' ) .
+                '</label></p>';
+            $html .= '<button type="submit" class="button button-secondary">' .
+                esc_html__( 'Issue negative rectifying invoice', 'taxocommerce-facturacion' ) . '</button></form>';
+        }
+        return $html . '</details>';
+    }
+
+    public static function issue( $original_id, $refund_id, $reason ) {
+        global $wpdb;
+        if ( ! function_exists( 'wc_get_order' ) ) {
+            return new WP_Error( 'sf_refund_woocommerce', __( 'WooCommerce is unavailable.', 'taxocommerce-facturacion' ) );
+        }
+        $original = SEO_Facturas_Documents::get( absint( $original_id ) );
+        $reason = trim( sanitize_textarea_field( (string) $reason ) );
+        if ( ! $original || 'issued' !== (string) $original->status ||
+            SEO_Facturas_Documents::TYPE_INVOICE !== (string) $original->document_type ||
+            strlen( $reason ) < 10 || strlen( $reason ) > 1000 ) {
+            return new WP_Error( 'sf_refund_original', __( 'An issued original invoice and a detailed reason are required.', 'taxocommerce-facturacion' ) );
+        }
+        $existing = self::for_refund( $refund_id );
+        if ( $existing ) {
+            return 'issued' === $existing->status ? $existing : self::retry_pdf( $existing );
+        }
+        $order = wc_get_order( absint( $original->order_id ) );
+        $refund = wc_get_order( absint( $refund_id ) );
+        if ( ! $order || ! $refund instanceof WC_Order_Refund ||
+            absint( $refund->get_parent_id() ) !== absint( $order->get_id() ) ) {
+            return new WP_Error( 'sf_refund_mismatch', __( 'The selected WooCommerce refund does not belong to the invoiced order.', 'taxocommerce-facturacion' ) );
+        }
+        $amount = round( abs( (float) $refund->get_amount() ), 2 );
+        $tax = round( abs( (float) $refund->get_total_tax() ), 2 );
+        $base = round( $amount - $tax, 2 );
+        if ( ! is_finite( $amount ) || ! is_finite( $tax ) || $amount <= 0 || $tax < 0 ||
+            $base < 0 || abs( $base + $tax - $amount ) > 0.02 ) {
+            return new WP_Error( 'sf_refund_amount', __( 'The refund has no verifiable positive amount and tax breakdown.', 'taxocommerce-facturacion' ) );
+        }
+        $original_snapshot = SEO_Facturas_Documents::decode_snapshot( $original );
+        if ( ! is_array( $original_snapshot ) || ! isset( $original_snapshot['totals'], $original_snapshot['order'], $original_snapshot['seller'], $original_snapshot['billing'] ) ||
+            absint( $original_snapshot['order']['id'] ?? 0 ) !== absint( $original->order_id ) ||
+            (string) ( $original_snapshot['document']['number'] ?? '' ) !== (string) $original->document_number ) {
+            return new WP_Error( 'sf_refund_snapshot', __( 'The original invoice snapshot cannot be verified.', 'taxocommerce-facturacion' ) );
+        }
+        $original_total = round( (float) ( $original_snapshot['totals']['total'] ?? 0 ), 2 );
+        $original_tax = round( (float) ( $original_snapshot['totals']['total_tax'] ?? 0 ), 2 );
+        if ( $amount > $original_total + 0.02 || ( $original_tax > 0.02 && $tax <= 0.001 ) ) {
+            return new WP_Error( 'sf_refund_tax_review', __( 'The refund exceeds the original invoice or has no usable VAT breakdown. Review it manually; no document was issued.', 'taxocommerce-facturacion' ) );
+        }
+        // Do not allow cumulative rectifications to exceed the original invoice.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Sum previously issued refund credit notes for this immutable invoice.
+        $already = (float) $wpdb->get_var( $wpdb->prepare(
+            "SELECT COALESCE(SUM(ABS(CAST(JSON_UNQUOTE(JSON_EXTRACT(snapshot, '$.totals.total')) AS DECIMAL(20,2)))),0) FROM %i WHERE original_id = %d AND status = 'issued'",
+            self::table_name(), absint( $original->id )
+        ) );
+        if ( $already + $amount > $original_total + 0.02 ) {
+            return new WP_Error( 'sf_refund_excess', __( 'The cumulative WooCommerce refunds exceed the original invoice balance.', 'taxocommerce-facturacion' ) );
+        }
+        $reserved = SEO_Facturas_Documents::reserve_number( SEO_Facturas_Documents::TYPE_RECTIFICATION );
+        if ( is_wp_error( $reserved ) ) {
+            return $reserved;
+        }
+        $snapshot = $original_snapshot;
+        $snapshot['document']['type'] = SEO_Facturas_Documents::TYPE_RECTIFICATION;
+        $snapshot['document']['title'] = __( 'RECTIFYING INVOICE — CUSTOMER RETURN', 'taxocommerce-facturacion' );
+        $snapshot['document']['number'] = $reserved['number'];
+        $snapshot['document']['issued_at'] = $reserved['issued_at'];
+        $snapshot['rectification'] = array(
+            'method' => 'refund',
+            'original_number' => (string) $original->document_number,
+            'original_issued_at' => (string) $original->issued_at,
+            'refund_id' => absint( $refund_id ),
+            'reason' => $reason,
+            'old_base' => 0,
+            'old_tax' => 0,
+            'old_total' => 0,
+            'rate' => 0,
+        );
+        $snapshot['refund'] = array(
+            'id' => absint( $refund_id ),
+            'date' => $refund->get_date_created() ? $refund->get_date_created()->date( 'Y-m-d H:i:s' ) : current_time( 'mysql' ),
+            'reason' => $reason,
+        );
+        $snapshot['totals']['base_total'] = -$base;
+        $snapshot['totals']['total_tax'] = -$tax;
+        $snapshot['totals']['total'] = -$amount;
+        $snapshot['rectification_items'] = array( array(
+            'name' => sprintf( __( 'Return of goods — WooCommerce refund #%d', 'taxocommerce-facturacion' ), absint( $refund_id ) ),
+            'sku' => '',
+            'quantity' => 1,
+            'base' => -$base,
+            'tax' => -$tax,
+            'gross' => -$amount,
+            'unit_net' => -$base,
+        ) );
+        $html = SEO_Facturas_PDF::render_html( $snapshot );
+        if ( is_wp_error( $html ) ) {
+            return $html;
+        }
+        $saved = $wpdb->insert( self::table_name(), array(
+            'refund_id' => absint( $refund_id ), 'original_id' => absint( $original->id ),
+            'order_id' => absint( $original->order_id ), 'document_number' => $reserved['number'],
+            'issued_at' => $reserved['issued_at'], 'status' => 'rendering', 'reason' => $reason,
+            'snapshot' => wp_json_encode( $snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ),
+            'rendered_html' => $html, 'created_at' => current_time( 'mysql' ),
+        ), array( '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
+        if ( ! $saved ) {
+            $existing = self::for_refund( $refund_id );
+            return $existing ? $existing : new WP_Error( 'sf_refund_save', __( 'The rectifying invoice could not be saved.', 'taxocommerce-facturacion' ) );
+        }
+        return self::retry_pdf( self::get( $wpdb->insert_id ) );
+    }
+
+    public static function retry_pdf( $document ) {
+        global $wpdb;
+        if ( ! $document || ! in_array( (string) $document->status, array( 'rendering', 'issued' ), true ) ) {
+            return new WP_Error( 'sf_refund_state', __( 'Invalid refund rectifying invoice.', 'taxocommerce-facturacion' ) );
+        }
+        if ( 'issued' === (string) $document->status ) {
+            return $document;
+        }
+        $pdf = SEO_Facturas_PDF::create_pdf( $document->id, $document->document_number, $document->issued_at, $document->rendered_html );
+        if ( is_wp_error( $pdf ) ) {
+            return $pdf;
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Finalise only after PDF storage.
+        $updated = $wpdb->update( self::table_name(), array(
+            'status' => 'issued', 'pdf_path' => $pdf['path'], 'file_hash' => $pdf['hash'],
+        ), array( 'id' => absint( $document->id ), 'status' => 'rendering' ), array( '%s', '%s', '%s' ), array( '%d', '%s' ) );
+        if ( 1 !== $updated ) {
+            return new WP_Error( 'sf_refund_pdf_update', __( 'The refund rectification PDF was generated but could not be finalised.', 'taxocommerce-facturacion' ) );
+        }
+        $issued = self::get( $document->id );
+        do_action( 'taxocommerce_billing_refund_rectification_issued', absint( $issued->order_id ), $issued );
+        return $issued;
+    }
+
+    public static function render_register() {
+        $rows = self::all_recent();
+        echo '<h2>' . esc_html__( 'Customer return rectifying invoices', 'taxocommerce-facturacion' ) . '</h2>';
+        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Rectifying invoice', 'taxocommerce-facturacion' ) .
+            '</th><th>' . esc_html__( 'Original invoice', 'taxocommerce-facturacion' ) . '</th><th>' .
+            esc_html__( 'WooCommerce refund', 'taxocommerce-facturacion' ) . '</th><th>' .
+            esc_html__( 'Date', 'taxocommerce-facturacion' ) . '</th><th>' .
+            esc_html__( 'Amount', 'taxocommerce-facturacion' ) . '</th><th>' .
+            esc_html__( 'Actions', 'taxocommerce-facturacion' ) . '</th></tr></thead><tbody>';
+        foreach ( $rows as $row ) {
+            $original = SEO_Facturas_Documents::get( $row->original_id );
+            $snapshot = json_decode( (string) $row->snapshot, true );
+            $total = (float) ( $snapshot['totals']['total'] ?? 0 );
+            echo '<tr><td>' . esc_html( $row->document_number ) . '</td><td>' .
+                esc_html( $original ? $original->document_number : '' ) . '</td><td>#' .
+                esc_html( (string) $row->refund_id ) . '</td><td>' . esc_html( $row->issued_at ) .
+                '</td><td>' . esc_html( number_format_i18n( $total, 2 ) ) . '</td><td>';
+            if ( 'issued' === $row->status ) {
+                $url = wp_nonce_url( admin_url( 'admin-post.php?action=seo_facturas_refund_download&refund_document_id=' . absint( $row->id ) ), 'sf_refund_download_' . $row->id );
+                echo '<a class="button button-small" href="' . esc_url( $url ) . '">' . esc_html__( 'PDF', 'taxocommerce-facturacion' ) . '</a>';
+            } else {
+                $url = wp_nonce_url( admin_url( 'admin-post.php?action=seo_facturas_refund_retry&refund_document_id=' . absint( $row->id ) ), 'sf_refund_retry_' . $row->id );
+                echo '<a class="button button-small" href="' . esc_url( $url ) . '">' . esc_html__( 'Retry PDF', 'taxocommerce-facturacion' ) . '</a>';
+            }
+            echo '</td></tr>';
+        }
+        if ( ! $rows ) {
+            echo '<tr><td colspan="6">' . esc_html__( 'No customer return rectifying invoices have been issued.', 'taxocommerce-facturacion' ) . '</td></tr>';
+        }
+        echo '</tbody></table>';
+    }
+
+    public static function handle_issue() {
+        if ( ! self::capable() ) {
+            wp_die( esc_html__( 'Access denied.', 'taxocommerce-facturacion' ) );
+        }
+        $original_id = isset( $_POST['original_id'] ) ? absint( wp_unslash( $_POST['original_id'] ) ) : 0;
+        $refund_id = isset( $_POST['refund_id'] ) ? absint( wp_unslash( $_POST['refund_id'] ) ) : 0;
+        check_admin_referer( 'sf_refund_rectify_' . $original_id . '_' . $refund_id );
+        $reason = isset( $_POST['reason'] ) ? sanitize_textarea_field( wp_unslash( $_POST['reason'] ) ) : '';
+        $confirmed = isset( $_POST['confirmed'] ) && '1' === sanitize_key( wp_unslash( $_POST['confirmed'] ) );
+        if ( ! $confirmed ) {
+            self::redirect( array( 'sf_error' => __( 'Confirm the real customer return before issuing the rectifying invoice.', 'taxocommerce-facturacion' ) ) );
+        }
+        $issued = self::issue( $original_id, $refund_id, $reason );
+        if ( is_wp_error( $issued ) ) {
+            self::redirect( array( 'sf_error' => $issued->get_error_message() ) );
+        }
+        self::redirect( array( 'sf_notice' => 'refund_rectification_issued' ) );
+    }
+
+    public static function handle_pdf() {
+        if ( ! self::capable() ) {
+            wp_die( esc_html__( 'Access denied.', 'taxocommerce-facturacion' ) );
+        }
+        $id = isset( $_GET['refund_document_id'] ) ? absint( wp_unslash( $_GET['refund_document_id'] ) ) : 0;
+        check_admin_referer( 'sf_refund_download_' . $id );
+        $doc = self::get( $id );
+        if ( ! $doc || 'issued' !== (string) $doc->status || empty( $doc->pdf_path ) || ! is_readable( $doc->pdf_path ) ||
+            ! hash_equals( (string) $doc->file_hash, (string) hash_file( 'sha256', $doc->pdf_path ) ) ) {
+            wp_die( esc_html__( 'The refund rectifying invoice PDF is unavailable or invalid.', 'taxocommerce-facturacion' ) );
+        }
+        nocache_headers();
+        header( 'Content-Type: application/pdf' );
+        header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( $doc->document_number ) . '.pdf"' );
+        readfile( $doc->pdf_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_readfile -- Stream a verified private PDF.
+        exit;
+    }
+
+    public static function handle_retry() {
+        if ( ! self::capable() ) {
+            wp_die( esc_html__( 'Access denied.', 'taxocommerce-facturacion' ) );
+        }
+        $id = isset( $_GET['refund_document_id'] ) ? absint( wp_unslash( $_GET['refund_document_id'] ) ) : 0;
+        check_admin_referer( 'sf_refund_retry_' . $id );
+        $result = self::retry_pdf( self::get( $id ) );
+        self::redirect( is_wp_error( $result ) ? array( 'sf_error' => $result->get_error_message() ) : array( 'sf_notice' => 'refund_rectification_issued' ) );
+    }
+
+    private static function redirect( $args ) {
+        wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php?page=taxocommerce-facturacion&tab=documents' ) ) );
+        exit;
+    }
+}
+SEO_Facturas_Refunds::init();
