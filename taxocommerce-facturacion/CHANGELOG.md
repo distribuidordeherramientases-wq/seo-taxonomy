@@ -1,6 +1,6 @@
 ## [0.1.27] — 2026-12-24 — Anulación total por pedido cancelado (#3788)
 
-- Añade una rectificativa negativa independiente para facturas emitidas cuyo pedido WooCommerce esté cancelado, sin exigir un objeto de reembolso individual. Copia exactamente base, IVA y total de la instantánea original con signo negativo, enlaza factura/pedido y exige motivo y confirmación.
+- Añade una rectificativa negativa independiente para facturas emitidas cuyo pedido WooCommerce esté cancelado, sin exigir un objeto de reembolso individual. Copia exactamente base, IVA y total de la instantánea original con signo negativo, exige que el desglose de líneas concilie, enlaza factura/pedido y exige motivo y confirmación.
 - Mantiene intacta la factura original, bloquea duplicados y conflictos con rectificativas de sustitución o devoluciones ya emitidas. No crea ni modifica reembolsos, pedidos, pagos o tesorería.
 - Añade tabla propia, acción administrativa y flujo de PDF reintentable. Issue #3788.
 
