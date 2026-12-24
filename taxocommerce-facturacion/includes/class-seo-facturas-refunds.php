@@ -167,7 +167,11 @@ final class SEO_Facturas_Refunds {
         }
         $original_total = round( (float) ( $original_snapshot['totals']['total'] ?? 0 ), 2 );
         $original_tax = round( (float) ( $original_snapshot['totals']['total_tax'] ?? 0 ), 2 );
-        if ( $amount > $original_total + 0.02 || ( $original_tax > 0.02 && $tax <= 0.001 ) ) {
+        $original_base = round( (float) ( $original_snapshot['totals']['base_total'] ?? 0 ), 2 );
+        $original_tax_lines = (array) ( $original_snapshot['tax_lines'] ?? array() );
+        if ( count( $original_tax_lines ) > 1 || $amount > $original_total + 0.02 ||
+            $base > $original_base + 0.02 || $tax > $original_tax + 0.02 ||
+            ( $original_tax > 0.02 && $tax <= 0.001 ) ) {
             return new WP_Error( 'sf_refund_tax_review', __( 'The refund exceeds the original invoice or has no usable VAT breakdown. Review it manually; no document was issued.', 'taxocommerce-facturacion' ) );
         }
         // Do not allow cumulative rectifications to exceed the original invoice.
