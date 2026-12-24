@@ -24,6 +24,7 @@ final class SEO_Facturas_Admin {
         add_action('admin_post_seo_facturas_generate', array(__CLASS__, 'handle_generate'));
         add_action('admin_post_seo_facturas_download', array(__CLASS__, 'handle_download'));
         add_action('admin_post_seo_facturas_email', array(__CLASS__, 'handle_email'));
+        add_action('admin_post_seo_facturas_cancel', array(__CLASS__, 'handle_cancel'));
     }
 
     public static function register_page() {
@@ -181,6 +182,7 @@ final class SEO_Facturas_Admin {
                 'document_emailed'   => 'Documento enviado por email correctamente.',
                 'rectification_issued' => __( 'Rectifying invoice issued. The original remains unchanged.', 'taxocommerce-facturacion' ),
                 'rectification_emailed' => __( 'Rectifying invoice sent to customer.', 'taxocommerce-facturacion' ),
+                'document_cancelled' => __( 'Factura cancelada. Se conservan su número, PDF e historial fiscal.', 'taxocommerce-facturacion' ),
             );
             if (isset($messages[$notice])) {
                 echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($messages[$notice]) . '</p></div>';
@@ -232,6 +234,59 @@ final class SEO_Facturas_Admin {
         self::redirect_back(array('sf_notice' => 'document_generated'), $order_id);
     }
 
+    /**
+     * Cancel an issued invoice only when its WooCommerce order is cancelled.
+     * This audited administrative action preserves its number, PDF and snapshot.
+     * It never changes the WooCommerce order, payments, refunds or treasury.
+     */
+    public static function handle_cancel() {
+        self::require_order_capability();
+        $document_id = absint($_POST['document_id'] ?? 0);
+        check_admin_referer('seo_facturas_cancel_' . $document_id);
+
+        $document = SEO_Facturas_Documents::get($document_id);
+        $reason = isset($_POST['cancellation_reason']) && is_string($_POST['cancellation_reason'])
+            ? sanitize_textarea_field(wp_unslash($_POST['cancellation_reason'])) : '';
+        $confirmed = isset($_POST['confirm_test_or_error']) && '1' === (string) wp_unslash($_POST['confirm_test_or_error']);
+
+        if (!$document || !self::can_cancel_document($document) || !$confirmed || '' === trim($reason)) {
+            self::redirect_back(array('sf_error' => 'No se ha podido cancelar: el pedido debe estar cancelado, debes confirmar que es una factura de prueba/error sin operacion real e indicar el motivo.'), $document ? absint($document->order_id) : 0);
+        }
+
+        global $wpdb;
+        $now = current_time('mysql');
+        $updated = $wpdb->update(
+            SEO_Facturas_Documents::table_name(),
+            array(
+                'status' => 'cancelled',
+                'cancellation_reason' => $reason,
+                'cancelled_at' => $now,
+                'cancelled_by' => get_current_user_id(),
+                'updated_at' => $now,
+            ),
+            array('id' => $document_id, 'status' => 'issued', 'document_type' => SEO_Facturas_Documents::TYPE_INVOICE),
+            array('%s', '%s', '%s', '%d', '%s'),
+            array('%d', '%s', '%s')
+        );
+        if (1 !== $updated) {
+            self::redirect_back(array('sf_error' => 'La factura ha cambiado o ya estaba cancelada; no se ha modificado.'), absint($document->order_id));
+        }
+
+        $cancelled = SEO_Facturas_Documents::get($document_id);
+        do_action('taxocommerce_billing_invoice_cancelled', absint($document->order_id), $cancelled, $reason);
+        self::redirect_back(array('sf_notice' => 'document_cancelled'), absint($document->order_id));
+    }
+
+    private static function can_cancel_document($document) {
+        if (!is_object($document) || empty($document->id) ||
+            SEO_Facturas_Documents::TYPE_INVOICE !== (string) $document->document_type ||
+            'issued' !== (string) $document->status || !function_exists('wc_get_order')) {
+            return false;
+        }
+        $order = wc_get_order(absint($document->order_id));
+        return $order && method_exists($order, 'get_status') && 'cancelled' === (string) $order->get_status();
+    }
+
     public static function handle_download() {
         self::require_order_capability();
 
@@ -268,6 +323,9 @@ final class SEO_Facturas_Admin {
             self::redirect_back(array('sf_error' => 'Documento no encontrado.'));
         }
 
+        if ('cancelled' === (string) $document->status) {
+            self::redirect_back(array('sf_error' => 'No se puede reenviar una factura cancelada.'), absint($document->order_id));
+        }
         if ('issued' !== $document->status || empty($document->pdf_path) || !is_readable($document->pdf_path)) {
             $order_id = absint($document->order_id);
             $document = SEO_Facturas_Documents::retry_pdf($document);
@@ -573,7 +631,7 @@ final class SEO_Facturas_Admin {
                         <td><a href="<?php echo esc_url(SEO_Facturas_Documents::order_admin_url($document->order_id)); ?>">#<?php echo esc_html($document->order_id); ?></a></td>
                         <td><?php echo esc_html(self::type_label($document->document_type)); ?></td>
                         <td><?php echo esc_html($document->issued_at); ?></td>
-                        <td><?php echo esc_html($document->status); ?><?php if (!empty($document->last_error)) : ?><br><small><?php echo esc_html($document->last_error); ?></small><?php endif; ?></td>
+                        <td><?php echo esc_html('cancelled' === (string) $document->status ? 'Cancelada' : $document->status); ?><?php if (!empty($document->cancelled_at)) : ?><br><small><?php echo esc_html(sprintf('Cancelada %s por usuario #%d: %s', $document->cancelled_at, absint($document->cancelled_by), (string) $document->cancellation_reason)); ?></small><?php endif; ?><?php if (!empty($document->last_error)) : ?><br><small><?php echo esc_html($document->last_error); ?></small><?php endif; ?></td>
                         <td><?php echo esc_html($document->email_sent_at ?: '-'); ?></td>
                         <td><?php echo self::document_actions_html($document); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
                     </tr>
@@ -626,7 +684,7 @@ final class SEO_Facturas_Admin {
                 'seo_facturas_download_' . absint($document->id)
             );
             $parts[] = '<a class="button button-small" href="' . esc_url($download) . '">PDF</a>';
-        } else {
+        } elseif ('cancelled' !== (string) $document->status) {
             $generate = wp_nonce_url(
                 admin_url('admin-post.php?action=seo_facturas_generate&order_id=' . absint($document->order_id) . '&type=' . rawurlencode($document->document_type)),
                 'seo_facturas_generate'
@@ -634,12 +692,22 @@ final class SEO_Facturas_Admin {
             $parts[] = '<a class="button button-small" href="' . esc_url($generate) . '">Reintentar PDF</a>';
         }
 
-        $email = wp_nonce_url(
-            admin_url('admin-post.php?action=seo_facturas_email&document_id=' . absint($document->id)),
-            'seo_facturas_email_' . absint($document->id)
-        );
-        $parts[] = '<a class="button button-small" href="' . esc_url($email) . '">Reenviar</a>';
-        $parts[] = SEO_Facturas_Rectifications::render_action($document);
+        if ('cancelled' !== (string) $document->status) {
+            $email = wp_nonce_url(
+                admin_url('admin-post.php?action=seo_facturas_email&document_id=' . absint($document->id)),
+                'seo_facturas_email_' . absint($document->id)
+            );
+            $parts[] = '<a class="button button-small" href="' . esc_url($email) . '">Reenviar</a>';
+            $parts[] = SEO_Facturas_Rectifications::render_action($document);
+        }
+        if (self::can_cancel_document($document)) {
+            $parts[] = '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="display:inline-block;margin-left:4px;max-width:320px">';
+            $parts[] = '<input type="hidden" name="action" value="seo_facturas_cancel"><input type="hidden" name="document_id" value="' . esc_attr((string) absint($document->id)) . '">';
+            $parts[] = wp_nonce_field('seo_facturas_cancel_' . absint($document->id), '_wpnonce', true, false);
+            $parts[] = '<label style="display:block"><input type="checkbox" name="confirm_test_or_error" value="1" required> ' . esc_html__('Confirmo que es una factura de prueba o emitida por error sin operación económica real.', 'taxocommerce-facturacion') . '</label>';
+            $parts[] = '<input type="text" name="cancellation_reason" required maxlength="1000" placeholder="' . esc_attr__('Motivo obligatorio de cancelación', 'taxocommerce-facturacion') . '" style="max-width:100%;margin:4px 0">';
+            $parts[] = '<button type="submit" class="button button-small" onclick="return confirm(\'' . esc_js(__('¿Cancelar esta factura? Se conservarán el número, el PDF y el historial.', 'taxocommerce-facturacion')) . '\')">' . esc_html__('Cancelar factura', 'taxocommerce-facturacion') . '</button></form>';
+        }
 
         return implode(' ', $parts);
     }
