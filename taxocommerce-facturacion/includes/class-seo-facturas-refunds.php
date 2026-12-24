@@ -142,6 +142,12 @@ final class SEO_Facturas_Refunds {
             strlen( $reason ) < 10 || strlen( $reason ) > 1000 ) {
             return new WP_Error( 'sf_refund_original', __( 'An issued original invoice and a detailed reason are required.', 'taxocommerce-facturacion' ) );
         }
+        // A previous substitution changes the fiscal baseline. Do not guess
+        // how to combine it with a later commercial return.
+        if ( class_exists( 'SEO_Facturas_Rectifications', false ) &&
+            SEO_Facturas_Rectifications::for_original( $original->id ) ) {
+            return new WP_Error( 'sf_refund_prior_rectification', __( 'This invoice already has a substitution rectification. The return needs a manual fiscal review before issuing another rectifying document.', 'taxocommerce-facturacion' ) );
+        }
         $existing = self::for_refund( $refund_id );
         if ( $existing ) {
             return 'issued' === $existing->status ? $existing : self::retry_pdf( $existing );
@@ -177,7 +183,7 @@ final class SEO_Facturas_Refunds {
         // Do not allow cumulative rectifications to exceed the original invoice.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Sum previously issued refund credit notes for this immutable invoice.
         $already = (float) $wpdb->get_var( $wpdb->prepare(
-            "SELECT COALESCE(SUM(ABS(CAST(JSON_UNQUOTE(JSON_EXTRACT(snapshot, '$.totals.total')) AS DECIMAL(20,2)))),0) FROM %i WHERE original_id = %d AND status = 'issued'",
+            "SELECT COALESCE(SUM(ABS(CAST(JSON_UNQUOTE(JSON_EXTRACT(snapshot, '$.totals.total')) AS DECIMAL(20,2)))),0) FROM %i WHERE original_id = %d AND status IN ('issued','rendering')",
             self::table_name(), absint( $original->id )
         ) );
         if ( $already + $amount > $original_total + 0.02 ) {
