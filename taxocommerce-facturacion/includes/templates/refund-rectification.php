@@ -12,6 +12,7 @@ $rect = (array) ( $snapshot['rectification'] ?? array() );
 $refund = (array) ( $snapshot['refund'] ?? array() );
 $totals = (array) ( $snapshot['totals'] ?? array() );
 $tax_lines = (array) ( $snapshot['tax_lines'] ?? array() );
+$items = (array) ( $snapshot['rectification_items'] ?? array() );
 $tax_rate = isset( $tax_lines[0]['rate_percent'] ) ? number_format_i18n( (float) $tax_lines[0]['rate_percent'], 2 ) . ' %' : (string) ( $tax_lines[0]['label'] ?? '0 %' );
 $currency = (string) ( $order['currency'] ?? 'EUR' );
 $money = static function ( $value ) use ( $currency ) {
@@ -37,18 +38,22 @@ table.lines{width:100%;border-collapse:collapse;margin-top:20px}table.lines th,t
 <table class="cols"><tr><td><strong><?php echo esc_html__( 'Seller', 'taxocommerce-facturacion' ); ?></strong><br>
 <?php echo esc_html( (string) ( $seller['name'] ?? '' ) ); ?><br><?php echo esc_html( (string) ( $seller['tax_id'] ?? '' ) ); ?><br><?php echo esc_html( (string) ( $seller['address'] ?? '' ) ); ?></td>
 <td><strong><?php echo esc_html__( 'Customer', 'taxocommerce-facturacion' ); ?></strong><br>
-<?php echo esc_html( $buyer_name ); ?><br><?php echo esc_html( (string) ( $buyer['tax_id'] ?? '' ) ); ?><br><?php echo esc_html( (string) ( $buyer['address'] ?? '' ) ); ?></td></tr></table>
+<?php echo esc_html( $buyer_name ); ?><br><?php echo esc_html( (string) ( $buyer['tax_id'] ?? '' ) ); ?><br><?php echo esc_html( (string) ( $buyer['address_1'] ?? '' ) ); ?><br><?php echo esc_html( (string) ( $buyer['address_2'] ?? '' ) ); ?><br><?php echo esc_html( trim( (string) ( $buyer['postcode'] ?? '' ) . ' ' . (string) ( $buyer['city'] ?? '' ) ) ); ?><br><?php echo esc_html( (string) ( $buyer['country'] ?? '' ) ); ?></td></tr></table>
 <h2><?php echo esc_html__( 'Original invoice and refund', 'taxocommerce-facturacion' ); ?></h2>
-<p><?php echo esc_html__( 'Original invoice:', 'taxocommerce-facturacion' ); ?> <strong><?php echo esc_html( (string) ( $rect['original_number'] ?? '' ) ); ?></strong><br>
+<p><?php echo esc_html__( 'Original invoice:', 'taxocommerce-facturacion' ); ?> <strong><?php echo esc_html( (string) ( $rect['original_number'] ?? '' ) ); ?></strong> (<?php echo esc_html( (string) ( $rect['original_issued_at'] ?? '' ) ); ?>)<br>
 <?php echo esc_html__( 'WooCommerce order:', 'taxocommerce-facturacion' ); ?> #<?php echo esc_html( (string) ( $order['id'] ?? '' ) ); ?><br>
 <?php echo esc_html__( 'WooCommerce refund:', 'taxocommerce-facturacion' ); ?> #<?php echo esc_html( (string) ( $refund['id'] ?? $rect['refund_id'] ?? '' ) ); ?><br>
 <?php echo esc_html__( 'Refund date:', 'taxocommerce-facturacion' ); ?> <?php echo esc_html( (string) ( $refund['date'] ?? '' ) ); ?></p>
-<table class="lines"><thead><tr><th><?php echo esc_html__( 'Description', 'taxocommerce-facturacion' ); ?></th><th class="num"><?php echo esc_html__( 'Taxable base', 'taxocommerce-facturacion' ); ?></th><th class="num"><?php echo esc_html__( 'VAT rate', 'taxocommerce-facturacion' ); ?></th><th class="num"><?php echo esc_html__( 'VAT', 'taxocommerce-facturacion' ); ?></th><th class="num"><?php echo esc_html__( 'Total', 'taxocommerce-facturacion' ); ?></th></tr></thead>
-<tbody><tr><td><?php echo esc_html__( 'Customer return / refund', 'taxocommerce-facturacion' ); ?></td>
-<td class="num"><?php echo esc_html( $money( $totals['base_total'] ?? 0 ) ); ?></td>
-<td class="num"><?php echo esc_html( $tax_rate ); ?></td><td class="num"><?php echo esc_html( $money( $totals['total_tax'] ?? 0 ) ); ?></td>
-<td class="num"><?php echo esc_html( $money( $totals['total'] ?? 0 ) ); ?></td></tr></tbody>
-<tfoot><tr><td colspan="4" class="num total"><?php echo esc_html__( 'Rectified total', 'taxocommerce-facturacion' ); ?></td><td class="num total"><?php echo esc_html( $money( $totals['total'] ?? 0 ) ); ?></td></tr></tfoot></table>
+<table class="lines"><thead><tr><th><?php echo esc_html__( 'Description', 'taxocommerce-facturacion' ); ?></th><th class="num"><?php echo esc_html__( 'Quantity', 'taxocommerce-facturacion' ); ?></th><th class="num"><?php echo esc_html__( 'Taxable base', 'taxocommerce-facturacion' ); ?></th><th class="num"><?php echo esc_html__( 'VAT rate', 'taxocommerce-facturacion' ); ?></th><th class="num"><?php echo esc_html__( 'VAT', 'taxocommerce-facturacion' ); ?></th><th class="num"><?php echo esc_html__( 'Total', 'taxocommerce-facturacion' ); ?></th></tr></thead>
+<tbody><?php foreach ( $items as $item ) : ?><tr>
+<td><?php echo esc_html( (string) ( $item['name'] ?? '' ) ); ?><?php if ( ! empty( $item['sku'] ) ) : ?><br><small><?php echo esc_html( (string) $item['sku'] ); ?></small><?php endif; ?></td>
+<td class="num"><?php echo esc_html( (string) ( $item['quantity'] ?? 1 ) ); ?></td>
+<td class="num"><?php echo esc_html( $money( $item['base'] ?? 0 ) ); ?></td>
+<td class="num"><?php echo esc_html( $tax_rate ); ?></td>
+<td class="num"><?php echo esc_html( $money( $item['tax'] ?? 0 ) ); ?></td>
+<td class="num"><?php echo esc_html( $money( $item['gross'] ?? 0 ) ); ?></td>
+</tr><?php endforeach; ?></tbody>
+<tfoot><tr><td colspan="5" class="num total"><?php echo esc_html__( 'Rectified total', 'taxocommerce-facturacion' ); ?></td><td class="num total"><?php echo esc_html( $money( $totals['total'] ?? 0 ) ); ?></td></tr></tfoot></table>
 <div class="note"><strong><?php echo esc_html__( 'Reason for rectification', 'taxocommerce-facturacion' ); ?>:</strong><br><?php echo nl2br( esc_html( (string) ( $rect['reason'] ?? '' ) ) ); ?></div>
 <p><?php echo esc_html__( 'This rectifying invoice documents the customer return and must be kept together with the original invoice. The original invoice remains unchanged. The actual refund payment is recorded separately in Treasury.', 'taxocommerce-facturacion' ); ?></p>
 </body></html>
