@@ -77,7 +77,7 @@ final class TCA_Settlements {
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Validate chosen account still exists.
         $account = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', TCA_Treasury::accounts_table(), $account_id ) );
-        if ( ! $entry || ! in_array( $entry->kind, array( 'sale', 'refund', 'purchase', 'expense', 'asset', 'intra' ), true ) ||
+        if ( ! $entry || 'billing_void' === (string) $entry->source || ! in_array( $entry->kind, array( 'sale', 'refund', 'purchase', 'expense', 'asset', 'intra' ), true ) ||
             ! $account || ! in_array( $account->kind, array( 'cash', 'bank' ), true ) ||
             $date < $account->opened_on ||
             $amount > self::outstanding( $entry->amount_total, self::sum( $entry_id ) ) ) {
@@ -143,6 +143,10 @@ final class TCA_Settlements {
         $due = self::outstanding( $total, $paid );
         echo '<p><strong>' . esc_html__( 'Paid/received:', 'taxocommerce-accounting' ) . '</strong> ' . esc_html( tca_money( $paid ) ) . ' / ' . esc_html( tca_money( $total ) ) . '</p>';
         if ( $due <= 0 ) {
+            return;
+        }
+        if ( 'billing_void' === (string) $entry->source ) {
+            echo '<p class="description">' . esc_html__( 'This is a fiscal cancellation credit note, not a cash refund. Treasury settlements are disabled for this document.', 'taxocommerce-accounting' ) . '</p>';
             return;
         }
         $accounts = self::accounts();
@@ -234,9 +238,9 @@ final class TCA_Settlements {
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Live reconciliation must read approved entries and linked settlements.
         return (array) $wpdb->get_results( $wpdb->prepare(
-            'SELECT e.id,e.kind,e.fiscal_date,e.document_no,e.party,e.amount_total,e.status FROM %i AS e WHERE e.fiscal_date >= %s AND e.fiscal_date <= %s AND e.status = %s AND e.kind IN (%s,%s,%s,%s,%s,%s) AND ABS(e.amount_total) > COALESCE((SELECT SUM(m.amount) FROM %i AS s INNER JOIN %i AS m ON m.id = s.movement_id WHERE s.entry_id = e.id),0) ORDER BY e.fiscal_date ASC,e.id ASC LIMIT %d',
+            'SELECT e.id,e.kind,e.fiscal_date,e.document_no,e.party,e.amount_total,e.status FROM %i AS e WHERE e.fiscal_date >= %s AND e.fiscal_date <= %s AND e.status = %s AND e.source <> %s AND e.kind IN (%s,%s,%s,%s,%s,%s) AND ABS(e.amount_total) > COALESCE((SELECT SUM(m.amount) FROM %i AS s INNER JOIN %i AS m ON m.id = s.movement_id WHERE s.entry_id = e.id),0) ORDER BY e.fiscal_date ASC,e.id ASC LIMIT %d',
             tca_table(), $year . '-01-01',
-            $year . '-12-31', 'validated', 'purchase', 'expense', 'asset', 'intra', 'sale', 'refund',
+            $year . '-12-31', 'validated', 'billing_void', 'purchase', 'expense', 'asset', 'intra', 'sale', 'refund',
             self::table(), TCA_Treasury::movements_table(), $limit
         ) );
     }
