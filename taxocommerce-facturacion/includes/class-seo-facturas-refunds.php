@@ -233,7 +233,7 @@ final class SEO_Facturas_Refunds {
             'old_base' => 0,
             'old_tax' => 0,
             'old_total' => 0,
-            'rate' => 0,
+            'rate' => (float) ( $original_snapshot['tax_lines'][0]['rate_percent'] ?? 0 ),
         );
         $snapshot['refund'] = array(
             'id' => absint( $refund_id ),
