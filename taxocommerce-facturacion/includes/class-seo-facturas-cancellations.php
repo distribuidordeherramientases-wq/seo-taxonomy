@@ -65,9 +65,14 @@ final class SEO_Facturas_Cancellations {
         $snapshot = $source; $snapshot['document']['type'] = SEO_Facturas_Documents::TYPE_RECTIFICATION; $snapshot['document']['title'] = __( 'RECTIFYING INVOICE — TOTAL CANCELLATION', 'taxocommerce-facturacion' ); $snapshot['document']['number'] = $reserved['number']; $snapshot['document']['issued_at'] = $reserved['issued_at'];
         $snapshot['rectification'] = array( 'method' => 'cancellation', 'original_number' => (string) $original->document_number, 'original_issued_at' => (string) $original->issued_at, 'reason' => $reason, 'order_id' => absint( $original->order_id ), 'old_base' => $base, 'old_tax' => $tax, 'old_total' => $total, 'delta_total' => -$total );
         $snapshot['totals']['base_total'] = -$base; $snapshot['totals']['total_tax'] = -$tax; $snapshot['totals']['total'] = -$total;
-        $lines = array(); foreach ( (array) ( $source['items'] ?? array() ) as $item ) {
+        $lines = array(); $line_base_total = 0.0; $line_tax_total = 0.0;
+        foreach ( (array) ( $source['items'] ?? array() ) as $item ) {
             $b = round( (float) ( $item['total'] ?? 0 ), 2 ); $t = round( (float) ( $item['total_tax'] ?? 0 ), 2 ); $q = max( 0.0001, (float) ( $item['quantity'] ?? 1 ) );
+            $line_base_total += $b; $line_tax_total += $t;
             $lines[] = array( 'name' => (string) ( $item['name'] ?? '' ), 'sku' => (string) ( $item['sku'] ?? '' ), 'quantity' => $q, 'base' => -$b, 'tax' => -$t, 'gross' => -round( $b + $t, 2 ), 'unit_net' => -round( $b / $q, 4 ) );
+        }
+        if ( ! $lines || abs( round( $line_base_total, 2 ) - $base ) > 0.02 || abs( round( $line_tax_total, 2 ) - $tax ) > 0.02 ) {
+            return new WP_Error( 'sf_cancel_item_totals', __( 'Las líneas de la factura no reconcilian exactamente con base e IVA; requiere revisión fiscal manual antes de anular.', 'taxocommerce-facturacion' ) );
         }
         $snapshot['rectification_items'] = $lines; $html = SEO_Facturas_PDF::render_html( $snapshot ); if ( is_wp_error( $html ) ) return $html;
         $saved = $wpdb->insert( self::table_name(), array( 'original_id' => absint( $original->id ), 'order_id' => absint( $original->order_id ), 'document_number' => $reserved['number'], 'issued_at' => $reserved['issued_at'], 'status' => 'rendering', 'reason' => $reason, 'snapshot' => wp_json_encode( $snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), 'rendered_html' => $html, 'created_at' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
