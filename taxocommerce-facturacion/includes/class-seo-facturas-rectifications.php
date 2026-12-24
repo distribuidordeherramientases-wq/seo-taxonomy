@@ -242,6 +242,8 @@ final class SEO_Facturas_Rectifications {
                 'taxocommerce-facturacion'
             ) );
         }
+        $refund_action = class_exists( 'SEO_Facturas_Refunds', false )
+            ? SEO_Facturas_Refunds::render_action( $original ) : '';
         $existing = self::for_original( $original->id );
         if ( $existing ) {
             return 'issued' === $existing->status ? $existing : self::retry_pdf( $existing );
@@ -429,7 +431,7 @@ final class SEO_Facturas_Rectifications {
         $existing = self::for_original( $original->id );
         if ( $existing ) {
             return '<span>' . esc_html__( 'Rectification', 'taxocommerce-facturacion' ) . ': <strong>' .
-                esc_html( $existing->document_number ) . '</strong></span>';
+                esc_html( $existing->document_number ) . '</strong></span>' . $refund_action;
         }
         $html = '<details class="sf-rectification-form"><summary>' .
             esc_html__( 'Rectify issued invoice', 'taxocommerce-facturacion' ) . '</summary>';
@@ -478,7 +480,7 @@ final class SEO_Facturas_Rectifications {
             '</label></p>';
         $html .= '<button type="submit" class="button button-secondary">' .
             esc_html__( 'Issue rectifying invoice', 'taxocommerce-facturacion' ) . '</button></form></details>';
-        return $html;
+        return $html . $refund_action;
     }
 
     public static function render_register() {
@@ -522,6 +524,9 @@ final class SEO_Facturas_Rectifications {
             echo '<tr><td colspan="6">' . esc_html__( 'No rectifying invoices have been issued.', 'taxocommerce-facturacion' ) . '</td></tr>';
         }
         echo '</tbody></table>';
+        if ( class_exists( 'SEO_Facturas_Refunds', false ) ) {
+            SEO_Facturas_Refunds::render_register();
+        }
     }
 
     private static function capable() {
