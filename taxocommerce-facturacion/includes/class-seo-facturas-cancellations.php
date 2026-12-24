@@ -33,6 +33,9 @@ final class SEO_Facturas_Cancellations {
             if ( 'issued' === (string) $existing->status ) {
                 $url = wp_nonce_url( admin_url( 'admin-post.php?action=seo_facturas_cancel_download&cancellation_document_id=' . absint( $existing->id ) ), 'sf_cancel_download_' . $existing->id );
                 $html .= '<a class="button button-small" href="' . esc_url( $url ) . '">' . esc_html__( 'PDF rectificativa', 'taxocommerce-facturacion' ) . '</a>';
+            } else {
+                $url = wp_nonce_url( admin_url( 'admin-post.php?action=seo_facturas_cancel_retry&cancellation_document_id=' . absint( $existing->id ) ), 'sf_cancel_retry_' . $existing->id );
+                $html .= '<a class="button button-small" href="' . esc_url( $url ) . '">' . esc_html__( 'Reintentar PDF', 'taxocommerce-facturacion' ) . '</a>';
             }
             return $html . '</details>';
         }
