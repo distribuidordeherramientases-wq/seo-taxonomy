@@ -242,8 +242,6 @@ final class SEO_Facturas_Rectifications {
                 'taxocommerce-facturacion'
             ) );
         }
-        $refund_action = class_exists( 'SEO_Facturas_Refunds', false )
-            ? SEO_Facturas_Refunds::render_action( $original ) : '';
         $existing = self::for_original( $original->id );
         if ( $existing ) {
             return 'issued' === $existing->status ? $existing : self::retry_pdf( $existing );
@@ -428,6 +426,8 @@ final class SEO_Facturas_Rectifications {
             SEO_Facturas_Documents::TYPE_INVOICE !== (string) $original->document_type ) {
             return '';
         }
+        $refund_action = class_exists( 'SEO_Facturas_Refunds', false )
+            ? SEO_Facturas_Refunds::render_action( $original ) : '';
         $existing = self::for_original( $original->id );
         if ( $existing ) {
             return '<span>' . esc_html__( 'Rectification', 'taxocommerce-facturacion' ) . ': <strong>' .
