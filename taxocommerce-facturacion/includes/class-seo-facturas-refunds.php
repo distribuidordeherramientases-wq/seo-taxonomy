@@ -110,7 +110,7 @@ final class SEO_Facturas_Refunds {
                 __( 'Refund #%1$d — %2$s — %3$s', 'taxocommerce-facturacion' ),
                 $refund_id,
                 function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( $item['amount'], array( 'currency' => $order->get_currency() ) ) ) : number_format_i18n( $item['amount'], 2 ),
-                $refund_date ? $refund_date->date_i18n( 'Y-m-d H:i' ) : ''
+                $refund_date ? $refund_date->date( 'Y-m-d H:i' ) : ''
             );
             $html .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:10px 0;padding:10px;border:1px solid #ddd">';
             $html .= '<input type="hidden" name="action" value="seo_facturas_refund_rectify">';
