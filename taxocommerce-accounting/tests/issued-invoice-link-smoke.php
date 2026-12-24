@@ -137,4 +137,9 @@ tca_invoice_assert(
     false !== strpos( $source, "'draft' === (string) \$existing->status" ),
     'Existing validated entries are not overwritten and imports deduplicate'
 );
+tca_invoice_assert( false !== strpos( $source, 'function tca_on_billing_cancellation_rectification_issued(' ), 'Cancellation rectification has a dedicated accounting handler' );
+tca_invoice_assert( false !== strpos( $source, "'source' => 'billing_void'" ), 'Cancellation credit note uses its own idempotent source identity' );
+tca_invoice_assert( false !== strpos( $source, "'kind' => 'refund'" ), 'Cancellation credit note is a negative sales-side fiscal record' );
+tca_invoice_assert( false !== strpos( $source, 'TCA_Settlements::sum( (int) $original->id ) > 0.001' ), 'Cancellation reconciliation is blocked when real receipts exist' );
+tca_invoice_assert( false !== strpos( $source, 'taxocommerce_billing_cancellation_rectification_issued' ), 'Accounting subscribes to Billing cancellation event' );
 echo "Accounting issued-invoice optional link: PASS\n";
