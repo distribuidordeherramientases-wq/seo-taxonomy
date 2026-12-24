@@ -82,10 +82,27 @@ final class SEO_Facturas_Refunds {
         if ( ! $order || ! method_exists( $order, 'get_refunds' ) ) {
             return '';
         }
+        // WooCommerce versions/storage engines may expose refund IDs or refund objects.
+        // Resolve both forms through the CRUD API and verify the parent order.
         $refunds = $order->get_refunds();
+        $refunds = is_array( $refunds ) ? $refunds : (array) $refunds;
         $available = array();
-        foreach ( $refunds as $refund ) {
-            if ( ! $refund instanceof WC_Order_Refund || self::for_refund( $refund->get_id() ) ) {
+        $refund_count = 0;
+        $processed_count = 0;
+        foreach ( $refunds as $refund_entry ) {
+            $refund = $refund_entry;
+            if ( ! $refund instanceof WC_Order_Refund ) {
+                $refund_id = is_object( $refund_entry ) && method_exists( $refund_entry, 'get_id' )
+                    ? absint( $refund_entry->get_id() ) : absint( $refund_entry );
+                $refund = $refund_id ? wc_get_order( $refund_id ) : false;
+            }
+            if ( ! $refund instanceof WC_Order_Refund ||
+                absint( $refund->get_parent_id() ) !== absint( $order->get_id() ) ) {
+                continue;
+            }
+            $refund_count++;
+            if ( self::for_refund( $refund->get_id() ) ) {
+                $processed_count++;
                 continue;
             }
             $amount = round( abs( (float) $refund->get_amount() ), 2 );
@@ -93,14 +110,32 @@ final class SEO_Facturas_Refunds {
                 $available[] = array( 'refund' => $refund, 'amount' => $amount );
             }
         }
-        if ( ! $available ) {
-            return '';
-        }
+        $total_refunded = method_exists( $order, 'get_total_refunded' )
+            ? round( abs( (float) $order->get_total_refunded() ), 2 ) : 0.0;
         $html = '<details class="sf-refund-rectification-form"><summary>' .
-            esc_html__( 'Create rectifying invoice for WooCommerce refund', 'taxocommerce-facturacion' ) . '</summary>';
+            esc_html__( 'Returns and WooCommerce refunds', 'taxocommerce-facturacion' ) . '</summary>';
         $html .= '<p class="description">' .
-            esc_html__( 'Select an existing WooCommerce refund. This creates a separate negative rectifying invoice; it does not create, change or repeat the refund or any bank movement.', 'taxocommerce-facturacion' ) .
+            esc_html__( 'Each verified WooCommerce refund can produce its own negative rectifying invoice. Partial and successive refunds are supported; the original invoice and payment records are never overwritten.', 'taxocommerce-facturacion' ) .
             '</p>';
+        if ( ! $available ) {
+            if ( $total_refunded > 0 && 0 === $refund_count ) {
+                $html .= '<div class="notice notice-warning inline"><p>' .
+                    esc_html( sprintf(
+                        /* translators: %s: total refunded amount reported by WooCommerce. */
+                        __( 'WooCommerce reports %s refunded, but no individual refund record was found for this order. No negative invoice can be issued until the refund record is available and verified.', 'taxocommerce-facturacion' ),
+                        function_exists( 'wc_price' ) ? wp_strip_all_tags( wc_price( $total_refunded, array( 'currency' => $order->get_currency() ) ) ) : number_format_i18n( $total_refunded, 2 )
+                    ) ) . '</p></div>';
+            } elseif ( $refund_count > 0 ) {
+                $html .= '<p class="description">' . esc_html( sprintf(
+                    /* translators: %d: number of refund records already processed. */
+                    __( 'All %d WooCommerce refund record(s) for this order have already been processed.', 'taxocommerce-facturacion' ),
+                    $processed_count
+                ) ) . '</p>';
+            } else {
+                $html .= '<p class="description">' . esc_html__( 'WooCommerce has no individual refund records available for this order yet.', 'taxocommerce-facturacion' ) . '</p>';
+            }
+            return $html . '</details>';
+        }
         foreach ( $available as $item ) {
             $refund = $item['refund'];
             $refund_id = absint( $refund->get_id() );
