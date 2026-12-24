@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 final class SEO_Facturas_Cancellations {
     public static function table_name() { global $wpdb; return $wpdb->prefix . 'seo_factura_cancellation_rectifications'; }
     public static function install_schema() {
-        global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php'; $table = esc_sql( self::table_name() );
+        global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php'; $table = esc_sql( self::table_name() ); $collate = $wpdb->get_charset_collate();
         dbDelta( "CREATE TABLE {$table} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT, original_id bigint(20) unsigned NOT NULL,
             order_id bigint(20) unsigned NOT NULL, document_number varchar(64) NOT NULL,
@@ -12,7 +12,7 @@ final class SEO_Facturas_Cancellations {
             snapshot longtext NOT NULL, rendered_html longtext NULL, pdf_path text NULL,
             file_hash char(64) NULL, created_at datetime NOT NULL, PRIMARY KEY  (id),
             UNIQUE KEY original_id (original_id), UNIQUE KEY document_number (document_number), KEY order_id (order_id)
-        ) {$wpdb->get_charset_collate()};" );
+        ) {$collate};" );
     }
     public static function get( $id ) { global $wpdb; return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d LIMIT 1', self::table_name(), absint( $id ) ) ); }
     public static function for_original( $id ) { global $wpdb; return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE original_id = %d LIMIT 1', self::table_name(), absint( $id ) ) ); }
