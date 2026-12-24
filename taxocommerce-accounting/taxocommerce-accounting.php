@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TaxoCommerce Accounting
  * Description: Independent WooCommerce fiscal register, purchase expenses, monthly VAT summaries and safe data exports.
- * Version: 0.1.39
+ * Version: 0.1.40
  * Release Date: 2026-12-24
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCA_VERSION', '0.1.39' );
+define( 'TCA_VERSION', '0.1.40' );
 define( 'TCA_DB_VERSION', '10' );
 define( 'TCA_OPTION', 'tca_settings_v1' );
 // Prefer official WordPress language packs; load bundled MO only as a fallback.
@@ -413,6 +413,71 @@ function tca_on_billing_rectification_issued( $order_id, $document ) {
     }
 }
 add_action( 'taxocommerce_billing_rectification_issued', 'tca_on_billing_rectification_issued', 10, 2 );
+
+/**
+ * Link a Billing return rectification to the existing WooCommerce refund draft.
+ * The imported refund remains a single accounting entry; no second refund or
+ * Treasury movement is created. The operator validates it and settles cash out.
+ */
+function tca_on_billing_refund_rectification_issued( $order_id, $document ) {
+    global $wpdb;
+    if ( ! is_object( $document ) || 'issued' !== (string) ( $document->status ?? '' ) ||
+        absint( $order_id ) !== absint( $document->order_id ?? 0 ) ||
+        empty( $document->document_number ) || empty( $document->snapshot ) ) {
+        return;
+    }
+    $snapshot = json_decode( (string) $document->snapshot, true );
+    $rect = is_array( $snapshot ) ? (array) ( $snapshot['rectification'] ?? array() ) : array();
+    $totals = is_array( $snapshot ) ? (array) ( $snapshot['totals'] ?? array() ) : array();
+    $refund_id = absint( $rect['refund_id'] ?? 0 );
+    if ( 'refund' !== (string) ( $rect['method'] ?? '' ) || ! $refund_id ||
+        ! isset( $totals['base_total'], $totals['total_tax'], $totals['total'] ) ||
+        ! is_numeric( $totals['base_total'] ) || ! is_numeric( $totals['total_tax'] ) ||
+        ! is_numeric( $totals['total'] ) || (float) $totals['total'] >= 0 ||
+        abs( (float) $totals['base_total'] + (float) $totals['total_tax'] - (float) $totals['total'] ) > 0.02 ) {
+        return;
+    }
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Lock the pre-existing WooCommerce refund draft.
+    $wpdb->query( 'START TRANSACTION' );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Resolve exactly the refund imported by its immutable WooCommerce refund ID.
+    $entry = $wpdb->get_row( $wpdb->prepare(
+        'SELECT * FROM %i WHERE source = %s AND source_id = %d FOR UPDATE',
+        tca_table(), 'wc_refund', $refund_id
+    ) );
+    $matches = $entry && 'refund' === (string) $entry->kind &&
+        abs( (float) $entry->amount_base - (float) $totals['base_total'] ) <= 0.02 &&
+        abs( (float) $entry->amount_tax - (float) $totals['total_tax'] ) <= 0.02 &&
+        abs( (float) $entry->amount_total - (float) $totals['total'] ) <= 0.02 &&
+        ( '' === (string) $entry->document_no || (string) $entry->document_no === (string) $document->document_number );
+    if ( ! $matches || 'draft' !== (string) $entry->status ) {
+        // Keep validated or manually changed accounting entries untouched.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- No changes on mismatch.
+        $wpdb->query( 'ROLLBACK' );
+        return;
+    }
+    $note = sprintf(
+        /* translators: 1: rectifying invoice number, 2: original order ID. */
+        __( 'Linked to customer-return rectifying invoice %1$s for WooCommerce order #%2$d. Review the refund and record the actual cash/bank refund separately in Treasury.', 'taxocommerce-accounting' ),
+        (string) $document->document_number,
+        absint( $order_id )
+    );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Link the existing refund row only; no movement is posted.
+    $updated = $wpdb->update( tca_table(), array(
+        'document_no' => (string) $document->document_number,
+        'notes' => substr( trim( (string) $entry->notes . "\\n" . $note ), 0, 5000 ),
+        'updated_at' => current_time( 'mysql' ),
+    ), array( 'id' => (int) $entry->id, 'status' => 'draft', 'updated_at' => (string) $entry->updated_at ),
+        array( '%s', '%s', '%s' ), array( '%d', '%s', '%s' ) );
+    if ( 1 === $updated ) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Commit the fiscal-document reference only.
+        $wpdb->query( 'COMMIT' );
+    } else {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Roll back if the ledger changed concurrently.
+        $wpdb->query( 'ROLLBACK' );
+    }
+}
+add_action( 'taxocommerce_billing_refund_rectification_issued', 'tca_on_billing_refund_rectification_issued', 10, 2 );
+
 
 /**
  * Synchronise a bounded page of paid orders. All new records are DRAFT.
