@@ -146,4 +146,5 @@ $settlements = file_get_contents( dirname( __DIR__ ) . '/includes/class-tca-sett
 tca_invoice_assert( false !== strpos( $settlements, "'billing_void' === (string) $entry->source" ), 'Cash/bank settlement endpoint rejects fiscal-only cancellation notes' );
 tca_invoice_assert( false !== strpos( $settlements, "e.source <> %s" ), 'Bulk Treasury reconciliation excludes cancellation credit notes' );
 tca_invoice_assert( false !== strpos( $settlements, 'Treasury settlements are disabled for this document' ), 'Cancellation note has no manual cash-out control' );
+tca_invoice_assert( false !== strpos( $source, 'TCA_Corrections::save(' ), 'A previously validated unpaid sale is reopened to draft with an audit record before cancellation review' );
 echo "Accounting issued-invoice optional link: PASS\n";
