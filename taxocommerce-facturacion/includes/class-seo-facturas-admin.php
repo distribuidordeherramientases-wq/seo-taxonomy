@@ -631,7 +631,7 @@ final class SEO_Facturas_Admin {
                         <td><a href="<?php echo esc_url(SEO_Facturas_Documents::order_admin_url($document->order_id)); ?>">#<?php echo esc_html($document->order_id); ?></a></td>
                         <td><?php echo esc_html(self::type_label($document->document_type)); ?></td>
                         <td><?php echo esc_html($document->issued_at); ?></td>
-                        <td><?php echo esc_html($document->status); ?><?php if (!empty($document->cancelled_at)) : ?><br><small><?php echo esc_html(sprintf('Cancelada %s por usuario #%d: %s', $document->cancelled_at, absint($document->cancelled_by), (string) $document->cancellation_reason)); ?></small><?php endif; ?><?php if (!empty($document->last_error)) : ?><br><small><?php echo esc_html($document->last_error); ?></small><?php endif; ?></td>
+                        <td><?php echo esc_html('cancelled' === (string) $document->status ? 'Cancelada' : $document->status); ?><?php if (!empty($document->cancelled_at)) : ?><br><small><?php echo esc_html(sprintf('Cancelada %s por usuario #%d: %s', $document->cancelled_at, absint($document->cancelled_by), (string) $document->cancellation_reason)); ?></small><?php endif; ?><?php if (!empty($document->last_error)) : ?><br><small><?php echo esc_html($document->last_error); ?></small><?php endif; ?></td>
                         <td><?php echo esc_html($document->email_sent_at ?: '-'); ?></td>
                         <td><?php echo self::document_actions_html($document); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
                     </tr>
@@ -684,7 +684,7 @@ final class SEO_Facturas_Admin {
                 'seo_facturas_download_' . absint($document->id)
             );
             $parts[] = '<a class="button button-small" href="' . esc_url($download) . '">PDF</a>';
-        } else {
+        } elseif ('cancelled' !== (string) $document->status) {
             $generate = wp_nonce_url(
                 admin_url('admin-post.php?action=seo_facturas_generate&order_id=' . absint($document->order_id) . '&type=' . rawurlencode($document->document_type)),
                 'seo_facturas_generate'
