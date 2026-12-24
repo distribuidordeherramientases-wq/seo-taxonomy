@@ -49,6 +49,9 @@ final class SEO_Facturas_Documents {
 
         $existing = self::get_for_order($order_id, $type);
         if ($existing) {
+            if ('cancelled' === (string) $existing->status) {
+                return new WP_Error('seo_facturas_document_cancelled', 'Este documento esta cancelado y no puede reemitirse desde el mismo pedido.');
+            }
             if ('issued' !== $existing->status || empty($existing->pdf_path) || !is_readable($existing->pdf_path)) {
                 return self::retry_pdf($existing);
             }
@@ -145,6 +148,9 @@ final class SEO_Facturas_Documents {
         }
         if (!$document || empty($document->id)) {
             return new WP_Error('seo_facturas_document_invalid', 'Documento no valido.');
+        }
+        if ('cancelled' === (string) $document->status) {
+            return new WP_Error('seo_facturas_document_cancelled', 'No se puede regenerar el PDF de un documento cancelado.');
         }
 
         $html = (string) $document->rendered_html;
