@@ -3,7 +3,7 @@
 - Añade una rectificativa negativa independiente por cada reembolso real de WooCommerce, con referencia al pedido, reembolso y factura original. Permite devoluciones parciales y sucesivas; impide reprocesar un mismo reembolso y limita la suma al importe original.
 - Conserva la factura original, su snapshot y PDF. La nueva rectificativa tiene numeración propia y PDF específico. No crea ni modifica reembolsos, pedidos ni movimientos de tesorería.
 - Enlaza la rectificativa con el registro de reembolso ya importado por TaxoCommerce Accounting, sin duplicar el asiento. El reembolso sigue pendiente de validación y conciliación real en Tesorería.
-- Los reembolsos sin desglose fiscal verificable o con importes inconsistentes se rechazan para revisión manual. Issue #3782.
+- Desglosa productos, portes y cargos devueltos a partir de las líneas reales del reembolso; exige que base e IVA cuadren con el importe de WooCommerce. Rechaza múltiples tipos de IVA o líneas que no concilien para revisión manual. Issue #3782.
 
 ## [0.1.24] — 2026-12-03 — Traducciones de facturas rectificativas (#3229)
 
