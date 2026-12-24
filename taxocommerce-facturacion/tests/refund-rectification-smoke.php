@@ -69,4 +69,5 @@ refund_rectification_assert( false !== strpos( $admin, 'SEO_Facturas_Cancellatio
 refund_rectification_assert( false !== strpos( $rect_template, 'Net after cancellation' ), 'PDF shows zero net after full cancellation' );
 $cancel_base = 29.55; $cancel_vat = 6.21; $cancel_total = 35.76;
 refund_rectification_assert( -$cancel_base === -29.55 && -$cancel_vat === -6.21 && -$cancel_total === -35.76 && -$cancel_base + -$cancel_vat === -$cancel_total, 'FAC-2026-000004 exact negative totals' );
+refund_rectification_assert( false !== strpos( $cancellation, 'sf_cancel_item_totals' ), 'Reject cancellation PDFs whose item lines do not reconcile to original base and VAT' );
 echo "TaxoCommerce Billing refund rectification smoke: PASS\n";
