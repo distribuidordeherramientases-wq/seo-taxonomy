@@ -16,6 +16,7 @@ $taxocommerce_billing_rect_rect = (array) ( $snapshot['rectification'] ?? array(
 $taxocommerce_billing_rect_totals = (array) ( $snapshot['totals'] ?? array() );
 $taxocommerce_billing_rect_items = (array) ( $snapshot['rectification_items'] ?? array() );
 $taxocommerce_billing_rect_currency = (string) ( $taxocommerce_billing_rect_order['currency'] ?? 'EUR' );
+$is_total_cancellation = 'cancellation' === (string) ( $taxocommerce_billing_rect_rect['method'] ?? '' );
 $taxocommerce_billing_rect_money = static function ( $value ) use ( $taxocommerce_billing_rect_currency ) {
     if ( function_exists( 'wc_price' ) ) {
         return html_entity_decode( wp_strip_all_tags( wc_price( (float) $value, array( 'currency' => $taxocommerce_billing_rect_currency ) ) ), ENT_QUOTES, 'UTF-8' );
@@ -49,7 +50,7 @@ if ( '' === $taxocommerce_billing_rect_buyer_name ) {
 </style>
 </head>
 <body>
-<h1><?php echo esc_html__( 'RECTIFYING INVOICE — BY SUBSTITUTION', 'taxocommerce-facturacion' ); ?></h1>
+<h1><?php echo esc_html( $is_total_cancellation ? __( 'RECTIFYING INVOICE — TOTAL CANCELLATION', 'taxocommerce-facturacion' ) : __( 'RECTIFYING INVOICE — BY SUBSTITUTION', 'taxocommerce-facturacion' ) ); ?></h1>
 <p><strong><?php echo esc_html__( 'Rectifying invoice number', 'taxocommerce-facturacion' ); ?>:</strong> <?php echo esc_html( $taxocommerce_billing_rect_doc['number'] ?? '' ); ?><br>
 <strong><?php echo esc_html__( 'Issue date', 'taxocommerce-facturacion' ); ?>:</strong> <?php echo esc_html( $taxocommerce_billing_rect_doc['issued_at'] ?? '' ); ?><br>
 <strong><?php echo esc_html__( 'Corrected original invoice', 'taxocommerce-facturacion' ); ?>:</strong> <?php echo esc_html( $taxocommerce_billing_rect_rect['original_number'] ?? '' ); ?><br>
@@ -71,11 +72,13 @@ if ( '' === $taxocommerce_billing_rect_buyer_name ) {
 <?php echo esc_html( $taxocommerce_billing_rect_buyer['country_name'] ?? $taxocommerce_billing_rect_buyer['country'] ?? '' ); ?></td>
 </tr></table>
 
-<h2><?php echo esc_html__( 'Corrected transaction', 'taxocommerce-facturacion' ); ?></h2>
+<h2><?php echo esc_html( $is_total_cancellation ? __( 'Total cancellation of the original transaction', 'taxocommerce-facturacion' ) : __( 'Corrected transaction', 'taxocommerce-facturacion' ) ); ?></h2>
 <p class="small"><?php
-echo esc_html( 'amounts' === (string) ( $taxocommerce_billing_rect_rect['mode'] ?? 'vat' )
-    ? __( 'Product net amounts and VAT have been corrected; previous customer receipts are unchanged.', 'taxocommerce-facturacion' )
-    : __( 'The original products and gross price are unchanged. Only the VAT breakdown has been corrected.', 'taxocommerce-facturacion' ) );
+echo esc_html( $is_total_cancellation
+    ? __( 'This document fully reverses the original invoice. The original document remains unchanged; this rectification records the exact negative taxable base, VAT and total.', 'taxocommerce-facturacion' )
+    : ( 'amounts' === (string) ( $taxocommerce_billing_rect_rect['mode'] ?? 'vat' )
+        ? __( 'Product net amounts and VAT have been corrected; previous customer receipts are unchanged.', 'taxocommerce-facturacion' )
+        : __( 'The original products and gross price are unchanged. Only the VAT breakdown has been corrected.', 'taxocommerce-facturacion' ) ) );
 ?></p>
 <table class="amounts">
 <thead><tr>
@@ -103,9 +106,9 @@ echo esc_html( 'amounts' === (string) ( $taxocommerce_billing_rect_rect['mode'] 
 <table class="amounts">
 <thead><tr>
 <th><?php echo esc_html__( 'Amounts', 'taxocommerce-facturacion' ); ?></th>
-<th><?php echo esc_html__( 'Original invoice', 'taxocommerce-facturacion' ); ?></th>
-<th><?php echo esc_html__( 'Corrected invoice', 'taxocommerce-facturacion' ); ?></th>
-<th><?php echo esc_html__( 'Difference', 'taxocommerce-facturacion' ); ?></th>
+<th><?php echo esc_html( $is_total_cancellation ? __( 'Original invoice amount', 'taxocommerce-facturacion' ) : __( 'Original invoice', 'taxocommerce-facturacion' ) ); ?></th>
+<th><?php echo esc_html( $is_total_cancellation ? __( 'Negative rectifying invoice', 'taxocommerce-facturacion' ) : __( 'Corrected invoice', 'taxocommerce-facturacion' ) ); ?></th>
+<th><?php echo esc_html( $is_total_cancellation ? __( 'Net after cancellation', 'taxocommerce-facturacion' ) : __( 'Difference', 'taxocommerce-facturacion' ) ); ?></th>
 </tr></thead>
 <tbody>
 <?php foreach ( array(
@@ -117,13 +120,13 @@ echo esc_html( 'amounts' === (string) ( $taxocommerce_billing_rect_rect['mode'] 
     <tr><td><?php echo esc_html( $taxocommerce_billing_rect_entry[0] ); ?></td>
     <td class="num"><?php echo esc_html( $taxocommerce_billing_rect_money( $taxocommerce_billing_rect_old ) ); ?></td>
     <td class="num"><?php echo esc_html( $taxocommerce_billing_rect_money( $taxocommerce_billing_rect_new ) ); ?></td>
-    <td class="num"><?php echo esc_html( $taxocommerce_billing_rect_money( $taxocommerce_billing_rect_new - $taxocommerce_billing_rect_old ) ); ?></td></tr>
+    <td class="num"><?php echo esc_html( $taxocommerce_billing_rect_money( $is_total_cancellation ? $taxocommerce_billing_rect_old + $taxocommerce_billing_rect_new : $taxocommerce_billing_rect_new - $taxocommerce_billing_rect_old ) ); ?></td></tr>
 <?php endforeach; ?>
 </tbody></table>
-<p><strong><?php echo esc_html__( 'Corrected VAT rate', 'taxocommerce-facturacion' ); ?>:</strong> <?php echo esc_html( number_format_i18n( (float) ( $taxocommerce_billing_rect_rect['rate'] ?? 0 ), 2 ) ); ?> %</p>
-<?php $taxocommerce_billing_rect_delta = round( (float) ( $taxocommerce_billing_rect_totals['total'] ?? 0 ) - (float) ( $taxocommerce_billing_rect_rect['old_total'] ?? 0 ), 2 ); ?>
-<p><strong><?php echo esc_html__( 'Increase or decrease in the invoiced total', 'taxocommerce-facturacion' ); ?>:</strong>
+<?php if ( ! $is_total_cancellation ) : ?><p><strong><?php echo esc_html__( 'Corrected VAT rate', 'taxocommerce-facturacion' ); ?>:</strong> <?php echo esc_html( number_format_i18n( (float) ( $taxocommerce_billing_rect_rect['rate'] ?? 0 ), 2 ) ); ?> %</p><?php endif; ?>
+<?php $taxocommerce_billing_rect_delta = round( (float) ( $taxocommerce_billing_rect_totals['total'] ?? 0 ) + ( $is_total_cancellation ? (float) ( $taxocommerce_billing_rect_rect['old_total'] ?? 0 ) : -(float) ( $taxocommerce_billing_rect_rect['old_total'] ?? 0 ) ), 2 ); ?>
+<p><strong><?php echo esc_html( $is_total_cancellation ? __( 'Net total after cancellation', 'taxocommerce-facturacion' ) : __( 'Increase or decrease in the invoiced total', 'taxocommerce-facturacion' ) ); ?>:</strong>
 <?php echo esc_html( $taxocommerce_billing_rect_money( $taxocommerce_billing_rect_delta ) ); ?></p>
-<p class="small"><?php echo esc_html__( 'This difference is not a recorded bank payment or refund. Verify the actual outstanding amount in Treasury.', 'taxocommerce-facturacion' ); ?></p>
-<p class="footer"><?php echo esc_html__( 'This rectifying invoice must be kept together with the original invoice. It does not modify the WooCommerce order or the original receipt.', 'taxocommerce-facturacion' ); ?></p>
+<p class="small"><?php echo esc_html( $is_total_cancellation ? __( 'The net fiscal amount of the original invoice and this rectification is zero. No bank payment or refund is created by this document.', 'taxocommerce-facturacion' ) : __( 'This difference is not a recorded bank payment or refund. Verify the actual outstanding amount in Treasury.', 'taxocommerce-facturacion' ) ); ?></p>
+<p class="footer"><?php echo esc_html( $is_total_cancellation ? __( 'Keep this total cancellation rectifying invoice together with the original invoice. The original invoice and WooCommerce order remain unchanged.', 'taxocommerce-facturacion' ) : __( 'This rectifying invoice must be kept together with the original invoice. It does not modify the WooCommerce order or the original receipt.', 'taxocommerce-facturacion' ) ); ?></p>
 </body></html>
