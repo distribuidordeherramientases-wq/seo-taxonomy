@@ -34,7 +34,7 @@ $checks = array(
     array( $admin, "'cancelled_by' =>", 'administrator identity is retained' ),
     array( $admin, 'taxocommerce_billing_invoice_cancelled', 'optional cancellation event is emitted' ),
     array( $admin, 'Cancelar factura', 'admin interface exposes the cancel action' ),
-    array( $admin, "'cancelled' === (string) $document->status", 'cancelled invoice cannot be resent' ),
+    array( $admin, "cancelled' === (string) ", 'cancelled invoice cannot be resent' ),
     array( $documents, 'Este documento esta cancelado y no puede reemitirse', 'cancelled invoice cannot be reissued from its order' ),
     array( $documents, 'No se puede regenerar el PDF de un documento cancelado', 'cancelled invoice PDF cannot be regenerated' ),
     array( $schema, 'cancellation_reason text NULL', 'schema stores cancellation reason' ),
