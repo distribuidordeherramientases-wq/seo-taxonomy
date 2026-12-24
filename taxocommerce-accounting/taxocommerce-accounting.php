@@ -2,8 +2,8 @@
 /**
  * Plugin Name: TaxoCommerce Accounting
  * Description: Independent WooCommerce fiscal register, purchase expenses, monthly VAT summaries and safe data exports.
- * Version: 0.1.38
- * Release Date: 2026-12-17
+ * Version: 0.1.39
+ * Release Date: 2026-12-24
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCA_VERSION', '0.1.38' );
+define( 'TCA_VERSION', '0.1.39' );
 define( 'TCA_DB_VERSION', '10' );
 define( 'TCA_OPTION', 'tca_settings_v1' );
 // Prefer official WordPress language packs; load bundled MO only as a fallback.
@@ -872,7 +872,8 @@ function tca_table_rows( $rows, $kind = '', $paid_by_id = array() ) {
             echo '<td>' . esc_html( tca_money( $row->amount_base ) ) . '</td><td>';
         }
         echo esc_html( tca_money( $row->amount_tax ) ) . '</td><td>' . esc_html( tca_money( $row->amount_total ) ) . '</td>';
-        echo '<td>' . esc_html( $row->status . ' / ' . $row->treatment );
+        $display_status = 'cancelled' === (string) $row->status ? __( 'Cancelled', 'taxocommerce-accounting' ) : (string) $row->status;
+        echo '<td>' . esc_html( $display_status . ' / ' . $row->treatment );
         echo '<p><span class="tca-status-label tca-state-' . esc_attr( $traffic_status ) . '">' .
             esc_html( TCA_Status_Colors::label( $traffic_status ) ) . '</span></p>';
         if ( TCA_Status_Colors::payment_outstanding( $row, $paid ) &&
