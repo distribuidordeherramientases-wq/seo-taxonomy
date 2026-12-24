@@ -2,8 +2,8 @@
 /**
  * Plugin Name: TaxoCommerce Accounting
  * Description: Independent WooCommerce fiscal register, purchase expenses, monthly VAT summaries and safe data exports.
- * Version: 0.1.38
- * Release Date: 2026-12-17
+ * Version: 0.1.39
+ * Release Date: 2026-12-24
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCA_VERSION', '0.1.38' );
+define( 'TCA_VERSION', '0.1.39' );
 define( 'TCA_DB_VERSION', '10' );
 define( 'TCA_OPTION', 'tca_settings_v1' );
 // Prefer official WordPress language packs; load bundled MO only as a fallback.
@@ -872,7 +872,8 @@ function tca_table_rows( $rows, $kind = '', $paid_by_id = array() ) {
             echo '<td>' . esc_html( tca_money( $row->amount_base ) ) . '</td><td>';
         }
         echo esc_html( tca_money( $row->amount_tax ) ) . '</td><td>' . esc_html( tca_money( $row->amount_total ) ) . '</td>';
-        echo '<td>' . esc_html( $row->status . ' / ' . $row->treatment );
+        $display_status = 'cancelled' === (string) $row->status ? __( 'Cancelled', 'taxocommerce-accounting' ) : (string) $row->status;
+        echo '<td>' . esc_html( $display_status . ' / ' . $row->treatment );
         echo '<p><span class="tca-status-label tca-state-' . esc_attr( $traffic_status ) . '">' .
             esc_html( TCA_Status_Colors::label( $traffic_status ) ) . '</span></p>';
         if ( TCA_Status_Colors::payment_outstanding( $row, $paid ) &&
@@ -998,8 +999,8 @@ function tca_autocheck( $rows ) {
         'start_date' => tca_valid_date( $settings['start_date'] ) ? 'pass' : 'fail',
         'ledger_read' => empty( $wpdb->last_error ) ? 'pass' : 'fail',
         'entries_pending' => count( array_filter( $rows, static function ( $row ) { return 'draft' === $row->status; } ) ) ? 'fail' : 'pass',
-        'treatment_review' => count( array_filter( $rows, static function ( $row ) { return 'review' === $row->treatment; } ) ) ? 'fail' : 'pass',
-        'unverified_invoices' => count( array_filter( $rows, static function ( $row ) { return 'sale' === $row->kind && '' === $row->document_no; } ) ) ? 'fail' : 'pass',
+        'treatment_review' => count( array_filter( $rows, static function ( $row ) { return 'cancelled' !== $row->status && 'review' === $row->treatment; } ) ) ? 'fail' : 'pass',
+        'unverified_invoices' => count( array_filter( $rows, static function ( $row ) { return 'cancelled' !== $row->status && 'sale' === $row->kind && '' === $row->document_no; } ) ) ? 'fail' : 'pass',
     );
     $rows = array();
     $totals = array( 'pass' => 0, 'fail' => 0, 'skip' => 0 );
@@ -1064,7 +1065,7 @@ function tca_admin() {
         }
     }
     echo '</div><div class="tca-family-meta"><strong>' . esc_html__( 'Version', 'taxocommerce-accounting' ) . ' ' . esc_html( TCA_VERSION ) . '</strong>';
-    echo '<span>' . esc_html__( 'Last updated', 'taxocommerce-accounting' ) . ': 2026-12-17</span></div></header>';
+    echo '<span>' . esc_html__( 'Last updated', 'taxocommerce-accounting' ) . ': 2026-12-24</span></div></header>';
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice key.
     $notice = isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
     if ( $notice ) {
@@ -1079,6 +1080,9 @@ function tca_admin() {
             'correction_invalid'    => __( 'Could not correct the entry. Check all fields and the mandatory reason.', 'taxocommerce-accounting' ),
             'correction_unchanged'  => __( 'No data changed; nothing was recorded.', 'taxocommerce-accounting' ),
             'correction_failed'     => __( 'The correction failed. The previous ledger entry was retained.', 'taxocommerce-accounting' ),
+            'draft_cancelled'       => __( 'The unissued WooCommerce draft was cancelled and its audit history was saved.', 'taxocommerce-accounting' ),
+            'cancel_not_allowed'    => __( 'This draft cannot be cancelled: confirm the order is cancelled, no invoice has been issued and no payment is linked.', 'taxocommerce-accounting' ),
+            'cancel_failed'         => __( 'Could not cancel this draft. The original accounting record was retained.', 'taxocommerce-accounting' ),
             'review_zero_vat'      => __( 'This WooCommerce sale has zero VAT. Check its issued invoice and confirm the domestic VAT treatment before validating it.', 'taxocommerce-accounting' ),
             'invoice_mismatch'     => __( 'Accounting totals do not match the immutable issued invoice. Validation was blocked; reconcile the original document and WooCommerce order.', 'taxocommerce-accounting' ),
             'settlement_saved'     => __( 'Actual payment/receipt recorded in Treasury.', 'taxocommerce-accounting' ),

@@ -17,6 +17,9 @@ final class TCA_Review_Navigation {
      * @return bool Whether explicit review or approval is outstanding.
      */
     public static function pending( $entry ) {
+        if ( 'cancelled' === (string) $entry->status ) {
+            return false;
+        }
         return 'validated' !== (string) $entry->status ||
             'review' === (string) $entry->treatment;
     }
@@ -29,6 +32,14 @@ final class TCA_Review_Navigation {
      */
     public static function inspect( $entry ) {
         $pending = self::pending( $entry );
+        if ( 'cancelled' === (string) $entry->status ) {
+            return array(
+                'pending' => false,
+                'incident' => false,
+                'error' => false,
+                'message' => __( 'Cancelled; no sale recorded.', 'taxocommerce-accounting' ),
+            );
+        }
         if ( 'sale' === (string) $entry->kind &&
             'woocommerce' === (string) $entry->source &&
             tca_sale_invoice_mismatch( $entry ) ) {

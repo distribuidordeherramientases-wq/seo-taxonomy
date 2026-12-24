@@ -10,7 +10,7 @@ $guides = file_get_contents( $root . '/includes/admin-guides.php' );
 $history = file_get_contents( $root . '/CHANGELOG.md' );
 $readme = file_get_contents( $root . '/readme.txt' );
 $checks = array(
-    'stable version' => strpos( $readme, 'Stable tag: 0.1.38' ) !== false && strpos( $main, "define( 'TCA_VERSION', '0.1.38' )" ) !== false,
+    'stable version' => strpos( $readme, 'Stable tag: 0.1.39' ) !== false && strpos( $main, "define( 'TCA_VERSION', '0.1.39' )" ) !== false,
     'header and release history' => strpos( $main, 'tca-family-hero' ) !== false && strpos( $main, "'CHANGELOG.md'" ) !== false,
     'manual routing' => strpos( $main, "'technical' => 'Technical manual'" ) !== false && strpos( $main, 'tca_render_technical_manual();' ) !== false,
     'existing autocheck' => strpos( $main, "'autocheck' === " ) !== false && strpos( $main, 'tca_autocheck( $rows )' ) !== false,

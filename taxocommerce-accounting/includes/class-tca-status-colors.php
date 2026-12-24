@@ -31,6 +31,9 @@ final class TCA_Status_Colors {
 
     /** Only a proven inconsistency is red; a missing linked payment is pending. */
     public static function entry( $entry, $paid, $inspection = null ) {
+        if ( 'cancelled' === (string) $entry->status ) {
+            return 'cancelled';
+        }
         $inspection = null === $inspection ? TCA_Review_Navigation::inspect( $entry ) : $inspection;
         $total = abs( (float) $entry->amount_total );
         if ( $inspection['error'] || (float) $paid > $total + 0.02 ) {
@@ -46,6 +49,7 @@ final class TCA_Status_Colors {
     }
 
     public static function aggregate( $states ) {
+        $states = array_values( array_filter( $states, static function ( $state ) { return 'cancelled' !== $state; } ) );
         if ( ! $states ) {
             return 'neutral';
         }
@@ -66,6 +70,8 @@ final class TCA_Status_Colors {
                 return __( 'Pending', 'taxocommerce-accounting' );
             case 'closed':
                 return __( 'Validated and linked to payment', 'taxocommerce-accounting' );
+            case 'cancelled':
+                return __( 'Cancelled', 'taxocommerce-accounting' );
             default:
                 return __( 'No records', 'taxocommerce-accounting' );
         }
@@ -109,6 +115,9 @@ final class TCA_Status_Colors {
         // Treasury depends on actual linked money, not unrelated fiscal errors.
         $states = array();
         foreach ( $entries as $entry ) {
+            if ( 'cancelled' === (string) $entry->status ) {
+                continue;
+            }
             $paid = (float) ( $paid_by_id[ (int) $entry->id ] ?? 0.0 );
             $total = abs( (float) $entry->amount_total );
             $states[] = $paid > $total + 0.02

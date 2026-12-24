@@ -53,6 +53,9 @@ check_status( TCA_Status_Colors::entry( $wrong, 30.00 ), 'error', 'Verified invo
 check_status( TCA_Status_Colors::entry( $sale, 16.50 ), 'error', 'Excess linked payment is an error' );
 check_status( TCA_Status_Colors::entry( entry( 5, 'sale', 'validated', 0 ), 0 ), 'closed', 'Zero-valued approved entry is not treated as unpaid' );
 check_status( TCA_Status_Colors::aggregate( array() ), 'neutral', 'Empty section remains neutral' );
+$cancelled = entry( 20, 'sale', 'cancelled', 35.76 );
+check_status( TCA_Status_Colors::entry( $cancelled, 0 ), 'cancelled', 'Cancelled WooCommerce draft has its own status' );
+check_status( TCA_Status_Colors::aggregate( array( 'cancelled' ) ), 'neutral', 'Cancelled-only section does not appear pending or validated' );
 check_status( TCA_Status_Colors::aggregate( array( 'closed', 'pending' ) ), 'pending', 'Pending blocks all-green tab' );
 check_status( TCA_Status_Colors::aggregate( array( 'pending', 'error' ) ), 'error', 'Verified error dominates pending' );
 $tabs = TCA_Status_Colors::tabs( array( $sale, $expense, $draft, $wrong ), array( 1 => 16.01, 2 => 0, 3 => 20.56, 4 => 30.00 ) );

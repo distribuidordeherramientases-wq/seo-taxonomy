@@ -24,6 +24,9 @@ $contracts = array(
     'function tca_valid_date(',
     'get_date_created()',
     'get_refunds()',
+    "add_action( 'admin_post_tca_cancel_draft', array( 'TCA_Corrections', 'handle_cancel_draft' ) )",
+    "'status' => 'cancelled'",
+    'public static function can_cancel_draft( $entry )',
 );
 foreach ( $contracts as $contract ) {
     if ( false === strpos( $source, $contract ) ) {
@@ -69,6 +72,7 @@ if ( false === $preview || false === strpos( $preview, 'Math.round' ) || false =
     fwrite( STDERR, "Accounting purchase invoice preview contract failed.\n" );
     exit( 1 );
 }
+require __DIR__ . '/cancel-draft-smoke.php';
 require __DIR__ . '/treasury-smoke.php';
 require __DIR__ . '/expense-csv-smoke.php';
 echo "TaxoCommerce Accounting isolated smoke: PASS\n";
