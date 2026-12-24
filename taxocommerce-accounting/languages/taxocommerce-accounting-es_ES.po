@@ -875,6 +875,23 @@ msgstr "¿Cancelar este borrador no emitido? Se conservarán el asiento contable
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgid "The unissued WooCommerce draft was cancelled and its audit history was saved."
+msgstr "El borrador de WooCommerce no emitido se ha cancelado y se ha guardado su historial."
+
+msgid "This draft cannot be cancelled: confirm the order is cancelled, no invoice has been issued and no payment is linked."
+msgstr "No se puede cancelar este borrador: comprueba que el pedido está cancelado, que no se ha emitido factura y que no hay ningún cobro vinculado."
+
+msgid "Could not cancel this draft. The original accounting record was retained."
+msgstr "No se ha podido cancelar el borrador. Se ha conservado el asiento contable original."
+
+msgid "Cancelled"
+msgstr "Cancelada"
+
+msgid "Cancelled; no sale recorded."
+msgstr "Cancelado; no se ha registrado ninguna venta."
+
+msgstr "Cancelar"
+
 msgid "Accounting correction history (latest 50)"
 msgstr "Historial de correcciones contables (últimas 50)"
 
