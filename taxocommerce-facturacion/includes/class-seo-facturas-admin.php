@@ -182,7 +182,7 @@ final class SEO_Facturas_Admin {
                 'document_emailed'   => 'Documento enviado por email correctamente.',
                 'rectification_issued' => __( 'Rectifying invoice issued. The original remains unchanged.', 'taxocommerce-facturacion' ),
                 'rectification_emailed' => __( 'Rectifying invoice sent to customer.', 'taxocommerce-facturacion' ),
-                'document_cancelled' => __( 'Invoice cancelled. Its number, PDF and fiscal history have been preserved.', 'taxocommerce-facturacion' ),
+                'document_cancelled' => __( 'Factura cancelada. Se conservan su número, PDF e historial fiscal.', 'taxocommerce-facturacion' ),
             );
             if (isset($messages[$notice])) {
                 echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($messages[$notice]) . '</p></div>';
@@ -692,12 +692,14 @@ final class SEO_Facturas_Admin {
             $parts[] = '<a class="button button-small" href="' . esc_url($generate) . '">Reintentar PDF</a>';
         }
 
-        $email = wp_nonce_url(
-            admin_url('admin-post.php?action=seo_facturas_email&document_id=' . absint($document->id)),
-            'seo_facturas_email_' . absint($document->id)
-        );
-        $parts[] = '<a class="button button-small" href="' . esc_url($email) . '">Reenviar</a>';
-        $parts[] = SEO_Facturas_Rectifications::render_action($document);
+        if ('cancelled' !== (string) $document->status) {
+            $email = wp_nonce_url(
+                admin_url('admin-post.php?action=seo_facturas_email&document_id=' . absint($document->id)),
+                'seo_facturas_email_' . absint($document->id)
+            );
+            $parts[] = '<a class="button button-small" href="' . esc_url($email) . '">Reenviar</a>';
+            $parts[] = SEO_Facturas_Rectifications::render_action($document);
+        }
         if (self::can_cancel_document($document)) {
             $parts[] = '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="display:inline-block;margin-left:4px;max-width:320px">';
             $parts[] = '<input type="hidden" name="action" value="seo_facturas_cancel"><input type="hidden" name="document_id" value="' . esc_attr((string) absint($document->id)) . '">';
