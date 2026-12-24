@@ -999,8 +999,8 @@ function tca_autocheck( $rows ) {
         'start_date' => tca_valid_date( $settings['start_date'] ) ? 'pass' : 'fail',
         'ledger_read' => empty( $wpdb->last_error ) ? 'pass' : 'fail',
         'entries_pending' => count( array_filter( $rows, static function ( $row ) { return 'draft' === $row->status; } ) ) ? 'fail' : 'pass',
-        'treatment_review' => count( array_filter( $rows, static function ( $row ) { return 'review' === $row->treatment; } ) ) ? 'fail' : 'pass',
-        'unverified_invoices' => count( array_filter( $rows, static function ( $row ) { return 'sale' === $row->kind && '' === $row->document_no; } ) ) ? 'fail' : 'pass',
+        'treatment_review' => count( array_filter( $rows, static function ( $row ) { return 'cancelled' !== $row->status && 'review' === $row->treatment; } ) ) ? 'fail' : 'pass',
+        'unverified_invoices' => count( array_filter( $rows, static function ( $row ) { return 'cancelled' !== $row->status && 'sale' === $row->kind && '' === $row->document_no; } ) ) ? 'fail' : 'pass',
     );
     $rows = array();
     $totals = array( 'pass' => 0, 'fail' => 0, 'skip' => 0 );
