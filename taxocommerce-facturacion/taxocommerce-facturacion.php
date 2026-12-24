@@ -21,7 +21,7 @@ require_once __DIR__ . '/includes/class-taxocommerce-autotest-code.php';
 \TaxoCommerce_Facturacion_Autotest_Code::boot();
 
 
-define( 'TAXOCOMMERCE_FACTURACION_VERSION', '0.1.24' );
+define( 'TAXOCOMMERCE_FACTURACION_VERSION', '0.1.25' );
 define( 'TAXOCOMMERCE_FACTURACION_FILE', __FILE__ );
 define( 'TAXOCOMMERCE_FACTURACION_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TAXOCOMMERCE_FACTURACION_URL', plugin_dir_url( __FILE__ ) );
