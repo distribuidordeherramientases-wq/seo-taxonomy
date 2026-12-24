@@ -4,7 +4,7 @@
  * Plugin URI: https://asociacionfocazul.com/taxocommerce-facturacion/
  * Description: WooCommerce invoices, proformas, and PDF quotations migrated 1:1 from TaxoCommerce SEO.
  * Version: 0.1.25
- * Release Date: 2026-12-03
+ * Release Date: 2026-12-24
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
