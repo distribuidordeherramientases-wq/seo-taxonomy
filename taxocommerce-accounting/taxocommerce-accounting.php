@@ -515,6 +515,28 @@ function tca_on_billing_cancellation_rectification_issued( $order_id, $document 
         TCA_Settlements::sum( (int) $original->id ) > 0.001 ) {
         return;
     }
+    // A previously validated, unpaid sale must leave fiscal totals while
+    // the cancellation credit note is awaiting review. Reopen it with audit.
+    if ( 'validated' === (string) $original->status ) {
+        if ( ! class_exists( 'TCA_Corrections' ) || ! TCA_Corrections::save(
+            $original,
+            array(
+                'status' => 'draft',
+                'notes' => substr( trim( (string) $original->notes . "\\n" . sprintf(
+                    'Reopened for total cancellation rectification %1$s; validate together with the negative document.',
+                    (string) $document->document_number
+                ) ), 0, 5000 ),
+                'updated_at' => current_time( 'mysql' ),
+            ),
+            sprintf( 'Reopened after issuing total cancellation rectification %s.', (string) $document->document_number )
+        ) ) {
+            return;
+        }
+        $original = tca_find_source( 'woocommerce', absint( $order_id ) );
+        if ( ! $original || 'draft' !== (string) $original->status ) {
+            return;
+        }
+    }
     $date = substr( (string) $document->issued_at, 0, 10 );
     if ( ! tca_valid_date( $date ) ) {
         $date = current_time( 'Y-m-d' );
