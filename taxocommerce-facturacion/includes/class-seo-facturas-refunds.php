@@ -181,9 +181,13 @@ final class SEO_Facturas_Refunds {
         $original_tax = round( (float) ( $original_snapshot['totals']['total_tax'] ?? 0 ), 2 );
         $original_base = round( (float) ( $original_snapshot['totals']['base_total'] ?? 0 ), 2 );
         $original_tax_lines = (array) ( $original_snapshot['tax_lines'] ?? array() );
+        $rate = isset( $original_tax_lines[0]['rate_percent'] ) && is_numeric( $original_tax_lines[0]['rate_percent'] )
+            ? (float) $original_tax_lines[0]['rate_percent'] : null;
+        $expected_tax = null === $rate ? null : round( $base * $rate / 100, 2 );
         if ( count( $original_tax_lines ) > 1 || $amount > $original_total + 0.02 ||
             $base > $original_base + 0.02 || $tax > $original_tax + 0.02 ||
-            ( $original_tax > 0.02 && $tax <= 0.001 ) ) {
+            ( $original_tax > 0.02 && ( 1 !== count( $original_tax_lines ) || null === $rate || $tax <= 0.001 ) ) ||
+            ( null !== $expected_tax && abs( $expected_tax - $tax ) > 0.05 ) ) {
             return new WP_Error( 'sf_refund_tax_review', __( 'The refund exceeds the original invoice or has no usable VAT breakdown. Review it manually; no document was issued.', 'taxocommerce-facturacion' ) );
         }
         // Serialise cumulative refund checks against the immutable original invoice.
@@ -233,7 +237,7 @@ final class SEO_Facturas_Refunds {
             'old_base' => 0,
             'old_tax' => 0,
             'old_total' => 0,
-            'rate' => (float) ( $original_snapshot['tax_lines'][0]['rate_percent'] ?? 0 ),
+            'rate' => null === $rate ? 0 : $rate,
         );
         $snapshot['refund'] = array(
             'id' => absint( $refund_id ),
