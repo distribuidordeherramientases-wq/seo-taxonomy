@@ -860,6 +860,18 @@ msgstr "Motivo de la corrección"
 msgid "Save correction as draft"
 msgstr "Guardar corrección como borrador"
 
+msgid "Cancel draft"
+msgstr "Cancelar borrador"
+
+msgid "Cancelled"
+msgstr "Cancelada"
+
+msgid "Cancelled; no sale recorded."
+msgstr "Cancelado; no se ha registrado ninguna venta."
+
+msgid "Cancel this unissued draft? The accounting record and its audit history will be retained."
+msgstr "¿Cancelar este borrador no emitido? Se conservarán el asiento contable y su historial."
+
 msgid "Cancel"
 msgstr "Cancelar"
 
