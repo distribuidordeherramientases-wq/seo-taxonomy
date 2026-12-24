@@ -190,6 +190,23 @@ final class SEO_Facturas_Refunds {
             ( null !== $expected_tax && abs( $expected_tax - $tax ) > 0.05 ) ) {
             return new WP_Error( 'sf_refund_tax_review', __( 'The refund exceeds the original invoice or has no usable VAT breakdown. Review it manually; no document was issued.', 'taxocommerce-facturacion' ) );
         }
+        $refund_items = self::refund_line_items( $refund );
+        if ( is_wp_error( $refund_items ) ) {
+            return $refund_items;
+        }
+        if ( ! $refund_items['lines'] ||
+            abs( $refund_items['base'] - $base ) > 0.02 ||
+            abs( $refund_items['tax'] - $tax ) > 0.02 ) {
+            return new WP_Error( 'sf_refund_lines_mismatch', __( 'The WooCommerce refund line items do not reconcile with its total and VAT. No rectifying invoice was issued; review the refund manually.', 'taxocommerce-facturacion' ) );
+        }
+        foreach ( $refund_items['lines'] as &$refund_line ) {
+            $refund_line['base'] = -$refund_line['base'];
+            $refund_line['tax'] = -$refund_line['tax'];
+            $refund_line['gross'] = -$refund_line['gross'];
+            $refund_line['unit_net'] = -$refund_line['unit_net'];
+        }
+        unset( $refund_line );
+
         // Serialise cumulative refund checks against the immutable original invoice.
         // This prevents two administrators from concurrently rectifying more
         // than the original gross amount through different partial refunds.
@@ -247,15 +264,7 @@ final class SEO_Facturas_Refunds {
         $snapshot['totals']['base_total'] = -$base;
         $snapshot['totals']['total_tax'] = -$tax;
         $snapshot['totals']['total'] = -$amount;
-        $snapshot['rectification_items'] = array( array(
-            'name' => sprintf( __( 'Return of goods — WooCommerce refund #%d', 'taxocommerce-facturacion' ), absint( $refund_id ) ),
-            'sku' => '',
-            'quantity' => 1,
-            'base' => -$base,
-            'tax' => -$tax,
-            'gross' => -$amount,
-            'unit_net' => -$base,
-        ) );
+        $snapshot['rectification_items'] = $refund_items['lines'];
         $html = SEO_Facturas_PDF::render_html( $snapshot );
         if ( is_wp_error( $html ) ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Roll back the amount reservation on render failure.
@@ -282,6 +291,55 @@ final class SEO_Facturas_Refunds {
             return new WP_Error( 'sf_refund_commit', __( 'The rectifying invoice could not be committed.', 'taxocommerce-facturacion' ) );
         }
         return self::retry_pdf( self::get( $document_id ) );
+    }
+
+    /**
+     * Extract the actual product, shipping and fee lines of one WooCommerce refund.
+     * Refuse to invent an allocation when the itemised refund does not reconcile.
+     *
+     * @return array|WP_Error Signed-source line data and totals.
+     */
+    private static function refund_line_items( $refund ) {
+        $lines = array();
+        $base_sum = 0.0;
+        $tax_sum = 0.0;
+        foreach ( array( 'line_item', 'shipping', 'fee' ) as $type ) {
+            foreach ( (array) $refund->get_items( $type ) as $item ) {
+                if ( ! is_object( $item ) || ! method_exists( $item, 'get_total' ) || ! method_exists( $item, 'get_taxes' ) ) {
+                    return new WP_Error( 'sf_refund_line_invalid', __( 'A WooCommerce refund line cannot be verified.', 'taxocommerce-facturacion' ) );
+                }
+                $line_base = round( abs( (float) $item->get_total() ), 2 );
+                $taxes = (array) $item->get_taxes();
+                $line_tax = round( abs( array_sum( array_map( 'floatval', (array) ( $taxes['total'] ?? array() ) ) ) ), 2 );
+                if ( $line_base <= 0.001 && $line_tax <= 0.001 ) {
+                    continue;
+                }
+                $quantity = 'line_item' === $type && method_exists( $item, 'get_quantity' )
+                    ? abs( (float) $item->get_quantity() ) : 1.0;
+                if ( $quantity <= 0 ) {
+                    return new WP_Error( 'sf_refund_line_quantity', __( 'A refunded product has an invalid quantity.', 'taxocommerce-facturacion' ) );
+                }
+                $sku = '';
+                if ( method_exists( $item, 'get_product' ) ) {
+                    $product = $item->get_product();
+                    if ( $product && method_exists( $product, 'get_sku' ) ) {
+                        $sku = (string) $product->get_sku();
+                    }
+                }
+                $lines[] = array(
+                    'name' => (string) ( method_exists( $item, 'get_name' ) ? $item->get_name() : __( 'Refunded item', 'taxocommerce-facturacion' ) ),
+                    'sku' => $sku,
+                    'quantity' => $quantity,
+                    'base' => $line_base,
+                    'tax' => $line_tax,
+                    'gross' => round( $line_base + $line_tax, 2 ),
+                    'unit_net' => round( $line_base / $quantity, 4 ),
+                );
+                $base_sum += $line_base;
+                $tax_sum += $line_tax;
+            }
+        }
+        return array( 'lines' => $lines, 'base' => round( $base_sum, 2 ), 'tax' => round( $tax_sum, 2 ) );
     }
 
     public static function retry_pdf( $document ) {
