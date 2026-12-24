@@ -144,6 +144,9 @@ final class SEO_Facturas_Refunds {
         }
         $existing = self::for_refund( $refund_id );
         if ( $existing ) {
+            if ( absint( $existing->original_id ) !== absint( $original->id ) ) {
+                return new WP_Error( 'sf_refund_already_linked', __( 'This WooCommerce refund is already linked to a different original invoice.', 'taxocommerce-facturacion' ) );
+            }
             return 'issued' === $existing->status ? $existing : self::retry_pdf( $existing );
         }
         // A previous substitution changes the fiscal baseline. Do not guess
@@ -171,6 +174,9 @@ final class SEO_Facturas_Refunds {
             (string) ( $original_snapshot['document']['number'] ?? '' ) !== (string) $original->document_number ) {
             return new WP_Error( 'sf_refund_snapshot', __( 'The original invoice snapshot cannot be verified.', 'taxocommerce-facturacion' ) );
         }
+        if ( (string) ( $original_snapshot['order']['currency'] ?? '' ) !== (string) $order->get_currency() ) {
+            return new WP_Error( 'sf_refund_currency', __( 'The WooCommerce order currency does not match the original invoice.', 'taxocommerce-facturacion' ) );
+        }
         $original_total = round( (float) ( $original_snapshot['totals']['total'] ?? 0 ), 2 );
         $original_tax = round( (float) ( $original_snapshot['totals']['total_tax'] ?? 0 ), 2 );
         $original_base = round( (float) ( $original_snapshot['totals']['base_total'] ?? 0 ), 2 );
@@ -180,17 +186,37 @@ final class SEO_Facturas_Refunds {
             ( $original_tax > 0.02 && $tax <= 0.001 ) ) {
             return new WP_Error( 'sf_refund_tax_review', __( 'The refund exceeds the original invoice or has no usable VAT breakdown. Review it manually; no document was issued.', 'taxocommerce-facturacion' ) );
         }
-        // Do not allow cumulative rectifications to exceed the original invoice.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Sum previously issued refund credit notes for this immutable invoice.
+        // Serialise cumulative refund checks against the immutable original invoice.
+        // This prevents two administrators from concurrently rectifying more
+        // than the original gross amount through different partial refunds.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Lock original invoice while reserving the refund amount.
+        if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+            return new WP_Error( 'sf_refund_transaction', __( 'Could not start the refund rectification transaction.', 'taxocommerce-facturacion' ) );
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Lock one original invoice row as the serialization point.
+        $locked_original = $wpdb->get_var( $wpdb->prepare(
+            'SELECT id FROM %i WHERE id = %d FOR UPDATE',
+            SEO_Facturas_Documents::table_name(), absint( $original->id )
+        ) );
+        if ( ! $locked_original ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Release failed lock.
+            $wpdb->query( 'ROLLBACK' );
+            return new WP_Error( 'sf_refund_original_lock', __( 'The original invoice could not be locked for rectification.', 'taxocommerce-facturacion' ) );
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Include issued and rendering documents so a PDF retry still reserves its fiscal amount.
         $already = (float) $wpdb->get_var( $wpdb->prepare(
             "SELECT COALESCE(SUM(ABS(CAST(JSON_UNQUOTE(JSON_EXTRACT(snapshot, '$.totals.total')) AS DECIMAL(20,2)))),0) FROM %i WHERE original_id = %d AND status IN ('issued','rendering')",
             self::table_name(), absint( $original->id )
         ) );
         if ( $already + $amount > $original_total + 0.02 ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Do not reserve excess refunds.
+            $wpdb->query( 'ROLLBACK' );
             return new WP_Error( 'sf_refund_excess', __( 'The cumulative WooCommerce refunds exceed the original invoice balance.', 'taxocommerce-facturacion' ) );
         }
         $reserved = SEO_Facturas_Documents::reserve_number( SEO_Facturas_Documents::TYPE_RECTIFICATION );
         if ( is_wp_error( $reserved ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Release the invoice lock on numbering failure.
+            $wpdb->query( 'ROLLBACK' );
             return $reserved;
         }
         $snapshot = $original_snapshot;
@@ -228,6 +254,8 @@ final class SEO_Facturas_Refunds {
         ) );
         $html = SEO_Facturas_PDF::render_html( $snapshot );
         if ( is_wp_error( $html ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Roll back the amount reservation on render failure.
+            $wpdb->query( 'ROLLBACK' );
             return $html;
         }
         $saved = $wpdb->insert( self::table_name(), array(
@@ -238,10 +266,18 @@ final class SEO_Facturas_Refunds {
             'rendered_html' => $html, 'created_at' => current_time( 'mysql' ),
         ), array( '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
         if ( ! $saved ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Roll back the reservation and re-check an idempotent concurrent insert.
+            $wpdb->query( 'ROLLBACK' );
             $existing = self::for_refund( $refund_id );
             return $existing ? $existing : new WP_Error( 'sf_refund_save', __( 'The rectifying invoice could not be saved.', 'taxocommerce-facturacion' ) );
         }
-        return self::retry_pdf( self::get( $wpdb->insert_id ) );
+        $document_id = (int) $wpdb->insert_id;
+        if ( false === $wpdb->query( 'COMMIT' ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Never generate a PDF for an uncommitted document.
+            $wpdb->query( 'ROLLBACK' );
+            return new WP_Error( 'sf_refund_commit', __( 'The rectifying invoice could not be committed.', 'taxocommerce-facturacion' ) );
+        }
+        return self::retry_pdf( self::get( $document_id ) );
     }
 
     public static function retry_pdf( $document ) {
