@@ -181,6 +181,7 @@ final class SEO_Facturas_Admin {
                 'document_emailed'   => 'Documento enviado por email correctamente.',
                 'rectification_issued' => __( 'Rectifying invoice issued. The original remains unchanged.', 'taxocommerce-facturacion' ),
                 'rectification_emailed' => __( 'Rectifying invoice sent to customer.', 'taxocommerce-facturacion' ),
+                'refund_rectification_issued' => __( 'Negative rectifying invoice issued for the WooCommerce refund. The original invoice remains unchanged.', 'taxocommerce-facturacion' ),
             );
             if (isset($messages[$notice])) {
                 echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($messages[$notice]) . '</p></div>';
