@@ -1,4 +1,7 @@
-= 0.1.24 (2026-12-03) =
+= 0.1.25 (2026-12-24) =
+* Add an audited Cancel invoice action for issued invoices linked to cancelled WooCommerce orders. Require capability, nonce, explicit test/error attestation and mandatory reason. Preserve invoice number, fiscal snapshot, HTML and PDF; record actor/time/reason; do not modify orders, payments, refunds or treasury. Prevent cancelled invoices from being emailed, PDF-regenerated or silently reissued. Schema 0.3.0. Issue #3781.
+
+
 * Complete three administrative gettext keys per locale (15 entries in ES, EN, FR, DE and NL): Autocheck and rectifying-invoice issue and delivery notices. Preserve 150 existing keys, rebuild the five MO files and extend the catalog regression. 153 keys per locale with no empty entries. No invoice behavior or data changes. Issue #3229.
 
 = 0.1.23 (2026-12-03) =
