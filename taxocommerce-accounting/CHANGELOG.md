@@ -1,3 +1,8 @@
+## 0.1.41 — 2026-12-24 — Compensación contable de anulaciones totales (#3788)
+
+- Al emitirse una rectificativa negativa de anulación desde Billing, crea un asiento fiscal independiente de tipo devolución en borrador, enlazado por número de documento y pedido. Conserva intacta la venta original y sus importes; la pareja queda pendiente de revisión/validación para compensación neta cero.
+- Rechaza la vinculación si no existe la venta original correspondiente, sus importes/documento no coinciden o hay liquidaciones/pagos registrados. No crea cobros, pagos ni movimientos de caja/banco. Issue #3788.
+
 ## 0.1.40 — 2026-12-24 — Enlace de rectificativas de devolución WooCommerce (#3782)
 
 - Vincula cada rectificativa negativa emitida por Billing con el registro de reembolso WooCommerce ya importado, usando el ID exacto del reembolso y verificando base, IVA e importe total negativos.
