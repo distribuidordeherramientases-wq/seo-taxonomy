@@ -488,7 +488,7 @@ function tca_sync_sales( $page = 1 ) {
     $settings = tca_settings();
     $paid_statuses = function_exists( 'wc_get_is_paid_statuses' ) ? wc_get_is_paid_statuses() : array( 'processing', 'completed' );
     // Fully refunded orders are no longer in WooCommerce's paid statuses.
-    // Include them for refund discovery, but never import them as a new sale.
+    // Include them so the original sale and each refund are both imported.
     $statuses = array_values( array_unique( array_merge( $paid_statuses, array( 'refunded' ) ) ) );
     $query = array(
         'type' => 'shop_order', 'limit' => 25, 'page' => max( 1, absint( $page ) ),
