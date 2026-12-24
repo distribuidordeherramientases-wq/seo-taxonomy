@@ -23,6 +23,7 @@ $install = $read( 'includes/class-seo-facturas-install.php' );
 $bootstrap = $read( 'includes/seo-facturas-bootstrap.php' );
 $pdf = $read( 'includes/class-seo-facturas-pdf.php' );
 $template = $read( 'includes/templates/refund-rectification.php' );
+$rect_template = $read( 'includes/templates/rectification.php' );
 $admin = $read( 'includes/class-seo-facturas-rectifications.php' );
 $accounting = file_get_contents( dirname( $root ) . '/taxocommerce-accounting/taxocommerce-accounting.php' );
 refund_rectification_assert( false !== strpos( $service, 'UNIQUE KEY refund_id (refund_id)' ), 'One rectification per WooCommerce refund ID' );
@@ -65,7 +66,7 @@ refund_rectification_assert( false !== strpos( $cancellation, 'get_refunds()' ),
 refund_rectification_assert( false !== strpos( $bootstrap, 'class-seo-facturas-cancellations.php' ), 'Cancellation service is loaded' );
 refund_rectification_assert( false !== strpos( $install, 'SEO_Facturas_Cancellations::install_schema()' ), 'Cancellation register is installed' );
 refund_rectification_assert( false !== strpos( $admin, 'SEO_Facturas_Cancellations::render_action' ), 'Cancellation action appears beside invoice actions' );
-refund_rectification_assert( false !== strpos( $template, 'Net after cancellation' ), 'PDF shows zero net after full cancellation' );
+refund_rectification_assert( false !== strpos( $rect_template, 'Net after cancellation' ), 'PDF shows zero net after full cancellation' );
 $cancel_base = 29.55; $cancel_vat = 6.21; $cancel_total = 35.76;
 refund_rectification_assert( -$cancel_base === -29.55 && -$cancel_vat === -6.21 && -$cancel_total === -35.76 && -$cancel_base + -$cancel_vat === -$cancel_total, 'FAC-2026-000004 exact negative totals' );
 echo "TaxoCommerce Billing refund rectification smoke: PASS\n";
