@@ -24,6 +24,9 @@ $contracts = array(
     'function tca_valid_date(',
     'get_date_created()',
     'get_refunds()',
+    "add_action( 'admin_post_tca_cancel_draft', array( 'TCA_Corrections', 'handle_cancel_draft' ) )",
+    "'status' => 'cancelled'",
+    'public static function can_cancel_draft( $entry )',
 );
 foreach ( $contracts as $contract ) {
     if ( false === strpos( $source, $contract ) ) {
