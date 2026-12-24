@@ -262,6 +262,103 @@ final class TCA_Corrections {
         exit;
     }
 
+    /**
+     * Only an unissued WooCommerce sale draft for a cancelled order, with no
+     * linked receipts, may be cancelled from this ledger.
+     *
+     * @param object $entry Accounting ledger row.
+     * @return bool
+     */
+    public static function can_cancel_draft( $entry ) {
+        if ( ! is_object( $entry ) || 'woocommerce' !== (string) $entry->source ||
+            'sale' !== (string) $entry->kind || 'draft' !== (string) $entry->status ||
+            ! function_exists( 'wc_get_order' ) ) {
+            return false;
+        }
+        $order_id = absint( $entry->source_id );
+        $order = $order_id ? wc_get_order( $order_id ) : false;
+        if ( ! is_object( $order ) || ! method_exists( $order, 'get_status' ) ||
+            'cancelled' !== (string) $order->get_status() ) {
+            return false;
+        }
+        if ( '' !== TCA_Issued_Invoice::for_order( $order_id ) ) {
+            return false;
+        }
+        return TCA_Settlements::sum( absint( $entry->id ) ) <= 0.001;
+    }
+
+    /**
+     * Cancel an eligible unissued sale draft and append an immutable audit event.
+     * This action only changes this plugin's own ledger; it never edits WooCommerce,
+     * Billing documents or Treasury movements.
+     *
+     * @return void
+     */
+    public static function handle_cancel_draft() {
+        if ( ! tca_capable() ) {
+            wp_die( esc_html__( 'Insufficient permissions.', 'taxocommerce-accounting' ) );
+        }
+        $id = absint( tca_input( 'entry_id' ) );
+        check_admin_referer( 'tca_cancel_draft_' . $id );
+        global $wpdb;
+        if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+            self::redirect( 'sales', 'cancel_failed' );
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Lock own ledger row before cancellation.
+        $entry = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d FOR UPDATE', tca_table(), $id ) );
+        if ( ! $entry || ! self::can_cancel_draft( $entry ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Reject stale or ineligible cancellation.
+            $wpdb->query( 'ROLLBACK' );
+            self::redirect( 'sales', 'cancel_not_allowed' );
+        }
+        $before = self::snapshot( $entry );
+        $reason = sprintf(
+            /* translators: %d: cancelled WooCommerce order ID. */
+            __( 'Cancelled unissued accounting draft because WooCommerce order #%d was cancelled before invoice issue; no linked payment exists.', 'taxocommerce-accounting' ),
+            absint( $entry->source_id )
+        );
+        $updated = $wpdb->update(
+            tca_table(),
+            array( 'status' => 'cancelled', 'updated_at' => current_time( 'mysql' ) ),
+            array( 'id' => $id, 'status' => 'draft' ),
+            array( '%s', '%s' ),
+            array( '%d', '%s' )
+        );
+        $after_entry = clone $entry;
+        $after_entry->status = 'cancelled';
+        $after_entry->updated_at = current_time( 'mysql' );
+        $after = self::snapshot( $after_entry );
+        $logged = 1 === $updated ? $wpdb->insert(
+            self::table(),
+            array(
+                'entry_id' => $id,
+                'changed_at' => current_time( 'mysql' ),
+                'user_id' => get_current_user_id(),
+                'reason' => $reason,
+                'before_data' => wp_json_encode( $before ),
+                'after_data' => wp_json_encode( $after ),
+            )
+        ) : false;
+        if ( 1 !== $updated || ! $logged || false === $wpdb->query( 'COMMIT' ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Roll back ledger and audit together.
+            $wpdb->query( 'ROLLBACK' );
+            self::redirect( 'sales', 'cancel_failed' );
+        }
+        self::redirect( 'sales', 'draft_cancelled' );
+    }
+
+    public static function render_cancel_action( $entry ) {
+        if ( ! self::can_cancel_draft( $entry ) ) {
+            return;
+        }
+        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin-left:4px">';
+        echo '<input type="hidden" name="action" value="tca_cancel_draft"><input type="hidden" name="entry_id" value="' . esc_attr( (string) absint( $entry->id ) ) . '">';
+        wp_nonce_field( 'tca_cancel_draft_' . absint( $entry->id ) );
+        echo '<button type="submit" class="button button-small" onclick="return confirm(&quot;' .
+            esc_attr__( 'Cancel this unissued draft? The accounting record and its audit history will be retained.', 'taxocommerce-accounting' ) .
+            '&quot;)">' . esc_html__( 'Cancel draft', 'taxocommerce-accounting' ) . '</button></form>';
+    }
+
     public static function render_row_action( $entry ) {
         $tab = self::tab_for_entry( $entry );
         if ( 'summary' === $tab ) {
@@ -271,6 +368,7 @@ final class TCA_Corrections {
         $url = tca_admin_url( $tab, array( 'year' => $year, 'edit_entry' => absint( $entry->id ) ) );
         echo ' <a class="button button-small" href="' . esc_url( $url ) . '">' .
             esc_html__( 'Correct entry', 'taxocommerce-accounting' ) . '</a>';
+        self::render_cancel_action( $entry );
         $history = tca_admin_url( $tab, array( 'year' => $year, 'history_entry' => absint( $entry->id ) ) );
         echo ' <a href="' . esc_url( $history ) . '">' . esc_html__( 'History', 'taxocommerce-accounting' ) . '</a>';
     }
@@ -384,3 +482,4 @@ final class TCA_Corrections {
     }
 }
 add_action( 'admin_post_tca_correct_entry', array( 'TCA_Corrections', 'handle' ) );
+add_action( 'admin_post_tca_cancel_draft', array( 'TCA_Corrections', 'handle_cancel_draft' ) );
