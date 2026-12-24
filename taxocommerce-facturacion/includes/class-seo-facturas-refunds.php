@@ -142,15 +142,15 @@ final class SEO_Facturas_Refunds {
             strlen( $reason ) < 10 || strlen( $reason ) > 1000 ) {
             return new WP_Error( 'sf_refund_original', __( 'An issued original invoice and a detailed reason are required.', 'taxocommerce-facturacion' ) );
         }
+        $existing = self::for_refund( $refund_id );
+        if ( $existing ) {
+            return 'issued' === $existing->status ? $existing : self::retry_pdf( $existing );
+        }
         // A previous substitution changes the fiscal baseline. Do not guess
         // how to combine it with a later commercial return.
         if ( class_exists( 'SEO_Facturas_Rectifications', false ) &&
             SEO_Facturas_Rectifications::for_original( $original->id ) ) {
             return new WP_Error( 'sf_refund_prior_rectification', __( 'This invoice already has a substitution rectification. The return needs a manual fiscal review before issuing another rectifying document.', 'taxocommerce-facturacion' ) );
-        }
-        $existing = self::for_refund( $refund_id );
-        if ( $existing ) {
-            return 'issued' === $existing->status ? $existing : self::retry_pdf( $existing );
         }
         $order = wc_get_order( absint( $original->order_id ) );
         $refund = wc_get_order( absint( $refund_id ) );
