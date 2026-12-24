@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.38
+Stable tag: 0.1.39
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,6 +26,8 @@ TaxoCommerce Accounting records fiscal data without changing WooCommerce orders,
 * **Opening-loan report:** A loan already funded through an existing bank opening balance is displayed as an initial bank inflow in its loan-start month in Treasury reports, with no duplicate movement or bank balance change. A separate financial section in the Summary tab and additive `financial_summary` in the JSON export show the linked financing and outstanding loan balance. Fiscal sales and VAT are not increased.
 
 * **Payment status clarity:** a formally validated invoice with its full payment linked displays as closed even when historical imported notes contain `[scope=review]`. Missing-payment warnings depend on the actual outstanding settlement; formal fiscal review warnings and notes remain unchanged. No bank or VAT entries are created or altered.
+
+* **Cancel unissued WooCommerce drafts:** an explicit action appears beside Correct entry only for a WooCommerce sale draft whose source order is cancelled, no issued invoice exists and no linked payment exists. It preserves the original reference and amounts, records the administrator action in the before/after audit history, and excludes the cancelled record from pending fiscal review. Issued invoices and paid entries cannot use this action.
 
 * **Correction to draft:** an already validated accounting entry can be returned to draft, with no change to its amounts or invoice reference, when an administrator supplies a correction reason. The status transition and editable Notes are recorded in the existing audit history; untouched drafts are not logged again. The operation does not modify WooCommerce, issued invoices, supplier files or actual Treasury movements.
 
@@ -113,6 +115,9 @@ No. It is a working summary of validated domestic records, not an official AEAT 
 No. Input VAT defaults to 0% deductible and records start in draft. A qualified professional should verify the tax treatment.
 
 == Changelog ==
+
+= 0.1.39 (2026-12-24) =
+* Add audited cancellation for eligible unissued WooCommerce sale drafts when the source order is cancelled and no invoice or payment is linked. Preserve history and exclude cancelled entries from pending review. Issue #3777.
 
 = 0.1.36 =
 * Accept supplier credit notes as separate signed purchase, expense or intra-EU drafts: negative base/VAT with consistent signs, signed preview and CSV round-trip. Keep fiscal review and deduction percentages unchanged, post actual supplier refunds as positive-magnitude money-in settlements only after confirmation, and reject sign changes of settled documents. Preserve sales/customer refunds, asset depreciation, original invoices and existing data. Issue #3437.
