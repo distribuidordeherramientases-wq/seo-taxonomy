@@ -2,7 +2,7 @@
 
 - Vincula cada rectificativa negativa emitida por Billing con el registro de reembolso WooCommerce ya importado, usando el ID exacto del reembolso y verificando base, IVA e importe total negativos.
 - Conserva el asiento como borrador para revisión y validación manual. No duplica el registro, no cambia el reembolso de WooCommerce y no crea movimientos de tesorería; el pago real al cliente se concilia por separado.
-- No modifica asientos validados ni registros editados manualmente. Issue #3782.
+- No modifica asientos validados ni registros editados manualmente. La conciliación también detecta movimientos manuales de tesorería por referencia o ID del reembolso y bloquea duplicados. Issue #3782.
 
 ## 0.1.39 — 2026-12-24 — Cancelación auditada de borradores WooCommerce (#3777)
 
