@@ -1,4 +1,10 @@
-## [0.1.24] — 2026-12-03 — Traducciones de facturas rectificativas (#3229)
+## [0.1.25] — 2026-12-24 — Cancelación auditada de facturas de prueba/error (#3781)
+
+- Añade «Cancelar factura» para facturas emitidas asociadas a pedidos WooCommerce cancelados; exige capacidad administrativa, nonce, confirmación expresa de que no hubo operación económica real y motivo obligatorio.
+- Conserva número, snapshot fiscal, HTML y PDF originales; registra fecha, usuario y motivo de cancelación. No elimina documentos ni modifica pedidos, pagos, reembolsos o tesorería.
+- Impide reenviar o regenerar una factura cancelada y evita que la emisión desde el mismo pedido la reactive automáticamente. Actualiza el esquema documental a 0.3.0.
+
+
 
 - Incorpora tres claves gettext por idioma (15 entradas ES/EN/FR/DE/NL): Autocheck y avisos de emisión y envío de factura rectificativa. Conserva las 150 claves anteriores y regenera los cinco MO. 153 claves por idioma, sin entradas vacías. Sin cambios de lógica ni datos.
 
