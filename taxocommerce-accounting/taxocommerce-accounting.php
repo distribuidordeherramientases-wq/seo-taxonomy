@@ -522,7 +522,7 @@ function tca_on_billing_cancellation_rectification_issued( $order_id, $document 
             $original,
             array(
                 'status' => 'draft',
-                'notes' => substr( trim( (string) $original->notes . "\\n" . sprintf(
+                'notes' => substr( trim( (string) $original->notes . "\n" . sprintf(
                     'Reopened for total cancellation rectification %1$s; validate together with the negative document.',
                     (string) $document->document_number
                 ) ), 0, 5000 ),
