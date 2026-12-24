@@ -56,6 +56,7 @@ $zero = make_entry( 13, '2027-01', 'sale', 'validated', 'domestic', array( 'sour
 $mismatch = make_entry( 14, '2027-01', 'sale', 'draft', 'domestic', array( 'source' => 'woocommerce', 'mismatch' => true ) );
 $expense = make_entry( 15, '2027-02', 'expense', 'draft', 'review', array( 'concept' => '<script>alert(1)</script>' ) );
 $review = make_entry( 16, '2027-03', 'expense', 'validated', 'review' );
+$cancelled = make_entry( 19, '2027-04', 'sale', 'cancelled', 'domestic', array( 'source' => 'woocommerce' ) );
 $missing = make_entry( 17, '2027-04', 'sale', 'validated', 'domestic', array( 'source' => 'woocommerce', 'document_no' => '' ) );
 $linked = make_entry( 18, '2027-04', 'sale', 'draft', 'domestic', array( 'source' => 'woocommerce', 'document_no' => '', 'source_id' => 99 ) );
 
@@ -63,13 +64,15 @@ verify_review( TCA_Review_Navigation::pending( $pending ), 'draft requires valid
 verify_review( ! TCA_Review_Navigation::pending( $correct ), 'validated domestic is clear' );
 verify_review( ! TCA_Review_Navigation::pending( $foreign ), 'validated non-domestic not false-pending' );
 verify_review( TCA_Review_Navigation::pending( $review ), 'validated treatment review needs correction' );
+verify_review( ! TCA_Review_Navigation::pending( $cancelled ), 'cancelled sale is not pending validation' );
+verify_review( ! TCA_Review_Navigation::inspect( $cancelled )['incident'], 'cancelled sale is not an incident' );
 verify_review( TCA_Review_Navigation::inspect( $mismatch )['error'], 'invoice mismatch is a real error' );
 verify_review( TCA_Review_Navigation::inspect( $zero )['incident'] && ! TCA_Review_Navigation::inspect( $zero )['error'], 'zero VAT is warning, not inferred error' );
 verify_review( TCA_Review_Navigation::inspect( $missing )['incident'], 'missing WooCommerce invoice is flagged' );
 verify_review( ! TCA_Review_Navigation::inspect( $linked )['incident'], 'linked issued invoice is not a false missing-document warning' );
 verify_review( ! TCA_Review_Navigation::inspect( $expense )['incident'], 'draft expense is not an error' );
 
-$rows = array( $pending, $correct, $foreign, $zero, $mismatch, $expense, $review, $missing, $linked );
+$rows = array( $pending, $correct, $foreign, $zero, $mismatch, $expense, $review, $missing, $linked, $cancelled );
 $issues = TCA_Review_Navigation::incidents_by_month( $rows );
 verify_review( count( $issues['2027-01'] ) === 3, 'monthly incidents counted separately from pending' );
 verify_review( ! isset( $issues['2027-02'] ), 'normal February records have no incidents' );
