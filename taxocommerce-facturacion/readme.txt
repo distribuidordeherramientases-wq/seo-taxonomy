@@ -19,6 +19,7 @@ TaxoCommerce Billing keeps the existing document workflow while moving it into a
 * Invoices and proforma invoices.
 * Cart quotations for classic Cart and Cart Block.
 * Order document registry and immutable snapshots.
+* Audited cancellation of test/erroneous issued invoices linked to cancelled WooCommerce orders; requires an explicit confirmation and reason, preserves the original number, snapshot and PDF, and never modifies orders or payments.
 * Rectifying invoices by substitution for VAT-only changes or corrected product-line taxable bases, with a separate numbered RECT series, mandatory reason, preserved original invoice, linked PDF and explicit customer email. Corrected VAT and gross are calculated from each line; existing WooCommerce orders and payments are NEVER modified. One rectification per original; mixed VAT classes/rates, charged shipping, fees, discounts, refunds and cross-quarter corrections require another workflow. A higher corrected total creates no automatic receipt; a lower corrected total may require a separate refund.
 * Emits an optional WordPress action after successful invoice issuance for independent accounting consumers; no mandatory Accounting dependency.
 * Document numbering and series.
@@ -40,6 +41,9 @@ It does not create a parallel document database and does not include a destructi
 5. Confirm PDF generation and permitted customer downloads in a staging environment before live billing.
 
 == Changelog ==
+
+= 0.1.25 =
+* Add audited cancellation for test/erroneous invoices linked to cancelled WooCommerce orders. Preserve the document and its PDF; do not modify orders, payments or refunds. Issue #3781.
 
 = 0.1.24 =
 * Complete three administrative gettext keys per locale (15 entries in ES, EN, FR, DE and NL): Autocheck and rectifying-invoice issue and delivery notices. Preserve 150 existing keys, rebuild the five MO files and extend the catalog regression. 153 keys per locale with no empty entries. No invoice behavior or data changes. Issue #3229.
