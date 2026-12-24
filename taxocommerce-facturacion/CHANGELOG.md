@@ -1,3 +1,10 @@
+## [0.1.26] — 2026-12-24 — Detección visible de devoluciones WooCommerce (#3782)
+
+- La fila de factura emitida muestra siempre el apartado de devoluciones, aunque WooCommerce no exponga reembolsos individuales; diferencia entre ausencia de reembolso, devolución ya procesada y total reembolsado sin registro individual verificable.
+- Normaliza resultados de `get_refunds()` tanto si llegan como objetos `WC_Order_Refund` como si llegan como identificadores, y verifica que cada reembolso pertenece al pedido facturado antes de ofrecer su rectificativa negativa.
+- Mantiene la emisión manual y segura por cada reembolso individual; no inventa una rectificativa a partir del estado Cancelado o del total agregado, ni altera pedido, pagos o tesorería.
+- Conserva la factura original y admite el flujo existente de devoluciones parciales y sucesivas, con idempotencia y límites acumulados. Issue #3782.
+
 ## [0.1.25] — 2026-12-24 — Rectificativas por devoluciones WooCommerce (#3782)
 
 - Añade una rectificativa negativa independiente por cada reembolso real de WooCommerce, con referencia al pedido, reembolso y factura original. Permite devoluciones parciales y sucesivas; impide reprocesar un mismo reembolso y limita la suma al importe original.
