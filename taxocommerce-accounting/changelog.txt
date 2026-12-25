@@ -1,4 +1,4 @@
-= 0.1.39 (2026-12-24) =
+= 0.1.44 (2026-12-25) =\n* Backfill issued total-cancellation rectifications from Billing before loading Accounting ledger rows; preserve original sale and prevent duplicate cash/refund movements. Issue #3788. No deployment.\n\n= 0.1.39 (2026-12-24) =
 * Add audited cancellation for unissued WooCommerce sale drafts only when the source order is cancelled and no linked invoice or payment exists. Preserve original values and history; exclude cancelled entries from pending review and reconciliation states. Issue #3777. No deployment.
 
 = 0.1.38 (2026-12-17) =

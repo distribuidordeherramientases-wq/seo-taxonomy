@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TaxoCommerce Accounting
  * Description: Independent WooCommerce fiscal register, purchase expenses, monthly VAT summaries and safe data exports.
- * Version: 0.1.42
+ * Version: 0.1.44
  * Release Date: 2026-12-25
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCA_VERSION', '0.1.42' );
+define( 'TCA_VERSION', '0.1.44' );
 define( 'TCA_DB_VERSION', '10' );
 define( 'TCA_OPTION', 'tca_settings_v1' );
 // Prefer official WordPress language packs; load bundled MO only as a fallback.
@@ -1187,6 +1187,51 @@ function tca_autocheck_download() {
 }
 add_action( 'admin_post_tca_autocheck_download', 'tca_autocheck_download' );
 
+/**
+ * Backfill issued total-cancellation rectifications from Billing.
+ *
+ * The issuance action handles live events; this bounded read-only scan also
+ * imports documents issued before Accounting was loaded or while its listener
+ * was unavailable. The ledger identity (billing_void, cancellation ID) makes
+ * repeated page loads idempotent. No WooCommerce or Treasury data is changed.
+ *
+ * @param int $year Fiscal year currently being viewed.
+ * @return int Number of issued Billing documents inspected.
+ */
+function tca_sync_billing_cancellation_rectifications( $year ) {
+    global $wpdb;
+    $year = absint( $year );
+    if ( $year < 2000 || $year > 2100 ||
+        ! class_exists( 'SEO_Facturas_Cancellations' ) ||
+        ! method_exists( 'SEO_Facturas_Cancellations', 'table_name' ) ||
+        ! function_exists( 'tca_on_billing_cancellation_rectification_issued' ) ) {
+        return 0;
+    }
+    $table = SEO_Facturas_Cancellations::table_name();
+    // Billing is optional; do not query a table that has not been installed.
+    $existing_table = $wpdb->get_var( $wpdb->prepare(
+        'SHOW TABLES LIKE %s',
+        $wpdb->esc_like( $table )
+    ) );
+    if ( (string) $existing_table !== (string) $table ) {
+        return 0;
+    }
+    $start = sprintf( '%04d-01-01 00:00:00', $year );
+    $end = sprintf( '%04d-01-01 00:00:00', $year + 1 );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only import from the optional Billing document register.
+    $documents = (array) $wpdb->get_results( $wpdb->prepare(
+        'SELECT * FROM %i WHERE status = %s AND issued_at >= %s AND issued_at < %s ORDER BY id ASC LIMIT %d',
+        $table, 'issued', $start, $end, 500
+    ) );
+    foreach ( $documents as $document ) {
+        tca_on_billing_cancellation_rectification_issued(
+            absint( $document->order_id ?? 0 ),
+            $document
+        );
+    }
+    return count( $documents );
+}
+
 function tca_admin() {
     if ( ! tca_capable() ) wp_die( esc_html__( 'Insufficient permissions.', 'taxocommerce-accounting' ) );
     $tabs = array(
@@ -1203,6 +1248,9 @@ function tca_admin() {
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only year selector.
     $year = isset( $_GET['year'] ) ? absint( $_GET['year'] ) : (int) current_time( 'Y' );
     if ( $year < 2000 || $year > 2100 ) $year = (int) current_time( 'Y' );
+    // Reconcile issued Billing cancellation documents before reading the ledger so
+    // missed issuance hooks are backfilled in Sales, Summary and fiscal reports.
+    tca_sync_billing_cancellation_rectifications( $year );
     $rows = tca_rows( $year );
     $summary = tca_summary( $rows );
     $paid_by_id = TCA_Status_Colors::paid_by_entry_for_year( $year );
