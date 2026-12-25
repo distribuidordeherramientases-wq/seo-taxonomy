@@ -4,7 +4,7 @@ Tags: woocommerce, invoices, proforma, quotes, pdf
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.31
+Stable tag: 0.1.32
 License: MIT
 
 WooCommerce invoices, proformas and quotations migrated from TaxoCommerce SEO.
@@ -40,6 +40,9 @@ It does not create a parallel document database and does not include a destructi
 5. Confirm PDF generation and permitted customer downloads in a staging environment before live billing.
 
 == Changelog ==
+
+= 0.1.32 =
+* Invoices and proformas: reserve the number and store the document in one transaction, so a failed or simultaneous issue leaves no numbering gap.
 
 = 0.1.31 =
 * Refund rectifications: reject refunds of an invoice that already has a total cancellation, and reserve the RECT number in the same transaction that issues the draft, so a failed or concurrent validation leaves no numbering gap. Issue #3782.

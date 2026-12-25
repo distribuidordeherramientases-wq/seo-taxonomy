@@ -1,3 +1,9 @@
+## [0.1.32] — 2026-12-25 — Facturas y proformas sin huecos de numeración
+
+- La reserva del número, la generación del HTML y el alta de la factura o proforma se hacen en una sola transacción. Si algo falla antes de guardar, o dos peticiones emiten a la vez el mismo pedido, no se pierde ningún número de la serie.
+- El contador de cada serie se crea antes de la transacción, para que dos primeras facturas simultáneas del año no obtengan el mismo número.
+- No modifica documentos ya emitidos ni rellena huecos anteriores.
+
 ## [0.1.31] — 2026-12-25 — Devoluciones sobre facturas anuladas y numeración sin huecos al validar (#3782)
 
 - Una factura que ya tiene una anulación total no admite además una rectificativa por devolución: no se crea el borrador al reembolsar ni al abrir el registro, y un borrador que ya existiera no se puede emitir.
