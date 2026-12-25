@@ -211,7 +211,7 @@ final class TCA_Settlements {
             '</strong></label></p>';
         echo '<p class="description">' . esc_html__( 'Select this only if a payment actually occurred. The amount starts at 0.00: enter the real amount received or paid. Leave unchecked when nothing was collected or paid; no Treasury movement will be created.', 'taxocommerce-accounting' ) . '</p>';
         echo '<input type="hidden" name="tca_payment_key" value="' . esc_attr( wp_generate_uuid4() ) . '">';
-        echo '<label>' . esc_html__( 'Bank or cash account', 'taxocommerce-accounting' ) . ' <select name="tca_payment_account_id">';
+        echo '<label>' . esc_html__( 'Bank or cash account', 'taxocommerce-accounting' ) . ' <select name="tca_payment_account_id" disabled>';
         echo '<option value="0">' . esc_html__( 'Select an account', 'taxocommerce-accounting' ) . '</option>';
         foreach ( $accounts as $account ) {
             echo '<option value="' . esc_attr( (string) $account->id ) . '">' . esc_html( $account->name . ' (' . $account->kind . ')' ) . '</option>';
