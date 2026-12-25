@@ -25,7 +25,9 @@ TaxoCommerce Accounting records fiscal data without changing WooCommerce orders,
 
 * **Opening-loan report:** A loan already funded through an existing bank opening balance is displayed as an initial bank inflow in its loan-start month in Treasury reports, with no duplicate movement or bank balance change. A separate financial section in the Summary tab and additive `financial_summary` in the JSON export show the linked financing and outstanding loan balance. Fiscal sales and VAT are not increased.
 
-* **Issued cancellation rectifications:** before loading the ledger, Accounting performs a bounded read-only scan of Billing's issued total-cancellation register and backfills any missed issuance event as a separate negative draft in Sales. Repeated scans are idempotent; the original sale remains unchanged and no WooCommerce refund or Treasury movement is created. Billing remains optional.\n\n* **Payment status clarity:** a formally validated invoice with its full payment linked displays as closed even when historical imported notes contain `[scope=review]`. Missing-payment warnings depend on the actual outstanding settlement; formal fiscal review warnings and notes remain unchanged. No bank or VAT entries are created or altered.
+* **Issued cancellation rectifications:** before loading the ledger, Accounting performs a bounded read-only scan of Billing's issued total-cancellation register and backfills any missed issuance event as a separate negative draft in Sales. Repeated scans are idempotent; the original sale remains unchanged and no WooCommerce refund or Treasury movement is created. Billing remains optional.
+
+* **Payment status clarity:** a formally validated invoice with its full payment linked displays as closed even when historical imported notes contain `[scope=review]`. Missing-payment warnings depend on the actual outstanding settlement; formal fiscal review warnings and notes remain unchanged. No bank or VAT entries are created or altered.
 
 * **Cancel unissued WooCommerce drafts:** an explicit action appears beside Correct entry only for a WooCommerce sale draft whose source order is cancelled, no issued invoice exists and no linked payment exists. It preserves the original reference and amounts, records the administrator action in the before/after audit history, and excludes the cancelled record from pending fiscal review. Issued invoices and paid entries cannot use this action.
 
@@ -115,6 +117,9 @@ No. It is a working summary of validated domestic records, not an official AEAT 
 No. Input VAT defaults to 0% deductible and records start in draft. A qualified professional should verify the tax treatment.
 
 == Changelog ==
+
+= 0.1.44 (2026-12-25) =
+* Backfill issued total-cancellation rectifications from Billing before loading Accounting ledger rows; preserve original sale and prevent duplicate cash/refund movements. Issue #3788. No deployment.
 
 = 0.1.39 (2026-12-24) =
 * Add audited cancellation for eligible unissued WooCommerce sale drafts when the source order is cancelled and no invoice or payment is linked. Preserve history and exclude cancelled entries from pending review. Issue #3777.
