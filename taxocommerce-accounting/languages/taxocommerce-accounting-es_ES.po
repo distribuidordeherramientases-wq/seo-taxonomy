@@ -922,6 +922,12 @@ msgstr "No se ha podido registrar el pago."
 msgid "Paid/received:"
 msgstr "Pagado/cobrado:"
 
+msgid "Outstanding:"
+msgstr "Pendiente:"
+
+msgid "Leave the amount blank until a real payment or receipt has occurred. Enter only the amount actually received or paid; do not copy the invoice total unless it was really collected or paid. A zero amount cannot create a Treasury movement."
+msgstr "Deja el importe en blanco hasta que se haya producido un pago o cobro real. Introduce únicamente el importe realmente cobrado o pagado; no copies el total de la factura salvo que se haya cobrado o pagado de verdad. Un importe cero no puede crear un movimiento de Tesorería."
+
 msgid "Add a bank or cash account in Treasury to record an actual payment."
 msgstr "Añade una cuenta bancaria o de caja en Tesorería para registrar un pago real."
 

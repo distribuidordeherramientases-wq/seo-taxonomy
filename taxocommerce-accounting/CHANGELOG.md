@@ -1,3 +1,9 @@
+## 0.1.43 — 2026-12-25 — Resumen de cobros y saldo pendiente (#3794)
+
+- El resumen de liquidaciones muestra por separado el importe realmente pagado/cobrado y el saldo pendiente; nunca presenta el total de la factura como si fuera un cobro.
+- El campo para registrar un movimiento real empieza vacío (0,00 como indicación), mantiene el mínimo de 0,01 € y explica que no debe registrarse un movimiento hasta que exista un pago/cobro efectivo.
+- Añade regresiones para la separación entre cobros reales y saldo pendiente. No modifica facturas, pedidos WooCommerce, pagos ni movimientos existentes. Sin despliegue.
+
 ## [0.1.42] — 2026-12-25 — Importe real de cobro separado del total fiscal (#3790)
 
 - Los formularios de liquidación dejan de rellenar el importe real con el total pendiente de la factura. Empiezan en 0,00 € y exigen introducir el importe efectivamente cobrado o pagado.

@@ -1,3 +1,10 @@
+## [0.1.28] — 2026-12-25 — Rectificativas automáticas en borrador por reembolso (#3782)
+
+- Al registrar WooCommerce un reembolso, crea una rectificativa negativa en borrador vinculada al reembolso y a la factura original. También reconcilia de forma idempotente reembolsos históricos al consultar el registro documental.
+- El borrador no reserva numeración fiscal ni genera PDF emitido. La numeración definitiva y el PDF se crean únicamente al pulsar «Revisar y emitir».
+- Mantiene la factura original y los movimientos de WooCommerce/tesorería intactos; conserva el límite acumulado de reembolsos, la idempotencia por refund ID y la revisión de líneas e impuestos.
+- Amplía el esquema para permitir borradores sin número ni fecha de emisión. Issue #3782.
+
 ## [0.1.27] — 2026-12-24 — Anulación total por pedido cancelado (#3788)
 
 - Añade una rectificativa negativa independiente para facturas emitidas cuyo pedido WooCommerce esté cancelado, sin exigir un objeto de reembolso individual. Copia exactamente base, IVA y total de la instantánea original con signo negativo, exige que el desglose de líneas concilie, enlaza factura/pedido y exige motivo y confirmación.
