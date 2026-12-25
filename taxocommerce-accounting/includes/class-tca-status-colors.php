@@ -24,9 +24,84 @@ final class TCA_Status_Colors {
         return $totals;
     }
 
-    /** A missing payment is independent from fiscal/document review. */
-    public static function payment_outstanding( $entry, $paid ) {
-        return (float) $paid + 0.02 < abs( (float) $entry->amount_total );
+    /**
+     * Match an issued Billing cancellation rectification to its exact original sale.
+     * The pair offsets fiscal totals; it is not a cash receipt or refund.
+     */
+    public static function is_fiscal_cancellation_pair( $entry, $counterpart ) {
+        if ( ! is_object( $entry ) || ! is_object( $counterpart ) ) {
+            return false;
+        }
+        $original = 'woocommerce' === (string) ( $entry->source ?? '' ) ? $entry : $counterpart;
+        $rectification = 'billing_void' === (string) ( $entry->source ?? '' ) ? $entry : $counterpart;
+        if ( 'woocommerce' !== (string) ( $original->source ?? '' ) ||
+            'sale' !== (string) ( $original->kind ?? '' ) ||
+            'billing_void' !== (string) ( $rectification->source ?? '' ) ||
+            'refund' !== (string) ( $rectification->kind ?? '' ) ||
+            'validated' !== (string) ( $original->status ?? '' ) ||
+            'validated' !== (string) ( $rectification->status ?? '' ) ||
+            '' === (string) ( $original->document_no ?? '' ) ||
+            abs( (float) $original->amount_total + (float) $rectification->amount_total ) > 0.02 ||
+            abs( (float) $original->amount_total ) < 0.01 ||
+            (string) $original->party !== (string) $rectification->party ||
+            (string) $original->currency !== (string) $rectification->currency ||
+            (string) $original->treatment !== (string) $rectification->treatment ) {
+            return false;
+        }
+        $link = 'factura original ' . (string) $original->document_no;
+        return false !== stripos( (string) ( $rectification->notes ?? '' ), $link );
+    }
+
+    /** Find the other validated half using the immutable document-number link. */
+    public static function fiscal_cancellation_counterpart( $entry ) {
+        global $wpdb;
+        $source = (string) ( $entry->source ?? '' );
+        $is_original = 'woocommerce' === $source && 'sale' === (string) ( $entry->kind ?? '' );
+        $is_rectification = 'billing_void' === $source && 'refund' === (string) ( $entry->kind ?? '' );
+        if ( ! $is_original && ! $is_rectification ) {
+            return false;
+        }
+        if ( 'validated' !== (string) ( $entry->status ?? '' ) ||
+            abs( (float) ( $entry->amount_total ?? 0 ) ) < 0.01 ) {
+            return false;
+        }
+
+        if ( $is_original ) {
+            $document_no = (string) ( $entry->document_no ?? '' );
+            if ( '' === $document_no ) {
+                return false;
+            }
+            $link = '%' . $wpdb->esc_like( 'factura original ' . $document_no ) . '%';
+            $sql = $wpdb->prepare(
+                'SELECT * FROM %i WHERE source = %s AND kind = %s AND status = %s AND party = %s AND currency = %s AND treatment = %s AND amount_total < 0 AND notes LIKE %s ORDER BY id ASC LIMIT 1',
+                tca_table(), 'billing_void', 'refund', 'validated',
+                (string) $entry->party, (string) $entry->currency,
+                (string) $entry->treatment, $link
+            );
+        } else {
+            if ( ! preg_match( '/factura original\\s+([^\\s,;]+)/iu', (string) ( $entry->notes ?? '' ), $match ) ) {
+                return false;
+            }
+            $sql = $wpdb->prepare(
+                'SELECT * FROM %i WHERE source = %s AND kind = %s AND status = %s AND document_no = %s AND party = %s AND currency = %s AND treatment = %s AND amount_total > 0 ORDER BY id ASC LIMIT 1',
+                tca_table(), 'woocommerce', 'sale', 'validated', $match[1],
+                (string) $entry->party, (string) $entry->currency,
+                (string) $entry->treatment
+            );
+        }
+        $counterpart = $wpdb->get_row( $sql );
+        return self::is_fiscal_cancellation_pair( $entry, $counterpart ) ? $counterpart : false;
+    }
+
+    /** A fiscal cancellation pair is settled by document compensation, never by cash. */
+    public static function payment_outstanding( $entry, $paid, $compensated = null ) {
+        if ( 'billing_void' === (string) ( $entry->source ?? '' ) ) {
+            return false;
+        }
+        if ( null === $compensated ) {
+            $compensated = (bool) self::fiscal_cancellation_counterpart( $entry );
+        }
+        return ! $compensated && (float) $paid + 0.02 < abs( (float) $entry->amount_total );
     }
 
     /** Only a proven inconsistency is red; a missing linked payment is pending. */
@@ -39,10 +114,13 @@ final class TCA_Status_Colors {
         if ( $inspection['error'] || (float) $paid > $total + 0.02 ) {
             return 'error';
         }
-        // The imported [scope=review] note is historical metadata, not a
-        // fiscal workflow status. Keep the note; use formal review checks.
-        if ( $inspection['pending'] || $inspection['incident'] ||
-            self::payment_outstanding( $entry, $paid ) ) {
+        // A Billing cancellation credit note has no cash settlement. It is
+        // closed only when its validated original sale is found and offsets it.
+        $is_cancellation = 'billing_void' === (string) ( $entry->source ?? '' );
+        $compensated = (bool) self::fiscal_cancellation_counterpart( $entry );
+        if ( ( $is_cancellation && ! $compensated ) ||
+            $inspection['pending'] || $inspection['incident'] ||
+            self::payment_outstanding( $entry, $paid, $compensated ) ) {
             return 'pending';
         }
         return 'closed';
@@ -69,7 +147,7 @@ final class TCA_Status_Colors {
             case 'pending':
                 return __( 'Pending', 'taxocommerce-accounting' );
             case 'closed':
-                return __( 'Validated and linked to payment', 'taxocommerce-accounting' );
+                return __( 'Validated and reconciled', 'taxocommerce-accounting' );
             case 'cancelled':
                 return __( 'Cancelled', 'taxocommerce-accounting' );
             default:
