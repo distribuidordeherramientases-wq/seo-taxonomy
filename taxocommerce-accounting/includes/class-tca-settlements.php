@@ -141,7 +141,7 @@ final class TCA_Settlements {
         $total = abs( (float) $entry->amount_total );
         $paid = null === $paid_override ? self::sum( (int) $entry->id ) : (float) $paid_override;
         $due = self::outstanding( $total, $paid );
-        echo '<p><strong>' . esc_html__( 'Paid/received:', 'taxocommerce-accounting' ) . '</strong> ' . esc_html( tca_money( $paid ) ) . ' / ' . esc_html( tca_money( $total ) ) . '</p>';
+        echo '<p><strong>' . esc_html__( 'Paid/received:', 'taxocommerce-accounting' ) . '</strong> ' . esc_html( tca_money( $paid ) ) . ' · <strong>' . esc_html__( 'Outstanding:', 'taxocommerce-accounting' ) . '</strong> ' . esc_html( tca_money( $due ) ) . '</p>';
         if ( $due <= 0 ) {
             return;
         }
@@ -167,10 +167,10 @@ final class TCA_Settlements {
         }
         echo '</select></label> ';
         echo '<label>' . esc_html__( 'Payment date', 'taxocommerce-accounting' ) . ' <input type="date" name="posted_on" value="' . esc_attr( $entry->fiscal_date <= current_time( 'Y-m-d' ) ? $entry->fiscal_date : current_time( 'Y-m-d' ) ) . '" required></label> ';
-        echo '<label>' . esc_html__( 'Actual amount paid/received', 'taxocommerce-accounting' ) . ' <input type="number" step="0.01" min="0.01" max="' . esc_attr( number_format( $due, 2, '.', '' ) ) . '" name="amount" value="0.00" required></label> ';
+        echo '<label>' . esc_html__( 'Actual amount paid/received', 'taxocommerce-accounting' ) . ' <input type="number" step="0.01" min="0.01" max="' . esc_attr( number_format( $due, 2, '.', '' ) ) . '" name="amount" value="" placeholder="0.00" required></label> ';
         submit_button( 'in' === self::direction( $entry->kind, $entry->amount_total ) ? __( 'Record receipt', 'taxocommerce-accounting' ) : __( 'Record payment', 'taxocommerce-accounting' ), 'secondary small', 'submit', false );
         echo '</form>';
-        echo '<p class="description">' . esc_html__( 'The amount starts at 0.00. Enter only the amount actually received or paid; do not copy the invoice total unless it was really collected or paid. A zero amount cannot create a Treasury movement.', 'taxocommerce-accounting' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Leave the amount blank until a real payment or receipt has occurred. Enter only the amount actually received or paid; do not copy the invoice total unless it was really collected or paid. A zero amount cannot create a Treasury movement.', 'taxocommerce-accounting' ) . '</p>';
     }
 
     /**
