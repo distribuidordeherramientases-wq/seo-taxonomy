@@ -1,3 +1,10 @@
+## [0.1.28] — 2026-12-25 — Portes y numeración en la anulación total (#3788)
+
+- La anulación total incluye los portes y cargos de la factura original. Antes solo sumaba los productos y rechazaba con `sf_cancel_item_totals` cualquier factura con portes cobrados.
+- El número de rectificativa se reserva después de todas las comprobaciones y dentro de una transacción: un intento rechazado o un fallo al guardar ya no deja huecos en la serie.
+- Bloquea la factura original mientras se emite, para que dos anulaciones o una devolución simultánea no se dupliquen.
+- Añade una prueba que ejecuta la emisión con y sin portes. Alinea Stable tag con la versión.
+
 ## [0.1.27] — 2026-12-24 — Anulación total por pedido cancelado (#3788)
 
 - Añade una rectificativa negativa independiente para facturas emitidas cuyo pedido WooCommerce esté cancelado, sin exigir un objeto de reembolso individual. Copia exactamente base, IVA y total de la instantánea original con signo negativo, exige que el desglose de líneas concilie, enlaza factura/pedido y exige motivo y confirmación.

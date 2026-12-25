@@ -61,23 +61,41 @@ final class SEO_Facturas_Cancellations {
         if ( ! is_array( $source ) || absint( $source['order']['id'] ?? 0 ) !== absint( $original->order_id ) || (string) ( $source['document']['number'] ?? '' ) !== (string) $original->document_number || ! isset( $source['totals']['base_total'], $source['totals']['total_tax'], $source['totals']['total'] ) ) return new WP_Error( 'sf_cancel_snapshot', __( 'No se puede verificar la instantánea fiscal original.', 'taxocommerce-facturacion' ) );
         $base = round( (float) $source['totals']['base_total'], 2 ); $tax = round( (float) $source['totals']['total_tax'], 2 ); $total = round( (float) $source['totals']['total'], 2 );
         if ( $base <= 0 || $tax < 0 || $total <= 0 || abs( $base + $tax - $total ) > 0.02 ) return new WP_Error( 'sf_cancel_amounts', __( 'Los importes originales no son coherentes.', 'taxocommerce-facturacion' ) );
-        $reserved = SEO_Facturas_Documents::reserve_number( SEO_Facturas_Documents::TYPE_RECTIFICATION ); if ( is_wp_error( $reserved ) ) return $reserved;
-        $snapshot = $source; $snapshot['document']['type'] = SEO_Facturas_Documents::TYPE_RECTIFICATION; $snapshot['document']['title'] = __( 'RECTIFYING INVOICE — TOTAL CANCELLATION', 'taxocommerce-facturacion' ); $snapshot['document']['number'] = $reserved['number']; $snapshot['document']['issued_at'] = $reserved['issued_at'];
-        $snapshot['rectification'] = array( 'method' => 'cancellation', 'original_number' => (string) $original->document_number, 'original_issued_at' => (string) $original->issued_at, 'reason' => $reason, 'order_id' => absint( $original->order_id ), 'old_base' => $base, 'old_tax' => $tax, 'old_total' => $total, 'delta_total' => -$total );
-        $snapshot['totals']['base_total'] = -$base; $snapshot['totals']['total_tax'] = -$tax; $snapshot['totals']['total'] = -$total;
+        // Same scope as the invoice base: products plus the shipping and fees charged.
         $lines = array(); $line_base_total = 0.0; $line_tax_total = 0.0;
-        foreach ( (array) ( $source['items'] ?? array() ) as $item ) {
-            $b = round( (float) ( $item['total'] ?? 0 ), 2 ); $t = round( (float) ( $item['total_tax'] ?? 0 ), 2 ); $q = max( 0.0001, (float) ( $item['quantity'] ?? 1 ) );
-            $line_base_total += $b; $line_tax_total += $t;
-            $lines[] = array( 'name' => (string) ( $item['name'] ?? '' ), 'sku' => (string) ( $item['sku'] ?? '' ), 'quantity' => $q, 'base' => -$b, 'tax' => -$t, 'gross' => -round( $b + $t, 2 ), 'unit_net' => -round( $b / $q, 4 ) );
+        foreach ( array( 'items', 'shipping_lines', 'fee_lines' ) as $group ) {
+            foreach ( (array) ( $source[ $group ] ?? array() ) as $item ) {
+                $b = round( (float) ( $item['total'] ?? 0 ), 2 ); $t = round( (float) ( $item['total_tax'] ?? 0 ), 2 );
+                if ( 'items' !== $group && abs( $b ) < 0.005 && abs( $t ) < 0.005 ) continue;
+                $q = 'items' === $group ? max( 0.0001, (float) ( $item['quantity'] ?? 1 ) ) : 1.0;
+                $line_base_total += $b; $line_tax_total += $t;
+                $lines[] = array( 'name' => (string) ( $item['name'] ?? '' ), 'sku' => (string) ( $item['sku'] ?? '' ), 'quantity' => $q, 'base' => -$b, 'tax' => -$t, 'gross' => -round( $b + $t, 2 ), 'unit_net' => -round( $b / $q, 4 ) );
+            }
         }
         if ( ! $lines || abs( round( $line_base_total, 2 ) - $base ) > 0.02 || abs( round( $line_tax_total, 2 ) - $tax ) > 0.02 ) {
             return new WP_Error( 'sf_cancel_item_totals', __( 'Las líneas de la factura no reconcilian exactamente con base e IVA; requiere revisión fiscal manual antes de anular.', 'taxocommerce-facturacion' ) );
         }
-        $snapshot['rectification_items'] = $lines; $html = SEO_Facturas_PDF::render_html( $snapshot ); if ( is_wp_error( $html ) ) return $html;
+        // Reserve the number only after every check, and give it back if the document is not saved.
+        // The lock on the original invoice also serialises concurrent cancellations and refunds.
+        if ( false === $wpdb->query( 'START TRANSACTION' ) ) return new WP_Error( 'sf_cancel_transaction', __( 'No se pudo guardar la rectificativa.', 'taxocommerce-facturacion' ) );
+        $locked = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id = %d FOR UPDATE', SEO_Facturas_Documents::table_name(), absint( $original->id ) ) );
+        $existing = self::for_original( $original->id );
+        $refund_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE original_id = %d AND status IN (%s,%s)', SEO_Facturas_Refunds::table_name(), absint( $original->id ), 'issued', 'rendering' ) );
+        if ( ! $locked || $existing || $refund_count ) {
+            $wpdb->query( 'ROLLBACK' );
+            if ( $existing ) return $existing;
+            return $refund_count ? new WP_Error( 'sf_cancel_refunds', __( 'La factura ya tiene rectificativas por devolución; no se puede anular también por esta vía.', 'taxocommerce-facturacion' ) ) : new WP_Error( 'sf_cancel_lock', __( 'No se pudo guardar la rectificativa.', 'taxocommerce-facturacion' ) );
+        }
+        $reserved = SEO_Facturas_Documents::reserve_number( SEO_Facturas_Documents::TYPE_RECTIFICATION ); if ( is_wp_error( $reserved ) ) { $wpdb->query( 'ROLLBACK' ); return $reserved; }
+        $snapshot = $source; $snapshot['document']['type'] = SEO_Facturas_Documents::TYPE_RECTIFICATION; $snapshot['document']['title'] = __( 'RECTIFYING INVOICE — TOTAL CANCELLATION', 'taxocommerce-facturacion' ); $snapshot['document']['number'] = $reserved['number']; $snapshot['document']['issued_at'] = $reserved['issued_at'];
+        $snapshot['rectification'] = array( 'method' => 'cancellation', 'original_number' => (string) $original->document_number, 'original_issued_at' => (string) $original->issued_at, 'reason' => $reason, 'order_id' => absint( $original->order_id ), 'old_base' => $base, 'old_tax' => $tax, 'old_total' => $total, 'delta_total' => -$total );
+        $snapshot['totals']['base_total'] = -$base; $snapshot['totals']['total_tax'] = -$tax; $snapshot['totals']['total'] = -$total;
+        $snapshot['rectification_items'] = $lines; $html = SEO_Facturas_PDF::render_html( $snapshot ); if ( is_wp_error( $html ) ) { $wpdb->query( 'ROLLBACK' ); return $html; }
         $saved = $wpdb->insert( self::table_name(), array( 'original_id' => absint( $original->id ), 'order_id' => absint( $original->order_id ), 'document_number' => $reserved['number'], 'issued_at' => $reserved['issued_at'], 'status' => 'rendering', 'reason' => $reason, 'snapshot' => wp_json_encode( $snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), 'rendered_html' => $html, 'created_at' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
-        if ( ! $saved ) { $existing = self::for_original( $original->id ); return $existing ? $existing : new WP_Error( 'sf_cancel_save', __( 'No se pudo guardar la rectificativa.', 'taxocommerce-facturacion' ) ); }
-        return self::retry_pdf( self::get( $wpdb->insert_id ) );
+        if ( ! $saved ) { $wpdb->query( 'ROLLBACK' ); $existing = self::for_original( $original->id ); return $existing ? $existing : new WP_Error( 'sf_cancel_save', __( 'No se pudo guardar la rectificativa.', 'taxocommerce-facturacion' ) ); }
+        $document_id = (int) $wpdb->insert_id;
+        if ( false === $wpdb->query( 'COMMIT' ) ) { $wpdb->query( 'ROLLBACK' ); return new WP_Error( 'sf_cancel_commit', __( 'No se pudo guardar la rectificativa.', 'taxocommerce-facturacion' ) ); }
+        return self::retry_pdf( self::get( $document_id ) );
     }
     public static function retry_pdf( $doc ) {
         global $wpdb; if ( ! $doc || ! in_array( (string) $doc->status, array( 'rendering', 'issued' ), true ) ) return new WP_Error( 'sf_cancel_state', __( 'Documento de anulación no válido.', 'taxocommerce-facturacion' ) );
