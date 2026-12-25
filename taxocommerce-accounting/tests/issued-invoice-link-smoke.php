@@ -147,4 +147,21 @@ tca_invoice_assert( false !== strpos( $settlements, "'billing_void' === (string)
 tca_invoice_assert( false !== strpos( $settlements, "e.source <> %s" ), 'Bulk Treasury reconciliation excludes cancellation credit notes' );
 tca_invoice_assert( false !== strpos( $settlements, 'Treasury settlements are disabled for this document' ), 'Cancellation note has no manual cash-out control' );
 tca_invoice_assert( false !== strpos( $source, 'TCA_Corrections::save(' ), 'A previously validated unpaid sale is reopened to draft with an audit record before cancellation review' );
+$cancellations = file_get_contents( dirname( dirname( __DIR__ ) ) . '/taxocommerce-facturacion/includes/class-seo-facturas-cancellations.php' );
+tca_invoice_assert( false !== $cancellations, 'Billing cancellation source can be inspected' );
+tca_invoice_assert(
+    false !== strpos( $cancellations, "do_action( 'taxocommerce_billing_cancellation_rectification_issued'" ),
+    'Billing emits the cancellation event only after the PDF is marked issued'
+);
+tca_invoice_assert(
+    false !== strpos( $source, 'function tca_sync_billing_cancellation_rectifications( $year )' ) &&
+    false !== strpos( $source, "SEO_Facturas_Cancellations::table_name()" ) &&
+    false !== strpos( $source, "WHERE status = %s AND issued_at >= %s AND issued_at < %s" ),
+    'Accounting can backfill previously issued cancellation documents from the Billing register'
+);
+tca_invoice_assert(
+    false !== strpos( $source, 'tca_sync_billing_cancellation_rectifications( $year );' ) &&
+    strpos( $source, 'tca_sync_billing_cancellation_rectifications( $year );' ) < strpos( $source, '$rows = tca_rows( $year );' ),
+    'Cancellation backfill runs before Sales and fiscal rows are loaded'
+);
 echo "Accounting issued-invoice optional link: PASS\n";

@@ -1,3 +1,9 @@
+## 0.1.44 — 2026-12-25 — Importación de anulaciones emitidas desde Billing (#3788)
+
+- Añade una reconciliación de lectura acotada del registro de anulaciones emitidas de TaxoCommerce Billing antes de cargar el libro contable. Recupera rectificativas cuyo evento de emisión no fue recibido y crea el asiento negativo independiente mediante la identidad idempotente `billing_void`.
+- Mantiene la factura original intacta, deja ambos documentos en borrador para revisión conjunta y no crea ni modifica reembolsos, cobros o movimientos de tesorería. Billing sigue siendo opcional.
+- Añade regresión para el evento de emisión y la importación de recuperación. Sin despliegue.
+
 ## 0.1.43 — 2026-12-25 — Resumen de cobros y saldo pendiente (#3794)
 
 - El resumen de liquidaciones muestra por separado el importe realmente pagado/cobrado y el saldo pendiente; nunca presenta el total de la factura como si fuera un cobro.
