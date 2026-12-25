@@ -1,3 +1,9 @@
+## [0.1.7] — 2026-12-25 — Revisión Plugin Check de importación y traducciones (#3791)
+
+- Retira la cabecera `Domain Path`, innecesaria porque el plugin carga explícitamente sus catálogos locales; conserva los archivos PO/MO de los cinco idiomas.
+- Documenta la excepción PHPCS limitada al acceso a `$_FILES` y valida individualmente tipos, códigos de error, tamaño, nombre, extensión y archivo temporal subido.
+- Añade regresiones CLI para metadatos de subida manipulados. Mantiene la validación compartida de rutas y la importación JSON. Sin cambios en reglas ni datos.
+
 ## [0.1.6] — 2026-12-25 — Validación estricta de rutas importadas (#3791)
 
 - Centraliza la validación de origen y destino para que las reglas manuales e importadas acepten únicamente rutas locales válidas.
