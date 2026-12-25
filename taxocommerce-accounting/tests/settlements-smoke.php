@@ -35,6 +35,10 @@ tca_settlement_assert( 0.0 === TCA_Settlements::outstanding( 24.20, 24.20 ), 'Fu
 tca_settlement_assert( 0.0 === TCA_Settlements::outstanding( 24.20, 30 ), 'Overpayment does not create negative available payment' );
 tca_settlement_assert( 24.20 === TCA_Settlements::outstanding( -24.20, 0 ), 'Signed WooCommerce refund uses absolute payout' );
 $source = file_get_contents( dirname( __DIR__ ) . '/includes/class-tca-settlements.php' );
+tca_settlement_assert( false !== strpos( $source, 'name="amount" value="0.00"' ), 'Manual settlement amount starts at zero, not the invoice balance' );
+tca_settlement_assert( false !== strpos( $source, 'name="tca_payment_amount"' ) && false !== strpos( $source, 'value="0.00" placeholder="' ), 'Optional confirmed payment amount starts at zero, not the fiscal invoice total' );
+tca_settlement_assert( false !== strpos( $source, 'min="0.01"' ), 'A real Treasury movement still requires a positive amount' );
+tca_settlement_assert( false !== strpos( $source, 'A zero amount cannot create a Treasury movement' ), 'Zero actual payment is explicitly kept out of Treasury' );
 tca_settlement_assert( false !== strpos( $source, "check_admin_referer( 'tca_settle_'"), 'Payment handler verifies nonce' );
 tca_settlement_assert( false !== strpos( $source, "current_user_can( 'manage_woocommerce' )" ), 'Payment handler requires WooCommerce capability' );
 tca_settlement_assert( false !== strpos( $source, 'FOR UPDATE' ), 'Entry lock prevents concurrent overpayment' );

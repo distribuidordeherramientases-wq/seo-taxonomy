@@ -1,3 +1,9 @@
+## [0.1.42] — 2026-12-25 — Importe real de cobro separado del total fiscal (#3790)
+
+- Los formularios de liquidación dejan de rellenar el importe real con el total pendiente de la factura. Empiezan en 0,00 € y exigen introducir el importe efectivamente cobrado o pagado.
+- El total fiscal y los cobros/pagos registrados siguen siendo datos independientes. Un importe cero o una casilla de confirmación desmarcada no genera movimientos de caja/banco.
+- Añade regresión para ambos formularios y mantiene la validación de importe positivo al registrar un movimiento. Issue #3790.
+
 ## 0.1.41 — 2026-12-24 — Compensación contable de anulaciones totales (#3788)
 
 - Al emitirse una rectificativa negativa de anulación desde Billing, crea un asiento fiscal independiente de tipo devolución en borrador, enlazado por número de documento y pedido. Conserva intacta la venta original y sus importes; la pareja queda pendiente de revisión/validación para compensación neta cero.

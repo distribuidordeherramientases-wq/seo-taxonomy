@@ -167,10 +167,10 @@ final class TCA_Settlements {
         }
         echo '</select></label> ';
         echo '<label>' . esc_html__( 'Payment date', 'taxocommerce-accounting' ) . ' <input type="date" name="posted_on" value="' . esc_attr( $entry->fiscal_date <= current_time( 'Y-m-d' ) ? $entry->fiscal_date : current_time( 'Y-m-d' ) ) . '" required></label> ';
-        echo '<label>' . esc_html__( 'Amount', 'taxocommerce-accounting' ) . ' <input type="number" step="0.01" min="0.01" max="' . esc_attr( number_format( $due, 2, '.', '' ) ) . '" name="amount" value="' . esc_attr( number_format( $due, 2, '.', '' ) ) . '" required></label> ';
+        echo '<label>' . esc_html__( 'Actual amount paid/received', 'taxocommerce-accounting' ) . ' <input type="number" step="0.01" min="0.01" max="' . esc_attr( number_format( $due, 2, '.', '' ) ) . '" name="amount" value="0.00" required></label> ';
         submit_button( 'in' === self::direction( $entry->kind, $entry->amount_total ) ? __( 'Record receipt', 'taxocommerce-accounting' ) : __( 'Record payment', 'taxocommerce-accounting' ), 'secondary small', 'submit', false );
         echo '</form>';
-        echo '<p class="description">' . esc_html__( 'Record only actual bank/cash payments. Importing or validating an invoice never assumes it was paid.', 'taxocommerce-accounting' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'The amount starts at 0.00. Enter only the amount actually received or paid; do not copy the invoice total unless it was really collected or paid. A zero amount cannot create a Treasury movement.', 'taxocommerce-accounting' ) . '</p>';
     }
 
     /**
@@ -209,7 +209,7 @@ final class TCA_Settlements {
             esc_attr( $out_label ) . '" data-payment-in-label="' . esc_attr( $in_label ) . '">' .
             esc_html( 'in' === self::direction( $kind, $total ) ? $in_label : $out_label ) .
             '</strong></label></p>';
-        echo '<p class="description">' . esc_html__( 'Select this only if the payment actually occurred. It immediately creates a linked cash/bank movement when this form is saved; leave unchecked for unpaid invoices.', 'taxocommerce-accounting' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Select this only if a payment actually occurred. The amount starts at 0.00: enter the real amount received or paid. Leave unchecked when nothing was collected or paid; no Treasury movement will be created.', 'taxocommerce-accounting' ) . '</p>';
         echo '<input type="hidden" name="tca_payment_key" value="' . esc_attr( wp_generate_uuid4() ) . '">';
         echo '<label>' . esc_html__( 'Bank or cash account', 'taxocommerce-accounting' ) . ' <select name="tca_payment_account_id">';
         echo '<option value="0">' . esc_html__( 'Select an account', 'taxocommerce-accounting' ) . '</option>';
@@ -222,7 +222,7 @@ final class TCA_Settlements {
         echo '<label>' . esc_html__( 'Amount', 'taxocommerce-accounting' ) .
             ' <input type="number" name="tca_payment_amount" min="0.01" step="0.01"' .
             ( $new_invoice ? '' : ' max="' . esc_attr( number_format( $amount, 2, '.', '' ) ) . '"' ) .
-            ' value="' . esc_attr( $new_invoice ? '' : number_format( $amount, 2, '.', '' ) ) . '" placeholder="' . esc_attr__( 'Invoice total including VAT', 'taxocommerce-accounting' ) . '"></label></div>';
+            ' value="0.00" placeholder="' . esc_attr__( 'Actual amount paid/received', 'taxocommerce-accounting' ) . '"></label></div>';
     }
 
     /**

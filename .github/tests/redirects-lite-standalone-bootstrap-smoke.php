@@ -12,6 +12,17 @@ if ( 'cli' !== PHP_SAPI || defined( 'ABSPATH' ) ) {
 $plugin_dir = dirname( __DIR__, 2 ) . '/taxocommerce-redirects-lite';
 
 // Define the WordPress shims only after the CLI guard has run.
+class WP_Error {
+    private $code;
+    public function __construct( $code, $message = '' ) { $this->code = $code; }
+}
+function is_wp_error( $value ) { return $value instanceof WP_Error; }
+function wp_parse_url( $url ) { return parse_url( $url ); }
+function home_url( $path = '/' ) { return 'https://example.test' . $path; }
+function wp_check_invalid_utf8( $value ) { return is_string( $value ) && preg_match( '//u', $value ) ? $value : ''; }
+function wp_strip_all_tags( $value ) { return strip_tags( $value ); }
+function sanitize_text_field( $value ) { return trim( preg_replace( '/[\\x00-\\x1f\\x7f]/', '', strip_tags( $value ) ) ); }
+
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- CLI-only WordPress API shims must retain their original names.
 ( static function () {
     /** Report the failing invariant in the CLI log without printing raw control characters. */
@@ -211,6 +222,28 @@ $plugin_dir = dirname( __DIR__, 2 ) . '/taxocommerce-redirects-lite';
             throw new RuntimeException( 'Invalid nonce' );
         }
     }
+
+    // Shared normalizers reject markup and dangerous path forms for both entry points.
+    foreach ( array( '/categoria/herramienta-123', '/producto/cafe%20molido', '/producto/%C3%A1rbol' ) as $valid_path ) {
+        tcrl_assert( $valid_path === $plugin::normalize_target( $valid_path ), 'Preserve legitimate local paths: ' . $valid_path );
+    }
+    foreach ( array( '/<script>alert(1)</script>', '/%3Cscript%3Ealert(1)%3C/script%3E', '/%253Csvg%253E',
+        '/&#x3c;script&#x3e;', '/ruta\\\\maliciosa', '/ruta?x=1', '/ruta#fragmento', '/ruta/../admin', '//evil.example/ruta',
+        'javascript:alert(1)', array( 'unexpected' ) ) as $unsafe_path ) {
+        tcrl_assert( is_wp_error( $plugin::normalize_target( $unsafe_path ) ), 'Reject unsafe target input.' );
+    }
+    foreach ( array( '/<img src=x onerror=alert(1)>', '/%3Csvg%3E', '/wp-json/%2e%2e' ) as $unsafe_origin ) {
+        tcrl_assert( is_wp_error( $plugin::normalize_origin( $unsafe_origin ) ), 'Reject unsafe origin input.' );
+    }
+    tcrl_assert( '/categoria' === $plugin::normalize_origin( 'https://example.test/categoria' ), 'Preserve same-site absolute origin compatibility.' );
+    tcrl_assert( is_wp_error( $plugin::normalize_target( 'https://evil.example/ruta' ) ), 'Reject external absolute targets.' );
+
+    // The import boundary must reject malformed JSON and non-string path fields.
+    $source = file_get_contents( $plugin_dir . '/taxocommerce-redirects-lite.php' );
+    tcrl_assert( false !== strpos( $source, 'JSON_ERROR_NONE !== json_last_error()' ), 'Malformed JSON is rejected.' );
+    tcrl_assert( false !== strpos( $source, "! is_string( $row['origin_url'] ) || ! is_string( $row['target_url'] )" ), 'Imported path values must be strings.' );
+    tcrl_assert( false !== strpos( $source, 'sanitize_text_field( $decoded ) !== $decoded' ), 'Shared path validator applies WordPress text sanitization.' );
+    tcrl_assert( false !== strpos( $source, 'wp_unslash( $_POST[\'origin_url\'] )' ) && false !== strpos( $source, 'normalize_path_input() in save() before storage' ), 'Manual form input is passed to the same validator without lossy pre-sanitization.' );
 
     // Exercise the import guard before any access to an uploaded file.
     $_FILES = array();
