@@ -641,6 +641,7 @@ final class SEO_Facturas_Admin {
         );
         $parts[] = '<a class="button button-small" href="' . esc_url($email) . '">Reenviar</a>';
         $parts[] = SEO_Facturas_Rectifications::render_action($document);
+        $parts[] = SEO_Facturas_Cancellations::render_action($document);
 
         return implode(' ', $parts);
     }

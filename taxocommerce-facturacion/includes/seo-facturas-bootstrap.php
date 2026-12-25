@@ -10,7 +10,7 @@ if (!defined('SEO_FACTURAS_VERSION')) {
 }
 
 if (!defined('SEO_FACTURAS_DB_VERSION')) {
-    define('SEO_FACTURAS_DB_VERSION', '0.3.0');
+    define('SEO_FACTURAS_DB_VERSION', '0.3.1');
 }
 
 if (!defined('SEO_FACTURAS_PATH')) {
@@ -32,6 +32,7 @@ require_once SEO_FACTURAS_PATH . 'class-seo-facturas-pdf.php';
 require_once SEO_FACTURAS_PATH . 'class-seo-facturas-documents.php';
 require_once SEO_FACTURAS_PATH . 'class-seo-facturas-rectifications.php';
 require_once SEO_FACTURAS_PATH . 'class-seo-facturas-refunds.php';
+require_once SEO_FACTURAS_PATH . 'class-seo-facturas-cancellations.php';
 require_once SEO_FACTURAS_PATH . 'class-seo-facturas-woocommerce.php';
 require_once SEO_FACTURAS_PATH . 'class-seo-facturas-quotes.php';
 require_once SEO_FACTURAS_PATH . 'class-seo-facturas-customer-documents.php';

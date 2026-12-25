@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TaxoCommerce Accounting
  * Description: Independent WooCommerce fiscal register, purchase expenses, monthly VAT summaries and safe data exports.
- * Version: 0.1.40
+ * Version: 0.1.41
  * Release Date: 2026-12-24
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -15,7 +15,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'TCA_VERSION', '0.1.40' );
+define( 'TCA_VERSION', '0.1.41' );
 define( 'TCA_DB_VERSION', '10' );
 define( 'TCA_OPTION', 'tca_settings_v1' );
 // Prefer official WordPress language packs; load bundled MO only as a fallback.
@@ -478,6 +478,84 @@ function tca_on_billing_refund_rectification_issued( $order_id, $document ) {
 }
 add_action( 'taxocommerce_billing_refund_rectification_issued', 'tca_on_billing_refund_rectification_issued', 10, 2 );
 
+
+
+/**
+ * Register the issued total-cancellation credit note as a separate negative
+ * fiscal draft. The original sale remains untouched; no settlement is posted.
+ */
+function tca_on_billing_cancellation_rectification_issued( $order_id, $document ) {
+    if ( ! is_object( $document ) || 'issued' !== (string) ( $document->status ?? '' ) ||
+        absint( $order_id ) !== absint( $document->order_id ?? 0 ) ||
+        empty( $document->id ) || empty( $document->document_number ) || empty( $document->snapshot ) ) {
+        return;
+    }
+    $snapshot = json_decode( (string) $document->snapshot, true );
+    $rect = is_array( $snapshot ) ? (array) ( $snapshot['rectification'] ?? array() ) : array();
+    $totals = is_array( $snapshot ) ? (array) ( $snapshot['totals'] ?? array() ) : array();
+    if ( 'cancellation' !== (string) ( $rect['method'] ?? '' ) ||
+        empty( $rect['original_number'] ) ||
+        ! isset( $totals['base_total'], $totals['total_tax'], $totals['total'] ) ||
+        ! is_numeric( $totals['base_total'] ) || ! is_numeric( $totals['total_tax'] ) || ! is_numeric( $totals['total'] ) ||
+        (float) $totals['base_total'] >= 0 || (float) $totals['total_tax'] > 0 || (float) $totals['total'] >= 0 ||
+        abs( (float) $totals['base_total'] + (float) $totals['total_tax'] - (float) $totals['total'] ) > 0.02 ) {
+        return;
+    }
+    // Idempotent identity for the Billing cancellation document.
+    if ( tca_find_source( 'billing_void', absint( $document->id ) ) ) {
+        return;
+    }
+    $original = tca_find_source( 'woocommerce', absint( $order_id ) );
+    if ( ! $original || 'sale' !== (string) $original->kind ||
+        ! in_array( (string) $original->status, array( 'draft', 'validated' ), true ) ||
+        (string) $original->document_no !== (string) $rect['original_number'] ||
+        abs( (float) $original->amount_base - abs( (float) $totals['base_total'] ) ) > 0.02 ||
+        abs( (float) $original->amount_tax - abs( (float) $totals['total_tax'] ) ) > 0.02 ||
+        abs( (float) $original->amount_total - abs( (float) $totals['total'] ) ) > 0.02 ||
+        TCA_Settlements::sum( (int) $original->id ) > 0.001 ) {
+        return;
+    }
+    // A previously validated, unpaid sale must leave fiscal totals while
+    // the cancellation credit note is awaiting review. Reopen it with audit.
+    if ( 'validated' === (string) $original->status ) {
+        if ( ! class_exists( 'TCA_Corrections' ) || ! TCA_Corrections::save(
+            $original,
+            array(
+                'status' => 'draft',
+                'notes' => substr( trim( (string) $original->notes . "\n" . sprintf(
+                    'Reopened for total cancellation rectification %1$s; validate together with the negative document.',
+                    (string) $document->document_number
+                ) ), 0, 5000 ),
+                'updated_at' => current_time( 'mysql' ),
+            ),
+            sprintf( 'Reopened after issuing total cancellation rectification %s.', (string) $document->document_number )
+        ) ) {
+            return;
+        }
+        $original = tca_find_source( 'woocommerce', absint( $order_id ) );
+        if ( ! $original || 'draft' !== (string) $original->status ) {
+            return;
+        }
+    }
+    $date = substr( (string) $document->issued_at, 0, 10 );
+    if ( ! tca_valid_date( $date ) ) {
+        $date = current_time( 'Y-m-d' );
+    }
+    tca_insert( array(
+        'source' => 'billing_void', 'source_id' => absint( $document->id ),
+        'kind' => 'refund', 'fiscal_date' => $date,
+        'document_no' => (string) $document->document_number,
+        'party' => (string) $original->party, 'tax_id' => (string) $original->tax_id,
+        'concept' => sprintf( 'Anulación total de %s / pedido WooCommerce #%d', (string) $rect['original_number'], absint( $order_id ) ),
+        'amount_base' => (float) $totals['base_total'],
+        'amount_tax' => (float) $totals['total_tax'],
+        'amount_total' => (float) $totals['total'],
+        'deductible_pct' => 0, 'currency' => (string) $original->currency,
+        'treatment' => (string) $original->treatment, 'status' => 'draft',
+        'notes' => sprintf( 'Rectificativa negativa %1$s vinculada a factura original %2$s y pedido #%3$d. Revisar y validar junto con la venta original para compensación neta cero. No existe cobro ni movimiento de tesorería.', (string) $document->document_number, (string) $rect['original_number'], absint( $order_id ) ),
+    ) );
+}
+add_action( 'taxocommerce_billing_cancellation_rectification_issued', 'tca_on_billing_cancellation_rectification_issued', 10, 2 );
 
 /**
  * Synchronise a bounded page of paid orders. All new records are DRAFT.
