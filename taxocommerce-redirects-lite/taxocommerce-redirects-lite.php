@@ -145,6 +145,7 @@ final class Plugin {
                 || false !== strpos( $decoded, '\\' )
                 || false !== strpos( $decoded, '?' )
                 || false !== strpos( $decoded, '#' )
+                || preg_match( '#(?:^|/)\\.{1,2}(?:/|$)#', $decoded )
                 || wp_strip_all_tags( $decoded ) !== $decoded
                 || sanitize_text_field( $decoded ) !== $decoded ) {
                 return new \WP_Error( 'tcrl_' . $kind, __( 'Destino no válido.', 'taxocommerce-redirects-lite' ) );
@@ -344,8 +345,8 @@ final class Plugin {
             $message = __( 'Motor de redirecciones actualizado.', 'taxocommerce-redirects-lite' );
         } elseif ( 'save' === $task ) {
             $id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
-            $origin = isset( $_POST['origin_url'] ) ? sanitize_text_field( wp_unslash( $_POST['origin_url'] ) ) : '';
-            $target = isset( $_POST['target_url'] ) ? sanitize_text_field( wp_unslash( $_POST['target_url'] ) ) : '';
+            $origin = isset( $_POST['origin_url'] ) && is_string( $_POST['origin_url'] ) ? wp_unslash( $_POST['origin_url'] ) : '';
+            $target = isset( $_POST['target_url'] ) && is_string( $_POST['target_url'] ) ? wp_unslash( $_POST['target_url'] ) : '';
             $status = isset( $_POST['status_code'] ) ? absint( $_POST['status_code'] ) : 301;
             $result = self::save( $origin, $target, $status, $id );
             $message = is_wp_error( $result ) ? $result->get_error_message() : __( 'Redirección guardada.', 'taxocommerce-redirects-lite' );
