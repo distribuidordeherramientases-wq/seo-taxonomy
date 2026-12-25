@@ -1328,7 +1328,7 @@ function tca_admin() {
     }
     echo '</nav><p class="tca-status-legend">' .
         '<span class="tca-status-label tca-state-closed">' .
-        esc_html__( 'Green: validated and payment linked', 'taxocommerce-accounting' ) . '</span> ' .
+        esc_html__( 'Green: validated and reconciled (payment or fiscal compensation)', 'taxocommerce-accounting' ) . '</span> ' .
         '<span class="tca-status-label tca-state-pending">' .
         esc_html__( 'Amber: pending validation, payment link or repayment', 'taxocommerce-accounting' ) . '</span> ' .
         '<span class="tca-status-label tca-state-error">' .

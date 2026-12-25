@@ -147,7 +147,7 @@ final class TCA_Status_Colors {
             case 'pending':
                 return __( 'Pending', 'taxocommerce-accounting' );
             case 'closed':
-                return __( 'Validated and linked to payment', 'taxocommerce-accounting' );
+                return __( 'Validated and reconciled', 'taxocommerce-accounting' );
             case 'cancelled':
                 return __( 'Cancelled', 'taxocommerce-accounting' );
             default:
