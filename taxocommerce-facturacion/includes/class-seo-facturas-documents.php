@@ -362,7 +362,10 @@ final class SEO_Facturas_Documents {
         return 'seo_facturas_seq_' . md5($type . '|' . SEO_Facturas_Settings::series_for_type($type) . '|' . wp_date('Y'));
     }
 
-    private static function lock_sequence($type) {
+    /**
+     * Bloquea el contador de la serie. Debe ser la primera consulta de la transaccion.
+     */
+    public static function lock_sequence($type) {
         global $wpdb;
 
         $option_name = self::sequence_option_name($type);
@@ -375,7 +378,7 @@ final class SEO_Facturas_Documents {
      * creara next_sequence() dentro de ella, dos primeras emisiones simultaneas
      * del ano obtendrian ambas el numero 1.
      */
-    private static function ensure_sequence($type) {
+    public static function ensure_sequence($type) {
         global $wpdb;
 
         $option_name = self::sequence_option_name($type);

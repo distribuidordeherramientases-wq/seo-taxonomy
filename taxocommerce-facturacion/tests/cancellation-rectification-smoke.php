@@ -96,6 +96,8 @@ class SEO_Facturas_Documents {
         return (object) array( 'id' => 1, 'order_id' => 10, 'status' => 'issued', 'document_type' => 'invoice', 'document_number' => 'FAC-1', 'issued_at' => '2026-12-01' );
     }
     public static function decode_snapshot( $document ) { return self::$source; }
+    public static function ensure_sequence( $type ) {}
+    public static function lock_sequence( $type ) { return true; }
     public static function reserve_number( $type ) {
         ++self::$sequence;
         return array( 'number' => 'RECT-' . self::$sequence, 'issued_at' => '2026-12-25 12:00:00' );
