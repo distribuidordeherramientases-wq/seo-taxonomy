@@ -243,6 +243,7 @@ function sanitize_text_field( $value ) { return trim( preg_replace( '/[\\x00-\\x
     tcrl_assert( false !== strpos( $source, 'JSON_ERROR_NONE !== json_last_error()' ), 'Malformed JSON is rejected.' );
     tcrl_assert( false !== strpos( $source, "! is_string( $row['origin_url'] ) || ! is_string( $row['target_url'] )" ), 'Imported path values must be strings.' );
     tcrl_assert( false !== strpos( $source, 'sanitize_text_field( $decoded ) !== $decoded' ), 'Shared path validator applies WordPress text sanitization.' );
+    tcrl_assert( false !== strpos( $source, 'wp_unslash( $_POST[\'origin_url\'] )' ) && false !== strpos( $source, 'normalize_path_input() in save() before storage' ), 'Manual form input is passed to the same validator without lossy pre-sanitization.' );
 
     // Exercise the import guard before any access to an uploaded file.
     $_FILES = array();

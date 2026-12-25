@@ -345,7 +345,9 @@ final class Plugin {
             $message = __( 'Motor de redirecciones actualizado.', 'taxocommerce-redirects-lite' );
         } elseif ( 'save' === $task ) {
             $id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Both values pass through normalize_path_input() in save() before storage.
             $origin = isset( $_POST['origin_url'] ) && is_string( $_POST['origin_url'] ) ? wp_unslash( $_POST['origin_url'] ) : '';
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Both values pass through normalize_path_input() in save() before storage.
             $target = isset( $_POST['target_url'] ) && is_string( $_POST['target_url'] ) ? wp_unslash( $_POST['target_url'] ) : '';
             $status = isset( $_POST['status_code'] ) ? absint( $_POST['status_code'] ) : 301;
             $result = self::save( $origin, $target, $status, $id );
