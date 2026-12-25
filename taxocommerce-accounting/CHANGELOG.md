@@ -1,3 +1,9 @@
+## 0.1.45 — 2026-12-25 — Saldo pendiente con signo en rectificativas (#3788)
+
+- Conserva el signo fiscal del documento al calcular y mostrar el saldo pendiente: las facturas negativas muestran un saldo negativo, también con liquidaciones parciales.
+- Mantiene los importes de pagos reales como magnitudes positivas para los formularios y las operaciones de tesorería; los documentos billing_void siguen sin permitir liquidaciones.
+- Añade regresiones para saldos negativos completos y parciales. Sin cambios en facturas, pedidos, reembolsos ni movimientos existentes.
+
 ## 0.1.44 — 2026-12-25 — Importación de anulaciones emitidas desde Billing (#3788)
 
 - Añade una reconciliación de lectura acotada del registro de anulaciones emitidas de TaxoCommerce Billing antes de cargar el libro contable. Recupera rectificativas cuyo evento de emisión no fue recibido y crea el asiento negativo independiente mediante la identidad idempotente `billing_void`.

@@ -35,7 +35,8 @@ final class TCA_Settlements {
     }
 
     public static function outstanding( $total, $already_paid ) {
-        return max( 0.0, round( abs( (float) $total ) - (float) $already_paid, 2 ) );
+        $remaining = max( 0.0, round( abs( (float) $total ) - (float) $already_paid, 2 ) );
+        return (float) $total < 0 ? -$remaining : $remaining;
     }
 
     public static function sum( $entry_id ) {
@@ -80,7 +81,7 @@ final class TCA_Settlements {
         if ( ! $entry || 'billing_void' === (string) $entry->source || ! in_array( $entry->kind, array( 'sale', 'refund', 'purchase', 'expense', 'asset', 'intra' ), true ) ||
             ! $account || ! in_array( $account->kind, array( 'cash', 'bank' ), true ) ||
             $date < $account->opened_on ||
-            $amount > self::outstanding( $entry->amount_total, self::sum( $entry_id ) ) ) {
+            $amount > abs( self::outstanding( $entry->amount_total, self::sum( $entry_id ) ) ) ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Invalid settlement never posts movement.
             $wpdb->query( 'ROLLBACK' );
             return new WP_Error( 'settlement_invalid', __( 'Payment exceeds the outstanding amount or has invalid dates/account.', 'taxocommerce-accounting' ) );
@@ -138,11 +139,10 @@ final class TCA_Settlements {
     }
 
     public static function render( $entry, $paid_override = null ) {
-        $total = abs( (float) $entry->amount_total );
         $paid = null === $paid_override ? self::sum( (int) $entry->id ) : (float) $paid_override;
-        $due = self::outstanding( $total, $paid );
+        $due = self::outstanding( $entry->amount_total, $paid );
         echo '<p><strong>' . esc_html__( 'Paid/received:', 'taxocommerce-accounting' ) . '</strong> ' . esc_html( tca_money( $paid ) ) . ' · <strong>' . esc_html__( 'Outstanding:', 'taxocommerce-accounting' ) . '</strong> ' . esc_html( tca_money( $due ) ) . '</p>';
-        if ( $due <= 0 ) {
+        if ( abs( $due ) <= 0.001 ) {
             return;
         }
         if ( 'billing_void' === (string) $entry->source ) {
@@ -167,7 +167,7 @@ final class TCA_Settlements {
         }
         echo '</select></label> ';
         echo '<label>' . esc_html__( 'Payment date', 'taxocommerce-accounting' ) . ' <input type="date" name="posted_on" value="' . esc_attr( $entry->fiscal_date <= current_time( 'Y-m-d' ) ? $entry->fiscal_date : current_time( 'Y-m-d' ) ) . '" required></label> ';
-        echo '<label>' . esc_html__( 'Actual amount paid/received', 'taxocommerce-accounting' ) . ' <input type="number" step="0.01" min="0.01" max="' . esc_attr( number_format( $due, 2, '.', '' ) ) . '" name="amount" value="" placeholder="0.00" required></label> ';
+        echo '<label>' . esc_html__( 'Actual amount paid/received', 'taxocommerce-accounting' ) . ' <input type="number" step="0.01" min="0.01" max="' . esc_attr( number_format( abs( $due ), 2, '.', '' ) ) . '" name="amount" value="" placeholder="0.00" required></label> ';
         submit_button( 'in' === self::direction( $entry->kind, $entry->amount_total ) ? __( 'Record receipt', 'taxocommerce-accounting' ) : __( 'Record payment', 'taxocommerce-accounting' ), 'secondary small', 'submit', false );
         echo '</form>';
         echo '<p class="description">' . esc_html__( 'Leave the amount blank until a real payment or receipt has occurred. Enter only the amount actually received or paid; do not copy the invoice total unless it was really collected or paid. A zero amount cannot create a Treasury movement.', 'taxocommerce-accounting' ) . '</p>';
@@ -198,7 +198,7 @@ final class TCA_Settlements {
             return;
         }
         $new_invoice = null === $entry_or_total;
-        $amount = is_object( $entry_or_total ) ? self::outstanding( $entry_or_total->amount_total, self::sum( (int) $entry_or_total->id ) ) : abs( (float) $entry_or_total );
+        $amount = is_object( $entry_or_total ) ? abs( self::outstanding( $entry_or_total->amount_total, self::sum( (int) $entry_or_total->id ) ) ) : abs( (float) $entry_or_total );
         if ( $amount <= 0 && ! $new_invoice ) {
             return;
         }
