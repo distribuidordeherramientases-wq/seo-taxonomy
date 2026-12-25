@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 0.1.45
+Stable tag: 0.1.46
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,9 @@ No. It is a working summary of validated domestic records, not an official AEAT 
 No. Input VAT defaults to 0% deductible and records start in draft. A qualified professional should verify the tax treatment.
 
 == Changelog ==
+
+= 0.1.46 (2026-12-25) =
+Optional payment account, date and amount fields start disabled and are enabled only when confirming a real payment. Fiscal validation does not require a Treasury movement.
 
 = 0.1.45 (2026-12-25) =
 * Preserve the fiscal sign in outstanding balances: negative credit notes display negative amounts, including partial balances. Keep actual Treasury settlement inputs as positive magnitudes and keep billing_void documents non-settleable. Regression coverage added. Issue #3788. No production deployment.

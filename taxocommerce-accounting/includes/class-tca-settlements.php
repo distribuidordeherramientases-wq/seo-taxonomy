@@ -218,9 +218,9 @@ final class TCA_Settlements {
         }
         echo '</select></label> ';
         echo '<label>' . esc_html__( 'Actual payment date', 'taxocommerce-accounting' ) .
-            ' <input type="date" name="tca_payment_date" value="' . esc_attr( $date <= current_time( 'Y-m-d' ) ? $date : current_time( 'Y-m-d' ) ) . '"></label> ';
+            ' <input type="date" name="tca_payment_date" disabled value="' . esc_attr( $date <= current_time( 'Y-m-d' ) ? $date : current_time( 'Y-m-d' ) ) . '"></label> ';
         echo '<label>' . esc_html__( 'Amount', 'taxocommerce-accounting' ) .
-            ' <input type="number" name="tca_payment_amount" min="0.01" step="0.01"' .
+            ' <input type="number" name="tca_payment_amount" disabled min="0.01" step="0.01"' .
             ( $new_invoice ? '' : ' max="' . esc_attr( number_format( $amount, 2, '.', '' ) ) . '"' ) .
             ' value="0.00" placeholder="' . esc_attr__( 'Actual amount paid/received', 'taxocommerce-accounting' ) . '"></label></div>';
     }
