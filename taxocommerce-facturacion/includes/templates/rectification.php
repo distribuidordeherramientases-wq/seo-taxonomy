@@ -82,7 +82,7 @@ echo esc_html( $is_total_cancellation
 ?></p>
 <table class="amounts">
 <thead><tr>
-<th><?php echo esc_html__( 'Product', 'taxocommerce-facturacion' ); ?></th>
+<th><?php echo esc_html( $is_total_cancellation ? __( 'Concept', 'taxocommerce-facturacion' ) : __( 'Product', 'taxocommerce-facturacion' ) ); ?></th>
 <th><?php echo esc_html__( 'Quantity', 'taxocommerce-facturacion' ); ?></th>
 <th><?php echo esc_html__( 'Net unit price', 'taxocommerce-facturacion' ); ?></th>
 <th><?php echo esc_html__( 'Net amount', 'taxocommerce-facturacion' ); ?></th>

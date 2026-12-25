@@ -56,25 +56,70 @@ final class SEO_Facturas_Cancellations {
         if ( $refund_count ) return new WP_Error( 'sf_cancel_refunds', __( 'La factura ya tiene rectificativas por devolución; no se puede anular también por esta vía.', 'taxocommerce-facturacion' ) );
         $order = wc_get_order( absint( $original->order_id ) );
         if ( ! $order || ! in_array( (string) $order->get_status(), array( 'cancelled', 'trash' ), true ) ) return new WP_Error( 'sf_cancel_status', __( 'El pedido debe estar cancelado para emitir esta rectificativa.', 'taxocommerce-facturacion' ) );
-        if ( method_exists( $order, 'get_refunds' ) && ! empty( $order->get_refunds() ) ) return new WP_Error( 'sf_cancel_wc_refund', __( 'El pedido tiene reembolsos individuales; utiliza la rectificación específica de cada reembolso.', 'taxocommerce-facturacion' ) );
+
         $source = SEO_Facturas_Documents::decode_snapshot( $original );
         if ( ! is_array( $source ) || absint( $source['order']['id'] ?? 0 ) !== absint( $original->order_id ) || (string) ( $source['document']['number'] ?? '' ) !== (string) $original->document_number || ! isset( $source['totals']['base_total'], $source['totals']['total_tax'], $source['totals']['total'] ) ) return new WP_Error( 'sf_cancel_snapshot', __( 'No se puede verificar la instantánea fiscal original.', 'taxocommerce-facturacion' ) );
         $base = round( (float) $source['totals']['base_total'], 2 ); $tax = round( (float) $source['totals']['total_tax'], 2 ); $total = round( (float) $source['totals']['total'], 2 );
         if ( $base <= 0 || $tax < 0 || $total <= 0 || abs( $base + $tax - $total ) > 0.02 ) return new WP_Error( 'sf_cancel_amounts', __( 'Los importes originales no son coherentes.', 'taxocommerce-facturacion' ) );
+        // Un reembolso económico preexistente puede coexistir con la anulación fiscal,
+        // pero solo si WooCommerce acredita que fue devuelto el total de la factura.
+        $refunded = method_exists( $order, 'get_total_refunded' ) ? round( abs( (float) $order->get_total_refunded() ), 2 ) : 0.0;
+        if ( $refunded > 0 && abs( $refunded - $total ) > 0.02 ) {
+            return new WP_Error( 'sf_cancel_partial_refund', __( 'El pedido tiene un reembolso parcial. No se puede anular fiscalmente el total de la factura hasta resolver las devoluciones parciales.', 'taxocommerce-facturacion' ) );
+        }
+        $snapshot = $source; $snapshot['document']['type'] = SEO_Facturas_Documents::TYPE_RECTIFICATION; $snapshot['document']['title'] = __( 'RECTIFYING INVOICE — TOTAL CANCELLATION', 'taxocommerce-facturacion' ); $snapshot['document']['number'] = $reserved['number']; $snapshot['document']['issued_at'] = $reserved['issued_at'];
+        $snapshot['rectification'] = array( 'method' => 'cancellation', 'original_number' => (string) $original->document_number, 'original_issued_at' => (string) $original->issued_at, 'reason' => $reason, 'order_id' => absint( $original->order_id ), 'old_base' => $base, 'old_tax' => $tax, 'old_total' => $total, 'delta_total' => -$total );
+        $snapshot['totals']['base_total'] = -$base; $snapshot['totals']['total_tax'] = -$tax; $snapshot['totals']['total'] = -$total;
+        // Reconstruir el reverso con todas las líneas congeladas en la factura:
+        // productos, transporte y cargos. Los descuentos ya están reflejados en
+        // los importes netos de producto del snapshot y no se vuelven a restar.
+        $lines = array(); $line_base_total = 0.0; $line_tax_total = 0.0;
+        $append_line = static function ( $name, $sku, $quantity, $line_base, $line_tax ) use ( &$lines, &$line_base_total, &$line_tax_total ) {
+            $line_base = round( (float) $line_base, 2 ); $line_tax = round( (float) $line_tax, 2 );
+            $quantity = max( 0.0001, (float) $quantity );
+            $line_base_total += $line_base; $line_tax_total += $line_tax;
+            $lines[] = array( 'name' => (string) $name, 'sku' => (string) $sku, 'quantity' => $quantity, 'base' => -$line_base, 'tax' => -$line_tax, 'gross' => -round( $line_base + $line_tax, 2 ), 'unit_net' => -round( $line_base / $quantity, 4 ) );
+        };
+        foreach ( (array) ( $source['items'] ?? array() ) as $item ) {
+            $append_line( (string) ( $item['name'] ?? '' ), (string) ( $item['sku'] ?? '' ), (float) ( $item['quantity'] ?? 1 ), (float) ( $item['total'] ?? 0 ), (float) ( $item['total_tax'] ?? 0 ) );
+        }
+        $shipping_lines = (array) ( $source['shipping_lines'] ?? array() );
+        if ( $shipping_lines ) {
+            foreach ( $shipping_lines as $shipping_line ) {
+                $append_line( __( 'Transport', 'taxocommerce-facturacion' ) . ': ' . (string) ( $shipping_line['name'] ?? '' ), '', 1, (float) ( $shipping_line['total'] ?? 0 ), (float) ( $shipping_line['total_tax'] ?? 0 ) );
+            }
+        } elseif ( abs( (float) ( $source['totals']['shipping_total'] ?? 0 ) ) > 0.0001 ) {
+            $shipping_tax = 0.0;
+            foreach ( (array) ( $source['tax_lines'] ?? array() ) as $tax_line ) {
+                $shipping_tax += (float) ( $tax_line['shipping_tax_total'] ?? 0 );
+            }
+            $append_line( __( 'Transport', 'taxocommerce-facturacion' ), '', 1, (float) $source['totals']['shipping_total'], $shipping_tax );
+        }
+        $fee_lines = (array) ( $source['fee_lines'] ?? array() );
+        if ( $fee_lines ) {
+            foreach ( $fee_lines as $fee_line ) {
+                $append_line( (string) ( $fee_line['name'] ?? __( 'Additional charge', 'taxocommerce-facturacion' ) ), '', 1, (float) ( $fee_line['total'] ?? 0 ), (float) ( $fee_line['total_tax'] ?? 0 ) );
+            }
+        } elseif ( abs( (float) ( $source['totals']['fee_total'] ?? 0 ) ) > 0.0001 ) {
+            $append_line( __( 'Additional charges', 'taxocommerce-facturacion' ), '', 1, (float) $source['totals']['fee_total'], 0 );
+        }
+        // Los snapshots históricos pueden no contener todas las líneas auxiliares.
+        // Se conserva siempre la cifra fiscal emitida y se hace visible cualquier diferencia.
+        $base_adjustment = round( $base - $line_base_total, 2 );
+        $tax_adjustment = round( $tax - $line_tax_total, 2 );
+        if ( abs( $base_adjustment ) >= 0.01 || abs( $tax_adjustment ) >= 0.01 ) {
+            $append_line( __( 'Original invoice breakdown reconciliation', 'taxocommerce-facturacion' ), '', 1, $base_adjustment, $tax_adjustment );
+        }
+        if ( ! $lines || abs( round( $line_base_total, 2 ) - $base ) > 0.001 || abs( round( $line_tax_total, 2 ) - $tax ) > 0.001 ) {
+            return new WP_Error( 'sf_cancel_item_totals', __( 'No se ha podido reconstruir el desglose negativo de base e IVA de la factura original.', 'taxocommerce-facturacion' ) );
+        }
+        $refund_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE original_id = %d AND status IN (%s,%s,%s)', SEO_Facturas_Refunds::table_name(), absint( $original->id ), 'draft', 'issued', 'rendering' ) );
+        if ( $refund_count ) return new WP_Error( 'sf_cancel_refunds', __( 'La factura ya tiene rectificativas por devolución; no se puede anular también por esta vía.', 'taxocommerce-facturacion' ) );
         $reserved = SEO_Facturas_Documents::reserve_number( SEO_Facturas_Documents::TYPE_RECTIFICATION ); if ( is_wp_error( $reserved ) ) return $reserved;
         $snapshot = $source; $snapshot['document']['type'] = SEO_Facturas_Documents::TYPE_RECTIFICATION; $snapshot['document']['title'] = __( 'RECTIFYING INVOICE — TOTAL CANCELLATION', 'taxocommerce-facturacion' ); $snapshot['document']['number'] = $reserved['number']; $snapshot['document']['issued_at'] = $reserved['issued_at'];
         $snapshot['rectification'] = array( 'method' => 'cancellation', 'original_number' => (string) $original->document_number, 'original_issued_at' => (string) $original->issued_at, 'reason' => $reason, 'order_id' => absint( $original->order_id ), 'old_base' => $base, 'old_tax' => $tax, 'old_total' => $total, 'delta_total' => -$total );
         $snapshot['totals']['base_total'] = -$base; $snapshot['totals']['total_tax'] = -$tax; $snapshot['totals']['total'] = -$total;
-        $lines = array(); $line_base_total = 0.0; $line_tax_total = 0.0;
-        foreach ( (array) ( $source['items'] ?? array() ) as $item ) {
-            $b = round( (float) ( $item['total'] ?? 0 ), 2 ); $t = round( (float) ( $item['total_tax'] ?? 0 ), 2 ); $q = max( 0.0001, (float) ( $item['quantity'] ?? 1 ) );
-            $line_base_total += $b; $line_tax_total += $t;
-            $lines[] = array( 'name' => (string) ( $item['name'] ?? '' ), 'sku' => (string) ( $item['sku'] ?? '' ), 'quantity' => $q, 'base' => -$b, 'tax' => -$t, 'gross' => -round( $b + $t, 2 ), 'unit_net' => -round( $b / $q, 4 ) );
-        }
-        if ( ! $lines || abs( round( $line_base_total, 2 ) - $base ) > 0.02 || abs( round( $line_tax_total, 2 ) - $tax ) > 0.02 ) {
-            return new WP_Error( 'sf_cancel_item_totals', __( 'Las líneas de la factura no reconcilian exactamente con base e IVA; requiere revisión fiscal manual antes de anular.', 'taxocommerce-facturacion' ) );
-        }
-        $snapshot['rectification_items'] = $lines; $html = SEO_Facturas_PDF::render_html( $snapshot ); if ( is_wp_error( $html ) ) return $html;
+
         $saved = $wpdb->insert( self::table_name(), array( 'original_id' => absint( $original->id ), 'order_id' => absint( $original->order_id ), 'document_number' => $reserved['number'], 'issued_at' => $reserved['issued_at'], 'status' => 'rendering', 'reason' => $reason, 'snapshot' => wp_json_encode( $snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), 'rendered_html' => $html, 'created_at' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
         if ( ! $saved ) { $existing = self::for_original( $original->id ); return $existing ? $existing : new WP_Error( 'sf_cancel_save', __( 'No se pudo guardar la rectificativa.', 'taxocommerce-facturacion' ) ); }
         return self::retry_pdf( self::get( $wpdb->insert_id ) );
