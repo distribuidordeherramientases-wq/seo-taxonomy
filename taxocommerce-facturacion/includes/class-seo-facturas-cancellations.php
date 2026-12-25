@@ -16,6 +16,19 @@ final class SEO_Facturas_Cancellations {
     }
     public static function get( $id ) { global $wpdb; return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d LIMIT 1', self::table_name(), absint( $id ) ) ); }
     public static function for_original( $id ) { global $wpdb; return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE original_id = %d LIMIT 1', self::table_name(), absint( $id ) ) ); }
+    private static function rollback_issue_transaction() {
+        global $wpdb;
+        $wpdb->query( 'ROLLBACK' );
+        // reserve_number() may create the first sequence option. Invalidate its
+        // per-option cache when that INSERT is rolled back, especially with a
+        // persistent object cache, so the next attempt can reserve it cleanly.
+        $type = SEO_Facturas_Documents::TYPE_RECTIFICATION;
+        $series = SEO_Facturas_Settings::series_for_type( $type );
+        $option_name = 'seo_facturas_seq_' . md5( $type . '|' . $series . '|' . wp_date( 'Y' ) );
+        if ( function_exists( 'wp_cache_delete' ) ) {
+            wp_cache_delete( $option_name, 'options' );
+        }
+    }
     private static function capable() { return current_user_can( 'manage_woocommerce' ) || current_user_can( 'manage_options' ); }
     public static function init() {
         add_action( 'admin_post_seo_facturas_cancel_invoice', array( __CLASS__, 'handle_issue' ) );
@@ -121,7 +134,7 @@ final class SEO_Facturas_Cancellations {
         $substitution = SEO_Facturas_Rectifications::for_original( $original->id );
         $refund_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE original_id = %d AND status IN (%s,%s,%s)', SEO_Facturas_Refunds::table_name(), absint( $original->id ), 'draft', 'issued', 'rendering' ) );
         if ( ! $locked || $existing || $substitution || $refund_count ) {
-            $wpdb->query( 'ROLLBACK' );
+            self::rollback_issue_transaction();
             if ( $existing ) {
                 return 'issued' === (string) $existing->status ? $existing : self::retry_pdf( $existing );
             }
@@ -135,7 +148,7 @@ final class SEO_Facturas_Cancellations {
         }
         $reserved = SEO_Facturas_Documents::reserve_number( SEO_Facturas_Documents::TYPE_RECTIFICATION );
         if ( is_wp_error( $reserved ) ) {
-            $wpdb->query( 'ROLLBACK' );
+            self::rollback_issue_transaction();
             return $reserved;
         }
         $snapshot = $source;
@@ -150,18 +163,18 @@ final class SEO_Facturas_Cancellations {
         $snapshot['rectification_items'] = $lines;
         $html = SEO_Facturas_PDF::render_html( $snapshot );
         if ( is_wp_error( $html ) ) {
-            $wpdb->query( 'ROLLBACK' );
+            self::rollback_issue_transaction();
             return $html;
         }
         $saved = $wpdb->insert( self::table_name(), array( 'original_id' => absint( $original->id ), 'order_id' => absint( $original->order_id ), 'document_number' => $reserved['number'], 'issued_at' => $reserved['issued_at'], 'status' => 'rendering', 'reason' => $reason, 'snapshot' => wp_json_encode( $snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), 'rendered_html' => $html, 'created_at' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
         if ( ! $saved ) {
-            $wpdb->query( 'ROLLBACK' );
+            self::rollback_issue_transaction();
             $existing = self::for_original( $original->id );
             return $existing ? $existing : new WP_Error( 'sf_cancel_save', __( 'No se pudo guardar la rectificativa.', 'taxocommerce-facturacion' ) );
         }
         $document_id = (int) $wpdb->insert_id;
         if ( false === $wpdb->query( 'COMMIT' ) ) {
-            $wpdb->query( 'ROLLBACK' );
+            self::rollback_issue_transaction();
             return new WP_Error( 'sf_cancel_commit', __( 'No se pudo confirmar la emisión de la rectificativa.', 'taxocommerce-facturacion' ) );
         }
         return self::retry_pdf( self::get( $document_id ) );
