@@ -1,3 +1,15 @@
+## [0.1.30] — 2026-12-25 — Emisión atómica y numeración sin huecos en anulaciones (#3788)
+
+- La anulación bloquea la factura original y vuelve a comprobar anulaciones, sustituciones y rectificativas por devolución antes de emitir, evitando duplicidades concurrentes.
+- La reserva de numeración, la generación del HTML y el alta del documento se ejecutan dentro de una transacción. Si falla la validación final, el renderizado o el guardado, se revierte también el incremento de la serie.
+- Conserva la reconstrucción fiscal de 0.1.29: productos, portes, cargos y línea explícita de conciliación para snapshots históricos, sin alterar pedido, reembolso ni factura original.
+
+## [0.1.29] — 2026-12-25 — Anulación completa con portes, cargos y reembolso WooCommerce preexistente (#3788)
+
+- La opción de anulación total incorpora las líneas originales de productos, transporte y cargos; conserva exactamente base, IVA y total del snapshot inmutable.
+- Los snapshots históricos con desglose auxiliar incompleto incluyen una línea expresa de conciliación para que no se pierdan importes fiscales. La numeración RECT se reserva después de reconstruir y validar el documento.
+- Permite que WooCommerce ya tenga registrado el reembolso total, sin crear otro ni modificar el pedido, el reembolso o tesorería. Los reembolsos parciales y las rectificativas fiscales previas (incluidos borradores pendientes) siguen bloqueados para evitar duplicidades.
+
 ## [0.1.28] — 2026-12-25 — Rectificativas automáticas en borrador por reembolso (#3782)
 
 - Al registrar WooCommerce un reembolso, crea una rectificativa negativa en borrador vinculada al reembolso y a la factura original. También reconcilia de forma idempotente reembolsos históricos al consultar el registro documental.

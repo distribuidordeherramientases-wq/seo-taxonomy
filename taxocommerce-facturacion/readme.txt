@@ -4,7 +4,7 @@ Tags: woocommerce, invoices, proforma, quotes, pdf
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.25
+Stable tag: 0.1.30
 License: MIT
 
 WooCommerce invoices, proformas and quotations migrated from TaxoCommerce SEO.
@@ -40,6 +40,12 @@ It does not create a parallel document database and does not include a destructi
 5. Confirm PDF generation and permitted customer downloads in a staging environment before live billing.
 
 == Changelog ==
+
+= 0.1.30 =
+* Atomic total cancellation: lock the original invoice, recheck competing rectifications, and reserve/rollback the RECT sequence in the same transaction. Preserve products, shipping, fees and historical snapshot reconciliation. Issue #3788.
+
+= 0.1.29 =
+* Total cancellation includes original products, shipping, fees and explicit reconciliation for historical snapshots. Supports an existing full WooCommerce refund without creating another economic movement. Issue #3788.
 
 = 0.1.24 =
 * Complete three administrative gettext keys per locale (15 entries in ES, EN, FR, DE and NL): Autocheck and rectifying-invoice issue and delivery notices. Preserve 150 existing keys, rebuild the five MO files and extend the catalog regression. 153 keys per locale with no empty entries. No invoice behavior or data changes. Issue #3229.
