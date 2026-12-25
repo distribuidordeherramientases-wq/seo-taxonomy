@@ -83,5 +83,6 @@ refund_rectification_assert( false !== strpos( $cancellation, 'Original invoice 
 refund_rectification_assert( false !== strpos( $cancellation, 'get_total_refunded()' ), 'Only a full existing WooCommerce refund may accompany a total cancellation' );
 refund_rectification_assert( false !== strpos( $cancellation, "'draft', 'issued', 'rendering'" ), 'Existing refund rectification drafts also block duplicate cancellation' );
 refund_rectification_assert( false !== strpos( $cancellation, 'sf_cancel_item_totals' ), 'Final negative line totals must reconcile exactly to original base and VAT' );
+refund_rectification_assert( false !== strpos( $cancellation, "\$snapshot['rectification_items'] = \$lines" ) && false !== strpos( $cancellation, 'SEO_Facturas_PDF::render_html( $snapshot )' ), 'Cancellation renders the completed negative line snapshot into the PDF' );
 refund_rectification_assert( strpos( $cancellation, 'reserve_number(' ) > strpos( $cancellation, 'Original invoice breakdown reconciliation' ), 'Fiscal numbering is reserved only after line reconciliation' );
 echo "TaxoCommerce Billing refund rectification smoke: PASS\n";

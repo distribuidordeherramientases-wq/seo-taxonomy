@@ -67,9 +67,6 @@ final class SEO_Facturas_Cancellations {
         if ( $refunded > 0 && abs( $refunded - $total ) > 0.02 ) {
             return new WP_Error( 'sf_cancel_partial_refund', __( 'El pedido tiene un reembolso parcial. No se puede anular fiscalmente el total de la factura hasta resolver las devoluciones parciales.', 'taxocommerce-facturacion' ) );
         }
-        $snapshot = $source; $snapshot['document']['type'] = SEO_Facturas_Documents::TYPE_RECTIFICATION; $snapshot['document']['title'] = __( 'RECTIFYING INVOICE — TOTAL CANCELLATION', 'taxocommerce-facturacion' ); $snapshot['document']['number'] = $reserved['number']; $snapshot['document']['issued_at'] = $reserved['issued_at'];
-        $snapshot['rectification'] = array( 'method' => 'cancellation', 'original_number' => (string) $original->document_number, 'original_issued_at' => (string) $original->issued_at, 'reason' => $reason, 'order_id' => absint( $original->order_id ), 'old_base' => $base, 'old_tax' => $tax, 'old_total' => $total, 'delta_total' => -$total );
-        $snapshot['totals']['base_total'] = -$base; $snapshot['totals']['total_tax'] = -$tax; $snapshot['totals']['total'] = -$total;
         // Reconstruir el reverso con todas las líneas congeladas en la factura:
         // productos, transporte y cargos. Los descuentos ya están reflejados en
         // los importes netos de producto del snapshot y no se vuelven a restar.
@@ -119,6 +116,9 @@ final class SEO_Facturas_Cancellations {
         $snapshot = $source; $snapshot['document']['type'] = SEO_Facturas_Documents::TYPE_RECTIFICATION; $snapshot['document']['title'] = __( 'RECTIFYING INVOICE — TOTAL CANCELLATION', 'taxocommerce-facturacion' ); $snapshot['document']['number'] = $reserved['number']; $snapshot['document']['issued_at'] = $reserved['issued_at'];
         $snapshot['rectification'] = array( 'method' => 'cancellation', 'original_number' => (string) $original->document_number, 'original_issued_at' => (string) $original->issued_at, 'reason' => $reason, 'order_id' => absint( $original->order_id ), 'old_base' => $base, 'old_tax' => $tax, 'old_total' => $total, 'delta_total' => -$total );
         $snapshot['totals']['base_total'] = -$base; $snapshot['totals']['total_tax'] = -$tax; $snapshot['totals']['total'] = -$total;
+        $snapshot['rectification_items'] = $lines;
+        $html = SEO_Facturas_PDF::render_html( $snapshot );
+        if ( is_wp_error( $html ) ) return $html;
 
         $saved = $wpdb->insert( self::table_name(), array( 'original_id' => absint( $original->id ), 'order_id' => absint( $original->order_id ), 'document_number' => $reserved['number'], 'issued_at' => $reserved['issued_at'], 'status' => 'rendering', 'reason' => $reason, 'snapshot' => wp_json_encode( $snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), 'rendered_html' => $html, 'created_at' => current_time( 'mysql' ) ), array( '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
         if ( ! $saved ) { $existing = self::for_original( $original->id ); return $existing ? $existing : new WP_Error( 'sf_cancel_save', __( 'No se pudo guardar la rectificativa.', 'taxocommerce-facturacion' ) ); }
