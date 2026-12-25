@@ -1,3 +1,6 @@
+= 0.1.47 (2026-12-25) =
+* Treat a validated original sale and its exact validated Billing total-cancellation credit note as fiscal compensation only when document link, party, currency, tax treatment and opposite totals match. No cash receipt/refund or Treasury movement is required; unmatched rectifications remain pending. Regression coverage added. Issue #3788. No WooCommerce data changes.
+
 = 0.1.46 (2026-12-25) =
 * Start optional payment account, date and amount fields disabled; enable them only after explicit confirmation of a real payment. Fiscal validation no longer gets blocked by the Treasury minimum amount. No zero-value movement or fiscal/WooCommerce data changes. Issue #3788. No production deployment.
 

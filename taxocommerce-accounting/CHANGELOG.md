@@ -1,3 +1,9 @@
+## 0.1.47 — 2026-12-25 — Compensación fiscal de anulaciones totales (#3788)
+
+- Reconoce como compensación fiscal la pareja validada de factura original y rectificativa total de Billing solo cuando coinciden el número de factura enlazado, tercero, moneda, tratamiento fiscal e importes opuestos.
+- No exige cobros ni reembolsos en Tesorería para esa pareja y elimina el aviso de pago no vinculado. Una rectificativa sin pareja exacta sigue pendiente.
+- Añade regresiones para la pareja correcta y para vínculos o importes discordantes. No modifica facturas, pedidos, reembolsos ni movimientos bancarios.
+
 ## 0.1.46 — 2026-12-25 — Validación fiscal sin cobro obligatorio (#3788)
 
 - Los campos de cuenta, fecha e importe de pago empiezan desactivados en el formulario de validación. Solo se habilitan al marcar expresamente que hubo un pago real.
