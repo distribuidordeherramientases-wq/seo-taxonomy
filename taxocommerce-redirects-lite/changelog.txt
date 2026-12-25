@@ -1,3 +1,8 @@
+= 0.1.7 (2026-12-25) =
+* Remove the unused Domain Path header; the plugin loads its bundled translation catalogs directly and retains all five language catalogs.
+* Document the narrow PHPCS exception for $_FILES and validate upload metadata field by field, including scalar types, upload error, size, sanitized filename, JSON extension and genuine temporary upload.
+* Add CLI regressions for manipulated upload metadata. Preserve shared path validation and JSON import behavior. Issue #3791.
+
 = 0.1.2 (2026-12-03) =
 * Bundle 47 gettext keys (235 translations) in ES, EN, FR, DE and NL, including administrative controls, validation notices, JSON import results and the plugin description. Load the WordPress request locale at init, prefer official language packs, and support regional fallback. Add offline gettext and locale regression. No redirect, rule, database or settings changes. Issue #3209.
 * Validate administrator capability and nonce at the import upload boundary; document why rule writes do not use a cache. Standardize the Installation heading. Addresses the five Plugin Check warnings and readme observation without changing redirect rules or storage. Issue #3209.
