@@ -59,6 +59,33 @@ final class SEO_Facturas_Refunds {
         ) );
     }
 
+    /**
+     * A total cancellation already reverses the whole original invoice, so no
+     * refund rectification may be added on top of it.
+     */
+    private static function is_cancelled( $original_id ) {
+        return class_exists( 'SEO_Facturas_Cancellations', false ) &&
+            (bool) SEO_Facturas_Cancellations::for_original( absint( $original_id ) );
+    }
+
+    private static function cancelled_error() {
+        return new WP_Error( 'sf_refund_cancelled_invoice', __( 'This invoice already has a total cancellation rectification. The refund cannot be rectified again.', 'taxocommerce-facturacion' ) );
+    }
+
+    /**
+     * Undo a failed issue, including the sequence increment made by reserve_number().
+     */
+    private static function rollback_issue_transaction() {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Release the reserved fiscal number.
+        $wpdb->query( 'ROLLBACK' );
+        // The first number of a series is an INSERT through add_option(): drop its
+        // cached value so a persistent object cache does not outlive the rollback.
+        $type = SEO_Facturas_Documents::TYPE_RECTIFICATION;
+        $series = SEO_Facturas_Settings::series_for_type( $type );
+        wp_cache_delete( 'seo_facturas_seq_' . md5( $type . '|' . $series . '|' . wp_date( 'Y' ) ), 'options' );
+    }
+
     private static function capable() {
         return current_user_can( 'manage_woocommerce' ) || current_user_can( 'manage_options' );
     }
@@ -78,6 +105,9 @@ final class SEO_Facturas_Refunds {
         if ( ! $original || 'issued' !== (string) $original->status ||
             SEO_Facturas_Documents::TYPE_INVOICE !== (string) $original->document_type ||
             ! function_exists( 'wc_get_order' ) ) {
+            return '';
+        }
+        if ( self::is_cancelled( $original->id ) ) {
             return '';
         }
         $order = wc_get_order( absint( $original->order_id ) );
@@ -186,6 +216,9 @@ final class SEO_Facturas_Refunds {
             }
             return $existing;
         }
+        if ( self::is_cancelled( $original->id ) ) {
+            return self::cancelled_error();
+        }
         // A previous substitution changes the fiscal baseline. Do not guess
         // how to combine it with a later commercial return.
         if ( class_exists( 'SEO_Facturas_Rectifications', false ) &&
@@ -260,6 +293,12 @@ final class SEO_Facturas_Refunds {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Release failed lock.
             $wpdb->query( 'ROLLBACK' );
             return new WP_Error( 'sf_refund_original_lock', __( 'The original invoice could not be locked for rectification.', 'taxocommerce-facturacion' ) );
+        }
+        // Recheck under the lock: a cancellation may have been issued meanwhile.
+        if ( self::is_cancelled( $original->id ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Release the lock.
+            $wpdb->query( 'ROLLBACK' );
+            return self::cancelled_error();
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Include issued and rendering documents so a PDF retry still reserves its fiscal amount.
         $already = (float) $wpdb->get_var( $wpdb->prepare(
@@ -382,18 +421,45 @@ final class SEO_Facturas_Refunds {
         if ( ! $draft || 'draft' !== (string) $draft->status ) {
             return new WP_Error( 'sf_refund_not_draft', __( 'The rectifying invoice is not awaiting validation.', 'taxocommerce-facturacion' ) );
         }
-        $reserved = SEO_Facturas_Documents::reserve_number( SEO_Facturas_Documents::TYPE_RECTIFICATION );
-        if ( is_wp_error( $reserved ) ) {
-            return $reserved;
-        }
         $snapshot = json_decode( (string) $draft->snapshot, true );
         if ( ! is_array( $snapshot ) || empty( $snapshot['rectification']['refund_id'] ) ) {
             return new WP_Error( 'sf_refund_draft_snapshot', __( 'The rectifying invoice draft cannot be verified.', 'taxocommerce-facturacion' ) );
+        }
+        // Numbering, rendering and the state change share one transaction, so a
+        // failure before COMMIT does not consume a fiscal number. The original
+        // invoice row is the same serialisation point used by cancellations.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic fiscal issue.
+        if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+            return new WP_Error( 'sf_refund_transaction', __( 'Could not start the refund rectification transaction.', 'taxocommerce-facturacion' ) );
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Lock one original invoice row as the serialization point.
+        $locked_original = $wpdb->get_var( $wpdb->prepare(
+            'SELECT id FROM %i WHERE id = %d FOR UPDATE',
+            SEO_Facturas_Documents::table_name(), absint( $draft->original_id )
+        ) );
+        if ( ! $locked_original ) {
+            self::rollback_issue_transaction();
+            return new WP_Error( 'sf_refund_original_lock', __( 'The original invoice could not be locked for rectification.', 'taxocommerce-facturacion' ) );
+        }
+        if ( self::is_cancelled( $draft->original_id ) ) {
+            self::rollback_issue_transaction();
+            return self::cancelled_error();
+        }
+        $current = self::get( $draft->id );
+        if ( ! $current || 'draft' !== (string) $current->status ) {
+            self::rollback_issue_transaction();
+            return new WP_Error( 'sf_refund_draft_race', __( 'The draft was already validated or changed. Reload the register.', 'taxocommerce-facturacion' ) );
+        }
+        $reserved = SEO_Facturas_Documents::reserve_number( SEO_Facturas_Documents::TYPE_RECTIFICATION );
+        if ( is_wp_error( $reserved ) ) {
+            self::rollback_issue_transaction();
+            return $reserved;
         }
         $snapshot['document']['number'] = $reserved['number'];
         $snapshot['document']['issued_at'] = $reserved['issued_at'];
         $html = SEO_Facturas_PDF::render_html( $snapshot );
         if ( is_wp_error( $html ) ) {
+            self::rollback_issue_transaction();
             return $html;
         }
         // Atomic state transition prevents two administrators issuing the same draft.
@@ -405,7 +471,13 @@ final class SEO_Facturas_Refunds {
             'status' => 'rendering',
         ), array( 'id' => absint( $draft->id ), 'status' => 'draft' ), array( '%s', '%s', '%s', '%s', '%s' ), array( '%d', '%s' ) );
         if ( 1 !== $updated ) {
+            self::rollback_issue_transaction();
             return new WP_Error( 'sf_refund_draft_race', __( 'The draft was already validated or changed. Reload the register.', 'taxocommerce-facturacion' ) );
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Persist number and document together.
+        if ( false === $wpdb->query( 'COMMIT' ) ) {
+            self::rollback_issue_transaction();
+            return new WP_Error( 'sf_refund_commit', __( 'The rectifying invoice could not be committed.', 'taxocommerce-facturacion' ) );
         }
         return self::retry_pdf( self::get( $draft->id ) );
     }
@@ -422,7 +494,7 @@ final class SEO_Facturas_Refunds {
             return;
         }
         $original = SEO_Facturas_Documents::get_for_order( absint( $order_id ), SEO_Facturas_Documents::TYPE_INVOICE );
-        if ( ! $original || 'issued' !== (string) $original->status ) {
+        if ( ! $original || 'issued' !== (string) $original->status || self::is_cancelled( $original->id ) ) {
             return;
         }
         foreach ( (array) $order->get_refunds() as $entry ) {

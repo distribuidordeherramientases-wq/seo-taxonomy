@@ -1,3 +1,9 @@
+## [0.1.31] — 2026-12-25 — Devoluciones sobre facturas anuladas y numeración sin huecos al validar (#3782)
+
+- Una factura que ya tiene una anulación total no admite además una rectificativa por devolución: no se crea el borrador al reembolsar ni al abrir el registro, y un borrador que ya existiera no se puede emitir.
+- «Revisar y emitir» reserva el número, genera el HTML y cambia el estado dentro de una transacción que bloquea la factura original. Si algo falla antes de confirmar, o dos personas validan a la vez, no se pierde ningún número de la serie.
+- No modifica documentos ya emitidos ni elimina borradores existentes.
+
 ## [0.1.30] — 2026-12-25 — Emisión atómica y numeración sin huecos en anulaciones (#3788)
 
 - La anulación bloquea la factura original y vuelve a comprobar anulaciones, sustituciones y rectificativas por devolución antes de emitir, evitando duplicidades concurrentes.
