@@ -37,6 +37,14 @@ refund_rectification_assert( false !== strpos( $service, "'base_total'] = -\$bas
 refund_rectification_assert( false !== strpos( $service, "'total_tax'] = -\$tax" ), 'Credit-note VAT is negative' );
 refund_rectification_assert( false !== strpos( $service, 'cumulative WooCommerce refunds exceed' ), 'Cumulative refunds cannot exceed original invoice' );
 refund_rectification_assert( false !== strpos( $service, 'self::for_refund( $refund_id )' ), 'Repeated processing is idempotent' );
+refund_rectification_assert( false !== strpos( $service, "woocommerce_order_refunded" ), 'WooCommerce refund event creates rectification drafts automatically' );
+refund_rectification_assert( false !== strpos( $service, "'status' => 'draft'" ), 'Refund event stores a reviewable draft, not an issued document' );
+refund_rectification_assert( false !== strpos( $service, "'document_number' => null" ), 'Drafts do not reserve a definitive fiscal number' );
+refund_rectification_assert( false !== strpos( $service, 'public static function issue_draft(' ), 'Draft is issued only through explicit validation' );
+refund_rectification_assert( false !== strpos( $service, 'sync_order_refunds_from_issued_invoices' ), 'Previously registered refunds are reconciled idempotently' );
+refund_rectification_assert( false !== strpos( $service, "status IN ('draft','issued','rendering')" ), 'Drafts count against cumulative refund limit' );
+refund_rectification_assert( false !== strpos( $service, 'admin_post_seo_facturas_refund_validate' ), 'Manual validation action is registered' );
+
 refund_rectification_assert( false !== strpos( $service, 'check_admin_referer(' ) && false !== strpos( $service, 'current_user_can(' ), 'Write action checks nonce and capability' );
 refund_rectification_assert( false !== strpos( $service, 'get_total_tax()' ), 'Use WooCommerce refund VAT, never infer a rate' );
 refund_rectification_assert( false !== strpos( $service, 'private static function refund_line_items(' ), 'Build rectification from actual returned product/shipping/fee lines' );
