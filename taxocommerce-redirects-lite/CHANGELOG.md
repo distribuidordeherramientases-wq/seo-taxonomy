@@ -1,3 +1,10 @@
+## [0.1.6] — 2026-12-25 — Validación estricta de rutas importadas (#3791)
+
+- Centraliza la validación de origen y destino para que las reglas manuales e importadas acepten únicamente rutas locales válidas.
+- Rechaza HTML literal o codificado, entidades HTML, controles, barras inversas, protocolos externos, rutas protocol-relative y parámetros/fragmentos no admitidos antes de guardar.
+- Refuerza la validación de metadatos de subida, JSON malformado, estructura y tipos de campos; mantiene las comprobaciones de capacidad y nonce.
+- Añade regresión CLI para rutas legítimas y entradas manipuladas. Revisa el escapado de la administración y mantiene intactas las reglas y datos existentes. Issue #3791.
+
 ## [0.1.5] — 2026-12-22 — Separación del test CLI (#3767)
 
 - Mueve la regresión standalone a `.github/tests/`, fuera de la carpeta instalable de Redirects Lite, para que Plugin Check en WordPress no analice shims CLI ni operaciones de fixtures.

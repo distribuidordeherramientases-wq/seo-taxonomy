@@ -3,8 +3,8 @@
  * Plugin Name: TaxoCommerce Redirects Lite
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-redirects-lite
  * Description: Independent WordPress redirect manager with 301/302 rules, import/export and structural validation. No traffic statistics.
- * Version: 0.1.5
- * Release Date: 2026-12-22
+ * Version: 0.1.6
+ * Release Date: 2026-12-25
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: David Perez
@@ -26,7 +26,7 @@ require_once __DIR__ . '/includes/admin-branding.php';
  * Own table, option, hooks and admin routes permit safe parallel installation.
  */
 final class Plugin {
-    const VERSION = '0.1.5';
+    const VERSION = '0.1.6';
     const SLUG = 'taxocommerce-redirects-lite';
     const TABLE_SUFFIX = 'taxocommerce_redirects_lite';
     const MAX_ROWS = 50000;
@@ -116,48 +116,90 @@ final class Plugin {
         return 'no' !== get_option( 'tcrl_redirects_enabled', 'yes' );
     }
 
+    /**
+     * Validate and sanitize a path before it can enter the redirect table.
+     * Inspect decoded layers to prevent encoded markup bypasses while keeping
+     * legitimate percent-encoded URL paths intact.
+     *
+     * @param mixed  $input Raw path or same-site URL.
+     * @param string $kind  Origin or target.
+     * @return string|\WP_Error
+     */
+    private static function normalize_path_input( $input, $kind ) {
+        if ( ! is_string( $input ) ) {
+            return new \WP_Error( 'tcrl_' . $kind, __( 'Destino no válido.', 'taxocommerce-redirects-lite' ) );
+        }
+        $raw = trim( wp_check_invalid_utf8( $input ) );
+        if ( '' === $raw || strlen( $raw ) > 255 || 0 !== strpos( $raw, '/' )
+            || 0 === strpos( $raw, '//' ) || false !== strpos( $raw, '?' )
+            || false !== strpos( $raw, '#' ) || false !== strpos( $raw, '\\' )
+            || preg_match( '/[\x00-\x1f\x7f]/', $raw )
+            || preg_match( '/%(?![0-9a-f]{2})/i', $raw ) ) {
+            return new \WP_Error( 'tcrl_' . $kind, __( 'Destino no válido.', 'taxocommerce-redirects-lite' ) );
+        }
+
+        $decoded = $raw;
+        for ( $i = 0; $i < 3; $i++ ) {
+            $decoded = html_entity_decode( rawurldecode( $decoded ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+            if ( preg_match( '/[<>\x00-\x1f\x7f]/', $decoded )
+                || false !== strpos( $decoded, '\\' )
+                || false !== strpos( $decoded, '?' )
+                || false !== strpos( $decoded, '#' )
+                || wp_strip_all_tags( $decoded ) !== $decoded
+                || sanitize_text_field( $decoded ) !== $decoded ) {
+                return new \WP_Error( 'tcrl_' . $kind, __( 'Destino no válido.', 'taxocommerce-redirects-lite' ) );
+            }
+        }
+        return $raw;
+    }
+
     public static function normalize_origin( $input ) {
-        $raw = trim( (string) $input );
-        if ( '' === $raw || 0 === strpos( $raw, '//' ) || false !== strpos( $raw, '?' )
-            || false !== strpos( $raw, '#' ) || preg_match( '/[\\x00-\\x1f\\x7f]/', $raw ) ) {
+        if ( ! is_string( $input ) ) {
             return new \WP_Error( 'tcrl_origin', __( 'Origen no válido.', 'taxocommerce-redirects-lite' ) );
         }
+        $raw = trim( wp_check_invalid_utf8( $input ) );
         if ( preg_match( '#^https?://#i', $raw ) ) {
             $parts = wp_parse_url( $raw );
-            $site = wp_parse_url( home_url( '/' ) );
+            $site  = wp_parse_url( home_url( '/' ) );
             if ( ! is_array( $parts ) || ! is_array( $site )
                 || strtolower( $parts['host'] ?? '' ) !== strtolower( $site['host'] ?? '' )
-                || (int) ( $parts['port'] ?? 0 ) !== (int) ( $site['port'] ?? 0 ) ) {
+                || (int) ( $parts['port'] ?? 0 ) !== (int) ( $site['port'] ?? 0 )
+                || isset( $parts['user'] ) || isset( $parts['pass'] )
+                || isset( $parts['query'] ) || isset( $parts['fragment'] ) ) {
                 return new \WP_Error( 'tcrl_origin_host', __( 'El origen debe pertenecer a esta web.', 'taxocommerce-redirects-lite' ) );
             }
             $raw = (string) ( $parts['path'] ?? '/' );
         }
-        if ( '/' !== substr( $raw, 0, 1 ) || strlen( $raw ) > 255
-            || '/' === $raw || preg_match( '#^/(?:wp-admin|wp-login\\.php|wp-json)(?:/|$)#i', $raw ) ) {
+        $path = self::normalize_path_input( $raw, 'origin' );
+        if ( is_wp_error( $path ) || '/' === $path
+            || preg_match( '#^/(?:wp-admin|wp-login\.php|wp-json)(?:/|$)#i', rawurldecode( $path ) ) ) {
             return new \WP_Error( 'tcrl_origin_path', __( 'No se permite redirigir esa ruta.', 'taxocommerce-redirects-lite' ) );
         }
-        return '/' . trim( $raw, '/' );
+        return '/' . trim( $path, '/' );
     }
 
     public static function normalize_target( $input ) {
-        $raw = trim( (string) $input );
-        if ( '' === $raw || 0 === strpos( $raw, '//' ) || preg_match( '/[\\x00-\\x1f\\x7f]/', $raw ) ) {
+        if ( ! is_string( $input ) ) {
             return new \WP_Error( 'tcrl_target', __( 'Destino no válido.', 'taxocommerce-redirects-lite' ) );
         }
+        $raw = trim( wp_check_invalid_utf8( $input ) );
         if ( preg_match( '#^https?://#i', $raw ) ) {
             $parts = wp_parse_url( $raw );
-            $site = wp_parse_url( home_url( '/' ) );
+            $site  = wp_parse_url( home_url( '/' ) );
             if ( ! is_array( $parts ) || ! is_array( $site )
                 || strtolower( $parts['host'] ?? '' ) !== strtolower( $site['host'] ?? '' )
-                || (int) ( $parts['port'] ?? 0 ) !== (int) ( $site['port'] ?? 0 ) ) {
+                || (int) ( $parts['port'] ?? 0 ) !== (int) ( $site['port'] ?? 0 )
+                || isset( $parts['user'] ) || isset( $parts['pass'] )
+                || isset( $parts['query'] ) || isset( $parts['fragment'] ) ) {
                 return new \WP_Error( 'tcrl_target_host', __( 'El destino debe pertenecer a esta web.', 'taxocommerce-redirects-lite' ) );
             }
             $raw = (string) ( $parts['path'] ?? '/' );
         }
-        if ( '/' !== substr( $raw, 0, 1 ) || strlen( $raw ) > 255 || false !== strpos( $raw, '?' ) || false !== strpos( $raw, '#' ) ) {
-            return new \WP_Error( 'tcrl_target_path', __( 'Destino no admitido.', 'taxocommerce-redirects-lite' ) );
+        $path = self::normalize_path_input( $raw, 'target' );
+        if ( is_wp_error( $path ) ) {
+            return $path;
         }
-        return '/' . trim( $raw, '/' );
+        return '/' . trim( $path, '/' );
     }
 
     public static function rows() {
@@ -329,28 +371,48 @@ final class Plugin {
         if ( empty( $_FILES['redirects_json'] ) || ! is_array( $_FILES['redirects_json'] ) ) {
             return __( 'No se recibió el archivo.', 'taxocommerce-redirects-lite' );
         }
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate upload metadata and uploaded temporary file.
+        // Validate the untrusted upload metadata before reading its temporary file.
         $file = $_FILES['redirects_json'];
-        if ( UPLOAD_ERR_OK !== (int) ( $file['error'] ?? UPLOAD_ERR_NO_FILE )
-            || (int) ( $file['size'] ?? 0 ) > self::MAX_UPLOAD
-            || ! is_uploaded_file( (string) ( $file['tmp_name'] ?? '' ) )
-            || 'json' !== strtolower( (string) pathinfo( sanitize_file_name( $file['name'] ?? '' ), PATHINFO_EXTENSION ) ) ) {
+        if ( ! isset( $file['error'], $file['size'], $file['tmp_name'], $file['name'] )
+            || ! is_string( $file['tmp_name'] ) || ! is_string( $file['name'] )
+            || ! is_numeric( $file['size'] ) || ! is_numeric( $file['error'] )
+            || UPLOAD_ERR_OK !== (int) $file['error']
+            || (int) $file['size'] < 1 || (int) $file['size'] > self::MAX_UPLOAD
+            || '' === $file['tmp_name'] || ! is_uploaded_file( $file['tmp_name'] )
+            || 'json' !== strtolower( (string) pathinfo( sanitize_file_name( $file['name'] ), PATHINFO_EXTENSION ) ) ) {
             return __( 'Archivo JSON inválido o demasiado grande.', 'taxocommerce-redirects-lite' );
         }
         require_once ABSPATH . 'wp-admin/includes/file.php';
-        WP_Filesystem();
+        if ( ! WP_Filesystem() ) {
+            return __( 'Archivo JSON inválido o demasiado grande.', 'taxocommerce-redirects-lite' );
+        }
         global $wp_filesystem;
-        $raw = $wp_filesystem ? $wp_filesystem->get_contents( (string) $file['tmp_name'] ) : false;
-        $json = is_string( $raw ) ? json_decode( $raw, true ) : null;
-        if ( ! is_array( $json ) || ! isset( $json['redirects'] ) || ! is_array( $json['redirects'] )
+        $raw = ( $wp_filesystem && is_callable( array( $wp_filesystem, 'get_contents' ) ) )
+            ? $wp_filesystem->get_contents( $file['tmp_name'] )
+            : false;
+        if ( ! is_string( $raw ) || strlen( $raw ) > self::MAX_UPLOAD ) {
+            return __( 'Archivo JSON inválido o demasiado grande.', 'taxocommerce-redirects-lite' );
+        }
+        $json = json_decode( $raw, true, 64 );
+        if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $json )
+            || ! isset( $json['redirects'] ) || ! is_array( $json['redirects'] )
             || count( $json['redirects'] ) > self::MAX_ROWS ) {
             return __( 'El archivo no contiene reglas válidas.', 'taxocommerce-redirects-lite' );
         }
         $added = 0;
         $skipped = 0;
         foreach ( $json['redirects'] as $row ) {
-            if ( ! is_array( $row ) ) { $skipped++; continue; }
-            $result = self::save( $row['origin_url'] ?? '', $row['target_url'] ?? '', $row['status_code'] ?? 301 );
+            if ( ! is_array( $row ) || ! isset( $row['origin_url'], $row['target_url'] )
+                || ! is_string( $row['origin_url'] ) || ! is_string( $row['target_url'] ) ) {
+                $skipped++;
+                continue;
+            }
+            $status = $row['status_code'] ?? 301;
+            if ( ! is_int( $status ) && ! ( is_string( $status ) && preg_match( '/^(?:301|302)$/', $status ) ) ) {
+                $skipped++;
+                continue;
+            }
+            $result = self::save( $row['origin_url'], $row['target_url'], (int) $status );
             is_wp_error( $result ) ? $skipped++ : $added++;
         }
         return sprintf(

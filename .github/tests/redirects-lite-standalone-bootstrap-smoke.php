@@ -212,6 +212,21 @@ $plugin_dir = dirname( __DIR__, 2 ) . '/taxocommerce-redirects-lite';
         }
     }
 
+    // Shared normalizers reject markup and dangerous path forms for both entry points.
+    foreach ( array( '/categoria/herramienta-123', '/producto/cafe%20molido', '/producto/%C3%A1rbol' ) as $valid_path ) {
+        tcrl_assert( $valid_path === $plugin::normalize_target( $valid_path ), 'Preserve legitimate local paths: ' . $valid_path );
+    }
+    foreach ( array( '/<script>alert(1)</script>', '/%3Cscript%3Ealert(1)%3C/script%3E', '/%253Csvg%253E',
+        '/&#x3c;script&#x3e;', '/ruta\\\\maliciosa', '/ruta?x=1', '/ruta#fragmento', '//evil.example/ruta',
+        'javascript:alert(1)', array( 'unexpected' ) ) as $unsafe_path ) {
+        tcrl_assert( is_wp_error( $plugin::normalize_target( $unsafe_path ) ), 'Reject unsafe target input.' );
+    }
+    foreach ( array( '/<img src=x onerror=alert(1)>', '/%3Csvg%3E', '/wp-json/%2e%2e' ) as $unsafe_origin ) {
+        tcrl_assert( is_wp_error( $plugin::normalize_origin( $unsafe_origin ) ), 'Reject unsafe origin input.' );
+    }
+    tcrl_assert( '/categoria' === $plugin::normalize_origin( 'https://example.test/categoria' ), 'Preserve same-site absolute origin compatibility.' );
+    tcrl_assert( is_wp_error( $plugin::normalize_target( 'https://evil.example/ruta' ) ), 'Reject external absolute targets.' );
+
     // Exercise the import guard before any access to an uploaded file.
     $_FILES = array();
     try {

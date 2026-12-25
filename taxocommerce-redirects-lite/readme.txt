@@ -4,7 +4,7 @@ Tags: redirect, redirection, seo, 301, 302
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.5
+Stable tag: 0.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,6 +59,10 @@ Yes. It reads rules in the redirects array of the compatible JSON format. It val
 Both plugins are technically separate. When the Pro engine is enabled and its redirect table is ready, Lite does not process live redirects. Keep the two rule sets consistent when changing editions.
 
 == Changelog ==
+
+= 0.1.6 =
+* Harden shared origin and destination validation for manual rules and JSON imports. Reject HTML, encoded markup, malformed paths and unsupported input types before storage; validate upload metadata and JSON structure. Issue #3791.
+
 
 = 0.1.5 =
 * Move the standalone CLI regression harness outside the installable plugin directory and run it from the repository quality workflow. This prevents test shims and temporary filesystem fixtures from being scanned as plugin runtime code. No redirect behavior, data or translations changed. Issue #3767.
