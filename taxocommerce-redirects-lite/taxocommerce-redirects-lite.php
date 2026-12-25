@@ -3,7 +3,7 @@
  * Plugin Name: TaxoCommerce Redirects Lite
  * Plugin URI: https://github.com/distribuidordeherramientases-wq/seo-taxonomy/tree/staging/taxocommerce-redirects-lite
  * Description: Independent WordPress redirect manager with 301/302 rules, import/export and structural validation. No traffic statistics.
- * Version: 0.1.6
+ * Version: 0.1.7
  * Release Date: 2026-12-25
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -11,7 +11,6 @@
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: taxocommerce-redirects-lite
- * Domain Path: /languages
  */
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- The vendor-style namespace is the established public namespace for this standalone plugin.
@@ -26,7 +25,7 @@ require_once __DIR__ . '/includes/admin-branding.php';
  * Own table, option, hooks and admin routes permit safe parallel installation.
  */
 final class Plugin {
-    const VERSION = '0.1.6';
+    const VERSION = '0.1.7';
     const SLUG = 'taxocommerce-redirects-lite';
     const TABLE_SUFFIX = 'taxocommerce_redirects_lite';
     const MAX_ROWS = 50000;
@@ -371,17 +370,22 @@ final class Plugin {
             wp_die( esc_html__( 'Sin permisos.', 'taxocommerce-redirects-lite' ) );
         }
         check_admin_referer( 'tcrl_manage' );
-        if ( empty( $_FILES['redirects_json'] ) || ! is_array( $_FILES['redirects_json'] ) ) {
+        if ( ! isset( $_FILES['redirects_json'] ) || ! is_array( $_FILES['redirects_json'] ) ) {
             return __( 'No se recibió el archivo.', 'taxocommerce-redirects-lite' );
         }
-        // Validate the untrusted upload metadata before reading its temporary file.
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Upload metadata is not request text; each field is type-checked and validated immediately below.
         $file = $_FILES['redirects_json'];
-        if ( ! isset( $file['error'], $file['size'], $file['tmp_name'], $file['name'] )
+        $error = $file['error'] ?? null;
+        $size  = $file['size'] ?? null;
+        $valid_error = is_int( $error ) || ( is_string( $error ) && ctype_digit( $error ) );
+        $valid_size  = is_int( $size ) || ( is_string( $size ) && ctype_digit( $size ) );
+        if ( ! isset( $file['tmp_name'], $file['name'] )
             || ! is_string( $file['tmp_name'] ) || ! is_string( $file['name'] )
-            || ! is_numeric( $file['size'] ) || ! is_numeric( $file['error'] )
-            || UPLOAD_ERR_OK !== (int) $file['error']
-            || (int) $file['size'] < 1 || (int) $file['size'] > self::MAX_UPLOAD
+            || ! $valid_error || ! $valid_size
+            || UPLOAD_ERR_OK !== (int) $error
+            || (int) $size < 1 || (int) $size > self::MAX_UPLOAD
             || '' === $file['tmp_name'] || ! is_uploaded_file( $file['tmp_name'] )
+            || '' === sanitize_file_name( $file['name'] )
             || 'json' !== strtolower( (string) pathinfo( sanitize_file_name( $file['name'] ), PATHINFO_EXTENSION ) ) ) {
             return __( 'Archivo JSON inválido o demasiado grande.', 'taxocommerce-redirects-lite' );
         }

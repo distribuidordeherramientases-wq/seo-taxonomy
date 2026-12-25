@@ -243,6 +243,11 @@ function sanitize_text_field( $value ) { return trim( preg_replace( '/[\\x00-\\x
     tcrl_assert( false !== strpos( $source, 'JSON_ERROR_NONE !== json_last_error()' ), 'Malformed JSON is rejected.' );
     tcrl_assert( false !== strpos( $source, "! is_string( $row['origin_url'] ) || ! is_string( $row['target_url'] )" ), 'Imported path values must be strings.' );
     tcrl_assert( false !== strpos( $source, 'sanitize_text_field( $decoded ) !== $decoded' ), 'Shared path validator applies WordPress text sanitization.' );
+    tcrl_assert( false === strpos( $source, 'Domain Path:' ), 'Custom translation loading does not declare an unused Domain Path.' );
+    tcrl_assert( false !== strpos( $source, 'WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Upload metadata is not request text' ), 'The upload superglobal exception is narrow and documented.' );
+    tcrl_assert( false !== strpos( $source, '$valid_error = is_int( $error ) || ( is_string( $error ) && ctype_digit( $error ) )' ), 'Upload error metadata must be an integer or digit string.' );
+    tcrl_assert( false !== strpos( $source, '$valid_size  = is_int( $size ) || ( is_string( $size ) && ctype_digit( $size ) )' ), 'Upload size metadata must be an integer or digit string.' );
+    tcrl_assert( false !== strpos( $source, '! is_uploaded_file( $file[\'tmp_name\'] )' ), 'Only genuine HTTP uploads are read.' );
     tcrl_assert( false !== strpos( $source, 'wp_unslash( $_POST[\'origin_url\'] )' ) && false !== strpos( $source, 'normalize_path_input() in save() before storage' ), 'Manual form input is passed to the same validator without lossy pre-sanitization.' );
 
     // Exercise the import guard before any access to an uploaded file.
@@ -263,7 +268,21 @@ function sanitize_text_field( $value ) { return trim( preg_replace( '/[\\x00-\\x
     }
     $GLOBALS['tcrl_nonce_valid'] = true;
     tcrl_assert( 'No se recibió el archivo.' === $plugin::import(), 'Valid administrator request preserves missing-file response.' );
-    tcrl_assert( 2 === $GLOBALS['tcrl_nonce_checks'], 'Both administrator requests verify the nonce.' );
+    $_FILES['redirects_json'] = array(
+        'error' => UPLOAD_ERR_OK,
+        'size' => '1e3',
+        'tmp_name' => '/tmp/not-an-upload',
+        'name' => 'redirects.json',
+    );
+    tcrl_assert( 'Archivo JSON inválido o demasiado grande.' === $plugin::import(), 'Reject non-integer upload size metadata before reading a file.' );
+    $_FILES['redirects_json'] = array(
+        'error' => array( UPLOAD_ERR_OK ),
+        'size' => 100,
+        'tmp_name' => '/tmp/not-an-upload',
+        'name' => 'redirects.json',
+    );
+    tcrl_assert( 'Archivo JSON inválido o demasiado grande.' === $plugin::import(), 'Reject non-scalar upload error metadata.' );
+    tcrl_assert( 4 === $GLOBALS['tcrl_nonce_checks'], 'Every administrator import attempt verifies the nonce.' );
     echo "OK: Redirects Lite native gettext and administrator locale regression\n";
 } )();
 // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
