@@ -211,16 +211,16 @@ final class TCA_Settlements {
             '</strong></label></p>';
         echo '<p class="description">' . esc_html__( 'Select this only if a payment actually occurred. The amount starts at 0.00: enter the real amount received or paid. Leave unchecked when nothing was collected or paid; no Treasury movement will be created.', 'taxocommerce-accounting' ) . '</p>';
         echo '<input type="hidden" name="tca_payment_key" value="' . esc_attr( wp_generate_uuid4() ) . '">';
-        echo '<label>' . esc_html__( 'Bank or cash account', 'taxocommerce-accounting' ) . ' <select name="tca_payment_account_id">';
+        echo '<label>' . esc_html__( 'Bank or cash account', 'taxocommerce-accounting' ) . ' <select name="tca_payment_account_id" disabled>';
         echo '<option value="0">' . esc_html__( 'Select an account', 'taxocommerce-accounting' ) . '</option>';
         foreach ( $accounts as $account ) {
             echo '<option value="' . esc_attr( (string) $account->id ) . '">' . esc_html( $account->name . ' (' . $account->kind . ')' ) . '</option>';
         }
         echo '</select></label> ';
         echo '<label>' . esc_html__( 'Actual payment date', 'taxocommerce-accounting' ) .
-            ' <input type="date" name="tca_payment_date" value="' . esc_attr( $date <= current_time( 'Y-m-d' ) ? $date : current_time( 'Y-m-d' ) ) . '"></label> ';
+            ' <input type="date" name="tca_payment_date" disabled value="' . esc_attr( $date <= current_time( 'Y-m-d' ) ? $date : current_time( 'Y-m-d' ) ) . '"></label> ';
         echo '<label>' . esc_html__( 'Amount', 'taxocommerce-accounting' ) .
-            ' <input type="number" name="tca_payment_amount" min="0.01" step="0.01"' .
+            ' <input type="number" name="tca_payment_amount" disabled min="0.01" step="0.01"' .
             ( $new_invoice ? '' : ' max="' . esc_attr( number_format( $amount, 2, '.', '' ) ) . '"' ) .
             ' value="0.00" placeholder="' . esc_attr__( 'Actual amount paid/received', 'taxocommerce-accounting' ) . '"></label></div>';
     }

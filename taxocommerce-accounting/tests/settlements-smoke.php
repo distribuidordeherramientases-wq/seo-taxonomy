@@ -37,8 +37,11 @@ tca_settlement_assert( -24.20 === TCA_Settlements::outstanding( -24.20, 0 ), 'Ne
 tca_settlement_assert( -14.20 === TCA_Settlements::outstanding( -24.20, 10 ), 'Partial settlement preserves the negative document sign' );
 tca_settlement_assert( 0.0 === TCA_Settlements::outstanding( -24.20, 24.20 ), 'Fully settled negative document leaves zero outstanding' );
 $source = file_get_contents( dirname( __DIR__ ) . '/includes/class-tca-settlements.php' );
+$script = file_get_contents( dirname( __DIR__ ) . '/assets/purchase-preview.js' );
 tca_settlement_assert( false !== strpos( $source, 'name="amount" value="" placeholder="0.00"' ), 'Manual settlement amount starts blank and explains zero as a placeholder' );
-tca_settlement_assert( false !== strpos( $source, 'name="tca_payment_amount"' ) && false !== strpos( $source, 'value="0.00" placeholder="' ), 'Optional confirmed payment amount starts at zero, not the fiscal invoice total' );
+tca_settlement_assert( false !== strpos( $source, 'name="tca_payment_amount" disabled min="0.01"' ) && false !== strpos( $source, 'value="0.00" placeholder="' ), 'Optional payment amount starts disabled so its positive minimum cannot block fiscal validation' );
+tca_settlement_assert( false !== strpos( $source, 'name="tca_payment_account_id" disabled' ) && false !== strpos( $source, 'name="tca_payment_date" disabled' ), 'Payment account and date start disabled until explicit payment confirmation' );
+tca_settlement_assert( false !== strpos( $script, 'input.disabled = !checkbox.checked;' ), 'Payment fields are enabled only when the user explicitly checks payment confirmation' );
 tca_settlement_assert( false !== strpos( $source, 'min="0.01"' ), 'A real Treasury movement still requires a positive amount' );
 tca_settlement_assert( false !== strpos( $source, "__( 'Outstanding:', 'taxocommerce-accounting' )" ), 'Settlement summary labels the unpaid balance as outstanding, not received' );
 tca_settlement_assert( false !== strpos( $source, 'tca_money( $paid )' ) && false !== strpos( $source, 'tca_money( $due )' ), 'Settlement summary separates actual paid amount from signed outstanding balance' );

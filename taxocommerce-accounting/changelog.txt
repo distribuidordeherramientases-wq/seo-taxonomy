@@ -1,3 +1,6 @@
+= 0.1.46 (2026-12-25) =
+* Start optional payment account, date and amount fields disabled; enable them only after explicit confirmation of a real payment. Fiscal validation no longer gets blocked by the Treasury minimum amount. No zero-value movement or fiscal/WooCommerce data changes. Issue #3788. No production deployment.
+
 = 0.1.45 (2026-12-25) =
 * Preserve the fiscal sign in outstanding balances: negative credit notes display negative amounts, including partial balances. Keep actual Treasury settlement inputs as positive magnitudes and keep billing_void documents non-settleable. Regression coverage added. Issue #3788. No production deployment.
 

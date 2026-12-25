@@ -1,3 +1,8 @@
+## 0.1.46 — 2026-12-25 — Validación fiscal sin cobro obligatorio (#3788)
+
+- Los campos de cuenta, fecha e importe de pago empiezan desactivados en el formulario de validación. Solo se habilitan al marcar expresamente que hubo un pago real.
+- Evita que el mínimo de 0,01 € del movimiento de tesorería bloquee la validación fiscal con saldo pendiente. No permite movimientos de importe cero ni cambia facturas, rectificativas, pedidos, reembolsos o tesorería.
+
 ## 0.1.45 — 2026-12-25 — Saldo pendiente con signo en rectificativas (#3788)
 
 - Conserva el signo fiscal del documento al calcular y mostrar el saldo pendiente: las facturas negativas muestran un saldo negativo, también con liquidaciones parciales.
