@@ -22,6 +22,8 @@ function absint( $value ) { return abs( (int) $value ); }
 function sanitize_textarea_field( $value ) { return $value; }
 function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
 function current_time( $type ) { return '2026-12-25 12:00:00'; }
+function wp_date( $format ) { return '2026'; }
+function wp_cache_delete( $key, $group = '' ) { return true; }
 class TC_Order {
     public function get_status() { return 'cancelled'; }
     public function get_refunds() { return array(); }
@@ -77,6 +79,7 @@ class TC_DB {
     }
 }
 class SEO_Facturas_Refunds { public static function table_name() { return 'refunds'; } }
+class SEO_Facturas_Settings { public static function series_for_type( $type ) { return 'RECT'; } }
 class SEO_Facturas_Rectifications { public static function for_original( $id ) { return null; } }
 class SEO_Facturas_PDF {
     public static $fail = false;
