@@ -1,3 +1,6 @@
+= 0.3.82 (2026-12-26) =
+* Move dynamic result filters below the search trace in the left column; product results use the full right column while retaining the shared facet renderer.
+
 = 0.3.81 (2026-12-26) =
 * Register dep_q as a public WordPress query var and read it with get_query_var(), preserving storefront query restoration and automatic initial search without direct request-superglobal access or a Plugin Check suppression.
 
