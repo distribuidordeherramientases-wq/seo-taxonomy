@@ -5,7 +5,7 @@
  * Run: php taxocommerce-dependiente/tests/public-layout-smoke.php
  */
 define( 'ABSPATH', __DIR__ );
-define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.80' );
+define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.81' );
 define( 'TAXOCOMMERCE_DEPENDIENTE_FILE', dirname( __DIR__ ) . '/taxocommerce-dependiente.php' );
 define( 'TAXOCOMMERCE_DEPENDIENTE_PATH', dirname( __DIR__ ) . '/' );
 
