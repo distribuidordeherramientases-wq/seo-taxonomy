@@ -107,7 +107,8 @@ $GLOBALS['tcd_test_page_template'] = '';
 $_GET['dep_q'] = 'Taladro & batería';
 $html = TaxoCommerce_Dependiente_Search::shortcode();
 tcd_expect( false !== strpos( $html, 'value="Taladro &amp; batería"' ), 'URL query is safely restored into the public search input' );
-tcd_expect( false !== strpos( $html, "var initialQuery=(input.value||'').trim();\\n            if(initialQuery)request(initialQuery,0,null,'');" ), 'Restored query is automatically submitted once on page load' );
+tcd_expect( false !== strpos( $html, "var initialQuery=(input.value||'').trim();" ), 'Restored query is read on page load' );
+tcd_expect( false !== strpos( $html, "if(initialQuery)request(initialQuery,0,null,'');" ), 'Restored query is automatically submitted once on page load' );
 unset( $_GET['dep_q'] );
 
 // A direct visit without a query keeps the search idle.
