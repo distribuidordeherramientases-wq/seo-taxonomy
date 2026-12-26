@@ -1,3 +1,7 @@
+## [0.3.81] — 2026-12-26 — Consulta pública mediante query var registrado
+
+- Replace direct `$_GET` access with a registered public `dep_q` query var and `get_query_var()`. The storefront handoff still restores and auto-runs the initial query, while removing the Plugin Check nonce warning without suppressing the sniff. Extend regression assertions.
+
 ## [0.3.80] — 2026-12-26 — Recuperación de búsquedas desde portada
 
 - Restore the `dep_q` query sent by desktop/mobile storefront forms into the public Dependiente search field and automatically execute one initial search when non-empty. Direct visits without a query remain idle; manual searches, clarifications, feedback and REST transport are unchanged. Regression coverage in `tests/public-layout-smoke.php`.
