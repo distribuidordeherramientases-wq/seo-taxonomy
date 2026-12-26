@@ -215,6 +215,7 @@ jobs:
           fi
           # Portable export must pass its bounded PHP and browser assembly regressions before merge.
           if [ "$PLUGIN" = 'taxocommerce-dependiente' ]; then
+            php "$PLUGIN/tests/public-layout-smoke.php"
             php "$PLUGIN/tests/portable-export-smoke.php"
             php "$PLUGIN/tests/learning-smoke.php"
             php "$PLUGIN/tests/technical-learning-smoke.php"
