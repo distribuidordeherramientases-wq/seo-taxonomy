@@ -9,6 +9,13 @@ defined( 'ABSPATH' ) || exit;
  */
 final class TaxoCommerce_Dependiente_Search {
     public static function boot() {
+        add_filter( 'query_vars', static function ( $vars ) {
+            if ( ! in_array( 'dep_q', $vars, true ) ) {
+                $vars[] = 'dep_q';
+            }
+            return $vars;
+        } );
+
         add_action( 'rest_api_init', static function () {
             register_rest_route( 'taxocommerce-dependiente/v1', '/search', array(
                 'methods'=>'GET',
@@ -749,10 +756,8 @@ final class TaxoCommerce_Dependiente_Search {
         }
         $id = wp_unique_id( 'tcd-search-' );
         $input_id = $id . '-input';
-        $initial_query = '';
-        if ( isset( $_GET['dep_q'] ) && is_string( $_GET['dep_q'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only storefront search query; sanitized before rendering and search.
-            $initial_query = sanitize_text_field( wp_unslash( $_GET['dep_q'] ) );
-        }
+        $initial_query = get_query_var( 'dep_q', '' );
+        $initial_query = is_string( $initial_query ) ? sanitize_text_field( $initial_query ) : '';
         $endpoint = rest_url( 'taxocommerce-dependiente/v1/search' );
         $feedback_endpoint = rest_url( 'taxocommerce-dependiente/v1/feedback' );
         // Reuse the host page's featured image. No shop-specific media URL.
