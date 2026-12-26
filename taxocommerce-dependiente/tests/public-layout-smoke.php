@@ -175,6 +175,9 @@ tcd_expect( false !== strpos( $html, 'if(matched){' ), 'Rating appears only afte
 tcd_expect( false !== strpos( $html, 'renderFeedback()' ), 'Historical feedback endpoint is retained' );
 tcd_expect( strpos( $html, 'class="tcd-assistant-results"' ) < strpos( $html, 'class="tcd-assistant-feedback"' ), 'Rating controls are below product cards' );
 $search_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcd-search.php' );
+tcd_expect( false !== strpos( $search_source, "add_filter( 'query_vars'" ), 'Storefront dep_q is registered as a public WordPress query var' );
+tcd_expect( false !== strpos( $search_source, "get_query_var( 'dep_q', '' )" ), 'Initial storefront search uses the registered query var' );
+tcd_expect( false === strpos( $search_source, "\$_GET['dep_q']" ), 'Storefront search does not read an unverified request superglobal' );
 tcd_expect( false !== strpos( $search_source, "get_price_html()" ), 'Product data uses WooCommerce canonical pricing' );
 tcd_expect( false !== strpos( $search_source, 'get_term_link( $term' ), 'Product categories use native WordPress links' );
 
