@@ -158,6 +158,9 @@ tcd_expect( false !== strpos( $html, 'fetch(url.toString()' ), 'Existing search 
 tcd_expect( false !== strpos( $html, 'tcd-product-link' ), 'Product feedback code retained' );
 tcd_expect( false !== strpos( $html, 'tcd-store-grid' ), 'Storefront cards restore legacy commercial product layout' );
 tcd_expect( false !== strpos( $html, 'data-dht-facets' ), 'Search recommendations contain a lateral facet scope.' );
+tcd_expect( false !== strpos( $html, 'data-dht-facets data-dht-facet-data-id=' ), 'Facet root wraps the full assistant layout.' );
+tcd_expect( strpos( $html, 'class="tcd-assistant-querylog"' ) < strpos( $html, 'data-dht-facet-sidebar' ), 'Filters render directly below the query trace in the left column.' );
+tcd_expect( false !== strpos( $html, "var facetRoot=layout?layout.querySelector('[data-dht-facets]'):null;" ), 'Shared filters initialize from the outer assistant layout.' );
 tcd_expect( false !== strpos( $html, 'data-dht-facet-product' ), 'Product cards support individual facet visibility.' );
 tcd_expect( false !== strpos( $html, 'window.dhtInitProductFacets()' ), 'Dynamic REST products activate the optional shared facet renderer.' );
 tcd_expect( false !== strpos( $html, "facetRoot.removeAttribute('data-dht-facets-ready')" ), 'A new query resets any previous filter state.' );
