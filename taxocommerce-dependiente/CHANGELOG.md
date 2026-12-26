@@ -1,3 +1,7 @@
+## [0.3.82] — 2026-12-26 — Filtros debajo del recorrido de búsqueda
+
+- Move the dynamic result filters below the search trace in the left column. Product results use the full right column; the shared facet renderer continues to operate from the outer Dependiente layout.
+
 ## [0.3.81] — 2026-12-26 — Consulta pública mediante query var registrado
 
 - Replace direct `$_GET` access with a registered public `dep_q` query var and `get_query_var()`. The storefront handoff still restores and auto-runs the initial query, while removing the Plugin Check nonce warning without suppressing the sniff. Extend regression assertions.
