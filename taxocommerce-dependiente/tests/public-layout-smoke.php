@@ -31,6 +31,7 @@ function wp_unique_id( $prefix ) { return $prefix . '1'; }
 function rest_url( $path ) { return 'https://example.test/wp-json/' . $path; }
 function esc_attr( $value ) { return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' ); }
 function wp_unslash( $value ) { return stripslashes( $value ); }
+function get_query_var( $name, $default = '' ) { return $GLOBALS['tcd_test_query_vars'][ $name ] ?? $default; }
 function sanitize_text_field( $value ) { return trim( strip_tags( (string) $value ) ); }
 function esc_attr__( $value, $domain ) { return $value; }
 function esc_url( $value ) { return $value; }
@@ -103,15 +104,16 @@ $GLOBALS['tcd_test_page_template'] = 'templates/custom-page.php';
 tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Explicit page template is never replaced' );
 $GLOBALS['tcd_test_page_template'] = '';
 
-// Storefront handoff: a non-empty dep_q is restored into the input and auto-run.
-$_GET['dep_q'] = 'Taladro & batería';
+// Storefront handoff: the registered dep_q query var is restored into the input and auto-run.
+$GLOBALS['tcd_test_query_vars']['dep_q'] = 'Taladro & batería';
 $html = TaxoCommerce_Dependiente_Search::shortcode();
 tcd_expect( false !== strpos( $html, 'value="Taladro &amp; batería"' ), 'URL query is safely restored into the public search input' );
 tcd_expect( false !== strpos( $html, "var initialQuery=(input.value||'').trim();" ), 'Restored query is read on page load' );
 tcd_expect( false !== strpos( $html, "if(initialQuery)request(initialQuery,0,null,'');" ), 'Restored query is automatically submitted once on page load' );
-unset( $_GET['dep_q'] );
+unset( $GLOBALS['tcd_test_query_vars']['dep_q'] );
 
 // A direct visit without a query keeps the search idle.
+$GLOBALS['tcd_test_query_vars'] = array();
 $html = TaxoCommerce_Dependiente_Search::shortcode();
 tcd_expect( false === strpos( $html, 'value="Taladro &amp; batería"' ), 'No stale query is retained on a direct visit' );
 tcd_expect( false !== strpos( $html, "if(initialQuery)request(initialQuery,0,null,'');" ), 'Automatic search is conditional on a non-empty input' );
