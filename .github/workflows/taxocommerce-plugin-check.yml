@@ -7,6 +7,11 @@ on:
         description: 'Specific plugin slug or all TaxoCommerce plugins'
         required: true
         type: string
+  push:
+    branches: [staging]
+    paths:
+      - 'taxocommerce-dependiente/**'
+      - '.github/workflows/taxocommerce-plugin-check.yml'
   workflow_dispatch:
     inputs:
       plugin:
@@ -39,8 +44,8 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           REQUESTED_PLUGIN: ${{ inputs.plugin }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -215,6 +220,7 @@ jobs:
           fi
           # Portable export must pass its bounded PHP and browser assembly regressions before merge.
           if [ "$PLUGIN" = 'taxocommerce-dependiente' ]; then
+            php "$PLUGIN/tests/public-layout-smoke.php"
             php "$PLUGIN/tests/portable-export-smoke.php"
             php "$PLUGIN/tests/learning-smoke.php"
             php "$PLUGIN/tests/technical-learning-smoke.php"

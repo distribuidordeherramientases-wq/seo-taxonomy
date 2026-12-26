@@ -5,7 +5,7 @@
  * Run: php taxocommerce-dependiente/tests/public-layout-smoke.php
  */
 define( 'ABSPATH', __DIR__ );
-define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.54' );
+define( 'TAXOCOMMERCE_DEPENDIENTE_VERSION', '0.3.81' );
 define( 'TAXOCOMMERCE_DEPENDIENTE_FILE', dirname( __DIR__ ) . '/taxocommerce-dependiente.php' );
 define( 'TAXOCOMMERCE_DEPENDIENTE_PATH', dirname( __DIR__ ) . '/' );
 
@@ -30,6 +30,9 @@ function wp_kses_post( $markup ) { return $markup; }
 function wp_unique_id( $prefix ) { return $prefix . '1'; }
 function rest_url( $path ) { return 'https://example.test/wp-json/' . $path; }
 function esc_attr( $value ) { return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' ); }
+function wp_unslash( $value ) { return stripslashes( $value ); }
+function get_query_var( $name, $default = '' ) { return $GLOBALS['tcd_test_query_vars'][ $name ] ?? $default; }
+function sanitize_text_field( $value ) { return trim( strip_tags( (string) $value ) ); }
 function esc_attr__( $value, $domain ) { return $value; }
 function esc_url( $value ) { return $value; }
 function wp_json_encode( $value ) { return json_encode( $value ); }
@@ -101,6 +104,20 @@ $GLOBALS['tcd_test_page_template'] = 'templates/custom-page.php';
 tcd_expect( $theme_template === TaxoCommerce_Dependiente_Search::standalone_template( $theme_template ), 'Explicit page template is never replaced' );
 $GLOBALS['tcd_test_page_template'] = '';
 
+// Storefront handoff: the registered dep_q query var is restored into the input and auto-run.
+$GLOBALS['tcd_test_query_vars']['dep_q'] = 'Taladro & batería';
+$html = TaxoCommerce_Dependiente_Search::shortcode();
+tcd_expect( false !== strpos( $html, 'value="Taladro &amp; batería"' ), 'URL query is safely restored into the public search input' );
+tcd_expect( false !== strpos( $html, "var initialQuery=(input.value||'').trim();" ), 'Restored query is read on page load' );
+tcd_expect( false !== strpos( $html, "if(initialQuery)request(initialQuery,0,null,'');" ), 'Restored query is automatically submitted once on page load' );
+unset( $GLOBALS['tcd_test_query_vars']['dep_q'] );
+
+// A direct visit without a query keeps the search idle.
+$GLOBALS['tcd_test_query_vars'] = array();
+$html = TaxoCommerce_Dependiente_Search::shortcode();
+tcd_expect( false === strpos( $html, 'value="Taladro &amp; batería"' ), 'No stale query is retained on a direct visit' );
+tcd_expect( false !== strpos( $html, "if(initialQuery)request(initialQuery,0,null,'');" ), 'Automatic search is conditional on a non-empty input' );
+
 $html = TaxoCommerce_Dependiente_Search::shortcode();
 tcd_expect( false === strpos( $html, 'tcd-assistant-note' ), 'Internal L9 explanatory note is not exposed to customers' );
 tcd_expect( false !== strpos( $html, 'tcd-assistant-layout--with-image' ), 'Portrait layout is rendered for featured image' );
@@ -158,6 +175,9 @@ tcd_expect( false !== strpos( $html, 'if(matched){' ), 'Rating appears only afte
 tcd_expect( false !== strpos( $html, 'renderFeedback()' ), 'Historical feedback endpoint is retained' );
 tcd_expect( strpos( $html, 'class="tcd-assistant-results"' ) < strpos( $html, 'class="tcd-assistant-feedback"' ), 'Rating controls are below product cards' );
 $search_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-tcd-search.php' );
+tcd_expect( false !== strpos( $search_source, "add_filter( 'query_vars'" ), 'Storefront dep_q is registered as a public WordPress query var' );
+tcd_expect( false !== strpos( $search_source, "get_query_var( 'dep_q', '' )" ), 'Initial storefront search uses the registered query var' );
+tcd_expect( false === strpos( $search_source, "\$_GET['dep_q']" ), 'Storefront search does not read an unverified request superglobal' );
 tcd_expect( false !== strpos( $search_source, "get_price_html()" ), 'Product data uses WooCommerce canonical pricing' );
 tcd_expect( false !== strpos( $search_source, 'get_term_link( $term' ), 'Product categories use native WordPress links' );
 

@@ -1,3 +1,15 @@
+## [0.1.33] — 2026-12-25 — Rectificativas por sustitución sin huecos de numeración
+
+- La reserva del número, la generación del HTML y el alta de la rectificativa por sustitución se hacen en una sola transacción. Si algo falla antes de guardar, o dos personas rectifican a la vez la misma factura, no se pierde ningún número de la serie.
+- Anulaciones, devoluciones y sustituciones comparten serie y ahora bloquean el contador al empezar. Antes, con `innodb_snapshot_isolation` activo en MariaDB, dos rectificativas simultáneas de facturas distintas podían acabar con una de ellas en error.
+- No modifica documentos ya emitidos ni rellena huecos anteriores.
+
+## [0.1.32] — 2026-12-25 — Facturas y proformas sin huecos de numeración
+
+- La reserva del número, la generación del HTML y el alta de la factura o proforma se hacen en una sola transacción. Si algo falla antes de guardar, o dos peticiones emiten a la vez el mismo pedido, no se pierde ningún número de la serie.
+- El contador de cada serie se crea antes de la transacción, para que dos primeras facturas simultáneas del año no obtengan el mismo número.
+- No modifica documentos ya emitidos ni rellena huecos anteriores.
+
 ## [0.1.31] — 2026-12-25 — Devoluciones sobre facturas anuladas y numeración sin huecos al validar (#3782)
 
 - Una factura que ya tiene una anulación total no admite además una rectificativa por devolución: no se crea el borrador al reembolsar ni al abrir el registro, y un borrador que ya existiera no se puede emitir.

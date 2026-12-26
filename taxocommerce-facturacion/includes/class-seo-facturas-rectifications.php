@@ -297,15 +297,9 @@ final class SEO_Facturas_Rectifications {
             return new WP_Error( 'sf_rectification_unchanged', __( 'The corrected tax split is identical to the original.', 'taxocommerce-facturacion' ) );
         }
 
-        $reserved = SEO_Facturas_Documents::reserve_number( SEO_Facturas_Documents::TYPE_RECTIFICATION );
-        if ( is_wp_error( $reserved ) ) {
-            return $reserved;
-        }
         $snapshot = $original_snapshot;
         $snapshot['document']['type'] = SEO_Facturas_Documents::TYPE_RECTIFICATION;
         $snapshot['document']['title'] = __( 'RECTIFYING INVOICE', 'taxocommerce-facturacion' );
-        $snapshot['document']['number'] = $reserved['number'];
-        $snapshot['document']['issued_at'] = $reserved['issued_at'];
         $snapshot['rectification'] = array(
             'method' => 'substitution',
             'mode' => $mode,
@@ -324,6 +318,58 @@ final class SEO_Facturas_Rectifications {
         $snapshot['totals']['total'] = $replacement['total'];
         // Do not reproduce the original per-product net amounts as corrected:
         // they were sourced from a tax-free order and can now be misleading.
+
+        // The number and the document are stored together: any failure before
+        // COMMIT returns the number to the series. The counter must be locked by
+        // the first query, so simultaneous issues wait here and read it fresh.
+        SEO_Facturas_Documents::ensure_sequence( SEO_Facturas_Documents::TYPE_RECTIFICATION );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic fiscal issue.
+        if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+            return new WP_Error( 'sf_rectification_transaction', __( 'The rectifying invoice could not be saved.', 'taxocommerce-facturacion' ) );
+        }
+        if ( ! SEO_Facturas_Documents::lock_sequence( SEO_Facturas_Documents::TYPE_RECTIFICATION ) ) {
+            self::rollback_issue_transaction();
+            return new WP_Error( 'sf_rectification_lock', __( 'The rectifying invoice could not be saved.', 'taxocommerce-facturacion' ) );
+        }
+        try {
+            $rectification_id = self::insert_numbered( $original, $snapshot, $reason );
+        } catch ( Throwable $e ) {
+            self::rollback_issue_transaction();
+            throw $e;
+        }
+        if ( is_wp_error( $rectification_id ) ) {
+            self::rollback_issue_transaction();
+            // A simultaneous request may have rectified this invoice already.
+            $existing = self::for_original( $original->id );
+            return $existing ? $existing : $rectification_id;
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Persist number and document together.
+        if ( false === $wpdb->query( 'COMMIT' ) ) {
+            self::rollback_issue_transaction();
+            return new WP_Error( 'sf_rectification_commit', __( 'The rectifying invoice could not be saved.', 'taxocommerce-facturacion' ) );
+        }
+        return self::retry_pdf( self::get( $rectification_id ) );
+    }
+
+    private static function rollback_issue_transaction() {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Undo the number together with the unsaved document.
+        $wpdb->query( 'ROLLBACK' );
+    }
+
+    /**
+     * Reserve the number and store the document. Call it inside a transaction.
+     *
+     * @return int|WP_Error Rectification ID.
+     */
+    private static function insert_numbered( $original, $snapshot, $reason ) {
+        global $wpdb;
+        $reserved = SEO_Facturas_Documents::reserve_number( SEO_Facturas_Documents::TYPE_RECTIFICATION );
+        if ( is_wp_error( $reserved ) ) {
+            return $reserved;
+        }
+        $snapshot['document']['number'] = $reserved['number'];
+        $snapshot['document']['issued_at'] = $reserved['issued_at'];
         $html = SEO_Facturas_PDF::render_html( $snapshot );
         if ( is_wp_error( $html ) ) {
             return $html;
@@ -338,10 +384,9 @@ final class SEO_Facturas_Rectifications {
             'rendered_html' => $html, 'created_at' => $now,
         ), array( '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
         if ( ! $saved ) {
-            $existing = self::for_original( $original->id );
-            return $existing ? $existing : new WP_Error( 'sf_rectification_save', __( 'The rectifying invoice could not be saved.', 'taxocommerce-facturacion' ) );
+            return new WP_Error( 'sf_rectification_save', __( 'The rectifying invoice could not be saved.', 'taxocommerce-facturacion' ) );
         }
-        return self::retry_pdf( self::get( $wpdb->insert_id ) );
+        return absint( $wpdb->insert_id );
     }
 
     public static function retry_pdf( $rectification ) {

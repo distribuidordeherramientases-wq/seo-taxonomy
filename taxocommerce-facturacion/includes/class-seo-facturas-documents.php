@@ -79,6 +79,47 @@ final class SEO_Facturas_Documents {
             }
         }
 
+        // El numero y el documento se guardan juntos: cualquier fallo anterior al
+        // commit devuelve el numero a la serie. wc_transaction_query() se anida si
+        // WooCommerce ya tiene abierta una transaccion para este pedido.
+        self::ensure_sequence($type);
+        wc_transaction_query('start');
+        // Debe ser la primera consulta de la transaccion: las emisiones simultaneas
+        // esperan aqui y todas las lecturas posteriores ven el contador actual.
+        if (!self::lock_sequence($type)) {
+            wc_transaction_query('rollback');
+            return new WP_Error('seo_facturas_sequence_failed', 'No se pudo bloquear la numeracion del documento.');
+        }
+        try {
+            $document_id = self::insert_numbered_document($order, $type);
+        } catch (Throwable $e) {
+            wc_transaction_query('rollback');
+            throw $e;
+        }
+        if (is_wp_error($document_id)) {
+            wc_transaction_query('rollback');
+            // Otra peticion simultanea pudo emitir ya el documento de este pedido.
+            $existing = self::get_for_order($order_id, $type);
+            return $existing ? $existing : $document_id;
+        }
+        wc_transaction_query('commit');
+
+        $document = self::get($document_id);
+        if (!$document) {
+            return new WP_Error('seo_facturas_document_missing', 'El documento se registro pero no puede recuperarse.');
+        }
+
+        return self::retry_pdf($document);
+    }
+
+    /**
+     * Reserva el numero e inserta el documento. Debe llamarse dentro de una transaccion.
+     *
+     * @return int|WP_Error ID del documento.
+     */
+    private static function insert_numbered_document($order, $type) {
+        global $wpdb;
+
         $numbering = self::reserve_number($type);
         if (is_wp_error($numbering)) {
             return $numbering;
@@ -103,7 +144,7 @@ final class SEO_Facturas_Documents {
         $inserted = $wpdb->insert(
             self::table_name(),
             array(
-                'order_id'          => $order_id,
+                'order_id'          => absint($order->get_id()),
                 'document_type'     => $type,
                 'series'            => $series,
                 'sequence_number'   => $sequence,
@@ -121,20 +162,10 @@ final class SEO_Facturas_Documents {
         );
 
         if (!$inserted) {
-            $existing = self::get_for_order($order_id, $type);
-            if ($existing) {
-                return $existing;
-            }
             return new WP_Error('seo_facturas_insert_failed', 'No se pudo registrar el documento.', $wpdb->last_error);
         }
 
-        $document_id = absint($wpdb->insert_id);
-        $document = self::get($document_id);
-        if (!$document) {
-            return new WP_Error('seo_facturas_document_missing', 'El documento se registro pero no puede recuperarse.');
-        }
-
-        return self::retry_pdf($document);
+        return absint($wpdb->insert_id);
     }
 
     public static function retry_pdf($document) {
@@ -325,6 +356,40 @@ final class SEO_Facturas_Documents {
             'issued_at' => $issued_at,
             'number'    => $number,
         );
+    }
+
+    private static function sequence_option_name($type) {
+        return 'seo_facturas_seq_' . md5($type . '|' . SEO_Facturas_Settings::series_for_type($type) . '|' . wp_date('Y'));
+    }
+
+    /**
+     * Bloquea el contador de la serie. Debe ser la primera consulta de la transaccion.
+     */
+    public static function lock_sequence($type) {
+        global $wpdb;
+
+        $option_name = self::sequence_option_name($type);
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Bloqueo de la fila del contador fiscal hasta el commit.
+        return (bool) $wpdb->get_var($wpdb->prepare("SELECT option_id FROM {$wpdb->options} WHERE option_name = %s FOR UPDATE", $option_name));
+    }
+
+    /**
+     * Crea el contador de la serie a cero antes de abrir la transaccion. Si lo
+     * creara next_sequence() dentro de ella, dos primeras emisiones simultaneas
+     * del ano obtendrian ambas el numero 1.
+     */
+    public static function ensure_sequence($type) {
+        global $wpdb;
+
+        $option_name = self::sequence_option_name($type);
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Contador fiscal: lectura directa, nunca desde cache.
+        if ($wpdb->get_var($wpdb->prepare("SELECT option_id FROM {$wpdb->options} WHERE option_name = %s", $option_name))) {
+            return;
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- IGNORE conserva el contador si otra peticion acaba de crearlo.
+        $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '0', 'off')", $option_name));
+        wp_cache_delete($option_name, 'options');
+        wp_cache_delete('notoptions', 'options');
     }
 
     private static function next_sequence($type) {
