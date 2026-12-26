@@ -819,3 +819,17 @@ body.tcd-assistant-standalone .page-corporate .page-content-box {
 .tcd-assistant-layout .tcd-assistant-compare-scope .dht-category-live-compare {
     margin-top: 18px;
 }
+
+
+/* Dependiente: filters follow the query trace in the left column. */
+.tcd-assistant-layout .tcd-assistant-side .dht-product-facet-sidebar {
+    margin-top: 18px;
+    color: #17212b;
+}
+.tcd-assistant-layout .tcd-assistant-side .dht-product-facet-sidebar:empty {
+    display: none;
+}
+.tcd-assistant-layout .tcd-assistant .dht-product-facet-products {
+    width: 100%;
+    min-width: 0;
+}
