@@ -1,3 +1,7 @@
+## [0.3.80] — 2026-12-26 — Recuperación de búsquedas desde portada
+
+- Restore the `dep_q` query sent by desktop/mobile storefront forms into the public Dependiente search field and automatically execute one initial search when non-empty. Direct visits without a query remain idle; manual searches, clarifications, feedback and REST transport are unchanged. Regression coverage in `tests/public-layout-smoke.php`.
+
 ## [0.3.79] — 2026-12-15 — L4 atributos canónicos (#3675)
 
 - L4 canonical Vocabulary evidence (#3675): optionally read active canonical product assignments with term, numeric value, range, units and original value, store and verify structured learned signals separately from native WooCommerce and textual evidence. Brand/model alone cannot pass L4. Distinguish absent provider, empty data and incomplete reads. Preserve L2/L9, ranking, thresholds and catalogue data. Re-run L4 individually to rebuild the snapshot.
