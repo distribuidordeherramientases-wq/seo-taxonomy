@@ -773,7 +773,7 @@ final class TaxoCommerce_Dependiente_Search {
             }
         }
         ?>
-        <div class="tcd-assistant-layout<?php echo $portrait ? ' tcd-assistant-layout--with-image' : ''; ?>">
+        <div class="tcd-assistant-layout<?php echo $portrait ? ' tcd-assistant-layout--with-image' : ''; ?>" data-dht-facets data-dht-facet-data-id="<?php echo esc_attr( $id . '-facets' ); ?>">
             <div class="tcd-assistant-intro">
                 <?php if ( $portrait ) : ?>
                     <figure class="tcd-assistant-portrait">
@@ -795,6 +795,7 @@ final class TaxoCommerce_Dependiente_Search {
                         <p class="tcd-assistant-querylog-empty">Aquí verás cómo se interpreta tu consulta.</p>
                     </div>
                 </section>
+                <aside class="dht-product-facet-sidebar" data-dht-facet-sidebar aria-label="Filtros de resultados"></aside>
             </aside>
             <div id="<?php echo esc_attr( $id ); ?>" class="tcd-assistant" data-search="<?php echo esc_url( $endpoint ); ?>" data-feedback="<?php echo esc_url( $feedback_endpoint ); ?>">
                 <div class="tcd-assistant-workspace">
@@ -805,13 +806,10 @@ final class TaxoCommerce_Dependiente_Search {
                     </section>
                     <section class="tcd-assistant-products" aria-label="Resultados de la búsqueda" hidden>
                         <h2 class="tcd-assistant-results-heading">Productos que mejor encajan</h2>
-                        <div class="dht-product-facet-layout tcd-product-facet-layout" data-dht-facets data-dht-facet-data-id="<?php echo esc_attr( $id . '-facets' ); ?>">
-                            <aside class="dht-product-facet-sidebar" data-dht-facet-sidebar aria-label="Filtros de resultados"></aside>
-                            <div class="dht-product-facet-products">
-                                <div class="tcd-assistant-results"></div>
-                            </div>
-                            <script type="application/json" id="<?php echo esc_attr( $id . '-facets' ); ?>">[]</script>
+                        <div class="dht-product-facet-products">
+                            <div class="tcd-assistant-results"></div>
                         </div>
+                        <script type="application/json" id="<?php echo esc_attr( $id . '-facets' ); ?>">[]</script>
                         <div class="tcd-assistant-feedback" aria-live="polite" hidden></div>
                     </section>
                 </div>
@@ -834,8 +832,8 @@ final class TaxoCommerce_Dependiente_Search {
             var status=root.querySelector('.tcd-assistant-status');
             var clarification=root.querySelector('.tcd-assistant-clarification');
             var results=root.querySelector('.tcd-assistant-results');
-            var facetRoot=root.querySelector('[data-dht-facets]');
-            var facetSidebar=root.querySelector('[data-dht-facet-sidebar]');
+            var facetRoot=layout?layout.querySelector('[data-dht-facets]'):null;
+            var facetSidebar=layout?layout.querySelector('[data-dht-facet-sidebar]'):null;
             var facetDataNode=document.getElementById(<?php echo wp_json_encode( $id . '-facets' ); ?>);
             var responsePanel=root.querySelector('.tcd-assistant-response');
             var productsPanel=root.querySelector('.tcd-assistant-products');
