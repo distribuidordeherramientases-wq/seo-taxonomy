@@ -749,6 +749,10 @@ final class TaxoCommerce_Dependiente_Search {
         }
         $id = wp_unique_id( 'tcd-search-' );
         $input_id = $id . '-input';
+        $initial_query = '';
+        if ( isset( $_GET['dep_q'] ) && is_string( $_GET['dep_q'] ) ) {
+            $initial_query = sanitize_text_field( wp_unslash( $_GET['dep_q'] ) );
+        }
         $endpoint = rest_url( 'taxocommerce-dependiente/v1/search' );
         $feedback_endpoint = rest_url( 'taxocommerce-dependiente/v1/feedback' );
         // Reuse the host page's featured image. No shop-specific media URL.
@@ -774,7 +778,7 @@ final class TaxoCommerce_Dependiente_Search {
                 <form class="tcd-assistant-form" action="<?php echo esc_url( $endpoint ); ?>" method="get">
                     <label for="<?php echo esc_attr( $input_id ); ?>"><strong>¿Qué herramienta o información necesitas?</strong></label>
                     <div class="tcd-assistant-form-fields">
-                        <input id="<?php echo esc_attr( $input_id ); ?>" name="q" required maxlength="180" type="search">
+                        <input id="<?php echo esc_attr( $input_id ); ?>" name="q" value="<?php echo esc_attr( $initial_query ); ?>" required maxlength="180" type="search">
                         <button type="submit">Preguntar a Dependiente</button>
                     </div>
                 </form>
@@ -1153,6 +1157,10 @@ final class TaxoCommerce_Dependiente_Search {
                 var query=(input.value||'').trim();
                 if(query)request(query,0,null,'');
             });
+
+            // Restore a query sent by the storefront and execute it once.
+            var initialQuery=(input.value||'').trim();
+            if(initialQuery)request(initialQuery,0,null,'');
         })();
         </script>
         <?php
