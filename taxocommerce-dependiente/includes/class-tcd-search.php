@@ -750,8 +750,7 @@ final class TaxoCommerce_Dependiente_Search {
         $id = wp_unique_id( 'tcd-search-' );
         $input_id = $id . '-input';
         $initial_query = '';
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only storefront search query; sanitized before rendering and search.
-        if ( isset( $_GET['dep_q'] ) && is_string( $_GET['dep_q'] ) ) {
+        if ( isset( $_GET['dep_q'] ) && is_string( $_GET['dep_q'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only storefront search query; sanitized before rendering and search.
             $initial_query = sanitize_text_field( wp_unslash( $_GET['dep_q'] ) );
         }
         $endpoint = rest_url( 'taxocommerce-dependiente/v1/search' );
