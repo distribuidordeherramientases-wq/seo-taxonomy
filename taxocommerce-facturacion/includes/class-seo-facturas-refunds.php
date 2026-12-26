@@ -428,8 +428,14 @@ final class SEO_Facturas_Refunds {
         // Numbering, rendering and the state change share one transaction, so a
         // failure before COMMIT does not consume a fiscal number. The original
         // invoice row is the same serialisation point used by cancellations.
+        // The counter is locked first, so simultaneous issues wait for it.
+        SEO_Facturas_Documents::ensure_sequence( SEO_Facturas_Documents::TYPE_RECTIFICATION );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic fiscal issue.
         if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+            return new WP_Error( 'sf_refund_transaction', __( 'Could not start the refund rectification transaction.', 'taxocommerce-facturacion' ) );
+        }
+        if ( ! SEO_Facturas_Documents::lock_sequence( SEO_Facturas_Documents::TYPE_RECTIFICATION ) ) {
+            self::rollback_issue_transaction();
             return new WP_Error( 'sf_refund_transaction', __( 'Could not start the refund rectification transaction.', 'taxocommerce-facturacion' ) );
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Lock one original invoice row as the serialization point.

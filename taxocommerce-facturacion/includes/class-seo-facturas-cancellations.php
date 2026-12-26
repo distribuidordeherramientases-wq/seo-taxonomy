@@ -126,7 +126,13 @@ final class SEO_Facturas_Cancellations {
         // Serializar anulaciones concurrentes sobre la factura original. La reserva de
         // numeración, la inserción del documento y los cambios de secuencia quedan en
         // la misma transacción: un fallo previo al COMMIT no consume un número.
+        // El contador se bloquea primero para que las emisiones simultáneas esperen.
+        SEO_Facturas_Documents::ensure_sequence( SEO_Facturas_Documents::TYPE_RECTIFICATION );
         if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+            return new WP_Error( 'sf_cancel_transaction', __( 'No se pudo iniciar la emisión de la rectificativa.', 'taxocommerce-facturacion' ) );
+        }
+        if ( ! SEO_Facturas_Documents::lock_sequence( SEO_Facturas_Documents::TYPE_RECTIFICATION ) ) {
+            self::rollback_issue_transaction();
             return new WP_Error( 'sf_cancel_transaction', __( 'No se pudo iniciar la emisión de la rectificativa.', 'taxocommerce-facturacion' ) );
         }
         $locked = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id = %d FOR UPDATE', SEO_Facturas_Documents::table_name(), absint( $original->id ) ) );

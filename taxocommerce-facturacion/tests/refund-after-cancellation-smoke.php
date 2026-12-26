@@ -126,6 +126,8 @@ class SEO_Facturas_Documents {
             'totals' => array( 'base_total' => 29.55, 'total_tax' => 6.21, 'total' => 35.76 ),
         );
     }
+    public static function ensure_sequence( $type ) {}
+    public static function lock_sequence( $type ) { return true; }
     public static function reserve_number( $type ) {
         global $wpdb;
         $wpdb->sequence++;
